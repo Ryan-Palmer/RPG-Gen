@@ -47,13 +47,21 @@ type FakeComfy(respond: Seen -> Seen list -> int * byte array) =
 
 let utf8 (text: string) = Encoding.UTF8.GetBytes text
 
+/// Polls fast. An image has long enough on the busiest machine; a test of the timeout itself sets `impatient`.
 let quick =
     { defaults with
         Poll = TimeSpan.FromMilliseconds 5.0
-        ImageTimeout = TimeSpan.FromMilliseconds 300.0
+        ImageTimeout = TimeSpan.FromSeconds 30.0
         FreeTimeout = TimeSpan.FromMilliseconds 300.0 }
 
 let clientOf (fake: FakeComfy) = client (new HttpClient(fake)) quick
+
+/// `clientOf` with a wait for the image that is soon over.
+let private impatient (fake: FakeComfy) =
+    { clientOf fake with
+        Settings =
+            { quick with
+                ImageTimeout = TimeSpan.FromMilliseconds 300.0 } }
 
 let count path (requests: Seen list) = requests |> List.filter (fun request -> request.Path = path) |> List.length
 
@@ -133,8 +141,8 @@ let tests =
                   (readHistory
                       "p"
                       """{"p":{"outputs":{},"status":{"status_str":"success","completed":true,"messages":[]}}}""")
-                  (Ok(Failed "the prompt finished without an image"))
-                  "success with no image is a failure"
+                  (Ok(Succeeded []))
+                  "success with no image: words were saved, or `run` says so"
 
               Expect.equal
                   (readHistory
@@ -242,7 +250,7 @@ let tests =
                   | _ -> 200, [||]
 
               let fake = new FakeComfy(broken)
-              let! made = run (clientOf fake) tinyGraph CancellationToken.None
+              let! made = run (impatient fake) tinyGraph CancellationToken.None
               let error = Expect.wantError made "timed out"
               Expect.stringStarts error "no image after 0.3 s" "the timeout"
               Expect.stringContains error "(last /history error: /history 500: boom)" "and why"
@@ -277,7 +285,7 @@ let tests =
                   | _ -> 200, utf8 "{}"
 
               let fake = new FakeComfy(stuck)
-              let! made = run (clientOf fake) tinyGraph CancellationToken.None
+              let! made = run (impatient fake) tinyGraph CancellationToken.None
               Expect.stringStarts (Expect.wantError made "timed out") "no image after 0.3 s" "timeout"
               let id = promptIdIn fake.Seen
               let queue = fake.Seen |> List.find (fun request -> request.Path = "/queue")

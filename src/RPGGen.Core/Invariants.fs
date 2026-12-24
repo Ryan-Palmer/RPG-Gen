@@ -82,6 +82,12 @@ let check (before: World) (world: World) : string list =
 
               if not (Sheet.canAct character) then
                   $"{character.Name} concentrates but cannot act"
+
+              for hold in held.Holds do
+                  if
+                      not (world.Characters.TryFind hold.Bearer |> Option.exists _.Conditions.ContainsKey(hold.Effect))
+                  then
+                      $"{character.Name}'s {held.Spell} holds {hold.Effect} on {Id.character hold.Bearer}, who is not"
           // Class features (#27): one of each kind in effect; a Rage only while its bearer can act and wears no Heavy
           // armour (SRD 5.2.1: it ends early on either); a Bardic die is one of the table's dice.
           let active = Active.all character
@@ -195,6 +201,10 @@ let check (before: World) (world: World) : string list =
               if count > 1 then
                   $"{Id.character shared} is in the order of battle {count} times"
 
+      for KeyValue(trader, shop) in world.Shops do
+          if shop.Till < 0 || shop.Stock |> Map.exists (fun _ lots -> lots < 1) then
+              $"{Id.character trader}'s shop has a till of {shop.Till} and a stock of {shop.Stock}"
+
       yield! Links.broken world ]
 
 /// Broken invariants of one page that the worlds alone cannot show, given the world `before` it: fights begin one at a
@@ -229,43 +239,46 @@ let checkPage (before: World) (page: Page) : string list =
         | Closed(actor, _, _) -> Some actor
         | _ -> None
 
-    // The damage type of an attack line, by its name: the attacker's own line (a stat block's), else an SRD weapon, else
-    // Bludgeoning (an Unarmed Strike or an improvised weapon). A Rage halves Bludgeoning, Piercing and Slashing only.
-    let damageTypeOf (world: World) (attacker: CharacterId) (lineName: string) =
-        world.Characters.TryFind attacker
-        |> Option.bind (fun character -> Sheet.attackLine character lineName)
-        |> Option.map _.DamageType
-        |> Option.orElseWith (fun () ->
-            Srd.weapons
-            |> List.tryFind (fun weaponData -> weaponData.Name = lineName)
-            |> Option.map _.DamageType)
-        |> Option.defaultValue Bludgeoning
+    // The rolls are in turn order, and so are the page's wounds: replaying up to each hit's own Damaged event (and the fall
+    // it caused) shows who has fallen by each turn, so someone downed by an earlier turn this round is caught too (#96).
+    // Someone healed on the page is not judged (#341).
+    let healed =
+        page.Events
+        |> List.choose (function
+            | Healed(who, _, _) -> Some who
+            | _ -> None)
 
-    // The rolls are in turn order, so replaying each hit's damage (Harm.damage, with the line's own damage type, since
-    // a Rage resists only some) shows who has fallen by each turn: someone downed by an earlier turn this round is
-    // caught too (#96).
     let turns =
         if page.Round.IsNone then
             []
         else
             page.Rolls
             |> List.fold
-                (fun (world: World, found) roll ->
+                (fun (world: World, ahead: Event list, found) roll ->
                     let found =
                         match turnTaker roll |> Option.bind world.Characters.TryFind with
                         | Some actor when actor.Life <> Alive -> found @ [ actor.Id, actor.Life ]
                         | _ -> found
 
                     match roll with
-                    | Attacked(attacker, target, lineName, _, _, true, _, amount) ->
-                        match world.Characters.TryFind target with
-                        | Some hit ->
-                            Evolve.fold world (Harm.damage hit amount (damageTypeOf world attacker lineName) ""), found
-                        | None -> world, found
-                    | _ -> world, found)
-                (before, [])
-            |> snd
+                    | Attacked(_, target, _, _, _, true, _, _) ->
+                        let wound =
+                            ahead
+                            |> List.tryFindIndex (function
+                                | Damaged(who, _, _, _, _) -> who = target
+                                | _ -> false)
+
+                        match wound with
+                        | Some index ->
+                            let told, rest = ahead |> List.splitAt (index + 1)
+                            let falls = rest |> List.takeWhile _.IsLifeChanged
+                            Evolve.fold world (told @ falls), rest |> List.skip falls.Length, found
+                        | None -> world, ahead, found
+                    | _ -> world, ahead, found)
+                (before, page.Events, [])
+            |> fun (_, _, found) -> found
             |> List.distinctBy fst
+            |> List.filter (fun (actor, _) -> not (List.contains actor healed))
             |> List.map (fun (actor, life) -> $"page {page.Number}: {name actor} takes a turn while {life}")
 
     began @ turns

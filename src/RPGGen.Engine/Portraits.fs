@@ -8,6 +8,7 @@ module RPGGen.Engine.Portraits
 open System
 open System.Security.Cryptography
 open System.Text
+open System.Text.RegularExpressions
 open RPGGen.Core
 
 /// A sentence that ends with a full stop.
@@ -23,11 +24,55 @@ let looks (character: Character) =
     else
         character.Visual.Trim()
 
-/// One look of a character: the text that draws them, and the page it began on.
-type Look = { Page: int; Text: string }
-
 /// Between a character's `Visual` and what a page has since changed, in a look.
 let updateMark = " Now: "
+
+/// A word that says what someone is, not one about something else (#112): not someone's ("the dead man's cloak"), not
+/// part of a compound ("goblin-hide").
+let private wordFor (words: string) =
+    Regex(@"\b(" + words + @")\b(?!['’-])", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
+let private sexWords = wordFor "woman|man|girl|boy|female|male|lady"
+let private personWords = wordFor "woman|man|girl|boy|female|male|lady|person|child"
+
+/// A character's frozen `Visual`, without a look's update.
+let frozen (character: Character) = character.Visual.Split(updateMark) |> Array.head
+
+/// The first match in the character's `Visual` (by `visualWords`), else in their `Concept`. A look's update is not
+/// read: it says what happened to them, and often names others.
+let firstIn (visualWords: Regex) (conceptWords: Regex) (character: Character) =
+    [ visualWords, frozen character; conceptWords, character.Concept ]
+    |> List.tryPick (fun (words, text) ->
+        let found = words.Match text
+        if found.Success then Some(found.Value.ToLowerInvariant()) else None)
+
+/// Is this one person and a child? Nothing stores an age: the first word of their look, else concept, that says who they are
+/// tells (the look writer's own, from its typed choice, or the one who made them). The one place that says so.
+let isChild (character: Character) =
+    character.Pronouns <> Some Pronouns.It
+    && firstIn personWords personWords character
+       |> Option.exists (fun word -> List.contains word [ "girl"; "boy"; "child" ])
+
+/// The noun for a character by their pronouns (#311), only when they are known to be one person: nothing records a band or
+/// a creature, so someone with a class, or whose look, else concept, says a woman, a man, a person or a child. The first such word
+/// says whether they are grown ("a tired woman with a child on her hip").
+let personNoun (character: Character) : string option =
+    match character.Pronouns, firstIn personWords personWords character with
+    | (None | Some Pronouns.It), _ -> None
+    | _, None when character.Class.IsNone -> None
+    | known, _ -> Some(PersonLook.noun known (isChild character))
+
+/// In a log before #311 nobody has pronouns: the first word of their look, else their concept, that says a woman or a man.
+let olderNoun (character: Character) : string option =
+    firstIn sexWords sexWords character
+    |> Option.map (function
+        | "female"
+        | "lady" -> "woman"
+        | "male" -> "man"
+        | word -> word)
+
+/// One look of a character: the text that draws them, and the page it began on.
+type Look = { Page: int; Text: string }
 
 /// How a character is drawn: their `looks`, plus their description once a page has updated it.
 let private lookOf (updated: Set<CharacterId>) (character: Character) =
@@ -41,13 +86,10 @@ type private Folded =
       Updated: Set<CharacterId>
       Looks: Map<CharacterId, Look list> } // newest first while folding
 
-/// A page's events in the two parts a picture sees apart (#243): its own and its asides' (the page's picture is drawn
-/// after them), then the DM's step after it (`Arced`, `Plotted`: after the picture). A look written in the DM's step is
-/// a new look even on the page that made its owner, so the portrait drawn for the page's picture is never taken for it.
-let private parts (page: Page) =
-    let own = page.Events @ (page.Asides |> Option.defaultValue [] |> List.collect _.Events)
-    let all = Evolve.pageEvents page
-    [ own; all |> List.skip own.Length ]
+/// A page's events in the two parts a picture sees apart (#243): its own (the page's picture is drawn after them), then
+/// what came after the picture (the DM's step and the asides). A look written in the DM's step is a new look even on
+/// the page that made its owner, so the portrait drawn for the page's picture is never taken for it.
+let private parts (page: Page) = [ page.Events; Evolve.pageEvents page |> List.skip page.Events.Length ]
 
 /// Every character's looks over the pages, oldest first: one for the page they appear on, and one more for each page
 /// whose events change how they are drawn. A level-up or a non-visual change to the sheet adds none.
@@ -101,6 +143,12 @@ let private hashOf (text: string) =
 /// The portrait of a character's look number `index` (0 is the first), relative to the story folder.
 let path (CharacterId id as character) (index: int) (look: Look) =
     if index = 0 then original character else $"portraits/{id}/{hashOf look.Text}.png"
+
+/// The portrait of the look that reads `text`, of a character with these looks (oldest first). None if they never looked so.
+let pathOf (id: CharacterId) (looks: Look list) (text: string) : string option =
+    looks
+    |> List.tryFindIndex (fun look -> look.Text = text)
+    |> Option.map (fun index -> path id index looks[index])
 
 /// Every look's portrait of every character, oldest first.
 let paths (pages: Page seq) : Map<CharacterId, string list> =

@@ -9,10 +9,10 @@ diagnosis, like Holly's monitor (`I:\Repos\Holly\app\monitor.py`). It is **read-
 | Item | Words on the screen | Source |
 |---|---|---|
 | What the player wrote | the input | `Page.Input` |
-| Actions | each actor's name, intent and kind (the kind as its JSON) | `Page.Actions` |
+| Actions | what each actor does, then what the rules are asked, in plain words (`DmScreen.actionWords`, #363) | `Page.Actions` |
 | Dice | one line per roll, as the Resolver reads them | `Page.Rolls` through `Prompts.rolls` |
 | Refused orders | who, and the reason | `RollResult.Refused` in `Page.Rolls` |
-| Ops | each op asked for (JSON, short) | `Page.Requested` |
+| Ops | each op asked for (JSON, short), folded under a line that counts them (#363) | `Page.Requested` |
 | Rejections | the op and every reason the rules gave | `Page.Rejected` |
 | Repair | "repaired", with the first attempt's ops and rejections | `Page.Repaired`, `FirstOps`, `FirstRejected` |
 | Events | every committed event in plain words, with numbers (HP after, DCs, minutes) | `Page.Events` |

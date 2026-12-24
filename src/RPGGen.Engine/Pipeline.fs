@@ -158,6 +158,7 @@ let private openingFrom
               Rejected = []
               Repaired = false
               Asides = None
+              Counter = None
               ChapterTitle = None
               Chronicle = None
               Plotted = None
@@ -208,7 +209,7 @@ let private openingFrom
         let! narration, call =
             narrate
                 engine
-                (Prompts.openingUser (Slice.playersSlice seen []) + ArcPrompts.openingBrief world + brief)
+                (Prompts.openingUser (Slice.narratorsState seen []) + ArcPrompts.openingBrief world + brief)
                 emit
                 ct
 
@@ -399,6 +400,20 @@ let private playStage
 
     Combat.playRoundAnswered answers header.Difficulty header.Seed number before foes lastRound actions
 
+/// What a round's play did, as a page's mechanics. Public for the Resolver's labelled set.
+let roundMechanics (play: RoundPlay) : Mechanics.Outcome =
+    { World = play.Outcome.World
+      Rolls = play.Outcome.Rolls
+      Events = play.Outcome.Events
+      Attacked =
+        play.Outcome.Rolls
+        |> List.choose (function
+            | Attacked(_, target, _, _, _, _, _, _) -> Some target
+            | _ -> None)
+        |> Set.ofList
+      Rested = false
+      Played = [] }
+
 /// Stage 2, Mechanics: the page's actions in order, or on a round page every combatant's turn in initiative order
 /// (each from its own dice stream).
 let private mechanicsStage
@@ -414,18 +429,7 @@ let private mechanicsStage
     let mechanics: Mechanics.Outcome =
         match play with
         | None -> Mechanics.runAnswered header.Difficulty answers rng before actions
-        | Some play ->
-            { World = play.Outcome.World
-              Rolls = play.Outcome.Rolls
-              Events = play.Outcome.Events
-              Attacked =
-                play.Outcome.Rolls
-                |> List.choose (function
-                    | Attacked(_, target, _, _, _, _, _, _) -> Some target
-                    | _ -> None)
-                |> Set.ofList
-              Rested = false
-              Played = [] }
+        | Some play -> roundMechanics play
 
     let rollText = Slice.rolls mechanics.World mechanics.Rolls
     mechanicsSpan.Tag("rpggen.rolls", rollText)
@@ -434,10 +438,11 @@ let private mechanicsStage
 
 /// The events that close the page, and the rolls they made. The round closes after the Resolver's ops: the fight's
 /// end (with code's fight XP) or the next round. Off a round page, an accepted StartFight begins a fight with
-/// initiative rolled now; round 1 is the next page.
+/// initiative rolled now, and so does a danger that strikes; round 1 is the next page.
 let private closeStage
     (header: StoryHeader)
     (number: int)
+    (pages: Page list)
     (before: World)
     (resolved: World)
     (resolverStep: Resolved)
@@ -453,7 +458,14 @@ let private closeStage
             let accepted =
                 resolution.Ops |> List.filter (fun op -> not (rejected |> List.exists (fun no -> no.Op = op)))
 
-            Combat.ambush header.Seed number resolved accepted
+            // A danger the party was warned of and did not answer attacks now (#286), as the Resolver was told.
+            let struck =
+                if Dangers.strikes pages mechanics.World mechanics.Rolls then
+                    Dangers.attack resolved (mechanics.Events @ resolverStep.Events)
+                else
+                    []
+
+            Combat.ambushWith header.Difficulty header.Seed number resolved (accepted @ struck)
 
     // Off a round page, every party member dying since the page began makes one death save (#26, #110), each
     // from its own stream; nobody else's dice move, and a page with nobody dying rolls nothing.
@@ -474,12 +486,14 @@ let private closeStage
     closing @ Obstacles.forgotten (Evolve.fold resolved closing) events, ambushRolls
 
 /// The Narrator's request for the page. It sees the page as the players will (#239, `PlayersView.seen`): what the
-/// page's beat, summary or shot names is shown, and nothing hidden, unknown or arc-secret beyond it.
+/// page's beat, summary or shot names is shown, and nothing hidden, unknown or arc-secret beyond it. `said`: the words it
+/// reads; `given`: whom the player gave an act.
 let private narrationRequest
     (before: World)
     (after: World)
     (pages: Page list)
     (said: string)
+    (given: CharacterId list)
     (resolution: Resolution)
     (allEvents: Event list)
     (play: RoundPlay option)
@@ -492,7 +506,7 @@ let private narrationRequest
     let facts =
         Slice.playersFacts seen before after (allEvents |> List.filter (fun event -> not event.IsRoundBegan))
 
-    let narratorSlice = Slice.playersSlice seen pages
+    let narratorSlice = Slice.narratorsState seen pages
     let worn = Prompts.wornPhrases (pages |> List.map _.Narration)
 
     let roundNote =
@@ -501,7 +515,7 @@ let private narrationRequest
             let shown = Mechanics.hideFallen before play.Orders [] |> fst
             let told = RoundTurns.ofRound before play.Outcome.World shown play.Outcome
             Prompts.roundNote play.Round (Prompts.roundDice after told) (Prompts.downNote before after play.Fight))
-        |> Option.defaultValue ""
+        |> Option.defaultWith (fun () -> Prompts.unableNote before after given)
 
     Prompts.narrateUser narratorSlice said beat facts worn + roundNote
 
@@ -519,14 +533,16 @@ let private timingsStage
         pageTimings interpretCall extraCalls resolverStep narrateCall totalSeconds
         |> Map.add "cast" castSeconds
 
+    let dropped name = float (Nets.droppedAs name resolverStep.Dropped).Length
+
     match play with
     | None -> timings
     | Some play ->
         timings
         |> Map.add "foefallbacks" (float play.FoeFallbacks)
-        |> Map.add "harmdropped" (float resolverStep.HarmDropped.Length)
-        |> Map.add "xpdropped" (float resolverStep.XpDropped.Length)
-        |> Map.add "pronedropped" (float resolverStep.ProneDropped.Length)
+        |> Map.add Nets.harmDropped (dropped Nets.harmDropped)
+        |> Map.add Nets.xpDropped (dropped Nets.xpDropped)
+        |> Map.add Nets.proneDropped (dropped Nets.proneDropped)
         |> Map.add "turnmissing" (float (fst resolverStep.TurnGaps))
         |> Map.add "turnextra" (float (snd resolverStep.TurnGaps))
         // The act question (#297): its seconds, and whether the words gave nobody an act.
@@ -566,10 +582,16 @@ let private writeTurn
 
         // The person asked answers (#263), before the dice: on the model's reading of the player's words, never a
         // command's or a round's. Someone asked to join the party (#224) is asked by the words or by the command.
+        let cannotAct (action: PlannedAction) =
+            before.Characters.TryFind action.Actor |> Option.exists (Sheet.canAct >> not)
+
         let! joining =
             match Commands.recruit players input with
             | _ when play.IsSome -> Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
             | Some ask -> JoinStep.ofCommand engine before pages ask ct
+            // Nobody answers an ask by somebody who cannot act (#385).
+            | None when not actions.IsEmpty && actions |> List.forall cannotAct ->
+                Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
             | None when Commands.isCommand input -> Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
             | None -> JoinStep.ofWords engine before pages sent actions ct
 
@@ -605,6 +627,7 @@ let private writeTurn
             resolveWith
                 play
                 asked.Answer
+                asked.Told
                 joinAnswer
                 (Encounter.tierFor header.Difficulty)
                 engine
@@ -633,7 +656,7 @@ let private writeTurn
         // The first answer as applied (rest-dropped ops out of both, as on the final answer's Requested/Rejected).
         let first, firstRejected = resolverStep.First.Resolution.Ops, resolverStep.First.Rejected
 
-        let closing, ambushRolls = closeStage header number before resolved resolverStep mechanics play
+        let closing, ambushRolls = closeStage header number pages before resolved resolverStep mechanics play
         let after = Evolve.fold resolved closing
 
         // A party member's death may come after the Resolver wrote (the page's death save, a fall's damage), so code adds
@@ -651,10 +674,17 @@ let private writeTurn
         emit (Stage "narrating")
         let allEvents = mechanics.Events @ resolverStep.Events @ closing
 
+        // On a turn page the words go only when they gave an act to somebody who could not act (#385), as `requestFor`
+        // has it for the Resolver.
+        let told =
+            match play with
+            | Some _ -> said
+            | None -> Commands.turnSaid before mechanics actions said
+
         let! narration, narrateCall =
             narrate
                 engine
-                (narrationRequest before after pages said resolution allEvents play
+                (narrationRequest before after pages told (played |> List.map _.Actor) resolution allEvents play
                  + CompanionPrompts.joinNote after joinAnswer)
                 emit
                 ct
@@ -690,6 +720,7 @@ let private writeTurn
               Rejected = rejected
               Repaired = repaired
               Asides = None
+              Counter = None
               ChapterTitle = None
               Chronicle = None
               Plotted = None

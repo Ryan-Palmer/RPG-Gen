@@ -1,4 +1,4 @@
-/// Planted faults (#114; docs/evals.md "Planted faults"): the text changes and the label page's questions.
+/// Planted faults (#114; docs/evals.md "Planted faults"): the label page's questions.
 module RPGGen.Eval.Tests.FaultsTests
 
 open Expecto
@@ -7,49 +7,15 @@ open RPGGen.Eval.Vision
 open RPGGen.Eval.Faults
 
 let private shown (story: string) (attribute: string) (control: bool) =
-    { Scenario = "s"
-      Story = story
-      Image = "portraits/mira.png"
-      Page = None
-      Character = Some "mira"
-      Name = Some "Mira"
-      Attribute = Some attribute
-      Control = control
-      Kind = Shown
-      Asked = []
-      Answers = [] }
-
-let private portrait (story: string) (planted: string option) =
-    { Story = story
-      Scenario = "s"
-      Character = "mira"
-      Name = "Mira"
-      Planted =
-        planted
-        |> Option.map (fun attribute ->
-            { Attribute = attribute
-              Kind = "colour"
-              Changes = []
-              Twin = "s-mira-clean" })
-      Visual = ""
-      Prompt = ""
-      Seed = 0UL }
+    { Builders.shown attribute with
+        Story = story
+        Control = control }
 
 [<Tests>]
 let tests =
     testList
         "Faults"
-        [ test "a change applies once" {
-              let changed =
-                  applyChanges "green hooded cloak, dagger at her belt" [ { Find = "green"; Replace = "yellow" } ]
-
-              Expect.equal changed (Ok "yellow hooded cloak, dagger at her belt") "replaced"
-          }
-          test "a change found twice or not at all is refused" {
-              Expect.isError (applyChanges "red hair, red cloak" [ { Find = "red"; Replace = "blue" } ]) "twice"
-              Expect.isError (applyChanges "red hair" [ { Find = "green"; Replace = "blue" } ]) "missing"
-          }
-          test "the label page asks the planted question and two others per planted portrait, never a twin" {
+        [ test "the label page asks the planted question and two others per planted portrait, never a twin" {
               let attributes = [ "halfling woman"; "freckles"; "green hooded cloak"; "brown leather jerkin" ]
 
               let questions =
@@ -59,7 +25,8 @@ let tests =
 
               let set =
                   { Set = "dev"
-                    Portraits = [ portrait "s-f01" (Some "green hooded cloak"); portrait "s-mira-clean" None ] }
+                    Portraits =
+                      [ Builders.faulty "s-f01" (Some "green hooded cloak"); Builders.faulty "s-mira-clean" None ] }
 
               let asked = labelQuestions "run" set questions
               Expect.equal asked.Length 3 "one planted and two fillers"
@@ -79,7 +46,7 @@ let tests =
               let answer (p: float) = Some { P = Some p; Count = None }
 
               let row (ryan: string) (judge: float) (twin: float) =
-                  { Portrait = portrait "s-f01" (Some "green hooded cloak")
+                  { Portrait = Builders.faulty "s-f01" (Some "green hooded cloak")
                     Planted =
                       { Attribute = "green hooded cloak"
                         Kind = "colour"

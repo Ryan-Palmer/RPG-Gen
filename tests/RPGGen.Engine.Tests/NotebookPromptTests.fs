@@ -61,7 +61,8 @@ let notebook: DmNotebook =
             { Question = "scene-question?"
               Endings = [ "ending-good"; "ending-bad" ]
               Began = 0 }
-      Pending = [] }
+      Pending = []
+      Danger = None }
 
 let withNotebook (current: DmNotebook) = Evolve.fold world [ NotebookUpdated current ]
 
@@ -76,6 +77,7 @@ let blank number : Page =
       Rejected = []
       Repaired = false
       Asides = None
+      Counter = None
       ChapterTitle = None
       Chronicle = None
       Plotted = None
@@ -101,7 +103,10 @@ let tests =
     testList
         "notebook prompts"
         [ test "an empty notebook adds nothing to the Resolver's request, and nor does a fight" {
-              Expect.equal (NotebookPrompts.notebookNote world (pages 1)) "" "empty notebook: byte-identical request"
+              Expect.equal
+                  (NotebookPrompts.notebookNote world (pages 1) false)
+                  ""
+                  "empty notebook: byte-identical request"
 
               let fighting =
                   { withNotebook notebook with
@@ -113,11 +118,11 @@ let tests =
                                 StartedOnPage = 1
                                 Fled = None } }
 
-              Expect.equal (NotebookPrompts.notebookNote fighting (pages 2)) "" "no note in a fight"
+              Expect.equal (NotebookPrompts.notebookNote fighting (pages 2) false) "" "no note in a fight"
           }
 
           test "the note holds the scene, one clue here and what the people here want; never an unearned truth" {
-              let note = NotebookPrompts.notebookNote (withNotebook notebook) (pages 2)
+              let note = NotebookPrompts.notebookNote (withNotebook notebook) (pages 2) false
               Expect.stringStarts note "\n\nDM NOTES" "a per-request note after the request"
 
               Expect.stringContains
@@ -146,9 +151,9 @@ let tests =
                                     :: notebook.Secrets.Head.Clues.Tail } ] }
 
               // `pages 3` are pages 0 to 2: the note is for page 3, the page after the find.
-              let resting = NotebookPrompts.notebookNote (withNotebook found) (pages 3)
+              let resting = NotebookPrompts.notebookNote (withNotebook found) (pages 3) false
               Expect.isFalse (resting.Contains "CLUES THE PARTY CAN FIND") "no clue on the page after a find"
-              let next = NotebookPrompts.notebookNote (withNotebook found) (pages 4)
+              let next = NotebookPrompts.notebookNote (withNotebook found) (pages 4) false
               Expect.stringContains next "- clue-tam-carries (with Old Tam)" "then the clue with a person present"
               Expect.isFalse (next.Contains "clue-on-the-beach") "the found clue is not offered again"
               Expect.isFalse (next.Contains "clue-in-the-mill") "nor the one out of reach"
@@ -161,18 +166,18 @@ let tests =
                           [ { notebook.Secrets.Head with
                                 EarnedOn = Some 4 } ] }
 
-              let soon = NotebookPrompts.notebookNote (withNotebook earned) (pages 5)
+              let soon = NotebookPrompts.notebookNote (withNotebook earned) (pages 5) false
               Expect.stringContains soon "- hidden-truth-of-the-ferry" "told on the page after it is earned"
               Expect.stringContains soon "AddLore" "and how to record it"
               Expect.isFalse (soon.Contains "clue-on-the-beach") "its clues are done with"
 
               Expect.stringContains
-                  (NotebookPrompts.notebookNote (withNotebook earned) (pages 7))
+                  (NotebookPrompts.notebookNote (withNotebook earned) (pages 7) false)
                   "hidden-truth"
                   "page 7 still"
 
               Expect.isFalse
-                  ((NotebookPrompts.notebookNote (withNotebook earned) (pages 8)).Contains "hidden-truth")
+                  ((NotebookPrompts.notebookNote (withNotebook earned) (pages 8) false).Contains "hidden-truth")
                   "then not"
           }
 
@@ -185,7 +190,7 @@ let tests =
                             Complication(Some "step-three")
                             Complication None ] }
 
-              let note = NotebookPrompts.notebookNote (withNotebook pending) (pages (Notebook.sceneLong + 1))
+              let note = NotebookPrompts.notebookNote (withNotebook pending) (pages (Notebook.sceneLong + 1)) false
               Expect.stringContains note "THE LAST SCENE IS OVER (old-question?)" "the scene is over"
               Expect.stringContains note "MEANWHILE, away from the party: step-two" "what happened off-page"
               Expect.stringContains note "in front of the party, whatever they are doing: step-three" "the complication"

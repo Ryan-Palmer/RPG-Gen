@@ -58,6 +58,14 @@ let group =
           "others"
           "rest" ]
 
+/// This pronoun does something of its own ("and she shoots it", "while he holds the rope"), rather than being talked about
+/// ("whether he is lying", "unless she steps aside").
+let doer (subject: string) =
+    Regex(
+        $@"(?:^|[.;,]|\b(?:and|then|but|while))\s*\b{subject}\b(?!['’])",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
 /// Words that could mean a rest (the rest check).
 let rest =
     wholeWords
@@ -153,15 +161,11 @@ let namingWords (name: string) =
 /// the name has another word: "the old tree" is not Old Tam, "Tam" and "Old Tam" are (#157).
 let namesSomeone (name: string) (id: string) (text: string) =
     let found = words text
-    // The words that can name anyone, then those that identify rather than describe.
-    let nameWords = words name |> Set.filter (fun word -> word.Length >= 3 && not (notNaming.Contains word))
-
-    let distinctive = nameWords |> Set.filter (modifiers.Contains >> not)
 
     // The id as a whole token ("old-tam", not "pip" in "pipe").
     hasWord id (text.ToLowerInvariant())
-    || (if distinctive.IsEmpty then nameWords else distinctive)
-       |> Set.exists (fun word -> found.Contains word || found.Contains(word + "s") || found.Contains(word + "es"))
+    || namingWords (name.ToLowerInvariant())
+       |> List.exists (fun word -> found.Contains word || found.Contains(word + "s") || found.Contains(word + "es"))
 
 /// Whose it is, in a thing's name: "Fenn's Quarterstaff" is named by "quarterstaff", never by "Fenn".
 let private owner = Regex(@"\b\w+['’]s\b", RegexOptions.CultureInvariant)

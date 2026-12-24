@@ -6,6 +6,7 @@ module RPGGen.Eval.Latency
 open System
 open System.IO
 open System.Text.Json
+open RPGGen.Engine
 
 /// A saved page's timings: the story it belongs to, its number, whether it was repaired, and its stage seconds.
 type Timed =
@@ -14,30 +15,19 @@ type Timed =
       Repaired: bool
       Timings: Map<string, float> }
 
-/// The side questions asked on a turn (seconds, 0.0 when not asked); summed into one row.
+/// The side questions asked on a turn (seconds, 0.0 when not asked); summed into one row: those of the counters' table
+/// (`Nets`), but for three the row never held, left out so that new runs compare with old ones.
 let sideQuestions =
-    [ "objects"
-      "ownercheck"
-      "rollcheck"
-      "restcheck"
-      "rulingcheck"
-      "hostilecheck"
-      "questcheck"
-      "slipcheck"
-      "salecheck"
-      "gearcheck"
-      "targets"
-      "askedcheck"
-      "personcheck"
-      "joincheck"
-      "joinclass"
-      "movecheck" ]
+    Nets.secondsKeys
+    |> List.filter (fun name -> not (List.contains name [ "attacker"; "magiccheck"; "companioncheck" ]))
 
 /// Seconds from the turn's start to its first narrated text: everything before the narrate call, then the narrate
 /// call's first token (Pipeline writes "narrate_first" from the start of that call; 0.0 when it was not measured).
+/// "total" runs to after the cast question (#183), which follows the text, so "cast" comes off too (older runs have none).
 let firstText (page: Timed) =
     match page.Timings.TryFind "total", page.Timings.TryFind "narrate", page.Timings.TryFind "narrate_first" with
-    | Some total, Some narrate, Some first when first > 0.0 -> Some(total - narrate + first)
+    | Some total, Some narrate, Some first when first > 0.0 ->
+        Some(total - (page.Timings.TryFind "cast" |> Option.defaultValue 0.0) - narrate + first)
     | _ -> None
 
 /// A reported stage: its name, and its seconds on a page (None where the page has no reading).

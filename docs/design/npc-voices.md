@@ -87,22 +87,37 @@ A line wrongly left to the narrator is only plain. A line in the wrong person's 
 
 - **One clip a person, frozen.** The first time someone is given a line, the sidecar designs a clip of about 8 seconds
   from their look, before the page is read. Later pages clone it, as the narrator's is cloned.
-- **From the look only** (`Visual`), with "A man" or "A woman" in front when the words straight after the quote say which
+- (Since #311 the "A man" or "A woman" comes from the person's own pronouns, and "they" has words of its own; the page is read for it only in an older story; `docs/design/pronouns.md`.)
+- (Since #345 a child is "A boy", "A girl" or "A child ...", by `Portraits.personNoun`, the one place that says who someone is for pictures too. An old
+  person's age is in their look, and so is a dwarf's or a giant's kind; an animal that talks is "it", and its look alone says what it is.)
+- **From the look only** (`Visual`), with who speaks in front (the two points above). In a story from before #311 the words straight after the quote say which
   (`Speakers.sounds`: `he`, `his voice`, `the man`). Nothing later in the sentence counts: in `"Sit," Maren says to Bram,
   and he sits` that is the listener, and a voice is made once. Nor does a new sentence (`"Who goes there?" She drew her blade.`). Otherwise the look alone decides. Never the name (no voice
-  is to sound like a real person), and never the concept (for arc-made people it is their secret role).
-- **One bounded try.** The sidecar designs a clip piece by piece and refuses it (422) if it runs past 20 s, is silent or is
+  is to sound like a real person), and never the concept's words (for arc-made people it is their secret role); it only says
+  child or grown-up when the look does not.
+- **One bounded try**, three for a child (section 12). The sidecar designs a clip piece by piece and refuses it (422) if it runs past 20 s, is silent or is
   too short for its words, because a bad clip would be kept. When the server gives up, the design stops, so the
   narrator's next sentence or a park does not wait for it.
 - **Not yet** while an arc-made person still wears the plain look (#243): the narrator speaks for them until the plot
   step has written their look, or the frozen voice would fit nobody.
-- **Crowds:** people of one name share a voice (`Names.nameKey`: "Gondolier", "Gondolier 2").
+- **Crowds:** people of one name **and the same pronouns** share a voice (`Names.nameKey`: "Gondolier", "Gondolier 2"; the pronouns
+  since #345). What tells two Guards apart on a page is "he says" or "she says", so a he and a she are two people to
+  the speaker question and have a voice each. Two of the same pronouns stay one: nothing on the page tells them apart, the question's odds would split
+  between them, and the narrator would read both. A child and a grown-up of one name and pronouns also share: in 3,012 saved
+  eval stories that happened once, and it was one person made twice. People of one name but different sex were in 9 of them
+  (by their looks; no saved story has two recorded pronouns under one name yet).
+  "It" and "they" count as different too, though a page seldom tells those apart by a word; then the narrator reads both.
+  The speaker question's words did not change (they give each one's look, not their pronouns), and no frozen set holds
+  such a pair, so how often it tells them apart is **not measured**; unsure is the narrator, as always.
 - **Party members** have none (default). The reader is their voice.
 - **A quote of one word** stays with the narrator: VoxCPM2 mumbles a word said alone (`Speech.chunker`).
 
 ## 5. Where clips live
 
-`clips/<name key>.wav` in the story folder: the voice is part of the story. Every clip says the same words
+`clips/<name key>-<he, she, they or it>.wav` in the story folder (the name key alone for someone with no pronouns, so
+everyone in a story from before #311 keeps their file and their voice). Clips of people with pronouns had the name alone for one day (22 to 23 Dec) and are
+not looked for: the 26 saved stories held no clip at all on 23 Dec, and a fallback would have left a new she-Guard in
+an older story with the first Guard's voice. The rest of this section holds for both kinds of name: the voice is part of the story. Every clip says the same words
 (`Clips.words`), which must never change. A fork copies the
 clips of the people its pages have; a tear-out deletes those of people no longer in the story, or who have no look again.
 A sequel keeps a person's clip if they still have the look it was made from. That look is read from the log: if the people of
@@ -186,3 +201,97 @@ characters and clips of at most 20 s.
 
 - The Narrator quoting an NPC's answer when it speaks (§1). Without it the voices are seldom heard.
 - A `/voice` command to make someone's voice again (the issue's open question).
+
+## 11. Do the child's words give a child's voice? Not shown yet (#345, 23 Dec)
+
+Eight made-up people, one voice from the words before #345 and one from the words now, each saying the same line
+(`spikes/voices-345/samples.fsx`; 300 s on the GPU; none refused). Median pitch in Hz, by librosa's pYIN (`spikes/voices-345/pitch.py`); a second method
+(autocorrelation) gives every pair the same direction:
+
+| | Old words | New words | |
+|---|---|---|---|
+| Boy | 239 | 155 | lower |
+| Girl | 239 | 224 | lower |
+| Dwarf boy | 208 | 133 | lower |
+| Child, "they" | 273 | 320 | higher |
+| Guard 2, she (old: the first guard's voice) | 150 | 250 | higher |
+| Old woman, same words twice | 159 | 247 | chance |
+| Old man, same words twice | 146 | 232 | chance |
+| Guard, he, same words twice | 151 | 113 | chance |
+
+The same words twice differ by 38 to 88 Hz, as much as old and new do. So one voice of each says nothing about the words:
+the new ones are neither shown to help nor to harm. A guard who is a she no longer has the man's voice, by design.
+
+**The run that was to settle it:** `samples.fsx <new folder> takes` designs each child's voice 8 times from
+each words (fewer if 8 minutes have gone), then `spikes/voices-345/pitch.py <folder>` measures them. Marks, set before the run, on new minus old: each
+child's mean first, then the mean of the four, with its 95% interval. The whole interval above 0, with at least 3 of
+the 4 children higher, is a gain; the whole interval below 0 is harm; anything else is not shown, and Ryan's ear decides. (By the spread above, 8 takes can show a
+difference of about 26 Hz or more.) If they do harm, the words go back to what they were for children, and the naming by
+pronouns stays.
+
+**Result (23 Dec): not shown.** 6 takes of each words for each child (the 8 minutes were up; 531 s, none refused, beside
+another job on the GPU). Mean of the clips' median pitch, in Hz:
+
+| | Old words | New words | New minus old |
+|---|---|---|---|
+| Boy | 179 | 202 | +23 |
+| Girl | 268 | 273 | +4 |
+| Dwarf boy | 198 | 184 | -14 |
+| Child, "they" | 327 | 302 | -25 |
+| All four | | | **-3, 95% interval -31 to +26** |
+
+Two of four are higher, and the interval holds 0: neither a gain nor harm. The look already says "boy" or "girl", which
+may be why the word in front adds nothing. The new words stay because they are true, not because they were shown to help;
+Ryan's ear has the last word. The girl and the "they" child were never below 200 Hz in 12 takes; the boy was in 7 and the
+dwarf boy in 9, so **the fault that is left is boys who sound grown up**, by chance of the take.
+
+**What could help (not built):** the highest of three takes, for children only. From the same clips (old and new words
+together, every three of the 12), the boy goes from 190 to 231 Hz and the dwarf boy from 191 to 227; below 200 Hz falls from
+7 and 9 of 12 to about 16% and 38%. This is worked out from the clips, not tested. It costs two more designs, about 22 s at this run's 11 s each, once a child.
+
+## 12. The highest of three, for a child (#345, 23 Dec)
+
+Ryan heard a boy's low and high take of the same words and chose: "Yes, use the higher".
+
+- **What:** a child's clip is made three times and the highest is kept, in `clips/` as any other, so it is chosen once. A take that fails or
+  is silent (the sidecar refuses it) is skipped; if all three fail, the narrator speaks and the next page tries again. Grown-ups have one
+  take. A child who already has a clip keeps it.
+- **Who is a child:** `Portraits.isChild`, the one place that says so for pictures and voices. **No age or kind is stored
+  on a character**, so it reads the word in their look. For the arc's people that word is written by code from the look writer's typed
+  choice (`PersonLook.Who.Child`); for the rest it is the model's own word. A stored field would need a new choice in the Resolver's schema
+  (new cassettes and an eval run): not built.
+- **The pitch** (`Engine/Pitch.fs`) is measured by the server: each 40 ms that has a voice, the period it repeats at, then the middle one.
+  - *An octave too low*: twice the period fits as well as the period, so the shortest that fits nearly as well is taken.
+  - *An octave too high*: "nearly" is 93% of the best, which an overtone seldom reaches.
+  - *Then a bound*: a take read over 400 Hz is not believed to be a child, and is kept only if no other has a reading.
+  - *Checked* against pYIN on 84 saved clips, men included: none an octave off, the furthest 0.36 of an octave. Over every three of each child's 12
+    takes it keeps clips as high as pYIN's own pick (boy 231 and 231 Hz, girl 295 and 295, dwarf boy 227 and 227, "they" 368 and 379).
+    Fifteen husky clips and very short lines had no reading; none of them was a child's.
+- **No turn waits for the extra takes.** They run behind the page, before it is read, about 22 s once a child (34 s with text evals on the card), and that page is heard that much later. Whatever a player asks that waits for the page (a turn,
+  a question to the DM, a tear-out, a new story) ends them the moment it arrives (`Voice.hurried`): the take being made stops, no other begins, and the best of what there is is kept. The first take is
+  finished, as any new voice's is. Suggested moves, which the page asks for by itself, do
+  wait for them, and a trade is refused ("still drying") while they are made, as during the rest of the page's last steps. A take that runs out of time ends them too: the sidecar is stuck.
+
+**The confirming run, marks set before it** (`spikes/voices-345/boys.fsx <new folder>`, then `pitch.py <the folder>`): the app's own code gives the
+boy and the dwarf boy 8 new voices each, 48 designs. Measured by pYIN, not by the measure that chose:
+
+| Mark | |
+|---|---|
+| Boys kept below 200 Hz | at most 7 of 16 (44% if fewer were made) |
+| Kept minus the first take that came out of the same three, the mean of the 16 | its 95% interval is above 0 |
+| None kept an octave off: read by code and by pYIN | within half an octave, all |
+
+One take was below 200 Hz 16 times in 24 (old and new words), so one take alone would pass the first about 1 time in 20; by the new words' own 12 takes
+(7 below), about 1 in 7, which is why the second mark compares takes of the same run. the 16% and 42% of the saved clips would pass it about 15 times in 16.
+Cost: at most 10 minutes; the sidecar's 6 GB and no other model.
+
+**Result (23 Dec, build 80a1db2b): all three marks pass**, on 10 voices, not 16: text evals ran beside it, a take took about 17 s instead of 11, and the script
+starts no round after 8 and a half minutes (520 s; at most 27.7 GB on the card with Gemma loaded; none refused).
+
+| Mark | |
+|---|---|
+| Kept below 200 Hz: at most 44%, so 4 of 10 | **1** (196 Hz); the first takes alone: 7 |
+| Kept minus the first take: the interval above 0 | **+59 Hz, +23 to +95** |
+| Within half an octave of pYIN | **all 10**, the furthest about a tenth |
+
+Pitch is not all of a child's voice: whether these sound like boys is for Ryan's ear (`.run/345-boys/kept`).

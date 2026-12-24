@@ -120,7 +120,7 @@ test("a turn sent while the leaf is still turning shows its live page (#60)", as
   await page.locator("#next").click(); // the leaf is in the air for ~900 ms
   const typed = "We send word to the harbourmaster.";
   await write(page, typed);
-  await expect(page.locator("#right-page .page-content.live")).toBeVisible({ timeout: 2500 });
+  await expect(page.locator("#right-page .page-content.live")).toBeVisible();
   await expect(page.locator("#right-page .action")).toHaveText(typed);
   await expect(book(page)).toHaveAttribute("data-page", String(last + 1));
 });
@@ -278,7 +278,7 @@ test.describe("streams that end early (#65)", () => {
     await write(page, typed);
     await expect(page.locator("#status")).toHaveClass(/error/);
     await expect(page.locator("#status")).toContainText("before the page was written");
-    await expect(page.locator("#input")).toBeEnabled({ timeout: 6000 });
+    await expect(page.locator("#input")).toBeEnabled();
     await expect(page.locator("#input")).toHaveValue(typed);
     await expect(page.locator("#input")).toBeFocused();
     await settledOn(page, last);
@@ -333,5 +333,39 @@ test.describe("streams that end early (#65)", () => {
     await page.locator("[data-tale]").click();
     await expect(page.locator("#status")).toContainText("could not begin");
     await expect(page.locator("#status")).toHaveClass(/error/);
+  });
+});
+
+test.describe("a turn this tab lost sight of (#341)", () => {
+  async function begin(page: BrowserPage, request: APIRequestContext) {
+    const begun = await request.post("/api/stories", { data: { Tale: "canned" } });
+    await begun.body();
+    const id = begun.headers()["x-story-id"]!;
+    await page.goto(`/#/${id}`);
+    await settledOn(page, 0);
+    return id;
+  }
+
+  test("a reload while the plate is drawn shows the plate once it is there", async ({ page, request }) => {
+    await begin(page, request);
+    await write(page, "We walk along the shore");
+    await expect(page.locator(".plate-placeholder.engraving")).toBeVisible();
+    await page.reload();
+    await settledOn(page, 1);
+    await expect(page.locator("#left-page .plate-image")).toBeVisible();
+  });
+
+  test("a turn sent while the server is away leaves no page behind", async ({ page, request }) => {
+    await begin(page, request);
+    await page.route("**/api/**", (route) => route.abort());
+    await write(page, "We walk along the shore");
+    await expect(book(page)).toHaveAttribute("data-page", "1");
+    await settledOn(page, 0);
+    await page.unroute("**/api/**");
+    await expect(page.locator("#input")).toHaveValue("We walk along the shore");
+    await page.locator("#input").press("Enter");
+    await expect(page.locator("#input")).toHaveValue("");
+    await settledOn(page, 1);
+    await expect(page.locator("#left-page .plate-image")).toBeVisible();
   });
 });

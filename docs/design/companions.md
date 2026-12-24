@@ -64,7 +64,10 @@ Core refuses anyone unless all of these hold:
   lost or left somewhere is gone. What they were given stays theirs if they hold it. A betrayer takes back the same.
   Code does it (`Companions.leave`), so the page is told which things go with them.
   - **Coin is not followed.** A purse has no marks on its coins, so coin they handed over counts as used.
-  - A thing they give a member on the very page they part still goes with them.
+  - **A thing sold or paid as a reward is the party's** (#324, 23 Dec): one that pays a promise, or one handed to a
+    member who pays coin in the same answer, comes off `Brought` (`BroughtGiven`, `Companions.givenForGood`), with what
+    is inside it. Anything else handed over is a loan and goes back.
+  - A thing they lend or give a member on the very page they part still goes with them.
 - **Refused:** the story's own characters never leave; nobody leaves in a fight, while Down, or if no other member can
   act (a story needs its party).
 - **As a foe** they need attack lines, which a class sheet has not (foes strike by `Attacks`). The event carries the
@@ -86,7 +89,7 @@ The story is over when every member is dead, companions included (`World.partyDe
   inside the party. The way to abuse this is to recruit someone, strip them and send them off. §3 keeps it to a few
   arc people, code decides a joining (§11), and a kit is given once. Taking a willing companion's
   things is allowed, as in BG3.
-- **Promises:** what someone promised the party before they joined stays owed, and is paid as usual (`PayPromise`),
+- **Promises:** what someone promised the party before they joined stays owed, and is paid as usual (`PayPromise`), out of their purse as far as it goes (#324),
   to another member than themselves. A member makes no new promise to the party, so joining earns nothing twice.
 - **Fronts:** a revision may not make a member the owner of a front (`NewFrontOwner`).
 - **The DM screen:** that a companion question was asked at all says who may join, and by omission who owns a front.
@@ -263,7 +266,7 @@ scored above a real joining (0.96 against 0.81), so no wording of the same YES a
 **The redesign, the last attempt** (agreed with the coordinating session before any run): the three questions are told the
 party; the joining question has a third answer, CLAIM (others count them in, but nothing they do shows it), which joins
 nobody; a parting must be for good again, and an enemy is known by the harm done, however calm. It may be tried on the ten
-scratch pages (`companions-scratch.json`, by an agent that has not seen the sets; never a gate) at most twice. The first
+scratch pages (`companions-scratch.json`, deleted 23 Dec, #359; by an agent that has not seen the sets; never a gate) at most twice. The first
 try (`20261222-031335-224-scratch1`) read 8 of 10 right: a polite betrayal was a friend, and a joining shown by deeds only
 was a clear NO, so both are worded by what is done. It also showed the third answer, then the word TOLD, with no odds at
 all: the model splits that word after its first letter, which the odds reader ignores. CLAIM is one token. Then one

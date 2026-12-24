@@ -340,7 +340,7 @@ let tests =
                   let saves = StoryDifficulty.rollsDeathSaves difficulty
                   // At Gentle her stream has no dice: drawing one fails the test.
                   let rolls = if saves then [ 12 ] else []
-                  let outcome = Round.roundWith saves (dice [ miraId, rolls ]) Set.empty current []
+                  let outcome = Round.roundWith difficulty (dice [ miraId, rolls ]) Set.empty current []
 
                   match difficulty, outcome.Rolls with
                   | Some StoryDifficulty.Gentle, [ Skipped(_, "no order"); Skipped(who, "stable") ] ->

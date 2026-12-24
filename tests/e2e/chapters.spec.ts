@@ -23,7 +23,7 @@ interface Chapter {
 interface View {
   Pages: { Number: number }[];
   Chapters: Chapter[];
-  Places: { Name: string }[];
+  Map: { Places: { Name: string }[] };
   Quests: { Title: string }[];
 }
 
@@ -64,7 +64,7 @@ test.describe("chapters", () => {
     canned.Chapters.slice(1).forEach((chapter, index) => expect(chapter.First).toBe(canned.Chapters[index].Last + 1));
     expect(canned.Chapters.at(-1)!.Last).toBe(canned.Pages.at(-1)!.Number);
     // Players only: every title names a place they have seen or a quest of theirs.
-    const known = [...canned.Places.map((place) => place.Name), ...canned.Quests.map((quest) => quest.Title.replace(/^The /, "the "))];
+    const known = [...canned.Map.Places.map((place) => place.Name), ...canned.Quests.map((quest) => quest.Title.replace(/^The /, "the "))];
     for (const chapter of canned.Chapters) expect(known.some((name) => chapter.Title.includes(name))).toBeTruthy();
   });
 
@@ -140,7 +140,6 @@ test.describe("chapters", () => {
   });
 
   test("a new story: chapters are titled as the model would (#113); once the fight with the wolves is won, the next page begins one", async ({ page, request }) => {
-    test.setTimeout(120_000);
     const response = await request.post("/api/stories", { data: { Tale: "canned" } });
     expect(response.ok()).toBeTruthy();
     await response.body();
@@ -150,10 +149,10 @@ test.describe("chapters", () => {
     await expect(right(page).locator(".action.opening + .chapter-head .chapter-name")).toHaveText(modelTitles[0]);
 
     const turn = async (words: string, number: number) => {
-      await expect(page.locator("#input")).toBeEnabled({ timeout: 30_000 });
+      await expect(page.locator("#input")).toBeEnabled();
       await page.locator("#input").fill(words);
       await page.locator("#input").press("Enter");
-      await expect(right(page).locator(".live")).toHaveCount(0, { timeout: 30_000 });
+      await expect(right(page).locator(".live")).toHaveCount(0);
       await expect(page.locator("#book")).toHaveAttribute("data-page", String(number));
     };
 

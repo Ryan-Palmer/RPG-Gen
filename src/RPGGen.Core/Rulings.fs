@@ -256,7 +256,7 @@ let drinkWith (answer: RulingAnswer option) (rng: Rng) (world: World) (actor: Ch
             | Some dice when actor.Hp.Current < actor.Hp.Max -> Harm.heal actor (snd (Rng.roll rng dice))
             | _ -> []
 
-        healing @ [ ItemDestroyed(item.Id, drunkReason) ]
+        healing @ Lookup.spilled world item @ [ ItemDestroyed(item.Id, drunkReason) ]
 
 // ---------- the focused questions' verdicts (#181) ----------
 
@@ -318,11 +318,55 @@ let tendAsked (world: World) (action: PlannedAction) =
 /// A sum of money in the player's words ("for a copper", "two silver", "10 gp"): then the table set the price.
 let private namedSum =
     System.Text.RegularExpressions.Regex(
-        @"\b(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|fifty|hundred)\s+(?:copper|silver|gold|cp|sp|gp|coins?|pieces?|crowns?|pennies|penny)\b|\bfor\s+(?:free|nothing)\b",
+        @"\b(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|fifty|hundred)\s+(?:copper|silver|electrum|gold|platinum|cp|sp|ep|gp|pp|coins?|pieces?|crowns?|pennies|penny)\b|\bfor\s+(?:free|nothing)\b",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
-/// What the ops hand to whom: (member, SRD price of the lot or None if it has none). A created thing given to the
+/// A sum of money and its coin ("ten gold", "10 gp", "a silver piece"; not "a silver ring").
+let private sum =
+    System.Text.RegularExpressions.Regex(
+        @"\b(?:(?<count>"
+        + Text.number
+        + @")\s*(?<coin>copper|silver|electrum|gold|platinum|cp|sp|ep|gp|pp)\b|an?\s+(?<coin>copper|silver|electrum|gold|platinum)\s+(?:piece|coin))",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+    )
+
+/// Every sum the text names, in copper.
+let private sums (text: string) =
+    sum.Matches text
+    |> Seq.choose (fun found ->
+        let coin =
+            match System.Char.ToLowerInvariant found.Groups["coin"].Value[0] with
+            | 'p' -> 1000
+            | 'g' -> 100
+            | 'e' -> 50
+            | 's' -> 10
+            | _ -> 1
+
+        if found.Groups["count"].Success then
+            Text.numberOf found.Groups["count"].Value |> Option.map ((*) coin)
+        else
+            Some coin)
+    |> Set.ofSeq
+
+let private bargaining = set [ Persuasion; Deception; Intimidation; Performance ]
+
+/// A party member won a social roll on the page: the price may be what they talked it down to (#324).
+let private haggled (world: World) (played: (PlannedAction * RollResult list) list) =
+    played
+    |> List.exists (fun (action, rolls) ->
+        List.contains action.Actor world.Party
+        && (match action.Kind with
+            | AbilityOrSkillCheck(_, SkillCheck skill, _)
+            | Contest(SkillCheck skill, _, _) -> bargaining.Contains skill
+            | _ -> false)
+        && rolls
+           |> List.exists (function
+               | Checked(actor, _, _, _, true)
+               | Contested(actor, _, _, _, true) -> actor = action.Actor
+               | _ -> false))
+
+/// What the ops hand to whom: (member, how many, SRD price of the lot or None if it has none). A created thing given to the
 /// member, or one an NPC held passed to them (bought from a seller); a thing picked up elsewhere is not counted.
 let private acquired (world: World) (ops: Op list) =
     let memberOf (Destination text) =
@@ -351,28 +395,86 @@ let private acquired (world: World) (ops: Op list) =
                 let each = key |> Option.bind Srd.priceOfKey |> Option.orElse (Srd.priceOf spec.Name)
                 // Ten Iron Spikes are one bundle at 1 GP (#168).
                 let bundle = max (key |> Option.map Srd.bundleOf |> Option.defaultValue 1) (Srd.bundleOf spec.Name)
+                // "10 Torches", quantity 1: how many there are is in doubt, so the lot has no price (#360).
+                let counted = spec.Quantity <= 1 && System.Char.IsDigit((spec.Name.Trim() + " ")[0])
 
-                buyer, each |> Option.map (Srd.lotPrice bundle spec.Quantity))
+                buyer,
+                spec.Quantity,
+                each |> Option.filter (fun _ -> not counted) |> Option.map (Srd.lotPrice bundle spec.Quantity))
         | TransferItem(id, toward) ->
             match memberOf toward, world.Items.TryFind id with
-            | Some buyer, Some item when heldByNpc item ->
-                let each =
-                    match item.Kind with
-                    | Weapon key
-                    | Armor key -> Srd.priceOfKey key
-                    | _ -> Srd.priceOf item.Name
-
-                Some(buyer, each |> Option.map (Srd.lotPrice (Srd.bundleOf item.Name) item.Quantity))
+            | Some buyer, Some item when heldByNpc item -> Some(buyer, item.Quantity, Promises.price item)
             | _ -> None
         | _ -> None)
+
+/// The ops with each member's charge made the sum beside it, and the gain of the old sum by somebody outside the party
+/// with it (#324): one gain for all the charges together, or one for each.
+let private recharged (world: World) (charges: (CharacterId * int * int) list) (ops: Op list) =
+    let gains =
+        ops
+        |> List.indexed
+        |> List.choose (function
+            | index, ChangeGold(who, cp) when cp > 0 && not (List.contains who world.Party) -> Some(index, cp)
+            | _ -> None)
+
+    let each = charges |> List.map (fun (_, asked, total) -> asked, total)
+    let together = List.sumBy fst each, List.sumBy snd each
+    let paid = if gains |> List.exists (snd >> (=) (fst together)) then [ together ] else each
+
+    let gained =
+        paid
+        |> List.fold
+            (fun (gained: Map<int, int>) (asked, total) ->
+                gains
+                |> List.tryFind (fun (index, cp) -> cp = asked && not (gained.ContainsKey index))
+                |> Option.fold (fun gained (index, _) -> gained.Add(index, total)) gained)
+            Map.empty
+
+    ops
+    |> List.mapi (fun index op ->
+        match op with
+        | ChangeGold(who, _) when gained.ContainsKey index -> ChangeGold(who, gained[index])
+        | ChangeGold(who, cp) ->
+            charges
+            |> List.tryPick (fun (buyer, asked, total) ->
+                if who = buyer && cp = -asked then Some(ChangeGold(who, -total)) else None)
+            |> Option.defaultValue op
+        | _ -> op)
+
+/// `asked` is a price agreed among the `named` sums: one of them for the lot or for each thing or bundle, or several of
+/// them together (one for each thing, or gold and silver).
+let private agreed (named: Set<int>) (count: int) (asked: int) =
+    let within = named |> Set.filter (fun sum -> sum > 0 && sum <= asked)
+
+    let totals =
+        within
+        |> Set.fold
+            (fun totals sum -> totals |> Set.map ((+) sum) |> Set.filter ((>=) asked) |> Set.union totals)
+            (set [ 0 ])
+
+    totals.Contains asked || within |> Set.exists (fun sum -> asked % sum = 0 && asked / sum <= count)
+
+/// The words of the last two pages, where a price may have been agreed (#324).
+let lastTold (pages: Page list) =
+    pages
+    |> List.skip (max 0 (pages.Length - 2))
+    |> List.collect (fun page -> [ page.Input; page.Beat; page.Narration ])
 
 /// SRD gear costs its SRD price (#133): when the Resolver charges a party member (one `ChangeGold` with a negative
 /// amount, and no other gold change for them) for things the same ops hand to that member, every one of them has an SRD price, and the player's words
 /// name no sum, the charge becomes the SRD total. The member must afford it; otherwise, or when anything is unpriced,
-/// the charge is left as the Resolver wrote it (a bargain, a gift, a thing the tables do not list). Code never adds a
-/// charge. Returns the ops and the charges it changed (as the Resolver wrote them).
-let fixPrices (world: World) (input: string) (ops: Op list) =
-    if namedSum.IsMatch input then
+/// the charge is left as the Resolver wrote it (a bargain, a gift, a thing the tables do not list). So is an agreed price
+/// (#324): what `told` (`lastTold`) or the player's words name (`agreed`), or any charge on a page where the
+/// party won a social roll (`played`). Code never adds a charge. Returns the ops and the charges it changed (as the
+/// Resolver wrote them).
+let fixPrices
+    (world: World)
+    (told: string list)
+    (played: (PlannedAction * RollResult list) list)
+    (input: string)
+    (ops: Op list)
+    =
+    if namedSum.IsMatch input || haggled world played then
         ops, []
     else
         let lots = acquired world ops
@@ -391,33 +493,38 @@ let fixPrices (world: World) (input: string) (ops: Op list) =
             |> List.forall (fun cp -> cp < 0)
             && (changes |> List.filter (fun (payer, _) -> payer = who) |> List.length) = 1
 
-        let srdTotal (buyer: CharacterId) =
-            let theirs = lots |> List.filter (fun (who, _) -> who = buyer) |> List.map snd
+        let named = input :: told |> List.map sums |> Set.unionMany
 
-            if theirs.IsEmpty || theirs |> List.exists Option.isNone then
+        /// The SRD total of what the buyer gets, unless they are charged a price agreed for it.
+        let srdTotal (buyer: CharacterId) (asked: int) =
+            let theirs = lots |> List.filter (fun (who, _, _) -> who = buyer)
+            let count = theirs |> List.sumBy (fun (_, quantity, _) -> max 1 quantity)
+
+            if theirs.IsEmpty || agreed named count asked then
                 None
             else
-                Some(theirs |> List.sumBy (Option.defaultValue 0))
+                theirs |> List.traverseOptionM (fun (_, _, price) -> price) |> Option.map List.sum
 
-        let fixedOp op =
-            match op with
-            | ChangeGold(who, cp) when cp < 0 && charged who ->
-                match srdTotal who, world.Characters.TryFind who with
-                | Some total, Some buyer when total > 0 && total <= buyer.Gold && -cp <> total ->
-                    Some(ChangeGold(who, -total))
-                | _ -> None
-            | _ -> None
+        let charges =
+            changes
+            |> List.choose (fun (who, cp) ->
+                if cp < 0 && charged who then
+                    match srdTotal who -cp, world.Characters.TryFind who with
+                    | Some total, Some buyer when total > 0 && total <= buyer.Gold && -cp <> total ->
+                        Some(who, -cp, total)
+                    | _ -> None
+                else
+                    None)
 
-        let changed = ops |> List.choose (fun op -> fixedOp op |> Option.map (fun _ -> op))
-        ops |> List.map (fun op -> fixedOp op |> Option.defaultValue op), changed
+        recharged world charges ops, charges |> List.map (fun (who, asked, _) -> ChangeGold(who, -asked))
 
 // ---------- foes overcome without a fight ----------
 
 /// Foes overcome without a fight between `before` and `after` (#133): NPCs who were Hostile, up and with the party
 /// before, and after are Down or Dead, or no longer Hostile after a party member's success on the page (a check or
 /// contest won, a hit), so a failed plea that the Resolver still rewards pays nothing. None while a fight is on
-/// before or after: a fight pays its own XP (Combat.close, `Xp.awardFightXp`). Known limit: a foe calmed, angered
-/// again and calmed again pays twice; there is no once-per-foe mark.
+/// before or after: a fight pays its own XP (Combat.close, `Xp.awardFightXp`). A foe
+/// calmed, angered again and calmed again is overcome twice and paid for once (`World.PaidFoes`, #360).
 let overcome (before: World) (after: World) (rolls: RollResult list) =
     if before.Combat.IsSome || after.Combat.IsSome then
         []
@@ -457,7 +564,7 @@ let private dropped reason op = { Op = op; Errors = [ reason ] }
 
 /// The Resolver's ops for results code already applied on this page (#133), from the mechanics' events and the world
 /// after them: an AddCondition the mechanics already added (a won shove's Prone, a grapple, the Prone of going down), a
-/// Heal for someone who drank a potion, a DestroyItem of a potion drunk. Returns the ops to apply and the dropped ones,
+/// Heal for someone who drank a potion or a Heal naming the spell that healed them (#333), a DestroyItem of a potion drunk. Returns the ops to apply and the dropped ones,
 /// each with the reason.
 let dropApplied (world: World) (mechanics: Event list) (ops: Op list) =
     let added =
@@ -482,15 +589,41 @@ let dropApplied (world: World) (mechanics: Event list) (ops: Op list) =
             | _ -> None)
         |> Set.ofSeq
 
+    // Everyone healed after a spell slot was spent (#333): the spell that spent it rolled its own dice.
+    let spellHealed =
+        mechanics
+        |> List.skipWhile (function
+            | ResourceSet(_, pool, _) -> not (Spellcasting.isSlotPool pool)
+            | _ -> true)
+        |> List.choose (function
+            | Healed(who, _, _) -> Some who
+            | _ -> None)
+        |> Set.ofList
+
     let reason op =
         match op with
         | AddCondition(who, condition, _) when added.Contains(who, condition) -> Some "the dice already did this"
         | Heal(who, _, _) when drinkers.Contains who -> Some "the potion already healed them"
+        | Heal(who, why, _) when spellHealed.Contains who && Spellcasting.namesHealing why ->
+            Some "the spell already healed them"
         | DestroyItem(item, _) when drunk.Contains item -> Some "the potion is already used up"
         | _ -> None
 
     let drop, keep = ops |> List.partition (reason >> Option.isSome)
     keep, drop |> List.map (fun op -> dropped (reason op |> Option.defaultValue "") op)
+
+/// The Resolver's conditions on heroes (#281, #293, docs/design/condition-sources.md): a hero's condition comes only from
+/// what code plays (a fall that hurts, 0 hp, a spell, a won shove or grapple). Asked for the state a failure leaves, the
+/// model names one whether or not anything on the page causes it. Anyone else keeps theirs: a foe tied up or knocked
+/// out is the players' doing. Returns the ops to apply and the dropped ones, each with the reason.
+let dropHeroConditions (world: World) (ops: Op list) =
+    let drop, keep =
+        ops
+        |> List.partition (function
+            | AddCondition(who, _, _) -> List.contains who world.Party
+            | _ -> false)
+
+    keep, drop |> List.map (dropped "a hero's conditions come from what code plays")
 
 /// The Resolver's AwardXp on a page where code pays XP by rule (#133): a foe overcome without a fight (by the dice
 /// already, or by a SetAttitude in these ops after a party success). The award would pay twice, so it is dropped. A
@@ -518,10 +651,13 @@ type Paid =
         World: World
         Events: Event list
         Rejected: Rejection list
+        /// The refused ops the answer is right without (`Decide.Applied.Idle`, #325, #413), each with its position in the
+        /// page's ops (in the smaller answer when `Lowered`, whose ops leave them out). Never an AwardXp.
+        Idle: (int * Op) list
         XpDropped: Rejection list
         OvercomeXp: Event list
-        /// Each accepted op with the world it was decided against, in the order applied (#251, `Decide.Applied`).
-        Accepted: (Op * World) list
+        /// The ops as applied, when a finished quest's reward was brought down (#312, `Decide.Applied`).
+        Lowered: PageLimit.Lowered option
     }
 
 /// Apply the page's ops and pay the XP for foes overcome without a fight (#133). The AwardXp ops wait until the other
@@ -530,8 +666,10 @@ type Paid =
 /// otherwise they are applied after the rest, so a CompleteQuest the rules refuse leaves the award to pay.
 /// `before`: the world before the page's mechanics; `world`: the world to apply the ops to.
 let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls: RollResult list) (ops: Op list) =
-    let awards, others = ops |> List.partition _.IsAwardXp
-    let applied = Decide.applyInOrder context world others
+    let awards, others = ops |> List.indexed |> List.partition (fun (_, op) -> op.IsAwardXp)
+    let awards = awards |> List.map snd
+    let applied = Decide.applyInOrder context world (others |> List.map snd)
+    let idle = applied.Idle |> List.map (fun (index, refused) -> fst others[index], refused.Op)
     let after, events, rejected = applied.World, applied.Events, applied.Rejected
 
     let questCompleted =
@@ -541,26 +679,29 @@ let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls:
             | _ -> false)
 
     match overcomeXp before after rolls with
-    | [] when questCompleted ->
+    | [] when questCompleted || not (overcome before after rolls).IsEmpty ->
         { World = after
           Events = events
           Rejected = rejected
+          Idle = idle
           XpDropped = awards |> List.map (dropped "code pays this page's XP by rule")
           OvercomeXp = []
-          Accepted = applied.Accepted }
+          Lowered = applied.Lowered }
     | [] ->
         let paid = Decide.applyInOrder context after awards
 
         { World = paid.World
           Events = events @ paid.Events
           Rejected = rejected @ paid.Rejected
+          Idle = idle
           XpDropped = []
           OvercomeXp = []
-          Accepted = applied.Accepted @ paid.Accepted }
+          Lowered = applied.Lowered }
     | xp ->
         { World = Evolve.fold after xp
           Events = events
           Rejected = rejected
+          Idle = idle
           XpDropped = awards |> List.map (dropped "code pays this page's XP by rule")
           OvercomeXp = xp
-          Accepted = applied.Accepted }
+          Lowered = applied.Lowered }

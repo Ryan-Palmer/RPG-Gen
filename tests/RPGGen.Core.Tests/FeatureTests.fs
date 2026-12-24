@@ -12,6 +12,7 @@ open RPGGen.Core.Tests.Fixture
 
 let private pc name classKey abilities skills gear : Setup.PcSpec =
     { Name = name
+      Pronouns = None
       Concept = classKey
       Visual = classKey
       Description = classKey
@@ -565,8 +566,8 @@ let usesTests =
 
               Expect.equal
                   (quarterstaff.ToHit, quarterstaff.Damage)
-                  (5, { Count = 1; Sides = 6; Bonus = 3 })
-                  "Dex with a Monk weapon"
+                  (5, { Count = 1; Sides = 8; Bonus = 3 })
+                  "Dex with a Monk weapon, and both hands on it: 1d8 beats the Martial Arts d6"
 
               let mira' = who "mira" party
 
@@ -672,20 +673,10 @@ let usesTests =
               ()
           }
 
-          test "Wild Shape gives Temporary Hit Points equal to the Druid level; they do not stack" {
-              let outcome, after = useOk [] level2 "dorn" UseFeature.FeatureUse.WildShape
-              Expect.equal (who "dorn" after).Hp.Temp 2 "level 2"
-              Expect.equal (uses "dorn" Features.Pools.wildShape after) 1 "a use spent"
-              Expect.isTrue (outcome.Events |> List.exists _.IsTemporaryHpGained) "recorded"
-              let _, again = useOk [] after "dorn" UseFeature.FeatureUse.WildShape
-              Expect.equal (who "dorn" again).Hp.Temp 2 "still 2"
-          }
-
           test "Innate Sorcery: +1 spell save DC and Advantage on spell attacks, for a minute" {
               let before = Sheet.spellSaveDc (who "sora" party)
-              let _, after = useOk [] party "sora" UseFeature.FeatureUse.InnateSorcery
+              let after = set [ FeatureStarted(id "sora", ClassFeatures.lasting party InnateSorcery 1) ] party
               Expect.equal (Sheet.spellSaveDc (who "sora" after)) (before |> Option.map ((+) 1)) "+1"
-              refused after "sora" UseFeature.FeatureUse.InnateSorcery "already"
               let known = (who "sora" after).Spells |> Option.defaultValue Set.empty
               let cantrip = [ "fire-bolt"; "ray-of-frost"; "chill-touch" ] |> List.find known.Contains
 
@@ -708,48 +699,7 @@ let usesTests =
               Expect.isFalse (Active.has InnateSorcery (who "sora" later)) "a minute on, it is over"
           }
 
-          test "Magical Cunning regains half the pact slots, rounded up, once" {
-              let spent = set [ ResourceSet(id "vale", Spellcasting.pactPool, 0) ] level2
-              let _, after = useOk [] spent "vale" UseFeature.FeatureUse.MagicalCunning
-              Expect.equal (uses "vale" Spellcasting.pactPool after) 1 "half of 2"
-              refused after "vale" UseFeature.FeatureUse.MagicalCunning "has only 0"
-              refused level2 "vale" UseFeature.FeatureUse.MagicalCunning "no expended pact slot"
-          }
-
-          test "Favored Enemy and Paladin's Smite cast their spell without a slot" {
-              let outcome, after = useOk [] party "rhea" (UseFeature.FeatureUse.FavoredEnemy(id "wolf"))
-
-              Expect.equal
-                  (uses "rhea" (Spellcasting.slotPool 1) after)
-                  (uses "rhea" (Spellcasting.slotPool 1) party)
-                  "no slot spent"
-
-              Expect.equal (uses "rhea" Features.Pools.favoredEnemy after) 1 "a free cast spent"
-
-              Expect.isTrue
-                  (outcome.Events
-                   |> List.exists (function
-                       | ConcentrationStarted(_, held) -> held.Spell = "hunters-mark"
-                       | _ -> false))
-                  "Hunter's Mark held"
-
-              refused party "pell" UseFeature.FeatureUse.PaladinsSmite "has no"
-              let _, smote = useOk [] level2 "pell" UseFeature.FeatureUse.PaladinsSmite
-              Expect.equal (uses "pell" Features.Pools.paladinsSmite smote) 0 "the free Divine Smite spent"
-
-              Expect.equal
-                  (uses "pell" (Spellcasting.slotPool 1) smote)
-                  (uses "pell" (Spellcasting.slotPool 1) level2)
-                  "no slot spent"
-          }
-
-          test "Action Surge and the Focus options spend their use; the round runner plays the rest" {
-              let outcome, after = useOk [] level2 "bram" UseFeature.FeatureUse.ActionSurge
-              Expect.equal outcome.Rolls [ Unrolled(id "bram") ] "nothing rolled"
-              Expect.equal (uses "bram" Features.Pools.actionSurge after) 0 "spent"
-              refused after "bram" UseFeature.FeatureUse.ActionSurge "has only 0"
-              refused party "bram" UseFeature.FeatureUse.ActionSurge "has no"
-
+          test "The Focus options spend their use; the round runner plays the rest" {
               let afterFocus =
                   [ UseFeature.FeatureUse.FlurryOfBlows; UseFeature.FeatureUse.PatientDefense ]
                   |> List.fold (fun world use' -> snd (useOk [] world "kai" use')) level2
@@ -808,12 +758,12 @@ let hooks =
 
               Expect.isTrue (ClassFeatures.sneakAttackApplies alone mira wolf swordData Advantage) "Advantage does"
 
-              // Poisoned (Disadvantage) against a Stunned wolf (Advantage): the d20 shows Normal, but the SRD wants no
-              // Disadvantage at all, so neither the ally nor the cancelled Advantage will do.
+              // Poisoned (Disadvantage) against a Stunned wolf (Advantage): the roll "has neither" (SRD 5.2.1), so the
+              // ally beside the wolf is enough (#360).
               let cancelled =
                   world |> set [ ConditionAdded(mira.Id, Poisoned, None); ConditionAdded(wolf.Id, Stunned, None) ]
 
-              Expect.isFalse
+              Expect.isTrue
                   (ClassFeatures.sneakAttackApplies
                       cancelled
                       (who "mira" cancelled)
@@ -973,7 +923,6 @@ let private genStep: Gen<Step> =
             return!
                 Gen.elements
                     [ UseFeature.FeatureUse.SecondWind
-                      UseFeature.FeatureUse.ActionSurge
                       UseFeature.FeatureUse.Rage
                       UseFeature.FeatureUse.BardicInspiration target
                       UseFeature.FeatureUse.LayOnHands(target, amount)
@@ -981,12 +930,7 @@ let private genStep: Gen<Step> =
                       UseFeature.FeatureUse.DivineSpark(target, amount % 2 = 0)
                       UseFeature.FeatureUse.TurnUndead
                       UseFeature.FeatureUse.DivineSense
-                      UseFeature.FeatureUse.WildShape
-                      UseFeature.FeatureUse.FlurryOfBlows
-                      UseFeature.FeatureUse.InnateSorcery
-                      UseFeature.FeatureUse.MagicalCunning
-                      UseFeature.FeatureUse.FavoredEnemy target
-                      UseFeature.FeatureUse.PaladinsSmite ]
+                      UseFeature.FeatureUse.FlurryOfBlows ]
         }
 
     // Mostly a feature of the user's own class, to exercise the effects; sometimes anything.
@@ -1000,15 +944,9 @@ let private genStep: Gen<Step> =
                     [ "una", UseFeature.FeatureUse.Rage
                       "lyra", UseFeature.FeatureUse.BardicInspiration target
                       "cora", UseFeature.FeatureUse.DivineSpark(target, amount % 2 = 0)
-                      "dorn", UseFeature.FeatureUse.WildShape
                       "bram", UseFeature.FeatureUse.SecondWind
-                      "bram", UseFeature.FeatureUse.ActionSurge
                       "kai", UseFeature.FeatureUse.FlurryOfBlows
-                      "pell", UseFeature.FeatureUse.LayOnHands(target, amount)
-                      "pell", UseFeature.FeatureUse.PaladinsSmite
-                      "rhea", UseFeature.FeatureUse.FavoredEnemy target
-                      "sora", UseFeature.FeatureUse.InnateSorcery
-                      "vale", UseFeature.FeatureUse.MagicalCunning ]
+                      "pell", UseFeature.FeatureUse.LayOnHands(target, amount) ]
 
             return Use { User = CharacterId user; Use = use' }
         }

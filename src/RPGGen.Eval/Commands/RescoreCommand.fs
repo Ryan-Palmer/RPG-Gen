@@ -4,17 +4,15 @@ module RPGGen.Eval.RescoreCommand
 open System
 open System.IO
 open System.Text.Json
-open FsToolkit.ErrorHandling
 open RPGGen.Engine
 open RPGGen.Eval.Scorecard
 
 /// A run's pages, one per line of its pages.jsonl.
-let savedPages (folder: string) =
-    File.ReadAllLines(Path.Combine(folder, "pages.jsonl"))
-    |> Array.toList
-    |> List.mapi (fun index line ->
-        Json.deserialize<SavedPage> line |> Result.mapError (sprintf "line %d: %s" (index + 1)))
-    |> List.sequenceResultM
+let savedPages (folder: string) = Jsonl.read<SavedPage>(Path.Combine(folder, "pages.jsonl"))
+
+/// A set run's outcomes, one per line of its outcomes.jsonl.
+let private savedOutcomes<'Outcome> (folder: string) =
+    Jsonl.read<'Outcome>(Path.Combine(folder, "outcomes.jsonl")) |> Result.defaultWith failwith
 
 /// ((scenario, seed), (turn failures, transport retries)) in the original scorecard's order.
 let private originalCounts (folder: string) =
@@ -56,215 +54,10 @@ let private storyRuns (saved: SavedPage list) (counted: ((string * int) * (int *
            Metrics = Metrics.ofStory story failures retries }
         : StoryRun))
 
-let private printXp (metrics: Metrics.StoryMetrics list) =
-    let xp = Scorecard.xp metrics
-
-    printfn
-        "  XP %d (round pages %d), %.0f per member per story, stories with XP %d, level-ups %d"
-        xp.Gained
-        xp.FromRounds
-        xp.PerMemberPerStory
-        xp.StoriesWithXp
-        xp.LevelUps
-
-let private printNotebook (metrics: Metrics.StoryMetrics list) =
-    let notebook = Scorecard.notebook metrics
-
-    printfn
-        "  notebook: plot steps %d (missing %d), scenes answered %d, clock steps %d (filled %d, stopped %d), complications %d, clues found %d, secrets earned %d/%d, secret leaks %d/%d pages, note echoes %d"
-        notebook.PlotSteps
-        notebook.MissingPlotSteps
-        notebook.ScenesAnswered
-        notebook.ClockSteps
-        notebook.ClocksFilled
-        notebook.ClocksStopped
-        notebook.Complications
-        notebook.CluesFound
-        notebook.SecretsEarned
-        notebook.Secrets
-        notebook.SecretLeaks.Hits
-        notebook.SecretLeaks.Of
-        notebook.NoteEchoes.Hits
-
-let private printThreads (metrics: Metrics.StoryMetrics list) =
-    let threads = Scorecard.threads metrics
-
-    printfn
-        "  threads: opened %d, closed %d, callbacks %d (of %d turn pages), longest unlinked run %d (outside safe places %d)"
-        threads.ThreadsOpened
-        threads.ThreadsClosed
-        threads.Callbacks
-        (metrics |> List.sumBy _.Pages)
-        threads.LongestUnlinkedRun
-        threads.LongestUnlinkedOutsideSafe
-
-let private printArc (metrics: Metrics.StoryMetrics list) =
-    let arc = Scorecard.arc metrics
-
-    printfn
-        "  arc: %d arcs, acts ended %d (at turn pages %A), beats reached %d, opened %d, lost %d, cast due %d, bound %d, near misses %d, pushes %d, revisions %A (mean edits %.1f), throughline mid-act %d, places judged %d (safe %d), safe pages %d, closed %d, leak pages %A"
-        arc.Arcs
-        arc.ActsEnded
-        arc.ActEnds
-        arc.BeatsReached
-        arc.BeatsOpened
-        arc.BeatsLost
-        arc.CastDue
-        arc.CastBound
-        arc.NearMisses.Length
-        arc.Pushes
-        arc.Revisions
-        arc.MeanEdits
-        arc.ThroughlineMidAct
-        arc.PlacesJudged
-        arc.PlacesSafe
-        arc.SafePages
-        arc.Closed
-        arc.ArcLeakPages
-
-    arc.NearMisses |> List.iter (printfn "    near miss %s")
-
-let private printSticky (metrics: Metrics.StoryMetrics list) =
-    let sticky = Scorecard.sticky metrics
-
-    printfn
-        "  sticky DCs: target questions %d, %d checks tied (things %d, ways %d, the place %d, people and creatures %d), DCs set %d, kept %d (changed %d), forgotten %d, retries %d"
-        sticky.TargetQuestions
-        sticky.AgainstChecks
-        sticky.TiedThings
-        sticky.TiedWays
-        sticky.TiedPlaces
-        sticky.TiedPeople
-        sticky.DcsSet
-        sticky.DcsKept
-        sticky.DcsChanged
-        sticky.DcsForgotten
-        sticky.Retries
-
-let private printSoak (turnFailures: int) (violations: int) (metrics: Metrics.StoryMetrics list) =
-    let soak = Scorecard.soak metrics
-
-    printfn
-        "  soak: turn failures %d, invariant violations %d, stories under %d pages %d; by window of %d turn pages (stories, breaks per page, re-creations, echo, unknown names, first rejections, length ok):"
-        turnFailures
-        violations
-        soak.SoakPages
-        soak.ShortStories
-        Metrics.soakWindow
-
-    for window in soak.Windows do
-        printfn
-            "    pages %3d-%3d  %d  %.2f  %.1f%%  %.1f%%  %.1f%%  %.1f%%  %.1f%%"
-            window.FirstPage
-            (window.FirstPage + Metrics.soakWindow - 1)
-            window.Stories
-            window.ViolationsPerPage
-            (100.0 * window.Recreations.Rate)
-            (100.0 * window.EchoMean)
-            (100.0 * window.UnknownNames.Rate)
-            (100.0 * window.OpRejectionFirst.Rate)
-            (100.0 * window.LengthOk.Rate)
-
-    match soak.Drift with
-    | Some drift ->
-        printfn
-            "    drift (window %d - window %d, points): breaks per page %+.2f, re-creations %+.1f, echo %+.1f, unknown names %+.1f, first rejections %+.1f, length ok %+.1f"
-            drift.To
-            drift.From
-            drift.ViolationsPerPage
-            (100.0 * drift.Recreations)
-            (100.0 * drift.EchoMean)
-            (100.0 * drift.UnknownNames)
-            (100.0 * drift.OpRejectionFirst)
-            (100.0 * drift.LengthOk)
-    | None -> printfn "    drift: fewer than two full windows"
-
-/// A count for the nets line: "-" where the run never recorded it.
-let private countText (count: int option) = count |> Option.map string |> Option.defaultValue "-"
-
-/// The nets (#259; docs/evals.md "Nets"): one line per net, asked (and asked pages) / fired / changed, then the shadows.
-let private printNets (nets: NetMetrics.StoryNets) =
-    printfn "  nets (asked, asked pages, fired, changed; - not recorded):"
-
-    for net in nets.Nets do
-        printfn
-            "    %-24s %5s %5s %5s %5s"
-            net.Net
-            (countText net.Asked)
-            (countText net.AskedPages)
-            (countText net.Fired)
-            (countText net.Changed)
-
-    for shadow in nets.Shadows do
-        // The legality shadow judges each op in the world before the answer's ops (`Resolve.legalShadow`).
-        let approximate = if shadow.Later = "legality" then " (approximate)" else ""
-        printfn "    shadow: %s before %s %s%s" shadow.Earlier shadow.Later (countText shadow.Count) approximate
-
-/// The headline, the rejections and the failed rolls, then each section's line.
-let private printSummary (runId: string) (output: string) (runs: StoryRun list) =
-    let overall = Scorecard.overall runs
-    let metrics = runs |> List.map _.Metrics
-    let recreations = overall.Recreations
-
-    printfn
-        "%s: %d stories, %d pages; Recreations %d/%d pages (%.1f%%), stories with one %d; calm pages %d, hostile created on them %d, of them people %d; repetition across %.1f%% within %.1f%%; stalls %d (%d pages, %d stories), stuck pages %d, longest stuck run %d (every turn page); pages in safe places %d, outside them stuck %d, stalls %d, longest run %d; written %s"
-        runId
-        overall.Stories
-        overall.Pages
-        recreations.Hits
-        recreations.Of
-        (100.0 * recreations.Rate)
-        overall.RecreationStories
-        overall.CalmPages
-        overall.CalmHostileCreated
-        overall.CalmHostilePeople
-        (100.0 * overall.RepetitionAcross.Rate)
-        (100.0 * overall.RepetitionWithin.Rate)
-        overall.Stalls
-        overall.StalledPages.Hits
-        overall.StallStories
-        overall.StuckPages.Hits
-        overall.LongestStuckRun
-        overall.SafePageShare.Hits
-        overall.StuckOutsideSafe.Hits
-        overall.StallsOutsideSafe
-        overall.LongestStuckRunOutsideSafe
-        output
-
-    for ending in overall.Ended do
-        printfn "  ended: %s s%d after page %d (%A)" ending.Scenario ending.Seed ending.Page ending.Cause
-
-    printXp metrics
-
-    let first = overall.OpRejectionFirst
-    let repairs = overall.RepairRate
-
-    printfn
-        "  first-attempt rejections %d/%d (%.1f%%), repair pages %d/%d (%.1f%%); by kind:"
-        first.Hits
-        first.Of
-        (100.0 * first.Rate)
-        repairs.Hits
-        repairs.Of
-        (100.0 * repairs.Rate)
-
-    for kind in overall.FirstRejectedByKind do
-        printfn "    %3d  %s" kind.Count kind.Kind
-
-    let failedStuck = overall.FailedStuck
-
-    printfn
-        "  failed-roll pages that change nothing %d/%d (%.1f%%)"
-        failedStuck.Hits
-        failedStuck.Of
-        (100.0 * failedStuck.Rate)
-
-    printNotebook metrics
-    printSticky metrics
-    printNets overall.Nets
-    printThreads metrics
-    printArc metrics
-    printSoak overall.TurnFailures overall.InvariantViolations.Length metrics
+/// Each mark of `overall` on a line of its own.
+let private printMarks (overall: 'Overall) =
+    for mark in JsonSerializer.SerializeToElement(overall, Runner.reportOptions).EnumerateObject() do
+        printfn "  %-26s %s" mark.Name (JsonSerializer.Serialize mark.Value)
 
 /// `rescore <run> [--out <file>]`: the story metrics recomputed from a saved run's pages with the current code
 /// (no model calls), written to `output` (by default `rescore.json` beside the original scorecard, which is left
@@ -286,11 +79,13 @@ let story (folder: string) (output: string) =
         let runs = storyRuns saved counted
         let runId = Path.GetFileName(Path.TrimEndingDirectorySeparator folder)
 
+        let overall = Scorecard.overall runs
+
         let rescored =
             {| RunId = runId
                Rescored = RunsRoot.stamp ()
                GitCommit = BuildStamp.current.Commit
-               Overall = Scorecard.overall runs
+               Overall = overall
                ByScenario =
                 runs
                 |> List.groupBy _.Scenario
@@ -299,19 +94,13 @@ let story (folder: string) (output: string) =
                        Metrics = Scorecard.overall stories |}) |}
 
         File.WriteAllText(output, JsonSerializer.Serialize(rescored, Runner.reportOptions))
-        printSummary runId output runs
+        printfn "%s: written to %s" runId output
+        printMarks overall
         0
 
 /// A saved fight orders run (outcomes.jsonl) rescored with this build's scorer (no model).
 let fightOrders (folder: string) (out: string option) =
-    let before =
-        File.ReadLines(Path.Combine(folder, "outcomes.jsonl"))
-        |> Seq.filter (String.IsNullOrWhiteSpace >> not)
-        |> Seq.map (fun line ->
-            match Json.deserialize<FightOrders.Outcome> line with
-            | Ok outcome -> outcome
-            | Error error -> failwith $"bad outcome line: {error}")
-        |> List.ofSeq
+    let before = savedOutcomes<FightOrders.Outcome> folder
 
     let after = before |> List.map FightOrders.rescore
 
@@ -338,14 +127,7 @@ let fightOrders (folder: string) (out: string option) =
 /// A saved Resolver run rescored with this build's code (ResolverSet.rescore; no model): saved and rescored results
 /// side by side, by label kind, then every label that flips.
 let resolver (folder: string) =
-    let before =
-        File.ReadLines(Path.Combine(folder, "outcomes.jsonl"))
-        |> Seq.filter (String.IsNullOrWhiteSpace >> not)
-        |> Seq.map (fun line ->
-            match Json.deserialize<ResolverSet.Outcome> line with
-            | Ok outcome -> outcome
-            | Error error -> failwith $"bad outcome line: {error}")
-        |> List.ofSeq
+    let before = savedOutcomes<ResolverSet.Outcome> folder
 
     let after = ResolverSet.rescore before
     let saved, rescored = ResolverSet.summarise before, ResolverSet.summarise after
@@ -372,14 +154,7 @@ let resolver (folder: string) =
 
 /// A saved Interpreter run rescored with this build's code checks and rules (Labelled.rescore; no model).
 let labelled (folder: string) =
-    let before =
-        File.ReadLines(Path.Combine(folder, "outcomes.jsonl"))
-        |> Seq.filter (String.IsNullOrWhiteSpace >> not)
-        |> Seq.map (fun line ->
-            match Json.deserialize<Labelled.Outcome> line with
-            | Ok outcome -> outcome
-            | Error error -> failwith $"bad outcome line: {error}")
-        |> List.ofSeq
+    let before = savedOutcomes<Labelled.Outcome> folder
 
     let after = Labelled.rescore before
 

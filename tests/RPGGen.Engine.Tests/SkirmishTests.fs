@@ -201,8 +201,12 @@ let tests =
                       for key in roundKeys do
                           Expect.isTrue (page.Timings.ContainsKey key) $"page {page.Number} records {key}"
 
+                      // A foe who was not Hostile turns so before the fight begins.
                       let fight =
-                          (Evolve.fold before (page.Events |> List.takeWhile _.IsFightBegan |> List.truncate 1)).Combat
+                          page.Events
+                          |> List.tryPick (function
+                              | FightBegan combat -> Some combat
+                              | _ -> None)
                           |> Option.orElse before.Combat
                           |> Option.get
 

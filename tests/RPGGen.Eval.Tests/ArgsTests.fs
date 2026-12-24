@@ -22,19 +22,13 @@ let private refused (line: string) (part: string) =
 /// The command lines in CLAUDE.md, docs/evals.md and docs/design (placeholders filled, each option given at least
 /// once), with the scripts' and the usage text's forms.
 let documented =
-    [ "probe"
-      "play"
+    [ "play"
       "play --record tests/RPGGen.Engine.Tests/cassettes/compass"
       "play --skirmish"
       "play --skirmish --record tests/RPGGen.Engine.Tests/cassettes/skirmish"
       "play --script lines.txt"
       "play --skirmish --script lines.txt"
-      "legality --build"
-      "legality --check"
-      "legality --probe --effort high --max-tokens 4096 --items 2"
-      "legality --repeats 3 --label 252-off-a"
-      "legality --thinking --repeats 3 --label 252-on"
-      "legality-compare 252-off-a 252-on"
+      "gifts --set blind --repeats 3 --label 261-gifts-a"
       "labelled --repeats 3 --label base"
       "labelled --set confirm"
       "labelled --set owner --repeats 3 --label owner"
@@ -52,7 +46,6 @@ let documented =
       "ask-labelled --set secrets --repeats 3 --label secrets"
       "moves --repeats 3"
       "moves --set blind --repeats 3 --label L"
-      "moves --probe"
       "recruit --set blind --repeats 2 --label L"
       "recruit --set people"
       "invite --set blind --repeats 2 --label L"
@@ -64,6 +57,9 @@ let documented =
       "briefs --set blind --repeats 3 --label 222-blind"
       "briefs --arcs --repeats 3 --label 222-arcs"
       "sales --repeats 3 --label L"
+      "blows --set blind --repeats 3 --label L"
+      "casts --set blind --repeats 3 --label L"
+      "labelled --set blows-blind --repeats 3 --label L"
       "sales --set blind --check"
       "gear --repeats 3 --label L"
       "gear --set blind --check"
@@ -73,6 +69,8 @@ let documented =
       "speakers --set talk --repeats 3 --label 46-talk"
       "setpieces --set dev --repeats 3 --label 254-dev"
       "setpieces --set blind --check"
+      "dangers --set gate --repeats 3 --label 286-gate"
+      "dangers --set tune --check"
       "jobs check"
       "jobs hubs --set confirm --repeats 3 --label L"
       "jobs taken --set confirm --repeats 3"
@@ -86,9 +84,11 @@ let documented =
       "cast --set confirm --tiebreak --repeats 2 --label 183-tie-confirm"
       "rulings --repeats 3 --label 181-rulings"
       "rulings --words"
-      "rulings --probe --repeats 1 --label 181-probe"
       "rulings --set blind --repeats 3 --label 181-blind"
       "exploits --check"
+      "exploits hunt --stories 3 --turns 12 --first 10 --label 228-hunt"
+      "exploits replay 228-hunt --repeats 5 --label 228-replay"
+      "exploits replay found --repeats 5"
       "exploits --repeats 3 --label 228-head-a"
       "exploits --set guards --check"
       "exploits --set brief --repeats 3 --label 222-gift"
@@ -113,6 +113,7 @@ let documented =
       "resolver-rescore 20261209-run"
       "harvest 20261209-run"
       "harvest stories/tale --write tale:3 --uncertain 0.6 --out here"
+      "sameness 20261209-a,20261209-b"
       "latency 20261209-a"
       "latency 20261209-a,20261209-b --budgets budgets.json"
       "quiz 20261209-run --label quiz"
@@ -176,17 +177,6 @@ let tests =
                       |> String.concat " "
 
                   refused line "unknown flag --notebok"
-          }
-
-          test "legality refuses another mode's flags (#252)" {
-              refused "legality --force" "--force does not go with a run"
-              refused "legality --check --force" "--force does not go with --check"
-              refused "legality --build --thinking" "--thinking does not go with --build"
-              refused "legality --build --repeats 3" "--repeats does not go with --build"
-              refused "legality --check --label x" "--label does not go with --check"
-              refused "legality --probe --thinking" "--thinking does not go with --probe"
-              refused "legality --effort high" "--effort does not go with a run"
-              refused "legality --build --check" "do not go together"
           }
 
           test "a typo in an arm flag is refused, not run as the head arm" {
@@ -288,7 +278,7 @@ let tests =
           }
 
           test "reading a flag a command does not declare is a programming error" {
-              match Args.parse [ "probe" ] with
+              match Args.parse [ "play" ] with
               | Ok parsed -> Expect.throws (fun () -> Args.has "--notebook" parsed |> ignore) "undeclared"
               | Error failure -> failtest failure.Problem
           } ]

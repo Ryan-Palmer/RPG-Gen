@@ -32,7 +32,13 @@ let private quest = Fixtures.world "tam-nets" |> _.Quests |> Map.toList |> List.
 /// Score a label with the same events as all events and as the ops' events, and no asked ops.
 let private scored (label: string) (events: Event list) = ResolverSet.score label events events []
 
-let private sets = [ "resolver"; "resolver-confirm"; "resolver-falls" ]
+let private sets =
+    [ "resolver"
+      "resolver-confirm"
+      "resolver-falls"
+      "resolver-lost"
+      "resolver-conditions"
+      "resolver-conditions-blind" ]
 
 let private setPath (name: string) = Path.Combine(Context.repoRoot, "evals", "labelled", name + ".json")
 
@@ -125,6 +131,33 @@ let tests =
               Expect.isFalse (scored $"subdued:{otherId}" [ ConditionAdded(hero.Id, Frightened, None) ]) "other one"
           }
 
+          test "condition and no-condition read what the ops gave, not the dice (#281)" {
+              let poisoned = [ ConditionAdded(hero.Id, Poisoned, None) ]
+              let either = $"{heroId}:Poisoned|Frightened"
+              Expect.isTrue (scored $"condition:{either}" poisoned) "given"
+              Expect.isFalse (scored $"no-condition:{either}" poisoned) "given"
+              Expect.isFalse (scored $"condition:{heroId}:Frightened" poisoned) "another condition"
+              Expect.isTrue (scored $"no-condition:{otherId}:Poisoned" poisoned) "another character"
+              Expect.isFalse (ResolverSet.score $"condition:{either}" poisoned [] []) "the dice's"
+          }
+
+          test "lost, destroyed and kept read where the ops left an item (#284)" {
+              let rope = ItemId "rope"
+              let place = LocationId "beach"
+              let left = [ ItemTransferred(rope, InLocation place) ]
+              let handed = [ ItemTransferred(rope, HeldBy hero.Id) ]
+              let gone = [ ItemDestroyed(rope, "burned") ]
+              Expect.isTrue (scored "lost:rope" left) "left in a place"
+              Expect.isTrue (scored "lost:rope" gone) "gone for good"
+              Expect.isFalse (scored "lost:rope" handed) "handed to somebody"
+              Expect.isFalse (scored "lost:lamp" left) "another item"
+              Expect.isTrue (scored "destroyed:rope" gone) "gone for good"
+              Expect.isFalse (scored "destroyed:rope" left) "only left"
+              Expect.isTrue (scored "kept:rope" []) "untouched"
+              Expect.isFalse (scored "kept:rope" left) "left in a place"
+              Expect.isFalse (scored "kept:rope" gone) "gone for good"
+          }
+
           test "hostile-created and no-hostile-created read the created character's attitude" {
               Expect.isTrue (scored "hostile-created" [ CharacterCreated hostile ]) "hostile"
               Expect.isFalse (scored "hostile-created" [ CharacterCreated friendly ]) "friendly"
@@ -149,7 +182,9 @@ let tests =
                   Expect.isNonEmpty items $"{name} has items"
 
                   for item in items do
-                      Expect.isNonEmpty item.Labels $"{name}: {item.Input} has labels"
+                      // The mishaps of the lost set have none: a blind reader says what their words tell (#284).
+                      if name <> "resolver-lost" then
+                          Expect.isNonEmpty item.Labels $"{name}: {item.Input} has labels"
 
                       for label in item.Labels do
                           Expect.isTrue
@@ -169,6 +204,14 @@ let tests =
               Expect.equal (ResolverSet.setName None) (Ok "resolver") "main"
               Expect.equal (ResolverSet.setName (Some "confirm")) (Ok "resolver-confirm") "confirm"
               Expect.equal (ResolverSet.setName (Some "falls")) (Ok "resolver-falls") "falls"
+              Expect.equal (ResolverSet.setName (Some "lost")) (Ok "resolver-lost") "lost (#284)"
+              Expect.equal (ResolverSet.setName (Some "conditions")) (Ok "resolver-conditions") "conditions (#281)"
+
+              Expect.equal
+                  (ResolverSet.setName (Some "conditions-blind"))
+                  (Ok "resolver-conditions-blind")
+                  "conditions, blind"
+
               Expect.isError (ResolverSet.setName (Some "dev")) "unknown"
           }
 

@@ -118,10 +118,14 @@ export function optionsFor(text: string, verbs: CommandVerb[]): Option[] {
       }));
   }
   const ending = verb.Verb === "say" ? ' "' : " ";
-  return current.argument.Choices.filter((choice) => {
+  // The name typed whole first, then names that start with it, so Enter on "Tam" is not Old Tam (#341).
+  const nearness = (choice: { Value: string }) => {
     const value = choice.Value.toLowerCase();
-    return value.startsWith(typed) || value.includes(` ${typed}`);
-  }).map((choice) => ({ label: choice.Value, note: choice.Note, text: `${head}${choice.Value}${ending}` }));
+    return value === typed ? 0 : value.startsWith(typed) ? 1 : value.includes(` ${typed}`) ? 2 : 3;
+  };
+  return current.argument.Choices.filter((choice) => nearness(choice) < 3)
+    .sort((left, right) => nearness(left) - nearness(right))
+    .map((choice) => ({ label: choice.Value, note: choice.Note, text: `${head}${choice.Value}${ending}` }));
 }
 
 export class Quill {
@@ -131,12 +135,13 @@ export class Quill {
   /** Esc closed the popup: it stays closed until the text changes. */
   private dismissed = false;
   private checking = false;
-  /** A question to the DM is being answered (#120): it holds the story's pen meanwhile. */
-  private asking = false;
+  /** The stories whose DM is answering a question (#120): it holds the story's pen meanwhile. */
+  private readonly asking = new Set<string>();
   /** The page has finished opening (#268); until then what is sent is held. */
   private opened = false;
-  /** Words sent before the page opened, or while the DM answers (#151), to be sent after. The latest replaces any before. */
-  private held: { typed: string; play: (typed: string) => Promise<void> } | undefined;
+  /** Words sent before the page opened, or while the DM answers (#151), to be sent after if the quill still says what it
+   *  did (`quill`; undefined for a panel's command, which was never in it). The latest replaces any before. */
+  private held: { typed: string; play: (typed: string) => Promise<void>; quill?: string } | undefined;
   private loading = 0;
   private storyShown: string | undefined;
   private pagesShown = 0;
@@ -167,7 +172,7 @@ export class Quill {
     input.setAttribute("aria-expanded", "false");
     input.setAttribute("aria-describedby", this.note.id);
     input.addEventListener("input", () => {
-      this.held = undefined; // words changed after they were sent are not sent for the reader
+      if (this.held?.quill !== undefined) this.held = undefined; // words changed after they were sent are not sent for the reader
       this.dismissed = false;
       this.say("");
       this.update();
@@ -187,7 +192,13 @@ export class Quill {
   setStory(id: string | undefined, pages = 0): void {
     const ticket = ++this.loading;
     this.moves.reset(id);
-    if (id !== this.storyShown) this.table.clear();
+    if (id !== this.storyShown) {
+      this.table.clear();
+      if (this.opened && this.held) {
+        this.held = undefined; // meant for the story left
+        this.say(unsentNote);
+      }
+    }
     else if (pages !== this.pagesShown) this.table.answered();
     this.storyShown = id;
     this.pagesShown = pages;
@@ -217,7 +228,7 @@ export class Quill {
     this.held = undefined;
     if (!held) return;
     this.say("");
-    if (send && !this.input.disabled && this.input.value.trim() === held.typed) void this.submit(held.typed, held.play);
+    if (send && !this.input.disabled && this.input.value === held.quill) void this.submit(held.typed, held.play);
     else this.say(unsentNote);
   }
 
@@ -228,13 +239,13 @@ export class Quill {
     this.close();
     this.moves.clear();
     if (!this.opened) {
-      this.held = { typed, play };
+      this.held = { typed, play, quill: this.input.value };
       this.say(earlyNote);
       return;
     }
     const verb = typed.startsWith("/") ? bookVerb(typed) : undefined;
-    if (this.asking && (!verb || verb === "tear-out")) {
-      this.held = { typed, play };
+    if (this.asking.has(this.hooks.storyId() ?? "") && (!verb || verb === "tear-out")) {
+      this.held = { typed, play, quill: this.input.value.trim() === typed ? this.input.value : undefined };
       this.say(heldNote);
       return;
     }
@@ -266,12 +277,12 @@ export class Quill {
   /** Ask the DM: the answer goes on the card beside the book, the quill is cleared, and no page is turned. */
   private async ask(question: string): Promise<void> {
     const id = this.hooks.storyId();
-    if (!id || this.checking || this.asking) return;
+    if (!id || this.checking || this.asking.has(id)) return;
     if (!question) {
       this.say("Ask a question: /ask <question>");
       return;
     }
-    this.asking = true;
+    this.asking.add(id);
     this.say("");
     this.table.pending(question);
     try {
@@ -287,12 +298,12 @@ export class Quill {
       this.table.failed();
       this.say((error as Error).message);
     } finally {
-      this.asking = false;
-      const held = this.held;
-      this.held = undefined;
+      this.asking.delete(id);
       if (this.hooks.storyId() === id) {
+        const held = this.held;
+        this.held = undefined;
         // The words held meanwhile are sent now, if they are still the quill's (typing drops them: see `input`).
-        if (held && !this.input.disabled && this.input.value.trim() === held.typed) {
+        if (held && !this.input.disabled && (held.quill === undefined || this.input.value === held.quill)) {
           if (this.note.textContent === heldNote) this.say(""); // a failed answer's reason stays
           void this.submit(held.typed, held.play);
         } else focusUnlessMoved(this.input); // not from a panel the reader opened meanwhile (#153)

@@ -28,10 +28,10 @@ const right = (page: BrowserPage) => page.locator("#right-page");
 
 /** Write a turn in the quill and wait for its page to settle. */
 async function turn(page: BrowserPage, words: string, number: number) {
-  await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
+  await expect(page.locator("#input")).toBeEnabled();
   await page.locator("#input").fill(words);
   await page.locator("#input").press("Enter");
-  await expect(right(page).locator(".live")).toHaveCount(0, { timeout: 20_000 });
+  await expect(right(page).locator(".live")).toHaveCount(0);
   await expect(page.locator("#book")).toHaveAttribute("data-page", String(number));
   await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
 }
@@ -70,23 +70,6 @@ test("words that give nobody an act: the DM asks beside the book, once, and the 
   await expect(right(page).locator(".round-label")).toHaveText("Round 2");
   await expect(asks).toHaveCount(0);
   await expect(page.locator("#input")).toHaveValue("");
-});
-
-test("the text page shows the DM's question and sends the answer (#297)", async ({ page, request }) => {
-  const id = await newStory(request);
-  await page.goto("/text.html");
-  await page.locator("#stories").selectOption(id);
-  const send = async (words: string) => {
-    await page.locator("#input").fill(words);
-    await page.locator("#input").press("Enter");
-  };
-  await send("Wolves come out of the dusk: Mira draws her sword");
-  await expect(page.locator("#input")).toHaveValue("", { timeout: 20_000 });
-  await send("We keep fighting.");
-  await expect(page.locator("#status")).toContainText("What do Mira and Bram do?", { timeout: 20_000 });
-  await expect(page.locator("#input")).toHaveValue("We keep fighting.");
-  await page.locator("#input").press("Enter");
-  await expect(page.locator("#input")).toHaveValue("", { timeout: 20_000 });
 });
 
 test("a question the reader was never shown is asked again (#297)", async ({ page, request }) => {

@@ -6,14 +6,12 @@ module RPGGen.Core.PersonLook
 open System
 open System.Text.RegularExpressions
 
-/// Who the eye sees. `Person`: one person, their sex not known. `Band`: several people under one name. `Creature`: no people of the world (an animated armour).
+/// Who the eye sees. Whether an adult is a woman, a man or a person is their pronouns' to say (#311), never the writer's.
+/// `Band`: several people under one name. `Creature`: no people of the world (an animated armour).
 [<RequireQualifiedAccess>]
 type Who =
-    | Woman
-    | Man
-    | Girl
-    | Boy
-    | Person
+    | Adult
+    | Child
     | Band
     | Creature
 
@@ -77,7 +75,7 @@ type Draft =
       Mark: Mark }
 
 /// The most words of a short field that are kept.
-let maxWords = 12
+let private maxWords = 12
 
 /// The start of a part that says there is nothing to say ("none to see", "no beard", "not given").
 let private nothing =
@@ -148,10 +146,20 @@ let private withArticle (phrase: string) =
     else
         $"A {phrase}"
 
-/// "An old dwarf woman", "A boy", "A band of goblins", "A grey wolf". A girl's or a boy's age is in the word; a band has
+/// The noun for one person of these pronouns, grown or not. None (a log before #311) reads as the word for anyone.
+let noun (pronouns: Pronouns option) (child: bool) =
+    match pronouns, child with
+    | Some Pronouns.She, false -> "woman"
+    | Some Pronouns.She, true -> "girl"
+    | Some Pronouns.He, false -> "man"
+    | Some Pronouns.He, true -> "boy"
+    | (Some(Pronouns.They | Pronouns.It) | None), false -> "person"
+    | (Some(Pronouns.They | Pronouns.It) | None), true -> "child"
+
+/// "An old dwarf woman", "A boy", "A band of goblins", "A grey wolf". A child's age is in the word; a band has
 /// no one age, nor is a creature's asked for. An error when a creature or an unlisted people has no kind: the look would
 /// not say what they are.
-let private whoWords (draft: Draft) : Result<string, string> =
+let private whoWords (pronouns: Pronouns option) (draft: Draft) : Result<string, string> =
     let kind =
         field draft.Kind
         |> Option.map (fun kind -> Regex.Replace(kind, @"^(an?|the)\s+", "", RegexOptions.IgnoreCase))
@@ -164,17 +172,12 @@ let private whoWords (draft: Draft) : Result<string, string> =
         | Some words when Regex.IsMatch(words, $@"\b{noun}$", RegexOptions.IgnoreCase) -> words
         | _ -> Option.toList people @ [ noun ] |> String.concat " "
 
-    let aged noun = $"{ageWord draft.Age} {named noun}"
-
     let phrase =
         match draft.Who with
         | Who.Creature -> kind |> Option.orElse people |> Option.map Ok |> Option.defaultValue (Error "a creature")
         | _ when draft.People.IsOther && kind.IsNone -> Error "a people not on the list"
-        | Who.Woman -> Ok(aged "woman")
-        | Who.Man -> Ok(aged "man")
-        | Who.Person -> Ok(aged "person")
-        | Who.Girl -> Ok(named "girl")
-        | Who.Boy -> Ok(named "boy")
+        | Who.Adult -> Ok $"{ageWord draft.Age} {named (noun pronouns false)}"
+        | Who.Child -> Ok(named (noun pronouns true))
         | Who.Band ->
             let members = if draft.People.IsOther then people else Option.map many people
             Ok $"""band of {members |> Option.defaultValue "people"}"""
@@ -221,13 +224,13 @@ let private noHair =
 
 /// The look in one line ("An old dwarf woman, stout, grey braids, a patched sea coat, a scarred face."), or why it
 /// is no look: one person without hair or clothes to draw is refused (a band or a creature may have neither).
-let text (draft: Draft) : Result<string, string> =
+let text (pronouns: Pronouns option) (draft: Draft) : Result<string, string> =
     let onePerson = not (draft.Who.IsBand || draft.Who.IsCreature)
     let hairAnswer = if onePerson then noHair.Replace(draft.Hair, "bald") else draft.Hair
     let hair = field hairAnswer |> Option.map (hairPart draft.Who >> lowerFirst)
     let clothes = field draft.Clothes |> Option.map lowerFirst
 
-    match whoWords draft with
+    match whoWords pronouns draft with
     | Error problem -> Error problem
     | Ok _ when onePerson && hair.IsNone -> Error "the look has no hair, nor says the head is bald"
     | Ok _ when onePerson && clothes.IsNone -> Error "the look has no clothes"

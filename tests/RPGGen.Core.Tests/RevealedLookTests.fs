@@ -18,6 +18,7 @@ let private blank: Page =
       Rejected = []
       Repaired = false
       Asides = None
+      Counter = None
       ChapterTitle = None
       Chronicle = None
       Plotted = None
@@ -41,6 +42,7 @@ let private role = "a goblin spy posing as a halfling pedlar, who smuggled salt 
 let private person name concept =
     CreateCharacter
         { Name = name
+          Pronouns = None
           Concept = concept
           Visual = PlayersView.publicLook
           Description = PlayersView.publicLook
@@ -244,6 +246,29 @@ let tests =
               let after = written pages torn wenna "a small woman in a patched coat"
               Expect.equal after.Characters[wennaId].Visual "a small woman in a patched coat" "the look"
               Expect.equal after.Characters[wennaId].Description "her sleeve is torn" "the page's description stays"
+          }
+
+          test "a detail told at the table stays when the story loads again (#341)" {
+              let pages = named ()
+              let world = Evolve.ofPages pages
+              let wenna, _, _ = find world
+              let wennaId, _, _ = ids world
+              let coat = "a small woman in a patched coat"
+              let look = Expect.wantOk (PlayersView.lookWritten pages world wenna coat) "written"
+              // The plot step wrote the look; then the player asked.
+              let asked = Evolve.fold world [ look ]
+              let scar = "A scar crosses her left cheek."
+              let aside = Ask.settle asked "Has she a scar?" "Yes." [ Ask.Describe(wenna, scar) ]
+              Expect.isNonEmpty aside.Events "told"
+
+              let last =
+                  { List.last pages with
+                      Arced = Some [ look ]
+                      Asides = Some [ aside ] }
+
+              let loaded = Evolve.ofPages (List.take (pages.Length - 1) pages @ [ last ])
+              Expect.equal loaded (Evolve.fold asked aside.Events) "the same world as when it was told"
+              Expect.stringContains loaded.Characters[wennaId].Description scar "the scar"
           }
 
           test "refused: blank, only the name, the plain look, one already written, a quest" {
