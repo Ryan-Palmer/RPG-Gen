@@ -5,7 +5,7 @@ import type { APIRequestContext, Page as BrowserPage, Route } from "@playwright/
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { book, newStory, open, pageCount, still, story, write } from "./helpers.js";
+import { book, fork, open, pageCount, still, story, write } from "./helpers.js";
 
 const other = "cliff-climb"; // the other canned story; both are titled "The Silver Compass", so tests rename this one
 const stories = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", ".run", `e2e-stories-${process.env.RPGGEN_E2E_PORT ?? "5081"}`);
@@ -326,7 +326,7 @@ test.describe("streams that end early (#65)", () => {
 
 test.describe("a turn this tab lost sight of (#341)", () => {
   async function begin(page: BrowserPage, request: APIRequestContext) {
-    const id = await newStory(request);
+    const id = await fork(request, 0);
     await page.goto(`/#/${id}`);
     await settledOn(page, 0);
     return id;

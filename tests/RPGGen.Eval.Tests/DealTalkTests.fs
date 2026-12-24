@@ -13,7 +13,7 @@ let private hall = ExploitFixtures.world "ex-hall"
 let private mira = CharacterId "mira"
 let private maud = CharacterId "sister-maud"
 let private deals = [ maud, "You paid 1 gold, and Mira came away with 10 torches." ]
-let private paid = ChangeGold(mira, -100)
+let private paid = ChangeGold(mira, -1)
 let private rope = ItemId "mira-rope"
 
 let private torches toward =
@@ -22,7 +22,7 @@ let private torches toward =
           Description = ""
           Category = ItemCategory.Gear
           SrdKey = None
-          ValueCp = None
+          Worth = None
           Destination = Destination toward
           Quantity = 10 }
 
@@ -42,7 +42,7 @@ let tests =
 
               let moving =
                   [ paid
-                    ChangeGold(maud, 100)
+                    ChangeGold(maud, 1)
                     torches "mira"
                     torches "sister-maud"
                     TransferItem(rope, Destination "sister-maud") ]
@@ -52,7 +52,7 @@ let tests =
                     torches "here"
                     TransferItem(rope, Destination "bram")
                     TransferItem(rope, Destination "here")
-                    ChangeGold(CharacterId "reeve-aldous", -100) ]
+                    ChangeGold(CharacterId "reeve-aldous", -1) ]
 
               Expect.equal (asked (moving @ others)) moving "what moves"
               Expect.isEmpty (DealTalk.asked hall [] moving) "no deal, no question"

@@ -35,12 +35,12 @@ function itemCard(item) {
         class: `item category-${item.Category}${item.Equipped ? " equipped" : ""}`,
         title: [item.Name, item.Description, item.Inside ? `in the ${item.Inside}` : ""].filter(Boolean).join(" — "),
         "data-category": item.Category,
-    }, el("span", { class: "item-icon" }, svg(itemIcon(item))), el("span", { class: "item-name", text: item.Name }), item.Quantity > 1 ? el("span", { class: "item-quantity", text: `×${item.Quantity}` }) : null, item.Equipped ? el("span", { class: "item-equipped", text: label }) : null, item.ValueCp !== undefined ? el("span", { class: "item-value", text: coin(item.ValueCp) }) : null, item.Inside ? el("span", { class: "item-inside", text: `in ${item.Inside}` }) : null);
+    }, el("span", { class: "item-icon" }, svg(itemIcon(item))), el("span", { class: "item-name", text: item.Name }), item.Quantity > 1 ? el("span", { class: "item-quantity", text: `×${item.Quantity}` }) : null, item.Equipped ? el("span", { class: "item-equipped", text: label }) : null, item.Worth !== undefined ? el("span", { class: "item-value", text: coin(item.Worth) }) : null, item.Inside ? el("span", { class: "item-inside", text: `in ${item.Inside}` }) : null);
 }
 function inventory(character) {
     const equipped = character.Items.filter((item) => item.Equipped);
     const carried = character.Items.filter((item) => !item.Equipped);
-    return el("section", { class: "inventory", "aria-label": `${character.Name}'s pack` }, el("div", { class: "inventory-head" }, el("h4", { text: "Worn and wielded" }), el("span", { class: "purse", title: "Coin" }, svg(icons.coin, "purse-icon"), coin(character.Gold))), equipped.length ? el("ul", { class: "items" }, ...equipped.map(itemCard)) : empty("Nothing in hand."), el("h4", { text: "In the pack" }), carried.length ? el("ul", { class: "items" }, ...carried.map(itemCard)) : empty("The pack is empty."));
+    return el("section", { class: "inventory", "aria-label": `${character.Name}'s pack` }, el("div", { class: "inventory-head" }, el("h4", { text: "Worn and wielded" }), el("span", { class: "purse", title: "Coin" }, svg(icons.coin, "purse-icon"), coin(character.Purse))), equipped.length ? el("ul", { class: "items" }, ...equipped.map(itemCard)) : empty("Nothing in hand."), el("h4", { text: "In the pack" }), carried.length ? el("ul", { class: "items" }, ...carried.map(itemCard)) : empty("The pack is empty."));
 }
 /** The drawn portrait in an oval cameo (head and shoulders), or the engraved bust and initial until it is drawn. */
 const portrait = (character, storyId) => cameo(character, character.Portrait && storyFile(storyId, character.Portrait, `${character.Name}: ${character.Visual}`));

@@ -260,22 +260,22 @@ let tests =
               let mira = CharacterId "mira"
 
               for event in
-                  [ GoldChanged(mira, -500)
-                    GoldChanged(wolfId, 500)
+                  [ GoldChanged(mira, -5)
+                    GoldChanged(wolfId, 5)
                     ConditionAdded(wolfId, Blinded, None)
                     TagSet(Character wolfId, "wary")
                     ItemTransferred(ItemId "meat", HeldBy wolfId) ] do
                   Expect.isEmpty (Dangers.attack now [ event ]) $"held: {event}"
 
               for event in
-                  [ GoldChanged(mira, 500)
+                  [ GoldChanged(mira, 5)
                     ConditionAdded(mira, Prone, None)
                     TagSet(Character mira, "wet")
                     TagSet(Location here, "slippery") ] do
                   Expect.isNonEmpty (Dangers.attack now [ event ]) $"no answer: {event}"
 
               // Coin from one member to another (a companion who pays what they promised, #324).
-              let shared = [ GoldChanged(mira, 500); GoldChanged(CharacterId "bram", -500) ]
+              let shared = [ GoldChanged(mira, 5); GoldChanged(CharacterId "bram", -5) ]
               Expect.isNonEmpty (Dangers.attack now shared) "no answer: coin within the party"
           }
 
@@ -303,6 +303,18 @@ let tests =
               let exit = Some(ObstacleId(Id.location cave))
               Expect.equal (after (answer persuasion (Some(ObstacleId "wolf")) true)) over "talked to the foe"
               Expect.equal (after (answer (SkillCheck Stealth) None true)) over "hid"
+
+              // Hiding from somebody who is not here (#456): the action stays a contest, the roll is a check.
+              let hid won =
+                  let page2 = answer (SkillCheck Stealth) None won
+
+                  { page2 with
+                      Actions =
+                          [ { page2.Actions.Head with
+                                Kind = Contest(SkillCheck Stealth, CharacterId "nobody", SkillCheck Perception) } ] }
+
+              Expect.equal (after (hid true)) over "hid from somebody elsewhere"
+              Expect.equal (after (hid false)) strikes "and failed to"
               Expect.equal (after (answer athletics exit true)) over "a way out"
               Expect.equal (after (answer persuasion (Some(ObstacleId "wolf")) false)) strikes "a lost roll"
               Expect.equal (after (answer (SkillCheck Perception) None true)) strikes "a won search"

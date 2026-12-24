@@ -54,7 +54,7 @@ let ask (engine: Shared.Engine) (repeat: int) (item: Item) =
     task {
         let page = page item |> Result.defaultWith (fun error -> failwith $"{item.Id}: {error}")
         let world = Evolve.ofPages [ page ]
-        let ops = [ ChangeGold(CharacterId(Slug.ofName item.Receiver), -100) ]
+        let ops = [ ChangeGold(CharacterId(Slug.ofName item.Receiver), -1) ]
 
         let! kept, odds, _ =
             Settle.judgeDeal engine world (Trade.settledSince [ page ]) item.Input ops CancellationToken.None

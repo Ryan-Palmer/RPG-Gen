@@ -86,7 +86,7 @@ let tests =
                               Description = ""
                               Category = ItemCategory.Gear
                               SrdKey = None
-                              ValueCp = None
+                              Worth = None
                               Destination = Destination "old-tam"
                               Quantity = 1 } ]
 
@@ -102,7 +102,7 @@ let tests =
 
               Expect.equal
                   (World.itemsHeldBy tam after |> List.map _.Name |> List.sort)
-                  [ "Club"; "Lantern"; "Wet Satchel" ]
+                  [ "Lantern"; "Wet Satchel" ]
                   "one lantern"
           }
 

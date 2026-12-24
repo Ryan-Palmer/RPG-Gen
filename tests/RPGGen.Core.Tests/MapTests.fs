@@ -437,6 +437,38 @@ let tests =
                     Expect.isTrue (find "inn" after).MaySetOut "the way back is open"
                     Expect.equal (Option.map fst after.Party) (Some 2) "on the new map"
 
+                    let spot = LocationId "spot"
+
+                    let made =
+                        match location "spot" "Roadside" [ "inn", []; "moor", [] ] with
+                        | LocationCreated place ->
+                            LocationCreated
+                                { place with
+                                    Tags = Set.singleton World.roadside }
+                        | other -> other
+
+                    let stopped =
+                        page
+                            3
+                            "A cart."
+                            [ made
+                              RoadStopped
+                                  { Kind = RoadKind.Weather
+                                    Place = spot
+                                    From = LocationId "inn"
+                                    Next = LocationId "moor"
+                                    Goal = LocationId "moor"
+                                    Row = None
+                                    At = GameTime 0 }
+                              PartyMoved(spot, [ mira ]) ]
+
+                    let onTheWay = chartOf (ready @ [ stopped ])
+
+                    Expect.equal
+                        (Option.map fst onTheWay.Party)
+                        (Some 1)
+                        "stopped between the two: still on the old map"
+
                     let hut =
                         [ location "hut" "Peat Hut" [ "moor", [] ]
                           ExitAdded(
@@ -696,7 +728,8 @@ let tests =
                                     Order = []
                                     Timers = []
                                     StartedOnPage = 2
-                                    Fled = None } ]
+                                    Fled = None
+                                    Edges = None } ]
 
                     Expect.equal (barred (pages @ [ fight ]) "ford") (Error Travel.InAFight) "the fight comes first"
                 }

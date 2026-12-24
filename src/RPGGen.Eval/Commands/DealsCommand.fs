@@ -41,7 +41,7 @@ let private readable (outcomes: DealSet.Outcome list) (marks: DealSet.Mark list)
 
           $"""{verdict}  {mark.Name}: with {Stats.format mark.With}, without {Stats.format mark.Without}  {String.concat " " mark.Ids}"""
       for outcome in outcomes |> List.filter DealSet.over do
-          $"more than the price: {outcome.Id}, told {outcome.Told}: {-outcome.Coin} for {outcome.Price} copper"
+          $"more than the price: {outcome.Id}, told {outcome.Told}: {-outcome.Coin} for {outcome.Price} gold"
       for outcome in outcomes do
           match outcome.Error with
           | Some error -> $"no page: {outcome.Id}, told {outcome.Told}: {error}"

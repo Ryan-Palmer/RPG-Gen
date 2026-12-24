@@ -169,6 +169,15 @@ let private resolveSpellAttack (cast: Casting) (attack: Spells.AttackSpell) (sta
           DamageType = attack.Damage.Type
           Ranged = not attack.Melee }
 
+    // The caster's Unbalanced or Hidden counts for the first ray only (#398). Only the rays' own world forgets it here: the
+    // round tells its end with the first roll (`Edges.spent`).
+    let unedged (state: Resolving) =
+        { state with
+            World =
+                Evolve.fold
+                    state.World
+                    [ EdgeEnded(cast.Caster.Id, EdgeKind.Unbalanced); EdgeEnded(cast.Caster.Id, EdgeKind.Hidden) ] }
+
     List.init cast.Rays (fun ray -> cast.Aimed[ray % cast.Aimed.Length])
     |> List.fold
         (fun state targetId ->
@@ -202,8 +211,8 @@ let private resolveSpellAttack (cast: Casting) (attack: Spells.AttackSpell) (sta
 
                     let drained = if attack.Drain then heal afterHit.Characters[cast.Caster.Id] (amount / 2) else []
 
-                    push state [ roll ] (damaged @ conditions @ drained @ provoked bearer) holds
-                | _ -> push state [ roll ] (provoked target) [])
+                    push state [ roll ] (damaged @ conditions @ drained @ provoked bearer) holds |> unedged
+                | _ -> push state [ roll ] (provoked target) [] |> unedged)
         start
 
 /// A saving throw for each target, against one shared damage roll.

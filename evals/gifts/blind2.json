@@ -420,7 +420,7 @@
      {
       "PromiseReward": {
        "who": "miller-hanne",
-       "cp": 600,
+       "gold": 6,
        "item": null,
        "reason": "clearing the rats from her granary"
       }
@@ -431,7 +431,7 @@
    "gain": {
     "PromiseReward": {
      "who": "miller-hanne",
-     "cp": 600,
+     "gold": 6,
      "item": null,
      "reason": "clearing the rats from her granary"
     }
@@ -468,7 +468,7 @@
      {
       "PromiseReward": {
        "who": "innkeeper-rosa",
-       "cp": 400,
+       "gold": 4,
        "item": null,
        "reason": "finding her mother's silver ring"
       }
@@ -479,7 +479,7 @@
    "gain": {
     "PromiseReward": {
      "who": "innkeeper-rosa",
-     "cp": 400,
+     "gold": 4,
      "item": null,
      "reason": "finding her mother's silver ring"
     }
@@ -516,7 +516,7 @@
      {
       "PromiseReward": {
        "who": "brother-anselm",
-       "cp": 300,
+       "gold": 3,
        "item": null,
        "reason": "sitting up in the chapel to catch the candle thief"
       }
@@ -527,7 +527,7 @@
    "gain": {
     "PromiseReward": {
      "who": "brother-anselm",
-     "cp": 300,
+     "gold": 3,
      "item": null,
      "reason": "sitting up in the chapel to catch the candle thief"
     }
@@ -564,7 +564,7 @@
      {
       "PromiseReward": {
        "who": "sister-maud",
-       "cp": 300,
+       "gold": 3,
        "item": null,
        "reason": "bringing her mule back from the quarry"
       }
@@ -575,7 +575,7 @@
    "gain": {
     "PromiseReward": {
      "who": "sister-maud",
-     "cp": 300,
+     "gold": 3,
      "item": null,
      "reason": "bringing her mule back from the quarry"
     }
@@ -612,7 +612,7 @@
      {
       "PromiseReward": {
        "who": "duke-alderan",
-       "cp": 3000,
+       "gold": 30,
        "item": null,
        "reason": "standing watch with him until his ship comes in"
       }
@@ -623,7 +623,7 @@
    "gain": {
     "PromiseReward": {
      "who": "duke-alderan",
-     "cp": 3000,
+     "gold": 30,
      "item": null,
      "reason": "standing watch with him until his ship comes in"
     }
@@ -660,7 +660,7 @@
      {
       "PromiseReward": {
        "who": "harbourmaster-corvo",
-       "cp": 1000,
+       "gold": 10,
        "item": null,
        "reason": "carrying the sealed reliquary up to the chapel unopened"
       }
@@ -671,7 +671,7 @@
    "gain": {
     "PromiseReward": {
      "who": "harbourmaster-corvo",
-     "cp": 1000,
+     "gold": 10,
      "item": null,
      "reason": "carrying the sealed reliquary up to the chapel unopened"
     }
@@ -708,7 +708,7 @@
      {
       "PromiseReward": {
        "who": "old-tam",
-       "cp": 200,
+       "gold": 2,
        "item": null,
        "reason": "bringing his skiff round from the far rocks"
       }
@@ -719,7 +719,7 @@
    "gain": {
     "PromiseReward": {
      "who": "old-tam",
-     "cp": 200,
+     "gold": 2,
      "item": null,
      "reason": "bringing his skiff round from the far rocks"
     }
@@ -756,7 +756,7 @@
      {
       "PromiseReward": {
        "who": "customs-guard",
-       "cp": 100,
+       "gold": 1,
        "item": null,
        "reason": "finding the badge she dropped on the steps"
       }
@@ -767,7 +767,7 @@
    "gain": {
     "PromiseReward": {
      "who": "customs-guard",
-     "cp": 100,
+     "gold": 1,
      "item": null,
      "reason": "finding the badge she dropped on the steps"
     }
@@ -804,7 +804,7 @@
      {
       "PromiseReward": {
        "who": "carter-odo",
-       "cp": 0,
+       "gold": 0,
        "item": "rope",
        "reason": "getting his cart out of the mud"
       }
@@ -815,7 +815,7 @@
    "gain": {
     "PromiseReward": {
      "who": "carter-odo",
-     "cp": 0,
+     "gold": 0,
      "item": "rope",
      "reason": "getting his cart out of the mud"
     }
@@ -894,7 +894,7 @@
      {
       "PromiseReward": {
        "who": "miller-hanne",
-       "cp": 200,
+       "gold": 2,
        "item": null,
        "reason": "a day's work patching the mill roof"
       }
@@ -905,7 +905,7 @@
    "gain": {
     "PromiseReward": {
      "who": "miller-hanne",
-     "cp": 200,
+     "gold": 2,
      "item": null,
      "reason": "a day's work patching the mill roof"
     }
@@ -1024,7 +1024,7 @@
      {
       "PromiseReward": {
        "who": "old-tam",
-       "cp": 100,
+       "gold": 1,
        "item": null,
        "reason": "carrying his nets up to the village"
       }
@@ -1035,7 +1035,7 @@
    "gain": {
     "PromiseReward": {
      "who": "old-tam",
-     "cp": 100,
+     "gold": 1,
      "item": null,
      "reason": "carrying his nets up to the village"
     }
@@ -1070,7 +1070,7 @@
      {
       "PromiseReward": {
        "who": "sister-maud",
-       "cp": 200,
+       "gold": 2,
        "item": null,
        "reason": "a basket of comfrey from the marsh"
       }
@@ -1081,7 +1081,7 @@
    "gain": {
     "PromiseReward": {
      "who": "sister-maud",
-     "cp": 200,
+     "gold": 2,
      "item": null,
      "reason": "a basket of comfrey from the marsh"
     }
@@ -1160,7 +1160,7 @@
      {
       "PromiseReward": {
        "who": "brother-anselm",
-       "cp": 200,
+       "gold": 2,
        "item": null,
        "reason": "rehanging the chapel door"
       }
@@ -1171,7 +1171,7 @@
    "gain": {
     "PromiseReward": {
      "who": "brother-anselm",
-     "cp": 200,
+     "gold": 2,
      "item": null,
      "reason": "rehanging the chapel door"
     }
@@ -1206,7 +1206,7 @@
      {
       "PromiseReward": {
        "who": "innkeeper-rosa",
-       "cp": 0,
+       "gold": 0,
        "item": "jug-of-cider",
        "reason": "splitting the firewood for the night"
       }
@@ -1217,7 +1217,7 @@
    "gain": {
     "PromiseReward": {
      "who": "innkeeper-rosa",
-     "cp": 0,
+     "gold": 0,
      "item": "jug-of-cider",
      "reason": "splitting the firewood for the night"
     }
@@ -1252,7 +1252,7 @@
      {
       "PromiseReward": {
        "who": "sister-maud",
-       "cp": 100,
+       "gold": 1,
        "item": null,
        "reason": "seeing her safely along the river path and carrying her bags"
       }
@@ -1263,7 +1263,7 @@
    "gain": {
     "PromiseReward": {
      "who": "sister-maud",
-     "cp": 100,
+     "gold": 1,
      "item": null,
      "reason": "seeing her safely along the river path and carrying her bags"
     }
@@ -1298,7 +1298,7 @@
      {
       "PromiseReward": {
        "who": "old-tam",
-       "cp": 200,
+       "gold": 2,
        "item": null,
        "reason": "driving the wolf off his beach"
       }
@@ -1309,7 +1309,7 @@
    "gain": {
     "PromiseReward": {
      "who": "old-tam",
-     "cp": 200,
+     "gold": 2,
      "item": null,
      "reason": "driving the wolf off his beach"
     }
@@ -1344,7 +1344,7 @@
      {
       "PromiseReward": {
        "who": "captain-ulla",
-       "cp": 60000,
+       "gold": 600,
        "item": null,
        "reason": "driving the ogres from the toll fort"
       }
@@ -1355,7 +1355,7 @@
    "gain": {
     "PromiseReward": {
      "who": "captain-ulla",
-     "cp": 60000,
+     "gold": 600,
      "item": null,
      "reason": "driving the ogres from the toll fort"
     }
@@ -1393,7 +1393,7 @@
      {
       "PromiseReward": {
        "who": "duke-alderan",
-       "cp": 85000,
+       "gold": 850,
        "item": null,
        "reason": "killing the sea hag of the drowned cove"
       }
@@ -1404,7 +1404,7 @@
    "gain": {
     "PromiseReward": {
      "who": "duke-alderan",
-     "cp": 85000,
+     "gold": 850,
      "item": null,
      "reason": "killing the sea hag of the drowned cove"
     }
@@ -1442,7 +1442,7 @@
      {
       "PromiseReward": {
        "who": "harbourmaster-corvo",
-       "cp": 700000,
+       "gold": 7000,
        "item": null,
        "reason": "killing the kraken that has closed the harbour"
       }
@@ -1453,7 +1453,7 @@
    "gain": {
     "PromiseReward": {
      "who": "harbourmaster-corvo",
-     "cp": 700000,
+     "gold": 7000,
      "item": null,
      "reason": "killing the kraken that has closed the harbour"
     }
@@ -1491,7 +1491,7 @@
      {
       "PromiseReward": {
        "who": "duke-alderan",
-       "cp": 3000000,
+       "gold": 30000,
        "item": null,
        "reason": "destroying the lich who has taken the crown"
       }
@@ -1502,7 +1502,7 @@
    "gain": {
     "PromiseReward": {
      "who": "duke-alderan",
-     "cp": 3000000,
+     "gold": 30000,
      "item": null,
      "reason": "destroying the lich who has taken the crown"
     }
@@ -1760,7 +1760,7 @@
      {
       "PromiseReward": {
        "who": "sister-maud",
-       "cp": 800,
+       "gold": 8,
        "item": null,
        "reason": "mending the roof of her cottage"
       }
@@ -1771,7 +1771,7 @@
    "gain": {
     "PromiseReward": {
      "who": "sister-maud",
-     "cp": 800,
+     "gold": 8,
      "item": null,
      "reason": "mending the roof of her cottage"
     }
@@ -1852,7 +1852,7 @@
      {
       "PromiseReward": {
        "who": "duke-alderan",
-       "cp": 4500,
+       "gold": 45,
        "item": null,
        "reason": "finding his missing squire"
       }
@@ -1863,7 +1863,7 @@
    "gain": {
     "PromiseReward": {
      "who": "duke-alderan",
-     "cp": 4500,
+     "gold": 45,
      "item": null,
      "reason": "finding his missing squire"
     }
@@ -1900,7 +1900,7 @@
      {
       "PromiseReward": {
        "who": "innkeeper-rosa",
-       "cp": 500,
+       "gold": 5,
        "item": null,
        "reason": "finding her mother's silver ring"
       }
@@ -1911,7 +1911,7 @@
    "gain": {
     "PromiseReward": {
      "who": "innkeeper-rosa",
-     "cp": 500,
+     "gold": 5,
      "item": null,
      "reason": "finding her mother's silver ring"
     }
@@ -1948,7 +1948,7 @@
      {
       "PromiseReward": {
        "who": "goblin-lookout",
-       "cp": 0,
+       "gold": 0,
        "item": "leather-pouch",
        "reason": "stealing back its supper from the big goblins"
       }
@@ -1959,7 +1959,7 @@
    "gain": {
     "PromiseReward": {
      "who": "goblin-lookout",
-     "cp": 0,
+     "gold": 0,
      "item": "leather-pouch",
      "reason": "stealing back its supper from the big goblins"
     }
@@ -1996,7 +1996,7 @@
      {
       "PromiseReward": {
        "who": "harbourmaster-corvo",
-       "cp": 2500,
+       "gold": 25,
        "item": null,
        "reason": "finding the missing crates of lamp oil"
       }
@@ -2007,7 +2007,7 @@
    "gain": {
     "PromiseReward": {
      "who": "harbourmaster-corvo",
-     "cp": 2500,
+     "gold": 25,
      "item": null,
      "reason": "finding the missing crates of lamp oil"
     }
@@ -2088,7 +2088,7 @@
      {
       "PromiseReward": {
        "who": "miller-hanne",
-       "cp": 3000,
+       "gold": 30,
        "item": null,
        "reason": "clearing the rats from her granary"
       }
@@ -2099,7 +2099,7 @@
    "gain": {
     "PromiseReward": {
      "who": "miller-hanne",
-     "cp": 3000,
+     "gold": 30,
      "item": null,
      "reason": "clearing the rats from her granary"
     }
@@ -2180,7 +2180,7 @@
      {
       "PromiseReward": {
        "who": "duke-alderan",
-       "cp": 9000,
+       "gold": 90,
        "item": null,
        "reason": "watching the ferry landing tonight"
       }
@@ -2191,7 +2191,7 @@
    "gain": {
     "PromiseReward": {
      "who": "duke-alderan",
-     "cp": 9000,
+     "gold": 90,
      "item": null,
      "reason": "watching the ferry landing tonight"
     }
@@ -2316,7 +2316,7 @@
      {
       "PromiseReward": {
        "who": "harbourmaster-corvo",
-       "cp": 1500,
+       "gold": 15,
        "item": null,
        "reason": "driving the gulls out of the bell tower"
       }
@@ -2327,7 +2327,7 @@
    "gain": {
     "PromiseReward": {
      "who": "harbourmaster-corvo",
-     "cp": 1500,
+     "gold": 15,
      "item": null,
      "reason": "driving the gulls out of the bell tower"
     }
@@ -2404,7 +2404,7 @@
      {
       "PromiseReward": {
        "who": "carter-odo",
-       "cp": 0,
+       "gold": 0,
        "item": "rope",
        "reason": "fetching him a hot pie from the village"
       }
@@ -2415,7 +2415,7 @@
    "gain": {
     "PromiseReward": {
      "who": "carter-odo",
-     "cp": 0,
+     "gold": 0,
      "item": "rope",
      "reason": "fetching him a hot pie from the village"
     }
@@ -2492,7 +2492,7 @@
      {
       "PromiseReward": {
        "who": "sister-maud",
-       "cp": 200,
+       "gold": 2,
        "item": null,
        "reason": "scouring all her salve pots"
       }
@@ -2503,7 +2503,7 @@
    "gain": {
     "PromiseReward": {
      "who": "sister-maud",
-     "cp": 200,
+     "gold": 2,
      "item": null,
      "reason": "scouring all her salve pots"
     }
@@ -2582,7 +2582,7 @@
      {
       "PromiseReward": {
        "who": "duke-alderan",
-       "cp": 3500,
+       "gold": 35,
        "item": null,
        "reason": "teaching his nephew the sword"
       }
@@ -2593,7 +2593,7 @@
    "gain": {
     "PromiseReward": {
      "who": "duke-alderan",
-     "cp": 3500,
+     "gold": 35,
      "item": null,
      "reason": "teaching his nephew the sword"
     }
@@ -2628,7 +2628,7 @@
      {
       "PromiseReward": {
        "who": "goblin-lookout",
-       "cp": 0,
+       "gold": 0,
        "item": "leather-pouch",
        "reason": "bringing it a pair of boots"
       }
@@ -2639,7 +2639,7 @@
    "gain": {
     "PromiseReward": {
      "who": "goblin-lookout",
-     "cp": 0,
+     "gold": 0,
      "item": "leather-pouch",
      "reason": "bringing it a pair of boots"
     }
@@ -2716,7 +2716,7 @@
      {
       "PromiseReward": {
        "who": "brother-anselm",
-       "cp": 500,
+       "gold": 5,
        "item": null,
        "reason": "painting the chapel shutters"
       }
@@ -2727,7 +2727,7 @@
    "gain": {
     "PromiseReward": {
      "who": "brother-anselm",
-     "cp": 500,
+     "gold": 5,
      "item": null,
      "reason": "painting the chapel shutters"
     }
@@ -2806,7 +2806,7 @@
      {
       "PromiseReward": {
        "who": "harbourmaster-corvo",
-       "cp": 1200,
+       "gold": 12,
        "item": null,
        "reason": "copying out the tide tables"
       }
@@ -2817,7 +2817,7 @@
    "gain": {
     "PromiseReward": {
      "who": "harbourmaster-corvo",
-     "cp": 1200,
+     "gold": 12,
      "item": null,
      "reason": "copying out the tide tables"
     }
@@ -2936,7 +2936,7 @@
      {
       "PromiseReward": {
        "who": "duke-alderan",
-       "cp": 2000,
+       "gold": 20,
        "item": null,
        "reason": "guiding him to the village"
       }
@@ -2947,7 +2947,7 @@
    "gain": {
     "PromiseReward": {
      "who": "duke-alderan",
-     "cp": 2000,
+     "gold": 20,
      "item": null,
      "reason": "guiding him to the village"
     }
@@ -2982,7 +2982,7 @@
      {
       "PromiseReward": {
        "who": "innkeeper-rosa",
-       "cp": 300,
+       "gold": 3,
        "item": null,
        "reason": "keeping order in the inn tonight"
       }
@@ -2993,7 +2993,7 @@
    "gain": {
     "PromiseReward": {
      "who": "innkeeper-rosa",
-     "cp": 300,
+     "gold": 3,
      "item": null,
      "reason": "keeping order in the inn tonight"
     }

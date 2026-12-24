@@ -11,8 +11,8 @@ let private hesper = CharacterId "hesper-pell"
 
 /// Her own things: the only ones of their kind.
 let private own =
-    [ "The Pilot's Glass", 3000, "One lens is cracked. The pilot who pawned it said he had seen enough."
-      "A Stubborn Compass", 1200, "It points a little west of north, always, and nobody has gone to see why." ]
+    [ "The Pilot's Glass", 30, "One lens is cracked. The pilot who pawned it said he had seen enough."
+      "A Stubborn Compass", 12, "It points a little west of north, always, and nobody has gone to see why." ]
     |> List.map (fun (name, worth, description) ->
         { Id = ItemId(Slug.ofName name)
           Name = name

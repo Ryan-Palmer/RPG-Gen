@@ -565,7 +565,7 @@ let casting =
                               Description = ""
                               Category = ItemCategory.Armor
                               SrdKey = Some "leather-armor"
-                              ValueCp = None
+                              Worth = None
                               Destination = Destination "wren"
                               Quantity = 1 } ]
 
@@ -939,7 +939,8 @@ let private inFight round (current: World) =
                 Order = []
                 Timers = []
                 StartedOnPage = 1
-                Fled = None } ]
+                Fled = None
+                Edges = None } ]
 
 let private endRound (current: World) = Evolve.fold current (Round.endRound current)
 
@@ -1671,7 +1672,8 @@ let private castRound =
                       Zone = Some Near } ]
                 Timers = []
                 StartedOnPage = 2
-                Fled = None } ]
+                Fled = None
+                Edges = None } ]
 
 let private roundWith (rolls: (CharacterId * int list) list) orders =
     let streams = rolls |> Map.ofList |> Map.map (fun _ values -> Rng.fixedRolls values)
@@ -1769,7 +1771,8 @@ let castInARound =
                                     Zone = Some Near } ]
                               Timers = []
                               StartedOnPage = 2
-                              Fled = None } ]
+                              Fled = None
+                              Edges = None } ]
 
               let weak =
                   { twoFoes with

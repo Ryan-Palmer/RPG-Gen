@@ -176,6 +176,8 @@ let private wonAnswer (world: World) (foe: CharacterId) (page: Page) =
             | Check(_, asked, _, _, against) when action.Actor = actor && asked = check ->
                 check = SkillCheck Stealth
                 || against |> Option.exists (fun id -> id = ObstacleId(Id.character foe) || isExit id)
+            // Hiding from somebody who is not here is rolled as a check (#456).
+            | Contest(SkillCheck Stealth, _, _) -> action.Actor = actor && check = SkillCheck Stealth
             | _ -> false)
 
     page.Rolls
@@ -237,7 +239,8 @@ let strikes (pages: Page list) (world: World) (rolls: RollResult list) =
         last.Number = on + 1 + waits
         && not (heroDown world)
         && not (won world rolls)
-        && world.LastLongRest = (Evolve.ofPages pages).LastLongRest
+        && (let before = Evolve.ofPages pages
+            world.LastLongRest = before.LastLongRest && World.nightLeft world = World.nightLeft before)
     | _ -> false
 
 /// What the page did to the foe, or gave it, that may be the party's answer though no dice were rolled: a condition or
@@ -249,14 +252,14 @@ let private mayAnswer (world: World) (foe: CharacterId) (events: Event list) (ev
     let gotByMember paid =
         events
         |> List.exists (function
-            | GoldChanged(who, cp) -> inParty who && cp >= paid
+            | GoldChanged(who, gold) -> inParty who && gold >= paid
             | _ -> false)
 
     match event with
     | ConditionAdded(who, _, _)
     | TagSet(Character who, _)
     | ItemTransferred(_, HeldBy who) -> who = foe
-    | GoldChanged(who, cp) -> (who = foe && cp > 0) || (cp < 0 && inParty who && not (gotByMember -cp))
+    | GoldChanged(who, gold) -> (who = foe && gold > 0) || (gold < 0 && inParty who && not (gotByMember -gold))
     | _ -> false
 
 /// The fight a striking danger starts as its page closes (`Combat.ambush`), never by surprise: every foe there that can

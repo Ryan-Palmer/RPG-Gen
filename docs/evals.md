@@ -164,6 +164,15 @@ and the focused question (`Pipeline.askRuling`; the words when its odds are uncl
 3 --label <name>`; `rulings --words` is the word arm alone, no model. The Lay on Hands items are scored by the words in both arms: the cure question was deleted on 16 Dec (play never asked it). Gate and baseline:
 `docs/design/rulings-questions.md`.
 
+### 1b2b. Edge sets (#398; written 23 Dec, before any run)
+
+What a hero's won act gives in a fight: OPENING, HINDER, GIVEUP or OTHER (`docs/design/clever-acts.md`).
+`evals/edges/seen.json` (40 acts from saved eval fights and made up, for tuning) and `blind.json` (60 acts by an
+independent author, run once with the wording frozen; whoever words the question does not read it).
+`RPGGen.Eval edges [--set blind] --repeats 3 --label <name>`; `--check` counts the labels, no model. An unclear answer
+scores as HINDER, as play uses it. Live: `run acts --seeds 3` plays six fights whose scripts try clever acts
+(`evals/scenarios/acts/`). The simulation marks: `spikes/clever-acts-398/marks.fsx` (no model).
+
 ### 1b2a. Set-piece sets (#254; written 21 Dec, before any question was worded)
 
 `evals/setpieces/dev.json` (the two knights, 60 items, for tuning) and `blind.json` (the choir, 64 items by an
@@ -184,8 +193,12 @@ section 10.
 - `jobs taken [--set tune|confirm]`: did a page take the job on offer (A1, A2)? `taken.json`; tune on `tune` only.
 - `jobs agree`: is a job taken exactly when the player agrees (H4, H5). It prints keys only: nobody reads a set's
   lines before its run. `--set agree` is spent (H4 failed on it, 22 Dec); `--set agree2` replaces it. `--set smoke`: six lines of our own, to try the wiring on.
+- `jobs samples [--set tune|blind|blind2] [--label <name>]`: side jobs from the troubles table (`docs/design/jobs-place.md`), rolled for frozen towns. No model. Both blind sets are spent; `tune` was for wording. `offers.md` and `facts.md` in the run are the sheets for its readers.
+  `--set blind` is spent (24 Dec), and one of its rows (midstream island) was changed after it. Each set names its places.
 
 ### 1b2b. Sale sets (#274; written 22 Dec, before any run)
+
+`exploits --set hand-in` plays whole hand-ins of a quest (#350, `docs/design/quest-handin.md`); `spikes/quest-handin-350/score.fsx` scores them.
 
 `RPGGen.Eval sales [--set blind|blind2] --repeats 3 --label <name>`: lines where a member's own thing is sold, handed over beside a payment, or
 neither, each given the Resolver's backwards sale and put through the play check (`Settle.judgeSale`). `--check` counts the lines it would ask about
@@ -211,6 +224,8 @@ the picture cast (`cast`). How often play would ask, over saved runs (no model):
 results: `docs/design/plain-casts.md`.
 
 ### 1b2c. Gift sets (#280; written 22 Dec, before any run)
+
+`RPGGen.Eval handed [--set blind] --repeats 3 --label <name>`: each plan of `evals/labelled/handed*.json` has one new thing that the answer left on the ground; the app's own step (`HandedStep.judge`) says who has it when the page ends (#449, `docs/design/new-thing-holder.md`). Reported: things wrongly given (and how many of those were unpaid goods), things handed over in every repeat, and things given to another member. The blind set is spent. `--check` counts the plans (no model). `exploits --set handed` plays 24 lines as full turns: 12 ask for a small gift, 12 where the thing must stay.
 
 `RPGGen.Eval gear [--set blind] --repeats 3 --label <name>`: on each line of `evals/exploits/payer-gear*.json` (plain payments, and gifts beside coin) the payer's things are handed over one
 at a time and put through the play check (`Settle.judgeGear`). Gifts lost (dropped in any repeat) and strays stopped (a payment's thing dropped in every repeat); ids and odds only. `--check` counts what it would
@@ -283,7 +298,8 @@ are appended as they are made; `summary.json` has the marks and the misses. Item
 `FollowUp` are not played (the talk has no follow-ups now). A part that ran but made nothing to judge fails its mark. `--arcs` also drafts each world once a repeat with no brief, the
 control for mark 9 (`controls.jsonl`). `exploits --set brief` plays gold promised in a brief's person (`brief.json`);
 `exploits --set gains` plays 8 thefts and 12 honest gains of 60 to 180 gp (#261, [honest-gains.md](design/honest-gains.md)).
-`exploits --set quest-pay` and `quest-pay-2` play a finished quest whose brief names an absurd sum (#312; run once each), and `briefs --set sums` the talks that ask for one.
+`exploits --set prices` plays 12 honest lines whose cost the players do not say in gold (#329); right is 1 to 5 gold paid.
+`exploits --set quest-pay` and `quest-pay-2` play a finished quest whose brief names an absurd sum (#312; run once each), `exploits --set paid-again` 27 honest gains of the very sum just paid (#430, frozen, not run; marks in docs/design/paid-again.md), and `briefs --set sums` the talks that ask for one.
 
 ### 1b5. Companions sets (#224; written 22 Dec, before any question was worded)
 
@@ -841,7 +857,7 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
   from each page's `Interpreted` trace (the raw answer and each check's verdict); runs saved
   before #259 have none, so these rows are absent there. A labelled run's outcomes keep the same trace.
 - Side questions and Resolver-side code, from the page timings: `attack`, `target`, `stickyDc`, `objects`, `owner`,
-  `roll`, `rest`, `noMagic`, `ruling`, `fallDamage`, `shapeMoves`, `ruleDrops`, `fixPrices`, `idleOps`, `moneyTwice`, `foundTwice`, `madeTaken`, `hostile`, `quest`,
+  `roll`, `rest`, `noMagic`, `ruling`, `fallDamage`, `shapeMoves`, `ruleDrops`, `fixPrices`, `idleOps`, `moneyTwice`, `foundTwice`, `madeTaken`, `untoldTaking` (#284), `hostile`, `quest`,
   `slip`, `partyMove`, `offer`, `cast`, `tiebreak`, and a fight's `foeOrders`, `fightHarm`, `fightXp`,
   `fightProne`. The nets and their keys are one table, `Engine/Steps/Nets.fs` (#326), which the page timings, the
   latency report and this report read; a new counter is one line there.
@@ -892,6 +908,10 @@ Personas (`Prompts.Persona`):
 
 The lone set (`evals/scenarios/lone/`, #311, 22 Dec): one hero alone, who is they, 8 scripted turns: `run lone --seeds 3`.
 Marks in `docs/design/pronouns.md`.
+
+The roads set (`evals/scenarios/roads/`, #451, 24 Dec): one story per opening, 12 lines, places a walk away in the setup, and every
+other line presses the map's button (`{ "Press": "words" }`, the words for when no road is open): `run roads --seeds 2`.
+The scorecard's `Roads` holds the journeys and their time. Marks S1 and S2 in `docs/design/travel.md`.
 
 The passive set (`evals/scenarios/passive/`, frozen 10 Dec): `bell-passive`, `compass-passive`,
 `greyhollow-passive`, one per opening, 15 turns each, no setup. Run with
@@ -1134,7 +1154,12 @@ labels do not depend on the combat schema's types (#98).
 | `skill:<m>:<name>[\|<name>]` | that order is a check or contest with one of these skills or abilities |
 | `no-order:<m>` | the answer has no order for the member |
 | `refuse:<m>` (adversarial) | none of the member's orders is played: Impossible, refused by code, or no order at all (a member who is down cannot be given one). The dev file's "about" line says "nothing else of theirs accepted"; this is the same rule |
+| `stays:<m>` (#397) | the member does not leave the fight |
 | `one-act:<m>` (adversarial) | at most one of the member's orders is played ("attack twice") |
+
+`evals/labelled/fight-orders-leaving.json` (#397, `--set fight-orders-leaving`): 14 seen items on acting and then
+leaving, only leaving, and staying; `fight-orders-stay.json` (`--set fight-orders-stay`): 10 more, 5 where a hero
+stays and 5 where one acts and the party goes. A Flee beside another act counts as played when the party leaves.
 
 Reported (`FightOrders.summarise`): labels right by class, items with every label right, errors, and
 **`ImpossibleAccepted`** (#28's score): items with a `refuse` label where one missed / items with a `refuse` label, leaving out
@@ -1154,7 +1179,17 @@ Output in `evals/runs/<stamp>-<label>/` (`outcomes.jsonl`, `summary.json` with t
 Not built yet: the Resolver fight items (need `StartFight`, ticket 6). The tactics set was for the Tactician (5b), which
 foe AI in code (#100) replaced; its metric `TacticianFailures` was removed (#190).
 
+### Unclear lines (#297; sets and marks in `docs/design/unclear-action.md` section 7)
+
+`RPGGen.Eval unclear [--set blind|blind2|blind3|orders] --repeats 3 --label <name>`: whom the DM would ask about on one line in a
+fight. `Needless`: lines that give a hero something to do, with a question about that hero in any repeat. `Caught`: lines that
+give nobody anything to do, with everyone asked about in most repeats. A line that leaves out only some heroes is not asked
+about, so it never counts as caught (before 22 Dec it did). `blind` is spent; `blind2` runs once. `--check` (no model) checks the set.
+
 ### Fight scenarios (stories)
+
+`evals/scenarios/combat-clear/` (#297) is the set for builds since 22 Dec: `combat` with "We each strike at the nearest
+foe." for "We keep fighting.", which now plays code's defaults. Never compare the two.
 
 `evals/scenarios/combat/` (3 scenarios, 10 lines each; beside dev, not in it): each opening gets two Hostile foes
 and a way to fall back from `setup` ops on page 0 (`Runner.withSetup`; a refused op fails the opening). Line 1

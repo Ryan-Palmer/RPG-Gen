@@ -128,7 +128,7 @@ let tests =
 
           test
               "denials fire on the first answer's rejections, read from their reasons; the question's own are not theirs" {
-              let coin = ChangeGold(CharacterId "mira", 500)
+              let coin = ChangeGold(CharacterId "mira", 5)
               let denial = "no coin is gained for words that acted for a non-player; leave the ChangeGold out"
 
               let asked =

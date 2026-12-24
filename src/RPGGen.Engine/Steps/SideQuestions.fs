@@ -199,7 +199,7 @@ let askSetting odds (world: World) (shot: string) (ct: CancellationToken) =
 let settingOdds (engine: Engine) = fun rule question ct -> yesNoOdds engine "settingcheck" rule question ct
 
 /// The ruling question for one action (#181, docs/design/rulings-questions.md), if a ruling may read it: an
-/// Athletics contest, a no-roll act by someone holding a healing potion whose words name a potion or a drink, a
+/// contest of strength, a no-roll act by someone holding a healing potion whose words name a potion or a drink, a
 /// Medicine check with two or more dying here. Its rule, its options, its wording for an option order, and how its
 /// odds (one per order) read as an answer. Lay on Hands on someone Poisoned is not asked: the words decide cure or
 /// heal.
@@ -250,6 +250,113 @@ let askRuling (engine: Engine) (world: World) (action: PlannedAction) (ct: Cance
             return Some(odds, read odds, answers |> List.map snd)
     }
 
+/// The members who stay when the orders take the party out of the fight (#397): one question for each member of
+/// `Leaving.asked`, in both option orders; whoever does not clearly go stays, a failed call included.
+let askWhoStays (engine: Engine) (world: World) (input: string) members (answer: Orders.RoundOrders) ct =
+    task {
+        let party = world.Party |> List.map (fun id -> world.Characters[id].Name)
+
+        let! answered =
+            Leaving.asked world input members answer
+            |> inOrder (fun id ->
+                task {
+                    let hero = world.Characters[id].Name
+
+                    let! answers =
+                        askClosed
+                            engine
+                            "leavecheck"
+                            QuestionPrompts.leaveRule
+                            [ "GO"; "STAY" ]
+                            Rulings.leaveVerdict
+                            (QuestionPrompts.leaveQuestion input party hero)
+                            (QuestionPrompts.rulingOrders (QuestionPrompts.leaveOptions hero))
+                            ct
+
+                    return id, Rulings.leaveVerdict (List.map fst answers), List.map snd answers
+                })
+
+        let stay = answered |> List.filter (fun (_, goes, _) -> not goes) |> List.map (fun (id, _, _) -> id)
+
+        return
+            stay,
+            (answered |> List.collect (fun (_, _, calls) -> calls))
+            @ markers "leaveasked" answered.Length
+            @ markers "leavestayed" stay.Length
+    }
+
+/// The skill or ability an act rolls, in one word ("Deception"); a check is all the edge question is asked about.
+let private rolledFor (kind: ActionKind) =
+    match kind with
+    | Check(_, check, _, _, _)
+    | Contest(check, _, _) ->
+        match check with
+        | SkillCheck skill -> string skill
+        | AbilityCheck ability
+        | SavingThrow ability -> string ability
+    | _ -> "a check"
+
+/// What this act gives against the foe if it is won (#398): the odds in each option order asked, the answer if they are
+/// clear in both, and the calls.
+let askEdge (engine: Engine) (intent: string) (actor: string) (rolled: string) (foe: string) (ct: CancellationToken) =
+    task {
+        let! answers =
+            askClosed
+                engine
+                "edgecheck"
+                QuestionPrompts.edgeRule
+                (List.map fst Rulings.edgeWords)
+                (Rulings.edgeVerdict >> Option.isSome)
+                (QuestionPrompts.edgeQuestion intent actor rolled foe)
+                (QuestionPrompts.rulingOrders (QuestionPrompts.edgeOptions actor foe))
+                ct
+
+        let odds = answers |> List.map fst
+        return odds, Rulings.edgeVerdict odds, answers |> List.map snd
+    }
+
+/// The edge question for each act of the round that may win one (`Edges.asked`), on top of the rulings' answers: a
+/// contest's own answer comes first, and only one that found no hold or shove is asked about. `foes`: the round's foes,
+/// the nearest first; none off a round page. An unclear answer hinders the foe.
+let askEdges
+    (engine: Engine)
+    (world: World)
+    (foes: CharacterId list)
+    (answers: RulingAnswers)
+    (actions: PlannedAction list)
+    (ct: CancellationToken)
+    =
+    task {
+        let! asked =
+            actions
+            |> List.choose (fun action ->
+                Edges.asked (RulingAnswers.tryFind answers action) world foes action
+                |> Option.map (fun aimed -> action, aimed))
+            |> inOrder (fun (action, (actor, foe)) ->
+                task {
+                    let! odds, answer, calls =
+                        askEdge engine action.Intent actor.Name (rolledFor action.Kind) foe.Name ct
+
+                    // Unclear odds hinder the foe; a failed call, in either order, gives nothing.
+                    let edge =
+                        if List.exists Option.isNone odds then answer else answer |> Option.defaultValue Hinder |> Some
+
+                    return
+                        edge |> Option.map (fun edge -> (action.Actor, action.Intent), EdgeAnswer(foe.Id, edge)),
+                        answer.IsSome,
+                        calls
+                })
+
+        let found = asked |> List.choose (fun (edge, _, _) -> edge)
+        let clear = asked |> List.filter (fun (_, clear, _) -> clear)
+
+        return
+            found |> List.fold (fun kept (key, answer) -> Map.add key answer kept) answers,
+            (asked |> List.collect (fun (_, _, calls) -> calls))
+            @ markers "edgeasked" asked.Length
+            @ markers "edgeused" clear.Length
+    }
+
 /// The rulings' focused questions for a page's actions (#181), asked before the dice. An answer is kept only when
 /// its odds are clear in both orders; otherwise the ruling's words decide, as before (any failure keeps the words).
 /// Returns the answers and the calls.
@@ -279,6 +386,19 @@ let askRulings (engine: Engine) (world: World) (actions: PlannedAction list) (ct
 /// The object copier's schema over these ids (#247: the Interpreter's view, `Schema.Ids.ofSeen`, so no hidden person's
 /// id is an enum value).
 let copierSchema (ids: Schema.Ids) = Schema.forType<CopiedObjects> ids
+
+/// The lack question (#456) about the thing an act is about to be refused for, in both orders. `carries`: the names of what
+/// the hero holds.
+let askLack (engine: Engine) (hero: string) (carries: string list) (intent: string) (words: string) (input: string) ct =
+    askClosed
+        engine
+        "lackcheck"
+        QuestionPrompts.lackRule
+        Objects.lackAnswers
+        everyOrder
+        (QuestionPrompts.lackQuestion hero carries intent (Objects.bare words) input)
+        QuestionPrompts.lackOrders
+        ct
 
 /// The object check (Core/Objects.fs): the player gave the actor something nobody has. The words are copied by their
 /// own call; inside the Interpreter the extra field shifted roll choices (DECISIONS 8 Dec). Returns the checked
@@ -365,22 +485,43 @@ let checkObjects
 
         let copied = copied |> Map.filter (fun actor _ -> not (othersThings.Contains actor))
 
-        let checkedActions =
+        // The lack question (#456): before the check refuses an act for a thing the player gave the hero, is it one that
+        // the act needs and the hero has not got? Any failure keeps the refusal.
+        let! judged =
             actions
-            |> List.map (fun action ->
-                if action.Kind.IsImpossible then
-                    action
-                else
-                    match
-                        Objects.checkAction
-                            world
-                            world.Characters[action.Actor]
-                            input
-                            action
-                            (copied.TryFind action.Actor)
-                    with
-                    | Some reason -> { action with Kind = Impossible reason }
-                    | None -> action)
+            |> inOrder (fun action ->
+                task {
+                    let actor = world.Characters[action.Actor]
+                    let words = copied.TryFind action.Actor
+
+                    let refusal =
+                        if action.Kind.IsImpossible then None else Objects.checkAction world actor input action words
+
+                    match refusal, words with
+                    | Some reason, Some words when Objects.asksLack actor words reason ->
+                        let carries = World.itemsHeldBy actor.Id world |> List.map _.Name
+                        let! answers = askLack engine actor.Name carries action.Intent words input ct
+                        let kept = if Objects.notLacking (answers |> List.map fst) then None else refusal
+                        return kept, Some answers
+                    | _ -> return refusal, None
+                })
+
+        let checkedActions =
+            List.zip actions judged
+            |> List.map (fun (action, (refusal, _)) ->
+                match refusal with
+                | Some reason -> { action with Kind = Impossible reason }
+                | None -> action)
+
+        let lacks =
+            judged
+            |> List.choose (fun (refusal, answers) -> answers |> Option.map (fun asked -> refusal, asked))
+
+        // Counted in the page timings (#259): lack questions asked, and those that let the refusal go.
+        let lackCalls =
+            (lacks |> List.collect (snd >> List.map snd))
+            @ markers "lackasked" lacks.Length
+            @ markers "lackfreed" (lacks |> List.filter (fst >> Option.isNone) |> List.length)
 
         // Counted in the page timings as "objectrefused" (#259): actions the object check refused.
         let refused =
@@ -388,7 +529,7 @@ let checkObjects
             |> List.filter (fun (before, after) -> before <> after)
             |> List.length
 
-        return checkedActions, Option.toList objectsCall @ ownerCalls @ markers "objectrefused" refused
+        return checkedActions, Option.toList objectsCall @ ownerCalls @ lackCalls @ markers "objectrefused" refused
     }
 
 /// The target question (#135, docs/design/sticky-dcs.md) for one action: for a skill or ability check, which of the

@@ -123,6 +123,19 @@ let tests =
                   (12, 12, "After the Battle at Old Ferry Landing")
                   "after the fight"
 
+              let world = Evolve.ofPages fixture.Pages
+
+              let roadside =
+                  { world.Locations[world.PartyLocation] with
+                      Tags = Set.singleton World.roadside }
+
+              let onTheRoad = fixture.Pages |> withPage [ LocationCreated roadside ] |> fightAfter |> plainPages 1
+
+              Expect.equal
+                  (ofPages onTheRoad |> List.last |> _.Title)
+                  "After the Battle at the roadside"
+                  "a stop's name is not for the reader"
+
               // A new place reached on a round page does not break the fight into chapters.
               let world = Evolve.ofPages (fixture.Pages |> plainPages 3)
               let inFight = fixture.Pages |> plainPages 3 |> fightAfter

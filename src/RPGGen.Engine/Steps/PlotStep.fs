@@ -33,6 +33,8 @@ type Plotter =
         Looks: LookStep.Writer option
         /// The question what a new person sells (#328). None: nobody is asked about (fakes, older tests).
         Shops: ShopStep.Ask option
+        /// The questions about the ways a page made (#348, RoadStep). None: they stay short walks (fakes, older tests).
+        Ways: (CancellationToken -> RoadStep.Ask) option
     }
 
 /// The plot step's calls against the model. Never part of a turn: none is queued in `engine.Calls`.
@@ -54,7 +56,13 @@ let plotter (engine: Engine) : Plotter =
             }
       Arc = Some(ArcStep.writer engine)
       Looks = Some(LookStep.writer engine)
-      Shops = Some(ShopStep.asker engine) }
+      Shops = Some(ShopStep.asker engine)
+      Ways =
+        Some(fun ct agent rule question words ->
+            task {
+                let! odds, _ = askSecretOdds engine agent rule question words ct
+                return odds
+            }) }
 
 /// What the plot step did after a page.
 type PlotStep =
@@ -192,7 +200,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                                             Notebook.yes
                                             "cluecheck"
                                             NotebookPrompts.clueRule
-                                            (NotebookPrompts.clueQuestion clue last.Input last.Beat)
+                                            (NotebookPrompts.clueQuestion clue last.Input last.Beat last.Narration)
 
                                     return if got then Some place else None
                                 })
@@ -251,6 +259,20 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let pages = withArc revised pages
 
+            // The events in the night (#338): written once for each act, and marked ready by what the party has done.
+            let! nights, nightProblem =
+                match calls.Arc with
+                | Some writer when last.Number > 0 && last.Round.IsNone ->
+                    task {
+                        try
+                            return! NightStep.step writer pages ct
+                        with error ->
+                            return [], Some $"the events in the night failed: {error.Message}"
+                    }
+                | _ -> Threading.Tasks.Task.FromResult([], None)
+
+            let pages = withArc nights pages
+
             // The danger on its way to the party (#286), once the notebook and the arc have moved. A fault leaves it as it
             // was, and then it does not strike: nobody judged the page (Dangers.strikes).
             let! danger, dangerEvents, dangerProblem =
@@ -283,8 +305,21 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                     }
                 | _ -> Threading.Tasks.Task.FromResult([], None)
 
-            let pages = withArc shops pages
-            let arcEvents = arcBefore @ arcAfter @ revised @ dangerEvents @ shops
+            // How long the ways are that the page or its arc made (#348). A fault leaves them short walks.
+            let! ways, wayProblem =
+                match calls.Ways with
+                | Some ask when not outsidePlot ->
+                    task {
+                        try
+                            let! ways = (RoadStep.measureNew (ask ct) pages).WaitAsync ct
+                            return ways, None
+                        with error ->
+                            return [], Some $"the ways were not measured: {error.Message}"
+                    }
+                | _ -> Threading.Tasks.Task.FromResult([], None)
+
+            let pages = withArc (ways @ shops) pages
+            let arcEvents = arcBefore @ arcAfter @ revised @ nights @ dangerEvents @ ways @ shops
             let world = Evolve.ofPages pages
             let wanted = Notebook.needs (World.parked world) advanced
 
@@ -345,7 +380,9 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                         | Error error -> return advanced, Some error
                     }
 
-            let problems = arcProblems @ List.choose id [ reviseProblem; dangerProblem; shopProblem; problem ]
+            let problems =
+                arcProblems
+                @ List.choose id [ reviseProblem; nightProblem; dangerProblem; wayProblem; shopProblem; problem ]
 
             // The looks (#243), last: after the plan, so they never take its time, with their own deadline inside the
             // caller's, and never after a round page (a fight's pages name no one new to the arc). Kept apart from the

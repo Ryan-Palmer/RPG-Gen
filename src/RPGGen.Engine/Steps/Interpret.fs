@@ -309,23 +309,93 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
             let _, schema, prompt = ordersRequest world fight view input
             let! result, _, call = Llm.runJson<Orders.RoundOrders> engine.Orders "RoundOrders" schema prompt ct
 
-            match
-                result
-                |> Result.map (fun answer ->
-                    // A feature order that names a foe to strike as well is two actions (#27).
-                    let raw = answer.Orders |> List.collect Orders.toActions
-                    let actions, guards = tracedOrderChecks world view input raw
-                    raw, guards, actions)
-            with
+            match result with
             | Error error ->
                 span.Fail error
                 return Error error, Some call, []
-            | Ok(raw, guards, actions) ->
+            | Ok answer ->
+                let members = members |> List.map CharacterId
+                let! stay, leaveCalls = askWhoStays engine world input members answer ct
+                // A feature order that names a foe to strike as well is two actions (#27), and so is an act before the
+                // party leaves (#397).
+                let raw = Leaving.actions world input members stay answer
+                let actions, guards = tracedOrderChecks world view input raw
+
                 let! checkedActions, objectCalls =
                     checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct
 
                 let trace = { Answer = raw; Guards = guards }
 
                 span.Tag("rpggen.actions", Json.serialize checkedActions)
-                return Ok(checkedActions, Some trace), Some call, objectCalls
+                return Ok(checkedActions, Some trace), Some call, leaveCalls @ objectCalls
+    }
+
+/// Do the player's words in a fight give anybody something to do (#297)? The act question, on the words and the names alone.
+/// None only when NONE holds nearly all the odds in both orders; the second is asked only after the first says so. No
+/// odds: the words are taken to give one, since a needless question costs more than a missed one.
+let givesNobodyAnAct (engine: Engine) (world: World) (fight: Combat) (input: string) ct =
+    task {
+        let names side =
+            CombatOrders.standingOn world fight side
+            |> List.map (fun combatant -> world.Characters[combatant.Id].Name)
+
+        let ask order =
+            task {
+                let question = QuestionPrompts.actQuestion (names PartySide) (names FoeSide) input order
+                let! odds, call = askOdds engine "actcheck" QuestionPrompts.actRule question order ct
+                return Odds.allAtLeast 0.9 order "NONE" [ odds ], call
+            }
+
+        let! first, firstCall = ask QuestionPrompts.actOrders[0]
+
+        if not first then
+            return false, [ firstCall ]
+        else
+            let! second, secondCall = ask QuestionPrompts.actOrders[1]
+            return second, firstCall :: secondCall :: markers "actnone" (if second then 1 else 0)
+    }
+
+/// The player's words in a fight (#297): whom the DM asks about, and the orders.
+type FightWords =
+    {
+        /// Everyone who can act, when the words give nobody anything to do; otherwise nobody.
+        AskAbout: CharacterId list
+        Orders: PlannedAction list
+        Trace: InterpreterTrace option
+        /// The orders call; None when the words give nobody an act, or nobody can act.
+        Call: Llm.CallRecord option
+        Extra: Llm.CallRecord list
+    }
+
+/// `givesNobodyAnAct`, then the orders call when they do. A hero those orders leave out plays code's default: words that
+/// give some hero an act are not asked about (docs/design/unclear-action.md sections 8-10).
+let readFightWords (engine: Engine) (world: World) (fight: Combat) (view: View) (input: string) ct =
+    task {
+        let heroes = CombatOrders.leftOut world fight []
+
+        let! nobody, asked =
+            if heroes.IsEmpty then
+                Threading.Tasks.Task.FromResult(false, [])
+            else
+                givesNobodyAnAct engine world fight input ct
+
+        if nobody then
+            return
+                Ok
+                    { AskAbout = heroes
+                      Orders = []
+                      Trace = None
+                      Call = None
+                      Extra = asked }
+        else
+            let! result, call, extra = interpretOrders engine world fight view input ct
+
+            return
+                result
+                |> Result.map (fun (orders, trace) ->
+                    { AskAbout = []
+                      Orders = orders
+                      Trace = trace
+                      Call = call
+                      Extra = asked @ extra })
     }

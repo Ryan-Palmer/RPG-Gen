@@ -71,7 +71,7 @@ let private pastWords =
     Cues.wholeWords
         [ @"(?:shov|push|barg|elbow|shoulder)\w*\s+(?:(?:his|her|their|my|its|our|your)\s+way\s+)?(?:past|through|by)" ]
 
-/// What a won Athletics contest does to its loser, read from the act's words: Grappled for a grapple; Prone for a
+/// What a won contest of strength does to its loser, read from the act's words: Grappled for a grapple; Prone for a
 /// shove, unless the words push the loser away and do not put them down (then nothing: the Resolver tells where they
 /// go); None for any other contest. None too for an escape, a friendly contest, or a shove past the loser (#166).
 let contestCondition (loser: Character) (intent: string) =
@@ -83,6 +83,8 @@ let contestCondition (loser: Character) (intent: string) =
         if awayWords.IsMatch intent && not (downWords.IsMatch intent) then None else Some Prone
     else
         None
+
+let private pushWords = Cues.wholeWords [ @"push\w*"; @"shov\w*" ]
 
 /// How long code's Grappled lasts: a minute (10 rounds in a fight), a cut of the SRD's "until the grappler lets go or
 /// the target escapes" (docs/rules-cuts.md). Untimed, it would stay to the end of the story (#131).
@@ -96,25 +98,33 @@ let effectCondition =
     | PushAway
     | NoHold -> None
 
+/// What a won contest of strength does to its loser: the contest question's answer, or without one what the words say;
+/// None when neither says. The edge question is asked only after the contest question found no hold or shove.
+let contestEffect (answer: RulingAnswer option) (loser: Character) (intent: string) =
+    match answer with
+    | Some(ContestAnswer effect) -> Some effect
+    | Some(EdgeAnswer _) -> Some NoHold
+    | _ ->
+        match contestCondition loser intent with
+        | Some Grappled -> Some Grapple
+        | Some _ -> Some ShoveDown
+        | None when escapes intent || friendlyWords.IsMatch intent || pastWords.IsMatch intent -> Some NoHold
+        | None when pushWords.IsMatch intent && awayWords.IsMatch intent -> Some PushAway
+        | None -> None
+
 /// Code's events for a contest the actor won (#133): the loser of a won shove falls Prone, the loser of a won grapple
-/// is Grappled for `grappleMinutes`. Only an Athletics contest counts (a shove or grapple is Athletics against
-/// Athletics or Acrobatics); nothing if the loser is not up or already has the condition, or if both are in the party
-/// (a hand up a cliff is not a grapple: `20261210-154227-long-chron`, compass-long seed 2, page 2). A won escape
-/// grapples nobody (#166); freeing the actor is left to the Resolver. With the contest question's answer (#181), the
+/// is Grappled for `grappleMinutes`. Only a contest of strength counts (`OfStrength`); nothing if the loser is not up or
+/// already has the condition, or if both are in the party (a hand up a cliff is not a grapple:
+/// `20261210-154227-long-chron`, compass-long seed 2, page 2). A won escape grapples nobody (#166); freeing the actor is left to the Resolver. With the contest question's answer (#181), the
 /// answer's effect when there is one, else the words'.
 let contestWonWith (answer: RulingAnswer option) (world: World) (intent: string) (check: CheckKind) (roll: RollResult) =
     match check, roll with
-    | SkillCheck Athletics, Contested(actorId, _, loserId, _, true) when
+    | OfStrength, Contested(actorId, _, loserId, _, true) when
         not (List.contains actorId world.Party && List.contains loserId world.Party)
         ->
         match world.Characters.TryFind loserId with
         | Some loser when loser.Life = Alive ->
-            let condition =
-                match answer with
-                | Some(ContestAnswer effect) -> effectCondition effect
-                | _ -> contestCondition loser intent
-
-            match condition with
+            match contestEffect answer loser intent |> Option.bind effectCondition with
             | Some condition when not (loser.Conditions.ContainsKey condition) ->
                 let minutes = if condition = Grappled then Some grappleMinutes else None
                 Decide.conditionAdded world loser condition minutes
@@ -122,12 +132,12 @@ let contestWonWith (answer: RulingAnswer option) (world: World) (intent: string)
         | _ -> []
     | _ -> []
 
-/// Whether the contest question is asked for this action (#181): an Athletics contest (a shove or grapple is Athletics)
+/// Whether the contest question is asked for this action (#181): a contest of strength (`OfStrength`)
 /// against someone here who is up, not between two party members (`contestWonWith`'s own guards, before the dice). The
 /// actor and the loser to be if the actor wins.
 let contestAsked (world: World) (action: PlannedAction) =
     match action.Kind with
-    | Contest(SkillCheck Athletics, opponentId, _) when
+    | Contest(OfStrength, opponentId, _) when
         not (List.contains action.Actor world.Party && List.contains opponentId world.Party)
         ->
         match world.Characters.TryFind action.Actor, world.Characters.TryFind opponentId with
@@ -284,6 +294,17 @@ let contestVerdict (odds: Map<string, float> option list) =
     verdict answerThreshold (List.map fst contestWords) odds
     |> Option.bind (fun word -> contestWords |> List.tryFind (fst >> (=) word) |> Option.map snd)
 
+/// The edge question's answer words (#398) and what each gives.
+let edgeWords = [ "OPEN", Opening; "WEAK", Hinder; "STOP", GiveUp; "OTHER", NoEdge ]
+
+let edgeVerdict (odds: Map<string, float> option list) =
+    verdict answerThreshold (List.map fst edgeWords) odds
+    |> Option.bind (fun word -> edgeWords |> List.tryFind (fst >> (=) word) |> Option.map snd)
+
+/// Whether a hero goes with the party out of a fight (#397): only when GO is clear in every order. In doubt they stay, so
+/// that nobody is taken out of a fight unasked.
+let leaveVerdict (odds: Map<string, float> option list) = verdict answerThreshold [ "GO"; "STAY" ] odds = Some "GO"
+
 /// YES needs `drinkThreshold` in every order (a drink uses the potion up); NO needs `answerThreshold`.
 let drinkVerdict (odds: Map<string, float> option list) =
     match verdict drinkThreshold [ "YES"; "NO" ] odds, verdict answerThreshold [ "YES"; "NO" ] odds with
@@ -337,22 +358,21 @@ let private sum =
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
-/// Every sum the text names, in copper.
+/// Every sum the text names, in gold: smaller coin counts as gold, rounded up (#329).
 let private sums (text: string) =
     sum.Matches text
     |> Seq.choose (fun found ->
-        let coin =
-            match System.Char.ToLowerInvariant found.Groups["coin"].Value[0] with
-            | 'p' -> 1000
-            | 'g' -> 100
-            | 'e' -> 50
-            | 's' -> 10
-            | _ -> 1
+        let count = if found.Groups["count"].Success then Text.numberOf found.Groups["count"].Value else Some 1
 
-        if found.Groups["count"].Success then
-            Text.numberOf found.Groups["count"].Value |> Option.map ((*) coin)
-        else
-            Some coin)
+        let gold count =
+            match System.Char.ToLowerInvariant found.Groups["coin"].Value[0] with
+            | 'p' -> count * 10
+            | 'g' -> count
+            | 'e' -> (count + 1) / 2
+            | 's' -> (count + 9) / 10
+            | _ -> (count + 99) / 100
+
+        count |> Option.map gold)
     |> Set.ofSeq
 
 let private bargaining = set [ Persuasion; Deception; Intimidation; Performance ]
@@ -398,15 +418,13 @@ let private acquired (world: World) (ops: Op list) =
                 // confirmation set's tinker item): the key first, then the name.
                 // "none" is no key (#184).
                 let key = Srd.chosen spec.SrdKey
-                let each = key |> Option.bind Srd.priceOfKey |> Option.orElse (Srd.priceOf spec.Name)
-                // Ten Iron Spikes are one bundle at 1 GP (#168).
-                let bundle = max (key |> Option.map Srd.bundleOf |> Option.defaultValue 1) (Srd.bundleOf spec.Name)
+                let price = key |> Option.bind Srd.listedKey |> Option.orElse (Srd.listed spec.Name)
                 // "10 Torches", quantity 1: how many there are is in doubt, so the lot has no price (#360).
                 let counted = spec.Quantity <= 1 && System.Char.IsDigit((spec.Name.Trim() + " ")[0])
 
                 buyer,
                 spec.Quantity,
-                each |> Option.filter (fun _ -> not counted) |> Option.map (Srd.lotPrice bundle spec.Quantity))
+                price |> Option.filter (fun _ -> not counted) |> Option.map (Srd.buyPrice spec.Quantity))
         | TransferItem(id, toward) ->
             match memberOf toward, world.Items.TryFind id with
             | Some buyer, Some item when heldByNpc item -> Some(buyer, item.Quantity, Promises.price item)
@@ -420,7 +438,7 @@ let private recharged (world: World) (charges: (CharacterId * int * int) list) (
         ops
         |> List.indexed
         |> List.choose (function
-            | index, ChangeGold(who, cp) when cp > 0 && not (List.contains who world.Party) -> Some(index, cp)
+            | index, ChangeGold(who, gold) when gold > 0 && not (List.contains who world.Party) -> Some(index, gold)
             | _ -> None)
 
     let each = charges |> List.map (fun (_, asked, total) -> asked, total)
@@ -432,7 +450,7 @@ let private recharged (world: World) (charges: (CharacterId * int * int) list) (
         |> List.fold
             (fun (gained: Map<int, int>) (asked, total) ->
                 gains
-                |> List.tryFind (fun (index, cp) -> cp = asked && not (gained.ContainsKey index))
+                |> List.tryFind (fun (index, gold) -> gold = asked && not (gained.ContainsKey index))
                 |> Option.fold (fun gained (index, _) -> gained.Add(index, total)) gained)
             Map.empty
 
@@ -440,15 +458,15 @@ let private recharged (world: World) (charges: (CharacterId * int * int) list) (
     |> List.mapi (fun index op ->
         match op with
         | ChangeGold(who, _) when gained.ContainsKey index -> ChangeGold(who, gained[index])
-        | ChangeGold(who, cp) ->
+        | ChangeGold(who, gold) ->
             charges
             |> List.tryPick (fun (buyer, asked, total) ->
-                if who = buyer && cp = -asked then Some(ChangeGold(who, -total)) else None)
+                if who = buyer && gold = -asked then Some(ChangeGold(who, -total)) else None)
             |> Option.defaultValue op
         | _ -> op)
 
 /// `asked` is a price agreed among the `named` sums: one of them for the lot or for each thing or bundle, or several of
-/// them together (one for each thing, or gold and silver).
+/// them together (one for each thing).
 let private agreed (named: Set<int>) (count: int) (asked: int) =
     let within = named |> Set.filter (fun sum -> sum > 0 && sum <= asked)
 
@@ -488,7 +506,7 @@ let fixPrices
         let changes =
             ops
             |> List.choose (function
-                | ChangeGold(who, cp) -> Some(who, cp)
+                | ChangeGold(who, gold) -> Some(who, gold)
                 | _ -> None)
 
         // One charge and no refund on the page (some answers write -60 and +60 for the same purchase).
@@ -496,7 +514,7 @@ let fixPrices
             changes
             |> List.filter (fun (payer, _) -> payer = who)
             |> List.map snd
-            |> List.forall (fun cp -> cp < 0)
+            |> List.forall (fun gold -> gold < 0)
             && (changes |> List.filter (fun (payer, _) -> payer = who) |> List.length) = 1
 
         let named = input :: told |> List.map sums |> Set.unionMany
@@ -513,11 +531,11 @@ let fixPrices
 
         let charges =
             changes
-            |> List.choose (fun (who, cp) ->
-                if cp < 0 && charged who then
-                    match srdTotal who -cp, world.Characters.TryFind who with
-                    | Some total, Some buyer when total > 0 && total <= buyer.Gold && -cp <> total ->
-                        Some(who, -cp, total)
+            |> List.choose (fun (who, gold) ->
+                if gold < 0 && charged who then
+                    match srdTotal who -gold, world.Characters.TryFind who with
+                    | Some total, Some buyer when total > 0 && total <= buyer.Purse && -gold <> total ->
+                        Some(who, -gold, total)
                     | _ -> None
                 else
                     None)

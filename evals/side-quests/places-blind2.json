@@ -1,0 +1,8 @@
+{"Seed":1191748114,"Situations":"situations-blind2","Jobs":6,"Towns":[
+{"Situation":"blind2-01","Settings":["Coast"],"Places":["burial club office","ballast hill","witness lodgings","sailors' pay office","upright wreck","mudflat guides' hut"]},
+{"Situation":"blind2-02","Settings":["City"],"Places":["street boat loft","pawnbroker's shop","rented burial vault","mushroom quarry","burnt playhouse","healing shrine"]},
+{"Situation":"blind2-03","Settings":["Mountain","Under"],"Places":["ice cutters' barn","underground canal","cracked dam","damp weaving cellar","pawned cheese cellar","blocked mine tunnel"]},
+{"Situation":"blind2-04","Settings":["Water"],"Places":["flight of locks","ice road","locked weaving mill","flood mound","dry wharf","timber raft landing"]},
+{"Situation":"blind2-05","Settings":["Farm"],"Places":["shearing barn","brick field","water sharing house","white clay diggings","truffle wood","slipped village"]},
+{"Situation":"blind2-06","Settings":["Wild"],"Places":["abandoned paint works","beast healer's room","moor pony pound","chair leg workshop","forest glassworks","honey tree wood"]}
+]}

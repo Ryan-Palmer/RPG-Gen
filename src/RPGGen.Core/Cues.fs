@@ -128,6 +128,9 @@ let private modifiers =
           "good"
           "mad" ]
 
+/// Is this a word that describes and does not name ("Old", "Black")?
+let describes (word: string) = modifiers.Contains(word.ToLowerInvariant())
+
 /// The pattern for `word` not touching a character of `letters` (a regex character-class body) on either side. The
 /// variants differ only in which characters count as part of a word: lower case with "-" (`wordPattern`), lower case
 /// and digits ("oil" in "oil-lamp"), or both cases.
@@ -170,8 +173,11 @@ let namesSomeone (name: string) (id: string) (text: string) =
 /// Whose it is, in a thing's name: "Fenn's Quarterstaff" is named by "quarterstaff", never by "Fenn".
 let private owner = Regex(@"\b\w+['’]s\b", RegexOptions.CultureInvariant)
 
+/// A thing's name without its owner's.
+let ownName (item: Item) = owner.Replace(item.Name, " ")
+
 /// Does the text name this thing, by any word of its name that is not its owner's?
-let namesThing (text: string) (item: Item) = namesSomeone (owner.Replace(item.Name, " ")) (Id.item item.Id) text
+let namesThing (text: string) (item: Item) = namesSomeone (ownName item) (Id.item item.Id) text
 
 /// Words about poison ("draws the poison out", "the poisoned guard"): Lay on Hands then ends the Poisoned condition
 /// rather than healing (#27).

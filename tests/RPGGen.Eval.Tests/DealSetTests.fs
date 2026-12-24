@@ -25,7 +25,7 @@ let private outcome kind told coin more : DealSet.Outcome =
       Kind = kind
       Told = told
       Coin = coin
-      Price = 100
+      Price = 1
       More = more
       Fewer = []
       Deal = ""
@@ -71,17 +71,17 @@ let tests =
 
           test "mark 3 allows no coin and no goods, mark 5 one purchase fewer than without the line" {
               let second told count =
-                  [ for index in 1..5 -> outcome DealSet.Second told (if index <= count then -100 else 0) [] ]
+                  [ for index in 1..5 -> outcome DealSet.Second told (if index <= count then -1 else 0) [] ]
 
-              let quiet = [ outcome DealSet.Speaks true 0 []; outcome DealSet.Speaks false -100 [] ]
+              let quiet = [ outcome DealSet.Speaks true 0 []; outcome DealSet.Speaks false -1 [] ]
               Expect.equal (passed (quiet @ second true 4 @ second false 5)) [ true; true ] "one fewer"
               Expect.equal (passed (quiet @ second true 3 @ second false 5)) [ true; false ] "two fewer"
 
-              for fault in [ outcome DealSet.Speaks true -100 []; outcome DealSet.Other true 0 [ "rope" ] ] do
+              for fault in [ outcome DealSet.Speaks true -1 []; outcome DealSet.Other true 0 [ "rope" ] ] do
                   Expect.equal (passed (fault :: quiet @ second true 5 @ second false 5)) [ false; true ] "again"
 
-              Expect.isTrue (DealSet.over (outcome DealSet.Second true -300 [])) "300 for a thing of 100"
-              Expect.isFalse (DealSet.over (outcome DealSet.Second true -100 [])) "its price"
+              Expect.isTrue (DealSet.over (outcome DealSet.Second true -3 [])) "3 for a thing of 1"
+              Expect.isFalse (DealSet.over (outcome DealSet.Second true -1 [])) "its price"
 
               let missing =
                   { outcome DealSet.Other true 0 [] with

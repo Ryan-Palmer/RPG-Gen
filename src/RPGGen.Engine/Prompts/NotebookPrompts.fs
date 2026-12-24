@@ -169,17 +169,19 @@ let sceneQuestion (scene: Scene) (input: string) (beat: string) (order: string l
         "the question is still open"
         order
 
-/// The clue check: did the page give the party this clue? Asked only about clues that were on offer on the page.
+/// The clue check: did the page give the party this clue? Asked only about clues that were on offer on the page. It
+/// reads the page as the player did, after the beat (#303): the Narrator tells what the Resolver wrote only as a fact
+/// or lore.
 let clueRule =
     "You help run a D&D storybook game. The party has a clue only when the story plainly shows them seeing, hearing, finding or being told it; a chance to find it is not enough."
 
-let clueQuestion (clue: Clue) (input: string) (beat: string) (order: string list) =
+let clueQuestion (clue: Clue) (input: string) (beat: string) (narration: string) (order: string list) =
     pageQuestion
         $"Clue: {clue.Text}"
         input
-        beat
+        (beat + "\nThe page the player read: " + narration.ReplaceLineEndings " ")
         "Did the party get this clue?"
-        "what happened plainly gives the party this clue"
+        "what happened, or the page, plainly gives the party this clue"
         "the party does not have it yet"
         order
 
@@ -256,8 +258,9 @@ let private dangerLines (world: World) (pages: Page list) (strikes: bool) =
 /// each open secret, its site present, none on the page after a find), the truths
 /// already earned (an unearned truth is in no prompt but the plotter's, so the Resolver cannot tell it), what the
 /// people present want, and what the step after the last page left pending. Empty with an empty notebook: the request
-/// is then byte-identical. `strikes`: the page ends with a danger's attack (#286).
-let notebookNote (world: World) (pages: Page list) (strikes: bool) =
+/// is then byte-identical. `strikes`: the page ends with a danger's attack (#286). `foundNothing`: a look failed and the
+/// party won nothing (#382, `Denials.foundNothing`), so the clues on offer are left out of this page's note.
+let notebookNote (world: World) (pages: Page list) (strikes: bool) (foundNothing: bool) =
     let notebook = world.Notebook
     let number = pages.Length
 
@@ -296,6 +299,7 @@ let notebookNote (world: World) (pages: Page list) (strikes: bool) =
 
         let clues =
             match Notebook.cluesOnOffer world number with
+            | _ when foundNothing -> []
             | [] -> []
             | offered ->
                 "CLUES THE PARTY CAN FIND HERE (give one only when the action earns it: a search, a question, a success; on a failed roll a clue can still come, at a cost. When you give one, say plainly in the beat what the party learns):"

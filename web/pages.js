@@ -163,7 +163,13 @@ export function rightPage(page, context) {
     // A chapter's first page: a vine down the margin beside its illuminated initial (book.css).
     chapter ? svg(vine, "vine") : null, narration, ...ledgers(context.deals ?? []), context.ended ? el("p", { class: "tale-end-line", text: "Here the tale ends." }) : null), 
     // Under the text, not in it, so that it is in reach however long the page.
-    ...traders(context), el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }));
+    ...traders(context), ...(context.going ? [goingOn(context.going.Name, () => context.goOn?.())] : []), el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }));
+}
+/** The road stopped them on the way: the button goes on (#348). */
+function goingOn(name, goOn) {
+    const button = el("button", { type: "button", class: "seal-button", text: "Go on" });
+    button.addEventListener("click", goOn);
+    return el("div", { class: "trader-here going-on" }, el("p", {}, "On the road to ", el("b", { text: name })), button);
 }
 const stageWords = {
     interpreting: "The scribe reads your words…",

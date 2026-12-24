@@ -3,6 +3,7 @@
 // With RPGGEN_SCREENS=1, screenshots go to tests/e2e/screens/.
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Locator, Page as BrowserPage } from "@playwright/test";
+import { fork } from "./helpers.js";
 
 const snap = async (page: BrowserPage, name: string) => {
   if (process.env.RPGGEN_SCREENS === "1") await page.screenshot({ path: `tests/e2e/screens/${name}.png` });
@@ -11,16 +12,9 @@ const snap = async (page: BrowserPage, name: string) => {
 /** Bring part of the library into view; tried again if the shelf is redrawn meanwhile (it is, as the library loads). */
 const scrollTo = (part: Locator) => expect(() => part.scrollIntoViewIfNeeded({ timeout: 1_000 })).toPass({ timeout: 10_000 });
 
-async function newStory(request: APIRequestContext): Promise<string> {
-  const response = await request.post("/api/stories", { data: { Tale: "canned" } });
-  expect(response.ok()).toBeTruthy();
-  await response.body(); // the opening's events, streamed to the end
-  return response.headers()["x-story-id"]!;
-}
-
 interface View {
   Header: { Title: string; Follows?: { Story: string; Book: number }; MayFollow: boolean };
-  Party: { Name: string; Pronouns?: string; Concept: string; Gold: number; Items: { Name: string }[] }[];
+  Party: { Name: string; Pronouns?: string; Concept: string; Purse: number; Items: { Name: string }[] }[];
   Ended: boolean;
 }
 
@@ -37,7 +31,7 @@ async function choosePronouns(page: BrowserPage): Promise<void> {
 const storyIn = (page: BrowserPage) => new URL(page.url()).hash.split("/")[1]!;
 
 test("a closed book offers the next one, which opens with the same party and its gear", async ({ page, request }) => {
-  const first = await newStory(request);
+  const first = await fork(request, 0);
   expect((await request.post(`/api/stories/${first}/sequel`, { data: {} })).status()).toBe(409);
 
   await page.goto(`/#/${first}`);
@@ -77,7 +71,7 @@ test("a closed book offers the next one, which opens with the same party and its
   expect(after.Header.Follows).toEqual({ Story: first, Book: 2 });
   expect(before.Header.MayFollow).toBe(true);
   expect(after.Header.MayFollow).toBe(false);
-  const carried = (view: View) => view.Party.map(({ Name, Gold, Items }) => ({ Name, Gold, Items: Items.map((item) => item.Name) }));
+  const carried = (view: View) => view.Party.map(({ Name, Purse, Items }) => ({ Name, Purse, Items: Items.map((item) => item.Name) }));
   expect(carried(after)).toEqual(carried(before));
   expect(after.Party.map((member) => member.Pronouns)).toEqual(after.Party.map(() => "they/them"));
   expect(after.Party.map((member) => member.Concept)).toEqual([
@@ -94,7 +88,7 @@ test("a closed book offers the next one, which opens with the same party and its
 });
 
 test("the library offers the next book under a closed volume only, and shelves it after the first", async ({ page, request }) => {
-  const first = await newStory(request);
+  const first = await fork(request, 0);
   await (await request.post(`/api/stories/${first}/turns`, { data: { Input: "Happily ever after" } })).body();
 
   await page.goto("/#/silver-compass");
@@ -121,7 +115,7 @@ test("the library offers the next book under a closed volume only, and shelves i
 });
 
 test("a closed book offers another next book when one has been begun already", async ({ page, request }) => {
-  const first = await newStory(request);
+  const first = await fork(request, 0);
   await (await request.post(`/api/stories/${first}/turns`, { data: { Input: "Happily ever after" } })).body();
   const begun = await request.post(`/api/stories/${first}/sequel`, { data: {} });
   expect(begun.ok()).toBeTruthy();
@@ -152,7 +146,7 @@ test("a closed book offers another next book when one has been begun already", a
 });
 
 test("a dead party's tale offers no next book", async ({ page, request }) => {
-  const id = await newStory(request);
+  const id = await fork(request, 0);
   await (await request.post(`/api/stories/${id}/turns`, { data: { Input: "An avalanche thunders down the pass" } })).body();
   await page.goto(`/#/${id}`);
   await expect(page.locator("#tale-end")).toBeVisible();

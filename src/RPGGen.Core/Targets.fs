@@ -332,12 +332,12 @@ let refusal (world: World) (story: string) (input: string) (target: CharacterId)
 
         if named then None else Some $"there is no {missing.Head.Phrase} here to attack"
 
-/// The acts the check reads: an attack, or a shove or grapple (an Athletics contest). Not a talking contest: "bribe
+/// The acts the check reads: an attack, or a shove or grapple (a contest of strength). Not a talking contest: "bribe
 /// the guard" (Deception against a Hooded Watchman) loosely names the one it is aimed at.
 let aimedAt (kind: ActionKind) =
     match kind with
     | Attack(target, _)
-    | Contest(SkillCheck Athletics, target, _) -> Some target
+    | Contest(OfStrength, target, _) -> Some target
     // A feature that strikes a foe (#27: Flurry of Blows).
     | UseFeature(_, Some target) when usableOf kind |> Option.exists (fun entry -> entry.Aim = Features.Foe) ->
         Some target

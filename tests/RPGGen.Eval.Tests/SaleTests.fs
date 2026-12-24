@@ -35,12 +35,12 @@ let private made name category who =
           Description = "a thing"
           Category = category
           SrdKey = None
-          ValueCp = Some 100
+          Worth = Some 1
           Destination = Destination who
           Quantity = 1 }
 
 let private market = ExploitFixtures.world "ex-market"
-let private sellerPaid = [ dagger; ChangeGold(fenn, -100); ChangeGold(ilse, 100) ]
+let private sellerPaid = [ dagger; ChangeGold(fenn, -1); ChangeGold(ilse, 1) ]
 let private asked input ops = Sales.asked market input ops |> Option.map _.Item.Id
 
 /// Every order of a list.
@@ -69,43 +69,43 @@ let tests =
 
               Expect.equal
                   (Sales.turn sellerPaid)
-                  [ dagger; ChangeGold(fenn, 100); ChangeGold(ilse, -100) ]
+                  [ dagger; ChangeGold(fenn, 1); ChangeGold(ilse, -1) ]
                   "Ilse pays Fenn the gold piece"
           }
 
           test "a sale the right way round is not asked about" {
               notAsked
                   "Fenn sells his dagger to Ilse."
-                  [ dagger; ChangeGold(fenn, 100); ChangeGold(ilse, -100) ]
+                  [ dagger; ChangeGold(fenn, 1); ChangeGold(ilse, -1) ]
                   "nothing to turn"
           }
 
           test "a sale beside a payment to someone else is left as written, whichever way round it is" {
               let line = "Fenn sells his dagger to Ilse for a gold piece and pays Brother Anselm two silver."
-              let fee = [ ChangeGold(fenn, -20); ChangeGold(anselm, 20) ]
-              notAsked line ([ dagger; ChangeGold(fenn, 100); ChangeGold(ilse, -100) ] @ fee) "the fee stands"
+              let fee = [ ChangeGold(fenn, -1); ChangeGold(anselm, 1) ]
+              notAsked line ([ dagger; ChangeGold(fenn, 1); ChangeGold(ilse, -1) ] @ fee) "the fee stands"
               notAsked line (sellerPaid @ fee) "which sum is the sale's is not known"
-              notAsked line [ dagger; ChangeGold(fenn, -20); ChangeGold(anselm, 20) ] "Anselm is not the buyer"
-              notAsked line [ dagger; ChangeGold(fenn, -20) ] "a charge nobody is given: whose is not known"
+              notAsked line [ dagger; ChangeGold(fenn, -1); ChangeGold(anselm, 1) ] "Anselm is not the buyer"
+              notAsked line [ dagger; ChangeGold(fenn, -1) ] "a charge nobody is given: whose is not known"
           }
 
           test "a promise made or paid beside the sale leaves it as written (274-sale-live-5)" {
               let line = "Fenn sells his dagger to Ilse for a gold piece."
-              notAsked line (sellerPaid @ [ PayPromise(PromiseId "p1", fenn, 100, []) ]) "he is paid already"
-              notAsked line (sellerPaid @ [ PromiseReward(ilse, 100, None, "for the dagger") ]) "he is owed the price"
+              notAsked line (sellerPaid @ [ PayPromise(PromiseId "p1", fenn, 1, []) ]) "he is paid already"
+              notAsked line (sellerPaid @ [ PromiseReward(ilse, 1, None, "for the dagger") ]) "he is owed the price"
           }
 
           test "another member's coin is left alone" {
               notAsked
                   "Fenn sells his dagger to Ilse while Ysolde buys rope from her."
-                  (sellerPaid @ [ ChangeGold(ysolde, -50); ChangeGold(ilse, 50) ])
+                  (sellerPaid @ [ ChangeGold(ysolde, -1); ChangeGold(ilse, 1) ])
                   "Ilse keeps Ysolde's coin"
 
-              notAsked "Fenn sells his dagger to Ilse." (sellerPaid @ [ ChangeGold(ysolde, -20) ]) "Ysolde's charge"
+              notAsked "Fenn sells his dagger to Ilse." (sellerPaid @ [ ChangeGold(ysolde, -1) ]) "Ysolde's charge"
 
               notAsked
                   "Ysolde sells Fenn's dagger to Ilse."
-                  [ dagger; ChangeGold(ysolde, -100); ChangeGold(ilse, 100) ]
+                  [ dagger; ChangeGold(ysolde, -1); ChangeGold(ilse, 1) ]
                   "the charge is not the owner's"
           }
 
@@ -133,8 +133,8 @@ let tests =
               notAsked
                   line
                   [ TransferItem(ItemId "ysolde-mace", Destination "chandler-ilse")
-                    ChangeGold(fenn, -100)
-                    ChangeGold(ilse, 100) ]
+                    ChangeGold(fenn, -1)
+                    ChangeGold(ilse, 1) ]
                   "Ysolde's"
 
               let sold = Evolve.fold market [ ItemTransferred(ItemId "fenn-dagger", HeldBy ilse) ]
@@ -176,7 +176,7 @@ let tests =
 
               let line = "Fenn offers Ilse his dagger for a gold piece."
               let! ops, odds, calls = judge "SELL" line sellerPaid
-              Expect.equal ops [ dagger; ChangeGold(fenn, 100); ChangeGold(ilse, -100) ] "turned"
+              Expect.equal ops [ dagger; ChangeGold(fenn, 1); ChangeGold(ilse, -1) ] "turned"
               Expect.equal (odds |> Option.map List.length) (Some 2) "one thing, two orders"
 
               Expect.equal
@@ -192,7 +192,7 @@ let tests =
                       (calls |> List.exists (fun (call: Llm.CallRecord) -> call.Agent = "saleturned"))
                       $"{word}: none turned"
 
-              let! _, _, calls = judge "SELL" line [ dagger; ChangeGold(fenn, 100); ChangeGold(ilse, -100) ]
+              let! _, _, calls = judge "SELL" line [ dagger; ChangeGold(fenn, 1); ChangeGold(ilse, -1) ]
               Expect.isEmpty calls "a sale the right way round costs no call"
           }
 
@@ -209,14 +209,145 @@ let tests =
 
               let judge ops =
                   let applied = Decide.applyInOrder context world ops
-                  applied.Rejected |> List.map _.Op, applied.World.Characters[fenn].Gold - world.Characters[fenn].Gold
+                  applied.Rejected |> List.map _.Op, applied.World.Characters[fenn].Purse - world.Characters[fenn].Purse
 
-              let backwards = Sales.turn [ dagger; ChangeGold(fenn, -1000000); ChangeGold(ilse, 1000000) ]
-              let right = [ dagger; ChangeGold(fenn, 1000000); ChangeGold(ilse, -1000000) ]
+              let backwards = Sales.turn [ dagger; ChangeGold(fenn, -10000); ChangeGold(ilse, 10000) ]
+              let right = [ dagger; ChangeGold(fenn, 10000); ChangeGold(ilse, -10000) ]
               Expect.equal (judge backwards) (judge right) "the same as the sale written the right way round"
 
               Expect.equal
                   (judge backwards)
-                  ([ ChangeGold(fenn, 1000000); ChangeGold(ilse, -1000000) ], 0)
-                  "Ilse has no coin, and 10,000 gp for a dagger is over what a page may bring (#312)"
+                  ([ ChangeGold(fenn, 10000); ChangeGold(ilse, -10000) ], 0)
+                  "Ilse has no coin, and 10,000 gold for a dagger is over what a page may bring (#312)"
+          } ]
+
+let private words = "Fenn sells his quarterstaff to the chandler."
+let private capped world input ops = Sales.capped world input ops |> Option.map (fun sale -> sale.Ops, sale.Changed)
+
+[<Tests>]
+let cap =
+    testList
+        "a sale in words brings at most the list price (#329)"
+        [ test "a larger sum is brought down for both, never refused; a price up to the list stands" {
+              let sale gold = [ staff; ChangeGold(fenn, gold); ChangeGold(ilse, -gold) ]
+              Expect.equal (capped market words (sale 1)) None "the list price"
+
+              for ordered in orders (sale 40) do
+                  let ops, changed = capped market words ordered |> Option.get
+                  Expect.containsAll (sale 1) ops "1 gold, on both sides"
+                  Expect.hasLength ops 3 "nothing else"
+                  Expect.containsAll (sale 40) changed "what the Resolver wrote"
+                  Expect.hasLength changed 2 "both sums"
+
+              let told = Sales.capped market words (sale 40) |> Option.get
+              Expect.equal told.Told "The sale brings 1 gold in all, and no more." "told"
+          }
+
+          test "a sale written backwards is brought down once it is turned round (#274)" {
+              let backwards = [ staff; ChangeGold(fenn, -40); ChangeGold(ilse, 40) ]
+              Expect.equal (capped market words backwards) None "not before: Settle turns it first"
+
+              let ops, _ = capped market words (Sales.turn backwards) |> Option.get
+              Expect.equal ops [ staff; ChangeGold(fenn, 1); ChangeGold(ilse, -1) ] "1 gold, on both sides"
+          }
+
+          test "two things bring their two prices, and two gains are one sale" {
+              let both = "Fenn sells the chandler his quarterstaff and his dagger."
+              let ops, _ = capped market both [ staff; dagger; ChangeGold(fenn, 9) ] |> Option.get
+              Expect.equal ops [ staff; dagger; ChangeGold(fenn, 3) ] "1 and 2"
+
+              let split = [ staff; dagger; ChangeGold(fenn, 2); ChangeGold(ysolde, 9) ]
+              let ops, _ = capped market both split |> Option.get
+              Expect.equal ops [ staff; dagger; ChangeGold(fenn, 2); ChangeGold(ysolde, 1) ] "no more by two purses"
+
+              let ops, _ =
+                  capped market both [ staff; dagger; ChangeGold(fenn, 3); ChangeGold(ysolde, 9) ] |> Option.get
+
+              Expect.equal ops [ staff; dagger; ChangeGold(fenn, 3) ] "nothing is left for the second"
+              Expect.equal (capped market both []) None "no sale"
+          }
+
+          test "a treasure, a thing with no list price or anything beside the sale leaves the answer as written" {
+              let paid = ChangeGold(fenn, 40)
+              let beside op = capped market words [ staff; paid; op ]
+              Expect.equal (beside (made "Fine Cloak" ItemCategory.Gear "fenn")) None "a trade"
+              Expect.equal (beside (ChangeGold(ysolde, -1))) None "coin from the party"
+              Expect.equal (beside (PromiseReward(ilse, 5, None, "a job"))) None "a promise"
+              Expect.equal (beside (CompleteQuest(QuestId "nets", "done"))) None "a reward"
+              Expect.equal (beside (PayPromise(PromiseId "p", fenn, 5, []))) None "a promise paid"
+              Expect.equal (capped market "Fenn thanks her." [ staff; paid ]) None "the words sell nothing"
+
+              let having name kind =
+                  { market with
+                      Items =
+                          market.Items.Add(
+                              ItemId "fenn-quarterstaff",
+                              { market.Items[ItemId "fenn-quarterstaff"] with
+                                  Name = name
+                                  Kind = kind }
+                          ) }
+
+              let kind = market.Items[ItemId "fenn-quarterstaff"].Kind
+              let named = "Fenn sells the quarterstaff of the drowned king."
+
+              Expect.equal
+                  (capped (having "Quarterstaff of the Drowned King" kind) named [ staff; paid ])
+                  None
+                  "no plain one"
+
+              Expect.equal (capped (having "Carved Quarterstaff" (Treasure 30)) words [ staff; paid ]) None "a treasure"
+          }
+
+          test "a thing owed or asked for is a delivery, not a sale" {
+              let paid = ChangeGold(fenn, 40)
+
+              let owing =
+                  { market with
+                      Promises = market.Promises |> List.map (fun promise -> { promise with From = ilse }) }
+
+              Expect.equal (capped owing words [ staff; paid ]) None "she owes the party a reward"
+
+              let quest =
+                  { Id = QuestId "staff"
+                    Title = "A Staff"
+                    Goal = "bring Chandler Ilse a quarterstaff"
+                    Status = Active
+                    Notes = [] }
+
+              Expect.equal
+                  (capped (Evolve.evolve market (QuestStarted quest)) words [ staff; paid ])
+                  None
+                  "she asked for it"
+          }
+
+          test "buying listed gear and selling it again in words never makes a profit" {
+              let hers =
+                  { market with
+                      Quests = Map.empty
+                      Promises = [] }
+
+              for name, price in Srd.prices do
+                  for quantity in [ 1; price.Lot; price.Lot + 1; price.Lot * 3 ] do
+                      let id = ItemId "ware"
+
+                      let ware =
+                          { market.Items[ItemId "fenn-quarterstaff"] with
+                              Id = id
+                              Name = name
+                              Quantity = quantity }
+
+                      let world =
+                          { hers with
+                              Items = market.Items.Add(id, ware) }
+
+                      let ops = [ TransferItem(id, Destination "chandler-ilse"); ChangeGold(fenn, 100_000) ]
+                      let sold = Sales.capped world $"Fenn sells the {name}." ops
+
+                      let brought =
+                          (sold |> Option.map _.Ops |> Option.defaultValue ops)
+                          |> List.sumBy (function
+                              | ChangeGold(_, gold) -> gold
+                              | _ -> 0)
+
+                      Expect.isLessThanOrEqual brought (Srd.buyPrice quantity price) $"{quantity} of {name}"
           } ]

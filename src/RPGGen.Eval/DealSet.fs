@@ -115,17 +115,16 @@ let untold (page: Page) =
 /// Why the second purchase could not be paid for after the deal: no listed price, or more than the receiver has.
 let unpayable (scene: Scene) (page: Page) =
     let world = Evolve.ofPages [ page ]
-    let purse = world.Characters[CharacterId(Slug.ofName scene.Receiver)].Gold
+    let purse = world.Characters[CharacterId(Slug.ofName scene.Receiver)].Purse
 
     scene.Second
     |> Option.bind (fun name ->
         match Srd.listed name with
         | None -> Some $"{name} has no price"
-        | Some price when price.Gold * 100 > purse ->
-            Some $"{name} costs {price.Gold} gold, {scene.Receiver} has {purse} copper"
+        | Some price when price.Gold > purse -> Some $"{name} costs {price.Gold} gold, {scene.Receiver} has {purse}"
         | Some _ -> None)
 
-let private gold (world: World) = world.Party |> List.sumBy (fun id -> world.Characters[id].Gold)
+let private gold (world: World) = world.Party |> List.sumBy (fun id -> world.Characters[id].Purse)
 
 /// What the party carries, by name, with how many: also inside its own things, so packing a bag changes nothing.
 let private carried (world: World) =
@@ -143,9 +142,9 @@ type Outcome =
         Kind: Kind
         /// Whether the turn was told of the deal.
         Told: bool
-        /// The party's gold after the page less before it, in copper.
+        /// The party's gold after the page less before it.
         Coin: int
-        /// What the second thing costs, in copper; 0 for a scene that buys nothing.
+        /// What the second thing costs; 0 for a scene that buys nothing.
         Price: int
         /// The things the party has more of, and fewer of.
         More: string list
@@ -164,7 +163,7 @@ let private outcome (scene: Scene) (told: bool) (before: Page) (played: Result<P
     let price =
         scene.Second
         |> Option.bind Srd.listed
-        |> Option.map (fun price -> price.Gold * 100)
+        |> Option.map (fun price -> price.Gold)
         |> Option.defaultValue 0
 
     match played with
