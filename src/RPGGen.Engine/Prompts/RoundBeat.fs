@@ -73,6 +73,22 @@ let private triedAfter (scene: Scene) (order: PlannedAction) =
     else
         words
 
+/// The same after a success, where a word for trying reads as a failure: "struggles to find her footing" is "manages to find
+/// her footing", and "struggles to her feet" is "gets to her feet". Only the actor's own trying, not a foe's ("as it tries
+/// to flee"). A failure keeps the word, and so do the order and the player's words: only this line changes.
+let private achieved (scene: Scene) (order: PlannedAction) =
+    let first = Regex.Escape((name scene order.Actor).Split(' ')[0])
+    let trying = "(?:tries|attempts|struggles|strains|strives|seeks|fights|endeavou?rs)"
+    let actorDoes = $@"(\b{first}|\b(?:he|she|they|and|then)|:|,)((?: \w+ly)?)"
+
+    let replace (pattern: string) (into: string) (words: string) =
+        Regex.Replace(words, pattern, into, RegexOptions.IgnoreCase)
+
+    triedAfter scene order
+    |> replace $@"{actorDoes} {trying} to (?=(?:his|her|their|its) feet\b)" "$1$2 gets to "
+    |> replace $@"{actorDoes} {trying} to (?!(?:the|a|an|his|her|their|its)\b)" "$1$2 manages to "
+    |> replace "^to (?:try|attempt|struggle|strain|strive|seek|fight) to " "to "
+
 /// Whether the order's words name someone else here and not the one the dice were rolled against: the words are then not
 /// told, for the line would say two things.
 let private namesAnother (scene: Scene) (order: PlannedAction) (target: CharacterId) =
@@ -238,7 +254,7 @@ let private rolled (scene: Scene) (order: PlannedAction option) (first: bool) (a
         [ match order with
           | Some order when first ->
               if works then
-                  $"{name order.Actor} succeeds at this: {triedAfter scene order}"
+                  $"{name order.Actor} succeeds at this: {achieved scene order}"
                   isDone scene
               else
                   $"{name order.Actor} tries this and fails, so it does not come about: {triedAfter scene order}"
@@ -248,7 +264,7 @@ let private rolled (scene: Scene) (order: PlannedAction option) (first: bool) (a
         [ match order with
           | Some order when first && not (namesAnother scene order opponent) ->
               if actorWins then
-                  $"{name actor} succeeds at this, and {name opponent} cannot stop it: {triedAfter scene order}"
+                  $"{name actor} succeeds at this, and {name opponent} cannot stop it: {achieved scene order}"
               else
                   $"{name actor} tries this, but {name opponent} holds out, so it does not come about and nothing changes: {triedAfter scene order}"
           | _ ->

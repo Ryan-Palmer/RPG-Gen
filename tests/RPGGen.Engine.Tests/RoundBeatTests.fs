@@ -268,6 +268,44 @@ let private lineTests =
                   "the end"
           }
 
+          test "a success drops the word for trying, and a failure keeps it" {
+              let check = Check("x", SkillCheck Athletics, Easy, Normal, None)
+
+              let line intent works =
+                  (lineOf
+                      miraId
+                      [ act (order miraId intent check) [ Checked(miraId, SkillCheck Athletics, 10, d20 9, works) ] [] ])
+                      .Head
+
+              for intent, done' in
+                  [ "Mira struggles to find her footing", "Mira manages to find her footing"
+                    "Mira desperately tries to stand", "Mira desperately manages to stand"
+                    "Mira struggles to her feet", "Mira gets to her feet"
+                    "tries to climb the wall", "Mira manages to climb the wall"
+                    "Mira runs for the crate and attempts to reach Bram",
+                    "Mira runs for the crate and manages to reach Bram"
+                    "attempt to climb the wall", "to climb the wall"
+                    "Mira holds the wolf as it tries to flee", "Mira holds the wolf as it tries to flee" ] do
+                  Expect.stringStarts (line intent true) $"Mira succeeds at this: {done'}. It is done" intent
+
+              for intent in [ "Mira struggles to find her footing"; "Mira tries to climb the wall" ] do
+                  Expect.stringContains
+                      (line intent false)
+                      $"so it does not come about: {intent}."
+                      "a failure is only a try"
+
+              let shove =
+                  order
+                      bramId
+                      "Bram tries to shove the wolf"
+                      (Contest(SkillCheck Athletics, wolfId, SkillCheck Athletics))
+
+              let shoved wins = (lineOf bramId [ act shove [ Contested(bramId, d20 9, wolfId, d20 8, wins) ] [] ]).Head
+
+              Expect.stringContains (shoved true) "cannot stop it: Bram manages to shove the wolf." "won"
+              Expect.stringContains (shoved false) "nothing changes: Bram tries to shove the wolf." "lost"
+          }
+
           test "a bare order is what someone means to do" {
               let draw = order miraId "draw the bow in haste" (Impossible "no")
 
@@ -325,7 +363,7 @@ let private lineTests =
               for intent, told in
                   [ "Bram shields his fallen friend", "Bram shields his friend."
                     "Bram drags Mira's unconscious body to cover", "Bram drags Mira to cover."
-                    "Bram struggles to regain consciousness", "Bram fights to keep a clear head." ] do
+                    "Bram struggles to regain consciousness", "Bram manages to keep a clear head." ] do
                   Expect.stringContains (lines intent check works world) told intent
 
               Expect.equal
