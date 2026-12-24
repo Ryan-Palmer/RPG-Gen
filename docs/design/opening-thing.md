@@ -42,12 +42,32 @@ A fault counts when either reader names it.
   the doubles. Neither can be seen here: no saved story since has a player who read its opening. (The later stories that seem to are copies of these.)
 - The players are bots, and the numbers are small.
 
-## The next step: read today's build
+## The replay of today's build (marks set 24 Dec, before any run)
 
-After #433 is in or out, since it changes what pages 1 to 3 are told. The 39 tries again: the saved page 0 and the saved line, then two pages with the player bot, twice over. That is about 234 pages,
-at about 8 s a page some 35 minutes of GPU, with a small runner to write. The two passes give the noise. Two new readers, the same `reader.md`.
+The coordinator's decision, 24 Dec: replay first. It waits until #433 is in v2 or dropped, since that changes what the pages are told.
 
-**Leave the ticket** if no more than 4 of 39 are passed over or wrong later, on the mean of the two passes. Otherwise build the fix.
+**What is played** (`replay.fsx`): the 39 tries of `tries.txt`, each from its saved pages and its saved line, then two pages with the player bot, as the server plays them
+(`Runner.playInput`). Two passes, with other dice; the difference between them is the noise. The tries have been read before, but nothing was tuned on them.
+
+**How it is read:** `sheet.fsx`, then for each pass two new readers with the questions of `reader.md`, unchanged but for one thing: a double that only the record has is now marked by the reader
+("record only:"), where I listed the four of the first reading by hand from both readers' remarks. `tally.fsx` counts.
+
+**The mark:** the tries that a player could notice going wrong (passed over on the page, or wrong on a later page, when either reader says so), as a mean of the two passes.
+
+| | Of 39 |
+|---|---|
+| The old pages, 17 to 22 Dec, by the same count | 13 (6 passed over, 7 wrong later) |
+| **Close #434 as not planned** | **4 or fewer** |
+| Take the fix below back to the coordinator, with what the replay showed | more than 4 |
+
+- A pass counts only if at least 36 of the 39 tries have all three pages. If not, nothing is concluded and the coordinator is told; it is not run again without a word.
+- Reported beside it, with no mark: tries answered (old 33), in the state by the last page (old 10, but read to page 6), and doubles in the record only (old 3).
+- 35 minutes of GPU at most for both passes, so each stops starting pages after 17 minutes. Every try's first page is played before any second.
+
+**Checked without a model:** `replay.fsx check` reads all 39, and on 38 this build tells the Resolver of the event (the other is a try on page 3, where #386's line has gone).
+`replay.fsx cassette` takes the `compass` recording through the same three pages and files. The player bot's call and the plot step are the eval's own and were not run.
+
+**Before it is queued:** if #433 is in, page 0's record must be written as the new build would have saved it (`today` in `replay.fsx`), or the replay would test a build that no player has. `check` shows it.
 
 ## The smallest fix, if it is needed
 

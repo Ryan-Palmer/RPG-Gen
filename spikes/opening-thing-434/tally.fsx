@@ -23,8 +23,14 @@ for field in [ "goes"; "page"; "after"; "hold" ] do
     let same = List.zip first second |> List.filter (fun (one, other) -> text field one = text field other) |> List.length
     printfn $"{field}: the readers agree on {same} of {first.Length}"
 
-// A thing that only the record has twice is no fault that a player sees: both readers named these four as such.
-let recordOnly = set [ "C20"; "C36"; "C43"; "C47" ]
+/// The first reading (17 to 22 Dec) was made before reader.md asked for "record only:": both readers named these four so.
+let firstReading = Path.GetFileName(folder.TrimEnd('/', '\\')) = "20261224-120000-434-read"
+let named = set [ "C20"; "C36"; "C43"; "C47" ]
+
+/// A thing that only the record has twice is no fault that a player sees.
+let recordOnly (answer: JsonElement) =
+    text "after" answer = "TWICE"
+    && (if firstReading then named.Contains(text "id" answer) else (text "why" answer).StartsWith "record only:")
 
 let goes =
     List.zip3 (lines "cases.jsonl") first second
@@ -33,7 +39,8 @@ let goes =
         let id = text "id" one
         let either field wanted = List.contains (text field one) wanted || List.contains (text field other) wanted
         let over = either "page" [ "PARTLY"; "IGNORED"; "DENIED" ]
-        let later = either "after" [ "LOST"; "TWICE"; "CLASH" ] && not (recordOnly.Contains id)
+        let faults = [ one; other ] |> List.filter (fun answer -> List.contains (text "after" answer) [ "LOST"; "TWICE"; "CLASH" ])
+        let later = faults |> List.exists (recordOnly >> not)
         {| Id = id
            State = state case
            Run = (text "Id" case).Split('/')[0]
@@ -41,7 +48,7 @@ let goes =
            Hands = hands.IsMatch(text "Input" case)
            Over = over
            Later = later
-           Record = recordOnly.Contains id |})
+           Record = not faults.IsEmpty && not later |})
 
 printfn $"{goes.Length} cases go for the thing; from here each opening and player line counts once"
 let once = goes |> List.distinctBy _.Same

@@ -19,4 +19,5 @@ Read the case whole, then answer for that thing only. One JSON line for each cas
   - TWICE: there are now two of it, or it is made anew as another thing.
   - CLASH: it is told in a way that goes against the earlier page.
   - NONE: there is no page after.
+  When the pages tell of one thing, and only the game's record (IN THE STATE, NEW ITEMS) has two of it, answer TWICE and begin "why" with "record only:".
 - **hold**: do the pages say that the party now holds or has taken the thing, or something out of it, that IN THE STATE and NEW ITEMS do not have? YES (say what in "why") or NO.
