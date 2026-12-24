@@ -5,15 +5,10 @@ import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page, Route } from "@playwright/test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { fork, newStory } from "./helpers.js";
 
 /** Screenshots for review in tests/e2e/screens/, only with RPGGEN_SCREENS=1 (as book.spec.ts). */
 const screens = path.join(path.dirname(fileURLToPath(import.meta.url)), "screens");
-
-async function begin(request: APIRequestContext): Promise<string> {
-  const begun = await request.post("/api/stories", { data: {} });
-  expect(begun.ok()).toBe(true);
-  return begun.headers()["x-story-id"]!;
-}
 
 const moods = async (request: APIRequestContext, id: string) =>
   ((await (await request.get(`/api/stories/${id}`)).json()) as { Moods: string[] }).Moods;
@@ -28,7 +23,7 @@ async function choose(page: Page, volume: string): Promise<void> {
 test("music is off until the reader turns it on, and the choice is remembered", async ({ page, request }) => {
   const asked: string[] = [];
   page.on("request", (sent) => sent.url().includes("/api/music") && asked.push(sent.url()));
-  const id = await begin(request);
+  const id = await fork(request, 0);
   const [opening] = await moods(request, id);
   await page.goto(`/#/${id}`);
   const music = page.locator("#music");
@@ -55,7 +50,7 @@ test("music is off until the reader turns it on, and the choice is remembered", 
 });
 
 test("the music follows the page on view into a fight and back", async ({ page, request }) => {
-  const id = await begin(request);
+  const id = await fork(request, 0);
   await page.goto(`/#/${id}`);
   await choose(page, "Medium");
   const music = page.locator("#music");
@@ -80,7 +75,7 @@ function votes(page: Page, kind: "ended" | "refreshed"): string[] {
 }
 
 test("another tune plays at once, and votes are sent for a refresh and an end", async ({ page, request }) => {
-  const id = await begin(request);
+  const id = await fork(request, 0);
   const [opening] = await moods(request, id);
   const [refreshed, ended] = [votes(page, "refreshed"), votes(page, "ended")];
   await page.goto(`/#/${id}`);
@@ -126,7 +121,7 @@ test("another tune plays at once, and votes are sent for a refresh and an end", 
 });
 
 test("a mood with one tune says so, and a change of mood is no vote against", async ({ page, request }) => {
-  const id = await begin(request);
+  const id = await fork(request, 0);
   const refreshed = votes(page, "refreshed");
   await page.goto(`/#/${id}`);
   await choose(page, "Medium");
@@ -142,7 +137,7 @@ test("a mood with one tune says so, and a change of mood is no vote against", as
 });
 
 test("a disliked tune is passed over, and no tune follows itself", async ({ page, request }) => {
-  const id = await begin(request);
+  const id = await fork(request, 0);
   const [opening] = await moods(request, id);
   const clip = (name: string, liking: number) => ({ Mood: opening, Url: `/api/music/${name}.mp3`, Liking: liking });
   await page.route("**/api/music", (route) =>
@@ -163,7 +158,7 @@ test("a disliked tune is passed over, and no tune follows itself", async ({ page
 });
 
 test("a tune made meanwhile joins the mood at the next draw", async ({ page, request }) => {
-  const id = await begin(request);
+  const id = await fork(request, 0);
   const refreshed = votes(page, "refreshed");
   const [opening] = await moods(request, id);
   let names = ["calm-1"];
@@ -187,7 +182,7 @@ test("a tune made meanwhile joins the mood at the next draw", async ({ page, req
 });
 
 test("a press after the library was away never plays the same tune again", async ({ page, request }) => {
-  const id = await begin(request);
+  const id = await fork(request, 0);
   await page.goto(`/#/${id}`);
   const refreshed = votes(page, "refreshed");
   await choose(page, "Soft");
@@ -212,7 +207,7 @@ test("a press after the library was away never plays the same tune again", async
 });
 
 test("the music is turned down while the storyteller speaks, unless muted", async ({ page, request }) => {
-  const id = await begin(request);
+  const id = await newStory(request, {}); // its opening is read aloud and saved
   await page.goto(`/#/${id}`);
   await choose(page, "Full");
   const music = page.locator("#music");
@@ -228,7 +223,7 @@ test("the music is turned down while the storyteller speaks, unless muted", asyn
 });
 
 test("music pauses in a hidden tab, unless the storyteller is still reading", async ({ page, request }) => {
-  const id = await begin(request);
+  const id = await newStory(request, {}); // its opening is read aloud and saved
   await page.goto(`/#/${id}`);
   await choose(page, "Soft");
   const music = page.locator("#music");
@@ -254,7 +249,7 @@ test("music pauses in a hidden tab, unless the storyteller is still reading", as
 });
 
 test("a take that cannot be read is skipped, and the mood still plays", async ({ page, request }) => {
-  const id = await begin(request);
+  const id = await fork(request, 0);
   const [opening] = await moods(request, id);
   const good = `/api/music/${opening}-1.mp3`;
   await page.route("**/api/music", (route) =>

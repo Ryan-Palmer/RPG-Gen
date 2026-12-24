@@ -97,6 +97,13 @@ let private stopAt80 kind = [ 18; 80; 1; kind; 1; 1; 1 ]
 
 let private minutesBetween (before: World) (after: World) = World.minutes after.Clock - World.minutes before.Clock
 
+/// The minutes from the morning that ended the last camp.
+let private sinceCamp (after: World) =
+    World.minutes after.Clock - World.minutes (Expect.wantSome after.LastLongRest "they slept")
+
+/// A long rest is over between seven and noon.
+let private inTheMorning (GameTime ended) = ended % 1440 >= 7 * 60 && ended % 1440 <= 12 * 60
+
 let private lastStop (world: World) = Expect.wantSome (List.tryLast world.Stops) "a stop"
 
 /// Somebody at a place, met there.
@@ -108,6 +115,7 @@ let private stranger name attitude statBlock place =
             Id = CharacterId(Slug.ofName name)
             Name = name
             Attitude = attitude
+            StatBlock = statBlock |> Option.orElse made.StatBlock
             Location = place }
 
 /// A place of the arc's that no page has named, on the road from the mill.
@@ -293,13 +301,14 @@ let tests =
                     Expect.isEmpty after.Stops "a stroll"
                 }
 
-                test "after eight hours they camp: the time is Srd.travelMinutes', and each night is a long rest" {
+                test "after eight hours they camp till the morning, and each night is a long rest" {
                     let hurt = Damaged(heroes.Head, 3, Cold, "the sea", { (mira' world).Hp with Current = 1 })
                     let pages = story [ [ went mill; hurt ]; [ went quarry ]; [ went kiln ] ]
                     let before = Evolve.ofPages pages
                     // 6 open, 12 rough and 8 open miles: 120 + 480 + 160 minutes, so one night.
                     let events, after = travel [ 1 ] pages foot
-                    Expect.equal (minutesBetween before after) (760 + 16 * 60) "one night on the way"
+                    Expect.equal (sinceCamp after) 280 "eight hours before the night, the rest after it"
+                    Expect.isTrue (inTheMorning after.LastLongRest.Value) "they set out in the morning"
                     Expect.equal (events |> List.filter _.IsLongRestEnded |> List.length) 1 "slept"
                     Expect.equal (mira' after).Hp.Current (mira' after).Hp.Max "and healed"
                     invariantsHold (Evolve.ofPages pages) after
@@ -311,7 +320,8 @@ let tests =
                     let pages = story [ way foot kiln @ [ miles foot kiln 30 Terrain.Open; slept; hurt ] ]
                     let before = Evolve.ofPages pages
                     let events, after = travel [ 1 ] pages kiln
-                    Expect.equal (minutesBetween before after) (600 + 16 * 60) "no longer than ever"
+                    Expect.equal (sinceCamp after) 120 "two hours were left"
+                    Expect.isTrue (inTheMorning after.LastLongRest.Value) "though the rest is over in the evening"
                     Expect.equal (events |> List.filter _.IsLongRestEnded |> List.length) 1 "slept"
                     Expect.equal (mira' after).Hp.Current (mira' after).Hp.Max "and healed"
                 }
@@ -325,7 +335,7 @@ let tests =
                     let events, there = travel nothing pages kiln
                     let halted = pages @ [ page 2 events ]
                     let _, on = travel [ 1 ] halted den
-                    Expect.equal (minutesBetween there on) (180 + 16 * 60) "eight hours in the day"
+                    Expect.equal (sinceCamp on) 60 "eight hours in the day"
                     let rested = halted @ [ page 3 [ TimeAdvanced(8 * 60) ] ]
                     let _, fresh = travel [ 1 ] rested den
                     Expect.equal (minutesBetween (Evolve.ofPages rested) fresh) 180 "a new day"
@@ -336,12 +346,48 @@ let tests =
                     Expect.equal (minutesBetween there inn) 10 "ten minutes to the inn"
                 }
 
-                testProperty "any march is as long as the SRD says" (fun (miles': byte) ->
-                    let length = int miles' + 1
-                    let pages = story [ way foot kiln @ [ miles foot kiln length Terrain.Open ] ]
-                    let before = Evolve.ofPages pages
-                    let _, after = travel [ 1 ] pages kiln
-                    minutesBetween before after = Srd.travelMinutes length Pace.Normal Terrain.Open)
+                test "a night that an event cuts short ends the day's march too" {
+                    let pages =
+                        story
+                            [ way foot kiln
+                              @ way kiln den
+                              @ [ miles foot kiln 24 Terrain.Open; miles kiln den 6 Terrain.Open ] ]
+
+                    let events, there = travel nothing pages kiln
+                    let night = Rest.restFor (3 * 60) (Rng.fixedRolls [ 4 ]) there LongRest
+                    let woken = Evolve.fold there night
+                    let broken = pages @ [ page 2 events; page 3 night ]
+                    let _, on = travel nothing broken den
+                    Expect.equal (minutesBetween woken on) 120 "two hours on, and no second camp"
+                    // The rest is written ahead of the clock; the march after it counts all the same.
+                    Expect.equal (Road.marchedToday on) 120 "a new day's march"
+                }
+
+                testProperty
+                    "any march, begun at any hour: a camp after each eight hours, and on again between seven and noon"
+                    (fun (miles': byte) (quarters: byte) (hasSlept: bool) ->
+                        let length = int miles' + 1
+                        let set = [ miles foot kiln length Terrain.Open; TimeAdvanced(int quarters * 15) ]
+
+                        let pages =
+                            story [ way foot kiln @ set; (if hasSlept then [ LongRestEnded world.Clock ] else []) ]
+
+                        let before = Evolve.ofPages pages
+                        let events, after = travel [ 1 ] pages kiln
+
+                        let ended =
+                            events
+                            |> List.choose (function
+                                | LongRestEnded time -> Some time
+                                | _ -> None)
+
+                        let marching = length * 20
+                        let nights = (marching - 1) / 480
+
+                        ended.Length = nights
+                        && ended |> List.forall inTheMorning
+                        && (if nights = 0 then minutesBetween before after else sinceCamp after) =
+                            marching - nights * 480)
 
                 test "the page that first walks a way measures it, once" {
                     let before = Evolve.ofPages (story [])
@@ -357,6 +403,193 @@ let tests =
                     Expect.isEmpty (Road.measured before (Hours 3) [ went cave ]) "no journey"
                     Expect.isEmpty (Road.measured before time [ went kiln ]) "more than one way"
                     Expect.isEmpty (Road.measured before time []) "they went nowhere"
+                } ]
+
+          testList
+              "a page of its own"
+              [ test "half an hour's march or more; not with a hero dying, a foe here, or a danger to answer" {
+                    let alone pages goal = Road.alone pages (Evolve.ofPages pages) goal
+                    let pages = story []
+                    Expect.isSome (alone pages mill) "eight miles"
+                    Expect.isNone (alone (story [ way foot kiln ]) kiln) "a way with no length is a few steps"
+                    let near = story [ way foot kiln @ [ miles foot kiln 1 Terrain.Open ] ]
+                    Expect.isNone (alone near kiln) "twenty minutes"
+                    Expect.isNone (alone (story [ [ LifeChanged(heroes.Head, Down) ] ]) mill) "a hero is dying"
+
+                    let down hero = [ LifeChanged(hero, Down); DeathSaveRolled(hero, { Successes = 3; Failures = 0 }) ]
+
+                    Expect.isSome (alone (story [ down heroes.Head ]) mill) "one is carried"
+                    Expect.isNone (alone (story [ List.collect down heroes ]) mill) "nobody is on their feet"
+
+                    Expect.isNone
+                        (alone (story [ [ stranger "Hound" Hostile (Some "wolf") foot ] ]) mill)
+                        "a foe is here"
+
+                    Expect.isNone (alone pages vault) "no way they may go"
+                }
+
+                test "prisoners do not walk away: not until the party has moved, or nobody is left to hold them (#466)" {
+                    let alone pages = Road.alone pages (Evolve.ofPages pages) mill
+
+                    let down hero =
+                        [ Damaged(
+                              hero,
+                              99,
+                              Slashing,
+                              "a sword",
+                              { world.Characters[hero].Hp with
+                                  Current = 0 }
+                          )
+                          LifeChanged(hero, Down)
+                          DeathSaveRolled(hero, { Successes = 3; Failures = 0 }) ]
+
+                    let fallen = [ [ stranger "Captor" Hostile (Some "guard") foot ]; List.collect down heroes ]
+
+                    let taken =
+                        Expect.wantSome
+                            (Aftermath.after (fun _ -> true) 1UL 3 (Evolve.ofPages (story fallen)))
+                            "the page after the fall"
+
+                    Expect.isTrue taken.Kind.IsCaptured "a guard takes prisoners"
+                    let held = fallen @ [ taken.Events ]
+                    Expect.isNone (alone (story held)) "he stands over them"
+                    Expect.isNone (alone (story (held @ [ [] ]))) "and still does a page later"
+
+                    let captor = CharacterId "captor"
+                    let isFree events why = Expect.isSome (alone (story (held @ [ events ]))) why
+                    isFree [ LifeChanged(captor, Dead) ] "he is dead"
+                    isFree [ AttitudeChanged(captor, Friendly) ] "he was won over"
+                    isFree [ CharacterMoved(captor, mill) ] "he left"
+                    isFree [ ConditionAdded(captor, Restrained, None) ] "he is tied up"
+                    let after pages why = Expect.isSome (alone (story (held @ pages))) why
+                    after [ [ went kiln ]; [ went foot ] ] "they got away, and came back"
+
+                    after
+                        [ [ AttitudeChanged(captor, Hostile) ]; [ AttitudeChanged(captor, Indifferent) ] ]
+                        "they fought him, and he yielded"
+
+                    after [ [ went kiln ] ] "a road leads back from the kiln"
+
+                    Expect.isNone
+                        (alone (story (held @ [ [ went kiln; CharacterMoved(captor, kiln) ] ])))
+                        "he marched them off"
+                }
+
+                test "a short walk is no journey, however many come one after another (#451)" {
+                    let to' count = story [ way foot kiln @ [ miles foot kiln count Terrain.Open ] ]
+
+                    let alone pages goal = Road.alone pages (Evolve.ofPages pages) goal
+                    Expect.isNone (alone (to' 3) kiln) "three miles, up to a cave"
+                    Expect.isSome (alone (to' 4) kiln) "four miles: a road"
+                    let rough = story [ way foot kiln @ [ miles foot kiln 3 Terrain.Rough ] ]
+                    Expect.isSome (alone rough kiln) "three miles of rough land take two hours"
+
+                    let hut = LocationId "hut"
+
+                    let two =
+                        story
+                            [ place hut "Hut" :: way foot kiln
+                              @ way kiln hut
+                              @ [ miles foot kiln 3 Terrain.Open; miles kiln hut 3 Terrain.Open ]
+                              [ went kiln; went foot ] ]
+
+                    Expect.isNone (alone two hut) "two short walks"
+                }
+
+                test "the rest of a road after a stop is a journey, however short a walk it is (#451)" {
+                    let pages = story [ way foot kiln @ [ miles foot kiln 5 Terrain.Open ] ]
+                    // Stopped at minute 60 of 100: three miles behind them and two to go.
+                    let events, stopped = travelWith (Some StoryDifficulty.Normal) [ 18; 60; 1; 1; 1; 1; 1 ] pages kiln
+                    Expect.isTrue (World.isRoadside stopped stopped.PartyLocation) "at the roadside"
+                    let pages = pages @ [ page pages.Length events ]
+                    let onward = Expect.wantSome (Road.alone pages stopped kiln) "on to the kiln"
+                    Expect.isLessThan (Road.marching stopped onward) 61 "a short walk's length"
+                    Expect.isGreaterThanOrEqual (Road.marching stopped onward) 30 "half an hour or more"
+                }
+
+                test "the ways a page made are the ones with no length, once each, and never a roadside's" {
+                    let before = Evolve.ofPages (story [])
+                    let camp = LocationId "camp"
+                    let after = Evolve.fold before (place camp "Camp" :: way foot camp)
+
+                    Expect.equal
+                        (Road.newWays before after |> List.map (fun (from, exit) -> set [ from; exit.To ]))
+                        [ set [ foot; camp ] ]
+                        "one way"
+
+                    Expect.isEmpty (Road.newWays after after) "an old way stays as it is"
+                    let measured = Evolve.fold after [ miles foot camp 2 Terrain.Open ]
+                    Expect.isEmpty (Road.newWays before measured) "it has a length"
+                    let _, stopped = travel (stopAt80 1) (story []) mill
+                    Expect.isEmpty (Road.newWays before stopped) "a roadside"
+                }
+
+                test "a new way is at least half as long as the road that joins its ends already (#458)" {
+                    // The road from the start to the far end is `near` miles and `far` more.
+                    let one, two, start = LocationId "one", LocationId "two", LocationId "start"
+
+                    let world near far =
+                        Evolve.fold
+                            (Evolve.ofPages (story []))
+                            [ yield place start "Start"
+                              yield place one "One"
+                              yield place two "Two"
+                              yield! way start one
+                              yield! way one two
+                              if near > 0 then
+                                  yield miles start one near Terrain.Open
+                              if far > 0 then
+                                  yield miles one two far Terrain.Open ]
+
+                    let given before made lengths = Road.noShortCuts before (Evolve.fold before made) lengths
+
+                    let long = world 5 33
+                    let short = way two start
+
+                    Expect.equal
+                        (given long short [ miles start two 9 Terrain.Rough ])
+                        [ miles start two 19 Terrain.Rough ]
+                        "half of 38 miles, over its own land"
+
+                    Expect.equal
+                        (given long short [])
+                        [ miles start two 19 Terrain.Open ]
+                        "no few steps past a march of days"
+
+                    let asked = [ miles start two 25 Terrain.Open ]
+                    Expect.equal (given long short asked) asked "long enough"
+                    Expect.equal (given (world 5 4) short []) [ miles start two 5 Terrain.Open ] "half, rounded up"
+
+                    Expect.isEmpty (given (world 1 2) short []) "a stair within a town keeps its few steps"
+                    let walk = [ miles start two 1 Terrain.Open ]
+                    Expect.equal (given (world 1 2) short walk) walk "and a short walk its mile"
+                    Expect.isEmpty (given (world 0 0) short []) "no road between them was measured"
+
+                    let hut = LocationId "hut"
+                    let made = place hut "Hut" :: way start hut
+                    Expect.isEmpty (given long made []) "nothing joined them before"
+                    Expect.isEmpty (Road.noShortCuts long long []) "no new way"
+                }
+
+                test "two new ways through a new place are no short cut either (#458)" {
+                    let before =
+                        Evolve.fold
+                            (Evolve.ofPages (story []))
+                            [ yield place (LocationId "one") "One"
+                              yield place (LocationId "two") "Two"
+                              yield! way (LocationId "one") (LocationId "two")
+                              yield miles (LocationId "one") (LocationId "two") 30 Terrain.Open ]
+
+                    let gate = LocationId "gate"
+
+                    let after =
+                        Evolve.fold
+                            before
+                            (place gate "Gate" :: way (LocationId "one") gate @ way gate (LocationId "two"))
+
+                    match Road.noShortCuts before after [] with
+                    | [ WayMeasured way ] -> Expect.equal way.Miles 15 "the second of them is half the road"
+                    | other -> failtest $"%A{other}"
                 } ]
 
           testList
@@ -429,7 +662,7 @@ let tests =
                     let _, after = travel [ 1; 1; 1; 1; 20; 60; 1; 1; 1 ] pages kiln
                     let stop = lastStop after
                     Expect.equal stop.At after.Clock "now"
-                    Expect.equal (minutesBetween (Evolve.ofPages pages) after) (540 + 16 * 60) "nine hours and a night"
+                    Expect.equal (sinceCamp after) 60 "nine hours and a night"
                     Expect.equal after.Going (Some kiln) "still going"
                     Expect.isNone (Evolve.fold after [ went kiln ]).Going "until they move"
                 }
@@ -443,7 +676,7 @@ let tests =
                         PromiseMade
                             { Id = PromiseId "debtor-1"
                               From = CharacterId "debtor"
-                              Cp = 200
+                              Amount = 2
                               Item = None
                               For = "the wheel"
                               Made = after.Clock
@@ -515,6 +748,68 @@ let tests =
                     let near = story [ way foot kiln @ [ miles foot kiln 1 Terrain.Open ] ]
                     let _, after = travel (stopAt80 1) near kiln
                     Expect.isEmpty after.Stops "twenty minutes"
+                }
+
+                test "a row of the table is told: its people wait there, and no row comes twice while another is left" {
+                    let events, after = travel (stopAt80 1) (story []) mill
+                    let stop = lastStop after
+                    let rowOf id = Tables.OnTheRoad.met |> List.find (fun row -> Some row.Id = id)
+                    let row = rowOf stop.Row
+                    Expect.equal row.Kind Tables.Rows.MetKind.Traveller "a traveller's"
+
+                    let met =
+                        after.Characters.Values |> Seq.filter (fun person -> person.Location = stop.Place) |> Seq.toList
+
+                    let people = met |> List.filter (fun person -> not (List.contains person.Id after.Party))
+                    Expect.equal people.Length row.People.Length "its people"
+                    Expect.all people (fun person -> person.Attitude = Indifferent) "nobody's friend or foe yet"
+
+                    Expect.all
+                        people
+                        (fun person -> World.itemsHeldBy person.Id after |> List.isEmpty)
+                        "with no weapon in hand"
+
+                    let rows =
+                        [ for first in 1..60 ->
+                              let _, again =
+                                  travel
+                                      [ 20; 80; 1; 1; first; 1; 1 ]
+                                      (story [] @ [ page 1 [ went mill; RoadStopped stop; TimeAdvanced(5 * 1440) ] ])
+                                      quarry
+
+                              (lastStop again).Row ]
+
+                    Expect.isFalse (rows |> List.contains stop.Row) "not told twice"
+                    Expect.isNonEmpty events "it happened"
+                }
+
+                test "weather and threats keep code's own words, and news that names a place has a row with room for it" {
+                    for kind in 1..44 do
+                        let _, after = travel (stopAt80 kind) (story []) mill
+                        let stop = lastStop after
+
+                        let row =
+                            stop.Row
+                            |> Option.map (fun id -> Tables.OnTheRoad.met |> List.find (fun row -> row.Id = id))
+
+                        match stop.Kind with
+                        | RoadKind.Weather
+                        | RoadKind.Threat -> Expect.isNone row "none"
+                        | RoadKind.News about ->
+                            Expect.equal (row.Value.Text.Contains "{place}") about.IsSome "room for the name"
+                        | _ -> Expect.isSome row "a row"
+                }
+
+                test "everybody on the table can be called something short" {
+                    for row in Tables.OnTheRoad.met do
+                        for met in row.People do
+                            let called = Road.calledBy met.Look
+                            Expect.isTrue (called.Length > 2 && called.Split(' ').Length <= 5) $"{met.Look} -> {called}"
+
+                    Expect.equal
+                        (Road.calledBy "a hawk catcher with a scratched face")
+                        "Hawk Catcher"
+                        "the look is cut off"
                 }
 
                 test "how often: about one short journey in seven, and one in four of a day's" {
@@ -742,24 +1037,54 @@ let tests =
                 }
 
                 test "it stands until they leave, costs whole gold or a hand, and goes the whole way" {
-                    let pages = arrivedAtHub @ [ page 2 [ RideOffered { Toward = kiln; Gold = 1 } ]; page 3 [] ]
+                    let pages = arrivedAtHub @ [ page 2 [ RideOffered { Toward = kiln; Fare = 1 } ]; page 3 [] ]
                     let world = Evolve.ofPages pages
                     Expect.isSome world.Ride "it waits"
                     let board payer = Road.board (Rng.fixedRolls [ 1 ]) pages world payer
                     let paid = Evolve.fold world (Expect.wantOk (board (Some heroes.Head)) "paid")
                     Expect.equal paid.PartyLocation kiln "past the quarry"
                     Expect.equal paid.Passed (Set.singleton quarry) "seen from the cart"
-                    Expect.equal (mira' paid).Gold ((mira' world).Gold - 100) "1 gold"
+                    Expect.equal (mira' paid).Purse ((mira' world).Purse - 1) "1 gold"
                     let worked = Evolve.fold world (Expect.wantOk (board None) "a hand with the load")
-                    Expect.equal (mira' worked).Gold (mira' world).Gold "for nothing"
+                    Expect.equal (mira' worked).Purse (mira' world).Purse "for nothing"
                     Expect.isNone worked.Ride "taken"
                     Expect.isNone (Evolve.fold world [ went foot ]).Ride "gone when they leave"
 
-                    let poor = Evolve.fold world [ GoldChanged(heroes.Head, -(mira' world).Gold) ]
+                    let poor = Evolve.fold world [ GoldChanged(heroes.Head, -(mira' world).Purse) ]
                     Expect.isError (Road.board (Rng.fixedRolls [ 1 ]) pages poor (Some heroes.Head)) "cannot pay"
                     let fallen = Evolve.fold world [ LifeChanged(heroes.Head, Dead) ]
                     Expect.isError (Road.board (Rng.fixedRolls [ 1 ]) pages fallen (Some heroes.Head)) "nor the dead"
                     Expect.isError (Road.board (Rng.fixedRolls [ 1 ]) pages { world with Ride = None } None) "no ride"
+                } ]
+
+          testList
+              "what the questions say"
+              [ let odds pairs = Some(Map pairs)
+
+                test "the length with the most odds over both orders; none is a few steps" {
+                    let leaning word share = odds [ word, share; "WALK", 1.0 - share ]
+                    Expect.equal (Road.stretch [ leaning "ROAD" 0.9; leaning "ROAD" 0.4 ]) Road.Stretch.Road "together"
+                    Expect.equal (Road.stretch [ leaning "DAYS" 0.9; None ]) Road.Stretch.Steps "an order is missing"
+
+                    Expect.equal
+                        (Road.land [ odds [ "YES", 0.9; "NO", 0.1 ]; odds [ "YES", 0.4; "NO", 0.6 ] ])
+                        Terrain.Rough
+                        "rough"
+
+                    Expect.equal (Road.land [ None; None ]) Terrain.Open "not known"
+                }
+
+                test "code rolls the miles of each length" {
+                    let all stretch =
+                        [ for seed in 1UL .. 500UL -> Road.miles (Rng.seeded seed) stretch ]
+                        |> List.distinct
+                        |> List.sort
+
+                    Expect.equal (all Road.Stretch.Steps) [ None ] "a short walk"
+                    Expect.equal (all Road.Stretch.Walk) [ Some 1; Some 2; Some 3 ] "up to an hour"
+                    Expect.equal (all Road.Stretch.Road) [ for miles in 4..10 -> Some miles ] "hours"
+                    let days = all Road.Stretch.Days
+                    Expect.equal (List.head days, List.last days) (Some 22, Some 44) "a night on the way or more"
                 } ]
 
           test "a roadside begins no chapter" {

@@ -63,7 +63,8 @@ let people (world: World) (arc: Arc) (act: Act) =
 
         StoryArc.canAct entry.Kind && not hostile && (entry.Bound.IsSome || (waitingFor arc entry).IsEmpty))
 
-/// The party has stood with this person on a page whose words name them.
+/// The party has stood with this person on a page whose words name them, and not by a word that means another
+/// (`PlayersView.opens`): "the Saltmarsh guild" is no meeting with the Saltmarsh Smugglers.
 let private met (pages: Page list) (entry: CastEntry) =
     match StoryArc.entityOf entry with
     | Some(Character id) ->
@@ -73,7 +74,7 @@ let private met (pages: Page list) (entry: CastEntry) =
             | Some someone ->
                 someone.Location = world.PartyLocation
                 && not (someone.Tags.Contains "hidden")
-                && PlayersView.named someone.Name page.Narration
+                && PlayersView.opensPerson world someone page.Narration
             | None -> false)
     | _ -> false
 
@@ -263,6 +264,14 @@ let rest (rng: Rng) (world: World) (kind: RestKind) : Event list =
         events @ NightTold(night.Key, Rest.restedAt world) :: arrival (Evolve.fold world events) night
     | _ -> Rest.rest rng world kind
 
+/// The event told among these events, a page's own.
+let told (world: World) (events: Event list) : NightEvent option =
+    events
+    |> List.tryPick (fun event ->
+        match event with
+        | NightTold(key, _) -> world.Nights.Values |> Seq.collect id |> Seq.tryFind (fun night -> night.Key = key)
+        | _ -> None)
+
 /// Whoever an earlier night brought from elsewhere and left where the party slept goes home once the party has gone on, so
 /// that a visit never moves what the story keeps with them. Not one who joined, or whom the story has moved since.
 let home (pages: Page list) (world: World) : Event list =
@@ -277,29 +286,22 @@ let home (pages: Page list) (world: World) : Event list =
             | _ -> false)
 
     List.zip pages befores
-    |> List.collect (fun (page, before) ->
-        page.Events
-        |> List.pairwise
-        |> List.choose (function
-            | NightTold _, CharacterMoved(id, camp) ->
-                let someone = world.Characters[id]
+    |> List.choose (fun (page, before) ->
+        let asleep = Evolve.fold before (page.Events |> List.takeWhile (_.IsNightTold >> not))
 
-                if
-                    world.PartyLocation <> camp
-                    && someone.Location = camp
-                    && Sheet.canAct someone
-                    && not (List.contains id world.Party)
-                    && not (movesLater page.Number id)
-                then
-                    Some(CharacterMoved(id, before.Characters[id].Location))
-                else
-                    None
-            | _ -> None))
+        // Whom the event itself brought: somebody else may walk away on the same page.
+        match told asleep page.Events |> Option.map (arrival asleep) with
+        | Some(CharacterMoved(id, camp) :: _) ->
+            let someone = world.Characters[id]
 
-/// The event told among these events, a page's own.
-let told (world: World) (events: Event list) : NightEvent option =
-    events
-    |> List.tryPick (fun event ->
-        match event with
-        | NightTold(key, _) -> world.Nights.Values |> Seq.collect id |> Seq.tryFind (fun night -> night.Key = key)
+            if
+                world.PartyLocation <> camp
+                && someone.Location = camp
+                && Sheet.canAct someone
+                && not (List.contains id world.Party)
+                && not (movesLater page.Number id)
+            then
+                Some(CharacterMoved(id, asleep.Characters[id].Location))
+            else
+                None
         | _ -> None)

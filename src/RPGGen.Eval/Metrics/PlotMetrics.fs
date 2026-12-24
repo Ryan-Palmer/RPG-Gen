@@ -133,7 +133,7 @@ let private cost (party: CharacterId list) (event: Event) =
     match event with
     | ConditionAdded(who, _, _) -> List.contains who party
     | ExhaustionSet(who, level) -> level > 0 && List.contains who party
-    | GoldChanged(who, cp) -> cp < 0 && List.contains who party
+    | GoldChanged(who, gold) -> gold < 0 && List.contains who party
     | TagSet(Item _, _) -> true
     | _ -> false
 

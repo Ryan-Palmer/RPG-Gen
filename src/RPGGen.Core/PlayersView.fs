@@ -151,27 +151,6 @@ let private orOne (word: string) =
 let private isOwner (word: string) =
     word.EndsWith("'s", StringComparison.Ordinal) || word.EndsWith("s'", StringComparison.Ordinal)
 
-/// The whole name, as the name writes it ("the low tide" is not the Low Tide), but in any case when asked or when it is
-/// written as an id, and someone's with its last word in any case ("Vane's thugs").
-let private givesWhole (anyCase: bool) (words: string list) (text: string) =
-    let last = List.last words
-    // "Smuggler" is not the Smugglers: only a name of more words is given by one of its many.
-    let one = if words.Length >= 2 || last.Contains '-' then orOne last else Regex.Escape last
-
-    // The Markdown marks of a ship's name ("the *Gull*") count as a space.
-    let pattern =
-        [ yield! words |> List.truncate (words.Length - 1) |> List.map Regex.Escape
-          if words |> List.exists isOwner then $"(?i:{one})" else one ]
-        |> String.concat @"[\s*_-]+"
-
-    let options =
-        if anyCase || not (words |> List.exists startsUpper) then
-            RegexOptions.IgnoreCase
-        else
-            RegexOptions.None
-
-    Regex.IsMatch(text, alone pattern, options)
-
 /// Words before a name that are said to many: they name nobody alone ("Captain!").
 let private address =
     Targets.titles
@@ -273,6 +252,28 @@ let private isRole (last: string) =
 
     [ word; single; final ]
     |> List.exists (fun word -> Names.isGeneric word || trades.Contains word || address.Contains word)
+
+/// The whole name, as the name writes it ("the low tide" is not the Low Tide), but in any case when asked or when it is
+/// written as an id, and someone's or a role's
+/// with its last word in any case ("Vane's thugs", "the Saltmarsh messenger").
+let private givesWhole (anyCase: bool) (words: string list) (text: string) =
+    let last = List.last words
+    // "Smuggler" is not the Smugglers: only a name of more words is given by one of its many.
+    let one = if words.Length >= 2 || last.Contains '-' then orOne last else Regex.Escape last
+
+    // The Markdown marks of a ship's name ("the *Gull*") count as a space.
+    let pattern =
+        [ yield! words |> List.truncate (words.Length - 1) |> List.map Regex.Escape
+          if words |> List.exists isOwner || (words.Length >= 2 && isRole last) then $"(?i:{one})" else one ]
+        |> String.concat @"[\s*_-]+"
+
+    let options =
+        if anyCase || not (words |> List.exists startsUpper) then
+            RegexOptions.IgnoreCase
+        else
+            RegexOptions.None
+
+    Regex.IsMatch(text, alone pattern, options)
 
 /// What people may call someone for short: by a first name (Silas the Mute, Captain Mirelle Voss) and by the last word.
 type private ShortNames =
@@ -418,6 +419,20 @@ let opens (others: (EntityRef * string) list) (named: EntityRef * string) (text:
 /// May these words tell a player this name? Wider than `opens`: for keeping a line that names a secret out of a prompt.
 let mayTell (named: EntityRef * string) (text: string) = gives MayTell named text
 
+/// Everybody and everything in the world, with their names.
+let private names (world: World) =
+    [ for character in world.Characters.Values do
+          EntityRef.Character character.Id, character.Name
+      for location in world.Locations.Values do
+          EntityRef.Location location.Id, location.Name
+      for item in world.Items.Values do
+          EntityRef.Item item.Id, item.Name ]
+
+/// Do these words, told in this world, open the name of someone in it (`opens`)?
+let opensPerson (world: World) (person: Character) (text: string) =
+    let entity = EntityRef.Character person.Id
+    opens (names world |> List.filter (fun (other, _) -> other <> entity)) (entity, person.Name) text
+
 /// The words the players have read, each with the names there were when they were written: a page's own events come before its
 /// words, its arc's after. So somebody they know stays known when a second Silas turns up later.
 let private written (pages: Page list) : (string list * (EntityRef * string) list) list =
@@ -433,15 +448,7 @@ let private written (pages: Page list) : (string list * (EntityRef * string) lis
 let private unrevealedOn (pages: Page list) (events: Event list) (writing: string) (world: World) : Set<EntityRef> =
     let visited = pages |> Seq.collect _.Events |> Evolve.visited
 
-    let now =
-        [ for character in world.Characters.Values do
-              EntityRef.Character character.Id, character.Name
-          for location in world.Locations.Values do
-              EntityRef.Location location.Id, location.Name
-          for item in world.Items.Values do
-              EntityRef.Item item.Id, item.Name ]
-
-    let read = written pages @ [ [ writing ], now ]
+    let read = written pages @ [ [ writing ], names world ]
 
     arcMade pages @ visitors events
     |> List.filter (fun (entity, name) ->

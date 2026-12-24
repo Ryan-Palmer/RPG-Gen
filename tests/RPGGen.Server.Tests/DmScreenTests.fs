@@ -217,6 +217,12 @@ let recording =
                                   task {
                                       use question = Telemetry.span "rulingcheck"
                                       question.Tag("rpggen.question", "Does it drink? YES or NO")
+
+                                      // The work around the model's (#463) is no call.
+                                      do
+                                          use _ = Telemetry.workSpan "sentence"
+                                          ()
+
                                       question.Tag("rpggen.odds", "YES 0.20, NO 0.80")
                                       question.Fail "no odds"
 

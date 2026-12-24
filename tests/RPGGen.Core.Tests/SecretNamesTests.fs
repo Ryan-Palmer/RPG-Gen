@@ -114,6 +114,7 @@ let tests =
                 "Tobias Reeves", "Tobias nods."
                 "Silas the Smuggler", "Silas nods."
                 "Dockhand Kael", "Kael nods."
+                "Saltmarsh Messenger", "the Saltmarsh messenger stumbled toward them"
                 "Old Tam Reed", "Tam nods."
                 "Elric, the Smuggler", "Elric nods."
                 "Wenna O'Malley", "Old O’Malley nods."

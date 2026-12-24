@@ -2,6 +2,8 @@
 module RPGGen.Engine.Tests.IllustrateTests
 
 open System
+open System.Collections.Concurrent
+open System.Diagnostics
 open System.IO
 open System.Net.Http
 open System.Text
@@ -165,6 +167,30 @@ let willing (request: Seen) (_: Seen list) =
     | "/view" -> 200, pngHeader 768 1024
     | "/free" -> 200, [||]
     | _ -> 404, [||]
+
+/// What `work` gives, and its work spans (Telemetry.workSpan) with their tags, in the order they ended.
+let private workOf (work: unit -> Threading.Tasks.Task<'result>) =
+    task {
+        let ended = ConcurrentQueue<Activity>()
+
+        use listener =
+            new ActivityListener(
+                ShouldListenTo = (fun source -> source.Name = Telemetry.workSourceName),
+                Sample = SampleActivity<ActivityContext>(fun _ -> ActivitySamplingResult.AllDataAndRecorded),
+                ActivityStopped = Action<Activity> ended.Enqueue
+            )
+
+        ActivitySource.AddActivityListener listener
+        // Other tests run beside this one: only the spans of this trace.
+        use asking = (new Activity("asking")).Start()
+        let! result = work ()
+
+        return
+            result,
+            [ for span in ended do
+                  if span.TraceId = asking.TraceId then
+                      span.OperationName, [ for tag in span.TagObjects -> string tag.Value ] ]
+    }
 
 [<Tests>]
 let tests =
@@ -1302,8 +1328,23 @@ let tests =
               try
                   let fake = new FakeComfy(comfy)
                   let client = clientOf fake
-                  let! first = Illustrate.page client idleGpu (Store.StoriesRoot root) story 1 CancellationToken.None
+                  // Its steps are spans for the viewer (#463).
+                  let! first, steps =
+                      workOf (fun () ->
+                          Illustrate.page client idleGpu (Store.StoriesRoot root) story 1 CancellationToken.None)
+
                   let first = Expect.wantOk first "illustrated"
+
+                  Expect.equal
+                      steps
+                      [ "words", []
+                        "room", []
+                        "draw", [ "portrait" ]
+                        "draw", [ "portrait" ]
+                        "draw", [ "page" ]
+                        "free", [] ]
+                      "its steps, and nobody named"
+
                   Expect.equal first.Image "pages/1.png" "relative, forward slashes"
 
                   Expect.equal

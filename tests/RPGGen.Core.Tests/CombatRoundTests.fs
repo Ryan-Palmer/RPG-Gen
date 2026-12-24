@@ -305,6 +305,29 @@ let private defaultTests =
                   "Mira again, Bram dodges; the wolf goes for Mira, who hit it; the grey wolf for Bram"
           }
 
+          test "who is left out: able heroes with no order, in the party's order; a refused order is an order (#297)" {
+              let current =
+                  arena |> fighting [ party bramId 20; party miraId 15; foe wolfId 10 Close; foe greyId 5 Close ]
+
+              let combat = combatOf current
+              let leftOut = CombatOrders.leftOut current combat
+              Expect.equal (leftOut []) [ miraId; bramId ] "nobody has an order"
+              Expect.equal (leftOut [ dodge miraId; dodge wolfId ]) [ bramId ] "Bram has none"
+
+              Expect.isEmpty
+                  (leftOut
+                      [ dodge miraId
+                        { dodge bramId with
+                            Kind = Impossible "too far" } ])
+                  "refused, but given"
+
+              let bramDown = current |> update bramId (fun character -> { character with Life = Down })
+
+              Expect.equal (CombatOrders.leftOut bramDown combat []) [ miraId ] "Bram is down"
+              Expect.equal (CombatOrders.question current [ bramId ]) "What does Bram do?" "one"
+              Expect.equal (CombatOrders.question current [ miraId; bramId ]) "What do Mira and Bram do?" "two"
+          }
+
           test "a given order stands; the fallen, the dead target and the downed get no repeat" {
               let current =
                   Evolve.fold arena [ LifeChanged(wolfId, Dead) ]
