@@ -109,3 +109,7 @@ What it does show:
 - The other 8 with bare hands were given no weapon to strike with.
 
 So "the page names the thing" rests on 3 pages. A fair check needs people for whom code chooses a thing, earlier pages that never say "club", and lines that surely start a fight.
+
+**A second and last set (coordinator), written before its run.** The marks are the same. `fair.fsx` holds the rule and `fair.tsv` the 20 places that it took, the first that fit in the order of a hash, one for each name and each story. Each person gets a thing; no earlier page or line says "club" or names the thing; nobody there has a club in their look or among their things; and Core starts a fight from the line, which is written by code ("Mira attacks Silas with the shortsword."). The part about looks was added after the first draw and before any play: 7 of its 20 people had a Club of their own from an old page, and the first mark could not fail on them. `fair.fsx score` counts: a page names the thing if a fight began and it says the thing's last word ("hook" for Boat Hook), and any page that says "club" or "cudgel" is read.
+
+**An old story that is carried on:** where a saved page has already told of somebody's club, a new page may tell of it again, though they have none now; that is left as it is.
