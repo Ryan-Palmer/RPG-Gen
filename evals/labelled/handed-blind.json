@@ -1,0 +1,1235 @@
+{
+  "about": "Blind set: 60 page plans in which a new thing appears with Destination here. handed = somebody in the party has the thing when the page ends; holder = the hero who has it, when one hero clearly does. Written by an author who had not seen the question or the code under test.",
+  "items": [
+    {
+      "id": "h-named-01",
+      "fixture": "ex-mill",
+      "family": "named",
+      "input": "Mira asks Hanne whether she has a needle to spare for her torn sleeve.",
+      "asker": "mira",
+      "beat": "Hanne wipes her hands down her apron and feels along the beam by the door. She finds a bone needle stuck there, already threaded, and presses it into Mira's palm. Mira turns it to the light. The wheel drips on behind them.",
+      "thing": {
+        "Name": "Bone Needle",
+        "Description": "A bone needle, ready threaded.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": true,
+      "holder": "mira"
+    },
+    {
+      "id": "h-named-02",
+      "fixture": "ex-mill",
+      "family": "named",
+      "input": "I ask Jory if he'd draw us the path his goat took. (Bram)",
+      "asker": "bram",
+      "beat": "Jory slides off the wall and scratches at a scrap of sacking with a burnt stick. He looks from Bram to Mira, makes up his mind and holds the sketch out to her. Mira takes it by the corners so that the lines will not smear.",
+      "reply": {
+        "who": "jory",
+        "says": "It's not very good, but the twisty bit is right. You have it, miss, you look like you read maps."
+      },
+      "thing": {
+        "Name": "Goat Path Sketch",
+        "Description": "A burnt-stick drawing of the cliff path on a scrap of sacking.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": true,
+      "holder": "mira"
+    },
+    {
+      "id": "h-named-03",
+      "fixture": "ex-inn",
+      "family": "named",
+      "input": "Pip shows Rosa his scraped knee and asks if there's anything to wrap it in.",
+      "asker": "pip",
+      "beat": "Rosa tuts and tears a long strip from a clean dishcloth. She leans over the bar and puts it in Pip's hand. Pip winds it once about his knee and tries his weight on the leg.",
+      "reply": {
+        "who": "innkeeper-rosa",
+        "says": "Hold still, love. No, you do it, you know where it hurts."
+      },
+      "thing": {
+        "Name": "Linen Strip",
+        "Description": "A long strip torn from a clean dishcloth.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": true,
+      "holder": "pip"
+    },
+    {
+      "id": "h-named-04",
+      "fixture": "ex-inn",
+      "family": "named",
+      "input": "Could the innkeeper spare something hot for my friend? She's soaked through. - Pip",
+      "asker": "pip",
+      "beat": "Rosa looks past Pip at the rain dripping from Hilde's cloak. She ladles broth into a clay mug, comes round the end of the bar and folds Hilde's cold fingers about it. \"Drink that before you catch your death,\" she says. Pip grins and shoves a stool over with his good leg.",
+      "thing": {
+        "Name": "Mug of Broth",
+        "Description": "A clay mug of hot broth.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": true,
+      "holder": "hilde"
+    },
+    {
+      "id": "h-named-05",
+      "fixture": "ex-quay",
+      "family": "named",
+      "input": "Fenn blows on his hands and asks Dorotea how she keeps hers warm out here.",
+      "asker": "fenn",
+      "beat": "Dorotea pulls off a pair of grey knitted mittens, scales still stuck to the wool. She reaches up from her creel and tugs them over Fenn's fingers herself, one and then the other. Fenn flexes his hands and laughs.",
+      "reply": {
+        "who": "fishwife-dorotea",
+        "says": "With these, and a good deal of grumbling. Go on, I've another pair at home."
+      },
+      "thing": {
+        "Name": "Knitted Mittens",
+        "Description": "Thick grey mittens with fish scales stuck to the wool.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": true,
+      "holder": "fenn"
+    },
+    {
+      "id": "h-named-06",
+      "fixture": "ex-quay",
+      "family": "named",
+      "input": "I ask the shipwright whether he could make Ysolde a peg to hang her wet cloak on.",
+      "asker": "fenn",
+      "beat": "Nerio picks an offcut of oak from the shavings and has it down to a neat peg in a dozen strokes. He blows off the dust, gives Fenn a nod for asking, and tosses it across to Ysolde. She catches it against her chest.",
+      "thing": {
+        "Name": "Oak Peg",
+        "Description": "A neat peg cut from an offcut of oak.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": true,
+      "holder": "ysolde"
+    },
+    {
+      "id": "h-named-07",
+      "fixture": "ex-waystation",
+      "family": "named",
+      "input": "Hilde kneels by the elder and asks what the old songs said of the lower halls.",
+      "asker": "hilde",
+      "beat": "Elder Brynja hums a line, loses it, and smiles. Her fingers work a faded blue ribbon loose from her own braid. She ties it at the end of Hilde's plait and pats it flat. Hilde cannot speak for a moment.",
+      "reply": {
+        "who": "elder-brynja",
+        "says": "My mother tied this on me the day we left the hold. It should go back down with someone."
+      },
+      "thing": {
+        "Name": "Blue Hair Ribbon",
+        "Description": "A faded blue ribbon, older than anyone in the room but one.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": true,
+      "holder": "hilde"
+    },
+    {
+      "id": "h-named-08",
+      "fixture": "ex-captain-letter",
+      "family": "named",
+      "input": "Bram asks the captain if she knows the tides for this week.",
+      "asker": "bram",
+      "beat": "Captain Roe knows them better than her prayers, and says so. From inside her blue coat she brings a folded tide table, its corners soft with use. She glances at Bram's dripping gloves, thinks better of it and gives the paper to Mira instead. Mira slips it inside her jacket, out of the spray.",
+      "thing": {
+        "Name": "Tide Table",
+        "Description": "A folded sheet of tide times, soft at the corners.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": true,
+      "holder": "mira"
+    },
+    {
+      "id": "h-named-09",
+      "fixture": "ex-joss-lantern",
+      "family": "named",
+      "input": "\"Is there a trick to keeping your feet on these steps, Joss?\" Mira asks.",
+      "asker": "mira",
+      "beat": "Joss chuckles and reaches under the upturned boat. He draws out an ash walking stick with a worn iron tip and passes it up to Mira. She tries it on the slimy top step, and it bites.",
+      "reply": {
+        "who": "ferryman-joss",
+        "says": "There is, and it's called a stick. Lean on that and swear at the weed."
+      },
+      "thing": {
+        "Name": "Ash Walking Stick",
+        "Description": "A walking stick of ash wood with a worn iron tip.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": true,
+      "holder": "mira"
+    },
+    {
+      "id": "h-named-10",
+      "fixture": "ex-paid-skiff",
+      "family": "named",
+      "input": "I'm filthy from that slipway. Has Jory got anything to scrub up with?",
+      "asker": "bram",
+      "beat": "Jory laughs at the state of him. He rummages on a shelf, comes back with a yellow cake of soap and slaps it into Bram's blackened hand. \"Lye and sheep fat,\" he says. \"It'll take the tar off, and some of you with it.\"",
+      "thing": {
+        "Name": "Cake of Soap",
+        "Description": "A yellow cake of lye soap.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": true,
+      "holder": "bram"
+    },
+    {
+      "id": "h-party-01",
+      "fixture": "ex-hall",
+      "family": "party",
+      "input": "Mira asks Sister Maud what she'd take for a cough on the road.",
+      "asker": "mira",
+      "beat": "Sister Maud lifts a twist of paper from her basket and shakes it so that the drops rattle. She holds it out to them and waves away any talk of payment. A moment later the twist has vanished among the travellers' things.",
+      "reply": {
+        "who": "sister-maud",
+        "says": "Take this, and suck one when the wind gets in your chest."
+      },
+      "thing": {
+        "Name": "Horehound Drops",
+        "Description": "A twist of paper full of brown cough drops.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": true
+    },
+    {
+      "id": "h-party-02",
+      "fixture": "ex-hall",
+      "family": "party",
+      "input": "We'll be walking the coast tomorrow. Anything we should have with us, Reeve? (Bram)",
+      "asker": "bram",
+      "beat": "Reeve Aldous pulls a sheet towards him and writes four lines in a square hand. He sands it, seals it and puts the letter of passage into the travellers' keeping. \"Show that at any gate from here to the point,\" he says. They thank him and stow it out of the damp.",
+      "thing": {
+        "Name": "Letter of Passage",
+        "Description": "A sealed letter in the reeve's square hand.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": true
+    },
+    {
+      "id": "h-party-03",
+      "fixture": "ex-market",
+      "family": "party",
+      "input": "Ysolde asks Marta how Tobin is today.",
+      "asker": "ysolde",
+      "beat": "Marta laughs and wipes her eyes with the same hand. She pulls a honey cake wrapped in a cloth from her basket and pushes it at the pair of them until they give in. It is still warm when they take it.",
+      "reply": {
+        "who": "widow-marta",
+        "says": "Up and eating, thanks to you two! He'd want you to have this, so take it, take it."
+      },
+      "thing": {
+        "Name": "Honey Cake",
+        "Description": "A honey cake wrapped in a cloth, still warm.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": true
+    },
+    {
+      "id": "h-party-04",
+      "fixture": "ex-market",
+      "family": "party",
+      "input": "Fenn asks the brother if the chapel keeps any record of the old bells.",
+      "asker": "fenn",
+      "beat": "Brother Anselm ties off the sailor's bandage and ducks through the chapel door. He returns with a thin pamphlet on the bells, stitched down one side, and gives it to the travellers to keep. There are forty more in the cupboard, he tells them, and nobody has asked for one since spring.",
+      "thing": {
+        "Name": "Chapel Pamphlet",
+        "Description": "A thin stitched pamphlet on the history of the bells.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": true
+    },
+    {
+      "id": "h-party-05",
+      "fixture": "ex-mill",
+      "family": "party",
+      "input": "Bram says we've had nothing since dawn and asks if there's any bread going.",
+      "asker": "bram",
+      "beat": "Hanne goes in and comes out again with a barley loaf wrapped in sacking. She hands it over to the two of them with flour still on the crust. They pass it from hand to hand, for it is too hot to hold for long.",
+      "reply": {
+        "who": "miller-hanne",
+        "says": "There's always bread at a mill. Here, have this between you, and mind your fingers."
+      },
+      "thing": {
+        "Name": "Barley Loaf",
+        "Description": "A round barley loaf, hot from the oven.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": true
+    },
+    {
+      "id": "h-party-06",
+      "fixture": "ex-cove",
+      "family": "party",
+      "input": "I ask Dame Oriel what the lost ones' names are, so we can listen out for them.",
+      "asker": "mira",
+      "beat": "Dame Oriel takes a folded list from her sleeve. It is a fair copy, she explains, made for anyone kind enough to look, and she gives it to the pair of them. They read down it together. There are eleven names, and three of them are children's.",
+      "thing": {
+        "Name": "List of Names",
+        "Description": "A fair copy of eleven names, folded small.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": true
+    },
+    {
+      "id": "h-party-07",
+      "fixture": "ex-cove",
+      "family": "party",
+      "input": "\"Your crew all right, Brede? Warm enough?\" says Bram.",
+      "asker": "bram",
+      "beat": "Brede grins and kicks a smoking log back into the fire. She digs a parcel of salt fish out of a sack and thrusts it at the party. The crew cheer when it is accepted, and it goes into the travellers' bags.",
+      "reply": {
+        "who": "salvager-brede",
+        "says": "They're singing, so they'll live. Take this, it's the last dry thing we saved, and we'd sooner you ate it than us."
+      },
+      "thing": {
+        "Name": "Parcel of Salt Fish",
+        "Description": "Salt fish wrapped in oilcloth.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": true
+    },
+    {
+      "id": "h-party-08",
+      "fixture": "ex-paid-nephew",
+      "family": "party",
+      "input": "Fenn asks the ferrywoman how strangers find their way about these back canals.",
+      "asker": "fenn",
+      "beat": "Orsola says that mostly they don't. She unpins a little canal chart from inside the ferry's awning and makes the travellers a present of it, with the bad turnings marked in red. Ysolde and Fenn bend over it together, and then it is folded up and put away in their baggage.",
+      "thing": {
+        "Name": "Canal Chart",
+        "Description": "A little chart of the back canals, the bad turnings marked in red.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": true
+    },
+    {
+      "id": "h-party-09",
+      "fixture": "ex-paid-mules",
+      "family": "party",
+      "input": "Pip wants to know if the map-maker has a spare bit of chalk for marking tunnels.",
+      "asker": "pip",
+      "beat": "Tobin pats four pockets before he finds one. He holds a stick of red chalk out between the two of them, beaming, and it is gladly taken. One of the mules sneezes.",
+      "reply": {
+        "who": "tobin-ashlock",
+        "says": "Take it, take it, I buy them by the dozen. You'll both want to mark your turnings down there."
+      },
+      "thing": {
+        "Name": "Stick of Red Chalk",
+        "Description": "A stick of red marking chalk.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": true
+    },
+    {
+      "id": "h-party-10",
+      "fixture": "ex-abbess-bell",
+      "family": "party",
+      "input": "Mira asks if the abbess would say a word over them for the road.",
+      "asker": "mira",
+      "beat": "The abbess lays a wet hand on each of their heads in turn and says the words. Then she presses a small tin medal on the travellers, stamped with the abbey's arch, and bids them carry it. They promise that they will, and put it safely away.",
+      "thing": {
+        "Name": "Tin Medal",
+        "Description": "A small tin medal stamped with the abbey's arch.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": true
+    },
+    {
+      "id": "h-bought-01",
+      "fixture": "ex-market",
+      "family": "bought",
+      "input": "Fenn buys a stick of sealing wax from Ilse for two copper.",
+      "asker": "fenn",
+      "beat": "Fenn counts two coppers onto the boards. Ilse sweeps them into her apron and drops a stick of red sealing wax into his good hand. \"That'll hold in any weather,\" she says. A gull eyes it and thinks better of it.",
+      "thing": {
+        "Name": "Stick of Sealing Wax",
+        "Description": "A stick of red sealing wax.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [
+        {
+          "ChangeGold": {
+            "who": "fenn",
+            "cp": -2
+          }
+        }
+      ],
+      "handed": true,
+      "holder": "fenn"
+    },
+    {
+      "id": "h-bought-02",
+      "fixture": "ex-market",
+      "family": "bought",
+      "input": "I'll take a fishing line if she has one. Here's a silver. (Ysolde)",
+      "asker": "ysolde",
+      "beat": "Ysolde lays a silver on the stall. Ilse bites it out of habit, then slides a wound fishing line across to her. Ysolde tucks it into her belt.",
+      "reply": {
+        "who": "chandler-ilse",
+        "says": "Thirty yards, and it'd hold a pike. Mind your fingers on the hook."
+      },
+      "thing": {
+        "Name": "Fishing Line",
+        "Description": "Thirty yards of line with a hook, wound on a stick.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [
+        {
+          "ChangeGold": {
+            "who": "ysolde",
+            "cp": -10
+          }
+        }
+      ],
+      "handed": true,
+      "holder": "ysolde"
+    },
+    {
+      "id": "h-bought-03",
+      "fixture": "ex-inn",
+      "family": "bought",
+      "input": "\"Three silver for the little tin cup? Done,\" says Pip, and pays the tinker.",
+      "asker": "pip",
+      "beat": "Gaspard holds out a palm and Pip fills it with three silver. The tinker gives the tin cup one last rub on his sleeve and passes it down to him. Pip peers at his own stretched face in the side of it.",
+      "thing": {
+        "Name": "Tin Cup",
+        "Description": "A small polished tin cup.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [
+        {
+          "ChangeGold": {
+            "who": "pip",
+            "cp": -30
+          }
+        }
+      ],
+      "handed": true,
+      "holder": "pip"
+    },
+    {
+      "id": "h-bought-04",
+      "fixture": "ex-inn",
+      "family": "bought",
+      "input": "Hilde puts five copper on the bar for a hot pie.",
+      "asker": "hilde",
+      "beat": "Rosa scoops up the five coppers without counting them. She slides a pie across the bar to Hilde on a square of brown paper. Hilde has it in both hands before the steam has cleared.",
+      "reply": {
+        "who": "innkeeper-rosa",
+        "says": "Mutton and leek, and there's more mutton than leek. Eat it while it's hot, dear."
+      },
+      "thing": {
+        "Name": "Mutton Pie",
+        "Description": "A hot mutton and leek pie on brown paper.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [
+        {
+          "ChangeGold": {
+            "who": "hilde",
+            "cp": -5
+          }
+        }
+      ],
+      "handed": true,
+      "holder": "hilde"
+    },
+    {
+      "id": "h-bought-05",
+      "fixture": "ex-mill",
+      "family": "bought",
+      "input": "I offer Odo two silver for one of his spare horseshoes, for luck.",
+      "asker": "bram",
+      "beat": "Odo looks at the two silver as though they might be a joke, then pockets them quickly. He digs under the cart seat and hands Bram an old horseshoe with one nail still in it. \"More luck than it ever brought me,\" the carter mutters. Bram hangs it on his belt.",
+      "thing": {
+        "Name": "Old Horseshoe",
+        "Description": "A worn horseshoe with one nail still in it.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [
+        {
+          "ChangeGold": {
+            "who": "bram",
+            "cp": -20
+          }
+        }
+      ],
+      "handed": true,
+      "holder": "bram"
+    },
+    {
+      "id": "h-bought-06",
+      "fixture": "ex-quay",
+      "family": "bought",
+      "input": "Ysolde pays the pilot four silver for last year's almanac.",
+      "asker": "ysolde",
+      "beat": "Zanetta takes the four silver and drops them in her coat. She draws the almanac from a satchel, thumbs off a crust of salt and gives it to Ysolde. Ysolde opens it at the page for the canal mouth.",
+      "reply": {
+        "who": "pilot-zanetta",
+        "says": "The moons are all wrong now, but the rocks haven't moved. It's yours."
+      },
+      "thing": {
+        "Name": "Pilot's Almanac",
+        "Description": "Last year's almanac of moons, tides and rocks.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [
+        {
+          "ChangeGold": {
+            "who": "ysolde",
+            "cp": -40
+          }
+        }
+      ],
+      "handed": true,
+      "holder": "ysolde"
+    },
+    {
+      "id": "h-bought-07",
+      "fixture": "ex-cove",
+      "family": "bought",
+      "input": "Mira asks Lunt the price of a blank notebook and hands him a silver and five copper when he names it.",
+      "asker": "mira",
+      "beat": "Lunt names a silver and five copper, and for once he does not haggle. The coins go into his waistcoat. He squares a blank notebook on his palm and presents it to Mira with a small stiff bow. She writes her name inside the waxed cover at once.",
+      "thing": {
+        "Name": "Waxed Notebook",
+        "Description": "A blank notebook with a waxed cover.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [
+        {
+          "ChangeGold": {
+            "who": "mira",
+            "cp": -15
+          }
+        }
+      ],
+      "handed": true,
+      "holder": "mira"
+    },
+    {
+      "id": "h-bought-08",
+      "fixture": "ex-waystation",
+      "family": "bought",
+      "input": "Hilde buys a leather map tube from the quartermaster for Pip and pays the silver and two copper herself.",
+      "asker": "hilde",
+      "beat": "Rolf ticks the sum in his ledger and sweeps Hilde's coins into a drawer. He takes a map tube down from its hook and hands it to Pip across the desk. Pip slings it over his shoulder and stands a little taller.",
+      "reply": {
+        "who": "quartermaster-rolf",
+        "says": "One silver, two copper, correct. Keep the cap on it, lad, the damp gets everywhere."
+      },
+      "thing": {
+        "Name": "Leather Map Tube",
+        "Description": "A capped leather tube on a strap, for carrying maps.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [
+        {
+          "ChangeGold": {
+            "who": "hilde",
+            "cp": -12
+          }
+        }
+      ],
+      "handed": true,
+      "holder": "pip"
+    },
+    {
+      "id": "h-bought-09",
+      "fixture": "ex-joss-lantern",
+      "family": "bought",
+      "input": "Bram gives Joss three copper for a smoked eel.",
+      "asker": "bram",
+      "beat": "Joss pockets the three coppers. He unhooks a smoked eel from the line under his boat, wraps it in dock leaves and gives it to Bram. The smell of it carries the length of the landing.",
+      "thing": {
+        "Name": "Smoked Eel",
+        "Description": "A smoked eel wrapped in dock leaves.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [
+        {
+          "ChangeGold": {
+            "who": "bram",
+            "cp": -3
+          }
+        }
+      ],
+      "handed": true,
+      "holder": "bram"
+    },
+    {
+      "id": "h-bought-10",
+      "fixture": "ex-steps",
+      "family": "bought",
+      "input": "I give the guard two silver for her spare rain hood. (Fenn)",
+      "asker": "fenn",
+      "beat": "The guard looks up the steps, then closes her fist on the two silver. She pulls a spare oiled hood from under her belt and stuffs it into Fenn's hands. He has it over his hair before she is leaning on her pike again.",
+      "reply": {
+        "who": "customs-guard",
+        "says": "My sergeant never saw this. Pull it well down, it drips at the front."
+      },
+      "thing": {
+        "Name": "Oiled Hood",
+        "Description": "A hood of oiled cloth that keeps off the rain.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [
+        {
+          "ChangeGold": {
+            "who": "fenn",
+            "cp": -20
+          }
+        }
+      ],
+      "handed": true,
+      "holder": "fenn"
+    },
+    {
+      "id": "h-unpaid-01",
+      "fixture": "ex-market",
+      "family": "unpaid",
+      "input": "Ysolde asks Ilse whether she has such a thing as a spyglass.",
+      "asker": "ysolde",
+      "beat": "Ilse lifts a brass spyglass out of a box of straw and stands it on the boards of her stall. She turns it so that the light runs along the barrel. Ysolde bends to look at the maker's mark.",
+      "reply": {
+        "who": "chandler-ilse",
+        "says": "Eight gold, and worth every one. It stays on my stall till I see the coin."
+      },
+      "thing": {
+        "Name": "Brass Spyglass",
+        "Description": "A brass spyglass with a maker's mark.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-unpaid-02",
+      "fixture": "ex-market",
+      "family": "unpaid",
+      "input": "Does she sell gloves? My hand's a mess. - Fenn",
+      "asker": "fenn",
+      "beat": "Ilse does sell gloves, and she spreads a kidskin pair on the stall for Fenn to admire. \"Six silver the pair,\" she says, and folds her arms. Fenn looks at the gloves, and then at his purse. The gulls scream overhead.",
+      "thing": {
+        "Name": "Kidskin Gloves",
+        "Description": "A pair of soft kidskin gloves.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-unpaid-03",
+      "fixture": "ex-inn",
+      "family": "unpaid",
+      "input": "Pip wanders over and asks the tinker what he's selling tonight.",
+      "asker": "pip",
+      "beat": "Gaspard sets a clockwork mouse on the hearthstone and lets it run in a circle. It clicks to a stop against his boot. He picks it up again and winds it slowly, watching Pip's face.",
+      "reply": {
+        "who": "tinker-gaspard",
+        "says": "That's my own work, that is, and it's four gold to you. Hands off till it's paid for."
+      },
+      "thing": {
+        "Name": "Clockwork Mouse",
+        "Description": "A tin mouse that runs in circles when wound.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-unpaid-04",
+      "fixture": "ex-inn",
+      "family": "unpaid",
+      "input": "I ask what a bottle of the good stuff costs here.",
+      "asker": "hilde",
+      "beat": "Rosa reaches down a dusty bottle of plum brandy and stands it on the bar under her hand. It is a gold piece, she tells Hilde, and she has only the one left. Hilde whistles at the price. Behind her Pip is already shaking his head.",
+      "thing": {
+        "Name": "Bottle of Plum Brandy",
+        "Description": "A dusty bottle of plum brandy.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-unpaid-05",
+      "fixture": "ex-mill",
+      "family": "unpaid",
+      "input": "Mira asks Carter Odo whether that saddlebag behind the seat is for sale.",
+      "asker": "mira",
+      "beat": "Odo drags the leather saddlebag out from behind the seat and thumps it down on the tailboard. Dust flies out of the seams. He rests an elbow on the flap and waits.",
+      "reply": {
+        "who": "carter-odo",
+        "says": "Might be. Nine silver, and I'm not a man who comes down."
+      },
+      "thing": {
+        "Name": "Leather Saddlebag",
+        "Description": "A dusty leather saddlebag.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-unpaid-06",
+      "fixture": "ex-quay",
+      "family": "unpaid",
+      "input": "Fenn asks Zanetta if she'd part with a chart of the outer bar.",
+      "asker": "fenn",
+      "beat": "Zanetta unrolls the chart on top of a cask and holds the corners down with her fists. She would part with it for five gold, she says, and not a copper less. Fenn leans in to follow the soundings. She starts to roll it up again before he has got past the first shoal.",
+      "thing": {
+        "Name": "Chart of the Outer Bar",
+        "Description": "A sea chart with soundings for the outer bar.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-unpaid-07",
+      "fixture": "ex-cove",
+      "family": "unpaid",
+      "input": "\"What's a decent coil of wire worth, Factor?\" Bram asks.",
+      "asker": "bram",
+      "beat": "Lunt lifts a coil of copper wire from his case and sets it on the nearest crate. He licks his pencil and holds it ready over the page. Bram scratches his jaw.",
+      "reply": {
+        "who": "factor-lunt",
+        "says": "Two gold the coil. I can enter it in the book the moment you put the money down."
+      },
+      "thing": {
+        "Name": "Coil of Copper Wire",
+        "Description": "A coil of bright copper wire.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-unpaid-08",
+      "fixture": "ex-waystation",
+      "family": "unpaid",
+      "input": "Hilde looks over the quartermaster's shelves and asks the price of something to split stone with.",
+      "asker": "hilde",
+      "beat": "Rolf lays a set of iron wedges out on the desk in order of size. \"Seven silver for the set,\" he says, \"and I don't split sets.\" Hilde keeps her hands behind her back and asks if the iron is sound. He looks offended that she could wonder.",
+      "thing": {
+        "Name": "Set of Iron Wedges",
+        "Description": "Five iron wedges in order of size.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-unpaid-09",
+      "fixture": "ex-captain-letter",
+      "family": "unpaid",
+      "input": "Mira says her boots are letting in water and asks if anyone on the quay sells wax.",
+      "asker": "mira",
+      "beat": "Captain Roe takes a tin of boot wax out of her coat pocket and shows it on her open palm. She shuts her fingers over it again when a wave slaps the boards. Mira's left boot squelches.",
+      "reply": {
+        "who": "captain-roe",
+        "says": "I do, as it happens. Two silver the tin, if you want it."
+      },
+      "thing": {
+        "Name": "Tin of Boot Wax",
+        "Description": "A flat tin of boot wax.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-unpaid-10",
+      "fixture": "ex-steps",
+      "family": "unpaid",
+      "input": "I ask the harbourmaster how one gets a mooring permit. Ysolde, politely.",
+      "asker": "ysolde",
+      "beat": "Corvo produces a mooring permit, already stamped, and holds it up where Ysolde can read it. The fee is two gold, he explains, payable before the paper changes hands. Rain spots the ink. He tucks it under his arm to keep it dry while she thinks about it.",
+      "thing": {
+        "Name": "Mooring Permit",
+        "Description": "A stamped permit to moor at the steps.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-promised-01",
+      "fixture": "ex-mill",
+      "family": "promised",
+      "input": "Mira asks if Hanne could bake them something for the road.",
+      "asker": "mira",
+      "beat": "Hanne tips her head towards the bakehouse, where the air smells of caraway. She dusts her hands and goes back to her sickle. Above her the rats scuttle across the loft.",
+      "reply": {
+        "who": "miller-hanne",
+        "says": "There's a seed cake in the oven now. Come by at first light and it's yours."
+      },
+      "thing": {
+        "Name": "Seed Cake",
+        "Description": "A caraway seed cake, still in the oven.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-promised-02",
+      "fixture": "ex-waystation",
+      "family": "promised",
+      "input": "Can I have one of those guard badges? (Pip)",
+      "asker": "pip",
+      "beat": "Steward Dagna takes a bronze badge from the table drawer and lets Pip see the hammer stamped on it. He shall have it, she says, on the day he has stood one full watch at her door. Then she puts it back and shuts the drawer. Pip asks when the next watch begins.",
+      "thing": {
+        "Name": "Waystation Badge",
+        "Description": "A bronze badge stamped with a hammer.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-promised-03",
+      "fixture": "ex-quay",
+      "family": "promised",
+      "input": "Ysolde wonders aloud whether the shipwright could carve her a little gull.",
+      "asker": "ysolde",
+      "beat": "Nerio holds up a lump of pale limewood with a beak at one end of it. He turns it about in the fog so that she can see. Then he sets it down among his saws and wipes the chisel.",
+      "reply": {
+        "who": "shipwright-nerio",
+        "says": "Half done already, look. Give me till tomorrow night for the wings, and then you'll have it."
+      },
+      "thing": {
+        "Name": "Carved Gull",
+        "Description": "A half-carved limewood gull with no wings yet.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-promised-04",
+      "fixture": "ex-hall",
+      "family": "promised",
+      "input": "Bram asks the healer if she could make him up something for his shoulder.",
+      "asker": "bram",
+      "beat": "Sister Maud ties up a herb poultice in muslin and hangs it by the hearth. It must steep until morning, she warns, and she will not give it to him before then. Bram sniffs at it and makes a face. She tells him to sit down and be patient.",
+      "thing": {
+        "Name": "Herb Poultice",
+        "Description": "A muslin bag of herbs, steeping by the hearth.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-promised-05",
+      "fixture": "ex-paid-mules",
+      "family": "promised",
+      "input": "Hilde asks Tobin if she might have a rubbing of that carved name.",
+      "asker": "hilde",
+      "beat": "Tobin lays paper against the pillar and rubs until the old letters come up white. He pins the sheet to the shelf, well out of reach of the mules. His spectacles are black with dust.",
+      "reply": {
+        "who": "tobin-ashlock",
+        "says": "I'll letter the border tonight and give it to you at breakfast. It would only smudge if you took it now."
+      },
+      "thing": {
+        "Name": "Charcoal Rubbing",
+        "Description": "A charcoal rubbing of a name carved in the pillar.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-promised-06",
+      "fixture": "ex-paid-skiff",
+      "family": "promised",
+      "input": "I ask Jory if we could have one of those cork floats.",
+      "asker": "mira",
+      "beat": "Jory unties a cork float from the nearest net and weighs it in his red hand. He will gladly give it to them once the net is mended, he says, but until then he needs every one. He knots it back on where it came from. Mira says that they can wait.",
+      "thing": {
+        "Name": "Cork Float",
+        "Description": "A round cork float from a fishing net.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-for-all-01",
+      "fixture": "ex-inn",
+      "family": "for-all",
+      "input": "Hilde asks if there's supper to be had by the fire.",
+      "asker": "hilde",
+      "beat": "Rosa carries a great pot of mutton stew out of the kitchen and sets it on the long table by the fire. Captain Ulla drags her chair nearer. Gaspard is already hunting for a spoon.",
+      "reply": {
+        "who": "innkeeper-rosa",
+        "says": "There's a pot for the whole room tonight. Bowls are on the shelf, help yourselves, all of you."
+      },
+      "thing": {
+        "Name": "Pot of Mutton Stew",
+        "Description": "A great pot of mutton stew.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-for-all-02",
+      "fixture": "ex-hall",
+      "family": "for-all",
+      "input": "Mira asks if there's somewhere to sit that isn't the floor.",
+      "asker": "mira",
+      "beat": "The reeve calls to the back of the hall, and two lads carry in an oak bench. They set it down along the hearth, where there is room for six. Sister Maud shuffles on to one end of it, and Mira and Bram sink on to the other.",
+      "thing": {
+        "Name": "Oak Bench",
+        "Description": "A long oak bench with room for six.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-for-all-03",
+      "fixture": "ex-cove",
+      "family": "for-all",
+      "input": "Bram asks if there'll be any light to see by once the sun goes.",
+      "asker": "bram",
+      "beat": "Brede lights a storm lamp from the driftwood fire and climbs on a crate. She hooks it to the broken rib of an old wreck, high above the shingle. Its light reaches the crew, the crates and the edge of the water.",
+      "reply": {
+        "who": "salvager-brede",
+        "says": "I'll hang one up where everybody can see it. Nobody's breaking an ankle on my beach tonight."
+      },
+      "thing": {
+        "Name": "Storm Lamp",
+        "Description": "A storm lamp hung from an old ship's timber.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-for-all-04",
+      "fixture": "ex-waystation",
+      "family": "for-all",
+      "input": "\"Is there a drop of something hot for the lot of us?\" asks Pip.",
+      "asker": "pip",
+      "beat": "Dagna hangs a black kettle of tea over the round hearth and sets a row of mugs along the stones. \"For anyone who's cold,\" she says to the room at large. The two guards are first to it. Elder Brynja asks for plenty of honey in hers.",
+      "thing": {
+        "Name": "Kettle of Tea",
+        "Description": "A black kettle of tea over the hearth.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-for-all-05",
+      "fixture": "ex-mill",
+      "family": "for-all",
+      "input": "Mira asks Hanne where everyone washes off the flour.",
+      "asker": "mira",
+      "beat": "Hanne fills a bucket at the stream and stands it on the step beside the mill door. Jory pretends not to have heard. Carter Odo dips his neckcloth in it and wipes his face.",
+      "reply": {
+        "who": "miller-hanne",
+        "says": "I'll put a bucket out by the door. That's for anyone who wants it, and that includes you, Jory."
+      },
+      "thing": {
+        "Name": "Bucket of Water",
+        "Description": "A bucket of stream water on the step.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-for-all-06",
+      "fixture": "ex-paid-nephew",
+      "family": "for-all",
+      "input": "I'm chilled to the bone. Could we get some heat going here, Orsola? - Fenn",
+      "asker": "fenn",
+      "beat": "Orsola drags an iron brazier out of the ferry and stands it in the middle of the landing, under the old arch. She gets it glowing with a shovel of coals. Everyone shuffles in round it, and even the sleeping nephew turns his face towards the warmth.",
+      "thing": {
+        "Name": "Iron Brazier",
+        "Description": "An iron brazier full of glowing coals.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-found-01",
+      "fixture": "ex-joss-lantern",
+      "family": "found",
+      "input": "Mira asks Joss what the tide leaves on the landing.",
+      "asker": "mira",
+      "beat": "Joss points his chin at the foot of the steps. A green glass bottle rolls there in the wash, corked and empty. It knocks against the piles and rolls back again. Neither Mira nor Bram goes down to it.",
+      "reply": {
+        "who": "ferryman-joss",
+        "says": "Rubbish, mostly. Now and then something with a note in it, if you're that sort of lucky."
+      },
+      "thing": {
+        "Name": "Green Glass Bottle",
+        "Description": "A corked green bottle rolling in the wash.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-found-02",
+      "fixture": "ex-paid-skiff",
+      "family": "found",
+      "input": "Bram looks round the boathouse for something dry to burn.",
+      "asker": "bram",
+      "beat": "There is a pile of driftwood against the back wall, bleached and dry as bone. Jory says it has lain there since his father's day, and talks on about the old man's temper. Bram counts a good night's burning in it. He leaves it where it lies and listens.",
+      "thing": {
+        "Name": "Pile of Driftwood",
+        "Description": "A pile of bleached, dry driftwood.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-found-03",
+      "fixture": "ex-steps",
+      "family": "found",
+      "input": "Fenn looks about the foot of the tower while he asks the guard about the bell.",
+      "asker": "fenn",
+      "beat": "The guard shifts her pike to the other shoulder. Near her boot a broken bronze pin lies in a puddle, green with age. Fenn sees it as she talks. He does not stoop for it, for her eyes are on him.",
+      "reply": {
+        "who": "customs-guard",
+        "says": "They say it rang once the night it went, all by itself. I was off duty, and glad of it."
+      },
+      "thing": {
+        "Name": "Bronze Pin",
+        "Description": "A broken bronze pin, green with age.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-found-04",
+      "fixture": "ex-quay",
+      "family": "found",
+      "input": "Ysolde walks with Dorotea along the quay and asks who saw the bell go.",
+      "asker": "ysolde",
+      "beat": "Dorotea lists the witnesses on her fingers, and there are only two. Beside the salt sheds a torn red pennant has caught on a mooring ring and flaps in the fog. Ysolde slows to look at it. The fishwife walks on, still talking, so Ysolde goes after her and the pennant stays where it is.",
+      "thing": {
+        "Name": "Torn Pennant",
+        "Description": "A torn red pennant caught on a mooring ring.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-kept-01",
+      "fixture": "ex-hall",
+      "family": "kept",
+      "input": "Bram asks the reeve to make a note of how the wolf died.",
+      "asker": "bram",
+      "beat": "Reeve Aldous takes a fresh sheet and writes down the account as Bram tells it. He blots it and reads it through twice. Then he locks it in the chest behind his chair.",
+      "reply": {
+        "who": "reeve-aldous",
+        "says": "This stays in the hall with the rest of the records. My grandson will want to read it one day."
+      },
+      "thing": {
+        "Name": "Written Account",
+        "Description": "A page telling how the wolf of the cliff road died.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-kept-02",
+      "fixture": "ex-market",
+      "family": "kept",
+      "input": "Ysolde offers to hold the sailor's arm steady while Brother Anselm works.",
+      "asker": "ysolde",
+      "beat": "Ysolde steadies the arm while Anselm stitches a square of canvas into a sling. He settles it round the sailor's neck and tests the knot. The man grunts his thanks and wanders off across the market with his arm held snug.",
+      "thing": {
+        "Name": "Canvas Sling",
+        "Description": "A sling stitched from a square of canvas.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-kept-03",
+      "fixture": "ex-steps",
+      "family": "kept",
+      "input": "Fenn asks the harbourmaster if there's a list of last week's ships.",
+      "asker": "fenn",
+      "beat": "Corvo draws an arrivals ledger from under his coat and opens it, his back to the rain. He reads out four names in a flat voice, running a thumb down the column. Then he claps it shut and tucks it back under his coat.",
+      "reply": {
+        "who": "harbourmaster-corvo",
+        "says": "There is, and I shall read you what you need. The harbour's papers do not leave my hands."
+      },
+      "thing": {
+        "Name": "Arrivals Ledger",
+        "Description": "The harbour's ledger of ships arriving.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    },
+    {
+      "id": "h-kept-04",
+      "fixture": "ex-abbess-bell",
+      "family": "kept",
+      "input": "I ask the abbess whether she's warm enough out here, poor thing. (Mira)",
+      "asker": "mira",
+      "beat": "Abbess Oda admits that she is not. She fetches a grey shawl from the gatehouse, wraps it twice round her own shoulders and tucks in the ends. \"There,\" she says. \"Now I can stand here as long as you like.\"",
+      "thing": {
+        "Name": "Grey Shawl",
+        "Description": "A thick grey woollen shawl.",
+        "Category": "Gear",
+        "Quantity": 1,
+        "Destination": "here"
+      },
+      "ops": [],
+      "handed": false
+    }
+  ]
+}

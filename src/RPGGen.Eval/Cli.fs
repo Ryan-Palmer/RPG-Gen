@@ -149,6 +149,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             else
                 let label = text "--label" |> Option.defaultValue "gear"
                 fun () -> Context.wait (GearCommand.run set (count "--repeats" 3) label))
+    | [ "handed" ], [] ->
+        // Who has a new thing when the page ends (#449): `--check` the set's items (no model).
+        HandedSet.setName (text "--set")
+        |> Result.map (fun set ->
+            if has "--check" then
+                fun () -> HandedCommand.check set
+            else
+                let label = text "--label" |> Option.defaultValue "handed"
+                fun () -> Context.wait (HandedCommand.run set (count "--repeats" 3) label))
     | [ "unclear" ], [] ->
         // Whom the DM asks about on a line in a fight (#297): `--check` the set's items (no model).
         UnclearSet.setName (text "--set")
@@ -219,6 +228,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
     | [ "jobs"; "drafts" ], [] ->
         let label = text "--label" |> Option.defaultValue "jobs-drafts"
         Ok(fun () -> Context.wait (JobsCommand.drafts (count "--repeats" 3) label))
+    | [ "jobs"; "samples" ], [] ->
+        match text "--set" |> Option.defaultValue "tune" with
+        | "tune"
+        | "blind"
+        | "blind2" as set -> Ok(JobsCommand.samples set (text "--label" |> Option.defaultValue "jobs-samples"))
+        | other -> Error $"unknown set '{other}' (use tune, blind or blind2)"
     | [ "jobs"; "compare" ], [ head; now ] -> Ok(fun () -> JobsCommand.compareDrafts head now)
     | [ "setpieces" ], [] ->
         // The set-piece action sets (#254): `--check` the set's checks and call count (no model).
@@ -249,6 +264,44 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         | "tune" | "gate" as set, false ->
             Ok(fun () -> Context.wait (DangersCommand.run set (count "--repeats" 3) label))
         | other, _ -> Error $"unknown danger set '{other}' (tune or gate)"
+    | [ "deals"; "score" ], [ runs ] -> Ok(fun () -> DealsCommand.score "after-deal" (runs.Split ',' |> Array.toList))
+    | [ "deals" ], [] ->
+        // The page after a deal at the counter (#328): `--check` strikes the deals (no model).
+        let label = text "--label" |> Option.defaultValue "deals"
+
+        match text "--set" |> Option.defaultValue "after-deal", has "--check" with
+        | "after-deal" | "smoke" as set, true -> Ok(fun () -> Context.wait (DealsCommand.check set))
+        | "after-deal" | "smoke" as set, false ->
+            match Args.number "--part" parsed with
+            | Some part when part < 1 || part > DealsCommand.parts -> Error $"--part is 1 to {DealsCommand.parts}"
+            | part -> Ok(fun () -> Context.wait (DealsCommand.run set part label))
+        | "talk", true -> Ok(fun () -> Context.wait (DealsCommand.checkTalk ()))
+        | "talk", false -> Ok(fun () -> Context.wait (DealsCommand.runTalk (count "--repeats" 2) label))
+        | other, _ -> Error $"unknown deal set '{other}' (after-deal, smoke or talk)"
+    | [ "shops" ], [] ->
+        // What a person sells (#328): `--check` the sets' counts (no model).
+        let label = text "--label" |> Option.defaultValue "shops"
+
+        match text "--set" |> Option.defaultValue "tune", has "--check" with
+        | "tune" | "blind" | "blind2" as set, true -> Ok(fun () -> ShopsCommand.check set)
+        | "tune" | "blind" | "blind2" as set, false ->
+            Ok(fun () -> Context.wait (ShopsCommand.run set (count "--repeats" 3) label))
+        | other, _ -> Error $"unknown shop set '{other}' (tune, blind or blind2)"
+    | [ "roads" ], [] ->
+        // The road questions' sets (#348): `--check` the sets' counts (no model).
+        let label = text "--label" |> Option.defaultValue "roads"
+
+        match text "--set" |> Option.defaultValue "tune", has "--check" with
+        | "tune" | "blind" as set, true -> Ok(fun () -> RoadsCommand.check set)
+        | "tune" | "blind" as set, false ->
+            Ok(fun () -> Context.wait (RoadsCommand.run set (count "--repeats" 3) label))
+        | "pages" | "pages-3" | "pages-4" | "pages-tune" | "pages-tune-2" | "pages-tune-3" as set, true ->
+            Ok(fun () -> RoadsCommand.checkPages set)
+        | "pages" | "pages-3" | "pages-4" | "pages-tune" | "pages-tune-2" | "pages-tune-3" as set, false ->
+            Ok(fun () -> Context.wait (RoadsCommand.runPages set label))
+        | other, _ ->
+            Error
+                $"unknown road set '{other}' (tune, blind, pages, pages-3, pages-4, pages-tune, pages-tune-2 or pages-tune-3)"
     | [ "exploits" ], [] ->
         // The exploit set (#228): `--check` the set's checks and the Core backstop sweep (no model).
         let check = has "--check"
@@ -269,13 +322,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             | Some "quest-pay" -> Ok "quest-pay.json"
             | Some "gains" -> Ok "gains.json"
             | Some "quest-pay-2" -> Ok "quest-pay-2.json"
+            | Some "prices" -> Ok "prices.json"
             | Some "hand-in" -> Ok "hand-in.json"
             | Some "paid-again" -> Ok "paid-again.json"
+            | Some "handed" -> Ok "handed.json"
             | Some "gear" -> Ok "payer-gear.json"
             | Some "gear-blind" -> Ok "payer-gear-blind.json"
             | Some other ->
                 Error
-                    $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3, split, promise, gear, gear-blind, brief, quest-pay, quest-pay-2, gains, hand-in or paid-again)"
+                    $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3, split, promise, gear, gear-blind, brief, quest-pay, quest-pay-2, gains, prices, hand-in, handed or paid-again)"
 
         if check && (Args.number "--repeats" parsed).IsSome then
             Error "--check plays nothing: no --repeats"

@@ -1,5 +1,7 @@
 # A cold night: a warning first, then a level of Exhaustion (#438)
 
+**Not built.** Ryan, 24 December 2026, asked if a freezing night may leave a hero worse off after a warning: "No, feeling only". A rest never leaves a hero worse off; a page may say that a hero is cold, and nothing follows.
+
 24 December 2026. Design only: no code, no model, no GPU. Ryan's idea. Counts: `spikes/cold-438/rests.fsx`, saved eval stories.
 
 ## 1. In short

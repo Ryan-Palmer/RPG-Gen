@@ -1,27 +1,19 @@
 // A round of a fight on the page (#102), against the fake engine's canned fight: words about wolves start it, and each
-// turn plays the next round. Its own new story, so no other test's story is left mid-fight. The page shows "Round N"
-// and the order of battle under the running head, the dice grouped by turn in initiative order (initiative first),
-// foe seals in darker wax, and seals with a mark (never a "0") for turns with no die; the bound book heads each round.
+// turn plays the next round. Each test plays its own telling of the canned story, so no other test's story is left
+// mid-fight. The page shows "Round N" and the order of battle under the running head, the dice grouped by turn in
+// initiative order (initiative first), foe seals in darker wax, and seals with a mark (never a "0") for turns with no
+// die; the bound book heads each round.
 import { expect, test } from "@playwright/test";
-import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
+import type { Page as BrowserPage } from "@playwright/test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { fork } from "./helpers.js";
 
 const screens = path.join(path.dirname(fileURLToPath(import.meta.url)), "screens");
 const takeScreens = process.env.RPGGEN_SCREENS === "1";
 
 async function shot(page: BrowserPage, name: string) {
   if (takeScreens) await page.screenshot({ path: path.join(screens, `${name}.png`) });
-}
-
-/** A new story from the fake engine's tale (its opening is the canned story's: Mira and Bram at the cliff foot). */
-async function newStory(request: APIRequestContext): Promise<string> {
-  const response = await request.post("/api/stories", { data: { Tale: "canned" } });
-  expect(response.ok()).toBeTruthy();
-  await response.body(); // the opening's events, streamed to the end
-  const id = response.headers()["x-story-id"];
-  expect(id).toBeTruthy();
-  return id!;
 }
 
 const right = (page: BrowserPage) => page.locator("#right-page");
@@ -40,7 +32,7 @@ const combatants = (page: BrowserPage) => right(page).locator(".order-of-battle 
 const turnNames = (page: BrowserPage) => right(page).locator(".round-dice .turn-name");
 
 test("words that give nobody an act: the DM asks beside the book, once, and the words stay in the quill (#297)", async ({ page, request }) => {
-  const id = await newStory(request);
+  const id = await fork(request, 0);
   await page.goto(`/#/${id}`);
   await turn(page, "Wolves come out of the dusk: Mira draws her sword", 1);
 
@@ -52,7 +44,9 @@ test("words that give nobody an act: the DM asks beside the book, once, and the 
   await expect(asks.getByRole("button")).toHaveCount(0); // answered in the quill, not with a button
   await expect(page.locator("#input")).toHaveValue("We keep fighting.");
   await expect(page.locator("#input")).toBeFocused();
-  await expect(page.locator("#voice")).toHaveAttribute("data-state", "live"); // the question is read aloud
+  // The question is read aloud. Its sound is over in 0.4 s, so not "live", which may be missed: the pieces heard since the
+  // turn was sent, which stay.
+  await expect(page.locator("#voice")).toHaveAttribute("data-heard", /^[1-9]/);
   await shot(page, "fight-dm-asks");
 
   // A turn that fails leaves the question on the card: it still waits for its answer.
@@ -73,7 +67,7 @@ test("words that give nobody an act: the DM asks beside the book, once, and the 
 });
 
 test("a question the reader was never shown is asked again (#297)", async ({ page, request }) => {
-  const id = await newStory(request);
+  const id = await fork(request, 0);
   await page.goto(`/#/${id}`);
   await turn(page, "Wolves come out of the dusk: Mira draws her sword", 1);
   // The story cannot be read again after the DM's question, so the card never shows it.
@@ -90,7 +84,7 @@ test("a question the reader was never shown is asked again (#297)", async ({ pag
 });
 
 test("a command that leaves a hero out: the DM asks about them, and an order after a semicolon answers (#297)", async ({ page, request }) => {
-  const id = await newStory(request);
+  const id = await fork(request, 0);
   await page.goto(`/#/${id}`);
   await turn(page, "Wolves come out of the dusk: Mira draws her sword", 1);
   await page.locator("#input").pressSequentially("/attack grey");
@@ -106,7 +100,7 @@ test("a command that leaves a hero out: the DM asks about them, and an order aft
 });
 
 test("a fight on the page: Round N, the order of battle, dice by turn, foe seals, and no 0 seal", async ({ page, request }) => {
-  const id = await newStory(request);
+  const id = await fork(request, 0);
   await page.goto(`/#/${id}`);
   await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
   await expect(right(page).locator(".battle")).toHaveCount(0); // no fight yet
@@ -189,7 +183,7 @@ test("a fight on the page: Round N, the order of battle, dice by turn, foe seals
 });
 
 test("round pages fit a phone: the order of battle and the turns stack", async ({ page, request }) => {
-  const id = await newStory(request);
+  const id = await fork(request, 0);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/#/${id}`);
   await expect(page.locator("#book")).toHaveAttribute("data-page", "0");

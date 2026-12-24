@@ -21,9 +21,10 @@ let options = fsharpOptions.ToJsonSerializerOptions()
 
 let serialize (value: 'T) = JsonSerializer.Serialize<'T>(value, options)
 
+/// Reads JSON of any age: amounts in copper, from before #329, come out in gold (`CopperLogs`).
 let deserialize<'T> (json: string) : Result<'T, string> =
     try
-        match JsonSerializer.Deserialize(json, typeof<'T>, options) with
+        match JsonSerializer.Deserialize(CopperLogs.read json, typeof<'T>, options) with
         | null -> Error "null"
         | value -> Ok(value :?> 'T)
     with error ->

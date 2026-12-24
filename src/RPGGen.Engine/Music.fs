@@ -55,13 +55,27 @@ let takeOf (file: string) : (MusicMood * int) option =
 /// Memory a clip may need on top of what is in use (MiB; measured: 8,000 to 8,300; at rest the card holds up to 21,100).
 let neededMiB = 9000
 
-/// ComfyUI's own instrumental template for ACE-Step v1 (audio_ace_step_1_t2a_instrumentals), with our words and seed. The
-/// model and the sampler are named here only.
+/// ComfyUI's own instrumental template for ACE-Step v1 (audio_ace_step_1_t2a_instrumentals), with our words and seed and a
+/// sampler like ACE-Step's own, which won Ryan's blind test (docs/design/music.md section 7): 60 steps, shift 3, and APG
+/// guidance at 15 over the middle half, none outside it. 0.242 and 0.742 lie half a step before steps 15 and 45, as ComfyUI
+/// counts a step on a bound as inside. The model and the sampler are named here only.
 let graph (clip: Clip) : Graph =
     [ node "checkpoint" "CheckpointLoaderSimple" [ "ckpt_name", Text "ace_step_v1_3.5b.safetensors" ]
-      node "sampling" "ModelSamplingSD3" [ "model", link "checkpoint"; "shift", Number 5.0 ]
-      node "tonemap" "LatentOperationTonemapReinhard" [ "multiplier", Number 1.0 ]
-      node "guided" "LatentApplyOperationCFG" [ "model", link "sampling"; "operation", link "tonemap" ]
+      node "sampling" "ModelSamplingSD3" [ "model", link "checkpoint"; "shift", Number 3.0 ]
+      node
+          "apg"
+          "APG"
+          [ "model", link "sampling"
+            "eta", Number 0.0
+            "norm_threshold", Number 7.0
+            "momentum", Number -0.75 ]
+      node
+          "guided"
+          "CFGOverride"
+          [ "model", link "apg"
+            "cfg", Number 15.0
+            "start_percent", Number 0.242
+            "end_percent", Number 0.742 ]
       node
           "words"
           "TextEncodeAceStepAudio"
@@ -76,8 +90,8 @@ let graph (clip: Clip) : Graph =
           "KSampler"
           [ "model", link "guided"
             "seed", Seed(seed clip.Mood clip.Take)
-            "steps", Whole 50L
-            "cfg", Number 5.0
+            "steps", Whole 60L
+            "cfg", Number 1.0
             "sampler_name", Text "euler"
             "scheduler", Text "simple"
             "positive", link "words"

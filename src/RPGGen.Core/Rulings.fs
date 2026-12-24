@@ -188,11 +188,11 @@ let potionHealing (item: Item) =
     elif name.Contains "greater" then Some Greater
     else Some Light
 
-/// The SRD healing potions the actor holds that code can use up (one item, not a stack), each with its size.
+/// The SRD healing potions the actor holds, each with its size. One of a stack can be used up (`QuantitySet`).
 let healingPotions (world: World) (actor: Character) =
     world.Items.Values
     |> Seq.filter (fun item ->
-        item.Holder = HeldBy actor.Id && not (item.Tags.Contains "destroyed") && item.Quantity = 1)
+        item.Holder = HeldBy actor.Id && not (item.Tags.Contains "destroyed") && item.Quantity > 0)
     |> Seq.choose (fun item -> potionHealing item |> Option.map (fun size -> item, size))
     |> Seq.toList
 
@@ -228,8 +228,8 @@ let drinkAsked (world: World) (action: PlannedAction) =
             |> Option.map (fun (item, _) -> actor, item))
     | _ -> None
 
-/// A drunk healing potion (#133): when the act's words drink a potion and the actor holds an SRD healing potion (one
-/// item, not a stack: there is no event for a smaller stack), code heals the actor by its dice and uses it up. A
+/// A drunk healing potion (#133): when the act's words drink a potion and the actor holds an SRD healing potion,
+/// code heals the actor by its dice and uses it up (of a stack, one). A
 /// Greater potion is chosen when the words say "greater", else a plain one first. A drinker at full HP rolls nothing.
 /// Not when the words name someone else here (a potion given to another to drink), nor when they deny the drink or ask
 /// about it ("he will not drink it yet", "is it safe to drink?", #168). With the drink question's answer (#181): YES
@@ -266,7 +266,13 @@ let drinkWith (answer: RulingAnswer option) (rng: Rng) (world: World) (actor: Ch
             | Some dice when actor.Hp.Current < actor.Hp.Max -> Harm.heal actor (snd (Rng.roll rng dice))
             | _ -> []
 
-        healing @ Lookup.spilled world item @ [ ItemDestroyed(item.Id, drunkReason) ]
+        let usedUp =
+            if item.Quantity > 1 then
+                [ QuantitySet(item.Id, item.Quantity - 1) ]
+            else
+                Lookup.spilled world item @ [ ItemDestroyed(item.Id, drunkReason) ]
+
+        healing @ usedUp
 
 // ---------- the focused questions' verdicts (#181) ----------
 
@@ -352,28 +358,27 @@ let private sum =
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
-/// Every sum the text names, in copper.
+/// Every sum the text names, in gold: smaller coin counts as gold, rounded up (#329).
 let private sums (text: string) =
     sum.Matches text
     |> Seq.choose (fun found ->
-        let coin =
-            match System.Char.ToLowerInvariant found.Groups["coin"].Value[0] with
-            | 'p' -> 1000
-            | 'g' -> 100
-            | 'e' -> 50
-            | 's' -> 10
-            | _ -> 1
+        let count = if found.Groups["count"].Success then Text.numberOf found.Groups["count"].Value else Some 1
 
-        if found.Groups["count"].Success then
-            Text.numberOf found.Groups["count"].Value |> Option.map ((*) coin)
-        else
-            Some coin)
+        let gold count =
+            match System.Char.ToLowerInvariant found.Groups["coin"].Value[0] with
+            | 'p' -> count * 10
+            | 'g' -> count
+            | 'e' -> (count + 1) / 2
+            | 's' -> (count + 9) / 10
+            | _ -> (count + 99) / 100
+
+        count |> Option.map gold)
     |> Set.ofSeq
 
 let private bargaining = set [ Persuasion; Deception; Intimidation; Performance ]
 
 /// A party member won a social roll on the page: the price may be what they talked it down to (#324).
-let private haggled (world: World) (played: (PlannedAction * RollResult list) list) =
+let haggled (world: World) (played: (PlannedAction * RollResult list) list) =
     played
     |> List.exists (fun (action, rolls) ->
         List.contains action.Actor world.Party
@@ -413,15 +418,13 @@ let private acquired (world: World) (ops: Op list) =
                 // confirmation set's tinker item): the key first, then the name.
                 // "none" is no key (#184).
                 let key = Srd.chosen spec.SrdKey
-                let each = key |> Option.bind Srd.priceOfKey |> Option.orElse (Srd.priceOf spec.Name)
-                // Ten Iron Spikes are one bundle at 1 GP (#168).
-                let bundle = max (key |> Option.map Srd.bundleOf |> Option.defaultValue 1) (Srd.bundleOf spec.Name)
+                let price = key |> Option.bind Srd.listedKey |> Option.orElse (Srd.listed spec.Name)
                 // "10 Torches", quantity 1: how many there are is in doubt, so the lot has no price (#360).
                 let counted = spec.Quantity <= 1 && System.Char.IsDigit((spec.Name.Trim() + " ")[0])
 
                 buyer,
                 spec.Quantity,
-                each |> Option.filter (fun _ -> not counted) |> Option.map (Srd.lotPrice bundle spec.Quantity))
+                price |> Option.filter (fun _ -> not counted) |> Option.map (Srd.buyPrice spec.Quantity))
         | TransferItem(id, toward) ->
             match memberOf toward, world.Items.TryFind id with
             | Some buyer, Some item when heldByNpc item -> Some(buyer, item.Quantity, Promises.price item)
@@ -435,7 +438,7 @@ let private recharged (world: World) (charges: (CharacterId * int * int) list) (
         ops
         |> List.indexed
         |> List.choose (function
-            | index, ChangeGold(who, cp) when cp > 0 && not (List.contains who world.Party) -> Some(index, cp)
+            | index, ChangeGold(who, gold) when gold > 0 && not (List.contains who world.Party) -> Some(index, gold)
             | _ -> None)
 
     let each = charges |> List.map (fun (_, asked, total) -> asked, total)
@@ -447,7 +450,7 @@ let private recharged (world: World) (charges: (CharacterId * int * int) list) (
         |> List.fold
             (fun (gained: Map<int, int>) (asked, total) ->
                 gains
-                |> List.tryFind (fun (index, cp) -> cp = asked && not (gained.ContainsKey index))
+                |> List.tryFind (fun (index, gold) -> gold = asked && not (gained.ContainsKey index))
                 |> Option.fold (fun gained (index, _) -> gained.Add(index, total)) gained)
             Map.empty
 
@@ -455,15 +458,15 @@ let private recharged (world: World) (charges: (CharacterId * int * int) list) (
     |> List.mapi (fun index op ->
         match op with
         | ChangeGold(who, _) when gained.ContainsKey index -> ChangeGold(who, gained[index])
-        | ChangeGold(who, cp) ->
+        | ChangeGold(who, gold) ->
             charges
             |> List.tryPick (fun (buyer, asked, total) ->
-                if who = buyer && cp = -asked then Some(ChangeGold(who, -total)) else None)
+                if who = buyer && gold = -asked then Some(ChangeGold(who, -total)) else None)
             |> Option.defaultValue op
         | _ -> op)
 
 /// `asked` is a price agreed among the `named` sums: one of them for the lot or for each thing or bundle, or several of
-/// them together (one for each thing, or gold and silver).
+/// them together (one for each thing).
 let private agreed (named: Set<int>) (count: int) (asked: int) =
     let within = named |> Set.filter (fun sum -> sum > 0 && sum <= asked)
 
@@ -503,7 +506,7 @@ let fixPrices
         let changes =
             ops
             |> List.choose (function
-                | ChangeGold(who, cp) -> Some(who, cp)
+                | ChangeGold(who, gold) -> Some(who, gold)
                 | _ -> None)
 
         // One charge and no refund on the page (some answers write -60 and +60 for the same purchase).
@@ -511,7 +514,7 @@ let fixPrices
             changes
             |> List.filter (fun (payer, _) -> payer = who)
             |> List.map snd
-            |> List.forall (fun cp -> cp < 0)
+            |> List.forall (fun gold -> gold < 0)
             && (changes |> List.filter (fun (payer, _) -> payer = who) |> List.length) = 1
 
         let named = input :: told |> List.map sums |> Set.unionMany
@@ -528,11 +531,11 @@ let fixPrices
 
         let charges =
             changes
-            |> List.choose (fun (who, cp) ->
-                if cp < 0 && charged who then
-                    match srdTotal who -cp, world.Characters.TryFind who with
-                    | Some total, Some buyer when total > 0 && total <= buyer.Gold && -cp <> total ->
-                        Some(who, -cp, total)
+            |> List.choose (fun (who, gold) ->
+                if gold < 0 && charged who then
+                    match srdTotal who -gold, world.Characters.TryFind who with
+                    | Some total, Some buyer when total > 0 && total <= buyer.Purse && -gold <> total ->
+                        Some(who, -gold, total)
                     | _ -> None
                 else
                     None)
@@ -599,6 +602,8 @@ let dropApplied (world: World) (mechanics: Event list) (ops: Op list) =
         mechanics
         |> List.choose (function
             | ItemDestroyed(item, reason) when reason = drunkReason -> Some item
+            // One of a stack: nothing else on a page makes a stack smaller.
+            | QuantitySet(item, _) -> Some item
             | _ -> None)
         |> Set.ofList
 

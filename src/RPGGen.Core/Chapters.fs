@@ -24,9 +24,6 @@ type ChapterView =
 /// A chapter holds at least this many pages before another may begin.
 let private minPages = 3
 
-let private placeName (world: World) (id: LocationId) =
-    world.Locations.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.location id)
-
 /// "The Vanishing Catch" -> "the Vanishing Catch", to follow "After".
 let private lowerArticle (title: string) = if title.StartsWith "The " then "the " + title.Substring 4 else title
 
@@ -48,7 +45,7 @@ let private breakTitle
                 Some toward
             | _ -> None)
         |> List.tryLast
-        |> Option.map (placeName after)
+        |> Option.map (World.placeName after)
 
     let afterFight =
         previous
@@ -57,7 +54,7 @@ let private breakTitle
             | FightEnded ending -> Some ending
             | _ -> None)
         |> Option.map (fun ending ->
-            let place = placeName before before.PartyLocation
+            let place = World.placeName before before.PartyLocation
 
             match ending with
             | FightEnd.Won
@@ -97,7 +94,7 @@ let private step (walk: Walk) (page: Page) : Walk =
 
     let begins =
         match walk.Begun with
-        | [] -> Some(placeName after after.PartyLocation)
+        | [] -> Some(World.placeName after after.PartyLocation)
         | (first, _) :: _ when page.Number - first >= minPages && walk.World.Combat.IsNone ->
             breakTitle walk.World after walk.Visited walk.Previous page.Events
         | _ -> None

@@ -3,12 +3,12 @@
 // quill; the server refuses a new turn; tear-out and fork still work, so the reader can go back.
 import { expect, test } from "@playwright/test";
 import type { Page as BrowserPage } from "@playwright/test";
-import { newStory, turn } from "./helpers.js";
+import { fork, turn } from "./helpers.js";
 
 const right = (page: BrowserPage) => page.locator("#right-page");
 
 test("the whole party dead ends the tale: a closing line, tear-out and fork in place of the quill, no new turn", async ({ page, request }) => {
-  const id = await newStory(request);
+  const id = await fork(request, 0);
   await page.goto(`/#/${id}`);
   await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
   await expect(page.locator("#tale-end")).toBeHidden();
@@ -66,7 +66,7 @@ test("the whole party dead ends the tale: a closing line, tear-out and fork in p
 });
 
 test("once the tale has ended the quill is disabled and no moves are asked for (#153)", async ({ page, request }) => {
-  const id = await newStory(request);
+  const id = await fork(request, 0);
   const fell = await request.post(`/api/stories/${id}/turns`, { data: { Input: "An avalanche thunders down the pass" } });
   expect(fell.ok()).toBeTruthy();
   await fell.body(); // the page, its picture
