@@ -45,9 +45,14 @@ let http = new HttpClient(Timeout = Timeout.InfiniteTimeSpan)
 let speaker =
     if isFake then
         let fake = Voice.fake 0.0
-        { fake with Design = fun description words ct -> task {
-            do! Task.Delay(7000, ct)
-            return! fake.Design description words ct } }
+
+        { fake with
+            Design =
+                fun description words ct ->
+                    task {
+                        do! Task.Delay(7000, ct)
+                        return! fake.Design description words ct
+                    } }
     else
         Speech.sidecar http Speech.defaultAddress
 

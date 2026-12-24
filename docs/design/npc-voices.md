@@ -86,7 +86,7 @@ A line wrongly left to the narrator is only plain. A line in the wrong person's 
 ## 4. Whose voice, and when it is made
 
 - **One clip a person, frozen.** The first time someone is given a line, the sidecar designs a clip of about 8 seconds
-  from their look, before the page is read. Later pages clone it, as the narrator's is cloned.
+  from their look, when the reading comes to that line (#445, `voice-ahead.md`; before the page until then). Later pages clone it, as the narrator's is cloned.
 - (Since #311 the "A man" or "A woman" comes from the person's own pronouns, and "they" has words of its own; the page is read for it only in an older story; `docs/design/pronouns.md`.)
 - (Since #345 a child is "A boy", "A girl" or "A child ...", by `Portraits.personNoun`, the one place that says who someone is for pictures too. An old
   person's age is in their look, and so is a dwarf's or a giant's kind; an animal that talks is "it", and its look alone says what it is.)
@@ -155,7 +155,7 @@ characters and clips of at most 20 s.
 ## 8. Cost
 
 - **Latency:** two one-token questions a quote (a page without quotes asks nothing), and a clip to encode after each park.
-  Measured in play mode (§9): 0.43 s a talk page, and 6 to 7 s once for a new speaker, before that page is read.
+  Measured in play mode (§9): 0.43 s a talk page, and 6 to 7 s once for a new speaker, at their line (#445).
 - **VRAM:** no new model. An encoded clip is a few hundred KB; the KV cache is the same 2,048 tokens. At most 26.4 GB in use with Gemma and speech-to-text (§9).
 
 ## 9. Runs
@@ -267,7 +267,7 @@ Ryan heard a boy's low and high take of the same words and chose: "Yes, use the 
   - *Checked* against pYIN on 84 saved clips, men included: none an octave off, the furthest 0.36 of an octave. Over every three of each child's 12
     takes it keeps clips as high as pYIN's own pick (boy 231 and 231 Hz, girl 295 and 295, dwarf boy 227 and 227, "they" 368 and 379).
     Fifteen husky clips and very short lines had no reading; none of them was a child's.
-- **No turn waits for the extra takes.** They run behind the page, before it is read, about 22 s once a child (34 s with text evals on the card), and that page is heard that much later. Whatever a player asks that waits for the page (a turn,
+- **No turn waits for the extra takes.** Since #445 they run after the page is read, about 22 s once a child (34 s with text evals on the card), and the narrator says the child's lines on that page. Whatever a player asks that waits for the page (a turn,
   a question to the DM, a tear-out, a new story) ends them the moment it arrives (`Voice.hurried`): the take being made stops, no other begins, and the best of what there is is kept. The first take is
   finished, as any new voice's is. Suggested moves, which the page asks for by itself, do
   wait for them, and a trade is refused ("still drying") while they are made, as during the rest of the page's last steps. A take that runs out of time ends them too: the sidecar is stuck.
