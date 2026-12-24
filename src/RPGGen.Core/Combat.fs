@@ -26,6 +26,13 @@ module Combat =
         | Attack(_, weapon) ->
             world.Characters.TryFind action.Actor
             |> Option.exists (fun actor -> (Sheet.attackWith world actor weapon).Ranged)
+        // A spell that lands with a weapon's hit goes as far as the weapon (#405).
+        | Cast(SpellId(Spells.Carried carried), target :: _) ->
+            world.Characters.TryFind action.Actor
+            |> Option.exists (fun actor ->
+                match Mechanics.readySwing world actor action.Intent carried [] (Some target) with
+                | Ok weapon -> (Sheet.attackWith world actor weapon).Ranged
+                | Error _ -> false)
         | Cast(spell, _) ->
             Spells.tryFind (Id.spell spell)
             |> Option.exists (fun data -> data.Range <> Spells.Self && data.Range <> Spells.Touch)

@@ -121,17 +121,34 @@ let private attackWithLine
     | false, Near when inOrder -> strike state [ ZoneChanged(foe, Close) ] sources
     | _ -> strike state [] sources
 
-/// `attackWithLine` with a weapon, or with None the attacker's first line or an Unarmed Strike.
-let private attackTarget (rng: Rng) start (state: State) (attacker: Combatant) targetId weapon =
+/// `attackWithLine` with a weapon, or with None the attacker's first line or an Unarmed Strike. `carried`: the spell that
+/// lands with the blow, if any (#405).
+let private attackCarrying carried (rng: Rng) start (state: State) (attacker: Combatant) targetId weapon =
     let world = state.Outcome.World
 
-    attackWithLine
-        start
-        state
-        attacker
-        targetId
-        (Sheet.attackWith world world.Characters[attacker.Id] weapon)
-        (fun world actor target -> Mechanics.strike rng world actor target weapon)
+    let struck =
+        attackWithLine
+            start
+            state
+            attacker
+            targetId
+            (Sheet.attackWith world world.Characters[attacker.Id] weapon)
+            (fun world actor target -> Mechanics.strikeFor carried rng world actor target weapon)
+
+    match carried, List.rev struck.Outcome.Rolls with
+    | Some(spell, _), blow :: before ->
+        let rolls, events = Mechanics.landSpell rng struck.Outcome.World spell blow
+
+        { struck with
+            Outcome =
+                { struck.Outcome with
+                    World = Evolve.fold struck.Outcome.World events
+                    Rolls = List.rev before @ rolls
+                    Events = struck.Outcome.Events @ events } }
+    | _ -> struck
+
+let private attackTarget rng start state attacker targetId weapon =
+    attackCarrying None rng start state attacker targetId weapon
 
 /// A foe's attacks on its turn (#346), all at one target: at Hard its whole Multiattack (`Sheet.turnAttacks`), else one.
 /// The next is made only after an attack that left the target standing: a foe that spent the turn closing in has no
@@ -173,6 +190,7 @@ let private attackTurn
     (intent: string)
     (targetId: CharacterId)
     weapon
+    carried
     =
     let world = state.Outcome.World
     let combat = currentCombat state start
@@ -205,7 +223,7 @@ let private attackTurn
 
         if fellThisRound then
             match partyRetarget world combat with
-            | Some other -> attackTarget rng start (fallback state attacker.Id) attacker other weapon
+            | Some other -> attackCarrying carried rng start (fallback state attacker.Id) attacker other weapon
             | None -> add (fallback state attacker.Id) (Skipped(attacker.Id, "no foe left standing")) []
         else
             // The party's guards, as outside a fight (Mechanics.step), plus the side: never a party combatant.
@@ -224,7 +242,7 @@ let private attackTurn
                 target.Attitude <> Hostile && not (Cues.namesSomeone target.Name (Id.character target.Id) intent)
                 ->
                 refuse $"there is no such foe here ({target.Name} is not hostile)"
-            | Some _ -> attackTarget rng start state attacker targetId weapon
+            | Some _ -> attackCarrying carried rng start state attacker targetId weapon
 
 /// Flurry of Blows in a fight (#27; SRD 5.2.1: 1 Focus Point, two Unarmed Strikes as a Bonus Action). The foe is
 /// the one named if it still stands; one that fell this round, or none named, gives another (Close ones first).
@@ -388,7 +406,8 @@ let private takeTurn
             | Near -> contest [ ZoneChanged(foe, Close) ]
             | Close -> contest []
         | _ -> add state (Refused(actor.Id, "the opponent is not here")) []
-    | Attack(targetId, weapon) -> attackTurn rng start standingAtStart state attacker actor order.Intent targetId weapon
+    | Attack(targetId, weapon) ->
+        attackTurn rng start standingAtStart state attacker actor order.Intent targetId weapon None
     // A class feature (#27): code's guards and `UseFeature.useFeature`, every die from the user's stream.
     | UseFeature(feature, target) ->
         let combat = currentCombat state start
@@ -416,6 +435,12 @@ let private takeTurn
                         Dodgers = state.Dodgers.Add actor.Id }
                 else
                     state
+    // A spell that lands with a weapon's hit (#405) is an attack that carries it, with an attack's guards and zones.
+    | Cast(SpellId(Spells.Carried carried), target :: _) when attacker.Side = PartySide ->
+        match Mechanics.readySwing world actor order.Intent carried [] (Some target) with
+        | Error reason -> add state (Refused(actor.Id, reason)) []
+        | Ok weapon ->
+            attackTurn rng start standingAtStart state attacker actor order.Intent target weapon (Some carried)
     // A cast (#119): code's guards and `CastSpell.cast`, every die from the caster's stream. §8.2's range to zone
     // is not built: a spell reaches any foe in the fight, and a touch spell does not move the caster in.
     | Cast(spell, targets) ->
@@ -731,8 +756,18 @@ let private fortitude (rng: Rng) (before: State) (after: State) =
 /// A combatant who can act plays its orders: a Bonus Action feature, then the action; Flurry of Blows after the
 /// action, so its strikes land on the foe the action closed with (#27).
 let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
-    let action = plan.First |> List.tryFind (fun order -> order.Actor = combatant.Id)
-    let after, before = bonusOf plan.Orders combatant.Id |> Option.toList |> List.partition strikes
+    let bonus = bonusOf plan.Orders combatant.Id
+
+    let action, state =
+        let first = plan.First |> List.tryFind (fun order -> order.Actor = combatant.Id)
+
+        // A smite is a Bonus Action too (#405): a feature has taken it, so the blow is a plain one.
+        match bonus |> Option.bind (fun _ -> first |> Option.bind (Mechanics.plainBlow plan.World)) with
+        | Some(spell, blow) ->
+            Some blow, add state (Refused(combatant.Id, $"no {spell.Name} is cast: one bonus action per round")) []
+        | None -> first, state
+
+    let after, before = bonus |> Option.toList |> List.partition strikes
 
     match before @ Option.toList action @ (after |> List.map (aimFlurry action)) with
     | [] when plan.World.Characters.TryFind combatant.Id |> Option.exists Sheet.canAct ->

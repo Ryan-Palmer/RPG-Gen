@@ -31,6 +31,14 @@ let tests =
               let page = timed 1 false [ "total", 5.21; "narrate", 0.95; "narrate_first", 0.19 ]
               Expect.floatClose Accuracy.high (firstText page |> Option.get) 4.45 "5.21 - 0.95 + 0.19"
 
+              let withCast = timed 1 false [ "total", 5.61; "cast", 0.4; "narrate", 0.95; "narrate_first", 0.19 ]
+
+              Expect.floatClose
+                  Accuracy.high
+                  (firstText withCast |> Option.get)
+                  4.45
+                  "the cast question follows the text"
+
               Expect.isNone
                   (firstText (timed 1 false [ "total", 5.0; "narrate", 1.0; "narrate_first", 0.0 ]))
                   "0.0 means not measured"
