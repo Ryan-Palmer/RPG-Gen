@@ -1,6 +1,6 @@
 # Is a blow struck now? (#317, with #322)
 
-**Draft, 24 Dec. Nothing is built and no model was run.** Earlier tries: `ready.md` and `forced-names.md`.
+**24 Dec. The design is approved and the marks below are fixed. No model has been run.** Earlier tries: `ready.md` and `forced-names.md`.
 
 ## The count (saved runs since 20 December, bots' play)
 
@@ -40,25 +40,43 @@ after an attack is written, and it can only take one away. It also catches the m
 **What it does not do:** getting ready read as a needless check stays (737 of the 1,162). Fights keep their own orders. #456 has the object check
 and the contests. It costs one short call on each attack outside a fight (about 0.15 s, not measured here), and `skirmish` must be recorded again.
 
-**For Ryan:** is "prepares to strike" a blow? Proposed: no, the hero waits, and the player says when to strike.
+It also gives away a deed that was hard: an attack that was really "grabs the key off his belt" becomes an act with no roll. The count found few such lines.
 
-## Draft marks (fixed before any run)
+**For Ryan (open):** is "prepares to strike" a blow? Proposed: no, the hero waits, and the player says when to strike.
 
-A new blind set of 72 lines, by an author who sees neither the question nor the seen lines, checked by a second reader: 32 plain attacks
-(8 of them blows with a shield, 6 that draw and strike in one line, 4 at somebody absent), 16 getting ready, 10 "prepares to strike", 14 other deeds.
-3 repeats; a line is right when 2 are. Run once.
+## The marks (fixed 24 Dec, before the wording and before any run)
+
+**Sets.** Blind: `evals/labelled/strikes-blind.json`, 62 lines by a fresh author who saw neither the question nor the seen lines
+(commit titles were in the author's starting context). A second reader labelled them without the author's labels. A rule fixed before the
+reader's answers were opened dropped every line on which they differed or the reader hesitated (5 of 82), then took the first lines of each kind:
+
+| Kind | Lines | Of these |
+|---|---|---|
+| attack | 28 | 8 blows with a shield, 6 draw and strike, 6 beside a quiet other hero, 8 plain |
+| absent: a blow at somebody who is not here | 4 | |
+| ready | 16 | 4 beside a hero who strikes |
+| deed | 14 | 4 beside a hero who strikes |
+
+Seen, for the wording: `evals/labelled/strikes.json`, the 140 lines of #322's two spent sets. Its 12 "prepares" lines (about to strike) are reported
+and not scored.
+
+**"Prepares to strike" waits for Ryan.** No blind line says it. The wording is not frozen, and the blind set is not run, before the answer.
+If the answer is "the hero waits", a fresh author writes 10 such lines and mark B gets a second row: at least 8 of 10.
+
+3 repeats; a line is right when 2 are. One run. `strikes` is the question alone; `labelled --set strikes-blind` plays the line from the Interpreter on.
+Head is the build of the commit that fixes these marks. "Lost through the question": the line's hero has an act with the reason "no blow is struck".
 
 | | What | Mark |
 |---|---|---|
-| A | The question alone: plain attacks taken away, in any repeat | 0 of 32 |
-| B | The question alone: getting ready and "prepares to strike" let through as no blow | at least 22 of 26 |
-| C | The question alone: other deeds | at least 11 of 14 |
-| D | From the Interpreter on, beside head: attacks and refusals of somebody absent that head gets right, lost through the question | 0 |
-| E | The same: lines with no blow that attack or are refused | at most 2 of 40, and fewer than head |
-| F | Guard sets (main, `adversarial`): attack or `refuse` lines lost through the question; errors | 0; 0 |
+| A | `strikes --set blind`: blows (attack and absent) taken away, in any repeat; lines not asked; failed calls | 0 of 32; 0; 0 |
+| B | The same: getting ready read as no blow | at least 14 of 16 |
+| C | The same: other deeds read as no blow | at least 11 of 14 |
+| D | `labelled --set strikes-blind` beside head: blows that head gets right, lost through the question, in any repeat | 0 of 32 |
+| E | The same: `ready` and `deed` lines whose hero strikes or is refused | at most 2 of 30, and fewer than head |
+| F | Guard sets (main, `adversarial`): `attack` or `refuse` lines lost through the question; errors | 0; 0 |
 | G | `run dangers --seeds 1` beside head: fights begun by the party with no blow in the line; fights begun by a blow that the question took away | at most 1; 0 |
 
-A miss on B or C leaves the game as it is today; a miss on A, D or F does harm. The first failed mark stops the work.
+A miss on B or C leaves the game as it is today; a miss on A, D or F does harm. The first failed mark stops the work, and both tickets go back to the Backlog.
 
 ## Against the earlier tries (`ready.md`, `forced-names.md`; both issues' comments)
 
