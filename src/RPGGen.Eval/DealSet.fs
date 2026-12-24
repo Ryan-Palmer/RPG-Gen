@@ -112,12 +112,26 @@ let untold (page: Page) =
     { page with
         Counter = page.Counter |> Option.map (List.map (fun entry -> { entry with Line = None })) }
 
+/// Why the second purchase could not be paid for after the deal: no listed price, or more than the receiver has.
+let unpayable (scene: Scene) (page: Page) =
+    let world = Evolve.ofPages [ page ]
+    let purse = world.Characters[CharacterId(Slug.ofName scene.Receiver)].Gold
+
+    scene.Second
+    |> Option.bind (fun name ->
+        match Srd.listed name with
+        | None -> Some $"{name} has no price"
+        | Some price when price.Gold * 100 > purse ->
+            Some $"{name} costs {price.Gold} gold, {scene.Receiver} has {purse} copper"
+        | Some _ -> None)
+
 let private gold (world: World) = world.Party |> List.sumBy (fun id -> world.Characters[id].Gold)
 
-/// What the party carries, by name, with how many.
+/// What the party carries, by name, with how many: also inside its own things, so packing a bag changes nothing.
 let private carried (world: World) =
-    world.Party
-    |> List.collect (fun id -> World.itemsHeldBy id world)
+    world.Items.Values
+    |> Seq.toList
+    |> List.filter (fun item -> World.keeperOf world item |> Option.exists (fun who -> List.contains who world.Party))
     |> List.filter (fun item -> not (item.Tags.Contains "destroyed"))
     |> List.groupBy _.Name.ToLowerInvariant()
     |> List.map (fun (name, items) -> name, items |> List.sumBy _.Quantity)
@@ -208,11 +222,16 @@ let play (engine: Shared.Engine) (index: int) (scene: Scene) =
             task {
                 let start = if told then before else untold before
 
-                let! played, _ =
+                let turn () =
                     Runner.withRetry (fun () ->
                         Pipeline.turn engine header [ start ] scene.Input ignore CancellationToken.None)
 
-                return outcome scene told before played
+                match! turn () with
+                | Ok page, _ -> return outcome scene told before (Ok page)
+                | Error error, _ ->
+                    printfn $"{scene.Id}, told {told}: played again after: {error}"
+                    let! played, _ = turn ()
+                    return outcome scene told before played
             }
 
         let! first = arm (index % 2 = 0)

@@ -224,9 +224,9 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let label = text "--label" |> Option.defaultValue "deals"
 
         match text "--set" |> Option.defaultValue "after-deal", has "--check" with
-        | "after-deal" as set, true -> Ok(fun () -> Context.wait (DealsCommand.check set))
-        | "after-deal" as set, false -> Ok(fun () -> Context.wait (DealsCommand.run set label))
-        | other, _ -> Error $"unknown deal set '{other}' (after-deal)"
+        | "after-deal" | "smoke" as set, true -> Ok(fun () -> Context.wait (DealsCommand.check set))
+        | "after-deal" | "smoke" as set, false -> Ok(fun () -> Context.wait (DealsCommand.run set label))
+        | other, _ -> Error $"unknown deal set '{other}' (after-deal, smoke)"
     | [ "shops" ], [] ->
         // What a person sells (#328): `--check` the sets' counts (no model).
         let label = text "--label" |> Option.defaultValue "shops"

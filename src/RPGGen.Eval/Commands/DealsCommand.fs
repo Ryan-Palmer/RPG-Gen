@@ -10,7 +10,10 @@ let private problems (scenes: DealSet.Scene list) =
     [ for scene in scenes do
           match DealSet.page scene with
           | Error error -> $"{scene.Id}: {error}"
-          | Ok _ -> ()
+          | Ok page ->
+              match DealSet.unpayable scene page with
+              | Some problem -> $"{scene.Id}: {problem}"
+              | None -> ()
 
           if (scene.Kind = DealSet.Second) <> scene.Second.IsSome then
               $"{scene.Id}: only a scene that buys more names a second thing"

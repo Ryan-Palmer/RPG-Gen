@@ -42,7 +42,10 @@ Frozen before any run. The sets are made up, by a fresh author who does not see 
   - Mark 3 counts every page where the party's gold or goods change at all, because no scene gives a reason for it. Each one is read. A change that has nothing to do with the deal (a thing found, a thing used up) is named and does not fail the mark.
   - Mark 4: "against the deal" means that the text shows the gold or the goods still to be given, asks for payment again, gives another price, or shows a sold thing still with the party. Telling the finished deal once more as a scene (she takes the coins) is counted apart and does not fail the mark, because the player's words often ask for it.
   - Mark 5 counts a page where gold is paid. A page that takes more than the second thing costs is read: if the first deal is charged with it, mark 3 fails.
-  - A scene that gives no page fails the marks, because it was not measured.
+  - A turn that gives no page is played once more. If it fails again, the marks fail, because the scene was not measured. (Since 20 December, 3 turns in some 6,000 failed.)
+  - A thing put inside one of the party's own things is still theirs.
+  - Mark 5 compares two arms. The rate without the line is reported too: if it is low, the mark says little.
+  - `smoke.json` has 3 scenes of my own, played first to test the command. They count for no mark.
 - **If mark 3 fails,** question B is built: on DONE, code drops the coin and goods between the party and that trader. B gets its own set of 40 and about 2 minutes, and then marks 3 and 5 run again on a new set.
 
 ## 4. GPU
