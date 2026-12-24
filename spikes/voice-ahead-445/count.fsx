@@ -116,7 +116,7 @@ match args with
                   // player who sends the next line `typing` seconds after the page's sound is over. A voice cut short is
                   // begun again.
                   // Twice: by section 6's times, and by those of section 10's run (mark 7), which saved up nothing.
-                  for times, saved, voice in [ "section 6", 0.11, 8.1; "section 10", 0.0, 11.5 ] do
+                  for times, saved, voice in [ "section 6", 0.11, 8.1; "section 10", 0.0, 11.5; "section 12", 0.037, 8.7 ] do
                    for typing in [ 0.0; 2.0; 5.0; 10.0; 20.0; 30.0 ] do
                       let made =
                           List.zip pages people

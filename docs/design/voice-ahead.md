@@ -236,3 +236,30 @@ They do not replace 4 and 7, which stay failed. `slot.sh <folder> chain` runs on
 
 Told beside them: the seconds to make a second of sound, each voice's seconds, and the CPU load. The PC should be as in play: no builds or tests of other sessions. About 6 minutes, 9 if the voice is as slow
 as in section 10. If either fails, voices made after each page do not make the pause rare enough, and Ryan decides whether they are worth having.
+
+## 12. Section 11's marks pass, 9 with little to spare (24 Dec, 17:36 to 17:42, commit 71538790)
+
+Play mode, the card held for this, CPU load 19% at the median (the most 81%, for some 20 s). Log in `.run/445-chain` of this branch's worktree.
+
+| # | Mark | Result |
+|---|---|---|
+| 8 | First lines that wait, of 3, the act 20 s after the sound: 0 | 0: pass |
+| 9 | The estimate with these times, at 20 s: at most 5 of 44 | 3: pass |
+
+After page 0 two voices were made and the third was stopped by the act 0.3 s in; the turn went on at once, and that voice was made after page 1. So mark 5 now says something too: each voice made once, while made
+ahead. GPU memory was 29,956 MiB at most, 0.5 GB under the limit.
+
+A second of sound took 0.93 to 0.99 s, and a voice 7.0, 8.7 and 10.0 s. These are better than section 10's times and a little worse than section 6's. The load was not recorded for section 10, so its slowness
+stays unexplained.
+
+**Mark 9 is close.** It turns on whether two voices fit between two pages, which at 20 s they do up to about 9 s each. With voices of 9.3 s the same estimate gives 14, not 3:
+
+| Seconds after the sound | 0 | 5 | 10 | 20 | 30 |
+|---|---|---|---|---|---|
+| Of 44 first lines, waiting, by this run's times | 44 | 44 | 44 | 3 | 0 |
+
+So what a player gets: one who hears the page out and then takes 20 s or more hardly ever meets the pause; one who sends the next line within 10 s meets it as today. Nobody waits longer than today, and a turn is
+not held up (section 10, marks 1 to 3).
+
+**#14's live check, from the same run** (told, no mark). First sound 10.0 to 14.9 s after the page is shown: its picture first, with a new portrait or two, then 1.6 to 2.4 s for the voice. Pauses heard within the
+three pages read whole: 17, one of them over 0.1 s (0.12 s), 0.7 s in 190 s of sound. In section 10's slow run the voice would have fallen 0.3 to 0.7 s behind for each second of sound.
