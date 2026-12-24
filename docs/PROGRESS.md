@@ -20,12 +20,15 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
-- **#480** (24 Dec): the second walk as a new player, desktop, phone and keyboard. A reload no longer loses a world being written; the keyboard keeps its place; five lines that were not true. `tests/e2e/walk.spec.ts`. **Left:** three matters of taste for Ryan.
 - **#477** (24 Dec): a plain attack on somebody not hostile was refused when the model's rewording left out their name. Code now reads the player's own words; no saved line strikes somebody not named. `spikes/lost-attacks-477/findings.md`. **Left:** #478, targets only described.
 - **#379** (24 Dec): a person you speak to answers in their own words. Marks 3, 4 and 10 failed, Ryan accepts it ("Yes, put it in"). **Left:** #474 a gift told and never made, a repair is being built (`never-made-gift.md`); #454 parked. `docs/design/people-answer.md`.
 - **#443** (24 Dec): a dragon's breath comes only after a page that shows it drawn in, at Normal and Hard, so never in round 1. All six marks pass on 36 pages. **Left:** when it meets #400 the signs must go into `Ending.Events`, and the set is played again. `docs/design/dragon-breath.md` § 5.
 - **#445** (24 Dec): after each page a voice is made for everybody present who has none; a player who acts stops it. Marks 4 and 7 failed, 8 and 9 pass (9 narrowly), Ryan accepts it. A player who acts within 10 s still meets the pause. `docs/design/voice-ahead.md`.
 - **#439** (24 Dec): an event in the night may say what someone feels, never what the party does, says, thinks or decides; every mark holds. **Left:** #437, an event the page leaves out (designed, not built). `docs/design/night-events.md`.
+- **#479** (24 Dec): a hunt over the merges of the day; 18 bugs mended, each with a test. **Left:** #483, a person taken along stays at the roadside.
+- **#480** (24 Dec): the second walk as a new player, desktop, phone and keyboard; `tests/e2e/walk.spec.ts`. **Left:** three matters of taste for Ryan.
+- **#441** (24 Dec): a spell the player plainly casts is cast in a fight too; all marks pass on 48 unseen lines (`docs/design/plain-casts-441.md`). **Left:** #476, a spell's target also gets an order nobody gave.
+- **#440** (24 Dec): two heroes at one act roll once, with help (`Core/Rules/Helping.fs`, `docs/design/one-roll.md`). The new Interpreter sentence against acts nobody wrote does not land; Backlog.
 - **#433** (24 Dec): page 0's record tells the event the book opens with, to every later step; #386's line is gone. Mark 4 failed (92 of 96), Ryan accepts it with the corrected name check. `docs/design/story-bugs.md` § 3. **Left:** #434, the crate or boat itself.
 - **#470** (merged 24 Dec): the status line on a phone, panel text on a large monitor, the page behind the trade counter; each with a browser test.
 - **#461** (merged 24 Dec): 179 things to meet on the road, more ways to tell a journey; blind readers 6 to 7, before 4 to 5. Not seen in play. `docs/design/travel.md`.
@@ -46,7 +49,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 | Ticket | Record | What would reopen it |
 |---|---|---|
-| #404 always-prepared spells | `always-prepared.md` | #441 first: a plain cast is often not cast |
+| #404 always-prepared spells | `always-prepared.md` | #441 is in (24 Dec): taken up again |
 | #273 chained checks | `chained-checks.md` § 10 | #428 mended, then new marks and a new blind set |
 | #276 ordinary ties | `ordinary-ties.md` | the question's noise measured first |
 | #287 a price question makes a promise | `npc-question.md` § 15, 16 | bar the promise and the payment on such a page |
@@ -57,6 +60,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #455 finds that a hero picks up | `picked-up.md` | finds go missing in play |
 | #425 a creature made twice | `made-twice.md` | none seen so far |
 | #428 a shot after a lure | `blow-at-thing.md` § 7 | seen in Ryan's own play |
+| #478 targets only described | `described-targets.md` (branch `claude/described-targets-478`) | met in Ryan's own play |
 | #371, #372 the shot line from the page | `picture-moment.md` | another design, on new pages; #372 alone perhaps |
 | #376, #377, #378 portraits | `portraits.md` | a shot line that knows who does what (#371 failed) |
 | #351, #322, #317 names of acts and checks | `one-check-list.md`, `ready.md`, `forced-names.md` | a cure that also stops the needless roll |
@@ -78,7 +82,6 @@ The board has the order (`gh project view 1 --owner Ryan-Palmer --web`). Work in
 | #272, #334 side jobs | `side-jobs-272` |
 | #319 animal companions | `animals-319-74497b` |
 | #382, #392 refused and false acts | `refused-acts-392` |
-| #440 acts nobody wrote | `invented-acts-440` |
 | #393 the last page's words | `funny-curie-c2ec0c` |
 | #399, #400 fights on the page | `round-pages-400-224423` |
 | In progress with no branch pushed yet | #441 |

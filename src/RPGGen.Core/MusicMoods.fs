@@ -115,6 +115,9 @@ let private ofFacts (after: World) (mourning: bool) (page: Page) : MusicMood opt
         Some Sorrow
     elif won then
         Some Triumph
+    // The next book's page 0 holds what happened in the last one (#223): its own words name its mood.
+    elif happened _.IsSecretsCarried then
+        None
     // Foes across the road, also after a night on the way (#348).
     elif
         happened (function

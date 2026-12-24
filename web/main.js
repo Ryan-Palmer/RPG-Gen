@@ -459,6 +459,12 @@ function onPicture(storyId, number, event) {
         showPlate(storyId, number);
         updateControls();
     }
+    else if (event.kind === "Stage" && event.name === "undrawn") {
+        pictureDone(storyId, number);
+    }
+    else if (event.kind === "Stage" && event.name === "noted") {
+        void refreshAfter(storyId); // the voices made after this take a while (#479)
+    }
     else if (event.kind === "PictureReady") {
         const { Number: pictured, Image, ImagePrompt } = event.picture;
         // The open Gallery shows the plate now, not when the panel is next drawn (#153).
@@ -600,12 +606,11 @@ const keepSent = (sent) => sessionStorage.setItem(sentKey, JSON.stringify(sent))
 /** The kept words, once they are back in the quill: sent as they are, they still set out for their place (#348). */
 let givenBack;
 input.addEventListener("input", () => sessionStorage.removeItem(sentKey)); // changed since: the old words are not wanted
-/** Put the words of a page that was never written back in the quill, once. */
+/** Put the words of a page that was never written back in the quill. They stay kept until they are changed or their page is written: the reader may reload again (#479). */
 function giveBackSent() {
     const sent = JSON.parse(sessionStorage.getItem(sentKey) ?? "null");
-    sessionStorage.removeItem(sentKey);
     if (!sent || sent.storyId !== state.view?.Header.Id || sent.number !== state.pages.length || input.value)
-        return;
+        return sessionStorage.removeItem(sentKey);
     input.value = sent.typed;
     givenBack = sent;
     say("That page was not written. Your words are kept: send them again.");
@@ -742,12 +747,14 @@ async function play(typed, answer, toward) {
                     state.live = undefined;
                     state.pages = state.view?.Pages ?? view.Pages; // with a plate that came meanwhile
                     state.index = latest();
-                    book.show(spreadAt(state.index));
                     say(error.message, true);
                 });
             }
             finally {
                 state.writing = false;
+                // Drawn while the turn was still on, the page offers no trade, no way on and no end of the tale (#479).
+                if (state.view?.Header.Id === storyId)
+                    book.show(spreadAt(state.index));
                 updateControls();
             }
             focusQuill(); // after a failure too: the typed words are still there to mend

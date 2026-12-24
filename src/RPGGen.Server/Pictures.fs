@@ -358,6 +358,8 @@ let private lastSteps
                     if error.StartsWith Illustrate.noRoom then
                         engraver.NoRoom[(header.Id, page.Number)] <- ()
 
+                    // The page stops telling of a picture to come: the reading and the rest may take a while yet (#479).
+                    emit (Shared.Stage "undrawn")
                     engraver.Log(Log.because $"story {header.Id}, page {page.Number}: no picture" error)
             }
 
@@ -429,6 +431,9 @@ let private lastSteps
         // are read as they are stored now. A player who goes on ends this at once.
         if readAloud && Voice.isOn engraver.Voice then
             at "new voices"
+
+            // What the plot step found out (a shop, the book's end) is shown now, not after the voices (#479).
+            do! after "telling of the notes" (fun () -> task { emit (Shared.Stage "noted") })
 
             do!
                 after "making voices" (fun () ->

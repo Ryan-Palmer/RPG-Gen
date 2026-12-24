@@ -108,6 +108,22 @@ let tests =
                   "moods"
           }
 
+          test "the next book opens in the mood of its own words, not of the last book's roads and rests (#479)" {
+              let carried: Event list =
+                  [ SecretsCarried []
+                    RoadStopped
+                        { Kind = RoadKind.Threat
+                          Place = LocationId "spot"
+                          From = LocationId "ledge"
+                          Next = LocationId "town"
+                          Goal = LocationId "town"
+                          Row = None
+                          At = GameTime 0 }
+                    LongRestEnded(GameTime 600) ]
+
+              Expect.equal (moods [ Some "eerie", carried ]) [ Mystery ] "eerie"
+          }
+
           test "a death in a fight is mourned once the fight is over" {
               let died = LifeChanged(CharacterId "bram", Dead)
 

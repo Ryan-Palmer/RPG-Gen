@@ -1,7 +1,7 @@
 // The book's map (#340) behind the Places ribbon, against the fake engine: what is drawn, a place's slip, and setting out.
 import { expect, test } from "@playwright/test";
 import type { Page as BrowserPage } from "@playwright/test";
-import { changeStory, fork, newStory, open, story, viewOf } from "./helpers.js";
+import { changeStory, fork, newStory, open, story, viewOf, write } from "./helpers.js";
 
 const panel = (page: BrowserPage) => page.locator("#panel");
 
@@ -101,6 +101,22 @@ test("the map and the button under a stopped page send the place itself, not onl
   expect(sent[1]).toMatchObject({ Input: "We go on to Far Mill.", Toward: "far-mill" });
 });
 
+test("the way on stays under the page after its last steps (#479)", async ({ page, request }) => {
+  const id = await fork(request, 0);
+  await page.route(`**/api/stories/${id}`, async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), Going: { Id: "far-mill", Name: "Far Mill" } } });
+  });
+  await page.goto(`/#/${id}`);
+  await expect(page.locator("#input")).toBeEnabled();
+  const written = page.waitForResponse((response) => response.url().endsWith("/turns"));
+  await write(page, "We look about");
+  await (await written).finished();
+  await expect(page.locator("#undo")).toBeVisible(); // the last steps are over
+  await page.waitForTimeout(1000); // and what they changed is drawn
+  await expect(page.locator(".going-on")).toContainText("On the road to Far Mill");
+});
+
 test("a journey left while it was written is still one when its kept words are sent again (#348)", async ({ page }) => {
   const sent: { Input: string; Toward?: string }[] = [];
   await page.route(`**/api/stories/${story}/turns`, (route) => { sent.push(route.request().postDataJSON()); if (sent.length > 1) return route.abort(); });
@@ -112,6 +128,8 @@ test("a journey left while it was written is still one when its kept words are s
 
   await page.reload();
   await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await expect(page.locator("#input")).toHaveValue(sent[0]!.Input);
+  await page.reload(); // once more before they are sent (#479)
   await expect(page.locator("#input")).toHaveValue(sent[0]!.Input);
   await page.locator("#input").press("Enter");
   await expect.poll(() => sent.length).toBe(2);
