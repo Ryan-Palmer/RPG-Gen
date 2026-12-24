@@ -140,7 +140,8 @@ let private distance (pages: Page list) (world: World) (destination: Destination
 
     match slip with
     | Some far -> far
-    | None when near -> "a short walk away"
+    // Another part of one building or vessel has no miles.
+    | None when near || (world.Arc |> Option.bind _.Surrounds) = Some Surrounds.Rooms -> "a short walk away"
     | None when destination.Far -> "several days on foot"
     | None -> "some hours on foot"
 

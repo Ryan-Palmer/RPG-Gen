@@ -302,7 +302,8 @@ let private detailWith
             // refused answer twice over: the act is told as planned, with no place of its own.
             let! arc, place =
                 match StoryArc.turnOf number arc |> Option.filter StoryArc.waiting with
-                | Some turn when turn.Goal.IsNone ->
+                // A story drafted before #469 has no surroundings and stays as it was.
+                | Some turn when turn.Goal.IsNone && arc.Surrounds.IsSome ->
                     task {
                         let! moved =
                             twice
@@ -419,6 +420,9 @@ let draftWith
                 | Ok arc ->
                     task {
                         let! odds = calls.Surrounds (ArcPrompts.surroundsQuestion world place arc) ct
+
+                        if List.forall Option.isNone odds then
+                            calls.Noted "surrounds none"
 
                         return
                             Ok

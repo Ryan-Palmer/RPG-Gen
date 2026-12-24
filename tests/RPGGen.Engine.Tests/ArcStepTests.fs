@@ -473,6 +473,14 @@ let tests =
                        | _ -> false))
                   "measured"
 
+              // The act's other events are written knowing where the turning point now is.
+              let fake = fakeWriter [ spine ]
+
+              run (ArcStep.draft fake.Writer world [] world.PartyLocation 0 CancellationToken.None) |> ignore
+
+              let detailPrompt = fake.Asked |> Seq.find (fun (agent, _) -> agent = "detail") |> snd
+              Expect.stringContains detailPrompt "turn-one-event" "the moved turn"
+
               let narrator = Slice.playersSlice (PlayersView.seen [ page ] "" world) [ page ]
               Expect.isFalse (narrator.Contains "Mill Yard") narrator
           }
