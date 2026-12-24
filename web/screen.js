@@ -41,7 +41,7 @@ function pageBody(page, notebook, raw, actions) {
         page.Dice.length > 0 && section("Dice", lines(page.Dice)),
         page.Refused.length > 0 && section("Refused orders", lines(page.Refused, "screen-lines screen-refused")),
         page.Repaired &&
-            section("Repair", el("p", { class: "screen-repaired", text: "The first ops broke the rules; the Resolver was asked once more." }), page.FirstOps.length > 0 && rawOrders(`${page.Number} first`, page.FirstOps, raw, actions), page.FirstRejected.length > 0 && rejections(page.FirstRejected)),
+            section("Repair", el("p", { class: "screen-repaired", text: "Code refused some of the first ops; the Resolver was asked once more." }), page.FirstOps.length > 0 && rawOrders(`${page.Number} first`, page.FirstOps, raw, actions), page.FirstRejected.length > 0 && rejections(page.FirstRejected)),
         page.Ops.length > 0 && section("Ops", rawOrders(`${page.Number}`, page.Ops, raw, actions)),
         page.Rejected.length > 0 && section("Rejected", rejections(page.Rejected)),
         section("Events", page.Events.length ? lines(page.Events, "screen-lines screen-events") : el("p", { class: "screen-none", text: "No events." })),

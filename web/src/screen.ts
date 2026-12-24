@@ -122,7 +122,7 @@ function pageBody(page: PageScreen, notebook: NotebookLine | undefined, raw: Set
     page.Repaired &&
       section(
         "Repair",
-        el("p", { class: "screen-repaired", text: "The first ops broke the rules; the Resolver was asked once more." }),
+        el("p", { class: "screen-repaired", text: "Code refused some of the first ops; the Resolver was asked once more." }),
         page.FirstOps.length > 0 && rawOrders(`${page.Number} first`, page.FirstOps, raw, actions),
         page.FirstRejected.length > 0 && rejections(page.FirstRejected),
       ),

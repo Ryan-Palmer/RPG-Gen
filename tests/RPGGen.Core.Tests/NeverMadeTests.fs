@@ -16,12 +16,19 @@ let private sword =
       Quantity = 1
       Tags = Set.empty }
 
-let private carrying =
-    { world with
-        Items = world.Items |> Map.add sword.Id sword }
-
 let private outsider =
     world.Characters.Values |> Seq.find (fun person -> not (List.contains person.Id world.Party))
+
+let private lamp =
+    { sword with
+        Id = ItemId "their-lamp"
+        Name = "Lamp"
+        Kind = Gear
+        Holder = HeldBy outsider.Id }
+
+let private carrying =
+    { world with
+        Items = [ sword; lamp ] |> List.fold (fun items item -> items |> Map.add item.Id item) world.Items }
 
 let private move who =
     { Op = TransferItem(sword.Id, Destination(Id.character who))
@@ -49,7 +56,7 @@ let tests =
           }
 
           test "not when the answer makes or gives a thing, pays a promise, or the hero is the one who gives" {
-              let given = TransferItem(sword.Id, Destination(Id.character hero))
+              let given = TransferItem(lamp.Id, Destination(Id.character hero))
 
               for ops, why in
                   [ [ bread ], "made"
@@ -67,4 +74,27 @@ let tests =
                       [ { Op = DestroyItem(sword.Id, "gone")
                           Errors = [] } ])
                   "nothing moved"
+          }
+
+          test "the second answer counts only if it gives something new to the party and loses nothing for it" {
+              let fact, coin = SetFact("tide", "out"), ChangeGold(other, -1)
+
+              let theirs =
+                  match bread with
+                  | CreateItem spec ->
+                      CreateItem
+                          { spec with
+                              Destination = Destination(Id.character outsider.Id) }
+                  | op -> op
+
+              for first, second, made, why in
+                  [ [ fact ], [ bread ], true, "a fact about bread becomes bread"
+                    [ coin; fact ], [ bread; coin ], true, "the coin stays"
+                    [ coin; fact ], [ bread; fact ], false, "the coin is lost"
+                    [], [ theirs ], false, "bread in the giver's own hands"
+                    [], [ (move other).Op ], false, "a hero's own sword again" ] do
+                  Expect.equal (NeverMade.isMade carrying first second) made why
+
+              Expect.isTrue (NeverMade.movesAgain [ move other ] [ bread; (move other).Op ]) "the sword goes after all"
+              Expect.isFalse (NeverMade.movesAgain [ move other ] [ bread ]) "it stays"
           } ]

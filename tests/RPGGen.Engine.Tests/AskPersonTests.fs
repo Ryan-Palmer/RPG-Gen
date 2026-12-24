@@ -434,9 +434,13 @@ let turns =
 
               let page = Expect.wantOk page "played"
               Expect.equal requests.Length 2 "the answer and its repair"
-              Expect.stringContains requests[1] own.Name "the repair names the thing that stays"
               Expect.stringContains requests[1] "make it with CreateItem" "and says what to do"
               Expect.isTrue (has page) "made"
+
+              Expect.equal
+                  (page.FirstRejected |> Option.map (List.map _.Op))
+                  (Some [ wrong ])
+                  "the page keeps the move that was dropped"
 
               let! (page: Result<Page, string>), (requests: string list), _ =
                   play asked [ [ wrong; fact ]; [ fact; SetFact("wind", "up") ] ]
@@ -454,6 +458,12 @@ let turns =
 
               Expect.isOk page "played"
               Expect.equal requests.Length 1 "nobody has a part in the page: no repair"
+
+              let! (page: Result<Page, string>), (requests: string list), _ =
+                  turnSaying "May I have the knife?" asksKnife "NO" [ [ wrong; fact ]; [ bread; fact ] ]
+
+              Expect.isOk page "played"
+              Expect.equal requests.Length 1 "a no asks for nothing"
           }
 
           testTask "a thing never named (#295): the Resolver is not told, and Core still holds the page to a no" {

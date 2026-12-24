@@ -200,15 +200,26 @@ let better (first: Attempt) (repair: Attempt) =
     else
         first
 
-/// The same after a repair asked only for a thing never made (#474, `NeverMade`): one that gives no member anything did not
-/// do what it was asked for, and the first answer, which the rules had nothing against, stands.
-let betterMade (world: World) (first: Attempt) (repair: Attempt) =
+/// The same after a repair that was told of a thing never made (#474, `NeverMade`; `unmade`: what it was told). One that
+/// moves a hero's thing after all is not kept; and when nothing else was wrong with the first answer, only one that makes
+/// the thing, and loses nothing for it, replaces it.
+let betterMade (world: World) (unmade: Rejection list) (first: Attempt) (repair: Attempt) =
     let accepted = repair.Resolution.Ops |> List.except (repair.Rejected |> List.map _.Op)
 
-    if first.Rejected.IsEmpty && not (NeverMade.gives world accepted) then
+    if NeverMade.movesAgain unmade accepted then
         first
+    elif first.Rejected.IsEmpty then
+        if NeverMade.isMade world first.Resolution.Ops accepted then repair else first
     else
         better first repair
+
+/// The attempt as the page records it: the ops dropped because nobody spoke of them (#284, #457) among the rejected.
+let private withUntold (attempt: Attempt) =
+    { attempt with
+        Resolution =
+            { attempt.Resolution with
+                Ops = attempt.Resolution.Ops @ (attempt.Untold |> List.map _.Op) }
+        Rejected = attempt.Rejected @ attempt.Untold }
 
 type Resolved =
     {
@@ -380,17 +391,17 @@ let private resolvedFrom
     (turnGaps: int * int)
     (keptCalls: Llm.CallRecord list)
     =
-    { Resolution =
-        { kept.Resolution with
-            Ops = kept.Resolution.Ops @ (kept.Untold |> List.map _.Op) }
+    let page = withUntold kept
+
+    { Resolution = page.Resolution
       World = kept.World
       Events = kept.Events
-      Rejected = kept.Rejected @ kept.Untold
+      Rejected = page.Rejected
       Dropped = kept.Dropped @ slipDropped @ fightDropped
       SumChanged = kept.SumChanged
       Repaired = repairCall.IsSome
       FirstOps = firstRaw.Ops
-      First = first
+      First = withUntold first
       ResolveCall = resolveCall
       RepairCall = repairCall
       RepairSeconds = repairCall |> Option.map (fun call -> max call.Seconds 0.001) |> Option.defaultValue 0.0
@@ -488,6 +499,7 @@ let private repairStage
             | Ok repair ->
                 betterMade
                     mechanics.World
+                    unmade
                     first
                     (applied (attempt context before mechanics pages input) repairHanded repair)
             | Error _ -> first
@@ -578,8 +590,11 @@ let resolveWith
         tagFirst span first slipDropped
         let resolved = resolvedFrom firstRaw first resolveCall
 
+        // Not when the person asked said no, or only the player's words told the gift: the rules allow none.
+        let refused = answer |> Option.exists (_.Yes >> not) || gift.IsSome
+
         let unmade =
-            if dealing || HandedStep.speaks mechanics.World firstRaw then
+            if not refused && (dealing || HandedStep.speaks mechanics.World firstRaw) then
                 NeverMade.hints mechanics.World first.Resolution.Ops first.Untold
             else
                 []

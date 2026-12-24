@@ -49,12 +49,14 @@ No. The question of #449 could get an answer "promised", and code would then dro
 
 ## Built: A (24 Dec, `Core/NeverMade.fs`, `Resolve.repairStage`)
 
-Four limits beside the ones above:
+Limits beside the ones above:
 
 - Only a move **to a member** counts. A hero's thing that goes to a healer or a boatman stands for what the hero pays; a new thing "in the hands of the one who gets it" would then be wrong. The offline count showed 14 such story pages and most of the single lines.
 - None when the answer pays a promise: the thing stands for a share of the coin (20 of the single lines).
 - When the rules refused other ops too, the same one repair is told of both.
-- When nothing else was wrong, a repair that gives no member anything is thrown away and the first answer stands. A repair that does give is kept only if it has no fewer good ops than the first (`better`).
+- None when the person asked said no (#263), or when only the player's words tell the gift (#261).
+- When nothing else was wrong, the repair is kept only if it gives the party something from outside it and has more ops than the first answer, facts and lore left out: with no more, a good op was lost for it. A repair that moves the hero's thing after all is never kept.
+- The page now records the dropped move among the first answer's refused ops, so the DM screen shows why the Resolver was asked again. Before, every repaired page lost such a move from its record.
 
 ## Mark 1, offline: 4 pages in 12,043
 
