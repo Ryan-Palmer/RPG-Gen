@@ -244,7 +244,8 @@ that failed it stop while the party still sleeps.
 
 **Why D failed.** Part of what the player wrote is not on the page: the talk, the gear, the food or the fire. It is no less
 common without an event (6 of 12 `quiet` pages against 4 of 12 `told`), so the event does not push it out. Of those 10
-pages, 6 lost the part in the Interpreter, which never made an action of it. Three had the action and the page left it out.
+pages, 6 lost the part in the Interpreter, which never made an action of it. Three had the action, and the Resolver's beat left it out (the
+gear check twice, the camp fire once).
 One is honest: the roll to make the fire and the meal failed. In the first run the same count was 4 of 24. The places are
 others and the readers may be stricter, so the two runs do not say that anything became worse.
 
@@ -252,13 +253,18 @@ others and the readers may be stricter, so the two runs do not say that anything
 not that event. In the first run one reader named a dream for the same reason. The prompt already forbids what the party
 feels; it does not say that this holds inside a dream. That is 1 act in 24 by both readers, 2 by either.
 
+**Decided (Ryan, 24 December): "Yes, add them".** The question was whether to add the camp events despite the two missed
+marks, and it gave both misses and their causes. The marks stay recorded as failed.
+
+**To look for in play:** do the evenings you write get played: the talk, the food, the gear, the fire?
+
 **Cures, and what they cost.** Neither is built.
 
 - D: not here. The plain rest loses as much, so the cure is the Interpreter's: every part of what the player wrote gets an
-  action. That is a ticket of its own, with its own sets. Advice: accept the missed mark for this ticket.
+  action. That is a ticket of its own, with its own sets: #436.
 - A2: one clause in `NightPrompts`, that a dream tells what is seen and heard in it and never what the dreamer feels. The
   drafts cost about 2.5 seconds each. At 1 act in 24, twelve new acts would show none more often than not without any
-  change; 60 acts for each arm is about 5 GPU minutes, and still weak evidence. Advice: accept it, and look again if Ryan
+  change; 60 acts for each arm is about 5 GPU minutes, and still weak evidence. Left as it is; look again if Ryan
   meets one in play.
 
 **After the run** a fresh review of the morning rule found one fault in play: an early camp broken in the night could not
@@ -269,6 +275,7 @@ of sleep; none tells the rule. The run's build had v2 of 23282352; the branch no
 
 **Also seen.** At one place (11) the game recorded the waking event as told, and the page does not have it. That event is
 then lost to the player. It is the one miss of mark B, in 24 told pages over the two runs.
+What would let the next page tell it is in #437.
 
 ## 9. When this meets #335 and #336
 
