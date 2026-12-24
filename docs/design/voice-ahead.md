@@ -3,7 +3,7 @@
 24 Dec. Offline: no model has run and nothing is built. The counts are from `spikes/voice-ahead-445/count.fsx`. "Estimated" means worked out from #46's timings.
 
 **Proposal: way (a). A grown-up's voice is made when the reading comes to their line, not before the page.** No state is added. The first sound is then as fast as on
-any page, but about 1 first line in 6 has a pause of 1 to 4 s before it (estimated). Children are an open question (section 4).
+any page, but about 1 first line in 6 has a pause of 1 to 4 s before it (estimated). A child's first page is read by the narrator (section 4).
 
 ## 1. Where the 6 to 7 s go
 
@@ -51,17 +51,22 @@ that fails does now: the narrator speaks for that person to the end of the page.
 - **The server stops meanwhile:** a clip is written whole or not at all. The next page they speak on makes it.
 - **A stuck sidecar:** the voice's deadline (about a minute) falls in the middle of the page, not before it.
 
-**Children, to be decided.** At the line, three takes would leave a silence of about 14 s in the middle of a page.
+**Children** (decided 24 Dec by the coordinator; Ryan is told, and it goes on the play-testing list). At the line, three takes would leave a silence of about 14 s in the
+middle of a page. So the narrator says a child's lines on their first page, and the takes are made after that page is read. `hurried` stops the extra takes, as now; the first
+is finished. A person with no look yet is the narrator's in the same way.
 
-1. Leave them as now: 22 s before the page. The ticket's "done when" is then not met for a child.
-2. The narrator says a child's lines on their first page, and the three takes are made after the reading. No wait, and `hurried` stops the extra takes already; but
-   the child's first lines are in the narrator's voice.
-3. Way (b), for everyone.
+**What the reader sees and hears in the pause.** Nothing on the page moves or waits: its words and picture are there, and the quill is free. The storyteller's
+button stays lit (`data-state` is `live` until the page is `saved`), so it does not look finished or stuck. No sentence is skipped: sound is
+played in the order it comes, and a late piece starts when it arrives. The page is silent; nothing says that a voice is being made.
+
+- **Mute, in the pause:** the line comes in silence, and unmuting brings the sound back.
+- **Another page, in the pause:** the reading goes on unheard and is saved. Back on the page, it goes on from the next sentence, as after any page turn.
+- **Tear-out, in the pause:** it waits for the reading, then the voice goes with the person if the page brought them in.
 
 ## 5. Marks, set before anything is built
 
 **Tests (no model):** the sentences before the line are said before the voice is made; one voice for a person with two lines; a voice that fails is asked for once, and the narrator
-says the rest; the words said are the same as now; children as decided.
+says the rest; the words said are the same as now; a child's first page is the narrator's and the voice is made after it; mute, a page turn and a tear-out in the pause.
 
 **With the real sidecar** (play mode, Gemma loaded and idle, about 15 minutes of GPU; the speakers are the labels, so Gemma is not asked). Six of the 44 pages, all of
 grown-ups, by the sound before the line: the two shortest, then a quarter, the middle, three quarters and the longest. Each is read to the end of the first line three times:
@@ -76,4 +81,5 @@ arrives. Each mark is the new reading less the mean of the two kept ones, and th
 | 4 | GPU memory in use | at most 30.5 GB |
 
 If mark 2 or 3 fails, (b) is designed in full and the marks stay. **Mark 3 accepts a pause that can be heard**, up to 5 s on a page with an early line.
-Ryan can judge from the recordings whether that is a fault.
+The recordings of the six pages are kept, so Ryan can hear the longest pause.
+The marks were accepted as written and are frozen (24 Dec, before the build).
