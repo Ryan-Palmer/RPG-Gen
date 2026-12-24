@@ -109,3 +109,29 @@ in play, since repeats at 0 cannot show play's noise. The requests are the same 
 at 0; it stays recorded and is **not** counted with these.
 
 The three rules above stay as written, now on these three runs of each arm. The limit named above no longer applies.
+
+## 6. The noise runs (24 Dec, temperature 0.2): one rule failed, and #351 stops
+
+Logs: `.run/351/noise-<arm>-2.log` to `-4.log` (not committed). Three runs of each arm, no errors.
+
+| | Head | Mean (spread) | One list | Mean (spread) |
+|---|---|---|---|---|
+| 1. Athletics and Acrobatics (30): written plain | 10, 12, 9 | 10.3 (3) | 3, 3, 3 | 3.0 (0) |
+| 2. The same: right skill | 19, 18, 20 | 19.0 (2) | 25, 26, 26 | 25.7 (1) |
+| 3. Raw force (16): written plain | 12, 12, 12 | 12.0 (0) | 9, 12, 10 | 10.3 (3) |
+| 4. Both groups: no roll, no act or no answer | 0, 0, 0 | 0 (0) | 0, 0, 0 | 0 (0) |
+| 5. Both groups: a saving throw | 1, 0, 1 | 0.7 (1) | 0, 0, 0 | 0 (0) |
+| 6. Another skill (12): right | 7, 8, 7 | 7.3 (1) | 8, 8, 8 | 8.0 (0) |
+| 7. No roll needed (82): rolls | 57, 57, 56 | 56.7 (1) | 58, 60, 61 | 59.7 (3) |
+
+- **The gain in right skills holds:** the lowest run of the one list (25) is above head's highest (20), and the means are 6.7 apart.
+- **Needless rolls: failed.** The mean, 59.7, is above head's highest run, 57. Every run of the one list is above every run of head, so
+  the extra three rolls look like the change and not chance.
+- **Nothing else is lost:** marks 3 to 6 hold on the means.
+
+All three had to hold. **#351 stops here and stays open; this branch is not for merging.** The blind set and the guards were not run, and
+the blind set is unspent.
+
+**What a later try should know:** the one list does cure the lost skill and leaves raw force its plain check. What it costs is about 3
+more needless rolls in 82, where head already makes 57 (#403). They are not needless *plain* checks: those fall from 26 to 14 on the
+mean. If #403 is cured first, this change is worth measuring again, against the new head and with new marks.
