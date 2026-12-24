@@ -24,7 +24,12 @@ let sourceName = "RPGGen"
 /// Microsoft.Extensions.AI's GenAI spans for each model call (prompts and replies included).
 let chatSourceName = "RPGGen.Llm"
 
+/// The spans of the work around the model's: pictures, voices, waits, new music, speech to text (#463). A source of their own,
+/// so the DM screen and calls.jsonl (which hear `sourceName`) stay as they are, and they are no step's time.
+let workSourceName = "RPGGen.Work"
+
 let private source = new ActivitySource(sourceName)
+let private workSource = new ActivitySource(workSourceName)
 
 /// A span that may not exist (no listener): tag it freely, dispose it to end it.
 type Span(activity: Activity | null) =
@@ -47,6 +52,34 @@ type Span(activity: Activity | null) =
 
 /// Start a span named `name`, a child of whatever span is current.
 let span (name: string) = new Span(source.StartActivity name)
+
+/// Start a span of the work around the model's. No names, ids of people or words in it or its tags: they say how long, of
+/// what kind.
+let workSpan (name: string) = new Span(workSource.StartActivity name)
+
+/// `workSpan`, linked to the runs that it waits for.
+let linkedSpan (name: string) (runs: ActivityContext list) =
+    new Span(
+        workSource.StartActivity(
+            name,
+            ActivityKind.Internal,
+            ActivityContext(),
+            [],
+            runs |> List.filter ((<>) (ActivityContext())) |> List.map (fun run -> ActivityLink run)
+        )
+    )
+
+/// The current span and those around it, innermost first.
+let private around () =
+    Option.ofObj Activity.Current
+    |> List.unfold (Option.map (fun span -> span, Option.ofObj span.Parent))
+
+/// Tag the nearest span named `name` around this work with the seconds since it began.
+let tagElapsed (name: string) (key: string) =
+    around ()
+    |> List.tryFind (fun span -> span.OperationName = name)
+    |> Option.iter (fun span ->
+        span.SetTag(key, Math.Round((DateTime.UtcNow - span.StartTimeUtc).TotalSeconds, 2)) |> ignore)
 
 /// The tag that marks a span of the DM's plans (#238): it and every span under it name hidden state in their questions
 /// and failures, so the DM screen blanks them unless the spoilers are asked for.
@@ -107,8 +140,7 @@ let pageReady () =
 /// Record the seconds since the run's page was ready. Nothing for a run whose page was not (the last page's picture,
 /// drawn before the next turn).
 let sinceReady (measure: Histogram<float>) =
-    Option.ofObj Activity.Current
-    |> List.unfold (Option.map (fun span -> span, Option.ofObj span.Parent))
+    around ()
     |> List.tryPick (fun span ->
         match span.GetCustomProperty readyKey with
         | :? int64 as ready -> Some ready
@@ -178,7 +210,9 @@ let export (serviceName: string) (endpoint: Uri) : IDisposable =
         Sdk
             .CreateTracerProviderBuilder()
             .SetResourceBuilder(resource)
-            .AddSource(sourceName, chatSourceName)
+            // Every span: a web request's own, the parent of a wait before a turn, is not sent and would drop it.
+            .SetSampler(AlwaysOnSampler())
+            .AddSource(sourceName, workSourceName, chatSourceName)
             .AddProcessor(new StepTimes())
             .AddOtlpExporter(fun options -> options.Endpoint <- endpoint)
             .Build()

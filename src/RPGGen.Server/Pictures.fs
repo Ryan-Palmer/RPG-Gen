@@ -6,6 +6,7 @@ module RPGGen.Server.Pictures
 
 open System
 open System.Collections.Concurrent
+open System.Diagnostics
 open System.IO
 open System.Net.Http
 open System.Threading
@@ -24,7 +25,12 @@ type CoverArtist = Store.Story -> CancellationToken -> Task<Result<Illustrate.Il
 /// (a hung call): it is abandoned.
 let private holding (turn: SemaphoreSlim) (work: CancellationToken -> Task<'result>) (ct: CancellationToken) =
     task {
-        do! turn.WaitAsync ct
+        do!
+            task {
+                use span = Telemetry.workSpan "wait"
+                span.Tag("rpggen.waited_for", "other pictures")
+                do! turn.WaitAsync ct
+            }
 
         try
             return! (work ct).WaitAsync ct
@@ -187,6 +193,9 @@ type Engraver =
             /// The pictures being drawn (and the questions the DM is answering, #361): done when the drawing is over and its turn has let go of the story. A shared
             /// concurrent sink (the CLAUDE.md exception to "no mutable state"), like the scribes.
             Drawing: ConcurrentDictionary<Guid, Task>
+            /// The step that each stored page is at (its picture, then its reading, chronicle and notes), and its run, for the
+            /// span of whoever waits (#463). A shared concurrent sink, like Drawing.
+            Doing: ConcurrentDictionary<Guid, string * ActivityContext>
             /// Pages with no picture because FLUX.3 had no room (#34): finishLastPage tries each once more.
             NoRoom: ConcurrentDictionary<string * int, unit>
         }
@@ -200,6 +209,7 @@ let engraver (illustrator: Illustrator) (log: Log.Note -> unit) =
       Log = log
       Voice = Voice.silent ()
       Drawing = ConcurrentDictionary()
+      Doing = ConcurrentDictionary()
       NoRoom = ConcurrentDictionary() }
 
 /// The engraver, also drawing each story's cover with `artist` (#38): queued behind a page's picture, once that
@@ -219,6 +229,7 @@ let none () =
       Log = ignore
       Voice = Voice.silent ()
       Drawing = ConcurrentDictionary()
+      Doing = ConcurrentDictionary()
       NoRoom = ConcurrentDictionary() }
 
 /// Done when every picture being drawn now, in any story, is done (at once when none is). For what the page asks for on its
@@ -228,7 +239,23 @@ let idle (engraver: Engraver) : Task = Task.WhenAll engraver.Drawing.Values
 /// `idle` for a player who wants to go on: the extra takes of a child's voice give way (Voice.hurried, #345). A turn, an
 /// opening or a tear-out waits on this before it begins. Within a story that keeps model calls and pictures apart (the picture's
 /// turn holds the pen); across stories a picture does not wait for another story's turn already running.
-let settled (engraver: Engraver) : Task = Voice.hurried engraver.Voice (idle engraver)
+/// A wait there is, is a span (#463): `rpggen.waited_from` is the step the page was at, and it waits for that one and those after it.
+let settled (engraver: Engraver) : Task =
+    if engraver.Drawing.IsEmpty then
+        Voice.hurried engraver.Voice (idle engraver)
+    else
+        task {
+            let doing = List.ofSeq engraver.Doing.Values
+            use span = Telemetry.linkedSpan "waiting" (List.map snd doing)
+
+            let steps =
+                match doing with
+                | [] -> [ "an answer" ]
+                | doing -> doing |> List.map fst |> List.distinct
+
+            span.Tag("rpggen.waited_from", String.concat ", " steps)
+            do! Voice.hurried engraver.Voice (idle engraver)
+        }
 
 /// The engraver, also writing each story's chronicle entry when one is due (#29), after the page's picture and cover.
 let withChronicler (chronicler: Chronicles.Chronicler) (engraver: Engraver) =
@@ -279,11 +306,19 @@ let private lastSteps
     =
     task {
         // Off the GPU while drawing (Voice.quietWhile); a throw is the picture's Error.
-        let drawn (work: CancellationToken -> Task<Result<'result, string>>) =
+        let drawn (kind: string) (work: CancellationToken -> Task<Result<'result, string>>) =
             task {
+                use span = Telemetry.workSpan kind
+
                 try
-                    return! Voice.quietWhile engraver.Voice engraver.Log (fun () -> work CancellationToken.None)
+                    let! made = Voice.quietWhile engraver.Voice engraver.Log (fun () -> work CancellationToken.None)
+
+                    if Result.isError made then
+                        span.Fail "none was made"
+
+                    return made
                 with error ->
+                    span.Fail "none was made"
                     return Error error.Message
             }
 
@@ -291,7 +326,7 @@ let private lastSteps
 
         let draw (illustrator: Illustrator) =
             task {
-                match! drawn (illustrator story page.Number) with
+                match! drawn "picture" (illustrator story page.Number) with
                 | Ok illustration ->
                     for doubt in doubts illustration do
                         engraver.Log(
@@ -313,7 +348,7 @@ let private lastSteps
                     // draw pages costs no second wait). Still under this drawing, so turns wait for it too.
                     match engraver.Covers with
                     | Some artist when not (hasCover root header.Id) ->
-                        match! drawn (artist story) with
+                        match! drawn "cover" (artist story) with
                         | Ok cover ->
                             for doubt in doubts cover do
                                 engraver.Log(Log.because $"story {header.Id}: cover made, with a doubt" doubt)
@@ -326,7 +361,19 @@ let private lastSteps
                     engraver.Log(Log.because $"story {header.Id}, page {page.Number}: no picture" error)
             }
 
+        let key = Guid.NewGuid()
+
+        let run =
+            Activity.Current |> Option.ofObj |> Option.map _.Context |> Option.defaultValue (ActivityContext())
+
+        let at (step: string) = engraver.Doing[key] <- (step, run)
         let after step work = afterStored engraver header page.Number () step work
+
+        use _done =
+            { new IDisposable with
+                member _.Dispose() = engraver.Doing.TryRemove key |> ignore }
+
+        at "picture"
 
         do!
             after "the picture" (fun () ->
@@ -339,7 +386,10 @@ let private lastSteps
                 })
 
         if readAloud then
+            at "reading"
             do! after "the reading" (fun () -> Voice.readPage engraver.Voice header.Id pages)
+
+        at "chronicle"
 
         // The chronicle entry, when one is due (#29): after the picture and the reading, so the chronicler never runs
         // beside FLUX.3 or the voice.
@@ -362,6 +412,8 @@ let private lastSteps
                     { written with
                         Chronicle = Some line.Chronicle }
                 | _ -> written)
+
+        at "notes"
 
         // The DM's notebook (#30), last: the plot step reads the page just stored, with its chronicle entry (#164), as
         // the eval runner's does. Nothing is sent to the page.
@@ -463,6 +515,7 @@ let finishLastPage
                 if undrawn.Illustrator.IsSome then
                     emit (Shared.Stage "waiting")
 
+                use _span = Telemetry.workSpan "lastpage"
                 do! drawing engraver (fun () -> lastSteps undrawn root header pages page false quietly)
                 return true
             }

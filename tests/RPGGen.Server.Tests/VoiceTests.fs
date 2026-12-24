@@ -152,6 +152,20 @@ let private turn = turnThen (fun _ _ -> ())
 /// A drawn and spoken page in a page's run, for the metrics' tests (#463).
 let pageOf (story: string) : Task = DmScreen.underPage story 1 None (fun () -> turn true (Ok written))
 
+/// A page written through `engraver` in a page's run, for the tests of the spans (#463).
+let pageWith (engraver: Pictures.Engraver) : Task =
+    withStory (fun stories header ->
+        DmScreen.underPage header.Id 1 None (fun () ->
+            Pictures.pageThenPicture
+                engraver
+                stories
+                header
+                before
+                (writer (Ok written))
+                ignore
+                ignore
+                CancellationToken.None))
+
 let private spoken (order: string list) =
     order
     |> List.filter _.StartsWith("say")

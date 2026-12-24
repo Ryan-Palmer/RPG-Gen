@@ -134,9 +134,18 @@ and private compose (maker: Maker) (mood: MusicMood) (making: Making) =
     task {
         let! outcome =
             task {
+                use span = Telemetry.workSpan "newmusic"
+                span.Tag("rpggen.mood", key mood)
+
                 try
-                    return! maker.Composer mood (making.Idle.TrySetResult >> ignore) making.Stop.Token
+                    let! outcome = maker.Composer mood (making.Idle.TrySetResult >> ignore) making.Stop.Token
+
+                    if not outcome.IsMade then
+                        span.Fail "none was made"
+
+                    return outcome
                 with error ->
+                    span.Fail "none was made"
                     return Failed error.Message
             }
 
