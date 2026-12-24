@@ -50,17 +50,24 @@ let tests =
               Expect.isTrue (Mundane.asked Evolve.empty "Pip says \"I cast sleep!\" and runs." strength) "inside quotes"
           }
 
-          test "not asked when the words name a spell the actor knows, if its name alone offers no cast (#404)" {
-              let world = Evolve.evolve Fixture.world (SpellsSet(CharacterId "mira", Set [ "entangle"; "sleep" ]))
+          test "not asked about an act that may be the cast of a known spell whose name alone offers none (#404)" {
+              let world =
+                  Evolve.evolve Fixture.world (SpellsSet(CharacterId "mira", Set [ "entangle"; "heroism"; "sleep" ]))
 
-              let strength =
-                  { strength with
+              let check skill difficulty =
+                  { act (Check("force", SkillCheck skill, difficulty, Normal, None)) with
                       Actor = CharacterId "mira" }
 
-              Expect.isFalse (Mundane.asked world "Mira uses Entangle on the goblin." strength) "she has a spell for it"
-              Expect.isTrue (Mundane.asked world "Mira shows real heroism." strength) "not one she knows"
-              Expect.isTrue (Mundane.asked world "They sleep until dawn." strength) "known, and offered by its name"
-              Expect.isTrue (Mundane.asked world "Mira says \"Entangle!\" and pulls." strength) "inside quotes"
+              let asked input = Mundane.asked world input (check Nature Medium)
+
+              Expect.isFalse (asked "Mira uses Entangle on the goblin.") "she has a spell for it"
+              Expect.isTrue (asked "Mira tries to speak with animals.") "not one she knows"
+              Expect.isTrue (asked "They sleep until dawn.") "known, and offered by its name"
+              Expect.isTrue (asked "Mira says \"Entangle!\" and pulls.") "inside quotes"
+
+              Expect.isTrue
+                  (Mundane.asked world "In a burst of heroism Mira leaps the gorge." (check Athletics Hard))
+                  "a deed of its own"
           }
 
           test "refused only when both orders say NO at the threshold" {

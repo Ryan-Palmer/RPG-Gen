@@ -132,16 +132,16 @@ Ask the DM's answer about a spell is written by code and sent to the player; no 
 |---|---|
 | "Entangle", "heroism" and "speak with animals" alone offer no cast | kept (`Spellcasting.everydayNames`) |
 | The missed-cast question also about a Nature or Animal Handling check, up to Medium | kept for those three names only; #441 covers "casts <spell>" with any easy check |
-| No no-magic question when the words name a spell the hero knows | kept for those three names only. For every known spell it would have dropped a check against cheating whenever a wizard who knows Sleep "sleeps until dawn" |
-| A told spell of range Self is a cast whoever the act speaks to | kept |
+| No no-magic question when the words name a spell the hero knows | kept for those three names, and only for an act that the cast question takes: "in a burst of heroism she leaps the gorge" is still asked about. For every known spell it would have dropped a check against cheating whenever a wizard who knows Sleep "sleeps until dawn" |
+| A told spell of range Self is a cast whoever the act speaks to | kept, for all 26 such spells: the answer "on somebody who is not here" is now a cast and spends a slot, and any people named are no targets |
 
 **What the change can reach, counted with no model** (`spikes/always-prepared-404/`):
 
 - `requests.fsx`: 7 of 1,933 requests of the labelled and exploit sets differ, each by one spell id (Entangle for Pip six times, Heroism for Tamsin once, in the spent `unclear-blind2`).
 - `flips.fsx`: the three later changes can act on none of those lines, nor on #441's 60, whatever act the Interpreter writes.
-- **Size:** a spell adds its id to the caster's line, and to the schema's list, only on a turn that offers spells. That is about 3 to 6 tokens a spell in the prompt (estimated from its length, not counted), and one spell more for most heroes, two for a paladin of level 5.
+- **Size:** a spell adds its id to the caster's line, and to the schema's list, only on a turn that offers spells. That is 19 to 21 characters a spell for Entangle and Heroism, prompt and schema together: about 5 to 8 tokens, estimated from the length, half of them in the prompt, and one spell more for most heroes, two for a paladin of level 5.
 - Both cassettes replay unchanged.
 
-**Other ways in.** A new hero, one who joins and one from the library all go through `Setup.pcAs`, so they have the spells from page 0; a library file holds no spells and no level. Of 27 saved stories that this build reads, three heroes are casters, all from before #24: a rest changes none of them.
+**Other ways in.** A new hero, one who joins and one from the library all go through `Setup.pcAs`, so they have the spells from page 0; a library file holds no spells and no level. 27 of the 30 saved stories read as pages; three of their heroes are casters, all from before #24, and a rest changes none of them. The other three do not read (one lacks the field `WayThere`, two fail with an index error). #404 changes no saved type; they were not tried on a build without it.
 
 **Known misses.** "Uses his Entangle spell" was refused by the Interpreter itself 6 times in 6 ("Pip has no Entangle spell"), and #441 asks again only when the words say "casts". Not run on this build. "Aid" and "command" are everyday words too and still offer a cast; a paladin now has them one or two levels sooner.
