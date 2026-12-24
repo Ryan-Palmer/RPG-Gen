@@ -87,7 +87,7 @@ let private wayOut (shows: Exit -> bool) (world: World) =
         |> List.tryHead)
 
 /// Whether an aftermath comes next: no fight is on, and every living member is Down.
-let private owed (world: World) =
+let owed (world: World) =
     let living =
         world.Party |> List.choose world.Characters.TryFind |> List.filter (fun hero -> hero.Life <> Dead)
 
