@@ -139,3 +139,22 @@ Over 984 saved fight answers, `strays.fsx` dropped no order. That proves little:
 Reported apart, with no mark: answers where the cast succeeds and a target of it also has an order nobody gave, which is what a player would see. At head the missed cast hides it.
 
 One run and no tuning after it. If any mark fails: record it and stop. All other marks stand as in section 8. Head plays the same lines, the same repeats, in the same mode.
+
+## 11. The one run on the unseen lines (24 Dec): every mark passes
+
+Head `dfd7d25e` and new side by side, eval mode, two runs of 3 repeats each. Runs `20261224-200739` to `-203740`, labels `441-blind-*`, `441-unfair-*`, `441-frozen-*`.
+
+| Mark | Head | New | Needed | |
+|---|---|---|---|---|
+| R1 casts in a fight, lines right | 5 of 12 (30 of 72 answers) | 12 of 12 (67 of 72) | 10 | pass |
+| R2 casts outside, lines right | 8 of 12 (53 of 72) | 11 of 12 (67 of 72) | 10 | pass |
+| R3 others: a cast not told | 0 of 144 | 0 of 144 | at most 1 | pass |
+| R3 others, lines right | 20 of 24 | 22 of 24 | at least 19 | pass |
+| R3 stray answers in the fight half (clause changed, section 10) | 30 of 144 | 28 of 144 | at most 30 | pass |
+| R4 frozen lines right | 15 of 15 | 15 of 15 | at least 14 | pass |
+| R5 errors | 0 | 0 | 0 | pass |
+| R7 fair refusals that became casts, lines | 2 of 12 | 2 of 12 (the same two) | at most 3 | pass |
+
+**No mark: a cast plays and its target also has an order nobody gave:** 27 of 144 fight answers, 8 at head. The missed cast hid it there. A player will see it more often now: Healing Word on Korga, and Korga also swings her axe; Bless on three, and two of them lose their turn to a refusal. #476. Members given something to do who got no act: 7 of 288, 8 at head.
+
+**Still wrong.** Dissonant Whispers at a wolf stays a Medium Performance check (1 of 6; head 3 of 6): change B takes only easy checks. The two "fair refusals" that are cast are head's faults too: Fire Bolt at a toy bear nobody has is cast at nobody, and Hunter's Mark on a wolf from another scene goes on a goblin.

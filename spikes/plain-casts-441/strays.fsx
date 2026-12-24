@@ -1,3 +1,4 @@
+// Runs only on the commit that holds part 3 (`CastChoice.dropTargets`): docs/design/plain-casts-441.md, R6.
 // #441, mark R6: what `CastChoice.dropTargets` drops from the saved fight orders. No model.
 //   dotnet fsi spikes/plain-casts-441/strays.fsx <folder of runs>
 // Each saved answer is taken as the model gave it. "At risk": a party member's order beside a cast aimed at them.
