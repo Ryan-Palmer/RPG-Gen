@@ -163,7 +163,8 @@ let featureNote (inFight: bool) (offers: (Character * Features.Usable list) list
 
 /// The spell note (#119), appended after the player's words for the Interpreter and the orders call, only when one
 /// of these casters knows a spell: the cast kind is in the schema only then, and the slice does not list who knows
-/// what. Empty otherwise, so a party with no caster sends the same prompt as before.
+/// what. Empty otherwise, so a party with no caster sends the same prompt as before. The intent comes before the kind,
+/// and one that told "sacred flame" as "holy fire" became an attack (#441, docs/design/plain-casts-441.md).
 let spellNote (world: World) (casters: CharacterId list) =
     let known =
         casters
@@ -177,7 +178,9 @@ let spellNote (world: World) (casters: CharacterId list) =
         ""
     else
         "\n\nSPELLS: Cast is for a spell the actor knows, by its id, with the creatures it is aimed at (none for a spell"
-        + " on the caster alone or aimed at a thing or a place). A spell the actor does not know is Impossible.\n"
+        + " on the caster alone or aimed at a thing or a place). A spell the actor does not know is Impossible."
+        + " A cast's intent says \"casts\" and the spell's name. A cast is one act, the caster's, however many it is aimed"
+        + " at: they get no act of their own from it.\n"
         + String.Join("\n", known)
 
 // ---------- round pages (#99, docs/combat-rounds.md §5, §7): only ever in a prompt while a fight runs ----------

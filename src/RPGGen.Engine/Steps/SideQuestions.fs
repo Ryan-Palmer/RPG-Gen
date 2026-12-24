@@ -673,7 +673,8 @@ let askCasts
             let! answers =
                 current
                 |> List.indexed
-                |> List.filter (fun (_, action) -> action.Actor = actor && CastChoice.canBeCast world spell action)
+                |> List.filter (fun (_, action) ->
+                    action.Actor = actor && CastChoice.canBeCast world input spell action)
                 |> inOrder (fun (index, action) ->
                     task {
                         let! targets, asked = askCast engine world input action spell ct

@@ -178,6 +178,13 @@ let tests =
               let note = Prompts.spellNote bell bell.Party
               Expect.stringStarts note "\n\nSPELLS: Cast is for a spell the actor knows" "the rule"
 
+              Expect.stringContains
+                  note
+                  "A cast's intent says \"casts\" and the spell's name."
+                  "the cast is named (#441)"
+
+              Expect.stringContains note "they get no act of their own from it.\n- " "its targets get no act (#441)"
+
               Expect.stringContains note $"""- Ysolde: {System.String.Join(", ", known bell ysolde)}""" "Ysolde's"
 
               Expect.stringContains note $"""- Fenn: {System.String.Join(", ", known bell fenn)}""" "Fenn's"
