@@ -71,67 +71,34 @@ let private met (after: World) (stop: RoadStop) =
 
 let private opening (text: string) = string (Char.ToUpper text[0]) + text[1..]
 
-/// Who set out, from where to where, over what land (None: more than one kind) and in what weather. `light`: the hour at
-/// the start. `way`: which of five ways to say it.
-let private setOut
-    (way: int)
-    party
-    start
-    goal
-    (past: string list)
-    (land: Terrain option)
-    (weather: string)
-    (light: string)
-    =
+/// Where the party is when something stops it on its first day: how far along which road, and the light, if it is not
+/// day. `way`: which of five ways to say it.
+let private along (way: int) (party: string list) start goal (land: Terrain option) (hours: string) (light: string) =
     let everybody = listed party
-    let past = if past.IsEmpty then "" else $", past {listed past}"
-    let over = if land = Some Terrain.Rough then $", over rough country{past}" else past
-    let weather = weather.Trim().TrimEnd '.' |> fun words -> words[..0].ToLowerInvariant() + words[1..]
+    let be = if party.Length = 1 then "was" else "were"
+    let atHour = if light = "in daylight" then "" else $", {light}"
 
-    // "In thick fog", but not "in mild and grey": that is told in a sentence of its own.
-    let isThing =
-        weather.StartsWith "a "
-        || weather.StartsWith "an "
-        || List.contains weather Road.skies
-        || Samples.openings.Values |> Seq.exists (fun opening -> opening.Weather = weather)
+    let country =
+        match land with
+        | Some Terrain.Rough -> "rough country"
+        | Some Terrain.Open -> "open country"
+        | None -> "road"
 
-    let inWeather = if weather = "a clear sky" then "under a clear sky" else $"in {weather}"
-    let last = if isThing then $", {inWeather}" else ""
+    match way % 5, party with
+    | 0, _ -> $"{everybody} {be} {hours} out from {start}, on the road to {goal}{atHour}."
+    | 1, _ -> $"{everybody} had come {hours} from {start} on the road to {goal}{atHour}."
+    | 2, _ when atHour <> "" ->
+        $"It was {light.Split(' ')[1]} on the road to {goal}, and {everybody} {be} {hours} out from {start}."
+    | 3, lead :: (_ :: _ as rest) ->
+        $"{lead} was in front and {listed rest} behind, {hours} along the road from {start} to {goal}{atHour}."
+    | 3, _ -> $"{everybody} was alone, {hours} along the road from {start} to {goal}{atHour}."
+    | _ -> $"On the road to {goal}{atHour}, {hours} of {country} lay behind {everybody}."
 
-    let first =
-        match way % 5, party with
-        | 1, _ when isThing -> $"{opening inWeather}, {everybody} left {start} by the road to {goal}{over}."
-        | 2, _ -> $"It was {light.Split(' ')[1]} when {everybody} set out from {start} for {goal}{over}{last}."
-        | 3, _ when land.IsSome ->
-            let country = if land = Some Terrain.Rough then "rough" else "open"
-            $"The road from {start} to {goal} ran through {country} country{past}, and {everybody} took it{last[1..]}."
-        | 4, lead :: (_ :: _ as rest) ->
-            $"{lead} went in front on the road from {start} to {goal}{over}, with {listed rest} behind{last}."
-        | 4, _ -> $"{everybody} walked alone on the road from {start} to {goal}{over}{last}."
-        | _ -> $"{everybody} took the road from {start} to {goal}{over}{last}."
-
-    if isThing || weather = "" then first else $"{first} The weather was {weather}."
-
-/// The walk that a stop or an arrival comes in: "the walk", or after nights on the road "the second day's walk".
-let private walkOf (nights: int) =
-    match nights with
-    | 0 -> "the walk"
-    | nights ->
-        [ "second"; "third"; "fourth"; "fifth"; "sixth"; "seventh" ]
-        |> List.tryItem (nights - 1)
-        |> Option.map (fun day -> $"the {day} day's walk")
-        |> Option.defaultValue "the last day's walk"
-
-/// That the walk stopped, after how long, and for a person or a thing. `light`: "", or ", at dusk". `way`: which of three
-/// ways to say it.
-let private stoppedFor (way: int) (walk: string) (light: string) (hours: string) (isPerson: bool) =
-    match way % 3, isPerson with
-    | 0, true -> $"{opening hours} into {walk}{light}, there was somebody to stop for."
-    | 0, false -> $"{opening hours} into {walk}{light}, there was something to stop for."
-    | 1, true -> $"{opening hours} into {walk}{light}, the road had company."
-    | 1, false -> $"{opening hours} into {walk}{light}, there was something worth a closer look."
-    | _, true -> $"After {hours}{light}, {walk} came to a halt, for somebody was there."
-    | _, false -> $"After {hours}{light}, {walk} came to a halt, for there was something to see."
+/// The day after `nights` nights on the road: "second".
+let private dayAfter (nights: int) =
+    [ "second"; "third"; "fourth"; "fifth"; "sixth"; "seventh" ]
+    |> List.tryItem (nights - 1)
+    |> Option.defaultValue "last"
 
 /// The nights on the road, one or more. `first`: the minutes walked before the first. `way`: which of three ways to say it.
 let private nightsTold (way: int) (first: int) (nights: int) =
@@ -215,28 +182,35 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
             | RoadStopped stop -> Some stop
             | _ -> None)
 
-    /// Code's words from the start to the last day's walk, and the light at the end of it: "" by day, or when just told.
-    let toTheLastDay toward ends =
-        // The spot of an earlier stop has a name of ours, which is not for the page.
-        let isOurs = World.isRoadside after
-        let from = if isOurs before.PartyLocation then "the last halt" else inside start
-        let past = through |> List.filter (isOurs >> not) |> List.map (nameOf >> inside)
+    // The spot of an earlier stop has a name of ours, which is not for the page.
+    let from =
+        if World.isRoadside after before.PartyLocation then "the last stopping place" else inside start
 
-        let land =
-            before.PartyLocation :: through @ [ ends ]
-            |> List.pairwise
-            |> List.choose (fun (one, other) ->
-                after.Ways |> List.tryFind (fun way -> Set [ way.One; way.Other ] = Set [ one; other ]))
-            |> List.map _.Terrain
-            |> List.distinct
-            |> List.tryExactlyOne
+    let light = Illustrate.partOfDay after.Clock
 
-        let first, last = Illustrate.partOfDay before.Clock, Illustrate.partOfDay after.Clock
-        let told = setOut way names from (inside (nameOf toward)) past land before.Weather first
-        let isTold = nights = 0 && way % 5 = 2 && last = first
+    // Only when it is another than on the last journey: ten pages with the same rain tired a reader.
+    let weather =
+        let last =
+            pages
+            |> List.tryFindIndexBack (_.Events >> List.exists _.IsRoadTaken)
+            |> Option.map (fun index -> (Evolve.ofPages (List.truncate (index + 1) pages)).Weather)
 
-        (if nights = 0 then told else $"{told} {nightsTold way firstDay nights}"),
-        (if last = "in daylight" || isTold then "" else $", {last}")
+        let now = before.Weather.Trim().TrimEnd '.'
+
+        if now = "" || last = Some before.Weather then
+            ""
+        else
+            $" The weather was {now[..0].ToLowerInvariant()}{now[1..]}."
+
+    /// The days before the last, when there were nights.
+    let days goal =
+        let setOut =
+            match way % 3 with
+            | 0 -> $"{party} took the road from {from} to {inside goal}."
+            | 1 -> $"{party} left {from} for {inside goal}."
+            | _ -> $"The road from {from} to {inside goal} was longer than a day."
+
+        $"{setOut}{weather} {nightsTold way firstDay nights}"
 
     let beat, summary, shot, narration, note =
         match stop with
@@ -256,37 +230,48 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
                 else
                     $"they come upon something and stop. {text}{stake}"
 
-            let row = rowOf after stop
             let summary = $"On the road from {start} to {goal} the party stopped."
 
+            // Where they are when it stops them.
+            let there =
+                if nights = 0 then
+                    let land =
+                        before.PartyLocation :: through @ [ stop.Next ]
+                        |> List.pairwise
+                        |> List.choose (fun (one, other) ->
+                            after.Ways |> List.tryFind (fun way -> Set [ way.One; way.Other ] = Set [ one; other ]))
+                        |> List.map _.Terrain
+                        |> List.distinct
+                        |> List.tryExactlyOne
+
+                    along way names from (inside goal) land lastWalk light + weather
+                else
+                    let hour = if light = "in daylight" then "" else $"{light.Split(' ')[1]} on "
+                    $"{days goal}\n\nIt was {hour}the {dayAfter nights} day, {lastWalk} into its walk."
+
             let summary, narration, note =
-                match row, row |> Option.bind _.Told with
-                | None, _ when nights = 0 ->
+                match rowOf after stop |> Option.bind _.Told with
+                // What the later pages know of it is what the page says.
+                | Some told -> $"{summary} {told}", $"{there} {told}", None
+                | None when nights = 0 ->
                     $"{summary} {text}", "", Some(RoadPrompts.stopNote stop.Kind.IsThreat (nameOf stop.Place))
-                | Some row, Some told ->
-                    // What the later pages know of it is what the page says.
-                    let way', light = toTheLastDay stop.Goal stop.Next
-                    let stopped = stoppedFor way (walkOf nights) light lastWalk (not row.People.IsEmpty)
-                    $"{summary} {told}", $"{way'}\n\n{stopped} {told}", None
-                | _ ->
-                    let way', light = toTheLastDay stop.Goal stop.Next
+                | None when stop.Kind.IsWeather ->
+                    $"{summary} {text}",
+                    $"{there} The weather changed. There was {after.Weather} now, and the walk came to a halt beside the road.",
+                    None
+                | None ->
+                    let foes =
+                        Encounter.foesAt after stop.Place
+                        |> List.map (fun foe ->
+                            if before.Characters.ContainsKey foe.Id then
+                                foe.Name
+                            else
+                                $"a {foe.Name.ToLowerInvariant()}")
+                        |> listed
 
-                    let ahead =
-                        if stop.Kind.IsWeather then
-                            $"the weather changed. There was {after.Weather} now, and the walk came to a halt beside the road."
-                        else
-                            let foes =
-                                Encounter.foesAt after stop.Place
-                                |> List.map (fun foe ->
-                                    if before.Characters.ContainsKey foe.Id then
-                                        foe.Name
-                                    else
-                                        $"a {foe.Name.ToLowerInvariant()}")
-                                |> listed
-
-                            $"there was danger on the road ahead: {foes}. It was seen in time and was still some way off, with room to turn aside, hide, talk or go round."
-
-                    $"{summary} {text}", $"{way'}\n\n{opening lastWalk} into {walkOf nights}{light}, {ahead}", None
+                    $"{summary} {text}",
+                    $"{there} There was danger on the road ahead: {foes}. It was seen in time and was still some way off, with room to turn aside, hide, talk or go round.",
+                    None
 
             $"The party leaves {start} on the road to {goal}.{past}{camped} {onTheWay} {stopped}",
             summary,
@@ -306,15 +291,15 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
                 $"for {lastWalk}, nothing stops them, and they come to {arrival}. They are there now.{onward}"
 
             let arrivedAt =
-                let way', light = toTheLastDay journey.Goal after.PartyLocation
                 let there = inside arrival
+                let day = dayAfter nights
+                let atHour = if light = "in daylight" then "" else $", {light}"
 
                 let came =
                     match way % 3 with
-                    | 0 -> $"{opening (walkOf nights)} was {lastWalk} long, and it ended at {there}{light}."
-                    | 1 ->
-                        $"The day after had {lastWalk} of walking in it, and brought {listed names} to {there}{light}."
-                    | _ -> $"After {lastWalk} of {walkOf nights}{light}, the road came to {there}."
+                    | 0 -> $"The {day} day's walk was {lastWalk} long, and it ended at {there}{atHour}."
+                    | 1 -> $"The day after had {lastWalk} of walking in it, and brought {party} to {there}{atHour}."
+                    | _ -> $"After {lastWalk} of the {day} day's walk{atHour}, the road came to {there}."
 
                 let further =
                     if journey.Goal = after.PartyLocation then
@@ -322,7 +307,7 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
                     else
                         $" It was a stage on the way: {inside (nameOf journey.Goal)} was further off."
 
-                $"{way'}\n\n{came}{further}"
+                $"{days (nameOf journey.Goal)}\n\n{came}{further}"
 
             let walking = if nights = 0 then "They walk" else "The day after, they walk"
 

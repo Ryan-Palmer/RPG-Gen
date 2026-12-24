@@ -36,7 +36,6 @@
     <Compile Include="Steps\Shared.fs" />
     <Compile Include="Steps\SideQuestions.fs" />
     <Compile Include="Steps\RoadStep.fs" />
-    <Compile Include="Samples.fs" />
     <Compile Include="Steps\JourneyStep.fs" />
     <Compile Include="Steps\Interpret.fs" />
     <Compile Include="Steps\AskPerson.fs" />
@@ -53,6 +52,7 @@
     <Compile Include="Steps\DangerStep.fs" />
     <Compile Include="Steps\PlotStep.fs" />
     <Compile Include="Pipeline.fs" />
+    <Compile Include="Samples.fs" />
   </ItemGroup>
 
   <ItemGroup>

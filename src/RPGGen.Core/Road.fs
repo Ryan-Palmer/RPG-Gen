@@ -458,8 +458,7 @@ let private pick (rng: Rng) (weighted: ('a * int) list) =
     |> fst
     |> Option.get
 
-/// The weathers that a stop on the road can bring.
-let skies = [ "heavy rain"; "thick fog"; "a hard wind"; "a clear sky" ]
+let private skies = [ "heavy rain"; "thick fog"; "a hard wind"; "a clear sky" ]
 
 /// Where a march is stopped: the road, the minutes marched when they come to the spot, and the miles to it from the
 /// road's `One`.

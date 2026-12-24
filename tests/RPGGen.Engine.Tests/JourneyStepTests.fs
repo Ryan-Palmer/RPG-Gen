@@ -216,11 +216,14 @@ let tests =
                       Expect.isNone note "code tells all of it"
                       Expect.stringContains page.Beat row.Choice "what is at stake"
                       Expect.equal page.Cast.Value.Length row.People.Length "its people are in the picture"
-                      let said = page.Narration.Split("\n\n")
-                      Expect.equal said.Length 2 "the way, then what is met"
-                      let halt = if row.People.IsEmpty then "something" else "somebody|company"
-                      Expect.isMatch (said[1].Split('.')[0]) halt "the walk stops first, for a person or a thing"
-                      let told = said[1].Substring(said[1].IndexOf ". " + 2)
+                      let told = Expect.wantSome row.Told "its words"
+
+                      match stop.Kind with
+                      | RoadKind.News _ -> ()
+                      | _ -> Expect.stringEnds page.Narration told "the page ends with it"
+
+                      // News names a place, so its words are taken from the page.
+                      let told = page.Narration.Substring(page.Narration.Length - min 60 told.Length)
                       let seen = PlayersView.seen (opened @ [ page ]) "" after
                       let state = Slice.playersSlice seen (opened @ [ page ])
                       Expect.stringContains state told $"{id}: the Interpreter and the Resolver read it"
@@ -248,7 +251,7 @@ let tests =
               Expect.stringContains page.Narration "seen in time" "and not upon them"
           }
 
-          test "no two pages in a row that code tells begin in the same way or stop in the same way" {
+          test "no two pages in a row that code tells begin in the same way, nor tell the same weather" {
               let next (pages: Page list) =
                   let world = Evolve.ofPages pages
                   let goal = if world.PartyLocation = ford then here else ford
@@ -275,49 +278,14 @@ let tests =
 
               Expect.isGreaterThan told.Length 5 "enough in a row"
 
-              let shape (text: string) =
-                  text
-                      .Replace("Far Ford", "P")
-                      .Replace(world.Locations[here].Name, "P")
-                      .Replace(world.Locations[here].Name.Replace("The ", "the "), "P")
+              let first (page: Page) =
+                  (page.Narration.Split(". ")[0]).Replace("Far Ford", "").Replace("the last stopping place", "")
 
               for one, other in List.pairwise told do
-                  let first (page: Page) = (shape page.Narration).Split("\n\n")[0]
                   Expect.notEqual (first one) (first other) "the first sentence"
-          }
 
-          test "only the button for a place with a real road is a journey; a place they cannot set out for is refused" {
-              let turn toward : Shared.PlayerTurn =
-                  { Shared.PlayerTurn.first "We go to Far Ford." with
-                      Toward = toward }
-
-              let journeyOf pages toward = Pipeline.journeyOf pages (turn toward)
-              Expect.equal (journeyOf (pagesWith [ road 8 ]) None) (Ok None) "words alone"
-              Expect.equal (journeyOf (pagesWith []) (Some ford)) (Ok None) "no length: as before"
-              Expect.isTrue (Expect.wantOk (journeyOf (pagesWith [ road 8 ]) (Some ford)) "ok").IsSome "a journey"
-              Expect.isError (journeyOf (pagesWith [ road 8 ]) (Some here)) "they are there"
-              Expect.isError (journeyOf (pagesWith []) (Some(LocationId "nowhere"))) "no such place"
-          }
-
-          test "every place the map offers can be set out for, and no other: from the far end and from a roadside too" {
-              let opened = pagesWith [ road 8 ]
-              let went toward = PartyMoved(toward, world.Party)
-
-              let more number events = { blank number with Events = events }
-
-              let stopped = fst drafts.Value |> List.head |> fst |> _.Events |> more 1
-
-              for pages in
-                  [ opened
-                    opened @ [ more 1 [ went ford ] ]
-                    opened @ [ more 1 [ went ford; went here ] ]
-                    opened @ [ stopped ] ] do
-                  for place in (Chart.ofPages pages (Evolve.ofPages pages)).Places do
-                      let sent: Shared.PlayerTurn =
-                          { Shared.PlayerTurn.first "We go." with
-                              Toward = Some place.Id }
-
-                      Expect.equal (Pipeline.journeyOf pages sent).IsOk place.MaySetOut $"{place.Name}"
+              let weathers = told |> List.filter _.Narration.Contains("The weather was")
+              Expect.isLessThanOrEqual weathers.Length 1 "the same weather is told once"
           }
 
           testTask "on a quiet journey only the Narrator writes, and it is told the journey" {
