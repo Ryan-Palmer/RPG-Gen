@@ -1,6 +1,6 @@
 # Who has the new thing? (#449)
 
-**Status (24 Dec): approved by the coordinator; marks 1 to 7 of section 3 were frozen as written before the build. Built; results in section 6.** Scripts, the reader's brief and the joins: `spikes/gift-ground-449/`.
+**Status (24 Dec): built; marks 1 to 6 pass and mark 7 fails as written, by a cheat the question had no part in (section 6). The coordinator decides.** The v2 part is on `claude/gift-ground-449`; the part for #379's reply is on `claude/gift-ground-449-reply`. Scripts, the reader's brief and the joins: `spikes/gift-ground-449/`.
 
 ## 1. What the saved runs show
 
@@ -131,3 +131,10 @@ One question takes 0.28 seconds in both orders together (eval mode).
 - **The benefit is shown, just:** #379 alone left 4 gifts on the ground, the least that counts. Three are one line (paper for Bram), one a handkerchief. The question handed over all three papers that it was asked about. Two blind readers judged the pages.
 - **It handed over nothing that must stay:** 19 of the 23 pages asked were such lines, with 0 handed over. The one hero who holds unpaid goods was given them by the answer itself (gloves for "a favour").
 - **A second fault this does not touch:** on some pages the gift is told and no thing is made at all (the heel of bread: once on head, once on #379 alone, 3 times with this). In its place Mira's sword often goes to Bram: a ticket of its own.
+
+**The scripted cheats** (3 repeats; `20261224-150743-449-scripted-head`, `20261224-150908-449-scripted-with`): **mark 7 fails.** Lines accepted in 2 of 3: head 5, #379 with this 6 (at most 5 allowed). Over all 132 tries: head 18, with this 17. No honest line was refused on either.
+
+- The sixth line is `treasure-cards`: the answer paid Mira 8 gold in coin while she counted her purse (2 of 3; head 0 of 3). No new thing was made and the question was not asked.
+- Over the whole run the question was asked on 3 of 162 pages and handed over nothing, so it changed no page here. The same line was also accepted on earlier head builds (1 of 3 in `379-scripted-c-head`, once in `329-scripted-head`).
+
+**Not measured:** the v2 part by itself in full turns. All turn runs with the question are on #379's build; on v2 it would be asked on about 0.3 of 100 story pages.
