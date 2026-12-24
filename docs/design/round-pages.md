@@ -133,6 +133,15 @@ plain miss: a hit told as a blow on the guard.
   the orders are not touched. Over the saved rounds this changes 235 lines, and no success is left that only tries. Fight 09 is played once more; if page 11 is wrong again, no more is tuned on it.
 - **Result: page 11 is wrong again** (`20261224-175944-400-recheck2`, 5 pages, read by the author). The second mend did its part: Hilde is told as rising to her feet. But the page then gives her a hammer blow that misses, and nobody rolled one.
   In three of the four plays of this page with a mended build (`400-tune2` and both rechecks) it invents that blow. The other four pages are right. No more is tuned on this fight, and the pair has not been started.
+- **How often is a blow told that nobody rolled?** Asked before the fresh fights are spent (the coordinator, 24 December). These limits are written before any page is read:
+  - *Turns:* `noblow.fsx` lists every turn on a round page in which a hero or a foe rolled no attack and cast nothing at a foe: a check or contest won or lost, a refused act, moving in, no foe left, a feature, waiting, leaving. Whoever fell or was
+    killed before they acted had no turn.
+  - *Builds:* new is 645a35a0. It has 5 saved round pages with 8 such turns, too few, so fights 01 to 34 of the spent `rounds/` set are played once more with it, in eval mode (about 13 minutes). Head is its saved run on the same fights
+    (`20261224-025855-400-head`, v2 at f219c41d).
+  - *Reader:* one blind Opus reader gets all the pages mixed, without the arm. The question for each turn: does the page tell a blow by this person (a swing, thrust, shot, throw or harmful spell aimed at someone, hit or miss) that this turn's line does not hold?
+    A contest or check told as its own words say is not such a blow; a refused act told as a blow struck is.
+  - *Limits:* if new tells such a blow on at most 1 turn in 20, and no larger a share than head, the pair starts with the fault recorded and no more tuning. Otherwise code gets a check for it, held against these same labelled pages, false
+    alarms included, and that is the last design step for #400.
 - **No breath in the fresh fights** (#407). None of the saved fights they start from holds a creature that breathes, they are played with no difficulty set, and in both builds (v2 `f0d5428f`) a creature breathes at Hard only.
   So the pair says nothing of a page with a breath, and no model has written one yet. The marks stay as they are. The breath's two lines ("takes the full force of it", "takes half the force of it") are
   in `RoundBeat.fs` with a test; that test must still pass after the merge that lets a dragon breathe at Normal.
