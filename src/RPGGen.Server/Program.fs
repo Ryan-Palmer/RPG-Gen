@@ -825,6 +825,8 @@ let main args =
     let viewer = Telemetry.endpointFromEnvironment () |> Option.defaultValue (Uri "http://127.0.0.1:4317")
 
     use _tracing = Telemetry.export "rpggen-server" viewer
+    // After the export, so it stops first and the last metrics never wait for a reading.
+    use _gpu = Gpu.gauge Gpu.used
 
     // `--fake` is a bare switch; the configuration's command-line reader wants `--key value` pairs.
     let builder = WebApplication.CreateBuilder(args |> Array.filter (fun arg -> arg <> "--fake"))

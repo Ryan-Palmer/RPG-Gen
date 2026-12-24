@@ -301,7 +301,9 @@ let private lastSteps
                     let recorded = picture page.Number illustration
 
                     match Store.appendPicture root header.Id recorded with
-                    | Ok() -> emit (Shared.PictureReady recorded)
+                    | Ok() ->
+                        emit (Shared.PictureReady recorded)
+                        Telemetry.sinceReady Telemetry.timeToPicture
                     | Error error ->
                         engraver.Log(
                             Log.because $"story {header.Id}, page {page.Number}: picture made, but not kept" error
@@ -407,6 +409,8 @@ let private storeThenPicture
             match Store.append root header.Id page with
             | Error error -> return Error error
             | Ok() ->
+                Telemetry.pageReady ()
+
                 do!
                     afterStored engraver header page.Number () "showing the page" (fun () ->
                         task { emit (Shared.PageReady page) })

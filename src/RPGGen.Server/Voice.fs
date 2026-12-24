@@ -185,6 +185,11 @@ let private speak (voice: Voice) (reader: Reader) story (page: int option) (reco
                         |> TaskSeq.fold
                             (fun (pcm: byte array list, first: float option) chunk ->
                                 tell voice.Relay (Pcm chunk)
+
+                                // The page's first sound; a line of the DM's is no page's.
+                                if first.IsNone && recording.Sentences = 0 && page.IsSome then
+                                    Telemetry.sinceReady Telemetry.timeToFirstSound
+
                                 chunk :: pcm, first |> Option.orElse (Some clock.Elapsed.TotalSeconds))
                             (recording.Pcm, None)
 
