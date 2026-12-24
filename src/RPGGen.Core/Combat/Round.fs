@@ -28,6 +28,8 @@ type private State =
         Answers: RulingAnswers
         /// Whether foes play Multiattack, Pack Tactics and Undead Fortitude (#346: `StoryDifficulty.foesPressHome`).
         PressHome: bool
+        /// The DC to hide with nobody to contest it, by the story's difficulty (#479).
+        HideDc: Difficulty
     }
 
 let private add (state: State) roll events =
@@ -429,6 +431,8 @@ let private takeTurn
         { add state (Unrolled actor.Id) [] with
             Dodgers = state.Dodgers.Add actor.Id }
     | Breathe _ -> breatheTurn rng start state attacker actor
+    // No act is shared in a fight (`Helping.joined` is for a page outside one).
+    | Help _
     | NoRoll _ -> add state (Unrolled actor.Id) []
     | Impossible reason -> add state (Refused(actor.Id, reason)) []
     | TakeRest _ -> add state (Refused(actor.Id, "there is no resting in a fight")) []
@@ -468,6 +472,10 @@ let private takeTurn
                 add state (Closed(actor.Id, opponentId, Close)) [ ZoneChanged(foe, Close) ]
             | Near -> contest [ ZoneChanged(foe, Close) ]
             | Close -> contest []
+        // Hiding needs no opponent who is here (#456): with the one they hid from gone, a DC 15 check (#479).
+        | _ when check = SkillCheck Stealth ->
+            let roll, inspired = Mechanics.rollCheck rng world actor check state.HideDc Normal
+            add state roll inspired
         | _ -> add state (Refused(actor.Id, "the opponent is not here")) []
     | Attack(targetId, weapon) ->
         attackTurn rng start standingAtStart state attacker actor order.Intent targetId weapon None
@@ -709,7 +717,8 @@ let private emptyState (answers: RulingAnswers) (difficulty: StoryDifficulty opt
       Dodgers = Set.empty
       Stood = Set.empty
       Answers = answers
-      PressHome = StoryDifficulty.foesPressHome difficulty }
+      PressHome = StoryDifficulty.foesPressHome difficulty
+      HideDc = StoryDifficulty.biasDc difficulty Medium }
 
 /// The Bonus Action played beside a combatant's action.
 let private bonusOf (orders: PlannedAction list) id =

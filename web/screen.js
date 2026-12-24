@@ -78,7 +78,7 @@ function liveCard(live, raw, actions) {
 }
 /** A run that left no page: its calls, as far as they went. */
 function unwrittenCard(unwritten) {
-    return el("section", { class: "screen-unwritten", "data-number": unwritten.Number }, el("h3", { text: `Page ${unwritten.Number}: a run that left no page (it failed, or the page was torn out)` }), section("Calls", callsTable(unwritten.Calls)));
+    return el("section", { class: "screen-unwritten", "data-number": unwritten.Number }, el("h3", { text: `Page ${unwritten.Number}: a run that left no page (it failed, it was left, the DM asked first, or the page was torn out)` }), section("Calls", callsTable(unwritten.Calls)));
 }
 const onPage = (number) => (number === 0 ? "the opening" : `page ${number}`);
 /** The model's words as a sentence: a full stop where they end without one, so the next sentence does not run on. */
