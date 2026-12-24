@@ -78,7 +78,6 @@ GPU: RTX 5090, 32.6 GB. Holly (`I:\Repos\Holly`) and RPGGen cannot run at the sa
     | `sales` | is a charged member selling their own thing, or paying (#274, #282) | docs/design/sale-direction.md, item-pay.md; only the tuning set is unspent; prints ids and odds, never a line's text |
     | `blows` | the attack step alone: blows at things, absent people, ordinary attacks (#314) | docs/design/blow-at-thing.md; blind set spent |
     | `casts` | is this act a member casting the spell the words name (#333) | docs/design/plain-casts.md; all but the seen set spent |
-    | `places` | what kind of place is this, for the map (#349) | docs/design/map.md section 9; the blind set runs once |
     | `gear` | does a paying member also hand over an unnamed thing (#280) | docs/design/payer-gear.md; blind set spent |
     | `cast` | who is in the picture (#183): the name match, no model; `--tiebreak` asks the play rule | docs/design/picture-cast.md |
     | `briefs` | the quest builder's answers and briefs (#222) | `--set sums`: a talk that names money (#312); `--arcs`: arcs from typed briefs |

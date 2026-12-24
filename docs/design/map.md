@@ -164,38 +164,23 @@ Counted properly, there are 3,154 saved stories: half have 3 places or fewer, ni
 
 ## 9. What kind of place (#349)
 
-**The question** (`kindcheck`, `PlacePrompts.kindQuestion`): once for each new place, behind the page, one closed choice of eleven from the place's name and description, in two orders of the answers.
-The answer is the event `KindJudged`. Where the two orders do not agree it is `Other`, which draws the plain mark. A failed call gives no event, and the place is asked about again.
-
-- **Old stories:** the place the party is in is asked about too, until it has a kind.
-- **Secrets:** a kind is sent for a place the party has been to, or one that a page has named in full.
-- **With #327:** code picks the kind from its table and writes the same event, so nothing is asked.
+A place's kind is the event `KindJudged`, written by code that already knows it: #327 picks a place's kind from its table. Nothing writes one yet, so every place has the plain mark until then,
+and a place made during play keeps it. A kind is sent to the page only for a place the party has been to, or one that a page has named in full.
 
 **The drawing** (`web/src/engrave.ts`): one for each kind, and ground to suit it: trees round a wood, stones round a cliff. Under the ground a place is a chamber, wherever it is, and a way between two such places is a passage.
 When most of the places on a sheet whose kind is known are under the ground, the whole sheet has rock and no trees.
 
-**The sets** (`evals/places/`, places from saved eval runs only): `kinds.json`, 87 places for tuning, labelled by the writer of the question; `kinds-blind.json`, 67 places labelled by a fresh reader, run once.
-A label may hold two or three kinds where a reader would accept each. `RPGGen.Eval places [--set blind] --repeats 3 --label <name>`.
+**The question that was taken out.** Gemma was asked for the kind of each new place, one closed choice of eleven from its name and description, in two orders of the answers; where the orders did not agree the
+place kept the plain mark. The marks were written on 23 December before any run. The tuning set (87 places) failed K3 twice, so on 24 December the question was removed. Each count is the worst of 3 repeats:
 
-**The marks**, written on 23 December before any run. Each counts the worst of 3 repeats on the blind set:
-
-| | Mark |
-|---|---|
-| K1 | the kind is one a reader accepts for at least 80% of the places (54 of 67) |
-| K2 | the map would draw something else for at most 6% (4 of 67). The plain mark does not count as wrong |
-| K3 | at most 1 place is drawn under the ground when it is above it, or the other way round |
-
-If the blind set fails, the question goes back to design and the map keeps its plain marks.
-
-**The tuning set, 24 December.** It fails K3 twice, so the blind set has not been run. Each count is the worst of 3 repeats, of 87 places:
-
-| Run | K1 (at least 70) | K2 (at most 5) | K3 (at most 1) |
+| Run | K1: right (at least 70) | K2: drawn wrong (at most 5) | K3: under the ground against above it (at most 1) |
 |---|---|---|---|
 | `20261224-001017-places-tune1` | 62, failed | 5 | 4, failed |
 | `20261224-023628-places-tune2` | 72 | 5 | 3, failed |
 
-Between the two: TOWN is asked as STREETS (its first token was a lone "T", which `Llm.parseOdds` does not read), a building and a road stay what they are at the water or on a cliff, and
-`PlaceStep.settle` puts a cliff or a road under the ground when all its ways lead there. That rule mended the two places it can reach. The three misses left have three causes: a space beneath a pier is
-called underground; a ledge on a stair is reached only from the gate above it, so neither its words nor its ways tell; and a chest "kept under the lockhouse" is called underground in one repeat of three.
+Between the two, one answer word was changed (TOWN begins with a lone "T", which `Llm.parseOdds` does not read; STREETS does not), two definitions were made clearer, and a cliff or a road whose every way leads
+underground was put there too. The three misses left have three causes: a space beneath a pier is called underground; a ledge on a stair is reached only from the gate above it, so neither its words nor its
+ways tell; and a chest "kept under the lockhouse" is called underground in one repeat of three. More rules would each fit one place.
 
-The blind set was labelled again on 24 December, before any run, by a reader who saw the places next to each one: 13 of 67 labels changed. The new key decides, and the first is kept as `kindsBefore`.
+**The sets stay as a record** (`evals/places/`, places from saved eval runs only). `kinds.json` is the tuning set. `kinds-blind.json` (67 places) is **unspent**: the model has never been asked about it. It was
+labelled twice, the second time by a reader who saw the places next to each one, which changed 13 labels; `kindsBefore` is the first key. The question and its command are in commit `61b43540`.

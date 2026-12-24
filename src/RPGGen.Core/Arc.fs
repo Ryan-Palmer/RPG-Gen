@@ -1039,8 +1039,8 @@ module StoryArc =
         |> List.concat
 
     /// The places a question is asked about after a page (§7): the party's place and the places the page created, but not
-    /// those with an answer already (`world.Judged` for the safe-place question, `world.Hubs` for the hub question, `world.Kinds` for its kind).
-    let unjudged (answers: Map<LocationId, 'answer>) (world: World) (events: Event list) : LocationId list =
+    /// those with an answer already (`world.Judged` for the safe-place question, `world.Hubs` for the hub question).
+    let unjudged (answers: Map<LocationId, bool>) (world: World) (events: Event list) : LocationId list =
         let made =
             events
             |> List.choose (fun event ->

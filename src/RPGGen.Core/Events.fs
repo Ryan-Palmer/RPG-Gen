@@ -129,7 +129,7 @@ type Event =
     | PlaceJudged of place: LocationId * safe: bool
     /// Whether a place has work on offer (#272): the hub question's answer, or the arc writer's choice for its own.
     | HubJudged of place: LocationId * hub: bool
-    /// What a place is, for the map (#349). Asked once.
+    /// What a place is, for the map (#349). Written by code that knows it, never asked of the model.
     | KindJudged of place: LocationId * kind: PlaceKind
     /// An act's own map is ready, and the road to it known (#365). Its places are made before
     /// this, on the same page: else they are drawn on the old map.
