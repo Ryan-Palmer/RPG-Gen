@@ -97,6 +97,11 @@ The three (`again.fsx`): a boat that fled on page 0 flees again on page 1, as a 
 page 2, told of as "a man"; the party walks to another place and finds the man and crate of page 0 there. In each the Resolver's beat
 retells the event, so the cause may be the line itself, though it says "on page 0" and that the pages have moved on.
 
+**Base rate of AGAIN, planned before the reading (asked for by the coordinator, for Ryan's decision; no new verdict on the run above).** The six
+newest dev runs without the line, 24 stories each: `406-dev-new-s1` to `s3`, `325-dev-new`, `281-dev-new`, `281-dev-head`, `249-m-dev-new`,
+`249-m-dev-head`. Three sheets of 48, one blind reader each, the same questions. Each sheet also holds the four stories read above as AGAIN,
+to show whether these readers are as strict as the last two; those four are not counted.
+
 Not done: the plotter is not told, and the scene question it writes after page 0 may point elsewhere.
 Not done: the "short list of what was left open"; it belongs with the notebook.
 
