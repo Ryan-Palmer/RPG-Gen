@@ -15,10 +15,15 @@ type RoundOutcome =
         /// Combatants whose order code changed during the round: a target that had fallen or was not on the other
         /// side was swapped, or a foe with nobody to fight dodged (counted later as `foefallbacks`).
         Fallbacks: CharacterId list
+        /// Orders code gave during the round to those who could not act as it began and could at their turn: healed,
+        /// or freed (#360).
+        Added: PlannedAction list
         /// Each combatant's turn in initiative order and the rolls it added (#210), so a turn's dice stay with it even
         /// where a roll names someone else (a spell's saving throw names its target). The rolls outside every turn
         /// (an opportunity attack as the party leaves, a refusal of someone outside the fight) are in `Rolls` only.
         Turns: (CharacterId * RollResult list) list
+        /// The foes a hero's won act told to give up (#398): they may make a morale save at the round's end.
+        Demanded: CharacterId list
     }
 
 /// One round page as played by code (#99): the fight started first on round 1, the defaults filled in, every turn

@@ -11,6 +11,7 @@
     <Compile Include="Backend.fs" />
     <Compile Include="FakeFight.fs" />
     <Compile Include="FakeCompanion.fs" />
+    <Compile Include="FakeTrader.fs" />
     <Compile Include="FakeEngine.fs" />
     <Compile Include="Chronicles.fs" />
     <Compile Include="Plots.fs" />
@@ -21,10 +22,13 @@
     <Compile Include="StoryView.fs" />
     <Compile Include="Bound.fs" />
     <EmbeddedResource Include="Bound.css" LogicalName="RPGGen.Server.Bound.css" />
+    <Compile Include="NewMusic.fs" />
     <Compile Include="Music.fs" />
+    <Compile Include="Asking.fs" />
     <Compile Include="Quill.fs" />
     <Compile Include="Suggest.fs" />
     <Compile Include="Questions.fs" />
+    <Compile Include="Counter.fs" />
     <Compile Include="Roll.fs" />
     <Compile Include="Briefs.fs" />
     <Compile Include="Dictation.fs" />

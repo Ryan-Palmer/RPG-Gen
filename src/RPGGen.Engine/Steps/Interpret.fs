@@ -103,25 +103,24 @@ let private runChecks (checks: Check list) (actions: PlannedAction list) =
 let absentGuard = "refuseAbsent"
 
 /// The code checks on the Interpreter's actions that read only the words and the state, in order: `dropUnasked`, the
-/// spell checks (#119), the jump check (#129), the
-/// named-target check (#132, on the view: whom the players can see and the slice the call read) and the party only.
+/// spell check (#125), the jump check (#129), the
+/// named-target check (#132, on the view: whom the players can see and the slice the call read), and the party only.
 let private answerSteps (world: World) (view: View) (input: string) : Check list =
     [ "dropUnasked", Mechanics.dropUnasked world input
       "refuseUnknown", Spellcasting.refuseUnknown world input
-      "refuseMismatch", Spellcasting.refuseMismatch world input
       "refuseBeyond", Jumps.refuseBeyond world input
       absentGuard, Targets.refuseAbsent view.Seen.World view.Slice input
       "partyOnly", List.map (partyOnly world) ]
 
 /// The same checks on the orders call's actions (`Orders.toActions`), with `dropForTheFallen` (#116) after
-/// `dropUnasked` and `settleTrivial` last.
+/// `dropUnasked`, the smites (#405) after the named-target check, and `settleTrivial` last.
 let private orderSteps (world: World) (view: View) (input: string) : Check list =
     [ "dropUnasked", Mechanics.dropUnasked world input
       "dropForTheFallen", Mechanics.dropForTheFallen world input
       "refuseUnknown", Spellcasting.refuseUnknown world input
-      "refuseMismatch", Spellcasting.refuseMismatch world input
       "refuseBeyond", Jumps.refuseBeyond world input
       absentGuard, Targets.refuseAbsent view.Seen.World view.Slice input
+      "smites", CastChoice.smites world input
       "partyOnly", List.map (partyOnly world)
       "settleTrivial", List.map (Mechanics.settleTrivial world) ]
 
@@ -168,7 +167,9 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             span.Fail error
             return Error error, call, []
         | Ok(answer, guards, interpreted) ->
-            // The attack question (#180), first: whom and what with, from enums. The attack and target questions offer only
+            // The cast question (#333), before the attack question: a cast read as an attack is no attack.
+            let! interpreted, castCalls = askCasts engine view.Seen.World view.Slice input interpreted ct
+            // The attack question (#180): whom and what with, from enums. The attack and target questions offer only
             // what the players can see (#247: the view's world, where what the arc made and no page named is tagged hidden,
             // as these questions skip).
             let! asked = interpreted |> inOrder (fun action -> askAttack engine view.Seen.World input action ct)
@@ -179,10 +180,13 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
                 |> List.filter (fun (before, after) -> before <> after)
                 |> List.length
 
-            let attackCalls = (asked |> List.collect snd) @ markers "attackchanged" attackChanged
+            let attackCalls = castCalls @ (asked |> List.collect snd) @ markers "attackchanged" attackChanged
             // The target question (#135), then stored DCs (Obstacles.settle), so the roll decisions below see the
             // difficulty that stands; then very easy checks need no roll (settleTrivial).
-            let! targeted, targetCalls = askTargets engine view.Seen.World input answeredAttacks ct
+            // The smites first (#405), once each attack has its target and weapon.
+            let! targeted, targetCalls =
+                askTargets engine view.Seen.World input (CastChoice.smites world input answeredAttacks) ct
+
             let settledDcs, dcKept, dcChanged = Obstacles.settle world targeted
             let actions = settledDcs |> List.map (Mechanics.settleTrivial world)
             span.Tag("rpggen.actions.interpreted", Json.serialize actions)
@@ -290,9 +294,9 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
 
 /// The combat Interpreter (#99, docs/combat-rounds.md §5): the player's words as one order per party member for this
 /// round, with the combat-only schema (`Orders.RoundOrders`, role ids from `Schema.Ids.forFight`). Then, as outside a
-/// fight: `orderChecks` (`dropUnasked`, `dropForTheFallen` #116, the spell checks #119, the feature check #177, the jump
-/// check #129, the named-target check #132, the party only, `settleTrivial`), then the object check. No roll or rest
-/// check: a round has no rests, and every act in a fight is worth its roll. Nobody able to act: no call and no orders.
+/// fight: `orderChecks` (`dropUnasked`, `dropForTheFallen` #116, the spell check #125, the jump check #129, the
+/// named-target check #132, the party only, `settleTrivial`), then the object check. No roll or rest check: a round has
+/// no rests, and every act in a fight is worth its roll. Nobody able to act: no call and no orders.
 let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View) (input: string) ct =
     task {
         use span = Telemetry.span "orders"
@@ -305,23 +309,23 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
             let _, schema, prompt = ordersRequest world fight view input
             let! result, _, call = Llm.runJson<Orders.RoundOrders> engine.Orders "RoundOrders" schema prompt ct
 
-            match
-                result
-                |> Result.map (fun answer ->
-                    // A feature order that names a foe to strike as well is two actions (#27).
-                    let raw = answer.Orders |> List.collect Orders.toActions
-                    let actions, guards = tracedOrderChecks world view input raw
-                    raw, guards, actions)
-            with
+            match result with
             | Error error ->
                 span.Fail error
                 return Error error, Some call, []
-            | Ok(raw, guards, actions) ->
+            | Ok answer ->
+                let members = members |> List.map CharacterId
+                let! stay, leaveCalls = askWhoStays engine world input members answer ct
+                // A feature order that names a foe to strike as well is two actions (#27), and so is an act before the
+                // party leaves (#397).
+                let raw = Leaving.actions world input members stay answer
+                let actions, guards = tracedOrderChecks world view input raw
+
                 let! checkedActions, objectCalls =
                     checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct
 
                 let trace = { Answer = raw; Guards = guards }
 
                 span.Tag("rpggen.actions", Json.serialize checkedActions)
-                return Ok(checkedActions, Some trace), Some call, objectCalls
+                return Ok(checkedActions, Some trace), Some call, leaveCalls @ objectCalls
     }

@@ -6,7 +6,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\Shared\Blank.fs" Link="Blank.fs" />
     <Compile Include="Fixture.fs" />
+    <Compile Include="Http.fs" />
     <Compile Include="ScribeTests.fs" />
     <Compile Include="FakeEngineTests.fs" />
     <Compile Include="PicturesTests.fs" />
@@ -39,6 +41,7 @@
     <Compile Include="BriefsTests.fs" />
     <Compile Include="QuestionsTests.fs" />
     <Compile Include="AsideStoreTests.fs" />
+    <Compile Include="CounterTests.fs" />
     <Compile Include="ChronicleTests.fs" />
     <Compile Include="NotebookStoreTests.fs" />
     <Compile Include="LastPageTests.fs" />
@@ -47,6 +50,7 @@
     <Compile Include="SequelTests.fs" />
     <Compile Include="DictationTests.fs" />
     <Compile Include="MusicTests.fs" />
+    <Compile Include="NewMusicTests.fs" />
     <Compile Include="CrossSiteTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>

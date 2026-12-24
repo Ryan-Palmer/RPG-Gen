@@ -5,6 +5,7 @@
 module RPGGen.Server.StoryView
 
 open System
+open System.Text.Json.Serialization
 open RPGGen.Core
 open RPGGen.Engine
 
@@ -83,6 +84,7 @@ type ExitView =
       To: string
       ToName: string }
 
+/// A place as the sheets below tell it; the page has the map (`MapView`) instead.
 type PlaceView =
     { Id: string
       Name: string
@@ -91,8 +93,51 @@ type PlaceView =
       Visited: bool
       Exits: ExitView list }
 
+/// A spot on one of the map's sheets, numbered from 1.
+type SpotView = { Sheet: int; X: float; Y: float }
+
+/// A place on the book's map (#340; Chart.Place).
+type MapPlace =
+    {
+        Id: string
+        Name: string
+        State: string // "visited", "sight" or "heard"
+        Kind: string option // "building", "under" and so on; None draws the plain mark
+        Here: bool
+        At: SpotView option
+        Description: string // "" until visited
+        Ways: ExitView list // none until visited
+        Pages: int list
+        /// Whether the party may set out for it now (Travel.maySetOut).
+        SetOut: bool
+        /// What to tell before setting out, the first time it leads to another region (#365).
+        Leaf: Chart.Leaf option
+    }
+
+type RoadView =
+    { From: string
+      To: string
+      Bend: float }
+
+/// A region's name on one of its sheets (#365).
+type RegionView = { Sheet: int; Name: string }
+
+/// A road from a place to another region (#365).
+type LeavingView = { From: string; Region: string }
+
+/// The book's map (Chart.ofPages): only what is uncovered, and no word or number of the rest.
+type MapView =
+    { Places: MapPlace list
+      Roads: RoadView list
+      Party: SpotView option
+      Regions: RegionView list
+      Leaving: LeavingView list }
+
 /// A question asked at the table and the DM's answer (#120), as the Journal shows it.
 type AsideView = { Question: string; Answer: string }
+
+/// A deal made at a trader's counter (#328), in the ledger's words.
+type DealView = { Trader: string; Line: string }
 
 /// A chronicle entry (#29) as the Journal shows it: what happened on pages From to Through.
 type ChronicleView =
@@ -107,6 +152,8 @@ type JournalEntry =
         Summary: string
         /// The questions asked at the table while this was the latest page (#120), oldest first.
         Asides: AsideView list
+        /// The deals made at traders' counters on it (#328), oldest first.
+        Deals: DealView list
         /// The chronicle entry written after this page (#29), if one was.
         Chronicle: ChronicleView option
     }
@@ -188,10 +235,13 @@ type StoryView =
     {
         Header: HeaderView
         Pages: Page list
-        Sheet: string // the Phase 1 text page's sheet: the players' view below, as text
+        /// The sheet the suggester and the asker read (Suggest.prompt, Questions.prompt). It still describes the places in
+        /// sight, which the page must not, so it is never sent.
+        [<JsonIgnore>]
+        TableSheet: string
         Party: MemberView list
         Quests: QuestView list
-        Places: PlaceView list
+        Map: MapView
         Journal: JournalEntry list
         /// The story's chapters, decided by code from the log (#39; Chapters.ofPages).
         Chapters: Chapters.ChapterView list
@@ -200,6 +250,9 @@ type StoryView =
         /// Every player character is dead (#126): the tale ends here. The page closes the book under the last page and
         /// offers tear-out and fork in place of the quill; the server refuses new turns.
         Ended: bool
+        /// The last page's picture has still to be drawn (#363; `Pictures.plateToCome`, set by the server). Any other plate
+        /// without a picture stays without.
+        PlateToCome: bool
         Dice: PageDice list
         /// Each page's music mood, in page order (#47; MusicMoods.ofPages).
         Moods: string list
@@ -229,7 +282,7 @@ let private abilityKeys =
 
 let private alive (item: Item) = not (item.Tags.Contains "destroyed")
 
-let private category (item: Item) =
+let category (item: Item) =
     match item with
     | Sheet.ShieldItem _ -> "shield"
     | _ ->
@@ -362,6 +415,49 @@ let placeView (world: World) (visited: Set<LocationId>) (location: Location) : P
             { Label = exit.Label
               To = Id.location exit.To
               ToName = nameOf exit.To }) }
+
+let private mapView (pages: Page list) (world: World) : MapView =
+    let chart = Chart.ofPages pages world
+
+    let spotView (number, spot: Layout.Spot) =
+        { Sheet = number
+          X = spot.X
+          Y = spot.Y }
+
+    { Places =
+        [ for place in chart.Places do
+              { Id = Id.location place.Id
+                Name = place.Name
+                State =
+                  match place.State with
+                  | Chart.Visited -> "visited"
+                  | Chart.InSight -> "sight"
+                  | Chart.HeardOf -> "heard"
+                Kind = place.Kind |> Option.map (fun kind -> (string kind).ToLowerInvariant())
+                Here = place.Here
+                At = place.Spot |> Option.map spotView
+                Description = place.Description
+                Ways =
+                  [ for way in place.Ways do
+                        { Label = way.Label
+                          To = Id.location way.To
+                          ToName = world.Locations[way.To].Name } ]
+                Pages = place.Pages
+                SetOut = place.MaySetOut
+                Leaf = place.Leaf } ]
+      Roads =
+        [ for (one, other), bend in chart.Roads do
+              { From = Id.location one
+                To = Id.location other
+                Bend = bend } ]
+      Party = chart.Party |> Option.map spotView
+      Regions =
+        [ for KeyValue(sheet, name) in chart.Regions do
+              { Sheet = sheet; Name = name } ]
+      Leaving =
+        [ for from, region in chart.Leaving do
+              { From = Id.location from
+                Region = region } ] }
 
 let private checkName =
     function
@@ -583,6 +679,8 @@ let headerDrawn (onDisk: string -> bool) (header: StoryHeader) : HeaderView =
 /// screen reads them.
 let forPlayers (page: Page) : Page =
     { page with
+        // The page shows its deals from the journal (`JournalEntry.Deals`).
+        Counter = None
         Events = []
         Requested = []
         Rejected = []
@@ -594,6 +692,7 @@ let forPlayers (page: Page) : Page =
         Arced = None
         Interpreted = None
         Cast = None
+        Setting = None
         Timings = Map.empty
         // An aside's question and answer are the table's; its ops and rejections (a refused fact's key) are the DM's.
         Asides =
@@ -629,7 +728,7 @@ let private unnamedArcMade (pages: Page list) (world: World) =
 let bracket (written: string option) =
     written |> Option.map (fun pronouns -> $" ({pronouns})") |> Option.defaultValue ""
 
-/// The Phase 1 text page's sheet, written from the players' view only (never from the model's state slice, which
+/// The sheet the suggester and the asker read, written from the players' view only (never from the model's state slice, which
 /// holds hidden exits, people's attitudes and hit points, facts and lore).
 let playersSheet
     (title: string)
@@ -734,14 +833,16 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
         |> Seq.sortBy (fun place -> not place.Here, place.Name)
         |> Seq.toList
 
+    let map = mapView story.Pages world
+
     { Header =
         { headerView story.Header with
             MayFollow = Sequel.mayFollow world }
       Pages = story.Pages |> List.map forPlayers
-      Sheet = playersSheet story.Header.Title (clock world.Clock) world.Weather party places quests
+      TableSheet = playersSheet story.Header.Title (clock world.Clock) world.Weather party places quests
       Party = party
       Quests = quests
-      Places = places
+      Map = map
       Journal =
         story.Pages
         |> List.map (fun page ->
@@ -754,6 +855,15 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
                 |> List.map (fun aside ->
                     { Question = aside.Question
                       Answer = aside.Answer })
+              Deals =
+                page.Counter
+                |> Option.defaultValue []
+                |> CounterEntry.standing
+                |> List.choose (fun entry ->
+                    entry.Line
+                    |> Option.map (fun line ->
+                        { Trader = world.Characters[entry.Trader].Name
+                          Line = line }))
               Chronicle =
                 page.Chronicle
                 |> Option.map (fun chronicle ->
@@ -763,6 +873,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
       Chapters = chapters
       Recap = Recap.ofPages story.Pages chapters
       Ended = World.partyDead world || StoryArc.closed world
+      PlateToCome = false
       Dice =
         // Each page's dice from the world before it (a round page's order of battle is that page's fight).
         story.Pages
@@ -916,7 +1027,8 @@ let creation: CreationView =
       Difficulties =
         [ { Key = StoryDifficulty.Gentle
             Name = "Gentle"
-            About = "Fewer and weaker foes: the SRD's Low encounter budget." }
+            About =
+              "Fewer and weaker foes: the SRD's Low encounter budget. Once a fight, a blow that would fell a hero leaves them at 1 hit point." }
           { Key = StoryDifficulty.Normal
             Name = "Normal"
             About = "A fair fight: the SRD's Moderate encounter budget." }

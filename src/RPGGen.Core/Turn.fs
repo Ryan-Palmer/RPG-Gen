@@ -44,6 +44,8 @@ type ActionKind =
     | [<ModelHidden>] Flee of toward: LocationId
     /// Give up the fight (ticket 6 plays it).
     | [<ModelHidden>] Yield of words: string
+    /// A creature's breath (#407), by its name: a foe's whole turn. It names no target: whoever stands in it is caught.
+    | [<ModelHidden>] Breathe of breath: string
 
 /// Names for kinds of action that the rules treat alike.
 [<AutoOpen>]
@@ -83,6 +85,13 @@ module ActionKinds =
         | Cast(spell, targets) when Spells.tryFind (Id.spell spell) |> Option.exists Spells.harms -> Some targets
         | _ -> None
 
+    /// Whom the act strikes at with a weapon: an attack, or a spell that lands with a weapon's hit (#405, #423).
+    let blowAt (kind: ActionKind) =
+        match kind with
+        | Attack(target, _)
+        | Cast(SpellId(Spells.Carried _), target :: _) -> Some target
+        | _ -> None
+
 /// Party actions come from the Interpreter; in Phase 5 foes' actions (chosen by the model, rolled by code) use the
 /// same type, so a combat round is just a longer action list, stored in initiative order. The fight's order of battle
 /// (World.Combat) says whose side each actor is on.
@@ -94,7 +103,7 @@ type PlannedAction =
 /// One typed message can drive several party members; usually it is one action.
 type Interpretation = { Actions: PlannedAction list }
 
-/// What a won Athletics contest does to its loser (#181): the SRD's grapple, a shove that knocks it Prone, a shove
+/// What a won contest of strength does to its loser (#181): the SRD's grapple, a shove that knocks it Prone, a shove
 /// that pushes it away, or none of these (a race, an escape, a friendly match).
 type ContestEffect =
     | Grapple
@@ -102,16 +111,29 @@ type ContestEffect =
     | PushAway
     | NoHold
 
+/// What a hero's won act in a fight gives the party (#398, docs/design/clever-acts.md section 2).
+type ActEdge =
+    /// The party's attacks on the foe have Advantage.
+    | Opening
+    /// The foe's attacks have Disadvantage.
+    | Hinder
+    /// The foe may run or yield: a hurt one makes a morale save at the round's end. Its next attack has Disadvantage.
+    | GiveUp
+    /// The act is about something other than the fight.
+    | NoEdge
+
 /// The answer to a ruling's focused question (#181, docs/design/rulings-questions.md). The Engine asks before the
 /// dice, from the action's Intent; code's rulings read it. No answer (not asked, or odds not clear): the ruling's
 /// word check decides, as before.
 type RulingAnswer =
-    /// What a won Athletics contest does to its loser (`Rulings.contestWonWith`).
+    /// What a won contest of strength does to its loser (`Rulings.contestWonWith`).
     | ContestAnswer of ContestEffect
     /// Whether a no-roll act drinks the actor's healing potion (`Rulings.drinkWith`).
     | DrinkAnswer of bool
     /// Which dying ally a won Medicine check stabilises; None for no single one (`Harm.stabiliseWith`).
     | TendAnswer of CharacterId option
+    /// What a hero's act gives in a fight if its roll is won (`Edges.won`), and the foe it was asked about.
+    | EdgeAnswer of foe: CharacterId * edge: ActEdge
 
 /// The rulings' answers for a page's actions, by actor and Intent.
 type RulingAnswers = Map<CharacterId * string, RulingAnswer>
@@ -153,8 +175,11 @@ module Orders =
           Intent: string
           Kind: OrderKind }
 
-    /// The combat Interpreter's output: one order per party member the player gives one to (code refuses a second).
-    type RoundOrders = { Orders: Order list }
+    /// The combat Interpreter's output: one order per party member the player gives one to (code refuses a second), and
+    /// the exit the party leaves by at the round's end, if it does (#397: leaving is beside each member's own act).
+    type RoundOrders =
+        { Orders: Order list
+          Leave: ExitId option }
 
     /// The stored action for a party order: role ids back to world ids; a talk is an act with no roll.
     let toAction (order: Order) : PlannedAction =
@@ -267,6 +292,34 @@ type Aside =
       Rejected: Rejection list
       Events: Event list }
 
+/// What came of one offer at a trader's counter (#328, docs/design/trade-screen.md), attached to the latest page and
+/// stored beside the page log (Store: counter.jsonl), so a torn-out page takes it along and a fork keeps it. No time
+/// passes.
+type CounterEntry =
+    {
+        Trader: CharacterId
+        /// The deal in the ledger's words; None when nothing changed hands.
+        Line: string option
+        Roll: RollResult option
+        /// True: the deal before it is taken back, and `Events` are what stays of it (a roll made stays made).
+        TakesBack: bool
+        Events: Event list
+    }
+
+module CounterEntry =
+    /// The entries that count, oldest first: without the deals taken back.
+    let standing (entries: CounterEntry list) =
+        entries
+        |> List.fold
+            (fun kept entry ->
+                match entry.TakesBack, kept with
+                | true, _ :: earlier when entry.Events.IsEmpty -> earlier
+                // What stays of it is an entry like any other, so the list can be read again.
+                | true, _ :: earlier -> { entry with TakesBack = false } :: earlier
+                | _ -> entry :: kept)
+            []
+        |> List.rev
+
 /// The rolling chronicle (#29): every few pages the chronicler re-tells the story so far from what the players have
 /// read, after the page it is written on. The slice then carries the whole story in short and one line per page since
 /// (Slice.storySoFar); the Journal shows each entry's account of its pages. Stored beside the page log (Store:
@@ -294,6 +347,10 @@ type InterpreterTrace =
     { Answer: PlannedAction list
       Guards: GuardVerdict list }
 
+/// Where a page's picture is set, from two closed questions (#373, #374; docs/design/picture-match.md): are the people in
+/// the shot under the open sky, and does the place's look (Location.Visual) agree with that?
+type PictureSetting = { UnderSky: bool; LookFits: bool }
+
 type Page =
     {
         Number: int // 0 is the opening page (story setup)
@@ -320,8 +377,8 @@ type Page =
         Image: string option // path relative to the story folder
         Audio: string option
         Timings: Map<string, float> // stage -> seconds
-        /// Questions asked at the table while this was the latest page (#120), oldest first; their events fold after the
-        /// page's. Never written in pages.jsonl (Store merges asides.jsonl on load). Missing = None.
+        /// Questions asked at the table while this was the latest page (#120), oldest first; their events fold last of the
+        /// page's (Evolve.pageEvents). Never written in pages.jsonl (Store merges asides.jsonl on load). Missing = None.
         Asides: Aside list option
         /// A model-written title for the chapter this page begins (#113), set by the Server when the page is written, if
         /// it begins one and the model answered; None otherwise (and in older logs): the chapter keeps its code-made name.
@@ -331,11 +388,11 @@ type Page =
         /// chronicle.jsonl on load). Missing = None.
         Chronicle: Chronicle option
         /// The DM's notebook as the plot step left it after this page (#30), if the step ran; it is folded after the
-        /// page's events and asides (Evolve.pageEvents). Never written in pages.jsonl (Store merges notebook.jsonl on
+        /// page's events and `Arced` (Evolve.pageEvents). Never written in pages.jsonl (Store merges notebook.jsonl on
         /// load), and never shown to the players. Missing = None.
         Plotted: DmNotebook option
         /// The story arc's events of the plot step after this page (#211, docs/design/story-arc.md §9): binds, beats,
-        /// acts, judged places, revisions. Folded after the page's events and asides, before `Plotted`
+        /// acts, judged places, revisions. Folded after the page's events, before `Plotted`
         /// (Evolve.pageEvents). Never written in pages.jsonl (Store merges notebook.jsonl on load), never shown to the
         /// players. Missing = None.
         Arced: Event list option
@@ -344,9 +401,14 @@ type Page =
         /// order. None: not asked (older logs, the question off, or no answer); then the picture's cast comes from the
         /// names in the shot (Illustrate.cast). Missing = None.
         Cast: CharacterId list option
+        /// Whether the picture is set under the open sky (#373, #374; SideQuestions.askSetting). Missing or unanswered = None.
+        Setting: PictureSetting option
         /// The Interpreter's raw answer and its code checks' verdicts (#259); None on a command, the opening, a page
         /// with no Interpreter call, and in older logs. Missing = None.
         Interpreted: InterpreterTrace option
+        /// What happened at traders' counters while this was the latest page (#328), oldest first; its events fold last
+        /// (Evolve.pageEvents). Never written in pages.jsonl (Store merges counter.jsonl on load). Missing = None.
+        Counter: CounterEntry list option
     }
 
 /// Where a forked story came from: the parent story and the page the fork was taken at (its pages 0..Page are the parent's).
@@ -371,7 +433,7 @@ type StoryHeader =
         /// keeps its parent's. None (missing in a story begun before presets, or a tale): the world bible's ArtStyle.
         Style: string option
         /// The difficulty chosen in the wizard (#154); a fork keeps its parent's. None (missing in a story begun before
-        /// it, a tale, or a request without one): Hard, the rule before #154 (`Encounter.tierFor`).
+        /// it, a tale, or a request without one): the rules before #154, Hard's budget (`Encounter.tierFor`) and nothing else of Hard's.
         Difficulty: StoryDifficulty option
         /// Set only on a sequel (#223, Sequel.fs) and its forks; missing reads as None.
         Follows: FollowsLink option

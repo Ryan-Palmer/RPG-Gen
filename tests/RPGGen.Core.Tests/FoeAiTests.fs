@@ -71,7 +71,8 @@ let private fighting (order: Combatant list) (current: World) =
                 Order = order
                 Timers = []
                 StartedOnPage = 3
-                Fled = None } ]
+                Fled = None
+                Edges = None } ]
 
 let private combatOf (current: World) =
     current.Combat |> Option.defaultWith (fun () -> failtest "a fight is in progress")
@@ -94,7 +95,7 @@ let private targetOf (order: PlannedAction) =
     | _ -> None
 
 let private choices seed (current: World) lastRound =
-    FoeAi.foeOrders (seeded seed current) current (combatOf current) lastRound []
+    FoeAi.foeOrders None (seeded seed current) current (combatOf current) lastRound []
     |> List.map (fun order -> order.Actor, targetOf order)
 
 /// How often each target is picked for this foe over seeds 1..400.
@@ -116,7 +117,7 @@ let private struck actor target : PlannedAction =
 let private dataTests =
     testList
         "temperaments as stat-block data (#100)"
-        [ test "every SRD stat block has the temperament its creature fights with" {
+        [ test "every stat block on offer has the temperament its creature fights with" {
               let expected =
                   [ "commoner", Cowardly
                     "bandit", Cowardly
@@ -135,7 +136,7 @@ let private dataTests =
                     "wolf", Pack ]
 
               Expect.equal
-                  (statBlocks |> List.map (fun block -> block.Key, block.Temperament))
+                  (offeredBlocks |> List.map (fun block -> block.Key, block.Temperament))
                   expected
                   "one per block, in the data's order"
           }
@@ -312,7 +313,7 @@ let private targetTests =
 
               let given = struck wolfId bramId
 
-              let chosen = FoeAi.foeOrders (seeded 1UL current) current (combatOf current) [] [ given ]
+              let chosen = FoeAi.foeOrders None (seeded 1UL current) current (combatOf current) [] [ given ]
               Expect.equal (chosen |> List.map _.Actor) [ greyId ] "only the grey wolf chooses"
           } ]
 
@@ -356,7 +357,7 @@ let private moraleTests =
               let before = bandits Near
               let after = before |> hurt banditId 5 // 11 HP: half or fewer
 
-              let rolls, events = FoeAi.moraleWith None (dice [ banditId, [ 2 ] ]) before after
+              let rolls, events = FoeAi.moraleWith None (dice [ banditId, [ 2 ] ]) [] before after
 
               match rolls with
               | [ Checked(who, SavingThrow Wisdom, 10, _, false) ] -> Expect.equal who banditId "the bandit's save"
@@ -373,10 +374,10 @@ let private moraleTests =
               let before = bandits Close
               let after = before |> hurt banditId 5
 
-              let _, yielded = FoeAi.moraleWith None (dice [ banditId, [ 2; 1 ] ]) before after
+              let _, yielded = FoeAi.moraleWith None (dice [ banditId, [ 2; 1 ] ]) [] before after
               Expect.equal yielded [ AttitudeChanged(banditId, Indifferent) ] "a 1 or 2 of 3: yields"
 
-              let _, ran = FoeAi.moraleWith None (dice [ banditId, [ 2; 3 ] ]) before after
+              let _, ran = FoeAi.moraleWith None (dice [ banditId, [ 2; 3 ] ]) [] before after
               Expect.equal ran [ CombatantLeft(banditId, LeftHow.Fled); CharacterMoved(banditId, cave) ] "a 3: runs"
           }
 
@@ -385,7 +386,7 @@ let private moraleTests =
               let before = arena |> fighting [ party miraId 20; foe banditId 10 Close ] |> hurt banditId 7
               let after = before |> hurt banditId 4 |> downed miraId
 
-              let rolls, events = FoeAi.moraleWith None (fun _ -> noDraw) before after
+              let rolls, events = FoeAi.moraleWith None (fun _ -> noDraw) [] before after
               Expect.isEmpty rolls "no save"
               Expect.isEmpty events "the bandit neither yields nor flees"
 
@@ -394,7 +395,7 @@ let private moraleTests =
                   Expect.equal who miraId "Mira is stabilised"
               | other -> failtestf "PartyFell with Mira stabilised, got %A" other
 
-              let rolls, _ = FoeAi.moraleWith None (dice [ banditId, [ 2; 1 ] ]) before (before |> hurt banditId 4)
+              let rolls, _ = FoeAi.moraleWith None (dice [ banditId, [ 2; 1 ] ]) [] before (before |> hurt banditId 4)
               Expect.equal rolls.Length 1 "with Mira standing, the same blow still asks for a save"
           }
 
@@ -402,11 +403,11 @@ let private moraleTests =
               let before = bandits Near
               let after = before |> hurt banditId 5
 
-              let rolls, events = FoeAi.moraleWith None (dice [ banditId, [ 20 ] ]) before after
+              let rolls, events = FoeAi.moraleWith None (dice [ banditId, [ 20 ] ]) [] before after
               Expect.equal rolls.Length 1 "one save"
               Expect.isEmpty events "it holds"
 
-              let rolls, events = FoeAi.moraleWith None (dice [ banditId, [ 1 ] ]) after (after |> hurt banditId 4)
+              let rolls, events = FoeAi.moraleWith None (dice [ banditId, [ 1 ] ]) [] after (after |> hurt banditId 4)
               Expect.isEmpty rolls "no trigger this round: no save"
               Expect.isEmpty events "nothing"
           }
@@ -432,7 +433,7 @@ let private moraleTests =
                   let before = bandits Near
 
                   let rolls, _ =
-                      FoeAi.moraleWith difficulty (dice [ banditId, [ 20 ] ]) before (before |> hurt banditId hp)
+                      FoeAi.moraleWith difficulty (dice [ banditId, [ 20 ] ]) [] before (before |> hurt banditId hp)
 
                   rolls.Length
 
@@ -456,7 +457,7 @@ let private moraleTests =
 
               // `morale` is no difficulty: the same as Normal.
               let before = bandits Near
-              let rolls, _ = FoeAi.moraleWith None (dice [ banditId, [ 20 ] ]) before (before |> hurt banditId 5)
+              let rolls, _ = FoeAi.moraleWith None (dice [ banditId, [ 20 ] ]) [] before (before |> hurt banditId 5)
               Expect.equal rolls.Length 1 "morale: half HP"
           }
 
@@ -464,7 +465,8 @@ let private moraleTests =
               let before = bandits Near |> hurt banditId 5
               let after = before |> hurt banditId 2
 
-              let rolls, events = FoeAi.moraleWith (Some StoryDifficulty.Hard) (dice [ banditId, [ 2 ] ]) before after
+              let rolls, events =
+                  FoeAi.moraleWith (Some StoryDifficulty.Hard) (dice [ banditId, [ 2 ] ]) [] before after
 
               match rolls with
               | [ Checked(who, SavingThrow Wisdom, 10, _, false) ] ->
@@ -473,7 +475,7 @@ let private moraleTests =
 
               Expect.equal events [ CombatantLeft(banditId, LeftHow.Fled); CharacterMoved(banditId, cave) ] "flees"
 
-              let normal, _ = FoeAi.moraleWith (Some StoryDifficulty.Normal) (fun _ -> noDraw) before after
+              let normal, _ = FoeAi.moraleWith (Some StoryDifficulty.Normal) (fun _ -> noDraw) [] before after
               Expect.isEmpty normal "normal: already bloodied before the round, no save"
           }
 
@@ -489,7 +491,7 @@ let private moraleTests =
 
               let after = Evolve.fold before (Harm.damage before.Characters[captainId] 200 Slashing "a blade")
 
-              let rolls, events = FoeAi.moraleWith None (dice [ banditId, [ 20 ]; guardId, [ 1 ] ]) before after
+              let rolls, events = FoeAi.moraleWith None (dice [ banditId, [ 20 ]; guardId, [ 1 ] ]) [] before after
 
               Expect.equal
                   (rolls
@@ -514,7 +516,7 @@ let private moraleTests =
               let before = shut |> fighting [ party miraId 20; foe wolfId 10 Close ]
               let after = before |> hurt wolfId 3
 
-              let rolls, events = FoeAi.moraleWith None (dice [ wolfId, [ 1 ] ]) before after
+              let rolls, events = FoeAi.moraleWith None (dice [ wolfId, [ 1 ] ]) [] before after
               Expect.equal rolls.Length 1 "it checks"
               Expect.isEmpty events "and stays"
           }
@@ -595,12 +597,14 @@ let private pageOf (number: int) (play: RoundPlay) : Page =
       Rejected = []
       Repaired = false
       Asides = None
+      Counter = None
       ChapterTitle = None
       Chronicle = None
       Plotted = None
       Arced = None
       Interpreted = None
       Cast = None
+      Setting = None
       FirstOps = None
       FirstRejected = None
       Events = play.Outcome.Events
@@ -763,7 +767,7 @@ let private determinismTests =
               // Every other stream fails if drawn from.
               let streamOf id = if id = banditId then Rng.fixedRolls [ 1 ] else noDraw
 
-              let chosen = FoeAi.foeOrders streamOf current (combatOf current) [] []
+              let chosen = FoeAi.foeOrders None streamOf current (combatOf current) [] []
               Expect.equal (chosen |> List.map _.Actor) [ banditId ] "the bandit chose, alone on its stream"
           }
 
@@ -773,7 +777,7 @@ let private determinismTests =
 
               let streamOf id = if id = wolfId then Rng.fixedRolls [ 1 ] else noDraw
 
-              let chosen = FoeAi.foeOrders streamOf current (combatOf current) [] []
+              let chosen = FoeAi.foeOrders None streamOf current (combatOf current) [] []
               Expect.equal (chosen |> List.map targetOf |> List.distinct |> List.length) 1 "one target"
           } ]
 

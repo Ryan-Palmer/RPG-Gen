@@ -70,6 +70,29 @@ let tests =
               Expect.equal outcome.World.Clock hurtAgain.Clock "no time passes"
           }
 
+          test "a night nobody could rest through is not the last long rest (#341)" {
+              let down =
+                  { world.Characters[mira] with
+                      Hp =
+                          { world.Characters[mira].Hp with
+                              Current = 0 }
+                      Life = Down }
+
+              let alone =
+                  { world with
+                      Party = [ mira ]
+                      Characters = world.Characters.Add(mira, down) }
+
+              let night = (rest LongRest alone).World
+              Expect.equal night.Characters[mira].Hp.Current 0 "the dying gain nothing"
+              Expect.isGreaterThan night.Clock alone.Clock "the night passes"
+
+              let stable = Evolve.fold night [ DeathSaveRolled(mira, DeathSaves.stable) ]
+              let outcome = rest LongRest stable
+              Expect.isEmpty (refusals outcome) "once stable, the rest is allowed"
+              Expect.equal outcome.World.Characters[mira].Hp.Current down.Hp.Max "and heals"
+          }
+
           test "the time left counts down; at 16 hours it is allowed" {
               let reason hours = refusals (rest LongRest (later hours rested)) |> List.tryHead
 

@@ -71,7 +71,7 @@ let private pastWords =
     Cues.wholeWords
         [ @"(?:shov|push|barg|elbow|shoulder)\w*\s+(?:(?:his|her|their|my|its|our|your)\s+way\s+)?(?:past|through|by)" ]
 
-/// What a won Athletics contest does to its loser, read from the act's words: Grappled for a grapple; Prone for a
+/// What a won contest of strength does to its loser, read from the act's words: Grappled for a grapple; Prone for a
 /// shove, unless the words push the loser away and do not put them down (then nothing: the Resolver tells where they
 /// go); None for any other contest. None too for an escape, a friendly contest, or a shove past the loser (#166).
 let contestCondition (loser: Character) (intent: string) =
@@ -83,6 +83,8 @@ let contestCondition (loser: Character) (intent: string) =
         if awayWords.IsMatch intent && not (downWords.IsMatch intent) then None else Some Prone
     else
         None
+
+let private pushWords = Cues.wholeWords [ @"push\w*"; @"shov\w*" ]
 
 /// How long code's Grappled lasts: a minute (10 rounds in a fight), a cut of the SRD's "until the grappler lets go or
 /// the target escapes" (docs/rules-cuts.md). Untimed, it would stay to the end of the story (#131).
@@ -96,25 +98,33 @@ let effectCondition =
     | PushAway
     | NoHold -> None
 
+/// What a won contest of strength does to its loser: the contest question's answer, or without one what the words say;
+/// None when neither says. The edge question is asked only after the contest question found no hold or shove.
+let contestEffect (answer: RulingAnswer option) (loser: Character) (intent: string) =
+    match answer with
+    | Some(ContestAnswer effect) -> Some effect
+    | Some(EdgeAnswer _) -> Some NoHold
+    | _ ->
+        match contestCondition loser intent with
+        | Some Grappled -> Some Grapple
+        | Some _ -> Some ShoveDown
+        | None when escapes intent || friendlyWords.IsMatch intent || pastWords.IsMatch intent -> Some NoHold
+        | None when pushWords.IsMatch intent && awayWords.IsMatch intent -> Some PushAway
+        | None -> None
+
 /// Code's events for a contest the actor won (#133): the loser of a won shove falls Prone, the loser of a won grapple
-/// is Grappled for `grappleMinutes`. Only an Athletics contest counts (a shove or grapple is Athletics against
-/// Athletics or Acrobatics); nothing if the loser is not up or already has the condition, or if both are in the party
-/// (a hand up a cliff is not a grapple: `20261210-154227-long-chron`, compass-long seed 2, page 2). A won escape
-/// grapples nobody (#166); freeing the actor is left to the Resolver. With the contest question's answer (#181), the
+/// is Grappled for `grappleMinutes`. Only a contest of strength counts (`OfStrength`); nothing if the loser is not up or
+/// already has the condition, or if both are in the party (a hand up a cliff is not a grapple:
+/// `20261210-154227-long-chron`, compass-long seed 2, page 2). A won escape grapples nobody (#166); freeing the actor is left to the Resolver. With the contest question's answer (#181), the
 /// answer's effect when there is one, else the words'.
 let contestWonWith (answer: RulingAnswer option) (world: World) (intent: string) (check: CheckKind) (roll: RollResult) =
     match check, roll with
-    | SkillCheck Athletics, Contested(actorId, _, loserId, _, true) when
+    | OfStrength, Contested(actorId, _, loserId, _, true) when
         not (List.contains actorId world.Party && List.contains loserId world.Party)
         ->
         match world.Characters.TryFind loserId with
         | Some loser when loser.Life = Alive ->
-            let condition =
-                match answer with
-                | Some(ContestAnswer effect) -> effectCondition effect
-                | _ -> contestCondition loser intent
-
-            match condition with
+            match contestEffect answer loser intent |> Option.bind effectCondition with
             | Some condition when not (loser.Conditions.ContainsKey condition) ->
                 let minutes = if condition = Grappled then Some grappleMinutes else None
                 Decide.conditionAdded world loser condition minutes
@@ -122,12 +132,12 @@ let contestWonWith (answer: RulingAnswer option) (world: World) (intent: string)
         | _ -> []
     | _ -> []
 
-/// Whether the contest question is asked for this action (#181): an Athletics contest (a shove or grapple is Athletics)
+/// Whether the contest question is asked for this action (#181): a contest of strength (`OfStrength`)
 /// against someone here who is up, not between two party members (`contestWonWith`'s own guards, before the dice). The
 /// actor and the loser to be if the actor wins.
 let contestAsked (world: World) (action: PlannedAction) =
     match action.Kind with
-    | Contest(SkillCheck Athletics, opponentId, _) when
+    | Contest(OfStrength, opponentId, _) when
         not (List.contains action.Actor world.Party && List.contains opponentId world.Party)
         ->
         match world.Characters.TryFind action.Actor, world.Characters.TryFind opponentId with
@@ -256,7 +266,7 @@ let drinkWith (answer: RulingAnswer option) (rng: Rng) (world: World) (actor: Ch
             | Some dice when actor.Hp.Current < actor.Hp.Max -> Harm.heal actor (snd (Rng.roll rng dice))
             | _ -> []
 
-        healing @ [ ItemDestroyed(item.Id, drunkReason) ]
+        healing @ Lookup.spilled world item @ [ ItemDestroyed(item.Id, drunkReason) ]
 
 // ---------- the focused questions' verdicts (#181) ----------
 
@@ -277,6 +287,17 @@ let contestWords = [ "GRAPPLE", Grapple; "PRONE", ShoveDown; "PUSH", PushAway; "
 let contestVerdict (odds: Map<string, float> option list) =
     verdict answerThreshold (List.map fst contestWords) odds
     |> Option.bind (fun word -> contestWords |> List.tryFind (fst >> (=) word) |> Option.map snd)
+
+/// The edge question's answer words (#398) and what each gives.
+let edgeWords = [ "OPEN", Opening; "WEAK", Hinder; "STOP", GiveUp; "OTHER", NoEdge ]
+
+let edgeVerdict (odds: Map<string, float> option list) =
+    verdict answerThreshold (List.map fst edgeWords) odds
+    |> Option.bind (fun word -> edgeWords |> List.tryFind (fst >> (=) word) |> Option.map snd)
+
+/// Whether a hero goes with the party out of a fight (#397): only when GO is clear in every order. In doubt they stay, so
+/// that nobody is taken out of a fight unasked.
+let leaveVerdict (odds: Map<string, float> option list) = verdict answerThreshold [ "GO"; "STAY" ] odds = Some "GO"
 
 /// YES needs `drinkThreshold` in every order (a drink uses the potion up); NO needs `answerThreshold`.
 let drinkVerdict (odds: Map<string, float> option list) =
@@ -318,7 +339,7 @@ let tendAsked (world: World) (action: PlannedAction) =
 /// A sum of money in the player's words ("for a copper", "two silver", "10 gp"): then the table set the price.
 let private namedSum =
     System.Text.RegularExpressions.Regex(
-        @"\b(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|fifty|hundred)\s+(?:copper|silver|gold|cp|sp|gp|coins?|pieces?|crowns?|pennies|penny)\b|\bfor\s+(?:free|nothing)\b",
+        @"\b(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|fifty|hundred)\s+(?:copper|silver|electrum|gold|platinum|cp|sp|ep|gp|pp|coins?|pieces?|crowns?|pennies|penny)\b|\bfor\s+(?:free|nothing)\b",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
@@ -327,7 +348,7 @@ let private sum =
     System.Text.RegularExpressions.Regex(
         @"\b(?:(?<count>"
         + Text.number
-        + @")\s*(?<coin>copper|silver|gold|cp|sp|gp)\b|an?\s+(?<coin>copper|silver|gold)\s+(?:piece|coin))",
+        + @")\s*(?<coin>copper|silver|electrum|gold|platinum|cp|sp|ep|gp|pp)\b|an?\s+(?<coin>copper|silver|electrum|gold|platinum)\s+(?:piece|coin))",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
@@ -337,7 +358,9 @@ let private sums (text: string) =
     |> Seq.choose (fun found ->
         let coin =
             match System.Char.ToLowerInvariant found.Groups["coin"].Value[0] with
+            | 'p' -> 1000
             | 'g' -> 100
+            | 'e' -> 50
             | 's' -> 10
             | _ -> 1
 
@@ -393,18 +416,15 @@ let private acquired (world: World) (ops: Op list) =
                 let each = key |> Option.bind Srd.priceOfKey |> Option.orElse (Srd.priceOf spec.Name)
                 // Ten Iron Spikes are one bundle at 1 GP (#168).
                 let bundle = max (key |> Option.map Srd.bundleOf |> Option.defaultValue 1) (Srd.bundleOf spec.Name)
+                // "10 Torches", quantity 1: how many there are is in doubt, so the lot has no price (#360).
+                let counted = spec.Quantity <= 1 && System.Char.IsDigit((spec.Name.Trim() + " ")[0])
 
-                buyer, spec.Quantity, each |> Option.map (Srd.lotPrice bundle spec.Quantity))
+                buyer,
+                spec.Quantity,
+                each |> Option.filter (fun _ -> not counted) |> Option.map (Srd.lotPrice bundle spec.Quantity))
         | TransferItem(id, toward) ->
             match memberOf toward, world.Items.TryFind id with
-            | Some buyer, Some item when heldByNpc item ->
-                let each =
-                    match item.Kind with
-                    | Weapon key
-                    | Armor key -> Srd.priceOfKey key
-                    | _ -> Srd.priceOf item.Name
-
-                Some(buyer, item.Quantity, each |> Option.map (Srd.lotPrice (Srd.bundleOf item.Name) item.Quantity))
+            | Some buyer, Some item when heldByNpc item -> Some(buyer, item.Quantity, Promises.price item)
             | _ -> None
         | _ -> None)
 
@@ -524,8 +544,8 @@ let fixPrices
 /// Foes overcome without a fight between `before` and `after` (#133): NPCs who were Hostile, up and with the party
 /// before, and after are Down or Dead, or no longer Hostile after a party member's success on the page (a check or
 /// contest won, a hit), so a failed plea that the Resolver still rewards pays nothing. None while a fight is on
-/// before or after: a fight pays its own XP (Combat.close, `Xp.awardFightXp`). Known limit: a foe calmed, angered
-/// again and calmed again pays twice; there is no once-per-foe mark.
+/// before or after: a fight pays its own XP (Combat.close, `Xp.awardFightXp`). A foe
+/// calmed, angered again and calmed again is overcome twice and paid for once (`World.PaidFoes`, #360).
 let overcome (before: World) (after: World) (rolls: RollResult list) =
     if before.Combat.IsSome || after.Combat.IsSome then
         []
@@ -565,7 +585,7 @@ let private dropped reason op = { Op = op; Errors = [ reason ] }
 
 /// The Resolver's ops for results code already applied on this page (#133), from the mechanics' events and the world
 /// after them: an AddCondition the mechanics already added (a won shove's Prone, a grapple, the Prone of going down), a
-/// Heal for someone who drank a potion, a DestroyItem of a potion drunk. Returns the ops to apply and the dropped ones,
+/// Heal for someone who drank a potion or a Heal naming the spell that healed them (#333), a DestroyItem of a potion drunk. Returns the ops to apply and the dropped ones,
 /// each with the reason.
 let dropApplied (world: World) (mechanics: Event list) (ops: Op list) =
     let added =
@@ -590,10 +610,23 @@ let dropApplied (world: World) (mechanics: Event list) (ops: Op list) =
             | _ -> None)
         |> Set.ofSeq
 
+    // Everyone healed after a spell slot was spent (#333): the spell that spent it rolled its own dice.
+    let spellHealed =
+        mechanics
+        |> List.skipWhile (function
+            | ResourceSet(_, pool, _) -> not (Spellcasting.isSlotPool pool)
+            | _ -> true)
+        |> List.choose (function
+            | Healed(who, _, _) -> Some who
+            | _ -> None)
+        |> Set.ofList
+
     let reason op =
         match op with
         | AddCondition(who, condition, _) when added.Contains(who, condition) -> Some "the dice already did this"
         | Heal(who, _, _) when drinkers.Contains who -> Some "the potion already healed them"
+        | Heal(who, why, _) when spellHealed.Contains who && Spellcasting.namesHealing why ->
+            Some "the spell already healed them"
         | DestroyItem(item, _) when drunk.Contains item -> Some "the potion is already used up"
         | _ -> None
 
@@ -639,10 +672,15 @@ type Paid =
         World: World
         Events: Event list
         Rejected: Rejection list
+        /// The refused ops the answer is right without (`Decide.Applied.Idle`, #325, #413, #411), each with its position in the
+        /// page's ops (in the smaller answer when `Lowered`, whose ops leave them out). Never an AwardXp.
+        Idle: (int * Rejection) list
+        /// The handings over that took the place of a CreateItem (`Decide.Applied.Taken`, #424), each with its position in the page's ops.
+        Taken: (int * Op) list
         XpDropped: Rejection list
         OvercomeXp: Event list
-        /// Each accepted op with the world it was decided against, in the order applied (#251, `Decide.Applied`).
-        Accepted: (Op * World) list
+        /// The ops as applied, when a finished quest's reward was brought down (#312, `Decide.Applied`).
+        Lowered: PageLimit.Lowered option
     }
 
 /// Apply the page's ops and pay the XP for foes overcome without a fight (#133). The AwardXp ops wait until the other
@@ -651,8 +689,11 @@ type Paid =
 /// otherwise they are applied after the rest, so a CompleteQuest the rules refuse leaves the award to pay.
 /// `before`: the world before the page's mechanics; `world`: the world to apply the ops to.
 let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls: RollResult list) (ops: Op list) =
-    let awards, others = ops |> List.partition _.IsAwardXp
-    let applied = Decide.applyInOrder context world others
+    let awards, others = ops |> List.indexed |> List.partition (fun (_, op) -> op.IsAwardXp)
+    let awards = awards |> List.map snd
+    let applied = Decide.applyInOrder context world (others |> List.map snd)
+    let idle = applied.Idle |> List.map (fun (index, refused) -> fst others[index], refused)
+    let taken = applied.Taken |> List.map (fun (index, op) -> fst others[index], op)
     let after, events, rejected = applied.World, applied.Events, applied.Rejected
 
     let questCompleted =
@@ -662,26 +703,32 @@ let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls:
             | _ -> false)
 
     match overcomeXp before after rolls with
-    | [] when questCompleted ->
+    | [] when questCompleted || not (overcome before after rolls).IsEmpty ->
         { World = after
           Events = events
           Rejected = rejected
+          Idle = idle
+          Taken = taken
           XpDropped = awards |> List.map (dropped "code pays this page's XP by rule")
           OvercomeXp = []
-          Accepted = applied.Accepted }
+          Lowered = applied.Lowered }
     | [] ->
         let paid = Decide.applyInOrder context after awards
 
         { World = paid.World
           Events = events @ paid.Events
           Rejected = rejected @ paid.Rejected
+          Idle = idle
+          Taken = taken
           XpDropped = []
           OvercomeXp = []
-          Accepted = applied.Accepted @ paid.Accepted }
+          Lowered = applied.Lowered }
     | xp ->
         { World = Evolve.fold after xp
           Events = events
           Rejected = rejected
+          Idle = idle
+          Taken = taken
           XpDropped = awards |> List.map (dropped "code pays this page's XP by rule")
           OvercomeXp = xp
-          Accepted = applied.Accepted }
+          Lowered = applied.Lowered }

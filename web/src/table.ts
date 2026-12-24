@@ -4,7 +4,7 @@
 // question only a roll could settle comes with a button that writes the check into the quill; the reader sends it,
 // and it turns a page as usual.
 import type { TableAnswer } from "./api.js";
-import { el } from "./dom.js";
+import { button, el, focusUnlessMoved } from "./dom.js";
 
 /** How many answers the card keeps, newest first. */
 export const kept = 3;
@@ -16,15 +16,13 @@ const skillPhrase = (skill: string | undefined) => (skill ? `${/^[aeiou]/i.test(
 export type Choice = { label: string; choose: () => void };
 
 export class TableTalk {
-  private readonly list: HTMLOListElement;
+  private readonly list = el("ol", { class: "table-talk-list" });
 
   constructor(
     private readonly card: HTMLElement,
     private readonly input: HTMLTextAreaElement,
   ) {
-    this.list = el("ol", { class: "table-talk-list" });
-    const close = el("button", { class: "table-talk-close", type: "button", "aria-label": "Put the answers away", text: "×" });
-    close.addEventListener("click", () => this.clear());
+    const close = button({ class: "table-talk-close", "aria-label": "Put the answers away", text: "×" }, () => this.clear());
     card.replaceChildren(el("h2", { class: "table-talk-title", text: "The DM says" }), close, this.list);
     card.hidden = true;
   }
@@ -32,55 +30,56 @@ export class TableTalk {
   /** The DM is thinking about `question`: a pending line at the top. */
   pending(question: string): void {
     this.list.querySelector(".pending")?.remove();
+    this.card.hidden = false; // before its words, so that they are told
     this.list.prepend(el("li", { class: "table-talk-item pending" }, el("p", { class: "table-talk-question", text: question }), el("p", { class: "table-talk-answer", text: "…" })));
+  }
+
+  /** Put an item on the card, above the others, and drop the oldest past `kept`. */
+  private add(item: HTMLLIElement): void {
+    this.list.prepend(item);
+    while (this.list.children.length > kept) this.list.lastElementChild?.remove();
     this.card.hidden = false;
   }
 
   /** Show an answer (replacing the pending line). */
   show(answer: TableAnswer): void {
     this.list.querySelector(".pending")?.remove();
-    const offer = answer.Check
-      ? el("button", { class: "table-talk-check plain-button", type: "button", "data-check": answer.Check, text: `Make ${skillPhrase(answer.Skill)} check` })
-      : null;
-    offer?.addEventListener("click", () => {
+    const check = answer.Check;
+    const writeCheck = () => {
       // No input event: the command is whole, so the completion popup stays shut and Enter sends it.
-      this.input.value = answer.Check ?? "";
+      this.input.value = check ?? "";
       this.input.focus();
       this.input.setSelectionRange(this.input.value.length, this.input.value.length);
-    });
-    const item = el(
-      "li",
-      { class: "table-talk-item", "data-source": answer.Source },
-      el("p", { class: "table-talk-question", text: answer.Question }),
-      el("p", { class: "table-talk-answer", text: answer.Answer }),
-      offer,
+    };
+    this.add(
+      el(
+        "li",
+        { class: "table-talk-item", "data-source": answer.Source },
+        el("p", { class: "table-talk-question", text: answer.Question }),
+        el("p", { class: "table-talk-answer", text: answer.Answer }),
+        check && button({ class: "table-talk-check plain-button", "data-check": check, text: `Make ${skillPhrase(answer.Skill)} check` }, writeCheck),
+      ),
     );
-    this.list.prepend(item);
-    while (this.list.children.length > kept) this.list.lastElementChild?.remove();
-    this.card.hidden = false;
   }
 
   /** The DM asks about the words just sent, with a button for each answer (#224). The newest question takes the last
    *  one's place. */
   asks(typed: string, question: string, choices: Choice[]): void {
     this.answered();
-    const buttons = choices.map(({ label, choose }) => {
-      const button = el("button", { class: "table-talk-check plain-button", type: "button", text: label });
-      button.addEventListener("click", choose);
-      return button;
-    });
-    this.list.prepend(
+    const buttons = choices.map(({ label, choose }) =>
+      button({ class: "table-talk-check plain-button", "aria-describedby": "dm-asks-question", text: label }, choose),
+    );
+    this.add(
       el(
         "li",
         { class: "table-talk-item dm-asks" },
         el("p", { class: "table-talk-question", text: typed }),
-        el("p", { class: "table-talk-answer", text: question }),
+        el("p", { id: "dm-asks-question", class: "table-talk-answer", text: question }),
         el("div", { class: "table-talk-choices" }, ...buttons),
       ),
     );
-    while (this.list.children.length > kept) this.list.lastElementChild?.remove();
-    this.card.hidden = false;
-    buttons[0]?.focus(); // answered from the keyboard, or by carrying on with Tab
+    // Answered from the keyboard, or by carrying on with Tab; but never taken from a form the reader types in (#341).
+    if (buttons[0]) focusUnlessMoved(buttons[0]);
   }
 
   /** The page was written (or torn out): the DM's question about it goes. */

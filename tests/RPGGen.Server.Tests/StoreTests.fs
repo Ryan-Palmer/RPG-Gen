@@ -6,6 +6,7 @@ open System.IO
 open Expecto
 open RPGGen.Core
 open RPGGen.Engine
+open RPGGen.Tests
 
 /// A story header; `created` orders the stories in `list`.
 let private header (id: string) (created: DateTimeOffset) : StoryHeader =
@@ -21,33 +22,12 @@ let private header (id: string) (created: DateTimeOffset) : StoryHeader =
 
 /// The least a page needs: a number and some narration to tell pages apart.
 let private page (number: int) : Page =
-    { Number = number
-      Input = (if number = 0 then "" else $"input {number}")
-      Actions = []
-      Rolls = []
-      Round = None
-      Defaulted = None
-      Requested = []
-      Rejected = []
-      Repaired = false
-      Asides = None
-      ChapterTitle = None
-      Chronicle = None
-      Plotted = None
-      Arced = None
-      Interpreted = None
-      Cast = None
-      FirstOps = None
-      FirstRejected = None
-      Events = []
-      Beat = $"beat {number}"
-      Summary = $"summary {number}"
-      Narration = $"narration of page {number}"
-      Shot = None
-      ImagePrompt = None
-      Image = None
-      Audio = None
-      Timings = Map.ofList [ "narrate", float number ] }
+    { Blank.page number with
+        Input = (if number = 0 then "" else $"input {number}")
+        Beat = $"beat {number}"
+        Summary = $"summary {number}"
+        Narration = $"narration of page {number}"
+        Timings = Map.ofList [ "narrate", float number ] }
 
 /// A drawn picture of page `number`.
 let private drawn (number: int) (image: string) (prompt: string) : Store.Picture =
@@ -58,13 +38,8 @@ let private drawn (number: int) (image: string) (prompt: string) : Store.Picture
 
 /// Run `test` against a fresh stories folder in the temp directory, removed afterwards.
 let private withStories (test: Store.StoriesRoot -> unit) =
-    let root = Path.Combine(Path.GetTempPath(), "rpggen-server-store-" + Guid.NewGuid().ToString("N"))
-
-    try
-        test (Store.StoriesRoot root)
-    finally
-        if Directory.Exists root then
-            Directory.Delete(root, true)
+    use folder = new Fixture.Stories()
+    test folder.Root
 
 let private day (number: int) = DateTimeOffset(2026, 12, number, 0, 0, 0, TimeSpan.Zero)
 
@@ -719,7 +694,8 @@ let tests =
                               Zone = Some Far } ]
                         Timers = []
                         StartedOnPage = 1
-                        Fled = None }
+                        Fled = None
+                        Edges = None }
 
                   let round number events =
                       { page number with

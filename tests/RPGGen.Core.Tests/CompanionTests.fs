@@ -36,7 +36,8 @@ let private wolfFight: Combat =
             Zone = None } ]
       Timers = []
       StartedOnPage = 1
-      Fled = None }
+      Fled = None
+      Edges = None }
 
 let private levelled = Evolve.fold world (Xp.gain (mira' world) 2700 @ Xp.gain (bram' world) 2700)
 
@@ -496,7 +497,7 @@ let tests =
                     let lines = tam'.Attacks |> List.map _.Name
                     Expect.equal lines.Head "Greatsword" "the equipped one first"
                     Expect.equal (List.distinct lines) lines "each kind once"
-                    Expect.isNonEmpty (Sheet.strike tam' Close "Greatsword").Lines "and it can be played"
+                    Expect.equal (Sheet.turnAttacks betrayed tam') [ tam'.Attacks.Head ] "and it can be played"
                     apply betrayed [ StartFight([ tam ], true, "betrayal") ] |> ignore
                 }
 

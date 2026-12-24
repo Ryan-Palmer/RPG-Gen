@@ -30,6 +30,7 @@ let private scores str dex con int wis cha =
 let private greataxe: Setup.GearSpec =
     { Name = "Greataxe"
       Kind = Weapon "greataxe"
+      Count = 1
       Equip = true }
 
 let private id = CharacterId
@@ -406,7 +407,7 @@ let pages =
                       3
                       level2
                       [ act cora "Cora sears the wolf" (feature "divine-spark" (Some wolfId)) ])
-                  [ wolfId ]
+                  [ wolfId, Near ]
                   "a harmful feature starts the fight"
 
               Expect.isEmpty
@@ -491,7 +492,8 @@ let private fighting (order: Combatant list) (current: World) =
                 Order = order
                 Timers = []
                 StartedOnPage = 3
-                Fled = None } ]
+                Fled = None
+                Edges = None } ]
 
 /// Fixed dice per combatant; drawing for anyone else fails the test.
 let private dice (rolls: (CharacterId * int list) list) =
@@ -568,6 +570,31 @@ let rounds =
 
               Expect.equal (refusals outcome.Rolls) [ cora, "one action per round" ] "the attack"
               Expect.equal (who wolfId outcome.World).Hp.Current ((who wolfId level2).Hp.Current - 8) "the spark landed"
+          }
+
+          test "Divine Spark on a foe ends the cleric's hiding; one that mends a friend does not (#398)" {
+              let hidden =
+                  Evolve.evolve
+                      (fighting [ member' cora 18; member' bramId 12; foe wolfId 10 Close ] level2)
+                      (EdgeWon
+                          { On = cora
+                            Kind = EdgeKind.Hidden
+                            By = cora
+                            EndsAfterRound = 9 })
+
+              let endings target =
+                  (Round.round
+                      (fun _ -> Rng.fixedRolls [ 5; 2; 2; 2 ])
+                      Set.empty
+                      hidden
+                      [ act cora "Cora's divine spark" (feature "divine-spark" (Some target))
+                        act bramId "waits" (NoRoll "waits")
+                        act wolfId "waits" (Dodge "waits") ])
+                      .Events
+                  |> List.filter _.IsEdgeEnded
+
+              Expect.equal (endings wolfId) [ EdgeEnded(cora, EdgeKind.Hidden) ] "seen"
+              Expect.isEmpty (endings bramId) "still hidden"
           }
 
           test "a member whose only order is a Bonus Action feature still gets code's default action" {
@@ -788,6 +815,33 @@ let sneakAttack =
                         act miraId "Mira stabs the wolf again" (Attack(wolfId, Some sword)) ]
 
               // 1 + 3 + Sneak Attack 2, then 1 + 3 alone.
+              Expect.equal
+                  (attacks outcome.Rolls |> List.map (fun (_, _, _, damage) -> damage))
+                  [ 6; 4 ]
+                  "the first only"
+          }
+
+          test "nor when the first wound's reason goes on after the Sneak Attack (#346: a skeleton and a sling)" {
+              let boned =
+                  { party with
+                      Items = party.Items.Change(sword, Option.map (fun item -> { item with Kind = Weapon "sling" }))
+                      Characters =
+                          party.Characters.Change(
+                              wolfId,
+                              Option.map (fun wolf ->
+                                  { wolf with
+                                      StatBlock = Some "skeleton"
+                                      Hp = { wolf.Hp with Current = 40; Max = 40 } })
+                          ) }
+
+              // 1 + 3 + Sneak Attack 2, then 1 + 3 alone (the skeleton takes both twice).
+              let outcome =
+                  run
+                      [ 15; 1; 2; 15; 1; 6 ]
+                      boned
+                      [ act miraId "Mira stones the wolf" (Attack(wolfId, Some sword))
+                        act miraId "Mira stones the wolf again" (Attack(wolfId, Some sword)) ]
+
               Expect.equal
                   (attacks outcome.Rolls |> List.map (fun (_, _, _, damage) -> damage))
                   [ 6; 4 ]

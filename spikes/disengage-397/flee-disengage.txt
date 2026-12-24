@@ -1,0 +1,20 @@
+Leaving a fight, one hero against one foe or two, at Normal, in %
+
+| Level | Foes | Fights on: won | Leaves at a third: won / got away / lost | Leaves at once: got away / lost |
+|---|---|---|---|---|
+| 1 | bandit | 89 | 84 / 6 / 11 | 100 / 0 |
+| 1 | skeleton | 55 | 44 / 14 / 42 | 93 / 7 |
+| 1 | wolf | 82 | 76 / 7 / 17 | 96 / 4 |
+| 1 | goblin-warrior | 77 | 71 / 8 / 22 | 97 / 3 |
+| 1 | 2 bandit | 52 | 41 / 14 / 45 | 86 / 14 |
+| 1 | 2 wolf | 31 | 23 / 12 / 66 | 66 / 34 |
+| 1 | brown-bear | 41 | 32 / 15 / 53 | 82 / 18 |
+| 1 | ogre | 2 | 2 / 7 / 92 | 45 / 55 |
+| 3 | bandit | 100 | 99 / 0 / 0 | 100 / 0 |
+| 3 | skeleton | 96 | 92 / 4 / 4 | 100 / 0 |
+| 3 | wolf | 100 | 99 / 1 / 1 | 100 / 0 |
+| 3 | goblin-warrior | 99 | 97 / 2 / 1 | 100 / 0 |
+| 3 | 2 bandit | 96 | 90 / 6 / 4 | 100 / 0 |
+| 3 | 2 wolf | 87 | 76 / 12 / 12 | 100 / 0 |
+| 3 | brown-bear | 90 | 84 / 7 / 10 | 100 / 0 |
+| 3 | ogre | 18 | 12 / 19 / 69 | 96 / 4 |

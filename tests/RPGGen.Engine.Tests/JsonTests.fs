@@ -155,7 +155,8 @@ let tests =
                           Condition = Prone
                           EndsAfterRound = 2 } ]
                     StartedOnPage = 3
-                    Fled = None }
+                    Fled = None
+                    Edges = None }
 
               pinned
                   (FightBegan fight)
@@ -206,12 +207,14 @@ let tests =
                     Rejected = []
                     Repaired = false
                     Asides = None
+                    Counter = None
                     ChapterTitle = None
                     Chronicle = None
                     Plotted = None
                     Arced = None
                     Interpreted = None
                     Cast = None
+                    Setting = None
                     FirstOps = None
                     FirstRejected = None
                     Events = [ RoundBegan 3 ]

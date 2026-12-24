@@ -85,7 +85,8 @@ let private fight (current: World) =
                           Zone = None } ]
                   Timers = []
                   StartedOnPage = 1
-                  Fled = None } }
+                  Fled = None
+                  Edges = None } }
 
 [<Tests>]
 let tests =
@@ -341,7 +342,6 @@ let tests =
                   fired
                   [ "dropUnasked", 0
                     "refuseUnknown", 0
-                    "refuseMismatch", 0
                     "refuseBeyond", 0
                     Interpret.absentGuard, 1
                     "partyOnly", 1 ]

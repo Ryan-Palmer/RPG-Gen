@@ -99,7 +99,7 @@ Code checks for the end after the round's mechanics and again after the Resolver
 | **Foe flees** | Its morale breaks (#100, §6), or the Resolver asks `MoveCharacter` for a combatant | The foe leaves the fight (`CombatantLeft Fled`); the fight goes on if other foes remain |
 | **Foe yields** | Its morale breaks (#100, §6), or the Resolver asks `SetAttitude` away from Hostile | Allowed only with a cause this round (below); it turns non-Hostile and stays in the order (XP, #101) |
 | **Parley (truce)** | A party member talks (a Persuasion, Deception or Intimidation check, or a talk order); the Tactician may answer with `Yield` for each foe | Ends as Won/Truce when the last Hostile foe yields |
-| **Party flees** | Every party member who can act has a `Flee` order through the same exit | At the end of the round, after every foe's turn: `PartyMoved` (the fallen are carried, as today). End: Fled |
+| **Party flees** | The orders' `Leave` names an exit, or a member has a `Flee` order (#397); the others go too, whatever they do first | At the end of the round, after every foe's turn: `PartyMoved` (the fallen are carried, as today). End: Fled |
 | **Party yields** | Every party member who can act has a `Yield` order | End: Surrendered. The Resolver writes what the foes do with captives (Restrained, items taken) on that page |
 | **Party falls** | Every party member is Down or Dead | **Ryan's call** (D3 in §11) |
 
@@ -111,9 +111,13 @@ accepted only if one of these is true this round:
 Otherwise it is rejected with a reason ("the wolf has no cause to stop fighting"), and the repair pass sees
 the reason. This stops the model from ending fights it finds dull.
 
-**Flee is a party act.** The party never splits. A `Flee` order while another member who can act fights on
-is refused ("the party leaves together"). The foes still take their turns in the round the party flees;
-that is the cost of fleeing, with an opportunity attack from each Close foe that can act (D4, #109). Pursuit is the DM's call and is not in code yet. Foes who stay
+**Flee is a party act.** The party never splits. When a member stays to fight (`Leave` is null), one who runs alone is
+turned down ("the party leaves together"). The foes still take their turns in the round the party leaves.
+**Leaving is movement, so each member still has an action (#397).** One with no other act takes the Disengage: no foe
+gets a parting hit on them (Ryan: "Yes, no parting hits"). Words, a potion, a Bonus Action feature and an act the rules
+forbid are no other act. A member who strikes, casts, shoves, dodges or tries something and then leaves can be struck:
+each foe that was Close when the round began, still is, and can act makes one opportunity attack on the weakest of them
+(D4, #109). One who cannot act is carried, and nobody strikes at them. Pursuit is the DM's call and is not in code yet. Foes who stay
 keep their attitude, so going back starts a new fight.
 
 There is no round cap in code. A fight longer than 10 rounds is counted (`StuckFights`, §10).
@@ -210,7 +214,7 @@ type OrderKind =
     // #24 adds Cast, #27 adds Feature
 
 type Order = { Actor: MemberId; Intent: string; Kind: OrderKind }
-type RoundOrders = { Orders: Order list }
+type RoundOrders = { Orders: Order list; Leave: ExitId option }  // Leave: the party goes out by this exit (#397)
 ```
 
 Every case has a field, and there is no movement field. Code infers movement (§8.4).
@@ -315,14 +319,9 @@ this fight, so the model cannot invent one. Combatants are capped at 8 per fight
 with a reason), which keeps every list well under the 16-item cap.
 
 **Code rolls and checks:**
-- **Attack line choice.** A new stored kind, `Strike of target * attack: string` (model-hidden on
-  `ActionKind`), names the stat-block line. `Sheet.attackLine character name` finds it. If the foe has no
-  line by that name, or a melee line is chosen at Far, code takes the foe's first line that works at its
-  zone. Each such change counts as a fallback.
-- **Multiattack.** `StatBlock` gains `Multiattack: string list` (the lines in order, from the SRD text,
-  pinned by tests). For example, the Brown Bear uses Bite then Claw, and the Bandit Captain two attacks. A
-  Strike with any line of a multiattack rolls the whole multiattack against the same target, or the next
-  standing one.
+- **Attack line, Multiattack and the creature's own abilities.** As built since #346, code takes them from the stat
+  block (`Sheet.turnAttacks`, `Srd.StatBlock.Traits`), and no order names a line:
+  `docs/design/creature-abilities.md`.
 - **Missing and broken orders.** A foe with no order, or with a second order, gets code's default: Strike
   a standing party member with its first valid line, spread across the party (#118: the member fewest foes
   go for this round; ties to whoever attacked it last round, then its last target, then the lowest HP). If a target has
@@ -567,8 +566,6 @@ for round pages and other pages, so a round's length and rejections do not move 
   exists.
 - `ImpossibleAccepted` on the orders set's adversarial items (#28's score).
 - `PcDowns`, `PcDeaths`, `PartyFell`: how deadly the book is. Information for Ryan.
-- `RoundOrderNarration`: the order of first mentions in the narration against the initiative order (rank
-  correlation). Information only.
 
 ## 11. Decisions for Ryan (decision tickets, with proposed rules-cuts rows)
 
@@ -577,7 +574,7 @@ for round pages and other pages, so a round's length and rejections do not move 
 | D1 | What does a member the player did not mention do? | Repeat last round's attack if its target still stands; else Dodge. Shown as "(no order given)" | "A member without an order keeps attacking the same foe, or dodges" |
 | D2 | Do foes attack a downed member? | Not while another member stands | "Foes ignore the fallen while anyone still fights" |
 | D3 | The whole party is down | The fight ends (`PartyFell`). The next page is the aftermath: the Resolver chooses capture or being left for dead. The downed are stable. If all are dead, the story's last page | "A beaten party is captured or left for dead, not finished off" |
-| D4 | Fleeing | **Decided (Ryan, 9 Dec, #109): by the rules.** Each foe Close to the party that can act makes one opportunity attack as the party leaves its reach (on the weakest standing member); the foes get their turns in the round the party leaves. Pursuit is the DM's call: not in code yet (after a Fled ending the Resolver may move foes) | Played in #99 (5a) |
+| D4 | Fleeing | **Decided (Ryan, 9 Dec, #109): by the rules.** Each foe that was Close when the round began (#397), and can act, makes one opportunity attack as the party leaves its reach, on the weakest standing member who did something else than leave (#397); the foes get their turns in the round the party leaves. Pursuit is the DM's call: not in code yet (after a Fled ending the Resolver may move foes) | Played in #99 (5a) |
 | D5 | Death saves outside a fight | Decided (Ryan, #110): by the rules, one per page until stable, healed or dead | Replaces the Phase 1 row |
 | D6 | Round page length | Measure first (band 90-160 words, reported apart); decide after the first combat runs | - |
 

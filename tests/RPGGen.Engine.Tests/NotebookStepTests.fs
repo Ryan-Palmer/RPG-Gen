@@ -114,6 +114,50 @@ let tests =
               Expect.isNone result.Problem "no problem"
           }
 
+          test "after an aftermath (#389) nothing is asked or moved, and the pending notes wait for the next page" {
+              let notes = [ Meanwhile "bells-ring-inland"; SceneOver "who-took-the-boat?" ]
+
+              let pages =
+                  match
+                      story
+                          (Some { notebook with Pending = notes })
+                          [ "We fight on.", "All fall."; "We run.", "They wake." ]
+                  with
+                  | [ opening; fall; wake ] ->
+                      let fall = { fall with Events = allFall world }
+
+                      let before = Evolve.ofPages [ opening; fall ]
+                      let made = Expect.wantSome (Aftermath.after (fun _ -> true) 7UL 2 before) "an aftermath is owed"
+                      [ opening; fall; { wake with Events = made.Events } ]
+                  | _ -> failtest "three pages"
+
+              Expect.isTrue (Aftermath.outsidePlot pages) "the page that wakes them"
+              Expect.isFalse (Aftermath.outsidePlot (List.truncate 2 pages)) "not the fall"
+
+              let model = fake (fun _ _ -> yes) (Ok plan)
+              let result = step model pages
+              Expect.isEmpty (agents model) "no question, no plan"
+              Expect.isNone result.Notebook "nothing moved"
+              Expect.isEmpty result.Arc "nor in the arc"
+
+              // The next page's Resolver is told what was pending.
+              let note = NotebookPrompts.notebookNote (Evolve.ofPages pages) pages false
+              Expect.stringContains note "bells-ring-inland" "the clock's step"
+              Expect.stringContains note "THE LAST SCENE IS OVER (who-took-the-boat?)" "the scene's end"
+
+              let next =
+                  pages
+                  @ [ { blank 3 with
+                          Input = "We get up."
+                          Beat = "They get up." } ]
+
+              Expect.isFalse (Aftermath.outsidePlot next) "an ordinary page again"
+              let model = fake (fun _ _ -> no) (Ok plan)
+              let moved = Expect.wantSome (step model next).Notebook "the notebook moves again"
+              Expect.isNonEmpty (agents model) "with its questions"
+              Expect.isEmpty moved.Pending "and the notes, now told, are gone"
+          }
+
           test "after a turn page: the scene, the clue on offer and each running clock are asked about" {
               let model = fake (fun _ _ -> no) (Ok plan)
               let result = step model (story (Some notebook) [ "We search the beach.", "They find nothing." ])

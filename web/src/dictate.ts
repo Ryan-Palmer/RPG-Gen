@@ -4,7 +4,7 @@
 // and forgotten. Loaded by its own script tag so main.ts stays untouched.
 //
 // The state is on #dictate for tests and styles: data-state (idle, asking, recording or hearing).
-import { byId, focusUnlessMoved } from "./dom.js";
+import { byId, el, focusUnlessMoved } from "./dom.js";
 import { listeningEvent } from "./voice.js";
 
 const talkKey = "F2";
@@ -27,11 +27,12 @@ interface Recording {
 const form = byId<HTMLFormElement>("turn");
 const input = byId<HTMLTextAreaElement>("input");
 
-const button = document.createElement("button");
-button.id = "dictate";
-button.type = "button";
-button.className = "plain-button dictate";
-button.title = `Hold to speak, or click to start and again to stop (or hold ${talkKey}); your words are written here for you to send`;
+const button = el("button", {
+  id: "dictate",
+  type: "button",
+  class: "plain-button dictate",
+  title: `Hold to speak, or click to start and again to stop (or hold ${talkKey}); your words are written here for you to send`,
+});
 byId("go").after(button);
 
 // The page's one status line (#64): dictation speaks there too, and clears only what it said itself.
@@ -258,7 +259,7 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") return cancel();
   if (event.key !== talkKey || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   // Not behind an open panel (the wizard's fields, the library).
-  if (!byId("panel").hidden) return;
+  if (!byId("panel").hidden || input.closest("[inert]")) return;
   event.preventDefault();
   if (!event.repeat) void press();
 });

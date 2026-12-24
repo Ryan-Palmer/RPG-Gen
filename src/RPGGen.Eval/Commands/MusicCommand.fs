@@ -11,27 +11,12 @@ open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine
 
-/// The normal-play target (PLAN): a clip that takes the card over it is dropped, and the run ends.
-let private targetMiB = 30500
-
-/// Memory a v1 clip may need on top of what is in use (measured: 8,000).
-let neededMiB = 9500
-
-/// A clip to make: its file name and its workflow.
-type Job = { File: string; Graph: Comfy.Graph }
-
-let job (clip: Music.Clip) =
-    { File = Music.fileName clip
-      Graph = Music.graph clip }
-
-/// The library's clips, without the takes Ryan turned down.
+/// The library's clips, each from its mood's own words.
 let clips (moods: MusicMoods.MusicMood list) (takes: int) (seconds: int) : Music.Clip list =
     [ for take in 1..takes do
           for mood in moods do
-              if not (List.contains (mood, take) Music.rejected) then
-                  { Music.Mood = mood
-                    Music.Take = take
-                    Music.Seconds = seconds } ]
+              { Music.clip mood take with
+                  Seconds = seconds } ]
 
 /// "calm,battle" as moods.
 let moodsOf (text: string option) : Result<MusicMoods.MusicMood list, string> =
@@ -49,14 +34,18 @@ let moodsOf (text: string option) : Result<MusicMoods.MusicMood list, string> =
                     let known = MusicMoods.all |> List.map MusicMoods.key |> String.concat ", "
                     Error $"no mood '{word}' (moods: {known})")
 
-/// Make the clips the folder does not hold yet, one at a time, then free ComfyUI's memory. With none to make it
+/// Make the clips the folder does not hold yet and nobody turned down, one at a time, then free ComfyUI's memory. With none to make it
 /// touches nothing, so models the app has loaded stay. It does not start when the
 /// card has too little room, and stops at a clip that fails or goes over the target.
-let drawJobs (needed: int) (folder: string) (jobs: Job list) =
+let draw (folder: string) (clips: Music.Clip list) =
     task {
         let ct = CancellationToken.None
 
-        let missing = jobs |> List.filter (fun job -> not (File.Exists(Path.Combine(folder, job.File))))
+        let missing =
+            clips
+            |> List.filter (fun clip ->
+                let file = Music.fileName clip
+                not (File.Exists(Path.Combine(folder, file)) || Music.turnedDown folder file))
 
         match! (if missing.IsEmpty then Task.FromResult(Ok 0) else Gpu.used ct) with
         | Ok _ when missing.IsEmpty ->
@@ -65,8 +54,13 @@ let drawJobs (needed: int) (folder: string) (jobs: Job list) =
         | Error error ->
             eprintfn "ERROR: %s" error
             return 1
-        | Ok before when before + needed > targetMiB ->
-            eprintfn "ERROR: %d MiB in use: a clip may need %d more, over the target of %d" before needed targetMiB
+        | Ok before when before + Music.neededMiB > Gpu.targetMiB ->
+            eprintfn
+                "ERROR: %d MiB in use: a clip may need %d more, over the target of %d"
+                before
+                Music.neededMiB
+                Gpu.targetMiB
+
             return 1
         | Ok before ->
             printfn "%d clips to make in %s; GPU %d MiB in use" missing.Length folder before
@@ -76,52 +70,36 @@ let drawJobs (needed: int) (folder: string) (jobs: Job list) =
             let! outcomes =
                 missing
                 |> TaskSeq.ofList
-                |> TaskSeq.mapAsync (fun job ->
+                |> TaskSeq.mapAsync (fun clip ->
                     task {
+                        let file = Music.fileName clip
+
                         let! outcome =
-                            Music.make client Gpu.used targetMiB (Path.Combine(folder, job.File)) job.Graph ct
+                            Music.make client Gpu.used Gpu.targetMiB (Path.Combine(folder, file)) (Music.graph clip) ct
 
                         match outcome with
-                        | Ok clip -> printfn "%s: %.1f s, peak %d MiB" job.File clip.Seconds clip.PeakMiB
-                        | Error error -> eprintfn "%s failed: %s" job.File error
+                        | Ok made ->
+                            printfn "%s: %.1f s, peak %d MiB" file made.Seconds made.PeakMiB
+                            Music.keepNew folder clip |> Result.defaultWith (eprintfn "%s: %s" file)
+                        | Error error -> eprintfn "%s failed: %s" file error
 
                         return outcome
                     })
                 |> TaskSeq.takeWhileInclusive Result.isOk
                 |> TaskSeq.toListAsync
 
-            let! freed = Comfy.free client ct
+            let! after = Illustrate.freeAndSettle client Gpu.used (Ok before)
 
-            let! after =
-                Gpu.waitUntilAtMost
-                    Gpu.used
-                    (before + Illustrate.freedMargin)
-                    (TimeSpan.FromMilliseconds 200.0)
-                    client.Settings.FreeTimeout
-                    ct
-
-            match freed, after with
-            | Ok(), Ok after -> printfn "GPU %d MiB in use after" after
-            | Error error, _
-            | _, Error error -> eprintfn "ComfyUI did not free its memory: %s" error
+            match after with
+            | Ok after -> printfn "GPU %d MiB in use after" after
+            | Error error -> eprintfn "ComfyUI did not free its memory: %s" error
 
             return if List.forall Result.isOk outcomes && Result.isOk after then 0 else 1
     }
 
-let draw (folder: string) (clips: Music.Clip list) = drawJobs neededMiB folder (List.map job clips)
-
 /// Write the workflow for one mood's first take, as ComfyUI's API JSON.
 let graph (file: string) =
-    File.WriteAllText(
-        file,
-        Comfy.toApi (
-            Music.graph
-                { Mood = MusicMoods.Calm
-                  Take = 1
-                  Seconds = 60 }
-        )
-        + "\n"
-    )
+    File.WriteAllText(file, Comfy.toApi (Music.graph (Music.clip MusicMoods.Calm 1)) + "\n")
 
     printfn "%s" file
     0

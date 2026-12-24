@@ -7,13 +7,13 @@ module RPGGen.Core.Targets
 
 open System.Text.RegularExpressions
 
-/// Creature words (singular only: "the wolves" is a group word). The SRD stat-block names, less the words that also
+/// Creature words (singular only: "the wolves" is a group word). The names of the stat blocks on offer, less the words that also
 /// describe ("Brown Bear", "Giant Rat"), are titles ("Bandit Captain") or are loose words for people: "the guard" was
 /// a Hooded Watchman in a 9 Dec story run (`-114132-merged-dev`), so guard, noble, priest and commoner name nobody.
 /// Plus common monsters with no stat block yet.
 let kinds =
     let fromBlocks =
-        Srd.statBlocks |> List.collect (fun block -> Cues.words block.Name |> Set.toList) |> Set.ofList
+        Srd.offeredBlocks |> List.collect (fun block -> Cues.words block.Name |> Set.toList) |> Set.ofList
 
     let loose =
         set
@@ -332,12 +332,12 @@ let refusal (world: World) (story: string) (input: string) (target: CharacterId)
 
         if named then None else Some $"there is no {missing.Head.Phrase} here to attack"
 
-/// The acts the check reads: an attack, or a shove or grapple (an Athletics contest). Not a talking contest: "bribe
+/// The acts the check reads: an attack, or a shove or grapple (a contest of strength). Not a talking contest: "bribe
 /// the guard" (Deception against a Hooded Watchman) loosely names the one it is aimed at.
 let aimedAt (kind: ActionKind) =
     match kind with
     | Attack(target, _)
-    | Contest(SkillCheck Athletics, target, _) -> Some target
+    | Contest(OfStrength, target, _) -> Some target
     // A feature that strikes a foe (#27: Flurry of Blows).
     | UseFeature(_, Some target) when usableOf kind |> Option.exists (fun entry -> entry.Aim = Features.Foe) ->
         Some target

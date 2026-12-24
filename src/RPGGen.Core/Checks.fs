@@ -116,9 +116,61 @@ let contestWith
 let contest (rng: Rng) (world: World) (actor: Character) (kind: CheckKind) (opponent: Character) (opposing: CheckKind) =
     contestWith rng world actor kind opponent opposing Normal
 
-/// Advantage sources of an attack that come from the two sheets (conditions, armour). `ranged` is whether the attack
-/// is a ranged one (a Prone target gives Advantage to melee, Disadvantage to ranged).
-let attackSources (world: World) (attacker: Character) (target: Character) (ranged: bool) =
+/// A Dodge hampers an attack roll only "if you can see the attacker" (SRD 5.2.1; #360).
+let seesAttacker (dodger: Character) (attacker: Character) = not (has dodger Blinded) && not (has attacker Invisible)
+
+/// Whether the attacker is within 5 feet of the target: always for a melee attack (it moves in first), and in a fight
+/// for a ranged one when the foe of the two is Close (#360).
+let private near (world: World) (attacker: Character) (target: Character) (ranged: bool) =
+    not ranged
+    || world.Combat
+       |> Option.exists (fun combat ->
+           combat.Order
+           |> List.exists (fun combatant ->
+               (combatant.Id = attacker.Id || combatant.Id = target.Id) && combatant.Zone = Some Close))
+
+/// SRD 5.2.1 "Ranged Attacks in Close Combat": a ranged attack, a spell's too, has Disadvantage "within 5 feet of an
+/// enemy who can see you and doesn't have the Incapacitated condition". With zones: a Close enemy (#360).
+let private crowded (world: World) (attacker: Character) =
+    let hampers (combatant: Combatant) =
+        world.Characters.TryFind combatant.Id
+        |> Option.exists (fun enemy ->
+            enemy.Location = attacker.Location
+            && Sheet.canAct enemy
+            && not (has enemy Blinded)
+            && (combatant.Side = PartySide || enemy.Attitude = Hostile))
+
+    match world.Combat with
+    | Some combat when not (has attacker Invisible) ->
+        match combat.Order |> List.tryFind (fun combatant -> combatant.Id = attacker.Id) with
+        | Some shooter when shooter.Side = PartySide ->
+            combat.Order
+            |> List.exists (fun other -> other.Side = FoeSide && other.Zone = Some Close && hampers other)
+        | Some shooter ->
+            shooter.Zone = Some Close
+            && combat.Order |> List.exists (fun other -> other.Side = PartySide && hampers other)
+        | None -> false
+    | _ -> false
+
+/// What the edges won by the heroes' acts (#398) do to an attack: Open helps only the party's attacks.
+let private edgeSources (world: World) (attacker: Character) (target: Character) =
+    match world.Combat with
+    | None -> []
+    | Some combat ->
+        let edges = combat.Edges |> Option.defaultValue []
+
+        let on (who: Character) kind = edges |> List.exists (fun edge -> edge.On = who.Id && edge.Kind = kind)
+
+        [ if on target EdgeKind.Open && List.contains attacker.Id world.Party then
+              Advantage
+          if on attacker EdgeKind.Hidden then
+              Advantage
+          if on attacker EdgeKind.Hindered || on attacker EdgeKind.Unbalanced || on target EdgeKind.Hidden then
+              Disadvantage ]
+
+/// Advantage sources of an attack that come from the two sheets (conditions, armour) and from who stands close.
+/// `ranged` is whether the attack is a ranged one: a Prone target gives Advantage within 5 feet, Disadvantage beyond.
+let private attackSources (world: World) (attacker: Character) (target: Character) (ranged: bool) =
     [ if [ Blinded; Poisoned; Prone; Restrained; Frightened ] |> List.exists (has attacker) then
           Disadvantage
       // Weapon and unarmed attacks use Strength or Dexterity: untrained armour hampers them all (#85).
@@ -131,10 +183,12 @@ let attackSources (world: World) (attacker: Character) (target: Character) (rang
       if [ Blinded; Paralyzed; Restrained; Stunned; Unconscious; Petrified ] |> List.exists (has target) then
           Advantage
       if has target Prone then
-          (if ranged then Disadvantage else Advantage) ]
+          (if near world attacker target ranged then Advantage else Disadvantage)
+      if ranged && crowded world attacker then
+          Disadvantage ]
 
 /// An attack roll and, on a hit, its damage. Natural 20 always hits and doubles the damage dice;
-/// natural 1 always misses. Melee hits on a Paralyzed or Unconscious target are critical.
+/// natural 1 always misses. A hit from within 5 feet on a Paralyzed or Unconscious target is critical.
 /// An attack with a given line (a weapon's, a stat block's, or a spell attack's, #24), with extra advantage sources
 /// from outside both sheets (on a round page: a Dodge, a zone).
 let attackWithLine
@@ -145,14 +199,17 @@ let attackWithLine
     (line: AttackProfile)
     (extra: Advantage list)
     =
-    let sources = attackSources world attacker target line.Ranged @ extra
+    let sources =
+        attackSources world attacker target line.Ranged @ edgeSources world attacker target @ extra
 
     let roll = rollD20 rng (Rules.combine sources) (line.ToHit + exhaustionPenalty attacker)
     let ac = target.ArmorClass
     let hit = roll.Kept <> 1 && (roll.Kept = 20 || roll.Total >= ac)
 
     let critical =
-        hit && (roll.Kept = 20 || (not line.Ranged && (has target Paralyzed || has target Unconscious)))
+        hit
+        && (roll.Kept = 20
+            || (near world attacker target line.Ranged && (has target Paralyzed || has target Unconscious)))
 
     let damage =
         if not hit then
@@ -168,17 +225,3 @@ let attackWithLine
             max 0 (snd (Rng.roll rng dice))
 
     Attacked(attacker.Id, target.Id, line.Name, roll, ac, hit, critical, damage), line.DamageType
-
-/// `attack` with extra advantage sources from outside both sheets (on a round page: a Dodge, a zone).
-let attackWithSources
-    (rng: Rng)
-    (world: World)
-    (attacker: Character)
-    (target: Character)
-    (weapon: ItemId option)
-    (extra: Advantage list)
-    =
-    attackWithLine rng world attacker target (Sheet.attackWith world attacker weapon) extra
-
-let attack (rng: Rng) (world: World) (attacker: Character) (target: Character) (weapon: ItemId option) =
-    attackWithSources rng world attacker target weapon []

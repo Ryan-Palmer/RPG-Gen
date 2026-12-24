@@ -3,13 +3,16 @@
   <ItemGroup>
     <Compile Include="Telemetry.fs" />
     <Compile Include="RepoRoot.fs" />
+    <Compile Include="CopperLogs.fs" />
     <Compile Include="Json.fs" />
     <Compile Include="JsonPatterns.fs" />
     <Compile Include="Schema.fs" />
+    <Compile Include="AnswerWords.fs" />
     <Compile Include="Llm.fs" />
     <Compile Include="Cassette.fs" />
     <Compile Include="Prompts\Slice.fs" />
     <Compile Include="Prompts\QuestionPrompts.fs" />
+    <Compile Include="Prompts\CreaturePrompts.fs" />
     <Compile Include="Prompts\AskedPrompts.fs" />
     <Compile Include="Prompts\CompanionPrompts.fs" />
     <Compile Include="Prompts\SetPiecePrompts.fs" />
@@ -21,6 +24,7 @@
     <Compile Include="Prompts.fs" />
     <Compile Include="Portraits.fs" />
     <Compile Include="Clips.fs" />
+    <Compile Include="Pitch.fs" />
     <Compile Include="Store.fs" />
     <Compile Include="CharacterStore.fs" />
     <Compile Include="Gpu.fs" />
@@ -33,6 +37,7 @@
     <Compile Include="Steps\Interpret.fs" />
     <Compile Include="Steps\AskPerson.fs" />
     <Compile Include="Steps\Settle.fs" />
+    <Compile Include="Steps\CreatureStep.fs" />
     <Compile Include="Steps\Nets.fs" />
     <Compile Include="Steps\Resolve.fs" />
     <Compile Include="Steps\CompanionStep.fs" />

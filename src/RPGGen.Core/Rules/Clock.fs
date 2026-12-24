@@ -1,44 +1,56 @@
 /// Game time: expiries, passing time, conditions and their spans, the end of a fight, and a page's time.
 module RPGGen.Core.Clock
 
-open FsToolkit.ErrorHandling
-open RPGGen.Core.Harm
+/// What is over in a world whose clock has moved: conditions whose minute has come and that nothing else keeps
+/// (`Spellcasting.stands`), Concentration spells whose duration is up, with what they held (#24), and class features
+/// (#27).
+let private expiries (world: World) =
+    let timed =
+        [ for character in world.Characters.Values do
+              for KeyValue(condition, until) in character.Conditions do
+                  if until.IsSome then
+                      { Bearer = character.Id
+                        Effect = condition } ]
 
-/// Conditions whose time is up when the clock reaches `now`. A downed character's Unconscious and Prone never expire:
-/// only healing ends them (#82, #94), even if a timed Prone was there before the fall.
-let expiries (world: World) (now: int) =
-    [ for character in world.Characters.Values do
-          for KeyValue(condition, until) in character.Conditions do
-              match until with
-              | Some _ when (condition = Unconscious || condition = Prone) && character.Life = Down -> ()
-              | Some(GameTime expiresAt) when expiresAt <= now -> ConditionRemoved(character.Id, condition)
-              | _ -> ()
-          // A Concentration spell whose duration is up ends, with what it held (#24).
-          match character.Concentration with
-          | Some { Until = Some(GameTime endsAt) } when endsAt <= now ->
-              yield! Spellcasting.endConcentration world character "its duration ended"
-          | _ -> ()
-      // Class features in effect whose time is up (#27).
-      yield! ClassFeatures.expiries world now ]
+    let conditions = Spellcasting.ended world timed
+
+    let spells =
+        world.Characters.Values
+        |> Seq.toList
+        |> List.filter (fun character ->
+            character.Concentration |> Option.bind _.Until |> Option.exists (fun until -> until <= world.Clock))
+        |> List.map (fun character -> character, "its duration ended")
+        |> Spellcasting.endConcentrations (Evolve.fold world conditions)
+
+    conditions @ spells @ ClassFeatures.expiries world (World.minutes world.Clock)
 
 /// Move the clock on by `seconds`: whole minutes as TimeAdvanced, the rest as SecondsPassed, then the conditions
 /// whose time is up at the minute the clock reaches.
 let passTime (world: World) (seconds: int) =
     let minutes, rest = seconds / 60, seconds % 60
 
-    [ if minutes > 0 then
-          TimeAdvanced minutes
-      if rest > 0 then
-          SecondsPassed rest ]
-    @ expiries world (World.minutes world.Clock + (world.Seconds + seconds) / 60)
+    let passed =
+        [ if minutes > 0 then
+              TimeAdvanced minutes
+          if rest > 0 then
+              SecondsPassed rest ]
+
+    passed @ expiries (Evolve.fold world passed)
 
 let advanceTime (world: World) (minutes: int) = passTime world (minutes * 60)
 
+/// The condition a round timer that is up ends, unless something else keeps it.
+let timerEnd (world: World) (timer: RoundTimer) =
+    Spellcasting.ended
+        (Evolve.evolve world (RoundTimerCleared(timer.Who, timer.Condition)))
+        [ { Bearer = timer.Who
+            Effect = timer.Condition } ]
+
 /// The events that end a fight (#142, docs/design/conditions.md §3). The rounds played reach the clock, 6 seconds
-/// each (minute expiries that are due end); a round timer due at this round's end ends its condition; every other
-/// timer becomes a minute expiry, counted from the minute the clock has reached (rounded up, so never early) with
-/// the rounds left rounded up to minutes (`ConditionTimed`: the condition is not new). A downed character's
-/// Unconscious and Prone stay as they are (healing ends them, as in `expiries`). Then `FightEnded`.
+/// each (minute expiries that are due end); a round timer due at this round's end ends its condition, unless a spell
+/// still holds it; every other timer becomes a minute expiry, counted from the minute the clock has reached (rounded
+/// up, so never early) with the rounds left rounded up to minutes (`ConditionTimed`: the condition is not new; nothing
+/// is recorded for one the character no longer has). A downed character's Unconscious and Prone stay as they are (healing ends them, as in `expiries`). Then `FightEnded`.
 let endFight (world: World) (ending: FightEnd) =
     match world.Combat with
     | None -> [ FightEnded ending ]
@@ -49,17 +61,17 @@ let endFight (world: World) (ending: FightEnd) =
 
         let carried =
             [ for timer in combat.Timers do
-                  let held =
+                  let left = timer.EndsAfterRound - combat.Round
+
+                  let there =
                       after.Characters.TryFind timer.Who
                       |> Option.exists (fun character ->
                           character.Conditions.ContainsKey timer.Condition
                           && not ((timer.Condition = Unconscious || timer.Condition = Prone) && character.Life = Down))
 
-                  let left = timer.EndsAfterRound - combat.Round
-
-                  if held && left <= 0 then
-                      ConditionRemoved(timer.Who, timer.Condition)
-                  elif held then
+                  if left <= 0 then
+                      yield! timerEnd after timer
+                  elif there then
                       ConditionTimed(timer.Who, timer.Condition, GameTime(reached + (left + 9) / 10)) ]
 
         time @ carried @ [ FightEnded ending ]
@@ -120,12 +132,9 @@ let addCondition (world: World) (character: Character) (condition: Condition) (m
             combat.Timers |> List.tryFind (fun timer -> timer.Who = id && timer.Condition = condition))
 
     let spellHeld =
-        running = Some None
-        && timer.IsNone
-        && world.Characters.Values
-           |> Seq.exists (fun caster ->
-               caster.Concentration
-               |> Option.exists (fun held -> held.Holds |> List.contains { Bearer = id; Effect = condition }))
+        let hold = { Bearer = id; Effect = condition }
+
+        Spellcasting.heldBySpell world hold && not (Spellcasting.hasOwnClock world hold)
 
     let events =
         match span, world.Combat with

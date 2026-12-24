@@ -108,9 +108,11 @@ $Services = [ordered]@{
             '--database-url', "sqlite:///$(($ComfyUser -replace '\\', '/'))/comfyui.db",
             '--input-directory', (Join-Path $RunDir 'comfy-input'),
             '--output-directory', (Join-Path $RunDir 'comfy-output'),
+            '--extra-model-paths-config', (Join-Path $Root 'comfy\words.yaml'),
             '--listen', '127.0.0.1', '--port', '8188')
         WorkDir = $ComfyHome
-        Dirs = @($ComfyUser, (Join-Path $RunDir 'comfy-input'), (Join-Path $RunDir 'comfy-output'))
+        Dirs = @($ComfyUser, (Join-Path $RunDir 'comfy-input'), (Join-Path $RunDir 'comfy-output\words'))
+        Clear = Join-Path $RunDir 'comfy-output\words\*.safetensors'
         Env = @{ PYTHONUNBUFFERED = '1' }
     }
     voice = @{
@@ -311,6 +313,7 @@ function Start-Launched([string] $Name) {
     $launcher = $null
     $started = Invoke-Change $Name "start: $(if ($envText) { "$envText " })$commandLine (cwd $($spec.WorkDir); log $log)" {
         foreach ($dir in @($LogDir, $PidDir) + @($spec['Dirs'] | Where-Object { $_ })) { New-Item -ItemType Directory -Force $dir | Out-Null }
+        if ($spec['Clear']) { Remove-Item $spec.Clear }
         if (Test-Path $log) { Move-Item -Force $log (Join-Path $LogDir "$Name.prev.log") }
         $saved = @{}
         foreach ($entry in $spec.Env.GetEnumerator()) {

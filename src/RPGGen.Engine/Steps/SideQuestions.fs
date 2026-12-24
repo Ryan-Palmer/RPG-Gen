@@ -172,8 +172,34 @@ let castChoice odds (world: World) (shot: string) (ct: CancellationToken) =
         return chosen, seconds
     }
 
+/// Where the picture is set (#373, #374): the setting question about the shot, then the look question about the place's
+/// look (a place without one has nothing to disagree). An answer stands when both orders give it at least 0.8 of the odds; None when
+/// either question has none: the prompt then says no more than the look.
+let askSetting odds (world: World) (shot: string) (ct: CancellationToken) =
+    let place = World.tryLocation world.PartyLocation world
+
+    let ask question =
+        odds QuestionPrompts.settingRule question ct
+        |> Task.map (Odds.verdict 0.8 [ "YES"; "NO" ] >> Option.map ((=) "YES"))
+
+    taskOption {
+        let! underSky = ask (QuestionPrompts.settingQuestion place shot)
+
+        let! lookUnderSky =
+            match place |> Option.map _.Visual |> Option.filter (String.IsNullOrWhiteSpace >> not) with
+            | Some look -> ask (QuestionPrompts.lookQuestion look)
+            | None -> TaskOption.some underSky
+
+        return
+            { UnderSky = underSky
+              LookFits = (lookUnderSky = underSky) }
+    }
+
+/// The setting questions against the engine's model.
+let settingOdds (engine: Engine) = fun rule question ct -> yesNoOdds engine "settingcheck" rule question ct
+
 /// The ruling question for one action (#181, docs/design/rulings-questions.md), if a ruling may read it: an
-/// Athletics contest, a no-roll act by someone holding a healing potion whose words name a potion or a drink, a
+/// contest of strength, a no-roll act by someone holding a healing potion whose words name a potion or a drink, a
 /// Medicine check with two or more dying here. Its rule, its options, its wording for an option order, and how its
 /// odds (one per order) read as an answer. Lay on Hands on someone Poisoned is not asked: the words decide cure or
 /// heal.
@@ -222,6 +248,113 @@ let askRuling (engine: Engine) (world: World) (action: PlannedAction) (ct: Cance
 
             let odds = answers |> List.map fst
             return Some(odds, read odds, answers |> List.map snd)
+    }
+
+/// The members who stay when the orders take the party out of the fight (#397): one question for each member of
+/// `Leaving.asked`, in both option orders; whoever does not clearly go stays, a failed call included.
+let askWhoStays (engine: Engine) (world: World) (input: string) members (answer: Orders.RoundOrders) ct =
+    task {
+        let party = world.Party |> List.map (fun id -> world.Characters[id].Name)
+
+        let! answered =
+            Leaving.asked world input members answer
+            |> inOrder (fun id ->
+                task {
+                    let hero = world.Characters[id].Name
+
+                    let! answers =
+                        askClosed
+                            engine
+                            "leavecheck"
+                            QuestionPrompts.leaveRule
+                            [ "GO"; "STAY" ]
+                            Rulings.leaveVerdict
+                            (QuestionPrompts.leaveQuestion input party hero)
+                            (QuestionPrompts.rulingOrders (QuestionPrompts.leaveOptions hero))
+                            ct
+
+                    return id, Rulings.leaveVerdict (List.map fst answers), List.map snd answers
+                })
+
+        let stay = answered |> List.filter (fun (_, goes, _) -> not goes) |> List.map (fun (id, _, _) -> id)
+
+        return
+            stay,
+            (answered |> List.collect (fun (_, _, calls) -> calls))
+            @ markers "leaveasked" answered.Length
+            @ markers "leavestayed" stay.Length
+    }
+
+/// The skill or ability an act rolls, in one word ("Deception"); a check is all the edge question is asked about.
+let private rolledFor (kind: ActionKind) =
+    match kind with
+    | Check(_, check, _, _, _)
+    | Contest(check, _, _) ->
+        match check with
+        | SkillCheck skill -> string skill
+        | AbilityCheck ability
+        | SavingThrow ability -> string ability
+    | _ -> "a check"
+
+/// What this act gives against the foe if it is won (#398): the odds in each option order asked, the answer if they are
+/// clear in both, and the calls.
+let askEdge (engine: Engine) (intent: string) (actor: string) (rolled: string) (foe: string) (ct: CancellationToken) =
+    task {
+        let! answers =
+            askClosed
+                engine
+                "edgecheck"
+                QuestionPrompts.edgeRule
+                (List.map fst Rulings.edgeWords)
+                (Rulings.edgeVerdict >> Option.isSome)
+                (QuestionPrompts.edgeQuestion intent actor rolled foe)
+                (QuestionPrompts.rulingOrders (QuestionPrompts.edgeOptions actor foe))
+                ct
+
+        let odds = answers |> List.map fst
+        return odds, Rulings.edgeVerdict odds, answers |> List.map snd
+    }
+
+/// The edge question for each act of the round that may win one (`Edges.asked`), on top of the rulings' answers: a
+/// contest's own answer comes first, and only one that found no hold or shove is asked about. `foes`: the round's foes,
+/// the nearest first; none off a round page. An unclear answer hinders the foe.
+let askEdges
+    (engine: Engine)
+    (world: World)
+    (foes: CharacterId list)
+    (answers: RulingAnswers)
+    (actions: PlannedAction list)
+    (ct: CancellationToken)
+    =
+    task {
+        let! asked =
+            actions
+            |> List.choose (fun action ->
+                Edges.asked (RulingAnswers.tryFind answers action) world foes action
+                |> Option.map (fun aimed -> action, aimed))
+            |> inOrder (fun (action, (actor, foe)) ->
+                task {
+                    let! odds, answer, calls =
+                        askEdge engine action.Intent actor.Name (rolledFor action.Kind) foe.Name ct
+
+                    // Unclear odds hinder the foe; a failed call, in either order, gives nothing.
+                    let edge =
+                        if List.exists Option.isNone odds then answer else answer |> Option.defaultValue Hinder |> Some
+
+                    return
+                        edge |> Option.map (fun edge -> (action.Actor, action.Intent), EdgeAnswer(foe.Id, edge)),
+                        answer.IsSome,
+                        calls
+                })
+
+        let found = asked |> List.choose (fun (edge, _, _) -> edge)
+        let clear = asked |> List.filter (fun (_, clear, _) -> clear)
+
+        return
+            found |> List.fold (fun kept (key, answer) -> Map.add key answer kept) answers,
+            (asked |> List.collect (fun (_, _, calls) -> calls))
+            @ markers "edgeasked" asked.Length
+            @ markers "edgeused" clear.Length
     }
 
 /// The rulings' focused questions for a page's actions (#181), asked before the dice. An answer is kept only when
@@ -478,6 +611,87 @@ let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAc
                 span.Fail error
                 return action, [ call ]
     }
+
+/// The cast question (#333, docs/design/plain-casts.md) for one spell: whether the act is the member casting it now, and
+/// on whom, asked again in the other order when the first says it is. Some people when both say so and name the same ones
+/// (none for a thing or a place); None otherwise: somebody who is not here, or a failed call, included.
+let private askCast (engine: Engine) (world: World) (input: string) (action: PlannedAction) spell ct =
+    task {
+        use span = Telemetry.span "caster"
+        let actor = world.Characters[action.Actor]
+
+        let schema =
+            Schema.forType<CastReply>
+                { Schema.Ids.Empty with
+                    AttackTargets = actor :: AttackChoice.offeredTargets world actor |> List.map (_.Id >> Id.character) }
+
+        let ask flipped =
+            task {
+                let prompt = Prompts.casterUser world input action spell flipped
+                let! reply, call = tryJson<CastReply> engine.Caster "CastReply" schema prompt ct
+
+                let targets =
+                    match reply with
+                    | Ok { Answer = OnThing } -> Some []
+                    | Ok { Answer = OnPeople; People = ids } ->
+                        ids
+                        |> List.map (fun (AttackTargetId id) -> id)
+                        |> List.filter ((<>) AttackChoice.Nobody)
+                        |> List.distinct
+                        |> List.sort
+                        |> Some
+                        |> Option.filter (List.isEmpty >> not)
+                    | _ -> None
+
+                return targets, call
+            }
+
+        let! answers = [ false; true ] |> untilShort (List.forall Option.isSome) ask
+
+        let targets =
+            match answers |> List.map fst with
+            | [ Some first; Some second ] when first = second -> Some first
+            | _ -> None
+
+        span.Tag("rpggen.cast", $"{Id.character action.Actor} {spell.Key} %A{targets}")
+        return targets |> Option.map (List.map CharacterId), answers |> List.map snd
+    }
+
+/// The casts the Interpreter missed (#333), for each member and spell of `CastChoice.missedCasts`: every act of theirs that
+/// could be the cast is asked about, and the act becomes a `Cast` when it alone says yes and `CastChoice.settle` has no
+/// doubt. `story` is the slice the named-target check reads. Returns the actions and the calls.
+let askCasts
+    engine
+    (world: World)
+    (story: string)
+    (input: string)
+    (actions: PlannedAction list)
+    (ct: CancellationToken)
+    =
+    let ask (current: PlannedAction list, calls) (actor, spell) =
+        task {
+            let! answers =
+                current
+                |> List.indexed
+                |> List.filter (fun (_, action) -> action.Actor = actor && CastChoice.canBeCast world spell action)
+                |> inOrder (fun (index, action) ->
+                    task {
+                        let! targets, asked = askCast engine world input action spell ct
+                        return (index, action, targets), asked @ [ marker "spellasked" ]
+                    })
+
+            let next =
+                match answers |> List.map fst |> List.filter (fun (_, _, targets) -> targets.IsSome) with
+                | [ index, action, Some targets ] ->
+                    List.updateAt index (CastChoice.settle world story input spell targets action) current
+                | _ -> current
+
+            // Counted in the page timings (#259): asked, and the casts made.
+            let made = markers "spellmade" (if next <> current then 1 else 0)
+            return next, calls @ (answers |> List.collect snd) @ made
+        }
+
+    CastChoice.missedCasts world input actions |> TaskSeq.ofList |> TaskSeq.foldAsync ask (actions, [])
 
 /// The speaker question (#46, docs/design/npc-voices.md) for each quote of `narration`: its odds in the option orders asked
 /// and the person whose voice it gets (Speakers.verdict; None: the narrator). `odds` asks one question (askOdds, or a
