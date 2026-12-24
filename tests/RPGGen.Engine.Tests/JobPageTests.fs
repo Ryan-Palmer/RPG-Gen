@@ -51,6 +51,7 @@ let private hook inView : Hook =
                 [ CharacterId "orra", "To keep the stamp on her own shelf."; CharacterId "pell", "To see it gone." ]
               Really = "The owls are a map."
               Against = CharacterId "orra"
+              Stood = false
               Thing = Some stamp.Id
               Shown = shown
               InView = inView } }
@@ -115,7 +116,7 @@ let private play pages action (edit: Resolution -> Resolution) =
 let private rolledOn (pages: Page list) face action =
     let world = Evolve.ofPages pages
     let rolls = (Mechanics.run (Rng.fixedRolls [ face ]) world [ action ]).Rolls
-    JobVisit.told world pages world rolls
+    JobVisit.told world pages world rolls |> List.map _.Says
 
 let private heldOn pages = JobVisit.held (Evolve.ofPages pages) pages |> List.map _.By
 
@@ -152,10 +153,49 @@ let tests =
               Expect.equal (speaker heard) None "once"
               Expect.equal (heldOn atHome) [ CharacterId "orra" ] "held from the start"
               Expect.equal (heldOn arrived) [ CharacterId "orra" ] "and while she has the page"
-              Expect.isEmpty (heldOn heard) "then the party does as it likes"
+              Expect.equal (heldOn heard) [ CharacterId "orra" ] "she still stops the first try in front of her"
+              let stopped = heard @ [ page 3 [ GoalRefused(HookKey "h1") ] ]
+              Expect.isEmpty (heldOn stopped) "then the party does as it likes"
 
               let left = arrived @ [ page 2 [ PartyMoved(town, opened.Party) ]; page 3 [] ]
               Expect.isEmpty (heldOn left) "also after they have gone home"
+          }
+
+          test "a spot that a page made at the place is the place, with its people and without the one who asked" {
+              let shelf = LocationId "the-shelf"
+
+              let moved who =
+                  [ LocationCreated
+                        { somewhere with
+                            Id = shelf
+                            Name = "The Shelf"
+                            Exits = [] }
+                    PartyMoved(shelf, opened.Party) ]
+                  @ (who |> List.map (fun who -> CharacterMoved(CharacterId who, shelf)))
+
+              let at who = [ taken true; walkIn 1; page 2 (moved who) ]
+              Expect.equal (heldOn (at [ "orra" ])) [ CharacterId "orra" ] "with her"
+              Expect.equal (rolledOn (at [ "orra" ]) 1 look) [ $"Still in plain view: {shown}" ] "it is in sight there"
+              Expect.isTrue (World.isCalm (Evolve.ofPages (at [ "orra" ]))) "no clock moves"
+              Expect.isEmpty (heldOn (at [])) "alone they are elsewhere"
+
+              let leading =
+                  at []
+                  @ [ page
+                          3
+                          [ ExitAdded(
+                                kiln,
+                                { To = shelf
+                                  Label = "the shelf"
+                                  Tags = Set.empty }
+                            ) ] ]
+
+              Expect.equal
+                  (heldOn leading)
+                  [ CharacterId "orra" ]
+                  "a spot that leads off it, though she was left behind"
+
+              Expect.isEmpty (heldOn (at [ "orra"; "wend" ])) "with the one who asked they are not at work"
           }
 
           test "nobody is held by the dead or by somebody who has gone" {
@@ -169,7 +209,7 @@ let tests =
 
           test "while she is not heard, the goal is not met: no ending, no stamp, no second stamp; other things go" {
               let arrived = [ taken true; walkIn 1 ]
-              let heard = arrived @ [ page 2 [] ]
+              let stopped = arrived @ [ page 2 [ GoalRefused(HookKey "h1") ] ]
               let mira = Destination "mira"
 
               let made name =
@@ -184,7 +224,7 @@ let tests =
 
               for op in [ CompleteQuest(quest, "done"); TransferItem(stamp.Id, mira); made "Wooden Owl Stamp" ] do
                   Expect.isTrue (refused arrived op) $"%A{op}"
-                  Expect.isFalse (refused heard op) $"later: %A{op}"
+                  Expect.isFalse (refused stopped op) $"later: %A{op}"
 
               Expect.isFalse (refused arrived (made "Clay Cup")) "a cup is no stamp"
               Expect.isFalse (refused arrived (TransferItem(stamp.Id, Destination "pell"))) "among themselves"
@@ -194,7 +234,12 @@ let tests =
               let atHome = [ taken true ]
               let world = Evolve.ofPages atHome
               let inside = Evolve.fold world [ PartyMoved(kiln, world.Party) ]
-              Expect.equal (JobVisit.told world atHome inside []) [ $"In plain view there: {shown}" ] "on the way in"
+
+              Expect.equal
+                  (JobVisit.told world atHome inside [] |> List.map _.Says)
+                  [ $"In plain view there: {shown}" ]
+                  "on the way in"
+
               let arrived = atHome @ [ walkIn 1 ]
               Expect.isEmpty (rolledOn arrived 20 look) "a good look is the storyteller's"
               Expect.equal (rolledOn arrived 1 look) [ $"Still in plain view: {shown}" ] "a bad one hides nothing"
@@ -205,7 +250,7 @@ let tests =
               let atHome = [ taken false ]
               let world = Evolve.ofPages atHome
               let inside = Evolve.fold world [ PartyMoved(kiln, world.Party) ]
-              Expect.isEmpty (JobVisit.told world atHome inside []) "nothing on the way in"
+              Expect.isEmpty (JobVisit.told world atHome inside [] |> List.map _.Says) "nothing on the way in"
               let arrived = atHome @ [ walkIn 1 ]
               Expect.isEmpty (rolledOn arrived 1 look) "a bad look finds nothing"
               Expect.isEmpty (JobVisit.inSight (Evolve.ofPages arrived) arrived) "and says nothing"
@@ -270,4 +315,34 @@ let tests =
               Expect.stringContains page.Beat shown "in the beat"
               Expect.stringContains page.Summary shown "and in the summary, for later pages"
               Expect.isTrue (narrating |> List.exists _.Contains(shown)) "told"
+              Expect.stringEnds page.Narration shown "the storyteller left it out, so code adds it"
+          }
+
+          test "a sight told in the storyteller's own words is not told again" {
+              let told: JobVisit.Told =
+                  { Shown = shown
+                    Says = shown
+                    IsNew = true }
+
+              let own = "Nine owls of clay stood along the shelf, and every one had a single eye."
+              Expect.isEmpty (JobVisit.leftOut own [ told ]) "it is there"
+              Expect.equal (JobVisit.leftOut "The kiln was cold." [ told ]) [ shown ] "it is not"
+              Expect.isEmpty (JobVisit.leftOut "The kiln was cold." [ { told with IsNew = false } ]) "an old one"
+          }
+
+          testTask "a whole page: a later try for the goal is stopped once, and the repair is hers to answer" {
+              let pages = [ taken true; walkIn 1; page 2 [] ]
+
+              let ending (resolution: Resolution) =
+                  { resolution with
+                      Ops = [ CompleteQuest(quest, "done") ] }
+
+              let! (played: Page), _, (resolving: string list), _ = play pages talk ending
+              Expect.hasLength resolving 2 "the answer and the repair"
+              Expect.isFalse (resolving.Head.Contains "IN THE WAY") "not before the try"
+              Expect.stringContains resolving[1] "IN THE WAY: Orra [orra]" "in the repair"
+              Expect.stringContains played.Beat "Orra stands in the party's way" "she had no words, so code says so"
+              Expect.contains played.Events (GoalRefused(HookKey "h1")) "kept"
+              let! (next: Page), _, _, _ = play (pages @ [ { played with Number = 3 } ]) talk ending
+              Expect.isTrue (next.Events |> List.exists _.IsQuestEnded) "the next try goes through"
           } ]

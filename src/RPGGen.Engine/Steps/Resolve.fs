@@ -231,6 +231,10 @@ type Resolved =
         /// The kept answer's side-question calls and markers (#259): what that pass's hostile, quest and slip checks
         /// changed is counted from these, so a first answer the repair replaced is not counted, nor counted twice.
         KeptSettleCalls: Llm.CallRecord list
+        /// Who stood in the way of a job's goal on the page (#334, `JobVisit`).
+        InTheWay: CharacterId option
+        /// The jobs whose goal somebody stopped the party from meeting.
+        Stopped: HookKey list
     }
 
 /// The Resolver's request for a page. The refused acts of members who could not act, and their refusals, are the page's,
@@ -393,7 +397,9 @@ let private resolvedFrom
       MoveChecks = moveChecks
       MoveMade = moveMade
       TurnGaps = turnGaps
-      KeptSettleCalls = keptCalls }
+      KeptSettleCalls = keptCalls
+      InTheWay = None
+      Stopped = [] }
 
 /// `Settle.settle`, then the stat block of each new creature by its look (#406) and who was handed each new thing (#449,
 /// `dealing`). The first answer and the repair's alike. `known`: the creatures already asked about on this page.
@@ -538,18 +544,22 @@ let resolveWith
         let said = if round.IsSome then input else Commands.turnSaid before mechanics actions input
 
         // At a job's place whoever is against the goal answers first, whoever the party speaks to (#334).
+        let held =
+            if round.IsSome then [] else JobVisit.held mechanics.World pages |> JobVisit.inFront mechanics.World
+
+        // A yes that would meet the goal waits: whoever is against it says what they want instead.
+        let isWaiting = answer |> Option.exists (JobVisit.isHeldYes held)
+        let answer = if isWaiting then None else answer
+        let person who = company |> List.tryFind (fun person -> person.Id = who)
+
         let speaker =
             if round.IsSome then
                 None
             else
                 JobVisit.speaker mechanics.World pages
-                |> Option.filter (fun person -> company |> List.exists (fun other -> other.Id = person.Id))
-
-        // Their yes to an ask waits: on this page they say what they want.
-        let answer =
-            answer
-            |> Option.filter (fun answer ->
-                not (answer.Yes && speaker |> Option.exists (fun person -> person.Id = answer.Ask.Person)))
+                |> Option.map _.Id
+                |> Option.orElse (if isWaiting then held |> List.tryHead |> Option.map _.By else None)
+                |> Option.bind person
 
         // Somebody who has answered an ask was spoken to: nothing to find out.
         let! repliers, _, spokenCalls =
@@ -589,7 +599,19 @@ let resolveWith
         // A dropped op does not call for a repair.
         let first = applied (attempt context before mechanics pages input) handed firstRaw
         tagFirst span first slipDropped
-        let resolved = resolvedFrom firstRaw first resolveCall
+
+        // The first try for a job's goal in front of whoever is against it: they stop it, so the repair is theirs to answer.
+        let stopped =
+            first.Rejected
+            |> List.collect (_.Op >> JobVisit.stopping (Denials.holderOf first.World Set.empty) mechanics.World held)
+            |> List.distinct
+
+        let speaker = speaker |> Option.orElse (stopped |> List.tryHead |> Option.bind (_.By >> person))
+
+        let resolved kept repairCall slips calls checks drops gaps keptCalls =
+            { resolvedFrom firstRaw first resolveCall kept repairCall slips calls checks drops gaps keptCalls with
+                InTheWay = speaker |> Option.map _.Id |> Option.orElse (stopped |> List.tryHead |> Option.map _.By)
+                Stopped = (if isWaiting then held else stopped) |> List.map _.Job }
 
         if first.Rejected.IsEmpty then
             return
@@ -611,13 +633,16 @@ let resolveWith
                     engine
                     before
                     mechanics
-                    repliers
+                    (speaker |> Option.map List.singleton |> Option.defaultValue repliers)
                     speaker.IsSome
                     pages
                     actions
                     input
                     context
-                    prompt
+                    (if repliers = Option.toList speaker then
+                         prompt
+                     else
+                         prompt + (speaker |> Option.map NotebookPrompts.standsNote |> Option.defaultValue ""))
                     first
                     firstDrops
                     moveCheck

@@ -129,6 +129,7 @@ module Jobs =
                     match roll.Trouble.Against with
                     | Rows.Against.First -> person roll.First
                     | Rows.Against.Second -> person roll.Second
+                  Stood = false
                   Thing = thing
                   Shown = text roll.Trouble.Shown
                   InView = roll.Trouble.InView } }

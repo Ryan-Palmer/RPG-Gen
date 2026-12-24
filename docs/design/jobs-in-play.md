@@ -84,19 +84,25 @@ The first two readers agreed on V1, V2 and V4 in every story. They differed only
 
 **Built after it, not yet run** (the coordinator's go-ahead, 24 Dec). This is the second time that V2 and V4 fail, so not another wording of the note but two rules in code (`Core/Rules/JobVisit.fs`):
 
-- **No failed look hides what is plain to see.** The fault was ours: after a failed look, code told both writers "found nothing" and "no hint that there is something to find" (#382). Now code tells what gives the trouble away, word for word from the row, on the page that walks in. It is in view in 39 of the 58 rows. In the other 19 it is in a drawer or behind a door, and a good look finds it. Once told it stays: a failed look tells it again, and both writers are told never to write it away.
-- **The one who is against the goal speaks first.** The row says which of the two that is. The first page that begins at the place is theirs: they alone can answer, "nobody" is no choice, and if their words are left out code writes that they stand in the way. Until that page is over the rules refuse the job's ending, its thing in the party's hands, and a copy of it under a shorter name. Not if they are dead, gone, helpless or in the party. After it the party does as it likes.
+- **No failed look hides what is plain to see.** The fault was ours: after a failed look, code told both writers "found nothing" and "no hint that there is something to find" (#382). Now code gives the page what gives the trouble away, from the row, when the party walks in. If the storyteller leaves it out, code adds it under the page. It is in view in 39 of the 58 rows. In the other 19 it is in a drawer or behind a door, and a good look finds it. Once told it stays: a failed look tells it again, and both writers are told never to write it away.
+- **The one who is against the goal stands in the way, twice at most.** The row says which of the two that is. The first page that begins at the place is theirs: they alone can answer, and "nobody" is no choice. Then the first try to meet the goal in front of them fails: the rules refuse the job's ending, its thing in the party's hands, or a copy of it under a shorter name, and the repair is theirs to answer. If the page has no words of theirs, code writes that they stand in the way. After that the party does as it likes. Not if they are dead, gone, helpless or in the party.
 
-A job then takes at least one more turn. What is so is still never told unasked, so big things can be missed. The odds of a "yes" from that person wait a page too.
+"At the place" is also a spot that a page makes there. In 01 the party stood on such a spot, and the people had been left behind in the records.
 
-**Not covered:** a copy of the thing made after that page (cause 3), the goal's moment played twice (cause 4), pay given again as plain coin (#430). In the 19 rows a party that never looks well never sees the sign.
+**Checked on the six saved stories, no model** (their pages through the new rules): the goal is stopped once in 01, 02, 03, 04 and 06, on the page where it was met too easily. In 05 the goal is an answer told in town, so only the first page is theirs. The slates of 01 and the thing on the wall in 05 stay in sight on the very pages that lost them. This says when the rules act, not how the pages will read.
+
+A job then takes one or two more turns. What is so is still never told unasked, so big things can be missed.
+
+**Not covered:** a copy of the thing made after that (cause 3), the goal's moment played twice (cause 4), pay given again as plain coin (#430). In the 19 rows a party that never looks well never sees the sign.
 
 ### 3b. The next run: about 16 minutes of GPU, not yet asked for
 
 1. **Tuning, about 5 minutes:** three jobs of 8 turns in spent towns, one of them with a sign that is not in view. Read by the author of the rules, no marks. Wording may change after it, rules too.
 2. **Six new towns,** by an author who has not seen the design, frozen before the run; the jobs' seed comes from their commit. **The marks, bars, readers' sheet and reading rules are those of section 3, unchanged.** About 11 minutes.
 
-Counted by code, no bar: pages on which the person in the way speaks in their own words, or code has to say it; goals refused while they are unheard; signs told on the way in, after a look, or never.
+**V2 is now easier to pass, and that must be said.** The readers' sheet counts "the party saw what shows it" as a yes, and code now writes that sight in 39 of 58 rows. All three readers gave 05 its weak yes for just that. The sheet stays as it is, so that the runs compare. Beside it, counted with no bar: in how many stories the party learnt what is so, or somebody acted because of it. In the first run that was 2 of 6 (01 in part, and 06). **Proposed: read V2 as passed only if this count is 3 or more too.** The coordinator decides before the run.
+
+Counted by code, no bar: pages on which the person in the way speaks in their own words, or code has to say it; goals stopped; sights told by the storyteller, or added by code.
 
 **If V2 or V4 fails a third time,** the design is wrong, not its rules: back to paper, with no third try on this one.
 
