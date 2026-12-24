@@ -87,6 +87,14 @@ Each reader gets the page's words and the line, one page at a time, and answers 
 Mark 1 counts the pages where both readers say Y. The table does not say how the two readers are joined on mark 2: a third reader, who has not seen their
 answers, settles each page on which they differ. The openings are also read on their own.
 
+### Results
+
+**Mark 3, the hands question: pass** (24 Dec, one run, eval mode; `spikes/hands-371`, labels committed in aa68744e before it). Two readers labelled 60 saved
+portraits and agreed on 58. Gemma agrees with them on 50 of the 58 (86%; 80 needed) and finds all 42 full hands. It is wrong in one direction
+only: it calls 8 of the 16 empty hands full. Always answering "full" would have scored 72%. The two orders differ on one portrait. The two that the
+readers split on (24, 35) it calls full. A look takes .72 s. So the second drawing is in, and about half of the good portraits will be drawn twice for nothing;
+how many that is with the new portrait wording is to be counted when they are drawn.
+
 ## 4. Cost
 
 Estimates, from 11 s a portrait and 15 s a page (less with #34).

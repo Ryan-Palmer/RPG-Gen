@@ -106,6 +106,9 @@ let pageSeed (storyId: string) (page: int) = seedOf [ storyId; "page"; string pa
 
 let portraitSeed (storyId: string) (CharacterId id) = seedOf [ storyId; "portrait"; id ]
 
+/// The seed of the second try, for a portrait whose hands were full (#376).
+let secondPortraitSeed (storyId: string) (CharacterId id) = seedOf [ storyId; "portrait"; id; "again" ]
+
 let coverSeed (storyId: string) = seedOf [ storyId; "cover" ]
 
 // ---------- Graphs ----------
@@ -751,7 +754,9 @@ let private draw
 /// Draw a picture of `people` as they look on page `number` (#44) into `relative`: the words read first (`readWords`),
 /// then their missing portraits made, then the picture with their portraits as references, in cast order. `compose` gives
 /// it without references, from the cast as drawn; its seconds, those of reading the words included, are under `stage`.
+/// A new portrait that `handsFull` says holds something is drawn once more, and the second is kept (#376).
 let private paint
+    (handsFull: Hands.Look)
     (client: Client)
     (gpuUsed: GpuReading)
     (folder: string)
@@ -785,7 +790,7 @@ let private paint
             |> List.filter (fun (path, _) -> not (Store.isWholePng (absolute folder path)))
             |> List.map (fun (path, character) ->
                 path,
-                $"portrait-{idText character.Id}",
+                character,
                 { Prompt = portraitPrompt style character
                   Seed = portraitSeed storyId character.Id
                   Width = width
@@ -804,14 +809,43 @@ let private paint
                 | Error doubt when error <> "cancelled" -> $"{error} (the text encoder: {doubt})"
                 | _ -> error)
 
+        // The first stays if the second cannot be drawn.
+        let drawAgain words path (character: Character) (portrait: Picture) =
+            taskResult {
+                let looking = Diagnostics.Stopwatch.StartNew()
+
+                let! full =
+                    if hasHands character then
+                        taskResult {
+                            let! png = readFile (absolute folder path)
+                            return! handsFull png ct |> Task.map Ok
+                        }
+                    else
+                        TaskResult.ok false
+
+                let looked = looking.Elapsed.TotalSeconds
+
+                if not full then
+                    return looked, words
+                else
+                    let second =
+                        { portrait with
+                            Seed = secondPortraitSeed storyId character.Id }
+
+                    match! draw client words folder path second ct |> Task.map Ok with
+                    | Ok(seconds, words) -> return looked + seconds, words
+                    | Error _ -> return looked, words
+            }
+
         let! words, portraitSeconds =
             missing
             |> List.fold
-                (fun drawn (path, stage, portrait) ->
+                (fun drawn (path, character: Character, portrait) ->
                     taskResult {
                         let! words, timings = drawn
                         let! seconds, words = draw client words folder path portrait ct
-                        return words, timings @ [ stage, seconds ]
+                        let! again, words = drawAgain words path character portrait
+                        return words, timings @ [ $"portrait-{idText character.Id}", Math.Round(seconds + again, 2) ]
                     })
                 (TaskResult.ok (words, []))
 
@@ -832,7 +866,7 @@ let private paint
               Freed = Ok 0 } // filled in by `evicting`
     }
 
-let private illustrate client gpuUsed (folder: string) (story: Store.Story) (number: int) before ct =
+let private illustrate handsFull client gpuUsed (folder: string) (story: Store.Story) (number: int) before ct =
     taskResult {
         let! page =
             story.Pages
@@ -855,7 +889,8 @@ let private illustrate client gpuUsed (folder: string) (story: Store.Story) (num
               Height = height
               References = [] }
 
-        return! paint client gpuUsed folder story style number people (pagePath number) "page" compose before ct
+        return!
+            paint handsFull client gpuUsed folder story style number people (pagePath number) "page" compose before ct
     }
 
 /// Where a story's cover is drawn, relative to its folder (#38).
@@ -868,7 +903,7 @@ let coverCast (world: World) =
     |> List.filter (fun character -> character.Life = Alive)
     |> List.truncate maxCast
 
-let private drawCover client gpuUsed (folder: string) (story: Store.Story) before ct =
+let private drawCover handsFull client gpuUsed (folder: string) (story: Store.Story) before ct =
     taskResult {
         do! Result.requireFalse $"story {story.Header.Id} has no opening page" story.Pages.IsEmpty
         // The opening page's world: a cover drawn late for an old story still shows how the tale began.
@@ -884,14 +919,28 @@ let private drawCover client gpuUsed (folder: string) (story: Store.Story) befor
               Height = height
               References = [] }
 
-        return! paint client gpuUsed folder story style opening (coverCast world) coverPath "cover" compose before ct
+        return!
+            paint
+                handsFull
+                client
+                gpuUsed
+                folder
+                story
+                style
+                opening
+                (coverCast world)
+                coverPath
+                "cover"
+                compose
+                before
+                ct
     }
 
 /// The longest a page's pictures may take before the server gives up on them (#68): every image at its own
-/// ImageTimeout (the page and up to `maxCast` new portraits), the eviction, and room for the GPU readings, the text encoder and uploads.
+/// ImageTimeout (the page and up to `maxCast` new portraits, each perhaps twice), the eviction, and room for the GPU readings, the text encoder and uploads.
 /// Bounds a drawing whose GPU reading or HTTP call hangs, so the picture lock and the story's pen come back.
 let longestDrawing (settings: Comfy.Settings) =
-    settings.ImageTimeout * float (maxCast + 1) + settings.FreeTimeout + TimeSpan.FromMinutes 5.0
+    settings.ImageTimeout * float (2 * maxCast + 1) + settings.FreeTimeout + TimeSpan.FromMinutes 5.0
 
 /// Draw with FLUX.3, then evict it (/free, then wait until `gpuUsed` is back near where it was), whether or not the
 /// picture was made. A made picture is returned even when the memory did not come back or could not be read (`Freed`
@@ -919,8 +968,10 @@ let private evicting
 
 /// Illustrate one stored page: make the missing portraits of its cast as they look on it (Portraits), then the page
 /// image (pages/<n>.png, replaced if there), then evict FLUX.3 (`evicting`). The returned paths are relative to the
-/// story folder; the caller records them (pages.jsonl is not changed here). `gpuUsed` is Gpu.used outside tests.
+/// story folder; the caller records them (pages.jsonl is not changed here). `gpuUsed` is Gpu.used
+/// and `handsFull` Hands.asking outside tests.
 let page
+    (handsFull: Hands.Look)
     (client: Client)
     (gpuUsed: CancellationToken -> Threading.Tasks.Task<Result<int, string>>)
     (root: Store.StoriesRoot)
@@ -931,13 +982,14 @@ let page
     evicting
         client
         gpuUsed
-        (fun before -> illustrate client gpuUsed (Store.folder root story.Header.Id) story number before ct)
+        (fun before -> illustrate handsFull client gpuUsed (Store.folder root story.Header.Id) story number before ct)
         ct
 
 /// Draw the story's front cover (#38) into cover.png (replaced if there): the party standing on the opening page,
 /// with their portraits as references (made if missing), at the first place, in the story's art style; then evict
 /// FLUX.3 (`evicting`). The caller decides when (once per story: the server, when cover.png is missing).
 let cover
+    (handsFull: Hands.Look)
     (client: Client)
     (gpuUsed: CancellationToken -> Threading.Tasks.Task<Result<int, string>>)
     (root: Store.StoriesRoot)
@@ -947,5 +999,5 @@ let cover
     evicting
         client
         gpuUsed
-        (fun before -> drawCover client gpuUsed (Store.folder root story.Header.Id) story before ct)
+        (fun before -> drawCover handsFull client gpuUsed (Store.folder root story.Header.Id) story before ct)
         ct

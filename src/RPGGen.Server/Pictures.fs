@@ -70,11 +70,14 @@ let comfy (root: Store.StoriesRoot) (address: Uri) : Illustrator * CoverArtist =
             Address = address }
 
     let client = Comfy.client (new HttpClient()) settings
+    let handsFull = Hands.asking (new HttpClient(Timeout = TimeSpan.FromSeconds 30.0)) Llm.defaults
+
     let turn = new SemaphoreSlim(1, 1)
     let deadline = Illustrate.longestDrawing settings
 
-    (fun story number ct -> bounded deadline (holding turn (Illustrate.page client Gpu.used root story number)) ct),
-    (fun story ct -> bounded deadline (holding turn (Illustrate.cover client Gpu.used root story)) ct)
+    (fun story number ct ->
+        bounded deadline (holding turn (Illustrate.page handsFull client Gpu.used root story number)) ct),
+    (fun story ct -> bounded deadline (holding turn (Illustrate.cover handsFull client Gpu.used root story)) ct)
 
 /// The fake engraver's plate: a 32 x 24 hatched PNG (148 bytes).
 let private fakePlate =
