@@ -12,13 +12,13 @@ type Distance =
     | WholeBodies
     | FarOff
 
-/// One person in the picture, and what their body and hands do.
-type Figure = { Who: CharacterId; Body: string }
+/// One person in the picture, and what they do. Empty: the page does not say.
+type Figure = { Who: CharacterId; Does: string }
 
-/// The model's answer. Field order is the writing order: the act first, then who shows it, then how near.
+/// The model's answer. Field order is the writing order: the act first, always someone's, then who else shows, then how near.
 type Draft =
-    { Moment: string
-      People: Figure list
+    { Act: Figure
+      Others: Figure list
       Distance: Distance
       Mood: string }
 
@@ -50,30 +50,34 @@ let private sentence (text: string) =
     let text = oneLine text
     if text = "" || ".!?".Contains text[text.Length - 1] then text else text + "."
 
-/// "Mira kneels ..." from what the model wrote of her body: with her name or a pronoun in front, or neither.
-let private figureLine (name: string) (body: string) =
-    let start = Regex.Match(oneLine body, @"^(she|he|they|it)\s+", RegexOptions.IgnoreCase)
-    let body = (oneLine body).Substring start.Length
+/// "Mira kneels ..." from what the model wrote of her: with her name or a pronoun in front, or neither.
+let private figureLine (name: string) (does: string) =
+    let start = Regex.Match(oneLine does, @"^(she|he|they|it)\s+", RegexOptions.IgnoreCase)
+    let does = (oneLine does).Substring start.Length
 
-    if body = "" then name + "."
-    elif body.StartsWith(name, StringComparison.OrdinalIgnoreCase) then sentence body
-    else sentence $"{name} {Char.ToLowerInvariant body[0]}{body[1..]}"
+    if does = "" then name + "."
+    elif does.StartsWith(name, StringComparison.OrdinalIgnoreCase) then sentence does
+    else sentence $"{name} {Char.ToLowerInvariant does[0]}{does[1..]}"
 
 /// The page's shot. `people`: those the players can see on the page, the only ones a line may hold; someone named twice is
-/// kept once. Error when the answer gives no act.
+/// kept once, where the act is. Error when the answer gives no act.
 let shot (people: Character list) (draft: Draft) : Result<Shot, string> =
-    match sentence draft.Moment with
-    | "" -> Error "the shot line gives no act"
-    | moment ->
-        let figures =
-            draft.People
+    let lineOf (figure: Figure) =
+        people
+        |> List.tryFind (fun person -> person.Id = figure.Who)
+        |> Option.map (fun person -> figureLine person.Name figure.Does)
+
+    match lineOf draft.Act with
+    | None -> Error "the shot line's act is nobody's here"
+    | Some _ when String.IsNullOrWhiteSpace draft.Act.Does -> Error "the shot line gives no act"
+    | Some act ->
+        let others =
+            draft.Others
             |> List.distinctBy _.Who
-            |> List.choose (fun figure ->
-                people
-                |> List.tryFind (fun person -> person.Id = figure.Who)
-                |> Option.map (fun person -> figureLine person.Name figure.Body))
-            |> List.truncate maxPeople
+            |> List.filter (fun figure -> figure.Who <> draft.Act.Who)
+            |> List.choose lineOf
+            |> List.truncate (maxPeople - 1)
 
         Ok
-            { Shot = opening draft.Distance + String.concat " " (moment :: figures)
+            { Shot = opening draft.Distance + String.concat " " (act :: others)
               Mood = oneLine draft.Mood }

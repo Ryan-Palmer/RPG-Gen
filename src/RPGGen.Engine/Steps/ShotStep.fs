@@ -8,11 +8,28 @@ open System.Threading
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
-/// The people a line may hold: those the players can see in `seen` (PlayersView.worldWith), the party first.
-let people (seen: World) =
+/// The people a line may hold, the party first: of those the players can see in `seen` (PlayersView.worldWith), the party,
+/// whoever is in the fight, and anyone else only if the page's words name them. The model put a bystander whom the page
+/// leaves out, and a watcher it only hints at, into the picture.
+let people (seen: World) (narration: string) =
+    let fighting = seen.Combat |> Option.map (_.Order >> List.map _.Id) |> Option.defaultValue []
+
     PlayersView.present seen
+    |> List.filter (fun character ->
+        List.contains character.Id (seen.Party @ fighting) || Illustrate.namedInShot narration character)
     |> List.sortBy (fun character ->
         seen.Party |> List.tryFindIndex ((=) character.Id) |> Option.defaultValue Int32.MaxValue)
+
+/// Who someone is, as a page may call them ("the dwarf", "the ranger"): what a picture's prompt says of them too
+/// (`Illustrate.lead`), a hero's class, and whether they are down.
+let private words (seen: World) (character: Character) =
+    [ yield! Option.toList (Illustrate.lead character)
+      if List.contains character.Id seen.Party then
+          yield! Option.toList character.Class
+      match character.Life with
+      | Alive -> ()
+      | Down -> yield "unconscious"
+      | Dead -> yield "dead" ]
 
 /// The answer's schema: these people, and every distance but the last page's.
 let schema (people: Character list) (last: string option) =
@@ -27,7 +44,7 @@ let schema (people: Character list) (last: string option) =
         barred
         { Schema.Ids.Empty with
             Characters = people |> List.map (_.Id >> Id.character) }
-    |> Schema.capTopList "People" ShotLine.maxPeople
+    |> Schema.capTopList "Others" (ShotLine.maxPeople - 1)
 
 /// The shot of a page from its words, with the call's seconds. `seen`: the world as the players see it once the page is
 /// read. `last`: the page before's line. Error when there is no usable answer.
@@ -35,7 +52,7 @@ let write (engine: Engine) (seen: World) (narration: string) (last: string optio
     task {
         let clock = Stopwatch.StartNew()
 
-        match people seen with
+        match people seen narration with
         | [] -> return Error "nobody to draw", 0.0
         | here ->
             use span = Telemetry.span "shot"
@@ -46,7 +63,7 @@ let write (engine: Engine) (seen: World) (narration: string) (last: string optio
                     engine.ShotWriter
                     "Shot"
                     (schema here last)
-                    (ShotPrompts.user narration place here)
+                    (ShotPrompts.user narration place (here |> List.map (fun person -> person, words seen person)))
                     ct
 
             let shot = answer |> Result.bind (ShotLine.shot here)

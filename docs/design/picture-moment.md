@@ -10,8 +10,8 @@ words, the place's name and the names of the people the players can see. It give
 
 | Field | What it is |
 |---|---|
-| `Moment` | The one act the page turns on, in one sentence. Not what was tried and did not happen |
-| `People` | Up to four. `Who`: a choice among those present. `Body`: what the body and hands do (kneels, hauls on a rope) |
+| `Act` | The one act the page turns on. `Who`: a choice among the people offered. `Does`: the rest of the sentence after their name |
+| `Others` | Up to three more. `Does`: what the page says they do; empty when it does not say |
 | `Distance` | A choice: close on hands or a face, waist up, whole bodies, far and small. Code leaves out the last page's |
 
 No weather, no light, no camera angle: #373 gives the first two, and readers seldom saw an angle that was asked for.
@@ -41,7 +41,7 @@ Agreed with #373's session (23 Dec; its branch `claude/upbeat-bhaskara-edc4fd`).
 `cast` picks. I have the shot line, `shotOf`, `portraitPrompt`, `lead` and the order, turned after `cast`. I land after it and after #34, and head is v2
 with both in. What its code asks of the new line:
 
-- `cast` will leave out a hero whom the line does not name, so code writes the name of everyone in `People` into the line.
+- `cast` will leave out a hero whom the line does not name, so code writes the name of everyone in `Act` and `Others` into the line.
 - Its two questions on inside or outside read the line, the opening's too, so the new call runs before them.
 
 ## 3. Marks, frozen before any run
@@ -73,6 +73,19 @@ Readers are two Claude subagents for each pack, blind to the arm, using the shee
   if it is worse there too.
 - Marks 8 and 9 test A to D together. If they pass and 13 fails, the parts are taken out one at a time to find the cause.
 - The readers are the same model as each other, so they show a repeatable reading, not Ryan's taste. The 48 pairs go on one local sheet for Ryan.
+
+### The readers' sheet for marks 1 and 2 (24 Dec, written before any reader ran)
+
+Each reader gets the page's words and the line, one page at a time, and answers three questions for each:
+
+- **act:** Y when the line shows one act that the page tells, and a reader of the page would know it again. N when it shows no act, several that
+  cannot be one instant, or one the page does not tell.
+- **passive:** Y when everybody in the line only stands, sits, lies, waits, looks or watches.
+- **untold:** Y when the line has a person, a thing, a pose or a doing that the page does not tell, or tells otherwise; the words are quoted. What
+  must follow from the page's words is not untold (who bends over a map is near it).
+
+Mark 1 counts the pages where both readers say Y. The table does not say how the two readers are joined on mark 2: a third reader, who has not seen their
+answers, settles each page on which they differ. The openings are also read on their own.
 
 ## 4. Cost
 

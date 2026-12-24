@@ -387,7 +387,7 @@ let private idText (CharacterId id) = id
 /// Does the shot name this person? Their id, their name's last word (the noun: "Tam", "the guards") or any other name
 /// word written as the name writes it ("Old" in "Old Tam"). A common word of a name in lower case ("an old jetty") names
 /// nobody (#153); Cues.namesSomeone is looser, for rules that read a player's words.
-let private namedInShot (shot: string) (character: Character) =
+let namedInShot (shot: string) (character: Character) =
     let nameWords = Regex.Matches(character.Name, "[A-Za-z0-9]+") |> Seq.map _.Value |> List.ofSeq
 
     let writtenAsNamed (word: string) = Regex.IsMatch(shot, Cues.boundedPattern "A-Za-z0-9" word)

@@ -51,12 +51,12 @@ let private mira, bram = CharacterId "mira", CharacterId "bram"
 let private people = [ mira; bram; tam ] |> List.map (fun id -> world.Characters[id])
 
 let private draft: Draft =
-    { Moment = "Mira pulls a silver compass out of the wet shingle"
-      People =
-        [ { Who = mira
-            Body = "Kneels, both hands among the stones." }
-          { Who = bram
-            Body = "Bram bends over her shoulder" } ]
+    { Act =
+        { Who = mira
+          Does = "Pulls a silver compass out of the wet shingle" }
+      Others =
+        [ { Who = bram
+            Does = "Bram bends over her shoulder" } ]
       Distance = CloseUp
       Mood = "sudden hope" }
 
@@ -83,12 +83,12 @@ let private asked (server: Server) (seen: World) narration last =
 let tests =
     testList
         "shot line (#371)"
-        [ test "the distance, the act, then each person by name with what their body does" {
+        [ test "the distance, the act, then each other person by name with what they do" {
               Expect.equal
                   (lineOf draft)
                   { Shot =
                       "A close view of hands or a face: Mira pulls a silver compass out of the wet shingle. "
-                      + "Mira kneels, both hands among the stones. Bram bends over her shoulder."
+                      + "Bram bends over her shoulder."
                     Mood = "sudden hope" }
                   "one line"
           }
@@ -97,21 +97,34 @@ let tests =
               let line =
                   lineOf
                       { draft with
-                          Moment = "They\nrun!"
-                          People = [ { Who = mira; Body = "She runs" }; { Who = bram; Body = " " } ] }
+                          Act = { Who = mira; Does = "She\nruns!" }
+                          Others = [ { Who = bram; Does = " " } ] }
 
-              Expect.stringEnds line.Shot ": They run! Mira runs. Bram." "names first"
+              Expect.stringEnds line.Shot ": Mira runs! Bram." "names first"
           }
 
           test "nobody twice, nobody who is not here, and no line without an act" {
               let line =
                   lineOf
                       { draft with
-                          People =
-                              draft.People @ [ { Who = mira; Body = "waves" }; { Who = lurker.Id; Body = "creeps up" } ] }
+                          Others =
+                              draft.Others @ [ { Who = mira; Does = "waves" }; { Who = lurker.Id; Does = "creeps up" } ] }
 
               Expect.equal line (lineOf draft) "the same line"
-              Expect.isError (shot people { draft with Moment = " " }) "no act"
+
+              Expect.isError
+                  (shot
+                      people
+                      { draft with
+                          Act = { Who = mira; Does = " " } })
+                  "no act"
+
+              Expect.isError
+                  (shot
+                      people
+                      { draft with
+                          Act = { Who = lurker.Id; Does = "waits" } })
+                  "nobody here"
           }
 
           test "a stored line tells its distance, and the next page is not offered it (#378)" {
@@ -133,7 +146,8 @@ let tests =
               Expect.equal shot (Ok(lineOf draft)) "the line"
               let body = Expect.wantSome (List.tryExactlyOne server.Bodies) "one call"
               Expect.stringContains body "Mira digs in the shingle." "the page"
-              Expect.stringContains body "[mira] Mira, [bram] Bram" "the party first"
+              Expect.isLessThan (body.IndexOf "[mira] Mira") (body.IndexOf "[bram] Bram") "the party first"
+              Expect.isFalse (body.Contains "[tam]") "nor someone in sight whom the page does not name"
 
               for secret in [ "Grey Lurker"; "grey-lurker"; "lurker-concept" ] do
                   Expect.isFalse (body.Contains secret) $"no '{secret}'"
@@ -172,7 +186,7 @@ let tests =
           testTask "someone hidden never reaches the line, even if the model names them" {
               let answer =
                   { draft with
-                      People = [ { Who = lurker.Id; Body = "creeps up" } ] }
+                      Others = [ { Who = lurker.Id; Does = "creeps up" } ] }
 
               let server = new Server(HttpStatusCode.OK, Json.serialize answer)
 
@@ -180,6 +194,47 @@ let tests =
                   asked server (PlayersView.worldWith pages "" hidden) "Mira digs." None
 
               Expect.isFalse ((Expect.wantOk shot "a line" |> _.Shot).Contains "Lurker") "left out"
+          }
+
+          test "a page is asked about the party, the fight and whoever it names" {
+              let ids seen narration = ShotStep.people seen narration |> List.map _.Id
+              Expect.equal (ids world "Rain falls.") [ mira; bram ] "the party alone"
+              Expect.equal (ids world "Tam waves from the pier.") [ mira; bram; tam ] "and Tam, named"
+
+              let fight: Combat =
+                  { Round = 1
+                    Order =
+                      [ { Id = tam
+                          Side = FoeSide
+                          Initiative = 9
+                          Zone = None } ]
+                    Timers = []
+                    StartedOnPage = 1
+                    Fled = None }
+
+              Expect.equal
+                  (ids { world with Combat = Some fight } "The brute swings.")
+                  [ mira; bram; tam ]
+                  "a foe unnamed"
+          }
+
+          testTask "the request says who is who and who is down, so a page's 'the dwarf' is known" {
+              let server = new Server(HttpStatusCode.OK, Json.serialize draft)
+
+              let fallen =
+                  { world.Characters[bram] with
+                      Visual = "stocky dwarf man"
+                      Pronouns = Some Pronouns.He
+                      Class = Some "fighter"
+                      Life = Down }
+
+              let seen =
+                  { world with
+                      Characters = world.Characters.Add(bram, fallen) }
+
+              let! _ = asked server seen "The dwarf lies still." None
+              let body = Expect.wantSome (List.tryExactlyOne server.Bodies) "one call"
+              Expect.stringContains body "[bram] Bram: a man, a dwarf, fighter, unconscious" "who he is"
           }
 
           testTask "an answer that cannot be read is an error after one call, and the page goes on" {
