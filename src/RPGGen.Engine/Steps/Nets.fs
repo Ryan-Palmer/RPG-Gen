@@ -118,6 +118,8 @@ let all: Net list =
       acts "slip" (count "slipasked") (seconds "slipcheck") (kept "slipchanged")
       // #274, #280.
       acts "sale" (count "saleasked") (seconds "salecheck") (kept "saleturned")
+      // A finished deal charged again (#328).
+      acts "dealTalk" (count "dealasked") (seconds "dealcheck") (kept "dealdropped")
       acts "payerGear" (count "gearasked") (seconds "gearcheck") (kept "geardropped")
       // Coins that repeat a seller's gain (#282), and coin that repeats paid care's price (#250).
       acts "coinsTwice" None None (kept "coinsdropped")

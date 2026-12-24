@@ -61,6 +61,7 @@
     <Compile Include="HunterTests.fs" />
     <Compile Include="PageLimitTests.fs" />
     <Compile Include="SaleTests.fs" />
+    <Compile Include="DealTalkTests.fs" />
     <Compile Include="PayerGearTests.fs" />
     <Compile Include="PayTests.fs" />
     <Compile Include="SaleSetTests.fs" />

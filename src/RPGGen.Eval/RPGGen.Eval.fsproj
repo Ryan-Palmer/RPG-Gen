@@ -62,6 +62,7 @@
     <Compile Include="StoryJudge.fs" />
     <Compile Include="VoiceEval.fs" />
     <Compile Include="DealSet.fs" />
+    <Compile Include="TalkSet.fs" />
     <Compile Include="Commands\Context.fs" />
     <Compile Include="Commands\SetRun.fs" />
     <Compile Include="Commands\LabelledCommand.fs" />

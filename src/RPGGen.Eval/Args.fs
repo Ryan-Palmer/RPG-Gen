@@ -132,7 +132,11 @@ let commands =
           []
           [ set; "--check", Switch; repeats; label ]
           "[--set tune|gate] [--check | [--repeats N] [--label L]]"
-      spec [ "deals" ] [] [ set; "--check", Switch; label ] "[--set after-deal|smoke] [--check | [--label L]]"
+      spec
+          [ "deals" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set after-deal|smoke|talk] [--check | [--repeats N] [--label L]]"
       spec
           [ "shops" ]
           []

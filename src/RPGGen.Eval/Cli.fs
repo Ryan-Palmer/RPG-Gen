@@ -226,7 +226,9 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         match text "--set" |> Option.defaultValue "after-deal", has "--check" with
         | "after-deal" | "smoke" as set, true -> Ok(fun () -> Context.wait (DealsCommand.check set))
         | "after-deal" | "smoke" as set, false -> Ok(fun () -> Context.wait (DealsCommand.run set label))
-        | other, _ -> Error $"unknown deal set '{other}' (after-deal, smoke)"
+        | "talk", true -> Ok(fun () -> Context.wait (DealsCommand.checkTalk ()))
+        | "talk", false -> Ok(fun () -> Context.wait (DealsCommand.runTalk (count "--repeats" 2) label))
+        | other, _ -> Error $"unknown deal set '{other}' (after-deal, smoke or talk)"
     | [ "shops" ], [] ->
         // What a person sells (#328): `--check` the sets' counts (no model).
         let label = text "--label" |> Option.defaultValue "shops"

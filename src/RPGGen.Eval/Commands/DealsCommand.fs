@@ -3,6 +3,7 @@ module RPGGen.Eval.DealsCommand
 
 open System.IO
 open System.Threading.Tasks
+open RPGGen.Core
 
 let private scenes (set: string) = DealSet.load (Path.Combine(Context.repoRoot, "evals", "deals", $"{set}.json"))
 
@@ -67,4 +68,45 @@ let run (set: string) (label: string) =
                       | Some error -> $"no page: {outcome.Id}, told {outcome.Told}: {error}"
                       | None -> () ]
                 |> SetRun.finish run marks
+        })
+
+let private talk () = TalkSet.load (Path.Combine(Context.repoRoot, "evals", "deals", "talk.json"))
+
+let private talkProblems (items: TalkSet.Item list) =
+    [ for item in items do
+          match TalkSet.page item with
+          | Error error -> $"{item.Id}: {error}"
+          | Ok _ -> ()
+
+          if not (List.contains item.Want DealTalk.answers) then
+              $"{item.Id}: no answer {item.Want}"
+
+      for id, count in items |> List.countBy _.Id do
+          if count > 1 then
+              $"{id}: {count} items" ]
+
+/// `--set talk --check`: the deal question's tuning set. No model.
+let checkTalk () =
+    let items = talk ()
+
+    SetRun.whenSound (talkProblems items) (fun () ->
+        for want, count in items |> List.countBy _.Want do
+            printfn "talk %s %d" want count
+
+        Task.FromResult 0)
+
+/// `--set talk`: the deal question alone (question B).
+let runTalk (repeats: int) (label: string) =
+    let items = talk ()
+
+    SetRun.whenSound (talkProblems items) (fun () ->
+        task {
+            let! run = SetRun.start "deal talk" "talk" $"{items.Length} items" repeats label
+            let! outcomes = items |> SetRun.ask run (TalkSet.ask run.Engine)
+
+            let mistakes =
+                [ for want, wrong, ids in TalkSet.mistakes outcomes ->
+                      $"""{want} {if want = "ENDED" then "charged again" else "dropped"}: {Stats.format wrong}  {String.concat " " ids}""" ]
+
+            return SetRun.finish run mistakes mistakes
         })

@@ -470,6 +470,33 @@ let speakerQuestion (narration: string) (line: string) (order: (string * string)
     let lines, words = rulingLines order
     $"The page:\n{narration}\n\nWho speaks the line {line} on this page?\n{lines}\nAnswer with one number: {words}."
 
+// ---------- A deal that is done (#328, docs/design/trade-1b.md, question B) ----------
+
+/// Asked only on the page after a deal at the counter, when the answer moves coin or goods between the party and that
+/// trader (Core/DealTalk.fs), from the player's words alone: the beat is the Resolver's, and tells its own charge.
+let dealRule =
+    "You help run a D&D storybook game. The party has just finished a deal with a trader: the coin is paid and the goods are handed over. You read what the player wrote next and say whether it starts another trade or only speaks of the finished one."
+
+let dealOrders = [ DealTalk.answers; List.rev DealTalk.answers ]
+
+/// `deals`: each trader's name, and the deal in the ledger's words.
+let dealQuestion (deals: (string * string) list) (input: string) (order: string list) =
+    let options =
+        Map
+            [ "NEW",
+              "a further trade: the party buys, sells, swaps or gives back something now, even if it is more of the same goods"
+              "ENDED",
+              "only the finished deal: paying for it, taking, handing over, using or admiring its goods, or thanking for it"
+              "OTHER", "something else: coin or goods for another reason, or no trade at all" ]
+
+    [ for trader, deal in deals do
+          $"Finished before this, with {trader}: {deal}"
+      $"The player now wrote: {input}"
+      "What do the player's words tell of?"
+      yield! optionLines options order
+      oneWord order ]
+    |> String.concat "\n"
+
 // ---------- What a person sells (#328, docs/design/trade-1b.md) ----------
 // Asked once about each new person, in the plot step. Two orders, as ever; verdict in Core (Trade.wares).
 
