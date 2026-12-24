@@ -1,5 +1,7 @@
 # Moved, but still on the way (#435)
 
+**Result (24 December): tried and failed; nothing landed.** Three of the five marks failed (section 7). The code is only at commit 7e4103d5.
+
 24 December. Offline only: saved stories, two blind readers, no GPU. Nothing is built. The marks in section 6 are set now and do not move.
 
 ## 1. How often
@@ -94,3 +96,27 @@ they doubt alike; its reader never sees which arm a page is from. A call that gi
 **The tuning round** (24 December, `tune.json`, 24 pages, one of each; eval mode; my own reading, not blind). The first words were "if they set out, tell them arriving". Of 12 road pages 8 ended at the place, against 3 or 4 with today's words.
 The misses stopped in sight of it ("toward the relative shelter of The Salty Gull"). One held page of 6 (p01819) took along a hero whom the beat leaves behind; today's words did not. So the words were changed once, to those in section 4: the condition names
 the beat, and the end of the page is asked for outright. No model has seen the new words before the frozen run. `sheets.mjs` and `score.mjs` were written before that run.
+
+## 7. The frozen run
+
+Run `20261224-174640-435-way`, once, 7e4103d5: 56 pages, both arms, two seeds, 224 pages, none empty. Four blind readers, two for each sheet, each with half of the pages.
+
+| | New | Head | Mark | |
+|---|---|---|---|---|
+| A1 road, ends at the state's place | 25 of 36 (69%; lines 66%) | 17 of 36 (47%; lines 48%) | 80%, and 25 points more | **failed** (22 and 18 points more) |
+| A2 held, both told as arrived | 29 of 44 | 16 of 44 | at most 2 more | **failed** |
+| A3 there, ends at the state's place | 32 of 32 | 27 of 32 | no fewer than 26 | passed |
+| A4 something made up | 9 of 112 | 4 of 112 | at most 2 more | **failed** |
+| A5 median words | 145 | 143 | within 10 | passed |
+
+**What went wrong**, by my reading of the failed pages, which is not blind:
+
+- **The line does what it says also where the beat says no.** This is the worst fault. In p04001 Bram slides back into the rising tide with the water at his waist; the page then has both of them in the dim warmth of The Gilded Gull. The words "if the beat has them on the way" did not hold it.
+- **Some road beats go to another place than the state.** In p00718 and p04226 the heroes climb to the cave mouth while the state says Cliff Foot. The page keeps to the beat, and no wording of the fact can mend that.
+- **In others the beat stops them on the road**: a sound just ahead (p00714), a trail found on the shore (p04221). The page keeps to that too.
+- Of the 9 pages with something made up, several add a danger on the way (a patrol, predators, a man on the docks). Three of head's 4 are of the same kind.
+
+**What is not known.** The second words were never compared with the first, so the change of words may have made A2 worse. Head's held pages tell both as arrived 16 times too, so part of that count is the reader's or the older label's view of the beat; the 13 more are the line's.
+
+**What it means.** The op and the beat of one answer disagree, and the Storyteller cannot serve both. Another wording of the fact is not worth a round. What is left is the Resolver's rule of section 5, on the step that makes the disagreement; it needs a design and marks for the moves it might lose.
+The drawn set is spent.

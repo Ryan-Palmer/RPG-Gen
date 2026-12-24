@@ -1,4 +1,5 @@
 // #435: writes the drawn pages again, with the fact line as it was (head) and as this build has it (new). Only the Storyteller is called.
+// The line failed its marks and was taken out: this script builds only against commit 7e4103d5.
 //   dotnet fsi spikes/on-the-way-435/narrate.fsx dry tune|set <out>          (no model: checks every request)
 //   dotnet fsi spikes/on-the-way-435/narrate.fsx play tune|set <out> <seeds>  (through the GPU queue)
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/FSharp.Control.TaskSeq.dll"
