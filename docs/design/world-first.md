@@ -513,7 +513,7 @@ another way: a vague threat for each act. This too was read after the run, and t
 - *Less fun:* there is nowhere to go. Two of H's three wins are for their places: a flooded cellar and a counting house, a tavern and a town. The third just holds together better. And many of the six rolled people do nothing: a fletcher who wants to sell arrows.
 - So for this player the rolled plans are better in people and worse in places. The full world gives places by its own roll; the short roll alone takes them away.
 
-**Run 2: L against S** (S's plans are used again if its request has not changed). The tables of the layers are written before it, not before run 1.
+**Run 2: L against S** (never run; section 14 takes its place) (S's plans are used again if its request has not changed). The tables of the layers are written before it, not before run 1.
 
 - Marks 2, 3, 5 and 6 for L, as above. Mark 1: L at most 10 points *above* S.
 - Mark 4: rather play L than S, at least 31 of 48 for each reader.
@@ -527,7 +527,7 @@ having for exploring alone, run 2 cannot see that. Then it is Ryan's call after 
 
 ## 10. The order of work
 
-1. Run 1 and its tuning: done, mark 2 not met twice. The short roll stops as it is; names and pronouns may still be rolled for their own sake. What comes next is the coordinator's and Ryan's choice.
+1. Run 1 and its tuning: done, mark 2 not met twice. The short roll stops as it is; names and pronouns may still be rolled for their own sake. Next: the roll with places (section 14), chosen by the coordinator on 24 December.
 2. The character library, at any time.
 3. #288's first step (option D). It needs nothing from here, and the layers need it.
 4. The tables, then run 2. If it passes: the layers, real on page 0, with `Within`.
@@ -557,3 +557,71 @@ having for exploring alone, run 2 cannot see that. Then it is Ryan's call after 
 One fresh agent read the draft and reran the scripts; the tables held. It changed the note in these ways: the experiment (half its worlds
 had a set quest, 4 plans a world were too few, and one build rule could not be scored); the cheap rival, now tried first; #223's result, now
 called a hint; plate armour and the page limit; the need for #288 first; and the true size of the tables. It did not check the 260 lines or the words for men.
+
+## 14. The roll with places
+
+24 December. The short roll stops (section 9). This is the first of Ryan's layers with real tables (#364), written before any run. It is a spike (`run2.fsx`): no app code changes.
+
+**Why the short roll lost its places.** The app's plan holds at most 8 cast entries (`Schema.arcSpine`). Six rolled people were copied whole, so about one entry was left for a place. That fits the counts; it was found by reading the code after the runs.
+
+### What is rolled
+
+| | From | How many |
+|---|---|---|
+| Places, each with something to see and to ask about | #364's places that suit the world's settings | 7 of the region's 14: the start's neighbours and the next nearest |
+| People, one at each of the first five places | names of one sound for each world; pronouns 4 she, 4 he, 1 they; a trade of that place | 5 |
+| A small want for each, but the one behind the trouble | #364's wants, with the other rolled names put in | 4 |
+| The trouble, and what drives the one behind it | #364's threats; the model picks the one of three that suits the world | 1 |
+
+No stake is rolled: in 5 of the 11 tuned plans that failed, the rolled stake was named and never used.
+
+One call puts it into the world's words (each place's own name, two sentences, the trade) and picks the trouble. Then today's plan is asked for over it: each act's turning point is at one of these places, and the cast takes
+only what the story needs. The world's settings (coast, farm ...) are labelled by hand here (`settings.fsx`). In the app that is one closed question, which is **not tested by this run**.
+
+**Seven and not fourteen**, since fewer rows of the table come back: two plans of one world share 0.5 to 1.2 of 7 places by simulation (`overlap.fsx`), and 2.7 to 5.6 of 14.
+
+**The limits of the test.** It is one region for the whole book. With a map for each act (#365) the later acts' places are rolled later, and that is not tested. Nor are the ways between places, which no plan reads.
+
+### The run
+
+| Arm | What | Calls |
+|---|---|---|
+| H | today's plan | 1 |
+| P | the roll with places | 2 |
+| N | today's plan with five names and their pronouns on offer, and nothing else rolled | 1 |
+
+N asks if names and pronouns can go into the app alone. Runs 1 and 2 cannot say: names were always sent with a threat and an owner, their list pushed the places out, and pronouns were not saved, so nobody has counted them.
+
+- **Smoke first:** P and N once on each of run 1's six worlds (12 plans). Read for plain faults only; one repair is allowed, and it is written here.
+- **The run:** 8 plans in each arm on each of the six worlds of `worlds2.json`, which no run has used, and P on the six typed briefs: 150 plans. It is run once. No tuning on these worlds after it.
+- **Readers:** two fresh ones with run 1's words, on H and P mixed and masked. New for them: every place of both arms in one shuffled list, each with "is there a reason to go there: something to see, to find out, to do, or somebody to meet? yes or no".
+  Two others read H and N for "hangs together" alone. A reader of another model reads three of the worlds; reported, not counted.
+
+### The marks
+
+| # | Mark | Pass |
+|---|---|---|
+| 1 | Same story, mean of the readers | P at least 20 points below H |
+| 2 | Hangs together, both readers | P at most 3 plans fewer than H, same run |
+| 3 | Suits the world and party, both readers; keeps what a brief asked | P at most 3 plans fewer than H; 6 of 6 |
+| 4 | Rather play P than H | at least 31 of 48 for each reader |
+| 5 | Rolled people under their exact names, with the one behind the trouble; and with their pronouns | at least 42 of 48 plans; at least 95% of the people |
+| 6 | Two plans of one world share a person's name word | at most 10% |
+| 7a | Places with a reason to go there, both readers | at least 5 a plan |
+| 7b | Places besides the start that the story itself uses | no fewer than H's mean (2.1 in run 1) |
+
+**Where the 3 comes from.** The same 48 plans of H were read twice, by two pairs of readers. 5 of the 48 verdicts changed (4 down, 1 up). Noise of that size moves the gap between two arms by about 2.2 plans (one standard deviation), so 3 is
+about what readers alone do in 9 runs of 10. The plans themselves vary too. With both counted by simulation: an arm just as good as H fails mark 2 in 15% of runs; one that is truly 5 plans worse passes in 37%, 7 worse in 18%, 10 worse in 7%. So the mark finds a large loss, not a small one.
+*Said openly:* the tuned short roll was exactly 3 below H and would have met this mark. It failed the old one, and stays failed.
+
+**N on its own:** mark 5 (names 42 of 48, pronouns 95%), mark 6, hangs together at most 3 plans fewer than H, and at most 0.3 places a plan fewer than H.
+
+### What happens then
+
+1. Mark 1 or 7 fails: **stop.** The roll does not do what it is for.
+2. Mark 2, 3, 5 or 6 fails: P is not built as it is. No second try on these worlds.
+3. Only mark 4 fails: Ryan reads ten pairs and decides.
+4. All pass: the region goes into Core with #365's type, and the settings question gets its own small test.
+5. N by itself: all its marks pass, and names with pronouns go in alone, for #323's arc half. One fails: they do not.
+
+**Time:** eval mode, in the normal queue. A plan took 12 s in the last run and 15 to 16 s in run 1; the new call is guessed at 8 to 10 s. Smoke 4 to 5 minutes; the run 40 to 50.
