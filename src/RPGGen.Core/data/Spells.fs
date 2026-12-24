@@ -1257,13 +1257,10 @@ let private effects: (string * Targets * SpellEffect * Scaling) list =
       "flame-blade",
       Creatures 1,
       SpellAttack
-          { AttackSpell.Damage =
-              { hurt 3 6 Fire with
-                  AddModifier = true }
-            Rays = 1
-            Melee = true
-            OnHit = []
-            Drain = false },
+          { strike
+                { hurt 3 6 Fire with
+                    AddModifier = true } with
+              Melee = true },
       more 1 6
       "flaming-sphere", Creatures 1, saveFor Dexterity 2 6 Fire true, more 1 6
       "hold-person", Creatures 1, saveOr Wisdom [ Paralyzed ], ExtraTarget
