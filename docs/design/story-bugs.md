@@ -132,6 +132,35 @@ Limits: one reader for each older story, and the builds differ in more than this
 In both (b) stories with the line the Resolver had the event and its beat left it out. The storyteller never gets the line. The hole in page 0's record, and
 its mend, are ticket #433.
 
+### #433: page 0's record tells the event
+
+Every later step reads page 0's record (`Summary`), not the page, and the record named only the place and the party. Now it ends "As it began: ..."
+with the arc's opening event (`ArcPrompts.openingRecord`), so the Resolver, the storyteller, the plotter, the chronicler, the Journal and Ask the DM
+all have it. #386's own line, for the Resolver on pages 1 and 2, goes.
+
+**The Journal must not tell what the page left out** (the trap that #386's review found). By code: of 895 saved openings, 25 name something of the arc's that
+the page left out (`opening-names.fsx`); those records stay as they were (`PlayersView.namesHidden`). By a blind reader (`opening-extra.fsx`, 71
+other openings): the page tells the event in 71; nothing is missing in 54, a small detail in 13, something to notice in 4 (carved signs on a crate, a motive, a
+quarrel, a second man), and none of them a secret. So the event is the record, and no question is asked about it.
+
+**Marks, set before the recording and any run.** The build is this branch. It lands only if all pass; else #386's line stays as it is.
+
+Two runs, eval mode: `run dev --seeds 3` (24 whole stories) and `run openings --from-seed 4 --seeds 9` (72 stories of pages 0 to 2: the dev scenarios with
+their first two lines). Pages 0 to 2 of all 96 are read blind, mixed with 72 older stories (`386-new`, `406-dev-head`, `406-dev-new`) that show how strict the readers are.
+The questions are those of `openings-reader.md`, with one more (WHY) for a story that says nothing more of its event.
+
+| Mark, of 96 | Passes at | Passes if nothing changed from the base | Passes if it is worse |
+|---|---|---|---|
+| 1. DROPPED (base: 5 of 24 with #386's line) | 27 or fewer | 97% | under 0.1% if as without the line (83 of 168) |
+| 2. AGAIN (base: 12 of 168 without the line) | 11 or fewer | 96% | 27% at twice the base, 1% at three times |
+| 3. DROPPED and the player went toward it, the (b) fault (base: 2 of 24) | 12 or fewer | 94% | 17% at twice the base |
+| 4. By code: the event is in page 0's record, but where it names what the page left out | all 96 | | |
+
+Mark 3 is the weakest: its base is 2 stories, sorted by one reader who knew the arms. A fail by chance alone in marks 1 to 3 together is about 1 in 8.
+Reported, not a mark: the whole-story scorecard of the 24 against `386-new`, and how often the first chronicle entry keeps the event (19 of 24 before).
+
+The recordings: compass and skirmish both (later pages of both read page 0's record). 14 replay tests fail until then (12 Engine, 1 Eval, 1 Server).
+
 Not done: the plotter is not told, and the scene question it writes after page 0 may point elsewhere.
 Not done: the "short list of what was left open"; it belongs with the notebook.
 
