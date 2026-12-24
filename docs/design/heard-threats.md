@@ -67,9 +67,13 @@ Fresh pages only: none of these 36 stories, none of the first try's.
 
 | Step | Passes when |
 |---|---|
-| **1. The question alone.** 60 saved pages labelled by two blind readers (20 GO, 40 not, 10 of them READY), and 15 invented foes by a writer who has not seen this; 3 times each, majority | GO sure on 15 of 20; wrong on at most 1 of 40; 0 of 15 invented |
+| **1. The question alone,** on the blind set below; each act 3 times in both orders, the majority counts | saved acts: a sure GO on 15 of 20 GO, on at most 1 of 40 others. Written lines: on at least 3 in 4 of `go`, on none of `invented`, on at most 1 of `other` |
 | **2. Played on** from 20 saved GO pages, 4 pages each, head and new | shown or told as over on that page: new 16 of 20, head reported. The same sign back later: at most 2. Blind readers mark "goes nowhere" on at most half as many as head |
 | **3. In play.** `dev`, 3 seeds, head and new | fights and fallen heroes within head's range; new creatures at most 1.3 times head's; new preferred in at least 45% of page pairs; no failed turn; p50 of a turn at most 0.5 s more |
+
+**The blind set** (rule written before any label). 128 saved acts and 45 lines by a fresh writer on other saved pages, mixed, read by two blind readers with `label.md`. An act counts when both give the same label; a written line also
+needs the writer's kind to agree (`invented` and `other` are both "not GO"). From the saved acts, in the file's order: the first 20 GO, 10 READY and 30 OTHER; if there are fewer, all of them, and the marks keep their shares, rounded against the question.
+The wording was committed before any act was drawn; it may change on the 65 tuning acts only, and the blind set is asked once.
 
 Each step runs only if the one before passes. Guess, written first: step 1 finds 14 to 17 and is the likeliest to fail.
 
