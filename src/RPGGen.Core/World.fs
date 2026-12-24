@@ -89,7 +89,15 @@ type Character =
         /// Chosen when the character was made (#311): by the player for a hero, by the model that made anyone else. None
         /// only in logs written before #311.
         Pronouns: Pronouns option
+        /// What a commoner fights with (#442, Arms.fs): settled as they first come into a fight, and kept for life. None for
+        /// everyone else, and in logs written before #442.
+        FightsWith: OwnThing option
     }
+
+/// Somebody's own thing to fight with, or their bare hands (#442).
+and [<RequireQualifiedAccess>] OwnThing =
+    | Thing of ItemId
+    | BareHands
 
 /// A class feature in effect on a character (#27, SRD 5.2.1). Its numbers are derived from the sheet when used.
 and FeatureEffect =
