@@ -39,8 +39,9 @@ let scenarios =
     |> List.map (fun scenario -> scenario.Name, scenario)
     |> Map.ofList
 
-/// Page 0 as this build would have saved it. #433 writes the event into its record.
-let today (page: Page) = page
+/// Page 0 as this build would have saved it: #433 writes the event into its record, from the world before the plot step.
+let today (page: Page) =
+    { page with Summary = ArcPrompts.openingRecord (Evolve.ofPages [ { page with Arced = None } ]) page }
 
 /// The two passes throw other dice.
 let tries (runs: string) (pass: int) =
@@ -142,10 +143,15 @@ match arguments with
     let told =
         stories |> List.filter (fun story -> (Slice.resolversState (Evolve.ofPages story.Pages) story.Pages).Contains(event story))
 
+    let recorded = stories |> List.filter (fun story -> story.Pages.Head.Summary.Contains(event story))
+    printfn $"{recorded.Length} of {stories.Length} have the event in page 0's record"
     printfn $"{stories.Length} tries read; on {told.Length} the Resolver is told of the event"
 
     for story in List.except (told |> List.map _.Id) (stories |> List.map _.Id) do
         printfn $"  not told: {story}"
+
+    for story in List.except (recorded |> List.map _.Id) (stories |> List.map _.Id) do
+        printfn $"  not in the record: {story}"
 | [ "cassette"; folder ] ->
     task {
         let cassette = Path.Combine(root, "tests", "RPGGen.Engine.Tests", "cassettes", "compass")

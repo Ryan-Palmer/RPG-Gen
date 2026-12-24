@@ -64,10 +64,11 @@ The coordinator's decision, 24 Dec: replay first. It waits until #433 is in v2 o
 - Reported beside it, with no mark: tries answered (old 33), in the state by the last page (old 10, but read to page 6), and doubles in the record only (old 3).
 - 35 minutes of GPU at most for both passes, so each stops starting pages after 17 minutes. Every try's first page is played before any second.
 
-**Checked without a model:** `replay.fsx check` reads all 39, and on 38 this build tells the Resolver of the event (the other is a try on page 3, where #386's line has gone).
+**Checked without a model:** `replay.fsx check` reads all 39 (before #433, 38 told the Resolver of the event; not the try on page 3, where #386's line had gone).
 `replay.fsx cassette` takes the `compass` recording through the same three pages and files. The player bot's call and the plot step are the eval's own and were not run.
 
-**Before it is queued:** if #433 is in, page 0's record must be written as the new build would have saved it (`today` in `replay.fsx`), or the replay would test a build that no player has. `check` shows it.
+**#433 is in** (9a6e47cc, merged here 24 Dec): page 0's record is written as the new build would have saved it (`today` in `replay.fsx`, #433's own `openingRecord`). `check` now: 38 of 39 have the
+event in the record and the Resolver is told of it, the try on page 3 among them. In the other (a `compass-chaotic` story) #433's rule keeps the event off, as it would in play.
 
 ## The smallest fix, if it is needed
 
