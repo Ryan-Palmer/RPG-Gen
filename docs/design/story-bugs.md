@@ -75,6 +75,12 @@ are read, blind, by one reader (a second shows how firm it is). For each story:
 
 If 1 or 2 fails, #386 comes out again.
 
+**Recording (24 Dec, v2 at 404b6b3a): passed**, all 7 tests (Core 1,357, Engine 512, Eval 675, Server 351).
+
+**Set before the run:** the new stories are 404b6b3a, one job for each seed (`386-new-s1` to `s3`). Head is `406-dev-head-s1` to `s3`, a build of
+f219c41d, the newest dev run without #386. It also lacks what else landed between (#389, the picture questions of #373 and #374), so a
+difference is not proof about #386 alone. The sheet is `openings-sheet.fsx`, the readers' instructions `openings-reader.md`.
+
 Not done: the plotter is not told, and the scene question it writes after page 0 may point elsewhere.
 Not done: the "short list of what was left open"; it belongs with the notebook.
 
