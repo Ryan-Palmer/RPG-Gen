@@ -8,9 +8,9 @@ The words are Gemma's own voice; another model or a trained one may change that.
 
 **Result for #388 (24 December): the shorter page fails** two of its marks: the place is lost on the shortened pages, and too few of the new pages are preferred (section 5, "Run 1c").
 
-**Result for #393 (24 December): the gate passes** all six marks (section 5, "The gate of #393"). Shown the whole last page, both writers contradict it on 6.5 of 102 fresh rows, against 45 today.
+**Result for #393 (24 December): the gate passes** all six marks (section 5, "The gate of #393"). Shown the whole last page, both writers contradict it on 6.5 of 102 fresh rows, against 45 today. Run again on the code merged with #379 and #382 it passes all seven marks, with 18.5 against 46.
 
-**Next step:** #379 landed first and changes both requests, so the gate runs again on the merged code ("The gate again", section 5). Then #393 in play (D5, D6 and the `combat` set) and the cassettes.
+**Next step:** #393 in play (D5, P1 to P3 and the `combat-clear` set; section 5), then the cassettes and D6 in play mode.
 
 ## 1. In short
 
@@ -267,6 +267,26 @@ beside head says how much chance there is.
 - `beats.fsx` now adds the reply and the look's note as play does. The question "did the party deal with somebody?" (#449) is left out in all arms alike.
 - **One mark more, D4d:** the writers now see the spoken lines of the last page. On each set, at most 3 more pages than head may have five spoken words in a row that the last page has in speech too (`last-page-read.fsx copied`). In the first gate no page of any arm had them.
 - All seven must pass. If one fails, #393 does not land as it is, whatever the first gate said.
+
+**Result of the second gate, 24 December: all seven marks pass, D1 by less than before.** Runs `20261224-220855-393-gate2-head-fresh`, `20261224-221909-393-gate2-new-fresh`, `20261224-222929-393-gate2-head2-fresh`,
+`20261224-223900-393-gate2-head-gate`, `20261224-225345-393-gate2-new-gate` and `20261224-230713-393-gate2-head2-gate`; head is `76b83b9a`, new is `1a646702`. Four new blind readers, two for each set.
+
+| Mark | head | head again | new | allowed | |
+|---|---|---|---|---|---|
+| D1 against the last page, 102 fresh | 49.5 | 42.5 | 18.5 | 23 | passes |
+| D2 the same, 119 random | 10.5 | 9 | 4.5 | 12.75 | passes |
+| D3 `HouseShare`, random | 60.6 | 60.9 | 55.0 | 63.25 | passes |
+| D3 `HouseRate`, random | 50.3 | 51.0 | 46.3 | 53.15 | passes |
+| D4 four-word phrases of the last page, fresh | 0.7% | 0.8% | 0.4% | 2.75% | passes |
+| D4 the same, random | 0.8% | 0.8% | 1.1% | 2.8% | passes |
+| D4b 8 words in a row, random | 3 | 2 | 2 | 5.5 | passes |
+| D4c told again, random | 13.5 | 15 | 6.5 | 17.25 | passes |
+| D4d five spoken words in a row, fresh and random | 0, 0 | 0, 0 | 0, 0 | 3, 3 | passes |
+
+- **D1's gain is smaller:** 18.5 against 6.5 in the first gate, with the same rows and rule and other readers. The misses sit on 9 or 10 of the 34 rows, so a few rows move the figure by a lot. Whether chance, the readers or the merge of #379 and #382 did it, this run cannot say. The first gate's 6.5 should not be quoted alone.
+- **Some misses are a clash that was there before:** in the rows K5, K18 and K26 all or nearly all tellings of every arm go wrong. The last page left the party in one place and the beat plays in another (in K5 a wood and a beach). The last page in the request does not settle that.
+- **One page was written out again:** on one of the 221 new pages 95 words in a row are the last page's, almost the whole page. The most in either head is 14. The player had tried the same failed act again. D4b counts the page once, like one with 8 words, so the mark does not show how bad it is. P3 in play counts such pages; the longest run is reported beside it.
+- **The readers agree** on 642 of 663 pages (against) and 637 (told again). Their start-up text names #393, as before, but nothing about the pages.
 
 **In play, written on 24 December before any play run of #393.** It runs only if the gate passes again. Eval mode, at most 60 minutes: the long set, 2 seeds, new (144 pages); `combat-clear`, 1 seed, head and new;
 four scenarios of the dev set, 1 seed, new. Figures by `spikes/same-images-381/loop.fsx` and the scorecards.
