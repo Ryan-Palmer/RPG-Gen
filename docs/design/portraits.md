@@ -92,6 +92,16 @@ fewer things in a look, not more words about them.
 
 **#377.** The third wording makes her a grown woman more often (5 of 8) by losing the halfling: both readers see one of a small people in 1 of 8, against 6 of 8 with the second.
 
+## 2d. One more check of #378 (24 Dec, fixed before any drawing; the coordinator's mark)
+
+`moment` leaned the wrong way, and on some pages the act went to the other hero. So pages 3, 7 and 11 of the 8 stories are drawn in both arms: 24 new pairs, the same seeds in both. New is this branch;
+head is the v2 commit it stands on. Two blind readers with `sheet-check.md`, which has one key more: `actor`, the act is done by, or done to, the wrong one of the people.
+
+- **The mark.** A page's value is `moment` plus `actor`, both readers added. Over the new pairs whose pictures differ: pages worse in new are at most pages better in new, plus 1.
+- The first 16 pairs are reported beside it and not pooled. They were read without `actor`, so only their `moment` is.
+- If it fails, #378 is not built, and the change of places goes to the shot line of #371, which knows who does what.
+- `spikes/portraits-376/check.mjs` scores it.
+
 ## 3. ComfyUI time
 
 From #373's 180 pages (7.2 s a page, everything in; a portrait 2.3 s).

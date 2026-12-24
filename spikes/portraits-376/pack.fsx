@@ -1,5 +1,5 @@
-// The packs the two blind readers open (#376-#378, docs/design/portraits.md): `dotnet fsi pack.fsx <out folder> <head run> <new run>`.
-// For each of the 24 odd pages (the even ones are the same to the pixel in both arms), in a mixed order: `<id>-1.png`, `<id>-2.png` and `<id>.txt`; `<out folder>-key.json` says which arm is which. No model.
+// The packs the two blind readers open (#376-#378, docs/design/portraits.md): `dotnet fsi pack.fsx <out folder> <head run> <new run> [<pages>]`.
+// For each of the 24 odd pages 1, 5 and 9, or those named, "3,7,11" (the even ones are the same to the pixel in both arms), in a mixed order: `<id>-1.png`, `<id>-2.png` and `<id>.txt`; `<out folder>-key.json` says which arm is which. No model.
 #load "../refs.fsx"
 
 open System
@@ -9,10 +9,11 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
 
-let out, head, fresh =
+let out, head, fresh, wanted =
     match fsi.CommandLineArgs |> List.ofArray with
-    | [ _; out; head; fresh ] -> out, head, fresh
-    | _ -> failwith "pack.fsx <out folder> <head run> <new run>"
+    | [ _; out; head; fresh ] -> out, head, fresh, [ 1; 5; 9 ]
+    | [ _; out; head; fresh; pages ] -> out, head, fresh, pages.Split ',' |> Array.map int |> List.ofArray
+    | _ -> failwith "pack.fsx <out folder> <head run> <new run> [<pages>]"
 
 let picture run scenario number =
     Path.Combine(@"I:\Repos\RPGGen\evals\runs", run, "stories", scenario, "pages", $"{number}.png")
@@ -29,7 +30,7 @@ let stories =
 let key =
     [ for scenario, _, pages in stories do
           for page in pages do
-              if List.contains page.Number [ 1; 5; 9 ] then
+              if List.contains page.Number wanted then
                   scenario, pages, page ]
     |> List.sortBy (fun (scenario, _, page) -> Illustrate.seedOf [ "376-order"; scenario; string page.Number ])
     |> List.mapi (fun index (scenario, pages, page) ->
