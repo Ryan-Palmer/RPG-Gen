@@ -584,13 +584,16 @@ only what the story needs. The world's settings (coast, farm ...) are labelled b
 
 ### The region's type, agreed with #365
 
-`RegionOpened of Region`, with `Region = { Name: string; Places: Set<LocationId> }`. #365 builds it (branch `claude/map-acts-365`, not in v2 yet); #327 writes it. This takes the place of the longer type proposed first, since the rest can be read from the world:
+`RegionOpened of Region`, with `Region = { Name: string; Places: Set<LocationId>; First: LocationId; LeadsOn: LocationId }`. #365 builds it (branch `claude/map-acts-365`, not in v2 yet); #327 writes it.
 
-- **Which places adjoin:** their exits; miles and land from `WayMeasured`.
-- **Where it starts:** the place the party arrives at. **What leads on:** the place with the long road to another region.
-- **Order of writing:** the places, their ways, the miles and the long road, then `RegionOpened`. The first region is written too, at page 0.
+- **`First`:** the place that starts the region. **`LeadsOn`:** the place that the long road will leave from. It must be in the event, since that road is made only when the next region opens.
+- **No number:** a region's number is its place in `World.Regions`.
+- **Which places adjoin:** their exits; miles and land from `WayMeasured`. The long road is an ordinary way with miles.
+- **Kind of place:** `KindJudged(place, kind)`, as with `PlaceJudged` and `HubJudged` (in v2 after #349). Land stays on the ways, as `Terrain`.
+- **Spots:** the roll writes them in `MapDrawn`, on the first sheet number not in use, without the roads (the map bends those). A spot is good when its room is within the frame and touches no kept room and no other place's room (`Layout.room`, `frame`, `kept`, `touch`). `LeadsOn` goes near an edge with nothing between.
+- **Order of writing:** the places, their ways and miles, the spots, `RegionOpened` last. The first region is written too, at page 0.
 - **Its name** comes from the call that words the places. The spike asks for it already; no plan reads it.
-- **Still to do in #365:** find the spots before the ways are chosen. The map session does it when the roll goes into Core.
+- **Not before:** hidden spots are not written in play until #365 has hidden their names on the DM screen and in the view.
 
 ### The run
 
