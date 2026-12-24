@@ -228,3 +228,9 @@ swapped, and reading all of them, at most 3 of the new sentences say something f
 **First wording, 24 Dec: fails on the count.** 27 of 44 swapped, in 32 s for the 44. Refused: 7 answers were the whole page written again, 6 still told a blow, 4 lost a wound. Several that passed the check still told a swing "at empty air". So one change of
 wording, the only one allowed: the page is called finished, the answer is one sentence, and no weapon of theirs moves, "not even at empty air". The same 44 and the same limits; a blind reader reads every new sentence, and a wound, a death or a hit lost from
 the old one counts as false.
+
+**Second wording, 24 Dec: both limits hold.** 35 of 44 swapped, in 19 s. Refused: 7 for a lost wound, 1 for a lost death or fall, 1 still told a blow. One blind Opus reader read all 35 beside the dice and the page (`swapsheet.fsx`): 1 false (a dagger drawn
+where the dice said the draw failed) and 1 unsure, so 2 of the 3 allowed; no true wound, hit or fall was lost.
+
+The reader was also asked something no limit covers: does another sentence of the page still tell the same blow? On 10 of the 35 it does, and 2 more are unsure ("He stumbled, his blade slicing through nothing" after the new sentence). So the swap clears
+about 23 of 44 such pages (52%) in full, not 35. Said before the pair runs: marks 1 and 2 may fail on this. The build is frozen here all the same, as agreed; the marks do not move.
