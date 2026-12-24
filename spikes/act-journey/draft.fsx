@@ -18,7 +18,8 @@ let private out = args[1]
 let private limit = float args[2]
 let private root = Path.Combine(__SOURCE_DIRECTORY__, "..", "..")
 
-/// The stories, frozen before the first run: the three sample openings, and the six typed briefs of #222.
+/// The stories, frozen before the first run. Wording: the three sample openings and one typed brief of #222. Blind:
+/// `worlds.json`, 20 worlds written by a fresh agent that saw no code (coordinator, 24 December).
 let private briefs = RPGGen.Eval.BriefSet.loadTyped (Path.Combine(root, "evals", "briefs", "typed.json"))
 
 let private sample name = name, Samples.openings[name]
@@ -30,15 +31,64 @@ let private typed (index: int) =
     { (RPGGen.Eval.BriefSet.opening item).Value with
         Brief = Some item.Brief }
 
+/// A written world as an opening: each hero takes the sample hero of their class for numbers and gear.
+let private written (world: JsonElement) =
+    let said (name: string) = world.GetProperty(name).GetString() |> Option.ofObj |> Option.defaultValue ""
+
+    let templates =
+        [ Samples.compass; Samples.drownedBell; Samples.greyhollow ] |> List.collect _.Party
+
+    let party =
+        [ for hero in world.GetProperty("Party").EnumerateArray() ->
+              let told (name: string) = hero.GetProperty(name).GetString() |> Option.ofObj |> Option.defaultValue ""
+              let template = templates |> List.find (fun pc -> pc.Class = told "Class")
+
+              { template with
+                  Name = told "Name"
+                  Pronouns =
+                    Some(
+                        match told "Pronouns" with
+                        | "She" -> Pronouns.She
+                        | "He" -> Pronouns.He
+                        | _ -> Pronouns.They
+                    )
+                  Concept = told "Concept"
+                  Visual = told "Concept"
+                  Description = told "Concept" } ]
+
+    said "Id",
+    { Samples.compass with
+        Bible =
+            { Samples.compass.Bible with
+                Title = said "Title"
+                Genre = said "Genre"
+                Tone = said "Tone"
+                Magic = said "Magic"
+                Limits = said "Limits" }
+        StartName = said "StartName"
+        StartDescription = said "StartDescription"
+        StartVisual = said "StartDescription"
+        Party = party
+        Weather = said "Weather"
+        StartMinutes = world.GetProperty("Hour").GetInt32() * 60
+        Brief =
+            match said "Premise", said "MainQuest" with
+            | "", _
+            | _, "" -> None
+            | premise, quest ->
+                Some
+                    { Premise = premise
+                      MainQuest = quest
+                      People = []
+                      Places = []
+                      Scale = StoryScale.Full } }
+
 let private set =
     match args[0] with
     | "seen" -> [ sample "compass"; sample "bell"; sample "greyhollow"; typed 0 ]
     | _ ->
-        [ for repeat in 1..5 do
-              for name in [ "compass"; "bell"; "greyhollow" ] do
-                  let _, spec = sample name
-                  yield $"{name}-{repeat}", spec
-          for index in 1..5 -> typed index ]
+        let file = File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, "worlds.json"))
+        [ for world in JsonDocument.Parse(file).RootElement.EnumerateArray() -> written world ]
 
 let private http = new HttpClient(Timeout = TimeSpan.FromMinutes 5.0)
 let private engine = Shared.create http Llm.defaults

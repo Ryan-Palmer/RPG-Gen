@@ -942,9 +942,7 @@ let private journeyArc =
     Expect.wantOk (StoryArc.ofSpine world here 0 (placed [ "Tallow Foundry"; "Cliff Foot"; "Tallow Foundry" ])) "passes"
 
 /// The drafted arc with its act 1 open, before the foundry is made.
-let private journeyStart () =
-    let turn = journeyArc.Beats.Head
-    Evolve.fold world [ ArcDrafted journeyArc; BeatOpened(turn.Key, 0) ]
+let private journeyStart () = Evolve.fold world [ ArcDrafted journeyArc ]
 
 /// The foundry made with a way from Cliff Foot, and bound.
 let private journeyMade (tags: string list) =
@@ -988,8 +986,8 @@ let private journeyTests =
           }
 
           test "the turning point is not told away from its place, and is there" {
-              let made = journeyMade []
               let turn = journeyArc.Beats.Head
+              let made = Evolve.fold (journeyMade []) [ BeatOpened(turn.Key, 0) ]
               Expect.isTrue (StoryArc.elsewhere made turn) "at Cliff Foot"
               Expect.isNone (StoryArc.nextTurn made) "not here"
 
@@ -997,26 +995,20 @@ let private journeyTests =
               Expect.equal (StoryArc.nextTurn there |> Option.map _.Key) (Some turn.Key) "told at its place"
           }
 
-          test "arriving opens it, once the turning point is what the story leans to" {
+          test "arriving opens it, with the act's other events not seen" {
               let beats, added = Expect.wantOk (StoryArc.ofDetail world 0 1 journeyArc detail) "detail"
+              let shut = Evolve.fold world [ ArcDrafted journeyArc; ActDetailed(1, beats, added) ]
+              let made = Evolve.fold (journeyMade []) [ ActDetailed(1, beats, added) ]
+              Expect.isNone (StoryArc.toOpen made false) "not away from it"
 
-              let nodesDone = ActDetailed(1, beats, added) :: [ for node in beats -> BeatReached(node.Key, 0) ]
+              Expect.equal
+                  (StoryArc.aim made |> Option.map _.Turn)
+                  (Some false)
+                  "away: the story leans to another event"
 
-              let made = Evolve.fold (journeyMade []) nodesDone
-              let unopened = journeyMade []
-              Expect.isNone (StoryArc.toOpen unopened false) "not away from it"
+              Expect.isNone (StoryArc.toOpen shut false) "nor before the place is made"
 
-              let there =
-                  Evolve.fold made [ PartyMoved(LocationId "tallow-foundry", world.Party) ]
-                  |> fun arrived ->
-                      let arc = arrived.Arc.Value
-
-                      { arrived with
-                          Arc =
-                              Some
-                                  { arc with
-                                      Beats = arc.Beats |> List.map (fun beat -> { beat with Opened = None }) } }
-
+              let there = Evolve.fold made [ PartyMoved(LocationId "tallow-foundry", world.Party) ]
               Expect.equal (StoryArc.toOpen there false |> Option.map _.Turn) (Some true) "here"
           }
 

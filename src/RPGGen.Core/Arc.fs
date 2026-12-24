@@ -272,9 +272,42 @@ module StoryArc =
     let reachedNodes (number: int) (arc: Arc) =
         beatsOf number arc |> List.filter (fun beat -> not beat.Turn && beat.Reached.IsSome) |> List.length
 
-    /// The turning point is in reach after `nodesForTurn` node beats, or once it has been opened (the push).
+    /// The places that open ways lead to from `queue`, none of them locked or hidden.
+    [<TailCall>]
+    let rec private reachedFrom (world: World) (seen: Set<LocationId>) (queue: LocationId list) =
+        match queue with
+        | [] -> seen
+        | here :: rest ->
+            let next =
+                world.Locations.TryFind here
+                |> Option.map _.Exits
+                |> Option.defaultValue []
+                |> List.filter (fun exit ->
+                    not (exit.Tags.Contains "locked" || exit.Tags.Contains "hidden" || seen.Contains exit.To))
+                |> List.map _.To
+                |> List.distinct
+
+            reachedFrom world (seen + Set.ofList next) (next @ rest)
+
+    /// The place this beat waits at, while an open way leads there from where the party is. None: it is told as any
+    /// other (it has none, the place is not made, or nobody can get there).
+    let waitsAt (world: World) (beat: Beat) : LocationId option =
+        match world.Arc, beat.Goal with
+        | Some arc, Some goal ->
+            match tryCast goal.Place arc |> Option.bind _.Bound |> Option.map fst with
+            | Some(Location place) ->
+                let here = world.PartyLocation
+
+                if (reachedFrom world (Set.singleton here) [ here ]).Contains place then Some place else None
+            | _ -> None
+        | _ -> None
+
+    /// The turning point is in reach after `nodesForTurn` node beats, once it has been opened (the push), or when the
+    /// party has come to the place it waits at (#469): whatever else of the act they have not seen stays missed.
     let turnInReach (world: World) (number: int) (arc: Arc) =
-        reachedNodes number arc >= nodesForTurn world || turnOf number arc |> Option.exists _.Opened.IsSome
+        reachedNodes number arc >= nodesForTurn world
+        || turnOf number arc
+           |> Option.exists (fun turn -> turn.Opened.IsSome || waitsAt world turn = Some world.PartyLocation)
 
     /// The party stands in a place judged safe.
     let isSafe (world: World) = world.Judged.TryFind world.PartyLocation |> Option.defaultValue false
@@ -432,36 +465,6 @@ module StoryArc =
 
         let key = String.concat "|" (world.Bible.Title :: string actNumber :: party)
         actNumber > 1 && (Rng.seeded (Rng.hashText key)).Next 3 = 1
-
-    /// The places that open ways lead to from `queue`, none of them locked or hidden.
-    [<TailCall>]
-    let rec private reachedFrom (world: World) (seen: Set<LocationId>) (queue: LocationId list) =
-        match queue with
-        | [] -> seen
-        | here :: rest ->
-            let next =
-                world.Locations.TryFind here
-                |> Option.map _.Exits
-                |> Option.defaultValue []
-                |> List.filter (fun exit ->
-                    not (exit.Tags.Contains "locked" || exit.Tags.Contains "hidden" || seen.Contains exit.To))
-                |> List.map _.To
-                |> List.distinct
-
-            reachedFrom world (seen + Set.ofList next) (next @ rest)
-
-    /// The place this beat waits at, while an open way leads there from where the party is. None: it is told as any
-    /// other (it has none, the place is not made, or nobody can get there).
-    let waitsAt (world: World) (beat: Beat) : LocationId option =
-        match world.Arc, beat.Goal with
-        | Some arc, Some goal ->
-            match tryCast goal.Place arc |> Option.bind entityOf with
-            | Some(Location place) ->
-                let here = world.PartyLocation
-
-                if (reachedFrom world (Set.singleton here) [ here ]).Contains place then Some place else None
-            | _ -> None
-        | _ -> None
 
     /// The beat waits at a place where the party is not: nothing brings it to them.
     let elsewhere (world: World) (beat: Beat) =
