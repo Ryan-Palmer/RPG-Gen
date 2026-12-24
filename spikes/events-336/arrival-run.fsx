@@ -63,6 +63,39 @@ if cap = TimeSpan.Zero then
     printfn "not due: %A" [ for index, one in List.indexed found do
                                 if not one then
                                     index ]
+
+    // The real `arrive` with a question that says no: what the arrival adds to each page, checked as a page is.
+    for index, start in List.indexed starts do
+        let pages = saved start
+        let before = Evolve.ofPages pages
+
+        let draft =
+            { List.last pages with
+                Number = pages.Length
+                Input = start.Input
+                Events = []
+                Arced = None
+                Plotted = None }
+
+        let no _ _ _ = Tasks.Task.FromResult false
+
+        match (ArcStep.arrive no (pages @ [ draft ])).GetAwaiter().GetResult() with
+        | None -> printfn "%d: nothing" index
+        | Some arriving ->
+            let drafted = { draft with Events = arriving.Events }
+            let broken = Invariants.checkPage before drafted
+            let made = arriving.Events |> List.filter _.IsCharacterCreated |> List.length
+            printfn "%d: events %d, people made %d, broken %A" index arriving.Events.Length made broken
+
+            if made > 0 then
+                let after = Evolve.ofPages (pages @ [ drafted ])
+                let what = defaultArg arriving.Tell ""
+                let seen = PlayersView.seenOn (pages @ [ drafted ]) [] what after
+                printfn "---- slice for %d, telling: %s\n%s\n----" index what (Slice.narratorsState seen pages)
+                for event in arriving.Events do
+                    match event with
+                    | CharacterCreated person -> printfn "secret role of %s: %s" person.Name person.Concept
+                    | _ -> ()
 else
     let http = Cassette.httpClient Cassette.Live
     let engine = Shared.create http Llm.defaults
@@ -82,10 +115,22 @@ else
                 | Error error ->
                     File.AppendAllText(out, Json.serialize {| Start = index; Failed = error |} + "\n")
                 | Ok page ->
+                    let after = Evolve.ofPages (pages @ [ page ])
+
+                    // Why the page told it or did not.
+                    let reason =
+                        if page.Events |> List.exists _.IsBeatOpened then "written"
+                        elif page.Events |> List.exists _.IsBeatReached then "told already"
+                        elif after.PartyLocation <> before.PartyLocation then "party left"
+                        elif after.Combat.IsSome then "fight"
+                        elif not (Deaths.between before after).IsEmpty then "death"
+                        else "call failed or gave nothing"
+
                     File.AppendAllText(
                         out,
                         Json.serialize
                             {| Start = index
+                               Reason = reason
                                Event = start.Event
                                Place = before.Locations[before.PartyLocation].Name
                                Earlier = [ for earlier in List.rev pages |> List.truncate 2 |> List.rev -> earlier.Beat ]

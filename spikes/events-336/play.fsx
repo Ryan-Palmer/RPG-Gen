@@ -119,13 +119,13 @@ let step (story: Story) (number: int) =
 
                 if
                     story.ToldAt.IsNone
-                    && defaultArg (List.last story.Pages).Arced [] |> List.exists (fun event -> event.IsHappeningCame)
+                    && (List.last story.Pages).Events |> List.exists (fun event -> event.IsHappeningTold)
                 then
                     story.ToldAt <- Some number
 
                 if
                     story.OpenedAt.IsNone
-                    && defaultArg (List.last story.Pages).Arced [] |> List.exists (fun event -> event.IsBeatOpened)
+                    && (List.last story.Pages).Events |> List.exists (fun event -> event.IsBeatOpened)
                 then
                     story.OpenedAt <- Some number
 

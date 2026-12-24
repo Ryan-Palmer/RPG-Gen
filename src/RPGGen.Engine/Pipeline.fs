@@ -557,7 +557,8 @@ let private arrivalStage (engine: Engine) (pages: Page list) (draft: Page) (ct: 
 
                 let after = Evolve.ofPages (pages @ [ drafted ])
                 let writing = String.concat "\n" [ draft.Narration; what ]
-                let seen = PlayersView.seenOn pages drafted.Events writing after
+                // With the draft among the pages, so that the people it made are known as the arc's: their roles stay secret.
+                let seen = PlayersView.seenOn (pages @ [ drafted ]) [] writing after
                 let prompt = ArcPrompts.arrivalUser (Slice.narratorsState seen pages) draft.Narration what
 
                 match! narrate engine prompt ignore ct with

@@ -631,6 +631,50 @@ let tests =
               Expect.isSome (StoryArc.arrival after (Evolve.ofPages after)) "still waiting"
           }
 
+          test "an event is told on the page where the party has come to it, once (#336)" {
+              let opening = openingPage ()
+              let start = Evolve.ofPages [ opening ]
+              let arc = start.Arc.Value
+
+              let here =
+                  arc.Cast |> List.find (fun entry -> StoryArc.entityOf entry = Some(Location start.PartyLocation))
+
+              let happening: Happening =
+                  { Key = HappeningKey "h1-1"
+                    Of = OfAct 1
+                    When = OnArrival here.Key
+                    What = "A crate splits."
+                    Needs = []
+                    Told = None }
+
+              let drafted =
+                  { opening with
+                      Events = opening.Events @ [ HappeningsDrafted([ happening ], []) ] }
+
+              let ask (_: string) (_: string) (_: string list -> string) = System.Threading.Tasks.Task.FromResult false
+
+              let pages = [ drafted; { blank 1 with Narration = "one" } ]
+
+              let arriving =
+                  (ArcStep.arrive ask pages).GetAwaiter().GetResult()
+                  |> Option.defaultWith (fun () -> failtest "nothing arrived")
+
+              Expect.equal arriving.Tell (Some happening.What) "written now"
+              Expect.contains arriving.Events (HappeningTold(happening.Key, 1)) "recorded on the page"
+
+              let told =
+                  [ drafted
+                    { blank 1 with
+                        Narration = "one"
+                        Events = arriving.Events }
+                    { blank 2 with Narration = "two" } ]
+
+              Expect.isNone (((ArcStep.arrive ask told).GetAwaiter().GetResult())) "not again"
+
+              let note = NotebookPrompts.notebookNote (Evolve.ofPages told) told false
+              Expect.isFalse (note.Contains happening.What) "nor in a later page's note"
+          }
+
           test "no push of the main arc on a side quest's page, though the count before it calls for one (#227)" {
               let arc = Evolve.fold world (drafted ())
               let blank = openingPage ()
