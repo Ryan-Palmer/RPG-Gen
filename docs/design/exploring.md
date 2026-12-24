@@ -94,5 +94,5 @@ Six stories against six can show only a large change. That is why mark 1 asks fo
 ## 5. Limits
 
 - One set of player's lines, written beforehand by me. I also made the labels; the readers' own answers are given beside them.
-- The readers are models. They agree well on "nothing" (kappa 0.67) and on risk (0.62), and less on what a DM would plainly tell (0.45).
+- The readers are models. They agree fairly well on what the page gave (kappa 0.67) and on risk (0.62), and less on what a DM would plainly tell (0.45).
 - "The state had an answer" is my reading of the saved state before each page.
