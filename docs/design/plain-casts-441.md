@@ -118,3 +118,7 @@ R1 cannot be expected to pass with this build and R3's stray orders would fail, 
 - **R7, fair refusals that become casts:** a line counts as cast when Core lets a cast through in 3 of its 6 answers or more. The new build has at most 1 such line in 12 more than head.
 
 One tuning run first, on the spent lines (`tune.json`). If a mark fails after the one run on the unseen lines: stop, and no second blind set for the same cure.
+
+### R6: part 3 is out (24 Dec, before any run)
+
+Over 984 saved fight answers, `strays.fsx` dropped no order. That proves little: in 16 of them only was a cast aimed at somebody with an order. A harsher check supposes that each member casts each spell the words name at the whole party. The rule then drops wanted orders ("... raises her shield, while Pip strikes"): a name after the spell can open a clause of its own. So a cast the model aims too widely would cost a member the order the player gave. By the coordinator's condition C3 is dropped and not patched. Code in `ea067f48`, reverted; `strays.fsx` runs only on that commit.
