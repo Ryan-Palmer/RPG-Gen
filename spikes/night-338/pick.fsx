@@ -1,8 +1,8 @@
-// #338 offline (no model). Twelve saved stories to sleep in: a turn page of act 1 or later with an arc, no fight, danger
+// #338 offline (no model). Saved stories to sleep in: a turn page of act 1 or later with an arc, no fight, danger
 // or event pending, everyone alive, a long rest allowed and a dark hour within it. One for each scenario and arc, in an
 // order fixed by the seed.
-// A second file names places taken before: none of their arcs, nor a story of theirs, is chosen again.
-// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/night-338/pick.fsx spikes/night-338/set.json [taken.json]
+// Later files name places taken before: none of their arcs, nor a story of theirs, is chosen again.
+// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/night-338/pick.fsx <out.json> <how many> [taken.json ...]
 #load "../refs.fsx"
 
 open System
@@ -57,9 +57,8 @@ type Taken =
       Run: string }
 
 let taken =
-    match fsi.CommandLineArgs with
-    | [| _; _; before |] -> JsonSerializer.Deserialize<Taken list>(File.ReadAllText before)
-    | _ -> []
+    [ for before in Array.skip 3 fsi.CommandLineArgs do
+          yield! JsonSerializer.Deserialize<Taken list>(File.ReadAllText before) ]
 
 /// Only stories of this checkout's scenarios: the run needs their opening and player.
 let known =
@@ -79,8 +78,12 @@ let chosen =
         not (taken |> List.exists (fun before -> before.Arc = one.Arc || (before.Run, before.Scenario, before.Seed) = (one.Run, one.Scenario, one.Seed))))
     |> List.sortBy (fun _ -> random.Next())
     |> List.distinctBy _.Arc
-    |> List.distinctBy _.Scenario
-    |> List.truncate 12
+    // As few of one scenario as will do.
+    |> List.groupBy _.Scenario
+    |> List.collect (snd >> List.indexed)
+    |> List.sortBy fst
+    |> List.map snd
+    |> List.truncate (int fsi.CommandLineArgs[2])
 
 printfn "%d saved places to sleep, %d chosen" found.Length chosen.Length
 File.WriteAllText(fsi.CommandLineArgs[1], JsonSerializer.Serialize(chosen, JsonSerializerOptions(WriteIndented = true)) + "\n")

@@ -28,6 +28,7 @@ On the 949 people a draft table gave: work 625, carried 35, look 18, bare hands 
 
 - One event, `TookUp(who, thing)`, written beside `FightBegan` (nobody joins a running fight today), after an `ItemCreated` when the thing is new. The thing is an item or bare hands. It sets one new field on the person, None in old logs.
 - **It is settled once in a life.** The next fight has the same thing. If it was taken from them or destroyed, they fight with bare hands, so nobody can be robbed of one oar after another.
+- **Named by the look, it is settled as they are made** (#467, 24 Dec), so a sword lost before the first fight is not made again. No prompt tells it: nobody has seen them fight yet.
 - The line takes the name of the thing while they hold it. The page hears "Vane takes up a Crowbar" and "Vane attacks Fenn with Crowbar". No numbers change and no die is drawn.
 - The thing is ordinary gear, not a weapon with its own dice, unless the look named a real weapon. Even then the owner strikes with +2, 1d4; a hero who takes it has the real one.
 

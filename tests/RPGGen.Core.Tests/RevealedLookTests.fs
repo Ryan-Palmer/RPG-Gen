@@ -72,7 +72,7 @@ let private madeWith (extra: Op list) =
                      Description = "Brass Seal"
                      Category = ItemCategory.Gear
                      SrdKey = None
-                     ValueCp = None
+                     Worth = None
                      Destination = Destination "here"
                      Quantity = 1 } ]
              @ extra)

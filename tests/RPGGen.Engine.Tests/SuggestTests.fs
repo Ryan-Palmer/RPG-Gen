@@ -13,7 +13,7 @@ let private parse (json: string) =
     | node -> node
 
 let private sheet =
-    "The Silver Compass\nTIME: Day 1, evening. WEATHER: rain.\n\nPARTY:\n- Mira, Rogue level 1 (alive): HP 9/9, AC 14, 0 cp"
+    "The Silver Compass\nTIME: Day 1, evening. WEATHER: rain.\n\nPARTY:\n- Mira, Rogue level 1 (alive): HP 9/9, AC 14, 0 gold"
 
 [<Tests>]
 let tests =

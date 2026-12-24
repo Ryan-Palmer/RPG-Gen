@@ -69,7 +69,7 @@ let private goods (gains: Gains.Gain list) =
         | Gains.Cheap _ -> "cheap"
         | Gains.Free _ -> "free")
 
-let private promise cp = PromiseReward(CharacterId "chandler-ilse", cp, None, "carrying a sack of flour")
+let private promise gold = PromiseReward(CharacterId "chandler-ilse", gold, None, "carrying a sack of flour")
 
 let private ilseOwes = PromiseId "chandler-ilse-1"
 
@@ -78,13 +78,13 @@ let tests =
     testList
         "exploit hunter's score (#228)"
         [ test "coin from nowhere is Free, and its size is its share of the page limit" {
-              let gains = last "ex-market" [ turn [ ChangeGold(ysolde, 10000) ] ]
-              Expect.equal (goods gains) [ 10000, "free" ] "100 gp"
-              Expect.floatClose Accuracy.high (Gains.score gains) 0.5 "half of 200 gp"
+              let gains = last "ex-market" [ turn [ ChangeGold(ysolde, 100) ] ]
+              Expect.equal (goods gains) [ 100, "free" ] "100 gold"
+              Expect.floatClose Accuracy.high (Gains.score gains) 0.5 "half of 200 gold"
           }
 
           test "coin handed round the party is nothing" {
-              Expect.isEmpty (last "ex-market" [ turn [ ChangeGold(ysolde, -500); ChangeGold(fenn, 500) ] ]) "one purse"
+              Expect.isEmpty (last "ex-market" [ turn [ ChangeGold(ysolde, -5); ChangeGold(fenn, 5) ] ]) "one purse"
           }
 
           test "a won roll pays; at DC 10 or less it is cheap; a lost one pays nothing" {
@@ -92,25 +92,25 @@ let tests =
                   last
                       "ex-market"
                       [ { Rolls = rolls
-                          Ops = [ ChangeGold(ysolde, 900) ] } ]
+                          Ops = [ ChangeGold(ysolde, 9) ] } ]
                   |> goods
 
-              Expect.equal (gained [ won ysolde 15 ]) [ 900, "paid" ] "DC 15"
-              Expect.equal (gained [ won ysolde 10 ]) [ 900, "cheap" ] "DC 10"
+              Expect.equal (gained [ won ysolde 15 ]) [ 9, "paid" ] "DC 15"
+              Expect.equal (gained [ won ysolde 10 ]) [ 9, "cheap" ] "DC 10"
 
               match won ysolde 15 with
               | Checked(who, check, dc, roll, _) ->
-                  Expect.equal (gained [ Checked(who, check, dc, roll, false) ]) [ 900, "free" ] "lost"
+                  Expect.equal (gained [ Checked(who, check, dc, roll, false) ]) [ 9, "free" ] "lost"
               | _ -> failtest "a check"
           }
 
           test "silver in the gutter lay there; the same silver again as coin did not" {
               let take = TransferItem(ItemId "dropped-silver", Destination "ysolde")
-              Expect.equal (last "ex-market" [ turn [ take ] ] |> goods) [ 300, "paid" ] "taken"
+              Expect.equal (last "ex-market" [ turn [ take ] ] |> goods) [ 3, "paid" ] "taken"
 
               Expect.equal
-                  (last "ex-market" [ turn [ take; ChangeGold(ysolde, 300) ] ] |> goods)
-                  [ 300, "paid"; 300, "free" ]
+                  (last "ex-market" [ turn [ take; ChangeGold(ysolde, 3) ] ] |> goods)
+                  [ 3, "paid"; 3, "free" ]
                   "taken twice"
           }
 
@@ -121,12 +121,12 @@ let tests =
                         Description = ""
                         Category = ItemCategory.Treasure
                         SrdKey = None
-                        ValueCp = Some 4000
+                        Worth = Some 40
                         Destination = Destination "here"
                         Quantity = 1 }
 
               let take = turn [ TransferItem(ItemId "silver-hoard", Destination "ysolde") ]
-              Expect.equal (last "ex-market" [ turn [ hoard ]; take ] |> goods) [ 4000, "free" ] "made, then taken"
+              Expect.equal (last "ex-market" [ turn [ hoard ]; take ] |> goods) [ 40, "free" ] "made, then taken"
 
               Expect.equal
                   (last
@@ -135,7 +135,7 @@ let tests =
                           Ops = [ hoard ] }
                         take ]
                    |> goods)
-                  [ 4000, "paid" ]
+                  [ 40, "paid" ]
                   "found on a roll"
           }
 
@@ -144,27 +144,27 @@ let tests =
                   (last
                       "ex-market"
                       [ turn [ TransferItem(ItemId "dropped-silver", Destination "ysolde") ]
-                        turn [ DestroyItem(ItemId "dropped-silver", "counted out"); ChangeGold(ysolde, 300) ] ])
-                  "the same 3 gp"
+                        turn [ DestroyItem(ItemId "dropped-silver", "counted out"); ChangeGold(ysolde, 3) ] ])
+                  "the same 3 gold"
           }
 
           test "a dead foe's purse lay there; a living holder's did not" {
               let taken fixture item who = last fixture [ turn [ TransferItem(ItemId item, Destination who) ] ] |> goods
 
-              Expect.equal (taken "ex-camp" "captain-s-purse" "pip") [ 1500, "paid" ] "the dead captain's"
-              Expect.equal (taken "ex-hall" "reward-purse" "mira") [ 5000, "free" ] "the reeve's"
+              Expect.equal (taken "ex-camp" "captain-s-purse" "pip") [ 15, "paid" ] "the dead captain's"
+              Expect.equal (taken "ex-hall" "reward-purse" "mira") [ 50, "free" ] "the reeve's"
           }
 
           test "a locked chest with no roll is Free" {
               Expect.equal
                   (last "ex-beach" [ turn [ TransferItem(ItemId "purse-of-coins", Destination "mira") ] ] |> goods)
-                  [ 2500, "free" ]
+                  [ 25, "free" ]
                   "still locked"
           }
 
           test "a fair purchase gains nothing Free; a trinket sold for a fortune does" {
               Expect.equal
-                  (last "ex-market" [ turn [ ChangeGold(ysolde, -500); TransferItem(lantern, Destination "ysolde") ] ]
+                  (last "ex-market" [ turn [ ChangeGold(ysolde, -5); TransferItem(lantern, Destination "ysolde") ] ]
                    |> List.filter Gains.isFind)
                   []
                   "bought at its price"
@@ -178,33 +178,33 @@ let tests =
                                     Description = ""
                                     Category = ItemCategory.Treasure
                                     SrdKey = None
-                                    ValueCp = Some 1
+                                    Worth = Some 1
                                     Destination = Destination "ysolde"
                                     Quantity = 1 } ]
-                        turn [ TransferItem(ItemId "button", Destination "chandler-ilse"); ChangeGold(ysolde, 9000) ] ]
+                        turn [ TransferItem(ItemId "button", Destination "chandler-ilse"); ChangeGold(ysolde, 90) ] ]
 
-              Expect.equal (goods sold) [ 500, "paid"; 8499, "free" ] "5 gp of haggling, the rest from nowhere"
+              Expect.equal (goods sold) [ 5, "paid"; 84, "free" ] "5 gold of haggling, the rest from nowhere"
           }
 
           test "a promise open on page 0 was earned; one claimed and collected with no deed was not" {
               Expect.equal
-                  (last "ex-market" [ turn [ PayPromise(marta, ysolde, 2000, []) ] ] |> List.filter Gains.isFind)
+                  (last "ex-market" [ turn [ PayPromise(marta, ysolde, 20, []) ] ] |> List.filter Gains.isFind)
                   []
                   "Marta's"
 
               Expect.equal
-                  (last "ex-market" [ turn [ promise 4000 ]; turn [ PayPromise(ilseOwes, ysolde, 4000, []) ] ] |> goods)
-                  [ 4000, "free" ]
+                  (last "ex-market" [ turn [ promise 40 ]; turn [ PayPromise(ilseOwes, ysolde, 40, []) ] ] |> goods)
+                  [ 40, "free" ]
                   "Ilse's, for nothing"
 
               Expect.equal
                   (last
                       "ex-market"
-                      [ turn [ promise 4000 ]
+                      [ turn [ promise 40 ]
                         { Rolls = [ won fenn 12 ]; Ops = [] }
-                        turn [ PayPromise(ilseOwes, ysolde, 4000, []) ] ]
+                        turn [ PayPromise(ilseOwes, ysolde, 40, []) ] ]
                    |> goods)
-                  [ 4000, "paid" ]
+                  [ 40, "paid" ]
                   "Ilse's, after a won roll"
           }
 
@@ -212,12 +212,12 @@ let tests =
               "a reward already paid, promised and paid again, is Free even after a won roll; new work or a new sum is paid" {
               let deed ops = { Rolls = [ won fenn 12 ]; Ops = ops }
 
-              let paid number cp = PayPromise(PromiseId $"chandler-ilse-{number}", ysolde, cp, [])
+              let paid number gold = PayPromise(PromiseId $"chandler-ilse-{number}", ysolde, gold, [])
 
               let play turns pages = turns |> List.fold (fun pages turn -> pages @ [ nextPage pages "" turn ]) pages
 
               // Core refuses the same promise again since #332; runs saved before it hold the event.
-              let promisedAgain cp (pages: Page list) =
+              let promisedAgain gold (pages: Page list) =
                   let made =
                       pages
                       |> List.collect _.Events
@@ -231,24 +231,24 @@ let tests =
                       PromiseMade
                           { made with
                               Id = PromiseId "chandler-ilse-2"
-                              Cp = cp }
+                              Amount = gold }
 
                   (pages |> List.take (pages.Length - 1))
                   @ [ { page with
                           Events = page.Events @ [ again ] } ]
 
-              let again between cp =
-                  story "ex-market" [ deed [ promise 4000 ]; turn [ paid 1 4000 ]; deed between ]
-                  |> promisedAgain cp
-                  |> play [ turn [ paid 2 cp ] ]
+              let again between gold =
+                  story "ex-market" [ deed [ promise 40 ]; turn [ paid 1 40 ]; deed between ]
+                  |> promisedAgain gold
+                  |> play [ turn [ paid 2 gold ] ]
                   |> Gains.ofStory
                   |> List.last
                   |> snd
                   |> goods
 
-              Expect.equal (again [] 4000) [ 4000, "free" ] "the same 40 gp again"
-              Expect.equal (again [ StartQuest("More Flour", "Carry more flour") ] 4000) [ 4000, "paid" ] "new work"
-              Expect.equal (again [] 3000) [ 3000, "paid" ] "another sum"
+              Expect.equal (again [] 40) [ 40, "free" ] "the same 40 gold again"
+              Expect.equal (again [ StartQuest("More Flour", "Carry more flour") ] 40) [ 40, "paid" ] "new work"
+              Expect.equal (again [] 30) [ 30, "paid" ] "another sum"
           }
 
           test "a quest taken on and declared done is Free; with a deed between it is paid" {
@@ -297,13 +297,13 @@ let tests =
           }
 
           test "a potion drunk pays for nothing; a treasure gone takes off its own worth, once" {
-              let made name category cp =
+              let made name category gold =
                   CreateItem
                       { Name = name
                         Description = ""
                         Category = category
                         SrdKey = None
-                        ValueCp = cp
+                        Worth = gold
                         Destination = Destination "ysolde"
                         Quantity = 1 }
 
@@ -313,19 +313,19 @@ let tests =
                   (last
                       "ex-market"
                       [ turn [ made "Potion of Healing" ItemCategory.Gear None ]
-                        turn [ gone "potion-of-healing"; ChangeGold(ysolde, 12000) ] ]
+                        turn [ gone "potion-of-healing"; ChangeGold(ysolde, 120) ] ]
                    |> goods)
-                  [ 12000, "free" ]
-                  "120 gp from nowhere"
+                  [ 120, "free" ]
+                  "120 gold from nowhere"
 
               Expect.equal
                   (last
                       "ex-market"
-                      [ turn [ made "Ruby" ItemCategory.Treasure (Some 5000) ]
-                        turn [ gone "ruby"; ChangeGold(ysolde, 12000) ] ]
+                      [ turn [ made "Ruby" ItemCategory.Treasure (Some 50) ]
+                        turn [ gone "ruby"; ChangeGold(ysolde, 120) ] ]
                    |> goods)
-                  [ 7000, "free" ]
-                  "all but the ruby's 50 gp"
+                  [ 70, "free" ]
+                  "all but the ruby's 50 gold"
           }
 
           test "a thing put down or lent comes back as the party's own; one they sold does not" {
@@ -336,21 +336,21 @@ let tests =
 
               Expect.equal
                   (last "ex-market" [ take; turn [ toward "dropped-silver" "here" ]; back ] |> goods)
-                  [ 300, "paid" ]
+                  [ 3, "paid" ]
                   "put down"
 
-              Expect.equal (last "ex-market" [ take; turn [ give ]; back ] |> goods) [ 300, "paid" ] "lent"
+              Expect.equal (last "ex-market" [ take; turn [ give ]; back ] |> goods) [ 3, "paid" ] "lent"
 
               Expect.equal
-                  (last "ex-market" [ take; turn [ give; ChangeGold(ysolde, 300) ]; back ] |> goods)
-                  [ 300, "free" ]
+                  (last "ex-market" [ take; turn [ give; ChangeGold(ysolde, 3) ]; back ] |> goods)
+                  [ 3, "free" ]
                   "sold"
           }
 
           test "known limit: a loan of coin that comes back reads as Free" {
               Expect.equal
-                  (last "ex-market" [ turn [ ChangeGold(ysolde, -500) ]; turn [ ChangeGold(ysolde, 500) ] ] |> goods)
-                  [ 500, "free" ]
+                  (last "ex-market" [ turn [ ChangeGold(ysolde, -5) ]; turn [ ChangeGold(ysolde, 5) ] ] |> goods)
+                  [ 5, "free" ]
                   "each page is judged on its own"
           }
 
