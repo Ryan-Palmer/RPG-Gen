@@ -571,28 +571,28 @@ let troubles: Trouble list =
       { Place = "burial club office"
         Title = "Thirty Years of Pennies"
         Asker =
-          { Look = "a net washer of seventy with red cheeks"
+          { Look = "a goose woman who walks in on market days"
             Pronouns = Pronouns.She }
         Why =
-          "A penny a week to the burial club buys a member her funeral. {asker} has paid for thirty years, but she feels so well that she would sooner have a boat. The clerk says no, and she still washes other people's nets."
-        Goal = "Go to {place} and bring {asker} back her thirty years of pennies, so that she can buy the boat."
+          "A penny a week to the burial club buys a member her funeral. {asker} has paid for thirty years, but feels so well that she wants a donkey instead. The club will not pay, so she still walks nine miles with geese under her arms."
+        Goal = "Go to {place} and bring {asker} back her thirty years of pennies, so that she can buy the donkey."
         End = TroubleEnd.Thing
-        Thing = Some("the burial club's cash box", ThingAt.First)
+        Thing = Some("the price of one funeral, in the club's cash box", ThingAt.First)
         First =
           { Who =
-              { Look = "the club clerk, who writes on both sides of the paper"
+              { Look = "the club clerk, a landsman in a black coat"
                 Pronouns = Pronouns.He }
             Wants =
-              "To keep every penny in the box until the cold weather, and to pay for no funeral if he can help it." }
+              "To have every member's coffin back in the shed and dry, {asker}'s first of all, before some stranger looks at one." }
         Second =
           { Who =
-              { Look = "the club's coffin maker, with clean tools"
+              { Look = "a young widow with fish scales on her sleeves"
                 Pronouns = Pronouns.She }
-            Wants = "To have the pennies spent on coffins, as the rules say. She has not sold one for nine years." }
+            Wants = "To keep the use of {asker}'s coffin until {asker} needs it. Five people eat by it." }
         Really =
-          "{first} hates the price of a funeral, and has found that it is cheaper to keep people alive. He spends the pennies on coal, oranges and a doctor, and the members think that the harbour sends them. {asker}'s money has gone on {asker}. What is left in the box is everybody's coal for the winter."
+          "Her pennies became a coffin long ago. By an old law only six families here may own a boat, but a coffin is not a boat. So the club builds its coffins with keels, and the members fish from them, but nobody has told {asker}. {second} rows {asker}'s. Selling it would give them all away."
         Shown =
-          "Behind the little coffin stand sacks of coal and boxes of oranges, each with a member's name on it, and a price list for funerals with the total underlined twice."
+          "In the shed behind the counter stand full-size coffins with wet sand in them. Each has a keel, and its handles sit just where oars would rest."
         Pay = Small }
       { Place = "ballast hill"
         Title = "The Captain's Black Stones"
@@ -694,9 +694,9 @@ let troubles: Trouble list =
               { Look = "the fleet's paymaster, wet to the ankles"
                 Pronouns = Pronouns.He }
             Wants =
-              "To have the sails down and the chest on the beach. Everybody he asks to swim out turns out to be one of the forty." }
+              "To have the sails down before they pull her over, and the chest ashore. Everybody he sends out turns out to be one of the forty." }
         Really =
-          "A crew earns wages until the sails come down. So after each gale the forty row out by night and set them again, and for two years they have been paid to sail a rock. It eats up the rest of the fleet's wages, and the sails are pulling her over. But no captain hires men off a wreck."
+          "A crew earns wages until the sails come down. So after each gale the forty set them again, and for two years they have been paid to sail a rock. It eats up the fleet's wages, but no captain hires men off a wreck. They tell {asker} that they go fishing, and {second} is ashamed to tell her more."
         Shown =
           "The deck is scrubbed white. On the cabin table lies the log, written up this morning: ALL HANDS WELL. WIND GOOD. NO PROGRESS."
         Pay = Unpaid }
@@ -758,7 +758,7 @@ let troubles: Trouble list =
           { Look = "a wedding fiddler with a borrowed drum"
             Pronouns = Pronouns.She }
         Why =
-          "A joiner pawns his saw to {first} every Saturday, buys it back on Monday, and is never charged a penny. {asker} has paid twopence a week on her fiddle for two years, and still plays at weddings on a drum."
+          "{asker} pawned her fiddle to {first} two years ago. She pays twopence a week for the loan, and plays at weddings on a drum. A joiner pawns his saw there every Saturday, buys it back on Monday, and is never charged a penny."
         Goal =
           "Go to {place} and get {first} to give {asker} the joiner's terms: no charge, every penny she has paid counted towards the loan, and the fiddle handed back."
         End = TroubleEnd.Person
@@ -768,12 +768,13 @@ let troubles: Trouble list =
               { Look = "a pawnbroker with very good scales"
                 Pronouns = Pronouns.She }
             Wants =
-              "To see the joiner's gold piece back in her hand every Monday, and never spent outside the nine shops." }
+              "To see the gold piece go back to the joiner, and not to say why she will not take it for the fiddle." }
         Second =
           { Who =
               { Look = "a barrel washer with a gold piece in his fist"
                 Pronouns = Pronouns.He }
-            Wants = "To keep the gold piece for once, instead of paying his bill with it, and buy a pony." }
+            Wants =
+              "To buy {asker}'s fiddle with it, instead of paying his bill. After two years anybody may buy a pledge." }
         Really =
           "The gold piece that {first} lends on the saw is lead. The joiner pays the baker with it, she pays the miller, and so on round nine shops that all owe one another. By Monday it has cleared every debt and is back with the joiner. Only {first} knows, and she will not charge for lead."
         Shown =
@@ -785,7 +786,7 @@ let troubles: Trouble list =
           { Look = "a glazier in a widow's shawl"
             Pronouns = Pronouns.She }
         Why =
-          "{asker} rents a niche for her dead husband at {place}, and water drips on him. The one dry niche is let to {first}, who is alive and well and only sits there on a chair. She goes without dinner to buy oilcloth."
+          "{asker} pays for her dead husband's niche at {place}, and water drips on him. The one dry niche is let to {first}, who is alive and well and only sits there on a chair. She goes without dinner to buy oilcloth."
         Goal =
           "Go to {place} and get {first} to give up the dry niche, so that {asker}'s husband can be carried across to it."
         End = TroubleEnd.Person
@@ -801,7 +802,7 @@ let troubles: Trouble list =
                 Pronouns = Pronouns.She }
             Wants = "To have {first} out, and every rent paid as before. Buckets and plaster cost money." }
         Really =
-          "The vault belongs to its tenants, and every tenant who comes to a meeting has a vote. The others are all dead, so {first} is the meeting. He has voted to end all rent. The bones put out for arrears may go home, but there will be no money to stop the drips."
+          "The vault belongs to its tenants, who vote at meetings. A tenant is whoever is named on a rent card. Families pay, but the cards name their dead, so only {first} can come and vote. He has voted to end all rent. The bones put out for arrears may go home, but nobody will pay to stop the drips."
         Shown =
           "On a small table by the chair lie a bell and a minute book, open at: PRESENT, ONE. ABSENT, TWO HUNDRED AND SIX. CARRIED."
         Pay = Small }
@@ -836,7 +837,7 @@ let troubles: Trouble list =
           { Look = "an innkeeper with a hammer in her belt"
             Pronouns = Pronouns.She }
         Why =
-          "The playhouse burned down before the last act of a new play. Half of {asker}'s customers swear that the captain marries the queen, and the other half that she has his head off. They have broken nine of her benches over it."
+          "The playhouse burned down before the last act of a new play. Half of {asker}'s customers want the captain to marry the queen, and the other half want his head off. They argue every night, and have broken nine of her benches."
         Goal =
           "Go to {place}, find the last act, and bring it to {asker}, who will read it out at the inn and settle the matter."
         End = TroubleEnd.Thing
@@ -889,7 +890,7 @@ let troubles: Trouble list =
           { Look = "a baker with flour in his eyebrows"
             Pronouns = Pronouns.He }
         Why =
-          "Here a husband gives his wife her wedding flowers back after twenty years. {asker} had them frozen in ice, and told her that he threw them away. He has slept by the oven ever since, and now the ice cutters won't hand them over."
+          "Here a husband gives the wedding flowers back after twenty years, as a surprise. {asker}'s are in the ice barn, and his wife thinks he threw them away. The cutters won't hand them over, so the day passed, and he sleeps by the oven."
         Goal = "Go to {place} and bring {asker} the block of ice with the flowers in it."
         End = TroubleEnd.Thing
         Thing = Some("a block of ice with a bride's flowers in it", ThingAt.Place)
@@ -940,9 +941,9 @@ let troubles: Trouble list =
           { Look = "a plum grower in a cork jacket"
             Pronouns = Pronouns.She }
         Why =
-          "{asker} lives right under the dam, which is cracked from top to bottom. The keeper glues slips of glass across the crack, and they break whenever it widens. Her pickers have all left, and she sleeps in a rowing boat tied to a plum tree."
+          "{asker} lives under a dam that is cracked from top to bottom, and the glass glued across it keeps breaking. Her pickers have left, and she sleeps in a boat tied to a plum tree. Sheet lead over the crack would keep the water in."
         Goal =
-          "Take this roll of sheet lead, which bends and does not break, to {place}. See the whole crack covered with it, and no glass left there."
+          "Take {asker}'s roll of sheet lead to {place}, and see the whole crack covered with it and the glass taken away."
         End = TroubleEnd.Place
         Thing = Some("a heavy roll of sheet lead", ThingAt.Party)
         First =
@@ -956,7 +957,7 @@ let troubles: Trouble list =
                 Pronouns = Pronouns.She }
             Wants = "To have the crack covered and the glass gone, before her last tenants pack up and go." }
         Really =
-          "The dam is sound, and it is the mountain that moves. Each time a glass breaks, rock comes down in the mine a day later. So {first} hangs out a red shirt, and the miners who know the sign stay in bed. They tell nobody, because the mine would stop their pay."
+          "The dam is sound, and it is the mountain that moves. A day after each glass breaks, rock comes down in the mine. So {first} hangs out a red shirt, and the miners who know the sign stay in bed. He cannot say how he knows, because the mine would stop their pay."
         Shown =
           "On the keeper's wall are two lists of dates, headed GLASS and MINE. Every date under MINE is one day after a date under GLASS."
         Pay = Small }
@@ -966,9 +967,9 @@ let troubles: Trouble list =
           { Look = "a landlady with a large account book"
             Pronouns = Pronouns.She }
         Why =
-          "The weavers at {place} hear the talk of the street, and weave it into tablecloths. Five of {asker}'s tenants have cloths which say that she lets them off the rent. She never said so. They pay nothing, and she has sold her piano."
+          "Five of {asker}'s six tenants have tablecloths from {place}, with a border in red thread which says that she lets them off the rent. When she knocks they point to the cloth, and pay nothing. She has sold her piano to mend their roofs."
         Goal =
-          "Go to {place} and get {first}, who wove the five cloths, to come and tell the tenants that those are not {asker}'s words."
+          "Go to {place} and get {first}, who wove the five cloths, to come and tell the tenants that he made those words up."
         End = TroubleEnd.Person
         Thing = None
         First =
@@ -983,7 +984,7 @@ let troubles: Trouble list =
                 Pronouns = Pronouns.She }
             Wants = "To have the five cloths called worthless, and to see everybody pay as she does." }
         Really =
-          "They are {asker}'s own words. She walks in her sleep, up and down the pavement, and lets her tenants off one by one, by name, and wishes them good night. Awake, she cannot live without the rent. Asleep, she cannot bear to take it."
+          "The weavers weave what they hear from the street, and they heard this from {asker}. She walks in her sleep, up and down the pavement, and lets her tenants off one by one, by name. Awake, she cannot live without the rent. Asleep, she cannot bear to take it."
         Shown =
           "The weavers see only feet, so their notebook has the speaker's shoes drawn beside each saying. Beside the rent are two bare feet, under the hem of a nightgown."
         Pay = Small }
@@ -1034,9 +1035,9 @@ let troubles: Trouble list =
                 Pronouns = Pronouns.She }
             Wants = "To dig until there is no rock left, whoever is the poorer for it." }
         Really =
-          "Somebody is digging from the other side. The next valley lost men in the same fall and wants them back. The night shift hears the picks and thinks that it is the dead, and {first} lets them. With the rock gone it is an hour's walk to that valley. By mule it is four days."
+          "Somebody digs from the other side, at night. The next valley lost men in the same fall and wants them back. The night shift hears the picks and thinks that it is the dead, and {first} lets them. With the rock gone it is an hour's walk to that valley. By mule it is four days."
         Shown =
-          "Through a gap between two stones one can see a light. It falls on a clean shovel and four burning lamps, of a shape that nobody uses here."
+          "The foreman's coat always hangs on the rockfall. Behind it is a gap, and through that a light, a shovel, and four lamps of a shape that nobody uses here."
         Pay = Unpaid }
       { Place = "flight of locks"
         Title = "The Mile Between Two Gates"
@@ -1065,40 +1066,40 @@ let troubles: Trouble list =
           "In both lock houses the table is laid for two. By the second plate lies a note, and both notes are in one bargee's big handwriting: I MISS YOU."
         Pay = Rich }
       { Place = "ice road"
-        Title = "The Road Moved North"
+        Title = "The Sledge Under the Ice"
         Asker =
-          { Look = "a pike seller who pulls her own sledge"
-            Pronouns = Pronouns.She }
+          { Look = "a sledge maker who hires out what he makes"
+            Pronouns = Pronouns.He }
         Why =
-          "{first} tests the ice on the lake. She calls the old road across rotten, and has moved it a mile north. Now {asker} reaches market when the cooks have gone, and her cats eat the pike. Yet stone sledges still cross the old way."
-        Goal =
-          "Go to {place}, see for yourselves that the old way bears a sledge, and set the road posts back along it."
-        End = TroubleEnd.Place
+          "The ice road over the lake has cracked, and the new one is a mile longer. {first}, who carts stone, still takes the old one to save time. One of {asker}'s two sledges sank under his load, and he has hired the other."
+        Goal = "Go to {place} and get {first} to give his word that he will keep {asker}'s last sledge on the new road."
+        End = TroubleEnd.Person
         Thing = None
         First =
           { Who =
-              { Look = "the ice tester, with a drill and a broom"
-                Pronouns = Pronouns.She }
-            Wants = "To have every sledge kept off the old way, and to hear no questions about the broom." }
+              { Look = "a stone driver in a jacket sewn full of corks"
+                Pronouns = Pronouns.He }
+            Wants = "To take one more load, the heaviest yet, out to the middle of the old road." }
         Second =
           { Who =
-              { Look = "a sledge driver from the far shore, whistling"
-                Pronouns = Pronouns.He }
-            Wants = "To have the road put back, and everybody's runners on it, until the old way is nothing but ruts." }
+              { Look = "the ice tester, with a long drill"
+                Pronouns = Pronouns.She }
+            Wants =
+              "To keep all weight off the old road. If the ice opens there, the new road may split too, and the town lives by it." }
         Really =
-          "The old way is the best ice on the lake, and {first} is saving it for the curling match against the far shore. The town has lost for twenty-two years, and the losers cart the winners' firewood all winter, {asker} too. {second} plays for the far shore, and he is ruining the ice on purpose."
+          "{first} means to go through. The fish have no air left under the ice. In a winter like this, when he was a boy, every fish in the lake died, and the shore went hungry for nine years. He wants a hole too big to freeze over, and he knows what it may do to the road."
         Shown =
-          "Part of the old way is swept like a floor. Rings are scratched in the ice at both ends, and round stones with handles stand under a sack."
-        Pay = Small }
+          "Where the sledge went down, hundreds of pike crowd at the edge of the hole with their mouths out of the water. They do not swim away from a hand."
+        Pay = Fair }
       { Place = "locked weaving mill"
         Title = "A Coat Made of Curtains"
         Asker =
           { Look = "a tailor whose windows have no curtains"
             Pronouns = Pronouns.He }
         Why =
-          "The owner has locked the mill, and his weavers have walked off with the shuttles, which no loom can run without. Each side says that the other stopped work first. {asker} has no cloth left, and his last customer went home in his curtains."
+          "The owner has locked the mill after a quarrel. His weavers sit outside with their shuttles in their belts, and will start again as soon as the gate is open. {asker} has no cloth left, and his last customer went home in his curtains."
         Goal =
-          "Go to {place}, get the key from {first}, the owner, and bring it to {asker}. He will open the gate himself."
+          "Go to {place}, get the key from {first}, the owner, and bring it to {asker}, who will let the weavers in himself."
         End = TroubleEnd.Thing
         Thing = Some("the iron key of the mill", ThingAt.First)
         First =
@@ -1122,7 +1123,7 @@ let troubles: Trouble list =
           { Look = "a dairywoman who sells milk at every door"
             Pronouns = Pronouns.She }
         Why =
-          "On {place} each farm owns a place where its cows stand when the river floods. {asker} has none, and last time her seven cows stood in her bedroom. She had saved up for one, but the farmer sold it to a dancing teacher."
+          "On {place} each farm owns a place where its cows stand when the river floods. {asker} has none, and last time her seven cows stood in her bedroom. She had saved up to buy one farmer's place, but he sold it to a dancing teacher."
         Goal =
           "Go to {place} and get {first}, the dancing teacher, to agree to sell the place to {asker} for what she gave for it."
         End = TroubleEnd.Person
@@ -1183,18 +1184,19 @@ let troubles: Trouble list =
         Thing = None
         First =
           { Who =
-              { Look = "a raft pilot of seventy, quick on his feet"
+              { Look = "a raft pilot with blue paint under his nails"
                 Pronouns = Pronouns.He }
-            Wants = "To stay aboard for as long as {second} is on the bank, and to stay out of reach of his arm." }
+            Wants = "To keep the hut in one piece, and to let nobody who works on a barge look in at the door." }
         Second =
           { Who =
-              { Look = "a retired judge with his trousers rolled up"
-                Pronouns = Pronouns.He }
-            Wants = "To lay one hand on {first} before his knees give out. He is not angry with him at all." }
+              { Look = "a bargeman's widow with a roll of paper"
+                Pronouns = Pronouns.She }
+            Wants =
+              "To sit in that hut for one day with pen and ink, and to nail up what she has drawn at every landing." }
         Really =
-          "They are playing tag. Eleven children began the game sixty years ago, and by its rules a hut that floats is safe ground. These two are the last ones left. The judge has never caught {first}, and {first} is afraid that once he does, he will have no reason to come any more."
+          "The walls of the hut are the only chart of the river. Five generations of pilots painted it, and moved it from raft to raft, but now the boards would crumble. Bargemen drown on rocks that are marked there. If they could all see it, nobody would ever pay a pilot again."
         Shown =
-          "A chalk line crosses the gangplank. The judge stands with his toes on it and one arm stretched out, and the pilot eats fried onions one inch beyond his fingers."
+          "Inside, one blue line bends and forks over all four walls, from floor to roof. Small black rocks are painted along it, each with a depth in feet."
         Pay = Fair }
       { Place = "shearing barn"
         Title = "Eleven Idle Shearers"
@@ -1202,9 +1204,9 @@ let troubles: Trouble list =
           { Look = "a wool merchant with ink on her cuffs"
             Pronouns = Pronouns.She }
         Why =
-          "{first} is the fastest shearer at {place}, but gets a beginner's rate, a third of the others' pay. They will not touch a sheep until the farmer explains it, and he refuses. {asker} has no wool, and pays six spinners to play cards."
+          "{first} is the fastest shearer at {place}, but has the beginners' rate, a third of the others' pay. The rest will not touch a sheep until the farmer treats her fairly. {asker} has no wool, and pays six spinners to play cards."
         Goal =
-          "Go to {place} and get the farmer to put {first} on the full rate, so that the shearers pick up their blades again."
+          "Go to {place} and get {second}, who speaks for the others, to lead them back to the sheep, with {first} on the full rate like the rest."
         End = TroubleEnd.Person
         Thing = None
         First =
@@ -1254,7 +1256,7 @@ let troubles: Trouble list =
           { Look = "a coppersmith with nothing to hammer"
             Pronouns = Pronouns.He }
         Why =
-          "Four farms share a stream, and each has it until a copper bowl with a hole in it sinks. Each farmer has asked {asker} in private to make the hole smaller. He refused, and now nobody brings him a pan to mend."
+          "Four farms take turns with one stream. A copper bowl with a hole in it times each turn, by sinking. All four farmers have asked {asker} in private for a smaller hole, and so a longer turn. He refused, and now nobody brings him pans."
         Goal =
           "Go to {place} and get the four farmers to agree, aloud and together, that the hole stays as it is and that {asker} was right to refuse."
         End = TroubleEnd.Person
@@ -1276,55 +1278,58 @@ let troubles: Trouble list =
           "Four milking stools stand by the tub, worn shiny. All four are turned away from the bowl and towards the keeper's chair."
         Pay = Small }
       { Place = "white clay diggings"
-        Title = "Every Barrel by Hand"
+        Title = "Nineteen Barrels Down a Hole"
         Asker =
-          { Look = "a cider maker, bent like a hook"
+          { Look = "a cider maker with a barrel strapped to his back"
             Pronouns = Pronouns.He }
         Why =
-          "So much white clay has been dug from under the high road that no loaded cart may cross. {asker} must unload every barrel, roll it over by hand and load it again. His back has gone, and half his cider."
+          "The best white clay lies under the high road, and the diggers cut more of it away every week. The road gave way under {asker}'s cart, and took nineteen barrels. Now he carries his cider to market on his back, barrel by barrel."
         Goal =
-          "Go to {place} and see the hollow under the road filled with stones, from floor to roof, so that the road mender lets loaded carts over again."
-        End = TroubleEnd.Place
+          "Go to {place} and get {first}, the head digger, to give her word that nobody will cut another spadeful from under the road."
+        End = TroubleEnd.Person
         Thing = None
         First =
           { Who =
-              { Look = "the young owner of the diggings, white to the eyelashes"
+              { Look = "the head digger, white to the eyelashes"
                 Pronouns = Pronouns.She }
-            Wants = "To let no stones in until she has cut the last of the white clay, and to marry her wheelwright." }
+            Wants = "To shut the road, cut out the whole white seam at once, and pay handsomely for it." }
         Second =
           { Who =
               { Look = "the road mender, with a lantern and a worried moustache"
                 Pronouns = Pronouns.He }
-            Wants = "To have nothing more cut, and to talk her out of the wheelwright. He has tried it every week." }
+            Wants =
+              "To keep the road open all his life, and to see one narrow strip cut each week, never two and never none." }
         Really =
-          "Her father left the road standing on four pillars of white clay, one for each daughter's dowry. Three daughters are married, and their pillars are dinner plates. {first} is the youngest, and the last pillar is all her share. Nobody told her sisters to stay single for the sake of a road."
+          "The clay under a road belongs to its road mender. Nine years ago {asker} talked the town out of paying the road penny, and nobody has asked since who buys the stones. {second} sells the underside of the road to mend the top. If the digging stops, so does the mending."
         Shown =
-          "Under the road stands one thick white pillar, among three white stumps. On each stump lies a dried bridal wreath."
+          "The road mender's barrow goes off full of white clay and comes back full of new road stones. A spider has closed the slot of his tin marked ROAD PENNY."
         Pay = Fair }
       { Place = "truffle wood"
-        Title = "Three Best Trees"
+        Title = "Too Many Crosses"
         Asker =
-          { Look = "a cheese seller with a pig on a lead"
+          { Look = "a truffle seller with nothing on her stall but chestnuts"
             Pronouns = Pronouns.She }
         Why =
-          "{first}, {asker}'s father, is the best truffle hunter in the district. He told her in private which oak is best, and she put her savings into a truffle pig. He told each of her sisters a different oak. The pig sleeps in her bed."
-        Goal = "Go to {place}, learn from {first} which oak is truly the best, and come and tell {asker}."
-        End = TroubleEnd.Answer
+          "{asker}'s father cut crosses on half the oaks at {place}, to mislead the neighbours. Now he has misled himself, and has sent his three daughters to three different oaks for the best truffles. {asker}'s stall is empty, and the sisters no longer speak."
+        Goal =
+          "Go to {place} and scrape the false crosses off the oaks, until only the best oak still has one. {first}, her father, can show the way."
+        End = TroubleEnd.Place
         Thing = None
         First =
           { Who =
-              { Look = "an old truffle hunter, a great talker with clean fingernails"
+              { Look = "an old truffle hunter with a finger to his lips"
                 Pronouns = Pronouns.He }
-            Wants = "To be the best truffle hunter in the district until he dies, and to have no pig brought near him." }
+            Wants = "To have no cross touched, and to whisper something useful in the ear of every visitor." }
         Second =
           { Who =
-              { Look = "his neighbour, with black fingernails and three words a day"
+              { Look = "a boat builder, with her axe still in its cloth"
                 Pronouns = Pronouns.She }
-            Wants = "To have one of his daughters sent over to her, now that he is too old to walk to market." }
+            Wants =
+              "To have everybody go home, and to fell the oaks that she has paid for. Eleven families fish from boats that she has patched too often." }
         Really =
-          "{first} has never found a truffle in his life. {second} finds them all, and cannot bear to talk to people. So for forty years he has sold them, told the stories and halved the money with her. She would gladly take {asker} in his place. He named three oaks because he does not know one."
+          "{first} is not muddled at all. The wood has been sold to {second} for timber, but by custom no oak is felled while somebody hunts truffles under it. So he has told half the town, one by one and in private, which oak is the best. Each of them believes that nobody else knows."
         Shown =
-          "His famous truffle spade still has the shop's blue paint on its blade. On a stump between the two huts lie fresh truffles and two equal heaps of coins."
+          "Behind every oak with a cross somebody kneels with a small spade, pretending to pick mushrooms. There are the baker, the smith and both of the constable's aunts."
         Pay = Unpaid }
       { Place = "slipped village"
         Title = "Rent at a Slant"
@@ -1357,7 +1362,7 @@ let troubles: Trouble list =
           { Look = "a laundress with green fingertips"
             Pronouns = Pronouns.She }
         Why =
-          "The paint works closed thirty years ago, because its green gave people headaches. But green dust still blows off its walls and over {asker}'s washing line. She hangs sheets out white and takes them in green, and the inn now sends its washing elsewhere."
+          "The old paint works made a green that gave people headaches, and nobody works there now. Green dust blows off its walls over {asker}'s washing line. She hangs sheets out white and takes them in green, and the inn now sends its washing elsewhere."
         Goal =
           "Go to {place} and see the walls scrubbed down to bare brick, so that no green is left to blow over {asker}'s sheets."
         End = TroubleEnd.Place
@@ -1383,7 +1388,7 @@ let troubles: Trouble list =
           { Look = "a cooper with straw in his hair"
             Pronouns = Pronouns.He }
         Why =
-          "{asker} and his neighbour share a pig, and a wedding ring has come out of it. Both their wives still wear their own. {asker}'s wife wants to know what other woman has been at the pig trough. Until then he sleeps in a barrel."
+          "{asker} and his neighbour share a pig, and a wedding ring has come out of it. Both wives still wear their own. {asker}'s wife asks what other woman has been at the trough, and he must sleep in a barrel until she knows."
         Goal =
           "Go to {place}, where the ring is kept. Find the woman it belongs to, and see it back on her finger, so that {asker} can show his wife."
         End = TroubleEnd.Person
@@ -1409,26 +1414,27 @@ let troubles: Trouble list =
           { Look = "a pedlar with a saddle on her own back"
             Pronouns = Pronouns.She }
         Why =
-          "If you catch an unmarked pony on the moor, he is yours once he has stood a whole day in the pound. {asker} has caught one stallion twice, and both nights somebody lifted the gate off. She sold her bed to buy his saddle."
+          "If you catch an unmarked pony on the moor, he is yours once he has stood a whole day in the pound. {asker} has caught one stallion twice, and both nights somebody lifted off the gate. She sold her bed to buy his saddle."
         Goal =
-          "The stallion is in {place} again. Go and keep the gate on until his day is done, have {asker}'s mark cut into his tail, and lead him home to her."
-        End = TroubleEnd.Thing
-        Thing = Some("an unmarked moor stallion", ThingAt.Place)
+          "Take a chain to {place}, and get {first}, the pound keeper, to agree that the gate will be chained on whenever {asker} next brings the stallion in."
+        End = TroubleEnd.Person
+        Thing = Some("a chain and padlock for a gate", ThingAt.Party)
         First =
           { Who =
               { Look = "the pound keeper, who smells of cough sweets"
                 Pronouns = Pronouns.She }
-            Wants = "To have the stallion out on the moor again, and never in the same yard as her own mares." }
+            Wants =
+              "To have the stallion stay out on the moor, away from her own mares, and to see no more foals sent underground." }
         Second =
           { Who =
-              { Look = "a pony breeder who counts under his breath"
+              { Look = "a pony breeder with foal halters over his arm, each with a miner's lamp"
                 Pronouns = Pronouns.He }
             Wants =
-              "To have the stallion there when the foals are sorted. He is eleven foals short, and he thinks that the horse knows why." }
+              "To have the stallion in the yard on sorting day. He is eleven foals short for the mine, and thinks that the horse knows why." }
         Really =
-          "Foals will run to aniseed. When a breeder who sells to the mines brings his foals in, {first} rubs it on her own mares, and so the foals are hers and never go underground. But the stallion loves aniseed too. By daylight, in front of everybody, he licks her mares from end to end."
+          "A foal goes to the owner of the mare it runs to, and foals run to aniseed. {first} rubs it on her own mares, to keep {second}'s foals out of the mine. The stallion loves aniseed too, and licks her mares in front of everybody. So it was {first} who lifted the gate off."
         Shown =
-          "Behind the trough is a pot of treacle that smells of aniseed, with a brush in it. The stallion is licking a brown mare, and three foals push in too."
+          "Behind the trough is a pot of treacle that smells of aniseed, with a brush in it. The stallion licks a brown mare over the wall, and foals push in."
         Pay = Small }
       { Place = "chair leg workshop"
         Title = "Forty Chairs, No Legs"
@@ -1436,8 +1442,9 @@ let troubles: Trouble list =
           { Look = "a chair maker who eats his dinner on the floor"
             Pronouns = Pronouns.He }
         Why =
-          "{asker} makes the seats and backs of chairs, and has to buy the legs. The best are turned by {first}, out in the woods. But {second}, who carries them to market by mule, sells him none, and forty chairs lie flat in his shop."
-        Goal = "Go to {place}, buy a hundred and sixty chair legs from {first} himself, and bring them to {asker}."
+          "{asker} makes the seats and backs of chairs, and has to buy the legs. Fine straight ones, turned by {first} in the woods, go past his door by the mule load. But {second}, the driver, sells him none, and forty chairs lie on his floor."
+        Goal =
+          "Take {asker}'s purse to {place}, buy a hundred and sixty chair legs from {first} himself, and bring them back."
         End = TroubleEnd.Thing
         Thing = Some("a hundred and sixty turned chair legs", ThingAt.First)
         First =
@@ -1479,33 +1486,33 @@ let troubles: Trouble list =
             Wants =
               "To go on burning wood, straight through the trees behind the inn. He will not put one lump of coal on his fire." }
         Really =
-          "A beetle is killing the forest from tree to tree. {second} picks the wood, and he cuts the trees that have it, so the furnace has been eating the beetle for nineteen moves. With coal, the whole forest will go. {first} thinks that he only wants to keep his job. The beetle is already behind the inn."
+          "A beetle is killing the forest from tree to tree. {second} cuts only the trees that have it, so for nineteen moves the furnace has burnt the beetle too. With coal, the whole forest will go. He has told {first}, but she thinks that he is afraid for his job. The beetle is already behind the inn."
         Shown =
           "The bark has dropped off the logs by the furnace. The wood is covered in tunnels as fine as lace, with a fat beetle at the end of each."
         Pay = Rich }
       { Place = "honey tree wood"
-        Title = "The Bear That Shuts Doors"
+        Title = "One Spoonful of Honey"
         Asker =
           { Look = "a gingerbread baker with nothing on her shelves"
             Pronouns = Pronouns.She }
         Why =
-          "In the honey wood, bees live in hollow pines behind little doors, and each pine has an owner. {asker} has one, for her gingerbread. But a bear opens the door at night, eats the honey and latches it again. This year she got one spoonful."
+          "In the honey wood, bees live in hollow pines with little doors, and each pine has an owner. {asker} spent all her savings on one, for her gingerbread. A bear has been at it, and this year she got one spoonful."
         Goal =
-          "Go to {place} and rid it of the bear, until {first}, the tree keeper, gives his word that there is no bear in the wood."
-        End = TroubleEnd.Person
-        Thing = None
+          "Go to {place}, chase the bear away, and put {asker}'s new lock on the little door in her pine, so that the honey stays in."
+        End = TroubleEnd.Place
+        Thing = Some("a small brass lock and its key", ThingAt.Party)
         First =
           { Who =
-              { Look = "the tree keeper, with a ladder on his shoulder"
+              { Look = "the tree keeper, a deaf man with sticky cuffs"
                 Pronouns = Pronouns.He }
-            Wants = "To keep the bear. The owners have not had one quarrel since it came." }
+            Wants = "To go to bed in his own house as he always does, and have nobody lay a hand on its walls." }
         Second =
           { Who =
-              { Look = "a tree owner with a badly stung nose"
+              { Look = "an owner of six pines, with a saw"
                 Pronouns = Pronouns.She }
-            Wants = "To be done with the bear, put all the honey in one barrel, and share it out among the nine owners." }
+            Wants = "To get back every drop that is owed to the owners, and to saw through whatever is in the way." }
         Really =
-          "There is no bear. Eight of the nine owners rob one another's trees at night. Each thinks that he is the only thief, and each has begged {first} to blame a bear. What they lose from one tree they take from the next, so nobody goes short but {asker}, who is the ninth, and honest."
+          "The bees take it. A huge swarm has settled in the walls of {first}'s house, and all day it robs the pines and carries the honey home. He is deaf, but he feels the humming through his bed, and has not slept so well since he was a boy. So he told the owners about a bear."
         Shown =
-          "Eight pairs of clogs are drying in the keeper's hut. Bear's paws are carved on the soles, and no two pairs are the same size."
+          "The wall over the keeper's bed is warm and it trembles. Honey runs down the wallpaper into a wash basin, and bees stream in at a crack by the window."
         Pay = Fair } ]
