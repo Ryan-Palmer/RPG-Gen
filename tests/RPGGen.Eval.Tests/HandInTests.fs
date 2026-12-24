@@ -241,10 +241,7 @@ let tests =
               let owing = (apply [] searched [ promise 40 ]).World
               Expect.equal (owed (apply [] owing [ finish; purse ]).World) [ 40 ] "she still owes it"
 
-              Expect.equal
-                  (owed (apply [] searched [ finish; purse; promise 40 ]).World)
-                  [ 40 ]
-                  "and may promise it"
+              Expect.equal (owed (apply [] searched [ finish; purse; promise 40 ]).World) [ 40 ] "and may promise it"
           }
 
           test "a new job for the same sum is promised on the next page" {

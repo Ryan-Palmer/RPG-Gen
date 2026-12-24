@@ -49,6 +49,7 @@
     <Compile Include="NoMagicPromptTests.fs" />
     <Compile Include="AskPersonTests.fs" />
     <Compile Include="BlowTests.fs" />
+    <Compile Include="LackTests.fs" />
     <Compile Include="CastQuestionTests.fs" />
     <Compile Include="JoinStepTests.fs" />
     <Compile Include="EdgeStepTests.fs" />
