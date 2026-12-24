@@ -263,7 +263,7 @@ beside head says how much chance there is.
 
 **The gate again, written on 24 December before it runs.** #379 (a person answers in their own words) and #382 (a look that found nothing) are in v2 now, and both add to the requests that #393 changes. Whoever lands second runs its gate again.
 
-- Head is v2 at `303ad7d7`, new is this branch with that v2 merged. The same rows, arms, readers' rule and marks, once. No wording has changed since the first gate.
+- Head is v2 at `76b83b9a` (with #440 and #441), new is this branch with that v2 merged. The same rows, arms, readers' rule and marks, once. No wording has changed since the first gate.
 - `beats.fsx` now adds the reply and the look's note as play does. The question "did the party deal with somebody?" (#449) is left out in all arms alike.
 - **One mark more, D4d:** the writers now see the spoken lines of the last page. On each set, at most 3 more pages than head may have five spoken words in a row that the last page has in speech too (`last-page-read.fsx copied`). In the first gate no page of any arm had them.
 - All seven must pass. If one fails, #393 does not land as it is, whatever the first gate said.
