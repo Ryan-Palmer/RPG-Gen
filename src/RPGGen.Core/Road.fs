@@ -271,11 +271,25 @@ let days (world: World) (one: LocationId) (other: LocationId) =
     measure world one other
     |> Option.map (fun _ -> max 1 ((minutesOf world (one, other) + day - 1) / day))
 
-/// What is left of a day after its march.
-let private camp = 24 * 60 - day
+/// When a camp made at minute `now` ends, with the last long rest over at `rested`: in the morning, so that a day on the
+/// road never begins at dusk. The long rest is eight hours, after an hour at least and once the last one is far enough
+/// behind; they go on when it is over, but not before seven, and after noon they wait for the next seven.
+let private campEnds (rested: int option) (now: int) =
+    let evening =
+        rested
+        |> Option.map (fun ended -> ended + Rest.longRestGap - now)
+        |> Option.defaultValue 0
+        |> max 60
+
+    let slept = now + evening + 8 * 60
+    let seven = slept - slept % (24 * 60) + 7 * 60
+
+    if slept < seven then seven
+    elif slept <= seven + 5 * 60 then slept
+    else seven + 24 * 60
 
 /// The minutes of today's march so far: none once the party has lain still for eight hours.
-let private marchedToday (world: World) =
+let marchedToday (world: World) =
     match world.March with
     | Some march when World.minutes world.Clock - World.minutes march.Until < 8 * 60 -> min day march.Minutes
     | _ -> 0
@@ -284,8 +298,22 @@ let private marchedToday (world: World) =
 /// goes on past.
 let private nights (already: int) (marching: int) = if marching < stroll then 0 else (already + marching - 1) / day
 
-/// The events of a march past `through`. After each eight hours the party camps, for the sixteen that `Srd.travelMinutes`
-/// says: an evening, until the last long rest is far enough behind them, a long rest, and a morning.
+/// The clock after `marched` more minutes on the road, camps and all.
+let private clockAt (world: World) (already: int) (marched: int) =
+    let count = nights already marched
+    let start = World.minutes world.Clock
+
+    if count = 0 then
+        start + marched
+    else
+        let first = campEnds (world.LastLongRest |> Option.map World.minutes) (start + day - already)
+
+        let last = [ 2..count ] |> List.fold (fun woke _ -> campEnds (Some woke) (woke + day)) first
+
+        last + already + marched - count * day
+
+/// The events of a march past `through`. After each eight hours the party camps until the morning (`campEnds`), and the
+/// night is a long rest.
 let private pass (rng: Rng) (world: World) (through: LocationId list) (marching: int) : Event list =
     let already = marchedToday world
     let count = nights already marching
@@ -296,25 +324,14 @@ let private pass (rng: Rng) (world: World) (through: LocationId list) (marching:
 
     let minutes count world = if count = 0 then [] else advanceTime world count
 
-    let evening (world: World) =
-        match world.LastLongRest with
-        | Some ended -> World.minutes ended + Rest.longRestGap - World.minutes world.Clock
-        | None -> 0
-        |> max (4 * 60)
-        |> min (8 * 60)
-
     let night (world: World) =
-        let evening = evening world
-        let world, before = add (world, []) (minutes evening)
+        let now = World.minutes world.Clock
+        let ends = campEnds (world.LastLongRest |> Option.map World.minutes) now
+        let world, before = add (world, []) (minutes (ends - 8 * 60 - now))
 
-        let slept =
-            match Rest.restRefusal world LongRest with
-            | None -> Rest.rest rng world LongRest
-            | Some _ -> advanceTime world (8 * 60)
-
-        add (world, before) (fun _ -> slept)
-        |> fun night -> add night (minutes (8 * 60 - evening))
-        |> snd
+        match Rest.restRefusal world LongRest with
+        | None -> before @ Rest.rest rng world LongRest
+        | Some _ -> before @ advanceTime world (8 * 60)
 
     [ for index in 1..count do
           minutes (if index = 1 then day - already else day)
@@ -496,7 +513,7 @@ let private stopped (rng: Rng) (world: World) (path: LocationId list) =
         |> List.exists (fun id -> world.Characters.TryFind id |> Option.exists (fun hero -> hero.Life = Down))
 
     let quiet (hit: Hit) =
-        let at = World.minutes world.Clock + hit.Marched + nights already hit.Marched * camp
+        let at = clockAt world already hit.Marched
         last |> Option.exists (fun stop -> at - World.minutes stop.At < quietMinutes)
 
     if marching < stroll || sameShortTrip || heroDown then

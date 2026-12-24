@@ -114,8 +114,8 @@ If #286 would not let a danger begin now (a fight lately, a hero down), there is
 
 ## 7. Nights on the road
 
-After eight hours' march the party camps for sixteen: an evening, eight hours of sleep, a morning. Code gives each night the ordinary long rest (`Rest.rest`). The evening is four hours,
-or longer when the SRD's 16 hours since the last long rest are not over, and the morning is shorter by as much. So every night heals. Today a three-day journey heals nothing.
+After eight hours' march the party camps until the morning, and code gives each night the ordinary long rest (`Rest.rest`): eight hours, an hour at least after the walking stops, and later when the SRD's 16 hours since the last long rest are not over.
+They go on when the rest is over, but not before seven; when it is over after noon, they wait for the next seven (`campEnds`; 24 December: a camp was always sixteen hours before, so a party that once set out at dusk set out at dusk every day). So every night heals. Today a three-day journey heals nothing.
 
 **#338's night events:** a night on the road is a long rest like any other, so it may tell one if it is ready. That night stops the journey at the camp, which is the roadside place, and they go on after it.
 So a camp is never made worse: no roll for foes at night. Most nights are a line in the journey's page.

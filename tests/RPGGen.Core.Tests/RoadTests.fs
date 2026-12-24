@@ -97,6 +97,13 @@ let private stopAt80 kind = [ 18; 80; 1; kind; 1; 1; 1 ]
 
 let private minutesBetween (before: World) (after: World) = World.minutes after.Clock - World.minutes before.Clock
 
+/// The minutes from the morning that ended the last camp.
+let private sinceCamp (after: World) =
+    World.minutes after.Clock - World.minutes (Expect.wantSome after.LastLongRest "they slept")
+
+/// A long rest is over between seven and noon.
+let private inTheMorning (GameTime ended) = ended % 1440 >= 7 * 60 && ended % 1440 <= 12 * 60
+
 let private lastStop (world: World) = Expect.wantSome (List.tryLast world.Stops) "a stop"
 
 /// Somebody at a place, met there.
@@ -293,13 +300,14 @@ let tests =
                     Expect.isEmpty after.Stops "a stroll"
                 }
 
-                test "after eight hours they camp: the time is Srd.travelMinutes', and each night is a long rest" {
+                test "after eight hours they camp till the morning, and each night is a long rest" {
                     let hurt = Damaged(heroes.Head, 3, Cold, "the sea", { (mira' world).Hp with Current = 1 })
                     let pages = story [ [ went mill; hurt ]; [ went quarry ]; [ went kiln ] ]
                     let before = Evolve.ofPages pages
                     // 6 open, 12 rough and 8 open miles: 120 + 480 + 160 minutes, so one night.
                     let events, after = travel [ 1 ] pages foot
-                    Expect.equal (minutesBetween before after) (760 + 16 * 60) "one night on the way"
+                    Expect.equal (sinceCamp after) 280 "eight hours before the night, the rest after it"
+                    Expect.isTrue (inTheMorning after.LastLongRest.Value) "they set out in the morning"
                     Expect.equal (events |> List.filter _.IsLongRestEnded |> List.length) 1 "slept"
                     Expect.equal (mira' after).Hp.Current (mira' after).Hp.Max "and healed"
                     invariantsHold (Evolve.ofPages pages) after
@@ -311,7 +319,8 @@ let tests =
                     let pages = story [ way foot kiln @ [ miles foot kiln 30 Terrain.Open; slept; hurt ] ]
                     let before = Evolve.ofPages pages
                     let events, after = travel [ 1 ] pages kiln
-                    Expect.equal (minutesBetween before after) (600 + 16 * 60) "no longer than ever"
+                    Expect.equal (sinceCamp after) 120 "two hours were left"
+                    Expect.isTrue (inTheMorning after.LastLongRest.Value) "though the rest is over in the evening"
                     Expect.equal (events |> List.filter _.IsLongRestEnded |> List.length) 1 "slept"
                     Expect.equal (mira' after).Hp.Current (mira' after).Hp.Max "and healed"
                 }
@@ -325,7 +334,7 @@ let tests =
                     let events, there = travel nothing pages kiln
                     let halted = pages @ [ page 2 events ]
                     let _, on = travel [ 1 ] halted den
-                    Expect.equal (minutesBetween there on) (180 + 16 * 60) "eight hours in the day"
+                    Expect.equal (sinceCamp on) 60 "eight hours in the day"
                     let rested = halted @ [ page 3 [ TimeAdvanced(8 * 60) ] ]
                     let _, fresh = travel [ 1 ] rested den
                     Expect.equal (minutesBetween (Evolve.ofPages rested) fresh) 180 "a new day"
@@ -336,12 +345,31 @@ let tests =
                     Expect.equal (minutesBetween there inn) 10 "ten minutes to the inn"
                 }
 
-                testProperty "any march is as long as the SRD says" (fun (miles': byte) ->
-                    let length = int miles' + 1
-                    let pages = story [ way foot kiln @ [ miles foot kiln length Terrain.Open ] ]
-                    let before = Evolve.ofPages pages
-                    let _, after = travel [ 1 ] pages kiln
-                    minutesBetween before after = Srd.travelMinutes length Pace.Normal Terrain.Open)
+                testProperty
+                    "any march, begun at any hour: a camp after each eight hours, and on again between seven and noon"
+                    (fun (miles': byte) (quarters: byte) (hasSlept: bool) ->
+                        let length = int miles' + 1
+                        let set = [ miles foot kiln length Terrain.Open; TimeAdvanced(int quarters * 15) ]
+
+                        let pages =
+                            story [ way foot kiln @ set; (if hasSlept then [ LongRestEnded world.Clock ] else []) ]
+
+                        let before = Evolve.ofPages pages
+                        let events, after = travel [ 1 ] pages kiln
+
+                        let ended =
+                            events
+                            |> List.choose (function
+                                | LongRestEnded time -> Some time
+                                | _ -> None)
+
+                        let marching = length * 20
+                        let nights = (marching - 1) / 480
+
+                        ended.Length = nights
+                        && ended |> List.forall inTheMorning
+                        && (if nights = 0 then minutesBetween before after else sinceCamp after) =
+                            marching - nights * 480)
 
                 test "the page that first walks a way measures it, once" {
                     let before = Evolve.ofPages (story [])
@@ -464,7 +492,7 @@ let tests =
                     let _, after = travel [ 1; 1; 1; 1; 20; 60; 1; 1; 1 ] pages kiln
                     let stop = lastStop after
                     Expect.equal stop.At after.Clock "now"
-                    Expect.equal (minutesBetween (Evolve.ofPages pages) after) (540 + 16 * 60) "nine hours and a night"
+                    Expect.equal (sinceCamp after) 60 "nine hours and a night"
                     Expect.equal after.Going (Some kiln) "still going"
                     Expect.isNone (Evolve.fold after [ went kiln ]).Going "until they move"
                 }

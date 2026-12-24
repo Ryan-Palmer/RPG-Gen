@@ -155,17 +155,15 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
 
     let nights = events |> List.filter _.IsLongRestEnded |> List.length
 
-    // Of all the walking, what the last day had; the whole days between two camps are eight hours each.
-    let walked = World.minutes after.Clock - World.minutes before.Clock - nights * 16 * 60
-
+    // The walking of the last day, and of the first; the whole days between two camps are eight hours each.
     let lastDay =
         events
         |> List.tryPick (function
             | RoadTaken(_, marched) when nights > 0 -> Some marched
             | _ -> None)
-        |> Option.defaultValue walked
+        |> Option.defaultValue (World.minutes after.Clock - World.minutes before.Clock)
 
-    let firstDay = walked - lastDay - (nights - 1) * 8 * 60
+    let firstDay = Srd.marchingHoursPerDay * 60 - Road.marchedToday before
 
     let way = int (header.Seed % 3UL) + pages.Length
     let nightsTold = nightsTold way firstDay nights
