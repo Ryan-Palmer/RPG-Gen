@@ -647,7 +647,15 @@ let private writeTurn
             | JoinStep.Offers who -> Error(Asks(CompanionPrompts.offer (Slice.name before who), Some who))
             | _ -> Ok()
 
-        let actions, asked = joining.Actions, joining.Asked
+        // An act two heroes share is rolled once (#440): on the model's reading of the player's words, never a command's, a
+        // round's, or an ask to join, whose own roll decides it.
+        let actions =
+            match joining.Asking with
+            | JoinStep.Nobody when play.IsNone && fallen.IsNone && not (Commands.isCommand input) ->
+                Helping.joined before joining.Actions
+            | _ -> joining.Actions
+
+        let asked = joining.Asked
         emit (Interpreted actions)
 
         // 2. Mechanics

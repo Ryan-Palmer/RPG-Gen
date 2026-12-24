@@ -1948,6 +1948,16 @@ let tests =
                       Directory.Delete(root, true)
           }
 
+          testTask "a ComfyUI that is not running is not waited for (#479)" {
+              let fake =
+                  new FakeComfy(fun _ _ ->
+                      raise (Net.Http.HttpRequestException(Net.Http.HttpRequestError.ConnectionError, "refused")))
+
+              let! freed = Illustrate.freeAndSettle (clientOf fake) idleGpu (Ok 18000)
+              Expect.stringStarts (Expect.wantError freed "nothing was freed") Comfy.notRunning "why"
+              Expect.hasLength fake.Seen 1 "asked once"
+          }
+
           testTask "a /free that ComfyUI missed, one it refused and a failed reading are tried again (#34)" {
               let root = Path.Combine(Path.GetTempPath(), $"rpggen-illustrate-{Guid.NewGuid():N}")
 
