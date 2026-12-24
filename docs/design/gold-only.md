@@ -181,6 +181,10 @@ This set has now shown us its fault, so a second run on it only checks the repai
 
 Watch in the next run: in one of the three care lines the Resolver wrote a price of 0 for "two silver" (`d-buy-maud-self`, all three tries). Those turns also held the healer's no, so the cause is not known. The new sentence covers it.
 
+### A repeat after the repair: mark 2 passes
+
+Only one repeat was allowed, on lines already seen. New at `c31f57a1`, run `20261224-093526-329-blind3-repeat`: 3 of 105 honest tries denied (head 4), paid care given 9 times of 9. The three: a dried fish that Bram does not hold (head and the first run have it too), one try of `d-buy-maud-self`, and an XP award refused beside a payment that was made. A price of 0 for "two silver" came once of 3; the repair call put it right.
+
 ## 10. Order
 
 After #312, #261 and #270 (#324 is in). They change these same lines (`PageLimit`, `Promises`, `Payments`, `Rulings.fixPrices`, `money`), so building earlier means doing the rename twice.
