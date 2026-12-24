@@ -149,6 +149,13 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             else
                 let label = text "--label" |> Option.defaultValue "gear"
                 fun () -> Context.wait (GearCommand.run set (count "--repeats" 3) label))
+    | [ "all-there" ], [] ->
+        // Did they all go, on the gate files of #391 (#435): `--check` counts the set (no model).
+        if has "--check" then
+            Ok AllThereCommand.check
+        else
+            let label = text "--label" |> Option.defaultValue "all-there"
+            Ok(fun () -> Context.wait (AllThereCommand.run label))
     | [ "handed" ], [] ->
         // Who has a new thing when the page ends (#449): `--check` the set's items (no model).
         HandedSet.setName (text "--set")

@@ -316,6 +316,34 @@ let stillHereQuestion (here: string) (input: string) (beat: string) (order: stri
           yield answerLine order ]
     )
 
+/// Did they all go (Core/AllThere.fs, #435)? The words of #391's third tuning round, unchanged.
+let allThereRule =
+    "You help run a D&D storybook game. You read what happened on a page and say who is still at a place and where the others are. Looking at a way out, stepping toward it, getting ready, talking of going, or trying and failing to go is not leaving."
+
+/// Of one hero: are they still where the party was, at the end of the beat?
+let allThereQuestion (question: AllThere.Question) (hero: string) (order: string list) =
+    let here = question.Here.Name
+
+    let options =
+        Map
+            [ AllThere.still, $"{hero} is still there"
+              AllThere.gone, $"{hero} is at {question.Others.Head}, on the way there, or somewhere else" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The notes have the heroes at: {here}. {question.Here.Description}"
+          if not question.Earlier.IsEmpty then
+              yield $"""The pages before: {String.Join(" ", question.Earlier)}"""
+          yield $"The player wrote: {question.Input}"
+          yield $"What happened: {question.Beat}"
+          yield
+              $"{here} is that place and everything within a few steps of it. Another room, a building, a cave, a boat that has put off, the top of a cliff or a road is somewhere else."
+          yield $"""Other places, not part of {here}: {String.Join(", ", question.Others)}."""
+          yield $"At the end of what happened, is {hero} still at {here}?"
+          yield! order |> List.map (fun word -> $"{word}: {options[word]}")
+          yield answerLine order ]
+    )
+
 /// The second (#188 section 13), asked when every member is away: have they gone, or only planned, arranged or tried?
 let goneQuestion (here: string) (input: string) (beat: string) (order: string list) =
     let options =

@@ -15,7 +15,7 @@ let isStartOf (word: string) (token: string) =
 /// 262,144 tokens, 514,906 merges): read a new word with spikes/answer-tokens-417/tokens.fsx, which loads no model, and
 /// read them all again if the model changes.
 let private whole =
-    "0 1 2 3 4 5 6 7 8 9 A ACT B BOUND CLAIM DAYS ENDED ENEMY EVERY FALL FALSE FIVE FOUR GENERAL GO GONE HAND HAS INN KEEP LONG NEW NO NONE \
+    "0 1 2 3 4 5 6 7 8 9 A ACT B BOUND CLAIM DAYS ENDED ENEMY EVERY FALL FALSE FIVE FOUR GENERAL GO GONE HAND HAS HERE INN KEEP LONG NEW NO NONE \
      NOT ONE OPEN OTHER OWN PAY PERSON PUSH READY ROAD ROLL SELL SHORT SIX SMITH STOP THING THREE TRADE TWO YES \
      C D E F G H I J K L M N O P Q R S T U V"
 
