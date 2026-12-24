@@ -13,7 +13,8 @@ let folder, since = fsi.CommandLineArgs[1], fsi.CommandLineArgs[2]
 let ended (page: Page) (raw: PlannedAction) =
     let began = page.Events |> List.exists _.IsFightBegan
 
-    match page.Actions |> List.tryFind (fun action -> action.Actor = raw.Actor && action.Intent = raw.Intent) with
+    match page.Actions |> List.tryFind (fun action -> action.Actor = raw.Actor && (action.Intent = raw.Intent || action.Kind = NoRoll AttackChoice.NoBlowReason)) with
+    | Some action when action.Kind = NoRoll AttackChoice.NoBlowReason -> "taken"
     | None -> "dropped"
     | Some action ->
         match action.Kind with

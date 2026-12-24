@@ -75,6 +75,10 @@ Head is the build of the commit that fixes these marks. "Lost through the questi
 | F | Guard sets (main, `adversarial`): `attack` or `refuse` lines lost through the question; errors | 0; 0 |
 | G | `run dangers --seeds 1` beside head: fights begun by the party with no blow in the line; fights begun by a blow that the question took away | at most 1; 0 |
 
+**How G is read (fixed 24 Dec, before the two runs started):** `spikes/ready-317/attacks.fsx` lists each act that the Interpreter wrote as a party attack outside a
+fight, in both runs. I and a second reader say for each player's line whether that hero strikes; the second reader sees neither the run nor the outcome. First
+row: fights of the new run begun by an act in which both say no blow. Second: attacks taken away in which either says a blow.
+
 A miss on B, B2 or C leaves the game as it is today; a miss on A, D or F does harm. The first failed mark stops the work, and both tickets go back to the Backlog.
 
 ## The wording, chosen on the seen lines (24 Dec)
@@ -89,6 +93,23 @@ A miss on B, B2 or C leaves the game as it is today; a miss on A, D or F does ha
 
 One line between them is noise. A is the shortest and keeps real blows furthest from the limit (0.9). What it misses is mostly a quiet hero beside
 one who strikes (6 of 9), then a weapon raised or shaken over somebody. A miss keeps the attack, as today. The question took 0.22 s for each attack.
+
+## The runs (24 Dec, evening; all in eval mode, wording frozen at `f24a9202`)
+
+| Mark | Result | Run |
+|---|---|---|
+| A | **pass**: 0 of 32 blows taken away, all asked, no failed call | `20261224-194810-317-blind` |
+| B | **pass**: getting ready 16 of 16 | the same |
+| B2 | **pass**: "prepares to strike" 9 of 10 | the same |
+| C | **pass**: other deeds 12 of 14 | the same |
+| D | **pass**: 0 blows lost; blows right 27 of 32 on both sides | head `20261224-194900-317-beside-head`, new `20261224-195348-317-beside-new` |
+| E | **pass**: 0 of 40 strike or are refused; head 3 | the same |
+| F | **pass**: 0 attack or `refuse` lines with an attack taken away; no errors | `20261224-200337-317-guard-main`, `20261224-201210-317-guard-adversarial` |
+| G | not run yet | |
+
+Head and new of D and E overlapped but did not start together: head from 19:48:59 to 19:59:52, new from 19:53:48 to 20:03:32. The gain on E is small, because
+head makes the fault on few of these lines: the Interpreter writes an attack for about 7% of getting ready. The five blows that head and new both get wrong
+(s04, s12, s18, s19, s27) are a shield rammed or a torch pushed in a face: the Interpreter makes a shove or a check of them, and this question is not asked.
 
 ## Against the earlier tries (`ready.md`, `forced-names.md`; both issues' comments)
 
