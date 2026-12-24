@@ -177,7 +177,7 @@ The coordinator holds the rule: P7 stays failed, and 36 more rows are written fo
 Run `20261224-154216-272-place-blind2`, once. Rows frozen in `4708a212`; its first eight hex digits gave the seed, 1191748114.
 
 **Before it.** Six authors wrote six rows each (`7482c547`, as written); no place was turned down. A fresh reader then read all 58 rows and was strict: nine of the 36 must change. Three had the secret or choice of an older row (burial club office, timber raft landing, honey tree wood), three more hinted at the
-truth or gave no real choice (ice road, truffle wood, white clay diggings), and three did not add up (rented burial vault, locked weaving mill, moor pony pound). The authors mended once: six rows got new truths, and 17 more were repaired. I changed no row myself. Nobody read the rows for sameness again after the mends.
+truth or gave no real choice (ice road, truffle wood, white clay diggings), and three did not add up (rented burial vault, locked weaving mill, moor pony pound). The authors mended once: six rows got new truths, and 17 more were repaired. I changed no row myself. That reader also looked for hints, unclear words and contradictions, which section 11 did not say. Authors 5 and 6 read some rows past the ten examples, by mistake.
 
 | Mark | Bar | Reader 1 | Reader 2 | |
 |---|---|---|---|---|
@@ -196,5 +196,9 @@ truth or gave no real choice (ice road, truffle wood, white clay diggings), and 
 - **The other 24, one fresh reader.** First it wrote what it guessed from each offer, as a suspicious player: 0 guesses right, 12 partly, 12 wrong. Told: 0 of 24. Possible: 23 of 24. The one failure was again the town (eleven fishing families in a farming village, truffle wood); the row is mended, now a wagon builder and eleven
   farms, and that mend is not read blind.
 - Ends of the twelve: 6 person, 2 place, 4 thing.
+- **The six rows with new truths all fell in the other 24**, so the two blind readers never judged them. After the marks one more fresh reader did, with no bar: it would take five of the six, and all six are clear and show why the asker cares. Not taken: The Sledge Under the Ice (nothing hints at more).
+- **The same reader read all 58 rows for sameness, after the marks.** No two are the same. It named 21 near pairs, six of them strong enough that a player who met both would notice: flood mound and water sharing house (the closest), dry wharf and ballast hill, timber raft landing and blocked mine tunnel, sailors' pay office and upright wreck,
+  street boat loft and white clay diggings, chair leg workshop and pawned cheese cellar. Nothing was rewritten for it, for the reason in section 10. Before play: never offer both of a pair in one story, or rewrite one of each.
+- **Open before play:** brick field and flight of locks do not suit every town of their land. They are left as they were judged.
 - **What this does not show** is the same as in section 10: whether the party gets mixed up in the trouble in play, or whether what is so comes out. The readers are models, not Ryan. And 91 places have no trouble yet.
 - **By the rule:** Ryan gets six jobs to read. They are the first that the seed gave for each of the six towns, not the best six.
