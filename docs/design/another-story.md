@@ -112,6 +112,19 @@ All four must pass. Mark 1's bar is #223's: Ryan accepted a next book that repea
 - **Reported beside them:** same story by place in the row; the fifth stories, read alone; and, for T, how many
   of the told lines' own words come back.
 
+**Fixed before the run** (24 December, after the coordinator's yes; `spikes/another-story-482/`: `worlds.json` by a fresh author,
+`run.fsx`, `marks.fsx`):
+
+- *Step 1's told stories:* plans 1 to 4 of today's arm in `20261224-183022-327-places-gate`. A new plan is compared only with those
+  that it was told of. Its reader sees masked names, and is not told that there are two ways.
+- *K's pick:* by a number made from the world's id and the story's number, from the kinds left.
+- *A missing plan* fails marks 2 to 4, and its pairs count as the same story. In step 1 it is not new.
+- *Mark 1:* each reader sorts a world's 8 plans into groups that are the same story under other words, in #327's words. The mean of
+  the two readers counts. Today's rate is reported and is no part of the mark (63% in #327's first run, 96% in its last).
+- *Mark 4:* a plan fails if a sentence has a capital word that is in no name of its cast and nowhere in the world's own words. On old
+  plans this also flags a few harmless words, alike in both arms.
+- *The time:* step 2 is given what step 1 left of 25 minutes. The fifth stories are made last and are left out when it is used.
+
 **If it passes,** the app gets it, with the test for the first story and a look at the start wait. **If it fails,** #482 stops, or waits
 for another idea; nothing is tuned on the 8 worlds.
 
