@@ -59,3 +59,5 @@ printfn "first named on page: %A" (firsts |> Array.countBy fst |> Array.sort)
 let named = firsts |> Array.filter (fst >> Option.isSome)
 printfn "carried by (of %d):" named.Length
 named |> Array.countBy (snd >> String.concat " + ") |> Array.sortByDescending snd |> Array.iter (printfn "  %A")
+printfn "named on page 1, carried by:"
+named |> Array.filter (fst >> (=) (Some 1)) |> Array.countBy (snd >> String.concat " + ") |> Array.iter (printfn "  %A")

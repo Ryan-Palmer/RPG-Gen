@@ -153,17 +153,22 @@ the line, who told them, the red ring on the map, and the truth behind the DM Sc
 - **When the lead tells**: Core says the party is with them, or, once a page has sent the party there, the player's own words
   name them. Core's place alone is often a page late (#435).
 - **The words are checked by one yes/no question**, not by a choice of four places: would somebody who knows nothing else go to
-  this place next? Sure in both orders, or the draft is refused. Its threshold is the arc checks' 0.8 and is not measured.
+  this place next? Sure in both orders, or the draft is refused. Its threshold is the arc checks' 0.8. **Neither is measured**: #337's six labelled leads are the first check, before the run.
 - **No plain words of code's** after two refused drafts: it is asked again after the next page. A failure is in the page's log.
 - **The carriers' list gives no reasons** for each, and not "who has been at the act's place". What the party finds where it was
   sent always includes that place itself, so the list for a lost lead is never empty.
-- **No other line of the Resolver's note names the act's place** until a page has: scene, clues, earned truths, wants, arc
-  lines. A count on saved stories: pages 1 to 3 named 67 of 470 places that the arc made behind page 0 (14%), and in 30 of the
-  67 the note carried the name. The state slice carried it in all 67 and is left as it is.
+- **The DM's notes do not name the act's place** (`NotebookPrompts.notebookNote`: scene, clues, earned truths, wants, arc lines)
+  until a page has, by its whole name. With a place planted in the saved stories the guard keeps back 6% of scene questions
+  (227 of 3,947) and 1% of clues, truths and wants (`spikes/lead-486/guard.fsx`). The quest, night, asked and reply notes are
+  not guarded, and the state slice still holds the name.
+- **What that leaves** (`spikes/lead-486/leaks.fsx`): pages 1 to 3 named 69 of 479 places that the arc made behind page 0. Page 1
+  named 14, in 10 of them with the name in the notes; in 4 the state slice or the beat alone had it. In 30 of the 69 only the
+  slice had it. So a page can still name the place by chance, most of all on pages 2 and 3.
 
-**Test A, by code** (`spikes/lead-486/losses.fsx`): 639 of 708 saved stories could have such a place. A lead was laid in each and
-then lost (dead, hostile, fled), before and after a page sent the party there. The rule held in all 624 where page 0 had not
-already named the place; no saved story changes. A destroyed thing is not tested: no lead is a thing yet.
+**Test A, by code** (`spikes/lead-486/losses.fsx`): 644 of 713 saved stories could have such a place. After page 0 a lead was laid
+in each and then lost (dead, hostile, fled), before and after a page sent the party there. In the 631 where page 0 had not named
+the place, the right thing was asked for every time; after the mend, a party that went there two pages later was told the place.
+No saved story changes. Not tested: a loss later than page 0, a destroyed thing (no lead is a thing yet), a found clue.
 
 ## 5. The test
 

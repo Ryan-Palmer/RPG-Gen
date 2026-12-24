@@ -40,6 +40,7 @@ let withPages (page: Page) (events: Event list) (words: string) =
 let results =
     stories
     |> Array.Parallel.choose (fun story ->
+        let page0 = { story.Head with Summary = ""; Shot = None; Asides = None; Plotted = None }
         let world = Evolve.ofPages [ story.Head ]
         let untouched = Leads.destination (Evolve.ofPages story)
         let old = untouched.IsSome || (Leads.belief story (Evolve.ofPages story)).IsSome
@@ -71,7 +72,7 @@ let results =
                         "hostile", [ AttitudeChanged(person, Hostile) ]
                         "fled", [ TagSet(Character person, "fled") ] ] do
                       for sent, words in [ false, ""; true, " Ask at Quillon's Loft." ] do
-                          let pages = withPages story.Head (ArcDrafted turned :: laid @ loss) words
+                          let pages = withPages page0 (ArcDrafted turned :: laid @ loss) words
                           let after = Evolve.ofPages pages
                           let named = PlayersView.told pages goal.Name
 
@@ -79,7 +80,31 @@ let results =
                               match Leads.wanted pages after with
                               | _ when named -> "named on page 0 already"
                               | Some Leads.Want.New when not sent -> "right"
-                              | Some(Leads.Want.More(carriers, true)) when sent && not carriers.IsEmpty -> "right"
+                              | Some(Leads.Want.More(carriers, true)) when sent && not carriers.IsEmpty ->
+                                  // Mended by the first carrier, then the party goes there two pages later.
+                                  match
+                                      Leads.withPointer
+                                          after
+                                          carriers
+                                          true
+                                          { Holder = Leads.carrierId (fst carriers.Head)
+                                            Says = $"It leads to {goal.Name}." }
+                                  with
+                                  | Error problems -> $"WRONG not mended {problems}"
+                                  | Ok mended ->
+                                      let later =
+                                          [ { page0 with Number = 1; Arced = Some mended; Events = []; Narration = "Rain." }
+                                            { page0 with
+                                                Number = 2
+                                                Arced = None
+                                                Events = [ PartyMoved(lead.At, after.Party) ]
+                                                Narration = "They go." } ]
+
+                                      let pages = pages @ later
+
+                                      match Leads.due pages (Evolve.ofPages pages) "We look around." with
+                                      | Some(Leads.Due.Tell(_, _, _, place, _)) when place = goal.Name -> "right, and told there"
+                                      | other -> $"WRONG after the mend {other}"
                               | other -> $"WRONG {other}"
 
                           $"{name}, sent {sent}: {right}" ]))

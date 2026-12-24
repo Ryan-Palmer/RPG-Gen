@@ -4,9 +4,9 @@ module RPGGen.Engine.LeadPrompts
 
 open RPGGen.Core
 
-/// What both requests show: the world, the story's shape, and the act with its place.
-let private known (world: World) (pages: Page list) (destination: Leads.Destination) =
-    [ yield (Slice.stateSlice world pages).TrimEnd()
+/// What both requests show: the world (before a sequel's opening `about`, the arc writer's own words for it, #223), the story's shape, and the act with its place.
+let private known (about: string option) (world: World) (pages: Page list) (destination: Leads.Destination) =
+    [ yield ArcPrompts.known about world pages
       match world.Arc with
       | Some arc ->
           yield ""
@@ -25,12 +25,12 @@ let private saysLine (place: string) =
     $"- Says: one or two sentences, what they tell or show the party: that {place}, by this name, is where to go, and why. Do not tell what waits there, what is about to happen there, or who is behind it. No order and no time limit."
 
 /// Somebody new near by, who can tell the party of the act's place.
-let leadUser (world: World) (pages: Page list) (destination: Leads.Destination) =
+let leadUser (about: string option) (world: World) (pages: Page list) (destination: Leads.Destination) =
     let place = destination.Entry.Name
 
     String.concat
         "\n"
-        [ yield! known world pages destination
+        [ yield! known about world pages destination
           yield
               $"WRITE NOW: why the party would want to look into this, and one new person, a short walk from {World.placeName world world.PartyLocation}, who can tell them where it leads."
           yield
@@ -53,7 +53,7 @@ let pointerUser
 
     String.concat
         "\n"
-        [ yield! known world pages destination
+        [ yield! known None world pages destination
           yield
               "WRITE NOW: one more way for the party to learn where the act leads, told or shown by one of these people or places:"
           yield! carriers |> List.map (fun (entity, name) -> $"- {Leads.carrierId entity}: {name}")
@@ -97,5 +97,11 @@ let note (due: Leads.Due option) =
     | None -> ""
     | Some(Leads.Due.Send(reason, who, at, near)) ->
         $"\n\nTHE WAY ON (your own plan; the party has missed it so far): if the action allows, somebody or something here lets them know, plainly in the beat, {sending reason who at near}."
-    | Some(Leads.Due.Tell(who, says, place, distance)) ->
-        $"\n\nTHE WAY ON (your own plan, hidden from the players until this page tells it): once the party is with {who} and gives them any chance, they learn this from {who}, plainly in the beat: {says} Name {place} exactly, and say that it is {distance}. Say nothing of what waits there. It is the party's to follow or leave."
+    | Some(Leads.Due.Tell(who, isPerson, says, place, distance)) ->
+        let learn =
+            if isPerson then
+                $"once the party is with {who} and gives them any chance, they learn this from {who}"
+            else
+                $"once the party is at {who} and looks around at all, they find this there"
+
+        $"\n\nTHE WAY ON (your own plan, hidden from the players until this page tells it): {learn}, plainly in the beat: {says} Name {place} exactly, and say that it is {distance}. Say nothing of what waits there. It is the party's to follow or leave."

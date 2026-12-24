@@ -103,7 +103,7 @@ let tests =
                       Leads = Map.empty }
 
               let! (events: Event list), (problem: string option) =
-                  LeadStep.step elsewhere calls without [ page ] CancellationToken.None
+                  LeadStep.step elsewhere calls None without [ page ] CancellationToken.None
 
               Expect.isEmpty events "nothing is laid"
               Expect.stringContains (Option.defaultValue "" problem) "does not clearly send" "the reason"
@@ -134,6 +134,7 @@ let tests =
                   LeadStep.step
                       (ArcStepTests.fakeWriter [ ArcStepTests.spine ]).Writer
                       calls
+                      None
                       world
                       [ sent ]
                       CancellationToken.None
@@ -158,8 +159,32 @@ let tests =
               Expect.equal (LeadPrompts.note (Leads.due [ sent ] world "I wait.")) "" "not before"
               let note = LeadPrompts.note (Leads.due [ sent ] world "Let's go and see Maren.")
 
+              Expect.stringContains note "they learn this from Maren Pike" "from her"
+
               for words in [ draft.Says; "Name Mill Yard exactly"; "hours on foot" ] do
                   Expect.stringContains note words "told"
+          }
+
+          testTask "what a place tells is found there, not said by it" {
+              let! (page: Page), (_: string array), (_: string) = opened [ draft ]
+              let world = Evolve.ofPages [ page ]
+              let lead = world.Leads[1]
+
+              let there =
+                  Evolve.fold
+                      world
+                      [ LeadLaid(
+                            1,
+                            { lead with
+                                Pointers =
+                                    [ { Holder = Location lead.At
+                                        Says = "A bill for Mill Yard." } ] }
+                        )
+                        PartyMoved(lead.At, world.Party) ]
+
+              let note = LeadPrompts.note (Leads.due [ page ] there "I look around.")
+              Expect.stringContains note "once the party is at Netmender's Loft and looks around" "a find"
+              Expect.isFalse (note.Contains "with Netmender's Loft") "not a person"
           }
 
           testTask "no other line of the Resolver's note names the act's place before a page has" {

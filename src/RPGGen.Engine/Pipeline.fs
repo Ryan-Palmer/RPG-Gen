@@ -106,14 +106,14 @@ let private openingFrom
         let party = setupWorld.Party |> List.map (fun id -> setupWorld.Characters[id].Name)
         let arcClock = Stopwatch.StartNew()
 
+        let about = following |> Option.map (fun sequel -> ArcPrompts.sequelAbout sequel.Picks setupWorld)
+
         let! arcEvents =
             task {
                 match writer with
                 | None -> return Ok []
                 | Some writer ->
                     emit (Stage "planning")
-
-                    let about = following |> Option.map (fun sequel -> ArcPrompts.sequelAbout sequel.Picks setupWorld)
 
                     // A failed arc leaves a first book without one; it never fails its opening page.
                     let! drafted =
@@ -153,7 +153,7 @@ let private openingFrom
                 | None -> return []
                 | Some(arc, writer) ->
                     try
-                        let! leads, problem = LeadStep.step arc writer peopled [] ct
+                        let! leads, problem = LeadStep.step arc writer about peopled [] ct
                         problem |> Option.iter (fun problem -> span.Tag("rpggen.lead_problem", problem))
                         return leads
                     with

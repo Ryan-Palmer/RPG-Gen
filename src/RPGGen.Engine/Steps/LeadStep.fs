@@ -11,6 +11,7 @@ open RPGGen.Core
 let step
     (arc: ArcStep.ArcWriter)
     (writer: ArcStep.LeadWriter)
+    (about: string option)
     (world: World)
     (pages: Page list)
     (ct: CancellationToken)
@@ -46,7 +47,7 @@ let step
                     ArcStep.twice
                         (writer.New |> sending _.Says)
                         (Leads.ofDraft world pages.Length)
-                        (LeadPrompts.leadUser world pages destination)
+                        (LeadPrompts.leadUser about world pages destination)
                         ct
                 | Leads.Want.More(carriers, first) ->
                     ArcStep.twice

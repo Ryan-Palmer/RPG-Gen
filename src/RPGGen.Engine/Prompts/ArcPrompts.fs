@@ -60,7 +60,7 @@ let private askedFor (world: World) =
 
 /// What the arc writer knows before it writes: the world as it is, with the story so far. `about` stands in its place in
 /// the calls before a sequel's opening page (`sequelAbout`).
-let private known (about: string option) (world: World) (pages: Page list) =
+let known (about: string option) (world: World) (pages: Page list) =
     about |> Option.defaultWith (fun () -> (Slice.stateSlice world pages).TrimEnd())
 
 /// `known`, then the party's lines, which `about` holds already.

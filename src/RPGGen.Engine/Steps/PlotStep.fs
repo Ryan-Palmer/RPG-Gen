@@ -279,7 +279,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                 | Some(arc, writer) when last.Round.IsNone ->
                     task {
                         try
-                            return! LeadStep.step arc writer (Evolve.ofPages pages) pages ct
+                            return! LeadStep.step arc writer None (Evolve.ofPages pages) pages ct
                         with error ->
                             return [], Some $"the way to the act's place failed: {error.Message}"
                     }

@@ -69,7 +69,7 @@ let private isSend due =
 
 let private told due =
     match due with
-    | Some(Leads.Due.Tell(who, _, place, _)) -> Some(who, place)
+    | Some(Leads.Due.Tell(who, _, _, place, _)) -> Some(who, place)
     | _ -> None
 
 /// The story after `earlier` and one more page of these words and events.

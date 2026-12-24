@@ -658,14 +658,14 @@ let waysFrom (seen: Seen) (visited: Set<LocationId>) (from: LocationId) : Exit l
         not (hidden way)
         || not (leads (waysOut >> List.filter (hidden >> not)) way.To (Set.singleton from) [ from ]))
 
-/// Whether a page's words name a place in full, but for a "The" before it. One word of a name (`named`) is not enough
-/// here, as the map then shows the whole name.
-let told (pages: Page list) (name: string) =
+/// Whether words name a place in full, but for a "The" before it.
+let namesWhole (name: string) (text: string) =
     let bare = if name.StartsWith("The ", StringComparison.Ordinal) then name.Substring 4 else name
+    bare <> "" && Regex.IsMatch(text, Cues.boundedPattern "A-Za-z0-9" bare)
 
-    bare <> ""
-    && pages
-       |> List.exists (shown >> List.exists (fun text -> Regex.IsMatch(text, Cues.boundedPattern "A-Za-z0-9" bare)))
+/// Whether a page's words name a place in full. One word of a name (`named`) is not enough here, as the map then shows
+/// the whole name.
+let told (pages: Page list) (name: string) = pages |> List.exists (shown >> List.exists (namesWhole name))
 
 /// Whether a players'-view prompt may show this person: a party member or anyone in the fight always; anyone else
 /// not hidden (in `Seen.World`) and not in an unknown place.

@@ -67,7 +67,7 @@ let private unnamed (pages: Page list) (world: World) : Destination option =
 /// Whether a line of the DM's notes would give the act's place away: none may, but the one of somebody who tells of it.
 let givesAway (pages: Page list) (world: World) (line: string) =
     unnamed pages world
-    |> Option.exists (fun destination -> PlayersView.named destination.Entry.Name line)
+    |> Option.exists (fun destination -> PlayersView.namesWhole destination.Entry.Name line)
 
 /// Whoever or whatever can no longer tell: dead, an enemy or fled; destroyed or gone.
 let private lost (world: World) (pointer: Pointer) =
@@ -91,8 +91,8 @@ let holderName (world: World) (pointer: Pointer) =
     | Quest _ -> None
     |> Option.defaultValue "somebody"
 
-/// Those the party is with who can tell of the act's place.
-let private telling (world: World) (lead: Lead) =
+/// Those the party is with who can tell of the act's place, as the world has it.
+let private present (world: World) (lead: Lead) =
     lead.Pointers
     |> List.filter (fun pointer ->
         not (lost world pointer)
@@ -101,6 +101,19 @@ let private telling (world: World) (lead: Lead) =
            | Location id -> id = world.PartyLocation
            | Item id -> Notebook.reachable world (OnThing id)
            | Quest _ -> false)
+
+/// Who tells the party of the act's place on the page that answers `input`. The party is with them when the world says so,
+/// or when the player's own words name the first once a page has sent the party there: Core's place is often a page late
+/// (#435).
+let private teller (pages: Page list) (world: World) (input: string) (lead: Lead) =
+    present world lead
+    |> List.tryHead
+    |> Option.orElseWith (fun () ->
+        List.tryHead lead.Pointers
+        |> Option.filter (fun pointer ->
+            sent pages world lead
+            && not (lost world pointer)
+            && PlayersView.named (holderName world pointer) input))
 
 // ---------- What the next page is asked for ----------
 
@@ -126,36 +139,28 @@ let private distance (world: World) (destination: Destination) =
 type Due =
     /// The reason, and who to ask and where: until a page has named where. `near`: a way leads there from here.
     | Send of reason: string * who: string * at: string * near: bool
-    /// Somebody the party is with, and what they tell of the act's place: until a page has named it.
-    | Tell of who: string * says: string * place: string * distance: string
+    /// Somebody (`isPerson`), or a place or thing, that the party is with, and what the party learns there of the act's place:
+    /// until a page has named it.
+    | Tell of who: string * isPerson: bool * says: string * place: string * distance: string
 
-/// The line due on the page after `pages`, answering `input`. The party is with the lead when the world says so, or when the
-/// player's own words name them once a page has sent the party there: Core's place is often a page late (#435). Nothing in a
-/// fight or during a side quest.
+/// The line due on the page after `pages`, answering `input`. Nothing in a fight or during a side quest.
 let due (pages: Page list) (world: World) (input: string) : Due option =
     match unnamed pages world with
     | Some destination when world.Combat.IsNone && world.Serving.IsNone ->
         world.Leads.TryFind destination.Act
         |> Option.bind (fun lead ->
-            let first = List.tryHead lead.Pointers
-            let isSent = sent pages world lead
-
-            let called =
-                first
-                |> Option.filter (fun pointer ->
-                    isSent && not (lost world pointer) && PlayersView.named (holderName world pointer) input)
-
-            match telling world lead |> List.tryHead |> Option.orElse called, first with
+            match teller pages world input lead, List.tryHead lead.Pointers with
             | Some pointer, _ ->
                 Some(
                     Due.Tell(
                         holderName world pointer,
+                        pointer.Holder.IsCharacter,
                         pointer.Says,
                         destination.Entry.Name,
                         distance world destination
                     )
                 )
-            | None, Some pointer when not isSent ->
+            | None, Some pointer when not (sent pages world lead) ->
                 let near =
                     world.Locations.TryFind world.PartyLocation
                     |> Option.exists (_.Exits >> List.exists (fun way -> way.To = lead.At))
@@ -244,7 +249,7 @@ let wanted (pages: Page list) (world: World) : Want option =
             | _ when sent pages world lead -> Some(Want.More(atLead world lead, true))
             | _ -> Some Want.New)
 
-let private namesPlace (destination: Destination) (text: string) = PlayersView.named destination.Entry.Name text
+let private namesPlace (destination: Destination) (text: string) = PlayersView.namesWhole destination.Entry.Name text
 
 /// A reason as it is kept: it follows "We think we must".
 let private reasonOf (text: string) =
@@ -412,20 +417,23 @@ let belief (pages: Page list) (world: World) : Belief option =
 
         match pages |> List.tryFindIndex (fun page -> PlayersView.told [ page ] name) with
         | Some index ->
-            // Whoever could tell of it on that page, by the world before it or after it.
-            let teller =
-                [ index; index + 1 ]
-                |> List.tryPick (fun count ->
-                    let then' = Evolve.ofPages (List.truncate count pages)
+            let before = List.truncate index pages
+            let page = pages[index]
+
+            // Whoever told of it on that page: with the party before it, called by its input, or met on it.
+            let told =
+                [ before, page.Input; before @ [ page ], "" ]
+                |> List.tryPick (fun (pages, input) ->
+                    let then' = Evolve.ofPages pages
 
                     then'.Leads.TryFind destination.Act
-                    |> Option.bind (telling then' >> List.tryHead)
+                    |> Option.bind (teller pages then' input)
                     |> Option.map (fun pointer -> pointer, holderName then' pointer))
 
             Some
                 { Words = $"We think we must {lead.Reason}, at {within name}."
                   Source =
-                    match teller with
+                    match told with
                     | Some({ Holder = Character _ }, who) -> $"{who} told us."
                     | Some(_, what) -> $"We learned it at {within what}."
                     | None -> "We heard of it on the way."

@@ -286,6 +286,9 @@ let notebookNote (world: World) (pages: Page list) (strikes: bool) (foundNothing
                       yield
                           $"This scene has run {age} pages. Let this page bring it to one of its endings, or change the situation so that it must end soon." ]
 
+        // The question and its age go together.
+        let scene = if List.forall keeps sceneLines then sceneLines else []
+
         let pending =
             notebook.Pending
             |> List.map (fun note ->
@@ -322,7 +325,8 @@ let notebookNote (world: World) (pages: Page list) (strikes: bool) (foundNothing
                 :: [ for character, wanted in agendas -> $"- {character.Name} [{Id.character character.Id}]: {wanted}" ]
 
         match
-            List.filter keeps (sceneLines @ pending)
+            scene
+            @ List.filter keeps pending
             @ dangerLines world pages strikes
             @ clues
             @ earned
