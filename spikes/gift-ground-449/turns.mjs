@@ -13,7 +13,8 @@ for(const spec of rest.filter(x=>x.includes('='))){const [arm,runs]=spec.split('
    const g=o.Page;if(!g){t.failed++;continue}
    const at={},fresh=new Set();let paid=false;
    for(const e of g.Events){if(e.ItemCreated){at[e.ItemCreated.Id]=[e.ItemCreated.Holder,e.ItemCreated.Name];fresh.add(e.ItemCreated.Id)}
-    if(e.ItemTransferred)at[e.ItemTransferred.item]=[e.ItemTransferred.toward,at[e.ItemTransferred.item]?.[1]??e.ItemTransferred.item];
+    // Corrected after the first count: a hero's own thing that another hero takes is no gift (their things' ids start with their names).
+    if(e.ItemTransferred&&!heroes.has(e.ItemTransferred.item.split('-')[0]))at[e.ItemTransferred.item]=[e.ItemTransferred.toward,at[e.ItemTransferred.item]?.[1]??e.ItemTransferred.item];
     if(e.ItemDestroyed)delete at[e.ItemDestroyed.item];
     if(e.GoldChanged&&heroes.has(e.GoldChanged.who)&&e.GoldChanged.cp<0)paid=true}
    const who=h=>heroes.has(by(h))||(inside(h)&&at[inside(h)]&&who(at[inside(h)][0]));
