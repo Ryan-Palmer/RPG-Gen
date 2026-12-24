@@ -1,6 +1,7 @@
 // #400, section 6: the call that tells a sentence again, asked of the told blows a blind reader called true on saved pages
 // (Gemma; one call each). The page is not played: only the call, the swap and its refusals are looked at.
 //   dotnet fsi spikes/round-pages-400/mendprobe.fsx <key.tsv> <sheet.tsv> <out file>
+#r "../../src/RPGGen.Eval/bin/Debug/net11.0/FSharp.Control.TaskSeq.dll"
 #load "turns.fsx"
 
 open System
