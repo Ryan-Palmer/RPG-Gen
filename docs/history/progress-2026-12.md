@@ -4,7 +4,7 @@ Finished work, moved out of `docs/PROGRESS.md` on 24 December (#462). Entries in
 
 - **Finished tickets:** one line each. The hash is the merge into `v2` (or the commit), and the named file in `docs/design/` has the record.
 - **Older entries:** kept word for word, because no design document has them. "Not merged" was true on the day it was written; all that code has since landed or been dropped (see the ticket).
-- The whole of the old page: `git show bbd465e6:docs/PROGRESS.md`.
+- The whole of the old page: `git show ff5a3db4:docs/PROGRESS.md`.
 
 ## Finished tickets
 
@@ -69,6 +69,7 @@ New lines go here, first.
 - #280 the payer's gear goes along with the payment. In v2 (9c2a7d6a). `payer-gear.md`.
 - #278 an item told as lost, still held (22 Dec). In v2 (c1329e5f). `lost-items.md`.
 - #277 Poisoned and Frightened stay too long (22 Dec). In v2 (6f161cd3). `conditions.md`.
+- #275 puzzle obstacles in stories (24 Dec). Left out of stories, records only; #459 goes on (2a55264d). `set-pieces.md`.
 - #274 honest seller charged for their own goods. In v2 (04673340). `sale-direction.md`.
 - #271 a limit on unexplained gold (22 Dec). In v2 (f32a1a8c). `exploit-hunter.md`.
 - #270 a promised reward is paid by code (23 Dec). In v2 (e0954b40). `promise-pay.md`.
@@ -83,7 +84,7 @@ New lines go here, first.
 - #258 everyday look, redesigned (22 Dec). In v2 (6af4b8e5). `revealed-look.md`.
 - #258 everyday look. One prompt line failed; done another way in #258 (6aafe66c). `revealed-look.md`.
 - #257 payer rule measured, sale exemption fixed (21 Dec). In v2 (dd12563a). `exploit-hunter.md`.
-- #254 set-piece puzzles, the spike. The questions and their eval are in v2, the play code is not (382c7272). `set-pieces.md`.
+- #254 set-piece puzzles, the spike. The questions and their eval are in v2; no story uses them (382c7272). `set-pieces.md`.
 - #251 payment op and ordered asks. In v2 (d3138f39). `exploit-hunter.md`.
 - #250, #249 paid care (22 Dec). In v2 (85ae3aa7). `paid-care.md`.
 - #247 Interpreter reads the players' view. In v2 (84bab021). `interpreter-view.md`.

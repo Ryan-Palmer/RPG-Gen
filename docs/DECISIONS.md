@@ -32,7 +32,7 @@ Dated one-line entries: what was decided, why, and the evidence (eval run id or 
 **Rules**
 - SRD 5.2.1 and its audit: 7 Dec, #360. Falls 9 Dec, #107. Armour, shields and broken weapons #81, #84, #85, #93. Down, dying and Prone #82, #87, #94, #26, #88; the party dead #126, #389; a death told #290.
 - Difficulty checks: sticky DCs #135, dice stream #7. Rests 8 Dec (rest check), 9 Dec (a downed member rests), #158. Time #1. Difficulty levels #154, Gentle's mercy #402.
-- Conditions: #103, #138, #277, #281, #293, #344. Results by rule #133. Set pieces #254.
+- Conditions: #103, #138, #277, #281, #293, #344. Results by rule #133. Set pieces #254, #275 (left out).
 - Classes: #27, #190, #177, #362 (unused features). Spells #24, #119, #144, casts found by question #333, `refuseMismatch` cut #326, smites #405, paid care #249, #250, always-prepared #404 (not built).
 - Level of the party #88. Quests: 8 Dec (quest note), 9 Dec (quest check, 18314b4).
 
