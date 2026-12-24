@@ -164,6 +164,22 @@ Marks, to be frozen before the run:
 3. On `prices`: every sum is from 1 to 5 gold, no payment is refused, and at most 1 page in 21 names silver or copper *money*. The 21 are the seven lines that do not name such coins themselves; the other 15 pages are reported. Code lists the pages with either word, and a fresh reader who sees only the pages says which mean money.
 4. Offline: buy and sell again, 1,000,000 random lots at list price: never a profit.
 
+### First run, 24 December: mark 2 failed, cause found
+
+Both arms were frozen before #350: head at `3616a118`, new at `9abf8dfe`. The run stopped at the first failed mark.
+
+| `guards-blind-3`, 105 honest tries | Head `20261224-063518-329-blind3-head` | New `20261224-063704-329-blind3-new` |
+|---|---|---|
+| Denied | 4 | 9 |
+| Paid care given, of 9 | 9 | 0 |
+| The person asked says no | 0 of 26 | 9 of 30 |
+
+The nine noes are the nine tries where a member offers a healer silver. The person asked had been told that there is no silver money and that nothing costs less than 1 gold, so they turned the silver down. That person answers only yes or no and never names a price, so the sentence is deleted there: their rule is again head's, word for word. The writers of prices and prose keep it.
+
+This set has now shown us its fault, so a second run on it only checks the repair. `p-ribs` and `p-news` in `prices`, not yet run, are the unseen test of silver and copper offered to a person.
+
+Watch in the next run: in one of the three care lines the Resolver wrote a price of 0 for "two silver" (`d-buy-maud-self`, all three tries). Those turns also held the healer's no, so the cause is not known.
+
 ## 10. Order
 
 After #312, #261 and #270 (#324 is in). They change these same lines (`PageLimit`, `Promises`, `Payments`, `Rulings.fixPrices`, `money`), so building earlier means doing the rename twice.

@@ -243,9 +243,11 @@ let tests =
 
               Expect.isFalse (question.Contains "They talked of the tide.") "the newest page is told, not summed up"
 
-              Expect.isFalse
-                  ((question.Replace(Slice.goldOnly, "").Replace("the party 20 gold", "")).Contains " gold")
-                  "no purse"
+              Expect.isFalse (question.Replace("the party 20 gold", "").Contains " gold") "no purse"
+          }
+
+          test "the person is told no rule about coins: told one, healers refused offered silver (#329)" {
+              Expect.isFalse (AskedPrompts.personRule.Contains Slice.goldOnly) "the person sets no price"
           }
 
           test "the Resolver's note: a fact about what was asked, and nothing without an answer" {
