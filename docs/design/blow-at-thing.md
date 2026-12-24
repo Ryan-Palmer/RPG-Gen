@@ -246,3 +246,11 @@ L2 and L3 come first: if either fails, the question is dropped, whatever L1 says
 
 **Advice: leave it.** It mends a line nobody has played. Build it if a real attack is lost this way in play, or if #273's
 links are taken up again, since they need it.
+
+**Checked against #477 and #317 (24 Dec, late; offline, nothing built).**
+
+- **#477 does not mend it.** Its new branch in `AttackChoice.settle` runs only when the attack question names somebody whom code would
+  refuse. Here the question says NOBODY, and the goblin is hostile, so code never refuses it. The attack is then lost at the blow question, as before.
+- **#317 would not mend it.** Its question (does the hero strike now?) can only take an attack away. Its sets hold no lure line, so what it says to this one is not known.
+- **The count again**, with the runs of the evening: 10,446 different lines, still none in which a hero lures a creature and then strikes it. 82 blows were turned into a check (75 before); the only lure
+  is still the ticket's line, 6 of 6.
