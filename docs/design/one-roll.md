@@ -31,3 +31,24 @@ own stories are not read. One blind reader gets 60 different joins, among 25 pai
 
 1. At least 54 of the 60 joins are one act.
 2. No join on the 25 "each hero must do it" lines where the reader says that each needs a roll.
+
+## 4. Results (24 Dec, no model)
+
+**Both marks pass** (`reading.jsonl`). The reader called all 60 joins one act, for which a table asks one roll. On the "each hero must" lines
+the rule joins only two heroes who search the same place, and the reader wants one roll there. Of the 25 pairs left apart, the reader
+wanted a roll each in 23; the other two are shared searches told in different words.
+
+**After the reading a review made the rule stricter.** It found a coin refused to the helper who had won, "her pack" joined with "his
+pack", and two different questions joined through a third, vaguer one. The words must now be the same. This joins nothing new: 58 of the 60 are still
+joined, all of them read as one act.
+
+| Plans | Checks | Rolls saved |
+|---|---|---|
+| New sentence, 150 plans | 232 | 40, so 192 remain |
+| Today's sentence, the same lines | 187 | 3, so 184 remain |
+| Eval pages since 20 December, 21,416 | 22,023 | 144 |
+
+Checks here are counted after the code checks, so a very easy one is not in them.
+
+**What is left.** With the new sentence both heroes still roll for one act on 11 of the 50 lines that are not "each must" (28 before the rule,
+2 with today's sentence). Most are Athletics (a lever, a rope) or two heroes using different skills or words.
