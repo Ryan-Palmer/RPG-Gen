@@ -44,7 +44,7 @@ So the music changes about every four or five pages. Tension and Calm need the m
 
 ## 4. Making the library
 
-`comfy/workflows/ace-step-v1-music.json` is ComfyUI's own ACE-Step v1 instrumental template with our words; `Engine/Music.fs` builds it and a test keeps the two equal. The model is `ace_step_v1_3.5b.safetensors` (7.7 GB, already installed). Prompts name moods and instruments only. Seeds are fixed by mood and take.
+`comfy/workflows/ace-step-v1-music.json` is ComfyUI's own ACE-Step v1 instrumental template with our words and, since 24 December, a sampler like ACE-Step's own (section 7); `Engine/Music.fs` builds it and a test keeps the two equal. The model is `ace_step_v1_3.5b.safetensors` (7.7 GB, already installed). Prompts name moods and instruments only. Seeds are fixed by mood and take.
 
 `RPGGen.Eval music draw [--moods a,b] [--takes 3] [--seconds 60]` makes the clips that are missing, prints each one's seconds and peak GPU memory, and frees ComfyUI at the end. It does not start unless 9.5 GB is free under the 30.5 GB target, and it interrupts a clip as soon as a reading (two a second) goes over or fails. Measured on 22 December over ten 60-second clips: a clip adds about 8.0 GB (highest total 27,701 MiB, with Gemma in eval mode loaded), so 9.5 GB leaves a margin. The first clip took 30 s with the model load, the others 7 to 11 s.
 
@@ -100,7 +100,7 @@ If fp32 is ever wanted: ComfyUI's `VAEComputeDtype` node cannot decode v1 at fp3
 
 ## 7. The sampler: one last test (proposed 23 December, approved by Ryan 24 December)
 
-**What differs.** ACE-Step's own defaults, read from its public code, against ComfyUI's template, which we use:
+**What differs.** ACE-Step's own defaults, read from its public code, against ComfyUI's template, which we used until this test:
 
 | Setting | Ours | ACE-Step's own | In ComfyUI, with nothing new installed |
 |---|---|---|---|
@@ -126,14 +126,14 @@ So this tests settings **like** ACE-Step's own. A loss would not prove that its 
 
 Ten pairs find a large difference only: settings that Ryan truly prefers 8 times in 10 would pass about 2 times in 3. The settings are fixed by the table before any clip is heard, with the `APG` node's limit at 7 (2.5 for each of 8 channels taken together), and are not tuned on these clips.
 
-**Frozen before any clip was made (24 December):** `spikes/sampler-47/pairs.fsx` holds the words, the ten seeds (980001 to 980042, far from the library's), the shuffle (each setting is heard first in five pairs) and both workflows. `check` prints them, `make` makes the clips, `pack` makes the page's files.
+**Frozen before any clip was made (24 December):** `spikes/sampler-47/pairs.fsx` (deleted after the test; in git at f4a77279) holds the words, the ten seeds (980001 to 980042, far from the library's), the shuffle (each setting is heard first in five pairs) and both workflows. `check` prints them, `make` makes the clips, `pack` makes the page's files.
 
 - **Guided steps:** 15 to 44 of 60, the same as ACE-Step's. ComfyUI counts a step that lies on a bound as inside, so the bounds are set half a step early (0.242 and 0.742).
 - **One more difference:** ACE-Step adds its correction 14 times (15 less 1); ComfyUI's node adds it 15 times.
 - **Heard:** seconds 10 to 22 of a clip of a minute, at one loudness. ComfyUI saves without loss, so the page's V0 MP3 is the only one, as in the library.
 - **Tried on the CPU first** (a ComfyUI of its own, 5 seconds of sound, a seed that is not in the test): it takes both workflows, guides the middle steps only, and gives sound without faults. Nobody listened to it.
 
-**Result (24 December): the new settings win, 8 picks of 10.** That is exactly the mark. All ten picks were made on a blind page; `spikes/sampler-47/pairs.fsx` is the key.
+**Result (24 December): the new settings win, 8 picks of 10.** That is exactly the mark. All ten picks were made on a blind page; `pairs.fsx` is the key.
 
 | Mood | New settings | Template |
 |---|---|---|
@@ -146,7 +146,7 @@ Ten pairs find a large difference only: settings that Ryan truly prefers 8 times
 - **How sure:** luck alone gives 8 or more 1 time in 18. Two pairs a mood say nothing sure about one mood. Mystery and Sorrow were not tested.
 - **Sides:** the second clip was picked in 7 pairs of 10. Each setting was second in five pairs, so this favours neither.
 - **Time and memory (20 clips in 127 s):** 6.4 s a clip against 5.5 s for the template, the first clip left out (11.4 s with the model's loading). The memory rose by 8,741 MiB at most, under the 9,000 that `Music.neededMiB` allows.
-- **Next, by rule 2:** `Music.graph` takes the new settings, for new clips only. This also holds for the clip that "Play another tune" asks for (#320), which came after the rule was written. Not built yet.
+- **Next, by rule 2:** `Music.graph` takes the new settings, for new clips only. This also holds for the clip that "Play another tune" asks for (#320), which came after the rule was written. **Built 24 December:** the workflow is the one Ryan heard, but for the seed, the words and the MP3. A library clip whose sound file is lost would now come back as another tune.
 
 ## 8. Licence
 
