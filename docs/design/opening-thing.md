@@ -80,7 +80,7 @@ Runs `20261224-193946-434-replay-1-whole` and `20261224-194543-434-replay-2-whol
 | Wrong on a later page | 7 | 0 | 1 |
 | **A player could notice (mark: 4 or fewer, mean of the passes)** | **13** | **4** | **3** |
 | Double in the record only | 3 | 0 | 0 |
-| In the state by the last page | 10 | 8 | 9 |
+| In the state by the last page | 10 | 8 of 37 tallied | 9 of 36 tallied |
 
 **Passed: 3.5.** It is close to the mark, so what could move it:
 
@@ -88,7 +88,7 @@ Runs `20261224-193946-434-replay-1-whole` and `20261224-194543-434-replay-2-whol
   one fault and one double in the record. Two faults more would have failed the mark. So, after the tally, two more readers judged those tries for the thing the player does go for, with the old pages of the same tries mixed in,
   unlabelled (`20261224-200000-434-other-things`). Both found nothing wrong in the six new ones, and both found the fault and the double in the old. The mean stays 3.5. This check was not set before the run.
 - **What is left is mostly one kind:** the player goes to look, and the page turns to something else. Two tries do it in both passes. The state has no part in that. Taking, opening or searching the thing (15 tries) went well every time.
-- The state still gets the thing in only 8 or 9. That was the ticket's complaint, and it is as before; it no longer shows on the page within three pages. Longer than that was not looked at.
+- The state still gets the thing in only 8 or 9. That was the ticket's complaint, and it is as before; it now seldom shows on the page within three pages. Longer than that was not looked at.
 - The 39 are the same openings and lines, not new ones, and the pages before the try are the old build's. What of the gain is #433's and what other changes' since 17 Dec was not measured.
 
 ## The smallest fix (not built; kept in case it is needed)
