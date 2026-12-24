@@ -230,6 +230,10 @@ let private openingFrom
                               "arc", arcSeconds
                           "total", seconds total ] }
 
+        let page =
+            { page with
+                Summary = ArcPrompts.openingRecord world page }
+
         emit (PageReady page)
         return page
     }

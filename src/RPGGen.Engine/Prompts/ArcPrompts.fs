@@ -477,6 +477,17 @@ let openingBrief (world: World) =
         $"\nThis is already happening as the book opens: show it under way on this page, the people here in the middle of it, and the party arriving into it: {arc.Opening.Situation}"
     | _ -> ""
 
+/// The opening page's record (#433): where the story began and with whom, then the event `openingBrief` asked for. Every
+/// later step reads the record, not the page. The Journal shows it, so an event that names what the page left out stays off.
+let openingRecord (world: World) (page: Page) =
+    match world.Arc with
+    | Some arc when
+        arc.Opening.Situation <> ""
+        && not (PlayersView.namesHidden (PlayersView.seen [ page ] "" world) arc.Opening.Situation)
+        ->
+        $"{page.Summary} As it began: {arc.Opening.Situation}"
+    | _ -> page.Summary
+
 /// The Narrator's opening request in a sequel (#223), after the usual one. It does not quote the words code put at the page's
 /// top (Sequel.recall): quoted, they were written again in 5 of 6 openings.
 let sequelOpening =
