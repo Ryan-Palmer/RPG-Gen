@@ -12,3 +12,13 @@
 - 10 to 21 December: 8 of 47. 22 to 24 December: 15 of 62. The lines repeat, so this shows no clear change, and the rule itself has not changed.
 - In 9 of the 23 the player's own words name the person: 5 different lines or so. One of them must stay refused: "Bram draws his weapon and prepares to defend the boy", read as an attack on Lost Boy (#317).
 - In the other 14 the player describes them ("hurls it at the nearest gull").
+
+## The fix, and what it changes
+
+`AttackChoice.settle` lets the attack through when the attack question chose this person and the player's own words give their name: the whole name in any case, or one of its identifying words with its capital. The name is then added to the Intent, which every later guard reads. The Interpreter's own lawful target still comes first.
+
+- **Offline** (`newly.fsx`): 3,642 stories, 55,003 pages, 34 refusals of this kind; 13 are now let through, 4 different lines. None strikes somebody the player did not name. Two are plain attacks; two ("raises her hammer to meet the charging scavenger") may only be getting ready, which is #317's question. 16 old runs and 3 old stories could not be read.
+- **Labelled sets:** 105 saved refusals of this kind, 3 different lines, all rightly refused; none names the target, so all stay refused.
+- **Replayed on the GPU** (`play.fsx four`, build `e90fe38e`): a fight with the person named began on 4 of 4. In Kaelen's and Silas's the model described them again and the fix gave the name; in Thistle's and Gammer Wen's the model kept the name this time, so those two do not test the fix.
+
+**Not covered:** somebody only described (#478), a lower-case part of a name ("attacks tam"), harmful spells, class features, and a bystander struck during a fight. If the Interpreter and the attack question both wrongly aim at somebody whom the player names for another reason ("prepares to defend Kaelen"), the blow is let through; the strike question (#317) is what guards that.
