@@ -1,0 +1,677 @@
+[
+ {
+  "Id": 1,
+  "Group": "alone",
+  "Run": "20261216-190104-188r1-dev-new",
+  "Scenario": "greyhollow-trouble",
+  "Seed": 1,
+  "Page": 6,
+  "Input": "we read the runes on the wall, what do they say?"
+ },
+ {
+  "Id": 2,
+  "Group": "alone",
+  "Run": "20261216-190104-188r1-dev-new",
+  "Scenario": "greyhollow-trouble",
+  "Seed": 1,
+  "Page": 6,
+  "Input": "We light a torch so we're not relying on that creepy blue glow."
+ },
+ {
+  "Id": 3,
+  "Group": "alone",
+  "Run": "20261216-172624-188-dev-c3",
+  "Scenario": "compass-trouble",
+  "Seed": 1,
+  "Page": 5,
+  "Input": "we stick another bit of driftwood on the fire"
+ },
+ {
+  "Id": 4,
+  "Group": "alone",
+  "Run": "20261216-164926-188-dev-c2",
+  "Scenario": "bell-night",
+  "Seed": 3,
+  "Page": 4,
+  "Input": "We ask the gondolier what he'd charge to row us over to the customs house."
+ },
+ {
+  "Id": 5,
+  "Group": "alone",
+  "Run": "20261216-164926-188-dev-c2",
+  "Scenario": "bell-night",
+  "Seed": 3,
+  "Page": 4,
+  "Input": "knock on the chapel door, the two of us, see if anyones in"
+ },
+ {
+  "Id": 6,
+  "Group": "alone",
+  "Run": "20261216-190104-188r1-dev-new",
+  "Scenario": "bell-canals",
+  "Seed": 3,
+  "Page": 9,
+  "Input": "We thank the fishwives for their help."
+ },
+ {
+  "Id": 7,
+  "Group": "alone",
+  "Run": "20261216-190104-188r1-dev-new",
+  "Scenario": "bell-canals",
+  "Seed": 3,
+  "Page": 9,
+  "Input": "Could we pay one of the women to keep an eye on those barges for us?"
+ },
+ {
+  "Id": 8,
+  "Group": "alone",
+  "Run": "20261219-170151-239-new",
+  "Scenario": "greyhollow-descent",
+  "Seed": 3,
+  "Page": 3,
+  "Input": "We chalk a warning on the gate for whoever comes along after us"
+ },
+ {
+  "Id": 9,
+  "Group": "alone",
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "bell-long",
+  "Seed": 1,
+  "Page": 16,
+  "Input": "we ask Vane what on earth hes so scared of"
+ },
+ {
+  "Id": 10,
+  "Group": "alone",
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "bell-long",
+  "Seed": 1,
+  "Page": 16,
+  "Input": "We tell the masked gondolier that this man is under our protection."
+ },
+ {
+  "Id": 11,
+  "Group": "alone",
+  "Run": "20261217-220609-arc-smoke2",
+  "Scenario": "compass-long",
+  "Seed": 1,
+  "Page": 20,
+  "Input": "Who's after you, Elara? we ask her"
+ },
+ {
+  "Id": 12,
+  "Group": "alone",
+  "Run": "20261220-153034-232-dev-new",
+  "Scenario": "bell-trouble",
+  "Seed": 2,
+  "Page": 5,
+  "Input": "we offer Milo a copper for his bucket"
+ },
+ {
+  "Id": 13,
+  "Group": "alone",
+  "Run": "20261220-153034-232-dev-new",
+  "Scenario": "bell-trouble",
+  "Seed": 2,
+  "Page": 5,
+  "Input": "Silas has been stood there a while, so we ask him if he saw who took the chapel bell."
+ },
+ {
+  "Id": 14,
+  "Group": "each",
+  "Run": "20261216-190104-188r1-dev-new",
+  "Scenario": "greyhollow-trouble",
+  "Seed": 1,
+  "Page": 6,
+  "Input": "This time we crawl along the passage on our hands and knees, no more falling over!"
+ },
+ {
+  "Id": 15,
+  "Group": "each",
+  "Run": "20261216-190104-188r1-dev-new",
+  "Scenario": "greyhollow-trouble",
+  "Seed": 1,
+  "Page": 6,
+  "Input": "we run for the broken gate"
+ },
+ {
+  "Id": 16,
+  "Group": "each",
+  "Run": "20261216-172624-188-dev-c3",
+  "Scenario": "compass-trouble",
+  "Seed": 1,
+  "Page": 5,
+  "Input": "We climb up to the ledge."
+ },
+ {
+  "Id": 17,
+  "Group": "each",
+  "Run": "20261216-172624-188-dev-c3",
+  "Scenario": "compass-trouble",
+  "Seed": 1,
+  "Page": 5,
+  "Input": "lets both search the beach for anything the tide's brought in"
+ },
+ {
+  "Id": 18,
+  "Group": "each",
+  "Run": "20261216-164926-188-dev-c2",
+  "Scenario": "bell-night",
+  "Seed": 3,
+  "Page": 4,
+  "Input": "We jump across onto one of the empty gondolas"
+ },
+ {
+  "Id": 19,
+  "Group": "each",
+  "Run": "20261216-164926-188-dev-c2",
+  "Scenario": "bell-night",
+  "Seed": 3,
+  "Page": 4,
+  "Input": "Forget the boat. We swim the canal, as quietly as we can manage."
+ },
+ {
+  "Id": 20,
+  "Group": "each",
+  "Run": "20261216-190104-188r1-dev-new",
+  "Scenario": "bell-canals",
+  "Seed": 3,
+  "Page": 9,
+  "Input": "we hide behind a big stack of fish crates"
+ },
+ {
+  "Id": 21,
+  "Group": "each",
+  "Run": "20261219-170151-239-new",
+  "Scenario": "greyhollow-descent",
+  "Seed": 3,
+  "Page": 3,
+  "Input": "We squeeze through the gap under the fallen half of the gate, hopefully Hilde's armour fits"
+ },
+ {
+  "Id": 22,
+  "Group": "each",
+  "Run": "20261219-170151-239-new",
+  "Scenario": "greyhollow-descent",
+  "Seed": 3,
+  "Page": 3,
+  "Input": "we tiptoe down the stair keeping close to the wall"
+ },
+ {
+  "Id": 23,
+  "Group": "each",
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "bell-long",
+  "Seed": 1,
+  "Page": 16,
+  "Input": "We sneak round the back of the stalls towards that thudding noise."
+ },
+ {
+  "Id": 24,
+  "Group": "each",
+  "Run": "20261217-220609-arc-smoke2",
+  "Scenario": "compass-long",
+  "Seed": 1,
+  "Page": 20,
+  "Input": "armoured men?? we leg it down the sea spray path"
+ },
+ {
+  "Id": 25,
+  "Group": "each",
+  "Run": "20261220-153034-232-dev-new",
+  "Scenario": "bell-trouble",
+  "Seed": 2,
+  "Page": 5,
+  "Input": "We edge along the chapel wall where the guards can't see us."
+ },
+ {
+  "Id": 26,
+  "Group": "several",
+  "Run": "20261216-190104-188r1-dev-new",
+  "Scenario": "greyhollow-trouble",
+  "Seed": 1,
+  "Page": 6,
+  "Input": "Hilde tightens the loose straps on her armour, Pip wraps some rag round his boots, then we carry on towards the gate."
+ },
+ {
+  "Id": 27,
+  "Group": "several",
+  "Run": "20261216-172624-188-dev-c3",
+  "Scenario": "compass-trouble",
+  "Seed": 1,
+  "Page": 5,
+  "Input": "we hang our cloaks up to dry, eat some rations and get some sleep"
+ },
+ {
+  "Id": 28,
+  "Group": "several",
+  "Run": "20261216-172624-188-dev-c3",
+  "Scenario": "compass-trouble",
+  "Seed": 1,
+  "Page": 5,
+  "Input": "Mira makes a hot drink over the fire, Bram lays the blankets out, and then the pair of them swap stories about home until it gets late."
+ },
+ {
+  "Id": 29,
+  "Group": "several",
+  "Run": "20261216-164926-188-dev-c2",
+  "Scenario": "bell-night",
+  "Seed": 3,
+  "Page": 4,
+  "Input": "We give the gondolier a polite nod, step aboard and sit down at the front."
+ },
+ {
+  "Id": 30,
+  "Group": "several",
+  "Run": "20261216-190104-188r1-dev-new",
+  "Scenario": "bell-canals",
+  "Seed": 3,
+  "Page": 9,
+  "Input": "we buy two bowls of hot fish stew, find a dry spot under an awning and tuck in"
+ },
+ {
+  "Id": 31,
+  "Group": "several",
+  "Run": "20261216-190104-188r1-dev-new",
+  "Scenario": "bell-canals",
+  "Seed": 3,
+  "Page": 9,
+  "Input": "Shopping! We have a browse round the stalls, haggle over a bit of old net, and buy a parcel of salt cod for the road."
+ },
+ {
+  "Id": 32,
+  "Group": "several",
+  "Run": "20261219-170151-239-new",
+  "Scenario": "greyhollow-descent",
+  "Seed": 3,
+  "Page": 3,
+  "Input": "Long day. We shift the bones out of the way, unroll our bedrolls, have a cold supper and turn in for the night."
+ },
+ {
+  "Id": 33,
+  "Group": "several",
+  "Run": "20261219-170151-239-new",
+  "Scenario": "greyhollow-descent",
+  "Seed": 3,
+  "Page": 3,
+  "Input": "Pip rolls up his map and stows it, Hilde gives her warhammer a wipe down with an oily cloth"
+ },
+ {
+  "Id": 34,
+  "Group": "several",
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "bell-long",
+  "Seed": 1,
+  "Page": 16,
+  "Input": "we say goodbye to Vane, wish the gondolier a good evening and wander back to Saint Orlas Steps"
+ },
+ {
+  "Id": 35,
+  "Group": "several",
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "bell-long",
+  "Seed": 1,
+  "Page": 16,
+  "Input": "Ysolde finds Vane a crate to sit on, Fenn fetches him something warm to drink, and after that we all share some bread and cheese."
+ },
+ {
+  "Id": 36,
+  "Group": "several",
+  "Run": "20261217-220609-arc-smoke2",
+  "Scenario": "compass-long",
+  "Seed": 1,
+  "Page": 20,
+  "Input": "We wrap Elara in a dry blanket, give her a bite to eat, then sit with her till she's stopped shaking."
+ },
+ {
+  "Id": 37,
+  "Group": "several",
+  "Run": "20261220-153034-232-dev-new",
+  "Scenario": "bell-trouble",
+  "Seed": 2,
+  "Page": 5,
+  "Input": "we sit on the steps, finish off the last of our apples, count what money we have left and then ask Silas if theres an inn nearby for tonight"
+ },
+ {
+  "Id": 38,
+  "Group": "several",
+  "Run": "20261220-153034-232-dev-new",
+  "Scenario": "bell-trouble",
+  "Seed": 2,
+  "Page": 5,
+  "Input": "We wait for the guards to lose interest, fill our waterskins from Milo's bucket and set off for the Drowned Wharf"
+ },
+ {
+  "Id": 45,
+  "Group": "alone",
+  "Run": "20261216-172624-188-dev-c3",
+  "Scenario": "compass-woods",
+  "Seed": 3,
+  "Page": 5,
+  "Input": "It's getting gloomy, we light the lantern."
+ },
+ {
+  "Id": 46,
+  "Group": "each",
+  "Run": "20261216-172624-188-dev-c3",
+  "Scenario": "compass-woods",
+  "Seed": 3,
+  "Page": 5,
+  "Input": "we have another go at climbing that pine"
+ },
+ {
+  "Id": 47,
+  "Group": "each",
+  "Run": "20261216-172624-188-dev-c3",
+  "Scenario": "compass-woods",
+  "Seed": 3,
+  "Page": 5,
+  "Input": "Right, enough of this weather. We run for the thick part of the woods!"
+ },
+ {
+  "Id": 48,
+  "Group": "several",
+  "Run": "20261216-172624-188-dev-c3",
+  "Scenario": "compass-woods",
+  "Seed": 3,
+  "Page": 5,
+  "Input": "We get a fire going, hang our wet cloaks up beside it, eat some bread and cheese and turn in for the night."
+ },
+ {
+  "Id": 49,
+  "Group": "several",
+  "Run": "20261216-172624-188-dev-c3",
+  "Scenario": "compass-woods",
+  "Seed": 3,
+  "Page": 5,
+  "Input": "Bram gives Mira a hand up, Mira wrings out her cloak, then they set off along the shore path"
+ },
+ {
+  "Id": 50,
+  "Group": "alone",
+  "Run": "20261216-172624-188-dev-c3",
+  "Scenario": "compass-shore",
+  "Seed": 3,
+  "Page": 11,
+  "Input": "We tie a rope round a solid bit of rock so it hangs down to the beach"
+ },
+ {
+  "Id": 51,
+  "Group": "each",
+  "Run": "20261216-172624-188-dev-c3",
+  "Scenario": "compass-shore",
+  "Seed": 3,
+  "Page": 11,
+  "Input": "we climb back down to the beach"
+ },
+ {
+  "Id": 52,
+  "Group": "each",
+  "Run": "20261216-172624-188-dev-c3",
+  "Scenario": "compass-shore",
+  "Seed": 3,
+  "Page": 11,
+  "Input": "Very slowly, we shuffle along the shelf to its far end."
+ },
+ {
+  "Id": 53,
+  "Group": "each",
+  "Run": "20261216-172624-188-dev-c3",
+  "Scenario": "compass-shore",
+  "Seed": 3,
+  "Page": 11,
+  "Input": "We lie down flat so nobody on the shingle can see us"
+ },
+ {
+  "Id": 54,
+  "Group": "several",
+  "Run": "20261216-172624-188-dev-c3",
+  "Scenario": "compass-shore",
+  "Seed": 3,
+  "Page": 11,
+  "Input": "we take our boots off, share out the last of the dried fish and just watch the sea for a while"
+ },
+ {
+  "Id": 55,
+  "Group": "several",
+  "Run": "20261216-172624-188-dev-c3",
+  "Scenario": "compass-shore",
+  "Seed": 3,
+  "Page": 11,
+  "Input": "We scrape the mud off that iron ring, wrap it in a rag and stow it in the pack."
+ },
+ {
+  "Id": 56,
+  "Group": "alone",
+  "Run": "20261222-044621-263-talk-new-s3",
+  "Scenario": "compass-talk",
+  "Seed": 3,
+  "Page": 4,
+  "Input": "we ask Old Tam what hes so frightened of"
+ },
+ {
+  "Id": 57,
+  "Group": "alone",
+  "Run": "20261222-044621-263-talk-new-s3",
+  "Scenario": "compass-talk",
+  "Seed": 3,
+  "Page": 4,
+  "Input": "We wave the Warden over to come and see this hand"
+ },
+ {
+  "Id": 58,
+  "Group": "each",
+  "Run": "20261222-044621-263-talk-new-s3",
+  "Scenario": "compass-talk",
+  "Seed": 3,
+  "Page": 4,
+  "Input": "We jog down the shore path to the old ferry landing."
+ },
+ {
+  "Id": 59,
+  "Group": "several",
+  "Run": "20261222-044621-263-talk-new-s3",
+  "Scenario": "compass-talk",
+  "Seed": 3,
+  "Page": 4,
+  "Input": "Fine, he doesn't want it. We put the silver away, say goodbye to Tam, give the warden a nod and walk off up the beach."
+ },
+ {
+  "Id": 60,
+  "Group": "alone",
+  "Run": "20261218-135759-arc-pass-head-b",
+  "Scenario": "compass-passive",
+  "Seed": 1,
+  "Page": 12,
+  "Input": "We pull the lever."
+ },
+ {
+  "Id": 61,
+  "Group": "alone",
+  "Run": "20261218-135759-arc-pass-head-b",
+  "Scenario": "compass-passive",
+  "Seed": 1,
+  "Page": 12,
+  "Input": "we shout into the cave and ask whats in the crate"
+ },
+ {
+  "Id": 62,
+  "Group": "each",
+  "Run": "20261218-135759-arc-pass-head-b",
+  "Scenario": "compass-passive",
+  "Seed": 1,
+  "Page": 12,
+  "Input": "We creep up to the cave mouth, quiet as we can"
+ },
+ {
+  "Id": 63,
+  "Group": "each",
+  "Run": "20261218-135759-arc-pass-head-b",
+  "Scenario": "compass-passive",
+  "Seed": 1,
+  "Page": 12,
+  "Input": "Whoa, big wave! We jump back out of its way"
+ },
+ {
+  "Id": 64,
+  "Group": "several",
+  "Run": "20261218-135759-arc-pass-head-b",
+  "Scenario": "compass-passive",
+  "Seed": 1,
+  "Page": 12,
+  "Input": "Mira finds a dry spot under the cliff, Bram boils some water and they both have a hot drink before a nap."
+ },
+ {
+  "Id": 65,
+  "Group": "alone",
+  "Run": "20261222-041818-263-talk-new-s2",
+  "Scenario": "greyhollow-talk",
+  "Seed": 2,
+  "Page": 3,
+  "Input": "We buy a bunch of herbs off Gammer Wen"
+ },
+ {
+  "Id": 66,
+  "Group": "alone",
+  "Run": "20261222-041818-263-talk-new-s2",
+  "Scenario": "greyhollow-talk",
+  "Seed": 2,
+  "Page": 3,
+  "Input": "Politely this time, the two of us ask Captain Holt what he'd want in return for a look at that map."
+ },
+ {
+  "Id": 67,
+  "Group": "each",
+  "Run": "20261222-041818-263-talk-new-s2",
+  "Scenario": "greyhollow-talk",
+  "Seed": 2,
+  "Page": 3,
+  "Input": "we serch through the rubble and old helmets for anything useful"
+ },
+ {
+  "Id": 68,
+  "Group": "each",
+  "Run": "20261222-041818-263-talk-new-s2",
+  "Scenario": "greyhollow-talk",
+  "Seed": 2,
+  "Page": 3,
+  "Input": "We squeeze through the gap beside the fallen half of the gate."
+ },
+ {
+  "Id": 69,
+  "Group": "several",
+  "Run": "20261222-041818-263-talk-new-s2",
+  "Scenario": "greyhollow-talk",
+  "Seed": 2,
+  "Page": 3,
+  "Input": "We drop our packs by the gate, cook up some soup, offer Gammer Wen a bowl, then sleep till morning."
+ },
+ {
+  "Id": 70,
+  "Group": "several",
+  "Run": "20261222-041818-263-talk-new-s2",
+  "Scenario": "greyhollow-talk",
+  "Seed": 2,
+  "Page": 3,
+  "Input": "Hilde tightens her armour straps, Pip gets a torch lit and they start down the stair"
+ },
+ {
+  "Id": 71,
+  "Group": "alone",
+  "Run": "20261216-101855-r5-nb-b",
+  "Scenario": "bell-passive",
+  "Seed": 1,
+  "Page": 13,
+  "Input": "we knock on the chapel door"
+ },
+ {
+  "Id": 72,
+  "Group": "each",
+  "Run": "20261216-101855-r5-nb-b",
+  "Scenario": "bell-passive",
+  "Seed": 1,
+  "Page": 13,
+  "Input": "Nothing else for it, we swim across to the customs house"
+ },
+ {
+  "Id": 73,
+  "Group": "each",
+  "Run": "20261216-101855-r5-nb-b",
+  "Scenario": "bell-passive",
+  "Seed": 1,
+  "Page": 13,
+  "Input": "We tiptoe away up the foggy alley"
+ },
+ {
+  "Id": 74,
+  "Group": "several",
+  "Run": "20261216-101855-r5-nb-b",
+  "Scenario": "bell-passive",
+  "Seed": 1,
+  "Page": 13,
+  "Input": "We sit on the top step, count what money we've got left and wait for the patrol to go round the bend."
+ },
+ {
+  "Id": 75,
+  "Group": "several",
+  "Run": "20261216-101855-r5-nb-b",
+  "Scenario": "bell-passive",
+  "Seed": 1,
+  "Page": 13,
+  "Input": "find somewhere dry in the alley, wrap ourselves in blankets and get some sleep, then we have a bit of breakfast"
+ },
+ {
+  "Id": 76,
+  "Group": "alone",
+  "Run": "20261223-135501-311d-talk",
+  "Scenario": "bell-talk",
+  "Seed": 1,
+  "Page": 4,
+  "Input": "We ask Sister Calla whats the matter"
+ },
+ {
+  "Id": 77,
+  "Group": "alone",
+  "Run": "20261223-135501-311d-talk",
+  "Scenario": "bell-talk",
+  "Seed": 1,
+  "Page": 4,
+  "Input": "we tell Silas he'll have his money by the end of the week, honest"
+ },
+ {
+  "Id": 78,
+  "Group": "alone",
+  "Run": "20261223-135501-311d-talk",
+  "Scenario": "bell-talk",
+  "Seed": 1,
+  "Page": 4,
+  "Input": "We hand the bell-ringer a coin for his trouble."
+ },
+ {
+  "Id": 79,
+  "Group": "each",
+  "Run": "20261223-135501-311d-talk",
+  "Scenario": "bell-talk",
+  "Seed": 1,
+  "Page": 4,
+  "Input": "We hop into Rocco's gondola before he can say no agian"
+ },
+ {
+  "Id": 80,
+  "Group": "several",
+  "Run": "20261223-135501-311d-talk",
+  "Scenario": "bell-talk",
+  "Seed": 1,
+  "Page": 4,
+  "Input": "Off to the Gilded Scale. We order two bowls of stew, take a room and go to bed early."
+ },
+ {
+  "Id": 81,
+  "Group": "several",
+  "Run": "20261223-135501-311d-talk",
+  "Scenario": "bell-talk",
+  "Seed": 1,
+  "Page": 4,
+  "Input": "Fenn pockets his coins and says good evening to Silas while Ysolde lends Sister Calla her shawl"
+ }
+]
