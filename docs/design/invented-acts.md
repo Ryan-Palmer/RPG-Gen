@@ -132,3 +132,23 @@ sentence brings them back. The 14 that the beat left out are not touched.
 | Seconds a plan, median | 2.5 | 2.3 | 3.7 |
 
 Both pass the rule, and A has fewer invented acts. B also writes the same act twice for each hero and gives acts to others at the place.
+
+**The unseen set (24 Dec, 300 plans, `unseen-read.jsonl`): marks 0 to 3 pass.** The two readers agree on 284 plans; a third decided 16.
+A's run met its cap of 10 minutes at 144 plans. The last six were made on the same build before anyone read a plan.
+
+| Mark | Head | A | |
+|---|---|---|---|
+| 0. Plans with an invented act, head | 23 of 150 | | valid (15 needed) |
+| 1. Plans with an invented act | 23 | **5** | pass (at most 11) |
+| 2. "Each must" lines: a hero left out | | none | pass |
+| 2. Plans with a missing act | 19 | 10 | pass |
+| 3. Acts against the line | 0 | 0 | pass |
+
+By group, head and A: lines one hero could do alone, invented 19 and 2; longer lines, missing 17 and 8.
+
+**What the marks do not cover: the shared act is now written for each hero, so there are more dice, not fewer.** On longer lines a plan has
+5.0 actions for head's 3.1, and 81 checks for 53. In all there are 248 checks for 201. Section 6 expected fewer. "We buy two bowls of
+stew" has both heroes buy two bowls, and "we hand the bell-ringer a coin" has both hand one over.
+
+**Is it paid twice?** Saved pages of "we" lines that pay, no model (`GoldChanged`): with one hero paying in the plan, 0 of 31 paid pages took coin
+from both; with two, 1 of 12. So it is seldom, but 12 pages are few, and A makes such plans common.
