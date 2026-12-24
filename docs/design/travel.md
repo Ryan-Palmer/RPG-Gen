@@ -238,6 +238,21 @@ Reported, not marks: how many new ways came out as each length, and how often a 
 
 *S1 and S2 as they are run (#451, written before any run).* The set is `evals/scenarios/roads/`, one story for each opening. Setup puts three places on the map: two hours, half a day, and two days beyond that. Every other line presses the map's button: on to where the party was going, else to the place it has been to least, among those that the map offers with a road. If there is none, the line's words are played and the log says `NO ROAD`. The scorecard's `Roads` counts the journeys, nights, stops and lengths. S1 stands as written. Of S2, the first half has nothing to measure: `setoutcheck` was never built. The second half is read as: the p95 of the journey pages' writing time is at most the p95 of the other turn pages'.
 
+*Result* (`20261224-143024-451-roads`, build `de4ba2da`, eval mode, 24 December): **S1 passes**: 72 turns, none failed, no broken invariant, a journey in 6 stories of 6. **S2 passes** (its second half): p95 of 2.5 s for the 36 journey pages, 12.5 s for the 36 others. Code told 21 of the 36 (1.0 s at most); the Narrator told 15 (3.4 s at most). No line said `NO ROAD`. 15 journeys had a night; 9 were stopped: 3 news, 2 travellers, and one each of need, sight, weather and threat.
+
+| Ways | Steps | Walk | Road | Days |
+|---|---|---|---|---|
+| 18 of the setup, whose words say the length | 0 | 0 | 12 | 6 |
+| 8 that the stories made | 3 | 3 | 2 | 0 |
+
+The three of "a few steps" are right: a fish market in the town, a market in the harbour, a stair at the gate. The setup's words make the lengths easy, so the first row says little about real stories. In 16 saved ordinary stories (`379-dev-a-new`, `379-dev-b-new`, `386-new-s1`) there were 29 new ways, under two a story, and 14 of them touch a place that has no look but its name, so the question has little to go on.
+
+*The ordinary ways, asked once* (a look, not a mark; 24 December, 62 questions, 12 s): 24 of the 29 are a few steps, 3 a short walk, 2 a road, none days. 3 stories of 16 then have a place at half an hour's march or more, but the map offers a journey in only 1, from page 2 on. In the second (Saltmarsh, 8 miles) the players never hear of the place in 13 pages; in the third the way back leads through a stair that they do not know of. The one that is offered is doubtful: a ledge at a cave "high above" the cliff foot was read as a short walk (0.55) and rolled 3 miles, an hour's march. So stories that are not made for roads almost never meet a journey: they stay in one place, and the question is not the cause.
+
+Two things seen: the journal and the beat called a start at a roadside by our own name for it ("Roadside between ..."); mended, with a test. A page made a new way of 9 miles between two places that were 38 miles apart by the measured roads.
+
+**No short cuts past a long road** (#458, `Road.noShortCuts`, 24 December). A new way between two places that measured roads already join gets at least half the miles of the quickest road between them, also when it was read as a few steps. A road of three miles or less, a walk within a town, may have any short cut. The new ways of a page are taken one after another, so two of them through a new place are no short cut either. No question is added. A length that a page itself told, by walking the way for the first time (`Road.measured`), stays as told. Over all saved runs (3,484 stories, 6,819 new ways; only `451-roads` has measured roads) it changes one way, the one above: 9 miles become 19.
+
 **Before the blind sets** there is a tuning set of 24 ways and 24 lines. Each blind set is written and labelled by fresh readers, is run once, and is made up: nothing comes from saved stories. If L or G fails, that question
 goes back to design and is not patched. If only G fails, the map's button can land without the typed words.
 

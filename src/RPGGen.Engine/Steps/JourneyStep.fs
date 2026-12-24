@@ -175,7 +175,13 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
     let events = travelled @ Obstacles.forgotten arrived travelled
     let after = Evolve.fold before events
     let nameOf place = after.Locations[place].Name
-    let start = nameOf before.PartyLocation
+
+    // The spot of an earlier stop has a name of ours, which is not for the players nor the Narrator.
+    let start =
+        if World.isRoadside after before.PartyLocation then
+            "the last stopping place"
+        else
+            nameOf before.PartyLocation
 
     let through =
         events
@@ -223,10 +229,7 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
             | RoadStopped stop -> Some stop
             | _ -> None)
 
-    // The spot of an earlier stop has a name of ours, which is not for the page.
-    let from =
-        if World.isRoadside after before.PartyLocation then "the last stopping place" else inside start
-
+    let from = inside start
     let light = Illustrate.partOfDay after.Clock
 
     // Only when it is another than on the last journey: ten pages with the same rain tired a reader.

@@ -282,6 +282,20 @@ let tests =
               Expect.isMatch page.Narration "(ay ahead|some way between)" "how far off"
           }
 
+          test "going on from a roadside, no part of the page has our own name for it (#451)" {
+              let stopped, _ =
+                  drafts.Value |> fst |> List.find (fun (page, _) -> not (Option.get (stopIn page)).Kind.IsThreat)
+
+              let pages = pagesWith [ road 8 ] @ [ stopped ]
+              Expect.isTrue (World.isRoadside (Evolve.ofPages pages) (Evolve.ofPages pages).PartyLocation) "at the spot"
+
+              for seed in 1UL .. 40UL do
+                  let page, note = draftWith seed pages
+
+                  for text in [ page.Beat; page.Summary; page.Narration; Option.defaultValue "" note ] do
+                      Expect.isFalse (text.Contains "Roadside") text
+          }
+
           test "two threats in a row are told in two ways, for each kind of foe" {
               let earlier kind =
                   RoadStopped
@@ -433,6 +447,42 @@ let tests =
               Expect.equal request "" "nothing is sent"
               Expect.equal page.Narration (fst (draftWith seed (pagesWith [ road 8 ]))).Narration "code's words"
               Expect.equal shown page.Narration "what the reader saw come in is the page"
+          }
+
+          test "a way read as a few steps is no short cut past a long road (#458)" {
+              let hut = LocationId "hut"
+
+              let exit toward =
+                  { To = toward
+                    Label = "a stair"
+                    Tags = Set.empty }
+
+              let steps: RoadStep.Ask = fun _ _ _ words -> Task.FromResult(odds "STEPS" words)
+
+              // The hut is a few steps from the ford, and a page then joins it to the start.
+              let given count =
+                  let pages =
+                      pagesWith
+                          [ road count
+                            LocationCreated
+                                { (Evolve.ofPages (pagesWith [])).Locations[ford] with
+                                    Id = hut
+                                    Name = "Hut"
+                                    Exits = [] }
+                            ExitAdded(ford, exit hut)
+                            ExitAdded(hut, exit ford) ]
+
+                  let last =
+                      { blank 1 with
+                          Events = [ ExitAdded(here, exit hut); ExitAdded(hut, exit here) ] }
+
+                  (RoadStep.measureNew steps (pages @ [ last ])).GetAwaiter().GetResult()
+                  |> List.map (function
+                      | WayMeasured way -> way.Miles
+                      | other -> failtest $"%A{other}")
+
+              Expect.equal (given 38) [ 19 ] "half the road"
+              Expect.equal (given 3) [] "within a town, a stair is a stair"
           }
 
           test "a new way is measured from the answer: a few steps has no miles, a day is asked about its land" {
