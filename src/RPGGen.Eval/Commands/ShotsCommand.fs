@@ -8,6 +8,12 @@ open System.Threading.Tasks
 open FsToolkit.ErrorHandling
 open RPGGen.Engine
 
+/// The first 40 tuning pages, the next 40, or the frozen stories.
+type Pages =
+    | Tune
+    | TuneAgain
+    | Gate
+
 let private stories (gate: bool) =
     if gate then
         Images.readSet (Path.Combine(Context.repoRoot, "evals", "images", "dev.jsonl"))
@@ -17,10 +23,12 @@ let private stories (gate: bool) =
             Images.readSet (Path.Combine(RunsRoot.find Context.repoRoot run, "pages.jsonl")))
         |> Result.map List.concat
 
-/// `shots [--set gate] --label L`: `lines.jsonl` (old and new line of each page), `pages.jsonl` for the gate (the stories
+/// `shots [--set tune2|gate] --label L`: `lines.jsonl` (old and new line of each page), `pages.jsonl` for the gate (the stories
 /// with the new lines, for `images draw --from`), `summary.json`. Prints no page's words.
-let run (gate: bool) (label: string) =
+let run (set: Pages) (label: string) =
     task {
+        let gate = set.IsGate
+
         match stories gate with
         | Error error ->
             eprintfn "%s" error
@@ -32,7 +40,7 @@ let run (gate: bool) (label: string) =
             use http = Cassette.httpClient (Cassette.Record(Path.Combine(folder, "replies")))
             let engine = Shared.create http Llm.defaults
             let! mode = ModelGuard.detect "before the run"
-            let cases = if gate then ShotSet.gate stories else ShotSet.tuning stories
+            let cases = if gate then ShotSet.gate stories else ShotSet.tuning set.IsTuneAgain stories
             printfn "shots run %s: %d pages; mode %s" runId cases.Length (ModelGuard.modeName mode)
 
             let write seen narration last =
@@ -68,7 +76,11 @@ let run (gate: bool) (label: string) =
 
             let report =
                 {| RunId = runId
-                   Set = (if gate then "gate" else "tune")
+                   Set =
+                    (match set with
+                     | Tune -> "tune"
+                     | TuneAgain -> "tune2"
+                     | Gate -> "gate")
                    Settings = ModelGuard.recorded mode
                    Summary = ShotSet.summarise outcomes |}
 

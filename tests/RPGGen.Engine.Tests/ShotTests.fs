@@ -103,6 +103,18 @@ let tests =
               Expect.stringEnds line.Shot ": Mira runs! Bram." "names first"
           }
 
+          test "the answer's word for a distance does not stay in the line" {
+              let line =
+                  lineOf
+                      { draft with
+                          Act =
+                              { Who = mira
+                                Does = "doubles over, WholeBodies." }
+                          Others = [ { Who = bram; Does = "CloseUp" } ] }
+
+              Expect.stringEnds line.Shot ": Mira doubles over. Bram." "the act alone"
+          }
+
           test "an id written for a name becomes the name" {
               let line =
                   lineOf

@@ -50,10 +50,16 @@ let private sentence (text: string) =
     let text = oneLine text
     if text = "" || ".!?".Contains text[text.Length - 1] then text else text + "."
 
+/// The answer's own word for a distance, written after what someone does ("doubles over, WholeBodies"): never the page's.
+let private strayDistance =
+    let words = distances |> List.map string |> String.concat "|"
+    Regex $@"[\s,;(]*\b({words})\b[).]*$"
+
 /// "Mira kneels ..." from what the model wrote of her: with her name or a pronoun in front, or neither.
 let private figureLine (name: string) (does: string) =
-    let start = Regex.Match(oneLine does, @"^(she|he|they|it)\s+", RegexOptions.IgnoreCase)
-    let does = (oneLine does).Substring start.Length
+    let does = strayDistance.Replace(oneLine does, "")
+    let start = Regex.Match(does, @"^(she|he|they|it)\s+", RegexOptions.IgnoreCase)
+    let does = does.Substring start.Length
 
     if does = "" then name + "."
     elif does.StartsWith(name, StringComparison.OrdinalIgnoreCase) then sentence does

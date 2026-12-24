@@ -35,15 +35,18 @@ let private casesOf (scenario: string, seed: int, pages: Page list) =
 /// The frozen stories' pages, by story and number.
 let gate stories = stories |> List.collect casesOf
 
-/// 4 openings, 26 turn pages and 10 fight rounds, in an order no one chose (a hash of the page's own name).
-let tuning stories =
+/// 4 openings, 26 turn pages and 10 fight rounds, in an order no one chose (a hash of the page's own name). `again`: the
+/// next as many, which no wording was tuned on yet (#371's fourth round).
+let tuning (again: bool) stories =
     let mixed =
         stories
         |> List.collect casesOf
         |> List.sortBy (fun case ->
             Illustrate.seedOf [ "shots"; case.Scenario; string case.Seed; string case.Page.Number ])
 
-    let take count keep = mixed |> List.filter keep |> List.truncate count
+    let take count keep =
+        let kept = mixed |> List.filter keep
+        (if again then List.skip (min count kept.Length) kept else kept) |> List.truncate count
 
     take 4 (fun case -> case.Page.Number = 0)
     @ take 26 (fun case -> case.Page.Number > 0 && case.Page.Round.IsNone)

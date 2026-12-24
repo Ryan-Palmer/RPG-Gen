@@ -1820,7 +1820,7 @@ a low false yes here is for clear, large faults, not small ones; the planted kin
 
 ### Shot lines (#371; written 23 Dec, before any run)
 
-`shots [--set gate] --label L` (LM Studio only) writes saved pages' shot lines again with the shot call (`ShotStep.write`), at one repeat. The default set
+`shots [--set tune2|gate] --label L` (LM Studio only) writes saved pages' shot lines again with the shot call (`ShotStep.write`), at one repeat. The default set
 is 40 tuning pages that code picks from two saved runs (4 openings, 26 turn pages, 10 fight rounds; the runs are local). `--set gate` is all 104 pages of
 `evals/images/dev.jsonl` in order; the marks read 48 of them (`ShotSet.gatePages`). The run holds `lines.jsonl` (old and new line, words of the page) and,
 for the gate, `pages.jsonl`, which `images draw --from <run>` draws. The marks are in `docs/design/picture-moment.md` section 3; blind readers give them, not code.

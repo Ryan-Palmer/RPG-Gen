@@ -162,10 +162,11 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let label = text "--label" |> Option.defaultValue "shots"
 
         match text "--set" with
-        | None -> Ok false
-        | Some "gate" -> Ok true
-        | Some other -> Error $"unknown shots set '{other}' (use gate, or no --set for the tuning pages)"
-        |> Result.map (fun gate -> fun () -> Context.wait (ShotsCommand.run gate label))
+        | None -> Ok ShotsCommand.Tune
+        | Some "tune2" -> Ok ShotsCommand.TuneAgain
+        | Some "gate" -> Ok ShotsCommand.Gate
+        | Some other -> Error $"unknown shots set '{other}' (use gate, tune2, or no --set for the tuning pages)"
+        |> Result.map (fun set -> fun () -> Context.wait (ShotsCommand.run set label))
     | [ "speakers" ], [] ->
         // Who speaks each quote (#46): `--check` the set's labels alone (no model).
         let set = text "--set" |> Option.defaultValue "dev"
