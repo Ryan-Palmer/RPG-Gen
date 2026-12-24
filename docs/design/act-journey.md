@@ -40,6 +40,7 @@ The turning point keeps the chosen place in one new optional field. Old stories 
 
 Today a turning point is told wherever its people are, or anywhere once pushed. Added: **not before the party stands at its place**, and arriving there opens it. The people it needs come with it, as after a push.
 **Only while an open way leads there** (no locked or hidden exit); else the old rule, so no story waits at a place nobody can reach.
+Arriving opens it only once the story leans to the turning point (the act's other events are done with, as today); a party that gets there sooner finds the place and nothing yet.
 
 - The journey page moves the party, and code ends it at the place (47 of 48 pages ended there).
 - **This line must not land before the clue that names the place.** Without it a story could wait for ever at a place nobody mentions.
@@ -47,7 +48,8 @@ Today a turning point is told wherever its people are, or anywhere once pushed. 
 
 ## 5. The run
 
-**Sets**, picked by code from saved openings' worlds (before any plan) and listed in the repo before the run: 4 seen worlds to word the two lines, 20 blind worlds, run once.
+**Sets**, listed in `spikes/act-journey/draft.fsx` before any run (saved stories only hold the three sample worlds, so there are none to pick): 4 seen stories (the three samples and one typed brief)
+for the wording; 20 blind, run once (each sample 5 times, and the other five typed briefs).
 Head and new side by side on the same worlds, eval mode. Two readers who have not seen the code, blind to the arm.
 
 | Mark | Bar |
