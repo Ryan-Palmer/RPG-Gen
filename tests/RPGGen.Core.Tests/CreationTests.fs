@@ -116,7 +116,7 @@ let tests =
                           let after = Evolve.fold Evolve.empty events
                           Expect.isEmpty (Invariants.check Evolve.empty after) $"{key}: no broken invariants"
                           let pc = after.Characters.Values |> Seq.find (fun character -> character.Name = "Wren")
-                          Expect.equal (pc.Gold / 100) (kit key).Value.GoldGp $"{key}: the kit's gold"
+                          Expect.equal pc.Purse (kit key).Value.GoldGp $"{key}: the kit's gold"
           }
 
           test "the background increase is +2 and +1 on top of the array" {

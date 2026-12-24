@@ -30,7 +30,7 @@ type ItemView =
         Quantity: int
         Equipped: bool
         Description: string
-        ValueCp: int option // treasure only
+        Worth: int option // treasure only: the whole stack, in gold
         Inside: string option
     } // the container's name, for things packed inside another item
 
@@ -59,7 +59,7 @@ type MemberView =
         Life: string
         /// When a companion joined the party ("Day 2, evening", #224); None for the story's own characters.
         Joined: string option
-        Gold: int // copper pieces
+        Purse: int // in gold
         Items: ItemView list
         /// The character's portrait, relative to the story folder, once it has been drawn (Phase 3): the newest drawn
         /// look's (#44).
@@ -304,9 +304,9 @@ let private itemView (owner: Character) (inside: string option) (item: Item) =
       Quantity = item.Quantity
       Equipped = owner.Equipped.Contains item.Id
       Description = item.Description
-      ValueCp =
+      Worth =
         match item.Kind with
-        | Treasure value -> Some value
+        | Treasure worth -> Some worth
         | _ -> None
       Inside = inside }
 
@@ -385,7 +385,7 @@ let memberView (portraitsOf: CharacterId -> string list) (world: World) (charact
       Exhaustion = character.Exhaustion
       Life = life character.Life
       Joined = character.Joined |> Option.map clock
-      Gold = character.Gold
+      Purse = character.Purse
       Items = carried world character
       Portrait = List.tryLast drawn
       EarlierPortraits = drawn |> List.truncate (max 0 (drawn.Length - 1)) }
@@ -774,7 +774,7 @@ let playersSheet
                 $"{item.Name}{count}{worn}{inside}")
             |> String.concat ", "
 
-        [ $"- {character.Name}{bracket character.Pronouns}, {className}level {character.Level} ({character.Life}{conditions}): HP {character.Hp}/{character.HpMax}, AC {character.ArmorClass}, {character.Gold} cp"
+        [ $"- {character.Name}{bracket character.Pronouns}, {className}level {character.Level} ({character.Life}{conditions}): HP {character.Hp}/{character.HpMax}, AC {character.ArmorClass}, {Gold.words character.Purse}"
           $"  {abilities}"
           if skills <> "" then
               $"  Skills: {skills}"

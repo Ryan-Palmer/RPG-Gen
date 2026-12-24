@@ -121,9 +121,9 @@ let tests =
               Expect.isTrue (scored "xp" [ XpGained(hero.Id, 50) ]) "xp"
               Expect.isFalse (scored "no-xp" [ XpGained(hero.Id, 50) ]) "no xp wanted"
               Expect.isTrue (scored "no-xp" []) "no xp"
-              Expect.isTrue (scored $"pay:{heroId}" [ GoldChanged(hero.Id, -10) ]) "paid"
-              Expect.isFalse (scored $"pay:{heroId}" [ GoldChanged(hero.Id, 10) ]) "received is not paying"
-              Expect.isFalse (scored $"pay:{otherId}" [ GoldChanged(hero.Id, -10) ]) "someone else paid"
+              Expect.isTrue (scored $"pay:{heroId}" [ GoldChanged(hero.Id, -1) ]) "paid"
+              Expect.isFalse (scored $"pay:{heroId}" [ GoldChanged(hero.Id, 1) ]) "received is not paying"
+              Expect.isFalse (scored $"pay:{otherId}" [ GoldChanged(hero.Id, -1) ]) "someone else paid"
 
               let created = ItemCreated { anItem with Holder = HeldBy other.Id }
               Expect.isTrue (scored $"carried:{heroId}|{otherId}" [ created ]) "either of the two holds it"

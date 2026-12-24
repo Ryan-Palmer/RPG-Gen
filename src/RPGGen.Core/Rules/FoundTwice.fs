@@ -141,7 +141,7 @@ let instead (said: string) (accepted: (int * Op * World) list) : (int * Op) list
             ops
             |> List.exists (fun op ->
                 match op with
-                | ChangeGold(who, cp) -> cp < 0 && party who
+                | ChangeGold(who, gold) -> gold < 0 && party who
                 | _ -> false)
 
         let touched (item: Item) =

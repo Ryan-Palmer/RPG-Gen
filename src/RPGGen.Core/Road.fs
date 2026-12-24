@@ -892,10 +892,10 @@ let ride (rng: Rng) (pages: Page list) (waiting: Set<LocationId>) (world: World)
                 |> List.sumBy (fun (one, other) ->
                     measure world one other |> Option.map _.Miles |> Option.defaultValue 0)
 
-            // Our own fare, 3 copper a mile: the SRD 5.2.1 has none (#360). In whole gold, for the whole party.
+            // Our own fare, 3 gold for 100 miles: the SRD 5.2.1 has none (#360). For the whole party.
             [ RideOffered
                   { Toward = place
-                    Gold = max 1 ((miles * 3 + 99) / 100) } ]
+                    Fare = max 1 ((miles * 3 + 99) / 100) } ]
     | _ -> []
 
 /// The party takes the ride on offer: the whole way in one page, with nothing to stop it. `payer`: who pays, or None when
@@ -905,18 +905,19 @@ let board (rng: Rng) (pages: Page list) (world: World) (payer: CharacterId optio
     | None -> Error "nobody here offers a ride"
     | Some _ when world.Combat.IsSome -> Error "a fight is on"
     | Some ride ->
-        let price = ride.Gold * 100
-
         let canPay =
             payer
             |> Option.forall (fun id ->
                 List.contains id world.Party
-                && world.Characters.TryFind id |> Option.exists (fun one -> Sheet.canAct one && one.Gold >= price))
+                && world.Characters.TryFind id |> Option.exists (fun one -> Sheet.canAct one && one.Purse >= ride.Fare))
 
         let known = known pages world
 
         match route world known (throughKnown known) ride.Toward with
-        | _ when not canPay -> Error $"the ride costs {ride.Gold} gold"
+        | _ when not canPay -> Error $"the ride costs {ride.Fare} gold"
         | None -> Error "no road leads there now"
         | Some path ->
-            Ok((payer |> Option.map (fun id -> GoldChanged(id, -price)) |> Option.toList) @ arrive rng world path)
+            Ok(
+                (payer |> Option.map (fun id -> GoldChanged(id, -ride.Fare)) |> Option.toList)
+                @ arrive rng world path
+            )

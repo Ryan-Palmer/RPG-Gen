@@ -50,6 +50,7 @@
     <Compile Include="Gains.fs" />
     <Compile Include="Hunter.fs" />
     <Compile Include="JobSets.fs" />
+    <Compile Include="JobSamples.fs" />
     <Compile Include="GiftSet.fs" />
     <Compile Include="Quiz.fs" />
     <Compile Include="Compare.fs" />

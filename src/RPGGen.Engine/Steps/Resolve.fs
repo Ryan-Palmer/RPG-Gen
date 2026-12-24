@@ -90,7 +90,9 @@ let attempt
     let afterFall, fallDropped = Mechanics.fallDamage unstarted
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
     let priced, priceFixed = Rulings.fixPrices world (Rulings.lastTold pages) mechanics.Played input shaped
-    let sourced, conditionsDropped = Rulings.dropHeroConditions world priced
+    let sale = Sales.capped world input priced
+    let sold = sale |> Option.map _.Ops |> Option.defaultValue priced
+    let sourced, conditionsDropped = Rulings.dropHeroConditions world sold
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events sourced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
     let time = Clock.pageTime world rested raw.Time
@@ -112,7 +114,10 @@ let attempt
                 |> List.filter (fst >> idle.Contains >> not)
                 |> List.map (fun (index, op) -> taken.TryFind index |> Option.defaultValue op)
 
-            kept, raw.Beat, raw.Summary
+            // The sum the Resolver told was brought down: the page and later ones read what was paid.
+            let told text = sale |> Option.map (fun sale -> $"{text} {sale.Told}".Trim()) |> Option.defaultValue text
+
+            kept, told raw.Beat, told raw.Summary
 
     let copies, idle =
         paid.Idle |> List.map snd |> List.partition (fun refused -> refused.Errors = [ FoundTwice.reason ])
@@ -132,7 +137,7 @@ let attempt
         @ under "shapedropped" (shapeDropped |> List.map _.Op)
         @ under "companionheld" companionHeld
         @ under "ruledropped" (startsDropped @ (conditionsDropped @ appliedDropped @ xpDropped |> List.map _.Op))
-        @ under "pricefixed" priceFixed
+        @ under "pricefixed" (priceFixed @ (sale |> Option.map _.Changed |> Option.defaultValue []))
         @ under "idledropped" idle
         @ under "moneydropped" twice
         @ under "copydropped" (copies |> List.map _.Op)
@@ -211,14 +216,20 @@ let private requestFor
     let note =
         fight
         |> Option.map (fun fight -> Prompts.combatNote fight.Round (Prompts.downNote before mechanics.World fight))
-        |> Option.defaultWith (fun () -> Prompts.unableNote before mechanics.World (actions |> List.map _.Actor))
+        |> Option.defaultWith (fun () ->
+            Prompts.unableNote before mechanics.World (actions |> List.map _.Actor)
+            + OutcomePrompts.note before mechanics.World mechanics pages)
 
     let pacing =
         match fight with
         | Some _ -> ""
         | None ->
             if engine.Notebook then
-                NotebookPrompts.notebookNote before pages (Dangers.strikes pages mechanics.World mechanics.Rolls)
+                NotebookPrompts.notebookNote
+                    before
+                    pages
+                    (Dangers.strikes pages mechanics.World mechanics.Rolls)
+                    (Denials.foundNothing before mechanics.Rolls)
             else
                 ""
 

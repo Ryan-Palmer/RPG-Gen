@@ -91,7 +91,7 @@ let genOp (current: World) : Gen<Op> =
                         Description = ""
                         Category = ItemCategory.Gear
                         SrdKey = None
-                        ValueCp = None
+                        Worth = None
                         Destination = destination
                         Quantity = 1 })
               anyName

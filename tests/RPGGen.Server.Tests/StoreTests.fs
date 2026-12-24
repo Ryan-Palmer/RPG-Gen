@@ -801,4 +801,43 @@ let tests =
                               ((Json.serialize character).Contains "\"StatBlock\":")
                               $"{character.Name} writes back without a stat block"
                       | _ -> ()
+          }
+
+          test "an old story in copper goes on in gold: loaded, played, forked and torn (#329)" {
+              withStories (fun stories ->
+                  let id = "pre-combat"
+                  let source = Path.Combine(RPGGen.Server.Program.repoRoot, "tests", "old-logs", id)
+                  let target = Store.folder stories id
+                  Directory.CreateDirectory target |> ignore
+
+                  for file in Directory.GetFiles source do
+                      File.Copy(file, Path.Combine(target, Path.GetFileName file))
+
+                  let mira = CharacterId "mira"
+
+                  let purse (id: string) =
+                      let story = Expect.wantOk (Store.load stories id) "loads"
+                      (Evolve.ofPages story.Pages).Characters[mira].Purse
+
+                  let paying number gold =
+                      { page number with
+                          Events = [ GoldChanged(mira, gold) ] }
+
+                  // A page of the old build: 4 gp and 2 sp paid.
+                  let old = (Json.serialize (paying 9 -4)).Replace("\"gold\":-4", "\"cp\":-420")
+                  Expect.stringContains old "\"cp\":-420" "in copper"
+                  File.AppendAllText(Path.Combine(target, "pages.jsonl"), old + "\n")
+                  Expect.equal (purse id) 4 "8, less the 4 whole gold of what was paid"
+
+                  append stories id (paying 10 -1)
+                  append stories id (paying 11 -2)
+                  Expect.equal (purse id) 1 "old lines and new ones, each in its own unit"
+                  let forked = Expect.wantOk (Store.fork stories id 10 2UL (day 24)) "forked"
+                  Expect.equal (purse forked.Id) 3 "a fork copies both"
+                  Expect.wantOk (Store.tearOut stories id) "torn"
+                  Expect.wantOk (Store.tearOut stories id) "torn again"
+                  Expect.equal (purse id) 4 "back to the old last page"
+
+                  let lines = File.ReadAllText(Path.Combine(target, "pages.jsonl"))
+                  Expect.stringContains lines "\"cp\":-420" "the old line is kept as it was")
           } ]

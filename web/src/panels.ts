@@ -97,7 +97,7 @@ function itemCard(item: ItemView): HTMLElement {
     el("span", { class: "item-name", text: item.Name }),
     item.Quantity > 1 ? el("span", { class: "item-quantity", text: `×${item.Quantity}` }) : null,
     item.Equipped ? el("span", { class: "item-equipped", text: label }) : null,
-    item.ValueCp !== undefined ? el("span", { class: "item-value", text: coin(item.ValueCp) }) : null,
+    item.Worth !== undefined ? el("span", { class: "item-value", text: coin(item.Worth) }) : null,
     item.Inside ? el("span", { class: "item-inside", text: `in ${item.Inside}` }) : null,
   );
 }
@@ -112,7 +112,7 @@ function inventory(character: MemberView): HTMLElement {
       "div",
       { class: "inventory-head" },
       el("h4", { text: "Worn and wielded" }),
-      el("span", { class: "purse", title: "Coin" }, svg(icons.coin, "purse-icon"), coin(character.Gold)),
+      el("span", { class: "purse", title: "Coin" }, svg(icons.coin, "purse-icon"), coin(character.Purse)),
     ),
     equipped.length ? el("ul", { class: "items" }, ...equipped.map(itemCard)) : empty("Nothing in hand."),
     el("h4", { text: "In the pack" }),
