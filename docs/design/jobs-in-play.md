@@ -57,6 +57,38 @@ Counted, no bar: goals met that the game did not end, pages to the end, pay hand
 - **Readers:** two, each alone, with `play-reader.md`: they answer V4 before they see the facts. V1 is its question B, V2 is C, V3 is D, V4 is A. A story counts for V1, V2 or V4 only if both say yes. Where they differ, a third reader who sees neither answer decides. For V3, one story that two of the three call a yes fails it.
 - **A story that stops early** fails V5, and V1, V2 and V4 are read on the pages that it has.
 
+### 3a. What the first run gave (24 Dec): V2 and V4 fail, so it stops here
+
+Run `20261224-221041-334-play` (six stories, 48 pages, 11 minutes of GPU with the rehearsal). The three readers' sheets are in the run's folder. What was hidden is not written here: Ryan will play these rows.
+
+| Mark | Bar | Got | |
+|---|---|---|---|
+| V1 Gets there and meets both people | 5 of 6 | 5 | pass; in 03 the second person has one line. The miss is 04 |
+| V2 What is so matters on a page | 4 of 6 | **3** (01, 05, 06) | **fail**; the readers call 05 weak |
+| V3 Ends or pays with the goal not met | 0 | 0 | pass, narrowly: in 01 one of three readers says yes |
+| V4 Would you play on | 4 of 6 | **3** (04, 05, 06) | **fail**; most of these yeses are "narrowly" |
+| V5 Failed turns, broken rules | 0 | 0 | pass |
+
+The first two readers agreed on V1, V2 and V4 in every story. They differed only on V3 in 01; the third decided it.
+
+**Counted.** Over on page 7, 6, 3 and 4; paid but never ended (05); not finished (06). Paid: 45 and 10 gold as the table says, and **180 where 60 was owed** (02). Owed and not yet collected: 01 and 03. The main story takes the last pages of 02, 04 and 05. About 11 seconds a page.
+
+**Why, from the records.** The facts did reach the model. Nothing made it use them.
+
+1. **Nobody stands in the way.** Both people want something, and in 02, 03 and 04 the one whose want is against the goal lets it happen: one good roll, or one easy search, and the job is done. In 03 the model even wrote the hidden fact down for itself on the page that ended the job, and told the player nothing.
+2. **The dice hide what is plain to see.** In 01 and 05 the party looked straight at the thing that gives it away, failed a roll, and the page said that there was nothing to see. In 01 a later look found it.
+3. **The thing itself was copied** (02). It was in somebody's hands at the place. The model made a second one, which the party found lying about.
+4. **The moment that met the goal was played again** as if new (01, 02, 03), and in 02 paid again each time.
+
+06 is the story that worked, and the two causes do not touch it: what gives it away was in plain view as soon as the party spoke to somebody, the party asked about it, and somebody had a reason to hide it.
+
+**Proposed, not built.** This is the second time that V2 and V4 fail, so not another wording of the note. Two rules in code:
+
+- **What gives it away is seen on arrival,** with no roll. It is written as a sight, so it tells nothing by itself. A failed roll may leave it unexplained, never unseen.
+- **The one who is against the goal speaks first.** The row says which of the two that is (the same field as the other reward of section 2). When the party first goes for the goal at the place, that person answers with what they want, in the way #379 has people answer, and the goal cannot be met on that page. After that the party does as it likes.
+
+A job then takes at least one more turn, and big things can still be missed: what is so is never told unasked. Before building, print both rules' notes for the spent towns. Then about 5 minutes of tuning on spent towns, and six new towns with the same marks (about 10).
+
 ## 4. After it, only if all five pass: about 40 minutes
 
 | Step | GPU, estimate | Mark |
