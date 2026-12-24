@@ -15,7 +15,10 @@ open RPGGen.Engine
 
 // ---------- The question ----------
 
-let words = [ "GO"; "READY"; "OTHER" ]
+let words = [ "GO"; "OTHER" ]
+
+/// What the readers wrote; READY is an OTHER for the question.
+let labels = [ "GO"; "READY"; "OTHER" ]
 
 let rule =
     "You help run a D&D storybook game. A page sometimes lets the heroes hear, feel or glimpse somebody or something without showing what it is. You read what one hero does next and say whether that hero goes to find out what it is."
@@ -34,10 +37,9 @@ let question (case: Case) (order: string list) =
     let meaning =
         Map
             [ "GO",
-              $"{case.Actor} goes to, looks for, listens for, reaches for, calls to or strikes at somebody or something that these pages let the heroes hear, feel or glimpse, and have not yet shown or explained"
-              "READY", $"{case.Actor} only gets ready for it: guards, hides, holds still, draws a weapon or waits for it to come"
+              $"these pages let the heroes hear, feel or glimpse somebody or something and have not yet shown or explained it, and {case.Actor} goes after it: moves towards it, looks or peers for it, lights up the dark to see it, listens for it, calls to it or strikes at it"
               "OTHER",
-              $"anything else: {case.Actor} acts on somebody or something the pages plainly show or that is listed here, or does something of their own, or goes for something that only the player speaks of" ]
+              $"anything else: nothing here is still unknown, or {case.Actor} only guards, hides, waits or gets a weapon ready, or acts on somebody or something the pages plainly show or that is listed here, or goes for something that only the player speaks of" ]
 
     String.Join(
         "\n",
@@ -162,7 +164,7 @@ match fsi.CommandLineArgs[1] with
     |> write (Path.Combine(out, "pool.jsonl"))
 | "check" ->
     let cases = read fsi.CommandLineArgs[2]
-    let wrong = cases |> List.filter (fun case -> not (List.contains case.Label words) || case.Act = "" || case.Pages = "")
+    let wrong = cases |> List.filter (fun case -> not (List.contains case.Label labels) || case.Act = "" || case.Pages = "")
     printfn "%s; unsound: %s" (cases |> List.countBy _.Label |> List.map (fun (label, count) -> $"{label} {count}") |> String.concat ", ") (wrong |> List.map _.Id |> String.concat " ")
     printfn $"ids once each: {(cases |> List.distinctBy _.Id).Length = cases.Length}; answer words: %A{AnswerWords.problems words}"
     printfn "%s\n\n%s" rule (question cases.Head words)
