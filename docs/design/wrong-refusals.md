@@ -55,3 +55,7 @@ No cassette misses: neither recording has such a refusal.
 - Not measured by these marks: what the page then says. A line let through still has the player's word for the thing in it.
 
 Run: `ask.fsx ask <set> <out>` through `gpu.sh`, about 320 short calls in all, under 2 minutes.
+
+## Results
+
+**Seen set (24 Dec, Gemma, eval mode, once):** mark 3 holds. 2 of 28 missing things were let through (2 allowed) and 26 of 32 good acts were played (22 needed): 16 of 18 no carried thing, 7 of 11 not needed, 3 of 3 another word. None of the 17 lines not judged was let through. **The wording stays as it was, and is frozen by this commit for the blind set.**
