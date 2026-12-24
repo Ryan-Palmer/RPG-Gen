@@ -105,3 +105,14 @@ The coordinator said yes on 24 December: build B, tune it, then run marks 3 to 5
 - **Then.** ENDED with at least 0.7 in both orders drops the coin and the goods, before the other side questions and before the rules, so nothing is refused or repaired. NEW, OTHER and unclear leave the answer as written. The counters are `dealasked` and `dealdropped`.
 - **What it does not do.** The text may still tell of the coin changing hands. That is the finished deal told as a scene, which mark 4 counts apart. Words that speak of both the finished deal and a further purchase are NEW, so a finished deal charged beside a new one stays charged.
 - **The tuning set** is `evals/deals/talk.json`: 18 ENDED, 20 NEW (8 of them more of the same goods), 10 OTHER, each with an answer that takes 1 gold. Both mistakes are counted: a finished deal charged again, and a new trade or another payment dropped. I wrote it, and I had read the players' words in `after-deal.json` when I checked that set against its rules. So the 60 scenes are unseen by the model and by the wording of the page, but not by me. None of their sentences is in the tuning set.
+- **Tuning** took five wordings and about 100 seconds of GPU, all on these 48 items, so the last row flatters the question. The marks are its first unseen test.
+
+| Run | Wording | Finished deal charged again | New trade dropped | Other dropped |
+|---|---|---|---|---|
+| `20261224-075500-328-talk-1` (1 repeat) | first | 2 of 18 | 0 of 20 | 0 of 10 |
+| `20261224-101821-328-talk-2` (3) | ENDED names the sale side too | 4 of 18 | 0 of 20 | 0 of 10 |
+| `20261224-103342-328-talk-3A` (2) | says that the story has not told the deal yet; new option texts | 0 of 18 | 0 of 20 | 1 of 10 |
+| `20261224-103404-328-talk-3B` (2), **frozen** | the same, with the first option texts | 0 of 18 | 0 of 20 | 0 of 10 |
+| `20261224-103426-328-talk-3C` (2) | A and one more line about the same goods | 0 of 18 | 1 of 20 | 1 of 10 |
+
+An item counts as wrong if any repeat is wrong. What helped was to tell the model why the player speaks of a deal that is done: the story has not told it yet. The scenes of the marks hold no deals where the party sold, so only two finished sales have ever tested that side.
