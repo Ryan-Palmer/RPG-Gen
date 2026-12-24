@@ -12,17 +12,9 @@ let levelUp (character: Character) (level: int) : Event list =
     match character.Class with
     | None -> []
     | Some classKey ->
-        [ for KeyValue(name, pool) in pools classKey level character.Abilities do
-              match character.Resources.TryFind name with
-              | Some existing when existing.Max = pool.Max && existing.Recharge = pool.Recharge -> ()
-              | Some existing ->
-                  ResourceGranted(
-                      character.Id,
-                      name,
-                      { pool with
-                          Current = max 0 (min pool.Max (existing.Current + pool.Max - existing.Max)) }
-                  )
-              | None -> ResourceGranted(character.Id, name, pool) ]
+        let same (existing: Resource) (pool: Resource) = existing.Max = pool.Max && existing.Recharge = pool.Recharge
+
+        Spellcasting.resized same character (pools classKey level character.Abilities)
 
 /// A feature in effect from now until `minutes` from now; in a fight, also until 10 rounds a minute from now (the
 /// clock does not move during rounds, so a round end stands in for it, as for conditions' round timers). The minutes

@@ -72,6 +72,20 @@ let prepared (classKey: string) (level: int) : Set<string> option =
             @ List.truncate (atLevel entry.Prepared level) eligible
         ))
 
+/// Each pool whose size changes, unless `same` says it does not: new uses arrive unspent, and a pool the sheet lacks full.
+let resized (same: Resource -> Resource -> bool) (character: Character) (pools: Map<string, Resource>) : Event list =
+    [ for KeyValue(name, pool) in pools do
+          match character.Resources.TryFind name with
+          | Some existing when same existing pool -> ()
+          | Some existing ->
+              ResourceGranted(
+                  character.Id,
+                  name,
+                  { pool with
+                      Current = max 0 (min pool.Max (existing.Current + pool.Max - existing.Max)) }
+              )
+          | None -> ResourceGranted(character.Id, name, pool) ]
+
 /// What reaching `level` changes for a caster: each slot pool whose size changes (new slots arrive unspent; a pool
 /// the sheet lacks, as in a log written before #24, arrives full), and the spells code prepares, added to those
 /// already known.
@@ -79,17 +93,7 @@ let levelUp (character: Character) (level: int) : Event list =
     match character.Class with
     | None -> []
     | Some classKey ->
-        [ for KeyValue(name, pool) in pools classKey level do
-              match character.Resources.TryFind name with
-              | Some existing when existing.Max = pool.Max -> ()
-              | Some existing ->
-                  ResourceGranted(
-                      character.Id,
-                      name,
-                      { pool with
-                          Current = max 0 (min pool.Max (existing.Current + pool.Max - existing.Max)) }
-                  )
-              | None -> ResourceGranted(character.Id, name, pool)
+        [ yield! resized (fun existing pool -> existing.Max = pool.Max) character (pools classKey level)
           match prepared classKey level with
           | Some picked ->
               let known = character.Spells |> Option.defaultValue Set.empty |> Set.union picked
@@ -259,7 +263,7 @@ let private spellAtStart (text: string) =
         && (text.Length = spell.Name.Length || not (Char.IsLetter text[spell.Name.Length])))
 
 /// The words that name a character: the id and each name word of 3+ letters, lower case.
-let private nameWords (character: Character) =
+let nameWords (character: Character) =
     (Id.character character.Id)
     :: (character.Name.ToLowerInvariant().Split(' ')
         |> Array.filter (fun word -> word.Length >= 3)
@@ -377,6 +381,17 @@ let private castsNamed (world: World) (input: string) (actions: PlannedAction li
 
         casters |> List.map (fun caster -> caster, spell))
 
+/// The actions with those of each actor in `refusals` made Impossible, for the first reason given for them. Acts already
+/// Impossible keep their reason.
+let refuse (refusals: (CharacterId * string) list) (actions: PlannedAction list) =
+    let first = refusals |> List.rev |> Map.ofList
+
+    actions
+    |> List.map (fun action ->
+        match first.TryFind action.Actor with
+        | Some reason when not action.Kind.IsImpossible -> { action with Kind = Impossible reason }
+        | _ -> action)
+
 /// The spell check (#125): a party member the player's words make cast an SRD spell they do not know (a non-caster,
 /// a spell above their slots, or one not prepared) has their actions refused, before the Interpreter's guess at a
 /// roll counts. The Interpreter has no cast kind and turned such casts into Religion or Arcana checks (49% of the
@@ -387,14 +402,8 @@ let refuseUnknown (world: World) (input: string) (actions: PlannedAction list) =
         castsNamed world input actions
         |> List.choose (fun (caster, spell) ->
             unknownReason caster spell |> Option.map (fun reason -> caster.Id, reason))
-        |> List.rev
-        |> Map.ofList // the first reason for a caster wins
 
-    actions
-    |> List.map (fun action ->
-        match refusals.TryFind action.Actor with
-        | Some reason when not action.Kind.IsImpossible -> { action with Kind = Impossible reason }
-        | _ -> action)
+    refuse refusals actions
 
 /// Lower-case words, apostrophes dropped, one space apart and one at each end: " hunters mark ".
 let private wordsOf (text: string) =
