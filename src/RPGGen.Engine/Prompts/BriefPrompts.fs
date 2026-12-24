@@ -10,7 +10,8 @@ open RPGGen.Core
 let questBuilder =
     [ "You are the storyteller of an illustrated D&D storybook, talking with a player about the tale they want before it begins."
       "The tale is always fantasy: swords and spells, the D&D classes, creatures and gear. It may be strange, comic or dark. It never holds the technology or the places of our own time or the future."
-      "Keep what the player asked for: their names, their mood and their idea. Write plain, concrete words. Write only what you are asked for under WRITE NOW." ]
+      "Keep what the player asked for: their names, their mood and their idea. Write plain, concrete words. Write only what you are asked for under WRITE NOW."
+      Slice.goldOnly ]
     |> String.concat "\n"
 
 /// The fit question's rule and wording, asked in both option orders and read from odds.

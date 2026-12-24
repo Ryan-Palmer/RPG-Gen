@@ -35,6 +35,8 @@
     <Compile Include="TurnTests.fs" />
     <Compile Include="PlayersViewTests.fs" />
     <Compile Include="FailuresTests.fs" />
+    <Compile Include="Collector.fs" />
+    <Compile Include="LogTests.fs" />
     <Compile Include="CommandsTests.fs" />
     <Compile Include="SuggestTests.fs" />
     <Compile Include="RollTests.fs" />
@@ -47,9 +49,12 @@
     <Compile Include="LastPageTests.fs" />
     <Compile Include="DmScreenTests.fs" />
     <Compile Include="VoiceTests.fs" />
+    <Compile Include="MetricsTests.fs" />
+    <Compile Include="WorkSpansTests.fs" />
     <Compile Include="SequelTests.fs" />
     <Compile Include="DictationTests.fs" />
     <Compile Include="MusicTests.fs" />
+    <Compile Include="NewMusicTests.fs" />
     <Compile Include="CrossSiteTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>

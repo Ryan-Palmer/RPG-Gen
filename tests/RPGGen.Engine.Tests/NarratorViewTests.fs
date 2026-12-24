@@ -170,7 +170,8 @@ let tests =
                                       Zone = None } ]
                                 Timers = []
                                 StartedOnPage = 1
-                                Fled = None } }
+                                Fled = None
+                                Edges = None } }
 
               Expect.stringContains
                   (Slice.playersSlice (PlayersView.seen pages "" fight) pages)
@@ -285,7 +286,7 @@ let gaps =
                   PromiseMade
                       { Id = PromiseId $"{Id.character from}-1"
                         From = from
-                        Cp = 2000
+                        Amount = 20
                         Item = None
                         For = reason
                         Made = hidden.Clock
@@ -360,7 +361,7 @@ let gaps =
                         PromiseMade
                             { Id = PromiseId "pell-1"
                               From = CharacterId "pell"
-                              Cp = 100
+                              Amount = 1
                               Item = None
                               For = "keeping Wenna Saltgrave's secret"
                               Made = known.Clock

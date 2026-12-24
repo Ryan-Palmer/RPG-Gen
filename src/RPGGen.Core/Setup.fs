@@ -4,9 +4,13 @@ module RPGGen.Core.Setup
 open FsToolkit.ErrorHandling
 
 type GearSpec =
-    { Name: string
-      Kind: ItemKind
-      Equip: bool }
+    {
+        Name: string
+        Kind: ItemKind
+        /// How many pieces: 4 handaxes, 20 arrows.
+        Count: int
+        Equip: bool
+    }
 
 type PcSpec =
     { Name: string
@@ -29,7 +33,8 @@ type OpeningSpec =
       Party: PcSpec list
       Weather: string
       StartMinutes: int // time of day on day 1, e.g. 17 * 60 + 40
-      Brief: QuestBrief option } // from the quest builder (#222); None: no event for it
+      Brief: QuestBrief option // from the quest builder (#222); None: no event for it
+      Given: GivenPerson list } // from the character library (#331); none: no event for it
 
 let private require (rules: (bool * string) list) : Validation<unit, string> =
     match rules |> List.filter (fst >> not) |> List.map snd with
@@ -115,7 +120,7 @@ let pcAs (id: CharacterId) (world: World) (spec: PcSpec) (location: LocationId) 
                     (Spellcasting.pools classData.Key 1)
                     (ClassFeatures.pools classData.Key 1 spec.Abilities)
               Equipped = Set.empty
-              Gold = spec.GoldGp * 100
+              Purse = spec.GoldGp
               Tags = Set.empty
               Spells = Spellcasting.prepared classData.Key 1
               Concentration = None
@@ -123,7 +128,8 @@ let pcAs (id: CharacterId) (world: World) (spec: PcSpec) (location: LocationId) 
               DeathSaves = None
               Joined = None
               Brought = None
-              Pronouns = spec.Pronouns }
+              Pronouns = spec.Pronouns
+              FightsWith = None }
 
         let withCharacter = Evolve.evolve world (CharacterCreated character)
 
@@ -137,7 +143,7 @@ let pcAs (id: CharacterId) (world: World) (spec: PcSpec) (location: LocationId) 
                           Kind = gear.Kind
                           Description = ""
                           Holder = HeldBy id
-                          Quantity = 1
+                          Quantity = gear.Count
                           Tags = Set.empty }
 
                     (item, gear.Equip), Evolve.evolve worldSoFar (ItemCreated item))
@@ -181,7 +187,9 @@ let opening (spec: OpeningSpec) : Validation<Event list, string> =
                     Tags = Set.empty }
               TimeAdvanced spec.StartMinutes
               WeatherSet spec.Weather
-              yield! spec.Brief |> Option.map BriefGiven |> Option.toList ]
+              yield! spec.Brief |> Option.map BriefGiven |> Option.toList
+              if not spec.Given.IsEmpty then
+                  PeopleGiven spec.Given ]
 
         let startWorld = Evolve.fold Evolve.empty first
 

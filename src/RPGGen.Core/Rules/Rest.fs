@@ -43,6 +43,16 @@ let arcaneRecovery (character: Character) =
         | slots -> slots @ [ ResourceSet(character.Id, pool, recovery.Current - 1) ]
     | _ -> []
 
+/// When a long rest that starts now has had its eight hours; a night broken off and taken up again keeps its own (#338). The
+/// next long rest counts from here, however long the party sleeps on.
+let restedAt (world: World) =
+    match world.LastLongRest with
+    | Some rested when World.nightLeft world > 0 -> rested
+    | _ -> GameTime(World.minutes world.Clock + 8 * 60)
+
+/// The minutes the party sleeps when nothing wakes it: until the morning.
+let sleepOf (world: World) = World.minutes (World.morningAfter (restedAt world)) - World.minutes world.Clock
+
 /// Rests for the whole party (SRD). Short rest: one hour; spend Hit Dice (rolled, plus Con) while at least
 /// half a die's worth of HP is missing; short-rest pools refill. Long rest: eight hours; full HP, all Hit Dice,
 /// every pool, one level of Exhaustion removed.
@@ -50,7 +60,13 @@ let arcaneRecovery (character: Character) =
 /// creature regains 1 HP after 1d4 hours") and may then spend Hit Dice; on a long rest, fully healed. One still
 /// making death saves gains nothing from it (#26); the page's death save still comes. The dead stay dead. A long rest
 /// nobody could take only passes the time: it does not count as the last one taken (#341).
-let rest (rng: Rng) (world: World) (kind: RestKind) =
+///
+/// `sleep`: the minutes of a long rest that pass now (`sleepOf`); less when something wakes the party in the night (#338).
+/// The recovery is whole all the same, and the end of the eight hours is written ahead of the clock (`World.nightLeft`). A
+/// long rest while some of the night is left is the same one taken up again, and Exhaustion does not fall twice.
+let restFor (sleep: int) (rng: Rng) (world: World) (kind: RestKind) =
+    let resumed = World.nightLeft world > 0
+
     let members =
         world.Party
         |> List.choose world.Characters.TryFind
@@ -112,10 +128,12 @@ let rest (rng: Rng) (world: World) (kind: RestKind) =
               yield! refill character LongRest
               yield! standUp character
 
-              if character.Exhaustion > 0 then
+              if character.Exhaustion > 0 && not resumed then
                   ExhaustionSet(character.Id, character.Exhaustion - 1) ]
-        |> thenTime 480
-        |> fun events -> if members.IsEmpty then events else events @ [ LongRestEnded (Evolve.fold world events).Clock ]
+        |> thenTime sleep
+        |> fun events -> if members.IsEmpty then events else events @ [ LongRestEnded(restedAt world) ]
+
+let rest (rng: Rng) (world: World) (kind: RestKind) = restFor (sleepOf world) rng world kind
 
 /// Minutes that must pass after a long rest ends before another may start (SRD 5.2.1: 16 hours).
 let longRestGap = 16 * 60
@@ -134,12 +152,12 @@ let private duration (minutes: int) =
 /// A short rest is always allowed.
 let restRefusal (world: World) (kind: RestKind) =
     match kind, world.LastLongRest with
+    | LongRest, Some _ when World.nightLeft world > 0 -> None
     | LongRest, Some(GameTime ended) ->
         let left = ended + longRestGap - World.minutes world.Clock
 
         if left > 0 then
-            Some
-                $"the party cannot take another long rest yet: 16 hours must pass after the last one ended ({duration left} left)"
+            Some $"the party cannot take another long rest yet ({duration left} left)"
         else
             None
     | _ -> None

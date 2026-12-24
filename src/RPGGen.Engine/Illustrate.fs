@@ -297,13 +297,47 @@ let portraitPrompt (style: string) (character: Character) =
     let who = named ", " character
     $"Full-length character portrait, standing, plain parchment background, facing the viewer. {who} Style: {sentence style} {noText}"
 
-/// The page image's prompt. The cast is in reference order: the first is <ref_image_0>.
-let pagePrompt (style: string) (shot: Shot) (place: Location option) (cast: Character list) =
-    let setting =
-        place
-        |> Option.map _.Visual
-        |> Option.filter (String.IsNullOrWhiteSpace >> not)
-        |> Option.map (fun visual -> $"The place: {sentence visual}")
+/// The light the clock gives (#373).
+let partOfDay (GameTime minutes) =
+    match minutes % 1440 / 60 with
+    | 5
+    | 6 -> "at dawn"
+    | hour when hour >= 7 && hour < 17 -> "in daylight"
+    | 17
+    | 18
+    | 19 -> "at dusk"
+    | _ -> "at night"
+
+/// Words that say what light a picture has: the shot's own light stands, whatever the clock says.
+let private ownLight =
+    Regex(
+        @"\b(dawn|dusk|daybreak|sunrise|sunset|twilight|noon|midday|midnight|morning|afternoon|evening|night|nighttime|daylight|sunlight|sunlit|moon|moonlight|moonlit|starlight)\b",
+        RegexOptions.IgnoreCase
+    )
+
+/// Where the page's picture is set, for `pagePrompt`: the place's look, unless it shows the outside of a place the people
+/// are inside, or the other way round (#374); then, under the open sky, the time of day and the weather (#373). Without
+/// a `PictureSetting` (older pages, no answer): the look alone.
+let settingOf (world: World) (shot: Shot) (setting: PictureSetting option) =
+    [ match World.tryLocation world.PartyLocation world with
+      | Some place when not (String.IsNullOrWhiteSpace place.Visual) && setting |> Option.forall _.LookFits ->
+          $"The place: {sentence place.Visual}"
+      | _ -> ()
+
+      match setting with
+      | Some setting when setting.UnderSky ->
+          if ownLight.IsMatch $"{shot.Shot} {shot.Mood}" then
+              "Outdoors."
+          else
+              $"Outdoors, {partOfDay world.Clock}."
+
+          if not (String.IsNullOrWhiteSpace world.Weather) then
+              $"The weather: {sentence world.Weather}"
+      | Some setting when not setting.LookFits -> "Indoors, with a roof or rock overhead."
+      | _ -> () ]
+
+/// The page image's prompt; `setting` is `settingOf`. The cast is in reference order: the first is <ref_image_0>.
+let pagePrompt (style: string) (shot: Shot) (setting: string list) (cast: Character list) =
 
     let mood =
         Some shot.Mood
@@ -319,8 +353,7 @@ let pagePrompt (style: string) (shot: Shot) (place: Location option) (cast: Char
             let described = cast |> List.map (named ": ")
             [ $"{cited}; keep their faces, hair, clothes and equipment." ] @ described
 
-    [ Some(sentence shot.Shot); setting; mood; Some staging ]
-    |> List.choose id
+    [ sentence shot.Shot ] @ setting @ Option.toList mood @ [ staging ]
     |> fun parts -> parts @ who @ [ "Clear, natural anatomy."; $"Style: {sentence style}"; noText ]
     |> String.concat " "
 
@@ -401,16 +434,30 @@ let outsideParty (world: World) = presentInOrder world |> List.filter (standing 
 /// order.
 let namedOutside (world: World) (shot: string) = outsideParty world |> List.filter (namedInShot shot) |> List.map _.Id
 
+/// Words for the party as a whole: a shot with one shows also the members it does not name.
+let private wholeParty =
+    Regex(@"\b(party|companions?|heroes|adventurers|travell?ers|others)\b", RegexOptions.IgnoreCase)
+
+/// The party members the picture shows: all who stand, but a shot that names some of them and not the whole party shows
+/// only those (#375: a hero whom the shot left out was drawn as the stranger in it, or twice).
+let private partyShown (world: World) (shot: string) =
+    let party = presentInOrder world |> List.filter (standing world)
+
+    match party |> List.filter (fun hero -> PlayersView.named hero.Name shot) with
+    | [] -> party
+    | _ when wholeParty.IsMatch shot -> party
+    | named -> named
+
 /// The page image's cast, in reference order, at most `maxCast`. `chosen` is the cast question's answer (#183,
-/// `Page.Cast`): with it, the standing party (sheet order), then the chosen people present outside it in the places
+/// `Page.Cast`): with it, the party members shown (`partyShown`, sheet order), then the chosen people present outside it in the places
 /// left, and always at least one of them when any is chosen. When the party is too many for the places (a companion
 /// makes five, #224), the last members whom the shot does not name are left out first (#324). Without it
-/// (older pages, the question off or unanswered), the people present whom the shot names, then the standing party
-/// unnamed. Nobody else: an unnamed bystander or a fallen member who is neither chosen nor named is not drawn.
+/// (older pages, the question off or unanswered), the people present whom the shot names, then the other party members
+/// shown. Nobody else: an unnamed bystander or a fallen member who is neither chosen nor named is not drawn.
 let cast (world: World) (shot: string) (chosen: CharacterId list option) =
     match chosen with
     | Some ids ->
-        let party = presentInOrder world |> List.filter (standing world)
+        let party = partyShown world shot
 
         let picked = outsideParty world |> List.filter (fun character -> List.contains character.Id ids)
 
@@ -425,8 +472,10 @@ let cast (world: World) (shot: string) (chosen: CharacterId list option) =
         (party |> List.filter (fun character -> List.contains character.Id drawn)) @ others
     | None ->
         let named, unnamed = presentInOrder world |> List.partition (namedInShot shot)
-        let standingParty = unnamed |> List.filter (standing world)
-        named @ standingParty |> List.truncate maxCast
+        let shown = partyShown world shot
+
+        named @ (unnamed |> List.filter (fun character -> List.contains character shown))
+        |> List.truncate maxCast
 
 /// The cast question's answer from each person's odds in every order (#183): a person is chosen when the mean YES
 /// share over the orders is at least 0.5. None when any person's odds are missing in some order: the page keeps the
@@ -570,7 +619,7 @@ type Illustration =
     }
 
 /// MiB in use on the device: Gpu.used outside tests.
-type private GpuReading = CancellationToken -> Threading.Tasks.Task<Result<int, string>>
+type GpuReading = CancellationToken -> Threading.Tasks.Task<Result<int, string>>
 
 /// ComfyUI's input subfolder for our references.
 let private inputFolder = "rpggen"
@@ -605,7 +654,7 @@ let freedMargin = 1536
 /// (FreeTimeout / 30): ComfyUI misses a /free that comes while it tidies up after a prompt, and one failed reading says
 /// little. Without a reading `before` nothing shows when the memory is back, so it takes the whole FreeTimeout. On its own
 /// token: a caller who cancelled the pictures still needs the memory back.
-let private freeAndSettle (client: Client) (gpuUsed: GpuReading) (before: Result<int, string>) =
+let freeAndSettle (client: Client) (gpuUsed: GpuReading) (before: Result<int, string>) =
     task {
         let limit = client.Settings.FreeTimeout
         let again = limit / 30.0
@@ -680,6 +729,7 @@ let private briefly (client: Client) =
 /// each prompt, or why the CPU must read them: no room, no reading, a failure, or memory that did not come back.
 let private readWords (client: Client) (gpuUsed: GpuReading) (before: Result<int, string>) (prompts: string list) ct =
     taskResult {
+        use _span = Telemetry.workSpan "words"
         let! used = before
 
         do!
@@ -694,10 +744,11 @@ let private readWords (client: Client) (gpuUsed: GpuReading) (before: Result<int
         return named |> List.map (fun (name, prompt) -> prompt, wordsFile name) |> Map.ofList
     }
 
-/// Draw `picture` into `relative` (inside the story folder) from its words file, or with the CPU reading the prompt. Its
-/// seconds, and the words for the next picture: after a file that did not do, why, so the rest go straight to the CPU.
+/// Draw `picture` into `relative` (inside the story folder) from its words file, or with the CPU reading the prompt. `kind` is
+/// "portrait", "page" or "cover". Its seconds, and the words for the next picture: after a file that did not do, why, so the rest go straight to the CPU.
 let private draw
     client
+    (kind: string)
     (words: Result<Map<string, string>, string>)
     (folder: string)
     (relative: string)
@@ -705,6 +756,8 @@ let private draw
     (ct: CancellationToken)
     =
     taskResult {
+        use span = Telemetry.workSpan "draw"
+        span.Tag("rpggen.picture", kind)
         let started = Diagnostics.Stopwatch.StartNew()
 
         let! fromFile =
@@ -773,8 +826,14 @@ let private paint
         let! words = readWords client gpuUsed before prompts ct |> Task.map Ok
         let wordsSeconds = Math.Round(reading.Elapsed.TotalSeconds, 2)
 
+        let room () =
+            task {
+                use _span = Telemetry.workSpan "room"
+                return! roomForFlux client gpuUsed before ct
+            }
+
         do!
-            roomForFlux client gpuUsed before ct
+            room ()
             |> TaskResult.mapError (fun error ->
                 match words with
                 | Error doubt when error <> "cancelled" -> $"{error} (the text encoder: {doubt})"
@@ -786,7 +845,7 @@ let private paint
                 (fun drawn (path, stage, portrait) ->
                     taskResult {
                         let! words, timings = drawn
-                        let! seconds, words = draw client words folder path portrait ct
+                        let! seconds, words = draw client "portrait" words folder path portrait ct
                         return words, timings @ [ stage, seconds ]
                     })
                 (TaskResult.ok (words, []))
@@ -794,7 +853,7 @@ let private paint
         let! references =
             sitters |> List.traverseTaskResultM (fun (path, _) -> uploadReference client folder storyId path ct)
 
-        let! seconds, words = draw client words folder relative { picture with References = references } ct
+        let! seconds, words = draw client stage words folder relative { picture with References = references } ct
 
         return
             { Image = relative
@@ -825,7 +884,7 @@ let private illustrate client gpuUsed (folder: string) (story: Store.Story) (num
         let width, height = pageSize
 
         let compose drawn : Picture =
-            { Prompt = pagePrompt style shot (World.tryLocation world.PartyLocation world) drawn
+            { Prompt = pagePrompt style shot (settingOf world shot page.Setting) drawn
               Seed = pageSeed story.Header.Id number
               Width = width
               Height = height
@@ -882,7 +941,13 @@ let private evicting
         let! before = gpuUsed ct
         let! illustrated = drawing before
         let freeing = Diagnostics.Stopwatch.StartNew()
-        let! freed = freeAndSettle client gpuUsed before
+
+        let! freed =
+            task {
+                use _span = Telemetry.workSpan "free"
+                return! freeAndSettle client gpuUsed before
+            }
+
         let freeSeconds = Math.Round(freeing.Elapsed.TotalSeconds, 2)
 
         return

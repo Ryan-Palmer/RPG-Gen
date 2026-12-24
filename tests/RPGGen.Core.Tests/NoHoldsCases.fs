@@ -10,7 +10,7 @@ let private make name destination =
           Description = name
           Category = ItemCategory.Gear
           SrdKey = None
-          ValueCp = None
+          Worth = None
           Destination = Destination destination
           Quantity = 1 }
 

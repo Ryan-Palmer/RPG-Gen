@@ -39,6 +39,19 @@ let private askRuling () =
         span.Tag("rpggen.question", question)
         span.Tag("rpggen.odds", odds)
 
+/// The DM's question (#297) while the canned fight runs: for a turn whose words are "keep fighting", and for a command
+/// that leaves a hero out, as in the real pipeline.
+let private asksInstead (world: World) (players: World) (input: string) =
+    world.Combat
+    |> Option.map (fun fight ->
+        match Commands.ofInput players input with
+        | Some(Ok actions) -> CombatOrders.leftOutByCommand world fight actions
+        | None when input.Contains("keep fighting", StringComparison.OrdinalIgnoreCase) ->
+            CombatOrders.leftOut world fight []
+        | _ -> [])
+    |> Option.filter (List.isEmpty >> not)
+    |> Option.map (CombatOrders.question world)
+
 /// A turn whose words say "prophecy" gives the story the fake arc (#225), for the DM screen's spoiler toggle.
 let private arcStarts (input: string) = input.Contains("prophecy", StringComparison.OrdinalIgnoreCase)
 
@@ -136,6 +149,7 @@ let nextPage (canned: Page list) (pages: Page list) (input: string) : Page =
                 Arced = None
                 Interpreted = None
                 Cast = None
+                Setting = None
                 FirstOps = None
                 FirstRejected = None
                 Events = [] }
@@ -358,6 +372,18 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
         else
             Task.Delay(TimeSpan.FromMilliseconds(float milliseconds * pace), cancel)
 
+    /// Words that name the milestones give every way a length (#348), so that the map's button is a journey.
+    let milestones (world: World) (input: string) =
+        if input.Contains("milestones", StringComparison.OrdinalIgnoreCase) then
+            [ for from, exit in Road.newWays Evolve.empty world do
+                  WayMeasured
+                      { One = from
+                        Other = exit.To
+                        Miles = 6
+                        Terrain = Terrain.Open } ]
+        else
+            []
+
     let narrate (page: Page) (emit: Emit) (cancel: CancellationToken) =
         task {
             emit (Shared.Stage "narrating")
@@ -404,24 +430,51 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                         cancel
             }
       Turn =
-        fun _ pages sent emit cancel ->
+        fun header pages sent emit cancel ->
             task {
                 let input = sent.Input
                 use turn = Telemetry.span "turn"
                 turn.Tag("rpggen.input", input)
                 let world = Evolve.ofPages pages
                 let players = PlayersView.world pages world
-                let offered = FakeCompanion.offers players input
+
+                // The DM's question, once (#224, #297).
+                let question =
+                    if sent.Answering then
+                        None
+                    else
+                        asksInstead world players input
+                        |> Option.map (fun question -> question, None)
+                        |> Option.orElseWith (fun () ->
+                            FakeCompanion.offers players input
+                            |> Option.filter (fun _ -> not (Commands.isCommand input))
+                            |> Option.map (fun who -> CompanionPrompts.offer players.Characters[who].Name, Some who))
 
                 // A slash command is parsed as in the real pipeline: refused with its reason (no page), or the
                 // canned page carries the command's actions in place of the Interpreter's.
-                match Commands.ofInput players input, offered with
-                | Some(Error reason), _ -> return Error reason
-                | None, Some who when not sent.Answering ->
+                match Pipeline.journeyOf pages sent, Commands.ofInput players input, question with
+                | Error reason, _, _ -> return Error reason
+                // A journey (#348) is the real one, told in the words that code gives the Narrator.
+                | Ok(Some journey), _, _ ->
+                    emit (Shared.Stage "rolling")
+                    let page, _ = JourneyStep.draft header pages input journey
+                    do! pause pauses.Roll cancel
+                    emit (Shared.Resolved(page.Beat, page.Summary, 0, page.Shot))
+
+                    let! written =
+                        narrate
+                            { page with
+                                Narration = if page.Narration = "" then page.Beat else page.Narration }
+                            emit
+                            cancel
+
+                    return written |> Result.map Shared.Written
+                | Ok None, Some(Error reason), _ -> return Error reason
+                | Ok None, _, Some question ->
                     emit (Shared.Stage "interpreting")
                     do! pause pauses.Interpret cancel
-                    return Ok(Shared.DmAsks(CompanionPrompts.offer players.Characters[who].Name, who))
-                | command, _ ->
+                    return Ok(Shared.DmAsks question)
+                | Ok None, command, _ ->
                     // The canned fight (#102): a turn that mentions wolves starts it, and each turn while it runs plays
                     // the next round, with its own orders; any other turn is the next canned page.
                     match FakeFight.next world pages.Length input with
@@ -455,7 +508,11 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                             { page with
                                 Events =
                                     let here = Evolve.fold world page.Events
-                                    page.Events @ FakeCompanion.events here input @ FakeTrader.events here input }
+
+                                    page.Events
+                                    @ FakeCompanion.events here input
+                                    @ FakeTrader.events here input
+                                    @ milestones here input }
 
                         if command.IsNone then
                             emit (Shared.Stage "interpreting")
@@ -575,7 +632,7 @@ let closing
 
             match Store.appendPlot root header.Id last.Number (Evolve.ofPages pages).Notebook events with
             | Ok() -> ()
-            | Error error -> eprintfn $"Fake engine: the book did not close ({error})"
+            | Error error -> Log.write "Fake engine" (Log.because "the book did not close" error)
         | _ -> do! step header pages
     }
 
@@ -599,7 +656,7 @@ let plan: Plot.Plan =
         { Question = "The fake engine's scene: will the party reach the cave before dark?"
           Endings = [ "they reach it"; "night catches them on the cliff" ] } }
 
-/// The fake plot step's calls (#30, `--fake`): no side question is ever answered (so nothing is
+/// The fake plot step's calls (#30, `--fake`): no side question but what a person sells is ever answered (so nothing is
 /// found, hindered or closed), and the plotter always writes `plan`. Clocks still tick by code.
 let plotter: PlotStep.Plotter =
     { Odds = fun _ _ _ _ -> Task.FromResult [ None; None ]
@@ -607,4 +664,6 @@ let plotter: PlotStep.Plotter =
       Scene = fun _ _ -> Task.FromResult(Ok({ Scene = plan.Scene }: Plot.NextScene))
       // No arc in the fake engine's stories (#211): its pages are canned.
       Arc = None
-      Looks = None }
+      Looks = None
+      Shops = Some FakeTrader.sells
+      Ways = None }

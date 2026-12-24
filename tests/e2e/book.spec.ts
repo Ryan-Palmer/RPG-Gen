@@ -140,6 +140,12 @@ test.describe("the book", () => {
     await page.goto(`/#/${story}`);
     await settledOn(page, before.length - 1);
     const typed = "We search the old pier for anything Old Tam left behind.";
+    // A quick roll is over before the leaf lands: any die that tumbled counts, on screen for however short a time (#361).
+    await page.evaluate(() => {
+      new MutationObserver(() => {
+        if (document.querySelector("#right-page .die.rolling")) document.documentElement.dataset.rolled = "yes";
+      }).observe(document.querySelector("#book")!, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+    });
     await page.locator("#input").fill(typed);
     await page.locator("#input").press("Enter");
 
@@ -147,7 +153,7 @@ test.describe("the book", () => {
     await expect(page.locator("#right-page .page-content.live")).toBeVisible();
     await expect(page.locator("#right-page .action")).toHaveText(typed);
     await expect(page.locator("#input")).toBeDisabled();
-    await expect(page.locator("#right-page .die.rolling")).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("data-rolled", "yes");
     await shot(page, "turn-rolling");
 
     // Narration arrives in pieces: catch it part-written, then finished.
@@ -240,7 +246,7 @@ test.describe("the book", () => {
     await expect(mira.locator(".ability")).toHaveCount(6);
     await expect(mira.locator(".item.equipped")).toHaveCount(2);
     await expect(mira.locator(".item", { hasText: "Dagger" })).not.toHaveClass(/equipped/);
-    await expect(mira.locator(".purse")).toHaveText("8 gp");
+    await expect(mira.locator(".purse")).toHaveText("8 gold");
     await expect(page.locator(".panel .bust").first()).toBeVisible();
     await snap(page, "party");
 

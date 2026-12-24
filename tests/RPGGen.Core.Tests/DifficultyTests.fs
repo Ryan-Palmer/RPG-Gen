@@ -70,6 +70,57 @@ let tests =
               Expect.equal (others |> List.map (Mechanics.biasDc gentle world)) others "unchanged"
           }
 
+          test "hiding with nobody here to hide from is a DC 15 Stealth check (#456)" {
+              let hide kind =
+                  let action =
+                      { checkAt (SkillCheck Stealth) Medium with
+                          Kind = Contest(kind, CharacterId "nobody", SkillCheck Perception) }
+
+                  (Mechanics.run (Rng.fixedRolls [ 10 ]) world [ action ]).Rolls
+
+              match hide (SkillCheck Stealth) with
+              | [ Checked(_, SkillCheck Stealth, dc, _, _) ] -> Expect.equal dc 15 "the SRD's Hide"
+              | rolls -> failtest $"%A{rolls}"
+
+              match hide (SkillCheck Athletics) with
+              | [ RollResult.Refused(_, reason) ] -> Expect.equal reason "the opponent is not here" "nobody to wrestle"
+              | rolls -> failtest $"%A{rolls}"
+          }
+
+          test "hiding from somebody who cannot notice needs no roll (#456, #403's rule)" {
+              let hide change =
+                  let world =
+                      { world with
+                          Characters =
+                              world.Characters
+                              |> Map.map (fun _ person ->
+                                  if person.Id = CharacterId "wolf" then change person
+                                  elif List.contains person.Id world.Party then person
+                                  else { person with Attitude = Friendly }) }
+
+                  let action =
+                      { checkAt (SkillCheck Stealth) Medium with
+                          Kind = Contest(SkillCheck Stealth, CharacterId "wolf", SkillCheck Perception) }
+
+                  (Mechanics.run (Rng.fixedRolls [ 10; 10 ]) world [ action ]).Rolls
+
+              match hide (fun wolf -> { wolf with Life = Dead }) with
+              | [ Unrolled who ] -> Expect.equal who bramId "a dead wolf notices nothing, and only a friend is here"
+              | rolls -> failtest $"%A{rolls}"
+
+              match
+                  hide (fun wolf ->
+                      { wolf with
+                          Location = LocationId "ledge-cave" })
+              with
+              | [ Checked(_, SkillCheck Stealth, 15, _, _) ] -> ()
+              | rolls -> failtest $"a living wolf elsewhere may still come: %A{rolls}"
+
+              match hide id with
+              | [ Contested _ ] -> ()
+              | rolls -> failtest $"a wolf who is here is a contest: %A{rolls}"
+          }
+
           test "the stabilising Medicine check keeps the SRD's DC 10 at Gentle" {
               let mira = mira' world
               let dying = Evolve.fold world (Harm.damage mira mira.Hp.Current Bludgeoning "a fall")

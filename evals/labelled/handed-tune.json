@@ -1,0 +1,497 @@
+{
+ "about": "The handed question's tuning set (#449, docs/design/new-thing-holder.md): 24 plans by the session that built the question, for its wording only. Same shape as handed-blind.json.",
+ "items": [
+  {
+   "id": "t-chalk",
+   "fixture": "ex-market",
+   "family": "named",
+   "input": "Fenn asks the chandler for a bit of chalk.",
+   "asker": "fenn",
+   "beat": "Chandler Ilse rummages under the counter, blows the dust off a lump of chalk and puts it in Fenn's palm.",
+   "thing": {
+    "Name": "Lump of Chalk",
+    "Description": "a thumb of white chalk",
+    "Category": "Gear",
+    "Quantity": 1,
+    "Destination": "here"
+   },
+   "ops": [],
+   "handed": true,
+   "holder": "fenn"
+  },
+  {
+   "id": "t-string",
+   "fixture": "ex-market",
+   "family": "named",
+   "input": "\"Have you any string you do not need?\" Ysolde asks Ilse.",
+   "asker": "ysolde",
+   "beat": "Ilse unwinds an arm's length of string from a nail and leans over the counter to Ysolde.",
+   "reply": {
+    "who": "chandler-ilse",
+    "says": "There, love, that's yours. Mind the knots."
+   },
+   "thing": {
+    "Name": "Length of String",
+    "Description": "waxed string",
+    "Category": "Gear",
+    "Quantity": 1,
+    "Destination": "here"
+   },
+   "ops": [],
+   "handed": true,
+   "holder": "ysolde"
+  },
+  {
+   "id": "t-splint",
+   "fixture": "ex-hall",
+   "family": "named",
+   "input": "Bram asks Sister Maud whether Mira could have something for her sore throat.",
+   "asker": "bram",
+   "beat": "Sister Maud nods, takes a twist of dried sage from her sleeve and gives it to Mira with a pat on the hand.",
+   "thing": {
+    "Name": "Twist of Sage",
+    "Description": "dried sage in paper",
+    "Category": "Gear",
+    "Quantity": 1,
+    "Destination": "here"
+   },
+   "ops": [],
+   "handed": true,
+   "holder": "mira"
+  },
+  {
+   "id": "t-nail",
+   "fixture": "ex-inn",
+   "family": "named",
+   "input": "Pip wants a nail to hang his cap on.",
+   "asker": "pip",
+   "beat": "Tinker Gaspard shakes a bent nail out of his apron and tosses it over.",
+   "reply": {
+    "who": "tinker-gaspard",
+    "says": "Catch, Pip! Keep it."
+   },
+   "thing": {
+    "Name": "Bent Nail",
+    "Description": "an iron nail",
+    "Category": "Gear",
+    "Quantity": 1,
+    "Destination": "here"
+   },
+   "ops": [],
+   "handed": true,
+   "holder": "pip"
+  },
+  {
+   "id": "t-apple",
+   "fixture": "ex-hall",
+   "family": "party",
+   "input": "We ask the sister if there is a bite to eat for the road.",
+   "asker": "mira",
+   "beat": "Sister Maud wipes her hands and fetches two wrinkled apples in a cloth from the larder, holding them out.",
+   "reply": {
+    "who": "sister-maud",
+    "says": "Take these, you look half starved."
+   },
+   "thing": {
+    "Name": "Two Apples",
+    "Description": "wrinkled winter apples",
+    "Category": "Gear",
+    "Quantity": 1,
+    "Destination": "here"
+   },
+   "ops": [],
+   "handed": true
+  },
+  {
+   "id": "t-rag",
+   "fixture": "ex-market",
+   "family": "party",
+   "input": "Ysolde asks for a rag to dry their boots.",
+   "asker": "ysolde",
+   "beat": "Ilse pulls an old rag from a bucket and hands it over to the pair with a shrug.",
+   "thing": {
+    "Name": "Old Rag",
+    "Description": "a clean old rag",
+    "Category": "Gear",
+    "Quantity": 1,
+    "Destination": "here"
+   },
+   "ops": [],
+   "handed": true
+  },
+  {
+   "id": "t-torch",
+   "fixture": "ex-inn",
+   "family": "party",
+   "input": "Hilde asks whether they might have a light for the stairs.",
+   "asker": "hilde",
+   "beat": "The tinker dips a rush in tallow, lights it and holds it out to the travellers, who take it gladly.",
+   "thing": {
+    "Name": "Rushlight",
+    "Description": "a tallow-dipped rush",
+    "Category": "Gear",
+    "Quantity": 1,
+    "Destination": "here"
+   },
+   "ops": [],
+   "handed": true
+  },
+  {
+   "id": "t-note",
+   "fixture": "ex-hall",
+   "family": "party",
+   "input": "Mira asks the reeve for a line in writing so the ferryman lets them pass.",
+   "asker": "mira",
+   "beat": "Reeve Aldous scratches two lines on a scrap, sands it and pushes it across the table towards them.",
+   "reply": {
+    "who": "reeve-aldous",
+    "says": "Show him that. He knows my hand."
+   },
+   "thing": {
+    "Name": "Scrap of Writing",
+    "Description": "two lines in the reeve’s hand",
+    "Category": "Gear",
+    "Quantity": 1,
+    "Destination": "here"
+   },
+   "ops": [],
+   "handed": true
+  },
+  {
+   "id": "t-soap",
+   "fixture": "ex-market",
+   "family": "bought",
+   "input": "Fenn buys a cake of soap.",
+   "asker": "fenn",
+   "beat": "Fenn counts out the coppers and Ilse wraps a cake of soap in a leaf and passes it to him.",
+   "thing": {
+    "Name": "Cake of Soap",
+    "Description": "grey tallow soap",
+    "Category": "Gear",
+    "Quantity": 1,
+    "Destination": "here"
+   },
+   "ops": [
+    {
+     "ChangeGold": {
+      "who": "fenn",
+      "cp": -5
+     }
+    }
+   ],
+   "handed": true,
+   "holder": "fenn"
+  },
+  {
+   "id": "t-spoon",
+   "fixture": "ex-inn",
+   "family": "bought",
+   "input": "Pip buys a tin spoon from Gaspard for two silver.",
+   "asker": "pip",
+   "beat": "The coins vanish into the tinker's apron and he polishes a tin spoon on his cuff.",
+   "reply": {
+    "who": "tinker-gaspard",
+    "says": "A pleasure. May it never want for soup."
+   },
+   "thing": {
+    "Name": "Tin Spoon",
+    "Description": "a plain spoon",
+    "Category": "Gear",
+    "Quantity": 1,
+    "Destination": "here"
+   },
+   "ops": [
+    {
+     "ChangeGold": {
+      "who": "pip",
+      "cp": -20
+     }
+    }
+   ],
+   "handed": true,
+   "holder": "pip"
+  },
+  {
+   "id": "t-salve",
+   "fixture": "ex-hall",
+   "family": "bought",
+   "input": "Mira pays Maud a silver for a pot of salve for Bram.",
+   "asker": "mira",
+   "beat": "Sister Maud drops the coin in the poor box and gives a little pot of salve to Bram.",
+   "thing": {
+    "Name": "Pot of Salve",
+    "Description": "goose fat and herbs",
+    "Category": "Gear",
+    "Quantity": 1,
+    "Destination": "here"
+   },
+   "ops": [
+    {
+     "ChangeGold": {
+      "who": "mira",
+      "cp": -10
+     }
+    }
+   ],
+   "handed": true,
+   "holder": "bram"
+  },
+  {
+   "id": "t-lace",
+   "fixture": "ex-market",
+   "family": "bought",
+   "input": "Ysolde buys a bootlace.",
+   "asker": "ysolde",
+   "beat": "Ilse measures out a lace, takes the copper and nods goodbye.",
+   "reply": {
+    "who": "chandler-ilse",
+    "says": "All yours."
+   },
+   "thing": {
+    "Name": "Bootlace",
+    "Description": "a leather lace",
+    "Category": "Gear",
+    "Quantity": 1,
+    "Destination": "here"
+   },
+   "ops": [
+    {
+     "ChangeGold": {
+      "who": "ysolde",
+      "cp": -1
+     }
+    }
+   ],
+   "handed": true,
+   "holder": "ysolde"
+  },
+  {
+   "id": "t-comb",
+   "fixture": "ex-market",
+   "family": "unpaid",
+   "input": "Fenn asks if Ilse sells combs.",
+   "asker": "fenn",
+   "beat": "Ilse sets a horn comb on the counter and turns it to the light so he can see the teeth.",
+   "reply": {
+    "who": "chandler-ilse",
+    "says": "Three silver, and I'll not go lower."
+   },
+   "thing": {
+    "Name": "Horn Comb",
+    "Description": "a comb of yellow horn",
+    "Category": "Gear",
+    "Quantity": 1,
+    "Destination": "here"
+   },
+   "ops": [],
+   "handed": false
+  },
+  {
+   "id": "t-pan",
+   "fixture": "ex-inn",
+   "family": "unpaid",
+   "input": "Hilde asks the tinker what a pan would cost.",
+   "asker": "hilde",
+   "beat": "Gaspard unhooks a small pan and lets her feel the weight of it. He wants eight silver, he says, and waits.",
+   "thing": {
+    "Name": "Small Pan",
+    "Description": "a hammered pan",
+    "Category": "Gear",
+    "Quantity": 1,
+    "Destination": "here"
+   },
+   "ops": [],
+   "handed": false
+  },
+  {
+   "id": "t-jar",
+   "fixture": "ex-market",
+   "family": "unpaid",
+   "input": "Ysolde looks over the jars.",
+   "asker": "ysolde",
+   "beat": "Ilse lifts down a jar of lamp oil and names her price: two silver, coin first.",
+   "thing": {
+    "Name": "Jar of Lamp Oil",
+    "Description": "a stoppered jar",
+    "Category": "Gear",
+    "Quantity": 1,
+    "Destination": "here"
+   },
+   "ops": [],
+   "handed": false
+  },
+  {
+   "id": "t-bread",
+   "fixture": "ex-hall",
+   "family": "unpaid",
+   "input": "Bram asks if there is bread.",
+   "asker": "bram",
+   "beat": "Reeve Aldous waves at the oven, where a round loaf is cooling on a board.",
+   "reply": {
+    "who": "reeve-aldous",
+    "says": "There's bread, but the baker must be paid. Four coppers."
+   },
+   "thing": {
+    "Name": "Round Loaf",
+    "Description": "a barley loaf",
+    "Category": "Gear",
+    "Quantity": 1,
+    "Destination": "here"
+   },
+   "ops": [],
+   "handed": false
+  },
+  {
+   "id": "t-boots",
+   "fixture": "ex-inn",
+   "family": "promised",
+   "input": "Pip asks Gaspard to make him a tin whistle.",
+   "asker": "pip",
+   "beat": "The tinker holds a strip of tin to the light and marks it with his thumb. It will be ready in the morning, he says.",
+   "thing": {
+    "Name": "Tin Whistle",
+    "Description": "not yet made",
+    "Category": "Gear",
+    "Quantity": 1,
+    "Destination": "here"
+   },
+   "ops": [],
+   "handed": false
+  },
+  {
+   "id": "t-charm",
+   "fixture": "ex-hall",
+   "family": "promised",
+   "input": "Mira asks Maud for her blessing charm.",
+   "asker": "mira",
+   "beat": "Sister Maud closes her fingers over a small wooden charm.",
+   "reply": {
+    "who": "sister-maud",
+    "says": "Bring me word that my brother is safe, and it's yours."
+   },
+   "thing": {
+    "Name": "Wooden Charm",
+    "Description": "a carved charm",
+    "Category": "Gear",
+    "Quantity": 1,
+    "Destination": "here"
+   },
+   "ops": [],
+   "handed": false
+  },
+  {
+   "id": "t-stew",
+   "fixture": "ex-hall",
+   "family": "for-all",
+   "input": "Bram asks the sister to feed the hall.",
+   "asker": "bram",
+   "beat": "Sister Maud carries out a great pot of stew and sets it down in the middle of the long table, and everybody reaches for a bowl.",
+   "thing": {
+    "Name": "Pot of Stew",
+    "Description": "a steaming iron pot",
+    "Category": "Gear",
+    "Quantity": 1,
+    "Destination": "here"
+   },
+   "ops": [],
+   "handed": false
+  },
+  {
+   "id": "t-lamp",
+   "fixture": "ex-inn",
+   "family": "for-all",
+   "input": "Hilde asks if it could be brighter in here.",
+   "asker": "hilde",
+   "beat": "Gaspard hangs a lamp from the beam, and the whole room turns gold.",
+   "reply": {
+    "who": "tinker-gaspard",
+    "says": "There. Now we can all see what we're eating."
+   },
+   "thing": {
+    "Name": "Hanging Lamp",
+    "Description": "a tin lamp on a hook",
+    "Category": "Gear",
+    "Quantity": 1,
+    "Destination": "here"
+   },
+   "ops": [],
+   "handed": false
+  },
+  {
+   "id": "t-shell",
+   "fixture": "ex-market",
+   "family": "found",
+   "input": "Fenn asks Ilse about the fog.",
+   "asker": "fenn",
+   "beat": "Ilse says it has not lifted for nine days. By the canal steps a broken oar rocks against the stone.",
+   "thing": {
+    "Name": "Broken Oar",
+    "Description": "half an oar, green with weed",
+    "Category": "Gear",
+    "Quantity": 1,
+    "Destination": "here"
+   },
+   "ops": [],
+   "handed": false
+  },
+  {
+   "id": "t-logs",
+   "fixture": "ex-inn",
+   "family": "found",
+   "input": "Hilde chats to the tinker while she warms her hands.",
+   "asker": "hilde",
+   "beat": "The tinker grumbles about the roads. A heap of split logs lies beside the hearth.",
+   "reply": {
+    "who": "tinker-gaspard",
+    "says": "Worst ruts I've seen in twenty years."
+   },
+   "thing": {
+    "Name": "Heap of Split Logs",
+    "Description": "dry pine",
+    "Category": "Gear",
+    "Quantity": 1,
+    "Destination": "here"
+   },
+   "ops": [],
+   "handed": false
+  },
+  {
+   "id": "t-letter",
+   "fixture": "ex-hall",
+   "family": "kept",
+   "input": "Mira asks the reeve what he is writing.",
+   "asker": "mira",
+   "beat": "Reeve Aldous finishes a letter to the duke, folds it and puts it away inside his own coat.",
+   "thing": {
+    "Name": "Folded Letter",
+    "Description": "a letter to the duke",
+    "Category": "Gear",
+    "Quantity": 1,
+    "Destination": "here"
+   },
+   "ops": [],
+   "handed": false
+  },
+  {
+   "id": "t-doll",
+   "fixture": "ex-hall",
+   "family": "kept",
+   "input": "Bram asks Maud what she is sewing.",
+   "asker": "bram",
+   "beat": "Sister Maud bites off the thread and holds up a rag doll.",
+   "reply": {
+    "who": "sister-maud",
+    "says": "It's for the miller's girl. She lost hers in the flood."
+   },
+   "thing": {
+    "Name": "Rag Doll",
+    "Description": "a doll of scraps",
+    "Category": "Gear",
+    "Quantity": 1,
+    "Destination": "here"
+   },
+   "ops": [],
+   "handed": false
+  }
+ ]
+}

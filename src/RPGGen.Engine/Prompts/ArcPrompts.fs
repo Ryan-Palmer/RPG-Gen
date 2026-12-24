@@ -4,6 +4,7 @@
 module RPGGen.Engine.ArcPrompts
 
 open System
+open System.Text.RegularExpressions
 open RPGGen.Core
 
 /// The arc writer: the DM drafting the story's shape before play and at act breaks. It writes words only; code gives
@@ -20,7 +21,8 @@ let arcWriter =
       "- The cast is the people, creatures, places and things the beats need, each with an exact name and one line saying who or what they are to the story. A party member is never in the cast."
       "- Each cast entry is one kind, by what it is and never by what it is called. Person: anyone of the world's peoples, human or not, and any band, crew or gang of them, also when they are named after a beast or a spirit. Creature: a being that is not of the world's peoples: an animal, a monster, an undead, a spirit, an object that moves by itself, a force of nature with a will. Place: somewhere to go. Thing: an object that does not act."
       ""
-      "Use the cast's exact names wherever you name them. Keep to the world's tone and limits. Build on what has already happened and never contradict it." ]
+      "Use the cast's exact names wherever you name them. Keep to the world's tone and limits. Build on what has already happened and never contradict it."
+      Slice.goldOnly ]
     |> String.concat "\n"
 
 let private partyLines (world: World) =
@@ -28,27 +30,33 @@ let private partyLines (world: World) =
     |> List.choose (fun id -> World.tryCharacter id world)
     |> List.map (fun character -> $"- {character.Name}: {character.Concept}")
 
-/// What the player asked for in the quest builder (#222), at the end of the spine's request. Its people and places are
-/// put in the cast by code (StoryArc.ofSpine). Nothing with no brief, so the request is then as before.
+/// What the player asked for in the quest builder (#222) and who they picked from the library (#331), at the end of the
+/// spine's request. The people and places are put in the cast by code (StoryArc.ofSpine). Nothing when nothing was asked
+/// for, so the request is then as before.
 let private askedFor (world: World) =
-    match world.Brief with
-    | None -> []
-    | Some brief ->
+    match world.Brief, StoryArc.askedPeople world with
+    | None, [] -> []
+    | brief, people ->
         [ yield ""
-          yield "WHAT THE PLAYERS ASKED FOR (build the story on it):"
-          yield $"- The idea: {brief.Premise}"
+          // People alone are a part of the story, not what it is about.
           yield
-              $"- The main quest: {brief.MainQuest} The Throughline keeps this quest, and the Ending asks whether it is done."
+              (if brief.IsSome then
+                   "WHAT THE PLAYERS ASKED FOR (build the story on it):"
+               else
+                   "WHAT THE PLAYERS ASKED FOR:")
+          for brief in Option.toList brief do
+              yield $"- The idea: {brief.Premise}"
+
+              yield
+                  $"- The main quest: {brief.MainQuest} The Throughline keeps this quest, and the Ending asks whether it is done."
           yield
               "- Already in the cast, so do not list them under Cast again. Give each a part in the story, and use these exact names in Present, Owner and Needs:"
-          yield!
-              brief.People
-              |> List.map (fun person -> $"  - {person.Name} (person){Slice.bracket person.Pronouns}: {person.Nature}")
-          yield!
-              brief.Places
-              |> List.map (fun place ->
+          for person in people do
+              yield $"  - {person.Name} (person){Slice.bracket person.Pronouns}: {person.Role}"
+          for brief in Option.toList brief do
+              for place in brief.Places do
                   let safety = if place.Safe then "a safe place" else "a dangerous place"
-                  $"  - {place.Name} ({safety}): {place.About}") ]
+                  yield $"  - {place.Name} ({safety}): {place.About}" ]
 
 /// What the arc writer knows before it writes: the world as it is, with the story so far. `about` stands in its place in
 /// the calls before a sequel's opening page (`sequelAbout`).
@@ -470,6 +478,30 @@ let openingBrief (world: World) =
     | Some arc when arc.Opening.Situation <> "" ->
         $"\nThis is already happening as the book opens: show it under way on this page, the people here in the middle of it, and the party arriving into it: {arc.Opening.Situation}"
     | _ -> ""
+
+/// The opening page's record (#433): where the story began and with whom, then the event `openingBrief` asked for. Every
+/// later step reads the record, not the page. The Journal shows it, so an event stays off when it names what the page left
+/// out: somebody hidden in the world, or one of the arc's cast, who may not be in the world yet.
+let openingRecord (world: World) (page: Page) =
+    /// In any case, "Tide" in "Tide-Takers" too.
+    let says (text: string) (word: string) =
+        Regex.IsMatch(text, Cues.boundedPattern "A-Za-z0-9" word, RegexOptions.IgnoreCase)
+
+    match world.Arc with
+    | Some arc when arc.Opening.Situation <> "" ->
+        let event = arc.Opening.Situation
+
+        /// The event names it, with a word that the page does not say.
+        let leftOut (entry: CastEntry) =
+            PlayersView.named entry.Name event
+            && Cues.namingWords entry.Name
+               |> List.exists (fun word -> says event word && not (says $"{page.Summary}\n{page.Narration}" word))
+
+        if PlayersView.namesHidden (PlayersView.seen [ page ] "" world) event || List.exists leftOut arc.Cast then
+            page.Summary
+        else
+            $"{page.Summary} As it began: {event}"
+    | _ -> page.Summary
 
 /// The Narrator's opening request in a sequel (#223), after the usual one. It does not quote the words code put at the page's
 /// top (Sequel.recall): quoted, they were written again in 5 of 6 openings.

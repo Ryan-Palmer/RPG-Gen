@@ -88,7 +88,7 @@ let private recording (ctx: HttpContext) =
 let private words (text: string) : HttpHandler = json {| text = text |}
 
 /// POST /api/dictation, a WAV as the body: 200 {text} ("" when nothing was heard). `listen` None: speaking is off.
-let hear (listen: Listen option) (log: string -> unit) : HttpHandler =
+let hear (listen: Listen option) (log: Log.Note -> unit) : HttpHandler =
     fun next ctx ->
         task {
             match listen with
@@ -109,13 +109,24 @@ let hear (listen: Listen option) (log: string -> unit) : HttpHandler =
                         use limit = CancellationTokenSource.CreateLinkedTokenSource ctx.RequestAborted
                         limit.CancelAfter deadline
 
-                        match! listen wav limit.Token with
+                        let! heard =
+                            task {
+                                use span = Telemetry.workSpan "dictation"
+                                let! heard = listen wav limit.Token
+
+                                if heard.IsError then
+                                    span.Fail "not heard"
+
+                                return heard
+                            }
+
+                        match heard with
                         | Ok text -> return! words (text.Trim()) next ctx
                         | Error detail ->
-                            log detail
+                            log (Log.because "a recording was not heard" detail)
 
                             return!
                                 problem 503 "your words could not be heard: the voice service is not answering" next ctx
         }
 
-let endpoints (listen: Listen option) (log: string -> unit) = [ POST [ route "/api/dictation" (hear listen log) ] ]
+let endpoints (listen: Listen option) (log: Log.Note -> unit) = [ POST [ route "/api/dictation" (hear listen log) ] ]

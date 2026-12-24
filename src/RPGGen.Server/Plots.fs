@@ -23,19 +23,19 @@ type Plotter = StoryHeader -> Page list -> Task<unit>
 let deadline = TimeSpan.FromMinutes 3.0
 
 /// A plotter asking `calls` (the model, or a fake) and recording in `root`; `log` hears what went wrong.
-let recorder (calls: PlotStep.Plotter) (root: Store.StoriesRoot) (log: string -> unit) : Plotter =
+let recorder (calls: PlotStep.Plotter) (root: Store.StoriesRoot) (log: Log.Note -> unit) : Plotter =
     fun header pages ->
         task {
             let number = pages |> List.tryLast |> Option.map _.Number |> Option.defaultValue 0
-            let trouble (what: string) = log $"story {header.Id}, page {number}: {what}"
+            let trouble (what: string) (why: string) = log (Log.because $"story {header.Id}, page {number}: {what}" why)
 
             try
                 use limit = new CancellationTokenSource(deadline)
                 // No WaitAsync here: the step keeps to the deadline itself and, once code has moved the notebook,
                 // returns it (#191) rather than throwing it away.
                 let! step = PlotStep.plotStep calls pages limit.Token
-                step.Problem |> Option.iter (fun problem -> trouble $"the plotter wrote nothing ({problem})")
-                step.LookProblems |> List.iter (fun problem -> trouble $"the look writer: {problem}")
+                step.Problem |> Option.iter (fun problem -> trouble "the plotter wrote nothing" problem)
+                step.LookProblems |> List.iter (fun problem -> trouble "the look writer" problem)
 
                 // A step that changed nothing is recorded too, with the notebook as it stands: the line says that the
                 // step has run (Pictures.finishLastPage, #324).
@@ -43,7 +43,7 @@ let recorder (calls: PlotStep.Plotter) (root: Store.StoriesRoot) (log: string ->
 
                 match Store.appendPlot root header.Id number notebook (step.Arc @ step.Looks) with
                 | Ok() -> ()
-                | Error error -> trouble error
+                | Error error -> trouble "the plot step was not kept" error
             with error ->
-                trouble $"no plot step ({error.Message})"
+                trouble "no plot step" error.Message
         }

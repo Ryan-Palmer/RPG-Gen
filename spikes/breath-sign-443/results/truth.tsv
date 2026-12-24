@@ -1,0 +1,36 @@
+n1-1	sign=True	breath=False	saves=	claws=1	life=	round=Some(1)	rejected=0
+n2-1	sign=True	breath=False	saves=	claws=1	life=	round=Some(1)	rejected=0
+h1-1	sign=True	breath=False	saves=	claws=3	life=	round=Some(1)	rejected=0
+n3-1	sign=True	breath=False	saves=	claws=1	life=	round=Some(1)	rejected=0
+n4-1	sign=True	breath=False	saves=	claws=1	life=	round=Some(1)	rejected=0
+h2-1	sign=True	breath=False	saves=	claws=3	life=	round=Some(1)	rejected=0
+n5-1	sign=True	breath=False	saves=	claws=1	life=	round=Some(1)	rejected=0
+n6-1	sign=True	breath=False	saves=	claws=1	life=	round=Some(1)	rejected=0
+h3-1	sign=True	breath=False	saves=	claws=3	life=	round=Some(1)	rejected=0
+n7-1	sign=True	breath=False	saves=	claws=1	life=	round=Some(1)	rejected=0
+n8-1	sign=True	breath=False	saves=	claws=1	life=	round=Some(1)	rejected=0
+h4-1	sign=True	breath=False	saves=	claws=3	life=	round=Some(1)	rejected=0
+n1-2	sign=False	breath=True	saves=Bram: half; Mira: half	claws=0	life=	round=Some(2)	rejected=0
+n2-2	sign=False	breath=True	saves=Mira: full; Bram: half	claws=0	life=	round=Some(2)	rejected=0
+h1-2	sign=False	breath=True	saves=Bram: full; Mira: full	claws=0	life=	round=Some(2)	rejected=0
+n3-2	sign=False	breath=True	saves=Mira: half; Bram: half	claws=0	life=	round=Some(2)	rejected=0
+n4-2	sign=False	breath=True	saves=Mira: half; Bram: full	claws=0	life=	round=Some(2)	rejected=0
+h2-2	sign=False	breath=True	saves=Bram: full; Mira: full	claws=0	life=Mira Down	round=Some(2)	rejected=0
+n5-2	sign=False	breath=True	saves=Mira: full; Bram: half	claws=0	life=Mira Down	round=Some(2)	rejected=0
+n6-2	sign=False	breath=True	saves=Bram: full; Mira: half	claws=0	life=	round=Some(2)	rejected=0
+h3-2	sign=False	breath=True	saves=Mira: full; Bram: half	claws=0	life=Mira Down	round=Some(2)	rejected=0
+n7-2	sign=False	breath=True	saves=Mira: full; Bram: half	claws=0	life=Mira Down	round=Some(2)	rejected=0
+n8-2	sign=False	breath=True	saves=Mira: half; Bram: full	claws=0	life=	round=Some(2)	rejected=0
+h4-2	sign=True	breath=True	saves=Mira: full; Bram: half	claws=0	life=	round=Some(2)	rejected=0
+n1-3	sign=False	breath=False	saves=	claws=1	life=	round=Some(3)	rejected=0
+n2-3	sign=False	breath=False	saves=	claws=1	life=	round=Some(3)	rejected=0
+h1-3	sign=False	breath=False	saves=	claws=1	life=Mira Down	round=Some(3)	rejected=0
+n3-3	sign=False	breath=False	saves=	claws=1	life=	round=Some(3)	rejected=0
+n4-3	sign=False	breath=False	saves=	claws=1	life=	round=Some(3)	rejected=0
+h2-3	sign=False	breath=False	saves=	claws=1	life=Mira Dead	round=Some(3)	rejected=0
+n5-3	sign=False	breath=False	saves=	claws=1	life=	round=Some(3)	rejected=0
+n6-3	sign=False	breath=False	saves=	claws=1	life=	round=Some(3)	rejected=0
+h3-3	sign=False	breath=False	saves=	claws=3	life=	round=Some(3)	rejected=0
+n7-3	sign=False	breath=False	saves=	claws=1	life=	round=Some(3)	rejected=0
+n8-3	sign=False	breath=False	saves=	claws=1	life=	round=Some(3)	rejected=0
+h4-3	sign=False	breath=True	saves=Mira: half; Bram: half	claws=0	life=Mira Down	round=Some(3)	rejected=0

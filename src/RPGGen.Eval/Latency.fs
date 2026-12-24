@@ -300,6 +300,7 @@ let run (repoRoot: string) (budgetsPath: string) (runs: string) =
             eprintfn "latency: no run left at parallel 1"
             2
         | _ ->
+            SameEngine.warn SameEngine.runFiles kept
             let pages = kept |> List.collect load
             printfn "%s" (table (kept |> List.map nameOf) (rows (budgets budgetsPath) pages))
             0

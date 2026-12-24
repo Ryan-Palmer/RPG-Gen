@@ -36,7 +36,8 @@ let private wolfFight: Combat =
             Zone = None } ]
       Timers = []
       StartedOnPage = 1
-      Fled = None }
+      Fled = None
+      Edges = None }
 
 let private levelled = Evolve.fold world (Xp.gain (mira' world) 2700 @ Xp.gain (bram' world) 2700)
 
@@ -62,7 +63,7 @@ let tests =
                     Expect.equal (tam'.Class, tam'.Level, tam'.Xp) (Some "fighter", 1, 0) "class and level"
                     Expect.equal tam'.Hp { Current = 11; Max = 11; Temp = 0 } "10 + Con 1"
                     Expect.equal tam'.ArmorClass 16 "chain mail"
-                    Expect.equal tam'.Gold 0 "a kit, never coin"
+                    Expect.equal tam'.Purse 0 "a kit, never coin"
                     Expect.equal tam'.SkillProficiencies.Count 2 "the class's number of skills"
                     Expect.equal (tam'.Attacks, tam'.StatBlock) ([], None) "no stat block left"
                 }
@@ -136,37 +137,37 @@ let tests =
                                     Description = ""
                                     Category = ItemCategory.Gear
                                     SrdKey = None
-                                    ValueCp = None
+                                    Worth = None
                                     Destination = Destination "old-tam"
                                     Quantity = 1 }
-                              PromiseReward(tam, 500, None, "finding the bell") ]
+                              PromiseReward(tam, 5, None, "finding the bell") ]
 
                     let after, _ = joinTam "fighter" promised
                     Expect.equal after.Items[ItemId "ferry-pole"].Holder (HeldBy tam) "his pole"
                     let owed = Expect.wantSome (Promises.opened after |> List.tryHead) "still owed"
 
                     Expect.stringContains
-                        (refusal after (PayPromise(owed.Id, tam, 500, [])))
+                        (refusal after (PayPromise(owed.Id, tam, 5, [])))
                         "to themselves"
                         "he cannot pocket it"
 
-                    let paid, _ = apply after [ PayPromise(owed.Id, CharacterId "mira", 500, []) ]
-                    Expect.equal ((mira' paid).Gold - (mira' after).Gold) 500 "paid as usual"
+                    let paid, _ = apply after [ PayPromise(owed.Id, CharacterId "mira", 5, []) ]
+                    Expect.equal ((mira' paid).Purse - (mira' after).Purse) 5 "paid as usual"
                     Expect.isEmpty (Promises.opened paid) "once"
 
                     // His purse is on show now: he pays out of it, as far as it goes (#324).
                     let left (purse: int) =
-                        let having = after |> change tam (fun who -> { who with Gold = purse })
-                        let paid, _ = apply having [ PayPromise(owed.Id, CharacterId "mira", 500, []) ]
-                        Expect.equal ((mira' paid).Gold - (mira' after).Gold) 500 "the whole debt"
-                        (tamIn paid).Gold
+                        let having = after |> change tam (fun who -> { who with Purse = purse })
+                        let paid, _ = apply having [ PayPromise(owed.Id, CharacterId "mira", 5, []) ]
+                        Expect.equal ((mira' paid).Purse - (mira' after).Purse) 5 "the whole debt"
+                        (tamIn paid).Purse
 
-                    Expect.equal (left 800, left 200) (300, 0) "from his purse"
+                    Expect.equal (left 8, left 2) (3, 0) "from his purse"
 
                     // The same coin written beside it is the payment again, not a second one.
-                    let having = after |> change tam (fun who -> { who with Gold = 2000 })
-                    let pay = PayPromise(owed.Id, CharacterId "mira", 500, [])
-                    let debit, supper = ChangeGold(tam, -500), ChangeGold(tam, -10)
+                    let having = after |> change tam (fun who -> { who with Purse = 20 })
+                    let pay = PayPromise(owed.Id, CharacterId "mira", 5, [])
+                    let debit, supper = ChangeGold(tam, -5), ChangeGold(tam, -1)
 
                     let twice =
                         Decide.applyInOrder
@@ -176,10 +177,10 @@ let tests =
                             [ pay; debit; supper ]
 
                     Expect.equal (twice.Rejected |> List.map _.Op) [ debit ] "taken once"
-                    Expect.equal (tamIn twice.World).Gold 1490 "and he may still buy his supper"
+                    Expect.equal (tamIn twice.World).Purse 14 "and he may still buy his supper"
 
                     Expect.stringContains
-                        (refusal after (PromiseReward(tam, 500, None, "nothing")))
+                        (refusal after (PromiseReward(tam, 5, None, "nothing")))
                         "does not promise itself"
                         "and he promises no more while he is one of them"
                 }
@@ -191,7 +192,7 @@ let tests =
                               Description = ""
                               Category = ItemCategory.Gear
                               SrdKey = None
-                              ValueCp = None
+                              Worth = None
                               Destination = Destination destination
                               Quantity = 1 }
 
@@ -250,7 +251,7 @@ let tests =
                               Description = ""
                               Category = ItemCategory.Gear
                               SrdKey = None
-                              ValueCp = None
+                              Worth = None
                               Destination = Destination destination
                               Quantity = 1 }
 
@@ -306,7 +307,7 @@ let tests =
                               Description = ""
                               Category = ItemCategory.Gear
                               SrdKey = None
-                              ValueCp = None
+                              Worth = None
                               Destination = Destination "old-tam"
                               Quantity = 1 }
 
@@ -326,17 +327,16 @@ let tests =
                     let promise = (Promises.opened joined).Head.Id
                     let paid, _ = apply joined [ PayPromise(promise, mira, 0, [ locket ]) ]
 
-                    let sold, _ =
-                        apply paid [ TransferItem(pack, toMira); ChangeGold(mira, -500); ChangeGold(tam, 500) ]
+                    let sold, _ = apply paid [ TransferItem(pack, toMira); ChangeGold(mira, -5); ChangeGold(tam, 5) ]
 
                     // Bram pays somebody for something else on the page of the loan.
-                    let lent, _ = apply sold [ TransferItem(pole, toMira); ChangeGold(CharacterId "bram", -100) ]
+                    let lent, _ = apply sold [ TransferItem(pole, toMira); ChangeGold(CharacterId "bram", -1) ]
 
                     // So does Mira, and he lends her his net.
                     let netted, _ =
                         apply
                             lent
-                            [ TransferItem(net, toMira); ChangeGold(mira, -100); ChangeGold(CharacterId "bram", 100) ]
+                            [ TransferItem(net, toMira); ChangeGold(mira, -1); ChangeGold(CharacterId "bram", 1) ]
 
                     let left, _ = leaveTam Friendly netted
                     let keeper id = World.keeperOf left left.Items[id]
@@ -345,7 +345,7 @@ let tests =
                     Expect.equal (keeper pipe) (Some mira) "with what was in it"
                     Expect.equal (keeper pole) (Some tam) "the pole he lent"
                     Expect.equal (keeper net) (Some tam) "the net he lent while she paid another"
-                    Expect.equal (mira' left).Gold ((mira' joined).Gold - 600) "she paid once"
+                    Expect.equal (mira' left).Purse ((mira' joined).Purse - 6) "she paid once"
 
                     // The promised thing handed over without its PayPromise is the reward all the same.
                     let handed, _ = apply joined [ TransferItem(locket, toMira) ]

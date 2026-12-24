@@ -22,6 +22,9 @@ type ArcWriter =
         /// The beat keys and the sites (cast names) the routes may use.
         Routes: string list -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.Routes, string>>
         Revise: Schema.ReviseIds -> string -> CancellationToken -> Task<Result<ArcDraft.Revision, string>>
+        /// An act's events in the night (#338): what each may wait for and who may come, in words.
+        Nights:
+            string list -> string list -> string -> CancellationToken -> Task<Result<Night.NightDraft.Nights, string>>
         /// Jobs for the hub the party is in, held by one of these ids. None: no place is asked whether it is a hub, and
         /// no job is written (#272: play has none until slice 4, when this is no longer an option).
         Hooks: (string list -> string -> CancellationToken -> Task<Result<SideDraft.Hooks, string>>) option
@@ -64,6 +67,9 @@ let writer (engine: Engine) : ArcWriter =
       Routes =
         fun beats sites prompt ct -> run<ArcDraft.Routes> engine "routes" (Schema.arcRoutes beats sites) prompt ct
       Revise = fun ids prompt ct -> run<ArcDraft.Revision> engine "revise" (Schema.arcRevision ids) prompt ct
+      Nights =
+        fun afters people prompt ct ->
+            run<Night.NightDraft.Nights> engine "nights" (Schema.nights afters people) prompt ct
       Hooks = None
       Odds =
         fun agent rule question ct ->
@@ -418,46 +424,6 @@ let holding (picks: Sequel.Picks) (sequel: Sequel.Sequel) (calls: ArcWriter) : A
         Spine = fun prompt ct -> calls.Spine prompt ct |> held (Sequel.heldSpine picks sequel)
         Detail = fun nodes prompt ct -> calls.Detail nodes prompt ct |> held (Sequel.heldDetail picks sequel) }
 
-/// The op that makes a cast entry (#238). The arc writer wrote its role in secret, so the role stays on the DM's side:
-/// in the cast entry and a person's Concept, which only the DM's prompts read. What the players see, its description
-/// and its look, is built from what is safe to show: its name, and for a person a plain look (PlayersView.publicLook),
-/// until the plot step writes its look (#243, LookStep). A creature's look is its name and is not asked for (#258): the
-/// writer, never told the role, gave a fog and a haunted armour the looks of party members.
-let private creation (entry: CastEntry) : Op =
-    let character look =
-        CreateCharacter
-            { Name = entry.Name
-              Pronouns = entry.Pronouns
-              Concept = entry.Role
-              Visual = look
-              Description = look
-              StatBlock = None
-              Attitude = Indifferent
-              Place = Place "here"
-              Carrying = [] }
-
-    match entry.Kind with
-    | CastPerson -> character PlayersView.publicLook
-    | CastCreature -> character entry.Name
-    | CastPlace ->
-        CreateLocation
-            { Name = entry.Name
-              Description = entry.Name
-              Visual = entry.Name
-              ConnectTo = Some(Place "here")
-              WayThere = $"the way to {entry.Name}"
-              WayBack = "the way back"
-              PartyEntersNow = false }
-    | CastThing ->
-        CreateItem
-            { Name = entry.Name
-              Description = entry.Name
-              Category = ItemCategory.Gear
-              SrdKey = None
-              ValueCp = None
-              Destination = Destination "here"
-              Quantity = 1 }
-
 /// The people of the arc's opening who are in the world already but somewhere else (a sequel's, #223), brought to where
 /// the story starts, and no longer hidden.
 let private openingArrivals (world: World) (arc: Arc) : Event list =
@@ -483,24 +449,16 @@ let openingPeople (world: World) : Event list =
     match world.Arc with
     | None -> []
     | Some arc ->
-        let ops =
+        let entries =
             arc.Opening.Present
             |> List.choose (fun key -> StoryArc.tryCast key arc)
             |> List.filter (fun entry -> entry.Bound.IsNone && StoryArc.canAct entry.Kind)
-            |> List.map creation
 
-        if ops.IsEmpty then
+        if entries.IsEmpty then
             openingArrivals world arc
         else
-            let context: Decide.Context =
-                { Rng = Rng.seeded 11UL
-                  AttackedThisPage = Set.empty
-                  Denials = None
-                  MayStopFighting = Set.empty
-                  RoundPage = false
-                  Budget = Decide.Budget.Unchecked }
-
-            let after, events, _ = Decide.applyOps context world ops
+            let events = CastMade.made 11UL world entries
+            let after = Evolve.fold world events
             events @ StoryArc.bind after 0 events @ openingArrivals world arc
 
 /// The aim's unsited route entries made or picked now (Ryan, 17 Dec: "Site clues at once"), with their binds: an
@@ -517,22 +475,7 @@ let siteRoutes (world: World) (page: int) : Event list =
         entries
         |> List.filter (fun entry -> not (picked |> List.exists (fun (held, _) -> held.Key = entry.Key)))
 
-    let ops = made |> List.map creation
-
-    let created =
-        if ops.IsEmpty then
-            []
-        else
-            let context: Decide.Context =
-                { Rng = Rng.seeded (uint64 (13 + page))
-                  AttackedThisPage = Set.empty
-                  Denials = None
-                  MayStopFighting = Set.empty
-                  RoundPage = false
-                  Budget = Decide.Budget.Unchecked }
-
-            let _, events, _ = Decide.applyOps context world ops
-            events
+    let created = CastMade.made (uint64 (13 + page)) world made
 
     let pickedBinds =
         picked
@@ -586,7 +529,7 @@ let taking (ask: string -> string -> (string list -> string) -> Task<bool>) (sho
         return agreed |> Option.map (SideQuests.take world page) |> Option.defaultValue []
     }
 
-let private turnPage (page: Page) = page.Number > 0 && page.Round.IsNone
+let private turnPage (pages: Page list) = (List.last pages).Number > 0 && not (Aftermath.outsidePlot pages)
 
 /// The arc's events after the last of `pages`, before the notebook moves (§7, steps 1 to 3): the arc drafted if
 /// there is none yet (after a turn page), cast bound, places judged, the beat question, the act's end, the book closed,
@@ -598,9 +541,10 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
         | Some last ->
             let world = Evolve.ofPages pages
             let shown = Evolve.ofPages (List.truncate (pages.Length - 1) pages)
+            let turnPage = turnPage pages
 
             let! drafted, draftProblems =
-                if world.Arc.IsNone && turnPage last then
+                if world.Arc.IsNone && turnPage then
                     task {
                         let! result = draft calls.Writer world pages world.PartyLocation last.Number ct
 
@@ -643,7 +587,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
 
             let! reached =
                 match shown.Arc, StoryArc.nextTurn shown with
-                | Some arc, Some beat when turnPage last ->
+                | Some arc, Some beat when turnPage ->
                     task {
                         let! happened =
                             calls.Ask
@@ -661,7 +605,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
 
             let world = Evolve.fold world reached
 
-            let closed = if turnPage last && StoryArc.closing shown then [ BookClosed last.Number ] else []
+            let closed = if turnPage && StoryArc.closing shown then [ BookClosed last.Number ] else []
 
             let world = Evolve.fold world closed
             let lost = StoryArc.lost world |> List.map (fun beat -> BeatGone(beat.Key, last.Number))
@@ -684,7 +628,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             let world = Evolve.fold world detailed
             let settled = SideQuests.after world last.Number
             let world = Evolve.fold world settled
-            let! taken = if turnPage last then taking calls.Ask shown world last else Task.FromResult []
+            let! taken = if turnPage then taking calls.Ask shown world last else Task.FromResult []
             let world = Evolve.fold world taken
 
             let! seeded, seedProblems =
@@ -701,7 +645,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             let events = drafted @ bound @ judged @ reached @ closed @ lost @ detailed @ settled @ taken @ seeded
 
             let served =
-                if turnPage last && not world.Sides.IsEmpty then
+                if turnPage && not world.Sides.IsEmpty then
                     let known =
                         List.truncate (pages.Length - 1) pages
                         @ [ { last with
@@ -735,15 +679,16 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
         let last = { last with Plotted = Some notebook }
         let pages = List.rev (last :: earlier)
         let world = Evolve.ofPages pages
+        let turnPage = turnPage pages
 
-        if world.Arc.IsNone || not (turnPage last || last.Number = 0) then
+        if world.Arc.IsNone || not (turnPage || last.Number = 0) then
             [], notebook
         else
             let drift = StoryArc.drift pages
             // The push, outside safe places only (§7, Ryan 17 Dec), and never while `waits`. At least, not
             // exactly: a side quest can take the page that made the count. A beat is pushed once (`pushedHome`).
             let outside = not (StoryArc.waits world)
-            let home = turnPage last && outside && drift >= 2 * StoryArc.driftAfter
+            let home = turnPage && outside && drift >= 2 * StoryArc.driftAfter
 
             let opened =
                 StoryArc.toOpen world home

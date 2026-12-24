@@ -91,7 +91,7 @@ let genOp (current: World) : Gen<Op> =
                         Description = ""
                         Category = ItemCategory.Gear
                         SrdKey = None
-                        ValueCp = None
+                        Worth = None
                         Destination = destination
                         Quantity = 1 })
               anyName
@@ -281,6 +281,7 @@ let tests =
                         Arced = None
                         Interpreted = None
                         Cast = None
+                        Setting = None
                         FirstOps = None
                         FirstRejected = None
                         Events = setupEvents @ [ ArcDrafted world.Arc.Value ]

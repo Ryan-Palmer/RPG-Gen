@@ -44,6 +44,8 @@ type Denials =
         /// The ops the rules are judging together (`Decide.applyOps` sets them): a purchase or a completed quest is
         /// read from them.
         Ops: Op list
+        /// The player's words for the page (#411): whether they ask for more than one of a thing (`FoundTwice`).
+        Said: string
         /// The answer of the person the party asked for something on this page (#263, `Asked`), if one was clear.
         Answer: Asked.Answer option
         /// Whose gift or promise the player's own words told, by the reader (#261, `Asked.tells`): it is not theirs until
@@ -65,6 +67,20 @@ let partyWinners (world: World) (rolls: RollResult list) =
 
 /// Some party member's roll on the page succeeded.
 let partyWon (world: World) (rolls: RollResult list) = not (partyWinners world rolls).IsEmpty
+
+/// `actor`, one of the party, rolled a look among `rolls` and failed it.
+let failedLook (party: CharacterId list) (actor: CharacterId) (rolls: RollResult list) =
+    List.contains actor party
+    && rolls
+       |> List.exists (function
+           | Checked(who, (SkillCheck Perception | SkillCheck Investigation), _, _, false) -> who = actor
+           | _ -> false)
+
+/// A party member's look failed on the page and the party won nothing (#382): the clues on offer are left out of the
+/// Resolver's request, so none was given, and the plot step does not ask whether one was. They stay on offer.
+let foundNothing (before: World) (rolls: RollResult list) =
+    not (partyWon before rolls)
+    && before.Party |> List.exists (fun actor -> failedLook before.Party actor rolls)
 
 /// A check that would take from somebody or change their mind. Reading them (Insight, Perception) is not one: failing it
 /// closes no hand.
@@ -170,6 +186,7 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Known = before.Items.Keys |> Set.ofSeq
       Open = before.Quests |> Map.filter (fun _ quest -> quest.Status = Active) |> Map.keys |> Set.ofSeq
       Ops = []
+      Said = ""
       Answer = None
       Told = None
       Outside = None }
@@ -230,8 +247,22 @@ let private party (world: World) id = world.Party |> List.contains id
 let private buys (denials: Denials) (who: CharacterId) =
     denials.Ops
     |> List.exists (function
-        | ChangeGold(payer, cp) -> payer = who && cp < 0
+        | ChangeGold(payer, gold) -> payer = who && gold < 0
         | _ -> false)
+
+/// What the members gain on the page is the very sum the others pay, `who`'s own payments aside (Mira gives Bram 5 gold,
+/// #465), but for what goes to anybody else.
+let private shared (denials: Denials) (world: World) (who: CharacterId) =
+    let gains, paid =
+        ((0L, 0L), denials.Ops)
+        ||> List.fold (fun (gains, paid) op ->
+            match op with
+            | ChangeGold(taker, gold) when gold > 0 && party world taker -> gains + int64 gold, paid
+            | ChangeGold(_, gold) when gold > 0 -> gains, paid - int64 gold
+            | ChangeGold(payer, gold) when party world payer && payer <> who -> gains, paid - int64 gold
+            | _ -> gains, paid)
+
+    gains = paid
 
 /// The page completes an open quest: its reward may be paid.
 let private completesQuest (denials: Denials) =
@@ -325,13 +356,18 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
         else
             None
     // A promise from someone the player's words acted for (#245): "Marta promises me 500 gp" makes none, unless it is
-    // the one they agreed to (#263).
-    | PromiseReward(who, _, _, _) when denials.Puppeted.Contains who && not (Asked.grants denials.Answer op) ->
+    // the one they agreed to (#263), or the page completes a quest: then it is the reward, as coin is (#350).
+    | PromiseReward(who, _, _, _) when
+        denials.Puppeted.Contains who
+        && not (Asked.grants denials.Answer op)
+        && not (completesQuest denials)
+        ->
         Some $"{noAct denials world [ who ]}: no promise is made; leave the PromiseReward out"
     // A promise's payment (#251) is not judged here (#270): the promise is open in Core, whoever's act was refused and
     // whoever the words acted for.
-    // Coin for a member whose own claim was refused, or paid by a non-player the player tried to act for.
-    | ChangeGold(who, cp) when cp > 0 ->
+    // Coin for a member whose own claim was refused, or paid by a non-player the player tried to act for; not what
+    // another member gives them.
+    | ChangeGold(who, gold) when gold > 0 && not (shared denials world who) ->
         unearnedCoin denials world who
         |> Option.map (fun why -> $"{why}: no coin is gained; leave the ChangeGold out")
     | _ -> None

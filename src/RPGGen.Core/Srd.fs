@@ -406,208 +406,16 @@ let healDice =
 /// least a Potion of Healing gives.
 let careDice = Dice.d 1 4
 
-// ---------- prices (#133) ----------
-
-/// SRD 5.2.1 prices in copper (1 SP = 10 CP, 1 GP = 100 CP), by lower-case name: the Weapons, Armor, Adventuring
-/// Gear and Food, Drink, and Lodging tables (pages 91, 92, 95, 101). Names with a comma in the SRD are written in
-/// plain order ("Lantern, Hooded" is "hooded lantern"). Left out: "Varies" entries (ammunition, foci), packs, spell
-/// scrolls, lodging and meals.
-let prices: (string * int) list =
-    let gp count = count * 100
-    let sp count = count * 10
-
-    [ // Weapons (p. 91)
-      "club", sp 1
-      "dagger", gp 2
-      "greatclub", sp 2
-      "handaxe", gp 5
-      "javelin", sp 5
-      "light hammer", gp 2
-      "mace", gp 5
-      "quarterstaff", sp 2
-      "sickle", gp 1
-      "spear", gp 1
-      "dart", 5
-      "light crossbow", gp 25
-      "shortbow", gp 25
-      "sling", sp 1
-      "battleaxe", gp 10
-      "flail", gp 10
-      "glaive", gp 20
-      "greataxe", gp 30
-      "greatsword", gp 50
-      "halberd", gp 20
-      "lance", gp 10
-      "longsword", gp 15
-      "maul", gp 10
-      "morningstar", gp 15
-      "pike", gp 5
-      "rapier", gp 25
-      "scimitar", gp 25
-      "shortsword", gp 10
-      "trident", gp 5
-      "warhammer", gp 15
-      "war pick", gp 5
-      "whip", gp 2
-      "blowgun", gp 10
-      "hand crossbow", gp 75
-      "heavy crossbow", gp 50
-      "longbow", gp 50
-      "musket", gp 500
-      "pistol", gp 250
-      // Armor (p. 92)
-      "padded armor", gp 5
-      "leather armor", gp 10
-      "studded leather armor", gp 45
-      "hide armor", gp 10
-      "chain shirt", gp 50
-      "scale mail", gp 50
-      "breastplate", gp 400
-      "half plate armor", gp 750
-      "ring mail", gp 30
-      "chain mail", gp 75
-      "splint armor", gp 200
-      "plate armor", gp 1500
-      "shield", gp 10
-      // Adventuring Gear (p. 95)
-      "acid", gp 25
-      "alchemist's fire", gp 50
-      "antitoxin", gp 50
-      "backpack", gp 2
-      "ball bearings", gp 1
-      "barrel", gp 2
-      "basket", sp 4
-      "bedroll", gp 1
-      "bell", gp 1
-      "blanket", sp 5
-      "block and tackle", gp 1
-      "book", gp 25
-      "glass bottle", gp 2
-      "bucket", 5
-      "caltrops", gp 1
-      "candle", 1
-      "crossbow bolt case", gp 1
-      "map case", gp 1
-      "scroll case", gp 1
-      "chain", gp 5
-      "chest", gp 5
-      "climber's kit", gp 25
-      "fine clothes", gp 15
-      "traveler's clothes", gp 2
-      "component pouch", gp 25
-      "costume", gp 5
-      "crowbar", gp 2
-      "flask", 2
-      "grappling hook", gp 2
-      "healer's kit", gp 5
-      "holy water", gp 25
-      "hunting trap", gp 5
-      "ink", gp 10
-      "ink pen", 2
-      "jug", 2
-      "ladder", sp 1
-      "lamp", sp 5
-      "bullseye lantern", gp 10
-      "hooded lantern", gp 5
-      "lock", gp 10
-      "magnifying glass", gp 100
-      "manacles", gp 2
-      "map", gp 1
-      "mirror", gp 5
-      "net", gp 1
-      "oil", sp 1
-      "paper", sp 2
-      "parchment", sp 1
-      "perfume", gp 5
-      "basic poison", gp 100
-      "pole", 5
-      "iron pot", gp 2
-      "potion of healing", gp 50
-      "pouch", sp 5
-      "quiver", gp 1
-      "portable ram", gp 4
-      "rations", sp 5
-      "robe", gp 1
-      "rope", gp 1
-      "sack", 1
-      "shovel", gp 2
-      "signal whistle", 5
-      "iron spikes", gp 1
-      "spyglass", gp 1000
-      "string", sp 1
-      "tent", gp 2
-      "tinderbox", sp 5
-      "torch", 1
-      "vial", gp 1
-      "waterskin", sp 2
-      // Food, Drink, and Lodging (p. 101)
-      "ale", 4
-      "bread", 2
-      "cheese", sp 1
-      "wine", sp 2 ]
-
-let private priceTable = Map.ofList prices
-
-/// Gear the SRD prices by the bundle, with the pieces in one (#168): "Spikes, Iron (1 GP) ... come in bundles of ten".
-/// Ball Bearings and Caltrops are priced by the pouch or bag, with no count, so a quantity of them counts bags.
-let private bundleTable = Map.ofList [ "iron spikes", 10 ]
-
-/// A table's entry for a thing by its name: exact, without a leading article or count, without a bundle word
-/// ("Bundle of Torches", "Torch Bundle", "a pack of candles": #186; the Resolver writes the count as the quantity),
-/// or singular.
-let private lookup (table: Map<string, 'entry>) (name: string) =
-    let replace (pattern: string) (text: string) = System.Text.RegularExpressions.Regex.Replace(text, pattern, "")
-
-    let whole = name.Trim().ToLowerInvariant().Replace('’', '\'') |> replace @"^(?:a|an|the|some|\d+)\s+"
-
-    // The whole name first, so a name that holds a bundle word itself still matches.
-    let bare =
-        whole |> replace @"^(?:bundle|pack|bunch|set)\s+of\s+" |> replace @"\s+(?:bundle|pack|bunch|set)$"
-
-    let forms (plain: string) =
-        [ plain
-          if plain.EndsWith "es" then
-              plain[.. plain.Length - 3]
-          if plain.EndsWith "s" then
-              plain[.. plain.Length - 2]
-          if plain.StartsWith "loaf of " then
-              plain.Substring 8
-          if plain.StartsWith "mug of " then
-              plain.Substring 7
-          if plain.StartsWith "bottle of " then
-              plain.Substring 10 ]
-
-    let singulars = forms whole @ forms bare
-
-    singulars |> List.tryPick table.TryFind
-
-/// The SRD price of one of a thing (or one bundle of it, `bundleOf`), in copper, by its name: exact, without a leading
-/// article or count, or singular ("torches", "flasks of oil" is not matched: only whole names). None for anything the
-/// tables do not list.
-let priceOf (name: string) = lookup priceTable name
-
-/// The SRD price of a weapon or armour by its key ("chain-mail"): its name's price.
-let priceOfKey (key: string) =
-    match tryWeapon key, tryArmor key with
-    | Some weapon, _ -> priceOf weapon.Name
-    | None, Some armour -> priceOf armour.Name
-    | None, None -> priceOf (key.Replace('-', ' '))
-
-/// How many pieces the SRD price buys, by name or key (#168): 10 for Iron Spikes, else 1.
-let bundleOf (name: string) = lookup bundleTable (name.Replace('-', ' ')) |> Option.defaultValue 1
-
-/// The SRD price of `quantity` pieces of a thing whose one-bundle price is `each`: whole bundles, rounded up (#168).
-let lotPrice (bundle: int) (quantity: int) (each: int) = each * ((max 1 quantity + bundle - 1) / bundle)
-
-// ---------- prices in whole gold (#329, docs/design/gold-only.md section 5) ----------
+// ---------- prices (#133, #329: docs/design/gold-only.md section 5) ----------
 
 /// What a thing costs: `Gold` buys a lot of so many pieces. Nothing costs less than 1 gold.
 type Price = { Gold: int; Lot: int }
 
-/// The prices in gold, by lower-case name. What the SRD prices at 1 GP or more keeps its price; the rest costs 1 gold,
-/// alone or for a lot. Agreed with the trade screen (#328). They take the place of the copper `prices`, `bundleOf` and
-/// `lotPrice` above when the amounts in play become gold.
-let goldPrices: (string * Price) list =
+/// The prices by lower-case name: the Weapons, Armor, Adventuring Gear and Food, Drink, and Lodging tables (SRD 5.2.1
+/// pages 91, 92, 95, 101), and what the starting kits hold. Names with a comma in the SRD are written in plain order
+/// ("Lantern, Hooded" is "hooded lantern"). Left out: other "Varies" entries, spell scrolls, lodging and meals. What the SRD
+/// prices at 1 GP or more keeps its price; the rest costs 1 gold, alone or for a lot, agreed with the trade screen (#328).
+let prices: (string * Price) list =
     let each gold = { Gold = gold; Lot = 1 }
     let lot pieces = { Gold = 1; Lot = pieces }
 
@@ -761,10 +569,36 @@ let goldPrices: (string * Price) list =
       "spellbook", each 25
       "book of occult lore", each 25 ]
 
-let private goldTable = Map.ofList goldPrices
+let private priceTable = Map.ofList prices
 
-/// A thing's price by its name, read as `priceOf` reads it. None for anything the table does not list.
-let listed (name: string) = lookup goldTable name
+/// A thing's price by its name: exact, without a leading article or count, without a bundle word ("Bundle of Torches",
+/// "Torch Bundle", "a pack of candles": #186; the Resolver writes the count as the quantity), or singular ("torches"; not
+/// "flasks of oil", only whole names). None for anything the table does not list.
+let listed (name: string) =
+    let replace (pattern: string) (text: string) = System.Text.RegularExpressions.Regex.Replace(text, pattern, "")
+
+    let whole = name.Trim().ToLowerInvariant().Replace('’', '\'') |> replace @"^(?:a|an|the|some|\d+)\s+"
+
+    // The whole name first, so a name that holds a bundle word itself still matches.
+    let bare =
+        whole |> replace @"^(?:bundle|pack|bunch|set)\s+of\s+" |> replace @"\s+(?:bundle|pack|bunch|set)$"
+
+    let forms (plain: string) =
+        [ plain
+          if plain.EndsWith "es" then
+              plain[.. plain.Length - 3]
+          if plain.EndsWith "s" then
+              plain[.. plain.Length - 2]
+          if plain.StartsWith "loaf of " then
+              plain.Substring 8
+          if plain.StartsWith "mug of " then
+              plain.Substring 7
+          if plain.StartsWith "bottle of " then
+              plain.Substring 10 ]
+
+    let singulars = forms whole @ forms bare
+
+    singulars |> List.tryPick priceTable.TryFind
 
 /// The price of a weapon or armour by its key ("chain-mail"): its name's price.
 let listedKey (key: string) =
@@ -845,6 +679,16 @@ type Trait =
     | Resists of DamageType
     | Immune of DamageType
 
+/// A breath a creature takes in place of its attacks (#407, docs/design/dragon-breath.md): a saving throw for everyone it
+/// catches, half the damage on a success. Once used it comes back on a d6 of `RechargesOn` or more.
+type Breath =
+    { Name: string
+      Save: Ability
+      Dc: int
+      Damage: Dice
+      DamageType: DamageType
+      RechargesOn: int }
+
 type StatBlock =
     {
         Key: string
@@ -859,6 +703,7 @@ type StatBlock =
         Gear: string list // SRD weapon/armour keys
         Multiattack: Multiattack option // None: one attack per turn
         Traits: Trait list
+        Breath: Breath option
         /// Its Languages line gives it one to speak.
         Talks: bool
         Xp: int
@@ -897,6 +742,7 @@ let private statBlock
       Gear = gear
       Multiattack = None
       Traits = []
+      Breath = None
       Talks = true
       Xp = xp
       Temperament = temperament }
@@ -913,6 +759,8 @@ let private withMultiattack multiattack (block: StatBlock) =
         Multiattack = Some multiattack }
 
 let private withTraits traits (block: StatBlock) = { block with Traits = traits }
+
+let private withBreath breath (block: StatBlock) = { block with Breath = Some breath }
 
 let private silent (block: StatBlock) = { block with Talks = false }
 
@@ -931,8 +779,8 @@ let offeredBlocks: StatBlock list =
           []
           []
           []
-          [ attack "Club" 2 (Dice.d 1 4) Bludgeoning false ]
-          [ "club" ]
+          [ attack "Bare Hands" 2 (Dice.d 1 4) Bludgeoning false ] // or their own thing's name (`Arms`)
+          []
           10
           Cowardly
       statBlock
@@ -1809,7 +1657,14 @@ let private waitingBlocks: StatBlock list =
           2300
           Cruel
       |> withMultiattack (AnyOf(3, [ "Rend" ]))
-      |> withTraits [ AddsDamage("Rend", Dice.d 1 4, Cold); Immune Cold ] ]
+      |> withTraits [ AddsDamage("Rend", Dice.d 1 4, Cold); Immune Cold ]
+      |> withBreath
+          { Name = "Cold Breath"
+            Save = Constitution
+            Dc = 15
+            Damage = Dice.d 9 8
+            DamageType = Cold
+            RechargesOn = 5 } ]
 
 /// Every stat block: those the storyteller may name, then those that wait.
 let statBlocks: StatBlock list = offeredBlocks @ waitingBlocks
@@ -1863,6 +1718,17 @@ let addedDamage (line: string) (key: string option) =
     |> List.choose (function
         | AddsDamage(name, dice, damageType) when name = line -> Some(dice, damageType)
         | _ -> None)
+
+/// The breath of a creature with this stat block (#407).
+let breathOf (key: string option) = key |> Option.bind tryStatBlock |> Option.bind _.Breath
+
+/// The pool that holds a used breath (0 of 1). A creature with none stored has not used it yet.
+[<Literal>]
+let BreathPool = "breath"
+
+/// The pool that holds the sign of a coming breath (#443): 1 while the last round page has told that the creature draws it in.
+[<Literal>]
+let BreathSign = "breath drawn"
 
 /// Whether a creature with this stat block can speak: someone with none, or with a key no block has, can.
 let talks (key: string option) = key |> Option.bind tryStatBlock |> Option.forall _.Talks

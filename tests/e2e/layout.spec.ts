@@ -1,13 +1,9 @@
 // Where things sit on the desk (#342), against the fake engine: faults found by walking the page as a new player.
 import { expect, test } from "@playwright/test";
 import type { Page as BrowserPage } from "@playwright/test";
+import { newStory, open, still, write } from "./helpers.js";
 
 const phone = { width: 390, height: 844 };
-
-async function open(page: BrowserPage, address = "/#/silver-compass") {
-  await page.goto(address);
-  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
-}
 
 const box = async (page: BrowserPage, part: string) => (await page.locator(part).boundingBox())!;
 
@@ -37,8 +33,7 @@ test("on a phone the recap is above the book and the DM's answer below it, each 
   const recap = await inside("#previously", ".previously-close");
   expect(recap.y + recap.height).toBeLessThan((await box(page, "#book")).y);
 
-  await page.locator("#input").fill("/ask Is Old Tam lying?");
-  await page.locator("#input").press("Enter");
+  await write(page, "/ask Is Old Tam lying?");
   const answer = await inside("#table-talk", ".table-talk-close");
   const book = await box(page, "#book");
   expect(answer.y).toBeGreaterThan(book.y + book.height - 1);
@@ -79,7 +74,7 @@ test("the book keeps its size as the quill's buttons come and go, and on a phone
   const latest = await box(page, "#spread");
   await page.goto("/#/silver-compass/3");
   await expect(page.locator("#latest")).toBeVisible();
-  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await still(page);
   expect((await box(page, "#spread")).height).toBeCloseTo(latest.height, 0);
 
   await page.setViewportSize(phone);
@@ -103,12 +98,10 @@ test("a volume's cover sits squarely beside its spine", async ({ page }) => {
 });
 
 test("on a phone a new page is read from its top, not from the quill", async ({ page, request }) => {
-  const begun = await request.post("/api/stories", { data: { Tale: "canned" } });
-  await begun.body(); // the opening's events, streamed to the end
+  const id = await newStory(request);
   await page.setViewportSize(phone);
-  await open(page, `/#/${begun.headers()["x-story-id"]}`);
-  await page.locator("#input").fill("We walk along the shore");
-  await page.locator("#input").press("Enter");
+  await open(page, `/#/${id}`);
+  await write(page, "We walk along the shore");
   // The page's own words are in view as it is written, and still once it is done.
   await expect(page.locator(".live .stage")).toHaveText("The scribe reads your words");
   await expect(page.locator(".live .action")).toBeInViewport();
@@ -156,14 +149,12 @@ test("a long title leaves the masthead's buttons on one line", async ({ page }) 
 });
 
 test("the words of a page left while it was written are back in the quill after a reload", async ({ page, request }) => {
-  const begun = await request.post("/api/stories", { data: { Tale: "canned" } });
-  await begun.body();
-  await open(page, `/#/${begun.headers()["x-story-id"]}`);
-  await page.locator("#input").fill("We walk along the shore");
-  await page.locator("#input").press("Enter");
+  const id = await newStory(request);
+  await open(page, `/#/${id}`);
+  await write(page, "We walk along the shore");
   await expect(page.locator(".live .stage")).toBeVisible();
   await page.reload();
-  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await still(page);
   await expect(page.locator("#input")).toHaveValue("We walk along the shore");
   await expect(page.locator("#status")).toContainText("Your words are kept");
   // Sent again, they make the page, and are not given back a second time.
@@ -171,7 +162,7 @@ test("the words of a page left while it was written are back in the quill after 
   await expect(page.locator("#right-page .live")).toHaveCount(0);
   await expect(page.locator("#book")).toHaveAttribute("data-page", "1");
   await page.reload();
-  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await still(page);
   await expect(page.locator("#input")).toHaveValue("");
 });
 
@@ -179,8 +170,7 @@ test("with the server gone the reader is told so in plain words, and is back on 
   await open(page);
   const last = (await page.locator("#book").getAttribute("data-page"))!;
   await page.route("**/api/**", (route) => route.abort());
-  await page.locator("#input").fill("We walk along the shore");
-  await page.locator("#input").press("Enter");
+  await write(page, "We walk along the shore");
   await expect(page.locator(".stage.error")).toContainText("server is not answering");
   await expect(page.locator("#right-page .live")).toHaveCount(0);
   await expect(page.locator("#book")).toHaveAttribute("data-page", last);
@@ -190,7 +180,7 @@ test("with the server gone the reader is told so in plain words, and is back on 
   await page.locator("#input").fill("");
   await page.unroute("**/api/**");
   await page.reload();
-  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await still(page);
   await expect(page.locator("#input")).toHaveValue("");
 });
 
