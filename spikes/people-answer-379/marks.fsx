@@ -28,6 +28,8 @@ type Sheet =
         Changes: string list
         Page: string
         Quotes: string list
+        /// The only names a reader may give, beside "narrator".
+        Names: string list
     }
 
 type Key =
@@ -105,7 +107,11 @@ let sheetsOf answers arm run =
                     Dice = page.Rolls |> List.map Json.serialize
                     Changes = page.Requested |> List.map Json.serialize
                     Page = page.Narration
-                    Quotes = quotesOf page.Narration },
+                    Quotes = quotesOf page.Narration
+                    Names =
+                      (before.Party |> List.map (fun id -> before.Characters[id].Name))
+                      @ (Speakers.people (List.truncate (index + 1) pages) |> List.map _.Name)
+                      |> List.distinct },
                   { Id = ""
                     Arm = arm
                     Source = $"{scenario} seed {seed} p{page.Number}"
@@ -152,7 +158,12 @@ let joined out reader =
     [ for sheet, key in
           List.zip (read<Sheet>(Path.Combine(out, "sheet.jsonl"))) (read<Key>(Path.Combine(out, "key.jsonl"))) do
           match answers.TryFind sheet.Id with
-          | Some answer when answer.Speakers.Length = sheet.Quotes.Length -> sheet, key, answer
+          | Some answer when answer.Speakers.Length = sheet.Quotes.Length ->
+              for name in answer.Speakers do
+                  if not (List.exists (same name) ("narrator" :: sheet.Names)) then
+                      failwith $"{reader} {sheet.Id}: {name} is not a name on the sheet"
+
+              sheet, key, answer
           | Some answer ->
               failwith $"{reader} {sheet.Id}: {answer.Speakers.Length} speakers for {sheet.Quotes.Length} quotes"
           | None -> failwith $"{reader}: no answer for {sheet.Id}" ]
