@@ -15,6 +15,18 @@ the text says or takes for granted the actor has with them: a thing in their han
 theirs. One entry for each object, the name of the object alone. Copy the player's words even if nobody carries such a
 thing. Leave out an object that they only look for, look at, ask for or find. Write no entries when there is no such object."""
 
+/// The player's words and who acts, by name alone. Never the acts' intents: the Interpreter puts the gear right in them
+/// ("draws her blade" becomes "draws her warhammer"), and a copier shown them copies that, so the claim is lost.
+let claimUser (world: World) (input: string) (acts: PlannedAction list) =
+    let actors =
+        acts
+        |> List.map _.Actor
+        |> List.distinct
+        |> List.map (fun actor -> $"- {Id.character actor} ({Slice.name world actor})")
+        |> String.concat "\n"
+
+    $"THE PLAYER WRITES:\n{input}\nACTORS:\n{actors}"
+
 let claimRule =
     "You help run a D&D storybook game. The player writes what the heroes do. You say whether the player's line gives a hero a thing that the hero does not have. A thing is theirs when their list has it, under any name, or when the story so far shows them get it or carry it."
 

@@ -162,6 +162,17 @@ let notes =
               Expect.isFalse (note.Contains "Old Tam") "he left on this page"
           }
 
+          test "the claim copier never sees the act's intent, which has the gear put right" {
+              let acts =
+                  [ act bramId "Bram draws his longsword" (NoRoll "ordinary")
+                    act bramId "Bram waits" (NoRoll "ordinary") ]
+
+              Expect.equal
+                  (OutcomePrompts.claimUser world "Bram draws his dagger and waits." acts)
+                  "THE PLAYER WRITES:\nBram draws his dagger and waits.\nACTORS:\n- bram (Bram)"
+                  "the words, and who acts, once"
+          }
+
           test "a false claim on an act that is played" {
               let note =
                   noteOf

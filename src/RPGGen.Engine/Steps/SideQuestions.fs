@@ -403,7 +403,7 @@ let falseClaims
                     engine.ClaimCopier
                     "ClaimedThings"
                     (Schema.forType<ClaimedThings> ids)
-                    (Prompts.objectsUser world input acts)
+                    (OutcomePrompts.claimUser world input acts)
                     ct
 
             let doubtful =

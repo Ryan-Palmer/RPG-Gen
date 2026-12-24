@@ -46,7 +46,7 @@ if fsi.CommandLineArgs[1] = "copy" then
             let acts = turn.Page.Actions |> List.filter (fun action -> List.contains action.Actor turn.Before.Party)
             let ids = Schema.Ids.ofSeen (PlayersView.seen turn.Earlier "" turn.Before)
             let copied, _ =
-                (Shared.tryJson<Shared.ClaimedThings> engine.ClaimCopier "ClaimedThings" (Schema.forType<Shared.ClaimedThings> ids) (Prompts.objectsUser turn.Before turn.Page.Input acts) CancellationToken.None).Result
+                (Shared.tryJson<Shared.ClaimedThings> engine.ClaimCopier "ClaimedThings" (Schema.forType<Shared.ClaimedThings> ids) (OutcomePrompts.claimUser turn.Before turn.Page.Input acts) CancellationToken.None).Result
             let shown =
                 match copied with
                 | Ok reply -> reply.Things |> List.map (fun claim -> $"{Id.character claim.Actor}: {claim.Words}") |> String.concat "; "
