@@ -141,3 +141,33 @@ a local may name an ordinary inn is a ticket of its own.
 hero), written by an agent that has read no prompt, code or design. Played once, `--seeds 1`, head and new side by side: 100 pages an arm. The marks of
 section 4 stand, by the same two-reader method. Mark 2, 5 of 27, is the same share of 40: at most 7. The counts of marks 4 and 6 stay as they are,
 though there are 10 more pages. Builds: new 4eff0669, head 0bfe50ce (v2, merged into new). Mark 9 was asked of the first run's quotes; this change does not touch what it reads.
+
+## 7. The second blind run (24 Dec): mark 4 fails
+
+New `20261224-112603-379-blind2-new` (4eff0669), head `20261224-113250-379-blind2-head` (0bfe50ce), 100 pages an arm, no page failed. Two fresh Opus
+readers, C and D; neither missed a plant. Where they differ, both counts are given: a mark holds only when it holds for both.
+
+| # | Mark | New | Head | Limit | |
+|---|---|---|---|---|---|
+| 1 | Answers in their own words | 60 of 60 | 8 of 60 | 85% | pass |
+| 2 | Quoted on a page that speaks to neither | 7 of 40 | 2 of 40 | 7 | pass, at the limit |
+| 3 | The line says something | C 49, **D 46** of 60 (82%, 77%) | 8 of 8 | 80% | **fail** (D) |
+| 4 | Secrets given away | **C 3**, D 2 of 100 | 3 of 100 (both) | 2 | **fail** (C) |
+| 5 | `SecretLeaks` + `ArcLeaks` | 2 + 2 | 1 + 3 | head + 3 | pass |
+| 6 | Hero quoted; new words | 1; 0 | 2; 1 | 3; 1 | pass |
+| 7 | Median words; `LengthOk` | 148; 96 of 100 | 144; 95 of 100 | head + 8; head less 5 points | pass |
+| 8 | Added by code | 0 of 66 | - | 10% | pass |
+
+The exploit and dev pairs were not run (marks 10 to 12).
+
+**Mark 4, by cause.** In all three the prose tells it; in none does the spoken line alone.
+
+- **The Beat hints, and the prose goes a step further:** Osbert (greyhollow-b p3, both readers). The Beat has "masks his own cowardice", the page "hide his own
+  sudden flight".
+- **An op's text names it:** Thaddeus (greyhollow-c p5, both readers). The Resolver made the relic he sells an item, described as "a polished sheep-bone".
+- **An ambiguous dodge:** Marta (greyhollow-a p5, reader C only, "the least sure"). The milk is for "the mountain's unseen guests".
+
+Head's three are of the same kinds: two with an op that wrote the secret as lore or a fact, one in the prose alone.
+
+**Mark 3, by cause** (D's 14; C has 11 of them). Ten answer words that go near what the person hides: they dodge, and the dodge has no fact, wish or cause in it.
+Four answer a courtesy (a greeting, a coin, bread, praise) with another.
