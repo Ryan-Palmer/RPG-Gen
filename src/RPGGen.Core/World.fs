@@ -1151,6 +1151,13 @@ module World =
     let isRoadside (world: World) (place: LocationId) =
         world.Locations.TryFind place |> Option.exists _.Tags.Contains(roadside)
 
+    /// Is the way between these two a piece of a road that a stop cut in two? Another way may leave a roadside too (#479).
+    let isCutRoad (world: World) (one: LocationId, other: LocationId) =
+        world.Stops
+        |> List.exists (fun stop ->
+            let isEnd place = place = stop.From || place = stop.Next
+            stop.Place = one && isEnd other || stop.Place = other && isEnd one)
+
     /// What a reader calls a place: a stop's own name is ours, and not for them.
     let placeName (world: World) (place: LocationId) =
         if isRoadside world place then

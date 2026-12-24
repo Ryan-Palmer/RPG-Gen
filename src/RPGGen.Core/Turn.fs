@@ -35,6 +35,8 @@ type ActionKind =
     | NoRoll of reason: string
     /// Against the world rules or the sheet (an item nobody holds, a spell nobody knows).
     | Impossible of reason: string
+    /// Helps this hero with the act the two share (#440, `Helping.joined`): that hero rolls, with Advantage. Made by code.
+    | [<ModelHidden>] Help of whom: CharacterId
     // Round pages only (docs/combat-rounds.md §5). Code makes these from a fight's orders; the exploration
     // Interpreter never sees them, so its schema stays byte-identical.
     /// Attacks against the dodger have Disadvantage and its Dexterity saves Advantage, from its turn to the start of
@@ -234,6 +236,8 @@ type RollResult =
         critical: bool *
         damage: int
     | Unrolled of actor: CharacterId
+    /// Helped with another hero's check (#440): its success is theirs too.
+    | Helped of actor: CharacterId * whom: CharacterId * success: bool
     | Refused of actor: CharacterId * reason: string
     // Round pages (docs/combat-rounds.md §7). A lost or spent turn is Skipped or Closed, never Refused, so it is not
     // counted as a refusal.

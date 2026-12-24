@@ -1,5 +1,5 @@
 import { createTalk } from "./builder.js";
-import { button, el, keepFocus, svg } from "./dom.js";
+import { button, el, focusUnlessMoved, keepFocus, svg } from "./dom.js";
 import { icons } from "./icons.js";
 export function field(label, control, hint) {
     return el("label", { class: "wizard-field" }, el("span", { class: "wizard-label", text: label }), control, hint ? el("span", { class: "wizard-hint", text: hint }) : null);
@@ -236,8 +236,8 @@ export class CharacterCard {
         };
     }
 }
-/** The wizard's form. Built once and kept by the caller, so what is typed survives the panel's re-renders. */
-export function createWizard(offer, actions) {
+/** `kept`: a world written before a reload, put back in the form. */
+export function createWizard(offer, actions, kept) {
     const world = {
         Title: line("title", offer.MaxTitle, "The Lantern Road"),
         Genre: lines("genre", offer.MaxLine, "low fantasy on a cold, foggy coast"),
@@ -394,7 +394,7 @@ export function createWizard(offer, actions) {
     const submit = el("button", { type: "submit", class: "begin" }, quill(), "Begin this tale");
     const form = el("form", { class: "wizard", novalidate: true }, el("h2", { class: "panel-title" }, svg(icons.quill, "panel-icon"), el("span", { text: "A Tale of Your Own" })), el("p", {
         class: "wizard-intro",
-        text: "Choose a world and who travels in it. Leave anything as it is: the tale can begin at once.",
+        text: "Choose a world and who travels in it. The words in italics are only examples: write your own, or let “Surprise me” fill everything in.",
     }), talk.root, el("fieldset", { class: "wizard-section surprise-section" }, el("legend", { text: "Surprise me" }), field("One line", surpriseLine, "A world and party from a line; leave it empty for anything. You can change it all after."), surpriseButton, surpriseStatus), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The world" }), field("Title", world.Title), field("Genre", world.Genre), field("Tone", world.Tone), field("Magic", world.Magic, "How it works and what it costs."), field("Limits", world.Limits, "What never happens in this world."), field("Art style", style, "Every picture of the tale is drawn in this style: portraits, pages and cover."), field("Difficulty", difficulty, "How strong the foes the tale brings on may be.")), el("fieldset", { class: "wizard-section" }, el("legend", { text: "Where it begins" }), field("Place", world.Place), field("Description", world.PlaceDescription, "What the party finds there."), field("Looks", world.PlaceLooks, "For the pictures."), field("Weather", world.Weather), field("Hour", hour)), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The party" }), party, el("div", { class: "party-more" }, add, ...bring.parts)), el("fieldset", { class: "wizard-section" }, el("legend", { text: "Who may turn up" }), el("p", { class: "wizard-hint", text: "Up to three people from your library get a part in the tale, as their page there describes them." }), ...meet.parts), errors, el("div", { class: "wizard-actions" }, button({ class: "wizard-back", text: "Back to the library" }, actions.back), submit));
     enterMovesOn(form, surpriseLine);
     form.addEventListener("submit", (event) => {
@@ -406,9 +406,26 @@ export function createWizard(offer, actions) {
         errors.hidden = true;
         void actions.begin(current()).then((reasons) => {
             submit.disabled = false;
-            if (reasons.length)
-                showReasons(reasons);
+            if (!reasons.length)
+                return;
+            focusUnlessMoved(submit); // which lost the focus as it was greyed out
+            showReasons(reasons);
         });
     });
-    return form;
+    // A world kept over a reload (#480). Its talk and who may turn up are not kept: the reader is told if there were any.
+    const untouched = JSON.stringify(current());
+    if (kept) {
+        style.value = kept.Style;
+        difficulty.value = kept.Difficulty;
+        fill(kept.World);
+        const lost = [kept.Brief && "the talk", kept.People?.length && "who may turn up"].filter(Boolean).join(" and ");
+        surpriseStatus.textContent = `Your world is as you left it${lost ? `, but not ${lost}` : ""}.`;
+    }
+    return {
+        root: form,
+        written: () => {
+            const written = current();
+            return JSON.stringify(written) === untouched ? undefined : written;
+        },
+    };
 }

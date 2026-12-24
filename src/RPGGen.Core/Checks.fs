@@ -67,9 +67,25 @@ let autoFail (character: Character) =
     | SavingThrow Dexterity -> [ Paralyzed; Petrified; Stunned; Unconscious ] |> List.exists (has character)
     | _ -> false
 
+/// What the character rolls a check or save with: the advantage once every source is in, and the modifier.
+let private rolledWith (world: World) (character: Character) (check: CheckKind) (asked: Advantage) =
+    Rules.combine (asked :: checkSources world character check),
+    Sheet.checkBonus character check + exhaustionPenalty character
+
+/// The average total of that roll.
+let average (world: World) (character: Character) (check: CheckKind) (asked: Advantage) =
+    let advantage, modifier = rolledWith world character check asked
+
+    let die =
+        match advantage with
+        | Normal -> 10.5
+        | Advantage -> 13.825
+        | Disadvantage -> 7.175
+
+    die + float modifier
+
 let test (rng: Rng) (world: World) (character: Character) (check: CheckKind) (asked: Advantage) =
-    let advantage = Rules.combine (asked :: checkSources world character check)
-    rollD20 rng advantage (Sheet.checkBonus character check + exhaustionPenalty character)
+    rolledWith world character check asked ||> rollD20 rng
 
 /// An ability check or save against a number (a spell save DC, a Concentration DC). Ability checks have no critical
 /// results (SRD).
