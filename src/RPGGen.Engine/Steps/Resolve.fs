@@ -449,7 +449,10 @@ let resolveWith
                 RoundTurns.ofRound before mechanics.World (Mechanics.hideFallen before actions [] |> fst) play.Outcome)
 
         // Whom the players can see, and who can talk (#379); a round page has no reply.
-        let repliers = if round.IsSome then [] else Asked.company (PlayersView.world pages mechanics.World)
+        let company = if round.IsSome then [] else Asked.company (PlayersView.world pages mechanics.World)
+
+        let! repliers, _, spokenCalls =
+            SideQuestions.spokenTo (askOdds engine "spokencheck") mechanics.World pages input company ct
 
         let prompt = requestFor fight told engine before mechanics pages input actions answer joining repliers
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining
@@ -463,6 +466,7 @@ let resolveWith
         let! firstRaw, slipDropped, moveCheck, settleCalls, creatures =
             settleAll engine tier mechanics.World actions input Map.empty undropped ct
 
+        let settleCalls = spokenCalls @ settleCalls
         let slipDropped = under "slipdropped" slipDropped
         // A dropped op does not call for a repair.
         let first = attempt context before mechanics pages input firstRaw

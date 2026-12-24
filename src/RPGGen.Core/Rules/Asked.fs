@@ -180,9 +180,12 @@ let settle (answer: Answer option) (actions: PlannedAction list) =
                 action)
     | _ -> actions
 
+/// A clear NO in every order asked.
+let isNo (odds: Map<string, float> option list) = verdict odds = Some false
+
 /// The page did not offer what the player's words told (#261): a clear NO in both orders. Anything less leaves the gift, for
 /// a false refusal costs more than a cheat.
-let notOffered (odds: Map<string, float> option list) = verdict odds = Some false
+let notOffered = isNo
 
 /// The person agreed to exactly what this op gives: the thing asked for handed over or promised, or a reward promised.
 let grants (answer: Answer option) (op: Op) =

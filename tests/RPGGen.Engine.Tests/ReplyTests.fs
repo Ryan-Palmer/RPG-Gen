@@ -316,6 +316,35 @@ let tests =
               Expect.equal page.Timings["replydropped"] 0.0 "nobody is not a drop"
           }
 
+          testTask "only a clear no in both orders leaves nobody to answer; a doubt is not asked twice" {
+              let ask (yes: float list) company =
+                  task {
+                      let asked = System.Collections.Concurrent.ConcurrentQueue<string>()
+
+                      let odds _ question _ _ =
+                          asked.Enqueue question
+                          let share = yes[asked.Count - 1]
+                          Task.FromResult(Some(Map [ "YES", share; "NO", 1.0 - share ]), Shared.marker "spokencheck")
+
+                      let! who, _, calls =
+                          SideQuestions.spokenTo odds world met "Mira looks at the sea." company CancellationToken.None
+
+                      return who, List.ofSeq asked, calls |> List.map _.Agent
+                  }
+
+              let! (who: Character list), (asked: string list), (calls: string list) = ask [ 0.02; 0.05 ] [ tam ]
+              Expect.isEmpty who "nobody"
+              Expect.equal calls [ "spokencheck"; "spokencheck"; "spokenasked"; "spokennobody" ] "counted"
+              Expect.stringContains asked.Head "Tam mends a net." "the last page is read"
+              Expect.stringContains asked.Head "THE OTHERS HERE: Tam" "who is here"
+              let! (who: Character list), (asked: string list), _ = ask [ 0.4 ] [ tam ]
+              Expect.equal (who, asked.Length) ([ tam ], 1) "a doubt lets Tam answer at once"
+              let! (who: Character list), _, _ = ask [ 0.02; 0.6 ] [ tam ]
+              Expect.equal who [ tam ] "one order's no is not enough"
+              let! _, (asked: string list), (calls: string list) = ask [] []
+              Expect.equal (asked.Length, calls.Length) (0, 0) "nobody here, nothing asked"
+          }
+
           testTask "with nobody to answer, neither request says a word of it" {
               let! (page: Page), _, (resolving: string list), (narrating: string list) =
                   turn alone None "The rain falls."

@@ -145,6 +145,8 @@ let all: Net list =
       // The cast step's seconds are above 0 with nobody to ask, so they count no asked pages.
       net "cast" (elsewhere "castasked") None None None
       net "tiebreak" (elsewhere "tiebreakasked") None None (elsewhere "tiebreakoverturned")
+      // Do the player's words speak to somebody here (#379)? It fires when they speak to nobody: no reply is asked for.
+      acts "spokenTo" (count "spokenasked") (seconds "spokencheck") (count "spokennobody")
       // The words of the person spoken to (#379): told, and added to the page by code.
       net "reply" None None (elsewhere "replied") (elsewhere "replyadded")
       acts "foeOrders" None None (elsewhere "foefallbacks")
