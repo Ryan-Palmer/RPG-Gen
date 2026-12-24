@@ -223,8 +223,7 @@ let private rolled (scene: Scene) (order: PlannedAction option) (first: bool) (a
 
           noBlow ]
     | Unrolled _ -> unrolled scene order
-    | Refused(who, reason) when isFalseSleep scene who reason ->
-        [ $"{name who} is awake, and does nothing this time" ]
+    | Refused(who, reason) when isFalseSleep scene who reason -> [ $"{name who} is awake, and does nothing this time" ]
     | Refused(who, reason) ->
         let what = order |> Option.map (tried scene) |> Option.defaultValue (name who)
 
