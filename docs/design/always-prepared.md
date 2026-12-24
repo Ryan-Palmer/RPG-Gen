@@ -48,6 +48,24 @@ Head and new side by side in eval mode, two runs each of 3 repeats, so 6 answers
 
 If P2 fails, the word alone stops offering these spells (it would also need "cast", "spell" or "cantrip"), and that is run again on fresh lines. If another mark fails, nothing is tuned on these lines: the misses go to the coordinator.
 
+## Result (24 Dec): the run fails P1, P2 and P3
+
+Runs `20261224-080359-404-head-a`, `20261224-080603-404-head-b`, `20261224-080811-404-new-a` and `20261224-081109-404-new-b`; 144 answers for each build.
+
+| Mark | Needed | Got | |
+|---|---|---|---|
+| P1 new spells cast | 32 of 36, each line 4 of 6 | 17 of 36 (head 0); three of the six lines | fails |
+| P2 ordinary words cast nothing | at most 1 of 48 | 5 (head 0) | fails |
+| P3 nothing else lost | no line lost; total at most 2 below head | no line lost; 48 against 51 of 60 | fails by one answer |
+| P4 no errors | 0 | 0 | passes |
+
+- **P1.** Right: Entangle with an attack in a fight 6 of 6, Heroism 6, "casts entangle on the goblin lookout" 4. "Uses Entangle" is right 1 time in 6: the other 5 are refused with "only magic could do that, and Pip has no spell for it", which is false. The no-magic question is skipped only for "casts" and a spell's name (`Spellcasting.namesACast`). The two Speak with Animals lines are never a cast: six Animal Handling checks and six acts with no roll.
+- **The fault is older than this change.** At head "casts bless on Pip and herself" is a cast 3 times in 6, and "casts shield of faith on herself" in a fight is refused 6 times in 6, though the hero knows both. The question about a missed cast (#333) is not asked about a Nature or an Animal Handling check, nor in a fight. Why it did not catch the six acts with no roll was not looked into.
+- **P2.** All five are one line: "Pip wishes he could speak with animals, like the heroes in the songs". The lines with "entangle" and "heroism" cast nothing in 42 answers.
+- **P3.** Bless fell from 3 to 1 of 6 and Cure Wounds from 6 to 5. Whether that is noise is not known: two runs of each build are too few to say.
+
+Nothing was tuned on these lines.
+
 ## #409
 
 Ask the DM's answer about a spell is written by code and sent to the player; no model reads it, and it is not stored. So the Revivify line needs no run.
