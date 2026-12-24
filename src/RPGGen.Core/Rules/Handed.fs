@@ -43,7 +43,7 @@ let pays (world: World) (ops: Op list) : (Character * string) list =
     ops
     |> List.choose (fun op ->
         match op with
-        | ChangeGold(who, cp) when cp < 0 -> hero who |> Option.map (fun hero -> hero, Text.money -cp)
+        | ChangeGold(who, gold) when gold < 0 -> hero who |> Option.map (fun hero -> hero, Gold.words -gold)
         | TransferItem(item, Destination target) when
             holder target |> Option.exists (fun who -> not (List.contains who world.Party))
             ->

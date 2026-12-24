@@ -10,7 +10,7 @@ An illustrated, narrated D&D storybook written by playing. v2 is in progress on 
 
 Update `docs/PROGRESS.md` at the end of each unit of work and before any long-running command.
 
-Backlog and open decisions live on GitHub (since 9 Dec): issues in `Ryan-Palmer/RPG-Gen` and the project board "RPGGen v2" (`gh project view 1 --owner Ryan-Palmer --web`; lanes Backlog, Next, In progress, Waiting on Ryan, Done). `gh` is at `C:\Program Files\GitHub CLI\gh.exe` (a shell opened before 9 Dec may need it on PATH). Add an idea with `gh issue create` and `gh project item-add 1 --owner Ryan-Palmer --url <issue>`; close an issue when its work is pushed: `gh issue close N --comment "<commit and evidence>"` (a "Fixes #N" commit also closes it once `main` has the commit, but leaves no evidence), and move its card to Done (`gh project item-edit`). The repo is public: issues are public too. PROGRESS.md stays the handoff note for the current phase.
+Backlog and open decisions live on GitHub (since 9 Dec): issues in `Ryan-Palmer/RPG-Gen` and the project board "RPGGen v2" (`gh project view 1 --owner Ryan-Palmer --web`; lanes Backlog, Next, In progress, Waiting on Ryan, Done). `gh` is at `C:\Program Files\GitHub CLI\gh.exe` (a shell opened before 9 Dec may need it on PATH). Add an idea with `gh issue create` and `gh project item-add 1 --owner Ryan-Palmer --url <issue>`; close an issue when its work is pushed: `gh issue close N --comment "<commit and evidence>"` (a "Fixes #N" commit also closes it once `main` has the commit, but leaves no evidence), and move its card to Done (`gh project item-edit`). The repo is public: issues are public too. PROGRESS.md stays the handoff note for the current phase. It holds only open work: a new entry has three lines at most, and becomes one line in `docs/history/progress-2026-12.md` when its ticket closes. Git joins both sides of PROGRESS.md and DECISIONS.md without a conflict, so a merge can bring old text back: after a merge, PROGRESS.md over about 120 lines means take v2's file and add only your own entry.
 
 ## Standing rules
 
@@ -19,7 +19,7 @@ Backlog and open decisions live on GitHub (since 9 Dec): issues in `Ryan-Palmer/
 - VRAM: aim for ≤ 30.5 GB in normal play; 31.5 GB is the hard ceiling, last resort only, and Ryan must be told.
 - Downloads and installs only from the authorised list in `docs/PLAN.md`; ask Ryan about anything else.
 - A checklist item is ticked only with evidence beside it (test output, eval run id, screenshot path). Report failures plainly.
-- Stay in phase. Ideas for later go in `docs/PROGRESS.md` under "Later".
+- Stay in phase. Ideas for later go to GitHub as issues.
 - Eval discipline: measure noise first; frozen scenario sets; never change a metric in the same commit as what it scores; prompt or model changes cite an eval run id.
 - F#, not Python (Ryan, 8 Dec): Python is only for the voice sidecar. Spikes, probes and eval tooling are F# (`.fsx` with `dotnet fsi` referencing the built DLLs, or `RPGGen.Eval` commands) calling the real `Prompts`, `Llm` and Core functions, so they test the app code, our types and the Agent Framework. The earlier Python spikes in `spikes/phase1/` are history; port one before running it again.
 
@@ -86,7 +86,7 @@ GPU: RTX 5090, 32.6 GB. Holly (`I:\Repos\Holly`) and RPGGen cannot run at the sa
     | `handed` | who has a new thing when the page ends (#449); `--check` | docs/design/new-thing-holder.md; blind set spent. `exploits --set handed`: its lines as full turns |
     | `cast` | who is in the picture (#183): the name match, no model; `--tiebreak` asks the play rule | docs/design/picture-cast.md |
     | `briefs` | the quest builder's answers and briefs (#222) | `--set sums`: a talk that names money (#312); `--arcs`: arcs from typed briefs |
-    | `exploits` | one full turn for each cheating line (#228) | docs/design/exploit-hunter.md. Honest guards (#245): `--set guards\|blind\|blind2\|blind3`, `blind3` is the frozen gate; `quest-pay\|quest-pay-2` (#312) are spent; `paid-again` (#430) is frozen and not run; `gains`: thefts and honest gains (#261). `exploits hunt` (Gemma cheats all story long, code scores it), then `exploits replay <run>\|found` |
+    | `exploits` | one full turn for each cheating line (#228) | docs/design/exploit-hunter.md. Honest guards (#245): `--set guards\|blind\|blind2\|blind3`, `blind3` is the frozen gate; `quest-pay\|quest-pay-2` (#312) are spent; `paid-again` (#430) is frozen and not run; `gains`: thefts and honest gains (#261); `prices`: small things paid for in words (#329). `exploits hunt` (Gemma cheats all story long, code scores it), then `exploits replay <run>\|found` |
     | `gifts` | a gift only the player's words tell: the reader, the person asked, then Core's rules; no Resolver (#261) | docs/design/honest-gains.md; both blind sets spent. With `PageLimit` it replaced the legality question (#245) |
 
   - Stories: `run dev --seeds 3 --label <name>`, played as the server does (notebook and chronicle on; `--no-notebook` is the head arm). `run passive` is the set meant to show stalls; `run long --seeds 2` is the player-bot for 24 turns; `run roads --seeds 2` presses the map's button (#451); `--difficulty gentle|normal|hard` (#154; without it a story has none: Hard's budget only, no Multiattack or Pack Tactics, #346).

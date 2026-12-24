@@ -112,10 +112,11 @@ let all: Net list =
       // Results code already applied by rule (#133, `Rulings.dropApplied`, `Rulings.dropXp`), or that code alone starts
       // (#272, `SideQuests.dropStarts`).
       acts "ruleDrops" None None (drops "ruledropped")
-      // Charges for SRD gear set to the SRD price, as the Resolver wrote them (#133, `Rulings.fixPrices`).
+      // Charges for SRD gear set to the SRD price (#133, `Rulings.fixPrices`), and a sale above it brought down (#329,
+      // `Sales.capped`), as the Resolver wrote them.
       acts "fixPrices" None None (drops "pricefixed")
       acts "idleOps" None None (drops "idledropped")
-      // A hero's thing taken with nobody saying so (#284, `LetGo.dropUntold`).
+      // A hero's thing taken with nobody saying so (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`).
       acts "untoldTaking" None None (drops "untolddropped")
       // Coin that repeats a treasure's worth (#413, `TreasureCoin`), or a purse its paid coin (#354, `Promises.paidFrom`).
       acts "moneyTwice" None None (drops "moneydropped")

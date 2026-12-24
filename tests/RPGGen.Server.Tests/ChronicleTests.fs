@@ -337,7 +337,9 @@ let tests =
 
                           let engraver =
                               Pictures.none ()
-                              |> Pictures.withChronicler (Chronicles.recorder write stories logged.Enqueue)
+                              |> Pictures.withChronicler (
+                                  Chronicles.recorder write stories (RPGGen.Engine.Log.text >> logged.Enqueue)
+                              )
 
                           let before = pages 7
                           let next = page 7
@@ -394,7 +396,7 @@ let tests =
                               asked.Enqueue prompt
                               failwith "the model is away"
 
-                          let chronicler = Chronicles.recorder write stories logged.Enqueue
+                          let chronicler = Chronicles.recorder write stories (RPGGen.Engine.Log.text >> logged.Enqueue)
                           let! early = chronicler story (pages 3)
                           Expect.isNone early "not due"
                           Expect.isEmpty asked "not asked"

@@ -228,6 +228,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
     | [ "jobs"; "drafts" ], [] ->
         let label = text "--label" |> Option.defaultValue "jobs-drafts"
         Ok(fun () -> Context.wait (JobsCommand.drafts (count "--repeats" 3) label))
+    | [ "jobs"; "samples" ], [] ->
+        match text "--set" |> Option.defaultValue "tune" with
+        | "tune"
+        | "blind"
+        | "blind2" as set -> Ok(JobsCommand.samples set (text "--label" |> Option.defaultValue "jobs-samples"))
+        | other -> Error $"unknown set '{other}' (use tune, blind or blind2)"
     | [ "jobs"; "compare" ], [ head; now ] -> Ok(fun () -> JobsCommand.compareDrafts head now)
     | [ "setpieces" ], [] ->
         // The set-piece action sets (#254): `--check` the set's checks and call count (no model).
@@ -293,6 +299,7 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             | Some "quest-pay" -> Ok "quest-pay.json"
             | Some "gains" -> Ok "gains.json"
             | Some "quest-pay-2" -> Ok "quest-pay-2.json"
+            | Some "prices" -> Ok "prices.json"
             | Some "hand-in" -> Ok "hand-in.json"
             | Some "paid-again" -> Ok "paid-again.json"
             | Some "handed" -> Ok "handed.json"
@@ -300,7 +307,7 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             | Some "gear-blind" -> Ok "payer-gear-blind.json"
             | Some other ->
                 Error
-                    $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3, split, promise, gear, gear-blind, brief, quest-pay, quest-pay-2, gains, hand-in, handed or paid-again)"
+                    $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3, split, promise, gear, gear-blind, brief, quest-pay, quest-pay-2, gains, prices, hand-in, handed or paid-again)"
 
         if check && (Args.number "--repeats" parsed).IsSome then
             Error "--check plays nothing: no --repeats"

@@ -113,7 +113,7 @@ let dropUntold (world: World) (input: string) (texts: string list) (ops: Op list
     let paid =
         ops
         |> List.exists (function
-            | ChangeGold(who, cp) -> cp > 0 && List.contains who world.Party
+            | ChangeGold(who, gold) -> gold > 0 && List.contains who world.Party
             | _ -> false)
 
     let untold op =

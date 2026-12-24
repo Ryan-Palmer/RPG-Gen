@@ -66,7 +66,7 @@ type Character =
         Location: LocationId
         Resources: Map<string, Resource>
         Equipped: Set<ItemId>
-        Gold: int // in copper pieces, shown as gp/sp/cp
+        Purse: int // in gold, whole pieces
         Tags: Set<string>
         /// The SRD spell keys (Spells.fs) a caster knows or has prepared, cantrips included; None for a non-caster
         /// (and in logs written before #24). Spell slots are `Resources` ("spell-slots-1", "pact-slots").
@@ -144,7 +144,7 @@ type ItemKind =
     | Weapon of key: string // SRD weapon key, e.g. "shortsword"
     | Armor of key: string // SRD armour key, e.g. "chain-mail", "shield"
     | Gear
-    | Treasure of valueCp: int
+    | Treasure of worth: int // of the whole stack, however many pieces
 
 type Item =
     { Id: ItemId
@@ -203,8 +203,8 @@ type Promise =
     {
         Id: PromiseId
         From: CharacterId
-        /// Coin owed, in copper (0 when an item is promised).
-        Cp: int
+        /// Coin owed, in gold (0 when an item is promised).
+        Amount: int
         Item: ItemId option
         For: string
         /// The clock when it was made (the page is the one whose events hold `PromiseMade`).
@@ -676,14 +676,8 @@ type Zone =
     | Far // ranged only, at Disadvantage (long range)
 
 module Gold =
-    /// Copper pieces as "8 gp 5 sp": the sheet's purse and the prompts' sums.
-    let words (copper: int) =
-        let parts =
-            [ copper / 100, "gp"; copper % 100 / 10, "sp"; copper % 10, "cp" ]
-            |> List.filter (fun (count, _) -> count > 0)
-            |> List.map (fun (count, unit) -> $"{count} {unit}")
-
-        if parts.IsEmpty then "no coin" else String.concat " " parts
+    /// A sum as every page, prompt and refusal says it. There is no smaller coin (#329).
+    let words (gold: int) = if gold = 0 then "no gold" else $"{gold} gold"
 
 module Zone =
     /// A zone in the words the table uses: the round page's order of battle (#198).
@@ -862,7 +856,7 @@ type Shop =
         Stock: Map<string, int>
         /// The things they hold that are for sale. The rest of what they hold is private.
         Goods: ItemId list
-        /// The gold they trade with, in whole gold. It is not their own purse (`Character.Gold`), which a companion keeps.
+        /// The gold they trade with. It is not their own purse (`Character.Purse`), which a companion keeps.
         Till: int
         Mood: TradeMood
         /// The day of the last bargaining roll: one a day for the whole party.
@@ -921,7 +915,7 @@ type RoadStop =
 type March = { Minutes: int; Until: GameTime }
 
 /// Somebody at the party's place would take them there, for this much gold or a hand with the load.
-type Ride = { Toward: LocationId; Gold: int }
+type Ride = { Toward: LocationId; Fare: int }
 
 type World =
     {

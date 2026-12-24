@@ -283,7 +283,7 @@ let private leaf (pages: Page list) (known: Known) (world: World) (region: Regio
                     promise.Item
                     |> Option.bind world.Items.TryFind
                     |> Option.map _.Name
-                    |> Option.defaultValue (Text.money promise.Cp)
+                    |> Option.defaultValue (Gold.words promise.Amount)
 
                 $"{giver.Name} owes you {what}"))
         |> List.filter (namesHidden known.Seen >> not)

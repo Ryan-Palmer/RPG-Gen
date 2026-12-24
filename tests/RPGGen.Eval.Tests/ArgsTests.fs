@@ -88,6 +88,8 @@ let documented =
       "jobs hooks --repeats 3"
       "jobs agree --set smoke"
       "jobs drafts --repeats 3 --label L"
+      "jobs samples --set blind"
+      "jobs samples --label L"
       "jobs compare head new"
       "cast --label 183-base"
       "cast --set confirm"

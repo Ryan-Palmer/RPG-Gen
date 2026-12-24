@@ -761,6 +761,10 @@ let private writeTurn
             | Some _ -> said
             | None -> Commands.turnSaid before mechanics actions said
 
+        // A look that found nothing (#382), in the same words as the Resolver read. An aftermath has its own note.
+        let outcomeNote =
+            if play.IsSome || fallen.IsSome then "" else OutcomePrompts.note before after mechanics pages
+
         // Code's own words on what the player wrote (#389), above the storyteller's.
         let above = if fallen.IsSome then Prompts.undone + "\n\n" else ""
 
@@ -780,6 +784,7 @@ let private writeTurn
                     resolution
                     allEvents
                     play
+                 + outcomeNote
                  + CompanionPrompts.joinNote after joinAnswer
                  + aftermathNote
                  + Prompts.lineNote line)
@@ -793,6 +798,18 @@ let private writeTurn
 
         missing |> Option.iter (NarrationDelta >> emit)
         let narration = narration + Option.defaultValue "" missing
+
+        // The storyteller tells a death as an image ("the light left her eyes"): code says it plainly under the page when
+        // the page has not (#296), and the voice reads it with the rest.
+        let below =
+            Deaths.lastWord header.Seed pages died narration
+            |> Option.map (fun sentence -> "\n\n" + sentence)
+            |> Option.defaultValue ""
+
+        if below <> "" then
+            emit (NarrationDelta below)
+
+        let narration = narration + below
 
         // The picture cast (#183): who the picture's shot shows, kept on the page.
         // Asked of the people the players can see once this page is read (PlayersView.worldWith, #238): its narration,

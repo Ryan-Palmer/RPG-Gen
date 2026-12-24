@@ -149,6 +149,9 @@ let private turnThen (after: Store.StoriesRoot -> StoryHeader -> unit) (drawn: b
 
 let private turn = turnThen (fun _ _ -> ())
 
+/// A drawn and spoken page in a page's run, for the metrics' tests (#463).
+let pageOf (story: string) : Task = DmScreen.underPage story 1 None (fun () -> turn true (Ok written))
+
 let private spoken (order: string list) =
     order
     |> List.filter _.StartsWith("say")
@@ -236,7 +239,7 @@ let tests =
                   withStory (fun stories header ->
                       task {
                           let logged = ConcurrentQueue<string>()
-                          let voice = Voice.start failing nobody stories logged.Enqueue
+                          let voice = Voice.start failing nobody stories (RPGGen.Engine.Log.text >> logged.Enqueue)
                           let engraver = Pictures.none () |> Pictures.withVoice voice
 
                           let! result =
@@ -593,7 +596,10 @@ let tests =
                       withStory (fun stories header ->
                           task {
                               let order, logged = ConcurrentQueue<string>(), ConcurrentQueue<string>()
-                              let voice = Voice.start (speaker order) who stories logged.Enqueue
+
+                              let voice =
+                                  Voice.start (speaker order) who stories (RPGGen.Engine.Log.text >> logged.Enqueue)
+
                               do! Voice.readPage voice header.Id [ quoting ]
 
                               let audio =
@@ -664,11 +670,13 @@ let tests =
                           let logged = ConcurrentQueue<string>()
 
                           let voice =
-                              Voice.start stalled nobody stories logged.Enqueue
+                              Voice.start stalled nobody stories (RPGGen.Engine.Log.text >> logged.Enqueue)
                               |> Voice.withParkLimit (TimeSpan.FromMilliseconds 200.0)
 
                           let engraver =
-                              Pictures.engraver (Pictures.fake stories TimeSpan.Zero) logged.Enqueue
+                              Pictures.engraver
+                                  (Pictures.fake stories TimeSpan.Zero)
+                                  (RPGGen.Engine.Log.text >> logged.Enqueue)
                               |> Pictures.withVoice voice
 
                           let turn =

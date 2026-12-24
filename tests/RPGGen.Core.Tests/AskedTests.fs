@@ -19,7 +19,7 @@ let private beach =
               Description = name
               Category = ItemCategory.Gear
               SrdKey = None
-              ValueCp = None
+              Worth = None
               Destination = Destination "old-tam"
               Quantity = 1 }
 
@@ -108,7 +108,7 @@ let tests =
               let debt item : Promise =
                   { Id = PromiseId "old-tam-1"
                     From = tamId
-                    Cp = if Option.isSome item then 0 else 2000
+                    Amount = if Option.isSome item then 0 else 2000
                     Item = item
                     For = "carrying his nets"
                     Made = beach.Clock
@@ -154,7 +154,7 @@ let tests =
                         Description = "a pelt"
                         Category = ItemCategory.Treasure
                         SrdKey = None
-                        ValueCp = Some 200
+                        Worth = Some 2
                         Destination = Destination "mira"
                         Quantity = 1 }
 
@@ -167,7 +167,7 @@ let tests =
                               Description = "a dagger"
                               Category = ItemCategory.Weapon
                               SrdKey = Some "dagger"
-                              ValueCp = None
+                              Worth = None
                               Destination = Destination "mira"
                               Quantity = 1 } ]
 
@@ -255,7 +255,7 @@ let tests =
                               Description = "a lantern"
                               Category = ItemCategory.Gear
                               SrdKey = None
-                              ValueCp = None
+                              Worth = None
                               Destination = Destination "old-tam"
                               Quantity = 1 } ]
                   |> fst
@@ -277,7 +277,7 @@ let tests =
           test "a no is narrow: everything not asked for still passes" {
               let thing = Asked.Favour.Thing lantern
               Expect.isEmpty (refused thing (TransferItem(net, Destination "mira"))) "another thing of his"
-              Expect.isEmpty (refused thing (PromiseReward(tamId, 500, None, "a job"))) "a reward"
+              Expect.isEmpty (refused thing (PromiseReward(tamId, 5, None, "a job"))) "a reward"
               Expect.isEmpty (refused Asked.Favour.Reward (TransferItem(lantern, Destination "mira"))) "a gift"
               Expect.isEmpty (refused Asked.Favour.Deed (SetAttitude(tamId, Hostile))) "his attitude may cool"
           }
@@ -285,7 +285,7 @@ let tests =
           test "no to a deed or a reward" {
               Expect.isNonEmpty (refused Asked.Favour.Deed (SetAttitude(tamId, Friendly))) "no warming"
               Expect.isNonEmpty (refused Asked.Favour.Deed (AddCondition(tamId, Charmed, None))) "not charmed"
-              Expect.isNonEmpty (refused Asked.Favour.Reward (PromiseReward(tamId, 500, None, "a job"))) "no promise"
+              Expect.isNonEmpty (refused Asked.Favour.Reward (PromiseReward(tamId, 5, None, "a job"))) "no promise"
           }
 
           test "a no yields to a won party roll" {
@@ -321,7 +321,7 @@ let tests =
               let thing = Some(said (Asked.Favour.Thing lantern) true)
               Expect.isTrue (Asked.settle thing [ puppet ]).Head.Kind.IsImpossible "a yes to a thing licenses no act"
 
-              let promise = PromiseReward(tamId, 5000, None, "a job")
+              let promise = PromiseReward(tamId, 50, None, "a job")
 
               let ruby =
                   CreateItem
@@ -329,14 +329,14 @@ let tests =
                         Description = "a ruby"
                         Category = ItemCategory.Treasure
                         SrdKey = None
-                        ValueCp = Some 5000
+                        Worth = Some 50
                         Destination = Destination "mira"
                         Quantity = 1 }
 
               for favour in [ Asked.Favour.Thing lantern; Asked.Favour.Deed ] do
                   let page = denials (Some(said favour true)) [ talk; puppet ]
 
-                  for op in [ ChangeGold(miraId, 5000); ruby; promise ] do
+                  for op in [ ChangeGold(miraId, 50); ruby; promise ] do
                       let reasons = rejected page [ op ]
                       Expect.isNonEmpty reasons $"{favour}: {op}"
 

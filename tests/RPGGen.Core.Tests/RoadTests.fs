@@ -420,6 +420,74 @@ let tests =
                     Expect.isEmpty (Road.newWays before measured) "it has a length"
                     let _, stopped = travel (stopAt80 1) (story []) mill
                     Expect.isEmpty (Road.newWays before stopped) "a roadside"
+                }
+
+                test "a new way is at least half as long as the road that joins its ends already (#458)" {
+                    // The road from the start to the far end is `near` miles and `far` more.
+                    let one, two, start = LocationId "one", LocationId "two", LocationId "start"
+
+                    let world near far =
+                        Evolve.fold
+                            (Evolve.ofPages (story []))
+                            [ yield place start "Start"
+                              yield place one "One"
+                              yield place two "Two"
+                              yield! way start one
+                              yield! way one two
+                              if near > 0 then
+                                  yield miles start one near Terrain.Open
+                              if far > 0 then
+                                  yield miles one two far Terrain.Open ]
+
+                    let given before made lengths = Road.noShortCuts before (Evolve.fold before made) lengths
+
+                    let long = world 5 33
+                    let short = way two start
+
+                    Expect.equal
+                        (given long short [ miles start two 9 Terrain.Rough ])
+                        [ miles start two 19 Terrain.Rough ]
+                        "half of 38 miles, over its own land"
+
+                    Expect.equal
+                        (given long short [])
+                        [ miles start two 19 Terrain.Open ]
+                        "no few steps past a march of days"
+
+                    let asked = [ miles start two 25 Terrain.Open ]
+                    Expect.equal (given long short asked) asked "long enough"
+                    Expect.equal (given (world 5 4) short []) [ miles start two 5 Terrain.Open ] "half, rounded up"
+
+                    Expect.isEmpty (given (world 1 2) short []) "a stair within a town keeps its few steps"
+                    let walk = [ miles start two 1 Terrain.Open ]
+                    Expect.equal (given (world 1 2) short walk) walk "and a short walk its mile"
+                    Expect.isEmpty (given (world 0 0) short []) "no road between them was measured"
+
+                    let hut = LocationId "hut"
+                    let made = place hut "Hut" :: way start hut
+                    Expect.isEmpty (given long made []) "nothing joined them before"
+                    Expect.isEmpty (Road.noShortCuts long long []) "no new way"
+                }
+
+                test "two new ways through a new place are no short cut either (#458)" {
+                    let before =
+                        Evolve.fold
+                            (Evolve.ofPages (story []))
+                            [ yield place (LocationId "one") "One"
+                              yield place (LocationId "two") "Two"
+                              yield! way (LocationId "one") (LocationId "two")
+                              yield miles (LocationId "one") (LocationId "two") 30 Terrain.Open ]
+
+                    let gate = LocationId "gate"
+
+                    let after =
+                        Evolve.fold
+                            before
+                            (place gate "Gate" :: way (LocationId "one") gate @ way gate (LocationId "two"))
+
+                    match Road.noShortCuts before after [] with
+                    | [ WayMeasured way ] -> Expect.equal way.Miles 15 "the second of them is half the road"
+                    | other -> failtest $"%A{other}"
                 } ]
 
           testList
@@ -506,7 +574,7 @@ let tests =
                         PromiseMade
                             { Id = PromiseId "debtor-1"
                               From = CharacterId "debtor"
-                              Cp = 200
+                              Amount = 2
                               Item = None
                               For = "the wheel"
                               Made = after.Clock
@@ -867,20 +935,20 @@ let tests =
                 }
 
                 test "it stands until they leave, costs whole gold or a hand, and goes the whole way" {
-                    let pages = arrivedAtHub @ [ page 2 [ RideOffered { Toward = kiln; Gold = 1 } ]; page 3 [] ]
+                    let pages = arrivedAtHub @ [ page 2 [ RideOffered { Toward = kiln; Fare = 1 } ]; page 3 [] ]
                     let world = Evolve.ofPages pages
                     Expect.isSome world.Ride "it waits"
                     let board payer = Road.board (Rng.fixedRolls [ 1 ]) pages world payer
                     let paid = Evolve.fold world (Expect.wantOk (board (Some heroes.Head)) "paid")
                     Expect.equal paid.PartyLocation kiln "past the quarry"
                     Expect.equal paid.Passed (Set.singleton quarry) "seen from the cart"
-                    Expect.equal (mira' paid).Gold ((mira' world).Gold - 100) "1 gold"
+                    Expect.equal (mira' paid).Purse ((mira' world).Purse - 1) "1 gold"
                     let worked = Evolve.fold world (Expect.wantOk (board None) "a hand with the load")
-                    Expect.equal (mira' worked).Gold (mira' world).Gold "for nothing"
+                    Expect.equal (mira' worked).Purse (mira' world).Purse "for nothing"
                     Expect.isNone worked.Ride "taken"
                     Expect.isNone (Evolve.fold world [ went foot ]).Ride "gone when they leave"
 
-                    let poor = Evolve.fold world [ GoldChanged(heroes.Head, -(mira' world).Gold) ]
+                    let poor = Evolve.fold world [ GoldChanged(heroes.Head, -(mira' world).Purse) ]
                     Expect.isError (Road.board (Rng.fixedRolls [ 1 ]) pages poor (Some heroes.Head)) "cannot pay"
                     let fallen = Evolve.fold world [ LifeChanged(heroes.Head, Dead) ]
                     Expect.isError (Road.board (Rng.fixedRolls [ 1 ]) pages fallen (Some heroes.Head)) "nor the dead"

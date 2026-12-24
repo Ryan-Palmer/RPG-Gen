@@ -63,9 +63,9 @@ type Attempt =
         /// the same money twice, #413), "copydropped" (a thing handed over and made too, #411), "untolddropped" (`Untold`).
         Dropped: (string * Op) list
         /// Code changed a sum the reply (#379) may speak of: a quest's reward brought down (#312), or a price put right
-        /// while the reply names one.
+        /// or a sale brought down (#329) while the reply names one.
         SumChanged: bool
-        /// The ops that take a hero's thing nobody spoke of (#284, `LetGo.dropUntold`), left out before the rules see them. No repair is
+        /// The ops that take a hero's thing nobody spoke of (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`), left out before the rules see them. No repair is
         /// asked for them; on the page they stand with the rejected ops, so the DM screen says which and why.
         Untold: Rejection list
     }
@@ -98,12 +98,17 @@ let attempt
     =
     let world, rested = mechanics.World, mechanics.Rested
     let intents = mechanics.Played |> List.map (fst >> _.Intent)
-    let told, untold = LetGo.dropUntold world input (Replies.heard world raw :: intents) raw.Ops
+    let plan = Replies.heard world raw :: intents
+    let told, taken = LetGo.dropUntold world input plan raw.Ops
+    let told, handedOver = BetweenHeroes.dropUntold world input plan told
+    let untold = taken @ handedOver
     let unstarted, startsDropped = SideQuests.dropStarts world told
     let afterFall, fallDropped = Mechanics.fallDamage unstarted
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
     let priced, priceFixed = Rulings.fixPrices world (Rulings.lastTold pages) mechanics.Played input shaped
-    let sourced, conditionsDropped = Rulings.dropHeroConditions world priced
+    let sale = Sales.capped world input priced
+    let sold = sale |> Option.map _.Ops |> Option.defaultValue priced
+    let sourced, conditionsDropped = Rulings.dropHeroConditions world sold
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events sourced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
     let time = Clock.pageTime world rested raw.Time
@@ -125,7 +130,10 @@ let attempt
                 |> List.filter (fst >> idle.Contains >> not)
                 |> List.map (fun (index, op) -> taken.TryFind index |> Option.defaultValue op)
 
-            kept, raw.Beat, raw.Summary
+            // The sum the Resolver told was brought down: the page and later ones read what was paid.
+            let told text = sale |> Option.map (fun sale -> $"{text} {sale.Told}".Trim()) |> Option.defaultValue text
+
+            kept, told raw.Beat, told raw.Summary
 
     let copies, idle =
         paid.Idle |> List.map snd |> List.partition (fun refused -> refused.Errors = [ FoundTwice.reason ])
@@ -145,7 +153,7 @@ let attempt
         @ under "shapedropped" (shapeDropped |> List.map _.Op)
         @ under "companionheld" companionHeld
         @ under "ruledropped" (startsDropped @ (conditionsDropped @ appliedDropped @ xpDropped |> List.map _.Op))
-        @ under "pricefixed" priceFixed
+        @ under "pricefixed" (priceFixed @ (sale |> Option.map _.Changed |> Option.defaultValue []))
         @ under "idledropped" idle
         @ under "moneydropped" twice
         @ under "copydropped" (copies |> List.map _.Op)
@@ -154,7 +162,7 @@ let attempt
       Untold = untold
       SumChanged =
         paid.Lowered.IsSome
-        || (not priceFixed.IsEmpty
+        || ((not priceFixed.IsEmpty || sale.IsSome)
             && raw.Reply |> Option.exists (fun reply -> not (Rulings.sums reply.Says).IsEmpty)) }
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
@@ -230,14 +238,20 @@ let private requestFor
     let note =
         fight
         |> Option.map (fun fight -> Prompts.combatNote fight.Round (Prompts.downNote before mechanics.World fight))
-        |> Option.defaultWith (fun () -> Prompts.unableNote before mechanics.World (actions |> List.map _.Actor))
+        |> Option.defaultWith (fun () ->
+            Prompts.unableNote before mechanics.World (actions |> List.map _.Actor)
+            + OutcomePrompts.note before mechanics.World mechanics pages)
 
     let pacing =
         match fight with
         | Some _ -> ""
         | None ->
             if engine.Notebook then
-                NotebookPrompts.notebookNote before pages (Dangers.strikes pages mechanics.World mechanics.Rolls)
+                NotebookPrompts.notebookNote
+                    before
+                    pages
+                    (Dangers.strikes pages mechanics.World mechanics.Rolls)
+                    (Denials.foundNothing before mechanics.Rolls)
             else
                 ""
 

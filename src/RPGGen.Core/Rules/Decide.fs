@@ -277,7 +277,7 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
           Location = home
           Resources = Map.empty
           Equipped = Set.empty
-          Gold = 0
+          Purse = 0
           Tags = Set.empty
           Spells = None // no SRD stat block here casts spells
           Concentration = None
@@ -474,7 +474,7 @@ let private decideCreateItem (world: World) (spec: NewItem) : Checked<Event list
 
             match spec.Category with
             | ItemCategory.Gear -> Ok Gear
-            | ItemCategory.Treasure -> Ok(Treasure(max 0 (defaultArg spec.ValueCp 0)))
+            | ItemCategory.Treasure -> Ok(Treasure(max 0 (defaultArg spec.Worth 0)))
             | ItemCategory.Weapon ->
                 key
                 |> Option.bind Srd.tryWeapon
@@ -821,8 +821,8 @@ let private decideTendWound (ctx: Context) (world: World) (healer, patient, paye
                   $"{tender.Name} cannot tend a wound now: a healer is someone here outside the party, able to act and not hostile"
                   List.contains paying.Id world.Party,
                   $"{paying.Name} is not a party member: a member pays for the care"
-                  price > 0, "the price must be above 0 cp"
-                  price <= paying.Gold, $"{paying.Name} has only {paying.Gold} cp" ]
+                  price > 0, "the price must be above 0"
+                  price <= paying.Purse, $"{paying.Name} has only {paying.Purse} gold" ]
 
         return
             GoldChanged(paying.Id, -price)
@@ -1051,16 +1051,16 @@ let private decideSpendResource (world: World) (who, name, amount) : Checked<Eve
         return [ ResourceSet(character.Id, name, resource.Current - amount) ]
     }
 
-let private decideChangeGold (world: World) (who, cp) : Checked<Event list> =
+let private decideChangeGold (world: World) (who, gold) : Checked<Event list> =
     result {
         let! character = findCharacter world who
 
         do!
             require
-                [ cp <> 0, "cp must not be zero"
-                  character.Gold + cp >= 0, $"{character.Name} has only {character.Gold} cp" ]
+                [ gold <> 0, "gold must not be zero"
+                  character.Purse + gold >= 0, $"{character.Name} has only {character.Purse} gold" ]
 
-        return [ GoldChanged(character.Id, cp) ]
+        return [ GoldChanged(character.Id, gold) ]
     }
 
 /// Someone here promises the party a reward now (#245): present, able to speak for themself, outside the party and
@@ -1069,7 +1069,7 @@ let private decideChangeGold (world: World) (who, cp) : Checked<Event list> =
 let private decidePromiseReward
     (world: World)
     (newJob: bool)
-    (who: CharacterId, cp: int, item: ItemId option, reason: string)
+    (who: CharacterId, gold: int, item: ItemId option, reason: string)
     : Checked<Event list> =
     validation {
         let! promiser = findCharacter world who
@@ -1081,7 +1081,8 @@ let private decidePromiseReward
                   $"{promiser.Name} is not here and able to promise anything"
                   not (world.Party |> List.contains who), "the party does not promise itself rewards"
                   promiser.Attitude <> Hostile, $"{promiser.Name} is hostile and promises nothing"
-                  (cp > 0) <> item.IsSome, "promise coin (cp above 0) or an item they hold (cp 0), not both or neither"
+                  (gold > 0) <> item.IsSome,
+                  "promise coin (gold above 0) or an item they hold (gold 0), not both or neither"
                   item
                   |> Option.forall (fun id ->
                       world.Items.TryFind id |> Option.exists (fun found -> found.Holder = HeldBy who)),
@@ -1089,14 +1090,14 @@ let private decidePromiseReward
                   notBlank "reason" reason
                   not (Promises.opened world |> List.exists (fun promise -> promise.From = who)),
                   $"{promiser.Name} has a promise to the party not yet paid"
-                  newJob || not (Promises.justPaid world who cp item),
+                  newJob || not (Promises.justPaid world who gold item),
                   $"{promiser.Name} has just paid the party this same reward, and it is not promised again; leave the PromiseReward out" ]
 
         return
             [ PromiseMade
                   { Id = id
                     From = who
-                    Cp = max cp 0
+                    Amount = max gold 0
                     Item = item
                     For = reason
                     Made = world.Clock
@@ -1104,7 +1105,7 @@ let private decidePromiseReward
     }
 
 /// A promise still owed is paid in one op that carries the whole payment (#251, docs/design/exploit-hunter.md section
-/// 24): its promiser here and able to act; a party member receives it; coin in copper and the items the promiser holds
+/// 24): its promiser here and able to act; a party member receives it; coin and the items the promiser holds
 /// (hands or containers), each once. A promise of coin takes coin and treasure, worth above 0 and no more than what is
 /// still owed: all of it settles the promise (`PromiseKept`), less pays that part (`PromisePaid`). A promise of an
 /// item takes that item and no coin. A member who promised it before they joined (#224) pays out of their purse, as far
@@ -1113,9 +1114,9 @@ let private decidePromiseReward
 /// over, coin gained, the purse it came out of used up: `Promises.paidFrom`, #354) and then the promise's.
 let private decidePayPromise
     (world: World)
-    (id: PromiseId, receiver: CharacterId, cp: int, items: ItemId list)
+    (id: PromiseId, receiver: CharacterId, gold: int, items: ItemId list)
     : Checked<Event list> =
-    let money = Text.money
+    let money = Gold.words
 
     validation {
         let! owed =
@@ -1128,7 +1129,7 @@ let private decidePayPromise
 
         let! promiser = findCharacter world owed.From
         let found = items |> List.choose world.Items.TryFind
-        let value = cp + (found |> List.sumBy Promises.worth)
+        let value = gold + (found |> List.sumBy Promises.worth)
         let nameOf (item: ItemId) = world.Items.TryFind item |> Option.map _.Name |> Option.defaultValue (Id.item item)
 
         do!
@@ -1139,8 +1140,8 @@ let private decidePayPromise
                   $"{taker.Name} is not in the party: a promise is paid to a party member"
                   // A promiser may have joined since (#224).
                   taker.Id <> promiser.Id, $"{promiser.Name} cannot pay a promise to themselves"
-                  cp >= 0, "cp must not be negative"
-                  cp > 0 || not items.IsEmpty, "a payment holds coin or items"
+                  gold >= 0, "gold must not be negative"
+                  gold > 0 || not items.IsEmpty, "a payment holds coin or items"
                   List.distinct items = items, "name each item once"
                   yield!
                       items
@@ -1148,14 +1149,14 @@ let private decidePayPromise
                           Promises.holds world promiser.Id item, $"{nameOf item} is not {promiser.Name}'s to give")
                   match owed.Item with
                   | Some promised ->
-                      items = [ promised ] && cp = 0,
+                      items = [ promised ] && gold = 0,
                       $"{promiser.Name} promised the {nameOf promised}: pay that item alone, with no coin"
                   | None ->
                       found |> List.forall (fun item -> Promises.worth item > 0),
                       $"{promiser.Name} promised coin: pay it in coin or treasure"
                   match owed.Item with
                   | Some _ -> true, ""
-                  | None -> value <= owed.Cp, $"this pays {money value} but {money owed.Cp} is owed" ]
+                  | None -> value <= owed.Amount, $"this pays {money value} but {money owed.Amount} is owed" ]
 
         let handed =
             items
@@ -1171,16 +1172,19 @@ let private decidePayPromise
         let! _, moved = handed
 
         let settled =
-            if owed.Item.IsSome || value >= owed.Cp then PromiseKept owed.Id else PromisePaid(owed.Id, value)
+            if owed.Item.IsSome || value >= owed.Amount then
+                PromiseKept owed.Id
+            else
+                PromisePaid(owed.Id, value)
 
         return
             moved
-            @ [ if cp > 0 then
-                    GoldChanged(receiver, cp)
+            @ [ if gold > 0 then
+                    GoldChanged(receiver, gold)
 
-                    if List.contains promiser.Id world.Party && promiser.Gold > 0 then
-                        GoldChanged(promiser.Id, -(min cp promiser.Gold)) ]
-            @ (Promises.paidFrom (Evolve.fold world moved) owed cp
+                    if List.contains promiser.Id world.Party && promiser.Purse > 0 then
+                        GoldChanged(promiser.Id, -(min gold promiser.Purse)) ]
+            @ (Promises.paidFrom (Evolve.fold world moved) owed gold
                |> Option.map (fun purse -> spilled world purse @ [ ItemDestroyed(purse.Id, Promises.paidOut) ])
                |> Option.defaultValue [])
             @ [ settled ]
@@ -1254,16 +1258,16 @@ let private decideOp (ctx: Context) (start: World) (world: World) (op: Op) : Che
     | Equip(who, id) -> decideEquip world (who, id)
     | Unequip(who, id) -> decideUnequip world (who, id)
     | SpendResource(who, name, amount) -> decideSpendResource world (who, name, amount)
-    | ChangeGold(who, cp) -> decideChangeGold world (who, cp)
+    | ChangeGold(who, gold) -> decideChangeGold world (who, gold)
     | UpdateDescription(target, text) -> decideUpdateDescription world (target, text)
     | StartFight(foes, _, _) -> decideStartFight world foes
-    | PromiseReward(who, cp, item, reason) ->
+    | PromiseReward(who, gold, item, reason) ->
         // Beside a new quest, the same sum again is for the new one (#350).
         let newJob = ctx.Denials |> Option.exists (fun denials -> denials.Ops |> List.exists _.IsStartQuest)
 
-        decidePromiseReward world newJob (who, cp, item, reason)
+        decidePromiseReward world newJob (who, gold, item, reason)
     | KeepPromise _ -> Error [ "a promise is paid by the ops code fills in for it (Payments.fill)" ]
-    | PayPromise(promise, receiver, cp, items) -> decidePayPromise world (promise, receiver, cp, items)
+    | PayPromise(promise, receiver, gold, items) -> decidePayPromise world (promise, receiver, gold, items)
     | JoinParty(who, classKey) -> findCharacter world who |> Result.bind (Companions.join world classKey)
     | LeaveParty(who, attitude) -> findCharacter world who |> Result.bind (Companions.leave world attitude)
 
@@ -1292,7 +1296,7 @@ let private changesNothing (world: World) (accepted: Op list) (op: Op) =
 
     match op with
     | UpdateDescription(Location _, _) -> true
-    | ChangeGold(_, cp) -> cp = 0
+    | ChangeGold(_, gold) -> gold = 0
     | RemoveCondition(who, _) -> who |> holds (fun person -> person.Life <> Dead && person.Conditions.IsEmpty)
     | AddCondition(who, _, _)
     | Fall(who, _, _)
@@ -1308,7 +1312,7 @@ let private changesNothing (world: World) (accepted: Op list) (op: Op) =
 /// of coin or an item made), and the purse whose coin paid (#354).
 let sameMoney (idle: Op) =
     match idle with
-    | ChangeGold(_, cp) -> cp <> 0
+    | ChangeGold(_, gold) -> gold <> 0
     | idle -> idle.IsCreateItem || idle.IsTransferItem
 
 /// Ops applied in order (`applyInOrder`): the world after them, their events, the rejected ops, and each accepted op

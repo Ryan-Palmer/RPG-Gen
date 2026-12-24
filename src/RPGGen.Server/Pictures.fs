@@ -181,7 +181,7 @@ type Engraver =
             Chronicler: Chronicles.Chronicler option
             /// Moves the DM's notebook on after a page (#30), behind its picture and chronicle entry.
             Plotter: Plots.Plotter option
-            Log: string -> unit
+            Log: Log.Note -> unit
             /// The narration read aloud (#14): spoken around the picture, never while it is drawn.
             Voice: Voice.Voice
             /// The pictures being drawn (and the questions the DM is answering, #361): done when the drawing is over and its turn has let go of the story. A shared
@@ -192,7 +192,7 @@ type Engraver =
         }
 
 /// An engraver drawing with `illustrator`. `log` hears why a picture is missing, or why ComfyUI kept its memory.
-let engraver (illustrator: Illustrator) (log: string -> unit) =
+let engraver (illustrator: Illustrator) (log: Log.Note -> unit) =
     { Illustrator = Some illustrator
       Covers = None
       Chronicler = None
@@ -257,7 +257,9 @@ let private afterStored
         try
             return! work ()
         with error ->
-            engraver.Log $"story {header.Id}, page {number}: {step} failed after the page was stored ({error.Message})"
+            engraver.Log(
+                Log.because $"story {header.Id}, page {number}: {step} failed after the page was stored" error.Message
+            )
 
             return missing
     }
@@ -292,13 +294,20 @@ let private lastSteps
                 match! drawn (illustrator story page.Number) with
                 | Ok illustration ->
                     for doubt in doubts illustration do
-                        engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {doubt}"
+                        engraver.Log(
+                            Log.because $"story {header.Id}, page {page.Number}: picture made, with a doubt" doubt
+                        )
 
                     let recorded = picture page.Number illustration
 
                     match Store.appendPicture root header.Id recorded with
-                    | Ok() -> emit (Shared.PictureReady recorded)
-                    | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {error}"
+                    | Ok() ->
+                        emit (Shared.PictureReady recorded)
+                        Telemetry.sinceReady Telemetry.timeToPicture
+                    | Error error ->
+                        engraver.Log(
+                            Log.because $"story {header.Id}, page {page.Number}: picture made, but not kept" error
+                        )
 
                     // The cover, behind the page's picture and only after one was made (a ComfyUI that cannot
                     // draw pages costs no second wait). Still under this drawing, so turns wait for it too.
@@ -307,14 +316,14 @@ let private lastSteps
                         match! drawn (artist story) with
                         | Ok cover ->
                             for doubt in doubts cover do
-                                engraver.Log $"story {header.Id}: cover made, but {doubt}"
-                        | Error error -> engraver.Log $"story {header.Id}: no cover ({error})"
+                                engraver.Log(Log.because $"story {header.Id}: cover made, with a doubt" doubt)
+                        | Error error -> engraver.Log(Log.because $"story {header.Id}: no cover" error)
                     | _ -> ()
                 | Error error ->
                     if error.StartsWith Illustrate.noRoom then
                         engraver.NoRoom[(header.Id, page.Number)] <- ()
 
-                    engraver.Log $"story {header.Id}, page {page.Number}: no picture ({error})"
+                    engraver.Log(Log.because $"story {header.Id}, page {page.Number}: no picture" error)
             }
 
         let after step work = afterStored engraver header page.Number () step work
@@ -400,6 +409,8 @@ let private storeThenPicture
             match Store.append root header.Id page with
             | Error error -> return Error error
             | Ok() ->
+                Telemetry.pageReady ()
+
                 do!
                     afterStored engraver header page.Number () "showing the page" (fun () ->
                         task { emit (Shared.PageReady page) })

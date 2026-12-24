@@ -20,7 +20,7 @@ let private made name where =
           Description = "a thing"
           Category = ItemCategory.Gear
           SrdKey = None
-          ValueCp = None
+          Worth = None
           Destination = Destination where
           Quantity = 1 }
 
@@ -137,9 +137,9 @@ let tests =
 
               let rope = TransferItem(ItemId "mira-rope", Destination "sister-maud")
               let paid = question [ ChangeGold(bram, -20); rope; ChangeGold(mira, 50); cake ]
-              Expect.stringContains paid $"Bram pays {Text.money 20}" "coin"
+              Expect.stringContains paid $"Bram pays {Gold.words 20}" "coin"
               Expect.stringContains paid "Mira pays the " "a thing"
-              Expect.isFalse (paid.Contains(Text.money 50)) "a gain is no price"
+              Expect.isFalse (paid.Contains(Gold.words 50)) "a gain is no price"
           }
 
           testTask "a thing handed over goes to its holder, and only when somebody has a part in the page" {
@@ -221,7 +221,7 @@ let tests =
                         Description = "a crown"
                         Category = ItemCategory.Treasure
                         SrdKey = None
-                        ValueCp = Some 5000000
+                        Worth = Some 50000
                         Destination = Destination where
                         Quantity = 1 }
 
