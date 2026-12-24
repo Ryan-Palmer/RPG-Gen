@@ -506,6 +506,27 @@ The pooled 5 of 9 hides where it fails:
 - #335 alone does not meet its bar either, so it does not land by itself.
 - Four misses reach the "three or more: redesign" line. No third run is queued.
 
+**The note's wording, written 24 December before the run.** On the 24 saved arrivals of the first experiment
+(`spikes/player-paced/set.json`), one page each, with the turning point opened and pending as the code now does it.
+Four arms: (A) today's note; (B) without "If their action takes them away ... do not tell it yet"; (C) without the
+"THE STORY'S NEXT TURN" line while the turning point is pending; (D) without both. Two fresh readers, not told the
+arms, mark each page (`spikes/events-336/note-ab.fsx`).
+
+| Mark | Bar |
+|---|---|
+| Told on the first page (both readers) | **20 of 24**; with two arms there, the most told, then the smallest change |
+| The player's action is still played (both) | 22 of 24 |
+| The action takes the party away and the event follows them (either) | no more cases than arm A |
+| Failed turns, broken rules | 0 |
+
+If no arm reaches 20, the wording is given up for a short call of its own on arrival (designed before it is built).
+
+**The "was it told" question, the same day.** Today's `beatRule` asks for all of the event as written. The other
+wording asks for its main happening. It is tuned on pages the readers have already marked (the first experiment and
+the second run) and then judged once, frozen, on the 96 pages of the note test against their readers. A wrong yes is
+the worse error (the act ends on something the players never read): **at most 1 wrong yes, and fewer wrong noes than
+today's question.**
+
 ### Slice 2: belief
 
 The roll and the rules of section 5. A second drafting call writes the belief and, when it is wrong, the lead event
