@@ -901,16 +901,9 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
                 { pushed with
                     Pending = pushed.Pending @ came }
 
-            // The turning point the party has just arrived at: told on the next page, in front of them (#335).
-            let arrived =
-                world.Arc
-                |> Option.bind (fun arc ->
-                    last.Arced
-                    |> Option.defaultValue []
-                    |> List.tryPick (fun event ->
-                        match event with
-                        | BeatOpened(key, _) -> StoryArc.tryBeat key arc |> Option.filter _.Turn
-                        | _ -> None))
+            // The turning point the party has come to: told on the next page, in front of them (#335). A page can skip
+            // the note (2 of 5 arrivals, 24 December), so it is given again while the question says no and they are there.
+            let arrived = StoryArc.untold world
 
             let pushed =
                 match arrived with

@@ -668,6 +668,12 @@ let private arrivalTests =
               let gone = Evolve.fold opened [ PartyMoved(here, opened.Party) ]
               Expect.isNone (StoryArc.nextTurn gone) "not away from its place"
               Expect.equal (StoryArc.nextTurn opened |> Option.map _.Key) (Some(BeatKey "a1")) "there again"
+
+              // Untold until reached, so the page after a skipped note is given it again.
+              let untold world = StoryArc.untold world |> Option.map _.Key
+              Expect.equal (untold opened) (Some(BeatKey "a1")) "there, not yet told"
+              Expect.isNone (untold gone) "not away from its place"
+              Expect.isNone (untold (Evolve.fold opened [ BeatReached(BeatKey "a1", 2) ])) "told"
           }
 
           test "a party already at the place when the act begins meets it on the next turn page" {

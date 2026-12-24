@@ -445,6 +445,10 @@ marks in `spikes/events-336/turn-read-*.json`).
   wording was new for this run ("if their action takes them away ... do not tell it yet"); the first experiment's
   wording told 23 of 24 and #335's rerun 6 of 7. The wording is the suspect, not shown.
 
+- **The note again:** a turning point that is open, not reached, with the party at its place, is put in the next
+  page's note again (`StoryArc.untold`). Before, a skipped note left the act with nothing to end it. A page that told
+  it and got a no would be asked for it twice; the run had 0 such noes in 3 told pages.
+
 ### Slice 2: belief
 
 The roll and the rules of section 5. A second drafting call writes the belief and, when it is wrong, the lead event

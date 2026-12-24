@@ -489,6 +489,20 @@ module StoryArc =
                     && cameTo pages world (defaultArg act.Began 0) (placeOf arc beat)))
         | _ -> None
 
+    /// The served act's turning point that is open and not yet told, with the party where it happens (#335).
+    let untold (world: World) : Beat option =
+        match world.Arc with
+        | Some arc when arc.Closed.IsNone && world.Serving.IsNone && world.Combat.IsNone ->
+            current arc
+            |> Option.bind (fun act ->
+                turnOf act.Number arc
+                |> Option.filter (fun beat ->
+                    beat.Opened.IsSome
+                    && beat.Reached.IsNone
+                    && placeOf arc beat
+                       |> Option.forall (fun place -> entityOf place = Some(Location world.PartyLocation))))
+        | _ -> None
+
     /// The people and things a beat needs that are elsewhere, brought to the party: what it tells needs them all.
     let gathered (world: World) (cast: CastEntry list) (needs: CastKey list) : Event list =
         entriesOf cast needs
