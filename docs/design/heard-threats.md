@@ -48,11 +48,12 @@ Without the four odd players it is 10, 3 and 3. "If anything moves in the dark, 
 
 3. **The scene ends with it,** so that its question stops asking for the sound.
 
-**A lost roll is not "nothing is there".** #382 (`OutcomePrompts`, not merged yet) tells a failed look as `FOUND NOTHING` with "no hint that there is something to find". That is right for a search, and wrong for a thing the
-party has already heard. So the question is asked of a failed look too, and on a sure GO that line becomes: they could not make out what it is, and why; it is still there; no clue, and nothing new about it.
-The player may try again another way. `Found` is not asked for. Any other lost roll keeps #382's words.
+**A lost roll is not "nothing is there".** #382 tells a failed look as `FOUND NOTHING`, with "no hint that there is something to find". It does not forbid "nothing is there", and "they could not make it out" may count as the hint it forbids
+(its session agrees). That is right for a search, and wrong for a thing the party has already heard. So the question is asked of a failed look too, and on a sure GO our line stands **in place of** #382's for that act, never beside it:
+they could not make out what it is, and why; it is still there; no clue, and nothing new about it. The player may try again another way. `Found` is not asked for. Any other lost roll keeps #382's words.
 
-**Who changes the refusal** (proposed to #456 on 24 December, no answer yet; needed before step 2). "Nobody here is its target" stays as it is (#322 owns it, and #456 leaves it alone). A sure GO replaces it on that page, after all refusals are settled.
+**Who changes the refusal.** Agreed with #456 (24 December): it has the object check and hiding, and leaves "nobody here is its target" alone; #383 may replace its refused grab at something unseen. That refusal now belongs to #297's session, which took #322
+(asked, no answer yet; needed before step 2). A sure GO replaces a refusal on that page, after all refusals are settled. A hide from somebody absent is no refusal any more.
 
 **Kept.** Nothing counts pages and nothing arrives by itself: a party that does not look is not met. The one found does not attack on that page, and #286's warning comes first. A blow is not rolled on that page:
 they stand face to face. Other pages keep their requests.
