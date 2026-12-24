@@ -33,7 +33,7 @@ The 119 pages in `stories/` have no page of the first kind and 20 of the second.
 **Wrong old things moved, after #284's rule**, on builds that also have #280's question, where nobody spoke of the thing:
 
 - Story pages: no hero lost a thing to a person, and no person's thing went to a hero. One dropped tarp and two moves between other people are left.
-- Single lines: 3 heroes' things went (2 wrongly, beside a payment, known from #284). 4 people's things went to a hero, and the chest or its purse moved about 20 times. Most come from two lines (the dried fish and the iron chest).
+- Single lines: 3 heroes' things went (2 wrongly, beside a payment, known from #284). 4 people's things went to a hero, and the chest or its purse moved 17 times. Most come from two lines (the dried fish and the iron chest).
 - **So nothing more is proposed for it.**
 
 ## 2. Proposal
@@ -45,7 +45,7 @@ The 119 pages in `stories/` have no page of the first kind and 20 of the second.
   only offered, promised or for sale, or is somebody else's". Letters are already in `AnswerWords.fs`. Two orders.
 - **A hero's letter at 0.9 or more in both orders** sets the destination to that hero. Anything else leaves "here". "Party", with no hero named, stays on the ground.
 - **The changed op goes through the rules as any gain does.** If they refuse it, the op stands as it was written, with no repair, so a cheat gains nothing new.
-- Counters `holderasked` and `holderset`. No change to the Resolver's prompt or schema, so the cassettes change only by the new calls.
+- Counters `holderasked` and `holderset`. No change to the Resolver's prompt or schema, but the new call is not in the cassettes, so a story there that makes a thing "here" needs the shared recording.
 
 ## 3. Draft marks
 
