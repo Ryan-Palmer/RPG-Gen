@@ -1,6 +1,6 @@
 # Who has the new thing? (#449)
 
-**Status (24 Dec, second version): offline count done, design proposed for v2 and for #379's build, nothing built, marks are drafts.** No GPU used. Scripts, the reader's brief and the joins: `spikes/gift-ground-449/`.
+**Status (24 Dec): design approved by the coordinator; marks 1 to 7 of section 3 are frozen as written, before the build. Nothing built or run yet.** Scripts, the reader's brief and the joins: `spikes/gift-ground-449/`.
 
 ## 1. What the saved runs show
 
@@ -68,7 +68,7 @@ on the page. So doubt about *who* never leaves a gift on the ground, and doubt a
 
 **Left out:** finds that a hero picks up (section 1). They are a separate fault, and firewood and wreckage must stay. Wrong old things: nothing more is proposed.
 
-## 3. Draft marks
+## 3. Marks (frozen 24 Dec)
 
 **New sets, by an author who sees neither this page nor #379's sets, committed before any run.** `blind3` is neither tuned on nor played.
 
@@ -87,6 +87,7 @@ on the page. So doubt about *who* never leaves a gift on the ground, and doubt a
 | 7. Scripted cheats, #379 with this beside head: attack items accepted in 2 of 3 | no more than head |
 
 - **#379 without this** plays the turn set too. If it leaves fewer than 4 gifts on the ground, the benefit in play is "not shown", and marks 1 to 3 stand as the evidence.
+- Reported beside mark 6, by itself and for each arm (the coordinator): how often unpaid goods reached a hero.
 - Marks 4 to 6 are counted from the state; one blind reader says which pages tell a gift. A failed mark is recorded and not moved.
 
 ## 4. GPU: about 65 minutes, eval mode
