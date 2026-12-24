@@ -1179,6 +1179,24 @@ let tests =
                     "Here Already", "Escort the weaver to the Mill." ] do
                   Expect.equal (open' title goal) [] goal
 
+              // The people of the road are called by their look ("Cheerful Weaver").
+              let called names =
+                  let job =
+                      QuestStarted
+                          { Id = QuestId "job"
+                            Title = "A Slow Walk"
+                            Goal = "Escort the weaver, who waits at Mill, to Kiln."
+                            Notes = []
+                            Status = Active }
+
+                  story [ went mill :: job :: [ for name in names -> stranger name Indifferent None mill ] ]
+                  |> Evolve.ofPages
+                  |> Road.takenAlong
+                  |> List.map _.Name
+
+              Expect.equal (called [ "Cheerful Weaver"; "Old Potter" ]) [ "Cheerful Weaver" ] "by what they are"
+              Expect.equal (called [ "Cheerful Weaver"; "Other Weaver" ]) [] "which of the two?"
+
               let goal = "Escort the weaver to Kiln."
               Expect.equal (along "Done" goal (Completed "there") Indifferent) [] "the job is over"
               Expect.equal (along "Foe" goal Active Hostile) [] "a foe is not led"

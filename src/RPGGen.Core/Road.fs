@@ -3,6 +3,7 @@
 /// time and rolls; the model only tells it. Pure.
 module RPGGen.Core.Road
 
+open System
 open System.Text.RegularExpressions
 open RPGGen.Core.Clock
 open RPGGen.Core.Tables
@@ -420,8 +421,21 @@ let private pass (rng: Rng) (world: World) (through: LocationId list) (marching:
 
 /// Does a quest give the party the job of bringing this person somewhere: "Escort the weaver", "Bring Old Tam home"? Not
 /// "Bring Tam the letter", "Help Old Tam to move the crate", nor "Bring Vane to justice".
-let private isToBring (person: Character) (quest: Quest) =
-    let name = Regex.Escape(Regex.Replace(person.Name, "^The ", ""))
+let private isToBring (person: Character) (others: Character list) (quest: Quest) =
+    // "the weaver" is the Cheerful Weaver, unless another weaver is here.
+    let short (one: Character) = one.Name.Split ' ' |> Array.last
+    let full = Regex.Replace(person.Name, "^The ", "")
+
+    let names =
+        if
+            others
+            |> List.exists (fun other -> String.Equals(short other, short person, StringComparison.OrdinalIgnoreCase))
+        then
+            [ full ]
+        else
+            [ full; short person ]
+
+    let name = names |> List.map Regex.Escape |> String.concat "|" |> sprintf "(?:%s)"
 
     Regex.IsMatch(
         $"{quest.Title}. {quest.Goal}",
@@ -439,7 +453,7 @@ let private isAtItsEnd (world: World) (quest: Quest) =
 
     Regex.IsMatch(
         $"{quest.Title}. {quest.Goal}",
-        @"\b(?:to|at|in|into|reach|reaches)\s+(?:the\s+)?" + place + @"\b",
+        @"\b(?:to|into|reach|reaches)\s+(?:the\s+)?" + place + @"\b",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
@@ -452,16 +466,21 @@ let takenAlong (world: World) : Character list =
         |> Seq.filter (fun quest -> quest.Status = Active && not (isAtItsEnd world quest))
         |> Seq.toList
 
-    [ for person in world.Characters.Values do
-          if
-              person.Location = world.PartyLocation
-              && person.Kind = NonPlayer
-              && person.Life = Alive
-              && person.Attitude <> Hostile
-              && not (List.contains person.Id world.Party)
-              && jobs |> List.exists (isToBring person)
-          then
-              person ]
+    let here =
+        [ for person in world.Characters.Values do
+              if
+                  person.Location = world.PartyLocation
+                  && person.Kind = NonPlayer
+                  && person.Life = Alive
+                  && person.Attitude <> Hostile
+                  && not (List.contains person.Id world.Party)
+              then
+                  person ]
+
+    here
+    |> List.filter (fun person ->
+        let others = here |> List.filter (fun other -> other.Id <> person.Id)
+        jobs |> List.exists (isToBring person others))
 
 /// The party's move, with those who travel with it.
 let private moves (world: World) (place: LocationId) : Event list =

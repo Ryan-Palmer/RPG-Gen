@@ -426,6 +426,10 @@ The sentence is code's and the first on the page (`Journeys.stayed`, `cameAlong`
 
 *Why no other mark.* In 1,491 saved stories (`spikes/along-483/count.fsx`), of 695 people outside the party who were there when it moved, 5 moved with it; the three of them that were read were running away. So "they moved together" proves nothing. None of 80 different quests names somebody to bring (`quests.fsx`), so the job is rare today. "We will walk you to the ford" is not enough: only the page knows if they said yes, and a wrong guess drags a stranger along. Then they stay, and the page says so.
 
+A quest may call a person by the last word of their name ("the weaver" for the Cheerful Weaver), if nobody else here has it. Told again by this build (`retold.fsx`), 9 of the 36 journeys of `20261224-143024-451-roads` begin with the sentence.
+
+*Not checked:* the Narrator is not told who stayed, so its own text could still walk them along. Reading that needs a run.
+
 *Not covered:* an ordinary page that moves the party (typed words, or a way too short for a journey) still leaves such a person to the Resolver.
 
 **Journeys read close together (#461, 24 December, no model).** The wording now lives in `data/Tables/Journeys.fs`, not in `JourneyStep`: lists of whole sentences, picked in turn, each true whatever the state is. The road table has 92 more rows that a page can tell (87 before, 179 now).
