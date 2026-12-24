@@ -107,6 +107,24 @@ test("the map and the button under a stopped page send the place itself, not onl
   expect(sent[1]).toMatchObject({ Input: "We go on to Far Mill.", Toward: "far-mill" });
 });
 
+test("where the way has miles, Go back there is a page of its own: the journey (#348)", async ({ page, request }) => {
+  const made = await request.post("/api/stories", { data: { Tale: "canned" } });
+  await made.body();
+  const id = made.headers()["x-story-id"]!;
+  await (await request.post(`/api/stories/${id}/turns`, { data: { Input: "We walk to the old ferry landing and read the milestones." } })).body();
+
+  await openMap(page, id);
+  await panel(page).locator(".map-spot.visited:not(.here)").click();
+  await panel(page).locator(".map-go").click();
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "2");
+  await expect(page.locator("#right-page .live")).toHaveCount(0);
+  await expect(page.locator("#right-page")).toContainText(/The party (walks from|leaves) /);
+
+  // Most arrive; one that the road stops offers to go on.
+  const view = (await (await request.get(`/api/stories/${id}`)).json()) as { Going?: { Name: string } };
+  await expect(page.locator(".going-on")).toHaveCount(view.Going ? 1 : 0);
+});
+
 test("on a phone the sheet slides, with the slip under it", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openMap(page, story);

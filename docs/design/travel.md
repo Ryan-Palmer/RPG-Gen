@@ -256,7 +256,7 @@ Behind each page, `RoadStep.measureNew` asks the lengths of the ways that it mad
 What stops them is told from the road table (#364): a row for the kind of stop and the land, not told before in the story, its people made as ordinary strangers. Three limits: rows that need magic or gods, or that ask what kind of place the road ends at, are left out, because we know neither;
 weather keeps code's own sky, because a row may contradict it; threats keep code's own foes, because the rows fix how many and who.
 
-**The pages' set** (`roads --set pages`, `JourneySet.fs`, frozen before any page was written): 24 cases on three made-up maps, two seeds each: 12 quiet, 4 with nights, 8 threats, 4 pieces of news about a place, 20 other stops. `pages-tune` is 8 pages on a fourth map, for wording the note.
+**The pages' set** (`roads --set pages`, `JourneySet.fs`, frozen before any page was written): 24 cases on three made-up maps, two seeds each: 12 quiet, 4 with nights, 8 threats, 4 pieces of news about a place, 20 other stops. `pages-tune` is 9 pages on a fourth map, for wording the note, and shares no row of the road table with `pages`.
 A reader who has not seen the note or the marks gets `reader.md`, and answers for each page: does it end where it must; does it tell a deed, a word or a choice of the party's about what stopped them; is there a blow or a hurt; what happens, and whom do they meet, that is not in what was decided; which
 places does it name that are not there; does it say that something waits at the place in the news. Code looks for the hidden place's name and the roadside's.
 

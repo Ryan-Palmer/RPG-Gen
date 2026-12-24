@@ -135,6 +135,27 @@ let tests =
               Expect.isError (journeyOf (pagesWith []) (Some(LocationId "nowhere"))) "no such place"
           }
 
+          test "every place the map offers can be set out for, and no other: from the far end and from a roadside too" {
+              let opened = pagesWith [ road 8 ]
+              let went toward = PartyMoved(toward, world.Party)
+
+              let more number events = { blank number with Events = events }
+
+              let stopped = fst drafts.Value |> List.head |> fst |> _.Events |> more 1
+
+              for pages in
+                  [ opened
+                    opened @ [ more 1 [ went ford ] ]
+                    opened @ [ more 1 [ went ford; went here ] ]
+                    opened @ [ stopped ] ] do
+                  for place in (Chart.ofPages pages (Evolve.ofPages pages)).Places do
+                      let sent: Shared.PlayerTurn =
+                          { Shared.PlayerTurn.first "We go." with
+                              Toward = Some place.Id }
+
+                      Expect.equal (Pipeline.journeyOf pages sent).IsOk place.MaySetOut $"{place.Name}"
+          }
+
           testTask "in a turn only the Narrator writes, and it is told the journey" {
               let requests = System.Collections.Concurrent.ConcurrentQueue<string>()
               let narrator = new NarrationTests.StubChat([ "The road is long, and then the ford." ]) :> IChatClient

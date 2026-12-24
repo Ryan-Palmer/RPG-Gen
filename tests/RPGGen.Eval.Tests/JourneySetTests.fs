@@ -18,6 +18,11 @@ let tests =
               Expect.equal (items |> List.distinctBy _.Id |> List.length) 48 "each its own"
           }
 
+          test "the tuning pages tell none of the same things" {
+              let told set = JourneySet.items set |> List.collect (_.Told >> Option.toList) |> Set.ofList
+              Expect.isEmpty (Set.intersect (told "pages") (told "pages-tune")) "no row in both"
+          }
+
           test "no beat gives away a hidden place or the roadside's name" {
               for item in JourneySet.items "pages" @ JourneySet.items "pages-tune" do
                   for name in item.Never do

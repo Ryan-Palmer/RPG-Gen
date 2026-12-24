@@ -155,7 +155,8 @@ let private tuningCases =
       case "t5" lone Goal (8, 6) Terrain.Open "need"
       case "t6" lone Goal (8, 6) Terrain.Rough "sight"
       case "t7" lone Goal (8, 6) Terrain.Open "find"
-      case "t8" lone Goal (8, 6) Terrain.Open "news" ]
+      case "t8" lone Goal (8, 6) Terrain.Open "news"
+      case "t9" lone Goal (8, 6) Terrain.Open "weather" ]
 
 let private id (place: Place) = LocationId(Slug.ofName place.Name)
 
@@ -287,6 +288,8 @@ type Item =
         Pages: Page list
         Turn: Shared.PlayerTurn
         Want: string
+        /// The row of the road table that it tells.
+        Told: string option
         /// What code decided, in its own words.
         Beat: string
         Ends: string
@@ -318,6 +321,7 @@ let private itemOf (case: Case) (seed: uint64) =
       Pages = pages
       Turn = turn
       Want = case.Want
+      Told = snd found
       Beat = page.Beat
       Ends =
         (match stopOf page.Events with
@@ -330,12 +334,7 @@ let private itemOf (case: Case) (seed: uint64) =
 
 /// The set's pages, always the same: for each case the first seeds that bring about what it wants, no row of the road
 /// table twice.
-let items (set: string) : Item list =
-    let cases, seeds =
-        match set with
-        | "pages" -> blindCases, 2
-        | _ -> tuningCases, 1
-
+let private picked (cases: Case list) (seeds: int) (told: Set<string>) =
     cases
     |> List.collect (List.replicate seeds)
     |> List.mapFold
@@ -355,8 +354,16 @@ let items (set: string) : Item list =
                 |> Option.defaultWith (fun () -> failwith $"{case.Id}: no seed gives {case.Want}")
 
             item, (Set.union used (Set.ofList (Option.toList row)), next.Add(case.Id, seed + 1UL)))
-        (Set.empty, Map.empty)
-    |> fst
+        (told, Map.empty)
+    |> fun (items, (told, _)) -> items, told
+
+/// The pages of a set. What `pages-tune` tells is not in `pages`.
+let items (set: string) : Item list =
+    let tuning, told = picked tuningCases 1 Set.empty
+
+    match set with
+    | "pages" -> picked blindCases 2 told |> fst
+    | _ -> tuning
 
 type Outcome =
     {

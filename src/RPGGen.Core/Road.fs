@@ -517,7 +517,7 @@ let private stopped (rng: Rng) (world: World) (path: LocationId list) =
 
 /// Where a look stops naming somebody and begins to describe them: "a hawk catcher | with a scratched face".
 let private describing =
-    set [ "with"; "in"; "on"; "at"; "up"; "by"; "who"; "bent"; "crouched"; "standing" ]
+    set [ "with"; "in"; "on"; "at"; "up"; "by"; "who"; "bent"; "crouched"; "flat"; "standing" ]
 
 /// What to call somebody of whom the table has only a look: "Hawk Catcher".
 let calledBy (look: string) =
@@ -563,9 +563,14 @@ let private rowFor (rng: Rng) (world: World) (kind: RoadKind) (terrain: Terrain)
 let private peopleOf (world: World) (place: LocationId) (row: OnRoad) : Event list =
     row.People
     |> List.fold
-        (fun (there: World, events, names) met ->
+        (fun (there: World, events) met ->
             let called = calledBy met.Look
-            let name = if List.contains called names then $"Other {called}" else called
+            let taken name = there.Characters.Values |> Seq.exists (fun other -> other.Name = name)
+
+            let name =
+                [ called; $"Other {called}"; $"Third {called}" ]
+                |> List.tryFind (taken >> not)
+                |> Option.defaultValue called
 
             let made =
                 Decide.newNpc
@@ -582,9 +587,9 @@ let private peopleOf (world: World) (place: LocationId) (row: OnRoad) : Event li
                     place
                     (CharacterId(Slug.unique (World.idTaken there) (Slug.ofName name)))
 
-            Evolve.fold there made, events @ made, called :: names)
-        (world, [], [])
-    |> fun (_, events, _) -> events
+            Evolve.fold there made, events @ made)
+        (world, [])
+    |> snd
 
 /// The roadside of a road: the one it has, or a new one with a way to each end, named by the ends the players know.
 let private spot (known: Known) (world: World) (hit: Hit) : LocationId * Event list =

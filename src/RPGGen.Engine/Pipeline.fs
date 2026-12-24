@@ -836,7 +836,8 @@ let journeyOf (pages: Page list) (sent: PlayerTurn) : Result<Road.Journey option
     | Some toward ->
         let world = Evolve.ofPages pages
         let seen = PlayersView.seen pages "" world
-        let visited = pages |> List.collect Evolve.pageEvents |> Evolve.visited
+        // As the map has it (`Chart.ofPages`), so that nothing it offers is refused.
+        let visited = pages |> Seq.collect _.Events |> Evolve.visited
 
         match Travel.maySetOut seen visited toward with
         | Ok() -> Ok(Road.alone pages world toward)

@@ -359,6 +359,18 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
         else
             Task.Delay(TimeSpan.FromMilliseconds(float milliseconds * pace), cancel)
 
+    /// Words that name the milestones give every way a length (#348), so that the map's button is a journey.
+    let milestones (world: World) (input: string) =
+        if input.Contains("milestones", StringComparison.OrdinalIgnoreCase) then
+            [ for from, exit in Road.newWays Evolve.empty world do
+                  WayMeasured
+                      { One = from
+                        Other = exit.To
+                        Miles = 6
+                        Terrain = Terrain.Open } ]
+        else
+            []
+
     let narrate (page: Page) (emit: Emit) (cancel: CancellationToken) =
         task {
             emit (Shared.Stage "narrating")
@@ -465,7 +477,11 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                             { page with
                                 Events =
                                     let here = Evolve.fold world page.Events
-                                    page.Events @ FakeCompanion.events here input @ FakeTrader.events here input }
+
+                                    page.Events
+                                    @ FakeCompanion.events here input
+                                    @ FakeTrader.events here input
+                                    @ milestones here input }
 
                         if command.IsNone then
                             emit (Shared.Stage "interpreting")
