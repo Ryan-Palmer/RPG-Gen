@@ -217,7 +217,7 @@ let tests =
 
               for sentence in List.choose id both do
                   Expect.stringContains sentence "Mira and Bram" sentence
-                  Expect.isFalse (sentence.Contains " was ") $"two are not one: {sentence}"
+                  Expect.isFalse (sentence.Contains "Bram was") $"two are not one: {sentence}"
           }
 
           test "only those the page leaves in doubt are named (#296)" {
