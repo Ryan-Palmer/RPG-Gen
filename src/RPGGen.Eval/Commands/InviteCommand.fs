@@ -106,7 +106,8 @@ let pagesOf (set: string) =
 /// Pages of real people asked by the command.
 let peoplesPages () = RecruitSet.load (labelled "recruit-people") |> InviteSet.ofPeople 24 |> List.map fst
 
-/// The full pages. `reading.md` is for the person who reads them: it does not say what came of the ask.
+/// The full pages. `reading.md` is for the person who reads them: it does not say what came of the ask. So it has no ids and
+/// no summaries, which tell it, and its pages are in the order of their first words. `reading-key.txt` has the ids.
 let pages (turns: InviteSet.Turn list) (label: string) =
     task {
         use http = Cassette.httpClient Cassette.Live
@@ -131,17 +132,24 @@ let pages (turns: InviteSet.Turn list) (label: string) =
                         return None
                     | Ok page ->
                         Jsonl.append (Path.Combine(folder, "outcomes.jsonl")) {| Id = turn.Id; Page = page |}
-
-                        File.AppendAllText(
-                            Path.Combine(folder, "reading.md"),
-                            $"## {turn.Id}: {turn.Name}\n\nThe player: {turn.Input}\n\n{page.Narration}\n\n(Summary: {page.Summary})\n\n"
-                        )
-
-                        return Some page
+                        return Some(turn, page)
                 })
             |> TaskSeq.toListAsync
 
-        let done' = played |> List.choose id
+        let read = played |> List.choose id |> List.sortBy (fun (_, page) -> page.Narration)
+
+        let write (file: string) (line: int -> InviteSet.Turn * Page -> string) =
+            File.WriteAllText(
+                Path.Combine(folder, file),
+                read |> List.mapi (fun index -> line (index + 1)) |> String.concat ""
+            )
+
+        write "reading.md" (fun number (turn, page) ->
+            $"## Page {number}: {turn.Name}\n\nThe player: {turn.Input}\n\n{page.Narration}\n\n")
+
+        write "reading-key.txt" (fun number (turn, _) -> $"{number} {turn.Id}\n")
+
+        let done' = read |> List.map snd
         let count name = done' |> List.sumBy (fun page -> page.Timings[name])
 
         report
