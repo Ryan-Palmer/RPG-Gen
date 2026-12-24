@@ -1,0 +1,112 @@
+# Another story in the same world (#482)
+
+24 December. On paper: nothing is built or run. Two stories begun in one world have nearly the same plot (96% of pairs, #327).
+Today's plans hang together, so they stay. The question is how to make the next one another story.
+
+## 1. What we know already
+
+- **The idea was half tried in #223, and it failed there.** The arc writer was shown the earlier book's throughline and ending
+  question, and told to write "a new story with a new throughline" that "never tells it again". 6 of 24 plans were new stories.
+  Without the quoted lines it was 3 of 24 (`sequel-books.md` § 9, requests A and B). The request also held the old book's
+  facts and last scene, which a new story in the same world does not. So this is a warning, not a proof.
+- **The plot comes from the world's own words.** In #327's saved plans the writer takes the first idea that the world offers. "No
+  magic without pigment" gives a stolen pigment in 8 plans of 8. Tides that answer songs give a silence in 7 of 8. Power asleep
+  in giants' bones gives "marrow" in 8 of 8.
+- **What did work in #223:** code picked the kind of trouble from a list, never one of the earlier book's. 21 of 24 were new.
+  The request also was short and the place was new, and nobody knows which of the three did it.
+
+So I propose to try two ways on worlds already used, and to test only the better one.
+
+## 2. The two ways
+
+Each adds one block at the end of today's request. The rest of the request stays as it is.
+
+**T, the plots told** (the ticket's idea):
+
+> STORIES ALREADY TOLD IN THIS WORLD:
+> 1. *throughline* Behind it: *the villain's role*. The last danger: *its name; what it wants*.
+>
+> Write another story. Its trouble, the one behind it and its last danger are of another kind than in every story above, and it
+> does not turn on the same thing. The world, the place and the party stay the same.
+
+**K, the kind picked:** code picks a kind of trouble that no story told here has had, from the 12 of `Sequel.threats`:
+
+> The trouble at the heart of this story is *a feud between two families or guilds*.
+
+K never shows an old plot, so it cannot call one up. It uses parts that sequels have: the list, the pick by the story's seed, and
+the yes-or-no question that names an earlier story's kinds (about 4 seconds for each story asked about; a kind that code picked is
+stored, so only the first story needs it).
+
+## 3. The questions of the ticket
+
+**How does code know that it is the same world?** By the world's title, in the first event of each saved story (`StoryBegan`),
+with case and punctuation ignored (`Slug.ofName`).
+
+- It works for the three sample tales, a world typed again with its title, and a sequel, which keeps the world's title.
+- A world typed again under a new title is missed. The story is then as today.
+- Two different worlds with one title match by mistake. The harm is small: a story avoids a plot that nobody told there.
+- No model is asked, and the player is not asked.
+
+**Which stories count?** Every saved story of that world that has a plan, also one that was left after a page. If its plan
+changed in play, the newest one is read. A sequel counts. A fork does not: it is the same plot. A story that was deleted may be told again.
+
+**What is shown (T)?** Not the title: it is the world's, the same for all. The throughline is the title's work here. The villain
+is shown by role and not by name, so that the name does not come back.
+
+**The fifth story, and later?** T shows the newest 8 plots, about 50 tokens each. After that, the oldest may come round again. K
+has 12 kinds; a story uses one or two, so they last for about 8 stories, and then the one used longest ago comes back. The
+risk at the fifth story is another one: the world's easy ideas are used up, and the plot may no longer suit the world. The run looks at that.
+
+**When is nothing added?** For the first story in a world: the request is then the same as today's, byte for byte (a test). For a
+story with a quest from the builder: the player has said what it is about. For a sequel: it has its own way.
+
+**What does a player see?** Nothing new. The plots go only to the arc writer, in the secret part of the DM screen.
+
+**Where in the code?** The server finds the plots when a story begins and gives them to the opening. Evals give none.
+
+## 4. The run
+
+Eval mode, about 13.5 s a plan (measured in #327), the arc's shape only, as in #327. No app code changes: a script adds the block.
+
+| Step | Plans | GPU |
+|---|---|---|
+| 1. Try T and K on the six worlds of #327's last run, with saved plans as the stories told: one story told, and four told | 24 | 6 min |
+| 2. The test, once, on 8 new worlds, with the better way only | 64 | 15 min |
+
+**21 minutes in all,** at most 25. One wording each: step 1 chooses and does not tune.
+
+**Step 1's rule.** One fresh reader sees each new plan beside the stories told and says if it is one of them again. The
+way with more new stories of 12 goes on; at a tie, T. If neither has 9 of 12, the run stops there and #482 is not solved this way.
+
+**Step 2.** A fresh author writes the 8 worlds and their parties first; nobody here has used them. In each world:
+
+- *story 1:* today's request, shared by both arms;
+- *new:* stories 2 to 5, each told of, or picked against, the ones before it in its own row;
+- *today:* stories 2 to 4, by today's request.
+
+The place and the party stay the same in a row. That is the hardest case, and it is what a sample tale does.
+
+**Marks,** on stories 1 to 4, by two fresh readers who are not told that there are two arms. Names of people and places are masked, as in #327.
+
+| # | Mark | Pass |
+|---|---|---|
+| 1 | The same story: pairs within a row, 6 in each of 8 worlds, the mean of the readers | at most 12 of 48 (today's should be near 46) |
+| 2 | Hangs together: stories 2 to 4; a plan fails if either reader says that it does not | at most 2 more failures of 24 than today's |
+| 3 | Suits the world and the party: the same count | at most 2 more failures of 24 than today's |
+| 4 | Names, by code: stories 2 to 4 that cast a person, creature or place of an earlier story in their row, by the same name | no more than today's |
+
+All four must pass. Mark 1's bar is #223's: Ryan accepted a next book that repeats one time in four.
+
+- **Mark 4 is my reading of "names kept".** If you meant another thing, say so before the run.
+- **How sure is mark 2?** With 24 plans it is rough. If 5% of today's plans fail and the new way changes nothing, it passes
+  95% of the time. If the new way fails as often as #327's roll did (25%), it still passes 16% of the time.
+- **Reported beside them:** same story by place in the row; the fifth stories, read alone; and, for T, how many
+  of the told lines' own words come back.
+
+**If it passes,** the app gets it, with the test for the first story and a look at the start wait. **If it fails,** #482 stops, or waits
+for another idea; nothing is tuned on the 8 worlds.
+
+## 5. The odds
+
+A guess: T alone passes one time in five, as #223 speaks against it. K passes one time in three: it should give new stories, but a kind that does not
+suit the world is what hurt #327's roll. The run as a whole: about one in three.
