@@ -19,16 +19,15 @@ let private rollOf (trouble: Rows.Trouble) =
     |> Jobs.roll rng [ "Old Tam" ] 1
     |> List.exactlyOne
 
-let private made (roll: JobRoll) =
-    let context: Decide.Context =
-        { Rng = Rng.seeded 7UL
-          AttackedThisPage = Set.empty
-          Denials = None
-          MayStopFighting = Set.empty
-          RoundPage = false
-          Budget = Decide.Budget.Unchecked }
+let private context: Decide.Context =
+    { Rng = Rng.seeded 7UL
+      AttackedThisPage = Set.empty
+      Denials = None
+      MayStopFighting = Set.empty
+      RoundPage = false
+      Budget = Decide.Budget.Unchecked }
 
-    Decide.applyOps context world (Jobs.parts world roll)
+let private made (roll: JobRoll) = Decide.applyOps context world (Jobs.parts world roll)
 
 let private wordCount (text: string) = Regex.Matches(text, @"[\w'-]+").Count
 
@@ -103,19 +102,30 @@ let tests =
                   | _, _, rejected -> failtestf "%s: %A" trouble.Place rejected
           }
 
-          test "the offer has no slot left, and what is hidden is only in what the people there know" {
+          test "the hook has no slot left, names its people by id, and hides what is so" {
               for trouble in troubles do
                   let roll = rollOf trouble
-                  let known = Jobs.known roll
-                  let told = [ trouble.Title; trouble.Why; trouble.Goal ] |> List.map (Jobs.filled roll)
-                  Expect.equal (known |> List.map fst) [ roll.First; roll.Second ] "both know"
 
-                  for text in told @ List.map snd known do
+                  let made =
+                      match Decide.applyOps context world (Jobs.parts world roll) with
+                      | made, _, [] -> made
+                      | _, _, rejected -> failtestf "%s: %A" trouble.Place rejected
+
+                  let hook = Jobs.hook made (HookKey "h1") roll
+                  let place = hook.Place.Value
+                  let named (who, _) = made.Characters[who].Name
+                  Expect.equal (place.Wants |> List.map named) [ roll.First; roll.Second ] "the two there"
+                  Expect.equal made.Locations[place.At].Name (Jobs.placeName roll) "the place"
+
+                  Expect.equal
+                      hook.Holder
+                      (ContactPerson (made.Characters.Values |> Seq.find (fun who -> who.Name = roll.Asker)).Id)
+                      "the asker"
+
+                  for text in [ hook.Title; hook.Goal; place.Why; place.Really; place.Shown ] @ List.map snd place.Wants do
                       Expect.isFalse (text.Contains '{') text
 
-                  let hidden = Jobs.filled roll trouble.Really
-                  Expect.isTrue (known |> List.forall (fun (_, line) -> line.Contains hidden)) "what is so"
-                  Expect.isFalse (told |> List.exists _.Contains(hidden)) "not in the offer"
+                  Expect.isFalse ([ hook.Title; hook.Goal; place.Why ] |> List.exists _.Contains(place.Really)) "hidden"
           }
 
           test "a town gets different places that suit its land, and all its people have names of their own" {

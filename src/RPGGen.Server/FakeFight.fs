@@ -97,7 +97,12 @@ let private strike (attacker: CharacterId) (target: CharacterId) (kept: int) (am
     script
     |> act attacker $"{attackerSheet.Name} attacks {targetSheet.Name}" (Attack(target, weapon))
     |> roll (Attacked(attacker, target, profile.Name, die, targetSheet.ArmorClass, hit, critical, amount))
-    |> apply (if hit then Harm.damage targetSheet amount profile.DamageType "" else [])
+    |> apply (
+        if hit then
+            Harm.damage targetSheet amount profile.DamageType $"{attackerSheet.Name}'s {profile.Name}"
+        else
+            []
+    )
 
 let private page
     (number: int)

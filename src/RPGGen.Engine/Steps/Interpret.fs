@@ -168,7 +168,7 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             return Error error, call, []
         | Ok(answer, guards, interpreted) ->
             // The cast question (#333), before the attack question: a cast read as an attack is no attack.
-            let! interpreted, castCalls = askCasts engine view.Seen.World view.Slice input interpreted ct
+            let! interpreted, castCalls = askCasts engine view.Seen.World view.Slice input answer interpreted ct
             // The attack question (#180): whom and what with, from enums. The attack and target questions offer only
             // what the players can see (#247: the view's world, where what the arc made and no page named is tagged hidden,
             // as these questions skip).
@@ -295,7 +295,7 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
 /// The combat Interpreter (#99, docs/combat-rounds.md §5): the player's words as one order per party member for this
 /// round, with the combat-only schema (`Orders.RoundOrders`, role ids from `Schema.Ids.forFight`). Then, as outside a
 /// fight: `orderChecks` (`dropUnasked`, `dropForTheFallen` #116, the spell check #125, the jump check #129, the
-/// named-target check #132, the party only, `settleTrivial`), then the object check. No roll or rest check: a round has
+/// named-target check #132, the party only, `settleTrivial`), then the cast question (#441) and the object check. No roll or rest check: a round has
 /// no rests, and every act in a fight is worth its roll. Nobody able to act: no call and no orders.
 let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View) (input: string) ct =
     task {
@@ -319,7 +319,9 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 // A feature order that names a foe to strike as well is two actions (#27), and so is an act before the
                 // party leaves (#397).
                 let raw = Leaving.actions world input members stay answer
-                let actions, guards = tracedOrderChecks world view input raw
+                let ordered, guards = tracedOrderChecks world view input raw
+                // The cast question, as outside a fight (#441).
+                let! actions, castCalls = askCasts engine view.Seen.World view.Slice input raw ordered ct
 
                 let! checkedActions, objectCalls =
                     checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct
@@ -327,7 +329,7 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 let trace = { Answer = raw; Guards = guards }
 
                 span.Tag("rpggen.actions", Json.serialize checkedActions)
-                return Ok(checkedActions, Some trace), Some call, leaveCalls @ objectCalls
+                return Ok(checkedActions, Some trace), Some call, leaveCalls @ castCalls @ objectCalls
     }
 
 /// Do the player's words in a fight give anybody something to do (#297)? The act question, on the words and the names alone.

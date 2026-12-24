@@ -259,6 +259,22 @@ let wonActs =
               Expect.equal (advantageOf banditId next) Normal "seen again"
           }
 
+          test "a hero who hides from a foe that fell first in the round still hides (#479)" {
+              let start =
+                  arena
+                  |> fighting [ foe banditId Close; foe thugId Close ]
+                  |> update banditId (fun bandit -> { bandit with Life = Dead })
+
+              let hides skill =
+                  let hide =
+                      order miraId "hides behind the rocks" (Contest(SkillCheck skill, banditId, SkillCheck Perception))
+
+                  play RulingAnswers.none [ miraId, [ 20 ] ] start [ hide; dodge bramId; dodge thugId ]
+
+              Expect.equal (won (hides Stealth).Events) [ miraId, EdgeKind.Hidden, miraId, 2 ] "hidden"
+              Expect.exists (hides Athletics).Rolls _.IsRefused "nobody to wrestle"
+          }
+
           test "any act against a foe ends hiding, won or lost; hiding again and an act on nobody do not" {
               let hidden = oneBandit |> give [ miraId, EdgeKind.Hidden ]
 

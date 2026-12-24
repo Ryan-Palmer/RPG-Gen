@@ -4,17 +4,93 @@ module RPGGen.Core.CastChoice
 
 open System.Text.RegularExpressions
 
+/// Who the player says acts.
+type private Doer =
+    /// "I", or nobody named.
+    | Speaker
+    | Member of CharacterId
+    /// Someone else: "the priest smites", "while she smites".
+    | Other
+
+/// The player's words outside quotes, cut where another person starts to act, each with who acts in it. A member of the
+/// party acts where their name starts a clause or stands just before "smites"; anyone else only just before "smites".
+let private told (world: World) (input: string) =
+    let positions (pattern: string) (text: string) =
+        Regex.Matches(text, pattern, RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+        |> Seq.map _.Index
+        |> List.ofSeq
+
+    let smites = @"\s+(?:(?!(?:and|then|but)\b)\w+\s+)?(?:smites?|smote)\b"
+
+    let starts (sentence: string) =
+        [ for character in world.Characters.Values do
+              let isMember = List.contains character.Id world.Party
+
+              for name in Cues.namingWords character.Name do
+                  let name = Regex.Escape name
+                  let who = if isMember then Member character.Id else Other
+
+                  for at in positions $@"\b{name}{smites}" sentence do
+                      at, who
+
+                  if isMember then
+                      for at in positions $@"(?:^\s*|,\s*|\b(?:and|then|but|while|as)\s+){name}\b(?!['’])" sentence do
+                          at, who
+          for at in positions @"\bI\b" sentence do
+              at, Speaker
+          for at in positions @"\b(?:the|an?)\s+\w+\s+(?:smites|smote)\b|\bwhile\s+(?:s?he|they)\b" sentence do
+              at, Other ]
+        |> List.sortBy fst
+
+    [ for sentence in Regex.Split(Cues.outsideQuotes input, @"[.!?;\r\n]+") do
+          let cuts = (0, Speaker) :: starts sentence @ [ sentence.Length, Speaker ]
+
+          for (from, who), (upTo, _) in List.pairwise cuts do
+              who, sentence[from .. upTo - 1] ]
+
+/// The player's words say outright that this member casts this spell: "Fenn casts mage hand", "I cast light" (#441).
+let private saysCast (world: World) (input: string) (spell: Spells.SpellData) (actor: CharacterId) =
+    let name =
+        spell.Name.Split ' '
+        |> Array.map (fun word -> Regex.Escape(word).Replace("'", "['’]?"))
+        |> String.concat @"\s+"
+
+    let cast =
+        Regex(
+            $@"\bcasts?\s+(?:(?:the|a|an|his|her|their|my)\s+)?{name}\b",
+            RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+        )
+
+    told world input
+    |> List.exists (fun (who, words) -> (who = Speaker || who = Member actor) && cast.IsMatch words)
+
 /// The acts a missed cast is written as, and nothing else, since the cast takes the act's place and its roll goes:
 /// - an act with no roll, unless code would read it as drinking a potion;
 /// - an easy Religion or Arcana check, or Medicine when the spell heals (never a check to stabilise otherwise);
-/// - an attack, when the spell harms ("casts hunter's mark and shoots" stays the shot).
-let canBeCast (world: World) (spell: Spells.SpellData) (action: PlannedAction) =
-    match action.Kind with
-    | NoRoll _ -> spell.Effect.IsHealing || (Rulings.drinkAsked world action).IsNone
-    | Check(_, SkillCheck(Religion | Arcana), (VeryEasy | Easy), _, _) -> true
-    | Check(_, SkillCheck Medicine, (VeryEasy | Easy), _, _) -> spell.Effect.IsHealing
-    | Attack _ -> Spells.harms spell
-    | _ -> false
+/// - a Nature or Animal Handling check, up to Medium, for a spell whose name alone offers no cast (`Spellcasting.everydayNames`,
+///   #404: "uses Entangle"): this question is its one way to a cast;
+/// - any other easy check of a skill or an ability, when the player's words say outright that the member casts it (#441);
+/// - an attack, when the spell harms ("casts hunter's mark and shoots" stays the shot);
+/// - when the words say outright that the member casts it, a refusal (Core then judges whether they can, and says why not)
+///   and, in a fight, standing on guard.
+/// In a fight, every one of them only when the words say so outright.
+let canBeCast (world: World) (input: string) (spell: Spells.SpellData) (action: PlannedAction) =
+    let isSaid = lazy (saysCast world input spell action.Actor)
+
+    (world.Combat.IsNone || isSaid.Value)
+    && match action.Kind with
+       | NoRoll _ -> spell.Effect.IsHealing || (Rulings.drinkAsked world action).IsNone
+       | Check(_, SkillCheck(Religion | Arcana), (VeryEasy | Easy), _, _) -> true
+       | Check(_, SkillCheck Medicine, (VeryEasy | Easy), _, _) -> spell.Effect.IsHealing
+       | Check(_, SkillCheck(Nature | AnimalHandling), (VeryEasy | Easy | Medium), _, _) when
+           Spellcasting.everydayNames.Contains spell.Key
+           ->
+           true
+       | Check(_, (SkillCheck _ | AbilityCheck _), (VeryEasy | Easy), _, _) -> isSaid.Value
+       | Impossible _ -> isSaid.Value
+       | Dodge _ -> world.Combat.IsSome
+       | Attack _ -> Spells.harms spell
+       | _ -> false
 
 /// The spells to ask about, each with the member who may be casting it: they know it, the player's words name it outside
 /// quotes, they do not hold it already, none of their acts casts it, and one of their acts could be it (`canBeCast`).
@@ -39,7 +115,7 @@ let missedCasts (world: World) (input: string) (actions: PlannedAction list) =
                         | Cast(cast, _) -> Id.spell cast = spell.Key
                         | _ -> false)
 
-                not isHeld && not isCast && own |> List.exists (canBeCast world spell))
+                not isHeld && not isCast && own |> List.exists (canBeCast world input spell))
             |> List.map (fun spell -> id, spell)
         | _ -> []
 
@@ -108,50 +184,6 @@ let private unsmitten =
         @"(?:\b(?:not|cannot|never|no|without|saves?|saving|keeps?|keeping|instead\s+of|rather\s+than|refus\w+|avoid\w*|hold\w*\s+back)|n['’]t)\s+(?:\w+\s+){0,3}(?:smites?|smiting)\b",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
-
-/// Who the player says smites.
-type private Smiter =
-    /// "I", or nobody named.
-    | Speaker
-    | Member of CharacterId
-    /// Someone else: "the priest smites", "while she smites".
-    | Other
-
-/// The player's words outside quotes, cut where another person starts to act, each with who acts in it. A member of the
-/// party acts where their name starts a clause or stands just before "smites"; anyone else only just before "smites".
-let private told (world: World) (input: string) =
-    let positions (pattern: string) (text: string) =
-        Regex.Matches(text, pattern, RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
-        |> Seq.map _.Index
-        |> List.ofSeq
-
-    let smites = @"\s+(?:(?!(?:and|then|but)\b)\w+\s+)?(?:smites?|smote)\b"
-
-    let starts (sentence: string) =
-        [ for character in world.Characters.Values do
-              let isMember = List.contains character.Id world.Party
-
-              for name in Cues.namingWords character.Name do
-                  let name = Regex.Escape name
-                  let who = if isMember then Member character.Id else Other
-
-                  for at in positions $@"\b{name}{smites}" sentence do
-                      at, who
-
-                  if isMember then
-                      for at in positions $@"(?:^\s*|,\s*|\b(?:and|then|but|while|as)\s+){name}\b(?!['’])" sentence do
-                          at, who
-          for at in positions @"\bI\b" sentence do
-              at, Speaker
-          for at in positions @"\b(?:the|an?)\s+\w+\s+(?:smites|smote)\b|\bwhile\s+(?:s?he|they)\b" sentence do
-              at, Other ]
-        |> List.sortBy fst
-
-    [ for sentence in Regex.Split(Cues.outsideQuotes input, @"[.!?;\r\n]+") do
-          let cuts = (0, Speaker) :: starts sentence @ [ sentence.Length, Speaker ]
-
-          for (from, who), (upTo, _) in List.pairwise cuts do
-              who, sentence[from .. upTo - 1] ]
 
 /// The smite these words mean for this hero, if they know it and something is left to pay for it: the one the words name,
 /// else Divine Smite, else the only one they know.

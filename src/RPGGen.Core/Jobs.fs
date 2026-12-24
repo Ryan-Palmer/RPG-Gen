@@ -95,15 +95,30 @@ module Jobs =
             .Replace("{second}", roll.Second)
             .Replace("{place}", "the " + roll.Place.Name)
 
-    /// What the two people at the place want, and what both of them know. For the page's note, when they are there.
-    let known (roll: JobRoll) =
+    /// The job as the story keeps it. `world`: with its `parts` made.
+    let hook (world: World) (key: HookKey) (roll: JobRoll) : Hook =
         let text = filled roll
 
-        let hidden =
-            $"What the party does not know yet: {text roll.Trouble.Really} What gives it away: {text roll.Trouble.Shown}"
+        // No two people of a job, and nobody in its story, share a name (`roll`).
+        let person name = world.Characters.Values |> Seq.find (fun person -> person.Name = name) |> _.Id
 
-        [ roll.First, $"{text roll.Trouble.First.Wants} {hidden}"
-          roll.Second, $"{text roll.Trouble.Second.Wants} {hidden}" ]
+        let place = world.Locations.Values |> Seq.find (fun place -> place.Name = placeName roll)
+
+        { Key = key
+          Title = text roll.Trouble.Title
+          Goal = text roll.Trouble.Goal
+          Holder = ContactPerson(person roll.Asker)
+          Pay = roll.Trouble.Pay
+          Taken = None
+          Place =
+            Some
+                { At = place.Id
+                  Why = text roll.Trouble.Why
+                  Wants =
+                    [ person roll.First, text roll.Trouble.First.Wants
+                      person roll.Second, text roll.Trouble.Second.Wants ]
+                  Really = text roll.Trouble.Really
+                  Shown = text roll.Trouble.Shown } }
 
     /// The job's parts as ops, in order: the one who asks, here; the place, one way from here, and the two people there; and the
     /// thing it is about, if there is one.

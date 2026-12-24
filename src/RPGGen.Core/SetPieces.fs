@@ -69,6 +69,8 @@ let attempts (party: CharacterId list) (played: (PlannedAction * RollResult list
     |> List.filter (fun (action, rolls) ->
         List.contains action.Actor party
         && not action.Kind.IsTakeRest
+        // The hero they help makes the attempt (#440).
+        && not action.Kind.IsHelp
         && not (rolls |> List.exists _.IsRefused))
     |> List.map (fun (action, rolls) ->
         // Someone else's check in the actor's action is a save against it.

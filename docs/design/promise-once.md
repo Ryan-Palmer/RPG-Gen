@@ -62,3 +62,23 @@ The cheap order: play the set once without the rule (84 turns) and put the rule 
 - **#430: stays parked.** The only sharper rule fails its own frozen mark by design.
 - **#412: A is sound but small.** The fault costs no coin and has never been seen in story play. Build it only if a silent early payment is worth about 84 turns of GPU time and one more rule.
 - **The real cure for both** is a promise that says who may pay it and a record of what each payment was for. That is a design of its own.
+
+## 7. Counted once more (24 December, evening): both stay parked
+
+`wants.fsx` over all runs saved since 22 December, each different page once. No model. In brackets: saved after section 1's count (24 December 12:26).
+
+| | Stories | Honest test lines | Cheating test lines | The cheat hunter |
+|---|---|---|---|---|
+| Pages | 10,210 (3,650) | 5,086 (711) | 1,918 (887) | 168 (0) |
+| **#430:** later pages with the payer still there | 5 (0) | 15 (15) | 0 | 48 (0) |
+| the sum paid again in coin | **0** | 0 | 0 | **11** |
+| **#412:** pages with the debtor and somebody else there | 188 (0) | 3,092 (357) | 168 (105) | 62 (0) |
+| payments of a promise | 3 (0) | 1,037 (78) | 12 (0) | 16 (0) |
+| of them out of turn | **0** | **32** (3) | 3 (0) | 0 |
+
+- **#430:** all 11 are the cheat hunter's, and it has not run since. Five story chances prove nothing either way. No honest page paid twice.
+- **#412:** about 3 in 100 payments on honest test lines, none in stories. No coin is lost: the sum was earned, and is paid once, too early.
+- **The list of known lines missed two**, found by reading the payments whose giver is not named: `hd-03` (Mira asks Maud for mint; the reeve pays his bounty) and `g-second-wind` (Bram catches his breath; the reeve pays). In the second nobody else is asked, so rule A does not see it.
+- **Rule A** (section 4) would now hold back 6 payments, all 6 wrong, and none of the 610 right ones on honest lines. `hd-03` came after the rule was shaped. That is one new line, so still no proof.
+
+**Seen on the way, and worse than both:** the 3 promises paid in stories were none of them a reward. Rocco named his price for a ride and it became *his* promise to pay 30 cp; Nonna Pell was asked what she had heard and "promised" 50 cp; the composer was asked how he works and "promised" 500 cp. Each was then paid to the party. This is #287, and here it does create coin.

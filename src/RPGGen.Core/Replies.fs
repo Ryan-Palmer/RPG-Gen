@@ -32,6 +32,10 @@ let private untold (world: World) (speaker: Character) =
           if not (Notebook.earned secret) then
               secret.Truth
       yield! world.Notebook.Agendas.Values
+      // A job's place (#334): what is so there, and what the others there want.
+      for place in world.Hooks |> List.choose _.Place do
+          place.Really
+          yield! place.Wants |> List.filter (fst >> (<>) speaker.Id) |> List.map snd
       for person in world.Characters.Values do
           if not (List.contains person.Id world.Party) then
               person.Concept
@@ -93,7 +97,11 @@ let check (world: World) (seen: PlayersView.Seen) (told: string) (reply: Reply o
     written world reply
     |> Option.map (fun line ->
         let runs = runs world
-        let own = Set.difference (runs line.Says) (runs told)
+
+        /// Who the player's own people are, in the player's words (#331, #222), is no secret.
+        let given = StoryArc.askedPeople world @ world.KeptPeople |> List.map (_.Role >> runs)
+
+        let own = Set.difference (runs line.Says) (Set.unionMany (runs told :: given))
 
         if line.Says = "" then
             Error NoWords
@@ -114,9 +122,18 @@ let isOnPage (narration: string) (line: Line) =
         |> List.collect (Speakers.text narration >> Pacing.words >> Array.toList)
         |> Set.ofList
 
-    let words = Pacing.words line.Says |> Array.distinct
-    let there = words |> Array.filter quoted.Contains |> Array.length
-    float there >= enough * float words.Length
+    match Pacing.words line.Says |> Array.distinct with
+    // Only a price ("40."): figures are no words.
+    | [||] ->
+        let figures (text: string) = Regex.Matches(text, @"\d+") |> Seq.map _.Value |> Set.ofSeq
+
+        let there =
+            Speakers.quotations narration |> List.map (Speakers.text narration >> figures) |> Set.unionMany
+
+        Set.isSubset (figures line.Says) there
+    | words ->
+        let there = words |> Array.filter quoted.Contains |> Array.length
+        float there >= enough * float words.Length
 
 /// The paragraph code adds when the storyteller left the line out.
 let paragraph (line: Line) = $"\n\n{line.Speaker.Name} said, “{line.Says}”"

@@ -22,7 +22,7 @@ let private fenn = CharacterId "fenn"
 let private banditId = CharacterId "bandit"
 
 /// The bell party in a fight with a bandit (Near).
-let private bellFight =
+let bellFight =
     let ctx: Decide.Context =
         { Rng = Rng.fixedRolls [ 4 ]
           AttackedThisPage = Set.empty
