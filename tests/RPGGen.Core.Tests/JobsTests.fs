@@ -7,7 +7,7 @@ open RPGGen.Core.Tests.Fixture
 
 let private tam = CharacterId "old-tam"
 
-let private rollFor (seed: uint64) tasks = Jobs.rollAll (Rng.seeded seed) Jobs.rows [ tam ] tasks
+let private rollFor (seed: uint64) tasks = Jobs.rollAll (Rng.seeded seed) Jobs.rows [ "Old Tam" ] [ tam ] tasks
 
 let private words (roll: JobRoll) : JobDraft.Job =
     { Kind = roll.Places.Head.Name
@@ -16,11 +16,16 @@ let private words (roll: JobRoll) : JobDraft.Job =
       PersonName = "Joss Fenner"
       PersonLook = "The lamp keeper, with a rag in one hand."
       PersonWants = "To leave the light."
-      ObjectName = if Jobs.about roll.Task = Jobs.OnlyThem then "" else "Honey Cake"
-      ObjectLook = if Jobs.about roll.Task = Jobs.OnlyThem then "" else "Tied with a baker's knot."
-      Beast = if roll.Task = JobTask.Hunt then "wolf" else Srd.noKey
+      Object =
+        if Jobs.about roll.Task = Jobs.OnlyThem then
+            None
+        else
+            Some
+                { Name = "Honey Cake"
+                  Look = "Tied with a baker's knot." }
+      Beast = if roll.Task = JobTask.Hunt then Some "wolf" else None
       Why = "They have not spoken for years."
-      Hidden = "Joss has packed a bag."
+      Hidden = Some "Joss has packed a bag."
       Goal = "Go to Gull Light and see Joss Fenner."
       Title = "A Cake for the Keeper" }
 
@@ -63,6 +68,14 @@ let tests =
                       |> List.collect (fun roll -> [ roll.Want.Text; roll.Theirs ])
 
                   Expect.equal (List.distinct wants).Length wants.Length "all different"
+          }
+
+          test "no two people of a town can be given one name" {
+              for seed in 1UL .. 40UL do
+                  let rolls = rollFor seed [ JobTask.MakePeace; JobTask.Bring; JobTask.FindOut ]
+                  let names = rolls |> List.collect (fun roll -> roll.Names @ roll.OtherNames)
+                  Expect.equal names.Length (5 * Jobs.namesOffered) "a second person only where the job has one"
+                  Expect.equal (List.distinct names).Length names.Length "all different"
           }
 
           test "about half the jobs have a twist, and things to find out come from all three tables" {
@@ -122,17 +135,27 @@ let tests =
                   { (rollFor 3UL [ JobTask.Deliver ]).Head with
                       Twist = Some JobTwist.LeftOut }
 
-              let problems job = Jobs.problems [ "Old Tam" ] [ roll ] { Jobs = [ job ] }
+              let problems job = Jobs.problems [ "Old Tam" ] roll job
               let good = words roll
               Expect.isEmpty (problems good) "good words"
-              Expect.hasLength (Jobs.problems [] [ roll ] { Jobs = [] }) 1 "a job is missing"
-              Expect.hasLength (problems { good with Hidden = " " }) 1 "a twist with no words"
+              Expect.hasLength (problems { good with Hidden = Some " " }) 1 "a twist with no words"
               Expect.hasLength (problems { good with PersonName = "Old Tam" }) 1 "a name in the story already"
-              Expect.hasLength (problems { good with ObjectName = "Joss Fenner" }) 1 "one name for two"
-              Expect.hasLength (problems { good with ObjectName = "" }) 1 "no name for the thing"
+
+              Expect.hasLength
+                  (problems
+                      { good with
+                          Object = Some { Name = "Joss Fenner"; Look = "Tall." } })
+                  1
+                  "one name for two"
+
+              Expect.hasLength
+                  (problems
+                      { good with
+                          Object = Some { Name = ""; Look = "Tall." } })
+                  1
+                  "no name for the thing"
+
               Expect.hasLength (problems { good with Kind = "a palace" }) 1 "a kind that was not rolled"
 
-              Expect.isEmpty
-                  (Jobs.problems [] [ { roll with Twist = None } ] { Jobs = [ { good with Hidden = "" } ] })
-                  "nothing hidden"
+              Expect.isEmpty (Jobs.problems [] { roll with Twist = None } { good with Hidden = None }) "nothing hidden"
           } ]

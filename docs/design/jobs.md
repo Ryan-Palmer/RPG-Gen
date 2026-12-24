@@ -65,7 +65,7 @@ something true about the main story. It never needs a person or thing that the m
 ## 3. How it runs
 
 1. **The party comes to a town.** Code rolls two or three jobs. It uses people, places and things that are there and makes what is missing.
-   One model call words them all.
+   One model call words each (all in one call until 24 Dec, section 10).
 2. **They hear of them and take one, or none.** Built. A job they leave can wait for ever. Its place and people stay in the world.
 3. **They go, by any way they like.** On the road and at the place, #336's waiting events and #348's travel may bring something of their own.
 4. **At the place,** the page's note holds the facts for that place: who is there, what they want, and the twist. Nowhere else.
@@ -327,3 +327,21 @@ Counted: one job was done and never ended by the game (`sit-01`, the boots hande
 - **Liked most:** a small odd question with a person behind it, and something found by looking.
 
 **The two calls that failed.** `sit-02`: the look of the second job's object was empty. `sit-04`: a name was used twice. The run kept only the last problem of each, not the drafts, so what the first tries got wrong is not known.
+
+## 10. After the run (24 Dec)
+
+**The two failures, fixed in the schema. Not run on the model yet.** Both jobs of a town were worded in one call, in one shape for all nine tasks, where some fields were "empty when it says so". The model also made up every
+person's name. Now each job has its own call, and the call has only the fields that the job needs:
+
+- **A name used twice:** two people can no longer share one. Code rolls names from the names table (#364), none of them for two people, and the schema allows only those. A place or a thing could still take a used name; the check and the retry stay for that.
+- **An empty field:** a job about nobody else has no field for an object, and one that hides nothing has none for a secret, so there is no "leave it empty" to get wrong. A field the job does have could still
+  come back empty. `minLength` would stop that, but we have never tried it on LM Studio, so it needs a short probe first.
+- One failed job no longer costs the town its other job. The eval keeps every try, so the next failure can be read.
+- To look at in the next run: the table's names (Velk, Kranix) beside towns whose people have English names, and the time of two calls instead of one.
+
+**This does not mend S2, S3, S6 or S7.** Those come from the roll. One more fault of it, seen in a request: the table's wants for "make peace" are between the giver and one other person, while the task
+says between two people at the place, so three people are in it.
+
+**Proposal, for Ryan: start from the place.** Each of the 151 places in the table already has something going on, with people on two sides of it ("The farrier refuses to shoe one carter's horse for any more work, and has offered to buy it instead"). Roll the place first. The giver has a
+stake in what goes on there, the person there is on one side of it, and what is hidden is why. Then want, place and people come from one fact and need no joining. The people act on what they want when the party is there. It is
+neither one event nor five parts: nothing says how it goes. The next run needs new towns, a new seed and marks frozen before it; the set here is spent.

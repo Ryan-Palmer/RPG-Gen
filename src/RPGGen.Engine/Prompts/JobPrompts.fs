@@ -4,7 +4,7 @@ module RPGGen.Engine.JobPrompts
 open RPGGen.Core
 
 let writer =
-    [ "You are the dungeon master of an illustrated D&D storybook. Code has rolled the facts of some small jobs, and you put them into words in secret. Write only what you are asked for under WRITE NOW."
+    [ "You are the dungeon master of an illustrated D&D storybook. Code has rolled the facts of a small job, and you put them into words in secret. Write only what you are asked for under WRITE NOW."
       ""
       "A job is a reason to go somewhere and meet somebody. You write who and what is there, never what will happen: the players decide what they do."
       ""
@@ -13,7 +13,7 @@ let writer =
       "- People have ordinary reasons for what they want, and nobody there is a villain."
       "- Nothing hurries. A job can wait, so it has no deadline."
       "- Keep to the world's tone and limits, and give new people and places names that suit it."
-      "- No job is a part of the main story, or needs its people and things." ]
+      "- The job is no part of the main story, and does not need its people and things." ]
     |> String.concat "\n"
 
 let private taskLine (task: JobTask) =
@@ -27,8 +27,8 @@ let private taskLine (task: JobTask) =
     | JobTask.Hunt ->
         "Deal with a wild animal or a beast that does harm and lies up at the place. It is done when it is dead, or gone for good. Object: this creature, by the name people give it. Beast: the stat block nearest to it."
     | JobTask.FindOut ->
-        "Find something out at the place: what it is about goes on there, or somebody there knows. It is done when the one who asks has been told the answer. Object: empty."
-    | JobTask.WinOver -> "Get the person at the place to agree to something. It is done when they agree. Object: empty."
+        "Find something out at the place: what it is about goes on there, or somebody there knows. It is done when the one who asks has been told the answer."
+    | JobTask.WinOver -> "Get the person at the place to agree to something. It is done when they agree."
     | JobTask.MakePeace ->
         "Make peace between two people at the place. It is done when both agree. Object: the second of the two, who is somebody else than the person at the place."
     | JobTask.Guard ->
@@ -58,7 +58,7 @@ let private twistLine (twist: JobTwist) =
 /// With one full stop at its end, inside the quotation mark if it ends with somebody's words.
 let private ended (text: string) = if text.EndsWith '.' || text.EndsWith '"' then text else text + "."
 
-let private rolled (world: World) (index: int) (roll: JobRoll) =
+let private rolled (world: World) (roll: JobRoll) =
     let thing = roll.Thing |> Option.defaultValue "the thing"
 
     // On a Bring the want's other person is the one to be brought.
@@ -68,8 +68,7 @@ let private rolled (world: World) (index: int) (roll: JobRoll) =
 
     let giver = world.Characters[roll.Giver]
 
-    [ $"JOB {index + 1}"
-      $"- The one who asks: {giver.Name}, {giver.Concept}. They want {ended (filled roll.Want.Text)}"
+    [ $"- The one who asks: {giver.Name}, {giver.Concept}. They want {ended (filled roll.Want.Text)}"
       $"- The task: {taskLine roll.Task}"
       "- The place it leads to is new, outside where the party is now. Take the one of these kinds that suits this country and this job best:"
       for place in roll.Places do
@@ -84,37 +83,47 @@ let private rolled (world: World) (index: int) (roll: JobRoll) =
       match roll.Twist with
       | Some twist -> $"- Hidden, what the party does not know: {twistLine twist}"
       | None when roll.Task = JobTask.FindOut -> ()
-      | None -> "- Hidden: nothing. Leave it empty: this job is what it seems." ]
+      | None -> "- Hidden: nothing. This job is what it seems." ]
 
-/// The request for `rolls`, at the party's place.
-let user (world: World) (pages: Page list) (rolls: JobRoll list) =
+/// The request for `roll`, at the party's place. It asks for the fields of `Schema.jobWords` and no others.
+let user (world: World) (pages: Page list) (roll: JobRoll) =
     [ yield (Slice.stateSlice world pages).TrimEnd()
       match world.Arc with
       | Some arc ->
           yield ""
-          yield $"THE MAIN STORY, which no job touches: {arc.Throughline}"
+          yield $"THE MAIN STORY, which the job does not touch: {arc.Throughline}"
 
           for entry in arc.Cast do
               yield $"- {entry.Name}: {entry.Role}"
       | None -> ()
       yield ""
-      yield "THE ROLLED JOBS:"
-
-      for index, roll in List.indexed rolls do
-          yield! rolled world index roll
+      yield "THE ROLLED JOB:"
+      yield! rolled world roll
 
       yield ""
-      yield $"WRITE NOW: these {rolls.Length} jobs, in this order. Each field is one short sentence, or a name."
+      yield $"WRITE NOW: this job. Each field is one short sentence, or a name."
       yield "- Kind: the kind of place you took, copied exactly."
       yield "- PlaceName: its own name. PlaceLook: what one sees on coming there."
-      yield "- PersonName, PersonLook: the person at the place, their work and how they look."
+      yield
+          "- PersonName, PersonLook: the person at the place, by one of the names offered; their work and how they look."
       yield "- PersonWants: what they want for themselves, worded for this place."
-      yield "- ObjectName, ObjectLook: the object that the task names, and how it looks. Both empty when it says so."
-      yield $"- Beast: only for a creature to deal with; else {Srd.noKey}."
+
+      match Jobs.about roll.Task with
+      | Jobs.OnlyThem -> ()
+      | Jobs.APerson ->
+          yield "- Object: the person that the task calls the object, by one of the names offered, and how they look."
+      | _ -> yield "- Object: the object that the task names, and how it looks."
+
+      if Jobs.about roll.Task = Jobs.ACreature then
+          yield "- Beast: the stat block nearest to it."
+
       yield "- Why: why it matters to the one who asks. An ordinary reason that a stranger would understand."
+
+      if Jobs.hides roll then
+          yield
+              "- Hidden: exactly what the party does not know, as plain fact: who did what, and why. It is for the game master alone."
+
       yield
-          "- Hidden: exactly what the party does not know, as plain fact: who did what, and why. It is for the game master alone."
-      yield
-          "- Goal: what the one who asks would tell a stranger: what to do, where, and when it is done. Name the place, and the person or object if the one who asks knows of them. Never tell or hint at anything in Hidden."
+          "- Goal: what the one who asks would tell a stranger: what to do, where, and when it is done. Name the place, and the person or object if the one who asks knows of them. Never tell or hint at anything hidden."
       yield "- Title: the job's name, two to five words. It never gives away what is hidden." ]
     |> String.concat "\n"

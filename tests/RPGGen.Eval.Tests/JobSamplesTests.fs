@@ -13,19 +13,22 @@ let private situations = SideQuestSet.load (file "situations")
 let private template = (ExploitFixtures.fixture ExploitFixtures.names.Head).Page
 
 let private words (roll: JobRoll) : JobDraft.Job =
-    let alone = Jobs.about roll.Task = Jobs.OnlyThem
-
     { Kind = roll.Places.Head.Name
       PlaceName = "Gull Light"
       PlaceLook = "A white tower over a causeway."
       PersonName = "Joss Fenner"
       PersonLook = "The lamp keeper, with a rag in one hand."
       PersonWants = "To leave the light."
-      ObjectName = if alone then "" else "Old Button"
-      ObjectLook = if alone then "" else "Large and brown."
-      Beast = if roll.Task = JobTask.Hunt then "wolf" else Srd.noKey
+      Object =
+        if Jobs.about roll.Task = Jobs.OnlyThem then
+            None
+        else
+            Some
+                { Name = "Old Button"
+                  Look = "Large and brown." }
+      Beast = if roll.Task = JobTask.Hunt then Some "wolf" else None
       Why = "They have not spoken for years."
-      Hidden = "Joss has packed a bag."
+      Hidden = Some "Joss has packed a bag."
       Goal = "Go to Gull Light and see Joss Fenner."
       Title = "The Keeper's Lamp" }
 

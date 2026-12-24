@@ -27,15 +27,20 @@ let rolls (seed: uint64) (world: World) (town: Town) =
         |> List.filter (fun person -> person.Kind = NonPlayer && person.Attitude <> Hostile)
         |> List.map _.Id
 
-    Jobs.rollAll (Rng.forKey seed 0 town.Situation) Jobs.rows givers town.Tasks
+    Jobs.rollAll (Rng.forKey seed 0 town.Situation) Jobs.rows (JobStep.taken world) givers town.Tasks
 
+/// One rolled job and its words. `Tries`: what each call wrote, kept so that a refusal can be read.
 type Worded =
-    { Situation: string
-      Rolls: JobRoll list
-      Jobs: JobDraft.Job list
-      Calls: int
-      Error: string option
-      Seconds: float }
+    {
+        Situation: string
+        /// Its place among the town's jobs, from 1.
+        Number: int
+        Roll: JobRoll
+        Job: JobDraft.Job option
+        Tries: Result<JobDraft.Job, string> list
+        Error: string option
+        Seconds: float
+    }
 
 /// Page 0 with the job taken: its parts in the world, the quest in the journal, and what the page's note says of the
 /// person there. `template`: any page, for the fields that do not matter here.
@@ -57,7 +62,9 @@ let opening (template: Page) (situation: SideQuestSet.Situation) (roll: JobRoll)
         | _, _, rejected -> failwithf "%s: %A" situation.Key rejected
 
     let hidden =
-        if job.Hidden.Trim() = "" then "" else $" What the party does not know yet: {job.Hidden.Trim()}"
+        match job.Hidden with
+        | Some truth when truth.Trim() <> "" -> $" What the party does not know yet: {truth.Trim()}"
+        | _ -> ""
 
     // Whoever is at the place, a hunted creature apart, knows it: the note shows it only when they are with the party.
     let agendas =
@@ -101,9 +108,10 @@ let private offer (situation: SideQuestSet.Situation) (world: World) (roll: JobR
 let private facts (roll: JobRoll) (job: JobDraft.Job) =
     [ $"- Place: {job.PlaceName} ({job.Kind}). {job.PlaceLook}"
       $"- There: {job.PersonName}. {job.PersonLook} Wants: {job.PersonWants}"
-      if job.ObjectName.Trim() <> "" then
-          $"- About: {job.ObjectName}. {job.ObjectLook}"
-      $"""- Hidden: {if job.Hidden.Trim() = "" then "nothing" else job.Hidden}""" ]
+      match job.Object with
+      | Some about -> $"- About: {about.Name}. {about.Look}"
+      | None -> ()
+      $"""- Hidden: {job.Hidden |> Option.defaultValue "nothing"}""" ]
 
 /// Every worded job, the offer first and what only the game master knows after it.
 let wordsSheet (situations: SideQuestSet.Situation list) (outcomes: Worded list) =
@@ -113,15 +121,17 @@ let wordsSheet (situations: SideQuestSet.Situation list) (outcomes: Worded list)
           let situation = situations |> List.find (fun known -> known.Key = outcome.Situation)
           let world = Evolve.fold Evolve.empty (SideQuestSet.opening situation)
 
-          for index, (roll, job) in List.zip outcome.Rolls outcome.Jobs |> List.indexed do
-              $"## {outcome.Situation}-{index + 1}"
+          match outcome.Job with
+          | Some job ->
+              $"## {outcome.Situation}-{outcome.Number}"
               ""
-              yield! offer situation world roll job
+              yield! offer situation world outcome.Roll job
               ""
               "What only the game master knows:"
               ""
-              yield! facts roll job
-              "" ]
+              yield! facts outcome.Roll job
+              ""
+          | None -> () ]
     |> String.concat "\n"
 
 /// One played job: the offer and its pages, then the facts.

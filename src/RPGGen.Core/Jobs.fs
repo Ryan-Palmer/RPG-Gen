@@ -61,6 +61,10 @@ type JobRoll =
         Places: JobPlace list
         /// What the person there wants, for reasons of their own.
         Theirs: string
+        /// What the person there can be called, and the second person of a job about two: no name is in both, so no two
+        /// people share one.
+        Names: string list
+        OtherNames: string list
         How: JobHow
         Twist: JobTwist option
         Pay: JobPay
@@ -69,6 +73,8 @@ type JobRoll =
 /// The model's words for a rolled job.
 [<RequireQualifiedAccess>]
 module JobDraft =
+    type Object = { Name: string; Look: string }
+
     /// Field order is the reasoning order: where and who first, then what is hidden, then what the giver says.
     type Job =
         {
@@ -79,19 +85,16 @@ module JobDraft =
             PersonName: string
             PersonLook: string
             PersonWants: string
-            /// The thing, person or creature the job is about; empty when it is about the person there, or a question.
-            ObjectName: string
-            ObjectLook: string
-            /// The stat block of a creature to hunt, or "none".
-            Beast: string
+            /// The thing, person or creature the job is about; None when it is about the person there, or a question.
+            Object: Object option
+            /// The stat block of a creature to hunt.
+            Beast: string option
             Why: string
-            /// What the party does not know: the twist, or the answer to a question. Empty when there is neither.
-            Hidden: string
+            /// What the party does not know: the twist, or the answer to a question. None when there is neither.
+            Hidden: string option
             Goal: string
             Title: string
         }
-
-    type Jobs = { Jobs: Job list }
 
 /// Side jobs: a few facts of the world, rolled by code and worded by the model. Pure.
 module Jobs =
@@ -113,6 +116,9 @@ module Jobs =
         | JobTask.Hunt -> ACreature
         | JobTask.FindOut
         | JobTask.WinOver -> OnlyThem
+
+    /// Whether the job hides anything: its twist, or the answer to its question.
+    let hides (roll: JobRoll) = roll.Twist.IsSome || roll.Task = JobTask.FindOut
 
     let tasks =
         [ JobTask.Deliver
@@ -238,8 +244,11 @@ module Jobs =
         |> List.truncate count
         |> List.map snd
 
+    /// How many names the model chooses from for a person.
+    let namesOffered = 4
+
     /// One job. Half of all jobs have a twist, and a want used in `rolled` is not used again.
-    let private roll (rng: Rng) (rows: JobRows) (rolled: JobRoll list) (giver: CharacterId) (task: JobTask) =
+    let private roll (rng: Rng) (rows: JobRows) (names: string list) (rolled: JobRoll list) giver (task: JobTask) =
         let used = rolled |> List.collect (fun job -> [ job.Want.Text; job.Theirs ])
         let fresh text = not (List.contains text used)
 
@@ -253,71 +262,76 @@ module Jobs =
 
         let twist = if rng.Next 2 = 1 then Some(pick rng (twists task)) else None
 
+        let called =
+            let offered = rolled |> List.collect (fun job -> job.Names @ job.OtherNames)
+
+            names
+            |> List.filter (fun name -> not (List.contains name offered))
+            |> several rng (2 * namesOffered)
+
         { Giver = giver
           Task = task
           Want = want
           Thing = if want.Text.Contains "{thing}" then Some(pick rng rows.Things) else None
           Places = several rng placesOffered rows.Places
           Theirs = rows.Theirs |> List.filter (fun text -> fresh text && text <> want.Text) |> pick rng
+          Names = List.truncate namesOffered called
+          OtherNames = if about task = APerson then List.skip namesOffered called else []
           How = how rng task
           Twist = twist
           Pay = pay task twist }
 
-    /// A job for each of `tasks`, from people in turn.
-    let rollAll (rng: Rng) (rows: JobRows) (givers: CharacterId list) (tasks: JobTask list) : JobRoll list =
+    /// A job for each of `tasks`, from people in turn. The new people of one town have names of one sound, none of them in
+    /// `taken`.
+    let rollAll (rng: Rng) (rows: JobRows) (taken: string list) (givers: CharacterId list) (tasks: JobTask list) =
+        let names =
+            pick rng Tables.PeopleNames.families
+            |> Tables.Rows.names
+            |> List.filter (fun name -> not (taken |> List.exists (StoryArc.sameName name)))
+
         tasks
         |> List.indexed
         |> List.fold
-            (fun rolled (index, task) -> rolled @ [ roll rng rows rolled givers[index % givers.Length] task ])
+            (fun rolled (index, task) -> rolled @ [ roll rng rows names rolled givers[index % givers.Length] task ])
             []
 
     let private limit = 240
 
-    /// What code finds wrong with the words for `rolls`, a line each, for the one retry. `taken`: names already in the world.
-    let problems (taken: string list) (rolls: JobRoll list) (draft: JobDraft.Jobs) : string list =
-        if draft.Jobs.Length <> rolls.Length then
-            [ $"there are {draft.Jobs.Length} jobs and there must be {rolls.Length}" ]
-        else
-            let names =
-                draft.Jobs
-                |> List.collect (fun job -> [ job.PlaceName; job.PersonName; job.ObjectName ])
-                |> List.filter (fun name -> name.Trim() <> "")
+    /// What code finds wrong with the words for `roll`, a line each, for the one retry. `taken`: names already in the world.
+    let problems (taken: string list) (roll: JobRoll) (job: JobDraft.Job) : string list =
+        let names = [ job.PlaceName; job.PersonName; yield! job.Object |> Option.map _.Name |> Option.toList ]
 
-            let twice =
-                names
-                |> List.countBy StoryArc.nameWords
-                |> List.filter (fun (_, count) -> count > 1)
-                |> List.map (fun (words, _) -> $"""the name '{String.concat " " words}' is used twice""")
+        let twice =
+            names
+            |> List.filter (fun name -> name.Trim() <> "")
+            |> List.countBy StoryArc.nameWords
+            |> List.filter (fun (_, count) -> count > 1)
+            |> List.map (fun (words, _) -> $"""the name '{String.concat " " words}' is used twice""")
 
-            let old =
-                names
-                |> List.filter (fun name -> taken |> List.exists (StoryArc.sameName name))
-                |> List.map (fun name -> $"'{name}' is in the story already: write a new name")
+        let old =
+            names
+            |> List.filter (fun name -> taken |> List.exists (StoryArc.sameName name))
+            |> List.map (fun name -> $"'{name}' is in the story already: write a new name")
 
-            twice
-            @ old
-            @ (List.zip rolls draft.Jobs
-               |> List.indexed
-               |> List.collect (fun (index, (roll, job)) ->
-                   let line what text = StoryArc.lineProblems $"job {index + 1}'s {what}" limit text
+        let line what text = StoryArc.lineProblems $"the {what}" limit text
 
-                   let hides = roll.Twist.IsSome || roll.Task = JobTask.FindOut
-
-                   [ yield! line "place name" job.PlaceName
-                     yield! line "place look" job.PlaceLook
-                     yield! line "person's name" job.PersonName
-                     yield! line "person's look" job.PersonLook
-                     yield! line "person's want" job.PersonWants
-                     yield! line "reason" job.Why
-                     yield! line "goal" job.Goal
-                     yield! line "title" job.Title
-                     if about roll.Task <> OnlyThem then
-                         yield! line "object name" job.ObjectName
-                         yield! line "object look" job.ObjectLook
-                     if hides then
-                         yield! line "hidden truth" job.Hidden
-                     if roll.Places |> List.forall (fun place -> place.Name <> job.Kind) then
-                         yield $"job {index + 1}'s kind of place is not one of its three" ]))
+        [ yield! twice
+          yield! old
+          yield! line "place name" job.PlaceName
+          yield! line "place look" job.PlaceLook
+          yield! line "person's name" job.PersonName
+          yield! line "person's look" job.PersonLook
+          yield! line "person's want" job.PersonWants
+          yield! line "reason" job.Why
+          yield! line "goal" job.Goal
+          yield! line "title" job.Title
+          if about roll.Task <> OnlyThem then
+              yield! line "object's name" (job.Object |> Option.map _.Name |> Option.defaultValue "")
+              yield! line "object's look" (job.Object |> Option.map _.Look |> Option.defaultValue "")
+          if hides roll then
+              yield! line "hidden truth" (job.Hidden |> Option.defaultValue "")
+          if roll.Places |> List.forall (fun place -> place.Name <> job.Kind) then
+              yield "the kind of place is not one of the three" ]
 
     /// The job's parts as ops, in order: its place, one way from the party's, the person there, and what it is about. A
     /// thing to deliver is with the party; one that somebody has a reason to keep is in their hands. `world`: where it is
@@ -353,16 +367,17 @@ module Jobs =
                 WayBack = "the way back"
                 PartyEntersNow = false }
           someone job.PersonName job.PersonLook "commoner" Indifferent
-          match about roll.Task with
-          | AThing ->
+          match about roll.Task, job.Object with
+          | AThing, Some thing ->
               CreateItem
-                  { Name = job.ObjectName
-                    Description = job.ObjectLook
+                  { Name = thing.Name
+                    Description = thing.Look
                     Category = ItemCategory.Gear
                     SrdKey = None
                     ValueCp = None
                     Destination = Destination holder
                     Quantity = 1 }
-          | APerson -> someone job.ObjectName job.ObjectLook "commoner" Indifferent
-          | ACreature -> someone job.ObjectName job.ObjectLook job.Beast Hostile
-          | OnlyThem -> () ]
+          | APerson, Some other -> someone other.Name other.Look "commoner" Indifferent
+          | ACreature, Some creature ->
+              someone creature.Name creature.Look (job.Beast |> Option.defaultValue "wolf") Hostile
+          | _ -> () ]

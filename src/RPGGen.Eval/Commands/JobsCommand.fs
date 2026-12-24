@@ -334,46 +334,56 @@ let samplesRun (label: string) =
         let! engine, folder, mode = start label
         let write = JobStep.writer engine
         let template = (ExploitFixtures.fixture ExploitFixtures.names.Head).Page
-        let calls = ConcurrentQueue<string>()
+        let tries = ConcurrentQueue<JobRoll * Result<JobDraft.Job, string> * float>()
 
-        let counted: JobStep.JobWriter =
-            fun kinds count prompt ct ->
-                calls.Enqueue prompt
-                write kinds count prompt ct
+        let kept: JobStep.JobWriter =
+            fun roll prompt ct ->
+                task {
+                    let clock = Stopwatch.StartNew()
+                    let! made = write roll prompt ct
+                    tries.Enqueue(roll, made, clock.Elapsed.TotalSeconds)
+                    return made
+                }
 
         let! worded =
             sampleTowns ()
             |> Shared.inOrder (fun (situation, world, rolls) ->
                 task {
                     do! ModelGuard.ensure (ModelGuard.live mode) $"before {situation.Key}"
-                    let before = calls.Count
-                    let clock = Stopwatch.StartNew()
-                    let! jobs = JobStep.word counted world [] rolls CancellationToken.None
+                    let! jobs = JobStep.word kept world [] rolls CancellationToken.None
 
-                    let outcome: JobSamples.Worded =
-                        { Situation = situation.Key
-                          Rolls = rolls
-                          Jobs = jobs |> Result.defaultValue []
-                          Calls = calls.Count - before
-                          Error =
-                            match jobs with
-                            | Ok _ -> None
-                            | Error error -> Some error
-                          Seconds = clock.Elapsed.TotalSeconds }
+                    return
+                        [ for index, (roll, made) in List.indexed jobs do
+                              let own = tries |> Seq.filter (fun (tried, _, _) -> tried = roll) |> Seq.toList
 
-                    keep folder outcome
+                              let outcome: JobSamples.Worded =
+                                  { Situation = situation.Key
+                                    Number = index + 1
+                                    Roll = roll
+                                    Job = Result.toOption made
+                                    Tries = own |> List.map (fun (_, result, _) -> result)
+                                    Error =
+                                      match made with
+                                      | Ok _ -> None
+                                      | Error error -> Some error
+                                    Seconds = own |> List.sumBy (fun (_, _, seconds) -> seconds) }
 
-                    printfn
-                        "%s %d jobs, %d calls, %.1f s"
-                        situation.Key
-                        outcome.Jobs.Length
-                        outcome.Calls
-                        outcome.Seconds
+                              keep folder outcome
+                              let result = outcome.Error |> Option.defaultValue "accepted"
 
-                    return situation, outcome
+                              printfn
+                                  "%s-%d %d tries, %.1f s: %s"
+                                  situation.Key
+                                  (index + 1)
+                                  own.Length
+                                  outcome.Seconds
+                                  result
+
+                              situation, outcome ]
                 })
 
-        let good = worded |> List.filter (fun (_, outcome) -> not outcome.Jobs.IsEmpty)
+        let worded = List.concat worded
+        let good = worded |> List.filter (fun (_, outcome) -> outcome.Job.IsSome)
         File.WriteAllText(Path.Combine(folder, "words.md"), JobSamples.wordsSheet (situations ()) (List.map snd good))
 
         let playJob (situation: SideQuestSet.Situation) (roll: JobRoll) (job: JobDraft.Job) =
@@ -431,11 +441,13 @@ let samplesRun (label: string) =
             go [ JobSamples.opening template situation roll job ]
 
         let! stories =
-            good
-            |> Shared.inOrder (fun (situation, outcome) ->
+            [ for situation, outcome in good do
+                  match outcome.Job with
+                  | Some job when outcome.Number = 1 -> situation, outcome.Roll, job
+                  | _ -> () ]
+            |> Shared.inOrder (fun (situation, roll, job) ->
                 task {
                     let clock = Stopwatch.StartNew()
-                    let roll, job = outcome.Rolls.Head, outcome.Jobs.Head
                     let! pages, error = playJob situation roll job
 
                     for page in pages do
@@ -460,8 +472,8 @@ let samplesRun (label: string) =
             folder
             mode
             []
-            [ $"{good.Length} of {worded.Length} calls gave jobs that code accepts"
-              sprintf "the call p50 %.1f s, p95 %.1f s" (Stats.median seconds) (Stats.percentile 0.95 seconds)
+            [ $"{good.Length} of {worded.Length} jobs were worded so that code accepts them"
+              sprintf "a job's words p50 %.1f s, p95 %.1f s" (Stats.median seconds) (Stats.percentile 0.95 seconds)
               for _, (key, pages, failed) in stories do
                   if failed <> "" then
                       $"{key} stopped after {pages} pages: {failed}" ]

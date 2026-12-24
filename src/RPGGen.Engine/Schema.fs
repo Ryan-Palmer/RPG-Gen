@@ -632,12 +632,43 @@ let jobHooks (holders: string list) =
     |> sizeAt [ "Hooks" ] 2 SideQuests.maxOffered
     |> enumAt [ "Hooks"; "Holder" ] holders
 
-/// The words of `count` rolled side jobs (#272), each at one of these kinds of place.
-let jobWords (kinds: string list) (count: int) =
-    forType<JobDraft.Jobs> Ids.Empty
-    |> sizeAt [ "Jobs" ] count count
-    |> enumAt [ "Jobs"; "Kind" ] kinds
-    |> enumAt [ "Jobs"; "Beast" ] (Srd.statBlockKeys @ [ Srd.noKey ])
+/// The schema without this field at its top.
+let private without (name: string) =
+    atPath [] (fun root ->
+        match root["properties"], root["required"] with
+        | (:? JsonObject as properties), (:? JsonArray as required) ->
+            properties.Remove name |> ignore
+
+            required.RemoveAll(fun field ->
+                match field with
+                | null -> false
+                | field -> field.GetValue<string>() = name)
+            |> ignore
+        | _ -> ())
+
+/// An optional field at the top, which this call always has: no null.
+let private always (name: string) =
+    atPath [ name ] (fun node ->
+        match node["anyOf"], node.Parent with
+        | (:? JsonArray as either), (:? JsonObject as properties) ->
+            match either[0] with
+            | null -> ()
+            | one -> properties[name] <- one.DeepClone()
+        | _ -> ())
+
+/// The words of one rolled side job (#272): only the fields it needs, so none is there to be left empty, and people named
+/// from the names rolled for them, so no two share one.
+let jobWords (roll: JobRoll) =
+    let keep wanted name = if wanted then always name else without name
+    let about = Jobs.about roll.Task
+
+    forType<JobDraft.Job> Ids.Empty
+    |> enumAt [ "Kind" ] (roll.Places |> List.map _.Name)
+    |> enumAt [ "PersonName" ] roll.Names
+    |> keep (about <> Jobs.OnlyThem) "Object"
+    |> (if about = Jobs.APerson then enumAt [ "Object"; "Name" ] roll.OtherNames else id)
+    |> (if about = Jobs.ACreature then enumAt [ "Beast" ] Srd.statBlockKeys else without "Beast")
+    |> keep (Jobs.hides roll) "Hidden"
 
 /// Call 3, routes: each of these beats (by key) once, three routes each, every site a cast name or anywhere.
 let arcRoutes (beats: string list) (sites: string list) =
