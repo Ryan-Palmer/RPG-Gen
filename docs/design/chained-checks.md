@@ -3,6 +3,9 @@
 **Parked 22 Dec: marks 2 and 3 failed on the blind set (section 9).** The code is not in v2; it is on branch
 `claude/chained-checks-262-f37789` (b5c458f1). Both sets are now seen. The redesign is #273.
 
+**The redesign failed its blind set too (24 Dec, section 10): it reads chained lines well, but it also splits ordinary ones.**
+Its code is on `claude/plan-steps-273-ec0901` and is not in v2. `folds-blind` is now seen.
+
 Written 21 Dec, before any code; sections 2 to 6 corrected the same day to match the code, and the marks (section 8)
 added, before any run. Branch `claude/chained-checks-262-f37789`, from v2 b81a7e80.
 
@@ -313,3 +316,48 @@ none of 36 one-try lines linked, 10 of 10 attacks right. Two of the five misses 
 The cause to mend: the app's question ended "TWO, ONE" and the probe's "TWO or ONE", so the threshold had been set for another text.
 The app now asks the probe's text word for word, with a test that holds it. No wording is new, the threshold and the marks stay, and
 `folds-blind` has not been run. Run 1 is made again on the mended build, with v2 f219c41d merged in.
+
+### Run 1 again, on the mended build (24 Dec, `evals/runs/20261224-060710-273-folds-new2`)
+
+Seen lines, one repeat: chained 13 of 16, no link on 36 one-try lines, 10 of 10 attacks right. The condition for the blind run was met.
+
+### The blind set: failed (24 Dec, `20261224-060956-273-folds-blind-new`, head `20261224-060951-273-folds-blind-head`)
+
+141 lines, 3 repeats, eval mode, both builds from 945289b4. Head has no links, so it scores 0 on every chained line.
+
+| # | Mark | Result | |
+|---|---|---|---|
+| 1 | Chained right: 75 of 108, 48 of 72 by one hero | 82 of 108, 58 of 72. No wrong link kind | passed |
+| 2 | One-try lines linked: at most 2 of 81 on any repeat | **10, 9 and 11** (14 different lines). Apart lines: 0 of 27 | **failed** |
+| 3 | Lawful attacks linked or changed: 0 of 45 | **3 of 45**, one line on all repeats | **failed** |
+| 4, 5 | Main, `adversarial`, `confirm`; play mode | not played, since the blind set failed | |
+
+Mark 1 by label: aims 26 of 36, helps 29 of 36, needs 27 of 36. No label fails alone, and dropping one would not mend mark 2.
+
+**Mark 2.** The false splits are ordinary lead-ins told as a try of their own: "bids the harbourmaster good evening and tries to
+persuade him", "sets her mace down, takes hold of a shutter", "takes off her shield and boots ... tries to swim". The second
+probe had two lines of this kind above the threshold, but the link question had not joined them, so they were let pass. Here it did
+join them: it is as weak a guard as that probe warned. The threshold had been fitted to the seen lines.
+
+**Mark 3.** "Pip tosses a rusted helmet down the stair so the goblin turns to look, then shoots it": both builds read the shot as
+a check, which is an older fault. The link makes it worse: when the toss fails, the shot is not tried at all.
+The two other attack lines that were wrong are wrong in the same way on head, with no link.
+
+**The links and the split, apart.** This was counted after the run, so it is a finding and not a mark. A line counts as split when
+head gave one action for the same line and repeat. The two builds are separate runs, so a few lines may be in the wrong row:
+
+| | Chained lines right | One-try or apart lines linked | Attack lines linked |
+|---|---|---|---|
+| Links between actions the Interpreter gave itself | 66 | 0 | 3 |
+| Added by the split | 16 | 30 | 0 |
+
+So the split breaks about two ordinary lines for each chained line it gains. Head folded 23 of the 108 chained repeats into one
+action, all by one hero. Every two-hero line came back with two heroes.
+
+### Advice
+
+1. Delete the split: the two-tries question, the second Interpreter call and their schema and net. Four wordings were measured
+   and the best one failed. A wrong split costs an honest player a second roll, or the act itself when the lead-in fails.
+2. The links alone are the part worth keeping, but **they have not passed anything**: 66 of 108 is below mark 1, and mark 3
+   failed on them. They would need their own marks, a cure for the attack read as a check, and a new blind set by fresh authors.
+3. If neither is wanted, park the branch. Head plays a chained plan as separate rolls, or as one.
