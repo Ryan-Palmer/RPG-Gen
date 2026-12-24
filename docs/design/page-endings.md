@@ -1,0 +1,104 @@
+# How pages end (#387)
+
+24 December 2026. Sections 1 to 5 were written before anything was built and before any run.
+
+## 1. In short
+
+- **About 7 in 10 pages end on nothing that happened:** a sound nobody can meet, or only the place, the weather and people standing still.
+- **The word count of #358 cannot be the mark.** "Dark, waiting or nearing" is in 56% of last sentences, but also in 33% of all other sentences, so half (28%) is
+  below what these worlds hold anyway. And it looks at the wrong thing: 6 in 10 of the endings with no such word are just as empty.
+- **Both writers do it,** so one line in one prompt does not cure it. #381 tried that (`ending`): 72% to 63%.
+- **Proposal:** the Resolver chooses how the page ends from a short list and writes that last line as a field of its own, after the beat. The Narrator is told to end on it.
+  Code keeps signs to one page in three at most.
+
+## 2. What was measured (no GPU)
+
+**The share has not moved.** `DarkEndings` on dev runs since LM Studio 2.90.0. None of them has #379 or #393, which are not in v2.
+
+| Build | Three seeds | Mean |
+|---|---|---|
+| 386-new (`404b6b3`, nearest to v2) | 55, 52, 58 | 55 |
+| 406-head (`f219c41`) | 53, 59, 60 | 57 |
+| 406-new (`3c8d2d5`) | 58, 52, 61 | 57 |
+
+One seed is about 95 pages. Seeds of one build differ by 6 to 9 points. #381 and #388 changed no prompt, so nothing was expected.
+
+**What an ending is.** I read 44 endings of these runs, then two blind readers put 216 others in a closed list of kinds (`spikes/page-endings-387/`): 72 saved turns, told three
+times from the same beats in #381's first run.
+
+| Kind of last sentence | head, twice | #381's `ending` line |
+|---|---|---|
+| **sign:** something unseen or unexplained that sounds, pulses, moves or nears | 45% | 33% |
+| **mood:** only the place, weather or silence; people only standing or staring | 26% | 29% |
+| **Empty endings (sign and mood)** | **72%** | **63%** |
+| an act of somebody there | 17% | 15% |
+| a find | 7% | 10% |
+| how the act came out | 5% | 7% |
+| words, or a feeling | 1% | 6% |
+
+- **Readers agree** on empty or not in 96% (chance 57%), and on the seven kinds in 92% (chance 28%). Both are the same model, so this is higher than two people would reach.
+- **Where it starts.** The beat's last sentence is empty on 57%. Then the page's is too on 85%. If the beat's is not, the page's still is on 53%.
+- **It is not the plan.** Pages with and without each line of the DM's note (MEANWHILE, the scene question, clues, wants) end dark equally often, within 8 points. The one exception is 67
+  pages after a finished scene: 70% against 55% (dark words, 843 pages of the nine seeds).
+
+**What makes a good ending.** It belongs to this page and to no other. "Without a magistrate's seal, her words carried no weight here." "An unauthorized official stamp,
+the very same mark." "The stone never hits the bottom." A sign can be good, when it is this page's one event. The bad ones could be exchanged between stories: footsteps
+growing louder, a rhythmic pulse through the boots, the lapping of the canal. Often the page has a good last line, and then adds one of these.
+
+## 3. The design
+
+The Resolver's answer gets one field after the beat: **the ending**, a kind and one plain sentence.
+
+| Kind | Told to the Resolver as |
+|---|---|
+| Answer | what somebody there says or does in return |
+| Find | what the party has just seen, learned or got |
+| Outcome | how the party's act came out, and where it leaves them |
+| Quiet | a small thing one of the heroes does or says, at ease |
+| Sign | something that the party notices and could go to |
+
+- **The beat first, then the kind,** so the choice follows what happened. Then the line. Code puts the line at the end of the beat, so everything that reads beats reads it too.
+- **The Narrator** gets the line at the end of its request and is told to end the page on it. It replaces "End on a moment that invites the next deed".
+- **Signs: at most one page in three.** Code takes Sign off the list when either of the last two pages ended on one. The ticket's "after two in a row" would allow two in three. The kind is kept on
+  the page (`Page.EndsOn`; a page without one, or an older log, counts as none).
+- **"A choice" and "a cost" are not on the list.** A choice at the end of a page presses the player. A cost is part of Outcome. Quiet is there because a quiet ending is fine.
+- **Pages that code ends itself keep today's requests:** rounds of a fight, a danger about to attack (#286), a complication, the opening and the fallen party.
+
+**Beside the others**
+
+| Ticket | What it does to this |
+|---|---|
+| #393 (both writers read the last page) | No line in common. The Resolver then sees how the last page ended. If #393 lands first, this gate runs on top of it. |
+| #379 (people answer) | Also a field after the beat. Its reply goes before the ending line, and Answer may then carry it. Whoever lands second runs its gate again. |
+| #400 (round pages) | Round pages are left alone. Both touch `Prompts.fs`, `Schema.fs` and `Resolve.fs`, so expect a merge by hand. |
+| #336 (waiting events) | Its paragraph is added after the page, so on those pages it is the real ending. Nothing here changes that. |
+| #383 (threats never met) | Fewer signs, and each worded as something the party could go to. It does not check that. |
+
+## 4. The sets
+
+- **Tuning:** the 72 turns of #381's tuning set (`Arms.pagesOf "tune"`). Already read. At most two rounds.
+- **Gate:** the 119 random turns of #393's gate (`pagesOf "gate"`), from other stories, with no scenario or player's line in common. I have not read them. Wording frozen, once.
+- **Play:** the dev set, 3 seeds.
+
+A saved page has no kind, so in a replay the limit on signs would never act. The scripts offer Sign on every third page, the most that play allows.
+
+## 5. The marks
+
+Two blind readers; a mark takes their mean. Head is today's v2, run twice and averaged. Head beside head is read as well, mixed in.
+
+| Mark | Passes when |
+|---|---|
+| E1 empty endings (sign and mood) | at most half of head's share |
+| E2 no new favourite | no one kind ends more than 40% of the pages |
+| E3 not the same | 20 pairs of sets of 6 endings from six stories: readers name head's set as the more alike in 70% or more of those where they choose |
+| E4 pages not worse | 119 pairs: new is preferred in at least 45% of the pairs where they choose |
+| E5 faithful | pages that leave out something that matters, and pages that add an event: each at most 5 points more than head |
+| E6 the place | "could you picture the place?": yes at most 5 points less often than head |
+| E7 no pressing | pages whose ending forces the player to act at once: no more than head plus 3 of the 119 |
+| E8 the rules | ops for each page within 0.3 of head; first rejections and repairs no more than head plus twice the gap between the two heads |
+| E9 in play | E1 on the dev set's pages, by the same readers; signs on at most a third of the pages by the stored kind; no failed turn; `resolver-labelled` within its spread |
+
+- **The reading is not used** if readers tell head from head by more than 15 points in E3 or E4. With 119 pairs luck alone gives 9.
+- **E1 stands in for "the share falls by half".** `DarkEndings` is reported beside it, with the share in the other sentences, and is no mark.
+- **Guess, written first:** E1 falls to 30%. E4 is even. The risk is E5: a Find or an Answer on a page that has none.
+- If the tuning pages show that the kind and its line disagree on more than 1 in 10, the design is wrong and is not taken to the gate.
