@@ -114,6 +114,7 @@ let private kindWords (world: World) (kind: ActionKind) =
     | TakeRest kind -> $"Takes a {spaced kind}"
     | NoRoll reason -> $"No roll: {reason}"
     | Impossible reason -> $"Impossible: {reason}"
+    | Help whom -> $"Helps {nameOf world whom}, who rolls"
     | Dodge reason -> $"Dodges: {reason}"
     | Flee toward -> $"Flees toward {placeOf world toward}"
     | Yield said -> $"Yields: {said}"

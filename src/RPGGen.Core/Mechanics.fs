@@ -521,6 +521,7 @@ let standUp (actor: Character) (kind: ActionKind) =
     let acts =
         match kind with
         | NoRoll _
+        | Help _
         | Check _
         | Contest _
         | Attack _
@@ -569,6 +570,7 @@ let private act
     // A drunk SRD healing potion heals by its dice and is used up (#133).
     | NoRoll _ -> commit outcome (Unrolled actor.Id) (Rulings.drinkWith answer rng world actor action.Intent)
     | Impossible reason -> refuse outcome actor.Id reason
+    | Help whom -> commit outcome (Helped(actor.Id, whom)) []
     // Fight orders (model-hidden; Round.round plays them). Outside a fight they mean nothing.
     | Dodge _
     | Flee _

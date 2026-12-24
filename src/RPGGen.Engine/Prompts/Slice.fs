@@ -359,6 +359,7 @@ let rollLine (world: World) (result: RollResult) =
 
         $"{name world who} attacks {name world target} with {weapon}: {d20 roll} against AC {ac}: {outcome}"
     | Unrolled who -> $"{name world who}: no roll needed"
+    | Helped(who, whom) -> $"{name world who}: helps {name world whom}, whose roll decides it for both"
     | Refused(who, why) -> $"{name world who}: cannot do this ({why})"
     | Initiative(who, roll, total) ->
         $"""{String.Join(", ", who |> List.map (name world))}: initiative {d20 roll}: {total}"""

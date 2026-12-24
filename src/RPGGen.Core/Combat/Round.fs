@@ -429,6 +429,8 @@ let private takeTurn
         { add state (Unrolled actor.Id) [] with
             Dodgers = state.Dodgers.Add actor.Id }
     | Breathe _ -> breatheTurn rng start state attacker actor
+    // No act is shared in a fight (`Helping.joined` is for a page outside one).
+    | Help _
     | NoRoll _ -> add state (Unrolled actor.Id) []
     | Impossible reason -> add state (Refused(actor.Id, reason)) []
     | TakeRest _ -> add state (Refused(actor.Id, "there is no resting in a fight")) []
