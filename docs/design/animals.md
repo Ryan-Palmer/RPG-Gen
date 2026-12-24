@@ -98,3 +98,22 @@ counts by its worst repeat of 2.
 `strays.json`, first wording: 10 of 10 animals and 0 of 5 people, but the block fits only 4 of 10
 (`20261224-025822-319-strays`): **failed**. The request never named the ten choices, only the schema did, so a plough horse and
 a ram became bears. First of the two changes of wording: the choices are listed, each with what it stands for.
+
+**After that change** (build of 4007a852, on v2 f219c41d), both first sets pass, so the blind files were opened, once:
+
+| Mark | Run | Result | |
+|---|---|---|---|
+| First sets | `20261224-065757-319-strays-2`, `20261224-093217-319-animals-4` | 10 of 10 animals, 0 of 5 people, block 9 of 10; 7 of 8 asks, 0 of 12 others, food 8 of 8 | pass |
+| 1 | `20261224-112128-319-animals-blind` | 13 of 16 asks, 0 of 24 others | pass, at its limit |
+| 2 | the same | food 16 of 16 | pass |
+| 3 | `20261224-182949-319-people` | 0 of 113 | pass |
+| 4 | `20261224-172559-319-strays-blind` | 20 of 20 animals, 0 of 10 people | pass |
+| 5 | the same | block 17 of 20 | pass, at its limit |
+| 6 | `20261224-192921-319-invite` | 7 of 8 asks, **1 of 12 others** read as an ask, in both repeats | **failed** |
+| 8 | not run: the chain stops at a failed mark | | |
+
+**Mark 6.** The line is v18, a claim ("With Tam now part of the group, ..."). In #224's runs the join question was never put for it;
+now it is, and says yes at 0.84 to 0.92, so the player would be asked whether they mean it (no dice, and nobody joins without
+a yes). No check on the page aims at Tam, so it must be the reader of #263 that now finds a deed asked of him; the run does not
+save its answer for such a line. Nothing this branch changes is in those requests when no animal is there, and v2 changed the
+reader's step after #224's runs, so v2 may do the same. That is not shown until v2 itself plays the set.
