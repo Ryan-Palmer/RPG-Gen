@@ -903,3 +903,7 @@ skeleton that stands guard.
 
 **The one wording round** (prompt and retry line only): the barred beat is never where the story begins; the new place is written first in `Cast`; its Role describes it as the chosen Setting; no beat and no Role
 mentions the obstacle. The fit question, the shapes, the checks and the marks are unchanged. This wording is frozen for the test.
+
+**The check before the test** (the coordinator's yes, 24 Dec; written before it runs). The same 8 tuning stories once more with the frozen wording (`7f1efc6d`). At 6 or more of 8 obstacles placed, and nothing
+broken (an act without a result, an answer that cannot be read, or an act that head's own checks refuse twice), the test runs next. Below 6, or anything broken: stop and report before the test is used. The
+wording does not change, whatever it shows. These are the stories the wording was tuned on, so the check is **no evidence for the marks**.
