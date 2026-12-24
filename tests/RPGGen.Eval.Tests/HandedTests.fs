@@ -213,6 +213,95 @@ let tests =
               Expect.isNone (HandedStep.putBack changes [ lore ] given) "another op's refusal"
           }
 
+          testTask "the rules judge a refused handover as the answer wrote it, so the repair reads its own op" {
+              // Treasure beyond what a page may give (`PageLimit`), which is refused on the ground as it is in a hand.
+              let crown where =
+                  CreateItem
+                      { Name = "Gold Crown"
+                        Description = "a crown"
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        ValueCp = Some 5000000
+                        Destination = Destination where
+                        Quantity = 1 }
+
+              let model =
+                  { new HttpMessageHandler() with
+                      override _.SendAsync(request, ct) =
+                          task {
+                              let! text =
+                                  match request.Content with
+                                  | null -> Tasks.Task.FromResult ""
+                                  | content -> content.ReadAsStringAsync()
+
+                              if text.Contains "\"logprobs\"" then
+                                  use picks = new HttpMessageInvoker(new Picks("Mira:"))
+
+                                  let again =
+                                      new HttpRequestMessage(
+                                          request.Method,
+                                          "http://x",
+                                          Content = new StringContent(text)
+                                      )
+
+                                  return! picks.SendAsync(again, ct)
+                              else
+                                  let body =
+                                      Json.serialize
+                                          {| id = "x"
+                                             ``object`` = "chat.completion"
+                                             created = 0
+                                             model = Llm.defaults.Model
+                                             choices =
+                                              [ {| index = 0
+                                                   finish_reason = "stop"
+                                                   message =
+                                                    {| role = "assistant"
+                                                       content = Json.serialize (answer [ crown "here" ]) |} |} ] |}
+
+                                  return
+                                      new HttpResponseMessage(
+                                          HttpStatusCode.OK,
+                                          Content =
+                                              new StringContent(body, System.Text.Encoding.UTF8, "application/json")
+                                      )
+                          } }
+
+              let http = new HttpClient(model)
+
+              let mechanics: Mechanics.Outcome =
+                  { World = hall
+                    Rolls = []
+                    Events = []
+                    Attacked = Set.empty
+                    Rested = false
+                    Played = [] }
+
+              let! resolved =
+                  Resolve.resolveWith
+                      None
+                      None
+                      None
+                      None
+                      true
+                      Encounter.defaultTier
+                      (Shared.create http Llm.defaults)
+                      hall
+                      mechanics
+                      []
+                      "Bram asks the sister for the crown."
+                      (asks bram)
+                      (Rng.fixedRolls [])
+                      ignore
+                      CancellationToken.None
+
+              let (page: Resolve.Resolved) = Expect.wantOk resolved "the page is kept"
+              Expect.equal (page.First.Rejected |> List.map _.Op) [ crown "here" ] "refused as it was written"
+              Expect.contains page.First.Dropped ("handedback", crown "here") "counted"
+
+              Expect.isFalse (page.World.Items |> Map.exists (fun _ item -> item.Name = "Gold Crown")) "nobody gains it"
+          }
+
           test "the sets are sound" {
               for set in [ "handed-tune"; "handed-blind" ] do
                   Expect.isEmpty (HandedSet.problems (HandedSet.load set)) set
