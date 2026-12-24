@@ -914,6 +914,31 @@ were places of another kind (a wrecked skiff for a landing) and one had no new p
 Two faults the wording did not mend, counted by code over both runs. The writer picks **beat 1** almost every time (34 of 35 answers), before it has written any place. And **6 of the 8 new places** in the acts with an
 obstacle have a Role of one or two words ("place", "passage", "An alley"); in head's acts none of 3 has. In the first run it was 5 of 10 against none of 5. So asking for an obstacle makes the act's places poorer.
 
+### The test (24 Dec, run `20261224-145722-275-acts-test`, once, wording of `7f1efc6d`): failed, set pieces are left out
+
+After the check Ryan was asked "Shall we leave these obstacles out of stories?" and answered "No, run the test". 24 stories, both builds, two new readers.
+
+| | Mark | Reader 1 | Reader 2 | Result |
+|---|---|---|---|---|
+| R1 | Acts with a beat "put in from outside", blind: at most 3 more than head | 3, head 0 | 3, head 0 | pass, at the limit |
+| R2 | The obstacle belongs in the story: 80% (12 of 15) | **6 of 15** | **8 of 15** | **fail** |
+| R3 | Fit 80% / names 80% | 14 / 14 of 15 | 14 / 14 of 15 | pass |
+| R4 | None gives the answer away | **2** | 0 | **fail** |
+| R5 | Placed: 20 of 24 | **15** | | **fail** |
+| R6 | Accepted within one retry: at most 1 fewer than head | 24, head 24 | | pass |
+
+**R2 failed for both readers, so set pieces are left out. No second round.**
+
+- *R1.* All six flags are on acts of the new build. Both readers named the barge with the snoring swan prow ("whimsical", no tie to the bell or the conspiracy) and the mechanical watchman that moves only when a brazier is lit
+  ("a stand-alone puzzle"). In both, the beat tells of the obstacle, though the prompt forbids it. The other two flags are on acts whose obstacle had been dropped.
+- *R2.* The skeleton at the gate belongs in the dwarf-hold (5 and 6 of 8), because the dead are that story's subject. The barge, the frozen pulley and the thorns do not (1 and 2 of 7): "nothing ties it to the smugglers or the bell".
+  Both readers, unasked: the same few scenes come back almost word for word with a noun changed, so little in them speaks of this story.
+- *R4.* Both answers are one sentence of `market`, the porter's key that "only her fall would free". It tells the fighting way, not the puzzle's. By the mark's words it counts as failed.
+- *Without a mark: new places described in one or two words.* Acts with an obstacle 6 of 19; acts of the new build whose obstacle was dropped 5 of 13; head 0 of 9.
+- *Time.* The act takes 11.9 s against 6.8 s (median), 46 calls against 24.
+
+**What was learned.** Fit to the *place* is solved. Fit to the *story* is not, and choosing the obstacle first did not bring it: a ready-made scene with three nouns to fill has no room for the story's own subject.
+
 ## 15. A note, not built: code picks the obstacle and its place from hand-written rows (24 Dec)
 
 Written while the test of section 14 ran, before its result was known. #272's side jobs went this way (`jobs-place.md` on its branch): people write a place and its trouble together, code picks a row, and no model
@@ -938,3 +963,6 @@ clash, because one person wrote both. Code picks a row that suits the land and t
 **What it costs, and what is not known.** A new puzzle needs its own question set and about 5 GPU minutes; a puzzle in other clothes at another place may not, but that is to be checked. Five puzzles are few, so
 a reader of several stories would meet one again. An obstacle at a side place matters less to the story. If it feels forced *there* is unknown, but it can be asked first with no GPU: ten rows, each beside a saved story's
 place, two new readers.
+
+**Added after the result.** Rows would mend what is now R5 and the poor places, but **not by themselves R2**: a hand-written row fits its place, and place was not the trouble. They would help only because the obstacle leaves the main story,
+where nobody expects it to speak of the plot, or becomes a side job's own subject. The readers' other complaint, the same scene again, stays with only five puzzles.
