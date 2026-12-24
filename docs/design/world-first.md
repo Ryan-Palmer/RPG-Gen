@@ -180,6 +180,10 @@ things take time off it:
 | Each thing: name, type, worth, where it is | Its look |
 | The ties, the threat, whose plan it is | Two more locals and one small find, rolled from the same tables |
 
+- **A secret has a field of its own** (from #444, 24 December). What a person hides is an optional field on the person, never "hides that ..." in
+  Concept. The storyteller's slice shows the Concept of everybody the arc did not make, and 8 of 380 pages held such a secret (`spikes/told-secrets/count.fsx`).
+  The storyteller never sees the field; the Resolver does. Old stories have none: missing reads as None. It is built with the layer that rolls secrets,
+  with its own small check. The roll of section 14 rolls no secrets, so it does not need the field.
 - **Near** means one way from the party. It runs after a page, behind the picture, as the chronicle does. So there is no wait.
 - **The seed is the story's and the place's.** What is in the mill does not depend on when the party gets there.
 - **Late detail may add. It never changes, moves or removes what is fixed.** Code checks this: the late call has no way to name a
