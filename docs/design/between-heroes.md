@@ -32,12 +32,12 @@ word lists are used as they are. No model, no prompt.
 - **A dead hero's things are left alone:** gathering them is told loosely ("searches the body").
 - A thing handed to the hero who holds it already is left as it is today.
 
-**Added after the advisor's review, before the reading or the honest lines were opened** (`guards.fsx`; of the 94 faults, how many each lets back in):
+**Added after the advisor's review, before the reading or the honest lines were opened** (`guards.fsx`; of the 94 faults, how many each lets back in; the figures overlap):
 
 - **The player's words hold an unnamed word** (it, them, this, that, these, those, mine, yours, thing, stuff): the handover stays, since "toss it over" may mean the thing. 20 of 94.
 - **Treasure stays:** a purse told as "half" is honest. 0 of 94. **A dead giver:** 2 of 94. **A trade between the two:** 0 of 94.
 
-These words are not #284's lists and name no thing. The 94 come from 39 player's lines (the 68 since 20 Dec from 18).
+These words are not #284's lists and name no thing. The 94 come from 39 player's lines (those since 20 Dec from 18).
 
 ## 3. Marks (24 Dec, committed before the code, the reading and the honest lines)
 
@@ -49,3 +49,24 @@ These words are not #284's lists and name no thing. The 94 come from 39 player's
 | 4. Both cassettes | replay without a miss |
 
 If mark 2 fails, the word lists stay as they are (frozen), and the rule does not go in.
+
+## 4. Results (24 Dec, `spikes/bread-sword-457/score.fsx`; the rule and this script were committed at `ed5f771c`, before the reading and the honest lines were opened)
+
+| Mark | Result | |
+|---|---|---|
+| 1. Of the 66 distinct handovers that the rule drops, the words do hand it over | **0** (limit 2); the blind reader says "no" to all 66 | pass |
+| 2. Of 60 honest handovers, dropped | **1** (limit 1). By the player's line alone: 9 | pass, at the limit |
+| 3. Other ops on all saved pages (97,900 ops) that the rule takes | **0**. No other op names a dropped thing (an `Equip`, say), so none loses its footing | pass |
+| 4. Both cassettes | replay without a miss | pass |
+
+- **What it does to the count:** of all 210 handovers since 8 Dec it drops 94; since 20 Dec 69 of 144. They are on 91 pages.
+- **The honest one lost** is "borrows my lockpicks": Thieves' Tools are known by "pick" and "picks", not by one word "lockpicks". The lists are frozen, so it stays a miss. The player can say the tool's name.
+- **What still gets through:** of the 94 distinct unspoken faults, 66 are dropped here and 6 by #284's rule (their target was the taker's own lantern or dagger, an id that is no hero's).
+  The other 22 stay: 20 because the player's words hold "it", "them" or "this" ("keeps five gold **out of it**"), 2 because the giver is dead. The reader also said "no" to handovers whose words
+  do name the thing somewhere: they are outside a rule on words.
+- **What the player gets instead** is not touched: on 46 of the 91 pages nothing is made and no coin moves. Some of those tell of bread or paper that nobody then holds. That is the Resolver's gap, not this rule's.
+
+**Limits.** Mark 1 is a seen set: I had read those handovers before the rule was written, though the reader had not seen the rule. Mark 2's plans were written by its author, not by Gemma, and
+its lines have no acts. The rule has not been played live.
+
+The reader's answers are in `spikes/bread-sword-457/reading/`; `sheet.fsx` makes the sheet again.
