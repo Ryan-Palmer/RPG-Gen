@@ -71,6 +71,7 @@
     <Compile Include="CharacterLibraryTests.fs" />
     <Compile Include="SideQuestTests.fs" />
     <Compile Include="RevealedLookTests.fs" />
+    <Compile Include="SecretNamesTests.fs" />
     <Compile Include="PersonLookTests.fs" />
     <Compile Include="SpeakersTests.fs" />
     <Compile Include="SequelTests.fs" />
