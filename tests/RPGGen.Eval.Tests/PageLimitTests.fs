@@ -105,11 +105,13 @@ let tests =
 
           test "the whole party shares one limit, coin and treasure together, in answer order" {
               let half = limit / 2
-              let ring = treasure "Gold Ring" half "bram"
-              Expect.isEmpty (play [ ChangeGold(mira, half); ring ]).Rejected "half in coin, half in a ring"
+              // Not equal sums: a treasure and its own worth in coin are one gain (#353).
+              let coin = ChangeGold(mira, half + 100)
+              let ring = treasure "Gold Ring" (half - 100) "bram"
+              Expect.isEmpty (play [ coin; ring ]).Rejected "part in coin, part in a ring"
 
               let more = ChangeGold(bram, 100)
-              Expect.equal (refused (play [ ChangeGold(mira, half); ring; more ])) [ more ] "1 gp over"
+              Expect.equal (refused (play [ coin; ring; more ])) [ more ] "1 gp over"
 
               let big = ChangeGold(mira, limit * 2)
               Expect.equal (refused (play [ big; ring ])) [ big ] "a refused gain uses up none of it"
@@ -297,12 +299,25 @@ let rewards =
                       [ finished
                         chest
                         TransferItem(ItemId "duke-s-chest", Destination "bram")
-                        ChangeGold(mira, 1_000_000) ]
+                        ChangeGold(mira, 1_500_000) ]
 
               Expect.isEmpty applied.Rejected "all stand"
-              Expect.equal (gained hall applied) (reward / 2, 0) "half in coin"
+              Expect.equal (gained hall applied) (reward / 5 * 3, 0) "three fifths in coin"
 
-              Expect.equal (Promises.worth applied.World.Items[ItemId "duke-s-chest"]) (reward / 2) "half in the chest"
+              Expect.equal
+                  (Promises.worth applied.World.Items[ItemId "duke-s-chest"])
+                  (reward / 5 * 2)
+                  "the rest in the chest"
+          }
+
+          test "a treasure and its worth in coin are one reward; sums made alike by the limit are two (#353)" {
+              let crown worth = treasure "Crown" worth "mira"
+              let same = play [ finished; crown 2000; ChangeGold(mira, 2000) ]
+              Expect.equal (refused same) [ ChangeGold(mira, 2000) ] "the same money again"
+
+              let applied = play [ finished; crown reward; ChangeGold(mira, reward * 3) ]
+              Expect.isEmpty applied.Rejected "different sums as written"
+              Expect.isSome applied.Lowered "brought down"
           }
 
           test "a promise paid beside a finished quest is paid whole" {
