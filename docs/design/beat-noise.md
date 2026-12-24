@@ -76,7 +76,7 @@ Run `20261224-233856-472-step1`: 60 pages, 240 beats, two blind readers (the sam
 
 - **The model did as it was told, and the noise stayed.** Beats lost a third of their words, but the last sentence that was left ended on a noise as often. So a shorter beat did not move the noise by anything we could measure, and the third sentence does not look like the cause. Section 1's cut beats
   showed only where the noise stands in a beat of three. The 21 saved beats with two sentences, which I counted as too few to tell, were right.
-- **The two passes differ, the builds do not.** Head's two runs are 7 points apart on signs and 13 on empty endings; the new build's are 14 and 13, the same way. Within each pass the builds are at most 3 points apart.
+- **The two passes differ, the builds do not.** Head's two runs are 7 points apart on signs and 13 on empty endings; the new build's are 14 and 13, the same way. Within each pass the builds are about 3 points apart or less.
   The dice were the same and the order took turns, so I know no cause; each gap is one to two standard errors.
 - **Nothing was clearly lost either:** every act told 95% and 95%, something to go on from 65% and 61% (error 4), ops the same. A noise anywhere fell from 43% to 38% (error 5): not shown.
 - **What it cannot rule out:** a true fall of up to about 10 points in signs. That is about the least that would have been worth a gate.

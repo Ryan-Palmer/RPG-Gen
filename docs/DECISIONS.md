@@ -61,7 +61,7 @@ Dated one-line entries: what was decided, why, and the evidence (eval run id or 
 - #77, #40, #91, #238 → #432, #239, #255, #121. Ask the DM #120, #124.
 
 **Memory and prose**
-- Chronicle #29, #152, #269, #292, #395. Retrieval #31 (deleted). Facts #394, #418. Worn phrases 7 Dec. Page length cap #76. Clubs told #429.
+- Chronicle #29, #152, #269, #292, #395. Retrieval #31 (deleted). Facts #394, #418. Worn phrases 7 Dec. Page length cap #76. Endings on a noise #387, #472 (not built). Clubs told #429.
 
 **Pictures**
 - Style and model: 7 Dec, #10. First picture path 9 Dec. When drawn: #8, #68, speed and GPU use #34. Who is in it #183. Portraits #44, #112, #376, #378. Page matched #373. Covers #38.
