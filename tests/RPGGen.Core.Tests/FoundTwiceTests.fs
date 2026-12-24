@@ -81,11 +81,39 @@ let tests =
                     "Mira takes another rope."
                     "Mira takes a second coil of rope."
                     "We take a rope each." ] do
-                  Expect.isEmpty (dropped said [ take "rope" "mira"; made "Rope" "bram" ]) said
+                  Expect.isEmpty (dropped said [ take "rope" "mira"; made "Rope" "mira" ]) said
 
               Expect.isEmpty
                   (dropped "Mira takes both knives." [ take "fishing-knife" "mira"; made "Fishing Knife" "mira" ])
                   "both knives"
+          }
+
+          test "one made for another member is one for them too" {
+              Expect.isEmpty (dropped "Ilse hands us rope." [ take "rope" "mira"; made "Rope" "bram" ]) "Bram's own"
+          }
+
+          test "a pair of daggers taken and made is two" {
+              let armed = fst (apply beach [ made "Dagger" "here" ])
+
+              Expect.isEmpty
+                  (droppedOn armed "Mira takes the pair of daggers." [ take "dagger" "mira"; made "Dagger" "mira" ])
+                  "a pair"
+          }
+
+          test "a coin worth the copy goes as the copy does (#413)" {
+              let purse value destination =
+                  CreateItem
+                      { Name = "Purse"
+                        Description = "A purse"
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        ValueCp = Some value
+                        Destination = Destination destination
+                        Quantity = 1 }
+
+              let rich = fst (apply beach [ purse 1500 "here" ])
+              let copy, coin = purse 100 "mira", ChangeGold(CharacterId "mira", 100)
+              Expect.equal (droppedOn rich "I take it." [ coin; take "purse" "mira"; copy ]) [ coin; copy ] "both"
           }
 
           test "a price is no second thing" {
@@ -99,13 +127,13 @@ let tests =
 
           test "one handed over covers one made, and another number of pieces is another lot" {
               let copy = made "Rope" "mira"
-              Expect.equal (dropped "I take it." [ take "rope" "mira"; copy; made "Rope" "bram" ]) [ copy ] "the first"
-              Expect.isEmpty (dropped "I take it." [ take "rope" "mira"; lot 2 "Rope" "bram" ]) "two pieces"
+              Expect.equal (dropped "I take it." [ take "rope" "mira"; copy; made "Rope" "mira" ]) [ copy ] "the first"
+              Expect.isEmpty (dropped "I take it." [ take "rope" "mira"; lot 2 "Rope" "mira" ]) "two pieces"
           }
 
           test "with another of the name in reach, the made one may be that one" {
               let two = fst (apply beach [ made "Rope" "here" ])
-              Expect.isEmpty (droppedOn two "I take it." [ take "rope" "mira"; made "Rope" "bram" ]) "two lay there"
+              Expect.isEmpty (droppedOn two "I take it." [ take "rope" "mira"; made "Rope" "mira" ]) "two lay there"
           }
 
           test "a thing handed over in vain covers nothing" {

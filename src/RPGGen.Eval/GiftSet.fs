@@ -84,6 +84,7 @@ let refusal (item: Item) (answer: Asked.Answer option) (told: CharacterId option
           Denials =
             Some
                 { Denials.ofPage item.World mechanics.Played with
+                    Said = item.Line.Input
                     Answer = answer
                     Told = told }
           MayStopFighting = Combat.stopCauses mechanics.World actions mechanics.Rolls

@@ -43,16 +43,17 @@ let private wantsMore (said: string) (name: string) =
 
 /// The positions of the accepted ops that make a thing the answer also hands to the party: code drops them, and asks for
 /// no repair. The thing was there before the page, no member held it, and a member holds it at the end. The made one
-/// has a like name and is as many pieces, wherever it was put. Each thing handed over covers one made. A made one stands when `said`,
+/// has a like name and is as many pieces, wherever it was put but with another member. Each thing handed over covers one made. A made one stands when `said`,
 /// the player's words, asks for more than one, or when another thing of a like name lies in reach or is on somebody here, untouched: it may be that one.
 /// `dropped`: the copies dropped already, for the answer is judged again after each drop; `accepted`: as `Promises.duplicates` takes them; `after`: the world after them all.
 let again (said: string) (dropped: Op list) (accepted: (int * Op * World) list) (after: World) : int list =
     match accepted with
     | [] -> []
     | (_, _, start) :: _ ->
-        let withParty (world: World) (item: Item) =
-            Denials.holderOf world Set.empty (Id.item item.Id)
-            |> Option.exists (fun who -> List.contains who start.Party)
+        let memberWith (world: World) (target: string) =
+            Denials.holderOf world Set.empty target |> Option.filter (fun who -> List.contains who start.Party)
+
+        let withParty (world: World) (item: Item) = (memberWith world (Id.item item.Id)).IsSome
 
         let live (item: Item) = not (item.Tags.Contains "destroyed")
 
@@ -84,9 +85,21 @@ let again (said: string) (dropped: Op list) (accepted: (int * Op * World) list) 
             |> List.exists (fun item ->
                 live item && not (touched.Contains item.Id) && alike item.Name name && inReach item)
 
+        /// Made for another member than the one who got the thing, it is one for them too.
+        let forAnother (spec: NewItem) (item: Item) =
+            let (Destination target) = spec.Destination
+
+            match memberWith after target with
+            | Some who -> memberWith after (Id.item item.Id) <> Some who
+            | None -> false
+
         /// The things handed over that no made one stands for yet, and whether `spec` is made again.
         let cover (left: Item list) (spec: NewItem) =
-            match left |> List.tryFind (fun item -> alike item.Name spec.Name && item.Quantity = spec.Quantity) with
+            match
+                left
+                |> List.tryFind (fun item ->
+                    alike item.Name spec.Name && item.Quantity = spec.Quantity && not (forAnother spec item))
+            with
             | Some item -> List.except [ item ] left, true
             | None -> left, false
 

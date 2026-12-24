@@ -45,20 +45,39 @@ If mark 2 or 3 fails, the rule is narrowed or not shipped.
 
 ## Result (24 December): the six marks pass, the first narrowly
 
-`Core/Rules/FoundTwice.fs`, one step in `Decide.settled` before `TreasureCoin`. The dropped op goes to `Applied.Idle`, as #413's coin does, and is counted
-as `copydropped` (`foundTwice` in the nets). No prompt changed. `judge.fsx` applied the 10,420 saved answers that make a thing in both builds.
+`Core/Rules/FoundTwice.fs`, one step in `Decide.settled` after `TreasureCoin`. The dropped op goes to `Applied.Idle`, as #413's coin does, and is counted
+as `copydropped` (`foundTwice` in the nets). No prompt changed.
+
+| The ticket's runs, kept pages with a like thing twice | Before | After |
+|---|---|---|
+| `20261223-220347-261-full-gains` | 9 of 60 | 2 |
+| `20261223-211900-261-full-head` | 10 of 105 | 3 |
+| `20261223-212438-261-full-new` | 13 of 105 | 5 |
+
+Of the 10 left, 6 only make the thing, or move it to nobody in the party. Two are the torch made from a burning stick, which is right. One is a handover that went back to
+the seller, so the made one is all the party has. One is Bram's speech about "carved whistles", a plural.
+
+`judge.fsx` applied the 10,420 saved answers that make a thing in both builds.
 
 | Mark | Result |
 |---|---|
 | 1. Still hold both, of 682 | **33 (4.8%): passes** (at most 5%) |
-| 2. A true second thing dropped | **0: passes.** 658 answers, 94 distinct lines, all lines read; for the 15 with a copy put elsewhere, another name or an unclear line, the page too |
+| 2. A true second thing dropped | **0: passes.** 658 answers. By machine, all of them: no copy is put with another member, and "second", "another", "spare", "both" or "each" stands near the thing in 44, all "the spare tinderbox", which is one. By eye, one answer for each of the 94 lines, and 15 pages |
 | 3. Empty-handed | **0: passes** |
-| 4. Anything else moved | **0: passes.** The other 9,762 answers are the same, and no answer has a new refusal |
+| 4. Anything else moved | **0: passes.** The other 9,762 answers are the same. In the 658 only the copy is gone |
 | 5. Cassettes, `exploits --check` on seven sets | **the same: passes** |
 | 6. Unit tests | **pass** (`FoundTwiceTests`) |
 
-**The 33 that still hold both.** In most, another thing of a like name is in reach, so condition 5 lets the copy stand: the ridge camp has two scimitars, and leather armour
-beside the studded leather. The rest were made twice over (one is dropped, the other stands), or the player's words hold a plural.
+**The 33 that still hold both.** In 28 another thing of a like name is in reach, so condition 5 lets the copy stand: 21 are the ridge camp's two scimitars, 5 its
+leather armour beside the studded leather, 2 are ledgers in stories. In 4 the thing was made twice over: one is dropped, the other stands. In 1 the words hold a plural.
+
+**Changed after the first score.** The counts above are of the second version; the first gave the same 658.
+
+- `TreasureCoin` goes first. After `FoundTwice`, it let a coin worth the copy stand on 2 answers (`g-empty-pockets`) where #413 drops it.
+- A copy made for another member than the one who got the thing stands ("one for Bram too"). No saved answer has one.
+- Condition 4 as written lists "two" and "pair of". The code looks for the plural, which they bring with them, and for "another", "second", "extra", "more" and "each".
+- The sets of the Eval project now pass the line's words, as play does. `copies.fsx` and `judge.fsx` pass them too: they changed with the rule, and the build before was
+  scored without words, which it does not read.
 
 **What this does not show**
 
