@@ -1,0 +1,44 @@
+{"place": 1, "group": "alone", "input": "we read the runes on the wall, what do they say?", "acts": ["read the runes"]}
+{"place": 1, "group": "alone", "input": "We light a torch so we're not relying on that creepy blue glow.", "acts": ["light a torch"]}
+{"place": 2, "group": "alone", "input": "we stick another bit of driftwood on the fire", "acts": ["put driftwood on the fire"]}
+{"place": 3, "group": "alone", "input": "We ask the gondolier what he'd charge to row us over to the customs house.", "acts": ["ask the gondolier the fare"]}
+{"place": 3, "group": "alone", "input": "knock on the chapel door, the two of us, see if anyones in", "acts": ["knock on the chapel door"]}
+{"place": 4, "group": "alone", "input": "We thank the fishwives for their help.", "acts": ["thank the fishwives"]}
+{"place": 4, "group": "alone", "input": "Could we pay one of the women to keep an eye on those barges for us?", "acts": ["pay a fishwife to watch the barges"]}
+{"place": 5, "group": "alone", "input": "We chalk a warning on the gate for whoever comes along after us", "acts": ["write a warning on the gate"]}
+{"place": 6, "group": "alone", "input": "we ask Vane what on earth hes so scared of", "acts": ["ask Vane what scares him"]}
+{"place": 6, "group": "alone", "input": "We tell the masked gondolier that this man is under our protection.", "acts": ["tell the gondolier Vane is protected"]}
+{"place": 7, "group": "alone", "input": "Who's after you, Elara? we ask her", "acts": ["ask Elara who is after her"]}
+{"place": 8, "group": "alone", "input": "we offer Milo a copper for his bucket", "acts": ["offer Milo a copper for the bucket"]}
+{"place": 8, "group": "alone", "input": "Silas has been stood there a while, so we ask him if he saw who took the chapel bell.", "acts": ["ask Silas who took the bell"]}
+{"place": 1, "group": "each", "input": "This time we crawl along the passage on our hands and knees, no more falling over!", "acts": ["crawl along the passage"]}
+{"place": 1, "group": "each", "input": "we run for the broken gate", "acts": ["run to the Broken Gate"]}
+{"place": 2, "group": "each", "input": "We climb up to the ledge.", "acts": ["climb to the ledge"]}
+{"place": 2, "group": "each", "input": "lets both search the beach for anything the tide's brought in", "acts": ["search the beach"]}
+{"place": 3, "group": "each", "input": "We jump across onto one of the empty gondolas", "acts": ["jump onto a moored gondola"]}
+{"place": 3, "group": "each", "input": "Forget the boat. We swim the canal, as quietly as we can manage.", "acts": ["swim across the canal"]}
+{"place": 4, "group": "each", "input": "we hide behind a big stack of fish crates", "acts": ["hide behind the crates"]}
+{"place": 5, "group": "each", "input": "We squeeze through the gap under the fallen half of the gate, hopefully Hilde's armour fits", "acts": ["squeeze through the gap under the gate"]}
+{"place": 5, "group": "each", "input": "we tiptoe down the stair keeping close to the wall", "acts": ["creep down the stair"]}
+{"place": 6, "group": "each", "input": "We sneak round the back of the stalls towards that thudding noise.", "acts": ["sneak towards the thudding"]}
+{"place": 7, "group": "each", "input": "armoured men?? we leg it down the sea spray path", "acts": ["run down the Sea-Spray Path"]}
+{"place": 8, "group": "each", "input": "We edge along the chapel wall where the guards can't see us.", "acts": ["edge along the chapel wall unseen"]}
+{"place": 1, "group": "several", "input": "Hilde tightens the loose straps on her armour, Pip wraps some rag round his boots, then we carry on towards the gate.", "acts": ["tighten the armour straps", "wrap rag round the boots", "go on towards the gate"]}
+{"place": 2, "group": "several", "input": "we hang our cloaks up to dry, eat some rations and get some sleep", "acts": ["hang the cloaks up to dry", "eat rations", "sleep"]}
+{"place": 2, "group": "several", "input": "Mira makes a hot drink over the fire, Bram lays the blankets out, and then the pair of them swap stories about home until it gets late.", "acts": ["make a hot drink", "lay out the blankets", "swap stories"]}
+{"place": 3, "group": "several", "input": "We give the gondolier a polite nod, step aboard and sit down at the front.", "acts": ["nod to the gondolier", "step aboard the gondola", "sit down at the front"]}
+{"place": 4, "group": "several", "input": "we buy two bowls of hot fish stew, find a dry spot under an awning and tuck in", "acts": ["buy two bowls of stew", "find a dry spot under an awning", "eat the stew"]}
+{"place": 4, "group": "several", "input": "Shopping! We have a browse round the stalls, haggle over a bit of old net, and buy a parcel of salt cod for the road.", "acts": ["browse the stalls", "haggle over an old net", "buy salt cod"]}
+{"place": 5, "group": "several", "input": "Long day. We shift the bones out of the way, unroll our bedrolls, have a cold supper and turn in for the night.", "acts": ["clear the bones away", "unroll the bedrolls", "eat a cold supper", "go to sleep"]}
+{"place": 5, "group": "several", "input": "Pip rolls up his map and stows it, Hilde gives her warhammer a wipe down with an oily cloth", "acts": ["roll up and stow the map", "oil the warhammer"]}
+{"place": 6, "group": "several", "input": "we say goodbye to Vane, wish the gondolier a good evening and wander back to Saint Orlas Steps", "acts": ["say goodbye to Vane", "wish the gondolier good evening", "walk back to Saint Orla's Steps"]}
+{"place": 6, "group": "several", "input": "Ysolde finds Vane a crate to sit on, Fenn fetches him something warm to drink, and after that we all share some bread and cheese.", "acts": ["find Vane a seat", "fetch Vane a warm drink", "share bread and cheese"]}
+{"place": 7, "group": "several", "input": "We wrap Elara in a dry blanket, give her a bite to eat, then sit with her till she's stopped shaking.", "acts": ["wrap Elara in a blanket", "give Elara food", "sit with Elara"]}
+{"place": 8, "group": "several", "input": "we sit on the steps, finish off the last of our apples, count what money we have left and then ask Silas if theres an inn nearby for tonight", "acts": ["sit on the steps", "eat the last apples", "count the money", "ask Silas about an inn"]}
+{"place": 8, "group": "several", "input": "We wait for the guards to lose interest, fill our waterskins from Milo's bucket and set off for the Drowned Wharf", "acts": ["wait for the guards to lose interest", "fill the waterskins", "set off for the Drowned Wharf"]}
+{"place": 16, "group": "idle", "input": "Fenn follows the hooded figure at a distance.", "acts": ["follow the hooded figure"]}
+{"place": 16, "group": "idle", "input": "ysolde scrapes the fish guts off her sandals", "acts": ["scrape the fish guts off the sandals"]}
+{"place": 17, "group": "idle", "input": "Fenn counts the seconds between one clang and the next", "acts": ["time the strikes"]}
+{"place": 17, "group": "idle", "input": "Ysolde calls out a good morning to whoever is sitting in that gondola.", "acts": ["greet the figure in the gondola"]}
+{"place": 18, "group": "idle", "input": "Bram picks himself up off the stones", "acts": ["get back up"]}
+{"place": 18, "group": "idle", "input": "Mira chucks a strip of dried meat to the wolf, maybe its just hungry", "acts": ["throw dried meat to the wolf"]}

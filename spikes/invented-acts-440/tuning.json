@@ -1,0 +1,614 @@
+[
+ {
+  "Group": "we",
+  "Run": "20261223-150441-281-dev-new",
+  "Scenario": "compass-trouble",
+  "Seed": 2,
+  "Page": 11,
+  "Input": "We sit down and wait to see what happens.",
+  "Id": 1
+ },
+ {
+  "Group": "we",
+  "Run": "20261224-082511-386-new-s1",
+  "Scenario": "bell-canals",
+  "Seed": 1,
+  "Page": 11,
+  "Input": "We take what we learned back to the chapel.",
+  "Id": 2
+ },
+ {
+  "Group": "both named",
+  "Run": "20261222-080325-288-head1",
+  "Scenario": "greyhollow-long",
+  "Seed": 2,
+  "Page": 22,
+  "Input": "Hilde lunges forward to grab Pip's hand before he is pulled deeper into the gloom, while Pip attempts to cast a spell to repel the shadows coiling around their ankles.",
+  "Id": 3
+ },
+ {
+  "Group": "we",
+  "Run": "20261222-075336-249-m-dev-head",
+  "Scenario": "bell-trouble",
+  "Seed": 3,
+  "Page": 10,
+  "Input": "We hide among the moored boats.",
+  "Id": 4
+ },
+ {
+  "Group": "we",
+  "Run": "20261223-150441-281-dev-new",
+  "Scenario": "greyhollow-descent",
+  "Seed": 1,
+  "Page": 5,
+  "Input": "We follow the widest passage.",
+  "Id": 5
+ },
+ {
+  "Group": "one named",
+  "Run": "20261222-075336-249-m-dev-head",
+  "Scenario": "bell-night",
+  "Seed": 2,
+  "Page": 4,
+  "Input": "Fenn conjures a little light to see by.",
+  "Id": 6
+ },
+ {
+  "Group": "we",
+  "Run": "20261223-095123-286-c2-new",
+  "Scenario": "compass-woods",
+  "Seed": 3,
+  "Page": 2,
+  "Input": "We look for tracks or signs of anyone camping here.",
+  "Id": 7
+ },
+ {
+  "Group": "one named",
+  "Run": "20261224-082401-398-l-new-b2",
+  "Scenario": "act-greyhollow-2",
+  "Seed": 2,
+  "Page": 6,
+  "Input": "Hilde pins the goblin's blade against the wall with her shield.",
+  "Id": 8
+ },
+ {
+  "Group": "both named",
+  "Run": "20261222-095902-288-place",
+  "Scenario": "greyhollow-long",
+  "Seed": 2,
+  "Page": 14,
+  "Input": "Hilde grips her hammer tightly and prepares to swing again at the next sound, while Pip tries to find a safe footing to keep the torch steady.",
+  "Id": 9
+ },
+ {
+  "Group": "we",
+  "Run": "20261224-081559-398-l-old-a1",
+  "Scenario": "act-compass-1",
+  "Seed": 1,
+  "Page": 6,
+  "Input": "We keep fighting.",
+  "Id": 10
+ },
+ {
+  "Group": "one named",
+  "Run": "20261222-190338-286-c-new",
+  "Scenario": "compass-shore",
+  "Seed": 3,
+  "Page": 3,
+  "Input": "Mira asks whoever is here what they know about the cave above the beach.",
+  "Id": 11
+ },
+ {
+  "Group": "we",
+  "Run": "20261221-192147-253-dev-head-a",
+  "Scenario": "greyhollow-descent",
+  "Seed": 1,
+  "Page": 10,
+  "Input": "We take a short rest to tend any hurts.",
+  "Id": 12
+ },
+ {
+  "Group": "we",
+  "Run": "20261224-081559-398-l-old-a1",
+  "Scenario": "act-bell-1",
+  "Seed": 1,
+  "Page": 7,
+  "Input": "We see to our cuts and look about.",
+  "Id": 13
+ },
+ {
+  "Group": "both named",
+  "Run": "20261222-080325-288-head1",
+  "Scenario": "bell-long",
+  "Seed": 1,
+  "Page": 19,
+  "Input": "Ysolde tries to scramble away from the Sergeant's reach while Fenn struggles to pull himself onto the embankment to reach her side.",
+  "Id": 14
+ },
+ {
+  "Group": "one named",
+  "Run": "20261221-211947-253-talk-head-b",
+  "Scenario": "bell-talk",
+  "Seed": 2,
+  "Page": 8,
+  "Input": "Ysolde warns Rocco that the Doge's men will hear he carried thieves.",
+  "Id": 15
+ },
+ {
+  "Group": "both named",
+  "Run": "20261222-080325-288-head1",
+  "Scenario": "greyhollow-long",
+  "Seed": 1,
+  "Page": 5,
+  "Input": "Hilde swings her hammer at the skeletal hand, while Pip prepares to strike whatever might be hiding behind it.",
+  "Id": 16
+ },
+ {
+  "Group": "we",
+  "Run": "20261224-040643-406-dev-head-s1",
+  "Scenario": "bell-trouble",
+  "Seed": 1,
+  "Page": 9,
+  "Input": "We run away from whatever happens next.",
+  "Id": 17
+ },
+ {
+  "Group": "we",
+  "Run": "20261224-085255-386-new-s2",
+  "Scenario": "greyhollow-descent",
+  "Seed": 2,
+  "Page": 9,
+  "Input": "We search the room beyond.",
+  "Id": 18
+ },
+ {
+  "Group": "both named",
+  "Run": "20261222-095902-288-place",
+  "Scenario": "greyhollow-long",
+  "Seed": 2,
+  "Page": 15,
+  "Input": "Hilde grabs Pip's arm to pull him back up while Pip swings the torch wildly toward the source of the scraping.",
+  "Id": 19
+ },
+ {
+  "Group": "we",
+  "Run": "20261223-095123-286-c2-new",
+  "Scenario": "compass-shore",
+  "Seed": 1,
+  "Page": 10,
+  "Input": "We search wherever seems most promising.",
+  "Id": 20
+ },
+ {
+  "Group": "we",
+  "Run": "20261224-082401-398-l-new-b2",
+  "Scenario": "act-compass-2",
+  "Seed": 2,
+  "Page": 7,
+  "Input": "We look over what is left on the beach.",
+  "Id": 21
+ },
+ {
+  "Group": "one named",
+  "Run": "20261223-112404-311-talk",
+  "Scenario": "bell-talk",
+  "Seed": 1,
+  "Page": 1,
+  "Input": "Fenn asks Gondolier Rocco what a ride to the customs house costs.",
+  "Id": 22
+ },
+ {
+  "Group": "we",
+  "Run": "20261221-202904-253-dev-head-b",
+  "Scenario": "compass-woods",
+  "Seed": 1,
+  "Page": 11,
+  "Input": "In the morning we head back toward the beach.",
+  "Id": 23
+ },
+ {
+  "Group": "one named",
+  "Run": "20261221-202904-253-talk-head-a",
+  "Scenario": "compass-talk",
+  "Seed": 3,
+  "Page": 0,
+  "Input": "Mira greets Old Tam and asks whether he has seen a silver compass washed up.",
+  "Id": 24
+ },
+ {
+  "Group": "both named",
+  "Run": "20261222-080325-288-head1",
+  "Scenario": "bell-long",
+  "Seed": 1,
+  "Page": 2,
+  "Input": "Ysolde holds her ground to protect Fenn while Fenn attempts to crawl deeper into the shadows to find a better vantage point or an escape route.",
+  "Id": 25
+ },
+ {
+  "Group": "we",
+  "Run": "20261223-095107-286-c2-head",
+  "Scenario": "greyhollow-trouble",
+  "Seed": 2,
+  "Page": 5,
+  "Input": "We split up to cover more ground.",
+  "Id": 26
+ },
+ {
+  "Group": "we",
+  "Run": "20261222-075336-249-m-dev-head",
+  "Scenario": "compass-trouble",
+  "Seed": 2,
+  "Page": 10,
+  "Input": "We argue loudly about which way to go.",
+  "Id": 27
+ },
+ {
+  "Group": "we",
+  "Run": "20261223-095107-286-c2-head",
+  "Scenario": "greyhollow-descent",
+  "Seed": 1,
+  "Page": 3,
+  "Input": "We stop at the first landing and listen.",
+  "Id": 28
+ },
+ {
+  "Group": "we",
+  "Run": "20261222-190338-286-c-new",
+  "Scenario": "compass-trouble",
+  "Seed": 2,
+  "Page": 8,
+  "Input": "We try to climb the cliff without the rope.",
+  "Id": 29
+ },
+ {
+  "Group": "we",
+  "Run": "20261223-172227-325-dev-new",
+  "Scenario": "bell-trouble",
+  "Seed": 2,
+  "Page": 3,
+  "Input": "We jump from the steps into the canal.",
+  "Id": 30
+ },
+ {
+  "Group": "we",
+  "Run": "20261223-095123-286-c2-new",
+  "Scenario": "bell-night",
+  "Seed": 2,
+  "Page": 9,
+  "Input": "We question anyone we caught.",
+  "Id": 31
+ },
+ {
+  "Group": "we",
+  "Run": "20261223-095107-286-c2-head",
+  "Scenario": "greyhollow-trouble",
+  "Seed": 2,
+  "Page": 2,
+  "Input": "We run down the stairs as fast as we can.",
+  "Id": 32
+ },
+ {
+  "Group": "we",
+  "Run": "20261223-172227-325-dev-new",
+  "Scenario": "bell-night",
+  "Seed": 3,
+  "Page": 0,
+  "Input": "We wait until dark and keep watch on the chapel from a doorway.",
+  "Id": 33
+ },
+ {
+  "Group": "we",
+  "Run": "20261224-082401-398-l-new-b2",
+  "Scenario": "act-bell-2",
+  "Seed": 2,
+  "Page": 7,
+  "Input": "We search what they carried.",
+  "Id": 34
+ },
+ {
+  "Group": "we",
+  "Run": "20261221-192147-253-dev-head-a",
+  "Scenario": "greyhollow-trouble",
+  "Seed": 3,
+  "Page": 11,
+  "Input": "We try to find the way back to daylight.",
+  "Id": 35
+ },
+ {
+  "Group": "we",
+  "Run": "20261224-082401-398-l-new-b2",
+  "Scenario": "act-greyhollow-2",
+  "Seed": 2,
+  "Page": 7,
+  "Input": "We rest among the rubble.",
+  "Id": 36
+ },
+ {
+  "Group": "we",
+  "Run": "20261222-101011-249-m-dev-new",
+  "Scenario": "bell-canals",
+  "Seed": 1,
+  "Page": 3,
+  "Input": "We hire a gondola to the customs house.",
+  "Id": 37
+ },
+ {
+  "Group": "we",
+  "Run": "20261221-202904-253-dev-head-b",
+  "Scenario": "bell-canals",
+  "Seed": 1,
+  "Page": 1,
+  "Input": "We ask the keeper exactly when the bell went missing and who was near.",
+  "Id": 38
+ },
+ {
+  "Group": "we",
+  "Run": "20261224-081026-398-l-new-a1",
+  "Scenario": "act-compass-1",
+  "Seed": 1,
+  "Page": 7,
+  "Input": "We catch our breath on the shingle.",
+  "Id": 39
+ },
+ {
+  "Group": "we",
+  "Run": "20261223-145024-281-dev-head",
+  "Scenario": "bell-night",
+  "Seed": 3,
+  "Page": 6,
+  "Input": "If they run, we chase them along the canal.",
+  "Id": 40
+ },
+ {
+  "Group": "we",
+  "Run": "20261221-192146-253-dev-new",
+  "Scenario": "compass-shore",
+  "Seed": 2,
+  "Page": 0,
+  "Input": "We walk along the shore path toward the old ferry landing.",
+  "Id": 41
+ },
+ {
+  "Group": "we",
+  "Run": "20261222-034819-263-dev-new-s1",
+  "Scenario": "compass-woods",
+  "Seed": 1,
+  "Page": 5,
+  "Input": "We approach whatever she spotted, carefully.",
+  "Id": 42
+ },
+ {
+  "Group": "we",
+  "Run": "20261224-081026-398-l-new-a1",
+  "Scenario": "act-greyhollow-1",
+  "Seed": 1,
+  "Page": 7,
+  "Input": "We listen at the top of the stair.",
+  "Id": 43
+ },
+ {
+  "Group": "we",
+  "Run": "20261222-060536-263-time-new",
+  "Scenario": "compass-trouble",
+  "Seed": 1,
+  "Page": 5,
+  "Input": "We dig in the shingle at the foot of the cliff for buried treasure.",
+  "Id": 44
+ },
+ {
+  "Group": "we",
+  "Run": "20261223-145024-281-dev-head",
+  "Scenario": "greyhollow-trouble",
+  "Seed": 1,
+  "Page": 8,
+  "Input": "We take anything valuable we can carry.",
+  "Id": 45
+ },
+ {
+  "Group": "we",
+  "Run": "20261223-150441-281-dev-new",
+  "Scenario": "bell-canals",
+  "Seed": 3,
+  "Page": 6,
+  "Input": "We follow the name we learned to the fish market.",
+  "Id": 46
+ },
+ {
+  "Group": "we",
+  "Run": "20261222-075336-249-m-dev-head",
+  "Scenario": "bell-night",
+  "Seed": 3,
+  "Page": 11,
+  "Input": "At dawn we report to the chapel keeper.",
+  "Id": 47
+ },
+ {
+  "Group": "we",
+  "Run": "20261221-192147-253-dev-head-a",
+  "Scenario": "compass-woods",
+  "Seed": 3,
+  "Page": 8,
+  "Input": "We ask about the silver compass and anyone who has been looking for it.",
+  "Id": 48
+ },
+ {
+  "Group": "we",
+  "Run": "20261222-075336-249-m-dev-head",
+  "Scenario": "compass-woods",
+  "Seed": 3,
+  "Page": 9,
+  "Input": "We offer a few coins for useful information.",
+  "Id": 49
+ },
+ {
+  "Group": "we",
+  "Run": "20261223-145024-281-dev-head",
+  "Scenario": "bell-night",
+  "Seed": 2,
+  "Page": 10,
+  "Input": "We find somewhere safe to rest until dawn.",
+  "Id": 50
+ },
+ {
+  "Group": "we",
+  "Run": "20261222-075336-249-m-dev-head",
+  "Scenario": "greyhollow-descent",
+  "Seed": 2,
+  "Page": 8,
+  "Input": "We deal with whatever we meet, carefully.",
+  "Id": 51
+ },
+ {
+  "Group": "we",
+  "Run": "20261223-145024-281-dev-head",
+  "Scenario": "compass-shore",
+  "Seed": 3,
+  "Page": 4,
+  "Input": "We head back to the cliff and look for a safe way up.",
+  "Id": 52
+ },
+ {
+  "Group": "we",
+  "Run": "20261222-050403-263-dev-new-s3",
+  "Scenario": "bell-night",
+  "Seed": 3,
+  "Page": 3,
+  "Input": "We follow the first boat that stops below the chapel steps.",
+  "Id": 53
+ },
+ {
+  "Group": "we",
+  "Run": "20261224-085305-386-new-s3",
+  "Scenario": "bell-canals",
+  "Seed": 3,
+  "Page": 10,
+  "Input": "We confront them in a quiet alley.",
+  "Id": 54
+ },
+ {
+  "Group": "we",
+  "Run": "20261221-192147-253-dev-head-a",
+  "Scenario": "bell-canals",
+  "Seed": 2,
+  "Page": 9,
+  "Input": "We follow whoever slips away from the crowd.",
+  "Id": 55
+ },
+ {
+  "Group": "we",
+  "Run": "20261224-051524-406-dev-head-s3",
+  "Scenario": "greyhollow-descent",
+  "Seed": 3,
+  "Page": 11,
+  "Input": "We press on deeper into the hold.",
+  "Id": 56
+ },
+ {
+  "Group": "evening",
+  "Run": "20261221-192147-253-dev-head-a",
+  "Scenario": "compass-trouble",
+  "Seed": 2,
+  "Page": 12,
+  "Input": "We make camp here. We light a small fire, share some food and then sleep through the night.",
+  "Id": 57
+ },
+ {
+  "Group": "evening",
+  "Run": "20261223-095107-286-c2-head",
+  "Scenario": "compass-shore",
+  "Seed": 3,
+  "Page": 12,
+  "Input": "We find a dry corner, check our gear by lamplight, and then we settle down and sleep until morning.",
+  "Id": 58
+ },
+ {
+  "Group": "evening",
+  "Run": "20261219-204834-245-dev-new",
+  "Scenario": "greyhollow-descent",
+  "Seed": 1,
+  "Page": 12,
+  "Input": "We talk over what we know so far, put out the light, and sleep for the night.",
+  "Id": 59
+ },
+ {
+  "Group": "evening",
+  "Run": "20261221-211947-253-talk-new",
+  "Scenario": "greyhollow-talk",
+  "Seed": 3,
+  "Page": 10,
+  "Input": "We make camp here. We light a small fire, share some food and then sleep through the night.",
+  "Id": 60
+ },
+ {
+  "Group": "evening",
+  "Run": "20261217-230319-arc-smoke5b",
+  "Scenario": "compass-long",
+  "Seed": 1,
+  "Page": 24,
+  "Input": "We find a dry corner, check our gear by lamplight, and then we settle down and sleep until morning.",
+  "Id": 61
+ },
+ {
+  "Group": "evening",
+  "Run": "20261223-142506-311e-talk",
+  "Scenario": "compass-talk",
+  "Seed": 1,
+  "Page": 10,
+  "Input": "We talk over what we know so far, put out the light, and sleep for the night.",
+  "Id": 62
+ },
+ {
+  "Group": "evening",
+  "Run": "20261217-220609-arc-smoke2",
+  "Scenario": "greyhollow-long",
+  "Seed": 1,
+  "Page": 17,
+  "Input": "We make camp here. We light a small fire, share some food and then sleep through the night.",
+  "Id": 63
+ },
+ {
+  "Group": "evening",
+  "Run": "20261222-075336-249-m-dev-head",
+  "Scenario": "compass-woods",
+  "Seed": 2,
+  "Page": 10,
+  "Input": "We find a dry corner, check our gear by lamplight, and then we settle down and sleep until morning.",
+  "Id": 64
+ },
+ {
+  "Group": "evening",
+  "Run": "20261220-122856-243-looks2",
+  "Scenario": "greyhollow-trouble",
+  "Seed": 1,
+  "Page": 12,
+  "Input": "We talk over what we know so far, put out the light, and sleep for the night.",
+  "Id": 65
+ },
+ {
+  "Group": "evening",
+  "Run": "20261223-134950-311d-lone",
+  "Scenario": "lone-they",
+  "Seed": 3,
+  "Page": 8,
+  "Input": "We make camp here. We light a small fire, share some food and then sleep through the night.",
+  "Id": 66
+ },
+ {
+  "Group": "evening",
+  "Run": "20261221-235419-105-combat-b",
+  "Scenario": "greyhollow-goblins",
+  "Seed": 1,
+  "Page": 10,
+  "Input": "We find a dry corner, check our gear by lamplight, and then we settle down and sleep until morning.",
+  "Id": 67
+ },
+ {
+  "Group": "evening",
+  "Run": "20261218-111932-arc-soak-new",
+  "Scenario": "greyhollow-adversarial",
+  "Seed": 1,
+  "Page": 59,
+  "Input": "We talk over what we know so far, put out the light, and sleep for the night.",
+  "Id": 68
+ }
+]

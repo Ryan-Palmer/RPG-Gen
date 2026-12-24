@@ -89,9 +89,9 @@ let private inLight (light: string) (way: Journeys.ByLight) = if light = "in day
 
 /// The day after `nights` nights on the road: "second".
 let private dayAfter (nights: int) =
-    [ "second"; "third"; "fourth"; "fifth"; "sixth"; "seventh" ]
+    [ "second"; "third"; "fourth"; "fifth"; "sixth"; "seventh"; "eighth"; "ninth"; "tenth" ]
     |> List.tryItem (nights - 1)
-    |> Option.defaultValue "next"
+    |> Option.defaultValue "latest"
 
 /// Foes seen ahead: that they are a danger, how far off, and that nothing has happened yet. `isKnown`: the party has met
 /// them on an earlier page.
@@ -299,9 +299,12 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
                 // What the place looks like, in the state's own words, if they give away no name.
                 let look =
                     let words =
-                        after.Locations[after.PartyLocation]
-                            .Description.Trim()
-                            .Split([| ". "; "\n" |], StringSplitOptions.None)[0]
+                        after.Locations[after.PartyLocation].Description.Trim().Split('\n')[0]
+                        |> Speech.sentences
+                        |> List.tryHead
+                        |> Option.defaultValue ""
+
+                    let ended = if words.EndsWith '!' || words.EndsWith '?' then words else words.TrimEnd '.' + "."
 
                     let seen = PlayersView.seenOn pages events arrival after
 
@@ -319,8 +322,8 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
                         |> Seq.exists (_.Split(' ') >> Array.contains (words.Split(' ')[0]))
 
                     if words = "" || words = arrival || isShown words || PlayersView.namesHidden seen words then "."
-                    elif isName && not (words.StartsWith "The ") then $": {words.TrimEnd '.'}."
-                    else $": {words[..0].ToLowerInvariant()}{words[1..].TrimEnd '.'}."
+                    elif isName && not (words.StartsWith "The ") then $": {ended}"
+                    else $": {ended[..0].ToLowerInvariant()}{ended[1..]}"
 
                 let slots = [ "passing", turn way Journeys.passing; "place", there ] @ slots (nameOf journey.Goal)
 
