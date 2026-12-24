@@ -31,3 +31,13 @@
 
 **It falls about 2 pages short of ten.** A party that walks past the outer event gets there in about 6. The one turn I would pull if ten is firm: the lead takes two hands (the first one knows who knows), 1 to 2 pages more; its loss heals the same way.
 I would build (a) and (b), play six stories straight, and pull that only if the count says so. #337's own marks (20 openings; act 1 over before page 6 in none; about 53 GPU minutes) come on top of #469's run.
+
+## As built (24 December, coordinator: go)
+
+(b) is simpler than above: **no inner place.** The turning point has a `Barrier` line, written by the arc writer. While the party is at the place and has not tried, another of the act's events is under way there and the note says the way is barred.
+One question after each page asks "did they try to get in?"; a yes, failed or not, opens the turning point. No page is counted. The event outside is one whose people are there or not met yet; with none, there is only the barrier. The redraft also fires when the opening names a place.
+(a) is 81bc27bb's, not merged yet.
+
+**So the count above is high.** One try gets them in, so the outer part is 1 to 2 pages, not 3: the straight way is **about 6 pages**, the low edge of 6 to 20.
+**No model has seen the new words** (`Barrier`, the second redraft fault, the try question); the queued M1 to M5 builds are older. The play run needs marks for: a barrier line that exists and can be passed without a fight; how often the redraft fires and mends; readers agreeing with the try question ("talked past the guard" against "talked of it").
+**The name guard is one redraft of one line**, so it cannot promise no place named on page 0 or 1, above all where the typed quest names a destination. Count it in the frozen outputs.

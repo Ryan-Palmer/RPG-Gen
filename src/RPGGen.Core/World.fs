@@ -428,7 +428,13 @@ type Route =
     }
 
 /// Where a turning point waits (#469). `Far`: the way there is measured in days, else it is a road of a few hours.
-type Goal = { Place: CastKey; Far: bool }
+/// `Barrier`: what keeps people out when the party arrives ("": nothing does). `Entered`: the page on which they tried
+/// to get past it, which gets them in whether or not the try succeeds.
+type Goal =
+    { Place: CastKey
+      Far: bool
+      Barrier: string
+      Entered: int option }
 
 /// Something that happens or is learned. A situation, never a deed of the party.
 type Beat =

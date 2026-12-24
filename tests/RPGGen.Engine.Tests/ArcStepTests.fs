@@ -32,7 +32,8 @@ let private act question owner what needs : ArcDraft.Act =
         { What = what
           Lead = $"lead-to {what}"
           Needs = needs
-          Place = "" } }
+          Place = ""
+          Barrier = "" } }
 
 let spine: ArcDraft.Spine =
     { Throughline = "throughline-secret-words"
@@ -158,8 +159,8 @@ let fakeWriter (spines: ArcDraft.Spine list) =
 
 let private run (work: Task<'result>) = work.GetAwaiter().GetResult()
 
-let private drafted () =
-    let fake = fakeWriter [ spine ]
+let private draftedFrom (draft: ArcDraft.Spine) =
+    let fake = fakeWriter [ draft ]
 
     let events, problem =
         Expect.wantOk (run (ArcStep.draft fake.Writer world [] world.PartyLocation 0 CancellationToken.None)) "drafted"
@@ -168,6 +169,8 @@ let private drafted () =
     let arcWorld = Evolve.fold world events
     let people = ArcStep.openingPeople arcWorld
     events @ people
+
+let private drafted () = draftedFrom spine
 
 let private openingPage () =
     { blank 0 with
@@ -391,6 +394,23 @@ let tests =
                   (ArcPrompts.openingBrief opened)
                   "\nThis is already happening as the book opens: show it under way on this page, the people here in the middle of it, and the party arriving into it: situation-at-the-opening"
                   "brief"
+          }
+
+          test "the turning point's place is made before page 0, with its miles, and page 0 is not told of it (#469)" {
+              let page = openingPage ()
+              let world = Evolve.ofPages [ page ]
+              let place = world.Locations.Values |> Seq.find (fun place -> place.Name = "Mill Yard")
+
+              Expect.isTrue
+                  (page.Events
+                   |> List.exists (fun event ->
+                       match event with
+                       | WayMeasured way -> way.Other = place.Id && way.Miles > 0
+                       | _ -> false))
+                  "measured"
+
+              let narrator = Slice.playersSlice (PlayersView.seen [ page ] "" world) [ page ]
+              Expect.isFalse (narrator.Contains "Mill Yard") narrator
           }
 
           test "after the opening: the start place is judged, the aim becomes a secret and the front a clock" {
@@ -719,6 +739,40 @@ let tests =
               Expect.contains result.Arc (ActBegan(2, 2)) "act 2 begins"
               Expect.isTrue (result.Arc |> List.exists (fun event -> event.IsActDetailed)) "act 2 detailed"
               Expect.contains (agents fake) "revise" "the act break revision is asked"
+          }
+
+          test "outside a barred place, a try to get in is asked about and gets them in (#469)" {
+              let barred =
+                  { spine with
+                      Acts =
+                          spine.Acts
+                          |> List.map (fun act ->
+                              { act with
+                                  TurningPoint =
+                                      { act.TurningPoint with
+                                          Barrier = "barrier-words" } }) }
+
+              let fake = fakeWriter [ barred ]
+              let calls = plotter (fun agent -> agent = "entrycheck") fake
+
+              let first =
+                  { blank 0 with
+                      Events = setupEvents @ draftedFrom barred }
+
+              let opening = recorded (step calls [ first ]) [ first ]
+              let made = Evolve.ofPages opening
+              let yard = made.Locations.Values |> Seq.find (fun place -> place.Name = "Mill Yard")
+
+              let arrive =
+                  { blank 1 with
+                      Events = [ PartyMoved(yard.Id, made.Party) ]
+                      Narration = "one" }
+
+              let arrived = recorded (step calls (opening @ [ arrive ])) (opening @ [ arrive ])
+              let result = step calls (arrived @ [ { blank 2 with Narration = "two" } ])
+              let turnKey = (made.Arc.Value.Beats |> List.find (fun beat -> beat.Turn && beat.Act = 1)).Key
+
+              Expect.contains result.Arc (GoalEntered(turnKey, 2)) "in"
           }
 
           test "after the last act's turning point the next turn page closes the book" {

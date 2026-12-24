@@ -24,7 +24,8 @@ let private act number : ArcDraft.Act =
         { What = $"turn {number}"
           Lead = $"lead {number}"
           Needs = []
-          Place = "" } }
+          Place = ""
+          Barrier = "" } }
 
 let private spine: ArcDraft.Spine =
     { Throughline = "throughline"
@@ -159,7 +160,15 @@ let tests =
                   let events, _ = Expect.wantOk (draft.GetAwaiter().GetResult()) "drafted"
                   let opened = Evolve.fold start events
                   let people = ArcStep.openingPeople opened
-                  Expect.equal (people.IsEmpty) (present.IsEmpty) "made at the opening only when there"
+
+                  let anyone =
+                      people
+                      |> List.exists (fun event ->
+                          match event with
+                          | CharacterCreated _ -> true
+                          | _ -> false)
+
+                  Expect.equal anyone (not present.IsEmpty) "made at the opening only when there"
                   let after = Evolve.fold opened people
                   let sited = ArcStep.siteRoutes after 0
                   let world = Evolve.fold after sited

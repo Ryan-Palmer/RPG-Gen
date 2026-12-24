@@ -2,6 +2,7 @@
 // Head and new run it from their own trees. dotnet build RPGGen.slnx, then:
 // dotnet fsi spikes/act-journey/draft.fsx <seen|blind> <out.jsonl> <seconds>   (needs Gemma; stops after <seconds>)
 #load "../refs.fsx"
+#load "openings.fsx"
 
 open System
 open System.IO
@@ -12,6 +13,7 @@ open System.Threading
 open System.Threading.Tasks
 open RPGGen.Core
 open RPGGen.Engine
+open Openings
 
 let private args = fsi.CommandLineArgs |> Array.skip 1
 let private out = args[1]
@@ -30,58 +32,6 @@ let private typed (index: int) =
     item.Id,
     { (RPGGen.Eval.BriefSet.opening item).Value with
         Brief = Some item.Brief }
-
-/// A written world as an opening: each hero takes the sample hero of their class for numbers and gear.
-let private written (world: JsonElement) =
-    let said (name: string) = world.GetProperty(name).GetString() |> Option.ofObj |> Option.defaultValue ""
-
-    let templates =
-        [ Samples.compass; Samples.drownedBell; Samples.greyhollow ] |> List.collect _.Party
-
-    let party =
-        [ for hero in world.GetProperty("Party").EnumerateArray() ->
-              let told (name: string) = hero.GetProperty(name).GetString() |> Option.ofObj |> Option.defaultValue ""
-              let template = templates |> List.find (fun pc -> pc.Class = told "Class")
-
-              { template with
-                  Name = told "Name"
-                  Pronouns =
-                    Some(
-                        match told "Pronouns" with
-                        | "She" -> Pronouns.She
-                        | "He" -> Pronouns.He
-                        | _ -> Pronouns.They
-                    )
-                  Concept = told "Concept"
-                  Visual = told "Concept"
-                  Description = told "Concept" } ]
-
-    said "Id",
-    { Samples.compass with
-        Bible =
-            { Samples.compass.Bible with
-                Title = said "Title"
-                Genre = said "Genre"
-                Tone = said "Tone"
-                Magic = said "Magic"
-                Limits = said "Limits" }
-        StartName = said "StartName"
-        StartDescription = said "StartDescription"
-        StartVisual = said "StartDescription"
-        Party = party
-        Weather = said "Weather"
-        StartMinutes = world.GetProperty("Hour").GetInt32() * 60
-        Brief =
-            match said "Premise", said "MainQuest" with
-            | "", _
-            | _, "" -> None
-            | premise, quest ->
-                Some
-                    { Premise = premise
-                      MainQuest = quest
-                      People = []
-                      Places = []
-                      Scale = StoryScale.Full } }
 
 let private set =
     match args[0] with
