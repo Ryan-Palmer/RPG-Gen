@@ -41,31 +41,36 @@ Only deletions, in three commits:
 | Mark | Bar |
 |---|---|
 | 90 saved stories go on for 18 quiet pages (`goon.fsx`): stories where a clock moves | 0 (unchanged v2: **80**) |
-| The same pages: beats opened, pushed and reached | the same, page by page, as unchanged v2 (which pushes a beat in 53 of the 90) |
+| The same pages: beats opened, pushed and reached, with their page numbers | the same as unchanged v2, line for line (it pushes a beat in 53 of the 90, and two runs of it agree exactly). For the proof, all 1,663 different stories with an arc or a clock |
 | Every saved story that loads today folds to the same worlds (`folds.fsx`) | all (3,642; 19 files do not load today) |
 
 The second mark is the one for "can acts still end": it is exact. A played run cannot show it, because an act ended on
 only 3 of the 2,324 pages.
 
-**Marks for one run**: the passive set (3 openings, 15 pages, a player who mostly waits), head twice and new once, 135
-pages. Two readers who do not know which is which.
+**Marks for one run**: the long set's three openings, 15 pages each, a player who acts (`run long --turns 15`). Four arms:
+head twice, the clocks gone, and the clocks and the scene line gone. 180 pages. Two readers who do not know which is
+which. The gap is the difference between the two head runs, and at least 5 points.
 
-| Mark | Bar |
+| Mark, for each new arm | Bar |
 |---|---|
 | Failed turns, broken rules, missing plot steps | 0 |
-| Pages with nothing new to see, hear or answer (both readers) | at most 10 points above the worse head run |
-| Reported, not marks: `StuckPages`, `Stalls`, scenes answered, seconds for a plot step | |
+| Pages that answer the player's action and where something comes of it (both readers) | below the worse head run by no more than the gap |
+| Reported, not marks: `StuckPages`, `Stalls`, scenes answered, beats reached, seconds for a plot step | |
 
-`StuckPages` is no mark, because the nudge was built on that count and a party may dither.
+- **If only the arm without the scene line fails,** the line stays and the clocks still go.
+- **Not judged: a player who only waits** (the passive set). Its stuck pages will rise, and that is the point: a party that
+  waits is left to wait. In December they were 26 to 31% with no notebook and 4 to 6% with it, and the nudge was built on
+  that count.
 
-**GPU: about 34 minutes** (15 s a page, from #336's second run), and about 5 for the cassettes, a guess. If the reader
-mark fails, the scene line goes back first and the clocks are judged again.
+**GPU: about 45 minutes** (15 s a page, from #336's second run; less if two arms run side by side), and about 5 for the
+cassettes, which is a guess.
 
 ## 3. The pushes: not without a rule in their place
 
 - **In the code:** a beat's line is due only when everybody and everything it needs that is in the world is with the
   party, or when it was pushed. On v2 nothing else brings them together (that was #335). A turning point whose person is
-  in another place than its own could then never come, and only a turning point ends an act.
+  in another place than its own then never comes unless a page happens to bring them together, and only a turning point
+  ends an act.
 - **In the stories** (`spikes/clocks-339/acts.fsx`): 7 turning points opened, and 2 were due at some page with no push.
   3 acts ended, all after their turning point was pushed. That is few, and a push after 4 pages hides what would have
   come by itself. Of the 88 node beats that opened, 44 were due with no push.

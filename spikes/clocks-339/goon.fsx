@@ -2,7 +2,10 @@
 // real plot step, the arc's part included, after every one, and a fake model that answers every question NO, then YES,
 // and writes nothing. Counts the stories where a clock moved, a beat was pushed, or an invariant broke that held
 // before. Run it on an unchanged build first: a check that finds no moved clock and no push there proves nothing.
-// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/clocks-339/goon.fsx
+// It prints every beat opened, pushed and reached on the added pages too, a line a story ("beats: ..."), so that two
+// builds can be compared exactly.
+// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/clocks-339/goon.fsx [all]
+// Without `all`, an even sample of 90 stories (about a minute); with it, every different story with an arc or a clock.
 #load "../refs.fsx"
 
 open System.IO
@@ -11,6 +14,8 @@ open System.Threading.Tasks
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
+
+let everyStory = fsi.CommandLineArgs |> Array.contains "all"
 
 let plotter (yes: bool) : PlotStep.Plotter =
     let odds =
@@ -83,6 +88,21 @@ let goesOn (name: string) (pages: Page list) =
               try
                   let after = Seq.fold (fun story _ -> next (plotter yes) story) pages [ 1..18 ]
                   let world = Evolve.ofPages after
+
+                  let beats =
+                      [ for page in List.skip pages.Length after do
+                            for event in page.Arced |> Option.defaultValue [] do
+                                match event with
+                                | BeatOpened(key, on) -> $"opened {StoryArc.beatKey key} on {on}"
+                                | BeatPushed(key, on) -> $"pushed {StoryArc.beatKey key} on {on}"
+                                | BeatReached(key, on) -> $"reached {StoryArc.beatKey key} on {on}"
+                                | _ -> () ]
+
+                  if not beats.IsEmpty then
+                      let answers = if yes then "YES" else "NO"
+                      let line = String.concat ", " beats
+                      $"beats: {name} {answers}: {line}"
+
                   let had = clocks before
 
                   for KeyValue(clock, filled) in clocks world do
@@ -143,6 +163,7 @@ let played =
 
 /// At most `most` of them, spread evenly, so that a run takes about a minute.
 let sample (most: int) (stories: (string * Page list)[]) =
+    let most = if everyStory then max 1 stories.Length else most
     let step = max 1 ((stories.Length + most - 1) / most)
     stories |> Array.indexed |> Array.filter (fun (index, _) -> index % step = 0) |> Array.map snd
 
@@ -178,7 +199,13 @@ counted "a beat was pushed" "a beat was pushed"
 results
 |> Array.collect (fun result -> List.toArray result.Faults)
 |> Array.filter (fun fault -> not (fault.Contains "the clock moved" || fault.Contains "a beat was pushed"))
-|> Array.iter (printfn "other: %s")
+|> Array.iter (fun line -> printfn "%s" (if line.StartsWith "beats: " then line else "other: " + line))
 
-printfn
-    $"{results.Length} stories went on: {results |> Array.filter _.Arc |> Array.length} with an arc, {results |> Array.filter _.Clock |> Array.length} with a clock still running; {results |> Array.filter (fun result -> not result.Faults.IsEmpty) |> Array.length} with a fault"
+let count (held: _ -> bool) = results |> Array.filter held |> Array.length
+
+let faulty =
+    count (fun result -> result.Faults |> List.exists (fun line -> not (line.StartsWith "beats: ")))
+
+let withArc = count _.Arc
+let ticking = count _.Clock
+printfn $"{results.Length} stories went on: {withArc} with an arc, {ticking} with a clock still running; {faulty} with a clock moved, a push or a fault"

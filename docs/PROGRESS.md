@@ -20,6 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
+#339 the clocks go alone (24 Dec, branch `claude/clocks-alone-339`; design only, `docs/design/clocks-339.md`). Clock ticks, the stall nudge, the hinder question and the "scene has run long" line can go without #335 and #336; the pushes cannot, or acts would never end. Next: a yes to the design and its GPU time, then the deletions. It replaces `claude/clocks-go-339`.
 - **#477** (24 Dec): a plain attack on somebody not hostile was refused when the model's rewording left out their name. Code now reads the player's own words; no saved line strikes somebody not named. `spikes/lost-attacks-477/findings.md`. **Left:** #478, targets only described.
 - **#379** (24 Dec): a person you speak to answers in their own words. Marks 3, 4 and 10 failed, Ryan accepts it ("Yes, put it in"). **Left:** #474 a gift told and never made, a repair is being built (`never-made-gift.md`); #454 parked. `docs/design/people-answer.md`.
 - **#443** (24 Dec): a dragon's breath comes only after a page that shows it drawn in, at Normal and Hard, so never in round 1. All six marks pass on 36 pages. **Left:** when it meets #400 the signs must go into `Ending.Events`, and the set is played again. `docs/design/dragon-breath.md` § 5.
