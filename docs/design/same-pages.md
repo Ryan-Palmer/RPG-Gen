@@ -131,12 +131,27 @@ rejections stay within twice the gap of the two heads. **Guess:** `notes` beats 
 | `deeds` | 47.6 | -1.4 (-4.4 to 2.6) | 53% | 51 | 2.11, 0.06 |
 | `notes` | 48.8 | -0.2 (-4.1 to 4.4) | 40% | 59 | 1.96, 0.03 |
 
-- **Gemma writes its stock images into the beat even when it is asked for no scenery.** `deeds` makes the beat 12 words shorter and halves nothing: "heavy" stays on 42 of 72 beats (today 45 and 44);
+- **Gemma writes its stock images into the beat even when it is asked for no scenery.** `deeds` makes the beat 12 words shorter, but "heavy" stays on 42 of 72 beats (today 45 and 44);
   "rhythm" falls from 29 and 31 to 19, but the page puts some of it back (26% of the pages whose beat lacks it).
 - **So the rate of stock images does not move with wording on either side.** Over two runs, no arm lowers it by more than 6 in 1,000 words, against 10 for the mark. Temperature and the worn note
   do nothing that shows. The images are the model's own voice (section 2). What wording can do is have less of the page made of them: `lean` lowers the share by 20 to 22 points on
   the frozen words, and nearly all of that is length.
 - **Change 2 is dropped.** Change 1 is `lean`. G2 (the rate) cannot be met by it, and G1's "3 points under cut" is not met either (27.9 and 31.3 against 27.9).
+
+**One blind reader on tuning pages** (Opus, one reading, so a pointer and no gate; `readers.fsx`). `lean` beside `head`, told from the same beats: 30 pairs, and 6 pairs of sets of six pages from six stories.
+
+| | `lean` | `head` |
+|---|---|---|
+| Better page (30) | 19 | 11 |
+| Could picture the place | 24 | 29 |
+| Left out something that matters | 1 | 2 |
+| Added an event | 3 | 9 |
+| The set that repeats itself more (6) | 0 | 6 |
+| The better set (6) | 6 | 0 |
+
+- **The shorter page is the better one over many pages,** though each of its words is as stock as before. "Heavy", "rhythmic", bones that vibrate and white knuckles still tired the reader.
+- **It costs the place:** 80% against 97%, where G9 allows 5 points. Pages of up to 90 words are only level with head (8 to 7); those of 91 to 120 words win 9 to 2. So 50 to 80 words is too short.
+- **Proposal for the last round:** no page is asked for less than 80 words: 80 to 110 with one event or none, 110 to 150 with more. This is chosen from 30 pairs, so only the fresh gate pages can confirm it.
 
 **Run 2, the gate,** wording frozen, once. 120 turns from 39 other stories. They share no scenario and no player's line with the tuning pages (the first split shared
 both). The Resolver and the Narrator write each page again. Arms: head, head2, change 1, changes 1 and 2, changes 1 to 3. "Head" below is the mean of the two heads,
