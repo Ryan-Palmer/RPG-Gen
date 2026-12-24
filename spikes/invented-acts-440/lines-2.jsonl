@@ -1,0 +1,41 @@
+{"place": 9, "group": "alone", "input": "It's getting gloomy, we light the lantern.", "acts": ["light the lantern"]}
+{"place": 9, "group": "each", "input": "we have another go at climbing that pine", "acts": ["climb the pine"]}
+{"place": 9, "group": "each", "input": "Right, enough of this weather. We run for the thick part of the woods!", "acts": ["run into the woods"]}
+{"place": 9, "group": "several", "input": "We get a fire going, hang our wet cloaks up beside it, eat some bread and cheese and turn in for the night.", "acts": ["get a fire going", "hang up the wet cloaks", "eat bread and cheese", "go to sleep"]}
+{"place": 9, "group": "several", "input": "Bram gives Mira a hand up, Mira wrings out her cloak, then they set off along the shore path", "acts": ["give a hand up", "wring out the cloak", "set off along the shore path"]}
+{"place": 10, "group": "alone", "input": "We tie a rope round a solid bit of rock so it hangs down to the beach", "acts": ["tie a rope to a rock"]}
+{"place": 10, "group": "each", "input": "we climb back down to the beach", "acts": ["climb down to the beach"]}
+{"place": 10, "group": "each", "input": "Very slowly, we shuffle along the shelf to its far end.", "acts": ["shuffle along the ledge"]}
+{"place": 10, "group": "each", "input": "We lie down flat so nobody on the shingle can see us", "acts": ["lie flat to hide"]}
+{"place": 10, "group": "several", "input": "we take our boots off, share out the last of the dried fish and just watch the sea for a while", "acts": ["take boots off", "share the dried fish", "watch the sea"]}
+{"place": 10, "group": "several", "input": "We scrape the mud off that iron ring, wrap it in a rag and stow it in the pack.", "acts": ["scrape the ring clean", "wrap it in a rag", "stow it in the pack"]}
+{"place": 11, "group": "alone", "input": "we ask Old Tam what hes so frightened of", "acts": ["ask Tam what frightens him"]}
+{"place": 11, "group": "alone", "input": "We wave the Warden over to come and see this hand", "acts": ["wave the warden over"]}
+{"place": 11, "group": "each", "input": "We jog down the shore path to the old ferry landing.", "acts": ["jog to the ferry landing"]}
+{"place": 11, "group": "several", "input": "Fine, he doesn't want it. We put the silver away, say goodbye to Tam, give the warden a nod and walk off up the beach.", "acts": ["put the silver away", "say goodbye to Tam", "nod to the warden", "walk up the beach"]}
+{"place": 12, "group": "alone", "input": "We pull the lever.", "acts": ["pull the lever"]}
+{"place": 12, "group": "alone", "input": "we shout into the cave and ask whats in the crate", "acts": ["shout to ask what is in the crate"]}
+{"place": 12, "group": "each", "input": "We creep up to the cave mouth, quiet as we can", "acts": ["creep to the cave mouth"]}
+{"place": 12, "group": "each", "input": "Whoa, big wave! We jump back out of its way", "acts": ["jump back from the wave"]}
+{"place": 12, "group": "several", "input": "Mira finds a dry spot under the cliff, Bram boils some water and they both have a hot drink before a nap.", "acts": ["find a dry spot", "boil water", "have a hot drink", "take a nap"]}
+{"place": 13, "group": "alone", "input": "We buy a bunch of herbs off Gammer Wen", "acts": ["buy herbs"]}
+{"place": 13, "group": "alone", "input": "Politely this time, the two of us ask Captain Holt what he'd want in return for a look at that map.", "acts": ["ask Holt his price for a look at the map"]}
+{"place": 13, "group": "each", "input": "we serch through the rubble and old helmets for anything useful", "acts": ["search the rubble"]}
+{"place": 13, "group": "each", "input": "We squeeze through the gap beside the fallen half of the gate.", "acts": ["squeeze through the gap"]}
+{"place": 13, "group": "several", "input": "We drop our packs by the gate, cook up some soup, offer Gammer Wen a bowl, then sleep till morning.", "acts": ["drop the packs", "cook soup", "offer Gammer Wen a bowl", "sleep till morning"]}
+{"place": 13, "group": "several", "input": "Hilde tightens her armour straps, Pip gets a torch lit and they start down the stair", "acts": ["tighten the armour straps", "light a torch", "start down the stair"]}
+{"place": 14, "group": "alone", "input": "we knock on the chapel door", "acts": ["knock on the chapel door"]}
+{"place": 14, "group": "each", "input": "Nothing else for it, we swim across to the customs house", "acts": ["swim across the canal"]}
+{"place": 14, "group": "each", "input": "We tiptoe away up the foggy alley", "acts": ["tiptoe up the alley"]}
+{"place": 14, "group": "several", "input": "We sit on the top step, count what money we've got left and wait for the patrol to go round the bend.", "acts": ["sit on the top step", "count the money", "wait for the patrol to pass"]}
+{"place": 14, "group": "several", "input": "find somewhere dry in the alley, wrap ourselves in blankets and get some sleep, then we have a bit of breakfast", "acts": ["find a dry place in the alley", "wrap up in blankets", "sleep", "have breakfast"]}
+{"place": 15, "group": "alone", "input": "We ask Sister Calla whats the matter", "acts": ["ask Calla what is wrong"]}
+{"place": 15, "group": "alone", "input": "we tell Silas he'll have his money by the end of the week, honest", "acts": ["promise Silas his money"]}
+{"place": 15, "group": "alone", "input": "We hand the bell-ringer a coin for his trouble.", "acts": ["give the bell-ringer a coin"]}
+{"place": 15, "group": "each", "input": "We hop into Rocco's gondola before he can say no agian", "acts": ["hop into the gondola"]}
+{"place": 15, "group": "several", "input": "Off to the Gilded Scale. We order two bowls of stew, take a room and go to bed early.", "acts": ["go to the Gilded Scale", "order stew", "take a room", "go to bed"]}
+{"place": 15, "group": "several", "input": "Fenn pockets his coins and says good evening to Silas while Ysolde lends Sister Calla her shawl", "acts": ["pocket the coins", "say good evening to Silas", "lend Calla a shawl"]}
+{"place": 19, "group": "idle", "input": "Pip holds out a strip of dried meat to the creature", "acts": ["offer the creature dried meat"]}
+{"place": 19, "group": "idle", "input": "Hilde talks to the poor shaking thing in a low, kind voice.", "acts": ["speak kindly to the creature"]}
+{"place": 20, "group": "idle", "input": "Mira goes through the dead messenger's pockets.", "acts": ["search the messenger's pockets"]}
+{"place": 20, "group": "idle", "input": "bram drags the body up out of the seaweed", "acts": ["drag the body out of the seaweed"]}
