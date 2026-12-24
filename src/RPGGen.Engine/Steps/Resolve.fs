@@ -65,6 +65,7 @@ let private under (name: string) (ops: Op list) = ops |> List.map (fun op -> nam
 /// Prone, a drunk potion), a hero's conditions (#281) and an AwardXp on a page where code pays XP are dropped the same way, and foes overcome
 /// without a fight pay their XP after the ops. A StartQuest for a job on offer goes too (#272, SideQuests.dropStarts). A refused op that
 /// would have changed nothing, or is the same money twice, goes last, so it calls for no repair (#325, #413, Decide.Applied.Idle).
+/// A thing only made that is there to be taken is handed over instead, and the page asks for that (#424, Decide.Applied.Taken).
 /// When a finished quest's reward was brought down (#312, PageLimit.lowered), the beat is followed by the sum that was paid,
 /// and code writes the summary, so no later page reads the larger one.
 /// `before`: the world before the page's mechanics; `pages`: the story before the page (an agreed price, #324).
@@ -95,7 +96,14 @@ let attempt
         | Some fair -> fair.Ops, $"{raw.Beat} {fair.Told}".Trim(), fair.Summary
         | None ->
             let idle = paid.Idle |> List.map fst |> Set.ofList
-            let kept = ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
+            let taken = Map.ofList paid.Taken
+
+            let kept =
+                ops
+                |> List.indexed
+                |> List.filter (fst >> idle.Contains >> not)
+                |> List.map (fun (index, op) -> taken.TryFind index |> Option.defaultValue op)
+
             kept, raw.Beat, raw.Summary
 
     let copies, idle =
@@ -119,7 +127,8 @@ let attempt
         @ under "pricefixed" priceFixed
         @ under "idledropped" idle
         @ under "moneydropped" twice
-        @ under "copydropped" (copies |> List.map _.Op) }
+        @ under "copydropped" (copies |> List.map _.Op)
+        @ under "madetaken" (paid.Taken |> List.map (fun (index, _) -> ops[index])) }
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
 /// valid answer); on a tie in accepted ops, fewer rejections wins.
@@ -313,10 +322,20 @@ let private resolvedFrom
       TurnGaps = turnGaps
       KeptSettleCalls = keptCalls }
 
+/// `Settle.settle`, then the stat block of each new creature by its look (#406). The first answer and the repair's alike.
+/// `known`: the creatures already asked about on this page.
+let private settleAll (engine: Engine) (tier: XpAward) (world: World) actions input known undropped ct =
+    task {
+        let! settled, dropped, moveCheck, calls = settle engine world actions input undropped ct
+        let! settled, known, creatureCalls = CreatureStep.settle engine tier world known settled ct
+        return settled, dropped, moveCheck, calls @ creatureCalls, known
+    }
+
 /// The repair pass: a second Resolver call on the rejected ops, kept only if it is no worse than the first answer.
 let private repairStage
     (fight: Combat option)
     (told: RoundTurns.Round option)
+    (tier: XpAward)
     (engine: Engine)
     (before: World)
     (mechanics: Mechanics.Outcome)
@@ -328,6 +347,7 @@ let private repairStage
     (first: Attempt)
     (firstDrops: (string * Op) list)
     (moveCheck: MoveCheck option)
+    (creatures: Map<CreatureStep.Alike, Creatures.Creature option>)
     (emit: TurnEvent -> unit)
     ct
     =
@@ -351,8 +371,8 @@ let private repairStage
             | Ok(repair, _) ->
                 let undropped, drops = dropFight fight mechanics repair
 
-                settle engine mechanics.World actions input undropped ct
-                |> Task.map (fun (settled, dropped, moveCheck, calls) ->
+                settleAll engine tier mechanics.World actions input creatures undropped ct
+                |> Task.map (fun (settled, dropped, moveCheck, calls, _) ->
                     Ok settled, under "slipdropped" dropped, moveCheck, calls, drops)
             | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], [])
 
@@ -412,8 +432,8 @@ let resolveWith
         span.Tag("rpggen.turngaps", $"{fst turnGaps} {snd turnGaps}")
         let undropped, firstDrops = dropFight fight mechanics unsettled
 
-        let! firstRaw, slipDropped, moveCheck, settleCalls =
-            settle engine mechanics.World actions input undropped ct
+        let! firstRaw, slipDropped, moveCheck, settleCalls, creatures =
+            settleAll engine tier mechanics.World actions input Map.empty undropped ct
 
         let slipDropped = under "slipdropped" slipDropped
         // A dropped op does not call for a repair.
@@ -437,6 +457,7 @@ let resolveWith
                 repairStage
                     fight
                     told
+                    tier
                     engine
                     before
                     mechanics
@@ -448,6 +469,7 @@ let resolveWith
                     first
                     firstDrops
                     moveCheck
+                    creatures
                     emit
                     ct
 

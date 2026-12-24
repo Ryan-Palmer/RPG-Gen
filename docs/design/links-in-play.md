@@ -5,6 +5,8 @@ its tests and the players' view rule of section 6 are on `claude/links-in-play-7
 means built there. Here: the frozen arcs (`evals/ties`; both files are now seen, so a redesign needs new ones), the
 reader's verdicts (`evals/ties/marks-reader.md`) and the tools (`spikes/links-in-play`).
 
+The redesign, #276, is parked too (`ordinary-ties.md`, 24 Dec).
+
 Design of 22 Dec. Go-ahead in stages, same day: the players' view rule (built), the ties call alone, then stop. It builds on #226 (`story-arc.md` section 14, in v2 since
 b788ee53).
 

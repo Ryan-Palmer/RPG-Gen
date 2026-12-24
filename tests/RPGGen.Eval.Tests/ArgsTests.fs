@@ -71,6 +71,8 @@ let documented =
       "dangers --set tune --check"
       "roads --set blind --repeats 3 --label 348-blind"
       "roads --check"
+      "creatures --set blind --repeats 3 --label 406-blind"
+      "creatures --set tune --check"
       "jobs check"
       "jobs hubs --set confirm --repeats 3 --label L"
       "jobs taken --set confirm --repeats 3"

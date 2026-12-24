@@ -755,9 +755,9 @@ let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
 
         // A smite is a Bonus Action too (#405): a feature has taken it, so the blow is a plain one.
         match bonus |> Option.bind (fun _ -> first |> Option.bind (Mechanics.plainBlow plan.World)) with
-        | Some(spell, blow) ->
+        | Some(spell, blow) when spell.CastingTime = Spells.BonusAction ->
             Some blow, add state (Refused(combatant.Id, $"no {spell.Name} is cast: one bonus action per round")) []
-        | None -> first, state
+        | _ -> first, state
 
     let after, before = bonus |> Option.toList |> List.partition strikes
 

@@ -9,7 +9,7 @@ let private miraId = CharacterId "mira"
 let private bramId = CharacterId "bram"
 let private dragonId = CharacterId "young-white-dragon"
 let private wolfId = CharacterId "wolf"
-let private normal = Some StoryDifficulty.Normal
+let private hard = Some StoryDifficulty.Hard
 
 let private change id (alter: Character -> Character) (current: World) =
     { current with
@@ -66,15 +66,17 @@ let private spent current = Evolve.fold current [ ResourceGranted(dragonId, Srd.
 let private poolOf (current: World) =
     current.Characters[dragonId].Resources.TryFind Srd.BreathPool |> Option.map _.Current
 
-/// What the dragon does, as a word.
-let private chosen (current: World) =
-    FoeAi.foeOrders (fun _ -> Rng.fixedRolls [ 1 ]) current (combatOf current) [] []
+/// What the dragon does at this difficulty, as a word.
+let private chosenAt difficulty (current: World) =
+    FoeAi.foeOrders difficulty (fun _ -> Rng.fixedRolls [ 1 ]) current (combatOf current) [] []
     |> List.tryFind (fun order -> order.Actor = dragonId)
     |> Option.map (fun order ->
         match order.Kind with
         | Breathe breath -> breath
         | Attack _ -> "claws"
         | other -> failtestf "unexpected %A" other)
+
+let private chosen = chosenAt hard
 
 let private breath: PlannedAction =
     { Actor = dragonId
@@ -119,7 +121,19 @@ let data =
 let choice =
     testList
         "when a dragon breathes (#407)"
-        [ test "with two heroes standing it breathes, early or late, Close or Near" {
+        [ test "it breathes at Hard only, as #346 does with Multiattack; without a difficulty it claws" {
+              for difficulty in [ None; Some StoryDifficulty.Gentle; Some StoryDifficulty.Normal ] do
+                  let current = lair |> fight 1 Close
+                  Expect.equal (chosenAt difficulty current) (Some "claws") $"{difficulty}"
+
+                  let played = Combat.playRoundWith difficulty 11UL 1 lair [ dragonId, Close ] [] []
+
+                  Expect.isFalse
+                      (played |> Option.exists (fun round -> round.Orders |> List.exists _.Kind.IsBreathe))
+                      $"{difficulty}, in a whole round"
+          }
+
+          test "with two heroes standing it breathes, early or late, Close or Near" {
               for round in [ 1; 2; 7 ] do
                   for zone in [ Close; Near ] do
                       Expect.equal (lair |> fight round zone |> chosen) (Some "Cold Breath") $"round {round}, {zone}"
@@ -141,7 +155,7 @@ let choice =
               let streams id =
                   if id = dragonId then { Next = fun _ -> failtest "the dragon drew a die" } else Rng.fixedRolls [ 1 ]
 
-              let orders = FoeAi.foeOrders streams current (combatOf current) [] []
+              let orders = FoeAi.foeOrders hard streams current (combatOf current) [] []
               Expect.equal (orders |> List.map _.Kind.IsBreathe) [ true; false ] "the dragon, then the wolf"
           } ]
 
@@ -257,7 +271,7 @@ let returning =
 
           test "stays spent from page to page until the die says so, in a whole fight" {
               let step (current: World, last, seen) page =
-                  match Combat.playRoundWith normal 11UL page current [ dragonId, Close ] last [] with
+                  match Combat.playRoundWith hard 11UL page current [ dragonId, Close ] last [] with
                   | None -> current, last, seen
                   | Some round ->
                       let breathed = round.Orders |> List.exists _.Kind.IsBreathe
@@ -280,11 +294,11 @@ let returning =
 
           test "is ready again when a new fight begins" {
               let began =
-                  fst (Combat.ambushWith normal 7UL 3 (spent lair) [ StartFight([ dragonId ], false, "it lands") ])
+                  fst (Combat.ambushWith hard 7UL 3 (spent lair) [ StartFight([ dragonId ], false, "it lands") ])
 
               Expect.equal (poolOf (Evolve.fold (spent lair) began)) (Some 1) "ambush"
 
-              let attacked = Combat.playRoundWith normal 7UL 4 (spent lair) [ dragonId, Close ] [] []
+              let attacked = Combat.playRoundWith hard 7UL 4 (spent lair) [ dragonId, Close ] [] []
 
               Expect.isTrue
                   (attacked |> Option.exists (fun round -> round.Orders |> List.exists _.Kind.IsBreathe))

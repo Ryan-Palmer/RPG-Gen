@@ -324,6 +324,38 @@ let tests =
               Expect.equal horns 1 "one horn in the world"
           }
 
+          test "a thing lying there that is only made is taken instead, and the page asks for that (#424)" {
+              let horn destination =
+                  CreateItem
+                      { Name = "Signal Horn"
+                        Description = "A brass horn."
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        ValueCp = None
+                        Destination = Destination destination
+                        Quantity = 1 }
+
+              let before = Evolve.fold world (attempt (context ()) world false (answer [ horn "here" ])).Events
+              let xp = AwardXp("They found it.", Low)
+
+              let exploring =
+                  { context () with
+                      Denials = Some(Denials.ofPage before []) }
+
+              // The award is applied after the rest, so the positions are the page's own.
+              let first = attempt exploring before false (answer [ xp; horn "mira" ])
+              Expect.isEmpty first.Rejected "nothing to repair"
+              Expect.equal (Nets.droppedAs "madetaken" first.Dropped) [ horn "mira" ] "the made one"
+
+              Expect.equal
+                  first.Resolution.Ops
+                  [ xp; TransferItem(ItemId "signal-horn", Destination "mira") ]
+                  "the page asks for the horn itself"
+
+              let horns = first.World.Items.Values |> Seq.filter (fun item -> item.Name = "Signal Horn")
+              Expect.hasLength horns 1 "one horn in the world"
+          }
+
           test "coin that repeats a treasure is dropped, and nobody is told of it (#413)" {
               let mira = CharacterId "mira"
 

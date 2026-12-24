@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 const seconds = {
   "companion.spec.ts": 107,
   "trade.spec.ts": 104,
-  "music.spec.ts": 96,
+  "music.spec.ts": 135,
   "book.spec.ts": 88,
   "sequel.spec.ts": 71,
   "review.spec.ts": 70,

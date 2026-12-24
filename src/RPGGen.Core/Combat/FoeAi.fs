@@ -26,15 +26,16 @@ let private earlyRounds = 2
 let private isSpent (character: Character) =
     character.Resources.TryFind Srd.BreathPool |> Option.exists (fun pool -> pool.Current = 0)
 
-/// The breath a foe uses this round (#407, docs/design/dragon-breath.md section 3): ready, not Far off, and two heroes stand
-/// or the fight is young. A rule, so no die is drawn.
-let private breathNow (world: World) (combat: Combat) (foe: Combatant) =
+/// The breath a foe uses this round (#407, docs/design/dragon-breath.md section 3): at Hard only, by the switch of
+/// Multiattack (#346), when it is ready, not Far off, and two heroes stand or the fight is young. A rule, so no die is drawn.
+let private breathNow difficulty (world: World) (combat: Combat) (foe: Combatant) =
     let character = world.Characters[foe.Id]
     let caught = (standingOn world combat PartySide).Length
 
     Srd.breathOf character.StatBlock
     |> Option.filter (fun _ ->
-        not (isSpent character)
+        StoryDifficulty.foesPressHome difficulty
+        && not (isSpent character)
         && foe.Zone <> Some Far
         && (caught >= 2 || (caught = 1 && combat.Round <= earlyRounds)))
 
@@ -61,9 +62,10 @@ let freshBreaths (world: World) (foes: CharacterId list) =
 /// seeded pick among the party members it could strike (`Tactics.target`, by its temperament), drawn from the
 /// foe's own stream (`streamOf`, the instance the round then plays with) and only when there is a real choice. The
 /// foes choose in initiative order. A Pack foe follows the first of its stat block to choose this round (one draw
-/// for the pack). A foe whose breath serves (`breathNow`) breathes and picks nobody. A foe with nobody to strike gets nothing here (`withDefaults` makes it dodge). Orders already
-/// given count toward the spread.
+/// for the pack). A foe whose breath serves (`breathNow`, by the story's difficulty) breathes and picks nobody. A foe with
+/// nobody to strike gets nothing here (`withDefaults` makes it dodge). Orders already given count toward the spread.
 let foeOrders
+    (difficulty: StoryDifficulty option)
     (streamOf: CharacterId -> Rng)
     (world: World)
     (combat: Combat)
@@ -74,12 +76,7 @@ let foeOrders
     let name id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
 
     let struck attacker target =
-        lastRound
-        |> List.exists (fun action ->
-            action.Actor = attacker
-            && (match action.Kind with
-                | Attack(id, _) -> id = target
-                | _ -> false))
+        lastRound |> List.exists (fun action -> action.Actor = attacker && blowAt action.Kind = Some target)
 
     let given =
         orders
@@ -126,11 +123,11 @@ let foeOrders
 
                 let choice =
                     match temperament, packs.TryFind block with
-                    | _ when (breathNow world combat foe).IsSome -> None
+                    | _ when (breathNow difficulty world combat foe).IsSome -> None
                     | Srd.Pack, Some target -> Some target
                     | _ -> Tactics.target (streamOf foe.Id) temperament candidates
 
-                match breathNow world combat foe, choice with
+                match breathNow difficulty world combat foe, choice with
                 | Some breath, _ ->
                     let order: PlannedAction =
                         { Actor = foe.Id

@@ -260,7 +260,19 @@ weather keeps code's own sky, because a row may contradict it; threats keep code
 
 Tuning round 1 of the pages (24 December, `20261224-073345-348-pages-tune1`, 9 pages, about 1.3 s each): two faults, so the frozen pages were not written. (1) Three of the four pages with ordinary people gave them a heavy club, held ready. Every commoner is made with the stat block's club, and the prompt says "carrying Club"; the people of a row are now made with empty hands. (2) The pedlar's page showed the farmer who is only told about. The note asked for "the people in it if it has any"; it now names those who are there and says that anyone else is only spoken of. No beat of either set changed.
 
-The club is in the shared prompt too. In the saved story runs since 20 December (74 runs, 12,576 pages), 152 of the 497 pages that make a commoner who is not hostile have a club (or cudgel) in their words (31%), against 435 of the other 12,079 (4%). Fights are not taken out of either number. The shared prompt is not changed here.
+The club is in the shared prompt too. In the saved story runs since 20 December (74 runs, 12,576 pages), 152 of the 497 pages that make a commoner who is not hostile have a club (or cudgel) in their words (31%), against 435 of the other 12,079 (4%). Fights are not taken out of either number. The shared prompt is not changed here (#429).
+
+Round 2 (`20261224-075255-348-pages-tune2`, build `df5df32a`): no club on a harmless person, the farmer is only spoken of, and every page ends in its place. Then **the frozen pages, once** (`20261224-075312-348-pages`, the same build, 48 pages in 64 s, 1.15 to 1.49 s each, none failed), read by one blind reader who saw only what code decided and the page:
+
+| Mark | Result | |
+|---|---|---|
+| P1 | 20 of 20 stops end at the thing, no deed or word made up for the party | pass |
+| P2 | 8 of 8 threats seen ahead, no blow, nobody hurt. Doubtful: on both pages with a wolf a hero's hand goes to a weapon | pass |
+| P3 | 16 of 16 quiet journeys have no event and no new person | pass |
+| P4 | 48 of 48 end where code put the party; no unknown place is named. Doubtful: on 5 the place is reached only as a sight ahead (43 without them, which would fail) | pass |
+| P5 | none of 4 says that something waits there | pass |
+
+What the marks do not count: whether the thing is told right. The reader found it clearly wrong on 4 of the 22 stops that come from the road table (pages 9, 12, 16, 31: bruises became broken limbs, a sawyer spoke of himself as "he", sold puppets became real constables, a wreck elsewhere stood by the road), and in doubt on 9 more. On 3 of the 4 pages with a night the hours or days are off, since the beat tells the camp before all the hours of walking. The walk takes half the page and what is wanted of the party is often left out. The pages also open alike ("the rhythmic squelch of boots", "suddenly the path was blocked"). A next round of the note should give the walk a sentence or two and the thing the rest; it needs new pages, since these are spent.
 A reader who has not seen the note or the marks gets `reader.md`, and answers for each page: does it end where it must; does it tell a deed, a word or a choice of the party's about what stopped them; is there a blow or a hurt; what happens, and whom do they meet, that is not in what was decided; which
 places does it name that are not there; does it say that something waits at the place in the news. Code looks for the hidden place's name and the roadside's.
 

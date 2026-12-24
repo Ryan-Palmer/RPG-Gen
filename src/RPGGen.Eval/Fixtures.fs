@@ -214,6 +214,7 @@ let private member' name pronouns concept classKey (str, dex, con, int, wis, cha
         |> List.map (fun (name, kind, equip) ->
             { Name = name
               Kind = kind
+              Count = 1
               Equip = equip })
       GoldGp = 10 }
 
@@ -413,6 +414,9 @@ let private viewPage (number: int) (events: Event list) (narration: string) (arc
       Interpreted = None
       Cast = None
       Setting = None }
+
+/// A page of these words alone, for a set whose lines answer the page before (#323).
+let told (narration: string) = viewPage 0 [] narration []
 
 /// The events these ops make on `world` (every one must be accepted).
 let private decided (world: World) (ops: Op list) =
