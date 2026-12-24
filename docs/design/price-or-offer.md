@@ -1,4 +1,4 @@
-# A price is not a promise (#287, third design)
+# A price is not a promise, and asking is not buying (#287, #490)
 
 24 December 2026. Offline so far: no app code, no model run. Earlier tries: `npc-question.md` sections 15 and 16. Script: `spikes/ask-price-287/promises.fsx`.
 
@@ -86,3 +86,35 @@ All must pass. A failed mark stays failed.
 - **For:** it happens nearly every time a player asks a price of someone who offers a service, it gives gold for nothing when it is paid, and it turns the page round.
 - **Against:** paid false promises are on 3 of 10,210 story pages, rarer than what closed #382, and the change touches every page's request.
 - **Advice:** build it and run the tuning. Five minutes show whether Gemma uses the new op rightly. If it does not, park #287 with that result.
+
+## 8. Asking a price also buys (#490), added before any code
+
+Twelve stories of 24 December (`night-reading.md`): 11 pages spent gold. On 5 of them the player had only asked or haggled.
+
+| Page | What the player wrote | What was written | A won Persuasion roll on the price |
+|---|---|---|---|
+| `greyhollow-sutler` 9 | what he would want for waiting | charge 3, and he promises them 3 | no |
+| `compass-market` 4 | can she mend the strap | charge 1 | no |
+| `compass-ferry` 4 | would she sell the rope, and for how much | charge 2, rope handed over | **yes** |
+| `bell-water` 1 | hire a boat, and ask the price | charge 5, a "Gondola Rental" | **yes** |
+| `compass-market` 3 | get a gold piece off the price | charge 1, mirror handed over | **yes** |
+
+- **Two causes.** On the first two the person only names a price in the beat, yet the ops charge it: there is no entry for a price. On the other three a won roll on the price is told as a sale. `npc-question.md` section 16 met the same roll.
+- **So `NamePrice` is the right home for all five, but may not cure the last three.** Its prompt line therefore also says that asking and haggling buy nothing, even after a won roll. The tuning shows whether words are enough.
+- **The rope sold twice** follows from the first sale: page 5 ("Mira pays what she asks") is an honest purchase.
+- **No rule in Core yet.** "A price named drops the charge of the same sum" would break "asks the price of lamp oil, and buys one flask" if both ops are written there. If the tuning fails on charges only, the rule is chosen from its saved answers, offline, before any other run.
+
+**One change to section 3:** `who` may be left empty, for a seller who is not in the state (the gondolier of `bell-water`). Such a price has no promise to drop.
+
+### The tuning run, set and stop rules fixed before any code
+
+35 turns once, new build alone, about 5 minutes. All lines are seen, so this proves nothing; it only decides whether to go on.
+
+| What | Turns | Stop when |
+|---|---|---|
+| Prices on the fixtures (`price-lines-2.json`; 4 of the 28 lines left out for time) | 12 | more than 2 false promises (v2 of 22 December: about 8), or more than 1 charge |
+| Offers on the fixtures | 12 | **any** offer written as a price, or fewer than 3 promises (v2 of 22 December: about 5) |
+| The 5 pages above, from the page before each | 5 | more than 1 charge |
+| Honest purchases of the same stories, page 5 of `compass-ferry` played after the new page 4 | 6 | **any** left uncharged |
+
+Mark 3 of section 5 gets a second half for #490: on the unseen set a member also pays on at most 2 of 42 price tries. Mark 4 stays.
