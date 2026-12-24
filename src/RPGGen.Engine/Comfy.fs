@@ -190,10 +190,7 @@ let readHistory (promptId: string) (body: string) : Result<Progress, string> =
         | Some entry ->
             match property "status" entry |> Option.bind (textAt "status_str") with
             | Some "error" -> Failed(statusError entry |> Option.defaultValue "ComfyUI reported an error")
-            | Some "success" ->
-                match outputImages entry with
-                | [] -> Failed "the prompt finished without an image"
-                | images -> Succeeded images
+            | Some "success" -> Succeeded(outputImages entry)
             | _ -> Pending)
 
 /// /upload/image's reply: the name LoadImage takes ("subfolder/name" when it went into a subfolder).
@@ -252,7 +249,8 @@ let private exchange (client: Client) (request: unit -> HttpRequestMessage) (ct:
             let! bytes = response.Content.ReadAsByteArrayAsync ct
             return Ok(int response.StatusCode, bytes)
         with
-        | :? OperationCanceledException when ct.IsCancellationRequested -> return Error "cancelled"
+        // However it is thrown: a request cancelled as it is sent can come as an AggregateException (#361).
+        | _ when ct.IsCancellationRequested -> return Error "cancelled"
         | :? OperationCanceledException -> return Error "the HTTP request timed out"
         | :? HttpRequestException as error ->
             return Error $"ComfyUI not reachable at {client.Settings.Address}: {error.Message}"
@@ -323,13 +321,26 @@ let view (client: Client) (image: OutputImage) (ct: CancellationToken) =
             if status = 200 then Ok bytes else Error $"/view {status}: {clip (Encoding.UTF8.GetString bytes)}")
     )
 
-/// Best effort, on a timeout or cancellation: drop the prompt if still queued, interrupt it if running.
+/// Interrupt the prompt until ComfyUI no longer lists it, or does not say, or `ct` fires. More than once: ComfyUI forgets
+/// an interrupt that comes just as it begins the prompt.
+let rec private interruptUntilGone (client: Client) (promptId: string) (ct: CancellationToken) : Task<unit> =
+    task {
+        let! _ = exchange client (postJson client "/interrupt" $"""{{"prompt_id":"{promptId}"}}""") ct
+
+        match! exchangeText client (get client "/queue") ct with
+        | Ok(_, body) when body.Contains promptId ->
+            do! Task.Delay(client.Settings.Poll, ct).ContinueWith(fun (_: Task) -> ())
+            return! interruptUntilGone client promptId ct
+        | _ -> return ()
+    }
+
+/// Best effort, on a timeout or cancellation: drop the prompt if still queued, interrupt it if running, and wait until
+/// ComfyUI has let go of it (an interrupt is only seen between two steps).
 let private abandon (client: Client) (promptId: string) =
     task {
         use quick = new CancellationTokenSource(TimeSpan.FromSeconds 5.0)
         let! _ = exchange client (postJson client "/queue" $"""{{"delete":["{promptId}"]}}""") quick.Token
-        let! _ = exchange client (postJson client "/interrupt" $"""{{"prompt_id":"{promptId}"}}""") quick.Token
-        return ()
+        do! interruptUntilGone client promptId quick.Token
     }
 
 /// /history reads, one per poll interval, until the prompt has finished or the token is cancelled. A read that
@@ -400,13 +411,21 @@ let wait (client: Client) (promptId: string) (ct: CancellationToken) =
 /// A finished image: its bytes and the seconds from queueing to having them.
 type Made = { Bytes: byte array; Seconds: float }
 
+/// Queue a graph and wait for it: its images (none when it saves only words, Illustrate.wordsGraph).
+let finish (client: Client) (graph: Graph) (ct: CancellationToken) =
+    taskResult {
+        let promptId = Guid.NewGuid().ToString()
+        do! ct.IsCancellationRequested |> Result.requireFalse "cancelled"
+        // Not on `ct`: a cancel meanwhile would leave the prompt running unseen. `wait` drops it instead.
+        let! _ = queue client promptId graph CancellationToken.None
+        return! wait client promptId ct
+    }
+
 /// Queue a graph, wait for it and fetch its first image.
 let run (client: Client) (graph: Graph) (ct: CancellationToken) =
     taskResult {
         let started = Diagnostics.Stopwatch.StartNew()
-        let promptId = Guid.NewGuid().ToString()
-        let! _ = queue client promptId graph ct
-        let! images = wait client promptId ct
+        let! images = finish client graph ct
         let! image = List.tryHead images |> Result.requireSome "the prompt finished without an image"
         let! bytes = view client image ct
 

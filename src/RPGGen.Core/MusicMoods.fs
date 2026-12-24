@@ -133,33 +133,22 @@ let ofPages (pages: Page list) : MusicMood list =
         let named = page.Shot |> Option.bind (fun shot -> ofWords shot.Mood)
 
         let mourning = memberDied after page || last |> Option.exists _.Mourning
-        let stillFighting = mourning && after.Combat.IsSome
+        let decided = ofFacts after mourning page
 
-        let standing =
-            match ofFacts after mourning page, last with
-            | Some mood, _ ->
-                { Mood = mood
-                  FromFacts = true
-                  Named = named
-                  Mourning = stillFighting }
-            | None, None ->
-                { Mood = named |> Option.defaultValue Calm
-                  FromFacts = false
-                  Named = named
-                  Mourning = false }
+        let mood =
+            match decided, last with
+            | Some mood, _ -> mood
+            | None, None -> named |> Option.defaultValue Calm
             | None, Some last ->
                 let changes = last.FromFacts || last.Named = named || page.Events |> List.exists _.IsPartyMoved
 
-                match named with
-                | Some mood when changes ->
-                    { Mood = mood
-                      FromFacts = false
-                      Named = named
-                      Mourning = false }
-                | _ ->
-                    { last with
-                        Named = named
-                        Mourning = false }
+                if changes then named |> Option.defaultValue last.Mood else last.Mood
+
+        let standing =
+            { Mood = mood
+              FromFacts = decided.IsSome || named.IsNone && last |> Option.exists _.FromFacts
+              Named = named
+              Mourning = mourning && after.Combat.IsSome }
 
         standing.Mood, (after, Some standing)
 

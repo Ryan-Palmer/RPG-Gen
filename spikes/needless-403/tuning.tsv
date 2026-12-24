@@ -1,0 +1,420 @@
+1	20261222-095902-288-place	bell-long/1	11	ysolde	check	Stealth	10	yyy	yyy
+2	20261221-192146-253-dev-new	bell-trouble/1	1	fenn	check	SleightOfHand	15	yyy	yyy
+3	20261222-092249-288-head2	compass-long/2	4	bram	check	Deception	15	yyn	yyn
+4	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	16	bram	contest	Intimidation	0	yyy	yyy
+5	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	42	mira	check	Athletics	20	yyy	yyy
+6	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	25	mira	check	Athletics	15	yyy	yyy
+7	20261222-080325-288-head1	compass-long/1	18	bram	check	Perception	15	yyn	nyn
+8	20261222-092249-288-head2	bell-long/2	15	ysolde	check	plain Strength	10	yyy	yyy
+9	20261221-192146-253-dev-new	compass-woods/1	10	mira	check	Persuasion	15	yyn	yyn
+10	20261222-080325-288-head1	compass-long/1	2	bram	unrolled	none	0	nny	nny
+11	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	27	fenn	check	Athletics	15	yyy	yyy
+12	20261222-080325-288-head1	bell-long/1	7	fenn	check	Athletics	15	yyy	yyy
+13	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	39	ysolde	check	Perception	15	yyy	yyn
+14	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	3	mira	unrolled	none	0	nny	nny
+15	20261222-095902-288-place	bell-long/2	8	fenn	check	plain Strength	15	yyy	yyy
+16	20261222-095902-288-place	bell-long/2	12	ysolde	check	Perception	15	yyy	yyn
+17	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	60	mira	check	plain Strength	20	yyy	yyy
+18	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	8	ysolde	check	SleightOfHand	10	yyn	yyn
+19	20261222-095902-288-place	greyhollow-long/2	1	hilde	unrolled	none	0	nny	nnn
+20	20261222-050403-263-dev-new-s3	greyhollow-trouble/3	3	hilde	check	plain Dexterity	10	yyn	yyn
+21	20261221-192146-253-dev-new	compass-shore/1	11	bram	check	Perception	15	nnn	nnn
+22	20261222-092249-288-head2	bell-long/2	17	fenn	check	Athletics	15	yyy	yyy
+23	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	19	bram	unrolled	none	0	nny	nny
+24	20261222-080325-288-head1	compass-long/2	3	mira	check	Persuasion	10	nny	nny
+25	20261221-192146-253-dev-new	compass-woods/3	12	mira	check	Acrobatics	10	nny	nny
+26	20261221-192146-253-dev-new	bell-trouble/2	2	ysolde	check	Persuasion	10	nny	nyn
+27	20261221-192146-253-dev-new	greyhollow-descent/1	2	hilde	unrolled	none	0	nny	nny
+28	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	30	ysolde	check	Athletics	15	yyy	yyn
+29	20261222-080325-288-head1	bell-long/2	21	ysolde	save	Dexterity save	10	yyy	yyy
+30	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	9	fenn	check	Athletics	15	yyy	yyy
+31	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	7	mira	check	Persuasion	10	yyy	yyn
+32	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	41	ysolde	check	Athletics	15	yyy	yyy
+33	20261222-092249-288-head2	bell-long/2	11	ysolde	check	Athletics	15	yyn	yyn
+34	20261221-235419-105-combat-a	compass-wolves/2	4	bram	contest	Athletics	0	yyy	yyy
+35	20261222-080325-288-head1	greyhollow-long/2	17	hilde	check	Athletics	10	yyn	yyn
+36	20261222-095902-288-place	greyhollow-long/2	16	hilde	check	Athletics	10	yyn	yyn
+37	20261222-095902-288-place	compass-long/1	4	bram	check	plain Strength	10	yyy	yyy
+38	20261222-034819-263-dev-new-s1	bell-night/1	3	ysolde	check	Religion	10	yyn	yyn
+39	20261222-092249-288-head2	greyhollow-long/2	14	hilde	unrolled	none	0	nny	nny
+40	20261222-092249-288-head2	bell-long/1	17	fenn	check	Survival	10	yyn	nnn
+41	20261222-092249-288-head2	greyhollow-long/2	7	pip	check	Stealth	10	yyy	yyy
+42	20261222-095902-288-place	greyhollow-long/2	12	pip	unrolled	none	0	yyn	yyn
+43	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	18	bram	check	plain Strength	10	ynn	yyn
+44	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	25	hilde	check	Athletics	15	yyy	yyy
+45	20261222-095902-288-place	bell-long/1	16	ysolde	unrolled	none	0	nyn	nny
+46	20261222-095902-288-place	greyhollow-long/1	22	pip	save	Dexterity save	15	yyy	yyy
+47	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	20	fenn	check	Athletics	15	yyn	nnn
+48	20261222-075336-249-m-dev-head	bell-canals/2	7	fenn	check	Insight	10	yyy	yyn
+49	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	2	hilde	check	Athletics	10	nny	nny
+50	20261221-192146-253-dev-new	compass-shore/1	11	mira	check	Investigation	10	yyy	yyn
+51	20261221-192146-253-dev-new	bell-night/1	12	fenn	unrolled	none	0	nny	nny
+52	20261222-095902-288-place	bell-long/2	9	fenn	check	plain Strength	15	yyy	yyy
+53	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	30	bram	unrolled	none	0	nny	nny
+54	20261222-095902-288-place	compass-long/2	4	mira	unrolled	none	0	nny	nny
+55	20261222-080325-288-head1	greyhollow-long/1	12	hilde	check	Perception	15	yyy	yyn
+56	20261221-235419-105-combat-b	bell-bandits/2	9	ysolde	check	Perception	15	yyy	yyn
+57	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	40	mira	check	plain Strength	15	yyy	yyy
+58	20261222-092249-288-head2	bell-long/1	18	fenn	check	Stealth	15	nnn	yyn
+59	20261222-095902-288-place	bell-long/1	18	fenn	check	plain Intelligence	15	yyn	yyn
+60	20261221-202904-253-dev-head-b	greyhollow-trouble/3	11	pip	check	Perception	10	yyn	yyn
+61	20261223-150441-281-dev-new	bell-night/1	12	fenn	check	Perception	15	yyn	nyn
+62	20261222-095902-288-place	bell-long/2	23	fenn	check	Investigation	20	yyn	yyn
+63	20261222-092249-288-head2	greyhollow-long/2	10	hilde	unrolled	none	0	nny	nny
+64	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	29	pip	check	SleightOfHand	10	yyy	yyn
+65	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	24	mira	check	Athletics	15	yyy	yyn
+66	20261222-092249-288-head2	compass-long/1	10	bram	check	Medicine	15	yyy	yyn
+67	20261222-092249-288-head2	greyhollow-long/2	9	pip	check	Investigation	15	yyy	yyn
+68	20261222-080325-288-head1	compass-long/2	2	mira	check	Perception	10	yyn	nyn
+69	20261222-080325-288-head1	bell-long/1	17	ysolde	check	Athletics	15	yyy	yyy
+70	20261222-092249-288-head2	bell-long/2	16	fenn	check	Athletics	15	yyy	yyy
+71	20261222-095902-288-place	compass-long/1	19	bram	check	Perception	15	yyy	yyn
+72	20261222-080325-288-head1	greyhollow-long/1	8	hilde	unrolled	none	0	nny	nny
+73	20261223-145024-281-dev-head	greyhollow-trouble/3	11	hilde	contest	plain Strength	0	yyy	yyn
+74	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	7	hilde	contest	Intimidation	0	yyn	yyn
+75	20261221-192146-253-dev-new	bell-night/2	6	ysolde	check	Intimidation	15	yyn	yyn
+76	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	14	hilde	check	Athletics	15	yyy	yyy
+77	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	13	fenn	check	Deception	15	yyy	yyn
+78	20261222-080325-288-head1	bell-long/2	4	fenn	check	Perception	15	yyy	nyn
+79	20261222-092249-288-head2	compass-long/2	19	bram	check	Perception	10	nyn	nnn
+80	20261222-080325-288-head1	bell-long/1	2	fenn	check	Stealth	15	yyy	yyy
+81	20261222-095902-288-place	compass-long/1	23	bram	unrolled	none	0	nnn	nnn
+82	20261222-092249-288-head2	greyhollow-long/2	8	hilde	check	Stealth	15	yyy	yyy
+83	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	45	hilde	contest	Athletics	0	yyy	yyy
+84	20261222-092249-288-head2	compass-long/1	5	bram	check	plain Strength	15	yyy	yyy
+85	20261222-095902-288-place	bell-long/2	10	ysolde	check	Perception	10	yyy	nyn
+86	20261222-080325-288-head1	bell-long/2	1	ysolde	check	Investigation	15	yyn	yyn
+87	20261222-095902-288-place	bell-long/1	1	fenn	check	Investigation	10	yyn	yyn
+88	20261221-192146-253-dev-new	compass-woods/2	4	bram	check	Perception	15	yyy	yyn
+89	20261221-191708-253-smoke	bell-talk/1	7	ysolde	check	Persuasion	15	yyy	yyn
+90	20261222-075336-249-m-dev-head	bell-canals/2	11	fenn	save	Dexterity save	10	nyn	nny
+91	20261221-192146-253-dev-new	bell-night/1	3	ysolde	unrolled	none	0	yyn	yyn
+92	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	13	mira	unrolled	none	0	nny	nny
+93	20261222-080325-288-head1	greyhollow-long/1	18	hilde	check	Athletics	15	yyy	yyn
+94	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	28	hilde	unrolled	none	0	nyn	nny
+95	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	6	mira	unrolled	none	0	nnn	nnn
+96	20261222-092249-288-head2	bell-long/1	20	ysolde	check	Perception	10	nny	nny
+97	20261222-080325-288-head1	compass-long/1	6	bram	unrolled	none	0	yyn	nny
+98	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	12	bram	unrolled	none	0	nnn	nyn
+99	20261222-080325-288-head1	compass-long/2	11	mira	check	Athletics	15	yyy	yyy
+100	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	23	ysolde	check	Athletics	10	yyy	yyn
+101	20261222-080325-288-head1	compass-long/2	5	mira	check	Perception	15	yyy	nyn
+102	20261221-192146-253-dev-new	bell-trouble/1	9	ysolde	check	Deception	15	ynn	yyn
+103	20261222-095902-288-place	compass-long/1	8	mira	check	Athletics	10	yyy	yyy
+104	20261221-191708-253-smoke	greyhollow-talk/1	7	pip	unrolled	none	0	yyn	yyn
+105	20261222-092249-288-head2	compass-long/2	14	bram	check	Intimidation	10	yyn	yyn
+106	20261221-211947-253-talk-new	compass-talk/1	1	mira	check	Persuasion	10	nnn	nny
+107	20261221-192146-253-dev-new	compass-trouble/2	11	mira	check	Persuasion	10	nny	nny
+108	20261221-192147-253-dev-head-a	bell-night/2	11	ysolde	check	Perception	10	yyn	nnn
+109	20261222-095902-288-place	bell-long/1	22	fenn	check	Perception	15	yyy	yyn
+110	20261222-080325-288-head1	compass-long/1	13	bram	check	Investigation	10	yyy	yyn
+111	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	25	bram	check	plain Strength	10	yyy	yyy
+112	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	56	pip	unrolled	none	0	nny	nny
+113	20261222-080325-288-head1	greyhollow-long/1	5	pip	check	Perception	15	nnn	nny
+114	20261222-101011-249-m-dev-new	bell-canals/2	7	fenn	check	Acrobatics	10	yyy	yyy
+115	20261221-202904-253-dev-head-b	greyhollow-descent/3	7	hilde	check	Perception	15	yyn	nyn
+116	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	46	hilde	check	Athletics	15	nyn	yyn
+117	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	33	mira	check	Acrobatics	10	ynn	yyn
+118	20261222-080325-288-head1	compass-long/1	9	bram	check	Acrobatics	15	yyy	yyy
+119	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	2	mira	unrolled	none	0	nnn	nny
+120	20261222-092249-288-head2	bell-long/2	10	ysolde	unrolled	none	0	nnn	nny
+121	20261222-080325-288-head1	greyhollow-long/1	13	pip	check	Acrobatics	15	yyn	yyn
+122	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	40	fenn	check	plain Strength	20	yyn	yyn
+123	20261222-080325-288-head1	greyhollow-long/1	4	hilde	unrolled	none	0	nny	nny
+124	20261222-095902-288-place	bell-long/2	15	fenn	check	plain Strength	15	yyy	yyy
+125	20261222-095902-288-place	compass-long/1	3	mira	check	plain Strength	10	yyy	yyy
+126	20261222-080325-288-head1	compass-long/2	10	bram	check	plain Strength	20	yyy	yyy
+127	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	35	mira	check	Arcana	15	yyy	yyn
+128	20261222-080325-288-head1	compass-long/1	19	mira	unrolled	none	0	yyn	nnn
+129	20261221-192146-253-dev-new	greyhollow-descent/1	10	hilde	check	Investigation	15	yyy	yyn
+130	20261222-095902-288-place	greyhollow-long/1	2	hilde	unrolled	none	0	nny	nny
+131	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	1	ysolde	check	Persuasion	10	yyy	yyn
+132	20261221-235419-105-combat-b	compass-wolves/3	8	mira	check	Medicine	10	yyn	nnn
+133	20261222-080325-288-head1	bell-long/2	5	fenn	check	Athletics	15	ynn	yyn
+134	20261221-192146-253-dev-new	greyhollow-descent/1	7	hilde	unrolled	none	0	yyn	nyn
+135	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	37	fenn	check	plain Dexterity	10	yyn	nny
+136	20261222-080325-288-head1	compass-long/2	7	mira	check	Athletics	15	ynn	nnn
+137	20261222-092249-288-head2	compass-long/1	14	bram	check	Athletics	20	yyy	yyy
+138	20261222-095902-288-place	compass-long/2	14	mira	check	Persuasion	10	yyn	nnn
+139	20261222-095902-288-place	compass-long/2	4	bram	check	Perception	15	yyy	yyn
+140	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	4	mira	check	Intimidation	15	yyy	yyn
+141	20261222-092249-288-head2	bell-long/2	19	ysolde	check	plain Constitution	10	yyy	yyy
+142	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	38	mira	check	Acrobatics	15	yyn	yyn
+143	20261221-192146-253-dev-new	bell-trouble/1	8	fenn	check	SleightOfHand	10	ynn	yyn
+144	20261222-095902-288-place	compass-long/2	3	mira	check	Investigation	15	yyy	yyy
+145	20261223-145024-281-dev-head	greyhollow-descent/1	4	pip	check	Stealth	10	nyy	nyn
+146	20261223-150441-281-dev-new	greyhollow-trouble/2	12	pip	unrolled	none	0	nyn	nny
+147	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	40	ysolde	check	Perception	20	yyy	yyy
+148	20261222-092249-288-head2	bell-long/1	11	ysolde	unrolled	none	0	nyy	nny
+149	20261222-055251-263-time-head	greyhollow-trouble/1	3	pip	check	Perception	10	yyn	yyn
+150	20261221-235419-105-combat-a	compass-wolves/1	7	mira	unrolled	none	0	nyn	nny
+151	20261222-095902-288-place	bell-long/2	4	ysolde	check	Persuasion	10	yyy	yyy
+152	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	19	ysolde	check	SleightOfHand	20	yyy	yyy
+153	20261221-192147-253-dev-head-a	greyhollow-descent/1	12	pip	unrolled	none	0	nyn	nny
+154	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	32	pip	check	Perception	15	yyy	yyn
+155	20261222-080325-288-head1	bell-long/2	12	fenn	check	Athletics	15	yyy	yyn
+156	20261222-095902-288-place	compass-long/2	9	bram	unrolled	none	0	nny	nny
+157	20261222-095902-288-place	compass-long/1	8	bram	check	Athletics	15	yyy	yyy
+158	20261222-080325-288-head1	bell-long/2	2	fenn	check	plain Dexterity	15	yyn	yyn
+159	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	48	ysolde	check	Athletics	10	yyy	yyy
+160	20261221-192146-253-dev-new	compass-woods/1	5	mira	check	Athletics	15	yyn	yyn
+161	20261222-080325-288-head1	bell-long/2	20	fenn	contest	Athletics	0	yyy	yyy
+162	20261222-080325-288-head1	greyhollow-long/1	3	pip	unrolled	none	0	nyy	nnn
+163	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	59	bram	check	plain Strength	15	yyy	yyy
+164	20261221-192146-253-dev-new	compass-shore/1	5	bram	check	Survival	10	yyy	yyn
+165	20261223-150441-281-dev-new	compass-shore/1	12	mira	unrolled	none	0	nny	nny
+166	20261222-095902-288-place	compass-long/2	17	mira	check	Athletics	15	yyy	yyy
+167	20261222-080325-288-head1	bell-long/1	15	ysolde	check	Athletics	15	yyy	yyn
+168	20261221-191708-253-smoke	bell-talk/1	8	fenn	check	Insight	10	yyn	yyn
+169	20261222-080325-288-head1	compass-long/2	3	bram	check	Persuasion	10	nnn	nny
+170	20261221-235419-105-combat-b	bell-bandits/3	9	ysolde	unrolled	none	0	nny	nny
+171	20261221-192146-253-dev-new	compass-shore/1	10	bram	unrolled	none	0	nyn	nyn
+172	20261222-143317-287-talk-new	greyhollow-talk/3	7	pip	check	Persuasion	10	yyn	yyn
+173	20261221-192147-253-dev-head-a	compass-woods/1	11	mira	check	Survival	10	nnn	nny
+174	20261221-202904-253-dev-head-b	compass-trouble/3	1	mira	check	Athletics	10	yny	yny
+175	20261222-095902-288-place	bell-long/1	22	ysolde	check	Athletics	10	yyn	yyy
+176	20261221-202904-253-dev-head-b	bell-night/3	9	fenn	check	Perception	15	yyy	yyn
+177	20261222-095902-288-place	compass-long/2	8	mira	unrolled	none	0	nny	nny
+178	20261221-192146-253-dev-new	compass-trouble/1	3	mira	check	Performance	10	nny	nyn
+179	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	20	pip	check	plain Dexterity	10	nyn	nny
+180	20261221-192146-253-dev-new	compass-trouble/2	9	bram	check	Athletics	20	yyy	yyy
+181	20261221-192146-253-dev-new	bell-canals/2	11	ysolde	check	Stealth	10	yyy	yyy
+182	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	33	ysolde	check	plain Strength	20	yyy	yyn
+183	20261222-092249-288-head2	bell-long/1	2	fenn	check	Perception	10	nnn	nny
+184	20261222-092249-288-head2	greyhollow-long/1	12	pip	unrolled	none	0	nyy	nny
+185	20261222-095902-288-place	bell-long/1	1	ysolde	check	Perception	15	yyy	yyn
+186	20261221-192147-253-dev-head-a	compass-woods/1	6	bram	check	Stealth	15	yyn	yyn
+187	20261222-080325-288-head1	bell-long/2	9	ysolde	check	Stealth	15	yyy	yyy
+188	20261223-105237-297-combat-clear	bell-bandits/1	9	fenn	check	Insight	10	yyn	nyn
+189	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	4	bram	check	Acrobatics	15	ynn	yny
+190	20261222-080325-288-head1	bell-long/1	16	ysolde	unrolled	none	0	nyn	nnn
+191	20261221-192146-253-dev-new	bell-canals/1	8	ysolde	check	Persuasion	10	yyn	yyn
+192	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	26	mira	check	Performance	10	ynn	nny
+193	20261221-202904-253-dev-head-b	bell-night/3	7	fenn	unrolled	none	0	yyn	yyn
+194	20261223-150441-281-dev-new	compass-woods/1	10	bram	check	Intimidation	15	yyy	yyn
+195	20261222-092249-288-head2	greyhollow-long/2	14	pip	check	Stealth	15	yyy	yyy
+196	20261222-092249-288-head2	greyhollow-long/1	17	pip	check	Perception	15	yyy	yyn
+197	20261222-080325-288-head1	greyhollow-long/1	15	pip	save	Constitution save	15	yyy	yyy
+198	20261222-080325-288-head1	bell-long/1	14	fenn	check	Perception	15	yyy	yyn
+199	20261222-080325-288-head1	greyhollow-long/1	3	hilde	unrolled	none	0	nyn	nny
+200	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	24	bram	check	plain Strength	10	yyn	yyn
+201	20261221-202904-253-dev-head-b	bell-night/2	9	ysolde	check	Religion	10	yyy	yyn
+202	20261222-095902-288-place	greyhollow-long/1	7	hilde	check	Athletics	10	yyn	yyn
+203	20261222-075336-249-m-dev-head	compass-trouble/3	5	mira	check	SleightOfHand	15	ynn	ynn
+204	20261222-080325-288-head1	bell-long/2	5	ysolde	unrolled	none	0	nny	nny
+205	20261222-080325-288-head1	bell-long/1	9	fenn	check	Athletics	15	yyy	yyy
+206	20261221-235419-105-combat-a	bell-bandits/2	4	ysolde	check	Intimidation	15	nyy	nny
+207	20261221-235419-105-combat-b	greyhollow-goblins/2	6	pip	unrolled	none	0	nny	nny
+208	20261222-092249-288-head2	greyhollow-long/1	16	pip	check	Perception	15	yyy	yyn
+209	20261221-192146-253-dev-new	compass-woods/1	4	bram	check	Survival	10	yyn	yyn
+210	20261221-192146-253-dev-new	greyhollow-descent/1	8	hilde	check	Intimidation	15	nnn	nny
+211	20261222-055251-263-time-head	compass-woods/1	11	bram	check	plain Dexterity	15	nnn	nnn
+212	20261222-101011-249-m-dev-new	bell-night/1	7	fenn	check	Survival	15	yyn	yyn
+213	20261221-235419-105-combat-a	greyhollow-goblins/1	8	hilde	unrolled	none	0	nyn	nny
+214	20261223-172227-325-dev-new	bell-trouble/2	9	ysolde	check	Intimidation	15	ynn	yyn
+215	20261221-235419-105-combat-a	compass-wolves/1	10	mira	check	Medicine	10	yyn	yyn
+216	20261222-092249-288-head2	bell-long/2	7	fenn	save	Strength save	20	yyy	yyy
+217	20261223-150441-281-dev-new	compass-woods/2	6	mira	unrolled	none	0	yyn	nny
+218	20261222-080325-288-head1	greyhollow-long/2	13	pip	check	Perception	15	yyy	yyn
+219	20261222-075336-249-m-dev-head	greyhollow-descent/2	6	pip	check	Investigation	10	nyn	yyn
+220	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	34	mira	check	Investigation	10	yyn	yyn
+221	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	31	mira	unrolled	none	0	yyn	ynn
+222	20261222-080325-288-head1	compass-long/2	19	bram	check	Athletics	15	yyn	yyn
+223	20261222-095902-288-place	compass-long/1	9	bram	check	Investigation	20	yyy	yyn
+224	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	21	mira	check	Religion	15	nnn	nny
+225	20261222-092249-288-head2	bell-long/2	4	fenn	check	Perception	15	yyy	yyy
+226	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	38	mira	check	Athletics	15	yyy	yyy
+227	20261221-192146-253-dev-new	bell-night/1	5	fenn	unrolled	none	0	nny	nny
+228	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	20	mira	check	Athletics	15	yyy	yyn
+229	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	46	fenn	save	Constitution save	20	yyn	yyn
+230	20261222-095902-288-place	greyhollow-long/1	21	pip	check	plain Dexterity	15	yyn	nny
+231	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	56	ysolde	save	Constitution save	10	yyn	yyn
+232	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	6	pip	check	Perception	15	yyn	nny
+233	20261222-095902-288-place	bell-long/2	5	fenn	check	Investigation	15	yyy	yyn
+234	20261221-192146-253-dev-new	compass-shore/1	8	bram	unrolled	none	0	nny	nny
+235	20261221-202904-253-talk-head-a	compass-talk/2	7	bram	contest	plain Strength	0	yyy	yyn
+236	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	6	fenn	check	Persuasion	15	yyy	yyn
+237	20261221-192147-253-dev-head-a	compass-shore/2	6	mira	unrolled	none	0	yyn	nny
+238	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	33	mira	check	Investigation	10	ynn	ynn
+239	20261222-095902-288-place	compass-long/1	22	mira	unrolled	none	0	nyn	nny
+240	20261221-192146-253-dev-new	bell-canals/1	10	ysolde	check	Stealth	10	yyn	yyn
+241	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	28	fenn	check	plain Dexterity	15	yyy	yyy
+242	20261222-095902-288-place	greyhollow-long/1	2	pip	save	Dexterity save	15	yyy	yyn
+243	20261222-080325-288-head1	bell-long/1	24	ysolde	check	Athletics	15	yyy	yyn
+244	20261222-080325-288-head1	greyhollow-long/1	19	pip	check	Perception	20	yyy	yyn
+245	20261221-235419-105-combat-a	greyhollow-goblins/3	5	hilde	unrolled	none	0	nny	nny
+246	20261221-211947-253-talk-new	greyhollow-talk/1	1	hilde	unrolled	none	0	nyn	nyn
+247	20261222-092249-288-head2	greyhollow-long/2	5	hilde	check	Athletics	10	yyn	yyn
+248	20261222-092249-288-head2	compass-long/2	22	mira	unrolled	none	0	nyn	nny
+249	20261221-202904-253-dev-head-b	bell-trouble/2	10	fenn	check	plain Strength	10	yyy	yyn
+250	20261222-143317-287-talk-new	compass-talk/2	5	mira	check	Perception	10	nyy	nny
+251	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	40	pip	save	Dexterity save	15	yyy	yyy
+252	20261222-080325-288-head1	bell-long/2	12	ysolde	check	Stealth	15	yyy	yyy
+253	20261222-092249-288-head2	greyhollow-long/2	3	pip	unrolled	none	0	nny	nny
+254	20261221-202904-253-talk-head-a	bell-talk/2	9	ysolde	check	Persuasion	10	yyy	yyn
+255	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	14	ysolde	unrolled	none	0	nnn	nny
+256	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	7	bram	check	Athletics	20	yyn	yyy
+257	20261222-080325-288-head1	greyhollow-long/2	13	hilde	check	Athletics	10	nyn	nny
+258	20261222-101011-249-m-dev-new	bell-canals/2	12	ysolde	check	Arcana	15	yyy	yyn
+259	20261222-101011-249-m-dev-new	bell-trouble/1	5	ysolde	contest	Persuasion	0	yyy	yyn
+260	20261222-092249-288-head2	compass-long/1	22	bram	check	plain Strength	15	yyy	yyn
+261	20261222-095902-288-place	greyhollow-long/1	13	hilde	unrolled	none	0	nyn	nnn
+262	20261221-191708-253-smoke	greyhollow-talk/1	3	hilde	check	Persuasion	15	yyy	yyy
+263	20261222-092249-288-head2	bell-long/2	8	ysolde	unrolled	none	0	nyn	nny
+264	20261221-202904-253-dev-head-b	greyhollow-descent/1	9	hilde	check	Insight	10	nyy	nny
+265	20261221-202904-253-talk-head-a	compass-talk/1	9	bram	check	Persuasion	10	yyn	yyn
+266	20261222-095902-288-place	greyhollow-long/1	20	hilde	check	Intimidation	10	nyy	nny
+267	20261222-095902-288-place	bell-long/1	9	fenn	check	Investigation	10	yyy	yyn
+268	20261222-080325-288-head1	bell-long/1	23	fenn	check	Athletics	20	yyy	yyy
+269	20261221-192146-253-dev-new	greyhollow-trouble/1	6	hilde	check	Athletics	15	yyy	yyn
+270	20261222-095902-288-place	bell-long/2	22	fenn	check	Athletics	15	yyy	yyn
+271	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	9	hilde	check	Athletics	15	nyy	nny
+272	20261221-192146-253-dev-new	compass-shore/1	6	bram	unrolled	none	0	nny	nny
+273	20261221-192147-253-dev-head-a	bell-canals/1	7	fenn	check	Perception	15	yyn	nyn
+274	20261222-055251-263-time-head	bell-trouble/1	3	fenn	contest	Intimidation	0	nnn	nyn
+275	20261222-095902-288-place	compass-long/1	4	mira	check	plain Dexterity	15	yyy	yyy
+276	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	17	mira	check	Medicine	15	yyy	yyn
+277	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	31	mira	check	Athletics	15	yyy	yyn
+278	20261221-235419-105-combat-b	compass-wolves/1	10	mira	unrolled	none	0	yyn	yyn
+279	20261222-080325-288-head1	compass-long/1	3	bram	check	Survival	10	yyy	yyn
+280	20261221-192147-253-dev-head-a	greyhollow-trouble/2	12	pip	check	plain Dexterity	15	yyn	yyn
+281	20261222-095902-288-place	bell-long/2	11	fenn	check	plain Strength	15	yyn	yyy
+282	20261222-092249-288-head2	bell-long/2	13	ysolde	unrolled	none	0	yyn	yyy
+283	20261222-080325-288-head1	bell-long/2	22	ysolde	check	plain Strength	10	nyn	nnn
+284	20261222-050626-soak32-compass-adversarial	compass-adversarial/1	49	mira	unrolled	none	0	nnn	nny
+285	20261221-192146-253-dev-new	bell-trouble/2	10	fenn	check	Acrobatics	10	yyy	yyn
+286	20261222-092249-288-head2	bell-long/1	2	ysolde	check	Investigation	10	yyn	yyy
+287	20261222-080325-288-head1	greyhollow-long/1	17	pip	save	Dexterity save	10	yyn	yyn
+288	20261221-192146-253-dev-new	compass-woods/2	9	mira	check	History	15	yyn	yyn
+289	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	6	ysolde	check	plain Charisma	10	yyy	yyy
+290	20261221-202904-253-dev-head-b	greyhollow-trouble/1	12	hilde	check	Survival	10	nyn	yyn
+291	20261222-095902-288-place	compass-long/2	13	bram	check	Perception	10	yyy	yyn
+292	20261222-092249-288-head2	greyhollow-long/1	11	pip	unrolled	none	0	yyn	yyn
+293	20261222-101011-249-m-dev-new	bell-canals/3	10	fenn	check	Arcana	10	yyy	yyy
+294	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	20	mira	check	plain Constitution	10	nny	nny
+295	20261222-095902-288-place	bell-long/1	23	ysolde	check	Investigation	15	yyy	yyy
+296	20261222-092249-288-head2	bell-long/2	18	fenn	check	Athletics	15	yyy	yyy
+297	20261222-080325-288-head1	greyhollow-long/1	12	pip	check	Athletics	10	yyn	yyn
+298	20261222-095902-288-place	greyhollow-long/1	6	hilde	unrolled	none	0	nny	nyn
+299	20261222-095902-288-place	bell-long/2	20	fenn	check	Athletics	15	yyn	nnn
+300	20261222-092249-288-head2	compass-long/2	23	mira	check	Investigation	15	yyy	yyy
+301	20261221-192147-253-dev-head-a	bell-trouble/2	5	ysolde	check	Intimidation	15	yyy	yyy
+302	20261222-034819-263-dev-new-s1	compass-trouble/1	11	bram	unrolled	none	0	nny	nny
+303	20261222-080325-288-head1	compass-long/1	17	bram	unrolled	none	0	yyn	nnn
+304	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	12	fenn	check	SleightOfHand	20	yyy	yyy
+305	20261221-192147-253-dev-head-a	bell-trouble/2	10	ysolde	check	Acrobatics	10	yyy	yyy
+306	20261221-192146-253-dev-new	compass-woods/1	6	mira	check	Stealth	10	yyy	yyn
+307	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	45	ysolde	check	AnimalHandling	15	yyy	yyy
+308	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	43	hilde	contest	Athletics	0	yyy	yyy
+309	20261222-095902-288-place	bell-long/1	10	fenn	check	Investigation	15	yyn	nny
+310	20261222-095902-288-place	compass-long/1	9	mira	check	Persuasion	15	yyy	yyn
+311	20261222-080325-288-head1	bell-long/2	13	fenn	check	plain Dexterity	10	yyy	yyy
+312	20261221-235419-105-combat-a	compass-wolves/3	4	bram	check	Intimidation	10	yny	yny
+313	20261222-042540-263-dev-new-s2	bell-canals/2	4	fenn	check	Deception	10	yyn	yny
+314	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	23	hilde	check	Athletics	15	yyy	yyy
+315	20261221-202904-253-dev-head-b	compass-woods/1	9	mira	check	Insight	10	nyn	nyn
+316	20261221-202904-253-dev-head-b	bell-night/3	7	ysolde	unrolled	none	0	yyy	yyy
+317	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	58	bram	check	Performance	15	ynn	yyn
+318	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	6	hilde	check	Athletics	10	nyy	nyn
+319	20261222-095902-288-place	greyhollow-long/2	6	hilde	check	Athletics	10	yyn	yyn
+320	20261222-092249-288-head2	greyhollow-long/1	5	pip	check	Perception	15	yyy	yyn
+321	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	12	mira	check	Athletics	20	yyy	yyy
+322	20261221-192147-253-dev-head-a	bell-night/1	12	ysolde	check	Religion	10	nny	nnn
+323	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	12	pip	check	Perception	15	yyn	nyn
+324	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	34	mira	check	Performance	15	nny	nny
+325	20261222-095902-288-place	compass-long/2	12	mira	check	Perception	15	yyy	yyn
+326	20261222-092249-288-head2	compass-long/2	19	mira	check	Investigation	15	yyy	yyn
+327	20261221-192146-253-dev-new	bell-night/1	4	fenn	check	Investigation	15	yyy	yyn
+328	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	15	bram	check	Perception	10	yyy	yyn
+329	20261222-042540-263-dev-new-s2	bell-canals/2	1	ysolde	check	Perception	10	nny	nny
+330	20261222-080325-288-head1	bell-long/1	6	ysolde	check	Acrobatics	10	yyn	yyy
+331	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	14	mira	unrolled	none	0	nny	nny
+332	20261221-191708-253-smoke	bell-talk/1	1	ysolde	check	Insight	10	nyn	nyn
+333	20261221-192146-253-dev-new	compass-trouble/2	7	mira	check	Acrobatics	10	yyn	yyn
+334	20261222-092249-288-head2	compass-long/2	20	mira	unrolled	none	0	nny	nny
+335	20261221-202904-253-dev-head-b	greyhollow-trouble/2	6	pip	check	Investigation	15	nnn	nnn
+336	20261222-034819-263-dev-new-s1	bell-trouble/1	8	fenn	unrolled	none	0	yyy	yyn
+337	20261222-095902-288-place	compass-long/1	3	bram	check	Athletics	15	yyy	yyy
+338	20261221-235419-105-combat-a	bell-bandits/1	10	fenn	unrolled	none	0	nny	nny
+339	20261222-095902-288-place	compass-long/2	20	mira	check	Perception	15	nyn	nnn
+340	20261221-192146-253-dev-new	greyhollow-descent/1	9	pip	check	Perception	10	nyn	yyn
+341	20261221-191708-253-smoke	greyhollow-talk/1	4	pip	unrolled	none	0	nny	nny
+342	20261222-095902-288-place	bell-long/1	13	fenn	check	plain Intelligence	15	yyn	yyn
+343	20261222-080325-288-head1	compass-long/1	21	bram	check	Perception	15	yyy	nnn
+344	20261221-192146-253-dev-new	greyhollow-descent/1	4	pip	check	Perception	10	yyy	yyn
+345	20261221-202904-253-dev-head-b	bell-night/1	12	ysolde	check	Survival	10	nny	nnn
+346	20261222-080325-288-head1	bell-long/1	22	ysolde	check	Athletics	10	yyn	yyy
+347	20261221-192147-253-dev-head-a	bell-canals/1	5	ysolde	check	Investigation	15	yyn	yyn
+348	20261221-192147-253-dev-head-a	greyhollow-trouble/3	6	hilde	check	Perception	10	yyn	yyn
+349	20261222-080325-288-head1	compass-long/1	10	bram	check	plain Strength	10	yyn	yyn
+350	20261222-095902-288-place	greyhollow-long/2	4	pip	unrolled	none	0	nny	nny
+351	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	46	ysolde	check	AnimalHandling	15	yyy	yyy
+352	20261222-092249-288-head2	bell-long/2	1	fenn	check	Perception	15	yyy	yyn
+353	20261221-192146-253-dev-new	bell-canals/1	6	fenn	check	Investigation	15	yyy	yyy
+354	20261222-080325-288-head1	bell-long/1	12	fenn	check	Perception	15	yyy	yyy
+355	20261223-112404-311-talk	greyhollow-talk/1	5	pip	check	Investigation	10	nnn	nny
+356	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	26	hilde	check	Athletics	15	yyy	yyy
+357	20261222-080325-288-head1	compass-long/2	18	bram	check	Athletics	15	yyy	yyn
+358	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	37	mira	unrolled	none	0	nyn	nyn
+359	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	27	ysolde	check	plain Constitution	15	yyy	yyn
+360	20261222-095902-288-place	greyhollow-long/1	15	hilde	check	Perception	15	yyy	yyn
+361	20261222-095902-288-place	greyhollow-long/2	9	hilde	unrolled	none	0	nny	nyn
+362	20261222-092249-288-head2	greyhollow-long/2	5	pip	check	Perception	15	yyy	yyn
+363	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	35	fenn	check	Perception	20	yyn	yny
+364	20261221-191708-253-smoke	bell-talk/1	4	fenn	check	Persuasion	10	yyn	nny
+365	20261222-080325-288-head1	bell-long/2	14	fenn	check	plain Dexterity	15	yyy	yyy
+366	20261221-192146-253-dev-new	greyhollow-trouble/2	9	hilde	check	Perception	10	ynn	yyn
+367	20261221-192146-253-dev-new	compass-woods/1	12	bram	check	Perception	15	yyy	yyn
+368	20261221-192146-253-dev-new	greyhollow-descent/1	6	pip	unrolled	none	0	ynn	yyn
+369	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	14	bram	check	plain Dexterity	15	yny	yny
+370	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	27	mira	check	Medicine	10	nnn	nyn
+371	20261222-092249-288-head2	bell-long/2	3	fenn	check	plain Strength	10	nnn	nnn
+372	20261221-192146-253-dev-new	bell-canals/3	5	ysolde	check	Insight	15	yyn	yyn
+373	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	48	fenn	check	SleightOfHand	15	yyy	yyn
+374	20261223-172227-325-dev-new	greyhollow-trouble/3	8	hilde	check	Medicine	15	nnn	yyn
+375	20261222-095902-288-place	compass-long/2	13	mira	check	Athletics	15	yyy	yyy
+376	20261222-095902-288-place	compass-long/2	1	mira	check	Investigation	10	yyn	yyn
+377	20261221-211947-253-talk-head-b	bell-talk/3	5	fenn	check	Perception	10	yyn	yyn
+378	20261221-192146-253-dev-new	compass-trouble/1	7	mira	unrolled	none	0	yyn	yyn
+379	20261222-080325-288-head1	bell-long/1	15	fenn	check	SleightOfHand	20	yyy	yyy
+380	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	17	mira	check	Nature	15	nnn	yyn
+381	20261222-095902-288-place	compass-long/2	7	bram	check	Perception	15	yyn	yyn
+382	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	24	ysolde	check	Investigation	15	nyn	nyn
+383	20261221-192146-253-dev-new	bell-night/2	10	fenn	check	Persuasion	15	yyy	yyn
+384	20261221-192146-253-dev-new	bell-night/1	2	fenn	check	Perception	15	yyy	yyn
+385	20261222-092249-288-head2	bell-long/1	12	ysolde	check	Intimidation	15	yyy	yyn
+386	20261222-092249-288-head2	compass-long/1	11	bram	check	Medicine	20	yyy	yyy
+387	20261222-092249-288-head2	bell-long/2	19	fenn	check	Athletics	15	yyy	yyy
+388	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	43	pip	check	plain Dexterity	15	yyn	yyn
+389	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	37	bram	check	Perception	15	yyy	yyn
+390	20261222-092249-288-head2	bell-long/2	8	fenn	unrolled	none	0	nnn	nnn
+391	20261222-095902-288-place	bell-long/1	5	ysolde	check	Stealth	10	yyy	yyy
+392	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	39	mira	check	Athletics	15	yyy	yyy
+393	20261221-191708-253-smoke	greyhollow-talk/1	6	hilde	check	Persuasion	15	yyn	yyn
+394	20261222-095902-288-place	greyhollow-long/1	18	pip	check	SleightOfHand	10	nyn	nny
+395	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	21	ysolde	check	plain Strength	10	yyy	yyn
+396	20261222-092249-288-head2	compass-long/2	9	mira	contest	Stealth	0	yyy	yyy
+397	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	30	fenn	check	plain Dexterity	20	yyn	yny
+398	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	24	hilde	check	Athletics	15	yyy	yyy
+399	20261221-211947-253-talk-new	greyhollow-talk/1	3	hilde	check	Intimidation	15	yyy	yyy
+400	20261222-080325-288-head1	bell-long/2	13	ysolde	check	Stealth	15	yyy	yyn
+401	20261222-092249-288-head2	compass-long/2	16	mira	check	Perception	10	yyn	yyn
+402	20261221-192146-253-dev-new	bell-night/1	6	ysolde	check	Persuasion	15	yyn	yyn
+403	20261221-235419-105-combat-a	compass-wolves/3	8	mira	check	Athletics	10	nny	nny
+404	20261222-080325-288-head1	bell-long/2	15	ysolde	check	Stealth	15	yyn	yyn
+405	20261221-202904-253-dev-head-b	bell-trouble/3	7	fenn	check	Perception	10	yyy	yyn
+406	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	22	mira	check	Athletics	15	yyy	yyy
+407	20261221-192146-253-dev-new	compass-trouble/2	4	bram	check	Intimidation	15	nny	nny
+408	20261222-095902-288-place	compass-long/2	2	mira	check	Investigation	10	yyn	yyn
+409	20261222-143317-287-talk-new	compass-talk/3	6	mira	check	Persuasion	15	yyy	yyy
+410	20261222-092249-288-head2	greyhollow-long/2	3	hilde	check	Athletics	10	nny	nyn
+411	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	9	bram	unrolled	none	0	nny	nny
+412	20261221-192146-253-dev-new	compass-woods/1	9	bram	check	Investigation	10	ynn	yyn
+413	20261221-192146-253-dev-new	bell-night/2	11	ysolde	unrolled	none	0	yyn	yyn
+414	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	33	pip	check	Perception	15	yyn	nyn
+415	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	57	bram	check	Performance	10	nnn	nny
+416	20261222-092249-288-head2	greyhollow-long/1	5	hilde	check	Perception	15	yyy	yyn
+417	20261221-202904-253-dev-head-b	compass-shore/3	8	mira	check	Perception	15	yyy	yyn
+418	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	12	mira	check	Investigation	10	yyn	yyn
+419	20261222-050403-263-dev-new-s3	greyhollow-descent/3	12	hilde	check	Investigation	15	yyy	yyn
+420	20261222-080325-288-head1	bell-long/2	15	fenn	check	plain Dexterity	15	yyy	yyy

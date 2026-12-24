@@ -102,6 +102,7 @@ type MapPlace =
         Id: string
         Name: string
         State: string // "visited", "sight" or "heard"
+        Kind: string option // "building", "under" and so on; None draws the plain mark
         Here: bool
         At: SpotView option
         Description: string // "" until visited
@@ -109,6 +110,8 @@ type MapPlace =
         Pages: int list
         /// Whether the party may set out for it now (Travel.maySetOut).
         SetOut: bool
+        /// What to tell before setting out, the first time it leads to another region (#365).
+        Leaf: Chart.Leaf option
     }
 
 type RoadView =
@@ -116,11 +119,19 @@ type RoadView =
       To: string
       Bend: float }
 
+/// A region's name on one of its sheets (#365).
+type RegionView = { Sheet: int; Name: string }
+
+/// A road from a place to another region (#365).
+type LeavingView = { From: string; Region: string }
+
 /// The book's map (Chart.ofPages): only what is uncovered, and no word or number of the rest.
 type MapView =
     { Places: MapPlace list
       Roads: RoadView list
-      Party: SpotView option }
+      Party: SpotView option
+      Regions: RegionView list
+      Leaving: LeavingView list }
 
 /// A question asked at the table and the DM's answer (#120), as the Journal shows it.
 type AsideView = { Question: string; Answer: string }
@@ -224,7 +235,6 @@ type StoryView =
     {
         Header: HeaderView
         Pages: Page list
-        Sheet: string // the Phase 1 text page's sheet: the players' view below, as text
         /// The sheet the suggester and the asker read (Suggest.prompt, Questions.prompt). It still describes the places in
         /// sight, which the page must not, so it is never sent.
         [<JsonIgnore>]
@@ -240,6 +250,9 @@ type StoryView =
         /// Every player character is dead (#126): the tale ends here. The page closes the book under the last page and
         /// offers tear-out and fork in place of the quill; the server refuses new turns.
         Ended: bool
+        /// The last page's picture has still to be drawn (#363; `Pictures.plateToCome`, set by the server). Any other plate
+        /// without a picture stays without.
+        PlateToCome: bool
         Dice: PageDice list
         /// Each page's music mood, in page order (#47; MusicMoods.ofPages).
         Moods: string list
@@ -420,6 +433,7 @@ let private mapView (pages: Page list) (world: World) : MapView =
                   | Chart.Visited -> "visited"
                   | Chart.InSight -> "sight"
                   | Chart.HeardOf -> "heard"
+                Kind = place.Kind |> Option.map (fun kind -> (string kind).ToLowerInvariant())
                 Here = place.Here
                 At = place.Spot |> Option.map spotView
                 Description = place.Description
@@ -429,13 +443,21 @@ let private mapView (pages: Page list) (world: World) : MapView =
                           To = Id.location way.To
                           ToName = world.Locations[way.To].Name } ]
                 Pages = place.Pages
-                SetOut = place.MaySetOut } ]
+                SetOut = place.MaySetOut
+                Leaf = place.Leaf } ]
       Roads =
         [ for (one, other), bend in chart.Roads do
               { From = Id.location one
                 To = Id.location other
                 Bend = bend } ]
-      Party = chart.Party |> Option.map spotView }
+      Party = chart.Party |> Option.map spotView
+      Regions =
+        [ for KeyValue(sheet, name) in chart.Regions do
+              { Sheet = sheet; Name = name } ]
+      Leaving =
+        [ for from, region in chart.Leaving do
+              { From = Id.location from
+                Region = region } ] }
 
 let private checkName =
     function
@@ -670,6 +692,7 @@ let forPlayers (page: Page) : Page =
         Arced = None
         Interpreted = None
         Cast = None
+        Setting = None
         Timings = Map.empty
         // An aside's question and answer are the table's; its ops and rejections (a refused fact's key) are the DM's.
         Asides =
@@ -705,7 +728,7 @@ let private unnamedArcMade (pages: Page list) (world: World) =
 let bracket (written: string option) =
     written |> Option.map (fun pronouns -> $" ({pronouns})") |> Option.defaultValue ""
 
-/// The Phase 1 text page's sheet, written from the players' view only (never from the model's state slice, which
+/// The sheet the suggester and the asker read, written from the players' view only (never from the model's state slice, which
 /// holds hidden exits, people's attitudes and hit points, facts and lore).
 let playersSheet
     (title: string)
@@ -810,28 +833,13 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
         |> Seq.sortBy (fun place -> not place.Here, place.Name)
         |> Seq.toList
 
-    let sheetWith places = playersSheet story.Header.Title (clock world.Clock) world.Weather party places quests
-
     let map = mapView story.Pages world
-
-    // The sheet the page reads knows what the map knows.
-    let shownPlaces =
-        map.Places
-        |> List.sortBy (fun place -> not place.Here, place.Name)
-        |> List.map (fun place ->
-            { Id = place.Id
-              Name = place.Name
-              Description = if place.State = "visited" then place.Description else "not visited yet"
-              Here = place.Here
-              Visited = (place.State = "visited")
-              Exits = place.Ways })
 
     { Header =
         { headerView story.Header with
             MayFollow = Sequel.mayFollow world }
       Pages = story.Pages |> List.map forPlayers
-      Sheet = sheetWith shownPlaces
-      TableSheet = sheetWith places
+      TableSheet = playersSheet story.Header.Title (clock world.Clock) world.Weather party places quests
       Party = party
       Quests = quests
       Map = map
@@ -865,6 +873,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
       Chapters = chapters
       Recap = Recap.ofPages story.Pages chapters
       Ended = World.partyDead world || StoryArc.closed world
+      PlateToCome = false
       Dice =
         // Each page's dice from the world before it (a round page's order of battle is that page's fight).
         story.Pages
@@ -1018,7 +1027,8 @@ let creation: CreationView =
       Difficulties =
         [ { Key = StoryDifficulty.Gentle
             Name = "Gentle"
-            About = "Fewer and weaker foes: the SRD's Low encounter budget." }
+            About =
+              "Fewer and weaker foes: the SRD's Low encounter budget. Once a fight, a blow that would fell a hero leaves them at 1 hit point." }
           { Key = StoryDifficulty.Normal
             Name = "Normal"
             About = "A fair fight: the SRD's Moderate encounter budget." }

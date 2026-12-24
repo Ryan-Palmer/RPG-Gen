@@ -18,6 +18,13 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return element;
 }
 
+/** A button that does `act` when pressed. */
+export function button(attributes: Parameters<typeof el>[1], act: () => void, ...children: Child[]): HTMLButtonElement {
+  const made = el("button", { type: "button", ...attributes }, ...children);
+  made.addEventListener("click", act);
+  return made;
+}
+
 export function append(parent: Node, children: Child[]): void {
   for (const child of children) {
     if (child === null || child === undefined || child === false) continue;
@@ -80,6 +87,25 @@ export const reducedMotion = () =>
 export function focusUnlessMoved(field: HTMLElement): void {
   const focused = document.activeElement;
   if (!focused || focused === document.body || focused === field) field.focus({ preventScroll: true });
+}
+
+/** Redraw `root`, and give the focus back to the control that had it, if it was drawn anew: the one of the same kind, name
+ *  and page, person or story. One that is gone or greyed out hands it to `fallback`. */
+export function keepFocus(root: HTMLElement, redraw: () => void, fallback?: HTMLElement | null): void {
+  const held = document.activeElement;
+  if (!(held instanceof HTMLElement) || held === root || !root.contains(held)) return redraw();
+  const mark = (one: HTMLElement) => {
+    const about = one.closest<HTMLElement>("[data-id], [data-number], [data-page], [data-story], [data-ability]");
+    const value = one instanceof HTMLInputElement ? one.value : "";
+    return [one.tagName, one.className, one.getAttribute("name"), one.getAttribute("aria-label"), value, JSON.stringify(about?.dataset ?? {})].join("|");
+  };
+  const alike = (wanted: string) => Array.from(root.querySelectorAll<HTMLElement>(held.tagName)).filter((one) => mark(one) === wanted);
+  const wanted = mark(held);
+  const place = alike(wanted).indexOf(held);
+  redraw();
+  if (held.isConnected) return;
+  alike(wanted)[place]?.focus({ preventScroll: true });
+  if (!root.contains(document.activeElement)) fallback?.focus({ preventScroll: true });
 }
 
 /** Paragraphs from narration text (blank lines separate them). */

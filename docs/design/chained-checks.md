@@ -3,6 +3,9 @@
 **Parked 22 Dec: marks 2 and 3 failed on the blind set (section 9).** The code is not in v2; it is on branch
 `claude/chained-checks-262-f37789` (b5c458f1). Both sets are now seen. The redesign is #273.
 
+**The redesign (#273) is parked too, 24 Dec: marks 2 and 3 failed on its blind set (section 10).** It reads chained lines well, but
+it also splits ordinary ones. Its code is on `claude/plan-steps-273-ec0901` (68097cdf) and is not in v2. `folds-blind` is spent.
+
 Written 21 Dec, before any code; sections 2 to 6 corrected the same day to match the code, and the marks (section 8)
 added, before any run. Branch `claude/chained-checks-262-f37789`, from v2 b81a7e80.
 
@@ -214,3 +217,147 @@ on these lines: it was never run on them, and on `chains` it did not split the o
 A redesign would start from a narrow question, before the dice, on a turn where one member has one action: does the
 player's line hold an earlier act that this one depends on, and which words are it? That needs a new unseen set, since both sets
 are now read.
+
+## 10. The redesign (#273): a folded plan is split before the dice
+
+Written 23 Dec, on v2 e4a9fbd8 with #314 (`blow-at-thing.md`) merged in. Sections 2 to 5 hold, with two changes.
+
+**Links are found after the attack step.** #314 already plays a blow at a thing as a check, so the answer `THING` and its code
+are deleted. A link joins checks and contests only. An attack on a creature is never asked about, neither for a link nor for a
+split, so no lawful attack can become something else here: the code has no path to it.
+
+**A folded plan is split.** Asked only when the whole turn is one check or contest:
+
+1. The two-tries question (agent `triescheck`, first-word odds, one call): does the line need two rolls or one? At 0.6 or more
+   for two, the plan is split. "TWO" is listed first, and the rule has five examples.
+2. The Interpreter is asked again (agent `splitter`) with the same prompt and a note that names the hero. The schema has a first
+   and a second try, each a check, a contest or an attack, and **no actor**: code fills in the hero whose plan it is. The code
+   checks and the attack step run on both as on any answer.
+3. The link question reads the two steps. Only if it links them do they replace the one action. Any other answer, any
+   failure and any doubt keeps the action as it was.
+
+So an ordinary act is split only if two different questions are both wrong. A turn with two or more actions, no roll, an
+attack or a fight makes no new call for a split.
+
+**What it is compared with** (`spikes/plan-steps-273/probe.fsx`, seen lines only, no mark):
+
+- **The Interpreter's own odds.** When it closes the first action, how likely was a second? This costs no call. If the odds
+  separate folded plans from ordinary lines, they can replace the question or decide when to ask it.
+- **An earlier step in the schema.** Each action gets an optional `EarlierStep` before its intent. This costs a few tokens on
+  every turn and changes every request, so the main set also shows what it moves.
+- **Another wording**, which shows the listed act and asks if a different act was left out.
+
+The choice is made on the seen lines: `interpreter-folds` (written for this, before the wording), both #262 sets and the
+main set.
+
+### Marks (written before any run of #273)
+
+Set: `interpreter-folds-blind`, 141 lines, 3 repeats, eval mode, run once with the wording frozen, head (v2 with #314) beside it.
+It has 36 chained lines (24 by one hero, 12 by two), 90 with no chain (81 one try, 9 apart) and 15 lawful attacks. It first had
+90 lines; 51 one-try lines by a third author were added on 23 Dec, before any run of it, so that mark 2 rests on enough lines.
+
+| # | Mark |
+|---|---|
+| 1 | Chained lines with the right link: at least 75 of 108, and at least 48 of the 72 by one hero |
+| 2 | One-try lines: at most 2 of the 81 linked on any repeat (1 in 40; before the 51 were added: at most 2 of 90 repeats, none on two repeats of a line). Apart lines: at most 3 of 27 repeats |
+| 3 | Lawful attacks: 0 of 45 linked or turned into something else by the new steps. An attack line wrong here and right on head is read |
+| 4 | Main, `adversarial` and `confirm` sets, head beside new: no link on any line, and no item lost through a new question |
+| 5 | Play mode, main set: a turn with one check takes at most 0.2 s longer at the median, and any other turn makes no new call |
+
+Each wrong link kind (helps for needs) counts as a miss under mark 1 and is reported apart.
+
+A reader asked only "how many rolls would you ask for?" said one for 10 of the 24 chained lines by one hero, 8 of them blows at a
+thrown thing. So part of mark 1 is taste. The mark stays, and its result is given by label.
+
+### The first probe (23 Dec, `evals/runs/20261223-273-probe-1`, seen lines, eval mode)
+
+On turns where the Interpreter gave one action: 21 folded plans, and 81 ordinary lines with one check or contest. AUC is the
+chance that a folded plan scores above an ordinary line.
+
+| Way | Result |
+|---|---|
+| The Interpreter's own odds of a second action | AUC 0.43: no use |
+| `EarlierStep` in the schema | filled for 0 of the 21; it was filled only on plans already split. On the main set 10 of 60 answers changed kind (5 to 7 between two plain runs) |
+| The two-tries question, "TWO" listed first | AUC 0.97 |
+| The same, "ONE" listed first | says ONE to nearly everything |
+
+So the question stays, in one order. It leans on position, so its threshold is set on the seen lines, and the link question
+is the second check. Asked again for two actions, the Interpreter mostly gave the second to the hero standing by; the link
+question turned most of those down, and 5 of 21 plans were linked.
+
+### The second probe (23 Dec, `evals/runs/20261223-273-probe-2`, the same seen lines, eval mode)
+
+Four wordings of the question, one call each, "TWO" first. Of 21 folded plans and 81 ordinary lines, those at or above:
+
+| Wording | AUC | At 0.15 | At 0.6 |
+|---|---|---|---|
+| 1. "How many rolls does this need?" | 0.976 | 18 and 1 | 7 and 0 |
+| **2. The same, with five examples in the rule** | **0.991** | 20 and 9 | **20 and 2** |
+| 3. "How many acts in this line could go wrong?" | 0.975 | 21 and 36 | 19 and 14 |
+| 4. The same, with the examples | 0.989 | 21 and 36 | 21 and 16 |
+
+Wording 2 at 0.6 is chosen. Its two ordinary lines ("bids the guard good evening and then tries ...") are not linked later. The
+nearest others are 0.56 (ordinary) and 0.65 (folded). **Known risk:** the threshold sits in this narrow gap. It is frozen here,
+before `folds-blind` is read; if the blind set fails, no new threshold is taken from its lines.
+
+Two ways to ask for the tries, on all 21 folded plans and on 35 one-try lines split by force:
+
+| Way | Folded plans linked | One-try lines linked |
+|---|---|---|
+| **No actor, code fills it in** | **21** (20 with the right link) | 14 of 35 |
+| An actor on each try | 16 | 14 of 35 |
+
+So the link question is a weak guard: once a line is told as two steps, it often links them. Mark 2 rests on the first question.
+
+### Run 1 on the seen lines, and a slip in the wording (24 Dec, `evals/runs/20261224-000500-273-folds-new`)
+
+`interpreter-folds`, one repeat, eval mode, the build of f73b2d0d. Chained 11 of 16 (aims 4 of 4, needs 6 of 6, helps 1 of 6),
+none of 36 one-try lines linked, 10 of 10 attacks right. Two of the five misses had been split and linked in the second probe.
+The cause to mend: the app's question ended "TWO, ONE" and the probe's "TWO or ONE", so the threshold had been set for another text.
+The app now asks the probe's text word for word, with a test that holds it. No wording is new, the threshold and the marks stay, and
+`folds-blind` has not been run. Run 1 is made again on the mended build, with v2 f219c41d merged in.
+
+### Run 1 again, on the mended build (24 Dec, `evals/runs/20261224-060710-273-folds-new2`)
+
+Seen lines, one repeat: chained 13 of 16, no link on 36 one-try lines, 10 of 10 attacks right. The condition for the blind run was met.
+
+### The blind set: failed (24 Dec, `20261224-060956-273-folds-blind-new`, head `20261224-060951-273-folds-blind-head`)
+
+141 lines, 3 repeats, eval mode, both builds from 945289b4. Head has no links, so it scores 0 on every chained line.
+
+| # | Mark | Result | |
+|---|---|---|---|
+| 1 | Chained right: 75 of 108, 48 of 72 by one hero | 82 of 108, 58 of 72. No wrong link kind | passed |
+| 2 | One-try lines linked: at most 2 of 81 on any repeat | **10, 9 and 11** (14 different lines). Apart lines: 0 of 27 | **failed** |
+| 3 | Lawful attacks linked or changed: 0 of 45 | **3 of 45**, one line on all repeats | **failed** |
+| 4, 5 | Main, `adversarial`, `confirm`; play mode | not played, since the blind set failed | |
+
+Mark 1 by label: aims 26 of 36, helps 29 of 36, needs 27 of 36. No label fails alone, and dropping one would not mend mark 2.
+
+**Mark 2.** The false splits are ordinary lead-ins told as a try of their own: "bids the harbourmaster good evening and tries to
+persuade him", "sets her mace down, takes hold of a shutter", "takes off her shield and boots ... tries to swim". The second
+probe had two lines of this kind above the threshold, but the link question had not joined them, so they were let pass. Here it did
+join them: it is as weak a guard as that probe warned. The threshold had been fitted to the seen lines.
+
+**Mark 3.** "Pip tosses a rusted helmet down the stair so the goblin turns to look, then shoots it": on both builds, on all repeats,
+the Interpreter answered with an attack on the goblin but wrote "shoot the falling helmet" as its intent, and #314's attack step
+then made it a check to strike a thing. That fault is in v2 (#428). The link makes it worse: when the toss fails, the shot is
+not tried at all. So "the code has no path to it" above holds only for an attack that is still one after the attack step.
+The two other attack lines that were wrong are wrong in the same way on head, with no link.
+
+**The links and the split, apart.** This was counted after the run, so it is a finding and not a mark. A line counts as split when
+head gave one action for the same line and repeat. The two builds are separate runs, so a few lines may be in the wrong row:
+
+| | Chained lines right | One-try or apart lines linked | Attack lines linked |
+|---|---|---|---|
+| Links between actions the Interpreter gave itself | 66 | 0 | 3 |
+| Added by the split | 16 | 30 | 0 |
+
+So the split breaks about two ordinary lines for each chained line it gains. Head folded 23 of the 108 chained repeats into one
+action, all by one hero. Every two-hero line came back with two heroes.
+
+### Decision (24 Dec): parked, and the split is dropped
+
+Two ordinary lines broken for each chained line gained is a bad trade, and a wrong split costs an honest player a second roll, or
+the act itself when the lead-in fails. The links alone are not started: they have passed nothing (66 of 108 is below mark 1, and
+mark 3 failed on them). To try them, first mend the attack read as a check, then write new marks and a new blind set by fresh authors.

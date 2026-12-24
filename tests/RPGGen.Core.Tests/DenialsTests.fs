@@ -236,7 +236,7 @@ let tests =
               // Bram pockets the silver while Mira's act is refused.
               accepted world [ impossible miraId "Mira has no weapon"; noRoll bramId ] [ ChangeGold(bramId, 500) ]
               accepted world [ impossible miraId "Mira has no rope" ] [ ChangeGold(miraId, -10) ]
-              accepted world [ check miraId false ] [ ChangeGold(miraId, 500); purse "mira" ]
+              accepted world [ check miraId false ] [ purse "mira" ]
           }
 
           test "every denial's reason reads as a denial (the exploit set counts them, #245); an op's own slip does not" {

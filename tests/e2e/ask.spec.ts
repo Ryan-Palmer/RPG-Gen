@@ -4,37 +4,32 @@
 // which fills the quill and turns a page only when the reader sends it.
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
-
-const story = "silver-compass";
+import { open, quill, still, story, viewOf, write } from "./helpers.js";
 
 async function stored(request: APIRequestContext): Promise<{ pages: number; clock: string }> {
-  const response = await request.get(`/api/stories/${story}`);
-  expect(response.ok()).toBeTruthy();
-  const view = (await response.json()) as { Pages: unknown[]; Clock: string };
+  const view = await viewOf<{ Pages: unknown[]; Clock: string }>(request);
   return { pages: view.Pages.length, clock: view.Clock };
 }
 
-const quill = (page: BrowserPage) => page.locator("#input");
 const card = (page: BrowserPage) => page.locator("#table-talk");
 const answers = (page: BrowserPage) => page.locator("#table-talk .table-talk-item:not(.pending)");
 
-async function open(page: BrowserPage, request: APIRequestContext) {
+async function openLatest(page: BrowserPage, request: APIRequestContext) {
   const before = await stored(request);
   await page.goto(`/#/${story}`);
-  await expect(page.locator("#book")).toHaveAttribute("data-page", String(before.pages - 1));
+  await still(page, before.pages - 1);
   await expect(quill(page)).toBeEnabled();
   await quill(page).focus();
   return before;
 }
 
 async function ask(page: BrowserPage, question: string) {
-  await quill(page).fill(`/ask ${question}`);
-  await quill(page).press("Enter");
+  await write(page, `/ask ${question}`);
 }
 
 test.describe("ask the DM", () => {
   test("the popup offers /ask", async ({ page, request }) => {
-    await open(page, request);
+    await openLatest(page, request);
     await quill(page).pressSequentially("/as");
     await expect(page.locator("#quill-options [role=option]")).toHaveCount(1);
     await expect(page.locator("#quill-options [role=option]").first()).toContainText("/ask <question>");
@@ -43,7 +38,7 @@ test.describe("ask the DM", () => {
   });
 
   test("a question is answered beside the book: no page, no time passes", async ({ page, request }) => {
-    const before = await open(page, request);
+    const before = await openLatest(page, request);
     await expect(card(page)).toBeHidden();
     await ask(page, "how far is the tower?");
 
@@ -69,14 +64,14 @@ test.describe("ask the DM", () => {
   });
 
   test("an answer the world contradicts is refused: nothing is invented", async ({ page, request }) => {
-    const before = await open(page, request);
+    const before = await openLatest(page, request);
     await ask(page, "what is the secret of the tide?");
     await expect(answers(page).first().locator(".table-talk-answer")).toHaveText("You can't tell from here.");
     expect(await stored(request)).toEqual(before);
   });
 
   test("a rules question is answered from the sheet", async ({ page, request }) => {
-    const before = await open(page, request);
+    const before = await openLatest(page, request);
     await ask(page, "how many hit points do we have?");
     await expect(answers(page).first()).toHaveAttribute("data-source", "rules");
     await expect(answers(page).first()).toContainText(/has \d+ of \d+ hit points/);
@@ -84,7 +79,7 @@ test.describe("ask the DM", () => {
   });
 
   test("an answer that arrives after the reader opened another story is not shown there", async ({ page, request }) => {
-    await open(page, request);
+    await openLatest(page, request);
     let release: () => void = () => {};
     const held = new Promise<void>((resolve) => (release = resolve));
     await page.route(`**/api/stories/${story}/ask`, async (route) => {
@@ -96,8 +91,7 @@ test.describe("ask the DM", () => {
 
     await ask(page, "how far is the tower?");
     await expect(card(page)).toBeVisible(); // the pending line
-    await page.goto("/#/cliff-climb");
-    await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+    await open(page, "/#/cliff-climb");
     await expect(card(page)).toBeHidden();
 
     const answered = page.waitForResponse(`**/api/stories/${story}/ask`);
@@ -108,15 +102,14 @@ test.describe("ask the DM", () => {
   });
 
   test("an empty question is refused in the quill", async ({ page, request }) => {
-    await open(page, request);
-    await quill(page).fill("/ask");
-    await quill(page).press("Enter");
+    await openLatest(page, request);
+    await write(page, "/ask");
     await expect(page.locator("#quill-note")).toHaveText("Ask a question: /ask <question>");
     await expect(card(page)).toBeHidden();
   });
 
   test("a question a roll would settle offers the check, which turns a page when sent", async ({ page, request }) => {
-    const before = await open(page, request);
+    const before = await openLatest(page, request);
     await ask(page, "is he lying?");
     const offer = answers(page).first().locator(".table-talk-check");
     await expect(offer).toHaveText("Make an Insight check");
@@ -128,15 +121,14 @@ test.describe("ask the DM", () => {
     expect((await stored(request)).pages).toBe(before.pages);
 
     await quill(page).press("Enter");
-    await expect(page.locator("#book")).toHaveAttribute("data-page", String(before.pages), { timeout: 20_000 });
-    await expect.poll(async () => (await stored(request)).pages, { timeout: 20_000 }).toBe(before.pages + 1);
+    await expect(page.locator("#book")).toHaveAttribute("data-page", String(before.pages));
+    await expect.poll(async () => (await stored(request)).pages).toBe(before.pages + 1);
 
     // Tear the page out again, so later specs open the story as it was (once its plate is drawn: the tear-out
     // waits for the engraver).
-    await expect(page.locator("#undo")).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator("#undo")).toBeVisible();
     page.once("dialog", (dialog) => void dialog.accept());
-    await quill(page).fill("/tear-out");
-    await quill(page).press("Enter");
+    await write(page, "/tear-out");
     await expect(page.locator("#book")).toHaveAttribute("data-page", String(before.pages - 1));
     await expect.poll(async () => (await stored(request)).pages).toBe(before.pages);
   });
@@ -148,7 +140,7 @@ test.describe("while the DM answers", () => {
   /** The shared story, opened on its latest page with the quill focused (a new story would change the library's
    *  count for book.spec.ts). Its id. */
   async function fresh(page: BrowserPage, request: APIRequestContext): Promise<string> {
-    await open(page, request);
+    await openLatest(page, request);
     return story;
   }
 
@@ -192,15 +184,15 @@ test.describe("while the DM answers", () => {
 
       release();
       await expect(answers(page).first()).toContainText("Half a day north.");
-      await expect(page.locator("#book")).toHaveAttribute("data-page", String(before.pages), { timeout: 20_000 });
-      await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+      await expect(page.locator("#book")).toHaveAttribute("data-page", String(before.pages));
+      await expect(page.locator("#right-page .live")).toHaveCount(0);
       expect(turns).toEqual([200]);
       const view = (await (await request.get(`/api/stories/${id}`)).json()) as { Pages: { Input: string }[] };
       expect(view.Pages.length).toBe(before.pages + 1);
       expect(view.Pages.at(-1)!.Input).toBe(words);
 
       // Tear the page out again, so later specs open the story as it was (once its plate is drawn).
-      await expect(page.locator("#undo")).toBeVisible({ timeout: 20_000 });
+      await expect(page.locator("#undo")).toBeVisible();
       page.once("dialog", (dialog) => void dialog.accept());
       await page.locator("#undo").click();
       await expect.poll(async () => (await stored(request)).pages).toBe(before.pages);
@@ -213,8 +205,7 @@ test.describe("while the DM answers", () => {
     const turns = turnsPosted(page);
 
     await ask(page, "how far is the tower?");
-    await quill(page).fill("We walk along the shore");
-    await quill(page).press("Enter");
+    await write(page, "We walk along the shore");
     await quill(page).fill("We climb the cliff instead");
 
     release();
@@ -244,8 +235,7 @@ test.describe("while the DM answers", () => {
   test("words sent in another story do not wait for the first one's answer (#341)", async ({ page }) => {
     const [first, second] = [story, "cliff-climb"];
     await page.route(`**/api/stories/${second}/turns`, (route) => route.abort()); // sent is enough: no page is written
-    await page.goto(`/#/${first}`);
-    await expect(quill(page)).toBeEnabled();
+    await open(page, `/#/${first}`); // else the question waits for the story (#268)
     let release = () => {};
     const held = new Promise<void>((resolve) => (release = resolve));
     await page.route(`**/api/stories/${first}/ask`, async (route) => {
@@ -254,8 +244,7 @@ test.describe("while the DM answers", () => {
     });
     await ask(page, "how far is the tower?");
     // Words held for the first story are not sent in the second.
-    await quill(page).fill("We go north");
-    await quill(page).press("Enter");
+    await write(page, "We go north");
     await expect(page.locator("#quill-note")).toContainText("will be sent after");
     await page.goto(`/#/${second}`);
     await expect(page.locator("#quill-note")).toContainText("Your words were not sent");

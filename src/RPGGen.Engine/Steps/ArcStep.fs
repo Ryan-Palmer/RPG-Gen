@@ -660,7 +660,7 @@ let taking (ask: string -> string -> (string list -> string) -> Task<bool>) (sho
         return agreed |> Option.map (SideQuests.take world page) |> Option.defaultValue []
     }
 
-let private turnPage (page: Page) = page.Number > 0 && page.Round.IsNone
+let private turnPage (pages: Page list) = (List.last pages).Number > 0 && not (Aftermath.outsidePlot pages)
 
 /// The turning point when the party comes to its place (#335). If the story has told it already (the strict question,
 /// on the last three pages), it is recorded as reached and nothing is told. Else its people and things are brought or
@@ -717,9 +717,10 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
         | Some last ->
             let world = Evolve.ofPages pages
             let shown = Evolve.ofPages (List.truncate (pages.Length - 1) pages)
+            let turnPage = turnPage pages
 
             let! drafted, draftProblems =
-                if world.Arc.IsNone && turnPage last then
+                if world.Arc.IsNone && turnPage then
                     task {
                         let! result = draft calls.Writer world pages world.PartyLocation last.Number ct
 
@@ -762,7 +763,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
 
             let! reached =
                 match shown.Arc, StoryArc.toJudge shown with
-                | Some arc, Some beat when turnPage last ->
+                | Some arc, Some beat when turnPage ->
                     task {
                         let! happened =
                             calls.Ask
@@ -782,7 +783,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             // An event too: it waits until a page has told it (#336).
             let! heard =
                 match StoryArc.pendingHappening shown with
-                | Some happening when turnPage last ->
+                | Some happening when turnPage ->
                     task {
                         let! happened =
                             calls.Ask
@@ -796,12 +797,12 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
 
             let reached = reached @ heard
             let world = Evolve.fold world reached
-            let ended = if turnPage last then StoryArc.actOver shown last.Number else []
+            let ended = if turnPage then StoryArc.actOver shown last.Number else []
             let world = Evolve.fold world ended
-            let! arrived = if turnPage last then arriving calls pages world ct else Task.FromResult []
+            let! arrived = if turnPage then arriving calls pages world ct else Task.FromResult []
             let world = Evolve.fold world arrived
 
-            let closed = if turnPage last && StoryArc.closing shown then [ BookClosed last.Number ] else []
+            let closed = if turnPage && StoryArc.closing shown then [ BookClosed last.Number ] else []
 
             let world = Evolve.fold world closed
             let lost = StoryArc.lost world |> List.map (fun beat -> BeatGone(beat.Key, last.Number))
@@ -824,7 +825,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             let world = Evolve.fold world detailed
             let settled = SideQuests.after world last.Number
             let world = Evolve.fold world settled
-            let! taken = if turnPage last then taking calls.Ask shown world last else Task.FromResult []
+            let! taken = if turnPage then taking calls.Ask shown world last else Task.FromResult []
             let world = Evolve.fold world taken
 
             let! seeded, seedProblems =
@@ -853,7 +854,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 @ seeded
 
             let served =
-                if turnPage last && not world.Sides.IsEmpty then
+                if turnPage && not world.Sides.IsEmpty then
                     let known =
                         List.truncate (pages.Length - 1) pages
                         @ [ { last with
@@ -887,15 +888,16 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
         let last = { last with Plotted = Some notebook }
         let pages = List.rev (last :: earlier)
         let world = Evolve.ofPages pages
+        let turnPage = turnPage pages
 
-        if world.Arc.IsNone || not (turnPage last || last.Number = 0) then
+        if world.Arc.IsNone || not (turnPage || last.Number = 0) then
             [], notebook
         else
             let drift = StoryArc.drift pages
             // The push, outside safe places only (§7, Ryan 17 Dec), and never while `waits`. At least, not
             // exactly: a side quest can take the page that made the count. A beat is pushed once (`pushedHome`).
             let outside = not (StoryArc.waits world)
-            let home = turnPage last && outside && drift >= 2 * StoryArc.driftAfter
+            let home = turnPage && outside && drift >= 2 * StoryArc.driftAfter
 
             let opened =
                 StoryArc.toOpen world home

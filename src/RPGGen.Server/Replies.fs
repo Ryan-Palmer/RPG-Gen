@@ -1,6 +1,7 @@
 /// HTTP replies shared by the handlers, and the guard for story ids taken from URLs.
 module RPGGen.Server.Replies
 
+open System.IO
 open Microsoft.AspNetCore.Http
 open Giraffe
 open RPGGen.Engine
@@ -28,6 +29,22 @@ let bodyOf<'Body> (ctx: HttpContext) =
     }
 
 let problem status (message: string) : HttpHandler = setStatusCode status >=> json {| error = message |}
+
+/// The request's body as text.
+let textOf (ctx: HttpContext) =
+    task {
+        use reader = new StreamReader(ctx.Request.Body)
+        return! reader.ReadToEndAsync()
+    }
+
+/// The story `id` with its opening page written. One without (its opening failed) cannot be shown or played.
+let opened (stories: Store.StoriesRoot) (id: string) =
+    Store.load stories id
+    |> Result.bind (fun story ->
+        if story.Pages.IsEmpty then
+            Error $"story '{id}' has no opening page (its opening failed)"
+        else
+            Ok story)
 
 /// Run `handler` only for an id with the shape Store gives (Store.isStoryId). Anything else is a 404 before a
 /// scribe is started or a path is built from it.

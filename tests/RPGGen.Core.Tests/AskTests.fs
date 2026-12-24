@@ -91,6 +91,7 @@ let tests =
               Expect.stringContains text "Fire Bolt is an evocation cantrip" "level and school"
               Expect.stringContains text "1d10 fire damage" "its damage"
               Expect.stringContains text "range 120 feet" "its range"
+              Expect.stringContains text "more at character levels 5, 11 and 17" "a cantrip grows (#360)"
           }
 
           test "a word that is also a spell name stays with the DM unless it asks about a spell" {
@@ -146,6 +147,22 @@ let tests =
 
               Expect.isNone (askCasters "is there any light in the castle?") "\"castle\" is not \"cast\""
               Expect.isNone (askCasters "does the castle hold fire bolt arrows?") "nor is it a spell question"
+          }
+
+          test "a spell that lands with a weapon's hit says so, with its dice (#405)" {
+              let text = Expect.wantSome (ask "what does divine smite do?") "answered"
+
+              Expect.stringContains
+                  text
+                  "It lands with a hit with a melee weapon or an unarmed strike: 2d8 radiant damage more (1d8 more to the undead and fiends). A miss spends no slot."
+                  "its sentence"
+
+              let strike = Expect.wantSome (ask "what does ensnaring strike do?") "answered"
+
+              Expect.stringContains
+                  strike
+                  "a Strength saving throw: on a failure, it is restrained, in a fight until the end of its next turn. A miss spends no slot."
+                  "its save"
           }
 
           test "a narrated spell has its own sentence, never a broken one (#146)" {
@@ -282,6 +299,7 @@ let private blank: Page =
       Arced = None
       Interpreted = None
       Cast = None
+      Setting = None
       FirstOps = None
       FirstRejected = None
       Events = []
@@ -413,6 +431,13 @@ let asideTests =
 
               Expect.equal aside.Answer Ask.cannotTell "refused"
               Expect.isEmpty aside.Events "the lore is not kept either"
+          }
+
+          test "the same lore twice in one answer is told once, not refused (#394)" {
+              let sleep = Ask.Lore "the old kings sleep"
+              let aside = Ask.settle world "q" "a" [ sleep; sleep ]
+              Expect.equal aside.Answer "a" "answered"
+              Expect.equal aside.Events [ LoreAdded "the old kings sleep" ] "once"
           }
 
           test "a place keeps its description; a person the party sees may be described" {

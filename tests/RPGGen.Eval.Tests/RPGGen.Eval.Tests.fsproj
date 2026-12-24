@@ -6,7 +6,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\Shared\Blank.fs" Link="Blank.fs" />
     <Compile Include="Capture.fs" />
+    <Compile Include="Builders.fs" />
     <Compile Include="RunnerTests.fs" />
     <Compile Include="RecreationTests.fs" />
     <Compile Include="ModelGuardTests.fs" />
@@ -22,6 +24,7 @@
     <Compile Include="VoiceEvalTests.fs" />
     <Compile Include="FightMetricsTests.fs" />
     <Compile Include="RepetitionTests.fs" />
+    <Compile Include="SamenessTests.fs" />
     <Compile Include="StallTests.fs" />
     <Compile Include="UnknownNamesTests.fs" />
     <Compile Include="SoakTests.fs" />
@@ -48,6 +51,7 @@
     <Compile Include="RulingsSetTests.fs" />
     <Compile Include="SetPieceSetTests.fs" />
     <Compile Include="DangerSetTests.fs" />
+    <Compile Include="CreatureSetTests.fs" />
     <Compile Include="ExploitsTests.fs" />
     <Compile Include="PaidTwiceTests.fs" />
     <Compile Include="PaymentsTests.fs" />
@@ -66,6 +70,7 @@
     <Compile Include="RunsRootTests.fs" />
     <Compile Include="NoMagicTests.fs" />
     <Compile Include="ResolverSetTests.fs" />
+    <Compile Include="SameEngineTests.fs" />
     <Compile Include="CompareTests.fs" />
     <Compile Include="LatencyRunTests.fs" />
     <Compile Include="FaultsReportTests.fs" />
@@ -81,7 +86,7 @@
     <Compile Include="MoveSummaryTests.fs" />
     <Compile Include="PictureCastWriteTests.fs" />
     <Compile Include="VoiceScoreTests.fs" />
-    <Compile Include="LegalitySetTests.fs" />
+    <Compile Include="GiftSetTests.fs" />
     <Compile Include="NetMetricsTests.fs" />
     <Compile Include="MusicCommandTests.fs" />
     <Compile Include="HarvestTests.fs" />

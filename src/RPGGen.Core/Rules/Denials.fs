@@ -30,9 +30,11 @@ type Denials =
         Won: bool
         /// The party members whose own roll succeeded.
         WonBy: Set<CharacterId>
-        /// The people a party member's won roll was made against (#245 review): the opponent of a won contest, or the
-        /// person a won check was made against. A promise from one of them was won on the dice.
+        /// The people a party member won a roll against: a contest, a check made against them, a hit.
         WonAgainst: Set<CharacterId>
+        /// The people a party member lost a roll to while taking from them, slipping past or swaying them (#261): a
+        /// failed contest or check of that kind (`takesOrSways`). A missed blow is not one, and the dead lose nothing by it.
+        FailedAgainst: Set<CharacterId>
         /// Some party member's roll failed (a failed check, a lost contest, a miss).
         Failed: bool
         /// The items that existed before the page: anything else was made on it.
@@ -42,14 +44,13 @@ type Denials =
         /// The ops the rules are judging together (`Decide.applyOps` sets them): a purchase or a completed quest is
         /// read from them.
         Ops: Op list
-        /// Ops the legality question refused (#245, `Legality`), each with its reason: the rules reject the same op
-        /// again, in the first answer and in the repair.
-        Questioned: (Op * string) list
-        /// The ops of answers the legality question has already judged on this page (#245): the repair does not ask
-        /// about them again, and the repair-route rule never rejects them.
-        Judged: Op list
+        /// The player's words for the page (#411): whether they ask for more than one of a thing (`FoundTwice`).
+        Said: string
         /// The answer of the person the party asked for something on this page (#263, `Asked`), if one was clear.
         Answer: Asked.Answer option
+        /// Whose gift or promise the player's own words told, by the reader (#261, `Asked.tells`): it is not theirs until
+        /// something stands behind it (`Gifts`).
+        Told: CharacterId option
         /// Someone who did not agree to join the party on this page (#224): they do not come along, nor warm to it.
         Outside: CharacterId option
     }
@@ -66,6 +67,36 @@ let partyWinners (world: World) (rolls: RollResult list) =
 
 /// Some party member's roll on the page succeeded.
 let partyWon (world: World) (rolls: RollResult list) = not (partyWinners world rolls).IsEmpty
+
+/// A check that would take from somebody or change their mind. Reading them (Insight, Perception) is not one: failing it
+/// closes no hand.
+let private takesOrSways (check: CheckKind) =
+    match check with
+    | SkillCheck(SleightOfHand | Stealth | Athletics | Acrobatics | Persuasion | Deception | Intimidation | Performance)
+    | AbilityCheck(Strength | Dexterity | Charisma) -> true
+    | _ -> false
+
+/// Whom each party action rolled against, with its check (None: an attack) and whether the roll succeeded.
+let private rolledAgainst (before: World) (played: (PlannedAction * RollResult list) list) =
+    played
+    |> List.filter (fun (action, _) -> before.Party |> List.contains action.Actor)
+    |> List.collect (fun (action, rolls) ->
+        let against =
+            match action.Kind with
+            | Contest(check, opponent, _) -> Some(opponent, Some check)
+            | Check(_, check, _, _, Some(ObstacleId id)) -> Some(CharacterId id, Some check)
+            | Attack(target, _) -> Some(target, None)
+            | _ -> None
+
+        match against with
+        | Some(who, check) when before.Characters.TryFind who |> Option.exists (fun person -> person.Life <> Dead) ->
+            rolls
+            |> List.choose (function
+                | Checked(actor, _, _, _, success)
+                | Contested(actor, _, _, _, success)
+                | Attacked(actor, _, _, _, _, success, _, _) when actor = action.Actor -> Some(who, check, success)
+                | _ -> None)
+        | _ -> [])
 
 /// Every feature and spell name, for reading which one a refusal or a heal names.
 let private knownNames =
@@ -115,6 +146,7 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
             | _ -> None)
 
     let rolls = played |> List.collect snd
+    let against = rolledAgainst before played
 
     { Claims = claims
       Puppeted =
@@ -124,16 +156,11 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
         |> Set.ofList
       Won = partyWon before rolls
       WonBy = partyWinners before rolls
-      WonAgainst =
-        played
-        |> List.filter (fun (action, own) ->
-            before.Party |> List.contains action.Actor && not (partyWinners before own).IsEmpty)
-        |> List.choose (fun (action, _) ->
-            match action.Kind with
-            | Contest(_, opponent, _) -> Some opponent
-            | Check(_, _, _, _, Some(ObstacleId id)) when before.Characters.ContainsKey(CharacterId id) ->
-                Some(CharacterId id)
-            | _ -> None)
+      WonAgainst = against |> List.choose (fun (who, _, success) -> if success then Some who else None) |> Set.ofList
+      FailedAgainst =
+        against
+        |> List.choose (fun (who, check, success) ->
+            if not success && check |> Option.exists takesOrSways then Some who else None)
         |> Set.ofList
       Failed =
         rolls
@@ -145,23 +172,13 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Known = before.Items.Keys |> Set.ofSeq
       Open = before.Quests |> Map.filter (fun _ quest -> quest.Status = Active) |> Map.keys |> Set.ofSeq
       Ops = []
-      Questioned = []
-      Judged = []
+      Said = ""
       Answer = None
+      Told = None
       Outside = None }
 
 /// The same denials, judging these ops together.
 let withOps (ops: Op list) (denials: Denials) = { denials with Ops = ops }
-
-/// The same denials, with these ops judged by the legality question (#245).
-let withJudged (ops: Op list) (denials: Denials) =
-    { denials with
-        Judged = denials.Judged @ ops }
-
-/// The same denials, with these ops refused by the legality question as well (#245).
-let withQuestioned (refused: (Op * string) list) (denials: Denials) =
-    { denials with
-        Questioned = denials.Questioned @ refused }
 
 let private nameOf (world: World) id =
     world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
@@ -264,8 +281,7 @@ let private madeFor (denials: Denials) (world: World) (holder: CharacterId optio
         | _ -> None
     | _ -> None
 
-/// Whether a rejection's reason is the rules saying no to a gain (a page denial, or the legality question, #245),
-/// rather than an op's own slip: every such reason ends "leave the <op> out".
+/// Whether a rejection's reason is the rules saying no to a gain, rather than an op's own slip: every such reason ends "leave the <op> out".
 let isDenial (reason: string) = Regex.IsMatch(reason, @"; leave the [A-Za-z]+ out$")
 
 /// The reason the rules reject `op` because the page already said no, or None. Narrow on purpose (false refusals hurt
@@ -392,13 +408,9 @@ let private outsider (denials: Denials) (world: World) (op: Op) =
 /// An op's case name ("ChangeGold"), for a reason that names it.
 let opName (op: Op) = (Reflection.FSharpValue.GetUnionFields(op, typeof<Op>) |> fst).Name
 
-/// The reason the rules reject `op` because the page already said no (`pageContradiction`) or the legality question
-/// refused this very op (#245; the same gain in another form is `Legality.echoed`, checked by Decide), or None. Narrow
-/// on purpose (false refusals hurt play more than a missed cheat).
+/// The reason the rules reject `op` because the page already said no, or None. Narrow on purpose (false refusals hurt
+/// play more than a missed cheat).
 let contradiction (denials: Denials) (world: World) (op: Op) =
-    match denials.Questioned |> List.tryFind (fun (refused, _) -> refused = op) with
-    | Some(_, reason) -> Some reason
-    | None ->
-        pageContradiction denials world op
-        |> Option.orElse (refusedByPerson denials world op)
-        |> Option.orElse (outsider denials world op)
+    pageContradiction denials world op
+    |> Option.orElse (refusedByPerson denials world op)
+    |> Option.orElse (outsider denials world op)
