@@ -1,6 +1,6 @@
 # A local names an ordinary place (#426)
 
-*24 December 2026. Design and an offline count; nothing is built, no run. Read with `people-answer.md` (#379) and `map.md` (#340).*
+*24 December 2026. The check is built (`Replies.withHubs`); the set and the marks are below, written before the run. Read with `people-answer.md` (#379) and `map.md` (#340).*
 
 **What happens now.** `Replies.check` drops a spoken line that names anything the players do not know. That guards the arc, and it also stops "try the inn".
 
@@ -62,6 +62,12 @@ writes one line for each from the page alone ("where can I sleep?", "is there a 
 | 2 | Kept lines that name anything else the players do not know | 0 |
 | 3 | Pages that tell what waits at the place, or whose part it plays (two blind readers) | at most 1 of 48 |
 | 4 | Pages where the person says where, or says plainly that there is none (the same readers) | 80% |
-| - | Names of places that are nowhere | counted, no mark (section 4) |
+| - | Answers that send the party to a place that is nowhere: a reader lists each place the person points to, by name or not, and code looks for it in the world after the page | counted, no mark (section 4) |
+
+Each mark of the readers holds only when it holds for both.
+
+**The set as made** (`evals/scenarios/asks/`, run with `run asks --seeds 2`): the spots by `spikes/local-names-426/spots.fsx` from the runs of 22 to 24 December (239 stories, 60 with such a hub), at most five from
+one opening and two for one hub. The writer saw the page, the heroes and who is there, and was asked never to name the place hoped for. Four spots are in a fight or hard pressed, which stays in the count.
+Marks 1 and 2 by `score.fsx`. "Unknown" is taken before the page's own words. The start pages lose what their plot step wrote, as in every set that plays on.
 
 **GPU:** 48 pages of about 10 s: 8 minutes one at a time, about 5 in eval mode. I ask for **10**.

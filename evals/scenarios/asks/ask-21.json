@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 1,
+    "Run": "20261224-170046-433-open-s11",
+    "Scenario": "compass-woods",
+    "Seed": 11
+  },
+  "opening": "compass",
+  "script": [
+    "Mira sits down beside Elowen and gently asks her where the closest village is, somewhere with people and a warm hearth."
+  ]
+}

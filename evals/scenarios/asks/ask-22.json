@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 7,
+    "Run": "20261224-024047-379-talk-2",
+    "Scenario": "greyhollow-talk",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "script": [
+    "\"Fair enough, Captain. And where does a dwarf get a hammer mended on this mountain?\" Hilde asks Holt."
+  ]
+}

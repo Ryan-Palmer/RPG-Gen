@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261224-054406-379-blind-new",
+    "Scenario": "bell-answers",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "\"Ottavia, do you know a bookbinder or a paper seller in this part of the city?\" asks Fenn."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 1,
+    "Run": "20261222-042540-263-dev-new-s2",
+    "Scenario": "greyhollow-descent",
+    "Seed": 2
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Pip looks up from his sketch and asks the Silent Watcher where the nearest village is."
+  ]
+}

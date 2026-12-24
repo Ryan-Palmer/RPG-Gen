@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 5,
+    "Run": "20261224-041224-406-dev-new-s1",
+    "Scenario": "compass-trouble",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "\"You up on the ledge! Is there any proper shelter near here, a hut or a barn, out of this rain?\""
+  ]
+}

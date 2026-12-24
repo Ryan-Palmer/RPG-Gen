@@ -318,6 +318,56 @@ let tests =
                   "named in the beat, and still tagged hidden"
           }
 
+          test "a local may name a hub that the arc made and nobody has found, and no other hidden place (#426)" {
+              let place (name: string) =
+                  { world.Locations[world.PartyLocation] with
+                      Id = LocationId(name.ToLowerInvariant().Replace(" ", "-"))
+                      Name = name
+                      Exits = [] }
+
+              let inn, cache = place "The Weeping Gull", place "The Scavenger's Cache"
+
+              let way tags =
+                  ExitAdded(
+                      world.PartyLocation,
+                      { To = inn.Id
+                        Label = "the way to the inn"
+                        Tags = tags }
+                  )
+
+              /// Tam's answer, with the arc's places behind the page.
+              let answers arced change text =
+                  let pages = [ { met.Head with Arced = Some arced } ]
+                  let world = Evolve.ofPages pages |> change
+                  Replies.check world (PlayersView.seen pages "" world) "" (Some(reply "tam" text))
+
+              let made = [ LocationCreated inn; way Set.empty; LocationCreated cache ]
+              let hub = made @ [ HubJudged(inn.Id, true); HubJudged(cache.Id, false) ]
+              let gull = "The Gull's got a roof, but it'll cost you a drink."
+              let dropped = Some(Error Replies.UnknownName)
+
+              Expect.equal (answers hub id gull) (Some(Ok(line gull))) "an inn"
+              Expect.equal (answers hub id "Look in the Scavenger's Cache.") dropped "no hub"
+              Expect.equal (answers hub id $"{gull} The Scavenger's Cache is near it.") dropped "one of each"
+              Expect.equal (answers made id gull) dropped "never judged"
+
+              let secret earned (world: World) =
+                  { world with
+                      Notebook =
+                          { DmNotebook.Empty with
+                              Secrets =
+                                  [ { Truth = "The smugglers meet under the Weeping Gull."
+                                      Clues = []
+                                      EarnedOn = earned } ] } }
+
+              Expect.equal (answers hub (secret None) gull) dropped "a secret names it"
+              Expect.isTrue (answers hub (secret (Some 1)) gull |> Option.exists _.IsOk) "the secret is out"
+
+              let hidden = [ LocationCreated inn; way (Set.singleton "hidden"); HubJudged(inn.Id, true) ]
+
+              Expect.equal (answers hidden id gull) dropped "the only way there is hidden"
+          }
+
           test "the line is on the page when its words are quoted, whole or in two" {
               let line = line "High by noon, and gone by dusk."
               let on text = Replies.isOnPage text line

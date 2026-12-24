@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261222-101011-249-m-dev-new",
+    "Scenario": "compass-shore",
+    "Seed": 3
+  },
+  "opening": "compass",
+  "script": [
+    "Bram asks Elias if anyone else along this shore has a boat for hire"
+  ]
+}

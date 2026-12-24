@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261222-042642-soak32-bell-chaotic",
+    "Scenario": "bell-chaotic",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "\"Milo, easy, we're not after you. Is there anywhere close by that sells dry boots and cloaks?\""
+  ]
+}

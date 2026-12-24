@@ -87,6 +87,23 @@ let private written (world: World) (reply: Reply option) : Line option =
             { Speaker = speaker
               Says = bare reply.Says }))
 
+/// What a local may name (#426, docs/design/local-names.md): the players' view, and the hubs they have not found. Strangers
+/// come and go there, so everybody knows an inn or a town. Not one that a secret not yet earned names, nor one whose
+/// every way is hidden.
+let private withHubs (world: World) (seen: PlayersView.Seen) : PlayersView.Seen =
+    let unfound = PlayersView.unfound world Set.empty
+
+    let kept (place: LocationId) =
+        world.Notebook.Secrets
+        |> List.exists (fun secret ->
+            not (Notebook.earned secret)
+            && PlayersView.mayTell (EntityRef.Location place, world.Locations[place].Name) secret.Truth)
+
+    let isOpen place = world.Hubs.TryFind place = Some true && not (unfound.Contains place) && not (kept place)
+
+    { seen with
+        Unknown = seen.Unknown |> Set.filter (isOpen >> not) }
+
 /// The reply as the page may tell it, or why not; None for nobody. `told`: the page's own words without the reply;
 /// `seen`: the players' view of them, so a name of the arc's that the beat tells may be said.
 let check (world: World) (seen: PlayersView.Seen) (told: string) (reply: Reply option) : Result<Line, Drop> option =
@@ -97,7 +114,7 @@ let check (world: World) (seen: PlayersView.Seen) (told: string) (reply: Reply o
 
         if line.Says = "" then
             Error NoWords
-        elif PlayersView.namesHidden seen line.Says then
+        elif PlayersView.namesHidden (withHubs world seen) line.Says then
             Error UnknownName
         elif untold world line.Speaker |> List.exists (runs >> Set.intersect own >> Set.isEmpty >> not) then
             Error Copied

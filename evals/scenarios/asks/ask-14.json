@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 8,
+    "Run": "20261222-095902-288-place",
+    "Scenario": "bell-long",
+    "Seed": 2
+  },
+  "opening": "bell",
+  "script": [
+    "\"Wait, Vane! If it's coin you want, is there a pawnbroker or moneylender near here who'd buy our things?\""
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 1,
+    "Run": "20261222-143317-287-talk-new",
+    "Scenario": "bell-talk",
+    "Seed": 3
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde asks Gondolier Rocco where strangers in the city go to look for honest work."
+  ]
+}
