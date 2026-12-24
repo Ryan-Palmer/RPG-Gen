@@ -134,7 +134,15 @@ let run (storyFolder: string) (pagesSpec: string option) =
                 |> TaskSeq.ofList
                 |> TaskSeq.mapAsync (fun number ->
                     task {
-                        let! outcome = Illustrate.page client Gpu.used root story number CancellationToken.None
+                        let! outcome =
+                            Illustrate.page
+                                (Hands.asking http Llm.defaults)
+                                client
+                                Gpu.used
+                                root
+                                story
+                                number
+                                CancellationToken.None
 
                         match outcome with
                         | Ok illustration ->

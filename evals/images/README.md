@@ -5,3 +5,5 @@
   from these pages so that every draw is compared on the same shots, casts and character texts.
 
 Frozen: change these files only in a commit of their own.
+- `setting.jsonl`: `dev.jsonl` with each page's `Setting` and `Cast` as Gemma answered them (#373).
+- `small.jsonl`: one opening page with a gnome woman and a halfling man, written for mark 4 of `docs/design/portraits.md` (#377).

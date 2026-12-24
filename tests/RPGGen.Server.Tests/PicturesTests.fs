@@ -454,7 +454,14 @@ let tests =
               let inner: Pictures.Illustrator =
                   fun story number ct ->
                       if Interlocked.Increment &calls.contents = 1 then
-                          Illustrate.page client hung (Store.StoriesRoot(Path.GetTempPath())) story number ct
+                          Illustrate.page
+                              Hands.nobody
+                              client
+                              hung
+                              (Store.StoriesRoot(Path.GetTempPath()))
+                              story
+                              number
+                              ct
                       else
                           Task.FromResult(Ok drawing)
 
