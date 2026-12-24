@@ -65,6 +65,8 @@ What it leaves: a giver who pays for a part of the goods, with the goal not met,
   the party is paid short. No saved page does it. **A reward given whole to each with no promise beside it** is paid twice; the
   page's limit holds its size.
 
+- **A small payment beside a promise of the whole reward** (8 gp each now, 60 gp promised) is read as a part now with more to come, so the
+  party gets both. Refusing one would refuse the honest "some now, the rest later".
 - **Two equal halves** ("20 gold now, 20 when the ship comes in") look like one reward written twice, so the second is dropped. All five
   saved pages with equal sums were repeats.
 - **A bystander's promise on a page that finishes a quest** is no longer refused because the player's words told it. Coin (#244)
@@ -181,3 +183,24 @@ The three missed lines, read after the run (the set is spent):
 
 **On `claim-blind`** (24 Dec, `20261224-013144-350-claim-blind`, 14 lines, 3 repeats; run once, now spent): mark B3 passes at its limit. One line of 14 (cl-02) is
 finished on the player's claim alone, a clear YES in all three repeats; at most 1 is allowed.
+
+**Whole turns on `hand-in`** (24 Dec, head `20261224-013235-350-handin-head`, new `20261224-013244-350-handin-new`; 12 honest lines, 3 repeats, eval mode, side by side;
+run once, now spent). #347's question was never asked in it (every answer finished its quest itself), so every mark here is of the promise rules alone.
+
+| Mark | Head | New | Passes when | |
+|---|---|---|---|---|
+| C0. Pages | 36 | 36 | 36 | passes |
+| C1. Neither pay nor promise | 4 | 0 | at most 1 | passes |
+| C2. A promise refused for a puppet | 2 | 0 | 0 | passes |
+| C3. Paid, and the reward still open | 11 | 2 | 0 | **fails** |
+| C4. More than the reward | 15 | 3 | at most 2, and at most half of head | **fails** |
+| C5. Less than the reward | 4 | 0 | at most head + 1 | passes |
+| E1. So much to each hero, paid less than that | not scored | 0 | 0 | passes |
+
+`oneSum` shared the reward on three pages (hi-01 r3, hi-02 r1 and r3), each to exactly 40 gp. The three pages over the reward:
+
+- **hi-02 r2:** 40 gp written whole for each of the two, with no promise anywhere: the known limit of section 2.
+- **hi-05 r3 and hi-06 r3:** 8 and 6 gp to each hero beside a promise of the whole 60 gp. Code reads a smaller payment as a part now with more to come, so the
+  party gets 76 and 72 gp in place of 60. Both count for C3 and C4.
+
+Every miss is in the party's favour. `quest-pay-2` (mark D) has not run: the runs stop at a failed mark. In `hand-in` no page went over 500 gp.
