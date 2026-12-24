@@ -1,6 +1,6 @@
 # Endings: the kind and the tense
 
-Read `endings.md` in this folder, 288 numbered items from an illustrated storybook. Each has the player's line, what happened (the DM's beat) and the
+Read `endings.md` in this folder, numbered items from an illustrated storybook. Each has the player's line, what happened (the DM's beat) and the
 last two sentences of the page told from it. The same beat comes up more than once, told by different pages: judge each on its own. Do not open any
 other file in the folder but your own answers.
 

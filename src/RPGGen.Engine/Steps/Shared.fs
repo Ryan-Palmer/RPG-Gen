@@ -90,7 +90,10 @@ type Engine =
         /// The reader (#263): whom the party asks for what, and whether the player's words tell the answer.
         Asked: Llm.Agent
         Resolver: Llm.Agent
+        /// The storyteller of the opening, a round of a fight, a journey and an aftermath.
         Narrator: Llm.Agent
+        /// The storyteller of every other page (#387): the same but for how the page ends.
+        TurnNarrator: Llm.Agent
         /// Three moves for a hesitating reader (#43); never part of a turn.
         Suggester: Llm.Agent
         /// A new world and party from one line (#42); never part of a story.
@@ -134,6 +137,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Asked = Llm.agent client "asked" AskedPrompts.reader 0.0f
       Resolver = Llm.agent client "resolver" Prompts.resolver 0.4f
       Narrator = Llm.agent client "narrator" Prompts.narrator 0.9f
+      TurnNarrator = Llm.agent client "narrator" Prompts.turnNarrator 0.9f
       Suggester = Llm.agent client "suggester" TablePrompts.suggester 0.9f
       WorldRoller = Llm.agent client "worldroller" TablePrompts.worldRoller 0.9f
       Asker = Llm.agent client "asker" TablePrompts.asker 0.4f

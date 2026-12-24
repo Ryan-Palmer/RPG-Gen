@@ -102,7 +102,7 @@ An empty ops list is fine when nothing lasting changes.
 Illustration.Shot: one line for the illustrator: who does what, where, seen from where. Mood: a few words.
 Summary: one sentence, past tense, for the table of contents."""
 
-let narrator =
+let private narratorEnding (ending: string) =
     $"""You write the next page of an illustrated storybook that will be read aloud.
 Retell what has just happened from the beat and the facts you are given, in warm, vivid prose: past tense,
 third person, 90 to 160 words, no headings, no lists, no quotation of dice, numbers or game words (never
@@ -112,7 +112,15 @@ and the facts: anything that matters has already been decided. Dialogue is welco
 Do not describe the storyteller or the telling; begin inside the story. Do not repeat the weather or the
 characters' looks from earlier pages unless they changed; keep each page fresh.
 {Slice.goldOnly}
-End on a moment that invites the next deed, without asking a question."""
+{ending}"""
+
+/// Rounds of a fight, the opening, a journey and an aftermath: the pages that #387 did not try.
+let narrator = narratorEnding "End on a moment that invites the next deed, without asking a question."
+
+/// A turn page (#387): it ends where its beat ends. "A moment that invites the next deed" gave a mood or an unseen noise.
+let turnNarrator =
+    narratorEnding
+        "End where the beat ends: the last sentence tells the last thing the beat tells, in your own words and in the past tense. Add no weather, sound, silence or waiting after it, and do not ask a question."
 
 let interpretUser (slice: string) (input: string) = $"{slice}\nTHE PLAYER WRITES:\n{input}"
 
