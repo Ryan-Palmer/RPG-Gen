@@ -547,7 +547,8 @@ let tests =
                     Goal = "g"
                     Holder = holder
                     Pay = Rich
-                    Taken = Some(QuestId "q", 2) }
+                    Taken = Some(QuestId "q", 2)
+                    Place = None }
 
               let place, person = LocationId "inn", CharacterId "tam"
 

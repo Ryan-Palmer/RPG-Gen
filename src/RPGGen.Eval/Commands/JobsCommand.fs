@@ -6,6 +6,8 @@ open System.Diagnostics
 open System.IO
 open System.Text.Json
 open System.Threading
+open System.Threading.Tasks
+open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine
 
@@ -323,4 +325,123 @@ let samples (set: string) (label: string) () =
     File.WriteAllText(Path.Combine(folder, "offers.md"), JobSamples.sheet false jobs)
     File.WriteAllText(Path.Combine(folder, "facts.md"), JobSamples.sheet true jobs)
     printfn "%d jobs written: %s" jobs.Length folder
+    0
+
+// ---------- One job played (docs/design/jobs-in-play.md section 3) ----------
+
+/// The first job of each town, taken on page 0, and the turn pages of each story. `rehearse`: one town of a spent set, only
+/// to see that a story plays.
+let private playTowns (rehearse: bool) =
+    let first set = sampleTowns set |> List.map (fun (situation, jobs) -> situation, List.head jobs)
+
+    if rehearse then first "blind" |> List.truncate 1, 3 else first "play", 8
+
+/// `jobs play`: each town's job played as the server plays a story (notebook, chronicle and arc on): the first line is
+/// fixed, then the player-bot plays. Writes stories.md, for readers, and facts.md, for after it.
+let play (rehearse: bool) (label: string) =
+    task {
+        let towns, playPages = playTowns rehearse
+        let! engine, folder, mode = start label
+        let template = (ExploitFixtures.fixture ExploitFixtures.names.Head).Page
+
+        let bot =
+            Llm.agent
+                (Llm.chatClient engine.Http engine.Settings)
+                "playerbot"
+                (EvalPrompts.playerBot EvalPrompts.Cooperative)
+                0.9f
+
+        let say (roll: JobRoll) (pages: Page list) =
+            task {
+                if pages.Length = 1 then
+                    return JobSamples.firstLine roll
+                else
+                    let goal = Jobs.filled roll roll.Trouble.Goal
+
+                    let! move, _, _ =
+                        Llm.runJson<Schema.PlayerMove>
+                            bot
+                            "playermove"
+                            Schema.playerMove
+                            (Runner.botPrompt pages + $"\n\nThe party's job: {goal}")
+                            CancellationToken.None
+
+                    return
+                        match move with
+                        | Ok move when move.Input.Trim() <> "" -> move.Input.Trim()
+                        | _ -> "We press on."
+            }
+
+        let playOne (situation: SideQuestSet.Situation, roll: JobRoll) =
+            task {
+                let clock = Stopwatch.StartNew()
+
+                let telling: Runner.Telling =
+                    { Engine = engine
+                      Header =
+                        ExploitFixtures.header
+                            (ExploitFixtures.fixture ExploitFixtures.names.Head)
+                            $"job-{situation.Key}"
+                            1
+                      Log = fun page line -> printfn "%s p%d %s" situation.Key page line }
+
+                let! planned = Runner.plotted telling [ JobSamples.opening template situation roll ]
+
+                // A page that fails after its retry ends the story: the marks count it (V5).
+                let! pages, failed =
+                    seq { 1..playPages }
+                    |> TaskSeq.ofSeq
+                    |> TaskSeq.foldAsync
+                        (fun (pages, failed) _ ->
+                            match failed with
+                            | Some _ -> Task.FromResult(pages, failed)
+                            | None ->
+                                task {
+                                    do! ModelGuard.ensure (ModelGuard.live mode) $"before a page of {situation.Key}"
+                                    let! input = say roll pages
+                                    let! played, _ = Runner.playInput telling pages input
+
+                                    return
+                                        match played with
+                                        | Ok pages -> pages, None
+                                        | Error error -> pages, Some error
+                                })
+                        (planned, None)
+
+                for page in pages do
+                    Jsonl.append (Path.Combine(folder, "pages.jsonl")) {| Key = situation.Key; Page = page |}
+
+                File.AppendAllText(
+                    Path.Combine(folder, "stories.md"),
+                    JobSamples.storySheet situation roll pages + "\n"
+                )
+
+                let broken =
+                    Evolve.empty :: Pacing.worldsOf pages
+                    |> List.pairwise
+                    |> List.collect (fun (before, after) -> Invariants.check before after)
+                    |> List.distinct
+
+                printfn "%s played %d pages, %.0f s" situation.Key (pages.Length - 1) clock.Elapsed.TotalSeconds
+
+                return
+                    [ $"{situation.Key}: {pages.Length - 1} pages in {clock.Elapsed.TotalSeconds:F0} s"
+                      match failed with
+                      | Some error -> $"{situation.Key} FAILED TURN: {error}"
+                      | None -> ()
+                      for problem in broken do
+                          $"{situation.Key} BROKEN RULE: {problem}" ]
+            }
+
+        File.WriteAllText(Path.Combine(folder, "facts.md"), JobSamples.factSheet towns)
+        let! notes = towns |> Shared.inOrder playOne
+        report folder mode [] (List.concat notes)
+        return 0
+    }
+
+/// `jobs play --check`: the jobs dealt, by their places. No model.
+let playCheck () =
+    for situation, roll in fst (playTowns false) do
+        printfn "%s (%s): %s, %A" situation.Key situation.Place.Name (Jobs.placeName roll) roll.Trouble.Pay
+
     0

@@ -274,8 +274,8 @@ module StoryArc =
     let turnInReach (world: World) (number: int) (arc: Arc) =
         reachedNodes number arc >= nodesForTurn world || turnOf number arc |> Option.exists _.Opened.IsSome
 
-    /// The party stands in a place judged safe.
-    let isSafe (world: World) = world.Judged.TryFind world.PartyLocation |> Option.defaultValue false
+    /// The party stands in a place where nothing presses them: judged safe, or an open job's (#334).
+    let isSafe (world: World) = World.isCalm world
 
     /// The notebook secret made of a beat (its truth is the beat's lead), if there is one.
     let secretOf (notebook: DmNotebook) (beat: Beat) =
