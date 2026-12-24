@@ -462,35 +462,11 @@ module StoryArc =
                     world.Happenings
                     |> List.tryFind (fun happening ->
                         happening.Of = OfAct act.Number
-                        && happening.Brought.IsNone
-                        && (let (OnArrival key) = happening.When
-
-                            tryCast key arc
-                            |> Option.exists (fun place -> cameTo pages world (defaultArg act.Began 0) (Some place)))
-                        && not (
-                            happening.Needs |> List.exists (fun key -> tryCast key arc |> Option.exists (gone world))
-                        )))
-        | _ -> None
-
-    /// The act's event that the party has come to and no page has told yet, with them at its place (#336): it waits
-    /// there, and is put in the note again. The turning point, once open, goes before it.
-    let pendingHappening (world: World) : Happening option =
-        match world.Arc with
-        | Some arc when arc.Closed.IsNone && world.Serving.IsNone && world.Combat.IsNone ->
-            current arc
-            |> Option.bind (fun act ->
-                if turnOf act.Number arc |> Option.exists (fun turn -> turn.Opened.IsSome) then
-                    None
-                else
-                    world.Happenings
-                    |> List.tryFind (fun happening ->
-                        happening.Of = OfAct act.Number
-                        && happening.Brought.IsSome
                         && happening.Told.IsNone
                         && (let (OnArrival key) = happening.When
 
                             tryCast key arc
-                            |> Option.exists (fun place -> entityOf place = Some(Location world.PartyLocation)))
+                            |> Option.exists (fun place -> cameTo pages world (defaultArg act.Began 0) (Some place)))
                         && not (
                             happening.Needs |> List.exists (fun key -> tryCast key arc |> Option.exists (gone world))
                         )))
@@ -511,20 +487,6 @@ module StoryArc =
                     waiting beat
                     && beat.Opened.IsNone
                     && cameTo pages world (defaultArg act.Began 0) (placeOf arc beat)))
-        | _ -> None
-
-    /// The served act's turning point that is open and not yet told, with the party where it happens (#335).
-    let untold (world: World) : Beat option =
-        match world.Arc with
-        | Some arc when arc.Closed.IsNone && world.Serving.IsNone && world.Combat.IsNone ->
-            current arc
-            |> Option.bind (fun act ->
-                turnOf act.Number arc
-                |> Option.filter (fun beat ->
-                    beat.Opened.IsSome
-                    && beat.Reached.IsNone
-                    && placeOf arc beat
-                       |> Option.forall (fun place -> entityOf place = Some(Location world.PartyLocation))))
         | _ -> None
 
     /// The people and things a beat needs that are elsewhere, brought to the party: what it tells needs them all.
@@ -563,17 +525,6 @@ module StoryArc =
                            |> List.exists (fun entry -> entry.Bound.IsNone || present world entry))
 
             if ready then Some beat else None
-        | _ -> None
-
-    /// The beat the next page is asked about. An arrival's event (#335), once told, is asked about wherever the party is:
-    /// they may have followed it elsewhere.
-    let toJudge (world: World) =
-        match nextTurn world, serving world with
-        | Some beat, _ -> Some beat
-        | None, Some({ Aim = Some beat }) when
-            beat.Opened.IsSome && onArrival world beat && world.Arc |> Option.exists _.Closed.IsNone
-            ->
-            Some beat
         | _ -> None
 
     /// The last act's turning point was reached: the next turn page closes the book (§6).
@@ -1097,7 +1048,6 @@ module StoryArc =
                       When = OnArrival place
                       What = words world cast (fitted drafted.What)
                       Needs = needs
-                      Brought = None
                       Told = None },
                     added |> List.filter (fun entry -> List.contains entry.Key used)
                 )
@@ -1385,7 +1335,6 @@ module StoryArc =
             | ArcDrafted _
             | ActDetailed _
             | HappeningsDrafted _
-            | HappeningCame _
             | HappeningTold _
             | ActBegan _
             | ActEnded _

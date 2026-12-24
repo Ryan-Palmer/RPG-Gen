@@ -1,4 +1,5 @@
-// #336: the short call's fresh set: as the first experiment's arrivals, without any event it used (one a turning point; input lines may repeat: there are only 12 distinct ones left).
+// #336: the short call's fresh set: as the first experiment's arrivals, without any event it used (one a turning point; input lines may repeat: there are only 12 distinct ones left), and only where today's code
+// finds the arrival due.
 // #288 offline (no model). Saved pages where the party first arrives at the place of act 1's turning point (not the
 // start), while the turning point still waits: the set for the first experiment, one a story. A start must have a saved
 // page after it (its input is the first one played), no fight, a standing party and no complication already pending.
@@ -37,6 +38,9 @@ let found =
 
                                       if
                                           atPlace
+                                          && (let upto = pages |> Seq.filter (fun earlier -> earlier.Number <= page.Number) |> List.ofSeq
+                                              let next = { page with Number = page.Number + 1; Events = []; Arced = None }
+                                              StoryArc.arrival (upto @ [ next ]) (Evolve.ofPages (upto @ [ next ])) |> Option.isSome)
                                           && page.Number > 0
                                           && page.Round.IsNone
                                           && not (World.partyDead after)

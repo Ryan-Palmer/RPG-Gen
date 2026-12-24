@@ -291,9 +291,6 @@ let notebookNote (world: World) (pages: Page list) (strikes: bool) =
                     $"MEANWHILE, away from the party: {step} The party meets only its signs, and only where they could."
                 | Complication(Some step) ->
                     $"COMPLICATION: the scene has stalled. This happens now, in front of the party, whatever they are doing: {step}"
-                | Arrival(what, Some place) ->
-                    $"AT {place}: this happens now, in front of the party: {what} If their action takes them away from {place}, it waits there: do not tell it yet."
-                | Arrival(what, None) -> $"This happens now, in front of the party: {what}"
                 | Complication None ->
                     "COMPLICATION: the scene has stalled. Something happens now that the party must answer: a new danger, an arrival or a turn for the worse that bears on the scene question.")
 

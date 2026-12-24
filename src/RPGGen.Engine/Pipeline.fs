@@ -534,6 +534,40 @@ type private Unwritten =
     | Asks of question: string * invites: CharacterId
     | Broke of error: string
 
+/// An arrival on a turn page (#336): the arc's events, and the paragraph that tells them with its `what` (None where
+/// the story has told it already). A call that fails or says nothing gives nothing, and the event waits at its place.
+let private arrivalStage (engine: Engine) (pages: Page list) (draft: Page) (ct: CancellationToken) =
+    task {
+        use span = Telemetry.span "arrival"
+
+        try
+            let ask (agent: string) (rule: string) (question: string list -> string) =
+                task {
+                    let! odds = yesNoOdds engine agent rule question ct
+                    return Notebook.yes odds
+                }
+
+            match! ArcStep.arrive ask (pages @ [ draft ]) with
+            | None -> return None
+            | Some { Events = events; Tell = None } -> return Some(events, None)
+            | Some { Events = events; Tell = Some what } ->
+                let drafted =
+                    { draft with
+                        Events = draft.Events @ events }
+
+                let after = Evolve.ofPages (pages @ [ drafted ])
+                let writing = String.concat "\n" [ draft.Narration; what ]
+                let seen = PlayersView.seenOn pages drafted.Events writing after
+                let prompt = ArcPrompts.arrivalUser (Slice.narratorsState seen pages) draft.Narration what
+
+                match! narrate engine prompt ignore ct with
+                | Ok(paragraph, _) when paragraph.Trim() <> "" -> return Some(events, Some(paragraph.Trim(), what))
+                | _ -> return None
+        with error when not ct.IsCancellationRequested ->
+            span.Tag("rpggen.arrival", error.Message)
+            return None
+    }
+
 let private writeTurn
     (engine: Engine)
     (header: StoryHeader)
@@ -703,14 +737,59 @@ let private writeTurn
             |> TaskResult.map (fun (narration, call) -> above + narration, call)
             |> TaskResult.mapError Broke
 
+        // 5. An arrival (#336): what waits where the party now stands, told as the page's last paragraph. Never in a
+        // fight, on a turn that started one, on a death page or after the party's fall: it waits for the next page there.
+        let arrivalClock = Stopwatch.StartNew()
+
+        let! arrival =
+            if
+                engine.Notebook
+                && play.IsNone
+                && fallen.IsNone
+                && died.IsEmpty
+                && before.Combat.IsNone
+                && after.Combat.IsNone
+            then
+                arrivalStage
+                    engine
+                    pages
+                    { List.last pages with
+                        Number = number
+                        Input = input
+                        Round = None
+                        Events = allEvents
+                        Beat = resolution.Beat
+                        Summary = resolution.Summary
+                        Narration = narration
+                        Asides = None
+                        Counter = None
+                        Plotted = None
+                        Arced = None }
+                    ct
+            else
+                Threading.Tasks.Task.FromResult None
+
+        let arrived, told =
+            match arrival with
+            | Some(events, told) -> events, told
+            | None -> [], None
+
+        let allEvents = allEvents @ arrived
+        let after = Evolve.fold after arrived
+
+        let narration, beat, summary =
+            match told with
+            | Some(paragraph, what) ->
+                emit (NarrationDelta("\n\n" + paragraph))
+
+                narration + "\n\n" + paragraph, resolution.Beat + " " + paragraph, resolution.Summary + " " + what
+            | None -> narration, resolution.Beat, resolution.Summary
+
         // The picture cast (#183): who the picture's shot shows, kept on the page.
         // Asked of the people the players can see once this page is read (PlayersView.worldWith, #238): its narration,
         // summary and shot.
         let seen =
-            PlayersView.worldWith
-                pages
-                (String.concat "\n" [ narration; resolution.Summary; resolution.Illustration.Shot ])
-                after
+            PlayersView.worldWith pages (String.concat "\n" [ narration; summary; resolution.Illustration.Shot ]) after
 
         let! chosen, castSeconds, castCounts =
             castChoiceCounted (castOdds engine) seen resolution.Illustration.Shot ct
@@ -722,6 +801,7 @@ let private writeTurn
         let timings =
             timingsStage interpretCall extraCalls resolverStep narrateCall (seconds total) castSeconds play
             |> Map.add "setting" (seconds settingClock)
+            |> fun timings -> if arrived.IsEmpty then timings else timings |> Map.add "arrival" (seconds arrivalClock)
             // The cast rule's counts (#259).
             |> Map.add "castasked" (float castCounts.Asked)
             |> Map.add "tiebreakasked" (float castCounts.Tiebreaks)
@@ -749,8 +829,8 @@ let private writeTurn
               FirstOps = if repaired then Some first else None
               FirstRejected = if repaired then Some firstRejected else None
               Events = allEvents
-              Beat = resolution.Beat
-              Summary = resolution.Summary
+              Beat = beat
+              Summary = summary
               Narration = narration
               Shot = Some resolution.Illustration
               ImagePrompt = None

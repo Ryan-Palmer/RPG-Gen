@@ -7,6 +7,8 @@ open System.Collections.Concurrent
 open System.Threading
 open System.Threading.Tasks
 open Expecto
+open Microsoft.Extensions.AI
+open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Engine.Tests.NotebookPromptTests
@@ -211,6 +213,83 @@ let private sideBeat key reached : Beat =
       Lost = None }
 
 let private agents (fake: Fake) = fake.Asked |> Seq.map fst |> Seq.filter ((<>) "arccheck") |> Seq.toList
+
+/// Answers every structured request with `reply`.
+let private answering (reply: string) =
+    { new IChatClient with
+        member _.GetResponseAsync(_, _, _) = Task.FromResult(ChatResponse(ChatMessage(ChatRole.Assistant, reply)))
+        member _.GetStreamingResponseAsync(_, _, _) = failwith "not streamed"
+        member _.GetService(_, _) = null
+        member _.Dispose() = () }
+
+/// Streams one of `replies` for each call in turn; a None call fails.
+let private narrating (replies: string option list) =
+    let calls = ref 0
+
+    { new IChatClient with
+        member _.GetResponseAsync(_, _, _) = failwith "the narrator only streams"
+
+        member _.GetStreamingResponseAsync(_, _, _) =
+            let reply = replies[calls.Value]
+            calls.Value <- calls.Value + 1
+
+            taskSeq {
+                match reply with
+                | Some words -> yield ChatResponseUpdate(ChatRole.Assistant, words)
+                | None -> failwith "the narrator is down"
+            }
+
+        member _.GetService(_, _) = null
+        member _.Dispose() = () }
+
+/// A turn whose page is where the party has just come to this arc's turning point (it names no place, so any new one).
+let private arrivalTurn (replies: string option list) =
+    let opening = openingPage ()
+    let start = Evolve.ofPages [ opening ]
+    let there = LocationId "somewhere-new"
+
+    let moved =
+        { blank 1 with
+            Events =
+                [ LocationCreated
+                      { Id = there
+                        Name = "Somewhere New"
+                        Description = ""
+                        Visual = ""
+                        Exits = []
+                        Tags = Set.empty }
+                  PartyMoved(there, start.Party) ]
+            Input = "We go."
+            Narration = "one" }
+
+    use http = new System.Net.Http.HttpClient(new Cassette.Handler(Cassette.Replay "no-such-folder"))
+    let agent name client = Llm.agent client name "" 0.0f
+
+    let action =
+        { Actor = List.head start.Party
+          Intent = "look about"
+          Kind = NoRoll "looking" }
+
+    let resolution: Resolution =
+        { Beat = "The party looks about."
+          Time = Moments 6
+          Ops = []
+          Illustration = { Shot = "a place"; Mood = "calm" }
+          Summary = "They looked." }
+
+    let engine =
+        { Shared.create http Llm.defaults with
+            Interpreter = agent "interpreter" (answering (Json.serialize { Actions = [ action ] }))
+            Resolver = agent "resolver" (answering (Json.serialize resolution))
+            Narrator = agent "narrator" (narrating replies) }
+
+    let shown = ResizeArray<Shared.TurnEvent>()
+
+    let page =
+        Pipeline.turn engine PipelineTests.header [ opening; moved ] "We look." shown.Add CancellationToken.None
+        |> run
+
+    [ opening; moved ], Expect.wantOk page "played", List.ofSeq shown
 
 [<Tests>]
 let tests =
@@ -474,7 +553,7 @@ let tests =
               [ false; true ]
               |> List.map (fun told ->
                   test
-                      $"arriving at the turning point's place: told on the next page unless it already happened ({told}) (#335)" {
+                      $"arriving at the turning point's place: written on the page unless it already happened ({told}) (#336)" {
                       let opening = openingPage ()
                       let start = Evolve.ofPages [ opening ]
                       let arc = start.Arc.Value
@@ -498,68 +577,58 @@ let tests =
                               Input = "We go."
                               Narration = "one" }
 
-                      let fake = fakeWriter []
-                      let calls = plotter (fun agent -> told && agent = "beatcheck") fake
-                      let result = step calls [ opening; page ]
+                      let asked = System.Collections.Generic.List<string>()
 
-                      let pending =
-                          result.Notebook
-                          |> Option.map _.Pending
-                          |> Option.defaultValue []
-                          |> List.filter (fun note -> note = Arrival(turn.What, None))
+                      let ask (agent: string) (_: string) (_: string list -> string) =
+                          asked.Add agent
+                          System.Threading.Tasks.Task.FromResult told
+
+                      let arriving =
+                          (ArcStep.arrive ask [ opening; page ]).GetAwaiter().GetResult()
+                          |> Option.defaultWith (fun () -> failtest "nothing arrived")
+
+                      Expect.contains asked "beatcheck" "the story may have told it"
+                      Expect.contains arriving.Events (BeatReached(turn.Key, 1)) "told"
 
                       if told then
-                          Expect.contains result.Arc (BeatReached(turn.Key, 1)) "recorded"
-                          Expect.isEmpty pending "not told again"
+                          Expect.isNone arriving.Tell "nothing to write"
                       else
-                          Expect.contains result.Arc (BeatOpened(turn.Key, 1)) "opened"
-                          Expect.equal pending.Length 1 "told next page"
+                          Expect.contains arriving.Events (BeatOpened(turn.Key, 1)) "opened"
+                          Expect.equal arriving.Tell (Some turn.What) "written now"
+
+                      // The act waits for the party's reply.
+                      let arrived =
+                          { page with
+                              Events = page.Events @ arriving.Events }
+
+                      let calls = plotter (fun _ -> false) (fakeWriter [])
+                      let first = step calls [ opening; arrived ]
+                      Expect.isEmpty (first.Arc |> List.filter _.IsActEnded) "a reply first"
+                      let replied = recorded first [ opening; arrived ] @ [ { blank 2 with Narration = "we answer" } ]
+                      let second = step calls replied
+                      Expect.contains second.Arc (ActEnded(1, 2)) "then the act ends"
                   })
 
-          test "an arrival's event is asked about at once; the act waits for the party's reply (#335)" {
-              let opening = openingPage ()
-              let arc = (Evolve.ofPages [ opening ]).Arc.Value
-              let turn = (StoryArc.turnOf 1 arc).Value
+          test "an arrival is written as the page's last paragraph, and recorded (#336)" {
+              let earlier, page, shown = arrivalTurn [ Some "The path opens."; Some "A crate splits." ]
+              Expect.equal page.Narration "The path opens.\n\nA crate splits." "the whole page"
+              Expect.stringContains page.Beat "A crate splits." "what later readers read"
+              Expect.contains shown (Shared.NarrationDelta "\n\nA crate splits.") "streamed after the page"
 
-              let turnPage number words =
-                  { blank number with
-                      Input = "We look."
-                      Beat = words
-                      Narration = words }
+              let turn = (StoryArc.turnOf 1 (Evolve.ofPages earlier).Arc.Value).Value
+              Expect.contains page.Events (BeatReached(turn.Key, 2)) "recorded on the page"
 
-              let opened =
-                  { turnPage 1 "arrived" with
-                      Arced = Some [ BeatOpened(turn.Key, 1) ] }
-
-              let calls = plotter (fun agent -> agent = "beatcheck") (fakeWriter [])
-              let telling = [ opening; opened; turnPage 2 "it happens" ]
-              let first = step calls telling
-              Expect.contains first.Arc (BeatReached(turn.Key, 2)) "asked at once"
-              Expect.isEmpty (first.Arc |> List.filter _.IsActEnded) "the party has a reply first"
-
-              let note =
-                  NotebookPrompts.notebookNote (Evolve.ofPages (recorded first telling)) (recorded first telling) false
-
-              Expect.isFalse (note.Contains turn.What) "not told again on the reply's page"
-
-              let replied = recorded first telling @ [ turnPage 3 "we answer" ]
-              let second = step calls replied
-              Expect.contains second.Arc (ActEnded(1, 3)) "then the act ends"
-              Expect.contains second.Arc (ActBegan(2, 3)) "and the next begins"
+              let after = earlier @ [ page ]
+              Expect.isNone (StoryArc.arrival after (Evolve.ofPages after)) "not told twice"
           }
 
-          test "an arrival's note names the place it waits at (#335)" {
-              let pages = [ openingPage () ]
-              let world = Evolve.ofPages pages
+          test "a call that fails leaves the page as it was, and the event waits (#336)" {
+              let earlier, page, _ = arrivalTurn [ Some "The path opens."; None ]
+              Expect.equal page.Narration "The path opens." "the page stands"
+              Expect.isEmpty (page.Events |> List.filter _.IsBeatReached) "nothing recorded"
 
-              let waiting =
-                  { world with
-                      Notebook =
-                          { world.Notebook with
-                              Pending = [ Arrival("A crate splits.", Some "Eel Market") ] } }
-
-              let note = NotebookPrompts.notebookNote waiting pages false
-              Expect.stringContains note "it waits there: do not tell it yet" "held if they leave"
+              let after = earlier @ [ page ]
+              Expect.isSome (StoryArc.arrival after (Evolve.ofPages after)) "still waiting"
           }
 
           test "no push of the main arc on a side quest's page, though the count before it calls for one (#227)" {

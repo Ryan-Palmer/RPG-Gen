@@ -235,7 +235,6 @@ let words (world: World) (event: Event) : string =
     | ArcDrafted _
     | ActDetailed _
     | HappeningsDrafted _
-    | HappeningCame _
     | HappeningTold _
     | ActBegan _
     | ActEnded _

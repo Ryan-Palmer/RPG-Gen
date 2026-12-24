@@ -134,7 +134,6 @@ let substantive (event: Event) =
     | ArcDrafted _
     | ActDetailed _
     | HappeningsDrafted _
-    | HappeningCame _
     | HappeningTold _
     | ActBegan _
     | ActEnded _

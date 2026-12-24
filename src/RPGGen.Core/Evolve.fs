@@ -605,12 +605,6 @@ let evolve (world: World) (event: Event) : World =
     | HappeningsDrafted(happenings, cast) ->
         { (world |> updateArc (fun arc -> { arc with Cast = arc.Cast @ cast })) with
             Happenings = world.Happenings @ happenings }
-    | HappeningCame(key, page) ->
-        { world with
-            Happenings =
-                world.Happenings
-                |> List.map (fun happening ->
-                    if happening.Key = key then { happening with Brought = Some page } else happening) }
     | HappeningTold(key, page) ->
         { world with
             Happenings =

@@ -630,7 +630,6 @@ let private arrivalTests =
                     When = OnArrival foundry
                     What = "A crate splits."
                     Needs = []
-                    Brought = None
                     Told = None }
 
               let drafted = Evolve.fold world [ HappeningsDrafted([ happening ], []) ]
@@ -640,29 +639,11 @@ let private arrivalTests =
               let opened = Evolve.fold drafted [ BeatOpened(BeatKey "a1", 1) ]
               Expect.isNone (StoryArc.happeningDue pages opened) "not while the turning point is being told"
 
-              let came = Evolve.fold drafted [ HappeningCame(happening.Key, 1) ]
-              Expect.isNone (StoryArc.happeningDue pages came) "brought once"
-
-              let waiting world = StoryArc.pendingHappening world |> Option.map _.Key
-              Expect.equal (waiting came) (Some happening.Key) "waits until a page tells it"
-
-              let left =
-                  Evolve.fold came [ PartyMoved((Evolve.ofPages [ List.head pages ]).PartyLocation, came.Party) ]
-
-              Expect.isNone (waiting left) "and there, not where they go"
-              Expect.isNone (waiting (Evolve.fold came [ HappeningTold(happening.Key, 2) ])) "told"
+              let told = Evolve.fold drafted [ HappeningTold(happening.Key, 1) ]
+              Expect.isNone (StoryArc.happeningDue pages told) "told once"
               let away = arrivalPages false
               let there = Evolve.fold (Evolve.ofPages away) [ HappeningsDrafted([ happening ], []) ]
               Expect.isNone (StoryArc.happeningDue away there) "not there"
-          }
-
-          test "once told it is asked about wherever the party is" {
-              let pages = arrivalPages true
-              let opened = Evolve.fold (Evolve.ofPages pages) [ BeatOpened(BeatKey "a1", 1) ]
-              let back = PartyMoved((Evolve.ofPages [ List.head pages ]).PartyLocation, opened.Party)
-              let gone = Evolve.fold opened [ back ]
-              Expect.isNone (StoryArc.nextTurn gone) "not said to happen there"
-              Expect.equal (StoryArc.toJudge gone |> Option.map _.Key) (Some(BeatKey "a1")) "still asked about"
           }
 
           test "not on a side quest's page" {
@@ -673,22 +654,6 @@ let private arrivalTests =
                       Serving = Some(SideKey "s1") }
 
               Expect.isNone (StoryArc.arrival pages serving) "the job's page"
-          }
-
-          test "an open turning point waits at its place" {
-              let pages = arrivalPages true
-
-              let opened = Evolve.fold (Evolve.ofPages pages) [ BeatOpened(BeatKey "a1", 1) ]
-
-              let gone = Evolve.fold opened [ PartyMoved(here, opened.Party) ]
-              Expect.isNone (StoryArc.nextTurn gone) "not away from its place"
-              Expect.equal (StoryArc.nextTurn opened |> Option.map _.Key) (Some(BeatKey "a1")) "there again"
-
-              // Untold until reached, so the page after a skipped note is given it again.
-              let untold world = StoryArc.untold world |> Option.map _.Key
-              Expect.equal (untold opened) (Some(BeatKey "a1")) "there, not yet told"
-              Expect.isNone (untold gone) "not away from its place"
-              Expect.isNone (untold (Evolve.fold opened [ BeatReached(BeatKey "a1", 2) ])) "told"
           }
 
           test "a party already at the place when the act begins meets it on the next turn page" {
@@ -709,7 +674,7 @@ let private arrivalTests =
                   "on the next"
           }
 
-          test "somebody brought to the event is not the players' to see until a page follows" {
+          test "what an arrival made on a turn page is the arc's: its role stays secret (#336)" {
               let pages = arrivalPages true
               let world = Evolve.ofPages pages
               let netta = CharacterId "netta"
@@ -718,20 +683,17 @@ let private arrivalTests =
                   { world.Characters[tam] with
                       Id = netta
                       Name = "Netta"
-                      Tags = Set.empty
-                      Location = LocationId "elsewhere" }
+                      Concept = "The thief behind it all" }
 
-              let brought =
+              let arrived =
                   [ List.head pages
                     { (List.last pages) with
-                        Events = (List.last pages).Events @ [ CharacterCreated person ]
-                        Arced = Some [ CharacterMoved(netta, world.PartyLocation); BeatOpened(BeatKey "a1", 1) ] } ]
+                        Events =
+                            (List.last pages).Events
+                            @ [ CharacterCreated person; CastBound(CastKey "k9", EntityRef.Character netta, 1) ] } ]
 
-              let hidden (pages: Page list) =
-                  (PlayersView.world pages (Evolve.ofPages pages)).Characters[netta].Tags.Contains "hidden"
-
-              Expect.isTrue (hidden brought) "not yet"
-              Expect.isFalse (hidden (brought @ [ pageAt 2 [] ])) "after the next page"
+              let seen = PlayersView.roleless arrived (Evolve.ofPages arrived)
+              Expect.notEqual seen.Characters[netta].Concept person.Concept "not the role"
           }
 
           test "a told turning point is not lost by a death after it" {

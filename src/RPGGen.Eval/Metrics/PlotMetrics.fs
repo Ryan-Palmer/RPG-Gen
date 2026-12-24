@@ -313,7 +313,6 @@ let notebookMarks (pages: Page list) : NotebookMarks =
               match note with
               | Meanwhile step -> yield step
               | Complication _
-              | Arrival _
               | SceneOver _ -> () ]
 
     let echoPages =

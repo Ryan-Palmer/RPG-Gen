@@ -124,7 +124,7 @@ type Event =
     | ActDetailed of act: int * beats: Beat list * cast: CastEntry list
     /// An act's events the party can miss (#336), and the new cast they need.
     | HappeningsDrafted of happenings: Happening list * cast: CastEntry list
-    | HappeningCame of happening: HappeningKey * page: int
+    /// A page has told the event, on the party's arrival (#336).
     | HappeningTold of happening: HappeningKey * page: int
     | ActBegan of act: int * page: int
     /// Only when its turning point is reached.

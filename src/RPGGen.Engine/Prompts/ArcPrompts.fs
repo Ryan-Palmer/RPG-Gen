@@ -448,6 +448,18 @@ let beatQuestion (event: string) (input: string) (told: string) (order: string l
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield $"""Answer with one word: {String.Join(", ", order)}.""" ]
 
+/// The call on an arrival (#336): the paragraph that tells, on the page already written, what waits where the party has
+/// come. `slice`: the Narrator's state.
+let arrivalUser (slice: string) (page: string) (what: string) =
+    String.concat
+        "\n"
+        [ slice
+          ""
+          $"THE PAGE SO FAR:\n{page}"
+          ""
+          $"This happens now, in front of the party, straight after the text above: {what}"
+          "Write only what comes next: two to four sentences that follow on from the text and show it happening. Do not repeat the text above, do not decide what the party does, and stop before they answer." ]
+
 /// The taken question (#272), after a page with jobs in its note: did the party agree to this one?
 let takenRule =
     "You help run a D&D storybook game. A party has taken a job when it plainly agrees to do it, or begins to do it, even with a joke or a grumble. Interest in it, questions about it, bargaining over it, a promise to think about it and a refusal are not enough. Taking another job is not taking this one, and a job that is withdrawn or already over by the end of the page is not taken, whatever the party said."

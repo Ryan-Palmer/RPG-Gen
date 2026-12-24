@@ -374,18 +374,19 @@ trigger. 4 comes last, because until 2 the clues are the only pointer to anywher
 ### Slice 1: events you can miss
 
 A **waiting event** is a record of the arc, apart from beats: key, act, place (a cast place), what happens (one visible
-happening the party must answer), the people and things it needs, the page its note was first written and the page that
-told it. After the act's detail they are drafted one call each. The place is a closed choice in the schema: the cast's
-places without the turning point's, the party's own and the other event's (an act with none left gets no event, and the
-log says so; nothing is filled in). Long text is cut to whole sentences, never refused. Its text is in no other prompt,
-and its people are not known until it is brought. It is told by the same arrival rule as the turning point. No outcome
-list yet: the page tells it and the story goes on.
+happening the party must answer), the people and things it needs and the page that told it. After the act's detail
+they are drafted one call each. The place is a closed choice in the schema: the cast's places without the turning
+point's, the party's own and the other event's (an act with none left gets no event, and the log says so; nothing is
+filled in). Long text is cut to whole sentences, never refused. Its text is in no other prompt, and its people are not
+known until it is told. It is told by the same arrival rule as the turning point. No outcome list yet: the page tells
+it and the story goes on.
 
-**An event waits until a page has told it** (24 December: two of five pages skipped the note). The note is written again
-while the party is at the place; if they leave, it waits there for their return. Only the closed question after a page
-marks it told. Code cannot see a telling: the arrival itself puts its people in the scene. The same for the turning
-point (`StoryArc.untold`), so one skipped page never leaves an act that cannot end. The other risk is a second telling,
-when the question says no to a page that told it.
+**How it is told** (as built, 24 December; the results below say why a note would not do). On a turn page where the
+party has come to the place, the strict question first asks whether the last three pages told it already. If not, one
+narrator call writes it as the page's last paragraph, and the page records it told: page, events and words are stored
+together. If their action took them away, nothing is called, and it waits there. Not in a fight, on a turn that started
+one, on a death page or after the party's fall. A failed or empty call leaves the page without it, with no second try
+in that turn. The picture's shot is the Resolver's, so it does not show the paragraph.
 
 | Mark | Bar |
 |---|---|
@@ -564,7 +565,8 @@ page, stored once, whole; not in a fight, on a death page, or in a turn that sta
 leaves the page without it and the event waits, with no second try in the turn.
 
 **Marks for the call, written before any run.** 24 arrivals the note test did not use
-(`spikes/events-336/fresh-set.json`: other turning points; some input lines repeat, only 12 distinct were left).
+(`spikes/events-336/fresh-set.json`: other turning points, only where the new code finds the arrival due, so the first
+24 picked were replaced before any run; some input lines repeat).
 Two fresh readers.
 
 | Mark | Bar |
