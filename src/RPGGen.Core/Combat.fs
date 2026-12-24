@@ -104,80 +104,6 @@ module Combat =
         [ if StoryDifficulty.sparesOnce difficulty then
               MercyBegan ]
 
-    /// Play a round page: on round 1 (`world` has no fight and `foes` is not empty) the fight starts first, with
-    /// initiative; then every combatant without an order gets code's default (`withDefaults`; `lastRound` is the
-    /// previous round page's Actions) and the round runs. None if there is no fight to play.
-    let playRoundAnswered
-        (answers: RulingAnswers)
-        (difficulty: StoryDifficulty option)
-        (storySeed: uint64)
-        (page: int)
-        (world: World)
-        (foes: (CharacterId * Zone) list)
-        (lastRound: PlannedAction list)
-        (orders: PlannedAction list)
-        =
-        let started =
-            match world.Combat, foes with
-            | Some _, _ -> Some([], [])
-            | None, [] -> None
-            | None, foes ->
-                // The attacked turn Hostile as the fight begins (a named bystander, §3.1), so none starts yielded.
-                let hostile =
-                    foes
-                    |> List.choose (fun (id, _) -> world.Characters.TryFind id)
-                    |> List.filter (fun foe -> foe.Kind = NonPlayer && foe.Attitude <> Hostile)
-                    |> List.map (fun foe -> AttitudeChanged(foe.Id, Hostile))
-
-                let angered = Evolve.fold world hostile
-                let began, rolls = start storySeed page angered false foes
-                let ready = freshBreaths angered (foes |> List.map fst)
-                Some(hostile @ began :: mercy difficulty @ atInitiative storySeed page angered @ ready, rolls)
-
-        started
-        |> Option.bind (fun (startEvents, initiative) ->
-            let begun = Evolve.fold world startEvents
-
-            begun.Combat
-            |> Option.map (fun fight ->
-                // One set of streams for the page: the foes' choices draw first, then their turns go on from there.
-                let streamOf = streams storySeed page fight
-                let chosen = foeOrders difficulty streamOf begun fight lastRound orders
-                let all, defaulted = withDefaults begun fight lastRound (orders @ chosen)
-                let played = roundAnswered answers difficulty streamOf (lastDodgers lastRound) begun all
-                let saves, broke = moraleWith difficulty streamOf begun played.World
-                let steadied = Evolve.fold played.World broke
-                let recharged = recharge streamOf steadied
-
-                let outcome =
-                    { played with
-                        World = Evolve.fold steadied recharged
-                        Rolls = played.Rolls @ saves
-                        Events = played.Events @ broke @ recharged }
-
-                let position id =
-                    fight.Order
-                    |> List.tryFindIndex (fun combatant -> combatant.Id = id)
-                    |> Option.defaultValue fight.Order.Length
-
-                let sideOf id = combatantOf fight id |> Option.map _.Side
-
-                { Round = fight.Round
-                  Fight = fight
-                  Orders = all @ outcome.Added |> List.sortBy (fun order -> position order.Actor)
-                  Defaulted =
-                    defaulted @ (outcome.Added |> List.map _.Actor)
-                    |> List.filter (fun id -> sideOf id = Some PartySide)
-                  FoeFallbacks = outcome.Fallbacks |> List.filter (fun id -> sideOf id = Some FoeSide) |> List.length
-                  Outcome =
-                    { outcome with
-                        Rolls = initiative @ outcome.Rolls
-                        Events = startEvents @ outcome.Events } }))
-
-    /// `playRoundAnswered` with no answers: the rulings' words decide (#181).
-    let playRoundWith difficulty storySeed page world foes lastRound orders =
-        playRoundAnswered RulingAnswers.none difficulty storySeed page world foes lastRound orders
-
     /// The Resolver's ops a round page does not take (§7), each dropped and counted, never rejected: Damage to a
     /// combatant (harm in a fight comes from the dice; a Fall stays, for a shove off a ledge) and AwardXp (code awards
     /// the fight's XP when it is won). Returns the kept ops, the harm dropped and the XP dropped.
@@ -196,12 +122,20 @@ module Combat =
     /// The Resolver's Prone a round page does not take (#117), dropped and counted, never rejected: code owns Prone in
     /// a fight. A combatant falls Prone when they go down (Harm.damage) and stands as part of their turn
     /// (Mechanics.standUp); a hit does not knock anyone down. Kept only for one who lost a contest this round (a won
-    /// shove may knock them down). Returns the kept ops and the Prone dropped.
-    let dropResolverProne (fight: Combat) (rolls: RollResult list) (ops: Op list) =
+    /// shove may knock them down). A foe on whom an act won an edge this round (#398) gets no condition beside it.
+    /// Returns the kept ops and those dropped.
+    let dropResolverProne (fight: Combat) (rolls: RollResult list) (events: Event list) (ops: Op list) =
         let losers =
             rolls
             |> List.choose (function
                 | Contested(_, _, opponent, _, true) -> Some opponent
+                | _ -> None)
+            |> Set.ofList
+
+        let edged =
+            events
+            |> List.choose (function
+                | EdgeWon edge when edge.Kind <> EdgeKind.Hidden -> Some edge.On
                 | _ -> None)
             |> Set.ofList
 
@@ -210,6 +144,7 @@ module Combat =
         let prone, kept =
             ops
             |> List.partition (function
+                | AddCondition(who, _, _) when edged.Contains who -> true
                 | AddCondition(who, Prone, _) -> inFight who && not (losers.Contains who)
                 | _ -> false)
 
@@ -254,6 +189,175 @@ module Combat =
             | Some other -> Clock.endFight world other @ Xp.endOfFight world fight
             | None -> endRound world
 
+    // ---------- a won fight ends (#401, docs/design/clever-acts.md section 3) ----------
+
+    /// One round of a fight under way: the foes' orders, code's defaults, every turn, then morale. Returns every order,
+    /// who was defaulted, and the round.
+    let private playBegun answers difficulty streamOf (world: World) (fight: Combat) lastRound orders =
+        let chosen = foeOrders difficulty streamOf world fight lastRound orders
+        let all, defaulted = withDefaults world fight lastRound (orders @ chosen)
+        let played = roundAnswered answers difficulty streamOf (lastDodgers lastRound) world all
+        let saves, broke = moraleWith difficulty streamOf played.Demanded world played.World
+        let steadied = Evolve.fold played.World broke
+        let recharged = recharge streamOf steadied
+
+        all,
+        defaulted,
+        { played with
+            World = Evolve.fold steadied recharged
+            Rolls = played.Rolls @ saves
+            Events = played.Events @ broke @ recharged }
+
+    /// The tries at playing a fight on, and how many of them must be won with no more heroes down.
+    let private tries, private triesWon = 60, 54
+
+    /// The rounds a try may take.
+    let private longestTry = 20
+
+    let private heroesUp (world: World) =
+        world.Party
+        |> List.filter (fun id -> world.Characters.TryFind id |> Option.exists (fun hero -> hero.Life = Alive))
+        |> List.length
+
+    /// Every hero who can act strikes the nearest foe with the weapon in hand.
+    let private blows (world: World) (fight: Combat) : PlannedAction list =
+        let inHand (hero: Character) =
+            World.itemsHeldBy hero.Id world
+            |> List.tryFind (fun item -> item.Kind.IsWeapon && hero.Equipped.Contains item.Id)
+            |> Option.map _.Id
+
+        match partyRetarget world fight with
+        | None -> []
+        | Some foe ->
+            actors world fight PartySide
+            |> List.map (fun id ->
+                { Actor = id
+                  Intent = "attacks"
+                  Kind = Attack(foe, inHand world.Characters[id]) })
+
+    /// Whether the fight, played on from the end of a round with these dice, is won with `standing` heroes still up.
+    [<TailCall>]
+    let rec private wonCleanly difficulty seed page standing (lastRound: PlannedAction list) rounds (world: World) =
+        match world.Combat with
+        | None -> standing > 0 && heroesUp world >= standing
+        | Some _ when rounds = 0 -> false
+        | Some fight ->
+            let orders, _, played =
+                playBegun
+                    RulingAnswers.none
+                    difficulty
+                    (streams seed page fight)
+                    world
+                    fight
+                    lastRound
+                    (blows world fight)
+
+            let next = Evolve.fold played.World (close played.World)
+            wonCleanly difficulty seed (page + 1) standing orders (rounds - 1) next
+
+    /// Whether the heroes have won a fight that still runs: the foes that have not fled have half their HP or fewer
+    /// between them (the fallen have none), and of `tries` at playing it on, with every hero attacking, at least
+    /// `triesWon` are won with no more heroes down. The tries draw from dice of their own, never the story's.
+    let decided difficulty (storySeed: uint64) page (world: World) (lastRound: PlannedAction list) =
+        match world.Combat with
+        | Some fight when (ending world fight).IsNone ->
+            let foes =
+                fight.Order
+                |> List.filter (fun combatant -> combatant.Side = FoeSide)
+                |> List.choose (fun combatant -> world.Characters.TryFind combatant.Id)
+
+            let left = standingOn world fight FoeSide |> List.sumBy (fun one -> world.Characters[one.Id].Hp.Current)
+
+            let next = Evolve.fold world (close world)
+
+            let failed attempt =
+                let seed = storySeed ^^^ (uint64 attempt * 0x9E3779B97F4A7C15UL)
+                not (wonCleanly difficulty seed page (heroesUp world) lastRound longestTry next)
+
+            // Stops at the first failure too many.
+            2 * left <= (foes |> List.sumBy _.Hp.Max)
+            && Seq.init tries (fun index -> index + 1)
+               |> Seq.filter failed
+               |> Seq.truncate (tries - triesWon + 1)
+               |> Seq.length
+               |> (fun failures -> failures <= tries - triesWon)
+        | _ -> false
+
+    /// The events that finish a won fight on this page (`FoeAi.overcome`); none while it is still a fight.
+    let private finishing difficulty storySeed page streamOf (world: World) lastRound =
+        match world.Combat with
+        | Some fight when decided difficulty storySeed page world lastRound -> overcome streamOf world fight
+        | _ -> []
+
+    /// Play a round page: on round 1 (`world` has no fight and `foes` is not empty) the fight starts first, with
+    /// initiative; then every combatant without an order gets code's default (`withDefaults`; `lastRound` is the
+    /// previous round page's Actions) and the round runs. None if there is no fight to play.
+    let playRoundAnswered
+        (answers: RulingAnswers)
+        (difficulty: StoryDifficulty option)
+        (storySeed: uint64)
+        (page: int)
+        (world: World)
+        (foes: (CharacterId * Zone) list)
+        (lastRound: PlannedAction list)
+        (orders: PlannedAction list)
+        =
+        let started =
+            match world.Combat, foes with
+            | Some _, _ -> Some([], [])
+            | None, [] -> None
+            | None, foes ->
+                // The attacked turn Hostile as the fight begins (a named bystander, §3.1), so none starts yielded.
+                let hostile =
+                    foes
+                    |> List.choose (fun (id, _) -> world.Characters.TryFind id)
+                    |> List.filter (fun foe -> foe.Kind = NonPlayer && foe.Attitude <> Hostile)
+                    |> List.map (fun foe -> AttitudeChanged(foe.Id, Hostile))
+
+                let angered = Evolve.fold world hostile
+                let began, rolls = start storySeed page angered false foes
+                let ready = freshBreaths angered (foes |> List.map fst)
+                Some(hostile @ began :: mercy difficulty @ atInitiative storySeed page angered @ ready, rolls)
+
+        started
+        |> Option.bind (fun (startEvents, initiative) ->
+            let begun = Evolve.fold world startEvents
+
+            begun.Combat
+            |> Option.map (fun fight ->
+                // One set of streams for the page: the foes' choices draw first, then their turns go on from there.
+                let streamOf = streams storySeed page fight
+                let all, defaulted, played = playBegun answers difficulty streamOf begun fight lastRound orders
+                let finish = finishing difficulty storySeed page streamOf played.World all
+
+                let outcome =
+                    { played with
+                        World = Evolve.fold played.World finish
+                        Events = played.Events @ finish }
+
+                let position id =
+                    fight.Order
+                    |> List.tryFindIndex (fun combatant -> combatant.Id = id)
+                    |> Option.defaultValue fight.Order.Length
+
+                let sideOf id = combatantOf fight id |> Option.map _.Side
+
+                { Round = fight.Round
+                  Fight = fight
+                  Orders = all @ outcome.Added |> List.sortBy (fun order -> position order.Actor)
+                  Defaulted =
+                    defaulted @ (outcome.Added |> List.map _.Actor)
+                    |> List.filter (fun id -> sideOf id = Some PartySide)
+                  FoeFallbacks = outcome.Fallbacks |> List.filter (fun id -> sideOf id = Some FoeSide) |> List.length
+                  Outcome =
+                    { outcome with
+                        Rolls = initiative @ outcome.Rolls
+                        Events = startEvents @ outcome.Events } }))
+
+    /// `playRoundAnswered` with no answers: the rulings' words decide (#181).
+    let playRoundWith difficulty storySeed page world foes lastRound orders =
+        playRoundAnswered RulingAnswers.none difficulty storySeed page world foes lastRound orders
+
     // ---------- endings the Resolver may ask for (#101, §3.1, §3.2) ----------
 
     let private socialSkills = set [ Persuasion; Deception; Intimidation ]
@@ -285,7 +389,8 @@ module Combat =
             let foes = fight.Order |> List.filter (fun combatant -> combatant.Side = FoeSide) |> List.map _.Id
 
             if persuaded then
-                Set.ofList foes
+                // One that held when told to give up is not talked down by the Resolver either (#398).
+                foes |> List.filter (Edges.steeled fight >> not) |> Set.ofList
             else
                 orders
                 |> List.filter (fun order ->

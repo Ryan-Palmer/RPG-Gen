@@ -72,7 +72,7 @@ let commands =
           [ "labelled" ]
           []
           [ set; repeats; label ]
-          "[--set confirm|owner|adversarial|features|view|view-blind|hostile|play|play-confirm|fight-orders[-blind|-adversarial|-features]] [--repeats N] [--label L]"
+          "[--set confirm|owner|adversarial|features|view|view-blind|hostile|play|play-confirm|fight-orders[-blind|-adversarial|-features|-leaving|-stay]] [--repeats N] [--label L]"
       spec
           [ "resolver-labelled" ]
           []
@@ -115,6 +115,7 @@ let commands =
           []
           [ set; "--words", Switch; repeats; label ]
           "[--set blind] [--words] [--repeats N] [--label L]"
+      spec [ "edges" ] [] [ set; "--check", Switch; repeats; label ] "[--set blind] [--check] [--repeats N] [--label L]"
       spec
           [ "setpieces" ]
           []

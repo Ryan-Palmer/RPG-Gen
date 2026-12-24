@@ -1,0 +1,14 @@
+{
+  "opening": "greyhollow",
+  "setup": [{"CreateCharacter": {"Name": "Stiff Zombie", "Concept": "a slow dead miner", "Visual": "grey dead miner in rags", "Description": "", "StatBlock": "zombie", "Attitude": "Hostile", "Place": "here", "Carrying": []}}, {"CreateLocation": {"Name": "The Stair Down", "Description": "Worn steps descend into the dark below the gate.", "Visual": "worn stone stair descending into darkness", "ConnectTo": "here", "WayThere": "down the stair", "WayBack": "up the stair to the gate", "PartyEntersNow": false}}],
+  "script": [
+    "Hilde strikes the stiff zombie with her warhammer.",
+    "Pip runs a line of rope between two stones to foul the zombie's feet.",
+    "Hilde shoves a fallen beam between herself and the zombie to hold it off.",
+    "Pip clatters a pan on the far side so the zombie turns toward the noise.",
+    "We keep fighting.",
+    "Hilde orders the dead thing to lie down and be still.",
+    "We keep fighting.",
+    "We listen at the top of the stair."
+  ]
+}

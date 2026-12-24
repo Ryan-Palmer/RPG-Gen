@@ -133,7 +133,8 @@ let tests =
                                 Order = []
                                 Timers = []
                                 StartedOnPage = 1
-                                Fled = None } }
+                                Fled = None
+                                Edges = None } }
 
               Expect.equal (NotebookPrompts.notebookNote fighting (pages 2) false) "" "no note in a fight"
           }
