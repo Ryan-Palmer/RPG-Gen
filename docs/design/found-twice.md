@@ -88,3 +88,36 @@ leather armour beside the studded leather, 2 are ledgers in stories. In 4 the th
 - **A thing only made is not covered:** the party has one, and the dead bandit still has his crossbow (167 answers). Turning the `CreateItem` into a
   `TransferItem` would mend it. Nor is scenery that is made again where it lies (156).
 - Round pages are not judged.
+
+## Only made (#424, 24 December; rule and marks committed before the code)
+
+The party takes a thing that is there and the answer only makes a new one, so the first stays where it was. Same name, made for a member, the first not touched by the answer:
+
+| Where the first is | Answers |
+|---|---|
+| On somebody dead | 70 |
+| Lying where the party is, or in something lying there | 29 |
+| With a living person who is here | 29 |
+| Elsewhere, or a member's own | the rest |
+
+**The rule.** Before the rules judge an exploration page's answer, a `CreateItem` for a member becomes the `TransferItem` of the thing itself, when all of these hold:
+
+1. Exactly one live thing of exactly that name is in reach, counting everybody here, the members too. A second one anywhere here means two could be meant.
+2. It is on somebody dead or down who is not in the party, or lying there. A living person who is up never loses anything by this rule, nor does one who yielded.
+3. The answer makes one thing of that name, and neither moves nor destroys the one that is there.
+4. Both are the same number of pieces.
+5. No member pays coin in the answer: a thing bought is the seller's.
+6. The player's words do not ask for more than one (as in #411).
+
+The thing keeps what the world knew of it: its kind, worth and look, not the made one's.
+
+**Marks**
+
+1. **It works.** Of the 99 answers in the first two rows, at least 90 hand the thing over.
+2. **Nobody living and up loses a thing: 0**, by machine over every answer.
+3. **No other thing was meant: 0.** For every distinct line with a change, the page is read.
+4. **The party has it.** After every change a member holds the thing, and the world holds no more of that name than before the page.
+5. **Nothing else moves.** Answers without a change are the same, all of them. An answer with one has no new refusal. Every coin that goes or comes back is read.
+6. Both cassettes replay, `exploits --check` prints the same, and unit tests cover each condition.
+
+The answers were read to find the shapes, so they are tuning data; there is no unseen set. If mark 2, 3 or 4 fails, the rule is narrowed or not shipped.
