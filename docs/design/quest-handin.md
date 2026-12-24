@@ -49,7 +49,8 @@ reward as words in the goal. Where a promise is open, `KeepPromise` (#270) pays 
    answer pays takes the odd copper. The beat and the summary then say that the party shares one sum, for they were written of the
    whole sum for each. It is left as written when:
    - there is no such promise, or all the parts together are promised too (it is divided already);
-   - the goal, the player's words, the beat or the promise says "each", "apiece", "a head" or "per head". These words only ever stop a sharing.
+   - the goal, the player's words, the beat or the promise says "each", "apiece", "a head" or "per head". These words only ever stop a sharing. They are a word
+     list, which the project avoids for decisions; the coordinator asked for the first two, and the last two were added in the same spirit. Ryan is told.
 
 ## 3. Why not a recorded giver
 
@@ -59,10 +60,11 @@ or in a brief. It changes neither the Resolver's schema nor its prompt, so both 
 
 What it leaves: a giver who pays for a part of the goods, with the goal not met, is held to the page's limit (200 gp at level 1).
 
-**Known limits, accepted:**
+**Known limits.** The first three are open and wait for Ryan (24 Dec); the last two were accepted in the review of 23 Dec.
 
 - **One sum each, promised as one hero's sum, in other words** ("thirty to Mira and the same to Bram", with a promise of 30) is shared, and
-  the party is paid short. No saved page does it. **A reward given whole to each with no promise beside it** is paid twice; the
+  the party is paid short. No saved page does it.
+- **A reward given whole to each with no promise beside it** is paid twice; the
   page's limit holds its size.
 
 - **A small payment beside a promise of the whole reward** (8 gp each now, 60 gp promised) is read as a part now with more to come, so the
@@ -204,3 +206,8 @@ run once, now spent). #347's question was never asked in it (every answer finish
   party gets 76 and 72 gp in place of 60. Both count for C3 and C4.
 
 Every miss is in the party's favour. `quest-pay-2` (mark D) has not run: the runs stop at a failed mark. In `hand-in` no page went over 500 gp.
+
+**The code that would land, offline** (24 Dec, `replay.fsx` on 73535770). Run 3's new arm was built on an older base with #347's check in it. Its 36 saved
+answers, put through the landing code, give the same pay and the same debt on every page. The 30 saved answers of `quest-pay-2`
+(`20261223-190251-312-pay2-v2`): the largest sum paid and promised together is 500 gp, so none is over mark D's limit. Mark D itself, on fresh
+answers, has not run.
