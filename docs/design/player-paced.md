@@ -374,10 +374,18 @@ trigger. 4 comes last, because until 2 the clues are the only pointer to anywher
 ### Slice 1: events you can miss
 
 A **waiting event** is a record of the arc, apart from beats: key, act, place (a cast place), what happens (one visible
-happening the party must answer), the people and things it needs, and the page it was told. One drafting call after the
-act's detail writes them; it may not reuse the turning point's place or need a person the turning point needs. Its place
-stands from the act's start. Its text is in no other prompt, and its people are not known until it is told. It is told by
-the same arrival rule as the turning point, once. No outcome list yet: the page tells it and the story goes on.
+happening the party must answer), the people and things it needs, the page its note was first written and the page that
+told it. After the act's detail they are drafted one call each. The place is a closed choice in the schema: the cast's
+places without the turning point's, the party's own and the other event's (an act with none left gets no event, and the
+log says so; nothing is filled in). Long text is cut to whole sentences, never refused. Its text is in no other prompt,
+and its people are not known until it is brought. It is told by the same arrival rule as the turning point. No outcome
+list yet: the page tells it and the story goes on.
+
+**An event waits until a page has told it** (24 December: two of five pages skipped the note). The note is written again
+while the party is at the place; if they leave, it waits there for their return. Only the closed question after a page
+marks it told. Code cannot see a telling: the arrival itself puts its people in the scene. The same for the turning
+point (`StoryArc.untold`), so one skipped page never leaves an act that cannot end. The other risk is a second telling,
+when the question says no to a page that told it.
 
 | Mark | Bar |
 |---|---|
@@ -452,6 +460,11 @@ marks in `spikes/events-336/turn-read-*.json`).
 **Marks for the second run, written 24 December before it.** As above, with one change: the first mark is now
 "openings with at least one event that passes the code check and both readers: 8 of 10" (the check keeps each event on
 its own). #335's marks are unchanged, and "told exactly once" counts a telling on the arrival page or the next.
+
+**A new bar for telling, written 24 December before the second run.** The design changed: a skipped note is now written
+again, so the first page no longer decides. "Told" (events and turning points alike) becomes **told by the second page
+at the place, in all but one arrival, none twice**; the share told on the first page is reported beside it. The first
+run stays failed as recorded above.
 
 ### Slice 2: belief
 

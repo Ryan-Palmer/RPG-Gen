@@ -1,6 +1,6 @@
 // #336 whole-story run (the plan: docs/design/player-paced.md section 12). From each frozen opening (page 0, with its
 // arc, its act 1 not yet detailed), the plot step details the act and drafts its events, then a cooperative player is
-// told to make for the first event's place, and one page after it is told (or after page 4) for the turning point's
+// told to make for the first event's place, and two pages after its note is written (or after page 4) for the turning point's
 // place (#335's marks). A story stops two pages after the turning point opens, or at eight turn pages. All ten openings
 // are drafted; seven are played.
 // Page 1 of every story is played before any page 2. Needs Gemma in eval mode.
@@ -88,7 +88,7 @@ let private write (story: Story) (number: int) (input: string) (broken: obj) =
 let step (story: Story) (number: int) =
     task {
         try
-            if number > (story.ToldAt |> Option.map ((+) 1) |> Option.defaultValue 4) then
+            if number > (story.ToldAt |> Option.map ((+) 2) |> Option.defaultValue 4) then
                 story.Target <- story.Turn
 
             let header = Runner.header None story.Scenario story.Start.Seed
@@ -119,7 +119,7 @@ let step (story: Story) (number: int) =
 
                 if
                     story.ToldAt.IsNone
-                    && defaultArg (List.last story.Pages).Arced [] |> List.exists (fun event -> event.IsHappeningTold)
+                    && defaultArg (List.last story.Pages).Arced [] |> List.exists (fun event -> event.IsHappeningCame)
                 then
                     story.ToldAt <- Some number
 
