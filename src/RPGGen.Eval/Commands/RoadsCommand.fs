@@ -13,7 +13,7 @@ let check (set: string) =
     for part, group in items set |> List.groupBy _.Part do
         let wants =
             group
-            |> List.countBy (fun item -> if part = "going" && item.Want <> "STAY" then "GO" else item.Want)
+            |> List.countBy _.Want
             |> List.map (fun (want, count) -> $"{want} {count}")
             |> String.concat ", "
 

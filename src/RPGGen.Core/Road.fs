@@ -123,23 +123,6 @@ let miles (rng: Rng) (stretch: Stretch) =
     | Stretch.Road -> Some(2 + rng.Next 4 + rng.Next 4)
     | Stretch.Days -> Some(20 + rng.Next 12 + rng.Next 12)
 
-/// The answer words of the places a party may set out for, and of none. One letter each: two may not begin alike.
-let placeWords = [ "A"; "B"; "C"; "D"; "E"; "F"; "G"; "H"; "I" ]
-
-let nowhere = "NONE"
-
-/// How sure the words must be, in every order, to send the party away: in doubt they stay where they are.
-let private sure = 0.8
-
-/// The place the words surely send the party to, by its number in the list (`words`: those offered, and none).
-let goingTo (words: string list) (odds: Map<string, float> option list) =
-    match Odds.verdict sure words odds with
-    | Some word when word <> nowhere -> Some(List.findIndex ((=) word) placeWords)
-    | _ -> None
-
-/// Whether they surely do nothing else before they leave (`odds` of YES, something comes first, and NO).
-let leavesAtOnce (odds: Map<string, float> option list) = Odds.allAtLeast sure [ "YES"; "NO" ] "NO" odds
-
 // ---------- What they may set out for ----------
 
 /// A journey: the way there, place by place. `Goal` is what they set out for; the path ends short of it at the first

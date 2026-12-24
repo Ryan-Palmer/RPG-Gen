@@ -210,7 +210,7 @@ rolls. The model never gives a number.
 For ROAD and DAYS a second question asks if the land is rough. Ways in stories from before this stay short walks. Of the ways that code itself makes, #327's map rolls its miles, and the road to the next book is about a week,
 as the page says.
 
-**2. Where are they going?** The map's button gives the place, so nothing is asked. For typed words, `setoutcheck` offers the places the players know, and NONE. **It is asked only when one of them is half an hour or more off by a way
+**2. Where are they going?** (Typed words: not built, see the results below.) The map's button gives the place, so nothing is asked. For typed words, `setoutcheck` offers the places the players know, and NONE. **It is asked only when one of them is half an hour or more off by a way
 with miles**, so a story without roads pays nothing. A page that is only a journey skips the Resolver: code has decided it all. Words that also do something else first ("pay him, then set out") are for the page to play, and
 it goes as it does now; a second question, `firstcheck`, finds them, asked only when a place is sure. **In doubt they stay:** a place needs 80% of the odds in both option orders to send them off (coordinator, 23 Dec: a wrong "going" must never take the party away from a scene).
 
@@ -256,4 +256,10 @@ Round 2 (24 December, `20261224-015043-348-tune2`, build `51555d9e`, three repea
 worst repeat.** The word took plain short moves too. Its odds were also not seen: they came back near 0 while up to 74% was missing, most likely because the model writes it as "L" and "ATER" and `Llm.parseOdds` leaves out a single
 letter; so the places' shares were counted too high. The blind set was not run.
 
-Round 3 (not run): the first question as in round 1, and `firstcheck` (YES or NO: do they do something else here before they leave?) after it, only when a place is sure. They leave only on a sure NO.
+Round 3 (24 December, `20261224-035517-348-tune3`, build `fc2c02a8`, three repeats) put the first question back and asked `firstcheck` (YES or NO: do they do something else here before they leave?) after it, only when a place was sure; they
+left only on a sure NO. L1 to L4 as before, and G2 with no miss: both mixed acts were found with 99% of the odds. **G1 failed by one line: 10 of 12 on every repeat, and 11 were needed.** One line was split between two places on the list; the
+other went next door, and slipping away was read as an act. The answer words were checked first: every word but LATER held 99% of the odds or more, so nothing was lost there.
+
+**Decision:** that was the last tuning round, so typed words go back to design. The map's button lands alone: section 13.2 is not built, and typed words go on as they do now. The code of the two questions is out again (it is in `fc2c02a8`);
+the sets stay, and `going-blind.json` has not been run or read, so a new design can still use it. What rounds 1 to 3 say for that design: the place itself is read well, a separate question finds the mixed acts, and what is left is lines in real
+doubt, where they stay and the page can ask.

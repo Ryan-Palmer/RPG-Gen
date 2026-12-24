@@ -1,6 +1,6 @@
 /// The road questions' sets (#348, docs/design/travel.md section 13), asked through the code play uses (`RoadStep`): how
-/// long is a new way, is its land rough, and where do the player's words send the party. `tune` was used to word the
-/// questions; `blind` was written and labelled by others.
+/// long is a new way, and is its land rough. `tune` was used to word the questions; `blind` was written and labelled by
+/// others. The `going` files beside them wait for a new design of typed words.
 module RPGGen.Eval.RoadSet
 
 open System.IO
@@ -24,46 +24,22 @@ type LengthItem =
         Rough: bool option
     }
 
-type Listed = { Name: string; Is: string }
+let load (folder: string) (set: string) : LengthItem list =
+    let path = Path.Combine(folder, $"lengths-{set}.json")
 
-type GoingItem =
-    {
-        Id: string
-        Here: string
-        HereIs: string
-        Places: Listed list
-        Line: string
-        /// The place's name; None when the party is not to set out.
-        Goes: string option
-        Kind: string
-    }
+    match Json.deserialize<LengthItem list>(File.ReadAllText path) with
+    | Ok items -> items
+    | Error error -> failwith $"{path}: {error}"
 
-type Set =
-    { Lengths: LengthItem list
-      Going: GoingItem list }
-
-let load (folder: string) (set: string) : Set =
-    let read name =
-        let path = Path.Combine(folder, $"{name}-{set}.json")
-
-        match Json.deserialize<'item list>(File.ReadAllText path) with
-        | Ok items -> items
-        | Error error -> failwith $"{path}: {error}"
-
-    { Lengths = read "lengths"
-      Going = read "going" }
-
-/// One item as asked: `Part` is length, land or going; `Want` the right answer.
+/// One item as asked: `Part` is length or land; `Want` the right answer.
 type Asked =
     { Part: string
       Id: string
       Want: string
       Ask: RoadStep.Ask -> Task<string> }
 
-let private stay = "STAY"
-
-let asked (set: Set) : Asked list =
-    [ for item in set.Lengths do
+let asked (set: LengthItem list) : Asked list =
+    [ for item in set do
           let way: RoadStep.NewWay =
               { From = item.From, item.FromIs
                 Toward = item.To, item.ToIs
@@ -81,17 +57,7 @@ let asked (set: Set) : Asked list =
                 Id = item.Id
                 Want = string (if rough then Terrain.Rough else Terrain.Open)
                 Ask = fun ask -> RoadStep.land ask way |> Task.map string }
-          | None -> ()
-      for item in set.Going do
-          let places = item.Places |> List.map (fun place -> place.Name, place.Is)
-
-          { Part = "going"
-            Id = $"{item.Id} ({item.Kind})"
-            Want = item.Goes |> Option.defaultValue stay
-            Ask =
-              fun ask ->
-                  RoadStep.going ask $"{item.Here}. {item.HereIs}" places item.Line
-                  |> Task.map (Option.map (fun index -> fst places[index]) >> Option.defaultValue stay) } ]
+          | None -> () ]
 
 type Outcome =
     {
@@ -144,7 +110,7 @@ type Mark =
       Passed: bool
       Misses: string list }
 
-/// The marks of travel.md section 13, L1 to L4, G1 and G2. On a smaller set each is the same share.
+/// The marks of travel.md section 13, L1 to L4. On a smaller set each is the same share.
 let marks (outcomes: Outcome list) : Mark list =
     // `bad`: is this outcome a fault; at most `most` of every `among` may be.
     let atMost name (most: int) (among: int) (belongs: Outcome -> bool) (bad: Outcome -> bool) =
@@ -183,16 +149,4 @@ let marks (outcomes: Outcome list) : Mark list =
           24
           (fun outcome -> part "length" outcome && isFar outcome.Want)
           (fun outcome -> outcome.Said = "STEPS")
-      atMost "L4 land wrong, at most 4 in 24" 4 24 (part "land") wrong
-      atMost
-          "G1 set out for a place, missed, at most 2 in 24"
-          2
-          24
-          (fun outcome -> part "going" outcome && outcome.Want <> stay)
-          wrong
-      atMost
-          "G2 sent off and should stay, at most 1 in 24"
-          1
-          24
-          (fun outcome -> part "going" outcome && outcome.Want = stay)
-          wrong ]
+      atMost "L4 land wrong, at most 4 in 24" 4 24 (part "land") wrong ]
