@@ -268,6 +268,20 @@ beside head says how much chance there is.
 - **One mark more, D4d:** the writers now see the spoken lines of the last page. On each set, at most 3 more pages than head may have five spoken words in a row that the last page has in speech too (`last-page-read.fsx copied`). In the first gate no page of any arm had them.
 - All seven must pass. If one fails, #393 does not land as it is, whatever the first gate said.
 
+**In play, written on 24 December before any play run of #393.** It runs only if the gate passes again. Eval mode, at most 60 minutes: the long set, 2 seeds, new (144 pages); `combat-clear`, 1 seed, head and new;
+four scenarios of the dev set, 1 seed, new. Figures by `spikes/same-images-381/loop.fsx` and the scorecards.
+
+| Mark | Passes when |
+|---|---|
+| D5 no loop | long set: `HouseShare` of pages 9 and later at most 5 points above pages 1 to 8, each story counting the same |
+| P1 nothing breaks | all runs: no failed turn, no broken invariant, no stuck fight |
+| P2 the orders | long and dev together: at most 4.7% of first orders rejected, the worst of the 17 dev runs saved on 24 December (0 to 4.7%) |
+| P3 no copying | long set: at most 5% of pages with 8 words in a row from the page before (three saved long runs of 22 December: 5, 3 and 5 of 144) |
+| D6 speed | first words at most 0.2 s later at the median. Only play mode can show it, so it waits for the slot of the cassettes |
+
+**D5 is a noisy mark.** The same three saved runs, all without #393, give 7.7, -3.9 and 0.0 points. The mark stays at 5 all the same; if it fails, the coordinator decides, with these three beside it.
+Round pages are reported, new beside head, and are no mark: 3 fights are too few.
+
 D5 and D6 come after, in play. The rows of the gate are turn pages, so round pages are first seen in play too (the `combat` set).
 
 **Run 2, the gate** (as planned before run 1c; with #381 and #388 out, only section 7's marks and its rows are left of it)**,** wording frozen, once. 120 turns from 39 other stories. They share no scenario and no player's line with the tuning pages (the first split shared
