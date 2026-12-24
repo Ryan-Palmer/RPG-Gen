@@ -635,7 +635,9 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
         // Each story's spans in stories/<story>/calls.jsonl (#259), as the Server records them (DmScreen.listen): a
         // story folder holds only its story.json and calls.jsonl; the pages stay in the run's pages.jsonl.
         let stories = Store.StoriesRoot(Path.Combine(folder, "stories"))
-        use _calls = RPGGen.Server.DmScreen.listen stories (fun problem -> log $"calls.jsonl: {problem}")
+
+        use _calls =
+            RPGGen.Server.DmScreen.listen stories (fun problem -> log $"calls.jsonl: {Log.text problem}")
 
         let! mode = ModelGuard.detect "before the run"
 

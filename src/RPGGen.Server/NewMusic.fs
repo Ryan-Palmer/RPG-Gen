@@ -30,7 +30,7 @@ let composer
     (client: Comfy.Client)
     (gpuUsed: CancellationToken -> Task<Result<int, string>>)
     (folder: string)
-    (log: string -> unit)
+    (log: Log.Note -> unit)
     : Composer =
     fun mood idle ct ->
         Voice.parkedWhile voice ct (fun parked ->
@@ -62,14 +62,14 @@ let composer
 
                     freed
                     |> Result.map ignore
-                    |> Result.defaultWith (fun error -> log $"ComfyUI did not free its memory: {error}")
+                    |> Result.defaultWith (fun error -> log (Log.because "ComfyUI did not free its memory" error))
 
                     return outcome
             })
 
 /// `composer` with ComfyUI at `address` and nvidia-smi's readings. ComfyUI is freed first: a server stopped during a clip
 /// leaves the music model there, and nothing else would.
-let comfy (voice: Voice.Voice) (address: Uri) (folder: string) (log: string -> unit) : Composer =
+let comfy (voice: Voice.Voice) (address: Uri) (folder: string) (log: Log.Note -> unit) : Composer =
     let client =
         Comfy.client
             (new HttpClient())
@@ -96,10 +96,10 @@ type private State =
 type Maker =
     private
         { Composer: Composer
-          Log: string -> unit
+          Log: Log.Note -> unit
           State: State ref }
 
-let maker (composer: Composer) (log: string -> unit) =
+let maker (composer: Composer) (log: Log.Note -> unit) =
     { Composer = composer
       Log = log
       State =
@@ -144,10 +144,10 @@ and private compose (maker: Maker) (mood: MusicMood) (making: Making) =
         let stopped = making.Stop.IsCancellationRequested
 
         match outcome with
-        | Made -> maker.Log $"a new clip for {key mood}"
+        | Made -> maker.Log(Log.news $"a new clip for {key mood}")
         | _ when stopped -> ()
-        | NotNow reason -> maker.Log $"no new clip for {key mood} yet ({reason})"
-        | Failed reason -> maker.Log $"no new clip for {key mood} ({reason})"
+        | NotNow reason -> maker.Log(Log.because $"no new clip for {key mood} yet" reason)
+        | Failed reason -> maker.Log(Log.because $"no new clip for {key mood}" reason)
 
         update maker (fun state ->
             { state with

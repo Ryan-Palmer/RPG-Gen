@@ -690,13 +690,13 @@ type private Write =
 type private Writer = { Feed: Channel<Write>; Done: Task }
 
 /// `log` that never throws: a failing log must not kill the writer or a span's thread.
-let private safely (log: string -> unit) (message: string) =
+let private safely (log: Log.Note -> unit) (note: Log.Note) =
     try
-        log message
+        log note
     with _ ->
         ()
 
-let private startWriter (root: Store.StoriesRoot) (log: string -> unit) =
+let private startWriter (root: Store.StoriesRoot) (log: Log.Note -> unit) =
     let feed = Channel.CreateUnbounded<Write>(UnboundedChannelOptions(SingleReader = true))
 
     let write item =
@@ -706,9 +706,9 @@ let private startWriter (root: Store.StoriesRoot) (log: string -> unit) =
             try
                 match Store.appendCall root story line with
                 | Ok() -> ()
-                | Error error -> safely log $"story {story}, page {number}: {error}"
+                | Error error -> safely log (Log.because $"story {story}, page {number}: a call was not recorded" error)
             with error ->
-                safely log $"a call was not recorded ({error.Message})"
+                safely log (Log.because "a call was not recorded" error.Message)
 
     // Unkillable: a fault in reading the channel is logged and reading goes on, until the channel is completed
     // and drained (Dispose).
@@ -718,7 +718,7 @@ let private startWriter (root: Store.StoriesRoot) (log: string -> unit) =
                 try
                     do! feed.Reader.ReadAllAsync() |> TaskSeq.iter write
                 with error ->
-                    safely log $"the calls.jsonl writer faulted, and goes on ({error.Message})"
+                    safely log (Log.because "the calls.jsonl writer faulted, and goes on" error.Message)
                     do! Task.Delay 100
         }
 
@@ -730,7 +730,7 @@ let private writers = ConcurrentDictionary<Guid, Writer>()
 
 /// Complete once every line fed to the live writers so far is on disk. Each gate races its writer's end and a
 /// timeout, so a stuck or dead writer delays a turn by at most `wait` and never hangs it.
-let private flushed (log: string -> unit) (wait: TimeSpan) =
+let private flushed (log: Log.Note -> unit) (wait: TimeSpan) =
     task {
         let gates =
             [ for writer in writers.Values do
@@ -743,7 +743,7 @@ let private flushed (log: string -> unit) (wait: TimeSpan) =
             let! first = Task.WhenAny(gate, writer.Done, Task.Delay wait)
 
             if not (obj.ReferenceEquals(first, gate)) then
-                safely log "DM screen: gave up waiting for calls.jsonl to be written"
+                safely log (Log.fault "gave up waiting for calls.jsonl to be written")
     }
 
 /// Record every span of a page's run in its story's calls.jsonl, and send it to the run's watcher, if any. The line
@@ -751,7 +751,7 @@ let private flushed (log: string -> unit) (wait: TimeSpan) =
 /// run's `underPage` waits for its lines, and disposing waits for the rest. Listens to our spans only
 /// (Telemetry.sourceName), so the model calls' own spans are reached through the trace link. Never throws into the
 /// span's code: a failure goes to `log`. Dispose to stop.
-let listen (root: Store.StoriesRoot) (log: string -> unit) : IDisposable =
+let listen (root: Store.StoriesRoot) (log: Log.Note -> unit) : IDisposable =
     let writer = startWriter root log
     let id = Guid.NewGuid()
     writers[id] <- writer
@@ -765,13 +765,13 @@ let listen (root: Store.StoriesRoot) (log: string -> unit) : IDisposable =
                     let line = lineOf runRoot number activity
 
                     if not (writer.Feed.Writer.TryWrite(Line(story, number, line))) then
-                        safely log $"story {story}, page {number}: a call arrived after the writer closed"
+                        safely log (Log.fault $"story {story}, page {number}: a call arrived after the writer closed")
 
                     match watchers.TryGetValue(runRoot.SpanId.ToHexString()) with
                     | true, watch when shows false line -> watch (call false line)
                     | _ -> ()
         with error ->
-            safely log $"a call was not recorded ({error.Message})"
+            safely log (Log.because "a call was not recorded" error.Message)
 
     let listener =
         new ActivityListener(
@@ -790,7 +790,7 @@ let listen (root: Store.StoriesRoot) (log: string -> unit) : IDisposable =
 
             // Nothing is lost at shutdown: the rest of the queue is written before this returns.
             if not (writer.Done.Wait(TimeSpan.FromSeconds 15.0)) then
-                safely log "DM screen: calls.jsonl writes were still pending after 15 s" }
+                safely log (Log.fault "calls.jsonl writes were still pending after 15 s") }
 
 /// Run `work` (a turn or an opening writing page `number` of `story`) under the run's root span, so its spans are
 /// recorded against the page; while it runs, `watch` (the DM screen's live stream) hears each as it stops.
@@ -826,7 +826,7 @@ let underPage (story: string) (number: int) (watch: (Call -> unit) option) (work
 
             // A failed or cancelled turn too: its lines are on disk before it goes on (and before anything reads
             // them back). A stuck writer costs at most ten seconds.
-            do! flushed (eprintfn "DM screen: %s") (TimeSpan.FromSeconds 10.0)
+            do! flushed (Log.write "DM screen") (TimeSpan.FromSeconds 10.0)
 
             match outcome with
             | Ok result -> return result

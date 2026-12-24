@@ -91,7 +91,7 @@ type private Reader =
     { Speaker: Speech.Speaker
       Who: Who
       Root: Store.StoriesRoot
-      Log: string -> unit }
+      Log: Log.Note -> unit }
 
 type Voice =
     private
@@ -135,7 +135,7 @@ let isOn (voice: Voice) = voice.Reader.IsSome
 
 /// A voice speaking with `speaker`, saving into `root`; `who` says who speaks each quote, and `log` hears why a page or
 /// a person was left without a voice.
-let start (speaker: Speech.Speaker) (who: Who) (root: Store.StoriesRoot) (log: string -> unit) =
+let start (speaker: Speech.Speaker) (who: Who) (root: Store.StoriesRoot) (log: Log.Note -> unit) =
     newVoice (
         Some
             { Speaker = speaker
@@ -214,7 +214,7 @@ let private say (voice: Voice) (reader: Reader) story page (recording: Recording
             match! speak voice reader story (Some page) recording text (Some clip) with
             | Ok recording -> return Ok recording
             | Error error ->
-                reader.Log $"story {story}, page {page}: the narrator speaks for {path} ({error})"
+                reader.Log(Log.because $"story {story}, page {page}: the narrator speaks for {path}" error)
 
                 match! speak voice reader story (Some page) recording text None with
                 | Error error -> return Error error
@@ -222,7 +222,7 @@ let private say (voice: Voice) (reader: Reader) story page (recording: Recording
                     try
                         File.Delete(fileOf reader.Root story path)
                     with error ->
-                        reader.Log $"story {story}: {path} could not be deleted ({error.Message})"
+                        reader.Log(Log.because $"story {story}: {path} could not be deleted" error.Message)
 
                     return
                         Ok
@@ -374,7 +374,7 @@ let private speakersOf (reader: Reader) story (pages: Page list) =
             use deadline = new CancellationTokenSource(whoDeadline)
             return! reader.Who pages deadline.Token
         with error ->
-            reader.Log $"story {story}: the narrator reads every line ({error.Message})"
+            reader.Log(Log.because $"story {story}: the narrator reads every line" error.Message)
             return []
     }
 
@@ -393,7 +393,10 @@ let private linesOf (voice: Voice) (reader: Reader) story (narration: string) sp
                     match! clipOf voice reader story sounds person with
                     | Ok clip -> return Some(path, (path, clip))
                     | Error error ->
-                        reader.Log $"story {story}: the narrator speaks for {Id.character person.Id} ({error})"
+                        reader.Log(
+                            Log.because $"story {story}: the narrator speaks for {Id.character person.Id}" error
+                        )
+
                         return None
                 })
             |> TaskSeq.toListAsync
@@ -458,7 +461,7 @@ let readPage (voice: Voice) (story: string) (pages: Page list) : Task<unit> =
                                    story = story
                                    page = page.Number |}
 
-                            reader.Log $"story {story}, page {page.Number}: no audio ({error})"
+                            reader.Log(Log.because $"story {story}, page {page.Number}: no audio" error)
                     })
         }
 
@@ -472,7 +475,7 @@ let sayLine (voice: Voice) (story: string) (text: string) : Task<unit> =
             task {
                 match! speak voice reader story None fresh text None with
                 | Ok _ -> ()
-                | Error error -> reader.Log $"story {story}: the DM's question was not read aloud ({error})"
+                | Error error -> reader.Log(Log.because $"story {story}: the DM's question was not read aloud" error)
 
                 // The line is over: the browsers' player goes idle.
                 said voice.Relay {| kind = "silent"; story = story |}
@@ -505,10 +508,10 @@ let parkedWhile (voice: Voice) (ct: CancellationToken) (work: Result<unit, strin
         })
 
 /// `parkedWhile` for a picture: a park that fails is logged, and the picture is drawn all the same.
-let quietWhile (voice: Voice) (log: string -> unit) (draw: unit -> Task<'result>) : Task<'result> =
+let quietWhile (voice: Voice) (log: Log.Note -> unit) (draw: unit -> Task<'result>) : Task<'result> =
     parkedWhile voice CancellationToken.None (fun parked ->
         parked
-        |> Result.defaultWith (fun error -> log $"the voice could not be parked before a picture: {error}")
+        |> Result.defaultWith (fun error -> log (Log.because "the voice could not be parked before a picture" error))
 
         draw ())
 

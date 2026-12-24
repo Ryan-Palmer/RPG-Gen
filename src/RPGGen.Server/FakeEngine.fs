@@ -632,7 +632,7 @@ let closing
 
             match Store.appendPlot root header.Id last.Number (Evolve.ofPages pages).Notebook events with
             | Ok() -> ()
-            | Error error -> eprintfn $"Fake engine: the book did not close ({error})"
+            | Error error -> Log.write "Fake engine" (Log.because "the book did not close" error)
         | _ -> do! step header pages
     }
 

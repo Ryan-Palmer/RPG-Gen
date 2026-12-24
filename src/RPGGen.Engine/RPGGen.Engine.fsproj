@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <Compile Include="Log.fs" />
     <Compile Include="Telemetry.fs" />
     <Compile Include="RepoRoot.fs" />
     <Compile Include="CopperLogs.fs" />
