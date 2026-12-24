@@ -61,6 +61,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #351, #322, #317 names of acts and checks | `one-check-list.md`, `ready.md`, `forced-names.md` | a cure that also stops the needless roll |
 | #283 breath under water | `breath.md` | count again since #277, #281 and #293 |
 | #253 people as their own agents | `npc-agents.md` § 13 | — |
+| #327 the world first: a story planned over rolled parts | `world-first.md` §§ 14 to 16 | another way to stop today's plans of one world from being nearly all one story |
 | #298 options panel | `options-panel.md` § 10 | Ryan's five questions, after play |
 
 ## Next step
@@ -69,7 +70,6 @@ The board has the order (`gh project view 1 --owner Ryan-Palmer --web`). Work in
 
 | Work | Branch |
 |---|---|
-| #327 the world first: the run failed marks 2 to 5 (`docs/design/world-first.md` § 14); § 15 is the next design, first a 5-minute test | `world-first-327-60f3ed` |
 | #335 the turning point at its place; #336 events that wait; #337 a wrong belief; #339 no clocks | `act-one-arrival-288`, `events-336`, `belief-337`, `clocks-go-339` |
 | #272, #334 side jobs | `side-jobs-272` |
 | #319 animal companions | `animals-319-74497b` |
