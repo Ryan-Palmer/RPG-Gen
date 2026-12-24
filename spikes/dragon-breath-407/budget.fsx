@@ -6,6 +6,7 @@
 // - The line-ups are not picked by hand: each of fights.fsx's nine is repeated, creature by creature, while that brings its XP nearer
 //   to the dragon's count.
 // - The nine as they were, worth 2,100 to 2,900, are played too: does the first result repeat? It does not decide.
+// - 1.5 was added after a trial of 20 fights a cell, in which every line-up of 4,400 XP or more, but the mages, was almost never won.
 // Four heroes attack every round. Usage: dotnet fsi spikes/dragon-breath-407/budget.fsx [fights per cell, default 1000]
 #load "../refs.fsx"
 
@@ -139,7 +140,7 @@ let grownTo target keys =
 
 let wonBy level keys = fights (fun _ -> normal) false (arena (party 4) level keys) |> percent won
 
-for cost in [ 1.0; 2.0; 2.5; 3.0 ] do
+for cost in [ 1.0; 1.5; 2.0; 2.5; 3.0 ] do
     let counts = int (2300.0 * cost)
     let level = [ 1 .. 20 ] |> List.find (fun level -> Encounter.budget Moderate (atLevel level (party 4)) >= counts)
     let mine = wonBy level dragon
