@@ -244,13 +244,6 @@ module Notebook =
 
     // ---------- After a page ----------
 
-    let private longRest (page: Page) =
-        page.Actions
-        |> List.exists (fun action ->
-            match action.Kind with
-            | TakeRest LongRest -> true
-            | _ -> false)
-
     let private markFound (number: int) (found: ClueRef list) (notebook: DmNotebook) =
         let secrets =
             notebook.Secrets
@@ -356,10 +349,10 @@ module Notebook =
     /// - Found clues are marked; a secret with enough found clues is earned. A stranded secret's unfound clues can
     ///   turn up anywhere from now on (`stranded`).
     /// - A clock whose owner is dead stops. A hindered clock starts its wait again. Any other running clock waits one
-    ///   more page, and ticks when it has waited `Every` pages or the party took a long rest.
+    ///   more page, and ticks when it has waited `Every` pages. A long rest moves none: resting is never punished (#338).
     /// - On the page that makes `nudgeAfter` stuck pages in a row, the fullest running clock ticks now, as a
     ///   complication. Later stuck pages of the same run bring no other (#164).
-    /// - In a safe place (#211 §7) no clock ticks or waits, a long rest there included, and no nudge comes.
+    /// - In a safe place (#211 §7) no clock ticks or waits, and no nudge comes.
     /// - While a side quest is served, the main front's clock stands still the same way (#227, `World.waitingFront`).
     /// - An agenda is kept only while its owner has a running clock (#164).
     /// - An answered scene is closed.
@@ -373,7 +366,6 @@ module Notebook =
         | Some page when page.Round.IsSome || page.Number = 0 -> notebook
         | Some page ->
             let marked = notebook |> resite (stranded pages) |> markFound page.Number answers.Found
-            let rested = longRest page
 
             let stopped =
                 marked.Clocks
@@ -402,7 +394,7 @@ module Notebook =
                         after, Some(Complication(Some step))
                     elif List.contains index answers.Hindered then
                         { clock with Waited = 0 }, None
-                    elif rested || clock.Waited + 1 >= clock.Every then
+                    elif clock.Waited + 1 >= clock.Every then
                         let step, after = tick clock
                         after, Some(Meanwhile step)
                     else
