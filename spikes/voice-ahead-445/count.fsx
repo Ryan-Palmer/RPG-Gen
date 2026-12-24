@@ -112,6 +112,26 @@ match args with
                   for _, lines in speaking |> List.groupBy (fst >> Clips.path) do
                       printfn "SPEAKS %d pages, of %d the story had left; child %b" lines.Length (pages.Length - snd lines.Head) (Portraits.isChild (fst lines.Head))
 
+                  // Voices made after each page, one at a time (section 8): who still has none at their first line, for a
+                  // player who sends the next line `typing` seconds after the page's sound is over. A voice cut short is
+                  // begun again.
+                  for typing in [ 0.0; 2.0; 5.0; 10.0; 20.0; 30.0 ] do
+                      let made =
+                          List.zip pages people
+                          |> List.scan (fun (made: Set<string>) (page, here) ->
+                              let quiet = 0.11 * float page.Narration.Length / 14.8 + typing - 4.0
+
+                              here
+                              |> List.distinctBy Clips.path
+                              |> List.filter (fun person -> not (made.Contains(Clips.path person)))
+                              |> List.fold (fun (made: Set<string>, left) person ->
+                                  let needs = if Portraits.isChild person then 24.3 else 8.1
+                                  if left >= needs then made.Add(Clips.path person), left - needs else made, 0.0) (made, quiet)
+                              |> fst) Set.empty
+
+                      let lines = speaking |> List.groupBy (fst >> Clips.path) |> List.map (fun (path, lines) -> path, snd lines.Head)
+                      printfn "WAITS %.0f %d %d" typing (lines |> List.filter (fun (path, index) -> not (made[index].Contains path)) |> List.length) lines.Length
+
                   yield here.Count, pages.Length - 1, firsts ]
     report (all |> List.sumBy (fun (made, _, _) -> made)) all.Length (all |> List.sumBy (fun (_, pages, _) -> pages)) (all |> List.collect (fun (_, _, firsts) -> firsts))
 

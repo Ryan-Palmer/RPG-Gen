@@ -138,3 +138,54 @@ their first line, so each could have had a voice by then, if the player does not
 player acts (today a first take is finished), or a turn waits up to 9 s for someone who may never speak. In the ordinary runs that is 7 voices for 8 stories.
 
 **Proposed:** (a) with that addition. Whether the narrator may say a person's first lines, and for how many people always, is Ryan's to say.
+
+## 8. Decided 24 Dec: the pause stays, and voices are made after each page
+
+Ryan, asked by the coordinator "May the narrator read a new person's lines while their voice isn't ready": **"Let's keep the pause for now, and see how it feels."**
+So sections 3 (a) and 7 (a) are out, for children too, and the code of section 4 is taken back. A missing voice is made before the page is read, as in the live version.
+To make that rare, a voice is made after each page for everybody present who has none.
+
+**When.** Last of a page's steps, after its picture, reading, chronicle entry and plot step (which may write the look a voice is made from). One at a time, new people in the
+order they are listed. Not for: the party, the dead, hidden people, someone with no look or no recorded pronouns (a story from before #311, where the page's own words are needed), or
+someone who has a voice. The file in `clips/` is the only record, so nothing new is stored.
+
+**Stopping (checked in the code, offline).** Whatever a player asks for goes through `Pictures.settled`, which already ends a child's extra takes; it will end these voices too, the first take
+included, and no other begins.
+- *The server* drops the request at once and the turn goes on. It does not wait for the sidecar.
+- *The sidecar* looks every 0.2 s whether its caller is still there, and between two pieces of sound (each a fraction of a second) whether to stop. For that long the turn's first question to
+  Gemma may share the card with it.
+- *The half-made voice* is thrown away: a clip is written only when it is whole. A child's takes too, even if one was done, so a grown-up-sounding boy is not kept because
+  the player was quick. The next page begins again.
+- Suggested moves (off unless the reader turns them on) and new music do not stop it, and wait for it, as they wait for the rest of a page's steps.
+
+**GPU memory.** It runs where the reading ran, with the same model and no other: ComfyUI has freed its memory before the reading, and the next picture parks the voice first. So the peak should be the
+reading's, 27.5 GB.
+
+**How often a first line still waits (estimated)**, on the 44 first lines of the talk runs, with section 6's times, 4 s for the plot step, and a player who sends the next
+line some seconds after the sound of the page is over:
+
+| Seconds after the sound | 0 | 5 | 10 | 20 | 30 |
+|---|---|---|---|---|---|
+| First lines that wait | 44 | 42 | 14 | 3 | 0 |
+
+Today all 44 wait. These stories begin with two or three people at once. A player who does not hear the page out leaves no time, and gets today's wait.
+
+## 9. Marks for section 8, set before anything is built
+
+**Tests (no model):** voices are made after the plot step, once for each person, none for those listed above; a player who acts stops the one being made and no other begins; nothing of it is kept and the next
+page makes it; one already made is not made again, by the next page or by its reading; a voice that fails costs nothing else; the live version's own tests are unchanged.
+
+**With the real sidecar, Gemma and ComfyUI, play mode.** Fixed work, so the differences are not the model's: one question to Gemma (the same words, temperature 0) stands for a turn's text, and one
+saved page is drawn with the same seed. "Stopped" is with a voice being made when the player acts, "none" is without, in turns.
+
+| # | Mark | Limit |
+|---|---|---|
+| 1 | From the player's act until the turn may begin, at 10 moments of a voice | at most 0.3 s each |
+| 2 | Text: from the act to the end of Gemma's answer, stopped less none, 6 pairs | mean at most 0.5 s, none over 1 s |
+| 3 | Picture: from the act to the picture, the text between, stopped less none, 3 pairs | mean at most 1 s, none over 2 s |
+| 4 | A chain of 4 saved pages of one story, drawn and read, the next asked for 20 s after the sound is over: first lines that wait | none of those whose person was there a page before |
+| 5 | The same chain: voices made to the end, for each person | exactly 1; no clip changes after it is written |
+| 6 | GPU memory in use, all through | at most 30.5 GB |
+| 7 | The estimate above, worked out again with the times measured, at 20 s | at most 5 of 44 wait |
+
+The pairs' own spread is reported beside the means. Marks 2 and 3 say what a voice costs a player who acts while one is being made; a player who acts later pays nothing.
