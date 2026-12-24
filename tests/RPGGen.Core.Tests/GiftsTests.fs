@@ -209,6 +209,8 @@ let tests =
               Expect.equal (refused [ pay; hand; gear "Rope" "mira" ]) [ hand ] "she bought a rope"
               Expect.equal (refused [ pay; ChangeGold(CharacterId "bram", 1); hand ]) [ hand ] "a share"
               Expect.equal (refused [ pay; paid ]) [] "a gift of coin alone"
+              Expect.equal (refused [ pay; paid; MoveParty(LocationId "ledge-cave"); hand ]) [ hand ] "her passage"
+              Expect.equal (refused [ pay; PromiseReward(tam, 2, None, "a job"); hand ]) [ hand ] "his word"
           }
 
           test "what a person told of is asked of them again: a no still holds its own refusal" {

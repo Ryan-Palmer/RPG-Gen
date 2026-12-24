@@ -345,7 +345,7 @@ let tests =
               for target in [ "old-tam"; "bram" ] do
                   let take = TransferItem(ItemId "mira-dagger", Destination target)
                   let name = world.Items[ItemId "mira-dagger"].Name
-                  Expect.equal (summary [ take ] bread tells) $"{tells} {name} stays with Mira." target
+                  Expect.equal (summary [ take ] bread tells) $"{tells} Mira keeps {name}." target
                   Expect.equal (summary [ take ] bread "They ate.") "They ate." "nothing to put right"
                   Expect.equal (summary [ take ] "Mira hands over her dagger." tells) tells "it was told, so it went"
           }

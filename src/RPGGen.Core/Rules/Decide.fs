@@ -1438,8 +1438,9 @@ let private withoutIdle (applied: Applied) (ops: Op list) =
     let idle = applied.Idle |> List.map fst |> Set.ofList
     ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
 
-/// Each `CompleteQuest` and each payment by a member that the rules refused and no earlier pass has marked, by position with the reason: a quest that did
-/// not end excuses no gain (#350), nor does coin that nobody paid (#465), so the page denials must judge the answer again without it.
+/// Each `CompleteQuest` and each payment by a member that the rules refused and no earlier pass has marked, by position with
+/// the reason: a quest that did not end excuses no gain (#350), nor does coin that nobody paid (#465), so the page denials
+/// must judge the answer again without it.
 let private refusedExcuses (world: World) (judged: (Op * Verdict) list) (applied: Applied) accepted =
     let stood = accepted |> List.map (fun (index, _, _) -> index) |> Set.ofList
 

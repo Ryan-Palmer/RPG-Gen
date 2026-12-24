@@ -242,6 +242,10 @@ let tests =
                   rejectedAmong world page [ ChangeGold(miraId, -5); ChangeGold(tamId, 5); ChangeGold(bramId, 5) ]
                   |> ignore
 
+                  // His own payment, or one for something else, does not make coin out of nothing.
+                  rejectedAmong world page [ ChangeGold(bramId, 3); ChangeGold(bramId, -3) ] |> ignore
+                  rejectedAmong world page [ ChangeGold(miraId, -5); ChangeGold(bramId, 3) ] |> ignore
+
                   let much = [ ChangeGold(miraId, -100000); ChangeGold(bramId, 100000) ]
                   Expect.hasLength (rejections world page much) 2 "she has not got it, so he gets nothing"
           }

@@ -124,11 +124,11 @@ let attempt
                     match left.Op with
                     | TransferItem(id, _)
                     | DestroyItem(id, _) ->
-                        match paid.World.Items.TryFind id with
-                        | Some({ Holder = HeldBy who } as item) when
-                            List.contains who world.Party && LetGo.tells [ raw.Summary ] item
+                        match world.Items.TryFind id, paid.World.Items.TryFind id with
+                        | Some { Holder = HeldBy who }, Some item when
+                            item.Holder = HeldBy who && Cues.namesThing raw.Summary item
                             ->
-                            Some $"{item.Name} stays with {world.Characters[who].Name}."
+                            Some $"{world.Characters[who].Name} keeps {item.Name}."
                         | _ -> None
                     | _ -> None)
                 |> List.distinct

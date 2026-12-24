@@ -460,7 +460,19 @@ let tests =
                     isFree [ LifeChanged(captor, Dead) ] "he is dead"
                     isFree [ AttitudeChanged(captor, Friendly) ] "he was won over"
                     isFree [ CharacterMoved(captor, mill) ] "he left"
-                    isFree [ went mill; went foot ] "they got away, and came back"
+                    isFree [ ConditionAdded(captor, Restrained, None) ] "he is tied up"
+                    let after pages why = Expect.isSome (alone (story (held @ pages))) why
+                    after [ [ went kiln ]; [ went foot ] ] "they got away, and came back"
+
+                    after
+                        [ [ AttitudeChanged(captor, Hostile) ]; [ AttitudeChanged(captor, Indifferent) ] ]
+                        "they fought him, and he yielded"
+
+                    after [ [ went kiln ] ] "a road leads back from the kiln"
+
+                    Expect.isNone
+                        (alone (story (held @ [ [ went kiln; CharacterMoved(captor, kiln) ] ])))
+                        "he marched them off"
                 }
 
                 test "a short walk is no journey, however many come one after another (#451)" {
