@@ -4,11 +4,12 @@
 
 **Two cures, joined.** Nothing else: no stop added on the road.
 
-## (a) The way has two steps
+## (a) The way has two steps (the clue is 81bc27bb's: `clues-heal.md` section 3 on `claude/clues-heal`)
 
-- **A player sees:** the opening gives the reason and something to follow close by, a person or a find. It does not name the place. Following it does: the journal gets the name and the map its button.
+- **A player sees:** the opening gives the reason and a lead close by, by name and where: a person or a thing. It does not name the act's place. With the lead, they hear the place, how far, and why go; the journal and the map follow.
 - **Pages added:** 1 to 3. Count: a party's first clue comes on page 1 in the middle case, by page 3 in three cases of four (found at all in 1,560 stories).
-- **New way to be stuck:** the lead is lost (dead, gone, never asked). It heals as any clue does: three in all, moved when the holder is gone (81bc27bb). And the lead is never a gate: a party that walks to the place without it finds it open.
+- **New way to be stuck:** the lead is lost. Any carrier near by takes over (if a page had already sent them, what they find there: the body, the home); two other clues lie elsewhere. And the lead is no gate: a party that reaches the place without it finds it open.
+- **Needs from my side, not built:** neither the opening's words nor the arc's lines in a page's note may name the place before a clue has. A draft whose opening names it is redrafted once.
 
 ## (b) The place must be entered
 
@@ -27,4 +28,4 @@
 | **To the end of act 1** | **about 8** | a sum of middle cases, so a guess |
 
 **It falls about 2 pages short of ten.** A party that walks past the outer event gets there in about 6. The one turn I would pull if ten is firm: the lead takes two hands (the first one knows who knows), 1 to 2 pages more; its loss heals the same way.
-I would build (a) and (b), play six stories straight, and pull that only if the count says so.
+I would build (a) and (b), play six stories straight, and pull that only if the count says so. #337's own marks (20 openings; act 1 over before page 6 in none; about 53 GPU minutes) come on top of #469's run.
