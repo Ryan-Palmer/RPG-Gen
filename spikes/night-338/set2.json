@@ -1,0 +1,86 @@
+[
+  {
+    "Arc": "The struggle to recover a stolen heirloom from a desperate coastal scavenger before a rising tide claims the only way out.",
+    "Page": 12,
+    "Run": "20261221-192147-253-dev-head-a",
+    "Scenario": "compass-trouble",
+    "Seed": 2
+  },
+  {
+    "Arc": "A desperate search for a missing sailor leads to a relic that could change the fate of the northern coast.",
+    "Page": 12,
+    "Run": "20261223-095107-286-c2-head",
+    "Scenario": "compass-shore",
+    "Seed": 3
+  },
+  {
+    "Arc": "The party must navigate the crumbling, rune-scarred depths of a dwarf-hold to stop a rhythmic, undead resurgence caused by the corruption of ancient wards.",
+    "Page": 12,
+    "Run": "20261219-204834-245-dev-new",
+    "Scenario": "greyhollow-descent",
+    "Seed": 1
+  },
+  {
+    "Arc": "The reclamation of a dwarven hold is complicated by a systematic sabotage of the ancient protective runes.",
+    "Page": 10,
+    "Run": "20261221-211947-253-talk-new",
+    "Scenario": "greyhollow-talk",
+    "Seed": 3
+  },
+  {
+    "Arc": "The pursuit of a lost relic from a sunken vessel reveals a desperate smuggling ring operating under the cover of coastal storms.",
+    "Page": 24,
+    "Run": "20261217-230319-arc-smoke5b",
+    "Scenario": "compass-long",
+    "Seed": 1
+  },
+  {
+    "Arc": "A desperate survivor\u0027s search for a lost relic leads to the uncovering of a coastal village\u0027s dark pact with something in the deep.",
+    "Page": 10,
+    "Run": "20261223-142506-311e-talk",
+    "Scenario": "compass-talk",
+    "Seed": 1
+  },
+  {
+    "Arc": "The struggle to restore the ancestral runes before the echoes of the fallen consume the deep halls.",
+    "Page": 17,
+    "Run": "20261217-220609-arc-smoke2",
+    "Scenario": "greyhollow-long",
+    "Seed": 1
+  },
+  {
+    "Arc": "A desperate search for a lost brother leads into a web of smugglers and an ancient, hungry secret beneath the cliffs.",
+    "Page": 10,
+    "Run": "20261222-075336-249-m-dev-head",
+    "Scenario": "compass-woods",
+    "Seed": 2
+  },
+  {
+    "Arc": "The struggle to restore the ancient runes of the hold before the shadows within consume the last of the mountain\u0027s light.",
+    "Page": 12,
+    "Run": "20261220-122856-243-looks2",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 1
+  },
+  {
+    "Arc": "A debt to the thieves\u0027 guild becomes a desperate race to stop a sunken relic from calling the dead back to the shore.",
+    "Page": 8,
+    "Run": "20261223-134950-311d-lone",
+    "Scenario": "lone-they",
+    "Seed": 3
+  },
+  {
+    "Arc": "The party must navigate the crumbling hierarchies of a dying dwarven stronghold before the ancient runes fail completely and release the restless dead.",
+    "Page": 10,
+    "Run": "20261221-235419-105-combat-b",
+    "Scenario": "greyhollow-goblins",
+    "Seed": 1
+  },
+  {
+    "Arc": "The reclamation of a dwarven hold requires relighting the ancient rune-fires to banish the restless dead.",
+    "Page": 59,
+    "Run": "20261218-111932-arc-soak-new",
+    "Scenario": "greyhollow-adversarial",
+    "Seed": 1
+  }
+]

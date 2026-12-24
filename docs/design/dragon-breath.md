@@ -1,6 +1,6 @@
 # The young white dragon breathes (#407, first part)
 
-24 Dec. Core rules, code's choice and the words told. No model was used. The other special abilities stay in the ticket.
+24 Dec; Ryan's answer built the same day (section 3). Core rules, code's choice and the words told. No model was used. The other special abilities stay in the ticket.
 
 SRD 5.2.1: "Cold Breath (Recharge 5–6). Constitution Saving Throw: DC 15, each creature in a 30-foot Cone. Failure: 40 (9d8) Cold damage.
 Success: Half damage."
@@ -31,47 +31,88 @@ the dragon breathes, with results after it. **Each hero's line is the result, an
 | Dice | Damage once for everyone, then a save each, all from the dragon's stream | SRD; nobody else's dice move |
 | Half | Rounded down | SRD |
 | Dodge | No help | It helps Dexterity saves only |
-| Recharge | A d6 for a spent breath as each round ends, 5 or 6 | The same as the SRD's roll at the start of its next turn, and the foes' orders are chosen before the round. No roll is shown |
+| Recharge | At Hard, a d6 for a spent breath as each round ends, 5 or 6. At Normal none: one breath a fight | The same as the SRD's roll at the start of its next turn, and the foes' orders are chosen before the round. No roll is shown |
 | A new fight | The breath is ready | Outside a fight it would roll every 6 seconds |
 
 "Spent" is a `Resource` on the dragon ("breath", 0 of 1). A creature with none stored is ready, so nothing changes in saved stories. The Resolver cannot spend it.
 
 ## 3. When it breathes
 
-**At Hard only**, by the switch of Multiattack and Pack Tactics (#346, `StoryDifficulty.foesPressHome`). At Gentle, at Normal and in a story without a difficulty it fights
-with claws. This is the coordinator's default until Ryan answers, not Ryan's decision.
+**Ryan, 24 Dec, asked "Should dragons breathe fire only on Hard?", with one breath a fight on Normal as the other choice: "On Normal too".**
 
-At Hard, when the breath is ready, the dragon is not Far off, and **either two or more heroes stand, or it is round 1 or 2**. Otherwise it claws. No die is drawn for the choice.
-A breath is the whole turn: no Multiattack with it.
+| Story | Breath |
+|---|---|
+| Hard | As the SRD has it: back on a 5 or 6 |
+| Normal | One a fight. A new fight has its own |
+| Gentle | None. Ryan did not name Gentle; this is the coordinator's reading |
+| No difficulty (made before #154) | None, as before. Such a story has Hard's budget but none of the sharp abilities (#346), and its fights do not change part way through |
+
+The rule is `StoryDifficulty.breaths`, apart from the switch of Multiattack and Pack Tactics (`foesPressHome`), which stay at Hard only.
+
+The dragon breathes when the breath is ready, it is not Far off, and **either two or more heroes stand, or it is round 1 or 2**. Otherwise it claws. No die is drawn for
+the choice. A breath is the whole turn: no Multiattack with it. So at Normal, with two heroes up, the breath comes in the first round.
 
 ## 4. How deadly
 
-`spikes/dragon-breath-407/fights.fsx`: whole fights in Core, the sample's two heroes at full health against one dragon, 2,000 seeds a cell. They attack every
-round and never heal, flee, cast or use a feature, so read the change and not the level. Fights won / fights where a hero died, in %:
+`spikes/dragon-breath-407/fights.fsx`: whole fights in Core, 2,000 seeds a cell, the sample heroes at full health. They attack every round and never heal, flee, cast or
+use a feature, so read the differences and not the level. The dragon chooses its own targets, as in the game. Two heroes, fights won / fights where a hero died, in %:
 
-| Heroes | Dragon | Gentle | Normal | Hard |
+| Level | Normal without a breath (before) | Gentle | **Normal, one breath** | Hard |
 |---|---|---|---|---|
-| Level 6 | claws only | 44 / 0 | 28 / 41 | 0 / 23 |
-| | one breath a fight | 13 / 0 | 5 / 60 | 0 / 34 |
-| | breath, back on 5-6 | 2 / 14 | 1 / 45 | **0 / 29** |
-| | claws, its own targets | **67 / 0** | **45 / 60** | |
-| Level 8 | claws only | 78 / 0 | 65 / 30 | 1 / 32 |
-| | one breath a fight | 45 / 0 | 25 / 62 | 1 / 44 |
-| | breath, back on 5-6 | 12 / 1 | 5 / 45 | **0 / 34** |
-| | claws, its own targets | **92 / 0** | **79 / 36** | |
-| Level 10 | claws only | 97 / 0 | 94 / 12 | 7 / 38 |
-| | one breath a fight | 84 / 0 | 67 / 43 | 8 / 51 |
-| | breath, back on 5-6 | 36 / 0 | 22 / 50 | **4 / 41** |
-| | claws, its own targets | **100 / 0** | **97 / 11** | |
+| 6 | 46 / 54 | 68 / 0 | **4 / 58** | 0 / 27 |
+| 7 | 68 / 37 | 86 / 0 | **14 / 61** | 0 / 32 |
+| 8 | 80 / 28 | 93 / 0 | **24 / 62** | 0 / 34 |
+| 9 | 95 / 8 | 99 / 0 | **53 / 46** | 2 / 38 |
+| 10 | 98 / 4 | 100 / 0 | **67 / 35** | 3 / 41 |
 
-Bold is what is played. "Claws only" sends the dragon at the weakest hero every time; "its own targets" is the game's choice, which spreads its blows and may strike the fallen,
-so it loses more often. The breath figures at Gentle and Normal are from `75cd0f06`, before the breath was at Hard only.
+- Heroes who attack on half their turns win 3% at level 8 at Normal (21% without the breath) and 17% at level 10 (56%).
+- The first part's table, with the dragon always at the weakest hero, gave 25% at level 8, so what Ryan was told holds.
+- "Without a breath" is a story with no difficulty, whose fight rules are Normal's but for the breath. It wins as often as the first part's row did (80 and 79 at level 8);
+  fewer heroes die (28, not 36), and #401, which ends a won fight sooner, came between.
+- Fewer heroes die at Hard because the whole party falls sooner, and a party that falls is stabilised.
 
-- The dragon fits two heroes' budget from level 7 at Normal, 6 at Hard and 9 at Gentle.
-- **At Normal this is a bigger step than the one that put Multiattack at Hard only** (#346: 65% to 44% at its worst). So the breath is at Hard only.
-  For Ryan: keep that, one breath a fight below Hard, or the breath everywhere. More hero deaths come with "one breath" at Normal, since the fight goes on longer and fewer
-  of them are lost early.
-- **A story can meet the dragon once #406 is merged**, and only when the budget allows it: two heroes of level 6 at Hard or with no difficulty, 7 at Normal, 9 at Gentle.
+### Against other foes of the same budget, at Normal
+
+Nine line-ups of 2,100 to 2,900 XP (the dragon is 2,300): mage, shield guardian, troll and ogre, hill giant and berserker, two ghosts, two guard captains, three owlbears, three
+knights, five ogres. The mark, written before the run: the dragon costs too little if it is won 15 points or more less often than the middle line-up, at the first level whose budget
+admits it. Heroes who always attack, fights won in %:
+
+| Heroes | First level with the dragon | Dragon | Middle line-up | All nine | Too cheap? |
+|---|---|---|---|---|---|
+| 2 | 7 | 14 | 9 | 0 to 86 | No |
+| 3 | 6 | 18 | 29 | 0 to 97 | No, but below it |
+| 4 | 5 | 14 | 45 | 0 to 99 | **Yes, by 31** |
+
+The breath hits everyone, so it is worth more against more heroes. With four, the gap stays at higher levels: 30 against 62 at level 6, 56 against 82 at level 7. One hero alone wins
+none of these fights, whoever the foe is.
+
+**Proposed, not built:** with four heroes at Normal, the encounter budget counts the dragon as two and a half times its XP, 5,750. It then first comes at level 8, not 5.
+The XP the heroes earn does not change. With two or three heroes nothing changes.
+
+| Four heroes | The dragon counts as | First comes at | Won there | Middle line-up there |
+|---|---|---|---|---|
+| Now | 2,300 | level 5 | 14 | 45 |
+| Twice | 4,600 | level 7 | 56 | 82: still too cheap, by 26 |
+| **Two and a half times** | 5,750 | level 8 | 76 | 90: within the mark, by 1 point |
+
+- The figure was chosen on the runs it is counted on.
+- The line-ups are worth 2,100 to 2,900 XP. The dragon was not compared with foes worth 5,750 together.
+- For two heroes a full Moderate budget spent on strong foes is a hard fight if they only attack, dragon or not.
+- Hard was not compared.
+
+The storyteller cannot name the dragon. It comes through #406's look question, which keeps within the budget and never uses the chapter's one foe over it.
+
+### Seeing it coming (proposed, not built)
+
+At Normal the breath comes in round 1. If the party starts the fight, no page comes before it, so a fact at the round's end cannot warn of it. Two small changes together would:
+
+1. **At Normal the dragon holds its breath until round 2.** This costs nothing in the fights: 25% won at level 8 against 24%, and 67% at level 10 both ways.
+2. **At a round's end code tells one fact when the dragon will breathe next round:** "Young White Dragon draws in a long, freezing breath". Code already knows it: it is the
+   rule of section 3 asked of the next round. At Hard the same fact follows a 5 or 6.
+
+- The player then has one turn to use: heal, get away, or finish it. Dodge does not help a Constitution save.
+- The fact stays true if the breath never comes (the dragon dies, or one hero is left after round 2).
+- The risk is the one in section 1: the page may tell the breath itself, a round early. So it needs a run with the model, and #400's lines in v2 first.
 
 ## 5. What is not done
 
@@ -81,4 +122,4 @@ so it loses more often. The breath figures at Gentle and Normal are from `75cd0f
 - Bardic Inspiration does not help the save, as with a spell's (`docs/rules-cuts.md`).
 - `Invariants.checkPage` does not follow a fall by a breath or a save spell, so it would miss someone who acted after one. It raises no false alarm.
 - `FightMetrics.strikers` does not know a breath, so a page that tells one may count as `AttackWithoutDice`. That is a metric, so a commit of its own.
-- Nothing tells the players that a breath is ready again.
+- Nothing tells the players that a breath is coming (section 4, proposed).

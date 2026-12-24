@@ -150,7 +150,7 @@ let private playAnswering
                 send
                     { Input = input
                       Answering = true
-                      Invites = if click = Ask then Some who else None }
+                      Invites = if click = Ask then who else None }
             | written -> Task.FromResult written
 
         let page =

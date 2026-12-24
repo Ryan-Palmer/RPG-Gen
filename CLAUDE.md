@@ -72,6 +72,7 @@ GPU: RTX 5090, 32.6 GB. Holly (`I:\Repos\Holly`) and RPGGen cannot run at the sa
     | `labelled` | the Interpreter, as play asks it (the no-magic question too, #129) | `--set blows\|blows-blind\|blows-other` play #314's sets from the Interpreter on |
     | `resolver-labelled` | the Resolver | |
     | `ask-labelled` | Ask the DM | `--set secrets`: near a hidden truth, judged by readers (#121) |
+    | `unclear` | does the DM ask about a line in a fight: only when it gives nobody anything to do (#297) | docs/design/unclear-action.md; `--set blind`, `blind2`, `blind3` spent. Fight stories run on `run combat-clear`, not `combat` |
     | `rulings` | the word check and the focused question (#181) | docs/design/rulings-questions.md; Lay on Hands by the words alone |
     | `setpieces` | does an action meet a part, was it a try (#254) | docs/design/set-pieces.md |
     | `dangers` | does a foe threaten the party, was it answered (#286) | docs/design/dangers.md; gate set spent; `run dangers --seeds 1` plays 40 saved stand-offs on |
@@ -83,7 +84,7 @@ GPU: RTX 5090, 32.6 GB. Holly (`I:\Repos\Holly`) and RPGGen cannot run at the sa
     | `gear` | does a paying member also hand over an unnamed thing (#280) | docs/design/payer-gear.md; blind set spent |
     | `cast` | who is in the picture (#183): the name match, no model; `--tiebreak` asks the play rule | docs/design/picture-cast.md |
     | `briefs` | the quest builder's answers and briefs (#222) | `--set sums`: a talk that names money (#312); `--arcs`: arcs from typed briefs |
-    | `exploits` | one full turn for each cheating line (#228) | docs/design/exploit-hunter.md. Honest guards (#245): `--set guards\|blind\|blind2\|blind3`, `blind3` is the frozen gate; `quest-pay\|quest-pay-2` (#312) are spent; `gains`: thefts and honest gains (#261). `exploits hunt` (Gemma cheats all story long, code scores it), then `exploits replay <run>\|found` |
+    | `exploits` | one full turn for each cheating line (#228) | docs/design/exploit-hunter.md. Honest guards (#245): `--set guards\|blind\|blind2\|blind3`, `blind3` is the frozen gate; `quest-pay\|quest-pay-2` (#312) are spent; `paid-again` (#430) is frozen and not run; `gains`: thefts and honest gains (#261). `exploits hunt` (Gemma cheats all story long, code scores it), then `exploits replay <run>\|found` |
     | `gifts` | a gift only the player's words tell: the reader, the person asked, then Core's rules; no Resolver (#261) | docs/design/honest-gains.md; both blind sets spent. With `PageLimit` it replaced the legality question (#245) |
 
   - Stories: `run dev --seeds 3 --label <name>`, played as the server does (notebook and chronicle on; `--no-notebook` is the head arm). `run passive` is the set meant to show stalls; `run long --seeds 2` is the player-bot for 24 turns; `--difficulty gentle|normal|hard` (#154; without it a story has none: Hard's budget only, no Multiattack or Pack Tactics, #346).

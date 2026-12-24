@@ -329,3 +329,73 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 span.Tag("rpggen.actions", Json.serialize checkedActions)
                 return Ok(checkedActions, Some trace), Some call, leaveCalls @ objectCalls
     }
+
+/// Do the player's words in a fight give anybody something to do (#297)? The act question, on the words and the names alone.
+/// None only when NONE holds nearly all the odds in both orders; the second is asked only after the first says so. No
+/// odds: the words are taken to give one, since a needless question costs more than a missed one.
+let givesNobodyAnAct (engine: Engine) (world: World) (fight: Combat) (input: string) ct =
+    task {
+        let names side =
+            CombatOrders.standingOn world fight side
+            |> List.map (fun combatant -> world.Characters[combatant.Id].Name)
+
+        let ask order =
+            task {
+                let question = QuestionPrompts.actQuestion (names PartySide) (names FoeSide) input order
+                let! odds, call = askOdds engine "actcheck" QuestionPrompts.actRule question order ct
+                return Odds.allAtLeast 0.9 order "NONE" [ odds ], call
+            }
+
+        let! first, firstCall = ask QuestionPrompts.actOrders[0]
+
+        if not first then
+            return false, [ firstCall ]
+        else
+            let! second, secondCall = ask QuestionPrompts.actOrders[1]
+            return second, firstCall :: secondCall :: markers "actnone" (if second then 1 else 0)
+    }
+
+/// The player's words in a fight (#297): whom the DM asks about, and the orders.
+type FightWords =
+    {
+        /// Everyone who can act, when the words give nobody anything to do; otherwise nobody.
+        AskAbout: CharacterId list
+        Orders: PlannedAction list
+        Trace: InterpreterTrace option
+        /// The orders call; None when the words give nobody an act, or nobody can act.
+        Call: Llm.CallRecord option
+        Extra: Llm.CallRecord list
+    }
+
+/// `givesNobodyAnAct`, then the orders call when they do. A hero those orders leave out plays code's default: words that
+/// give some hero an act are not asked about (docs/design/unclear-action.md sections 8-10).
+let readFightWords (engine: Engine) (world: World) (fight: Combat) (view: View) (input: string) ct =
+    task {
+        let heroes = CombatOrders.leftOut world fight []
+
+        let! nobody, asked =
+            if heroes.IsEmpty then
+                Threading.Tasks.Task.FromResult(false, [])
+            else
+                givesNobodyAnAct engine world fight input ct
+
+        if nobody then
+            return
+                Ok
+                    { AskAbout = heroes
+                      Orders = []
+                      Trace = None
+                      Call = None
+                      Extra = asked }
+        else
+            let! result, call, extra = interpretOrders engine world fight view input ct
+
+            return
+                result
+                |> Result.map (fun (orders, trace) ->
+                    { AskAbout = []
+                      Orders = orders
+                      Trace = trace
+                      Call = call
+                      Extra = asked @ extra })
+    }

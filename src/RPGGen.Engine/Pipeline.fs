@@ -288,10 +288,19 @@ let sequel (engine: Engine) (seed: uint64) (sequel: Sequel.Sequel) (emit: TurnEv
 /// The Interpreter's place in a command turn's timings: no call, no seconds.
 let private commandCall = marker "command"
 
+/// Why a turn writes no page: the DM asks the player first (#224, whom the words may invite to join; #297, what the
+/// heroes do), or it failed.
+type private Unwritten =
+    | Asks of question: string * invites: CharacterId option
+    | Broke of error: string
+
 /// Stage 1, Interpret; a slash command (Core/Commands.fs, #89) is parsed by code instead, with no model call, and a
 /// command that does not fit the world fails the turn with its reason. The Resolver and Narrator read a
 /// command as its actions' intents; the page keeps what was typed. While a fight runs (#99), the player's
-/// words are this round's orders (the combat Interpreter); a command line is parsed as a fight line.
+/// words are this round's orders (the combat Interpreter); a command line is parsed as a fight line. Words that give
+/// nobody anything to do stop the turn with the DM's question (#297), and so does a command that leaves a hero out, whose
+/// line can hold an order for each (`/attack wolf; bram: /dodge`). Once asked, the words are played: code's defaults act
+/// for those left out (`CombatOrders.withDefaults`), as they do for a hero whom other words leave out.
 /// The Interpreter's DCs then take the story's bias (#154, `Mechanics.biasDc`); a command's fixed Medium is kept.
 /// Returns the actions, the Interpreter's call, the extra calls, the words the page keeps and the Interpreter's raw
 /// answer with its checks' verdicts (#259; None for a command).
@@ -301,7 +310,7 @@ let private interpretStage
     (before: World)
     (players: World)
     (view: Interpret.View)
-    (input: string)
+    ({ Input = input; Answering = answering }: PlayerTurn)
     (span: Telemetry.Span)
     (emit: TurnEvent -> unit)
     ct
@@ -319,22 +328,43 @@ let private interpretStage
                 interpreted
                 |> withExtras
                 |> Result.map (fun ((actions, trace), call, extra) -> biased actions, call, extra, input, Some trace)
+                |> Result.mapError Broke
         }
     | None, Some fight ->
         task {
             emit (Stage "interpreting")
-            let! result, call, extra = interpretOrders engine before fight view input ct
+            let! read = readFightWords engine before fight view input ct
 
             return
-                result
-                |> Result.map (fun (actions, trace) ->
-                    biased actions, call |> Option.defaultValue commandCall, extra, input, trace)
+                read
+                |> Result.mapError Broke
+                |> Result.bind (fun words ->
+                    if answering || words.AskAbout.IsEmpty then
+                        Ok(
+                            biased words.Orders,
+                            words.Call |> Option.defaultValue commandCall,
+                            words.Extra,
+                            input,
+                            words.Trace
+                        )
+                    else
+                        Error(Asks(CombatOrders.question before words.AskAbout, None)))
         }
     | Some parsed, _ ->
         span.Tag("rpggen.command", parsed |> Result.either Json.serialize id)
 
         parsed
-        |> Result.map (fun actions -> actions, commandCall, [], Commands.said actions, None)
+        |> Result.mapError Broke
+        |> Result.bind (fun actions ->
+            let leftOut =
+                match before.Combat with
+                | Some fight when not answering -> CombatOrders.leftOutByCommand before fight actions
+                | _ -> []
+
+            if leftOut.IsEmpty then
+                Ok(actions, commandCall, [], Commands.said actions, None)
+            else
+                Error(Asks(CombatOrders.question before leftOut, None)))
         |> Threading.Tasks.Task.FromResult
 
 /// The foes a party attack brings into a new fight on this page (round 1); none when a fight runs or nothing starts one.
@@ -543,11 +573,9 @@ let private timingsStage
         |> Map.add Nets.proneDropped (dropped Nets.proneDropped)
         |> Map.add "turnmissing" (float (fst resolverStep.TurnGaps))
         |> Map.add "turnextra" (float (snd resolverStep.TurnGaps))
-
-/// Why a turn writes no page: the DM asks the player first (#224), or it failed.
-type private Unwritten =
-    | Asks of question: string * invites: CharacterId
-    | Broke of error: string
+        // The act question (#297): its seconds, and whether the words gave nobody an act.
+        |> Map.add "actcheck" (extraCalls |> List.filter (fun call -> call.Agent = "actcheck") |> List.sumBy _.Seconds)
+        |> Map.add "actnone" (extraCalls |> List.filter (fun call -> call.Agent = "actnone") |> List.length |> float)
 
 let private writeTurn
     (engine: Engine)
@@ -579,7 +607,7 @@ let private writeTurn
         let! actions, interpretCall, extraCalls, said, interpreted =
             match fallen with
             | Some _ -> TaskResult.ok ([], marker "aftermath", [], input, None)
-            | None -> interpretStage engine header before players view input span emit ct |> TaskResult.mapError Broke
+            | None -> interpretStage engine header before players view sent span emit ct
 
         let arriving = startingFoes header number before actions
         let! answers, rulingCalls = rulingsStage engine arriving before players input actions ct
@@ -605,7 +633,7 @@ let private writeTurn
         // Nothing is rolled yet, so the page written once the player has answered has the same dice.
         do!
             match joining.Asking with
-            | JoinStep.Offers who -> Error(Asks(CompanionPrompts.offer (Slice.name before who), who))
+            | JoinStep.Offers who -> Error(Asks(CompanionPrompts.offer (Slice.name before who), Some who))
             | _ -> Ok()
 
         let actions, asked = joining.Actions, joining.Asked
@@ -748,6 +776,7 @@ let private writeTurn
         let seen =
             PlayersView.worldWith
                 pages
+                allEvents
                 (String.concat "\n" [ narration; resolution.Summary; resolution.Illustration.Shot ])
                 after
 
@@ -806,7 +835,7 @@ let private writeTurn
     }
 
 /// Take a turn on a story: the finished page (not yet stored), or the DM's question to the player, with nothing rolled
-/// (#224: whether they mean to ask someone into the party).
+/// (#224: whether they mean to ask someone into the party; #297: what the heroes do in a fight).
 let turnOrAsk
     (engine: Engine)
     (header: StoryHeader)
@@ -835,7 +864,7 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
                 send
                     { Input = input
                       Answering = true
-                      Invites = Some invites }
+                      Invites = invites }
             | written -> Threading.Tasks.Task.FromResult written
 
         match turned with

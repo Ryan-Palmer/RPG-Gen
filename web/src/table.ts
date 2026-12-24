@@ -62,7 +62,8 @@ export class TableTalk {
     );
   }
 
-  /** The DM asks about the words just sent, with a button for each answer (#224). The newest question takes the last
+  /** The DM asks about the words just sent, with a button for each answer (#224), or none: the answer is written in the
+   *  quill (#297). The newest question takes the last
    *  one's place. */
   asks(typed: string, question: string, choices: Choice[]): void {
     this.answered();
@@ -75,7 +76,7 @@ export class TableTalk {
         { class: "table-talk-item dm-asks" },
         el("p", { class: "table-talk-question", text: typed }),
         el("p", { id: "dm-asks-question", class: "table-talk-answer", text: question }),
-        el("div", { class: "table-talk-choices" }, ...buttons),
+        buttons.length ? el("div", { class: "table-talk-choices" }, ...buttons) : null,
       ),
     );
     // Answered from the keyboard, or by carrying on with Tab; but never taken from a form the reader types in (#341).

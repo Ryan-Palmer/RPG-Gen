@@ -39,6 +39,72 @@ async function turn(page: BrowserPage, words: string, number: number) {
 const combatants = (page: BrowserPage) => right(page).locator(".order-of-battle .combatant");
 const turnNames = (page: BrowserPage) => right(page).locator(".round-dice .turn-name");
 
+test("words that give nobody an act: the DM asks beside the book, once, and the words stay in the quill (#297)", async ({ page, request }) => {
+  const id = await newStory(request);
+  await page.goto(`/#/${id}`);
+  await turn(page, "Wolves come out of the dusk: Mira draws her sword", 1);
+
+  // No page is turned; the card asks, and the quill keeps the words with the caret after them.
+  await turn(page, "We keep fighting.", 1);
+  const asks = page.locator("#table-talk .dm-asks");
+  await expect(asks.locator(".table-talk-question")).toHaveText("We keep fighting.");
+  await expect(asks.locator(".table-talk-answer")).toHaveText("What do Mira and Bram do?");
+  await expect(asks.getByRole("button")).toHaveCount(0); // answered in the quill, not with a button
+  await expect(page.locator("#input")).toHaveValue("We keep fighting.");
+  await expect(page.locator("#input")).toBeFocused();
+  await expect(page.locator("#voice")).toHaveAttribute("data-state", "live"); // the question is read aloud
+  await shot(page, "fight-dm-asks");
+
+  // A turn that fails leaves the question on the card: it still waits for its answer.
+  await page.route("**/turns*", (route) => route.fulfill({ status: 500, body: "{}" }), { times: 1 });
+  await page.locator("#input").press("Enter");
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "2");
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "1", { timeout: 20_000 });
+  await expect(page.locator("#input")).toBeFocused();
+  await expect(asks).toHaveCount(1);
+
+  // The answer is added to the words. It says the same vague thing, and is played all the same: never asked twice.
+  await page.locator("#input").pressSequentially(" Bram too.");
+  await page.locator("#input").press("Enter");
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "2", { timeout: 20_000 });
+  await expect(right(page).locator(".round-label")).toHaveText("Round 2");
+  await expect(asks).toHaveCount(0);
+  await expect(page.locator("#input")).toHaveValue("");
+});
+
+test("a question the reader was never shown is asked again (#297)", async ({ page, request }) => {
+  const id = await newStory(request);
+  await page.goto(`/#/${id}`);
+  await turn(page, "Wolves come out of the dusk: Mira draws her sword", 1);
+  // The story cannot be read again after the DM's question, so the card never shows it.
+  await page.route(`**/api/stories/${id}`, (route) => route.fulfill({ status: 500, body: "{}" }));
+  const asked = page.waitForResponse((response) => response.url().includes("/turns"));
+  await page.locator("#input").fill("We keep fighting.");
+  await page.locator("#input").press("Enter");
+  await (await asked).finished();
+  await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
+  await expect(page.locator("#table-talk .dm-asks")).toHaveCount(0);
+  await page.unroute(`**/api/stories/${id}`);
+  await page.locator("#input").press("Enter");
+  await expect(page.locator("#table-talk .dm-asks")).toHaveCount(1, { timeout: 20_000 });
+});
+
+test("a command that leaves a hero out: the DM asks about them, and an order after a semicolon answers (#297)", async ({ page, request }) => {
+  const id = await newStory(request);
+  await page.goto(`/#/${id}`);
+  await turn(page, "Wolves come out of the dusk: Mira draws her sword", 1);
+  await page.locator("#input").pressSequentially("/attack grey");
+  await page.locator("#input").press("Enter"); // accept "Grey Wolf"
+  await page.locator("#input").press("Enter"); // send it
+  await expect(page.locator("#table-talk .dm-asks .table-talk-answer")).toHaveText("What does Bram do?");
+  await expect(page.locator("#quill-note")).toContainText("after a semicolon");
+  await expect(page.locator("#input")).toHaveValue(/^\/attack Grey Wolf/);
+  await page.locator("#input").pressSequentially("; bram: /dodge");
+  await page.locator("#input").press("Enter");
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "2", { timeout: 20_000 });
+  await expect(page.locator("#table-talk .dm-asks")).toHaveCount(0);
+});
+
 test("a fight on the page: Round N, the order of battle, dice by turn, foe seals, and no 0 seal", async ({ page, request }) => {
   const id = await newStory(request);
   await page.goto(`/#/${id}`);
