@@ -1,7 +1,8 @@
 // A round of a fight on the page (#102), against the fake engine's canned fight: words about wolves start it, and each
-// turn plays the next round. Each test's own telling of the canned story, so no other test's story is left mid-fight. The page shows "Round N"
-// and the order of battle under the running head, the dice grouped by turn in initiative order (initiative first),
-// foe seals in darker wax, and seals with a mark (never a "0") for turns with no die; the bound book heads each round.
+// turn plays the next round. Each test plays its own telling of the canned story, so no other test's story is left
+// mid-fight. The page shows "Round N" and the order of battle under the running head, the dice grouped by turn in
+// initiative order (initiative first), foe seals in darker wax, and seals with a mark (never a "0") for turns with no
+// die; the bound book heads each round.
 import { expect, test } from "@playwright/test";
 import type { Page as BrowserPage } from "@playwright/test";
 import path from "node:path";
