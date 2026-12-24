@@ -52,7 +52,8 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #455 finds that a hero picks up | `picked-up.md` | finds go missing in play |
 | #425 a creature made twice | `made-twice.md` | none seen so far |
 | #428 a shot after a lure | `blow-at-thing.md` § 7 | seen in Ryan's own play |
-| #376, #377, #378 portraits | `portraits.md` | the order of portraits, in #371 |
+| #371, #372 the shot line from the page | `picture-moment.md` | another design, on new pages; #372 alone perhaps |
+| #376, #377, #378 portraits | `portraits.md` | a shot line that knows who does what (#371 failed) |
 | #351, #322, #317 names of acts and checks | `one-check-list.md`, `ready.md`, `forced-names.md` | a cure that also stops the needless roll |
 | #283 breath under water | `breath.md` | count again since #277, #281 and #293 |
 | #253 people as their own agents | `npc-agents.md` § 13 | — |
@@ -74,7 +75,6 @@ The board has the order (`gh project view 1 --owner Ryan-Palmer --web`). Work in
 | #440 acts nobody wrote; #435 on the way | `invented-acts-440`, `on-the-way-435` |
 | #387 how a page ends; #393 the last page's words | `page-endings-387`, `funny-curie-c2ec0c` |
 | #399, #400 fights on the page | `round-pages-400-224423` |
-| #371, #372 the shot line | `shot-line-371`, `pictures-act-371-f1e670` |
 | #437, #439 events in the night | `night-feelings` |
 | In progress with no branch pushed yet | #441, #443 |
 
