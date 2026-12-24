@@ -44,6 +44,16 @@ let nothing =
       Offered = []
       Calls = [] }
 
+/// Did the reader find that the party wants something of a person outside the party (#449)?
+let dealing (world: World) (outcome: Outcome) =
+    outcome.Reading
+    |> Option.exists (fun reading ->
+        let person = CharacterId reading.Person
+
+        reading.Want <> Asked.Want.Nothing
+        && world.Characters.ContainsKey person
+        && not (List.contains person world.Party))
+
 let private newest count (items: 'item list) = items |> List.skip (max 0 (items.Length - count))
 
 /// The pages after which `who` was with the party and alive, oldest first (from the log, as #253 read it).

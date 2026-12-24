@@ -678,6 +678,7 @@ let private writeTurn
                     asked.Answer
                     asked.Told
                     joinAnswer
+                    (AskPerson.dealing before asked)
                     (Encounter.tierFor header.Difficulty)
                     engine
                     before
