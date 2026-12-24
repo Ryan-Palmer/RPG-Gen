@@ -224,3 +224,7 @@ Offline (`mendable.fsx`), on the 44 blows the blind reader called true: all 44 h
 
 **Before the pair, one look at the call itself** (`mendprobe.fsx`, these 44, one call each, about 2 minutes of Gemma). The prompt has never been asked, and the 43 fresh fights can be used only once. Written before it runs: at least 30 of the 44 are
 swapped, and reading all of them, at most 3 of the new sentences say something false. The wording may be changed on these pages; the marks of the pair do not move.
+
+**First wording, 24 Dec: fails on the count.** 27 of 44 swapped, in 32 s for the 44. Refused: 7 answers were the whole page written again, 6 still told a blow, 4 lost a wound. Several that passed the check still told a swing "at empty air". So one change of
+wording, the only one allowed: the page is called finished, the answer is one sentence, and no weapon of theirs moves, "not even at empty air". The same 44 and the same limits; a blind reader reads every new sentence, and a wound, a death or a hit lost from
+the old one counts as false.
