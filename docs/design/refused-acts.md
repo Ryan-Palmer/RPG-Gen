@@ -116,3 +116,24 @@ To keep in step with:
 - **Pages of the new build:** 68 of the 80 were written with nothing from the claims part in their requests, so they stand. 12 are played again by the build without it: the 11 that had a false claim told, and one whose line ("his own weapon") the changed object check could have read another way. This was settled before any reader or I had read a page.
 - Mark 2 measures the part that came out, so it is reported only.
 - **Mark 8:** replayed with canned replies, the 9 turns with nothing refused or failed have the same requests as head, letter for letter; the other 71 differ only by the note and the clue list.
+
+### Result (24 Dec, 160 pages, two blind readers, a third for 8 answers)
+
+The readers were models and the pages come from bots' play. The 80 new pages are the 68 and the 12 above. Each case was played once by each build.
+
+| Mark | Needed | Head | New | |
+|---|---|---|---|---|
+| 1. The true reason can be read | ≥ 17 of 24 | 11 | 15 | **failed** |
+| 2. A false claim is given | reported only | 10 of 16 | 10 of 16 | the part is out |
+| 3. A failed look gives a clue | ≤ 1 of 16 | 5 | 0 | holds |
+| 4. A failed look tells plain sight | ≥ 13 of 16 | 16 | 16 | holds, but head does it too |
+| 5. A true claim is denied | 0 of 24 | 0 | 1 | **failed** |
+| 7. A page reads like a rules notice | ≤ head + 3 of 80 | 0 | 0 | holds |
+
+- **Mark 1, by case:** 4 gained, none lost (11 in both). One play each, so a gain of 4 is a sign, not a proof. The 9 misses, read after the count:
+  - 3 are "nobody here is its target" on an act that needs nobody (a stone thrown at a gull, a journal picked up, hiding among boats). The page tells it as done, in both builds.
+  - 4 are refusals that are wrong themselves: "Mira has no steel" (she carries a shortsword), "Hilde has no weapon" (a warhammer) with "Pip has no charcoal", "Fenn has no boat" (the line searches somebody else's), "Pip has no sketch" (his act was to look at the stairs).
+  - 2 are the page's own: the spell is told as a try that slips away.
+- **Mark 5, the one page:** the refusal came from the object check, "Pip has no sketch", for the sketch he is drawing on the page before. Head's play of the same turn did not refuse it. No claim was told on this page, and the claims part's change to `Objects` does not touch these words, so the check most likely answered differently from one play to the next. The page then told the refusal, as the note asks.
+- **What this shows:** the note tells a wrong refusal as firmly as a right one. On one of the 4 pages head let Hilde raise her warhammer all the same; the new page takes it from her. Telling the reason is only as good as the refusal. These causes were read after the count, with the key open: they explain the marks and do not change them.
+- **How cases were settled:** the third reader's cause for C37 is word for word reader a's, which the judge had called NOT, so it was entered as NOT without asking again.
