@@ -50,7 +50,8 @@ A party of three or more gets one option for each hero, and SOME ("more than one
 beat the same question reads the end: ALL moves the party there, NOBODY removes the line, ONE keeps it. So the line always says what the last page told and never forces anybody. A move, a journey or a fight ends it.
 
 A person or thing made after the move in the same answer belongs to the new place, not to HERE (3 of the 27 pages).
-**Known limit:** until the others follow, what is at the new place is "not here" for the hero who is there. To change that would be a split party.
+The hero may pick up a thing that lies there.
+**Known limit:** until the others follow, the people at the new place are "not here" for the hero who is there. To change that would be a split party. When an answer starts a fight, nothing is asked: a fight takes everyone. Taking a move out also takes away the fresh allowance of foes a new place gives, so a second foe met there may be refused.
 
 ## 4. Marks
 
@@ -67,7 +68,7 @@ others who never see the question; a second reader agreed on who in all 60, so i
 | W6 | Gate: nobody went and the state moved them, taken out | 0 | at least 10 of 16 |
 | W7 | Gate: right state in all | 266 of 320 | at least 296 |
 | W8 | Blind: right state; one hero's beats; false moves | - | 50 of 60; 15 of 20; at most 1 |
-| W9 | Gate: the place of the moves found | - | at least 80% as the readers |
+| W9 | Gate: the place of the moves found (a place that was not offered counts as NEW; settled after the review, before any gate run) | - | at least 80% as the readers |
 | L1 | Dev stories, head against new, 3 seeds | | no failed turn or broken invariant; repairs at most head + 4 points; p95 of the question at most 0.5 s |
 | L2 | The same: 60 of the new arm's pages with a move or a line, two blind readers | | right state on at least 85%; at least 9 lines in 10 gone within three pages |
 

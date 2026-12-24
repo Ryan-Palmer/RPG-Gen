@@ -126,12 +126,15 @@ let after (item: Item) (choice: string) =
     | choice when choice.StartsWith("ALONE ", StringComparison.Ordinal) -> Alone(choice.Substring 6)
     | _ -> Moved
 
-/// Whether a move the check found goes where the readers say: to their place, or somewhere new for ROAD and "NEW: ...".
+/// Whether a move the check found goes where the readers say: to their place, or somewhere new for ROAD, for "NEW: ..."
+/// and for a place that was not offered, since NEW is then the right answer (review of 24c5023a, before any gate run).
 let placed (item: Item) (choice: string) =
     match item.Where with
     | Some where when where = "ROAD" || where.StartsWith("NEW", StringComparison.Ordinal) ->
         choice = PartyMove.somewhereNew
-    | Some where -> choice = $"ENTER {where}"
+    | Some where when (question item).Places |> List.exists (fun (_, _, name) -> name = where) ->
+        choice = $"ENTER {where}"
+    | Some _ -> choice = PartyMove.somewhereNew
     | None -> false
 
 type Outcome =

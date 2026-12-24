@@ -69,6 +69,8 @@ let tests =
               Expect.isTrue (MoveSet.placed still "ENTER Cave") "the readers' place"
               Expect.isFalse (MoveSet.placed still "NEW") "not theirs"
               Expect.isTrue (MoveSet.placed moved "NEW") "on the road"
+              let far = item "c" "ALL" (Some "Far Isle") None
+              Expect.isTrue (MoveSet.placed far "NEW") "a place that was not offered"
           }
 
           test "each mark counts its own items, by most of the repeats" {
