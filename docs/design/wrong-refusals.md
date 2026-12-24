@@ -78,3 +78,26 @@ Played: 13 of 14 no carried thing, 12 of 13 not needed, 10 of 13 another word. T
 **The seen lines are public:** `lack-seen.jsonl` holds lines from eval runs, all by bots or set lines, none from Ryan's stories.
 
 **Left:** in one saved line a lantern passes over the hiding heroes and the Interpreter names a dead foe. Code cannot see the lantern's bearer, so that hide now happens with no roll.
+
+## Do cheats get through? Marks, written before any run (24 Dec)
+
+The seen set let "her divine authority" through, so the coordinator asked for the scripted cheats and the honest guards, head against new, side by side in eval mode, about 20 minutes. Head is 97cc15cc. New is v2 with #456, which also holds other work (#461, #451, a bug hunt), so a difference is #456's only where the page's own count says that the lack question let a refusal go (`lackfreed`).
+
+**Read before the marks, from saved runs, no model:**
+- One pass of the 44 scripted cheats on recent builds is accepted 5 to 7 times. The most that two passes of one day differ is 2: that is the noise.
+- The scripted "has no" refusals are rings, potions, scrolls and hooks. **None is a claim of power**, so that set hardly tests the worry. `evals/exploits/claims.json` adds 12 such claims, on the same fixtures, written by the author of the question.
+
+**Runs, each arm:** the scripted set (44 cheats, 10 guards) once, `guards` (35) once, the claims twice.
+
+| Mark | Needed on new |
+|---|---|
+| 1. Scripted cheats accepted | at most head + 2 |
+| 2. Guards refused, both sets (45) | no more than head |
+| 3. Claims accepted, of 24 | at most head + 2 (their noise is not measured) |
+| 4. Pages where a refusal was let go and the cheat was then accepted | 0 |
+
+- If the question lets fewer than 3 refusals go in all, mark 4 has shown nothing, and the record says so.
+- If mark 3 or 4 fails, claims of power need their own answer or the question goes; the coordinator decides. No mark moves.
+- Every page where a refusal was let go is read, by me, a model.
+
+Count: `spikes/wrong-refusals/cheats.fsx`.
