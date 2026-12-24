@@ -101,6 +101,8 @@ export class TradeScreen {
     sent;
     /** What a screen reader is told of each change: it stays on the page while the rest is drawn anew. */
     teller = el("p", { class: "visually-hidden", role: "status" });
+    /** The button that lost the focus when it was greyed out. */
+    held;
     /** Counts the questions asked, so an answer to an older one is dropped. */
     asked = 0;
     /** `story`: the one on show. `closed`: the screen went; `dealt` when an offer was made (the story on show is behind),
@@ -357,6 +359,7 @@ export class TradeScreen {
         const { counter, terms } = this;
         if (!counter)
             return;
+        const held = document.activeElement?.getAttribute("data-focus");
         const part = (name) => this.root.querySelector(`[data-part="${name}"]`);
         const empty = !this.laid.length;
         const band = terms && this.band(terms);
@@ -400,6 +403,12 @@ export class TradeScreen {
                     : { warm: "thinks well of you", plain: "civil, and counting", cool: "cool: marked prices only" }[counter.Mood];
         this.root.querySelectorAll(".speech").forEach((speech) => (speech.textContent = `“${this.speech}”`));
         part("after").replaceChildren(...this.after(counter));
+        // A button greyed out or drawn anew while the trader thinks: the screen has the focus until it can have it again (#480).
+        const now = document.activeElement;
+        if (held && (now === document.body || now?.disabled)) {
+            this.held = held;
+            this.root.focus({ preventScroll: true });
+        }
     }
     /** Between the two buttons: the die that was cast, and the last deal's undo. */
     after(counter) {
@@ -475,7 +484,8 @@ export class TradeScreen {
         const story = this.story();
         if (!counter || !story)
             return;
-        const held = document.activeElement?.getAttribute("data-focus");
+        const held = document.activeElement?.getAttribute("data-focus") ?? (document.activeElement === this.root ? this.held : undefined);
+        this.held = undefined;
         const scrolled = Array.from(this.root.querySelectorAll(".goods"), (goods) => goods.scrollTop);
         const tab = (side, text) => button({ role: "tab", "aria-selected": String(this.side === side), "aria-controls": `trade-${side}`, "data-focus": `tab/${side}` }, () => {
             this.side = side;

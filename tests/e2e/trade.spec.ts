@@ -32,6 +32,20 @@ const parts = (page: BrowserPage) => {
   };
 };
 
+const stream = (...events: [string, object][]) => events.map(([kind, data]) => `event: ${kind}\ndata: ${JSON.stringify({ [kind]: data })}\n\n`).join("");
+
+test("the counter stays in reach after a turn that fails, or that the DM asks about (#479)", async ({ page, request }) => {
+  await meetHesper(page, request);
+  await dry(page);
+  for (const body of [stream(["Failed", { error: "the model did not answer" }]), stream(["Questioned", { question: "Do you ask Hesper to join you?", invites: "hesper-pell" }])]) {
+    await page.route("**/turns", (route) => route.fulfill({ status: 200, contentType: "text/event-stream", body }), { times: 1 });
+    await write(page, "We look at the boats");
+    await expect(page.locator("#input")).toBeDisabled();
+    await expect(page.locator("#input")).toBeEnabled({ timeout: 10_000 });
+    await expect(page.locator(".trader-here")).toContainText("Hesper Pell keeps a shop here.");
+  }
+});
+
 test("look round while the picture is drawn, buy, sell, and take a deal back", async ({ page, request }) => {
   await meetHesper(page, request);
   const { trade, good, get, give, verdict, offer, open } = parts(page);
