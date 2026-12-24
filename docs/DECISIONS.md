@@ -67,7 +67,7 @@ Dated one-line entries: what was decided, why, and the evidence (eval run id or 
 - Style and model: 7 Dec, #10. First picture path 9 Dec. When drawn: #8, #68, speed and GPU use #34. Who is in it #183. Portraits #44, #112, #376, #378. Page matched #373. Covers #38.
 
 **Voice and music**
-- Voice: 7 Dec (bard-1), #14, people's voices #46, #345, stray sounds #291, one-word lines #308. Dictation #45. Music #47, #320.
+- Voice: 7 Dec (bard-1), #14, people's voices #46, #345, answers in their own words #379, stray sounds #291, one-word lines #308. Dictation #45. Music #47, #320.
 
 **The book on screen**
 - TypeScript 8 Dec, storybook page 9 Dec (1cb2952), taste #363, old text page deleted #359. Chapters #39, #113, recap #49, printed book #35. DM screen #225.

@@ -297,6 +297,7 @@ Another session's run held the second slot, so the arms ran mostly one after the
 
 Ryan was told the numbers of section 11 and that marks 3, 4 and 10 stay failed. v2 `e1dc9119` is merged. One fault came with that merge and was mended: since #328 a sale over a shop's counter is always
 noted, so every reply that named an honest price would have been dropped. Now a reply goes only when the sale's sum was brought down and it names a sum, or when the shop did not take the thing.
+The rule has unit tests only; it came after the last run with full turns. A charge that the deal check (#328) drops does not silence a reply: that deal was paid at the counter, so its price is true.
 
 **The last check, mark 9 on the second blind run's lines** (`evals/speakers/answers2.jsonl`: 67 pages, 72 lines, labelled by that run's readers; frozen before the run). `speakers --set answers2 --repeats 3`, eval mode.
 Limits as in section 4, in every repeat: at least 90% of the people's lines go to their speaker, at most 2% to somebody else outside the party. If it fails, it does not land.
