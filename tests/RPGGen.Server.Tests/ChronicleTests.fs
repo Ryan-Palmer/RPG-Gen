@@ -191,7 +191,7 @@ let tests =
 
               Expect.equal
                   (TablePrompts.tidyChronicle (pages 8) reply |> Result.map (fun entry -> entry.From, entry.WholeStory))
-                  (Ok(0, "They met Tam. Then rain."))
+                  (Ok(0, "They met Tam. Then rain. Places reached: Cliff Foot."))
                   "the first covers the opening"
 
               Expect.isError (TablePrompts.tidyChronicle story { reply with InShort = " " }) "empty"
@@ -220,9 +220,52 @@ let tests =
                       (pages 32)
 
               let whole = (Slice.latestChronicle written |> Option.get |> snd).WholeStory
-              Expect.stringStarts whole "Short 7. Short 15. Account 23," "old ones in short, in order"
+
+              Expect.stringStarts
+                  whole
+                  "Short 7. Places reached: Cliff Foot. Short 15. Account 23,"
+                  "old ones in short, in order"
+
               Expect.stringEnds whole "end 31." "the newest whole, nothing cut (#152)"
               Expect.stringContains whole "end 23. Account 31," "both in full"
+          }
+
+          test "code adds the places reached and the people met that an entry does not name (#395)" {
+              let world = Evolve.ofPages (pages 1)
+              let start = world.Locations[world.PartyLocation].Name
+
+              let whole told (story: Page list) =
+                  let reply: Schema.ChronicleReply = { ThesePages = told; InShort = told }
+                  (Expect.wantOk (TablePrompts.tidyChronicle story reply) "kept").WholeStory
+
+              Expect.equal (whole "Rain." (pages 8)) $"Rain. Places reached: {start}." "a name no page gave stays out"
+
+              let stranger (id: string) (name: string) =
+                  CharacterCreated
+                      { Seq.head world.Characters.Values with
+                          Id = CharacterId id
+                          Name = name
+                          Kind = NonPlayer }
+
+              let met words =
+                  pages 8
+                  |> List.map (fun one ->
+                      if one.Number = 3 then
+                          { one with
+                              Events = [ stranger "tam" "Old Tam"; stranger "bess" "Bess" ]
+                              Narration = words }
+                      else
+                          one)
+
+              Expect.equal
+                  (whole $"They came to {start.ToLowerInvariant()} and met Bess." (met "Old Tam waved at Bess."))
+                  $"They came to {start.ToLowerInvariant()} and met Bess. People met: Old Tam."
+                  "only what is left out"
+
+              Expect.equal
+                  (whole $"{start}." (met "A stranger waved at Bess."))
+                  $"{start}. People met: Bess."
+                  "not a name the reader has not been given"
           }
 
           test "code's entry is the answer's account, or every summary since, nothing cut (#269)" {
@@ -350,7 +393,7 @@ let tests =
                                   { From = 0
                                     ThesePages = FakeEngine.chronicle.ThesePages
                                     Short = Some FakeEngine.chronicle.InShort
-                                    WholeStory = FakeEngine.chronicle.ThesePages })
+                                    WholeStory = $"{FakeEngine.chronicle.ThesePages} Places reached: Cliff Foot." })
                               "recorded on page 7"
 
                           Expect.isEmpty logged "nothing missing"

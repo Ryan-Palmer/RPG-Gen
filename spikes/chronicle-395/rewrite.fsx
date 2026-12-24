@@ -1,7 +1,7 @@
 // #395: the study's 27 saved stories with their chronicle written again by this build's chronicler (LM Studio, through
 // .run/gpu.sh). Writes two folders of saved pages, one story each under its R-name: <out>-head (the entries as saved) and
 // <out>-new; the quiz and the readers use both. Prints counts and lengths, no story text.
-//   dotnet fsi spikes/chronicle-395/rewrite.fsx <runs folder> <out prefix> [--first N]
+//   dotnet fsi spikes/chronicle-395/rewrite.fsx <runs folder> <out prefix> [--stories <list>] [--first N]
 #load "../refs.fsx"
 
 open System.Diagnostics
@@ -12,10 +12,15 @@ open RPGGen.Engine
 open RPGGen.Eval
 
 let runs, out = fsi.CommandLineArgs[1], fsi.CommandLineArgs[2]
-let first = if fsi.CommandLineArgs.Length > 4 then int fsi.CommandLineArgs[4] else 27
+let flag name =
+    fsi.CommandLineArgs |> Array.tryFindIndex ((=) name) |> Option.map (fun index -> fsi.CommandLineArgs[index + 1])
+
+let first = flag "--first" |> Option.map int |> Option.defaultValue 99
+let list = flag "--stories" |> Option.defaultValue "spikes/long-read-368/stories.txt"
+let letter = if (flag "--stories").IsSome then "F" else "R"
 
 let stories =
-    File.ReadAllLines "spikes/long-read-368/stories.txt"
+    File.ReadAllLines list
     |> Array.filter (fun line -> line.Trim() <> "")
     |> Array.toList
     |> List.mapi (fun index line ->
@@ -34,7 +39,7 @@ let stories =
             | Some ending -> pages |> List.filter (fun page -> page.Number <= ending.Page)
             | None -> pages
 
-        $"R{index + 1:D2}", pages)
+        $"{letter}{index + 1:D2}", pages)
     |> List.truncate first
 
 let engine = Shared.create (Cassette.httpClient Cassette.Live) Llm.defaults

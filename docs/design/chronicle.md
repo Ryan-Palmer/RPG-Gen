@@ -29,3 +29,15 @@ section 2. Quiz runs `20261224-011453-395-quiz-head` and `20261224-011709-395-qu
 - In 14 of the 27 stories the saved chronicle has a gap of more than nine pages, so the quiz read page summaries there
   instead. The loss is 7.1 points in those (365 questions) and 3.6 in the others (142). This does not change the result.
 - QuestDone is one quest asked eleven times, by its title alone: 1/11 on both sides.
+
+## The second version (written before it ran)
+
+- Code reads the log for the places the party reached and the people it met on an entry's pages, and adds the names the entry
+  leaves out ("Places reached: The Salty Gull."). A person counts only once a page has given the name. The model's own text is
+  stored as it was written; code adds the names when it puts the whole story together. The prompt asks for them too.
+- It is adjusted on the study's 27 stories, which are seen now, and judged once on the 22 stories in
+  `spikes/chronicle-395/fresh.txt`: every saved story of 45 pages or more that shares no pages with the study's or with another
+  in the list. All are eval stories. The marks are those of `facts-that-end.md` section 2, against the entries the stories hold.
+- Two blind readers count false sentences in both versions, only if the quiz mark passes. One-sentence forms are reported apart
+  from full accounts. A pass on the quiz without that count is not a pass: the quiz asks about names, which code now supplies.
+- Reported beside the marks: the quiz without QuestDone, and stories whose saved entries have a gap of more than nine pages.

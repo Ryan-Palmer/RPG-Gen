@@ -163,8 +163,8 @@ let chronicler =
     """You keep the chronicle of a D&D storybook: a short record of the story so far, which the storyteller reads before
 writing each new page. You see the new pages as the players have read them, and the last account you wrote, so that you
 know who is who. Write only about the new pages. Write two things. ThesePages: what happened on the new pages, in two to
-four plain sentences, in order. InShort: the same pages in one plain sentence of at most 25 words, which will stand for
-them when they are old. Keep what later pages may need: the people the party met and where, the places it reached, what it
+four plain sentences, in order. InShort: the same pages in one plain sentence of at most 30 words, naming the places
+reached and the people met, which will stand for them when they are old. Keep what later pages may need: the people the party met and where, the places it reached, what it
 found, carries or owes, the quests and promises it took up or finished, and who was hurt, killed or turned against it. Use
 names exactly as the pages write them. Where a page and its first line differ, the page is right. Write plain facts in the
 past tense, not storytelling. Never add anything the pages do not say."""
@@ -208,27 +208,77 @@ let chronicleUser (story: string) (party: string list) (pages: Page list) =
       "Write the chronicle of the new pages." ]
     |> String.concat "\n"
 
+/// What code adds to an entry's text (#395): the places the party reached and the people it met on pages `from` to
+/// `upTo` that `told` does not name, in order. A person counts only once a page has given the name to the reader.
+let private leftOut (pages: Page list) (from: int) (upTo: int) (told: string) =
+    let world = Evolve.ofPages pages
+
+    let events =
+        pages
+        |> List.filter (fun page -> page.Number >= from && page.Number <= upTo)
+        |> List.collect Evolve.pageEvents
+
+    let names (name: string) (text: string) =
+        let bare =
+            if name.StartsWith("The ", StringComparison.OrdinalIgnoreCase) then name.Substring 4 else name
+
+        Cues.hasWord (bare.ToLowerInvariant()) (text.ToLowerInvariant())
+
+    let missing (all: string list) = all |> List.distinct |> List.filter (fun name -> not (names name told))
+
+    let places =
+        events
+        |> List.choose (function
+            | StoryBegan(_, start) -> Some start
+            | PartyMoved(toward, _) -> Some toward
+            | _ -> None)
+        |> List.choose (fun id -> world.Locations.TryFind id |> Option.map _.Name)
+        |> missing
+
+    let people =
+        events
+        |> List.choose (function
+            | CharacterCreated character when character.Kind = NonPlayer -> World.tryCharacter character.Id world
+            | _ -> None)
+        |> List.map _.Name
+        |> List.filter (fun name -> pages |> List.exists (fun page -> names name page.Narration))
+        |> missing
+
+    let sentence (heading: string) (missed: string list) =
+        if missed.IsEmpty then [] else [ $"""{heading}: {String.Join(", ", missed)}.""" ]
+
+    sentence "Places reached" places @ sentence "People met" people
+
 /// The whole story up to a new entry that tells its pages in `these` (#395): the entries on `pages` in order, the newest
 /// `fullAccounts` in full (the new one counted) and each older one as its one sentence. The last entry from before #395,
 /// if there is one, stands for everything up to it with the whole story the model wrote then.
+/// Code adds the names an entry leaves out (`leftOut`): the one-sentence forms lost them (24 Dec, quiz).
 let private wholeStory (pages: Page list) (these: string) =
-    let entries = pages |> List.choose _.Chronicle
-    let added = entries |> List.rev |> List.takeWhile _.Short.IsSome |> List.rev
+    let entries =
+        pages |> List.choose (fun page -> page.Chronicle |> Option.map (fun entry -> page.Number, entry))
+
+    let added = entries |> List.rev |> List.takeWhile (fun (_, entry) -> entry.Short.IsSome) |> List.rev
 
     let before =
         entries
         |> List.tryItem (entries.Length - added.Length - 1)
-        |> Option.map (_.WholeStory >> oneLine)
+        |> Option.map (fun (_, entry) -> oneLine entry.WholeStory)
         |> Option.toList
 
     let old, recent = added |> List.splitAt (max 0 (added.Length - (fullAccounts - 1)))
 
+    let withNames from upTo told = told :: leftOut pages from upTo told
+
+    let last = pages |> List.tryLast |> Option.map _.Number |> Option.defaultValue 0
+
     String.Join(
         " ",
         before
-        @ (old |> List.map (fun entry -> entry.Short |> Option.defaultValue entry.ThesePages))
-        @ (recent |> List.map _.ThesePages)
-        @ [ these ]
+        @ (old
+           |> List.collect (fun (upTo, entry) ->
+               withNames entry.From upTo (entry.Short |> Option.defaultValue entry.ThesePages)))
+        @ (recent |> List.collect (fun (upTo, entry) -> withNames entry.From upTo entry.ThesePages))
+        @ withNames (unchronicled pages) last these
     )
 
 /// The entry after the last of `pages` from the chronicler's answer, or Error when either account is empty (code writes
