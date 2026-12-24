@@ -202,3 +202,23 @@ The design of sections 3 to 7 is closed: **it failed, and its 36% mark (E1) stay
 - **If T1 or T2 fails, it stops here** and the ticket goes back to the Backlog: the beats' own endings are the cause.
 - If all pass, the design still needs a reading of whole pages (left out, added, the place, pressing) and a gate on unread stories. This run shows none of that.
 - **Guess, written first:** T1 passes with about 57% against 72%. T2 is the risk.
+
+### The run (24 December): all four marks pass
+
+Run `20261224-180115-387-tail1`, 72 saved beats told four times, eval mode, 8.2 minutes. Two blind readers agree on 280 of 288 (empty or not) and 277 of 288 (kind).
+
+| | Head, head again | New, new again | Result |
+|---|---|---|---|
+| T1 empty endings, reader a | 78%, 75% | 56%, 57% | |
+| T1 empty endings, reader b | 78%, 76% | 53%, 56% | falls by 21.5 points (standard error over pages 4.8), needed 10: **passes** |
+| T2 copied last sentences | 0, 0 | 0, 0 | **passes** |
+| T3 last sentences in the present tense | 1, 1 page | 0, 0 | **passes** |
+| T4 Narrator p50 (p95) | 1.68 (2.50), 1.84 (2.56) s | 1.48 (2.28), 1.48 (2.10) s | paired 0.35 s less: **passes** |
+
+- **What changed is mood, not signs.** Of 144 pages each side, mood falls from 51 to 28 and 27; signs only from 59 and 60 to 53 and 51. Finds, acts and words rise. The unseen noise that the ticket is named for is still
+  on more than a third of the pages: it comes from the beats, and this line cannot take it out.
+- **Pages are shorter:** 122 and 121 words against 144 and 143. The time saved is that. It is inside the 90 to 160 asked for. No mark covers it.
+- **Not shown:** whole pages (left out, added, the place, pressing), unread stories, play. The saved beats are older than today's Resolver.
+
+**Next, if approved:** take the first design's code out of the branch, change the one line, and run a gate on the 119 unread pages of `pagesOf "gate"` (T1 to T4 again, and E4 to E7 by paired reading), head and new twice
+each, about 14 minutes. Then play.
