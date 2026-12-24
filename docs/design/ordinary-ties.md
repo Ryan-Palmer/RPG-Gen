@@ -131,4 +131,11 @@ run agreed on nearly every answer, so take each rehearsal as little more than on
   (one was never asked) and refuses the groups by far. It needs no new wording, but no run has played it as one.
 - Round 3's question and then code alone ("old friends") gives 20 ties. 18 fit by round 3's readers, 17 by round 2's: not good enough.
 
-Step 2 was not reached: nothing is known about how a page uses a tie. The branch's code is still round 3's: **not for merge**.
+### The combination, frozen for the blind run
+
+Put together **after** the results of rounds 2 and 3 were seen, from their saved odds, with the coordinator's word (24 Dec): for each of up to three
+people, first round 3's question (is the *other* one living person? YES at least 0.8 in both orders), then round 2's question, both word for word. It is
+played once on the 29 seen moments to check the code only, not as a round: every tie must be the one the saved odds foretell, or it stops. Then the
+blind set once, on these words, with new readers and section 6's marks as they stand. **If the blind run fails, #276 stops.**
+
+Step 2 was not reached: nothing is known about how a page uses a tie.

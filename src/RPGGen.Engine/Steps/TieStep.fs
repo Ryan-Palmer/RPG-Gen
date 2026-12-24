@@ -26,23 +26,15 @@ let asker (engine: Engine) : Ask =
 
 /// The first of the people `person` may know that the questions give a tie to.
 let pick (ask: Ask) (world: World) (person: Character) (ct: CancellationToken) : Task<Tie option> =
-    let onePerson name role wants =
+    Ties.others world person
+    |> TaskSeq.ofList
+    |> TaskSeq.tryPickAsync (fun other ->
         task {
-            let! odds = ask QuestionPrompts.yesNoOrders (TiePrompts.onePerson name role wants) ct
-            return Ties.isPerson odds
-        }
+            let! one = ask QuestionPrompts.yesNoOrders (TiePrompts.onePerson other.Name other.Role other.Wants) ct
 
-    let tieTo (other: CastEntry) =
-        task {
-            match! onePerson other.Name other.Role other.Wants with
-            | false -> return None
-            | true ->
+            if Ties.isPerson one then
                 let! odds = ask TiePrompts.orders (TiePrompts.question world person other) ct
                 return Ties.kindOf odds |> Option.map (fun kind -> { Kind = kind; To = other.Key })
-        }
-
-    task {
-        match! onePerson person.Name person.Concept (Ties.aimOf world person) with
-        | false -> return None
-        | true -> return! Ties.others world person |> TaskSeq.ofList |> TaskSeq.tryPickAsync tieTo
-    }
+            else
+                return None
+        })
