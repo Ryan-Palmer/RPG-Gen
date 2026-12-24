@@ -102,7 +102,7 @@ type SpellEffect =
     | ForcedSave of SaveSpell
     /// The caster strikes with a weapon; on a hit the spell is cast and lands with the blow.
     | OnHit of HitSpell
-    /// Damage that always hits, `Rays` darts each dealing the dice (Magic Missile).
+    /// Damage that always hits, `darts` darts each dealing the dice (Magic Missile).
     | AutoHit of damage: SpellDamage * darts: int
     /// Hit points regained by each target: the dice, plus the spellcasting modifier when `addModifier`.
     | Healing of dice: Dice * addModifier: bool
@@ -125,13 +125,12 @@ type SpellData =
       Range: SpellRange
       Duration: Duration
       Concentration: bool
-      Ritual: bool
       Classes: string list // SRD class keys whose spell list has it
       Targets: Targets
       Effect: SpellEffect
       Scaling: Scaling }
 
-let private spell key name level school castingTime range duration concentration ritual classes =
+let private spell key name level school castingTime range duration concentration classes =
     { Key = key
       Name = name
       Level = level
@@ -140,15 +139,14 @@ let private spell key name level school castingTime range duration concentration
       Range = range
       Duration = duration
       Concentration = concentration
-      Ritual = ritual
       Classes = classes
       Targets = (if range = Self then SelfOnly else Area) // a Narrated spell may name anyone present
       Effect = Narrated
       Scaling = NoScaling }
 
-/// The rows: key, name, level, school, casting time, range, duration, Concentration, Ritual, classes.
+/// The rows: key, name, level, school, casting time, range, duration, Concentration, classes.
 let private rows =
-    [ spell "acid-splash" "Acid Splash" 0 Evocation Action (Feet 60) Instantaneous false false [ "sorcerer"; "wizard" ]
+    [ spell "acid-splash" "Acid Splash" 0 Evocation Action (Feet 60) Instantaneous false [ "sorcerer"; "wizard" ]
       spell
           "chill-touch"
           "Chill Touch"
@@ -157,7 +155,6 @@ let private rows =
           Action
           Touch
           Instantaneous
-          false
           false
           [ "sorcerer"; "warlock"; "wizard" ]
       spell
@@ -169,10 +166,9 @@ let private rows =
           (Feet 120)
           (For(Minutes 1))
           true
-          false
           [ "bard"; "sorcerer"; "wizard" ]
-      spell "druidcraft" "Druidcraft" 0 Transmutation Action (Feet 30) Instantaneous false false [ "druid" ]
-      spell "eldritch-blast" "Eldritch Blast" 0 Evocation Action (Feet 120) Instantaneous false false [ "warlock" ]
+      spell "druidcraft" "Druidcraft" 0 Transmutation Action (Feet 30) Instantaneous false [ "druid" ]
+      spell "eldritch-blast" "Eldritch Blast" 0 Evocation Action (Feet 120) Instantaneous false [ "warlock" ]
       spell
           "elementalism"
           "Elementalism"
@@ -182,21 +178,10 @@ let private rows =
           (Feet 30)
           Instantaneous
           false
-          false
           [ "druid"; "sorcerer"; "wizard" ]
-      spell "fire-bolt" "Fire Bolt" 0 Evocation Action (Feet 120) Instantaneous false false [ "sorcerer"; "wizard" ]
-      spell "guidance" "Guidance" 0 Divination Action Touch (For(Minutes 1)) true false [ "cleric"; "druid" ]
-      spell
-          "light"
-          "Light"
-          0
-          Evocation
-          Action
-          Touch
-          (For(Hours 1))
-          false
-          false
-          [ "bard"; "cleric"; "sorcerer"; "wizard" ]
+      spell "fire-bolt" "Fire Bolt" 0 Evocation Action (Feet 120) Instantaneous false [ "sorcerer"; "wizard" ]
+      spell "guidance" "Guidance" 0 Divination Action Touch (For(Minutes 1)) true [ "cleric"; "druid" ]
+      spell "light" "Light" 0 Evocation Action Touch (For(Hours 1)) false [ "bard"; "cleric"; "sorcerer"; "wizard" ]
       spell
           "mage-hand"
           "Mage Hand"
@@ -205,7 +190,6 @@ let private rows =
           Action
           (Feet 30)
           (For(Minutes 1))
-          false
           false
           [ "bard"; "sorcerer"; "warlock"; "wizard" ]
       spell
@@ -217,7 +201,6 @@ let private rows =
           Touch
           Instantaneous
           false
-          false
           [ "bard"; "cleric"; "druid"; "sorcerer"; "wizard" ]
       spell
           "message"
@@ -227,7 +210,6 @@ let private rows =
           Action
           (Feet 120)
           (For(Rounds 1))
-          false
           false
           [ "bard"; "druid"; "sorcerer"; "wizard" ]
       spell
@@ -239,7 +221,6 @@ let private rows =
           (Feet 30)
           (For(Minutes 1))
           false
-          false
           [ "bard"; "sorcerer"; "warlock"; "wizard" ]
       spell
           "poison-spray"
@@ -249,7 +230,6 @@ let private rows =
           Action
           (Feet 30)
           Instantaneous
-          false
           false
           [ "druid"; "sorcerer"; "warlock"; "wizard" ]
       spell
@@ -261,48 +241,17 @@ let private rows =
           (Feet 10)
           (For(Hours 1))
           false
-          false
           [ "bard"; "sorcerer"; "warlock"; "wizard" ]
-      spell "produce-flame" "Produce Flame" 0 Conjuration BonusAction Self (For(Minutes 10)) false false [ "druid" ]
-      spell
-          "ray-of-frost"
-          "Ray of Frost"
-          0
-          Evocation
-          Action
-          (Feet 60)
-          Instantaneous
-          false
-          false
-          [ "sorcerer"; "wizard" ]
-      spell "resistance" "Resistance" 0 Abjuration Action Touch (For(Minutes 1)) true false [ "cleric"; "druid" ]
-      spell "sacred-flame" "Sacred Flame" 0 Evocation Action (Feet 60) Instantaneous false false [ "cleric" ]
-      spell "shillelagh" "Shillelagh" 0 Transmutation BonusAction Self (For(Minutes 1)) false false [ "druid" ]
-      spell
-          "shocking-grasp"
-          "Shocking Grasp"
-          0
-          Evocation
-          Action
-          Touch
-          Instantaneous
-          false
-          false
-          [ "sorcerer"; "wizard" ]
-      spell "sorcerous-burst" "Sorcerous Burst" 0 Evocation Action (Feet 120) Instantaneous false false [ "sorcerer" ]
-      spell
-          "spare-the-dying"
-          "Spare the Dying"
-          0
-          Necromancy
-          Action
-          (Feet 15)
-          Instantaneous
-          false
-          false
-          [ "cleric"; "druid" ]
-      spell "starry-wisp" "Starry Wisp" 0 Evocation Action (Feet 60) Instantaneous false false [ "bard"; "druid" ]
-      spell "thaumaturgy" "Thaumaturgy" 0 Transmutation Action (Feet 30) (For(Minutes 1)) false false [ "cleric" ]
+      spell "produce-flame" "Produce Flame" 0 Conjuration BonusAction Self (For(Minutes 10)) false [ "druid" ]
+      spell "ray-of-frost" "Ray of Frost" 0 Evocation Action (Feet 60) Instantaneous false [ "sorcerer"; "wizard" ]
+      spell "resistance" "Resistance" 0 Abjuration Action Touch (For(Minutes 1)) true [ "cleric"; "druid" ]
+      spell "sacred-flame" "Sacred Flame" 0 Evocation Action (Feet 60) Instantaneous false [ "cleric" ]
+      spell "shillelagh" "Shillelagh" 0 Transmutation BonusAction Self (For(Minutes 1)) false [ "druid" ]
+      spell "shocking-grasp" "Shocking Grasp" 0 Evocation Action Touch Instantaneous false [ "sorcerer"; "wizard" ]
+      spell "sorcerous-burst" "Sorcerous Burst" 0 Evocation Action (Feet 120) Instantaneous false [ "sorcerer" ]
+      spell "spare-the-dying" "Spare the Dying" 0 Necromancy Action (Feet 15) Instantaneous false [ "cleric"; "druid" ]
+      spell "starry-wisp" "Starry Wisp" 0 Evocation Action (Feet 60) Instantaneous false [ "bard"; "druid" ]
+      spell "thaumaturgy" "Thaumaturgy" 0 Transmutation Action (Feet 30) (For(Minutes 1)) false [ "cleric" ]
       spell
           "true-strike"
           "True Strike"
@@ -312,10 +261,9 @@ let private rows =
           Self
           Instantaneous
           false
-          false
           [ "bard"; "sorcerer"; "warlock"; "wizard" ]
-      spell "vicious-mockery" "Vicious Mockery" 0 Enchantment Action (Feet 60) Instantaneous false false [ "bard" ]
-      spell "alarm" "Alarm" 1 Abjuration (Longer(Minutes 1)) (Feet 30) (For(Hours 8)) false true [ "ranger"; "wizard" ]
+      spell "vicious-mockery" "Vicious Mockery" 0 Enchantment Action (Feet 60) Instantaneous false [ "bard" ]
+      spell "alarm" "Alarm" 1 Abjuration (Longer(Minutes 1)) (Feet 30) (For(Hours 8)) false [ "ranger"; "wizard" ]
       spell
           "animal-friendship"
           "Animal Friendship"
@@ -325,11 +273,10 @@ let private rows =
           (Feet 30)
           (For(Hours 24))
           false
-          false
           [ "bard"; "druid"; "ranger" ]
-      spell "bane" "Bane" 1 Enchantment Action (Feet 30) (For(Minutes 1)) true false [ "bard"; "cleric"; "warlock" ]
-      spell "bless" "Bless" 1 Enchantment Action (Feet 30) (For(Minutes 1)) true false [ "cleric"; "paladin" ]
-      spell "burning-hands" "Burning Hands" 1 Evocation Action Self Instantaneous false false [ "sorcerer"; "wizard" ]
+      spell "bane" "Bane" 1 Enchantment Action (Feet 30) (For(Minutes 1)) true [ "bard"; "cleric"; "warlock" ]
+      spell "bless" "Bless" 1 Enchantment Action (Feet 30) (For(Minutes 1)) true [ "cleric"; "paladin" ]
+      spell "burning-hands" "Burning Hands" 1 Evocation Action Self Instantaneous false [ "sorcerer"; "wizard" ]
       spell
           "charm-person"
           "Charm Person"
@@ -339,31 +286,10 @@ let private rows =
           (Feet 30)
           (For(Hours 1))
           false
-          false
           [ "bard"; "druid"; "sorcerer"; "warlock"; "wizard" ]
-      spell
-          "chromatic-orb"
-          "Chromatic Orb"
-          1
-          Evocation
-          Action
-          (Feet 90)
-          Instantaneous
-          false
-          false
-          [ "sorcerer"; "wizard" ]
-      spell
-          "color-spray"
-          "Color Spray"
-          1
-          Illusion
-          Action
-          Self
-          Instantaneous
-          false
-          false
-          [ "bard"; "sorcerer"; "wizard" ]
-      spell "command" "Command" 1 Enchantment Action (Feet 60) Instantaneous false false [ "bard"; "cleric"; "paladin" ]
+      spell "chromatic-orb" "Chromatic Orb" 1 Evocation Action (Feet 90) Instantaneous false [ "sorcerer"; "wizard" ]
+      spell "color-spray" "Color Spray" 1 Illusion Action Self Instantaneous false [ "bard"; "sorcerer"; "wizard" ]
+      spell "command" "Command" 1 Enchantment Action (Feet 60) Instantaneous false [ "bard"; "cleric"; "paladin" ]
       spell
           "comprehend-languages"
           "Comprehend Languages"
@@ -373,7 +299,6 @@ let private rows =
           Self
           (For(Hours 1))
           false
-          true
           [ "bard"; "sorcerer"; "warlock"; "wizard" ]
       spell
           "create-or-destroy-water"
@@ -383,7 +308,6 @@ let private rows =
           Action
           (Feet 30)
           Instantaneous
-          false
           false
           [ "cleric"; "druid" ]
       spell
@@ -395,7 +319,6 @@ let private rows =
           Touch
           Instantaneous
           false
-          false
           [ "bard"; "cleric"; "druid"; "paladin"; "ranger" ]
       spell
           "detect-evil-and-good"
@@ -406,7 +329,6 @@ let private rows =
           Self
           (For(Minutes 10))
           true
-          false
           [ "cleric"; "paladin" ]
       spell
           "detect-magic"
@@ -416,7 +338,6 @@ let private rows =
           Action
           Self
           (For(Minutes 10))
-          true
           true
           [ "bard"; "cleric"; "druid"; "paladin"; "ranger"; "sorcerer"; "warlock"; "wizard" ]
       spell
@@ -428,44 +349,13 @@ let private rows =
           Self
           (For(Minutes 10))
           true
-          true
           [ "cleric"; "druid"; "paladin"; "ranger" ]
-      spell
-          "disguise-self"
-          "Disguise Self"
-          1
-          Illusion
-          Action
-          Self
-          (For(Hours 1))
-          false
-          false
-          [ "bard"; "sorcerer"; "wizard" ]
-      spell
-          "dissonant-whispers"
-          "Dissonant Whispers"
-          1
-          Enchantment
-          Action
-          (Feet 60)
-          Instantaneous
-          false
-          false
-          [ "bard" ]
-      spell "divine-favor" "Divine Favor" 1 Transmutation BonusAction Self (For(Minutes 1)) false false [ "paladin" ]
-      spell "divine-smite" "Divine Smite" 1 Evocation BonusAction Self Instantaneous false false [ "paladin" ]
-      spell
-          "ensnaring-strike"
-          "Ensnaring Strike"
-          1
-          Conjuration
-          BonusAction
-          Self
-          (For(Minutes 1))
-          true
-          false
-          [ "ranger" ]
-      spell "entangle" "Entangle" 1 Conjuration Action (Feet 90) (For(Minutes 1)) true false [ "druid"; "ranger" ]
+      spell "disguise-self" "Disguise Self" 1 Illusion Action Self (For(Hours 1)) false [ "bard"; "sorcerer"; "wizard" ]
+      spell "dissonant-whispers" "Dissonant Whispers" 1 Enchantment Action (Feet 60) Instantaneous false [ "bard" ]
+      spell "divine-favor" "Divine Favor" 1 Transmutation BonusAction Self (For(Minutes 1)) false [ "paladin" ]
+      spell "divine-smite" "Divine Smite" 1 Evocation BonusAction Self Instantaneous false [ "paladin" ]
+      spell "ensnaring-strike" "Ensnaring Strike" 1 Conjuration BonusAction Self (For(Minutes 1)) true [ "ranger" ]
+      spell "entangle" "Entangle" 1 Conjuration Action (Feet 90) (For(Minutes 1)) true [ "druid"; "ranger" ]
       spell
           "expeditious-retreat"
           "Expeditious Retreat"
@@ -475,10 +365,9 @@ let private rows =
           Self
           (For(Minutes 10))
           true
-          false
           [ "sorcerer"; "warlock"; "wizard" ]
-      spell "faerie-fire" "Faerie Fire" 1 Evocation Action (Feet 60) (For(Minutes 1)) true false [ "bard"; "druid" ]
-      spell "false-life" "False Life" 1 Necromancy Action Self Instantaneous false false [ "sorcerer"; "wizard" ]
+      spell "faerie-fire" "Faerie Fire" 1 Evocation Action (Feet 60) (For(Minutes 1)) true [ "bard"; "druid" ]
+      spell "false-life" "False Life" 1 Necromancy Action Self Instantaneous false [ "sorcerer"; "wizard" ]
       spell
           "feather-fall"
           "Feather Fall"
@@ -488,20 +377,9 @@ let private rows =
           (Feet 60)
           (For(Minutes 1))
           false
-          false
           [ "bard"; "sorcerer"; "wizard" ]
-      spell
-          "find-familiar"
-          "Find Familiar"
-          1
-          Conjuration
-          (Longer(Hours 1))
-          (Feet 10)
-          Instantaneous
-          false
-          true
-          [ "wizard" ]
-      spell "floating-disk" "Floating Disk" 1 Conjuration Action (Feet 30) (For(Hours 1)) false true [ "wizard" ]
+      spell "find-familiar" "Find Familiar" 1 Conjuration (Longer(Hours 1)) (Feet 10) Instantaneous false [ "wizard" ]
+      spell "floating-disk" "Floating Disk" 1 Conjuration Action (Feet 30) (For(Hours 1)) false [ "wizard" ]
       spell
           "fog-cloud"
           "Fog Cloud"
@@ -511,11 +389,10 @@ let private rows =
           (Feet 120)
           (For(Hours 1))
           true
-          false
           [ "druid"; "ranger"; "sorcerer"; "wizard" ]
-      spell "goodberry" "Goodberry" 1 Conjuration Action Self (For(Hours 24)) false false [ "druid"; "ranger" ]
-      spell "grease" "Grease" 1 Conjuration Action (Feet 60) (For(Minutes 1)) false false [ "sorcerer"; "wizard" ]
-      spell "guiding-bolt" "Guiding Bolt" 1 Evocation Action (Feet 120) (For(Rounds 1)) false false [ "cleric" ]
+      spell "goodberry" "Goodberry" 1 Conjuration Action Self (For(Hours 24)) false [ "druid"; "ranger" ]
+      spell "grease" "Grease" 1 Conjuration Action (Feet 60) (For(Minutes 1)) false [ "sorcerer"; "wizard" ]
+      spell "guiding-bolt" "Guiding Bolt" 1 Evocation Action (Feet 120) (For(Rounds 1)) false [ "cleric" ]
       spell
           "healing-word"
           "Healing Word"
@@ -525,11 +402,10 @@ let private rows =
           (Feet 60)
           Instantaneous
           false
-          false
           [ "bard"; "cleric"; "druid" ]
-      spell "hellish-rebuke" "Hellish Rebuke" 1 Evocation Reaction (Feet 60) Instantaneous false false [ "warlock" ]
-      spell "heroism" "Heroism" 1 Enchantment Action Touch (For(Minutes 1)) true false [ "bard"; "paladin" ]
-      spell "hex" "Hex" 1 Enchantment BonusAction (Feet 90) (For(Hours 1)) true false [ "warlock" ]
+      spell "hellish-rebuke" "Hellish Rebuke" 1 Evocation Reaction (Feet 60) Instantaneous false [ "warlock" ]
+      spell "heroism" "Heroism" 1 Enchantment Action Touch (For(Minutes 1)) true [ "bard"; "paladin" ]
+      spell "hex" "Hex" 1 Enchantment BonusAction (Feet 90) (For(Hours 1)) true [ "warlock" ]
       spell
           "hideous-laughter"
           "Hideous Laughter"
@@ -539,21 +415,10 @@ let private rows =
           (Feet 30)
           (For(Minutes 1))
           true
-          false
           [ "bard"; "warlock"; "wizard" ]
-      spell "hunters-mark" "Hunter's Mark" 1 Divination BonusAction (Feet 90) (For(Hours 1)) true false [ "ranger" ]
-      spell
-          "ice-knife"
-          "Ice Knife"
-          1
-          Conjuration
-          Action
-          (Feet 60)
-          Instantaneous
-          false
-          false
-          [ "druid"; "sorcerer"; "wizard" ]
-      spell "identify" "Identify" 1 Divination (Longer(Minutes 1)) Touch Instantaneous false true [ "bard"; "wizard" ]
+      spell "hunters-mark" "Hunter's Mark" 1 Divination BonusAction (Feet 90) (For(Hours 1)) true [ "ranger" ]
+      spell "ice-knife" "Ice Knife" 1 Conjuration Action (Feet 60) Instantaneous false [ "druid"; "sorcerer"; "wizard" ]
+      spell "identify" "Identify" 1 Divination (Longer(Minutes 1)) Touch Instantaneous false [ "bard"; "wizard" ]
       spell
           "illusory-script"
           "Illusory Script"
@@ -563,9 +428,8 @@ let private rows =
           Touch
           (For(Days 10))
           false
-          true
           [ "bard"; "warlock"; "wizard" ]
-      spell "inflict-wounds" "Inflict Wounds" 1 Necromancy Action Touch Instantaneous false false [ "cleric" ]
+      spell "inflict-wounds" "Inflict Wounds" 1 Necromancy Action Touch Instantaneous false [ "cleric" ]
       spell
           "jump"
           "Jump"
@@ -574,7 +438,6 @@ let private rows =
           BonusAction
           Touch
           (For(Minutes 1))
-          false
           false
           [ "druid"; "ranger"; "sorcerer"; "wizard" ]
       spell
@@ -586,20 +449,9 @@ let private rows =
           Touch
           (For(Hours 1))
           false
-          false
           [ "bard"; "druid"; "ranger"; "wizard" ]
-      spell "mage-armor" "Mage Armor" 1 Abjuration Action Touch (For(Hours 8)) false false [ "sorcerer"; "wizard" ]
-      spell
-          "magic-missile"
-          "Magic Missile"
-          1
-          Evocation
-          Action
-          (Feet 120)
-          Instantaneous
-          false
-          false
-          [ "sorcerer"; "wizard" ]
+      spell "mage-armor" "Mage Armor" 1 Abjuration Action Touch (For(Hours 8)) false [ "sorcerer"; "wizard" ]
+      spell "magic-missile" "Magic Missile" 1 Evocation Action (Feet 120) Instantaneous false [ "sorcerer"; "wizard" ]
       spell
           "protection-from-evil-and-good"
           "Protection from Evil and Good"
@@ -609,7 +461,6 @@ let private rows =
           Touch
           (For(Minutes 10))
           true
-          false
           [ "cleric"; "druid"; "paladin"; "warlock"; "wizard" ]
       spell
           "purify-food-and-drink"
@@ -620,7 +471,6 @@ let private rows =
           (Feet 10)
           Instantaneous
           false
-          true
           [ "cleric"; "druid"; "paladin" ]
       spell
           "ray-of-sickness"
@@ -631,11 +481,10 @@ let private rows =
           (Feet 60)
           Instantaneous
           false
-          false
           [ "sorcerer"; "wizard" ]
-      spell "sanctuary" "Sanctuary" 1 Abjuration BonusAction (Feet 30) (For(Minutes 1)) false false [ "cleric" ]
-      spell "searing-smite" "Searing Smite" 1 Evocation BonusAction Self (For(Minutes 1)) false false [ "paladin" ]
-      spell "shield" "Shield" 1 Abjuration Reaction Self (For(Rounds 1)) false false [ "sorcerer"; "wizard" ]
+      spell "sanctuary" "Sanctuary" 1 Abjuration BonusAction (Feet 30) (For(Minutes 1)) false [ "cleric" ]
+      spell "searing-smite" "Searing Smite" 1 Evocation BonusAction Self (For(Minutes 1)) false [ "paladin" ]
+      spell "shield" "Shield" 1 Abjuration Reaction Self (For(Rounds 1)) false [ "sorcerer"; "wizard" ]
       spell
           "shield-of-faith"
           "Shield of Faith"
@@ -645,7 +494,6 @@ let private rows =
           (Feet 60)
           (For(Minutes 10))
           true
-          false
           [ "cleric"; "paladin" ]
       spell
           "silent-image"
@@ -656,9 +504,8 @@ let private rows =
           (Feet 60)
           (For(Minutes 10))
           true
-          false
           [ "bard"; "sorcerer"; "wizard" ]
-      spell "sleep" "Sleep" 1 Enchantment Action (Feet 60) (For(Minutes 1)) true false [ "bard"; "sorcerer"; "wizard" ]
+      spell "sleep" "Sleep" 1 Enchantment Action (Feet 60) (For(Minutes 1)) true [ "bard"; "sorcerer"; "wizard" ]
       spell
           "speak-with-animals"
           "Speak with Animals"
@@ -668,7 +515,6 @@ let private rows =
           Self
           (For(Minutes 10))
           false
-          true
           [ "bard"; "druid"; "ranger"; "warlock" ]
       spell
           "thunderwave"
@@ -678,7 +524,6 @@ let private rows =
           Action
           Self
           Instantaneous
-          false
           false
           [ "bard"; "druid"; "sorcerer"; "wizard" ]
       spell
@@ -690,9 +535,8 @@ let private rows =
           (Feet 60)
           (For(Hours 1))
           false
-          true
           [ "bard"; "warlock"; "wizard" ]
-      spell "acid-arrow" "Acid Arrow" 2 Evocation Action (Feet 90) Instantaneous false false [ "wizard" ]
+      spell "acid-arrow" "Acid Arrow" 2 Evocation Action (Feet 90) Instantaneous false [ "wizard" ]
       spell
           "aid"
           "Aid"
@@ -702,9 +546,8 @@ let private rows =
           (Feet 30)
           (For(Hours 8))
           false
-          false
           [ "bard"; "cleric"; "druid"; "paladin"; "ranger" ]
-      spell "alter-self" "Alter Self" 2 Transmutation Action Self (For(Hours 1)) true false [ "sorcerer"; "wizard" ]
+      spell "alter-self" "Alter Self" 2 Transmutation Action Self (For(Hours 1)) true [ "sorcerer"; "wizard" ]
       spell
           "animal-messenger"
           "Animal Messenger"
@@ -714,32 +557,11 @@ let private rows =
           (Feet 30)
           (For(Hours 24))
           false
-          true
           [ "bard"; "druid"; "ranger" ]
-      spell "arcane-lock" "Arcane Lock" 2 Abjuration Action Touch UntilDispelled false false [ "wizard" ]
-      spell
-          "arcanists-magic-aura"
-          "Arcanist's Magic Aura"
-          2
-          Illusion
-          Action
-          Touch
-          (For(Hours 24))
-          false
-          false
-          [ "wizard" ]
-      spell
-          "augury"
-          "Augury"
-          2
-          Divination
-          (Longer(Minutes 1))
-          Self
-          Instantaneous
-          false
-          true
-          [ "cleric"; "druid"; "wizard" ]
-      spell "barkskin" "Barkskin" 2 Transmutation BonusAction Touch (For(Hours 1)) false false [ "druid"; "ranger" ]
+      spell "arcane-lock" "Arcane Lock" 2 Abjuration Action Touch UntilDispelled false [ "wizard" ]
+      spell "arcanists-magic-aura" "Arcanist's Magic Aura" 2 Illusion Action Touch (For(Hours 24)) false [ "wizard" ]
+      spell "augury" "Augury" 2 Divination (Longer(Minutes 1)) Self Instantaneous false [ "cleric"; "druid"; "wizard" ]
+      spell "barkskin" "Barkskin" 2 Transmutation BonusAction Touch (For(Hours 1)) false [ "druid"; "ranger" ]
       spell
           "blindness-deafness"
           "Blindness/Deafness"
@@ -749,20 +571,9 @@ let private rows =
           (Feet 120)
           (For(Minutes 1))
           false
-          false
           [ "bard"; "cleric"; "sorcerer"; "wizard" ]
-      spell "blur" "Blur" 2 Illusion Action Self (For(Minutes 1)) true false [ "sorcerer"; "wizard" ]
-      spell
-          "calm-emotions"
-          "Calm Emotions"
-          2
-          Enchantment
-          Action
-          (Feet 60)
-          (For(Minutes 1))
-          true
-          false
-          [ "bard"; "cleric" ]
+      spell "blur" "Blur" 2 Illusion Action Self (For(Minutes 1)) true [ "sorcerer"; "wizard" ]
+      spell "calm-emotions" "Calm Emotions" 2 Enchantment Action (Feet 60) (For(Minutes 1)) true [ "bard"; "cleric" ]
       spell
           "continual-flame"
           "Continual Flame"
@@ -771,7 +582,6 @@ let private rows =
           Action
           Touch
           UntilDispelled
-          false
           false
           [ "cleric"; "druid"; "wizard" ]
       spell
@@ -783,7 +593,6 @@ let private rows =
           (Feet 60)
           (For(Minutes 10))
           true
-          false
           [ "sorcerer"; "warlock"; "wizard" ]
       spell
           "darkvision"
@@ -793,7 +602,6 @@ let private rows =
           Action
           Touch
           (For(Hours 8))
-          false
           false
           [ "druid"; "ranger"; "sorcerer"; "wizard" ]
       spell
@@ -805,7 +613,6 @@ let private rows =
           Self
           (For(Minutes 1))
           true
-          false
           [ "bard"; "sorcerer"; "wizard" ]
       spell
           "dragons-breath"
@@ -816,7 +623,6 @@ let private rows =
           Touch
           (For(Minutes 1))
           true
-          false
           [ "sorcerer"; "wizard" ]
       spell
           "enhance-ability"
@@ -827,7 +633,6 @@ let private rows =
           Touch
           (For(Hours 1))
           true
-          false
           [ "bard"; "cleric"; "druid"; "ranger"; "sorcerer"; "wizard" ]
       spell
           "enlarge-reduce"
@@ -838,32 +643,11 @@ let private rows =
           (Feet 30)
           (For(Minutes 1))
           true
-          false
           [ "bard"; "druid"; "sorcerer"; "wizard" ]
-      spell "enthrall" "Enthrall" 2 Enchantment Action (Feet 60) (For(Minutes 1)) true false [ "bard"; "warlock" ]
-      spell "find-steed" "Find Steed" 2 Conjuration Action (Feet 30) Instantaneous false false [ "paladin" ]
-      spell
-          "find-traps"
-          "Find Traps"
-          2
-          Divination
-          Action
-          (Feet 120)
-          Instantaneous
-          false
-          false
-          [ "cleric"; "druid"; "ranger" ]
-      spell
-          "flame-blade"
-          "Flame Blade"
-          2
-          Evocation
-          BonusAction
-          Self
-          (For(Minutes 10))
-          true
-          false
-          [ "druid"; "sorcerer" ]
+      spell "enthrall" "Enthrall" 2 Enchantment Action (Feet 60) (For(Minutes 1)) true [ "bard"; "warlock" ]
+      spell "find-steed" "Find Steed" 2 Conjuration Action (Feet 30) Instantaneous false [ "paladin" ]
+      spell "find-traps" "Find Traps" 2 Divination Action (Feet 120) Instantaneous false [ "cleric"; "druid"; "ranger" ]
+      spell "flame-blade" "Flame Blade" 2 Evocation BonusAction Self (For(Minutes 10)) true [ "druid"; "sorcerer" ]
       spell
           "flaming-sphere"
           "Flaming Sphere"
@@ -873,7 +657,6 @@ let private rows =
           (Feet 60)
           (For(Minutes 1))
           true
-          false
           [ "druid"; "sorcerer"; "wizard" ]
       spell
           "gentle-repose"
@@ -884,7 +667,6 @@ let private rows =
           Touch
           (For(Days 10))
           false
-          true
           [ "cleric"; "paladin"; "wizard" ]
       spell
           "gust-of-wind"
@@ -895,9 +677,8 @@ let private rows =
           Self
           (For(Minutes 1))
           true
-          false
           [ "druid"; "ranger"; "sorcerer"; "wizard" ]
-      spell "heat-metal" "Heat Metal" 2 Transmutation Action (Feet 60) (For(Minutes 1)) true false [ "bard"; "druid" ]
+      spell "heat-metal" "Heat Metal" 2 Transmutation Action (Feet 60) (For(Minutes 1)) true [ "bard"; "druid" ]
       spell
           "hold-person"
           "Hold Person"
@@ -907,7 +688,6 @@ let private rows =
           (Feet 60)
           (For(Minutes 1))
           true
-          false
           [ "bard"; "cleric"; "druid"; "sorcerer"; "warlock"; "wizard" ]
       spell
           "invisibility"
@@ -918,9 +698,8 @@ let private rows =
           Touch
           (For(Hours 1))
           true
-          false
           [ "bard"; "sorcerer"; "warlock"; "wizard" ]
-      spell "knock" "Knock" 2 Transmutation Action (Feet 60) Instantaneous false false [ "bard"; "sorcerer"; "wizard" ]
+      spell "knock" "Knock" 2 Transmutation Action (Feet 60) Instantaneous false [ "bard"; "sorcerer"; "wizard" ]
       spell
           "lesser-restoration"
           "Lesser Restoration"
@@ -930,9 +709,8 @@ let private rows =
           Touch
           Instantaneous
           false
-          false
           [ "bard"; "cleric"; "druid"; "paladin"; "ranger" ]
-      spell "levitate" "Levitate" 2 Transmutation Action (Feet 60) (For(Minutes 10)) true false [ "sorcerer"; "wizard" ]
+      spell "levitate" "Levitate" 2 Transmutation Action (Feet 60) (For(Minutes 10)) true [ "sorcerer"; "wizard" ]
       spell
           "locate-animals-or-plants"
           "Locate Animals or Plants"
@@ -942,7 +720,6 @@ let private rows =
           Self
           Instantaneous
           false
-          true
           [ "bard"; "druid"; "ranger" ]
       spell
           "locate-object"
@@ -953,7 +730,6 @@ let private rows =
           Self
           (For(Minutes 10))
           true
-          false
           [ "bard"; "cleric"; "druid"; "paladin"; "ranger"; "wizard" ]
       spell
           "magic-mouth"
@@ -964,7 +740,6 @@ let private rows =
           (Feet 30)
           UntilDispelled
           false
-          true
           [ "bard"; "wizard" ]
       spell
           "magic-weapon"
@@ -974,7 +749,6 @@ let private rows =
           BonusAction
           Touch
           (For(Hours 1))
-          false
           false
           [ "paladin"; "ranger"; "sorcerer"; "wizard" ]
       spell
@@ -986,7 +760,6 @@ let private rows =
           (Feet 120)
           (For(Hours 1))
           true
-          false
           [ "sorcerer"; "warlock"; "wizard" ]
       spell
           "mirror-image"
@@ -996,7 +769,6 @@ let private rows =
           Action
           Self
           (For(Minutes 1))
-          false
           false
           [ "bard"; "sorcerer"; "warlock"; "wizard" ]
       spell
@@ -1008,20 +780,9 @@ let private rows =
           Self
           Instantaneous
           false
-          false
           [ "sorcerer"; "warlock"; "wizard" ]
-      spell "moonbeam" "Moonbeam" 2 Evocation Action (Feet 120) (For(Minutes 1)) true false [ "druid" ]
-      spell
-          "pass-without-trace"
-          "Pass without Trace"
-          2
-          Abjuration
-          Action
-          Self
-          (For(Hours 1))
-          true
-          false
-          [ "druid"; "ranger" ]
+      spell "moonbeam" "Moonbeam" 2 Evocation Action (Feet 120) (For(Minutes 1)) true [ "druid" ]
+      spell "pass-without-trace" "Pass without Trace" 2 Abjuration Action Self (For(Hours 1)) true [ "druid"; "ranger" ]
       spell
           "phantasmal-force"
           "Phantasmal Force"
@@ -1031,7 +792,6 @@ let private rows =
           (Feet 60)
           (For(Minutes 1))
           true
-          false
           [ "bard"; "sorcerer"; "wizard" ]
       spell
           "prayer-of-healing"
@@ -1041,7 +801,6 @@ let private rows =
           (Longer(Minutes 10))
           (Feet 30)
           Instantaneous
-          false
           false
           [ "cleric"; "paladin" ]
       spell
@@ -1053,7 +812,6 @@ let private rows =
           Touch
           (For(Hours 1))
           false
-          false
           [ "cleric"; "druid"; "paladin"; "ranger" ]
       spell
           "ray-of-enfeeblement"
@@ -1064,20 +822,9 @@ let private rows =
           (Feet 60)
           (For(Minutes 1))
           true
-          false
           [ "warlock"; "wizard" ]
-      spell "rope-trick" "Rope Trick" 2 Transmutation Action Touch (For(Hours 1)) false false [ "wizard" ]
-      spell
-          "scorching-ray"
-          "Scorching Ray"
-          2
-          Evocation
-          Action
-          (Feet 120)
-          Instantaneous
-          false
-          false
-          [ "sorcerer"; "wizard" ]
+      spell "rope-trick" "Rope Trick" 2 Transmutation Action Touch (For(Hours 1)) false [ "wizard" ]
+      spell "scorching-ray" "Scorching Ray" 2 Evocation Action (Feet 120) Instantaneous false [ "sorcerer"; "wizard" ]
       spell
           "see-invisibility"
           "See Invisibility"
@@ -1087,11 +834,10 @@ let private rows =
           Self
           (For(Hours 1))
           false
-          false
           [ "bard"; "sorcerer"; "wizard" ]
-      spell "shatter" "Shatter" 2 Evocation Action (Feet 60) Instantaneous false false [ "bard"; "sorcerer"; "wizard" ]
-      spell "shining-smite" "Shining Smite" 2 Transmutation BonusAction Self (For(Minutes 1)) true false [ "paladin" ]
-      spell "silence" "Silence" 2 Illusion Action (Feet 120) (For(Minutes 10)) true true [ "bard"; "cleric"; "ranger" ]
+      spell "shatter" "Shatter" 2 Evocation Action (Feet 60) Instantaneous false [ "bard"; "sorcerer"; "wizard" ]
+      spell "shining-smite" "Shining Smite" 2 Transmutation BonusAction Self (For(Minutes 1)) true [ "paladin" ]
+      spell "silence" "Silence" 2 Illusion Action (Feet 120) (For(Minutes 10)) true [ "bard"; "cleric"; "ranger" ]
       spell
           "spider-climb"
           "Spider Climb"
@@ -1101,30 +847,9 @@ let private rows =
           Touch
           (For(Hours 1))
           true
-          false
           [ "sorcerer"; "warlock"; "wizard" ]
-      spell
-          "spike-growth"
-          "Spike Growth"
-          2
-          Transmutation
-          Action
-          (Feet 150)
-          (For(Minutes 10))
-          true
-          false
-          [ "druid"; "ranger" ]
-      spell
-          "spiritual-weapon"
-          "Spiritual Weapon"
-          2
-          Evocation
-          BonusAction
-          (Feet 60)
-          (For(Minutes 1))
-          true
-          false
-          [ "cleric" ]
+      spell "spike-growth" "Spike Growth" 2 Transmutation Action (Feet 150) (For(Minutes 10)) true [ "druid"; "ranger" ]
+      spell "spiritual-weapon" "Spiritual Weapon" 2 Evocation BonusAction (Feet 60) (For(Minutes 1)) true [ "cleric" ]
       spell
           "suggestion"
           "Suggestion"
@@ -1134,10 +859,9 @@ let private rows =
           (Feet 30)
           (For(Hours 8))
           true
-          false
           [ "bard"; "sorcerer"; "warlock"; "wizard" ]
-      spell "warding-bond" "Warding Bond" 2 Abjuration Action Touch (For(Hours 1)) false false [ "cleric"; "paladin" ]
-      spell "web" "Web" 2 Conjuration Action (Feet 60) (For(Hours 1)) true false [ "sorcerer"; "wizard" ]
+      spell "warding-bond" "Warding Bond" 2 Abjuration Action Touch (For(Hours 1)) false [ "cleric"; "paladin" ]
+      spell "web" "Web" 2 Conjuration Action (Feet 60) (For(Hours 1)) true [ "sorcerer"; "wizard" ]
       spell
           "zone-of-truth"
           "Zone of Truth"
@@ -1146,7 +870,6 @@ let private rows =
           Action
           (Feet 60)
           (For(Minutes 10))
-          false
           false
           [ "bard"; "cleric"; "paladin" ]
       spell
@@ -1158,22 +881,11 @@ let private rows =
           (Feet 10)
           Instantaneous
           false
-          false
           [ "cleric"; "wizard" ]
-      spell "beacon-of-hope" "Beacon of Hope" 3 Abjuration Action (Feet 30) (For(Minutes 1)) true false [ "cleric" ]
-      spell
-          "bestow-curse"
-          "Bestow Curse"
-          3
-          Necromancy
-          Action
-          Touch
-          (For(Minutes 1))
-          true
-          false
-          [ "bard"; "cleric"; "wizard" ]
-      spell "blink" "Blink" 3 Transmutation Action Self (For(Minutes 1)) false false [ "sorcerer"; "wizard" ]
-      spell "call-lightning" "Call Lightning" 3 Conjuration Action (Feet 120) (For(Minutes 10)) true false [ "druid" ]
+      spell "beacon-of-hope" "Beacon of Hope" 3 Abjuration Action (Feet 30) (For(Minutes 1)) true [ "cleric" ]
+      spell "bestow-curse" "Bestow Curse" 3 Necromancy Action Touch (For(Minutes 1)) true [ "bard"; "cleric"; "wizard" ]
+      spell "blink" "Blink" 3 Transmutation Action Self (For(Minutes 1)) false [ "sorcerer"; "wizard" ]
+      spell "call-lightning" "Call Lightning" 3 Conjuration Action (Feet 120) (For(Minutes 10)) true [ "druid" ]
       spell
           "clairvoyance"
           "Clairvoyance"
@@ -1183,7 +895,6 @@ let private rows =
           (Miles 1)
           (For(Minutes 10))
           true
-          false
           [ "bard"; "cleric"; "sorcerer"; "wizard" ]
       spell
           "conjure-animals"
@@ -1194,7 +905,6 @@ let private rows =
           (Feet 60)
           (For(Minutes 10))
           true
-          false
           [ "druid"; "ranger" ]
       spell
           "counterspell"
@@ -1204,7 +914,6 @@ let private rows =
           Reaction
           (Feet 60)
           Instantaneous
-          false
           false
           [ "sorcerer"; "warlock"; "wizard" ]
       spell
@@ -1216,7 +925,6 @@ let private rows =
           (Feet 30)
           Instantaneous
           false
-          false
           [ "cleric"; "paladin" ]
       spell
           "daylight"
@@ -1226,7 +934,6 @@ let private rows =
           Action
           (Feet 60)
           (For(Hours 1))
-          false
           false
           [ "cleric"; "druid"; "paladin"; "ranger"; "sorcerer" ]
       spell
@@ -1238,11 +945,10 @@ let private rows =
           (Feet 120)
           Instantaneous
           false
-          false
           [ "bard"; "cleric"; "druid"; "paladin"; "ranger"; "sorcerer"; "warlock"; "wizard" ]
-      spell "fear" "Fear" 3 Illusion Action Self (For(Minutes 1)) true false [ "bard"; "sorcerer"; "warlock"; "wizard" ]
-      spell "fireball" "Fireball" 3 Evocation Action (Feet 150) Instantaneous false false [ "sorcerer"; "wizard" ]
-      spell "fly" "Fly" 3 Transmutation Action Touch (For(Minutes 10)) true false [ "sorcerer"; "warlock"; "wizard" ]
+      spell "fear" "Fear" 3 Illusion Action Self (For(Minutes 1)) true [ "bard"; "sorcerer"; "warlock"; "wizard" ]
+      spell "fireball" "Fireball" 3 Evocation Action (Feet 150) Instantaneous false [ "sorcerer"; "wizard" ]
+      spell "fly" "Fly" 3 Transmutation Action Touch (For(Minutes 10)) true [ "sorcerer"; "warlock"; "wizard" ]
       spell
           "gaseous-form"
           "Gaseous Form"
@@ -1252,7 +958,6 @@ let private rows =
           Touch
           (For(Hours 1))
           true
-          false
           [ "sorcerer"; "warlock"; "wizard" ]
       spell
           "glyph-of-warding"
@@ -1263,9 +968,8 @@ let private rows =
           Touch
           UntilDispelled
           false
-          false
           [ "bard"; "cleric"; "wizard" ]
-      spell "haste" "Haste" 3 Transmutation Action (Feet 30) (For(Minutes 1)) true false [ "sorcerer"; "wizard" ]
+      spell "haste" "Haste" 3 Transmutation Action (Feet 30) (For(Minutes 1)) true [ "sorcerer"; "wizard" ]
       spell
           "hypnotic-pattern"
           "Hypnotic Pattern"
@@ -1275,9 +979,8 @@ let private rows =
           (Feet 120)
           (For(Minutes 1))
           true
-          false
           [ "bard"; "sorcerer"; "warlock"; "wizard" ]
-      spell "lightning-bolt" "Lightning Bolt" 3 Evocation Action Self Instantaneous false false [ "sorcerer"; "wizard" ]
+      spell "lightning-bolt" "Lightning Bolt" 3 Evocation Action Self Instantaneous false [ "sorcerer"; "wizard" ]
       spell
           "magic-circle"
           "Magic Circle"
@@ -1286,7 +989,6 @@ let private rows =
           (Longer(Minutes 1))
           (Feet 10)
           (For(Hours 1))
-          false
           false
           [ "cleric"; "paladin"; "warlock"; "wizard" ]
       spell
@@ -1298,7 +1000,6 @@ let private rows =
           (Feet 120)
           (For(Minutes 10))
           true
-          false
           [ "bard"; "sorcerer"; "warlock"; "wizard" ]
       spell
           "mass-healing-word"
@@ -1308,7 +1009,6 @@ let private rows =
           BonusAction
           (Feet 60)
           Instantaneous
-          false
           false
           [ "bard"; "cleric" ]
       spell
@@ -1320,30 +1020,9 @@ let private rows =
           Touch
           (For(Hours 8))
           false
-          true
           [ "cleric"; "druid"; "ranger" ]
-      spell
-          "nondetection"
-          "Nondetection"
-          3
-          Abjuration
-          Action
-          Touch
-          (For(Hours 8))
-          false
-          false
-          [ "bard"; "ranger"; "wizard" ]
-      spell
-          "phantom-steed"
-          "Phantom Steed"
-          3
-          Illusion
-          (Longer(Minutes 1))
-          (Feet 30)
-          (For(Hours 1))
-          false
-          true
-          [ "wizard" ]
+      spell "nondetection" "Nondetection" 3 Abjuration Action Touch (For(Hours 8)) false [ "bard"; "ranger"; "wizard" ]
+      spell "phantom-steed" "Phantom Steed" 3 Illusion (Longer(Minutes 1)) (Feet 30) (For(Hours 1)) false [ "wizard" ]
       spell
           "plant-growth"
           "Plant Growth"
@@ -1352,7 +1031,6 @@ let private rows =
           Action
           (Feet 150)
           Instantaneous
-          false
           false
           [ "bard"; "druid"; "ranger" ]
       spell
@@ -1364,7 +1042,6 @@ let private rows =
           Touch
           (For(Hours 1))
           true
-          false
           [ "cleric"; "druid"; "ranger"; "sorcerer"; "wizard" ]
       spell
           "remove-curse"
@@ -1374,7 +1051,6 @@ let private rows =
           Action
           Touch
           Instantaneous
-          false
           false
           [ "cleric"; "paladin"; "warlock"; "wizard" ]
       spell
@@ -1386,9 +1062,8 @@ let private rows =
           Touch
           Instantaneous
           false
-          false
           [ "cleric"; "druid"; "paladin"; "ranger" ]
-      spell "sending" "Sending" 3 Divination Action Unlimited Instantaneous false false [ "bard"; "cleric"; "wizard" ]
+      spell "sending" "Sending" 3 Divination Action Unlimited Instantaneous false [ "bard"; "cleric"; "wizard" ]
       spell
           "sleet-storm"
           "Sleet Storm"
@@ -1398,9 +1073,8 @@ let private rows =
           (Feet 150)
           (For(Minutes 1))
           true
-          false
           [ "druid"; "sorcerer"; "wizard" ]
-      spell "slow" "Slow" 3 Transmutation Action (Feet 120) (For(Minutes 1)) true false [ "bard"; "sorcerer"; "wizard" ]
+      spell "slow" "Slow" 3 Transmutation Action (Feet 120) (For(Minutes 1)) true [ "bard"; "sorcerer"; "wizard" ]
       spell
           "speak-with-dead"
           "Speak with Dead"
@@ -1409,7 +1083,6 @@ let private rows =
           Action
           (Feet 10)
           (For(Minutes 10))
-          false
           false
           [ "bard"; "cleric"; "wizard" ]
       spell
@@ -1421,9 +1094,8 @@ let private rows =
           Self
           (For(Minutes 10))
           false
-          false
           [ "bard"; "druid"; "ranger" ]
-      spell "spirit-guardians" "Spirit Guardians" 3 Conjuration Action Self (For(Minutes 10)) true false [ "cleric" ]
+      spell "spirit-guardians" "Spirit Guardians" 3 Conjuration Action Self (For(Minutes 10)) true [ "cleric" ]
       spell
           "stinking-cloud"
           "Stinking Cloud"
@@ -1433,9 +1105,8 @@ let private rows =
           (Feet 90)
           (For(Minutes 1))
           true
-          false
           [ "bard"; "sorcerer"; "wizard" ]
-      spell "tiny-hut" "Tiny Hut" 3 Evocation (Longer(Minutes 1)) Self (For(Hours 8)) false true [ "bard"; "wizard" ]
+      spell "tiny-hut" "Tiny Hut" 3 Evocation (Longer(Minutes 1)) Self (For(Hours 8)) false [ "bard"; "wizard" ]
       spell
           "tongues"
           "Tongues"
@@ -1444,7 +1115,6 @@ let private rows =
           Action
           Touch
           (For(Hours 1))
-          false
           false
           [ "bard"; "cleric"; "sorcerer"; "warlock"; "wizard" ]
       spell
@@ -1456,7 +1126,6 @@ let private rows =
           Self
           (For(Minutes 1))
           true
-          false
           [ "sorcerer"; "warlock"; "wizard" ]
       spell
           "water-breathing"
@@ -1467,7 +1136,6 @@ let private rows =
           (Feet 30)
           (For(Hours 24))
           false
-          true
           [ "druid"; "ranger"; "sorcerer"; "wizard" ]
       spell
           "water-walk"
@@ -1478,9 +1146,8 @@ let private rows =
           (Feet 30)
           (For(Hours 1))
           false
-          true
           [ "cleric"; "druid"; "ranger"; "sorcerer" ]
-      spell "wind-wall" "Wind Wall" 3 Evocation Action (Feet 120) (For(Minutes 1)) true false [ "druid"; "ranger" ] ]
+      spell "wind-wall" "Wind Wall" 3 Evocation Action (Feet 120) (For(Minutes 1)) true [ "druid"; "ranger" ] ]
 
 // ---------- effects code resolves ----------
 
@@ -1489,21 +1156,20 @@ let private hurt count sides damageType =
       Type = damageType
       AddModifier = false }
 
-let private ranged count sides damageType =
-    SpellAttack
-        { AttackSpell.Damage = hurt count sides damageType
-          Rays = 1
-          Melee = false
-          OnHit = []
-          Drain = false }
+/// One attack roll at range for the damage.
+let private strike (damage: SpellDamage) =
+    { AttackSpell.Damage = damage
+      Rays = 1
+      Melee = false
+      OnHit = []
+      Drain = false }
+
+let private ranged count sides damageType = SpellAttack(strike (hurt count sides damageType))
 
 let private melee count sides damageType =
     SpellAttack
-        { AttackSpell.Damage = hurt count sides damageType
-          Rays = 1
-          Melee = true
-          OnHit = []
-          Drain = false }
+        { strike (hurt count sides damageType) with
+            Melee = true }
 
 /// A save for damage; `half` on a success when the spell says so.
 let private saveFor ability count sides damageType half =
@@ -1575,11 +1241,8 @@ let private effects: (string * Targets * SpellEffect * Scaling) list =
       "ray-of-sickness",
       Creatures 1,
       SpellAttack
-          { AttackSpell.Damage = hurt 2 8 Poison
-            Rays = 1
-            Melee = false
-            OnHit = [ Poisoned ]
-            Drain = false },
+          { strike (hurt 2 8 Poison) with
+              OnHit = [ Poisoned ] },
       more 1 8
       "searing-smite", Creatures 1, onHit MeleeOrUnarmed (Some(hurt 1 6 Fire)) 0 None, more 1 6
       "sleep", Area, saveOr Wisdom [ Incapacitated ], NoScaling
@@ -1594,40 +1257,26 @@ let private effects: (string * Targets * SpellEffect * Scaling) list =
       "flame-blade",
       Creatures 1,
       SpellAttack
-          { AttackSpell.Damage =
-              { hurt 3 6 Fire with
-                  AddModifier = true }
-            Rays = 1
-            Melee = true
-            OnHit = []
-            Drain = false },
+          { strike
+                { hurt 3 6 Fire with
+                    AddModifier = true } with
+              Melee = true },
       more 1 6
       "flaming-sphere", Creatures 1, saveFor Dexterity 2 6 Fire true, more 1 6
       "hold-person", Creatures 1, saveOr Wisdom [ Paralyzed ], ExtraTarget
       "mind-spike", Creatures 1, saveFor Wisdom 3 8 Psychic true, more 1 8
       "moonbeam", Area, saveFor Constitution 2 10 Radiant true, more 1 10
       "prayer-of-healing", Creatures 5, Healing(Dice.d 2 8, false), more 1 8
-      "scorching-ray",
-      Creatures 3,
-      SpellAttack
-          { AttackSpell.Damage = hurt 2 6 Fire
-            Rays = 3
-            Melee = false
-            OnHit = []
-            Drain = false },
-      ExtraRay
+      "scorching-ray", Creatures 3, SpellAttack { strike (hurt 2 6 Fire) with Rays = 3 }, ExtraRay
       "shatter", Area, saveFor Constitution 3 8 Thunder true, more 1 8
       "shining-smite", Creatures 1, onHit MeleeOrUnarmed (Some(hurt 2 6 Radiant)) 0 None, more 1 6
       "spiritual-weapon",
       Creatures 1,
       SpellAttack
-          { AttackSpell.Damage =
-              { hurt 1 8 Force with
-                  AddModifier = true }
-            Rays = 1
-            Melee = true
-            OnHit = []
-            Drain = false },
+          { strike
+                { hurt 1 8 Force with
+                    AddModifier = true } with
+              Melee = true },
       more 1 8
       "web", Area, saveOr Dexterity [ Restrained ], NoScaling
       // Level 3
@@ -1644,11 +1293,9 @@ let private effects: (string * Targets * SpellEffect * Scaling) list =
       "vampiric-touch",
       Creatures 1,
       SpellAttack
-          { AttackSpell.Damage = hurt 3 6 Necrotic
-            Rays = 1
-            Melee = true
-            OnHit = []
-            Drain = true },
+          { strike (hurt 3 6 Necrotic) with
+              Melee = true
+              Drain = true },
       more 1 6 ]
 
 /// Every SRD spell of levels 0 to 3, in level and then name order.
