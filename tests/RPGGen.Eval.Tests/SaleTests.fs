@@ -243,6 +243,14 @@ let cap =
               Expect.equal told.Told "The sale brings 1 gold in all, and no more." "told"
           }
 
+          test "a sale written backwards is brought down once it is turned round (#274)" {
+              let backwards = [ staff; ChangeGold(fenn, -40); ChangeGold(ilse, 40) ]
+              Expect.equal (capped market words backwards) None "not before: Settle turns it first"
+
+              let ops, _ = capped market words (Sales.turn backwards) |> Option.get
+              Expect.equal ops [ staff; ChangeGold(fenn, 1); ChangeGold(ilse, -1) ] "1 gold, on both sides"
+          }
+
           test "two things bring their two prices, and two gains are one sale" {
               let both = "Fenn sells the chandler his quarterstaff and his dagger."
               let ops, _ = capped market both [ staff; dagger; ChangeGold(fenn, 9) ] |> Option.get
