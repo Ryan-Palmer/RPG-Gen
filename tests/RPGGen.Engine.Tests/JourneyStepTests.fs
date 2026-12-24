@@ -670,10 +670,7 @@ let tests =
               Expect.equal (told [] "Tam, come with us!" "He nods.") [ true ] "the players' line"
               Expect.equal (told [] "Come with us!" "Old Tam nods.") [ true ] "the page"
 
-              Expect.equal
-                  (told [ TagSet(Character tam, "hidden") ] "Come with us!" "Old Tam nods.")
-                  [ false ]
-                  "hidden"
+              Expect.equal (told [ TagSet(Character tam, "hidden") ] "Come with us!" "Old Tam nods.") [ false ] "hidden"
           }
 
           test "whom the party has the job of bringing comes along, and is not said to stay (#483)" {
