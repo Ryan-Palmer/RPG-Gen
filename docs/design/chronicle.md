@@ -41,3 +41,7 @@ section 2. Quiz runs `20261224-011453-395-quiz-head` and `20261224-011709-395-qu
 - Two blind readers count false sentences in both versions, only if the quiz mark passes. One-sentence forms are reported apart
   from full accounts. A pass on the quiz without that count is not a pass: the quiz asks about names, which code now supplies.
 - Reported beside the marks: the quiz without QuestDone, and stories whose saved entries have a gap of more than nine pages.
+
+On the 27 seen stories (`20261224-032219-395b-seen-quiz-new`, build 5c6b1c99): quiz from page 8 432/507 (85.2%), today 83.4%;
+1.14 times the characters on pages 40 to 60; code wrote 0 of 143 entries and added names to the whole story on 100. Nothing was
+changed after this run.
