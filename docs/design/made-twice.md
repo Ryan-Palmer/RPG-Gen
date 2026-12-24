@@ -1,6 +1,7 @@
 # A creature seen again is made a second time (#425)
 
-Status: a proposal, 24 December. No code yet. Counts: `spikes/made-twice-425/pairs.fsx`, offline, over every saved run.
+Status: parked, 24 December: not built, because it would catch 4 of 15 cases in 9,334 pages and misses the case #425 was filed
+for. Reopen it if doubles that are fought become more common, or one is seen in play. Counts: `spikes/made-twice-425/pairs.fsx`, offline, over every saved run.
 
 ## The fault
 
