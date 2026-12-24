@@ -66,7 +66,10 @@ let private talk =
       Intent = "talk"
       Kind = NoRoll "talk" }
 
-/// A fake model: the reader's reply and the share of YES; the requests it got.
+/// The offer question's odds when the last page offered nothing.
+let private noOffer = Some(Map [ "YES", 0.05; "NO", 0.95 ])
+
+/// A fake model: the reader's reply and the share of YES, and no offer on the last page; the requests it got.
 let private fake (reply: Result<AskPerson.Reading, string>) (yes: float) =
     let requests = ConcurrentQueue<string>()
 
@@ -75,6 +78,10 @@ let private fake (reply: Result<AskPerson.Reading, string>) (yes: float) =
             fun _ request _ ->
                 requests.Enqueue request
                 Task.FromResult(reply, Shared.marker "asked")
+          Offer =
+            fun _ question _ ->
+                requests.Enqueue question
+                Task.FromResult(noOffer, Shared.marker "offercheck")
           Answer =
             fun _ question _ ->
                 requests.Enqueue question
@@ -101,7 +108,7 @@ let private play reply yes actions =
 let private counts (outcome: AskPerson.Outcome) =
     outcome.Calls
     |> List.map _.Agent
-    |> List.filter (fun agent -> agent <> "asked" && agent <> "personcheck")
+    |> List.filter (fun agent -> agent.StartsWith "person" && agent <> "personcheck")
 
 [<Tests>]
 let tests =
@@ -125,6 +132,73 @@ let tests =
               Expect.equal (counts yes) [ "personasked"; "persontold"; "personyes" ] "but it is counted"
               let no, _ = play told 0.1 [ talk ]
               Expect.isTrue (no.Answer |> Option.exists (_.Yes >> not)) "no"
+          }
+
+          test "a gift the player's words told is known by its giver (#261)" {
+              let free =
+                  { page0 with
+                      Events = page0.Events |> List.filter (_.IsPromiseMade >> not) }
+
+              let told way want (page: Page) =
+                  let asker, _ = fake (Ok(reading way want (Id.item knife.Id))) 0.9
+                  let world = Evolve.ofPages [ page ]
+                  (AskPerson.readWith asker world [ page ] "" [ talk ] CancellationToken.None).Result
+
+              for want in [ Asked.Want.Thing; Asked.Want.Reward; Asked.Want.Owed ] do
+                  let outcome = told Asked.Way.Told want free
+                  Expect.equal outcome.Told (Some tamId) $"{want}: told"
+                  Expect.contains (outcome.Calls |> List.map _.Agent) "gifttold" "counted"
+                  Expect.isNone (told Asked.Way.Asked want free).Told $"{want}: asked"
+
+              Expect.isNone (told Asked.Way.Told Asked.Want.Deed free).Told "a deed is left alone"
+
+              for want in [ Asked.Want.Reward; Asked.Want.Owed ] do
+                  Expect.isNone (told Asked.Way.Told want page0).Told $"{want}: he owes the party, so it is the debt"
+
+              Expect.equal
+                  (told Asked.Way.Told Asked.Want.Thing page0).Told
+                  (Some tamId)
+                  "his knife is no part of a debt in coin"
+          }
+
+          test "a told gift stands unless the last page clearly made no such offer (#261)" {
+              let page =
+                  { page0 with
+                      Narration = "Old Tam holds the knife out."
+                      Events = page0.Events |> List.filter (_.IsPromiseMade >> not) }
+
+              let world = Evolve.ofPages [ page ]
+
+              let read way (odds: Map<string, float> option) =
+                  let asker, requests = fake (Ok(reading way Asked.Want.Thing (Id.item knife.Id))) 0.9
+
+                  let asker =
+                      { asker with
+                          Offer =
+                              fun _ question _ ->
+                                  requests.Enqueue question
+                                  Task.FromResult(odds, Shared.marker "offercheck") }
+
+                  let outcome =
+                      (AskPerson.readWith asker world [ page ] "Mira takes it." [ talk ] CancellationToken.None).Result
+
+                  outcome, List.ofSeq requests
+
+              let refused, requests = read Asked.Way.Told noOffer
+              Expect.equal refused.Told (Some tamId) "a clear no, twice"
+              Expect.equal requests.Length 3 "the reader, then both orders"
+              Expect.stringContains requests[1] page.Narration "the question holds the last page"
+              Expect.isFalse (requests[0].Contains page.Narration) "the reader does not"
+
+              for odds in [ Some(Map [ "YES", 0.95; "NO", 0.05 ]); Some(Map [ "YES", 0.3; "NO", 0.7 ]); None ] do
+                  let stands, requests = read Asked.Way.Told odds
+                  Expect.isNone stands.Told $"{odds}: it stands"
+                  Expect.equal requests.Length 2 $"{odds}: one order settles it"
+                  let agents = stands.Calls |> List.map _.Agent
+                  Expect.contains agents "giftasked" "counted as asked"
+                  Expect.isFalse (List.contains "gifttold" agents) "and not as told"
+
+              Expect.equal (snd (read Asked.Way.Asked noOffer)).Length 1 "nothing told, nothing asked of the page"
           }
 
           test "no answer leaves the page as before" {
@@ -302,9 +376,7 @@ let turns =
               Expect.stringContains requests.Head "Old Tam agrees to let the party have the Fishing Knife" "told"
               Expect.equal (holder page) (HeldBy world.Party.Head) "hers now"
 
-              Expect.isFalse
-                  (asked |> List.exists _.Contains("which Old Tam holds"))
-                  "the legality question does not ask again"
+              Expect.isFalse (asked |> List.exists _.Contains("which Old Tam holds")) "nothing else asks about it"
           }
 
           testTask "a no holds through the repair" {

@@ -256,6 +256,8 @@ export interface StoryView {
   Recap?: Recap;
   /** Every player character is dead (#126), or the book has closed (#211): the server refuses new turns. */
   Ended: boolean;
+  /** The last page's picture has still to be drawn (#363); any other plate without one stays without. */
+  PlateToCome: boolean;
   Dice: PageDice[];
   /** Each page's music mood, in page order (#47). */
   Moods: string[];

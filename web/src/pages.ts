@@ -15,6 +15,8 @@ export interface PageContext {
   order?: CombatantView[];
   /** The page is shown and its picture is being drawn. */
   engraving?: boolean;
+  /** Its picture has still to be drawn. Neither: it has one, or never will. */
+  toCome?: boolean;
   /** The chapter this page begins, if it begins one (#39). */
   chapter?: ChapterView;
   /** The tale ends on this page: every player character is dead (#126). A closing line goes under the narration. */
@@ -42,7 +44,7 @@ export function leftPage(page: Page, context: PageContext): HTMLElement {
             ? el("p", { class: "plate-shot", text: page.Shot.Shot })
             : el("p", { class: "plate-shot", text: isOpening(page) ? context.title : "The illustrator has not yet drawn this plate." }),
           page.Shot?.Mood ? el("p", { class: "plate-mood", text: page.Shot.Mood }) : null,
-          el("p", { class: "plate-note", text: context.engraving ? "The illustrator is at work" : "Plate to be drawn" }),
+          context.engraving || context.toCome ? el("p", { class: "plate-note", text: context.engraving ? "The illustrator is at work" : "Plate to be drawn" }) : null,
         ),
       );
 

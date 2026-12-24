@@ -2,7 +2,6 @@
 /// questions and checks the brief (Core/Brief.fs); the model answers narrow questions and fills gaps.
 module RPGGen.Engine.BriefStep
 
-open System
 open System.Threading
 open System.Threading.Tasks
 open FsToolkit.ErrorHandling
@@ -18,20 +17,14 @@ type Builder =
         Write: string -> CancellationToken -> Task<Result<Brief.Draft, string>>
     }
 
-let private run<'T> (engine: Engine) (name: string) (schema: string) (prompt: string) (ct: CancellationToken) =
-    task {
-        let! result, _, _ = Llm.runJson<'T> engine.QuestBuilder name schema prompt ct
-        return result |> Result.mapError firstLine
-    }
-
 /// The builder's calls against the model.
 let builder (engine: Engine) : Builder =
     { Fits = fun question ct -> yesNoOdds engine "fitcheck" BriefPrompts.fitRule question ct
-      Offer = fun prompt ct -> run<Schema.BriefOffer> engine "offer" Schema.briefOffer prompt ct
-      Write = fun prompt ct -> run<Brief.Draft> engine "brief" Schema.briefDraft prompt ct }
+      Offer = fun prompt ct -> Llm.jsonAnswer<Schema.BriefOffer> engine.QuestBuilder "offer" Schema.briefOffer prompt ct
+      Write = fun prompt ct -> Llm.jsonAnswer<Brief.Draft> engine.QuestBuilder "brief" Schema.briefDraft prompt ct }
 
 /// NO by this much in both orders steers the player (the notebook's threshold; not yet tuned).
-let threshold = 0.8
+let private threshold = 0.8
 
 /// What the storyteller makes of one answer. One that does not fit has an offer, or none when it could not be written (the brief's writer then turns it to fantasy itself).
 type Reading =

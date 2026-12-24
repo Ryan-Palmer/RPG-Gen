@@ -1,5 +1,5 @@
 /// The quest builder's words to the model (#222, docs/design/quest-builder.md): does an answer fit, its nearest fantasy
-/// form, and the brief with its gaps filled. Unmeasured until the runs on evals/briefs. No
+/// form, and the brief with its gaps filled. No
 /// example phrasings (docs/holly-lessons.md).
 module RPGGen.Engine.BriefPrompts
 

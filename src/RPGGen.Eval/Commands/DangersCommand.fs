@@ -2,9 +2,7 @@
 module RPGGen.Eval.DangersCommand
 
 open System.IO
-open System.Text.Json
 open System.Threading
-open RPGGen.Core
 open RPGGen.Engine
 
 let private items (set: string) =
@@ -21,49 +19,17 @@ let check (set: string) =
 let run (set: string) (repeats: int) (label: string) =
     task {
         let items = items set
-        use http = Cassette.httpClient Cassette.Live
-        let engine = Shared.create http Llm.defaults
-        let runId = RunsRoot.runId label
-        let folder = Path.Combine(RunsRoot.folder Context.repoRoot, runId)
-        Directory.CreateDirectory folder |> ignore
-        let! mode = ModelGuard.detect "before the run"
-        printfn "dangers run %s (%s): %d items x %d" runId set items.Length repeats
+        let! run = SetRun.start "dangers" set $"{items.Length} items" repeats label
 
-        let odds agent rule question =
-            task {
-                do! ModelGuard.ensure (ModelGuard.live mode) "before a danger question"
-                return! Shared.yesNoOdds engine agent rule question CancellationToken.None
-            }
+        let odds agent rule question = Shared.yesNoOdds run.Engine agent rule question CancellationToken.None
 
-        let! outcomes =
-            DangerSet.run odds items repeats (fun outcome ->
-                Jsonl.append (Path.Combine(folder, "outcomes.jsonl")) outcome)
-
+        let! outcomes = items |> SetRun.ask run (DangerSet.ask odds)
         let marks = DangerSet.marks outcomes
 
-        File.WriteAllText(
-            Path.Combine(folder, "summary.json"),
-            JsonSerializer.Serialize(
-                {| RunId = runId
-                   Set = set
-                   Repeats = repeats
-                   Commit = BuildStamp.current.Commit
-                   Settings = ModelGuard.recorded mode
-                   Marks = marks |},
-                Runner.reportOptions
-            )
-        )
-
-        for mark in marks do
-            let misses = String.concat " " mark.Misses
-
-            printfn
-                "%s  %-42s %s  %s"
-                (if mark.Passed then "pass" else "FAIL")
-                mark.Name
-                (Stats.format mark.Found)
-                misses
-
-        printfn "written: %s" folder
-        return 0
+        return
+            marks
+            |> List.map (fun mark ->
+                let verdict = if mark.Passed then "pass" else "FAIL"
+                $"""{verdict}  {mark.Name}: {Stats.format mark.Found} {String.concat " " mark.Misses}""")
+            |> SetRun.finish run marks
     }
