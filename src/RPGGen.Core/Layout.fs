@@ -23,7 +23,7 @@ type Sheet =
         Bends: Map<Way, float>
     }
 
-let empty = { Spots = Map.empty; Bends = Map.empty }
+let private empty = { Spots = Map.empty; Bends = Map.empty }
 
 /// The book's sheets by number, from 1. A way between two sheets has no road; both slips tell it.
 type Sheets = Map<int, Sheet>
@@ -65,17 +65,17 @@ let kept =
 let private stride = 215.0
 
 /// The lines a name is written on: long names break at about 18 letters.
-let lines letters = max 1 ((letters + 17) / 18)
+let private lines letters = max 1 ((letters + 17) / 18)
 
 /// The room a place's drawing takes, and the room its name takes under it.
-let drawing (spot: Spot) =
+let private drawing (spot: Spot) =
     { Left = spot.X - 56.0
       Top = spot.Y - 60.0
       Right = spot.X + 56.0
       Bottom = spot.Y + 22.0 }
 
 /// Half a letter is at most 5.9 wide in the book's type at this size (measured over 3,200 names).
-let name (letters: int) (spot: Spot) =
+let private name (letters: int) (spot: Spot) =
     let rows = lines letters
     let half = (float letters / float rows + (if rows > 1 then 4.0 else 0.0)) * 5.9 + 3.0
 
@@ -105,7 +105,7 @@ let within (outer: Box) (inner: Box) =
     && inner.Top >= outer.Top
     && inner.Bottom <= outer.Bottom
 
-let apart (first: Spot) (second: Spot) = sqrt ((first.X - second.X) ** 2.0 + (first.Y - second.Y) ** 2.0)
+let private apart (first: Spot) (second: Spot) = sqrt ((first.X - second.X) ** 2.0 + (first.Y - second.Y) ** 2.0)
 
 // ---------- roads ----------
 
@@ -118,7 +118,7 @@ let private inBox (box: Box) (spot: Spot) =
     spot.X > box.Left && spot.X < box.Right && spot.Y > box.Top && spot.Y < box.Bottom
 
 /// Does a straight line run through a box?
-let through (box: Box) (first: Spot, second: Spot) =
+let private through (box: Box) (first: Spot, second: Spot) =
     let corner x y = { X = x; Y = y }
 
     inBox box first
@@ -127,7 +127,7 @@ let through (box: Box) (first: Spot, second: Spot) =
     || cross (first, second) (corner box.Left box.Bottom, corner box.Right box.Top)
 
 /// The road as it is drawn: from foot to foot, leaning to one side by `bend` of its length. Nine points.
-let road (first: Spot) (second: Spot) (bend: float) =
+let private road (first: Spot) (second: Spot) (bend: float) =
     let across, down = second.X - first.X, second.Y - first.Y
 
     [ for step in 0..8 do
@@ -145,7 +145,8 @@ let private meets (first: Spot list) (second: Spot list) =
     |> List.sumBy (fun one -> second |> List.pairwise |> List.filter (cross one) |> List.length)
 
 /// The road between two places that stand on the sheet, as drawn.
-let roadOf (sheet: Sheet) (first, second) = road sheet.Spots[first] sheet.Spots[second] sheet.Bends[first, second]
+let private roadOf (sheet: Sheet) (first, second) =
+    road sheet.Spots[first] sheet.Spots[second] sheet.Bends[first, second]
 
 // ---------- finding a spot ----------
 
@@ -351,22 +352,31 @@ let private stand (seed: int) (letters: Map<LocationId, int>) (ways: Set<Way>) (
                 Spots = sheet.Spots.Add(id, place.At) })
 
 /// Find room for the places that are on no sheet yet. `letters`: how long the name of every place shown is; `ways`: every
-/// way shown. Only a place too large for an empty sheet is left out.
-let add (seed: int) (letters: Map<LocationId, int>) (ways: Set<Way>) (sheets: Sheets) : Sheets =
+/// way shown; `region`: the region a place is in (#365), and no two share a sheet. Only a place too large for an empty
+/// sheet is left out.
+let add
+    (region: LocationId -> 'region)
+    (seed: int)
+    (letters: Map<LocationId, int>)
+    (ways: Set<Way>)
+    (sheets: Sheets)
+    : Sheets =
     let standing = sheets.Values |> Seq.collect _.Spots.Keys |> Set.ofSeq
     let missing = letters |> Map.keys |> Seq.filter (standing.Contains >> not) |> Set.ofSeq
 
     let settle (sheets: Sheets) id =
         let friends = friendsOf ways id
-        let last = if sheets.IsEmpty then 1 else Seq.max sheets.Keys
+        let next = if sheets.IsEmpty then 1 else Seq.max sheets.Keys + 1
 
-        let near =
+        let own =
             sheets
             |> Map.toList
-            |> List.filter (fun (_, sheet) -> friends |> Set.exists sheet.Spots.ContainsKey)
-            |> List.map fst
+            |> List.filter (fun (_, sheet) -> sheet.Spots.Keys |> Seq.exists (fun other -> region other = region id))
 
-        near @ [ last; last + 1 ]
+        let near =
+            own |> List.filter (fun (_, sheet) -> friends |> Set.exists sheet.Spots.ContainsKey) |> List.map fst
+
+        near @ (own |> List.tryLast |> Option.map fst |> Option.toList) @ [ next ]
         |> List.distinct
         |> List.tryPick (fun number ->
             sheets.TryFind number

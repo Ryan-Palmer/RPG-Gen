@@ -18,6 +18,7 @@
     <Compile Include="CastSchemaTests.fs" />
     <Compile Include="CassetteTests.fs" />
     <Compile Include="LineBreakTests.fs" />
+    <Compile Include="AnswerWordsTests.fs" />
     <Compile Include="ReloadRetryTests.fs" />
     <Compile Include="PipelineTests.fs" />
     <Compile Include="SkirmishTests.fs" />
@@ -43,7 +44,6 @@
     <Compile Include="InterpreterViewTests.fs" />
     <Compile Include="StoreSharingTests.fs" />
     <Compile Include="NoMagicPromptTests.fs" />
-    <Compile Include="LegalityPromptTests.fs" />
     <Compile Include="AskPersonTests.fs" />
     <Compile Include="BlowTests.fs" />
     <Compile Include="CastQuestionTests.fs" />

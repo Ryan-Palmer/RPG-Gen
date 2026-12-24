@@ -249,42 +249,30 @@ let summarise (outcomes: Outcome list) =
 
 // ---------- Running ----------
 
-/// Every item `repeats` times through Settle.askMove, guarded before each item.
-let run
-    (guard: unit -> Threading.Tasks.Task<Result<unit, string>>)
-    (engine: Shared.Engine)
-    (items: Item list)
-    (repeats: int)
-    (log: string -> unit)
-    =
-    [ for repeat in 1..repeats do
-          for item in items -> repeat, item ]
-    |> TaskSeq.ofList
-    |> TaskSeq.mapAsync (fun (repeat, item) ->
-        task {
-            do! ModelGuard.ensure guard "before a question"
-            let started = Diagnostics.Stopwatch.StartNew()
+/// One item through Settle.askMove.
+let ask (engine: Shared.Engine) (repeat: int) (item: Item) =
+    task {
+        let started = Diagnostics.Stopwatch.StartNew()
 
-            let! _, check, _ =
-                Settle.askMove
-                    engine
-                    (here item)
-                    item.Earlier
-                    None
-                    item.Input
-                    item.Beat
-                    (question item)
-                    CancellationToken.None
+        let! _, check, _ =
+            Settle.askMove
+                engine
+                (here item)
+                item.Earlier
+                None
+                item.Input
+                item.Beat
+                (question item)
+                CancellationToken.None
 
-            let right = after item check.Choice = truth item
-            let shown = if right then "ok" else "WRONG"
-            log $"  r{repeat} {item.Id} {truth item}, before {before item} -> {check.Choice} {shown}"
+        let right = after item check.Choice = truth item
+        let shown = if right then "ok" else "WRONG"
+        printfn $"  r{repeat} {item.Id} {truth item}, before {before item} -> {check.Choice} {shown}"
 
-            return
-                { Item = item
-                  Repeat = repeat
-                  Check = check
-                  Right = right
-                  Seconds = started.Elapsed.TotalSeconds }
-        })
-    |> TaskSeq.toListAsync
+        return
+            { Item = item
+              Repeat = repeat
+              Check = check
+              Right = right
+              Seconds = started.Elapsed.TotalSeconds }
+    }

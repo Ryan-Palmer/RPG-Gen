@@ -1,53 +1,21 @@
-/// The `moves` command: the moves set.
+/// The `moves` command: who had left the party's place (#391, MoveSet), asked as play asks it.
 module RPGGen.Eval.MovesCommand
 
-open System
-open System.IO
-open System.Text.Json
-open RPGGen.Engine
-
-/// `moves [--set gate|blind] [--repeats N] --label L`: who had left the place, asked as play asks it (MoveSet).
+/// `moves [--set gate|blind] [--repeats N] --label L`. `set`: the set file's name (MoveSet.setName).
 let run (set: string) (repeats: int) (label: string) =
-    task {
-        let items = MoveSet.load (Path.Combine(Context.repoRoot, "evals", "labelled", set + ".json"))
+    let items = MoveSet.load (SetRun.labelled set)
 
-        match items |> List.collect MoveSet.problems with
-        | _ :: _ as problems ->
-            problems |> List.iter (eprintfn "%s")
-            return 2
-        | [] ->
-            use http = Cassette.httpClient Cassette.Live
-            let engine = Shared.create http Llm.defaults
-            let runId = RunsRoot.runId label
-            let folder = Path.Combine(RunsRoot.folder Context.repoRoot, runId)
-            Directory.CreateDirectory folder |> ignore
-            let! mode = ModelGuard.detect "before the run"
-            let! model = Runner.loadedModel http
-
-            printfn
-                "moves run %s: set %s, %d items x %d repeats; model %A; mode %s"
-                runId
-                set
-                items.Length
-                repeats
-                model
-                (ModelGuard.modeName mode)
-
-            let! outcomes = MoveSet.run (ModelGuard.live mode) engine items repeats (printfn "%s")
-
-            for outcome in outcomes do
-                Jsonl.append (Path.Combine(folder, "outcomes.jsonl")) outcome
-
+    SetRun.whenSound (items |> List.collect MoveSet.problems) (fun () ->
+        task {
+            let! run = SetRun.start "moves" set $"{items.Length} items" repeats label
+            let! outcomes = items |> SetRun.ask run (MoveSet.ask run.Engine)
             let summary = MoveSet.summarise outcomes
             let seconds = outcomes |> List.map _.Seconds
 
-            let report =
-                {| RunId = runId
-                   Set = set
-                   Repeats = repeats
-                   Settings = ModelGuard.recorded mode
-                   Summary = summary
-                   Readable =
+            return
+                SetRun.finish
+                    run
+                    summary
                     {| NewFalseMoves = Stats.format summary.NewFalseMoves
                        FalseLines = Stats.format summary.FalseLines
                        TrueMovesLost = Stats.format summary.TrueMovesLost
@@ -60,14 +28,5 @@ let run (set: string) (repeats: int) (label: string) =
                        FalseMoves = Stats.format summary.FalseMoves
                        LeastMass = summary.LeastMass
                        SecondsP50 = Stats.median seconds
-                       SecondsP95 = Stats.percentile 0.95 seconds |} |}
-
-            File.WriteAllText(
-                Path.Combine(folder, "summary.json"),
-                JsonSerializer.Serialize(report, Runner.reportOptions)
-            )
-
-            printfn "\n%s" (JsonSerializer.Serialize(report.Readable, Runner.reportOptions))
-            printfn "written: %s" folder
-            return 0
-    }
+                       SecondsP95 = Stats.percentile 0.95 seconds |}
+        })

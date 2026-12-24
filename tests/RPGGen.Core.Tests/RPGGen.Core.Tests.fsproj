@@ -12,8 +12,9 @@
     <Compile Include="CareTests.fs" />
     <Compile Include="NoHoldsCases.fs" />
     <Compile Include="AskedTests.fs" />
-    <Compile Include="LegalityTests.fs" />
     <Compile Include="PromisesTests.fs" />
+    <Compile Include="GiftsTests.fs" />
+    <Compile Include="TreasureCoinTests.fs" />
     <Compile Include="PropertyTests.fs" />
     <Compile Include="SrdPropertyTests.fs" />
     <Compile Include="TimeTests.fs" />
@@ -31,7 +32,6 @@
     <Compile Include="AskTests.fs" />
     <Compile Include="DiceTests.fs" />
     <Compile Include="CreationTests.fs" />
-    <Compile Include="CharacterLibraryTests.fs" />
     <Compile Include="EvolveTests.fs" />
     <Compile Include="CombatTests.fs" />
     <Compile Include="CombatRoundTests.fs" />
@@ -42,6 +42,7 @@
     <Compile Include="FeatureTests.fs" />
     <Compile Include="SrdAuditTests.fs" />
     <Compile Include="FeaturePlayTests.fs" />
+    <Compile Include="SmiteTests.fs" />
     <Compile Include="RoundPageTests.fs" />
     <Compile Include="DeathSaveTests.fs" />
     <Compile Include="DifficultyTests.fs" />
@@ -63,6 +64,7 @@
     <Compile Include="CompanionCheckTests.fs" />
     <Compile Include="RecruitTests.fs" />
     <Compile Include="BriefTests.fs" />
+    <Compile Include="CharacterLibraryTests.fs" />
     <Compile Include="SideQuestTests.fs" />
     <Compile Include="RevealedLookTests.fs" />
     <Compile Include="PersonLookTests.fs" />
@@ -75,6 +77,7 @@
     <Compile Include="MapTests.fs" />
     <Compile Include="ArcCopyTests.fs" />
     <Compile Include="TablesTests.fs" />
+    <Compile Include="MercyTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

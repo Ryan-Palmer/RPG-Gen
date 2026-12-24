@@ -193,7 +193,7 @@ whenever places were made), the least mass and the flips.
 The repeats of one logprob question are near-identical, so marks count items, each by the majority of its 3 repeats;
 outcome counts are reported beside them. Steps 0 and 1 run in the same mode (play).
 
-**Step 0, probe** (`moves --probe`). If any line holds under half the mass in any order of the first question, or of the
+**Step 0, probe** (`moves --probe`, deleted 23 Dec, #359). If any line holds under half the mass in any order of the first question, or of the
 where question on a line whose first answer was YES by the rule, stop: report it, run nothing gated (the where question
 on a stay page has a false premise; its mass is printed, not read). Report the flips (not gated: the mean is meant to
 absorb them). Any change to the words or wording is tried on probe lines only; the gated runs then follow unchanged.

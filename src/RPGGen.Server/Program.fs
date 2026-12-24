@@ -49,6 +49,8 @@ type NewStoryRequest =
         Difficulty: StoryDifficulty option
         /// With a written world: what the player asked for in the quest builder (#222). Missing: begun without it.
         Brief: QuestBrief option
+        /// With a written world: the library ids of the characters who may turn up in it (#331). Missing: none.
+        People: string list option
     }
 
 /// Where stories live, what writes their pages, what draws their pictures and what reads them aloud (the engraver
@@ -62,14 +64,7 @@ type Services =
 
 let repoRoot = RepoRoot.find (DirectoryInfo(AppContext.BaseDirectory))
 
-/// A story with its opening page written. One without (its opening failed) cannot be shown or played.
-let private loadOpened (services: Services) (id: string) =
-    Store.load services.Stories id
-    |> Result.bind (fun story ->
-        if story.Pages.IsEmpty then
-            Error $"story '{id}' has no opening page (its opening failed)"
-        else
-            Ok story)
+let private loadOpened (services: Services) (id: string) = opened services.Stories id
 
 /// A story's header for the library, with its cover when drawn (#38), and whether another book may follow it (#223).
 let private shelved (services: Services) (header: StoryHeader) =
@@ -84,7 +79,8 @@ let private storyView (services: Services) (id: string) (story: Store.Story) =
     let onDisk (path: string) =
         File.Exists(Path.Combine(Store.folder services.Stories id, path.Replace('/', Path.DirectorySeparatorChar)))
 
-    StoryView.ofStoryDrawn onDisk story
+    { StoryView.ofStoryDrawn onDisk story with
+        PlateToCome = Pictures.plateToCome services.Pictures story.Pages }
 
 let getStory (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
@@ -168,7 +164,12 @@ let creation: HttpHandler = fun next ctx -> json StoryView.creation next ctx
 /// What a new-story request body asks to begin from, and its title. An empty body: the first tale. A written world is
 /// built and checked by Creation.opening here, before any story folder exists; unreadable JSON is an error, never
 /// quietly the first tale. Every reason it is refused, one per line. With it, the difficulty asked for (#154).
-let newStoryOf (tales: Tale list) (body: string) : Result<string * Beginning * StoryDifficulty option, string list> =
+/// `fromLibrary`: the character of the library with this id.
+let newStoryOf
+    (fromLibrary: string -> Result<CharacterLibrary.LibraryCharacter, string>)
+    (tales: Tale list)
+    (body: string)
+    : Result<string * Beginning * StoryDifficulty option, string list> =
     let request =
         if String.IsNullOrWhiteSpace body then
             Ok
@@ -176,7 +177,8 @@ let newStoryOf (tales: Tale list) (body: string) : Result<string * Beginning * S
                   World = None
                   Style = None
                   Difficulty = None
-                  Brief = None }
+                  Brief = None
+                  People = None }
         else
             // The parser's own message goes to the log, not the reader (#78).
             Json.deserialize<NewStoryRequest> body
@@ -217,11 +219,34 @@ let newStoryOf (tales: Tale list) (body: string) : Result<string * Beginning * S
                         Brief.problems brief @ Brief.partyProblems (world.Party |> List.map _.Name) brief)
                     |> Option.defaultValue []
 
+                let taken =
+                    [ world.Place
+                      yield! world.Party |> List.map _.Name
+                      for brief in Option.toList brief do
+                          yield! brief.People |> List.map _.Name
+                          yield! brief.Places |> List.map _.Name ]
+
+                let given =
+                    request.People
+                    |> Option.defaultValue []
+                    |> List.traverseResultM fromLibrary
+                    |> Result.mapError List.singleton
+                    |> Result.bind (CharacterLibrary.people taken)
+
                 let opening =
-                    match Creation.opening written, briefProblems with
-                    | Ok spec, [] -> Ok { spec with Brief = brief }
-                    | Ok _, problems -> Error problems
-                    | Error reasons, problems -> Error(reasons @ problems)
+                    match Creation.opening written, briefProblems, given with
+                    | Ok spec, [], Ok given ->
+                        Ok
+                            { spec with
+                                Brief = brief
+                                Given = given }
+                    | spec, problems, given ->
+                        let reasons result =
+                            match result with
+                            | Ok _ -> []
+                            | Error reasons -> reasons
+
+                        Error(reasons spec @ problems @ reasons given)
 
                 match opening, preset with
                 | Ok spec, Ok preset -> Ok(spec.Bible.Title, Written(spec, preset |> Option.map _.Key))
@@ -240,13 +265,17 @@ let newStoryOf (tales: Tale list) (body: string) : Result<string * Beginning * S
 
 /// What a new-story request body asks to begin from, and its title (`newStoryOf` without the difficulty).
 let beginningOf (tales: Tale list) (body: string) =
-    newStoryOf tales body |> Result.map (fun (title, beginning, _) -> title, beginning)
+    newStoryOf (fun _ -> Error "no such character in the library") tales body
+    |> Result.map (fun (title, beginning, _) -> title, beginning)
 
 let private requestedBeginning (services: Services) (ctx: HttpContext) =
     task {
         use reader = new StreamReader(ctx.Request.Body)
         let! body = reader.ReadToEndAsync()
-        return newStoryOf services.Backend.Tales body
+
+        let fromLibrary id = CharacterStore.load services.Characters id |> Result.map _.Character
+
+        return newStoryOf fromLibrary services.Backend.Tales body
     }
 
 /// Check a new-story request without beginning it: the wizard shows the reasons beside its form, and only a request

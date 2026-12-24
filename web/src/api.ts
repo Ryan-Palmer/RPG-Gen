@@ -121,11 +121,16 @@ export interface MapSpot {
   Y: number;
 }
 
+/** What a place is (#349); "other" is drawn as an unknown one. */
+export type PlaceKind = "building" | "town" | "wood" | "under" | "ruin" | "water" | "road" | "camp" | "height" | "open" | "other";
+
 /** A place on the book's map (#340). The server sends only what the party knows of it. */
 export interface MapPlace {
   Id: string;
   Name: string;
   State: "visited" | "sight" | "heard";
+  /** Left out while the party does not know it. */
+  Kind?: PlaceKind;
   Here: boolean;
   /** Its spot, on one of the map's sheets (numbered from 1). */
   At?: MapSpot;
@@ -134,6 +139,8 @@ export interface MapPlace {
   Pages: number[]; // the pages the party was there on
   /** Whether the party may set out for it now. */
   SetOut: boolean;
+  /** What to tell before setting out, the first time it leads to another region (#365). */
+  Leaf?: { Leaving: string; Toward: string; Days?: number; Open: string[]; Unseen: string[] };
 }
 
 export interface MapView {
@@ -141,6 +148,10 @@ export interface MapView {
   Roads: { From: string; To: string; Bend: number }[];
   /** Where the party's figures stand. */
   Party?: MapSpot;
+  /** The region each sheet belongs to (#365); none in a book with one map. */
+  Regions: { Sheet: number; Name: string }[];
+  /** The places a road leaves from for another region. */
+  Leaving: { From: string; Region: string }[];
 }
 
 /** A chapter (#39): code decides where it begins (Server/Chapters.fs). First and Last are page numbers. */
@@ -256,6 +267,8 @@ export interface StoryView {
   Recap?: Recap;
   /** Every player character is dead (#126), or the book has closed (#211): the server refuses new turns. */
   Ended: boolean;
+  /** The last page's picture has still to be drawn (#363); any other plate without one stays without. */
+  PlateToCome: boolean;
   Dice: PageDice[];
   /** Each page's music mood, in page order (#47). */
   Moods: string[];
@@ -720,9 +733,9 @@ export interface WorldChoice {
 
 /**
  * A world written in the wizard, with its art style preset (#10; a `StyleView` key, whose prompt replaces ArtStyle) and
- * the quest builder's brief, if there was a talk (#222).
+ * the quest builder's brief, if there was a talk (#222). People: the library ids of those who may turn up (#331).
  */
-export type Written = { World: WorldChoice; Style: string; Difficulty: Difficulty; Brief?: QuestBrief };
+export type Written = { World: WorldChoice; Style: string; Difficulty: Difficulty; Brief?: QuestBrief; People?: string[] };
 
 /** What a new story begins from: one of the tales, or a world written in the wizard. */
 export type Beginning = { Tale: string } | Written;

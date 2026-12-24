@@ -6,9 +6,7 @@ module RPGGen.Eval.GearCommand
 
 open System
 open System.IO
-open System.Text.Json
 open System.Threading
-open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine
 
@@ -97,32 +95,18 @@ type Outcome =
 let run (set: string) (repeats: int) (label: string) =
     task {
         let cases = cases set
-        use http = Cassette.httpClient Cassette.Live
-        let engine = Shared.create http Llm.defaults
-        let runId = RunsRoot.runId label
-        let folder = Path.Combine(RunsRoot.folder Context.repoRoot, runId)
-        Directory.CreateDirectory folder |> ignore
-        let! mode = ModelGuard.detect "before the run"
-
-        printfn
-            "gear run %s: set %s, %d things x %d repeats; mode %s"
-            runId
-            set
-            cases.Length
-            repeats
-            (ModelGuard.modeName mode)
+        let! run = SetRun.start "gear" set $"{cases.Length} things" repeats label
 
         let! outcomes =
-            [ for repeat in 1..repeats do
-                  for case in cases -> repeat, case ]
-            |> TaskSeq.ofList
-            |> TaskSeq.mapAsync (fun (repeat, case) ->
+            cases
+            |> SetRun.ask run (fun repeat case ->
                 task {
-                    do! ModelGuard.ensure (ModelGuard.live mode) "before a question"
                     let started = Diagnostics.Stopwatch.StartNew()
-                    let! kept, asked, _ = Settle.judgeGear engine case.World case.Input case.Ops CancellationToken.None
 
-                    let outcome =
+                    let! kept, asked, _ =
+                        Settle.judgeGear run.Engine case.World case.Input case.Ops CancellationToken.None
+
+                    return
                         { Line = case.Line
                           Item = Id.item case.Item
                           Given = case.Given
@@ -131,11 +115,7 @@ let run (set: string) (repeats: int) (label: string) =
                           Odds = asked |> List.collect (fun (_, odds, _) -> odds)
                           Dropped = kept.Length < case.Ops.Length
                           Seconds = started.Elapsed.TotalSeconds }
-
-                    Jsonl.append (Path.Combine(folder, "outcomes.jsonl")) outcome
-                    return outcome
                 })
-            |> TaskSeq.toListAsync
 
         // Marks A and B: a gift counts as lost if any repeat drops it; a payment's thing as stopped if every repeat does.
         let things = outcomes |> List.groupBy (fun outcome -> outcome.Line, outcome.Item) |> List.map snd
@@ -154,21 +134,17 @@ let run (set: string) (repeats: int) (label: string) =
 
             $"""{thing.Head.Line}/{thing.Head.Item} {String.concat " " odds}"""
 
-        let report =
-            {| RunId = runId
-               Set = set
-               Repeats = repeats
-               GitCommit = BuildStamp.current.Commit
-               GitDirty = BuildStamp.current.Dirty
-               Settings = ModelGuard.recorded mode
-               GiftsLost = Stats.format (Stats.ratio lost.Length given.Length)
-               StraysStopped = Stats.format (Stats.ratio (kept.Length - missed.Length) kept.Length)
-               Lost = lost |> List.map show
-               Missed = missed |> List.map show
-               SecondsP50 = Stats.median (outcomes |> List.filter _.Asked |> List.map _.Seconds) |}
+        let giftsLost = Stats.ratio lost.Length given.Length
+        let straysStopped = Stats.ratio (kept.Length - missed.Length) kept.Length
 
-        let text = JsonSerializer.Serialize(report, Runner.reportOptions)
-        File.WriteAllText(Path.Combine(folder, "summary.json"), text)
-        printfn "%s\nwritten: %s" text folder
-        return 0
+        return
+            SetRun.finish
+                run
+                {| GiftsLost = giftsLost
+                   StraysStopped = straysStopped |}
+                {| GiftsLost = Stats.format giftsLost
+                   StraysStopped = Stats.format straysStopped
+                   Lost = lost |> List.map show
+                   Missed = missed |> List.map show
+                   SecondsP50 = Stats.median (outcomes |> List.filter _.Asked |> List.map _.Seconds) |}
     }

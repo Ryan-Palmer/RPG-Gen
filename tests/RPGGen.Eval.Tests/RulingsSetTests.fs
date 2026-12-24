@@ -69,7 +69,7 @@ let tests =
 
               let ask _ _ = task { return Some([ None; None ], None, []) }
 
-              let outcomes = (RulingsSet.run ask [ item ] 1 ignore).Result
+              let outcomes = [ (RulingsSet.ask ask 1 item).Result ]
               Expect.equal outcomes.Head.Question outcomes.Head.Words "the words decide"
               Expect.isTrue outcomes.Head.Asked "asked"
               Expect.equal (RulingsSet.summarise outcomes).All.Unclear 1 "counted as unclear"

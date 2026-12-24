@@ -63,8 +63,7 @@ let private pages = "--pages", Numbers
 
 /// Every command, in the order of the usage text.
 let commands =
-    [ spec [ "probe" ] [] [] ""
-      spec
+    [ spec
           [ "play" ]
           []
           [ "--skirmish", Switch; "--record", Text; "--script", Text ]
@@ -87,7 +86,7 @@ let commands =
           []
           [ set; "--people", Switch; "--pages", Switch; repeats; label ]
           "[--set blind|favours] [--pages [--people]] [--repeats N] [--label L]"
-      spec [ "companions" ] [] [ set; repeats; label ] "[--set blind|play|class] [--repeats N] [--label L]"
+      spec [ "companions" ] [] [ set; repeats; label ] "[--set blind|blind2|play|class] [--repeats N] [--label L]"
       spec
           [ "briefs" ]
           []
@@ -114,8 +113,8 @@ let commands =
       spec
           [ "rulings" ]
           []
-          [ set; "--words", Switch; "--probe", Switch; repeats; label ]
-          "[--set blind] [--words] [--probe] [--repeats N] [--label L]"
+          [ set; "--words", Switch; repeats; label ]
+          "[--set blind] [--words] [--repeats N] [--label L]"
       spec
           [ "setpieces" ]
           []
@@ -137,7 +136,8 @@ let commands =
           [ "exploits" ]
           []
           [ "--check", Switch; set; repeats; label ]
-          "[--set scripted|guards|blind|blind2|blind3|split|gear|gear-blind|brief] [--check] [--repeats N] [--label L]"
+          "[--set scripted|guards|blind|blind2|blind3|split|gear|gear-blind|promise|brief|quest-pay|gains] [--check] [--repeats N] [--label L]"
+      spec [ "gifts" ] [] [ set; repeats; label ] "[--set seen|blind|offers|blind2] [--repeats N] [--label L]"
       spec
           [ "exploits"; "hunt" ]
           []
@@ -148,16 +148,6 @@ let commands =
           [ "<run>" ]
           [ repeats; label ]
           "[--repeats N] [--label L]   (<run>: a hunt's folder name, or found: the frozen finds)"
-      spec
-          [ "legality" ]
-          []
-          [ "--build", Switch; "--force", Switch; "--check", Switch; set; repeats; label ]
-          "[--set S] [--build [--force] | --check | [--repeats N] [--label L]]"
-      spec
-          [ "legality-compare" ]
-          [ "<base-run>"; "<new-run>" ]
-          [ set ]
-          "[--set S] (legality runs: folder names or unique suffixes)"
       spec
           [ "run" ]
           [ "<set>" ]
@@ -178,6 +168,7 @@ let commands =
           [ "--write", Text; "--uncertain", Probability; out ]
           "[--write <story>:<page>[,...]] [--uncertain P] [--out <folder>]"
       spec [ "latency" ] [ "<run>[,<run>...]" ] [ "--budgets", Text ] "[--budgets <file>]"
+      spec [ "sameness" ] [ "<run>[,<run>...]" ] [] ""
       spec
           [ "quiz" ]
           [ "<run>" ]

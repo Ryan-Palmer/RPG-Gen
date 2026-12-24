@@ -14,7 +14,7 @@ let gone = "GONE"
 let stillWords = [ still; gone ]
 let somewhereNew = "NEW"
 // Not EIGHT: its first token is the single letter E, so its odds are lost (#417).
-let private numbers = [ "ONE"; "TWO"; "THREE"; "FOUR"; "FIVE"; "SIX"; "SEVEN" ]
+let placeWords = [ "ONE"; "TWO"; "THREE"; "FOUR"; "FIVE"; "SIX"; "SEVEN" ]
 
 /// A place somebody may have got to.
 type Place =
@@ -89,9 +89,9 @@ let private movedTo world ops = moved world ops |> Option.map fst
 
 /// Places with their answer words, as many as there are words.
 let withWords (places: (Place * string) list) =
-    let places = List.truncate numbers.Length places
+    let places = List.truncate placeWords.Length places
 
-    List.zip (List.truncate places.Length numbers) places
+    List.zip (List.truncate places.Length placeWords) places
     |> List.map (fun (word, (place, name)) -> word, place, name)
 
 /// None when nothing is asked: in a fight or as one starts (it takes everyone), or with nobody who can walk.

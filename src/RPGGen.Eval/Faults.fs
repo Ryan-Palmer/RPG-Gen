@@ -141,7 +141,8 @@ let draw (repoRoot: string) (label: string) =
                                           Height = height
                                           References = [] }
 
-                                    let! drawn = Comfy.run client (Illustrate.graph picture) CancellationToken.None
+                                    let! drawn =
+                                        Comfy.run client (Illustrate.graph None picture) CancellationToken.None
 
                                     match drawn with
                                     | Ok image ->

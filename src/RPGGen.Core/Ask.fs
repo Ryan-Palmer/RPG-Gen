@@ -215,6 +215,35 @@ let private effectText (effect: Spells.SpellEffect) =
         let half = if save.Half && save.Damage.IsSome then " (half the damage on a success)" else ""
         let outcome = if failed = "" then "" else $": on a failure, {failed}{half}"
         $"It is a {string save.Ability} saving throw{outcome}."
+    | Spells.OnHit hit ->
+        let swing =
+            match hit.Swing with
+            | Spells.MeleeOrUnarmed -> "a hit with a melee weapon or an unarmed strike"
+            | Spells.AnyWeapon -> "a hit with a weapon"
+            | Spells.GuidedWeapon ->
+                "one attack with a weapon, which uses the spellcasting ability for its attack and damage"
+
+        let extra =
+            hit.Extra
+            |> Option.filter (fun damage -> damage.Dice.Count > 0)
+            |> Option.map (fun damage ->
+                let more =
+                    if hit.Bane > 0 then
+                        $" ({Dice.format { damage.Dice with Count = hit.Bane }} more to the undead and fiends)"
+                    else
+                        ""
+
+                $": {damageText damage} more{more}")
+            |> Option.defaultValue ""
+
+        let hold =
+            hit.Hold
+            |> Option.map (fun (ability, given) ->
+                $". The target makes a {string ability} saving throw: on a failure, it is {conditions given}, in a fight until the end of its next turn")
+            |> Option.defaultValue ""
+
+        let slot = if hit.Swing = Spells.GuidedWeapon then "" else " A miss spends no slot."
+        $"It lands with {swing}{extra}{hold}.{slot}"
     | Spells.AutoHit(damage, darts) ->
         $"""It is {plural darts "dart" "darts"} that always hit, each {damageText damage}."""
     | Spells.Healing(dice, addModifier) ->
@@ -497,6 +526,7 @@ let settle (world: World) (question: string) (answer: string) (facts: TableFact 
         |> List.filter (nameOnly world >> not)
         |> List.map (opOf world)
         |> List.filter (restates world >> not)
+        |> List.distinct
 
     let refusedByCode =
         requested

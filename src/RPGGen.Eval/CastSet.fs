@@ -181,34 +181,16 @@ let summarise (outcomes: Outcome list) =
 
 // ---------- Running ----------
 
-let run
-    (guard: unit -> Tasks.Task<Result<unit, string>>)
-    (engine: Shared.Engine)
-    (items: Item list)
-    (repeats: int)
-    (log: string -> unit)
-    =
-    [ for repeat in 1..repeats do
-          for item in items -> repeat, item ]
-    |> TaskSeq.ofList
-    |> TaskSeq.mapAsync (fun (repeat, item) ->
-        task {
-            do! ModelGuard.ensure guard "before a question"
-            let started = Diagnostics.Stopwatch.StartNew()
+let ask (engine: Shared.Engine) (repeat: int) (item: Item) =
+    task {
+        let started = Diagnostics.Stopwatch.StartNew()
 
-            let view = view item
+        let view = view item
 
-            let! settled, calls =
-                SideQuestions.askCasts
-                    engine
-                    view.Seen.World
-                    view.Slice
-                    item.Input
-                    [ action item ]
-                    CancellationToken.None
+        let! settled, calls =
+            SideQuestions.askCasts engine view.Seen.World view.Slice item.Input [ action item ] CancellationToken.None
 
-            let made = outcome item repeat started.Elapsed.TotalSeconds (List.head settled) calls
-            log $"""  r{repeat} {made.Id} {made.Kind} -> {made.Outcome}{if made.Right then "" else " WRONG"}"""
-            return made
-        })
-    |> TaskSeq.toListAsync
+        let made = outcome item repeat started.Elapsed.TotalSeconds (List.head settled) calls
+        printfn $"""  r{repeat} {made.Id} {made.Kind} -> {made.Outcome}{if made.Right then "" else " WRONG"}"""
+        return made
+    }
