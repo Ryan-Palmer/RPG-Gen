@@ -1,6 +1,6 @@
 # One job in play, and paid (#334, #272)
 
-**Status (24 Dec): a plan. Not built, and no GPU asked for.** The jobs come from `jobs-place.md`. This replaces slice 4 of `side-quests-in-play.md` and its marks P0 to P5, which were never run.
+**Status (24 Dec): the first run (section 3) is built and frozen; the rest is a plan. Nothing is on in play.** The jobs come from `jobs-place.md`. This replaces slice 4 of `side-quests-in-play.md` and its marks P0 to P5, which were never run.
 
 ## 1. What the player sees
 
@@ -42,6 +42,13 @@ nothing; what the asker then promises in words is paid as usual. That gives the 
 | V5 Failed turns, broken rules in Core | 0 |
 
 Counted, no bar: goals met that the game did not end, pages to the end, pay handed over, times the main story breaks in, seconds a page. **If one fails, stop** and send the reasons. The old samples failed V2 and V4. Six stories can show that it works, not how often.
+
+**How it is run and read (frozen before the run).**
+
+- **Command:** `jobs play`, on `evals/side-quests/places-play.json` and `situations-play.json`. The towns' author has not seen the design. Code deals each town one job from the whole table; the seed is the commit of the towns (`2dfa91b6`). Before it, `--rehearse` plays three turns in a spent town, only to see that a story plays. Once the six have been played, nothing changes for them.
+- **The main story** is the set's own: an arc with its clock from page 0, as every story in play has. No model drafts it.
+- **Readers:** two, each alone, with `play-reader.md`: they answer V4 before they see the facts. V1 is its question B, V2 is C, V3 is D, V4 is A. A story counts for V1, V2 or V4 only if both say yes. Where they differ, a third reader who sees neither answer decides. For V3, one story that two of the three call a yes fails it.
+- **A story that stops early** fails V5, and V1, V2 and V4 are read on the pages that it has.
 
 ## 4. After it, only if all five pass: about 40 minutes
 
