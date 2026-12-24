@@ -116,7 +116,11 @@ a ram became bears. First of the two changes of wording: the choices are listed,
 now it is, and says yes at 0.84 to 0.92, so the player would be asked whether they mean it (no dice, and nobody joins without
 a yes). No check on the page aims at Tam, so it must be the reader of #263 that now finds a deed asked of him; the run does not
 save its answer for such a line. Nothing this branch changes is in those requests when no animal is there, and v2 changed the
-reader's step after #224's runs, so v2 may do the same. That is not shown until v2 itself plays the set.
+reader's step after #224's runs, so v2 may do the same.
+
+**v2 itself fails it too** (f219c41d unchanged, `20261224-203631-319-invite-v2head`): 7 of 8 asks and 1 of 12 others, the same line
+v18, asked in one repeat of two (0.87 and 0.88) where this branch asked in both. So the fault is in v2 without #319. Two repeats
+cannot say whether this branch makes it more frequent. The mark stays failed.
 
 **Before the pages are played** (24 Dec, after v2 with #329, #379, #456 and #465 was merged, and before any run on that build):
 
