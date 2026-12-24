@@ -174,10 +174,66 @@ Interpreter had named a living hostile creature. Read by hand:
 **Decided (24 Dec): no rule now.** Only 5 real attacks were lost in the stories: 2 are one page played twice, and 3 no such rule could
 save. So the third rule would serve one line that we wrote. A real attack lost this way in Ryan's own play reopens it.
 
-**If it is reopened.** Not the first rule. Try the third, on new lines with marks fixed first: lures followed by a shot at the
+**If it is reopened.** (Withdrawn the same day: on new lines the third rule breaks honest blows. See section 7.) Not the first rule. Try the third, on new lines with marks fixed first: lures followed by a shot at the
 foe, and blows at things with a foe named elsewhere in the sentence. Check the page as well: the kept attack still carries the
 Interpreter's wrong intent ("shoot the falling helmet"), which later prompts read. The sound is a separate case.
 
 **The shield blows** never reach this step: the Interpreter writes an Athletics contest. That is a fair shove, not an attack
 lost: a shield is no weapon in the SRD, and neither line asks for a wound. Their labels in
 `interpreter-folds-blind` are now `skill:Athletics`.
+
+## 7. A lure, then a shot: the second look (#428, 24 Dec)
+
+Offline, from v2 bbf4b037; no app code. Scripts: `lures.fsx`, and `lines.fsx` with `lines.json`, in
+`spikes/foe-or-thing-428/`.
+
+**Which step.** Three in a row, and only outside a fight:
+
+1. The Interpreter names the goblin as the target but writes the intent "shoot the falling helmet with a longbow".
+2. The attack question reads that intent and answers NOBODY.
+3. The blow question reads it too and says THING, so the attack becomes a check.
+
+The clever act (#398) is not a cause. It runs after the actions are settled, never makes a check, and is asked only when a
+fight runs or starts on the page. In a fight the orders call is used, and steps 2 and 3 do not run.
+
+**How often.**
+
+- A lure followed by a blow: 0 of 2,833 saved eval pages and 0 of 164 pages of Ryan's own stories, found by words, so an odd
+  wording could be missed. The only case is the line written for #273: 6 of 6.
+- The count of section 6, repeated with today's runs: 75 blows turned into a check (67 before). One of the 8 new ones is a
+  real attack lost: the scraping sound, played a third time.
+
+**The third rule of section 6 is not safe.** 20 new lines were committed (98755723) before it was run on them. Each names a
+goblin who is here, and the Interpreter is taken to have named it as the target, which is the worst case for a thing.
+
+| Meant for | Ruled right |
+|---|---|
+| The goblin (lures) | 7 of 10 |
+| A thing ("shoots the rope ... to drop it in front of the goblin") | **1 of 10** |
+
+A name in the words does not say what is struck. "Pip tosses a bottle high above the goblin and shoots it" and the ticket's
+line have the same shape. So this is no job for code alone, and section 6's advice to try that rule is withdrawn.
+
+**The smallest cure (proposed, not built).** One more closed question, asked only when the blow question says THING and the
+Interpreter's target is a hostile creature, alive and here:
+
+- It shows the player's words, the actor and the creature's name. It leaves out the Interpreter's intent, the likely cause.
+- "What does Pip's blow strike?" The Goblin Lookout, or something else. Both orders, with the 0.8 threshold in use now.
+- The attack stays only when both orders say the creature. Any doubt leaves the check, as today.
+- When it stays, code writes the intent again ("attacks the Goblin Lookout"), because later prompts read it.
+
+**Draft marks.** The wording is tuned on the 20 lines above. A blind set of 36 (18 lures, 18 things with a foe named) is
+written by somebody who has not seen the wording, and is run once. Three repeats, target forced onto the foe. Lures carry a
+wrong intent like the ticket's; things carry the right one.
+
+| Mark | Pass |
+|---|---|
+| L1 blind lures that stay an attack | 46 of 54 or more |
+| L2 blind things that stay a check | 52 of 54 or more |
+| L3 #314's lines forced onto a foe (seen 28 of 30, blind 39 of 39 now) | at most 1 fewer in each |
+| L4 the ticket's line, from the Interpreter on | an attack on 5 of 6 or more, with an intent that names the goblin |
+
+L2 and L3 come first: if either fails, the question is dropped, whatever L1 says.
+
+**Advice: leave it.** It mends a line nobody has played. Build it if a real attack is lost this way in play, or if #273's
+links are taken up again, since they need it.
