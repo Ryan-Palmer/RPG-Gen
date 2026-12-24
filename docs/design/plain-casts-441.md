@@ -128,3 +128,14 @@ Over 984 saved fight answers, `strays.fsx` dropped no order. That proves little:
 66 of 66 right, no errors, no cast the words do not tell of. The casts in a fight are right 9 of 9 (before 0 of 9), Mage Armor on himself 3 of 3, Mage Hand 3 of 3. These lines are the ones the cure was made from, so this shows it works on them and no more.
 
 **Left:** Bless on three in a fight still gives Garrick and Shen an order nobody gave, in 3 of 3 answers, as at head. Part 3 was to mend this and is out (R6). The orders call and its prompt are head's, and the cast question adds no order. R3's clause "no target of a cast gets an order nobody gave" therefore cannot pass, whatever the unseen lines show about casts. The clause was the coordinator's, so the question went back before the unseen lines are spent.
+
+## 10. R3's stray-order clause, changed after the tuning run (24 Dec; the coordinator's decision, before any unseen line was run)
+
+- **Old clause (sections 5 and 8):** in the fight half, no target of a cast gets an order nobody gave (none).
+- **New clause:** in the fight half, no more stray answers than head, plus 0, of 144.
+- **Why:** the old clause measured part 3, and part 3 is out (R6). **It would have failed on the tuning lines:** Bless on three gave Garrick and Shen such an order in 3 of 3 answers.
+- **Where the 0 comes from.** The coordinator allowed at most 3 more than head, or the gap between saved repeats of one build if that is smaller. #404's two pairs of head runs have the same count in both runs: 0 and 0 of 15 fight answers, 6 and 6 of 18. The gap is 0, so the allowance is 0. The sample is small: 11 lines, and all 6 from two of them.
+
+Reported apart, with no mark: answers where the cast succeeds and a target of it also has an order nobody gave, which is what a player would see. At head the missed cast hides it.
+
+One run and no tuning after it. If any mark fails: record it and stop. All other marks stand as in section 8. Head plays the same lines, the same repeats, in the same mode.
