@@ -119,7 +119,7 @@ test("the counter tells a screen reader each verdict once, from a line that stay
   await open(page);
   await page.locator("#input").fill("We go into Hesper Pell's shop");
   await page.locator("#input").press("Enter");
-  await page.locator(".trader-here button").click({ timeout: 20_000 });
+  await page.locator(".trader-here button").click();
   const told = page.locator("#trade [role=status]");
   await expect(told).toHaveCount(1);
   await expect(told).toContainText("Nothing on the scales yet");
