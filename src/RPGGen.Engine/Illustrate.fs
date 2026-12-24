@@ -619,7 +619,7 @@ type Illustration =
     }
 
 /// MiB in use on the device: Gpu.used outside tests.
-type private GpuReading = CancellationToken -> Threading.Tasks.Task<Result<int, string>>
+type GpuReading = CancellationToken -> Threading.Tasks.Task<Result<int, string>>
 
 /// ComfyUI's input subfolder for our references.
 let private inputFolder = "rpggen"
@@ -654,7 +654,7 @@ let freedMargin = 1536
 /// (FreeTimeout / 30): ComfyUI misses a /free that comes while it tidies up after a prompt, and one failed reading says
 /// little. Without a reading `before` nothing shows when the memory is back, so it takes the whole FreeTimeout. On its own
 /// token: a caller who cancelled the pictures still needs the memory back.
-let private freeAndSettle (client: Client) (gpuUsed: GpuReading) (before: Result<int, string>) =
+let freeAndSettle (client: Client) (gpuUsed: GpuReading) (before: Result<int, string>) =
     task {
         let limit = client.Settings.FreeTimeout
         let again = limit / 30.0
