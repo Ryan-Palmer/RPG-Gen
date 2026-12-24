@@ -197,6 +197,17 @@ characters and clips of at most 20 s.
    fault. **The sidecar on 8766 must run this branch's `voice/`** (this worktree's `voice` as `--app-dir`, with the main checkout's
    venv); an older sidecar already running is stopped only by whoever started it. Ryan listens: is each a person, does it fit the look, is it the same voice on every line?
 
+4. **With spoken replies (#379), how much there is to hear** (24 Dec, counted offline from the two blind runs' pages, speakers by a blind reader):
+
+   | Run | Pages | With an NPC's line: new | head | NPC lines a page: new | head |
+   |---|---|---|---|---|---|
+   | `379-blind` | 90, 63 spoken to somebody | 76 (84%) | 8 | 0.92 | 0.16 |
+   | `379-blind2` (bystanders fixed) | 100, 60 spoken to somebody | 66 (66%) | 8 | 0.70 | 0.16 |
+
+   No page has two people speaking. A page with a line has 1.06 of them on `379-blind2`. These sets are mostly talk, so ordinary play has fewer.
+   **Estimated, not measured:** by the 0.43 s above, the question adds about 0.3 to 0.5 s before the first sound of a page with a line. A new voice still adds
+   6 to 7 s, once a person: 22 voices in these ten 10-page stories, so up to 1 page in 5 waits for it.
+
 ## 10. Follow-ups
 
 - The Narrator quoting an NPC's answer when it speaks (§1). Without it the voices are seldom heard.
