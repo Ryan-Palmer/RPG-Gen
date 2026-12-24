@@ -234,8 +234,8 @@ let private obstacleLines (shapes: Shapes.Shape list) =
           for shape in shapes do
               $"  - {shape.Key}. It needs this kind of place: {shape.MustSetting}. What the party sees there: {Shapes.gaps shape} Setting, one of: {oneOf shape.Settings}. Feature, one of: {oneOf shape.Features}. Guard, one of: {oneOf (shape.Guards |> List.map _.Noun)}."
 
-          "  Setting: the word that says best what the place is. Feature and Guard: the ones that belong best at the place and in the story. Beat: the number of the beat whose place it bars, 1 for the first."
-          "  Write that beat for it. Its Needs names exactly one place: a new one in Cast, of the kind the obstacle needs, that belongs in this story as much as every other place. The beat says what waits there, past the obstacle; neither the beat nor the place's Role tells of the obstacle." ]
+          "  Setting: the word that says best what the place is. Feature and Guard: the ones that belong best at the place and in the story. Beat: the number of the beat whose place it bars, 1 for the first; that beat is at a new place, never where the story begins."
+          "  Write that new place first in Cast, with a name of its own. Its Role describes it in a few words as the Setting you chose, and it belongs in this story as much as every other place. The beat's Needs has this name and no other place. The beat says what is there, past the obstacle. The obstacle, its feature and its guard are added later, so no beat and no Role mentions them." ]
 
 /// Call 2, one act's node beats, with the story so far and the arc's fixed parts in view.
 let detailUser

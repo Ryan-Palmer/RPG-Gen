@@ -903,8 +903,8 @@ let private shapeTests =
                   let problems = Expect.wantError (made Fixture.world choice) what
                   Expect.isTrue (problems |> List.exists _.Contains(words)) $"{what}: %A{problems}"
 
-              refused "a beat at an old place" "a new one from Cast" { choice with Beat = "3" }
-              refused "no such beat" "a new one from Cast" { choice with Beat = "9" }
+              refused "a beat at an old place" "Cast must hold a new place" { choice with Beat = "3" }
+              refused "no such beat" "Cast must hold a new place" { choice with Beat = "9" }
               refused "no such shape" "no obstacle 'nope'" { choice with Shape = "nope" }
               refused "another shape's guard" "the Guard of chapel is one of" { choice with Guard = "wolf" }
               refused "another shape's setting" "the Setting of chapel is one of" { choice with Setting = "forest" }

@@ -476,7 +476,7 @@ let ofDraft
             |> Option.map snd
             |> Option.filter (barred cast >> Option.isSome)
             |> Result.requireSome
-                $"the obstacle is at beat {draft.Beat}, so that beat's Needs must name exactly one place, a new one from Cast"
+                $"the obstacle is at beat {draft.Beat}, so Cast must hold a new place for it, and that beat's Needs must have this place's name and no other place"
 
         let guard = shape.Guards |> List.find (fun guard -> guard.Noun = draft.Guard)
         let! block = blockFor world guard.Kind |> Result.requireSome $"no {guard.Noun} fits this party"

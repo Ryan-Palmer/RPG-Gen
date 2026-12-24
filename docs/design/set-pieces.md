@@ -894,3 +894,12 @@ story has a place with the description of one the fit question was asked about, 
 **If the world is rolled first (#327, not in v2).** Then an act's places are in the world before its arc is written, and nothing here may invent one. The obstacle then stands at a rolled place of the right kind that the party has not visited: code knows
 each place's kind (`KindJudged`), so it offers only the shapes that such a place can hold, and the fit question goes away. What changes is one rule in `SetPieces` (which place may be barred: today "not in the world yet") and one line of the
 prompt ("a new place of that kind"). So those two stay by themselves in the code, and nothing else of a set piece may ask where its place came from.
+
+### Tuning (24 Dec, run `20261224-143110-275-acts-tune1`, 8 stories)
+
+First wording: 4 of 8 obstacles placed, and every act was accepted in both builds. Three of the four misses (all in the coast world) failed one check: the writer barred beat 1, wrote that beat where the story
+begins, and put no new place in `Cast`. The fourth place failed the fit question. Two smaller faults: three acts have new places whose Role is only the word "place", and in both `draught` acts the beat tells of the
+skeleton that stands guard.
+
+**The one wording round** (prompt and retry line only): the barred beat is never where the story begins; the new place is written first in `Cast`; its Role describes it as the chosen Setting; no beat and no Role
+mentions the obstacle. The fit question, the shapes, the checks and the marks are unchanged. This wording is frozen for the test.
