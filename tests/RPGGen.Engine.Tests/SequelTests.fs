@@ -77,7 +77,7 @@ let private header id title follows : StoryHeader =
 
 /// An opening with the fake writer (its answers changed by `change`): the page, what the arc writer was asked in turn,
 /// and what the storyteller was told.
-let private openedBy
+let openedBy
     (change: ArcStep.ArcWriter -> ArcStep.ArcWriter)
     (begin': ArcStep.ArcWriter -> Shared.Engine -> Task<Result<Page, string>>)
     =
