@@ -175,7 +175,9 @@ The answers would be kept with the picture (`pictures.jsonl`) and not with the p
 
 **The timing, planned before it runs** (play mode, about 2 minutes): `shots --set tune2 --label 371-play`, the 40 pages of round 4. The seconds decide. The lines are looked at for one thing only, whether the untold words that our request
 caused are gone (Hilde, Pip, the Smugglers); that is a check of the repair, not a mark. The limit is 1 s, on the middle call. At 1 s or less the call may stay where
-it is. Over it, the call may land only after `PageReady`, and the coordinator says first whether the later picture and voice are accepted. If not, the ticket ends here and the gate pages stay unread.
+it is. Over it, the call may land only after `PageReady`: the picture and the voice may then start later by about the call, but the words and the quill never wait (the coordinator, 24 Dec; Ryan has not been asked yet).
+**Over 2 s at p95 is a no**, and the ticket ends with the gate pages unread. The delay to the first voice is counted as the whole call, p50 and p95. What the Resolver saves by writing no line is not taken off: this run does not measure it.
+After the timing, the gate waits for the coordinator's word.
 
 **After a gate that passes: the drawing check.** A better line is worth nothing if the picture is not better. Marks 8 to 10 above, drawn once on the gate's 48 pages, old line against new, same seeds, both with v2's portraits; two blind readers.
 Their limits stand. The hint from #378 (the first portrait is the person the line names first) is not in it: it needs its own mark and pages no one has seen.
