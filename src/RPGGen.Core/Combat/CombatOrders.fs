@@ -78,6 +78,28 @@ let partyRetarget (world: World) (combat: Combat) =
     |> List.tryHead
     |> Option.map _.Id
 
+// ---------- who the player's words leave out (#297, docs/design/unclear-action.md) ----------
+
+/// The party members who can act this round and have none of `orders`, in the party's order. An order code refused is
+/// still one the player gave.
+let leftOut (world: World) (combat: Combat) (orders: PlannedAction list) =
+    let able = actors world combat PartySide
+    let ordered = orders |> List.map _.Actor
+
+    world.Party |> List.filter (fun id -> List.contains id able && not (List.contains id ordered))
+
+/// The same for a command's orders: `/flee` and `/yield` are written once and are the whole party's.
+let leftOutByCommand (world: World) (combat: Combat) (orders: PlannedAction list) =
+    if orders |> List.exists (fun order -> order.Kind.IsFlee || order.Kind.IsYield) then
+        []
+    else
+        leftOut world combat orders
+
+/// The DM's question about them, in code's words: names only, so it suggests nothing.
+let question (world: World) (who: CharacterId list) =
+    let verb = if who.Length = 1 then "does" else "do"
+    $"What {verb} {who |> List.map (fun id -> world.Characters[id].Name) |> Names.joinAnd} do?"
+
 // ---------- default orders (§5, §6) ----------
 
 /// The party member a foe with no order attacks (#118): attacks are spread, so the standing member fewest foes
