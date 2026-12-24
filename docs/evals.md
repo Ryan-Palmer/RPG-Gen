@@ -852,7 +852,7 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
   from each page's `Interpreted` trace (the raw answer and each check's verdict); runs saved
   before #259 have none, so these rows are absent there. A labelled run's outcomes keep the same trace.
 - Side questions and Resolver-side code, from the page timings: `attack`, `target`, `stickyDc`, `objects`, `owner`,
-  `roll`, `rest`, `noMagic`, `ruling`, `fallDamage`, `shapeMoves`, `ruleDrops`, `fixPrices`, `idleOps`, `moneyTwice`, `foundTwice`, `madeTaken`, `hostile`, `quest`,
+  `roll`, `rest`, `noMagic`, `ruling`, `fallDamage`, `shapeMoves`, `ruleDrops`, `fixPrices`, `idleOps`, `moneyTwice`, `foundTwice`, `madeTaken`, `untoldTaking` (#284), `hostile`, `quest`,
   `slip`, `partyMove`, `offer`, `cast`, `tiebreak`, and a fight's `foeOrders`, `fightHarm`, `fightXp`,
   `fightProne`. The nets and their keys are one table, `Engine/Steps/Nets.fs` (#326), which the page timings, the
   latency report and this report read; a new counter is one line there.
@@ -903,6 +903,10 @@ Personas (`Prompts.Persona`):
 
 The lone set (`evals/scenarios/lone/`, #311, 22 Dec): one hero alone, who is they, 8 scripted turns: `run lone --seeds 3`.
 Marks in `docs/design/pronouns.md`.
+
+The roads set (`evals/scenarios/roads/`, #451, 24 Dec; not run yet): one story per opening, 12 lines, places a walk away in the setup, and every
+other line presses the map's button (`{ "Press": "words" }`, the words for when no road is open): `run roads --seeds 2`.
+The scorecard's `Roads` holds the journeys and their time. Marks S1 and S2 in `docs/design/travel.md`.
 
 The passive set (`evals/scenarios/passive/`, frozen 10 Dec): `bell-passive`, `compass-passive`,
 `greyhollow-passive`, one per opening, 15 turns each, no setup. Run with

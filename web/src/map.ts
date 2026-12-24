@@ -4,12 +4,12 @@
 import type { MapPlace, MapSpot, StoryView } from "./api.js";
 import { far, groundOf, line, lot, mark, path, seeded, seedOf, short, travellers } from "./engrave.js";
 import type { Point, Random } from "./engrave.js";
-import { el, svg, type Child } from "./dom.js";
+import { button, el, svg, type Child } from "./dom.js";
 
 export interface MapActions {
   goToPage: (page: number) => void;
-  /** Take a turn with these words. */
-  command: (typed: string) => void;
+  /** Set out for a place (#348). */
+  travel: (to: string, name: string, back: boolean) => void;
 }
 
 // The sheet of Core/Layout.fs.
@@ -251,15 +251,20 @@ function sheet(view: StoryView["Map"], places: Placed[], party: MapSpot | undefi
   heading.setAttribute("font-size", String(short(Math.min(35, 640 / Math.max(1, title.length)))));
   map.append(
     ...out.map((road) => {
-      const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      const at = { class: "map-label map-away", x: road.at[0], y: road.at[1], style: `text-anchor:${road.anchor}` };
-      for (const [name, value] of Object.entries(at)) text.setAttribute(name, String(value));
-      text.textContent = road.label;
-      return text;
+      const [x, y] = road.at;
+      return written("text", { class: "map-label map-away", x, y, style: `text-anchor:${road.anchor}` }, road.label);
     }),
     ...places.map(spot),
   );
   return map;
+}
+
+/** Words on the sheet, set as text. */
+function written(tag: "text" | "tspan", attributes: Record<string, string | number>, words: string): SVGElement {
+  const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value));
+  element.textContent = words;
+  return element;
 }
 
 /** A long name on two lines or more, as Layout.lines counts them. */
@@ -282,13 +287,7 @@ function spot(place: Placed): SVGElement {
   group.classList.add(place.State, ...(place.Here ? ["here"] : []));
   group.setAttribute("aria-label", `${place.Name}, ${place.Here ? "we are here" : known[place.State]}`);
   group.querySelector("text")!.append(
-    ...broken(place.Name).map((row, index) => {
-      const text = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
-      text.setAttribute("x", "0");
-      text.setAttribute("dy", index ? "20" : "0");
-      text.textContent = row;
-      return text;
-    }),
+    ...broken(place.Name).map((row, index) => written("tspan", { x: 0, dy: index ? 20 : 0 }, row)),
   );
   return group;
 }
@@ -302,8 +301,7 @@ function pageLinks(pages: number[], actions: MapActions): Child[] {
     return last && last[1] === page - 1 ? [...all.slice(0, -1), [last[0], page]] : [...all, [page, page]];
   }, []);
   const links = runs.flatMap(([first, last], index): Child[] => {
-    const link = el("button", { type: "button", class: "map-page", "data-page": first, text: first === last ? `${first}` : `${first} to ${last}` });
-    link.addEventListener("click", () => actions.goToPage(first));
+    const link = button({ class: "map-page", "data-page": first, text: first === last ? `${first}` : `${first} to ${last}` }, () => actions.goToPage(first));
     return [index === 0 ? null : index === runs.length - 1 ? " and " : ", ", link];
   });
   return [pages.length === 1 ? "page " : "pages ", ...links];
@@ -321,14 +319,10 @@ function about(place: MapPlace, view: StoryView, actions: MapActions, look: (id:
       : place.State === "sight" && !from.some((other) => other.Here)
         ? `The way there leaves from ${listed(from.map((other) => other.Name))}.`
         : "We cannot set out for it now.";
-  const go = el("button", { type: "button", class: "map-go", "data-go": place.Id, text: place.State === "visited" ? "Go back there" : "Go there" });
-  const setOut = () => actions.command(`We go ${place.State === "visited" ? "back " : ""}to ${place.Name}.`);
-  go.addEventListener("click", () => (place.Leaf ? tell(place, setOut) : setOut()));
-  const end = (to: string, name: string) => {
-    const link = el("button", { type: "button", class: "map-page", text: name });
-    link.addEventListener("click", () => look(to));
-    return link;
-  };
+  const setOut = () => actions.travel(place.Id, place.Name, place.State === "visited");
+  const go = button({ class: "map-go", "data-go": place.Id, text: place.State === "visited" ? "Go back there" : "Go there" }, () =>
+    place.Leaf ? tell(place, setOut) : setOut(),
+  );
   return [
     el("h3", { class: "map-slip-name", text: place.Name }),
     el(
@@ -340,7 +334,7 @@ function about(place: MapPlace, view: StoryView, actions: MapActions, look: (id:
     ),
     place.Description ? el("p", { class: "map-what", text: place.Description }) : null,
     place.Ways.length
-      ? el("ul", { class: "map-ways", "aria-label": "Ways out" }, ...place.Ways.map((way) => el("li", {}, el("i", { text: way.Label }), " \u2192 ", end(way.To, way.ToName))))
+      ? el("ul", { class: "map-ways", "aria-label": "Ways out" }, ...place.Ways.map((way) => el("li", {}, el("i", { text: way.Label }), " \u2192 ", button({ class: "map-page", text: way.ToName }, () => look(way.To)))))
       : null,
     place.Here || view.Ended ? null : place.SetOut ? go : el("p", { class: "map-barred", text: barred }),
   ];
@@ -348,10 +342,6 @@ function about(place: MapPlace, view: StoryView, actions: MapActions, look: (id:
 
 /** Before the party first leaves a region (#365): what they know they leave open there. `shut` puts the leaf away. */
 function leafOf(leaf: NonNullable<MapPlace["Leaf"]>, setOut: () => void, shut: () => void): HTMLElement {
-  const go = el("button", { type: "button", class: "map-go", text: "Set out" });
-  const stay = el("button", { type: "button", class: "map-stay", text: "Not yet" });
-  go.addEventListener("click", setOut);
-  stay.addEventListener("click", shut);
   const list = (heading: string, lines: string[]) => (lines.length ? el("div", {}, el("h4", { text: heading }), el("ul", {}, ...lines.map((text) => el("li", { text })))) : null);
   const days = ["", "a day", "two days", "three days", "four days", "five days", "six days", "a week"][leaf.Days ?? 0] ?? `${leaf.Days} days`;
   const road = days ? `The road to ${within(leaf.Toward)} takes ${days}.` : `This is the road to ${within(leaf.Toward)}.`;
@@ -365,7 +355,7 @@ function leafOf(leaf: NonNullable<MapPlace["Leaf"]>, setOut: () => void, shut: (
       el("p", { text: `${road} It stays open: you may come back the same way, and what waits here goes on waiting.` }),
       el("div", { class: "map-left" }, list("Still open here", leaf.Open), list("Seen, and not yet visited", leaf.Unseen)),
       el("p", { text: "There may be more here that you have not heard of." }),
-      el("p", { class: "map-leaf-choice" }, go, stay),
+      el("p", { class: "map-leaf-choice" }, button({ class: "map-go", text: "Set out" }, setOut), button({ class: "map-stay", text: "Not yet" }, shut)),
     ),
   );
 }
@@ -388,12 +378,11 @@ export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
   const spotAt = (id: string | undefined) => (id ? map.querySelector<SVGElement>(`[data-place="${CSS.escape(id)}"]`) : null);
 
   const turner = (by: number, label: string, arrow: string) => {
-    const button = el("button", { type: "button", class: `map-turn ${by < 0 ? "back" : "on"}`, "aria-label": label, text: arrow });
-    button.addEventListener("click", () => {
+    const made = button({ class: `map-turn ${by < 0 ? "back" : "on"}`, "aria-label": label, text: arrow }, () => {
       turnTo(number + by);
-      if (button.hidden) root.querySelector<HTMLElement>(".map-turn:not([hidden])")?.focus();
+      if (made.hidden) root.querySelector<HTMLElement>(".map-turn:not([hidden])")?.focus();
     });
-    return button;
+    return made;
   };
   const back = turner(-1, "The sheet before", "\u2039");
   const on = turner(1, "The next sheet", "\u203a");
@@ -435,8 +424,7 @@ export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
     if (!place) return;
     turnTo(place.At.Sheet);
     spotAt(root.dataset.open)?.classList.remove("open");
-    const close = el("button", { type: "button", class: "map-shut", "aria-label": "Put the slip away", text: "\u00d7" });
-    close.addEventListener("click", shut);
+    const close = button({ class: "map-shut", "aria-label": "Put the slip away", text: "\u00d7" }, shut);
     slip.replaceChildren(close, ...about(place, view, actions, (toward) => { show(toward); spotAt(toward)?.focus(); }, tell).filter((part): part is HTMLElement => part instanceof HTMLElement));
     slip.setAttribute("aria-label", place.Name);
     slip.hidden = false;
