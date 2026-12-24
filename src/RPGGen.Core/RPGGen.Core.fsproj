@@ -46,7 +46,6 @@
     <Compile Include="Graph.fs" />
     <Compile Include="PlayersView.fs" />
     <Compile Include="Travel.fs" />
-    <Compile Include="Chart.fs" />
     <Compile Include="Sheet.fs" />
     <Compile Include="Dangers.fs" />
     <Compile Include="AttackChoice.fs" />
@@ -76,6 +75,7 @@
     <Compile Include="Rules/Decide.fs" />
     <Compile Include="Rules/Trade.fs" />
     <Compile Include="Road.fs" />
+    <Compile Include="Chart.fs" />
     <Compile Include="Rules/CastSpell.fs" />
     <Compile Include="Rules/UseFeature.fs" />
     <Compile Include="Rulings.fs" />

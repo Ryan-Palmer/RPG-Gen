@@ -205,6 +205,11 @@ let private movedOn (world: World) : Event list =
 /// A day's march, in minutes.
 let private day = Srd.marchingHoursPerDay * 60
 
+/// The days on the way between two places, when its length is known.
+let days (world: World) (one: LocationId) (other: LocationId) =
+    measure world one other
+    |> Option.map (fun _ -> max 1 ((minutesOf world (one, other) + day - 1) / day))
+
 /// What is left of a day after its march.
 let private camp = 24 * 60 - day
 

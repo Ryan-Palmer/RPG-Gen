@@ -110,6 +110,8 @@ type MapPlace =
         Pages: int list
         /// Whether the party may set out for it now (Travel.maySetOut).
         SetOut: bool
+        /// What to tell before setting out, the first time it leads to another region (#365).
+        Leaf: Chart.Leaf option
     }
 
 type RoadView =
@@ -117,11 +119,19 @@ type RoadView =
       To: string
       Bend: float }
 
+/// A region's name on one of its sheets (#365).
+type RegionView = { Sheet: int; Name: string }
+
+/// A road from a place to another region (#365).
+type LeavingView = { From: string; Region: string }
+
 /// The book's map (Chart.ofPages): only what is uncovered, and no word or number of the rest.
 type MapView =
     { Places: MapPlace list
       Roads: RoadView list
-      Party: SpotView option }
+      Party: SpotView option
+      Regions: RegionView list
+      Leaving: LeavingView list }
 
 /// A question asked at the table and the DM's answer (#120), as the Journal shows it.
 type AsideView = { Question: string; Answer: string }
@@ -433,13 +443,21 @@ let private mapView (pages: Page list) (world: World) : MapView =
                           To = Id.location way.To
                           ToName = world.Locations[way.To].Name } ]
                 Pages = place.Pages
-                SetOut = place.MaySetOut } ]
+                SetOut = place.MaySetOut
+                Leaf = place.Leaf } ]
       Roads =
         [ for (one, other), bend in chart.Roads do
               { From = Id.location one
                 To = Id.location other
                 Bend = bend } ]
-      Party = chart.Party |> Option.map spotView }
+      Party = chart.Party |> Option.map spotView
+      Regions =
+        [ for KeyValue(sheet, name) in chart.Regions do
+              { Sheet = sheet; Name = name } ]
+      Leaving =
+        [ for from, region in chart.Leaving do
+              { From = Id.location from
+                Region = region } ] }
 
 let private checkName =
     function

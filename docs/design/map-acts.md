@@ -2,7 +2,7 @@
 
 Ryan, 23 December: "Depending on the size of the story, we could emulate bg3 in a map per act?"
 
-**Ryan's answer, 23 December: "One map per act sounds good."** So each act has a map of its own (section 2). Nothing is built yet. The pictures are in `.run/mockups/map-acts/` of the main checkout. They are drawn by today's map code; the road off the sheet, the red marks,
+**Ryan's answer, 23 December: "One map per act sounds good."** So each act has a map of its own (section 2). Section 6 says what is built. The pictures are in `.run/mockups/map-acts/` of the main checkout. They are drawn by today's map code; the road off the sheet, the red marks,
 the map's own name and the leaf of section 4 are added for the mock-up.
 
 ## 1. In short
@@ -64,16 +64,23 @@ Later crossings, either way, show no leaf.
   not be on a map that a road has shut. The mark never tells whether the goal is right.
 - **A sheet that is only full** is not a new region: no long road, no leaf.
 
-## 6. What there is to build
+## 6. What is built (24 December), and what waits
 
-| | |
+| Built, with no model | Where |
 |---|---|
-| There already | several sheets, turning between them, links from one to the other, each place's sheet in the log, the button and its one rule (`Travel.maySetOut`) |
-| New in Core | an event that opens a region (its number, name, the places at both ends of the road), what the leaf lists, whether it was shown |
-| New on the page | the road off the edge, the region's name on the scroll, the leaf |
-| New for the model | the region's name, asked with the names of its places |
+| The event `RegionOpened` (a name and its places). A place made later joins the region of the place it is joined to | `World.Regions`, `Evolve.fs` |
+| No two regions share a sheet; the sheets that were there do not move | `Layout.add` |
+| The leaf: open quests that began here, what people here owe, places in sight. Shown when the button leads to a region where the party has never been | `Chart.Leaf` |
+| The region's name on the scroll, the road to the sheet's edge, the leaf with its two buttons | `map.ts` |
 
-It comes after #327's map and #348's play step. No GPU until then.
+The road is drawn straight to the nearest edge with nothing in the way. Where there is none, only the slip tells it.
+
+| Waits | For |
+|---|---|
+| Nothing writes `RegionOpened` yet, so no story shows any of this. Code must write it for the first map, and again when an act ends | #327's map |
+| The region's name, asked with the names of its places | #327 |
+| The leaf when the player types the way in their own words. Today only the map's button opens it | #348's play step |
+| The red mark where the road leaves | #337 |
 
 **Marks for play, to be set before a run:** no crossing without the leaf; the leaf names nothing the players do not know; no page places them on the new map before they set out; after a return, everything that waited still waits.
 

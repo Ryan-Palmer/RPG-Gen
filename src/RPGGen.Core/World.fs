@@ -796,6 +796,13 @@ type Way =
     member way.Joins (first: LocationId) (second: LocationId) =
         (way.One = first && way.Other = second) || (way.One = second && way.Other = first)
 
+// ---------- A map for each act (#365, docs/design/map-acts.md) ----------
+
+/// A part of the world with a map of its own. A place made later belongs to the region of the place it is joined to.
+type Region =
+    { Name: string
+      Places: Set<LocationId> }
+
 /// What stops a journey.
 [<RequireQualifiedAccess>]
 type RoadKind =
@@ -863,6 +870,8 @@ type World =
         Hubs: Map<LocationId, bool>
         /// What each place is (#349, `KindJudged`). A place not here has not been asked about.
         Kinds: Map<LocationId, PlaceKind>
+        /// The regions opened so far, in order (#365). None: the whole world is on one map.
+        Regions: Region list
         /// Rewards promised to the party (#245), oldest first, open or kept.
         Promises: Promise list
         /// Coin paid on each promise (0 for an item) since the party last moved, or on one still open (#332): the same
@@ -937,6 +946,9 @@ module World =
         | _ -> None
 
     let tryLocation id (world: World) = world.Locations |> Map.tryFind id
+    /// The region a place is in.
+    let regionOf (place: LocationId) (world: World) = world.Regions |> List.tryFind _.Places.Contains(place)
+
     let tryQuest id (world: World) = world.Quests |> Map.tryFind id
 
     /// Everyone at the party's location (party members first).

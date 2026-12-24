@@ -253,6 +253,7 @@ let words (world: World) (event: Event) : string =
     | QuestServed _
     | SideQuestReturning _
     | SideQuestEnded _ -> "the DM's side quests change"
+    | RegionOpened region -> $"a new map is ready: {region.Name}"
     | MapDrawn(spots, _) ->
         match spots |> List.map (fun (id, _, _) -> id) with
         | [] -> "a road is drawn on the map"

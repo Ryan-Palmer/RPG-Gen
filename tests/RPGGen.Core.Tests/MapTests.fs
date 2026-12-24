@@ -118,7 +118,7 @@ let tests =
               [ for seed in 1..12 do
                     test $"made-up country {seed}: 14 places fit one sheet, nothing touches or crosses the fold" {
                         let letters, ways = country seed 14
-                        let sheets = Layout.add seed letters ways Map.empty
+                        let sheets = Layout.add ignore seed letters ways Map.empty
 
                         Expect.equal
                             (sheets |> Map.map (fun _ sheet -> sheet.Spots.Count) |> Map.toList)
@@ -137,7 +137,7 @@ let tests =
                             |> List.fold
                                 (fun (sheets: Layout.Sheets) count ->
                                     let letters, ways = partOf count whole
-                                    let grown = Layout.add seed letters ways sheets
+                                    let grown = Layout.add ignore seed letters ways sheets
 
                                     for KeyValue(number, sheet) in sheets do
                                         for KeyValue(id, spot) in sheet.Spots do
@@ -177,7 +177,11 @@ let tests =
 
                 test "the same country is laid out the same way twice" {
                     let letters, ways = country 3 30
-                    Expect.equal (Layout.add 3 letters ways Map.empty) (Layout.add 3 letters ways Map.empty) "same"
+
+                    Expect.equal
+                        (Layout.add ignore 3 letters ways Map.empty)
+                        (Layout.add ignore 3 letters ways Map.empty)
+                        "same"
                 }
 
                 test "a new place goes on the sheet of the place it is joined to while that has room" {
@@ -191,7 +195,7 @@ let tests =
                         Map.ofList
                             [ 1, on [ place 0, { X = 480.0; Y = 540.0 } ]; 2, on [ place 1, { X = 480.0; Y = 540.0 } ] ]
 
-                    let grown = Layout.add 1 letters (Set.ofList [ Layout.way (place 0) (place 2) ]) sheets
+                    let grown = Layout.add ignore 1 letters (Set.ofList [ Layout.way (place 0) (place 2) ]) sheets
                     Expect.isTrue (grown[1].Spots.ContainsKey(place 2)) "beside its neighbour, not on the last sheet"
                 } ]
 
@@ -355,6 +359,95 @@ let tests =
                     Expect.isFalse ((find "inn" chart).Ways |> List.exists (fun way -> way.To = spot)) "nor on a slip"
 
                     Expect.equal (find "mill" chart).State Chart.InSight "the road's end is"
+                }
+
+                test "each region has sheets of its own, and a leaf tells what the party leaves (#365)" {
+                    let quest id title =
+                        QuestStarted
+                            { Id = QuestId id
+                              Title = title
+                              Goal = "find out"
+                              Notes = []
+                              Status = Active }
+
+                    let opened name places =
+                        RegionOpened
+                            { Name = name
+                              Places = places |> List.map LocationId |> Set.ofList }
+
+                    let first =
+                        match pages with
+                        | [ opening; inn ] ->
+                            [ { opening with
+                                  Events =
+                                      opening.Events
+                                      @ [ opened "the Low Country" [ "ford"; "inn"; "mill"; "crypt"; "fort"; "farm" ] ] }
+                              { inn with
+                                  Events = inn.Events @ [ quest "son" "The missing son" ] } ]
+                        | _ -> failwith "two pages"
+
+                    let road =
+                        ExitAdded(
+                            LocationId "inn",
+                            { To = LocationId "moor"
+                              Label = "the long road"
+                              Tags = Set.empty }
+                        )
+
+                    let miles =
+                        WayMeasured
+                            { One = LocationId "inn"
+                              Other = LocationId "moor"
+                              Miles = 60
+                              Terrain = Terrain.Open }
+
+                    // The road is made before the region it leads to, as code may do.
+                    let ready =
+                        first
+                        @ [ page
+                                2
+                                "The act ends."
+                                [ location "moor" "Harrowmoor" [ "inn", []; "tor", [] ]
+                                  location "tor" "Bell Tor" [ "moor", [] ]
+                                  road
+                                  miles
+                                  opened "the High Moors" [ "moor"; "tor" ] ] ]
+
+                    let sheetOf id chart = (find id chart).Spot |> Option.map fst
+                    let before = chartOf ready
+                    Expect.equal before.Regions (Map [ 1, "the Low Country"; 2, "the High Moors" ]) "a sheet each"
+                    Expect.equal (sheetOf "inn" before, sheetOf "moor" before) (Some 1, Some 2) "no place on two"
+                    Expect.equal before.Leaving [ LocationId "inn", "the High Moors" ] "the road out"
+                    Expect.isNone (find "mill" before).Leaf "none within a region"
+
+                    Expect.equal
+                        (find "moor" before).Leaf
+                        (Some
+                            { Leaving = "the Low Country"
+                              Toward = "the High Moors"
+                              Days = Some 3
+                              Open = [ "The missing son" ]
+                              Unseen = [ "Nettle Mill" ] })
+                        "what they know they leave: not the farm, only heard of, nor the crypt"
+
+                    let there = ready @ [ page 3 "Snow." [ PartyMoved(LocationId "moor", [ mira ]) ] ]
+                    let after = chartOf there
+                    Expect.isNone (find "inn" after).Leaf "none on the way back"
+                    Expect.isTrue (find "inn" after).MaySetOut "the way back is open"
+                    Expect.equal (Option.map fst after.Party) (Some 2) "on the new map"
+
+                    let hut =
+                        [ location "hut" "Peat Hut" [ "moor", [] ]
+                          ExitAdded(
+                              LocationId "moor",
+                              { To = LocationId "hut"
+                                Label = "a track"
+                                Tags = Set.empty }
+                          ) ]
+
+                    let later = chartOf (there @ [ page 4 "A hut." hut ])
+                    Expect.equal (sheetOf "hut" later) (Some 2) "a place made later is in the region it is joined to"
+                    Expect.equal (find "ford" later).Spot (find "ford" before).Spot "nothing moves"
                 }
 
                 test "a place gone past is in sight, by its road, and tells nothing of itself (#348)" {

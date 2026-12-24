@@ -20,7 +20,7 @@ const EDGE = 46;
 // ---------- The land, the roads and the clouds ----------
 
 type Placed = MapPlace & { At: MapSpot };
-interface Road { points: Point[]; walked: boolean; passage: boolean }
+interface Road { points: Point[]; walked: boolean; passage: boolean; /** Drawn to both its ends. */ whole?: boolean }
 
 /** A road as Layout.road has it: it leans to one side, most in the middle. */
 function roadsOf(view: StoryView["Map"], places: Map<string, Placed>): Road[] {
@@ -36,6 +36,53 @@ function roadsOf(view: StoryView["Map"], places: Map<string, Placed>): Road[] {
     });
     return [{ points, walked: from.State === "visited" && to.State === "visited", passage: from.Kind === "under" && to.Kind === "under" }];
   });
+}
+
+/** A name inside a sentence: "the High Moors". */
+const within = (name: string) => name.replace(/^The /, "the ");
+
+/** A road to another region: straight to the nearest edge that no place or ornament is in the way of. None: the slips tell it. */
+function roadOut(from: Placed, region: string, places: Placed[], party: MapSpot | undefined): Road & { label: string; at: Point; anchor: string } | undefined {
+  const { X: x, Y: y } = from.At;
+  const label = `to ${within(region)}`;
+  const wide = label.length * 9.5;
+  const under = y + 26 + 20 * broken(from.Name).length;
+  const [left, right, top, bottom] = [EDGE + 6, WIDTH - EDGE - 6, EDGE + 6, HEIGHT - EDGE - 6];
+  const ways: { start: Point; end: Point; at: Point; anchor: string }[] = [
+    // Beside the place the words stand over the road, or under the place's name.
+    ...[y - 16, under + 22].flatMap((row): { start: Point; end: Point; at: Point; anchor: string }[] => [
+      { start: [x - 54, y], end: [left, y], at: [left + 8, row], anchor: "start" },
+      { start: [x + 54, y], end: [right, y], at: [right - 8, row], anchor: "end" },
+    ]),
+    { start: [x, y - 60], end: [x, top], at: [x + 14, top + 26], anchor: "start" },
+    { start: [x, under + 8], end: [x, bottom], at: [x + 14, bottom - 14], anchor: "start" },
+  ];
+  const taken = [
+    ...places.filter((place) => place !== from).map((place) => [place.At.X - 96, place.At.Y - 70, place.At.X + 96, place.At.Y + 34 + 20 * broken(place.Name).length]),
+    ...(party ? [[party.X - 30, party.Y - 50, party.X + 30, party.Y + 20]] : []),
+    [0, 0, 480, 290],
+    [1270, 680, WIDTH, HEIGHT],
+  ];
+  const free = (way: (typeof ways)[number]) => {
+    const start = way.anchor === "end" ? way.at[0] - wide : way.at[0];
+    const boxes = [
+      [Math.min(way.start[0], way.end[0]) - 8, Math.min(way.start[1], way.end[1]) - 8, Math.max(way.start[0], way.end[0]) + 8, Math.max(way.start[1], way.end[1]) + 8],
+      [start, way.at[1] - 20, start + wide, way.at[1] + 6],
+    ];
+    const apart = (box: number[], one: number[]) => box[2] < one[0] || box[0] > one[2] || box[3] < one[1] || box[1] > one[3];
+    const long = Math.abs(way.end[0] - way.start[0]) + Math.abs(way.end[1] - way.start[1]);
+    const outward = (way.end[0] - way.start[0]) * (way.start[0] - x) + (way.end[1] - way.start[1]) * (way.start[1] - y) > 0;
+    return outward && long > 36 && start > left && start + wide < right && apart(boxes[1], [x - 70, y - 62, x + 70, under]) && boxes.every((box) => taken.every((one) => apart(box, one)));
+  };
+  const [best] = ways.filter(free).sort((one, other) => far(one.start, one.end) - far(other.start, other.end));
+  if (!best) return undefined;
+  const lean = Math.min(26, far(best.start, best.end) * 0.12);
+  const flat = best.start[1] === best.end[1];
+  const points = Array.from({ length: 41 }, (_, index): Point => {
+    const [part, bow] = [index / 40, lean * Math.sin((Math.PI * index) / 40)];
+    return [best.start[0] + (best.end[0] - best.start[0]) * part + (flat ? 0 : bow), best.start[1] + (best.end[1] - best.start[1]) * part + (flat ? bow : 0)];
+  });
+  return { points, walked: true, passage: false, whole: true, label, at: best.at, anchor: best.anchor };
 }
 
 /** Most of the places whose kind is known lie under the ground. */
@@ -158,13 +205,14 @@ function compass(): string {
 
 /** A road, or a passage between two places under the ground: its walls, then its floor. */
 function way(road: Road): string {
-  const between = line(road.points.slice(1, -1).filter((at) => far(at, road.points[0]) > 40 && far(at, road.points[40]) > 40));
+  const between = line(road.points.slice(1, -1).filter((at) => road.whole || (far(at, road.points[0]) > 40 && far(at, road.points[40]) > 40)));
   const walls = road.passage ? path("map-passage", between) + path("map-passage floor", between) : "";
   return walls + path(`map-road${road.walked ? " walked" : ""}`, between);
 }
 
 function sheet(view: StoryView["Map"], places: Placed[], party: MapSpot | undefined, title: string): SVGSVGElement {
-  const roads = roadsOf(view, new Map(places.map((place) => [place.Id, place])));
+  const out = places.flatMap((place) => view.Leaving.filter((way) => way.From === place.Id).flatMap((way) => roadOut(place, way.Region, places, party) ?? []));
+  const roads = [...roadsOf(view, new Map(places.map((place) => [place.Id, place]))), ...out];
   const rock = below(places);
   const uncovered = places.filter((place) => place.State !== "heard");
   const drawings = uncovered
@@ -190,7 +238,16 @@ function sheet(view: StoryView["Map"], places: Placed[], party: MapSpot | undefi
   const heading = map.querySelector<SVGTextElement>(".map-title")!;
   heading.textContent = title;
   heading.setAttribute("font-size", String(short(Math.min(35, 640 / Math.max(1, title.length)))));
-  map.append(...places.map(spot));
+  map.append(
+    ...out.map((road) => {
+      const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      const at = { class: "map-label map-away", x: road.at[0], y: road.at[1], style: `text-anchor:${road.anchor}` };
+      for (const [name, value] of Object.entries(at)) text.setAttribute(name, String(value));
+      text.textContent = road.label;
+      return text;
+    }),
+    ...places.map(spot),
+  );
   return map;
 }
 
@@ -244,7 +301,7 @@ function pageLinks(pages: number[], actions: MapActions): Child[] {
 const listed = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`);
 
 /** What the slip of a place tells. `look` turns to another place: the end of a way is a link, on whichever sheet it is. */
-function about(place: MapPlace, view: StoryView, actions: MapActions, look: (id: string) => void): Child[] {
+function about(place: MapPlace, view: StoryView, actions: MapActions, look: (id: string) => void, tell: (place: MapPlace, setOut: () => void) => void): Child[] {
   const from = view.Map.Places.filter((other) => other.Ways.some((way) => way.To === place.Id));
   // Why there is no button: the way is not known, or it leaves from somewhere else.
   const barred =
@@ -254,7 +311,8 @@ function about(place: MapPlace, view: StoryView, actions: MapActions, look: (id:
         ? `The way there leaves from ${listed(from.map((other) => other.Name))}.`
         : "We cannot set out for it now.";
   const go = el("button", { type: "button", class: "map-go", "data-go": place.Id, text: place.State === "visited" ? "Go back there" : "Go there" });
-  go.addEventListener("click", () => actions.command(`We go ${place.State === "visited" ? "back " : ""}to ${place.Name}.`));
+  const setOut = () => actions.command(`We go ${place.State === "visited" ? "back " : ""}to ${place.Name}.`);
+  go.addEventListener("click", () => (place.Leaf ? tell(place, setOut) : setOut()));
   const end = (to: string, name: string) => {
     const link = el("button", { type: "button", class: "map-page", text: name });
     link.addEventListener("click", () => look(to));
@@ -275,6 +333,30 @@ function about(place: MapPlace, view: StoryView, actions: MapActions, look: (id:
       : null,
     place.Here || view.Ended ? null : place.SetOut ? go : el("p", { class: "map-barred", text: barred }),
   ];
+}
+
+/** Before the party first leaves a region (#365): what they know they leave open there. `shut` puts the leaf away. */
+function leafOf(leaf: NonNullable<MapPlace["Leaf"]>, setOut: () => void, shut: () => void): HTMLElement {
+  const go = el("button", { type: "button", class: "map-go", text: "Set out" });
+  const stay = el("button", { type: "button", class: "map-stay", text: "Not yet" });
+  go.addEventListener("click", setOut);
+  stay.addEventListener("click", shut);
+  const list = (heading: string, lines: string[]) => (lines.length ? el("div", {}, el("h4", { text: heading }), el("ul", {}, ...lines.map((text) => el("li", { text })))) : null);
+  const days = ["", "a day", "two days", "three days", "four days", "five days", "six days", "a week"][leaf.Days ?? 0] ?? `${leaf.Days} days`;
+  const road = days ? `The road to ${within(leaf.Toward)} takes ${days}.` : `This is the road to ${within(leaf.Toward)}.`;
+  return el(
+    "div",
+    { class: "map-veil" },
+    el(
+      "section",
+      { class: "map-leaf", role: "dialog", "aria-modal": "true", "aria-labelledby": "map-leaf-title" },
+      el("h3", { id: "map-leaf-title", text: `Before you leave ${within(leaf.Leaving)}` }),
+      el("p", { text: `${road} It stays open: you may come back the same way, and what waits here goes on waiting.` }),
+      el("div", { class: "map-left" }, list("Still open here", leaf.Open), list("Seen, and not yet visited", leaf.Unseen)),
+      el("p", { text: "There may be more here that you have not heard of." }),
+      el("p", { class: "map-leaf-choice" }, go, stay),
+    ),
+  );
 }
 
 // ---------- The panel ----------
@@ -313,15 +395,27 @@ export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
     slip.hidden = true;
   };
 
+  const region = () => view.Map.Regions.find((one) => one.Sheet === number)?.Name;
+
+  const leaf = () => root.querySelector(".map-veil");
+  const shutLeaf = () => {
+    leaf()?.remove();
+    slip.querySelector<HTMLElement>(".map-go")?.focus();
+  };
+  const tell = (place: MapPlace, setOut: () => void) => {
+    root.append(leafOf(place.Leaf!, setOut, shutLeaf));
+    root.querySelector<HTMLElement>(".map-stay")!.focus();
+  };
+
   const turnTo = (to: number) => {
     if (to === number) return;
     if (number) shut();
     number = to;
     root.dataset.sheet = String(number);
-    map = sheet(view.Map, placed.filter((place) => place.At.Sheet === number), view.Map.Party?.Sheet === number ? view.Map.Party : undefined, view.Header.Title);
+    map = sheet(view.Map, placed.filter((place) => place.At.Sheet === number), view.Map.Party?.Sheet === number ? view.Map.Party : undefined, region() ?? view.Header.Title);
     pane.replaceChildren(map);
     [back.hidden, on.hidden] = [number === 1, number === last];
-    which.textContent = `Sheet ${number} of ${last}`;
+    which.textContent = `${region() ? `${region()}, sheet` : "Sheet"} ${number} of ${last}`;
   };
 
   const show = (id: string) => {
@@ -331,7 +425,7 @@ export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
     spotAt(root.dataset.open)?.classList.remove("open");
     const close = el("button", { type: "button", class: "map-shut", "aria-label": "Put the slip away", text: "\u00d7" });
     close.addEventListener("click", shut);
-    slip.replaceChildren(close, ...about(place, view, actions, (toward) => { show(toward); spotAt(toward)?.focus(); }).filter((part): part is HTMLElement => part instanceof HTMLElement));
+    slip.replaceChildren(close, ...about(place, view, actions, (toward) => { show(toward); spotAt(toward)?.focus(); }, tell).filter((part): part is HTMLElement => part instanceof HTMLElement));
     slip.setAttribute("aria-label", place.Name);
     slip.hidden = false;
     root.dataset.open = id;
@@ -394,8 +488,17 @@ export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
     slip,
     elsewhere.length ? el("p", { class: "map-elsewhere", text: `Not on the map: ${elsewhere.map((place) => place.Name).join(", ")}` }) : null,
   );
-  // Escape puts the slip away first, then the map.
+  // Escape puts the leaf away first, then the slip, then the map.
   root.addEventListener("keydown", (event) => {
+    const choices = leaf()?.querySelectorAll<HTMLElement>("button");
+    if (choices && event.key === "Tab") {
+      event.preventDefault();
+      choices[document.activeElement === choices[0] ? 1 : 0].focus();
+    }
+    if (choices && event.key === "Escape") {
+      event.stopPropagation();
+      return shutLeaf();
+    }
     if (event.key !== "Escape" || slip.hidden || small.matches) return;
     event.stopPropagation();
     shut();

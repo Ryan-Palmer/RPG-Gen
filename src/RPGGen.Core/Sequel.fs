@@ -32,6 +32,7 @@ let private making (secrets: Set<EntityRef>) (world: World) : Event list =
       yield! world.Judged |> Map.toList |> List.map PlaceJudged
       yield! world.Hubs |> Map.toList |> List.map HubJudged
       yield! world.Kinds |> Map.toList |> List.map KindJudged
+      yield! world.Regions |> List.map RegionOpened
       yield! world.Factions.Values |> Seq.map FactionFounded
       yield! world.Links |> List.map (fun record -> LinkChanged(record, LinkCause.Made))
       yield TimeAdvanced(World.minutes world.Clock)
