@@ -14,9 +14,15 @@ open RPGGen.Engine.Shared
 let people (seen: World) (narration: string) =
     let fighting = seen.Combat |> Option.map (_.Order >> List.map _.Id) |> Option.defaultValue []
 
+    // "The bandits close in" names the Knife Bandit.
+    let several (character: Character) =
+        Cues.hasWord ((character.Name.Split ' ' |> Array.last).ToLowerInvariant() + "s") (narration.ToLowerInvariant())
+
     PlayersView.present seen
     |> List.filter (fun character ->
-        List.contains character.Id (seen.Party @ fighting) || Illustrate.namedInShot narration character)
+        List.contains character.Id (seen.Party @ fighting)
+        || Illustrate.namedInShot narration character
+        || several character)
     |> List.sortBy (fun character ->
         seen.Party |> List.tryFindIndex ((=) character.Id) |> Option.defaultValue Int32.MaxValue)
 

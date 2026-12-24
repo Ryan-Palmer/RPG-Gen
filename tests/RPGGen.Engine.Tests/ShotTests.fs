@@ -103,6 +103,17 @@ let tests =
               Expect.stringEnds line.Shot ": Mira runs! Bram." "names first"
           }
 
+          test "an id written for a name becomes the name" {
+              let line =
+                  lineOf
+                      { draft with
+                          Act =
+                              { Who = mira
+                                Does = "drifts to bram's side" } }
+
+              Expect.stringContains line.Shot "Mira drifts to Bram's side." "the name"
+          }
+
           test "nobody twice, nobody who is not here, and no line without an act" {
               let line =
                   lineOf
@@ -200,6 +211,7 @@ let tests =
               let ids seen narration = ShotStep.people seen narration |> List.map _.Id
               Expect.equal (ids world "Rain falls.") [ mira; bram ] "the party alone"
               Expect.equal (ids world "Tam waves from the pier.") [ mira; bram; tam ] "and Tam, named"
+              Expect.equal (ids world "The tams close in.") [ mira; bram; tam ] "and one of several"
 
               let fight: Combat =
                   { Round = 1

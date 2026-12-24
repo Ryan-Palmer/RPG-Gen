@@ -62,10 +62,19 @@ let private figureLine (name: string) (does: string) =
 /// The page's shot. `people`: those the players can see on the page, the only ones a line may hold; someone named twice is
 /// kept once, where the act is. Error when the answer gives no act.
 let shot (people: Character list) (draft: Draft) : Result<Shot, string> =
+    // The model sometimes writes an id for a name: "drifts to bram's side".
+    let withNames (text: string) =
+        (text, people)
+        ||> List.fold (fun text person ->
+            if Id.character person.Id = person.Name.ToLowerInvariant() then
+                Regex.Replace(text, $@"\b{Regex.Escape(Id.character person.Id)}\b", person.Name)
+            else
+                text)
+
     let lineOf (figure: Figure) =
         people
         |> List.tryFind (fun person -> person.Id = figure.Who)
-        |> Option.map (fun person -> figureLine person.Name figure.Does)
+        |> Option.map (fun person -> figureLine person.Name (withNames figure.Does))
 
     match lineOf draft.Act with
     | None -> Error "the shot line's act is nobody's here"
