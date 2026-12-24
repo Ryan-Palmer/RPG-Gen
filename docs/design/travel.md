@@ -381,7 +381,16 @@ The second passes narrowly: something for Ryan to look at in play. The announcem
 
 *Nights on the road and events of the night (#338).* A night on a march is a long rest, but never through `Night.rest`: no event is told, nobody comes, and one that is ready waits. The journey's page alone tells that sleep. If the road stops the party and the player then camps there, that is a rest with a page of its own, which may tell an event; the journey goes on from the stop and tells only its own nights.
 
-*Next:* the 17 pages of the Narrator (`roads --set pages-3`, which now runs only those), for A4.
+*A4: **failed**, by one page on each of two letters* (`20261224-115546-348-pages3`, build `abb672ad`, 24 s; `pages-3` is spent). Two blind readers, one after the other, 25 pages shuffled: the Narrator's 17 and the eight arrivals that show the place. Neither had a sure fault. What both doubted counts:
+
+| Letter | Limit | Found | |
+|---|---|---|---|
+| A, B, C, D, F | 0 | 0 | |
+| E, T | 1 | 0 | |
+| H, facts | 1 | **2** | m5-189: the robbers' cloths are "to ward off the damp"; m4-114: foes "still some way off" stand "several yards" away |
+| X, contradicts | 1 | **2** | n2-11: movement, but the wolf stands still; k2-2: a drizzle that is a downpour in the same sentence |
+
+Three of the four are among the seven threats, one among the eight quiet journeys, none among the two of weather. The eight arrivals: no fault (one reader doubted the seam at "Three water mills in a row, ...", a sentence with no verb, on two pages).
 A reader who has not seen the note or the marks gets `reader.md`, and answers for each page: does it end where it must; does it tell a deed, a word or a choice of the party's about what stopped them; is there a blow or a hurt; what happens, and whom do they meet, that is not in what was decided; which
 places does it name that are not there; does it say that something waits at the place in the news. Code looks for the hidden place's name and the roadside's.
 
