@@ -68,3 +68,30 @@ let isPlain (narration: string) (character: Character) =
     "" :: "" :: sentences
     |> List.windowed 3
     |> List.exists (fun near -> plain.IsMatch(List.last near) && List.exists names near)
+
+/// How code tells it on the page itself, in the storyteller's tense. None speaks of breath, blood or a last word, which
+/// the page above it may have told otherwise.
+let private tellings: (string -> bool -> string) list =
+    [ fun names _ -> $"{names} did not live through it."
+      fun names _ -> $"That was how {names} died."
+      fun names isOne -> $"""Nothing more could be done for {names}, who {if isOne then "was" else "were"} dead."""
+      fun names _ -> $"It was there that {names} died."
+      fun names isOne -> $"""So ended the {if isOne then "life" else "lives"} of {names}."""
+      fun names isOne -> $"""And with that, {names} {if isOne then "was" else "were"} dead.""" ]
+
+/// The sentence code adds under a page's narration (#296) for those of `died` whom the page does not plainly say have died;
+/// None when it says so of each. `seed`: the story's, for where to begin; `earlier`: the story so far. Each page with a
+/// death takes the next telling, so no two of the first six in a story read the same.
+let lastWord (seed: uint64) (earlier: Page list) (died: Character list) (narration: string) : string option =
+    match died |> List.filter (isPlain narration >> not) |> List.map _.Name with
+    | [] -> None
+    | untold ->
+        let before = ofPages earlier |> List.map snd |> List.distinct |> List.length
+
+        let names =
+            match List.rev untold with
+            | last :: (_ :: _ as others) -> String.concat ", " (List.rev others) + $" and {last}"
+            | _ -> untold.Head
+
+        let telling = tellings[(int (seed % uint64 tellings.Length) + before) % tellings.Length]
+        Some(telling names untold.Tail.IsEmpty)
