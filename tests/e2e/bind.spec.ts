@@ -2,14 +2,10 @@
 // its title page, contents and spreads; it prints to A4 and Letter. With RPGGEN_SCREENS=1, screenshots and the two
 // PDFs go to tests/e2e/screens/.
 import { expect, test } from "@playwright/test";
-import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
+import type { Page as BrowserPage } from "@playwright/test";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const screens = path.join(path.dirname(fileURLToPath(import.meta.url)), "screens");
-const takeScreens = process.env.RPGGEN_SCREENS === "1";
-const story = "silver-compass";
+import { open, screens, story, takeScreens, viewOf } from "./helpers.js";
 
 interface StoryPage {
   Number: number;
@@ -17,19 +13,11 @@ interface StoryPage {
   Narration: string;
 }
 
-// Other tests write pages into the same story: always count them from the API.
-async function pages(request: APIRequestContext): Promise<StoryPage[]> {
-  const response = await request.get(`/api/stories/${story}`);
-  expect(response.ok()).toBeTruthy();
-  return ((await response.json()) as { Pages: StoryPage[] }).Pages;
-}
-
 /** Pages in a PDF made by Chromium (each page object names its type). */
 const pdfPages = (pdf: Buffer) => (pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) ?? []).length;
 
 async function openFromJournal(page: BrowserPage): Promise<BrowserPage> {
-  await page.goto(`/#/${story}`);
-  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await open(page);
   await page.getByRole("button", { name: "Journal" }).click();
   const link = page.getByRole("link", { name: "Bind this book" });
   await expect(link).toHaveAttribute("target", "_blank");
@@ -43,7 +31,7 @@ test.describe("the bound book", () => {
     page,
     request,
   }) => {
-    const all = await pages(request);
+    const all = (await viewOf<{ Pages: StoryPage[] }>(request)).Pages;
     const bound = await openFromJournal(page);
     expect(new URL(bound.url()).pathname).toBe(`/api/stories/${story}/book`);
     await expect(bound).toHaveTitle("The Silver Compass");
@@ -85,7 +73,7 @@ test.describe("the bound book", () => {
   });
 
   test("prints without its toolbar, on A4 and on Letter, a sheet or more per page", async ({ page, request }) => {
-    const all = await pages(request);
+    const all = (await viewOf<{ Pages: StoryPage[] }>(request)).Pages;
     await page.goto(`/api/stories/${story}/book`);
     await page.emulateMedia({ media: "print" });
     await expect(page.locator(".toolbar")).toBeHidden();

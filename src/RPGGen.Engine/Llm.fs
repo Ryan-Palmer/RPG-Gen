@@ -594,12 +594,8 @@ let parseOdds (answers: string list) (completion: string) =
                 tops
                 |> List.sumBy (fun top ->
                     let token = top.GetProperty("token").GetString() |> Option.ofObj |> Option.defaultValue ""
-                    let token = token.Trim().ToUpperInvariant()
-                    // The whole word, or a piece of it at least two letters long ("RO" of "ROLL").
-                    if token <> "" && answer.StartsWith token && (token = answer || token.Length >= 2) then
-                        exp (top.GetProperty("logprob").GetDouble())
-                    else
-                        0.0)
+
+                    if AnswerWords.isStartOf answer token then exp (top.GetProperty("logprob").GetDouble()) else 0.0)
 
             Some(answers |> List.map (fun answer -> answer, probability answer) |> Map.ofList)
         | _ -> None
@@ -643,7 +639,8 @@ let private askChat http settings (body: string) (read: string -> Result<'T, str
 
 /// One question at temperature 0 whose answer is one word, and the odds of each word in `answers` (see
 /// firstWordOdds). `user` is the user turn's content: a string, or a list of content parts (text and images).
-/// Error says why there are no odds (the HTTP status and reply, or the exception).
+/// Error says why there are no odds (the HTTP status and reply, or the exception). Throws, before the call, on answers
+/// that could not be read (AnswerWords.check).
 let private oddsOfFirstWord
     (http: HttpClient)
     (settings: Settings)
@@ -654,6 +651,7 @@ let private oddsOfFirstWord
     (ct: CancellationToken)
     =
     task {
+        AnswerWords.check answers
         let stopwatch = Stopwatch.StartNew()
 
         let body =

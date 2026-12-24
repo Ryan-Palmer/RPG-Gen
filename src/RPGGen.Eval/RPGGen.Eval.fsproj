@@ -9,6 +9,7 @@
     <Compile Include="RunsRoot.fs" />
     <Compile Include="Jsonl.fs" />
     <Compile Include="Stats.fs" />
+    <Compile Include="SameEngine.fs" />
     <Compile Include="Latency.fs" />
     <Compile Include="Play.fs" />
     <Compile Include="PlayItems.fs" />
@@ -22,9 +23,11 @@
     <Compile Include="RecruitSet.fs" />
     <Compile Include="FightOrders.fs" />
     <Compile Include="RulingsSet.fs" />
+    <Compile Include="EdgesSet.fs" />
     <Compile Include="SetPieceFixtures.fs" />
     <Compile Include="SetPieceSet.fs" />
     <Compile Include="DangerSet.fs" />
+    <Compile Include="CreatureSet.fs" />
     <Compile Include="SideQuestSet.fs" />
     <Compile Include="Metrics\ProseMetrics.fs" />
     <Compile Include="Metrics\FightMetrics.fs" />
@@ -80,8 +83,10 @@
     <Compile Include="Commands\GearCommand.fs" />
     <Compile Include="Commands\UnclearCommand.fs" />
     <Compile Include="Commands\RulingsCommand.fs" />
+    <Compile Include="Commands\EdgesCommand.fs" />
     <Compile Include="Commands\SetPiecesCommand.fs" />
     <Compile Include="Commands\DangersCommand.fs" />
+    <Compile Include="Commands\CreaturesCommand.fs" />
     <Compile Include="Commands\ExploitsCommand.fs" />
     <Compile Include="Commands\GiftsCommand.fs" />
     <Compile Include="Commands\HuntCommand.fs" />

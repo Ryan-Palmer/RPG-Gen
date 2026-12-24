@@ -30,9 +30,9 @@ printfn $"page 0's summary holds it: {told.Length}"
 let shown =
     opened
     |> List.filter (fun (_, _, first, world, arc) ->
-        (Pipeline.openingSummary world first.Summary first.Narration).Contains arc.Opening.Situation)
+        (Slice.resolversState world [ first ]).Contains arc.Opening.Situation)
 
-printfn $"with this build it would: {shown.Length}"
+printfn $"with this build the Resolver is told on page 1: {shown.Length}"
 
 let words = opened |> List.averageBy (fun (_, _, _, _, arc) -> float (arc.Opening.Situation.Split(' ').Length))
 printfn $"words in the event, mean: {words:F0}"

@@ -54,7 +54,8 @@ let private fight =
                 Zone = None } ]
           Timers = []
           StartedOnPage = 1
-          Fled = None }
+          Fled = None
+          Edges = None }
 
     { world with Combat = Some combat }
 

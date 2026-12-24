@@ -152,6 +152,22 @@ let private crowded (world: World) (attacker: Character) =
         | None -> false
     | _ -> false
 
+/// What the edges won by the heroes' acts (#398) do to an attack: Open helps only the party's attacks.
+let private edgeSources (world: World) (attacker: Character) (target: Character) =
+    match world.Combat with
+    | None -> []
+    | Some combat ->
+        let edges = combat.Edges |> Option.defaultValue []
+
+        let on (who: Character) kind = edges |> List.exists (fun edge -> edge.On = who.Id && edge.Kind = kind)
+
+        [ if on target EdgeKind.Open && List.contains attacker.Id world.Party then
+              Advantage
+          if on attacker EdgeKind.Hidden then
+              Advantage
+          if on attacker EdgeKind.Hindered || on attacker EdgeKind.Unbalanced || on target EdgeKind.Hidden then
+              Disadvantage ]
+
 /// Advantage sources of an attack that come from the two sheets (conditions, armour) and from who stands close.
 /// `ranged` is whether the attack is a ranged one: a Prone target gives Advantage within 5 feet, Disadvantage beyond.
 let private attackSources (world: World) (attacker: Character) (target: Character) (ranged: bool) =
@@ -183,7 +199,8 @@ let attackWithLine
     (line: AttackProfile)
     (extra: Advantage list)
     =
-    let sources = attackSources world attacker target line.Ranged @ extra
+    let sources =
+        attackSources world attacker target line.Ranged @ edgeSources world attacker target @ extra
 
     let roll = rollD20 rng (Rules.combine sources) (line.ToHit + exhaustionPenalty attacker)
     let ac = target.ArmorClass

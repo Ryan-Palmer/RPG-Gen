@@ -280,6 +280,13 @@ let private spellText (party: Character list) (key: string) =
             | [] -> "Nobody in the party has it ready."
             | names -> $"""{String.concat " and " names} {(if names.Length = 1 then "has" else "have")} it ready."""
 
+        // Code refuses the cast (`CastSpell.castLanding`, #360, #409).
+        let effect =
+            if spell.Key = "revivify" then
+                "It cannot be cast in this game: nothing brings back the dead. Trying spends no slot."
+            else
+                effectText spell.Effect
+
         // The effect is the one at level 1; a damaging cantrip grows with its caster (#360).
         let grows =
             match spell.Scaling with
@@ -288,7 +295,7 @@ let private spellText (party: Character list) (key: string) =
             | _ -> ""
 
         Some
-            $"{spell.Name} is {level}. Casting time {castingText spell.CastingTime}, range {rangeText spell.Range}, duration {duration}. {effectText spell.Effect}{grows} {who}"
+            $"{spell.Name} is {level}. Casting time {castingText spell.CastingTime}, range {rangeText spell.Range}, duration {duration}. {effect}{grows} {who}"
 
 let private slotsText (character: Character) =
     let pools =

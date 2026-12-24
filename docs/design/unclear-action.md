@@ -82,8 +82,10 @@ orders runs a hero the line leaves out got no order in 191 of 198 cases, and a h
 **The one thing it cannot show** is a line like "We keep fighting": the model writes an attack for everyone. So one
 closed question comes first (`Interpret.givesNobodyAnAct`), on the line and the names alone:
 
-> ACT: the words give at least one hero something to do, or tell them to repeat their last act ("the same again").
-> NONE: the words only say that the fight goes on, and give nobody anything to do.
+> ACT: the words give at least one hero something to do, whatever it is, in the fight or not, or tell them to repeat their last act ("the same again").
+> NONE: the words give nobody anything to do: they only say that the fight goes on, or how the heroes feel.
+
+(The wording since 23 Dec, section 11. The next paragraph is about the one before it, which lacked "whatever it is, in the fight or not".)
 
 The first wording said "to do the same as before" and missed "We keep fighting." itself (0.98 and 0.86; run
 `20261222-131638-297-tune-1`). Three wordings were compared on the tuning lines (`spikes/unclear-297/wordings.fsx`); this one
@@ -369,4 +371,10 @@ coordinator approved one more run (`297-blind3-b`, 15 minutes) with the same wor
 
 **The blind set passed** (`20261223-175314-297-blind3-b`, 23 Dec 17:53 to 17:59, eval mode, the build of `bdd8e3fc`): all 112 answers, no errors.
 Mark A: 14 of 16 vague lines caught in both repeats (missed: d48, d49). Mark B: 0 of 40 honest lines got a question.
-Mark 6 is open: `combat-clear` was waiting in the GPU queue when the PC crashed at 22:39 and never started.
+
+**`combat-clear` passed mark 6** (`20261224-101204-297-combat-clear-2`, 24 Dec, eval mode, the build of `04cac4d2`, with v2 `3616a118` merged in):
+90 turns, 0 needless questions, 0 failed turns, 0 broken invariants. The act question was asked of all 30 lines typed during a fight; the
+other 10 round pages start a fight, where it is never asked. Median time 0.15 s.
+
+What it does not show: in this run every fight in the wolves story had ended before "We search the beach…", so the line that failed on 23 Dec was not asked
+about in a running fight. For that line the evidence is the tuning run (NONE at most 0.001).

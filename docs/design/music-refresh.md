@@ -1,12 +1,12 @@
 # Another tune, and votes (#320)
 
-Status, 23 December 2026: slice 1 is built. Slice 2 (sections 3 to 7) is a design only: nothing is built or measured.
+Status, 24 December 2026: slice 1 is in v2. Slice 2 is built, and measures 1 to 4 pass (section 4). Its varied words wait for Ryan's listening test (section 5).
 
 ## 1. Slice 1: the button and the votes
 
 **The button** is under the Music setting: "Play another tune". It is hidden while no music plays. In a mood with one clip it is off and says "Only one tune for this mood".
 
-**A press** fades to another clip of the same mood in 0.4 seconds. The mood's clips are decoded already, so nothing is fetched.
+**A press** fades to another clip of the same mood in 0.4 seconds. The next clip is decoded already. Only a press while one clip fades into the next waits for a clip to be read (well under a second).
 
 | What happens | Vote |
 |---|---|
@@ -29,18 +29,19 @@ Status, 23 December 2026: slice 1 is built. Slice 2 (sections 3 to 7) is a desig
 
 ## 3. Slice 2: a new clip in the background
 
-A press also asks for one new clip of that mood. At most one clip is wanted at a time; more presses do not add to it. The server makes it when all of these are true:
+A press also asks for one new clip of that mood. At most one clip is wanted at a time: a press while it is made adds nothing, and one before that changes its mood. In a mood with one clip the button is off, so no press can ask for a second; `music draw` makes that one. The server makes it when all of these are true:
 
-1. No page is being written in any story, no other call to Gemma runs (Ask the DM, the quest brief, suggestions), and the last page is finished: picture, chronicle and plot step.
-2. The storyteller is silent and parked. A park that fails stops here; a picture goes on without it (`Voice.quietWhile`), and a clip must not.
-3. ComfyUI has been freed after the picture.
-4. The card has room, read after the park: memory in use + what a clip needs is at most 30,500 MiB.
+1. **No request that may use the GPU is under way** (`NewMusic.usesGpu`): every request that changes or asks something, and the quill's suggestions, but not those known to be code alone (votes, the character library, a trader's counter, the checks of words and forms). A turn's request lasts until its page is finished: picture, reading, chronicle and plot step. So nothing else needs a lock of its own.
+2. **The storyteller is silent and parked.** A park that fails stops here; a picture goes on without it (`Voice.quietWhile`), and a clip must not.
+3. **The card has room,** read after the park: memory in use + 9,000 MiB is at most 30,500 MiB (`Music.neededMiB`, `Gpu.targetMiB`).
 
-It takes the GPU lane first and then the picture lock, in the order pictures do, so no voice or picture can start beside it. `Music.make` already reads the memory twice a second and drops the clip over the limit. **A turn sent meanwhile stops the clip at once.** The page starts when ComfyUI has stopped. That is new code: today a cancel asks ComfyUI to stop and does not wait, and a cancel while the clip is being queued does not reach it. The clip stays wanted for the next quiet time. Afterwards ComfyUI is freed.
+**A request stops the clip at once.** It goes on when ComfyUI has let go of the clip (asked of its `/queue`), after six seconds at most. The clip keeps the voice's lane until its memory is back (30 seconds at most, then the log says so), so no voice or picture starts too early. The clip stays wanted and is begun again at the next quiet time, as is one that could not begin. One that began and failed is let go: the next press asks again.
 
-The new clip starts with no votes and joins the mood at the next draw.
+`Music.make` reads the memory twice a second and drops the clip over the limit. The new clip starts with no votes. With `--comfy off` and in the fake engine no clip is made. The server frees ComfyUI when it starts, because one stopped during a clip leaves the model there. ComfyUI keeps a copy of each clip in its own output folder, as it does of each picture.
 
-**The page must change too.** It decodes every clip of a mood, some 20 MB each. Seven Calm clips are 140 MB now. A growing library needs the page to decode only the clip playing and the next one.
+**The page** decodes only the clip playing and the next one (some 20 MB each), and asks for the list again before each draw, so the new clip joins at the next draw.
+
+The model and the sampler are named in one place, `Music.graph`.
 
 ## 4. What to measure first
 
@@ -50,8 +51,21 @@ Expected from old figures: 20.6 GB idle (Gemma and the desktop, voice parked, S4
 |---|---|---|
 | 1 | Memory in play at rest: Gemma in play mode, voice parked, ComfyUI freed after a picture. Five pages | Gives the start rule |
 | 2 | Highest memory while a clip is made from there, ten readings a second (two a second can miss the peak at the decode). Ten clips | No reading over 30,000 MiB, which leaves 500 to spare |
-| 3 | A turn sent while a clip loads, samples and decodes, three times each: seconds until ComfyUI stops, and until its memory is back | The page is delayed by at most 1 second; no reading over 30,500 MiB |
+| 3 | A turn sent at twelve moments spread over a clip (load, sampling, decode), and twice in the run's first loads, which are the slowest: seconds until the turn begins, and until the memory is back | The page is delayed by at most 1 second; no reading over 30,500 MiB |
 | 4 | The first picture after a clip, against the same picture without one. Three each | At most 1 second slower |
+
+**All four pass (24 December, Gemma in play mode, nothing else on the card).** Evidence: `evals/runs/20261224-music-words-320/`.
+
+| # | Result |
+|---|---|
+| 1 | 20,925 to 20,949 MiB at rest. In a first run 20,811 to 20,949, and up to 21,079 after a stopped clip |
+| 2 | Ten clips: at most 28,910 MiB. The highest reading of the whole run was 29,239, in a clip that loaded the model afresh: 8,292 above rest |
+| 3 | The page is delayed by 0.11 to 0.50 seconds, and the memory is back after 0.6 at most |
+| 4 | 4.8 seconds for a picture after a clip, 4.9 without |
+
+- **The first run ended early:** the start rule reserved 9,500 MiB, so it refused every clip above 21,000 in use, and the card rests at about that. The reserve is now 9,000: a clip begins at 21,500 or less, and 21,500 + 8,292 is under 30,000.
+- **About 400 MiB of room is left at rest.** When other programs hold more, no clip is made until they let go; nothing else changes for the reader.
+- **Of the two turns in the first loads,** only the one at 3 seconds met a clip in each run (0.25 and 0.14 seconds). By 8 seconds the clip was made or could not begin.
 
 If 1 or 2 fails, slice 2 is not built this way. If only 3 fails, a clip is made only after a long quiet time, measured again.
 
@@ -67,28 +81,28 @@ Today each mood has one line of words, and only the seed differs. In slice 2 a m
 |---|---|
 | Feeling (fixed) | calm, warm, peaceful |
 | Lead, one of about five | wooden flute, soft lute, recorder, fiddle, harp |
-| Under it, one of about five | gentle harp, hurdy-gurdy drone, soft strings, plucked cittern, low whistle |
+| Under it, one of about five | hurdy-gurdy drone, soft strings, plucked cittern, low whistle, hammered dulcimer |
 | Tempo, one of three | 60, 70, 80 bpm |
 
-That is about 60 to 75 mixes for each mood. Code takes a mix that no record of the mood has yet; lead and under never name the same instrument. The words go in the record when the clip is made.
+That is 75 mixes for each mood (`Music.mixes`). Code takes one that no record of the mood has yet; the two lists of a mood share no instrument. The words go in the record when the clip is made.
 
-**The measure:** does Ryan hear more variety, and is the mood still right? Two moods, three clips with today's words and three with varied words, blind. For each set of three: "How different are these?" (0 to 3), and for each clip: "Does it fit the mood?" (yes or no). Varied words win if they are at least one mark higher in both moods and no more than one of the six varied clips fails its mood. If they lose, the words stay as they are and slice 2 only adds seeds.
+**The measure:** does Ryan hear more variety, and is the mood still right? Two moods, three clips with today's words and three with varied words, blind. For each set of three: "How different are these?" (0 to 3), and for each clip: "Does it fit the mood?" (yes or no). Varied words win if they are at least one mark higher in both moods and no more than one of the six varied clips fails its mood. If they lose, `Music.mixes` goes, the words stay as they are and slice 2 only adds seeds.
 
 Weighing instruments by the votes of the clips that have them is left out: there are too few votes to learn from.
 
 ## 6. A rejected clip is never made again
 
 - A clip is known by its words and its seed. The seed comes from the mood and the take number.
-- A new clip gets the next number after the highest the mood has, counting records as well as sounds and the takes in `Music.rejected`.
-- When Ryan turns a clip down for good, only the sound is deleted. Its record stays, so its number is never used again.
+- A new clip gets the next number after the highest the mood has, counting records as well as sounds.
+- When Ryan turns a clip down for good, only the sound is deleted. Its record stays, so its number is never used again and `music draw` skips it.
 - A clip that was stopped half way leaves no record. Nobody heard it, so its number is used again.
-- The seven takes in `Music.rejected` get records too. Then the list in the code can go, and `music draw` skips a take that has a record and no sound.
+- The seven takes turned down on 22 December have records in the library now; the list in the code is gone. A library that is lost takes its turned-down clips with it.
 
-## 7. GPU plan (needs the coordinator's yes)
+## 7. GPU runs (both done on 24 December, 11 minutes together)
 
 | Run | Services | Time |
 |---|---|---|
-| A. Measures 1 to 4 | Gemma in play mode, ComfyUI, voice. A script in `spikes/` that calls `Music.make`, the voice's park and the server | About 25 minutes |
-| B. Clips for the listening test: 12 of 60 seconds | The same, or `music draw` rules | About 3 minutes |
+| A. Measures 1 to 4 | Gemma in play mode, ComfyUI, voice. `spikes/new-music-320/measure.fsx <story> <new folder>` | 9 minutes |
+| B. Clips for the listening test: 12 of 60 seconds | ComfyUI. `measure.fsx words <new folder>` | 1 minute |
 
-A stops at the first reading over 30,500 MiB. B runs only if A passes. The times are estimates from the clips made on 22 December (7 to 11 seconds each, 30 with the model load).
+A stops at the first reading over 30,500 MiB. B runs only if A passes. The page for the listening test is `listen.html` in the evidence folder; `key.json` there says which clips have mixed words.

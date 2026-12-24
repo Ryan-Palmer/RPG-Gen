@@ -62,7 +62,8 @@ let private against foes (current: World) =
                 Order = order
                 Timers = []
                 StartedOnPage = 3
-                Fled = None } ]
+                Fled = None
+                Edges = None } ]
 
 let private strikes foe target : PlannedAction =
     { Actor = foe
