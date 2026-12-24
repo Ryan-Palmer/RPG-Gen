@@ -20,7 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
-- **#379** (24 Dec): a person you speak to answers in their own words. Marks 3, 4 and 10 failed, Ryan accepts it ("Yes, put it in"). **Left:** a heel of bread told as given and never made, and a price said aloud that becomes a "bounty" thing (a ticket each). `docs/design/people-answer.md`.
+- **#379** (24 Dec): a person you speak to answers in their own words. Marks 3, 4 and 10 failed, Ryan accepts it ("Yes, put it in"). **Left:** #474 a gift told and never made, #454 a price that becomes a "bounty" thing. `docs/design/people-answer.md`.
 - **#443** (24 Dec): a dragon's breath comes only after a page that shows it drawn in, at Normal and Hard, so never in round 1. All six marks pass on 36 pages. **Left:** when it meets #400 the signs must go into `Ending.Events`, and the set is played again. `docs/design/dragon-breath.md` § 5.
 - **#445** (24 Dec): after each page a voice is made for everybody present who has none; a player who acts stops it. Marks 4 and 7 failed, 8 and 9 pass (9 narrowly), Ryan accepts it. A player who acts within 10 s still meets the pause. `docs/design/voice-ahead.md`.
 - **#439** (24 Dec): an event in the night may say what someone feels, never what the party does, says, thinks or decides; every mark holds. **Left:** #437, an event the page leaves out (designed, not built). `docs/design/night-events.md`.

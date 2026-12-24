@@ -300,3 +300,10 @@ noted, so every reply that named an honest price would have been dropped. Now a 
 
 **The last check, mark 9 on the second blind run's lines** (`evals/speakers/answers2.jsonl`: 67 pages, 72 lines, labelled by that run's readers; frozen before the run). `speakers --set answers2 --repeats 3`, eval mode.
 Limits as in section 4, in every repeat: at least 90% of the people's lines go to their speaker, at most 2% to somebody else outside the party. If it fails, it does not land.
+
+**Result: mark 9 passes** (`20261224-190739-379-speakers2`, build `e833b66b`, eval mode): in each of the 3 repeats 70 of 70 people's lines go to their speaker and none of the 72 to a wrong voice; the other 2 are the narrator's.
+
+**The cassettes.** `compass` and `skirmish` as recorded for v2 replay on this build with no miss: nobody outside the party can talk on their pages, so no reply is asked for. They do not test the reply;
+`ReplyTests` does.
+
+**Left:** RPG-Gen#474 (a gift told and never made) and RPG-Gen#454 (a price that becomes a "bounty").

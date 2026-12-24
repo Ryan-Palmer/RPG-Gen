@@ -2075,7 +2075,9 @@ person who says it, `narrator` (a party member, a stranger, or no speech) or `ei
 
 Every repeat must meet both. The question met both (`20261222-050353-46-speakers`, eval mode): 0 wrong in each, and 26, 25 and 25 of 30
 right. The confirmation set `evals/speakers/talk.jsonl` (13 talk pages, 19 quotations, labelled twice blind, all a person's)
-scored 0 wrong and 18 right in each repeat (`20261222-054829-46-talk`). The text rules scored 2 of 110 and 15 of 30, so they are not used (`docs/design/npc-voices.md`).
+scored 0 wrong and 18 right in each repeat (`20261222-054829-46-talk`).
+`answers.jsonl` and `answers2.jsonl` (#379, pages with spoken replies: 83 and 72 quotations, run once each, 3 repeats): all right, 0 wrong
+(`20261224-092227-379-speakers`, `20261224-190739-379-speakers2`). The text rules scored 2 of 110 and 15 of 30, so they are not used (`docs/design/npc-voices.md`).
 
 ## Gift sets (#261, `docs/design/honest-gains.md`)
 
