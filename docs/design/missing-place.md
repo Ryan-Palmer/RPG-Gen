@@ -8,7 +8,7 @@
 
 Of 8,797 different lines in saved pages out of a fight, readers marked 1,460: every scripted line (535), every line of the played stories (25) and 900 drawn from the player-bot.
 
-- **The bot sets out for a named place on 43 of 900 lines (5%)**, in the scripts on 40 of 535, in the played stories on 4 of 25.
+- **The bot sets out for a named place on 36 of 900 lines (4%)**, 7 presses of the map's button left out, in the scripts on 40 of 535, in the played stories on 4 of 25.
 - Five scripted lines name a place that the state often lacks: the customs house (two lines), the fish market, the old ferry landing, the pine woods. That is 1,347 pages in all, 130 of them since 23 December.
 
 ## 2. What happens
