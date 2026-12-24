@@ -73,7 +73,7 @@ Replayed (`rule.fsx`):
 | Eight saved #284 runs: the right thing, let go on purpose | 89 | **0** |
 | The same runs: any other op on a hero's thing | 69 | 23, all wrong ops |
 
-It leaves some wrong ops in: of the 12 recent wrong ones it stops 8. The three latest (bread, charcoal, apple) are from a head build of 24 Dec. I have not played bbf4b037 itself.
+It leaves some wrong ops in: of the 11 recent wrong ones it stops 8. The three latest (bread, charcoal, apple) are from a head build of 24 Dec. I have not played bbf4b037 itself.
 
 | Draft marks for A (offline) | |
 |---|---|
