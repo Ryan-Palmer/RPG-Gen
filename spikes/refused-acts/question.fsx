@@ -15,7 +15,7 @@ type Item = { Id: int; Hero: string; Carried: string list; Story: string list; L
 
 let items =
     match fsi.CommandLineArgs[1] with
-    | "blind" -> File.ReadAllLines(Path.Combine(__SOURCE_DIRECTORY__, "blind-lines.jsonl")) |> Array.filter (String.IsNullOrWhiteSpace >> not) |> Array.map Json.deserialize<Item> |> List.ofArray
+    | "blind" -> File.ReadAllLines(Path.Combine(__SOURCE_DIRECTORY__, "blind-lines.jsonl")) |> Array.filter (String.IsNullOrWhiteSpace >> not) |> Array.map (Json.deserialize<Item> >> Result.defaultWith (fun error -> failwith $"{error}")) |> List.ofArray
     | _ ->
         File.ReadAllLines(Path.Combine(__SOURCE_DIRECTORY__, "tune-claims.tsv"))
         |> List.ofArray

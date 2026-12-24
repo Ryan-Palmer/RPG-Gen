@@ -13,7 +13,7 @@ open RPGGen.Engine
 type Told = { Case: string; Kind: string; Hero: string; About: string; Input: string; Beat: string; Page: string; Before: string; Timings: Map<string, float> }
 
 let arguments = fsi.CommandLineArgs |> List.ofArray |> List.tail
-let read (path: string) = File.ReadAllLines path |> Array.map Json.deserialize<Told> |> List.ofArray
+let read (path: string) = File.ReadAllLines path |> Array.map (Json.deserialize<Told> >> Result.defaultWith (fun error -> failwith $"{error}")) |> List.ofArray
 
 let questions (told: Told) =
     [ if told.Kind.StartsWith "refused" then
