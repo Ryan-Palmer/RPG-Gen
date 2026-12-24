@@ -44,6 +44,11 @@ for outcome in outcomes |> List.sortBy (fun outcome -> outcome.Item.Id, outcome.
             | None -> [ "kept", page.Requested ]
 
         for name, ops in answers do
+            let ops =
+                match HandIn.unfinished before ops with
+                | quest :: _ -> HandIn.finish quest ops
+                | [] -> ops
+
             let ops = HandIn.oneSum before "" "" ops |> Option.fold (fun ops one -> HandIn.share one ops) ops
             let applied = Decide.applyInOrder context before ops
             let owed = Promises.opened applied.World |> List.sumBy _.Cp

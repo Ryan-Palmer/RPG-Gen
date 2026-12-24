@@ -76,6 +76,7 @@ GPU: RTX 5090, 32.6 GB. Holly (`I:\Repos\Holly`) and RPGGen cannot run at the sa
     | `setpieces` | does an action meet a part, was it a try (#254) | docs/design/set-pieces.md |
     | `dangers` | does a foe threaten the party, was it answered (#286) | docs/design/dangers.md; gate set spent; `run dangers --seeds 1` plays 40 saved stand-offs on |
     | `sales` | is a charged member selling their own thing, or paying (#274, #282) | docs/design/sale-direction.md, item-pay.md; only the tuning set is unspent; prints ids and odds, never a line's text |
+    | `handin` | goods handed over for a reward, no quest ended: is the goal met (#347) | docs/design/quest-handin.md; whole hand-ins: `exploits --set hand-in` |
     | `blows` | the attack step alone: blows at things, absent people, ordinary attacks (#314) | docs/design/blow-at-thing.md; blind set spent |
     | `casts` | is this act a member casting the spell the words name (#333) | docs/design/plain-casts.md; all but the seen set spent |
     | `gear` | does a paying member also hand over an unnamed thing (#280) | docs/design/payer-gear.md; blind set spent |

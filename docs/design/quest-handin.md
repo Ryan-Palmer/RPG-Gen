@@ -38,8 +38,11 @@ reward as words in the goal. Where a promise is open, `KeepPromise` (#270) pays 
    promise that was already open for that sum is closed by it: that of the one who took the goods or, for a deed, the only one
    of that sum owed by somebody here. No new state and no new event. Beside a `StartQuest` the same sum may be promised again.
 
-5. **Is the goal met?** (#347) Not in this change: a question's check for a quest left open though its goods were handed in. It is on a branch of
-   its own (`claude/finish-check-347`), for it failed mark B2 (section 5) and waits for Ryan's word.
+**One closed question, asked before the rules, seldom:**
+
+5. **Is the goal met?** (#347) An active quest, a member's thing handed to somebody outside the party, coin or treasure or a
+   promise for the party, and no `CompleteQuest`: the question #133 already asks of a `CompleteQuest` is asked, with the same words.
+   Only a clear YES (0.8 in both orders) completes the quest.
 
 **From the promise, no question:**
 

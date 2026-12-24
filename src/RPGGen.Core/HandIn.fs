@@ -1,8 +1,44 @@
-/// Handing in a quest (#350, docs/design/quest-handin.md): an answer that finishes a quest may give every member the whole reward.
-/// The promise of that reward tells code, which shares it before the rules judge the answer.
+/// Handing in a quest (#350, #347, docs/design/quest-handin.md): what the Resolver's answer leaves out or writes twice, put right
+/// before the rules judge it. An answer that takes a quest's goods and pays may leave out `CompleteQuest`: a question is asked. One
+/// that finishes a quest may give every member the whole reward: the promise of that reward tells code.
 module RPGGen.Core.HandIn
 
 let private inParty (world: World) who = List.contains who world.Party
+
+let private holder (world: World) target = Denials.holderOf world Set.empty target
+
+/// A member hands something to somebody outside the party.
+let private handsOver (world: World) (op: Op) = (Rewards.handedIn world op).IsSome
+
+/// The party gets coin or treasure, or a promise of it.
+let private rewards (world: World) (op: Op) =
+    match op with
+    | ChangeGold(who, cp) -> cp > 0 && inParty world who
+    | PromiseReward _
+    | PayPromise _ -> true
+    | CreateItem { Category = ItemCategory.Treasure
+                   Destination = Destination target } -> holder world target |> Option.exists (inParty world)
+    | TransferItem(_, Destination target) ->
+        holder world target |> Option.exists (inParty world) && not (handsOver world op)
+    | _ -> false
+
+/// The quests to ask about (#347): the active ones, when a member hands something over for a reward and the answer ends no quest.
+let unfinished (world: World) (ops: Op list) : Quest list =
+    let ends = ops |> List.exists (fun op -> op.IsCompleteQuest || op.IsFailQuest)
+
+    if not ends && List.exists (handsOver world) ops && List.exists (rewards world) ops then
+        world.Quests.Values |> Seq.filter (fun quest -> quest.Status = Active) |> Seq.toList
+    else
+        []
+
+/// What the answer must hold in every order: the quest check's own.
+let private threshold = 0.8
+
+/// YES in every order: the goal is met. Any doubt or missing odds leaves the quest open, as the answer has it.
+let isMet (odds: Map<string, float> option list) = Odds.allAtLeast threshold [ "YES"; "NO" ] "YES" odds
+
+/// The answer with this quest finished, last: a note on it earlier in the answer needs it open.
+let finish (quest: Quest) (ops: Op list) = ops @ [ CompleteQuest(quest.Id, "what was asked for was handed over") ]
 
 /// The same sum given to several members on a page that finishes a quest, where it is one reward for them all.
 type OneSum = { Cp: int; Members: CharacterId list }

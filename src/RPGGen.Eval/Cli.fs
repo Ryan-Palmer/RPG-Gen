@@ -122,6 +122,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             else
                 let label = text "--label" |> Option.defaultValue "sales"
                 fun () -> Context.wait (SalesCommand.run set (count "--repeats" 3) label))
+    | [ "handin" ], [] ->
+        // The hand-in sets (#350): `--check` what the play code would ask about (no model).
+        match text "--set" |> Option.defaultValue "finish-blind" with
+        | set when not (List.contains set HandInCommand.sets) ->
+            Error $"""unknown hand-in set '{set}' ({String.concat ", " HandInCommand.sets})"""
+        | set when has "--check" -> Ok(fun () -> HandInCommand.check set)
+        | set ->
+            let label = text "--label" |> Option.defaultValue "handin"
+            Ok(fun () -> Context.wait (HandInCommand.run set (count "--repeats" 3) label))
     | [ "blows" ], [] ->
         // The blow sets through the attack step alone (#314).
         let label = text "--label" |> Option.defaultValue "blows"
