@@ -12,7 +12,7 @@ open RPGGen.Core
 open RPGGen.Engine
 
 /// The normal-play target (PLAN): a clip that takes the card over it is dropped, and the run ends.
-let private targetMiB = 30500
+let private targetMiB = Gpu.targetMiB
 
 /// Memory a v1 clip may need on top of what is in use (measured: 8,000).
 let private neededMiB = 9500

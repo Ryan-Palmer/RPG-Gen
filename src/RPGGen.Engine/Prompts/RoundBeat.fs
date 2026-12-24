@@ -4,13 +4,18 @@
 module RPGGen.Engine.RoundBeat
 
 open System
+open System.Text.RegularExpressions
 open RPGGen.Core
 
 /// The combatant whose turn it is, and the world as an act of it began and ended.
 type private Scene =
-    { Who: CharacterId
-      Start: World
-      Finish: World }
+    {
+        Who: CharacterId
+        Start: World
+        Finish: World
+        /// Whether the turn holds a blow, by this act or another.
+        Strikes: bool
+    }
 
 let private name (scene: Scene) id = Slice.name scene.Finish id
 
@@ -42,21 +47,41 @@ let private opening (scene: Scene) (order: PlannedAction) (verb: string) (thing:
     else
         $"{name scene order.Actor} {verb} {thing}"
 
+/// Whom a spell that lands with a weapon's hit is aimed at (#405): its act is told as an attack.
+let private (|Swing|_|) (kind: ActionKind) =
+    match kind with
+    | Attack(target, _)
+    | Cast(SpellId(Spells.Carried _), target :: _) -> Some target
+    | _ -> None
+
 /// An act that opens with its spell or feature, before what it did; None for any other act.
 let private openingOf (scene: Scene) (order: PlannedAction option) =
+    // Code has found another foe for an act aimed at one who had fallen: the player's words name the wrong one.
+    let isElsewhere targets =
+        targets
+        |> List.exists (fun target ->
+            scene.Start.Characters.TryFind target
+            |> Option.exists (fun character -> character.Attitude = Hostile && character.Life <> Alive))
+
+    let opening order verb thing targets =
+        if isElsewhere targets then
+            $"{name scene order.Actor} {verb} {thing}"
+        else
+            opening scene order verb thing
+
     match order |> Option.map (fun order -> order, order.Kind) with
-    | Some(order, Cast(spell, _)) ->
-        Spells.tryFind (Id.spell spell)
-        |> Option.map _.Name
-        |> Option.defaultValue (Id.spell spell)
-        |> opening scene order "casts"
-        |> Some
-    | Some(order, UseFeature(feature, _)) ->
-        Features.tryUsable (Id.feature feature)
-        |> Option.map _.Name
-        |> Option.defaultValue (Id.feature feature)
-        |> opening scene order "uses"
-        |> Some
+    | Some(_, Swing _) -> None
+    | Some(order, Cast(spell, targets)) ->
+        let thing = Spells.tryFind (Id.spell spell) |> Option.map _.Name |> Option.defaultValue (Id.spell spell)
+
+        Some(opening order "casts" thing targets)
+    | Some(order, UseFeature(feature, target)) ->
+        let thing =
+            Features.tryUsable (Id.feature feature)
+            |> Option.map _.Name
+            |> Option.defaultValue (Id.feature feature)
+
+        Some(opening order "uses" thing (Option.toList target))
     | _ -> None
 
 /// What an order that rolled nothing did. An Attack order that rolled nothing is code's dodge (a foe with nobody to
@@ -64,20 +89,32 @@ let private openingOf (scene: Scene) (order: PlannedAction option) =
 let private unrolled (scene: Scene) (order: PlannedAction option) =
     let who = name scene scene.Who
 
+    let onGuard =
+        if scene.Strikes then $"{who} keeps on guard" else $"{who} keeps on guard and does not attack"
+
     match order with
-    | None -> [ $"{who} keeps on guard and does not attack" ]
+    | None -> [ onGuard ]
     | Some order ->
         match order.Kind with
         | Cast _
         | UseFeature _ -> []
         | Dodge _
-        | Attack _ -> [ $"{who} keeps on guard and does not attack" ]
+        | Attack _ -> [ onGuard ]
         | Flee _ -> [ $"{who} heads for the way out" ]
         | Yield _ -> [ $"{who} gives up and stops fighting" ]
         | _ -> [ tried scene order ]
 
 let private withWeapon (weapon: string) =
-    if weapon.Equals("Unarmed Strike", StringComparison.OrdinalIgnoreCase) then "bare hands" else weapon
+    weapon.Replace("Unarmed Strike", "bare hands", StringComparison.OrdinalIgnoreCase)
+
+/// The weapon of an attack, and the spell that did not go with it ("Longsword (Divine Smite not spent)", #405).
+let private weaponAndUnspent (weapon: string) =
+    let found = Regex.Match(weapon, @"^(.+) \((.+) not spent\)$")
+
+    if found.Success then
+        withWeapon found.Groups[1].Value, Some found.Groups[2].Value
+    else
+        withWeapon weapon, None
 
 /// One die of an act in words. `first`: the first die of its act, which tells what was tried.
 let private rolled (scene: Scene) (order: PlannedAction option) (first: bool) (alone: bool) (result: RollResult) =
@@ -92,21 +129,27 @@ let private rolled (scene: Scene) (order: PlannedAction option) (first: bool) (a
                 first
                 && isParty scene.Finish order.Actor
                 && (match order.Kind with
-                    | Attack(aimed, _) -> aimed = target
+                    | Swing aimed -> aimed = target
                     | _ -> false))
 
-        let withWeapon = $"with {withWeapon weapon}"
+        let weapon, unspent = weaponAndUnspent weapon
+        let withWeapon = $"with {weapon}"
 
-        match meant with
-        | Some order ->
-            [ tried scene order
+        [ match meant with
+          | Some order ->
+              tried scene order
+
               if critical then $"The attack {withWeapon} hits {name target}, and it is a fierce blow"
               elif hit then $"The attack {withWeapon} hits {name target}"
-              else $"The attack {withWeapon} misses {name target}" ]
-        | None ->
-            [ if critical then $"{name attacker} lands a fierce blow on {name target} {withWeapon}"
+              else $"The attack {withWeapon} misses {name target}"
+          | None ->
+              if critical then $"{name attacker} lands a fierce blow on {name target} {withWeapon}"
               elif hit then $"{name attacker} attacks {name target} {withWeapon} and hits"
-              else $"{name attacker} attacks {name target} {withWeapon} and misses" ]
+              else $"{name attacker} attacks {name target} {withWeapon} and misses"
+
+          match unspent with
+          | Some spell -> $"The magic of {spell} is not used"
+          | None -> () ]
     | Checked(who, SavingThrow _, _, _, held) when who <> scene.Who ->
         [ if held then $"{name who} resists it" else $"{name who} does not resist it" ]
     | Checked(_, _, _, _, works) ->
@@ -128,7 +171,7 @@ let private rolled (scene: Scene) (order: PlannedAction option) (first: bool) (a
         [ if Refusals.isNoTime reason then
               $"{what}: there is no time for that, and it does not happen"
           else
-              $"{what}: this does not happen, because {Refusals.plain reason}"
+              $"{what}: this does not happen, because {Refusals.clause scene.Finish.Characters[who] reason}"
           if alone then
               $"{name who} does nothing else" ]
     | Closed(who, toward, _) -> [ $"{name who} moves in on {name toward}, and there is no time for a blow yet" ]
@@ -233,6 +276,8 @@ let private consequences (scene: Scene) (events: Event list) =
             | RoundBegan _ -> false
             | ConditionAdded _
             | ConditionRemoved _ -> false
+            | ExhaustionSet _
+            | LevelGained _ -> false
             | CharacterMoved(who, _) -> not (List.contains who gone)
             | _ -> true)
 
@@ -250,6 +295,8 @@ let private consequences (scene: Scene) (events: Event list) =
               $"{name who} gives up"
               $"{name who} stops fighting and is no longer a danger"
           | CombatantLeft(who, LeftHow.Fled) -> $"{name who} runs from the fight and is gone"
+          | ExhaustionSet(who, _) -> $"{name who} is worn out"
+          | LevelGained(who, _, _) -> $"{name who} grows stronger"
           | _ -> ()
       yield! Slice.facts scene.Start scene.Finish others ]
 
@@ -282,7 +329,11 @@ let private lost (scene: Scene) (fell: bool) (act: RoundAct) =
         | Skipped(_, ("dead" | "gone" | "no order")) -> []
         | Skipped(_, "cannot act") -> [ $"{who} cannot act, and loses the turn" ]
         | Skipped(_, condition) -> [ $"{who} is {condition}, and loses the turn" ]
-        // The order of someone who was down as the round began is no try (#115).
+        | Refused(_, reason) ->
+            // The order of someone who was down as the round began is no try (#115).
+            Refusals.noTimeFor reason
+            |> Option.map (fun spell -> $"{who} has no time for {spell} as well")
+            |> Option.toList
         | _ -> [])
 
 /// One act in words: how it opens, its dice, and what it did. `alone`: nothing else was done on the turn.
@@ -291,10 +342,10 @@ let private act (scene: Scene) (fell: bool) (alone: bool) (act: RoundAct) =
         match act.Order with
         | None -> lost scene fell act
         | Some _ ->
-            let refused = act.Rolls |> List.exists _.IsRefused
+            let isUndone = act.Rolls |> List.exists (fun roll -> roll.IsRefused || roll.IsSkipped)
 
             rising scene act.Events
-            @ (if refused then [] else openingOf scene act.Order |> Option.toList)
+            @ (if isUndone then [] else openingOf scene act.Order |> Option.toList)
             @ (act.Rolls
                |> List.mapi (fun index roll -> rolled scene act.Order (index = 0) alone roll)
                |> List.concat)
@@ -308,6 +359,7 @@ let private joined (words: string list) = words |> List.map sentence |> List.fil
 let private turnLine (begun: World) (world: World) (turn: RoundTurn) =
     let fell = lifeIn begun turn.Who = Some Alive && lifeIn world turn.Who <> Some Alive
     let orders = turn.Acts |> List.filter _.Order.IsSome
+    let strikes = turn.Acts |> List.exists (fun act -> act.Rolls |> List.exists _.IsAttacked)
 
     let words, finish =
         turn.Acts
@@ -318,7 +370,8 @@ let private turnLine (begun: World) (world: World) (turn: RoundTurn) =
                 let scene =
                     { Who = turn.Who
                       Start = world
-                      Finish = finish }
+                      Finish = finish
+                      Strikes = strikes }
 
                 act scene fell (orders.Length = 1) played, finish)
             world
@@ -331,7 +384,8 @@ let private openingLine (before: World) (begun: World) (events: Event list) =
         let scene =
             { Who = CharacterId ""
               Start = before
-              Finish = begun }
+              Finish = begun
+              Strikes = false }
 
         [ joined ("The fight begins" :: consequences scene events) ]
     else
@@ -343,7 +397,8 @@ let private endingLine (world: World) (ending: RoundAct) =
     let scene =
         { Who = CharacterId ""
           Start = world
-          Finish = Evolve.fold world ending.Events }
+          Finish = Evolve.fold world ending.Events
+          Strikes = false }
 
     let broke =
         ending.Events

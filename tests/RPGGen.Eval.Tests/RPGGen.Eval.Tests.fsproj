@@ -24,6 +24,7 @@
     <Compile Include="VoiceEvalTests.fs" />
     <Compile Include="FightMetricsTests.fs" />
     <Compile Include="RepetitionTests.fs" />
+    <Compile Include="SamenessTests.fs" />
     <Compile Include="StallTests.fs" />
     <Compile Include="UnknownNamesTests.fs" />
     <Compile Include="SoakTests.fs" />
@@ -83,7 +84,7 @@
     <Compile Include="MoveSummaryTests.fs" />
     <Compile Include="PictureCastWriteTests.fs" />
     <Compile Include="VoiceScoreTests.fs" />
-    <Compile Include="LegalitySetTests.fs" />
+    <Compile Include="GiftSetTests.fs" />
     <Compile Include="NetMetricsTests.fs" />
     <Compile Include="MusicCommandTests.fs" />
     <Compile Include="HarvestTests.fs" />

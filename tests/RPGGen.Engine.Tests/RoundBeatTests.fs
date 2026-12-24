@@ -167,6 +167,59 @@ let private lineTests =
                   "knocked down"
           }
 
+          test "a spell with nobody left to aim at was never cast, and one sent elsewhere loses the player's words" {
+              let cast = order miraId "Mira casts Sacred Flame at the wolf" (Cast(SpellId "sacred-flame", [ wolfId ]))
+
+              Expect.equal
+                  (lineOf miraId [ act cast [ Skipped(miraId, "no foe left standing") ] [] ])
+                  [ "Mira finds no foe left standing." ]
+                  "not cast"
+
+              let wolfDead = Evolve.fold world (wound wolfId 100)
+              let save = Checked(scoutId, SavingThrow Dexterity, 12, d20 4, true)
+
+              Expect.equal
+                  (linesFrom wolfDead [ miraId, [ act cast [ save ] [] ] ] nothing)
+                  [ "Mira casts Sacred Flame. Scout resists it." ]
+                  "at the scout"
+          }
+
+          test "a smite is told as the blow that carries it, and one not spent is said to be unused" {
+              let smite = order miraId "Mira smites the wolf" (Cast(SpellId "divine-smite", [ wolfId ]))
+              let blow weapon hit = Attacked(miraId, wolfId, weapon, d20 7, 12, hit, false, 5)
+
+              Expect.equal
+                  (lineOf miraId [ act smite [ blow "Longsword and Divine Smite" true ] (wound wolfId 1) ])
+                  [ "Mira smites the wolf. The attack with Longsword and Divine Smite hits Wolf. Wolf is hurt." ]
+                  "spent"
+
+              Expect.equal
+                  (lineOf miraId [ act smite [ blow "Longsword (Divine Smite not spent)" false ] [] ])
+                  [ "Mira smites the wolf. The attack with Longsword misses Wolf. The magic of Divine Smite is not used." ]
+                  "not spent"
+
+              let noTime = act None [ Refused(miraId, "no Divine Smite is cast: one bonus action per round") ] []
+              Expect.equal (lineOf miraId [ noTime ]) [ "Mira has no time for Divine Smite as well." ] "no time"
+          }
+
+          test "a dodge beside a flurry does not say that nobody attacks" {
+              let dodge = order bramId "Bram keeps on guard" (Dodge "no order given")
+              let flurry = order bramId "Bram strikes twice" (UseFeature(FeatureId "flurry-of-blows", Some wolfId))
+              let blow = Attacked(bramId, wolfId, "Unarmed Strike", d20 7, 12, true, false, 5)
+
+              Expect.equal
+                  (lineOf bramId [ act dodge [ Unrolled bramId ] []; act flurry [ blow ] (wound wolfId 1) ])
+                  [ "Bram keeps on guard. Bram uses Flurry of Blows. Bram attacks Wolf with bare hands and hits. Wolf is hurt." ]
+                  "both"
+          }
+
+          test "a new level or exhaustion is told with no number" {
+              Expect.equal
+                  (linesFrom world [] (act None [] [ LevelGained(miraId, 2, world.Characters[miraId].Hp); ExhaustionSet(bramId, 1) ]))
+                  [ "Mira grows stronger. Bram is worn out." ]
+                  "words"
+          }
+
           test "who fell before their turn did nothing in it; the down, the dead and the yielded are told as they are" {
               let bite = order wolfId "Wolf attacks Mira" (Attack(miraId, None))
               let hp = world.Characters[miraId].Hp.Current
@@ -254,6 +307,7 @@ let private lineTests =
                   for line in lines do
                       Expect.isFalse (line |> Seq.exists Char.IsDigit) line
                       Expect.isFalse (line.Contains "\n" || line.Contains "..") line
+                      Expect.isFalse (line.Contains "ledge-cave" || line.Contains "no-order") line
           } ]
 
 let private answering (reply: string) =
@@ -263,13 +317,34 @@ let private answering (reply: string) =
         member _.GetService(_, _) = null
         member _.Dispose() = () }
 
-/// A round page on which Mira, with one hit point left, falls: what the storyteller writes is `parts`, for the page and
-/// for the call after it.
-let private fallingPage (parts: string list) =
+/// A storyteller that writes each reply in turn, one for each call; one past the last fails. The calls made are counted.
+type private Replies(replies: (unit -> string) list) =
+    let mutable calls = 0
+    member _.Calls = calls
+
+    interface IChatClient with
+        member _.GetResponseAsync(_, _, _) = failwith "the narrator only streams"
+
+        member _.GetStreamingResponseAsync(messages, options, ct) =
+            let index = Interlocked.Increment &calls - 1
+
+            match List.tryItem index replies with
+            | Some reply ->
+                (new NarrationTests.StubChat([ reply () ]) :> IChatClient)
+                    .GetStreamingResponseAsync(messages, options, ct)
+            | None -> failwith "the storyteller is away"
+
+        member _.GetService(_, _) = null
+        member _.Dispose() = ()
+
+/// A round page on which Mira, with one hit point left, falls, with the storyteller's `replies`: the page, what was
+/// streamed, and the calls made. `source`: the reader's own stop.
+let private fallingPlay (source: CancellationTokenSource) (replies: (unit -> string) list) =
     task {
         // Every side question fails (no server there), which keeps its default.
         use http = new HttpClient(new Cassette.Handler(Cassette.Replay "no-such-folder"))
         let agent name (client: IChatClient) = Llm.agent client name "" 0.0f
+        let narrator = new Replies(replies)
 
         let resolution: RoundResolution =
             { Ops = []
@@ -283,7 +358,7 @@ let private fallingPage (parts: string list) =
                 Notebook = false
                 Orders = agent "orders" (answering """{"Orders":[]}""")
                 Resolver = agent "resolver" (answering (Json.serialize resolution))
-                Narrator = agent "narrator" (new NarrationTests.StubChat(parts)) }
+                Narrator = agent "narrator" narrator }
 
         let weak =
             Harm.damage world.Characters[miraId] (world.Characters[miraId].Hp.Current - 1) Slashing "a wolf"
@@ -305,7 +380,7 @@ let private fallingPage (parts: string list) =
                 Seed = Seq.initInfinite uint64 |> Seq.find falls }
 
         let events = Collections.Concurrent.ConcurrentQueue<Shared.TurnEvent>()
-        let! page = Pipeline.turn engine header pages "They wait." events.Enqueue CancellationToken.None
+        let! page = Pipeline.turn engine header pages "They wait." events.Enqueue source.Token
 
         let streamed =
             events
@@ -314,14 +389,24 @@ let private fallingPage (parts: string list) =
                 | _ -> None)
             |> String.concat ""
 
-        return Expect.wantOk page "played", streamed
+        return Expect.wantOk page "played", streamed, narrator.Calls
+    }
+
+let private fallingPage (replies: string list) =
+    task {
+        use source = new CancellationTokenSource()
+        return! fallingPlay source (replies |> List.map (fun reply () -> reply))
     }
 
 let private pageTests =
     testList
         "the page is read for what it leaves out"
         [ testTask "a page that never tells the fall is asked once, then gets code's sentence, streamed as the rest" {
-              let! (page: Page), (streamed: string) = fallingPage [ "The rain falls." ]
+              let! (page: Page), (streamed: string), (calls: int) =
+                  fallingPage [ "The rain falls."; "The wolf growls." ]
+
+              Expect.equal calls 2 "asked once more, and no more"
+              Expect.stringStarts page.Narration "The rain falls. The wolf growls." "what the call wrote is kept"
               Expect.stringEnds page.Narration "Mira had fallen, and lay unconscious." "code's sentence"
               Expect.equal streamed page.Narration "the reader sees the whole page"
               Expect.equal page.Timings["lossmissed"] 1.0 "one loss left out"
@@ -330,9 +415,37 @@ let private pageTests =
           }
 
           testTask "a page that tells it is left as it is" {
-              let! (page: Page), (_: string) = fallingPage [ "Mira slumped into the mud." ]
+              let! (page: Page), (_: string), (calls: int) = fallingPage [ "Mira slumped into the mud." ]
+              Expect.equal calls 1 "nothing more is asked"
               Expect.equal page.Narration "Mira slumped into the mud." "nothing added"
               Expect.equal page.Timings["lossmissed"] 0.0 "nothing left out"
+          }
+
+          testTask "a call that tells it ends the page, with no sentence of code's" {
+              let! (page: Page), (streamed: string), (_: int) =
+                  fallingPage [ "The rain falls."; "Mira slumped into the mud." ]
+
+              Expect.equal page.Narration "The rain falls. Mira slumped into the mud." "the storyteller's own words"
+              Expect.equal streamed page.Narration "streamed too"
+              Expect.equal page.Timings["losscoded"] 0.0 "nothing for code to tell"
+          }
+
+          testTask "a call that fails leaves the sentence to code, and the page is kept" {
+              let! (page: Page), (_: string), (_: int) = fallingPage [ "The rain falls." ]
+              Expect.equal page.Narration "The rain falls. Mira had fallen, and lay unconscious." "code's sentence"
+          }
+
+          testTask "the reader's own stop in that call stops the turn" {
+              let source = new CancellationTokenSource()
+
+              let stop () =
+                  source.Cancel()
+                  source.Token.ThrowIfCancellationRequested()
+                  ""
+
+              let play = fallingPlay source [ (fun () -> "The rain falls."); stop ] :> Task
+              do! play.ContinueWith(fun (_: Task) -> ())
+              Expect.isTrue (play.IsCanceled || play.IsFaulted) "no page is written"
           } ]
 
 [<Tests>]

@@ -64,7 +64,9 @@ let private words (loss: Loss) =
           @"dropp\w*"
           @"motionless"
           @"limp"
-          @"still\w*"
+          @"(?:lay|lies|lying|went|goes|gone|grew|fell|falls|held|deathly|perfectly|utterly|completely) still"
+          @"stilled"
+          @"stillness"
           @"heap" ]
 
     match loss with
@@ -73,8 +75,9 @@ let private words (loss: Loss) =
         @ [ @"unconscious\w*"
             @"senseless"
             @"insensible"
-            @"dark"
-            @"darkness"
+            @"(?:went|go|goes|going|turned|grew) dark"
+            @"(?:in|into|to|by) (?:the |a )?dark(?:ness)?"
+            @"dark(?:ness)? (?:took|takes|claimed|closed|rose|rushed|swallowed|pressed|came|edged)"
             @"black\w*"
             @"consciousness"
             @"haze"
@@ -92,7 +95,8 @@ let private words (loss: Loss) =
             @"lifeless"
             @"last breath"
             @"corpse"
-            @"life"
+            @"life (?:left|leaves|had left|went|drained|faded|ebbed|fled|gone)"
+            @"(?:the|his|her|its|their|of) life"
             @"shatter\w*"
             @"silenc\w*"
             @"destroy\w*"
@@ -123,7 +127,7 @@ let private words (loss: Loss) =
           @"knees"
           @"cower\w*"
           @"plead\w*"
-          @"begg?\w*"
+          @"beg(?:s|ged|ging)?"
           @"no longer (?:a danger|a threat|fighting)" ]
     | Fled ->
         [ @"fled"
@@ -132,7 +136,8 @@ let private words (loss: Loss) =
           @"ran"
           @"runs?"
           @"running"
-          @"bolt\w*"
+          @"bolted"
+          @"bolt(?:s|ing) (?:for|into|away|toward|towards|down|through)"
           @"tail"
           @"scrambl\w*"
           @"retreat\w*"
@@ -141,10 +146,10 @@ let private words (loss: Loss) =
           @"escap\w*"
           @"gone"
           @"slipp?ed away"
-          @"dart\w*"
+          @"dart(?:ed|s|ing) (?:for|into|away|off|toward|towards|down|through|back)"
           @"scurr\w*"
           @"swallowed"
-          @"away"
+          @"(?:turn|slink|slunk|limp|crawl|race|back|hurr|lop|sped|speed|crept|creep|stagger|stumbl|drag|bound|pull|skitter|slither|loped|melt|fad|broke|break|tore|flew|dash)\w*(?: \w+)? away"
           @"limp(?:ed|ing) (?:off|blindly|back|into|toward)"
           @"turned (?:his|her|its|their) back" ]
 
@@ -174,27 +179,28 @@ let private anyFoe =
           "lurker"
           "thing" ]
 
-/// Whether a page tells this loss of someone, by their name and whether they are a foe: a word for it in a sentence that
+/// The sentences of a page, by number, that tell this loss of the one `names` finds: a word for it in a sentence that
 /// names them, or in one after it that may still be about them. A page goes on with "she" for a hero until it names another
 /// hero (`others`); a foe is left sooner, so two sentences are read.
-let tells (narration: string) (others: string list) (name: string) (isFoe: bool) (loss: Loss) =
+let private tellings (narration: string) (others: string list) (names: string -> bool) (isFoe: bool) (loss: Loss) =
     let told = Cues.wholeWords (words loss)
-
-    let names (sentence: string) = Cues.namesSomeone name name sentence || (isFoe && anyFoe.IsMatch sentence)
-
-    let read = sentences narration
+    let read = sentences narration |> List.indexed
 
     read
-    |> List.mapi (fun index sentence -> index, sentence)
-    |> List.exists (fun (index, sentence) ->
-        names sentence
-        && (told.IsMatch sentence
-            || read
-               |> List.skip (index + 1)
-               |> List.takeWhile (fun next ->
-                   not (others |> List.exists (fun other -> Cues.namesSomeone other other next)))
-               |> List.truncate (if isFoe then 2 else 6)
-               |> List.exists told.IsMatch))
+    |> List.filter (snd >> names)
+    |> List.choose (fun (index, _) ->
+        read
+        |> List.skip index
+        |> List.truncate (if isFoe then 3 else 7)
+        |> List.takeWhile (fun (at, next) ->
+            at = index || not (others |> List.exists (fun other -> Cues.namesSomeone other other next)))
+        |> List.tryFind (snd >> told.IsMatch))
+    |> List.distinct
+
+/// Whether a page tells this loss of someone, by their name and whether they are a foe.
+let tells (narration: string) (others: string list) (name: string) (isFoe: bool) (loss: Loss) =
+    let names (sentence: string) = Cues.namesSomeone name name sentence || (isFoe && anyFoe.IsMatch sentence)
+    tellings narration others names isFoe loss |> List.isEmpty |> not
 
 /// The peoples a page may call a hero by ("the dwarf").
 let private peoples =
@@ -211,23 +217,64 @@ let private peoples =
           "dragonborn"
           "goliath" ]
 
-/// Someone's name, class and people: every word a page may call them by.
-let private calledBy (character: Character) =
-    [ yield character.Name
-      yield! Option.toList character.Class
-      for found in peoples.Matches character.Concept do
-          yield found.Value ]
-    |> String.concat " "
+/// Whether a sentence names a hero: by name, or by their class or people ("the ranger", "the dwarf").
+let private namesHero (character: Character) =
+    let called =
+        Cues.wholeWords
+            [ yield! Option.toList character.Class
+              for found in peoples.Matches character.Concept do
+                  yield found.Value ]
 
-/// `tells` for a loss of the round that ended in `world`.
-let isTold (world: World) (narration: string) (character: Character, loss: Loss) =
-    let others =
+    let isCalled = character.Class.IsSome || peoples.IsMatch character.Concept
+
+    fun (sentence: string) ->
+        Cues.namesSomeone character.Name (Id.character character.Id) sentence
+        || (isCalled && called.IsMatch sentence)
+
+/// Words that tell a loss of several at once.
+let private several =
+    Cues.wholeWords [ "both"; "all"; "two"; "three"; "four"; "pair"; "they"; "last of"; "rest"; "others" ]
+
+/// The losses of the round that ended in `world` which its page leaves out. Several foes with the same loss need a telling
+/// each: one that names a foe by a word only it has, or one of them all, or as many sentences as there are such foes.
+let untold (world: World) (narration: string) (losses: (Character * Loss) list) =
+    let othersThan (character: Character) =
         world.Party
         |> List.filter ((<>) character.Id)
         |> List.choose world.Characters.TryFind
         |> List.map _.Name
 
-    tells narration others (calledBy character) (character.Kind = NonPlayer) loss
+    let isFoe (character: Character) = character.Kind = NonPlayer
+    let wordsOf (character: Character) = Cues.namingWords (character.Name.ToLowerInvariant()) |> Set.ofList
+
+    let isTold (character: Character, loss) =
+        if isFoe character then
+            let alike =
+                losses
+                |> List.filter (fun (other, its) -> isFoe other && its = loss && other.Id <> character.Id)
+                |> List.map fst
+
+            let own = Set.difference (wordsOf character) (alike |> List.map wordsOf |> Set.unionMany)
+
+            let telling names = tellings narration (othersThan character) names true loss
+
+            let byOwnWord =
+                if own.IsEmpty then
+                    []
+                else
+                    telling (fun sentence -> own |> Set.exists (fun word -> Cues.namesSomeone word word sentence))
+
+            let shared =
+                telling (fun sentence ->
+                    Cues.namesSomeone character.Name character.Name sentence || anyFoe.IsMatch sentence)
+
+            not byOwnWord.IsEmpty
+            || shared.Length > alike.Length
+            || shared |> List.exists (snd >> several.IsMatch)
+        else
+            tellings narration (othersThan character) (namesHero character) false loss |> List.isEmpty |> not
+
+    losses |> List.filter (isTold >> not)
 
 /// Code's own sentence for a loss, for a page that still does not tell it.
 let sentence (character: Character, loss: Loss) =

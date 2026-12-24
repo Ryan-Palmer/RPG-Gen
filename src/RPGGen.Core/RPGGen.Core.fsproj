@@ -50,11 +50,11 @@
     <Compile Include="Sheet.fs" />
     <Compile Include="Dangers.fs" />
     <Compile Include="AttackChoice.fs" />
-    <Compile Include="Refusals.fs" />
     <Compile Include="Checks.fs" />
     <Compile Include="Spellcasting.fs" />
     <Compile Include="Jumps.fs" />
     <Compile Include="Mundane.fs" />
+    <Compile Include="Refusals.fs" />
     <Compile Include="ClassFeatures.fs" />
     <Compile Include="Rules/Lookup.fs" />
     <Compile Include="Rules/Harm.fs" />
@@ -65,8 +65,9 @@
     <Compile Include="Care.fs" />
     <Compile Include="Rules/Denials.fs" />
     <Compile Include="Rules/Promises.fs" />
+    <Compile Include="Rules/Gifts.fs" />
+    <Compile Include="Rules/TreasureCoin.fs" />
     <Compile Include="Payments.fs" />
-    <Compile Include="Rules/Legality.fs" />
     <Compile Include="Setup.fs" />
     <Compile Include="Creation.fs" />
     <Compile Include="CharacterLibrary.fs" />

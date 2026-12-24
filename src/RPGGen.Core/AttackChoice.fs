@@ -58,9 +58,13 @@ let private lawful (world: World) (actor: Character) (intent: string) (target: C
     && not (companion world target)
     && (target.Attitude = Hostile || Cues.namesSomeone target.Name (Id.character target.Id) intent)
 
+/// The start of the reason for an attack aimed at nobody here (counters read it).
+[<Literal>]
+let NobodyMark = "no attack is made: nobody here is its target"
+
 /// The refusal for an attack aimed at nobody here. It says no attack is made: a bare reason was once told as done
 /// (`Mechanics.featureRefusal`, #119).
-let nobodyReason (intent: string) = $"no attack is made: nobody here is its target ({intent})"
+let nobodyReason (intent: string) = $"{NobodyMark} ({intent})"
 
 /// The weapon answer as the attack's weapon. A held weapon offered is used; UNARMED is none. IMPROVISED keeps the
 /// Interpreter's item when the actor holds it and it is not a weapon (`Sheet.attackWith` improvises with it: 1d4, no

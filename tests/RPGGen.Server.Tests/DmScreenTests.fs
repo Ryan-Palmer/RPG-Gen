@@ -62,6 +62,11 @@ let words =
                   DmScreen.words world (Damaged(who, 7, Piercing, "a wolf's bite", { Current = 3; Max = 10; Temp = 0 }))
 
               Expect.equal words $"{name} takes 7 Piercing damage from a wolf's bite: HP 3/10" "numbers kept"
+
+              Expect.equal
+                  (DmScreen.words world (HeroSpared who))
+                  $"{name} is left at 1 HP, still up: Gentle's one mercy of this fight is used"
+                  "Gentle's mercy (#402)"
           }
 
           test "the notebook's change is named, never shown" {
@@ -69,6 +74,43 @@ let words =
               let words = DmScreen.words Evolve.empty (NotebookUpdated notebook)
               Expect.equal words "the DM's notebook changes" "named only"
               Expect.isFalse (hidden |> List.exists words.Contains) "no secret in the words"
+          } ]
+
+[<Tests>]
+let actions =
+    testList
+        "dm screen actions"
+        [ test "an action reads as plain words, with the actor named once" {
+              let world = Fixture.story.Pages |> List.map _.Events |> List.fold Evolve.fold Evolve.empty
+              let mira = world.Characters.Values |> Seq.find (fun character -> character.Name = "Mira")
+
+              let said intent kind =
+                  DmScreen.actionWords
+                      world
+                      { Actor = mira.Id
+                        Intent = intent
+                        Kind = kind }
+
+              Expect.equal
+                  (said "Mira climbs the cliff." (NoRoll "an easy path"))
+                  "Mira climbs the cliff. No roll: an easy path"
+                  "the name is not said twice"
+
+              let place = world.Locations.Values |> Seq.head
+              let against = ObstacleId(Id.location place.Id)
+
+              Expect.equal
+                  (said
+                      "slips past"
+                      (Check("in the dark", SkillCheck SleightOfHand, VeryHard, Disadvantage, Some against)))
+                  $"Mira: slips past. Roll: sleight of hand check against {place.Name} (very hard, with disadvantage): in the dark"
+                  "every part of the check is said"
+
+              Expect.equal (said "Mira strikes" (Attack(mira.Id, None))) "Mira strikes. Attack on Mira" "names, not ids"
+          }
+
+          test "no action on a page shows its JSON" {
+              Expect.all (screens |> List.collect _.Actions) (fun words -> not (words.Contains "{")) "plain words"
           } ]
 
 [<Tests>]

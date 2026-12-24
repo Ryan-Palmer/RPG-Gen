@@ -1,4 +1,5 @@
 // #400: what the Narrator was given on a saved round page, put beside the page it wrote (no model). Usage:
+// It calls `RoundTurns`, so it runs only against a build from before f0ca7a1a.
 //   dotnet fsi spikes/round-pages-400/causes.fsx <chosen.tsv> <fight>:<page>[,<fight>:<page>...] <out file>
 // The beat is the saved one; the facts and the turns are rendered again by this build from the saved events and dice.
 // The output holds a story's text, so it stays out of the repo.

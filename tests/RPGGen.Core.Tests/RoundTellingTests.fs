@@ -36,6 +36,45 @@ let private lossTests =
               Expect.isTrue (yielded "The goblin cutter dropped its blade.") "gave up"
           }
 
+          test "a word that only looks like a loss tells none" {
+              let told loss page = Losses.tells page [ "Mira"; "Bram" ] "Goblin" true loss
+              Expect.isFalse (told Losses.Yielded "The goblin snarled. The rain began to fall.") "began"
+              Expect.isTrue (told Losses.Yielded "The goblin begged for its life.") "begged"
+              Expect.isFalse (told Losses.Died "The goblin still snarled.") "still, but not at rest"
+              Expect.isTrue (told Losses.Died "The goblin lay still.") "lay still"
+              Expect.isFalse (told Losses.Fled "The crossbow bolt struck the goblin.") "a bolt"
+              Expect.isTrue (told Losses.Fled "The goblin bolted into the trees.") "bolted"
+          }
+
+          test "two foes who die alike need a telling each" {
+              let named (id: string) name =
+                  { world.Characters[CharacterId "old-tam"] with
+                      Id = CharacterId id
+                      Name = name
+                      Kind = NonPlayer }
+
+              let cutter, archer = named "goblin-cutter" "Goblin Cutter", named "goblin-archer" "Goblin Archer"
+              let losses = [ cutter, Losses.Died; archer, Losses.Died ]
+              let untold page = Losses.untold world page losses |> List.map (fun (who, _) -> who.Name)
+
+              Expect.equal
+                  (untold "The goblin crumpled. It lay still.")
+                  [ "Goblin Cutter"; "Goblin Archer" ]
+                  "one telling"
+
+              Expect.equal (untold "The cutter crumpled into the mud.") [ "Goblin Archer" ] "the cutter's own"
+
+              for page in
+                  [ "The cutter fell, and the archer dropped beside it."
+                    "One goblin crumpled. Bram turned and a second goblin fell."
+                    "Both goblins lay dead." ] do
+                  Expect.isEmpty (untold page) page
+
+              Expect.isEmpty
+                  (Losses.untold world "The creature crumpled." [ cutter, Losses.Died ])
+                  "one foe, one telling"
+          }
+
           test "each loss is read from the worlds around the round, one for each combatant" {
               let fighter id side : Combatant =
                   { Id = id
@@ -72,6 +111,8 @@ let private lossTests =
               Expect.equal (losses [ CombatantLeft(foe, LeftHow.Fled) ]) [ foe, Losses.Fled ] "ran"
           } ]
 
+let private mira = world.Characters[miraId]
+
 let private refusalTests =
     testList
         "refusals in story words (#400)"
@@ -79,24 +120,30 @@ let private refusalTests =
               for reason, plain in
                   [ "one action per round", "there is no time for it"
                     "there is no such foe here (Scavenger is not hostile)", "Scavenger is not an enemy"
-                    "no Rage is used: Bram has none left", "Bram has no strength left for it"
+                    "no Rage is used: Mira has none left", "Mira has no Rage left until they have rested"
                     "no Bless is cast: Mira does not know Bless (knows: light)", "Mira does not know Bless"
                     "Mira is not holding Dagger", "Mira is not holding Dagger"
-                    AttackChoice.nobodyReason "attacks the thief", "nobody it is meant for is here"
-                    "Mira has no level 1 spell slot left; Bram is not here",
-                    "Mira has no magic left for it and Bram is not here" ] do
-                  Expect.equal (Refusals.plain reason) plain reason
+                    AttackChoice.nobodyReason "attacks the thief", "nobody it is meant for is close enough"
+                    "Mira will not turn a spell on Bram, a companion", "Mira will not turn a spell on Bram, a companion"
+                    "no Bardic Inspiration is used: a creature can have only one Bardic Inspiration die at a time",
+                    "nobody can be given that twice"
+                    "Mira cannot cast Fireball yet (a level 3 spell)", "Fireball is still beyond Mira's skill"
+                    "Mira has no level 1 spell slot left; Bram is not here", "Mira has no magic left for it and Bram is not here" ] do
+                  Expect.equal (Refusals.clause mira reason) plain reason
           }
 
           test "a reason the model wrote in game words is not told; one in plain words is" {
-              Expect.equal (Refusals.plain "Level 1 characters cannot resurrect") "it is beyond them" "game words"
+              Expect.equal (Refusals.clause mira "Level 1 characters cannot resurrect") "it is beyond them" "game words"
 
               Expect.equal
-                  (Refusals.plain "Ysolde cannot resurrect Fenn; there is no spell slot")
+                  (Refusals.clause mira "Ysolde cannot resurrect Fenn; there is no spell slot")
                   "Ysolde cannot resurrect Fenn"
                   "the plain half"
 
-              Expect.equal (Refusals.plain "The stairs have fallen in.") "the stairs have fallen in" "after because"
+              Expect.equal
+                  (Refusals.clause mira "The stairs have fallen in.")
+                  "the stairs have fallen in"
+                  "after because"
           } ]
 
 [<Tests>]

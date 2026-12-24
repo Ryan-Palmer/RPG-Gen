@@ -235,6 +235,35 @@ let roundBlock (world: World) (fight: Combat) =
 
 let ordersUser (slice: string) (block: string) (input: string) = $"{slice}\n{block}\n\nTHE PLAYER WRITES:\n{input}"
 
+/// Appended to the Resolver's and the Narrator's requests on a turn page (#385): the party members who could not act as
+/// it began and still cannot, with why; the dead only when the player gave them an act (`given`), or every later page
+/// would name them. Empty when everyone can act, so the request is then as it was.
+let unableNote (before: World) (after: World) (given: CharacterId list) =
+    let unable (world: World) id = world.Characters.TryFind id |> Option.filter (Sheet.canAct >> not)
+
+    let state (character: Character) =
+        match character.Life with
+        | Dead -> "dead"
+        | Down -> "unconscious"
+        | Alive ->
+            Sheet.incapacitating
+            |> List.tryFind character.Conditions.ContainsKey
+            |> Option.map (fun condition -> $"{condition}".ToLowerInvariant())
+            |> Option.defaultValue "unable to act"
+
+    match
+        before.Party
+        |> List.filter (unable before >> Option.isSome)
+        |> List.choose (unable after)
+        |> List.filter (fun character -> character.Life <> Dead || List.contains character.Id given)
+    with
+    | [] -> ""
+    | fallen ->
+        let names =
+            fallen |> List.map (fun character -> $"{character.Name} ({state character})") |> String.concat ", "
+
+        $"\n\nCANNOT ACT: {names}. They do, say and use nothing on this page, not even as a try that fails. Others may tend or move them."
+
 let objectsUser (world: World) (input: string) (actions: PlannedAction list) =
     let actors =
         actions

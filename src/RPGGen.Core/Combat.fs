@@ -26,6 +26,13 @@ module Combat =
         | Attack(_, weapon) ->
             world.Characters.TryFind action.Actor
             |> Option.exists (fun actor -> (Sheet.attackWith world actor weapon).Ranged)
+        // A spell that lands with a weapon's hit goes as far as the weapon (#405).
+        | Cast(SpellId(Spells.Carried carried), target :: _) ->
+            world.Characters.TryFind action.Actor
+            |> Option.exists (fun actor ->
+                match Mechanics.readySwing world actor action.Intent carried [] (Some target) with
+                | Ok weapon -> (Sheet.attackWith world actor weapon).Ranged
+                | Error _ -> false)
         | Cast(spell, _) ->
             Spells.tryFind (Id.spell spell)
             |> Option.exists (fun data -> data.Range <> Spells.Self && data.Range <> Spells.Touch)
@@ -92,6 +99,11 @@ module Combat =
         |> List.map _.Actor
         |> Set.ofList
 
+    /// What the difficulty adds as a fight begins: Gentle's mercy (#402).
+    let private mercy (difficulty: StoryDifficulty option) =
+        [ if StoryDifficulty.sparesOnce difficulty then
+              MercyBegan ]
+
     /// Play a round page: on round 1 (`world` has no fight and `foes` is not empty) the fight starts first, with
     /// initiative; then every combatant without an order gets code's default (`withDefaults`; `lastRound` is the
     /// previous round page's Actions) and the round runs. None if there is no fight to play.
@@ -119,7 +131,7 @@ module Combat =
 
                 let angered = Evolve.fold world hostile
                 let began, rolls = start storySeed page angered false foes
-                Some(hostile @ began :: atInitiative storySeed page angered, rolls)
+                Some(hostile @ began :: mercy difficulty @ atInitiative storySeed page angered, rolls)
 
         started
         |> Option.bind (fun (startEvents, initiative) ->
@@ -287,7 +299,7 @@ module Combat =
     /// that are still present, alive, Hostile NPCs after the page's ops, Near, cut to `maxCombatants` with the party;
     /// the party is surprised if any StartFight says so. The FightBegan event (then `atInitiative`'s) and the initiative
     /// rolls, rolled at commit; round 1 is the next page. Nothing when a fight runs or no foe qualifies.
-    let ambush (storySeed: uint64) (page: int) (world: World) (ops: Op list) =
+    let ambushWith (difficulty: StoryDifficulty option) (storySeed: uint64) (page: int) (world: World) (ops: Op list) =
         let starts =
             ops
             |> List.choose (function
@@ -315,4 +327,7 @@ module Combat =
             let began, rolls =
                 start storySeed page world (starts |> List.exists snd) (foes |> List.map (fun id -> id, Near))
 
-            began :: atInitiative storySeed page world, rolls
+            began :: mercy difficulty @ atInitiative storySeed page world, rolls
+
+    /// `ambushWith` a story that has no difficulty.
+    let ambush storySeed page world ops = ambushWith None storySeed page world ops
