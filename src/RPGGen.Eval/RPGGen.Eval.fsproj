@@ -10,7 +10,6 @@
     <Compile Include="Jsonl.fs" />
     <Compile Include="Stats.fs" />
     <Compile Include="Latency.fs" />
-    <Compile Include="Probe.fs" />
     <Compile Include="Play.fs" />
     <Compile Include="PlayItems.fs" />
     <Compile Include="Fixtures.fs" />
@@ -33,6 +32,7 @@
     <Compile Include="Metrics\NetMetrics.fs" />
     <Compile Include="Metrics.fs" />
     <Compile Include="Scorecard.fs" />
+    <Compile Include="Metrics\SamenessMetrics.fs" />
     <Compile Include="Runner.fs" />
     <Compile Include="ExploitFixtures.fs" />
     <Compile Include="InviteSet.fs" />
@@ -44,8 +44,7 @@
     <Compile Include="Hunter.fs" />
     <Compile Include="JobSets.fs" />
     <Compile Include="JobSamples.fs" />
-    <Compile Include="LegalitySet.fs" />
-    <Compile Include="LegalityRun.fs" />
+    <Compile Include="GiftSet.fs" />
     <Compile Include="Quiz.fs" />
     <Compile Include="Compare.fs" />
     <Compile Include="Harvest.fs" />
@@ -63,6 +62,7 @@
     <Compile Include="StoryJudge.fs" />
     <Compile Include="VoiceEval.fs" />
     <Compile Include="Commands\Context.fs" />
+    <Compile Include="Commands\SetRun.fs" />
     <Compile Include="Commands\LabelledCommand.fs" />
     <Compile Include="Commands\FightOrdersCommand.fs" />
     <Compile Include="Commands\AskCommand.fs" />
@@ -82,14 +82,13 @@
     <Compile Include="Commands\SetPiecesCommand.fs" />
     <Compile Include="Commands\DangersCommand.fs" />
     <Compile Include="Commands\ExploitsCommand.fs" />
+    <Compile Include="Commands\GiftsCommand.fs" />
     <Compile Include="Commands\HuntCommand.fs" />
-    <Compile Include="Commands\LegalityCommand.fs" />
     <Compile Include="Commands\ResolverCommand.fs" />
     <Compile Include="Commands\RescoreCommand.fs" />
     <Compile Include="Commands\ImagesCommand.fs" />
     <Compile Include="Commands\MaintenanceCommand.fs" />
     <Compile Include="Commands\MusicCommand.fs" />
-    <Compile Include="Commands\MusicListenCommand.fs" />
     <Compile Include="Args.fs" />
     <Compile Include="Cli.fs" />
     <Compile Include="Program.fs" />

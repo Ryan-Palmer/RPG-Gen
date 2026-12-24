@@ -36,23 +36,9 @@ let seeds: AtCamp list =
       { Kind = CampKind.Sign
         Moment = CampMoment.Night
         Shelter = Shelter.Outdoors
-        Settings = [ Setting.Water ]
-        Text =
-          "Out on the water two boats have drawn up side by side, and a hot supper is being handed across, dish by dish, with a good deal of advice."
-        Needs = [] }
-      { Kind = CampKind.Sign
-        Moment = CampMoment.Night
-        Shelter = Shelter.Outdoors
         Settings = [ Setting.Mountain ]
         Text =
           "A line of lanterns comes slowly down the opposite hill round something large, and one voice says over and over to mind the corners."
-        Needs = [] }
-      { Kind = CampKind.Sign
-        Moment = CampMoment.Waking
-        Shelter = Shelter.Outdoors
-        Settings = [ Setting.Mountain ]
-        Text =
-          "Somebody is shouting family news from one hillside to the next, a birth, an engagement and a bad knee, and the answer comes back asking which aunt."
         Needs = [] }
       { Kind = CampKind.Dream
         Moment = CampMoment.Night
@@ -137,13 +123,6 @@ let seeds: AtCamp list =
         Text = "{person} asks how everybody else learned to swim, then admits to never having learned."
         Needs = [] }
       { Kind = CampKind.Sign
-        Moment = CampMoment.Night
-        Shelter = Shelter.Either
-        Settings = [ Setting.Farm; Setting.Water ]
-        Text =
-          "One after another, people with covered buckets come to the shared well, see somebody already there, say hello, and pretend to be out for a walk."
-        Needs = [] }
-      { Kind = CampKind.Sign
         Moment = CampMoment.Waking
         Shelter = Shelter.Indoors
         Settings = [ Setting.City; Setting.Coast ]
@@ -169,13 +148,6 @@ let seeds: AtCamp list =
         Shelter = Shelter.Indoors
         Settings = [ Setting.City; Setting.Coast; Setting.Farm ]
         Text = "Under the floor somebody is working a hand pump, and stops at once each time a board creaks overhead."
-        Needs = [] }
-      { Kind = CampKind.Sign
-        Moment = CampMoment.Night
-        Shelter = Shelter.Either
-        Settings = [ Setting.Coast; Setting.Water ]
-        Text =
-          "Lanterns go slowly along the top of the flood bank, and every so often they stop while somebody jumps up and down on one spot."
         Needs = [] }
       { Kind = CampKind.Sign
         Moment = CampMoment.Waking
@@ -307,8 +279,7 @@ let seeds: AtCamp list =
         Moment = CampMoment.Waking
         Shelter = Shelter.Outdoors
         Settings = [ Setting.Farm; Setting.Mountain; Setting.Wild ]
-        Text =
-          "The flat stone that the cooking pot stood on has a message painted underneath: \"This is our doorstep. Please put it back.\""
+        Text = "A flat stone near the beds has a message painted on it: \"This is our doorstep. Please put it back.\""
         Needs = [] }
       { Kind = CampKind.Sign
         Moment = CampMoment.Night
@@ -323,13 +294,6 @@ let seeds: AtCamp list =
         Settings = []
         Text =
           "The dreamer watches a mule carry a staircase up a bare hill, where a crowd in nightshirts is waiting to go up to bed."
-        Needs = [] }
-      { Kind = CampKind.Visitor
-        Moment = CampMoment.Either
-        Shelter = Shelter.Either
-        Settings = [ Setting.Farm; Setting.City; Setting.Coast ]
-        Text =
-          "{person} brings an open jar of a mother-in-law's pickles and asks for an outsider's opinion, because at home it is not safe to have one."
         Needs = [] }
       { Kind = CampKind.Dream
         Moment = CampMoment.Waking
@@ -429,13 +393,6 @@ let seeds: AtCamp list =
         Text = "Somebody not far off is calling a dog by one name after another, as if trying to guess the right one."
         Needs = [] }
       { Kind = CampKind.Sign
-        Moment = CampMoment.Night
-        Shelter = Shelter.Indoors
-        Settings = [ Setting.City ]
-        Text =
-          "Across the street, in a lit window, a large man stands with his arms out in half a wedding coat while three tailors argue round him."
-        Needs = [] }
-      { Kind = CampKind.Sign
         Moment = CampMoment.Waking
         Shelter = Shelter.Indoors
         Settings = [ Setting.Farm; Setting.Mountain ]
@@ -476,13 +433,6 @@ let seeds: AtCamp list =
         Settings = []
         Text =
           "{person} asks everybody how long a guest may stay, because a brother-in-law who came for one night has now planted leeks."
-        Needs = [] }
-      { Kind = CampKind.Companion
-        Moment = CampMoment.Night
-        Shelter = Shelter.Either
-        Settings = []
-        Text =
-          "Once, long ago, {person} was given a singing prize meant for the next name on the list, and would like to tell somebody at last."
         Needs = [] }
       { Kind = CampKind.Dream
         Moment = CampMoment.Night
@@ -525,4 +475,81 @@ let seeds: AtCamp list =
         Settings = []
         Text =
           "Every letter the dreamer never answered is perched along a roof in the dream, and they all shuffle up to make room for one more."
+        Needs = [] }
+      { Kind = CampKind.Sign
+        Moment = CampMoment.Either
+        Shelter = Shelter.Outdoors
+        Settings = [ Setting.Mountain; Setting.Coast ]
+        Text =
+          "Halfway up a sheer cliff with no path to it, somebody opens a lit window, shakes out a tablecloth and pulls the shutter closed."
+        Needs = [] }
+      { Kind = CampKind.Sign
+        Moment = CampMoment.Night
+        Shelter = Shelter.Indoors
+        Settings = [ Setting.City ]
+        Text =
+          "A runner crosses the roofs opposite with a brass weathercock under one arm, jumps the gap above the street, and leaves two pursuers arguing over who jumps first."
+        Needs = [] }
+      { Kind = CampKind.Sign
+        Moment = CampMoment.Night
+        Shelter = Shelter.Either
+        Settings = [ Setting.Under ]
+        Text =
+          "Chain is running out down a deep shaft close by, on and on, and when it stops a voice at the bottom calls for more."
+        Needs = [] }
+      { Kind = CampKind.Sign
+        Moment = CampMoment.Waking
+        Shelter = Shelter.Outdoors
+        Settings = [ Setting.Mountain ]
+        Text =
+          "Across the valley a boulder as big as a cottage is rocking on its ledge, and the people wedging props under it keep shouting to each other not to shout."
+        Needs = [] }
+      { Kind = CampKind.Sign
+        Moment = CampMoment.Waking
+        Shelter = Shelter.Outdoors
+        Settings = [ Setting.Wild; Setting.Mountain ]
+        Text =
+          "Strung between two trees in sight of the camp is a net of rope as thick as a wrist, neatly mended in three places and newly torn in a fourth."
+        Needs = [] }
+      { Kind = CampKind.Sign
+        Moment = CampMoment.Either
+        Shelter = Shelter.Outdoors
+        Settings = [ Setting.Water; Setting.Coast ]
+        Text =
+          "The floats of a long fishing net go under one after another, from the far end to the near, and then all of them bob up together."
+        Needs = [] }
+      { Kind = CampKind.Dream
+        Moment = CampMoment.Either
+        Shelter = Shelter.Either
+        Settings = []
+        Text =
+          "A wave as high as a church has stopped above a fishing town in the dream, and everybody there, the dreamer included, is going about on tiptoe."
+        Needs = [] }
+      { Kind = CampKind.Dream
+        Moment = CampMoment.Either
+        Shelter = Shelter.Either
+        Settings = []
+        Text =
+          "A lion lies asleep with its mouth wide open in the dream, and the dreamer's own front door key is on its tongue."
+        Needs = [] }
+      { Kind = CampKind.Visitor
+        Moment = CampMoment.Either
+        Shelter = Shelter.Either
+        Settings = [ Setting.Wild; Setting.Farm ]
+        Text =
+          "An old boar was once shot at from this very spot, {person} comes to say, and it still walks over to look hard at anybody who sleeps here."
+        Needs = [] }
+      { Kind = CampKind.Visitor
+        Moment = CampMoment.Waking
+        Shelter = Shelter.Either
+        Settings = []
+        Text =
+          "{person} brings news that a garrison nearby has shut its gates against its own captain, who is outside them reading the rules aloud."
+        Needs = [] }
+      { Kind = CampKind.Companion
+        Moment = CampMoment.Either
+        Shelter = Shelter.Either
+        Settings = []
+        Text =
+          "{person} has worked out how the party could leave this place at a run, and wants somebody to find the fault in the plan."
         Needs = [] } ]

@@ -17,9 +17,10 @@ let private foe (built: World) key = built.Characters[CharacterId key]
 let multiattackData =
     testList
         "multiattack data"
-        [ test "only the bandit captain, the scout and the brown bear have a Multiattack (SRD 5.2.1)" {
+        [ test
+              "of the blocks on offer, only the bandit captain, the scout and the brown bear have a Multiattack (SRD 5.2.1)" {
               let found =
-                  Srd.statBlocks
+                  Srd.offeredBlocks
                   |> List.choose (fun block -> block.Multiattack |> Option.map (fun rule -> block.Key, rule))
 
               Expect.equal

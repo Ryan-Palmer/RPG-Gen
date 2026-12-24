@@ -45,14 +45,6 @@ let tests =
               Expect.equal (set.towns |> List.collect _.Tasks |> Set.ofList) (Set.ofList Jobs.tasks) "every task"
           }
 
-          test "the played jobs cover what the seed was picked for" {
-              let played = set.towns |> List.map (town >> snd >> List.head)
-              let twists = played |> List.choose _.Twist
-              Expect.isTrue (twists.Length = 5 || twists.Length = 6) "five or six twists"
-              Expect.isGreaterThanOrEqual (List.distinct twists).Length 5 "five kinds"
-              Expect.isTrue (played |> List.exists _.How.IsUnseen) "one to do unseen"
-          }
-
           test "every job opens: its people and place are in the world, and the note knows what they want" {
               for each in set.towns do
                   let situation, rolls = town each

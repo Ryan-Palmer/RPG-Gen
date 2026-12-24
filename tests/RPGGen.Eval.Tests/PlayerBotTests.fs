@@ -6,49 +6,23 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
+open RPGGen.Tests
 
 let private page number events summary narration : Page =
-    { Number = number
-      Input = ""
-      Actions = []
-      Rolls = []
-      Round = None
-      Defaulted = None
-      Requested = []
-      Rejected = []
-      Repaired = false
-      Asides = None
-      Counter = None
-      ChapterTitle = None
-      Chronicle = None
-      Plotted = None
-      Arced = None
-      Interpreted = None
-      Cast = None
-      FirstOps = None
-      FirstRejected = None
-      Events = events
-      Beat = "the secret beat"
-      Summary = summary
-      Narration = narration
-      Shot = None
-      ImagePrompt = None
-      Image = None
-      Audio = None
-      Timings = Map.empty }
+    { Blank.page number with
+        Events = events
+        Beat = "the secret beat"
+        Summary = summary
+        Narration = narration }
 
 /// Scenario files written to a fresh folder, loaded with the runner's loader.
 let private load (files: (string * string) list) =
-    let folder = Path.Combine(Path.GetTempPath(), "rpggen-playerbot-" + Path.GetRandomFileName())
-    Directory.CreateDirectory folder |> ignore
+    let folder = Capture.tempFolder "playerbot"
 
-    try
-        for name, json in files do
-            File.WriteAllText(Path.Combine(folder, name + ".json"), json)
+    for name, json in files do
+        File.WriteAllText(Path.Combine(folder, name + ".json"), json)
 
-        Runner.loadScenarios folder
-    finally
-        Directory.Delete(folder, true)
+    Runner.loadScenarios folder
 
 [<Tests>]
 let tests =
@@ -137,10 +111,7 @@ let tests =
           }
 
           test "the bot sees the party, the people here, the summaries and the latest page, never hidden state" {
-              let opening =
-                  Setup.opening Samples.compass
-                  |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
-                  |> fun events -> page 0 events "" "Waves break on the shingle."
+              let opening = Builders.compass.Value |> fun events -> page 0 events "" "Waves break on the shingle."
 
               let world = Evolve.fold Evolve.empty opening.Events
 

@@ -12,14 +12,8 @@ let threats: Threat list =
           "A company of players performs real local quarrels under real names, and the audiences have begun to fight in the street."
         Driver = "because a judge let a neighbour's lie stand and only a stage would hear the rest"
         Needs = [] }
-      { What = "Free geese are being given to every house on the river, and they scream at each boat that passes."
-        Driver = "to find the boat that ran down their cousin and sailed on"
-        Needs = [] }
       { What = "Streams have been turned into the old mine shafts, and the pits are flooding and closing."
         Driver = "because people are still sent down to a seam that has killed two whole shifts"
-        Needs = [] }
-      { What = "One egg has gone from every hawk's nest in the hills, and the rabbits are eating the fields bare."
-        Driver = "to pay a yearly fine in hawks that a grandparent agreed to and no court will cancel"
         Needs = [] }
       { What = "Notices of plague have been nailed up around six healthy villages, and no cart will bring food in."
         Driver = "to stop an army from being lodged in those kitchens again"
@@ -49,18 +43,11 @@ let threats: Threat list =
         Driver = "because a ferry crew finished its dinner while their husband lay ill on the far bank"
         Needs = [] }
       { What =
-          "Healthy herds are declared sick, and their farms are fenced off behind yellow flags with nothing to sell."
-        Driver = "to make the valley look worthless to the landowner who plans to flood it"
-        Needs = [] }
-      { What =
           "Three villages have each bought the same spring, from the same seller, with three different sets of papers."
         Driver = "to raise the cost of a channel that would water all three"
         Needs = [] }
       { What = "The rescue boats of five harbours have been bought and laid up in a locked yard."
         Driver = "because the last rescue drowned their closest friends and saved a cargo of chairs"
-        Needs = [] }
-      { What = "A coin is paid for every dead dog, and villages have begun to kill their own sheepdogs."
-        Driver = "because they once lied about a mad dog and dare not take it back"
         Needs = [] }
       { What =
           "Sellers are pressing a cheap new glue on every joiner and boat builder, and they have been told that it fails when damp."
@@ -82,10 +69,6 @@ let threats: Threat list =
       { What =
           "Pilgrim hostels now take the boots of their guests at night, and give them back only for a week's work on a new road."
         Driver = "because an aunt died in a village that no cart could get to"
-        Needs = [] }
-      { What =
-          "Thirty villages are paying for a new bridge, and on each village's copy of the plan it stands at a different place."
-        Driver = "because no village would give a penny for a bridge at another village's door"
         Needs = [] }
       { What = "New maps are given away in every market, and the same village is missing from all of them."
         Driver = "to keep the tax collectors away from the people who once took them in"
@@ -119,7 +102,7 @@ let threats: Threat list =
         Needs = [] }
       { What =
           "A private company has bought the right to collect fines, the forbidden things grow with every market day, and the gaol is full."
-        Driver = "to pay the physicians who are keeping their mother alive"
+        Driver = "because the old court sat twice a year and nobody was ever made to pay"
         Needs = [] }
       { What = "Hounds vanish from the hunting kennels and are found, well fed, in the homes of people who live alone."
         Driver = "because an old neighbour lay dead for a week before anybody knocked"
@@ -190,10 +173,6 @@ let threats: Threat list =
         Driver = "to let the fish come back, after every crew laughed at the idea of a closed season"
         Needs = [] }
       { What =
-          "Families are paying to answer letters from soldiers abroad, and none of those soldiers wrote the letters."
-        Driver = "because the first one they forged made a grieving neighbour eat again"
-        Needs = [] }
-      { What =
           "The river runs a different colour every week, the fish are dying, and the villages downstream are sent free cloth to keep them quiet."
         Driver = "to get back a blue made once by accident, which fed the whole street for a year"
         Needs = [] }
@@ -214,10 +193,6 @@ let threats: Threat list =
       { What =
           "Every digger, cart and spade in a flat county has been hired to build one hill, and the blocked drains are flooding the farms."
         Driver = "because they grew up in the mountains and married into the flat"
-        Needs = [] }
-      { What = "Names have been chiselled off the memorials to drowned sailors in every port along the coast."
-        Driver =
-          "because some of those sailors ran away from a cruel ship, and they want to come home without being arrested"
         Needs = [] }
       { What =
           "Houses are being pulled down at night, with the families forced out first and their furniture stacked on the green."

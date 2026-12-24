@@ -69,12 +69,6 @@ let rumours: Rumour list =
           "The villagers took him for a tax man, hid the signpost and said these were all barns, and nobody dares write to him."
         Settings = [ Setting.Farm; Setting.Mountain; Setting.Coast; Setting.Wild ]
         Needs = [] }
-      { Truth = Truth.Half
-        Text =
-          "If you owe that stone carver money, your face goes on a gutter spout at {place}. I'm the third from the left."
-        Really = "The faces are all debtors, but several now pay late on purpose because they like the likeness."
-        Settings = [ Setting.City; Setting.Mountain ]
-        Needs = [] }
       { Truth = Truth.True
         Text = "We've got two harbour masters now. One has the hat and the other has the keys."
         Really = "Half of the council appointed one and half the other, and the wages still go to the man who retired."
@@ -109,12 +103,6 @@ let rumours: Rumour list =
         Really =
           "He is shouting riddles to the shepherd on the other side, who gets the answers from the village and claims them as his own."
         Settings = [ Setting.Mountain ]
-        Needs = [] }
-      { Truth = Truth.Half
-        Text = "She lives out in the reeds by herself because she killed her husband with an oar."
-        Really =
-          "She did hit him with an oar, but he moved across the channel, where he makes cheese and sends her one every month."
-        Settings = [ Setting.Water ]
         Needs = [] }
       { Truth = Truth.True
         Text =
@@ -233,12 +221,6 @@ let rumours: Rumour list =
         Really =
           "The barrels leave by the gate under a load of washing, because the laundry's customers would rather not be seen buying beer."
         Settings = [ Setting.City ]
-        Needs = [] }
-      { Truth = Truth.Half
-        Text =
-          "{other} was left {thing} on condition of singing at the grave every feast day, and pays a boy to do it. Shameful."
-        Really = "The boy does sing there, but the rest of the family pay him, because they have heard the heir sing."
-        Settings = [ Setting.City; Setting.Farm; Setting.Coast; Setting.Mountain ]
         Needs = [] }
       { Truth = Truth.True
         Text = "That ferry dog is friendly with everybody, but there's one family it won't let aboard."
@@ -487,12 +469,6 @@ let rumours: Rumour list =
         Really =
           "A drain is leaking into the graveyard, and the sexton let the silver story spread sooner than tell the families."
         Settings = [ Setting.City; Setting.Farm; Setting.Mountain ]
-        Needs = [] }
-      { Truth = Truth.True
-        Text =
-          "There's a wall going up on the moor that keeps nothing in and nothing out. Half a mile so far, and lovely work."
-        Really = "The waller is paid by the yard, by a landowner who has never asked where it goes."
-        Settings = [ Setting.Mountain; Setting.Wild ]
         Needs = [] }
       { Truth = Truth.False
         Text =

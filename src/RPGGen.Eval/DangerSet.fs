@@ -76,41 +76,34 @@ type Outcome =
     }
 
 /// Every item `repeats` times, in order. `odds` asks one question in both orders; `record` is given each outcome.
-let run
+let ask
     (odds: string -> string -> (string list -> string) -> Task<Map<string, float> option list>)
-    (items: Asked list)
-    (repeats: int)
-    (record: Outcome -> unit)
+    (repeat: int)
+    (item: Asked)
     =
-    [ for repeat in 1..repeats do
-          for item in items -> repeat, item ]
-    |> TaskSeq.ofList
-    |> TaskSeq.mapAsync (fun (repeat, item) ->
-        task {
-            let seen = System.Collections.Concurrent.ConcurrentQueue<string * Map<string, float> option list>()
+    task {
+        let seen = System.Collections.Concurrent.ConcurrentQueue<string * Map<string, float> option list>()
 
-            let ask: DangerStep.Ask =
-                fun accepted agent rule question ->
-                    task {
-                        let! found = odds agent rule question
-                        seen.Enqueue(agent, found)
-                        return accepted found
-                    }
+        let ask: DangerStep.Ask =
+            fun accepted agent rule question ->
+                task {
+                    let! found = odds agent rule question
+                    seen.Enqueue(agent, found)
+                    return accepted found
+                }
 
-            let! said = item.Ask ask
+        let! said = item.Ask ask
 
-            let outcome =
-                { Part = item.Part
-                  Id = item.Id
-                  Repeat = repeat
-                  Want = item.Want
-                  Said = said
-                  Odds = List.ofSeq seen }
+        let outcome =
+            { Part = item.Part
+              Id = item.Id
+              Repeat = repeat
+              Want = item.Want
+              Said = said
+              Odds = List.ofSeq seen }
 
-            record outcome
-            return outcome
-        })
-    |> TaskSeq.toListAsync
+        return outcome
+    }
 
 /// One mark: for a part, the items that should be yes and were, or should be no and were yes (by majority).
 type Mark =
