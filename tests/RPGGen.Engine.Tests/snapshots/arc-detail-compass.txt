@@ -35,4 +35,3 @@ CAST:
 WRITE NOW: act 1 in detail. Its question: question 1? Its turning point: turn 1
 - Beats: three node beats, different from each other, each a way toward the turning point that does not need the others. What: one page-sized sentence saying what happens or what is there, in one place; never what the party does, finds, discovers or decides. Lead: what points the party there. Needs: the cast names it needs (a person, a creature, a place, a thing).
 - Cast: only new people, creatures, places and things the beats need that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub, Pronouns as before); an empty list if none.
-- New people: Each new person nobody has described yet is, in this order: he, she, they, she, he. Someone the players or the story have already called she, he or they, or by a word that says it, such as woman, man, daughter or king, stays so. A band is they, an animal it.

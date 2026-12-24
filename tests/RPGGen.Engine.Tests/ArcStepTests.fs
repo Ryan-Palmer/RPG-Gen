@@ -465,31 +465,6 @@ let tests =
               Expect.contains result.Arc (BeatReached(BeatKey "a2", 2)) "reached"
           }
 
-          test "someone the arc cast and no page has met has the arc's pronouns in a request that names them (#323)" {
-              let opened = Evolve.ofPages [ openingPage () ]
-
-              let known =
-                  { opened with
-                      Arc =
-                          opened.Arc
-                          |> Option.map (fun arc ->
-                              { arc with
-                                  Cast =
-                                      arc.Cast
-                                      |> List.map (fun entry ->
-                                          { entry with
-                                              Pronouns = Some Pronouns.She }) }) }
-
-              let clue = "A frantic oriel vane is seen near the salt ledger, and Netta Crane saw it."
-
-              Expect.equal
-                  (ArcPrompts.castPronouns known clue)
-                  "Oriel Vane is she. "
-                  "not the ledger, a thing, nor Netta, who is in the world"
-
-              Expect.equal (ArcPrompts.castPronouns known "A quiet night.") "" "nobody named: no secret name is told"
-          }
-
           test "no push of the main arc on a side quest's page, though the count before it calls for one (#227)" {
               let arc = Evolve.fold world (drafted ())
               let blank = openingPage ()

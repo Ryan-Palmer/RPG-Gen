@@ -171,7 +171,7 @@ let private requestFor
     (answer: Asked.Answer option)
     (joining: Recruit.Answer option)
     =
-    let state = Slice.resolversState mechanics.World pages
+    let resolverSlice = Slice.resolversState mechanics.World pages
 
     let shownActions, shownRolls =
         match fight with
@@ -200,25 +200,21 @@ let private requestFor
         | Some _ -> ""
         | None -> Prompts.careNote mechanics.World
 
-    let notes =
-        Prompts.questNote mechanics.World
-        + care
-        + note
-        + pacing
-        + AskedPrompts.resolverNote mechanics.World answer
-        + CompanionPrompts.joinNote mechanics.World joining
-
     let request =
         match told with
-        | Some round -> Prompts.resolveRoundUser state input (Prompts.roundTurns mechanics.World round) mechanicsFacts
+        | Some round ->
+            Prompts.resolveRoundUser resolverSlice input (Prompts.roundTurns mechanics.World round) mechanicsFacts
         | None ->
             let words = Commands.turnSaid before mechanics actions input
-            // Whom the page may bring in for the first time (#323). A round brings in nobody.
-            let cast = ArcPrompts.castPronouns mechanics.World (state + words + notes)
-            let slice = $"{state}\nNEW PEOPLE: {cast}{Slice.newPeople (state + words)}\n"
-            Prompts.resolveUser slice words shownActions rollText mechanicsFacts
+            Prompts.resolveUser resolverSlice words shownActions rollText mechanicsFacts
 
-    request + notes
+    request
+    + Prompts.questNote mechanics.World
+    + care
+    + note
+    + pacing
+    + AskedPrompts.resolverNote mechanics.World answer
+    + CompanionPrompts.joinNote mechanics.World joining
 
 /// What the rules need to judge an answer.
 let private contextFor
