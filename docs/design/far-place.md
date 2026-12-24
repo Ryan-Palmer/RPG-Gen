@@ -3,7 +3,7 @@
 *24 December 2026. Where it belongs; nothing is built. Read with `travel.md` section 13 and #327's `world-first.md`.*
 
 **The need.** The map offers a journey only to a place that is a road or days off and that the players know of. None of 16 ordinary stories would offer one. Today's plan does make a far place now
-and then: two of the 16 have Saltmarsh 8 miles off, and in one of them nobody ever names it. So the place is the easy part, and the telling is what is missing.
+and then: two of the 16 have Saltmarsh 8 miles off, and in both nobody ever names it. So the place is the easy part, and the telling is what is missing.
 
 **It belongs in two parts, joined by one id.**
 
@@ -14,7 +14,7 @@ and then: two of the 16 have Saltmarsh 8 miles off, and in one of them nobody ev
 
 So nothing is built twice. #327's session agrees (24 December): its roll writes data and makes no page tell of a place, its full map waits for #288, and its smaller roll has no result yet. We need not wait for it.
 
-**The map should need nothing new.** A place shows once a page names it, and the button then offers the journey. This is read from the code and not yet tried.
+**The map should need nothing new.** A place shows once a page names it, and the button then offers the journey. Tried offline on a saved story whose first page names Saltmarsh (`379-dev-a-new`, compass-trouble): with its way set to 8 miles by hand, the map offers the journey from page 0.
 
 **What keeps it an invitation** (Ryan explores slowly and wants no clock):
 
