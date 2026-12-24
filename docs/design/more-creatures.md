@@ -201,3 +201,21 @@ The blind half did not run. Causes, from the odds of each order (`spikes/stat-bl
 | c196, c263 | The readers split too | None | wrong again |
 
 4 of 120 items changed their answer between repeats. The blind half still runs only if all marks pass on the tuning half, C7 too: stricter than C7 asks.
+
+### Tuning run 2 and the blind run (24 Dec, build 935179bc, nothing changed between them)
+
+| Mark | Tuning, `20261224-020213-406-tune2` | Blind, `20261224-020557-406-blind` |
+|---|---|---|
+| C0 no odds | 0 of 360 | 0 of 357: pass |
+| C1 right block, 85% | 45 of 48 | 41 of 48 (85.4%, 95% CI 73 to 93): **pass by no item to spare**; today 20 of 48 |
+| C2 well served stays right, 95% | 20 of 20 | 20 of 20: pass |
+| C3 fits none, 80% | 11 of 11 | 10 of 10: pass |
+| C4 trapped words, at most 1 | | 0: pass. The two wrong answers (c092, c152) are spider against centipede for a thing of many legs |
+| C5 0.6 s for a creature | 0.70 s | 0.596 s: pass, just. Eval mode, beside another run; one call 0.15 s |
+| C6 people, 0 | 0 of 27 | 0 of 27: pass |
+| C7 written creatures, 85% | 33 of 34 | 33 of 34: pass |
+
+Both halves are now seen; the blind half is spent. Five of the seven blind misses keep today's block, so they are no worse than now. Three of them are ghouls: a gaunt, pale, long-limbed figure is often called an animal,
+where no ghoul is listed, or gets a 0.47 for "none".
+
+Not measured: how often the budget lets the right block through, the time in play mode, and stories. That is the dev A/B of section 5.
