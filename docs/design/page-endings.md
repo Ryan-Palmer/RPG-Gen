@@ -142,3 +142,31 @@ Each row runs only if the one above it passed.
 
 The arms of `tell.fsx` take turns page by page, so the paired times share the same load. In eval mode their p95 is no test of the budget. The pages of a replay are not ten in a row, so E10 is
 first seen in play; until then E2 and E3 stand for it.
+
+## 7. The tuning run (24 December): the design fails its own rule
+
+Run `20261224-155452-387-tune1`, 72 pages, three arms, eval mode, 21.4 minutes. Two blind readers sorted 216 endings and compared 40 pairs of sets. They agree on 213 of 216 (empty or not) and 208 of 216 (kind).
+
+| | Head | Head again | New | Mark |
+|---|---|---|---|---|
+| E1 pages with an empty ending (reader a, b) | 71%, 72% | 72%, 74% | 56%, 54% | at most 36%: **fails** |
+| Empty, though a kind other than Sign was chosen | | | 54%, 53% | at most 10%: **fails** |
+| E2 largest kind | | | sign, 35% | at most 40%: passes |
+| E3 the more alike set, where a reader chose | | named 64%, 69% against head | named 25%, 26% | not used: head was told from head by 17 points, over the limit of 15 |
+| E8 ops, first rejections, repaired | 2.07, 0.01, 1% | 1.94, 0.01, 1% | 1.90, 0.01, 1% | passes |
+| E11 paired p50, both writers together | | | +0.47 s | at most 0.5 s: passes, only just |
+| `DarkEndings` (no mark) | 58% | 54% | 35% | |
+
+- **Not measured:** E4 to E7. The pairs were not read, because E1 and the design's own rule had already failed. E9 and E10 need play. E11's p95 needs play mode (here, in eval mode, Resolve is 6.88, 5.26 and 7.15 s).
+- **The name is right and the line is not.** Of the 32 Finds, both readers put 20 under sign or mood: "the scraping sound grows louder" is called a Find. Of the 27 Outcomes, 16 and 15 are empty. Only Answer holds:
+  8 of 9 are words or an act. Sign itself was taken once in 24 offers, so the limit on signs limits nothing.
+- **All of the gain is the Narrator's.** Each line does stand at the end of its beat (69 of 69), yet the beats end as empty in all three arms (54 to 58%). What changed is what the Narrator adds:
+
+| Page empty, when the beat's last sentence is | Head and head again | New |
+|---|---|---|
+| empty | 88 to 93% | 100% |
+| not empty | 44 to 53% | 0 of 32, 0 of 33 |
+
+- **`DarkEndings` would have misled.** It fell from 56% to 35%, more than the readers saw.
+
+**So:** not taken to the gate, by the rule in section 5, and the second round was not run.
