@@ -213,14 +213,20 @@ let private requestFor
     let note =
         fight
         |> Option.map (fun fight -> Prompts.combatNote fight.Round (Prompts.downNote before mechanics.World fight))
-        |> Option.defaultWith (fun () -> Prompts.unableNote before mechanics.World (actions |> List.map _.Actor))
+        |> Option.defaultWith (fun () ->
+            Prompts.unableNote before mechanics.World (actions |> List.map _.Actor)
+            + OutcomePrompts.note before mechanics.World mechanics pages)
 
     let pacing =
         match fight with
         | Some _ -> ""
         | None ->
             if engine.Notebook then
-                NotebookPrompts.notebookNote before pages (Dangers.strikes pages mechanics.World mechanics.Rolls)
+                NotebookPrompts.notebookNote
+                    before
+                    pages
+                    (Dangers.strikes pages mechanics.World mechanics.Rolls)
+                    (Denials.foundNothing before mechanics.Rolls)
             else
                 ""
 

@@ -68,6 +68,20 @@ let partyWinners (world: World) (rolls: RollResult list) =
 /// Some party member's roll on the page succeeded.
 let partyWon (world: World) (rolls: RollResult list) = not (partyWinners world rolls).IsEmpty
 
+/// `actor`, one of the party, rolled a look among `rolls` and failed it.
+let failedLook (party: CharacterId list) (actor: CharacterId) (rolls: RollResult list) =
+    List.contains actor party
+    && rolls
+       |> List.exists (function
+           | Checked(who, (SkillCheck Perception | SkillCheck Investigation), _, _, false) -> who = actor
+           | _ -> false)
+
+/// A party member's look failed on the page and the party won nothing (#382): the clues on offer are left out of the
+/// Resolver's request, so none was given, and the plot step does not ask whether one was. They stay on offer.
+let foundNothing (before: World) (rolls: RollResult list) =
+    not (partyWon before rolls)
+    && before.Party |> List.exists (fun actor -> failedLook before.Party actor rolls)
+
 /// A check that would take from somebody or change their mind. Reading them (Insight, Perception) is not one: failing it
 /// closes no hand.
 let private takesOrSways (check: CheckKind) =

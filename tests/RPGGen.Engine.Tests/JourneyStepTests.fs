@@ -282,6 +282,20 @@ let tests =
               Expect.isMatch page.Narration "(ay ahead|some way between)" "how far off"
           }
 
+          test "going on from a roadside, no part of the page has our own name for it (#451)" {
+              let stopped, _ =
+                  drafts.Value |> fst |> List.find (fun (page, _) -> not (Option.get (stopIn page)).Kind.IsThreat)
+
+              let pages = pagesWith [ road 8 ] @ [ stopped ]
+              Expect.isTrue (World.isRoadside (Evolve.ofPages pages) (Evolve.ofPages pages).PartyLocation) "at the spot"
+
+              for seed in 1UL .. 40UL do
+                  let page, note = draftWith seed pages
+
+                  for text in [ page.Beat; page.Summary; page.Narration; Option.defaultValue "" note ] do
+                      Expect.isFalse (text.Contains "Roadside") text
+          }
+
           test "two threats in a row are told in two ways, for each kind of foe" {
               let earlier kind =
                   RoadStopped

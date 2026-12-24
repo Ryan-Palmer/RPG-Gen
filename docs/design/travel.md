@@ -238,6 +238,17 @@ Reported, not marks: how many new ways came out as each length, and how often a 
 
 *S1 and S2 as they are run (#451, written before any run).* The set is `evals/scenarios/roads/`, one story for each opening. Setup puts three places on the map: two hours, half a day, and two days beyond that. Every other line presses the map's button: on to where the party was going, else to the place it has been to least, among those that the map offers with a road. If there is none, the line's words are played and the log says `NO ROAD`. The scorecard's `Roads` counts the journeys, nights, stops and lengths. S1 stands as written. Of S2, the first half has nothing to measure: `setoutcheck` was never built. The second half is read as: the p95 of the journey pages' writing time is at most the p95 of the other turn pages'.
 
+*Result* (`20261224-143024-451-roads`, build `de4ba2da`, eval mode, 24 December): **S1 passes**: 72 turns, none failed, no broken invariant, a journey in 6 stories of 6. **S2 passes** (its second half): p95 of 2.5 s for the 36 journey pages, 12.5 s for the 36 others. Code told 21 of the 36 (1.0 s at most); the Narrator told 15 (3.4 s at most). No line said `NO ROAD`. 15 journeys had a night; 9 were stopped: 3 news, 2 travellers, and one each of need, sight, weather and threat.
+
+| Ways | Steps | Walk | Road | Days |
+|---|---|---|---|---|
+| 18 of the setup, whose words say the length | 0 | 0 | 12 | 6 |
+| 8 that the stories made | 3 | 3 | 2 | 0 |
+
+The three of "a few steps" are right: a fish market in the town, a market in the harbour, a stair at the gate. The setup's words make the lengths easy, so the first row says little about real stories. In 16 saved ordinary stories (`379-dev-a-new`, `379-dev-b-new`, `386-new-s1`) there were 29 new ways, under two a story, and 14 of them touch a place that has no look but its name, so the question has little to go on. Their lengths are not measured.
+
+Two things seen: the journal and the beat called a start at a roadside by our own name for it ("Roadside between ..."); mended, with a test. A page made a new way of 9 miles between two places that were 38 miles apart by the measured roads; nothing prevents that yet.
+
 **Before the blind sets** there is a tuning set of 24 ways and 24 lines. Each blind set is written and labelled by fresh readers, is run once, and is made up: nothing comes from saved stories. If L or G fails, that question
 goes back to design and is not patched. If only G fails, the map's button can land without the typed words.
 

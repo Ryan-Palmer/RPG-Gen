@@ -155,7 +155,7 @@ let tests =
               for request in
                   [ Slice.resolversState world ready
                     Slice.stateSlice world ready
-                    NotebookPrompts.notebookNote world ready false
+                    NotebookPrompts.notebookNote world ready false false
                     NotebookPrompts.notebookText world
                     ArcPrompts.arcText world.Arc.Value
                     NightPrompts.resolverNote world [] ] do
