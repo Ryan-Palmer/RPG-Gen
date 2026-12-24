@@ -47,7 +47,7 @@ type Attempt =
         /// Ops code dropped or changed itself, each under its counter's name (`Nets`): "falldropped", "shapedropped",
         /// "companionheld" (for the companion question, #224), "ruledropped", "pricefixed" and
         /// "idledropped" and "moneydropped" (refused, and the answer is right without them: `Decide.Applied.Idle`, #325;
-        /// the same money twice, #413).
+        /// the same money twice, #413), "copydropped" (a thing handed over and made too, #411).
         Dropped: (string * Op) list
     }
 
@@ -98,7 +98,10 @@ let attempt
             let kept = ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
             kept, raw.Beat, raw.Summary
 
-    let twice, idle = paid.Idle |> List.map snd |> List.partition Decide.sameMoney
+    let copies, idle =
+        paid.Idle |> List.map snd |> List.partition (fun refused -> refused.Errors = [ FoundTwice.reason ])
+
+    let twice, idle = idle |> List.map _.Op |> List.partition Decide.sameMoney
 
     { Resolution =
         { raw with
@@ -115,7 +118,8 @@ let attempt
         @ under "ruledropped" (startsDropped @ (conditionsDropped @ appliedDropped @ xpDropped |> List.map _.Op))
         @ under "pricefixed" priceFixed
         @ under "idledropped" idle
-        @ under "moneydropped" twice }
+        @ under "moneydropped" twice
+        @ under "copydropped" (copies |> List.map _.Op) }
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
 /// valid answer); on a tie in accepted ops, fewer rejections wins.
@@ -227,6 +231,7 @@ let private contextFor
     (before: World)
     (mechanics: Mechanics.Outcome)
     (pages: Page list)
+    (input: string)
     (actions: PlannedAction list)
     (round: RoundPlay option)
     (answer: Asked.Answer option)
@@ -243,6 +248,7 @@ let private contextFor
         else
             Some
                 { Denials.ofPage before mechanics.Played with
+                    Said = input
                     Answer = answer
                     Told = gift
                     Outside =
@@ -398,7 +404,7 @@ let resolveWith
                 RoundTurns.ofRound before mechanics.World (Mechanics.hideFallen before actions [] |> fst) play.Outcome)
 
         let prompt = requestFor fight told engine before mechanics pages input actions answer joining
-        let context = contextFor tier rng before mechanics pages actions round answer gift joining
+        let context = contextFor tier rng before mechanics pages input actions round answer gift joining
 
         let! (unsettled, turnGaps), _, resolveCall =
             resolve engine mechanics.World told prompt ct |> Task.map withExtras

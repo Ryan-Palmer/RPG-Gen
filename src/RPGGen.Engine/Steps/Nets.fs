@@ -113,6 +113,8 @@ let all: Net list =
       acts "idleOps" None None (drops "idledropped")
       // Coin that repeats a treasure's worth (#413, `TreasureCoin`), or a purse its paid coin (#354, `Promises.paidFrom`).
       acts "moneyTwice" None None (drops "moneydropped")
+      // A thing the answer hands to the party and makes anew too (#411, `FoundTwice`).
+      acts "foundTwice" None None (drops "copydropped")
       acts "hostile" (count "hostileasked") (seconds "hostilecheck") (kept "hostiledemoted")
       acts "quest" (count "questasked") (seconds "questcheck") (kept "questheld")
       acts "slip" (count "slipasked") (seconds "slipcheck") (kept "slipchanged")
