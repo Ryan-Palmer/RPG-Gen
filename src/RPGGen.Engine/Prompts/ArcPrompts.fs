@@ -4,6 +4,7 @@
 module RPGGen.Engine.ArcPrompts
 
 open System
+open System.Text.RegularExpressions
 open RPGGen.Core
 
 /// The arc writer: the DM drafting the story's shape before play and at act breaks. It writes words only; code gives
@@ -481,19 +482,24 @@ let openingBrief (world: World) =
 /// later step reads the record, not the page. The Journal shows it, so an event stays off when it names what the page left
 /// out: somebody hidden in the world, or one of the arc's cast, who may not be in the world yet.
 let openingRecord (world: World) (page: Page) =
-    let told = $"{page.Summary}\n{page.Narration}".ToLowerInvariant()
-
-    /// In any case: "the ferry landing" tells of the Ferry Landing.
-    let tells name = Cues.namingWords name |> List.exists (fun word -> Cues.hasWord (word.ToLowerInvariant()) told)
+    /// In any case, "Tide" in "Tide-Takers" too.
+    let says (text: string) (word: string) =
+        Regex.IsMatch(text, Cues.boundedPattern "A-Za-z0-9" word, RegexOptions.IgnoreCase)
 
     match world.Arc with
-    | Some arc when
-        arc.Opening.Situation <> ""
-        && not (PlayersView.namesHidden (PlayersView.seen [ page ] "" world) arc.Opening.Situation)
-        && arc.Cast
-           |> List.forall (fun entry -> tells entry.Name || not (PlayersView.named entry.Name arc.Opening.Situation))
-        ->
-        $"{page.Summary} As it began: {arc.Opening.Situation}"
+    | Some arc when arc.Opening.Situation <> "" ->
+        let event = arc.Opening.Situation
+
+        /// The event names it, with a word that the page does not say.
+        let leftOut (entry: CastEntry) =
+            PlayersView.named entry.Name event
+            && Cues.namingWords entry.Name
+               |> List.exists (fun word -> says event word && not (says $"{page.Summary}\n{page.Narration}" word))
+
+        if PlayersView.namesHidden (PlayersView.seen [ page ] "" world) event || List.exists leftOut arc.Cast then
+            page.Summary
+        else
+            $"{page.Summary} As it began: {event}"
     | _ -> page.Summary
 
 /// The Narrator's opening request in a sequel (#223), after the usual one. It does not quote the words code put at the page's

@@ -411,6 +411,45 @@ let tests =
                   "in any case"
           }
 
+          testTask "a name with a hyphen counts by the words the event uses (#433)" {
+              let! (page: Page), (_: (string * string) list), (_: string) =
+                  open' (fun writer engine ->
+                      Pipeline.openingWith (Some writer) engine Samples.compass ignore CancellationToken.None)
+
+              let world = Evolve.ofPages [ page ]
+              let arc = Expect.wantSome world.Arc "an arc"
+
+              let unmade = arc.Cast |> List.find _.Bound.IsNone
+
+              let recorded name (words: string) (narration: string) =
+                  let world =
+                      { world with
+                          Arc =
+                              Some
+                                  { arc with
+                                      Cast = [ { unmade with Name = name } ]
+                                      Opening = { arc.Opening with Situation = words } } }
+
+                  let bare =
+                      { page with
+                          Summary = "The story began."
+                          Narration = narration }
+
+                  (ArcPrompts.openingRecord world bare).Contains words
+
+              Expect.isTrue
+                  (recorded "The Tide-Takers" "The Tide-Takers circle a boat." "The Tide-Takers circled the boat.")
+                  "the page names them"
+
+              Expect.isTrue
+                  (recorded "The Silt-Walkers" "A Silt-Walker is hauled out." "They hauled a Silt-Walker up.")
+                  "one of them, in the event and on the page"
+
+              Expect.isFalse
+                  (recorded "Deep-Staircase" "Bones spill from the Deep-Staircase." "A deep roar; bones on the stairs.")
+                  "a stray word of the name does not tell it"
+          }
+
           test "a sequel is titled by its number" {
               Expect.equal (Store.sequelTitle 0 (header "a" "Mill Ford" None)) (2, "Mill Ford, book 2") "the second"
 
