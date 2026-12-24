@@ -1,12 +1,9 @@
-// The marks of docs/design/voice-ahead.md, section 5: the app's own Voice.readPage reads six saved pages up to the end of a
-// new person's first line, twice with their voice kept, then with none.
+// The marks of docs/design/voice-ahead.md, section 9, with the server's own steps (Pictures.pageThenPicture, Voice.makeAhead).
 //   dotnet fsi spikes/voice-ahead-445/marks.fsx <new folder> [fake]
-// Needs the voice sidecar on 8766 (GPU, play mode); `fake` uses the fake speaker, to try the script. Build RPGGen.slnx
-// first. Writes heard/<page>-<reading>.wav, each as the reader hears it, its silences included.
+// Needs Gemma in play mode, ComfyUI on 8188 and the voice sidecar on 8766 (slot.sh starts and stops the sidecar); `fake` needs
+// none of them, to try the script. Build RPGGen.slnx first. (at-the-line.fsx is the script of section 6's marks.)
+#load "../refs.fsx"
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/FSharp.Control.TaskSeq.dll"
-#r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Core.dll"
-#r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Engine.dll"
-#r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Eval.dll"
 #r "../../src/RPGGen.Server/bin/Debug/net11.0/RPGGen.Server.dll"
 
 open System
@@ -22,174 +19,365 @@ open RPGGen.Engine
 open RPGGen.Eval
 open RPGGen.Server
 
-type Picked = { Source: string; Lead: float; Before: string; Line: string; Person: Character }
-
 let args = fsi.CommandLineArgs |> Array.tail |> List.ofArray
 let folder = Path.GetFullPath args.Head
 let isFake = List.contains "fake" args
 if Directory.Exists folder then failwith $"{folder} is there already: give a new folder"
-let heard = Path.Combine(folder, "heard")
-Directory.CreateDirectory heard |> ignore
+Directory.CreateDirectory folder |> ignore
 let stories = Store.StoriesRoot(Path.Combine(folder, "stories"))
-let repo = Path.Combine(__SOURCE_DIRECTORY__, "..", "..")
-let pages = Jsonl.read<Picked> (Path.Combine(__SOURCE_DIRECTORY__, "pages.jsonl")) |> Result.defaultWith failwith
-
-let anyPage =
-    match Images.readSet (Path.Combine(repo, "evals/images/dev.jsonl")) with
-    | Ok((_, _, page :: _) :: _) -> page
-    | other -> failwithf "no page: %A" (Result.map List.length other)
-
+let clock = Stopwatch.StartNew()
+let now () = clock.Elapsed.TotalSeconds
 let http = new HttpClient(Timeout = Timeout.InfiniteTimeSpan)
+let comfy = Comfy.client (new HttpClient()) Comfy.defaults
 
-/// The fake one makes a voice in 7 s and its sound at once, so the silence to expect is 7 s less the sound before the line.
-let speaker =
+// ---------- The story: four pages in a row, a new person's first line on each but the first ----------
+
+let run = "I:/Repos/RPGGen/evals/runs/20261224-054406-379-blind-new/pages.jsonl"
+
+/// Who speaks first on pages 1 to 3 (the blind readers of #379, count.fsx). Every quote of the page is given to them, so the
+/// chain does not depend on the model.
+let speakers = [ "Orrin Sedge"; "Silas"; "Tove Marrin" ]
+
+let pages =
+    Images.readSet run
+    |> Result.defaultWith failwith
+    |> List.pick (fun (scenario, seed, pages) -> if scenario = "compass-answers" && int seed = 2 then Some pages else None)
+    |> List.truncate 4
+    |> List.map (fun page -> { page with Image = None; Audio = None })
+
+let who: Voice.Who =
+    fun pages _ ->
+        Speakers.people pages
+        |> List.tryFind (fun person -> Some person.Name = List.tryItem (pages.Length - 2) speakers)
+        |> Option.map (fun person -> Speakers.quotes (List.last pages).Narration |> List.map (fun quote -> quote, person))
+        |> Option.defaultValue []
+        |> Task.FromResult
+
+let header: StoryHeader =
+    { LogVersion = 1
+      Id = "chain"
+      Title = "Chain"
+      Seed = 2UL
+      Created = DateTimeOffset.UnixEpoch
+      Parent = None
+      Style = None
+      Difficulty = None
+      Follows = None }
+
+// ---------- The card, read five times a second. Past 30.5 GB the script stops ----------
+
+let readings = ConcurrentQueue<int>()
+
+let smi =
     if isFake then
-        let fake = Voice.fake 0.0
-
-        { fake with
-            Design =
-                fun description words ct ->
-                    task {
-                        do! Task.Delay(7000, ct)
-                        return! fake.Design description words ct
-                    } }
-    else
-        Speech.sidecar http Speech.defaultAddress
-
-/// The most GPU memory seen in use (MiB). Past 30.5 GB the script stops.
-let most = ConcurrentQueue<int>()
-
-let watch =
-    task {
-        while not isFake do
-            match! Gpu.used CancellationToken.None with
-            | Ok used ->
-                most.Enqueue used
-                if used > Gpu.targetMiB then
-                    printfn "%d MiB of GPU memory in use: stopped" used
-                    exit 3
-            | Error error -> printfn "no GPU reading: %s" error
-
-            do! Task.Delay 1000
-    }
-
-/// A piece of sound: when it came (seconds from the start of the reading), and whether it is the person's line.
-type Piece = { At: float; Pcm: byte array; Line: bool }
-
-/// What a reader heard: the first sound, and the silence before the person's line and before any other piece, as
-/// web/src/voice.ts plays it (each piece when it comes, or when the one before ends).
-type Heard = { First: float; Before: float; Others: float; Designed: float }
-
-let rate = Speech.defaultRate
-
-let playedAt (pieces: Piece list) =
-    pieces
-    |> List.mapFold
-        (fun (nextAt: float option) piece ->
-            let at = max (defaultArg nextAt 0.0) (piece.At + 0.05)
-            let gap = nextAt |> Option.map (fun nextAt -> at - nextAt) |> Option.defaultValue 0.0
-            (piece, gap), Some(at + Speech.seconds rate piece.Pcm.LongLength))
         None
-    |> fst
+    else
+        ProcessStartInfo("nvidia-smi", "--query-gpu=memory.used --format=csv,noheader,nounits -lms 200", RedirectStandardOutput = true, UseShellExecute = false)
+        |> Process.Start
+        |> Option.ofObj
 
-let read (story: string) (page: Picked) (name: string) =
-    task {
-        let! parked = speaker.Park CancellationToken.None
-        parked |> Result.defaultWith (fun error -> failwith $"not parked: {error}")
-        let pieces, designs = ConcurrentQueue<Piece>(), ConcurrentQueue<float>()
-        let clock = Stopwatch.StartNew()
+/// The one way out: ComfyUI keeps no model, and nothing of ours runs on.
+let finish (code: int) =
+    if not isFake then
+        (Comfy.free comfy CancellationToken.None).GetAwaiter().GetResult() |> printfn "ComfyUI freed: %A"
 
-        let timed =
-            { speaker with
-                Speak =
-                    fun text clip first ct ->
-                        task {
-                            match! speaker.Speak text clip first ct with
-                            | Error error -> return Error error
-                            | Ok speech ->
-                                if speech.Rate <> rate then failwith $"the voice is at {speech.Rate} Hz"
+    smi |> Option.iter _.Kill()
+    exit code
 
-                                return
-                                    Ok
-                                        { speech with
-                                            Pcm =
-                                                speech.Pcm
-                                                |> TaskSeq.map (fun pcm ->
-                                                    pieces.Enqueue { At = clock.Elapsed.TotalSeconds; Pcm = pcm; Line = clip.IsSome }
-                                                    pcm) }
-                        }
+smi
+|> Option.iter (fun smi ->
+    smi.OutputDataReceived.Add(fun line ->
+        match Int32.TryParse line.Data with
+        | true, used ->
+            readings.Enqueue used
+
+            if used > Gpu.targetMiB then
+                printfn "%d MiB of GPU memory in use: stopped" used
+                finish 3
+        | _ -> ())
+
+    smi.BeginOutputReadLine())
+
+// ---------- The voice, noting its work ----------
+
+/// A voice being made: whose (its description), from when to when, and whether it came out.
+type Design = { Of: string; From: float; To: float; Made: bool }
+
+let designs = ConcurrentQueue<Design>()
+/// One for each voice begun.
+let begun = ConcurrentQueue<string>()
+/// Sound: when it came, and its seconds.
+let sounds = ConcurrentQueue<float * float>()
+
+/// The fake one makes a voice in 7 s, as the real one does.
+let speaker =
+    let real =
+        if isFake then
+            let fake = Voice.fake 0.0
+
+            { fake with
                 Design =
                     fun description words ct ->
                         task {
-                            let from = clock.Elapsed.TotalSeconds
-                            let! made = speaker.Design description words ct
-                            designs.Enqueue(clock.Elapsed.TotalSeconds - from)
-                            return made
+                            do! Task.Delay(7000, ct)
+                            return! fake.Design description words ct
                         } }
+        else
+            Speech.sidecar http Speech.defaultAddress
 
-        let who: Voice.Who =
-            fun _ _ ->
-                Task.FromResult [ { Speakers.Start = page.Before.Length; Speakers.Length = page.Line.Length }, page.Person ]
+    { real with
+        Speak =
+            fun text clip first ct ->
+                task {
+                    match! real.Speak text clip first ct with
+                    | Error error -> return Error error
+                    | Ok speech ->
+                        return
+                            Ok
+                                { speech with
+                                    Pcm =
+                                        speech.Pcm
+                                        |> TaskSeq.map (fun pcm ->
+                                            sounds.Enqueue(now (), Speech.seconds speech.Rate pcm.LongLength)
+                                            pcm) }
+                }
+        Design =
+            fun description words ct ->
+                task {
+                    let from = now ()
+                    begun.Enqueue description
 
-        // It says "no story" once the page is read: only the line of voice.jsonl needs one.
-        let voice = Voice.start timed who stories (printfn "  %s")
-        do! Voice.readPage voice story [ { anyPage with Narration = page.Before + page.Line } ]
-        let played = playedAt (List.ofSeq pieces)
-        let line = played |> List.findIndex (fun (piece, _) -> piece.Line)
+                    try
+                        let! made = real.Design description words ct
+                        designs.Enqueue { Of = description; From = from; To = now (); Made = made.IsOk }
+                        return made
+                    with error ->
+                        designs.Enqueue { Of = description; From = from; To = now (); Made = false }
+                        return Error error.Message
+                } }
 
-        let sound =
-            played
-            |> List.collect (fun (piece, gap) -> [ Array.zeroCreate<byte> (2 * int (gap * float rate)); piece.Pcm ])
-            |> Array.concat
+let isMaking () = begun.Count > designs.Count
 
-        File.WriteAllBytes(Path.Combine(heard, name + ".wav"), Array.append (Speech.wavHeader rate sound.Length) sound)
+let log = printfn "  %s"
+let voice = Voice.start speaker who stories log
 
-        return
-            { First = (List.head played |> fst).At
-              Before = snd played[line]
-              Others = played |> List.indexed |> List.filter (fst >> (<>) line) |> List.sumBy (snd >> snd)
-              Designed = Seq.sum designs }
+/// The plot step at its slowest tenth (section 9's estimate).
+let plotSeconds = 4.0
+
+let draw: Pictures.Illustrator =
+    if isFake then
+        Pictures.fake stories (TimeSpan.FromSeconds 1.0)
+    else
+        fst (Pictures.comfy stories Comfy.defaults.Address)
+
+let engraver =
+    Pictures.engraver draw log
+    |> Pictures.withPlotter (fun _ _ -> task { do! Task.Delay(TimeSpan.FromSeconds plotSeconds) })
+    |> Pictures.withVoice voice
+
+// ---------- A turn's text ----------
+
+let storyteller = Llm.agent (Llm.chatClient http Llm.defaults) "Marks" "You tell a fantasy story in plain prose." 0.0f
+
+/// The same question each time: a page's worth of prose. Its seconds and letters.
+let text () =
+    task {
+        let from = now ()
+
+        if isFake then
+            do! Task.Delay 1000
+            return now () - from, 0
+        else
+            let! items =
+                Llm.stream storyteller $"{pages[1].Narration}\n\nTell what happens next, in about 150 words." CancellationToken.None
+                |> TaskSeq.toListAsync
+
+            let letters = items |> List.sumBy (fun item -> match item with Llm.Delta(text, _) -> text.Length | _ -> 0)
+            if letters = 0 then failwith "Gemma wrote nothing"
+            return now () - from, letters
     }
 
-let run =
+let wake () =
     task {
-        // Not counted: the first voice after a start is slow.
+        if not isFake then
+            let! response = http.PostAsync(Uri(Speech.defaultAddress, "/unpark"), null)
+            response.EnsureSuccessStatusCode() |> ignore
+    }
+
+let mean (values: float list) = if values.IsEmpty then nan else List.average values
+let tell mark (passes: bool) = printfn "mark %s: %s" mark (if passes then "pass" else "FAIL")
+let seconds (count: float) = Task.Delay(TimeSpan.FromSeconds(max 0.0 count))
+let clipOf (person: Character) = Path.Combine(Store.folder stories header.Id, Clips.path person)
+let people = Speakers.people pages |> List.filter (fun person -> List.contains person.Name speakers)
+
+let work =
+    task {
+        if people.Length <> speakers.Length then failwithf "not the three people: %A" (people |> List.map _.Name)
+
+        // Not counted: the first of each is slow.
         let! warm = speaker.Design "A woman, tall, grey cloak" Clips.words CancellationToken.None
         warm |> Result.map ignore |> Result.defaultWith failwith
+        let! _ = text ()
+        let! _ = text ()
+        designs.Clear()
+        begun.Clear()
 
-        let! results =
-            List.indexed pages
+        // ---------- Marks 4 and 5: the chain ----------
+        Store.create stories header |> Result.defaultWith failwith
+        printfn "The chain: each page asked for 20 s after the sound of the one before is over"
+
+        let! waits =
+            pages
+            |> List.indexed
             |> TaskSeq.ofList
             |> TaskSeq.mapAsync (fun (index, page) ->
                 task {
-                    let story = $"page-{index + 1}"
-                    let clip = Path.Combine(Store.folder stories story, Clips.path page.Person)
-                    let description = (Clips.description None page.Person).Value
-                    let! kept = speaker.Design description Clips.words CancellationToken.None
-                    Store.writeWhole clip (kept |> Result.defaultWith failwith)
-                    let! one = read story page $"{index + 1}-kept-1"
-                    let! two = read story page $"{index + 1}-kept-2"
-                    File.Delete clip
-                    let! fresh = read story page $"{index + 1}-new"
-                    printfn "%d %s (%.1f s before the line)" (index + 1) page.Source page.Lead
-                    for name, one in [ "kept 1", one; "kept 2", two; "new", fresh ] do
-                        printfn "  %s: first sound %.2f s, silence before the line %.2f s, other silences %.2f s, voice made in %.1f s" name one.First one.Before one.Others one.Designed
-                    let more (of': Heard -> float) = of' fresh - (of' one + of' two) / 2.0
-                    return page.Lead, more _.First, more _.Before
+                    sounds.Clear()
+                    let shown = now ()
+
+                    let turn =
+                        Pictures.pageThenPicture engraver stories header (List.truncate index pages) (fun _ _ -> Task.FromResult(Ok page)) ignore ignore CancellationToken.None
+
+                    // Until the reading is over: no sound for 3 s after some came (between sentences it is under 1 s).
+                    while sounds.IsEmpty || now () - fst (Seq.last sounds) < 3.0 do
+                        do! Task.Delay 100
+
+                    let first, length = fst (Seq.head sounds), sounds |> Seq.sumBy snd
+                    let before = designs |> Seq.filter (fun design -> design.From > shown && design.From < first) |> List.ofSeq
+                    do! seconds (first + length + 20.0 - now ())
+                    let running = isMaking ()
+                    let act = now ()
+                    do! Pictures.settled engraver
+                    let settled = now () - act
+                    let! stored = turn
+                    stored |> Result.map ignore |> Result.defaultWith failwith
+                    let ahead = designs |> Seq.filter (fun design -> design.From > first) |> List.ofSeq
+                    printfn "  page %d: first sound %.1f s after the page, %.1f s of sound (%.2f s to make each second); voices made before it: %d; after it: %s; a voice running at the act: %b, the turn began after %.2f s" index (first - shown) length ((fst (Seq.last sounds) - first) / length) before.Length (ahead |> List.map (fun design -> sprintf "%.1f s%s" (design.To - design.From) (if design.Made then "" else " (stopped)")) |> String.concat ", ") running settled
+                    // The next page's text, as in play.
+                    let! _ = text ()
+                    return before.Length
                 })
             |> TaskSeq.toListAsync
 
-        printfn "\n| Sound before the line | First sound, new less kept | Silence before the line, new less kept |\n|---|---|---|"
-        for lead, first, before in results do printfn "| %.1f s | %+.2f s | %+.2f s |" lead first before
-        let firsts = results |> List.map (fun (_, first, _) -> first) |> List.sort
-        let median = (firsts[2] + firsts[3]) / 2.0
-        let tell mark (passes: bool) = printfn "mark %s: %s" mark (if passes then "pass" else "FAIL")
-        tell $"1, first sound: median %.2f{median} s (0.5), most %.2f{List.last firsts} s (1)" (median <= 0.5 && List.last firsts <= 1.0)
-        let late = results |> List.filter (fun (lead, _, _) -> lead >= 45.0) |> List.map (fun (_, _, before) -> before)
-        tell $"2, silence after 45 s: {late.Length} pages, most %.2f{List.max late} s (1)" (List.max late <= 1.0)
-        let longest = results |> List.map (fun (_, _, before) -> before) |> List.max
-        tell $"3, silence on any page: %.2f{longest} s (5)" (longest <= 5.0)
-        if not most.IsEmpty then tell $"4, GPU memory: {Seq.max most} MiB ({Gpu.targetMiB})" (Seq.max most <= Gpu.targetMiB)
+        let chain = List.ofSeq designs
+        let made = chain |> List.filter _.Made |> List.countBy _.Of
+        for person in people do printfn "  %s: clip %b, made %A" person.Name (File.Exists(clipOf person)) (made |> List.tryFind (fun (look, _) -> Some look = Clips.description None person) |> Option.map snd)
+        let clips = Directory.GetFiles(Path.Combine(Store.folder stories header.Id, "clips"), "*.wav")
+        let changed = clips |> Array.filter (fun clip -> chain |> List.filter _.Made |> List.exists (fun design -> abs ((File.GetLastWriteTime clip - DateTime.Now).TotalSeconds + now () - design.To) < 2.0) |> not)
+        tell $"4, first lines that waited, of {speakers.Length}: {List.sum waits} (0)" (List.sum waits = 0)
+        tell $"5, voices made more than once: {made |> List.filter (snd >> (<>) 1) |> List.length}, clips written later than their voice: {changed.Length} (0)" (made |> List.forall (snd >> (=) 1) && changed.Length = 0)
+        let times = chain |> List.filter _.Made |> List.map (fun design -> design.To - design.From) |> List.sort
+        printfn "  voices made in %A s" (times |> List.map (fun time -> Math.Round(time, 1)))
+
+        // ---------- Mark 1: an act at ten moments of a voice ----------
+        let stored = Store.load stories header.Id |> Result.defaultWith failwith
+
+        /// A voice being made for `moment` seconds, then the player's act: how long until the turn may begin.
+        let stopped (moment: float) =
+            task {
+                people |> List.iter (clipOf >> File.Delete)
+                do! wake ()
+                let ahead = Voice.makeAhead voice header.Id stored.Pages
+                do! seconds moment
+                let running = isMaking ()
+                let act = now ()
+                do! Voice.hurried voice ahead
+                let settled = now () - act
+                if not running then printfn "  %.1f s in: NO VOICE WAS RUNNING" moment
+                if people |> List.exists (clipOf >> File.Exists) then printfn "  %.1f s in: A CLIP WAS KEPT" moment
+                return act, settled, running
+            }
+
+        printfn "An act at ten moments of a voice"
+
+        let! acts =
+            [ 0.2; 0.7; 1.3; 2.0; 2.7; 3.4; 4.1; 4.8; 5.5; 6.2 ]
+            |> TaskSeq.ofList
+            |> TaskSeq.mapAsync (fun moment ->
+                task {
+                    let! act, settled, running = stopped moment
+                    // How long the sidecar goes on: a park waits until it has let go (and takes about 0.5 s itself).
+                    let! _ = speaker.Park CancellationToken.None
+                    printfn "  %.1f s in: the turn may begin after %.3f s; the voice let go and was parked %.2f s after the act" moment settled (now () - act)
+                    return settled, running
+                })
+            |> TaskSeq.toListAsync
+
+        let running = acts |> List.filter snd |> List.map fst
+        tell $"1, until the turn may begin: {running.Length} of 10 with a voice running, most %.3f{List.max running} s (0.3)" (running.Length = 10 && List.max running <= 0.3)
+
+        // ---------- Marks 2 and 3: text and picture, with a voice stopped and with none ----------
+        let last = List.last pages
+
+        let arm (moment: float option) (drawn: bool) =
+            task {
+                let! act =
+                    task {
+                        match moment with
+                        | Some moment ->
+                            let! act, _, _ = stopped moment
+                            return act
+                        | None ->
+                            do! wake ()
+                            do! seconds 2.0
+                            return now ()
+                    }
+
+                let! _, letters = text ()
+                let told = now () - act
+
+                if drawn then
+                    match! Voice.quietWhile voice log (fun () -> draw stored last.Number CancellationToken.None) with
+                    | Ok _ -> ()
+                    | Error error -> failwith $"no picture: {error}"
+
+                return told, now () - act, letters
+            }
+
+        // Not counted: the first picture may load more than the others.
+        let! _ = arm None true
+        printfn "Six pairs: a voice stopped, and none"
+
+        let! pairs =
+            [ 1.0; 5.0; 3.0; 2.0; 6.0; 4.0 ]
+            |> List.indexed
+            |> TaskSeq.ofList
+            |> TaskSeq.mapAsync (fun (index, moment) ->
+                task {
+                    let drawn = index < 3
+                    let withVoice, without = (fun () -> arm (Some moment) drawn), (fun () -> arm None drawn)
+
+                    let! (told, seen, letters), (toldNone, seenNone, lettersNone) =
+                        task {
+                            if index % 2 = 0 then
+                                let! one = withVoice ()
+                                let! two = without ()
+                                return one, two
+                            else
+                                let! two = without ()
+                                let! one = withVoice ()
+                                return one, two
+                        }
+
+                    printfn "  stopped %.0f s in: text %.2f s (%d letters), none %.2f s (%d)%s" moment told letters toldNone lettersNone (if drawn then sprintf "; picture %.2f s, none %.2f s" seen seenNone else "")
+                    return told - toldNone, (if drawn then Some(seen - seenNone) else None), (toldNone, seenNone)
+                })
+            |> TaskSeq.toListAsync
+
+        let texts = pairs |> List.map (fun (text, _, _) -> text)
+        let pictures = pairs |> List.choose (fun (_, picture, _) -> picture)
+        let spread (values: float list) = List.max values - List.min values
+        printfn "  with none, text differs by %.2f s from run to run, the picture by %.2f s" (pairs |> List.map (fun (_, _, (text, _)) -> text) |> spread) (pairs |> List.truncate 3 |> List.map (fun (_, _, (_, picture)) -> picture) |> spread)
+        tell $"2, text later by: mean %.2f{mean texts} s (0.5), most %.2f{List.max texts} s (1)" (mean texts <= 0.5 && List.max texts <= 1.0)
+        tell $"3, picture later by: mean %.2f{mean pictures} s (1), most %.2f{List.max pictures} s (2)" (mean pictures <= 1.0 && List.max pictures <= 2.0)
+        if not readings.IsEmpty then tell $"6, GPU memory: {Seq.max readings} MiB ({Gpu.targetMiB})" (Seq.max readings <= Gpu.targetMiB)
+        printfn "mark 7: work it out from the times above (count.fsx)"
     }
 
-run.GetAwaiter().GetResult()
+try
+    work.GetAwaiter().GetResult()
+with error ->
+    printfn "stopped: %O" error
+    finish 1
+
+finish 0

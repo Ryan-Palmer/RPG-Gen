@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
 # The marks of #445 in one go: starts the voice sidecar on 8766, waits until it is ready, runs marks.fsx from the build that is
-# already in this checkout, and stops the sidecar it started, whatever happens. Run it from anywhere, in play mode:
+# already in this checkout, and stops the sidecar it started, whatever happens. Gemma (play mode) and ComfyUI must be up already.
+# Run it from anywhere:
 #   bash spikes/voice-ahead-445/slot.sh [<output folder>] [try]
-# Writes <output folder>/log.txt, sidecar.log and marks/heard/*.wav (default .run/445-marks). About 16 minutes, stopped after 20.
+# Writes <output folder>/log.txt, sidecar.log and marks/ (default .run/445-ahead). About 14 minutes, stopped after 20.
 # `try`: the same without the GPU: a stand-in server on 8799 and the fake voice.
 # Exit: 0 the marks were run (read the log for pass or fail), 2 not begun, 1 anything else.
 here=$(cd "$(dirname "$0")" && pwd); cd "$here/../.." || exit 2
-out=${1:-.run/445-marks}; try=$2
+out=${1:-.run/445-ahead}; try=$2
 python=I:/Repos/RPGGen/voice/.venv/Scripts/python.exe
 [ -e "$out" ] && { echo "NOT BEGUN: $out is there already"; exit 2; }
 mkdir -p "$out"; exec > >(tee -a "$out/log.txt") 2>&1
 echo "$(date +%T) build $(git rev-parse --short HEAD), $(ls -l --time-style=+%F_%T src/RPGGen.Server/bin/Debug/net11.0/RPGGen.Server.dll | awk '{print $6}')"
 
-for file in "$python" spikes/voice-ahead-445/pages.jsonl src/RPGGen.Server/bin/Debug/net11.0/RPGGen.Server.dll src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Eval.dll; do
+for file in "$python" I:/Repos/RPGGen/evals/runs/20261224-054406-379-blind-new/pages.jsonl src/RPGGen.Server/bin/Debug/net11.0/RPGGen.Server.dll src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Eval.dll; do
   [ -f "$file" ] || { echo "NOT BEGUN: no $file"; exit 2; }
 done
-[ "$(wc -l < spikes/voice-ahead-445/pages.jsonl)" = 6 ] || { echo "NOT BEGUN: not six pages"; exit 2; }
 
 if [ "$try" = try ]; then
   port=8799; fake=fake; server=("$python" -m http.server $port --bind 127.0.0.1 --directory "$here"); ready=/pages.jsonl; looks=Source
@@ -23,6 +23,9 @@ else
   port=8766; fake=; server=("$python" -m uvicorn server:app --app-dir voice --host 127.0.0.1 --port $port); ready=/health; looks='"has_reference": *true'
   # Without it the sidecar starts and cannot speak.
   [ -f voice/data/narrator/reference.wav ] || { echo "NOT BEGUN: no narrator voice in voice/data"; exit 2; }
+  curl -s -m 5 http://127.0.0.1:1234/v1/models | grep -q gemma-4-26b || { echo "NOT BEGUN: no Gemma on 1234"; exit 2; }
+  curl -s -m 5 -o /dev/null http://127.0.0.1:8188/system_stats || { echo "NOT BEGUN: no ComfyUI on 8188"; exit 2; }
+  lms ps 2>/dev/null | grep -i gemma
   used=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | tr -d '\r ')
   echo "$used MiB in use before"
   [ "${used:-99999}" -le 22000 ] || { echo "NOT BEGUN: the voice needs about 8 GB more"; exit 2; }

@@ -188,4 +188,8 @@ saved page is drawn with the same seed. "Stopped" is with a voice being made whe
 | 6 | GPU memory in use, all through | at most 30.5 GB |
 | 7 | The estimate above, worked out again with the times measured, at 20 s | at most 5 of 44 wait |
 
+**How (written with the script, before the run).** The chain is the opening and pages 1 to 3 of `compass-answers` seed 2 in the run `20261224-054406-379-blind-new`: three people come in on the opening, and one of
+them speaks for the first time on each later page. Its quotes are given to that person, so no model decides it, and its plot step is a wait of 4 s. Three first lines are few: marks 4 and 5 show that the
+parts work together, and mark 7 says how often. `slot.sh` runs it all in about 14 minutes.
+
 The pairs' own spread is reported beside the means. Marks 2 and 3 say what a voice costs a player who acts while one is being made; a player who acts later pays nothing.
