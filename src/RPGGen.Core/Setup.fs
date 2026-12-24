@@ -36,7 +36,8 @@ type OpeningSpec =
       Brief: QuestBrief option // from the quest builder (#222); None: no event for it
       Given: GivenPerson list } // from the character library (#331); none: no event for it
 
-let private require (rules: (bool * string) list) : Validation<unit, string> =
+/// Ok if every rule holds, else what each broken one says.
+let require (rules: (bool * string) list) : Validation<unit, string> =
     match rules |> List.filter (fst >> not) |> List.map snd with
     | [] -> Ok()
     | errors -> Error errors

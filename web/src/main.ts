@@ -56,7 +56,7 @@ const trade = new TradeScreen(
     say(refusal ?? "", refusal !== undefined);
     const id = state.view?.Header.Id;
     const back = () => (byId("book").querySelector<HTMLElement>(".trader-here button") ?? input).focus();
-    if (dealt && id) void refresh(id).then(back, (error: Error) => say(error.message, true));
+    if (dealt && id) void refresh(id).then(back, sayError);
     else back();
   },
 );
@@ -65,15 +65,18 @@ const trade = new TradeScreen(
 const rest = (resting: boolean) => document.querySelectorAll<HTMLElement>("body > :is(header, main, footer)").forEach((part) => (part.inert = resting));
 
 async function openTrade(trader: string): Promise<void> {
-  if (state.writing) return say("Wait for the page being written to finish.", true);
+  if (state.writing) return say(wait, true);
   try {
     await trade.open(trader);
     if (state.writing) return trade.close(); // a page was asked for meanwhile
     rest(trade.visible);
   } catch (error) {
-    say((error as Error).message, true);
+    sayError(error);
   }
 }
+
+/** Said to whoever asks for something that would cut into a turn. */
+const wait = "Wait for the page being written to finish.";
 
 // The quill's slash commands (#89): completions, book commands done here, a command checked before its page.
 const quill = new Quill(form, input, {
@@ -85,7 +88,7 @@ const quill = new Quill(form, input, {
   },
   book: (verb) => {
     const id = state.view?.Header.Id;
-    if (!id || state.writing) return "Wait for the page being written to finish.";
+    if (!id || state.writing) return wait;
     if (verb === "bind") window.open(bookAddress(id), "_blank", "noopener");
     else if (verb !== "tear-out") openPanel(verb);
     else if (tearOutButton.hidden) return "Only the latest page can be torn out: not the opening, nor a page whose picture is being drawn.";
@@ -127,23 +130,27 @@ const latest = () => state.pages.length - 1;
 let asked = 0;
 
 function context(page: Page): PageContext {
-  const storyId = state.view?.Header.Id ?? "";
-  const dice = state.view?.Dice.find((dice) => dice.Number === page.Number);
+  const { view } = state;
+  const storyId = view?.Header.Id ?? "";
+  const dice = view?.Dice.find((dice) => dice.Number === page.Number);
+  const last = page.Number === latest();
+  // The story, where it can go on from this page.
+  const open = view && !view.Ended && !state.writing && last ? view : undefined;
   return {
     storyId,
-    title: state.view?.Header.Title ?? "A New Tale",
+    title: view?.Header.Title ?? "A New Tale",
     dice: dice?.Rolls,
     round: dice?.Round,
     order: dice?.Order,
     engraving: state.engraving?.storyId === storyId && state.engraving.number === page.Number,
-    toCome: state.view?.PlateToCome === true && page.Number === latest(),
-    chapter: state.view?.Chapters?.find((chapter) => chapter.First === page.Number),
+    toCome: view?.PlateToCome === true && last,
+    chapter: view?.Chapters?.find((chapter) => chapter.First === page.Number),
     // The tale's last page, once the whole party is dead (#126) or the book has closed; not a page being written.
-    ended: state.view?.Ended === true && !state.writing && page.Number === latest(),
-    deals: state.view?.Journal.find((entry) => entry.Number === page.Number)?.Deals,
-    traders: !state.view || state.view.Ended || state.writing || page.Number !== latest() ? [] : state.view.People.filter((person) => person.Trades),
+    ended: view?.Ended === true && !state.writing && last,
+    deals: view?.Journal.find((entry) => entry.Number === page.Number)?.Deals,
+    traders: open?.People.filter((person) => person.Trades),
     trade: (trader) => void openTrade(trader),
-    going: state.view && !state.view.Ended && !state.writing && page.Number === latest() ? state.view.Going : undefined,
+    going: open?.Going,
     goOn: () => state.view?.Going && travel(state.view.Going.Id, `We go on to ${state.view.Going.Name}.`),
   };
 }
@@ -218,12 +225,16 @@ function voiceFollows(play = false): void {
   if (id && page) voice.show(id, page.Number, page.Audio, play);
 }
 
-voice.onSaved = (storyId, number, audio) => {
-  if (state.view?.Header.Id !== storyId) return;
-  const withAudio = (page: Page): Page => (page.Number === number ? { ...page, Audio: audio } : page);
-  state.view = { ...state.view, Pages: state.view.Pages.map(withAudio) };
-  state.pages = state.pages.map(withAudio);
-};
+/** Page `number` of the story has something new, if that story is still open. False if it is not. */
+function pageGets(storyId: string, number: number, news: Partial<Page>): boolean {
+  if (state.view?.Header.Id !== storyId) return false;
+  const changed = (page: Page): Page => (page.Number === number ? { ...page, ...news } : page);
+  state.view = { ...state.view, Pages: state.view.Pages.map(changed) };
+  state.pages = state.pages.map(changed);
+  return true;
+}
+
+voice.onSaved = (storyId, number, audio) => void pageGets(storyId, number, { Audio: audio });
 
 function writeHash(): void {
   const id = state.view?.Header.Id;
@@ -251,6 +262,11 @@ function say(text: string, error = false): void {
   statusLine.classList.toggle("error", error);
   panelNote.textContent = state.panel ? text : "";
 }
+
+/** Say why something failed. */
+const sayError = (error: unknown): void => say((error as Error).message, true);
+
+const pause = (milliseconds: number) => new Promise((resolve) => window.setTimeout(resolve, milliseconds));
 
 // ---------- Paging ----------
 
@@ -330,6 +346,23 @@ document.addEventListener("keydown", (event) => {
 
 // ---------- Stories ----------
 
+/** The page being written is gone, or stored. */
+function dropLive(): void {
+  state.live?.dispose();
+  state.live = undefined;
+}
+
+/** Put a story, as the server tells it now, on show at page `index`. */
+function showStory(view: StoryView, index: number): void {
+  state.view = view;
+  state.pages = view.Pages;
+  dropLive();
+  state.index = index;
+  quill.setStory(view.Header.Id, view.Pages.length);
+  byId("almanac").textContent = [view.Clock, view.Weather].filter(Boolean).join(" · ");
+  book.show(spreadAt(index));
+}
+
 /** Open a story. False if its answer came too late to be shown (another story was asked for, or a turn began).
  *  `recap`: a story being reopened, so the "Previously..." card is laid over it if it opens on its latest page. */
 async function openStory(id: string, page?: number, recap = false): Promise<boolean> {
@@ -339,18 +372,11 @@ async function openStory(id: string, page?: number, recap = false): Promise<bool
   // The server answers 404 for a story whose opening failed; a view with no pages would leave no page to show.
   if (!view.Pages.length) throw new Error(`"${view.Header.Title}" has no pages: its opening was never written.`);
   if (state.view?.Header.Id !== id) questioned = undefined; // its question left the card with it
-  state.view = view;
-  state.pages = view.Pages;
-  state.live?.dispose();
-  state.live = undefined;
-  state.index = page !== undefined && page >= 0 && page < view.Pages.length ? page : view.Pages.length - 1;
-  byId("story-title").textContent = view.Header.Title;
   // The plate being drawn may be another story's.
   if (statusLine.textContent === stageText("illustrating") && state.engraving?.storyId !== id) say("");
-  quill.setStory(view.Header.Id, view.Pages.length);
-  byId("almanac").textContent = [view.Clock, view.Weather].filter(Boolean).join(" · ");
+  showStory(view, page !== undefined && page >= 0 && page < view.Pages.length ? page : view.Pages.length - 1);
+  byId("story-title").textContent = view.Header.Title;
   document.title = `${view.Header.Title} — RPGGen`;
-  book.show(spreadAt(state.index));
   byId("book").classList.remove("closed");
   previously.hide();
   if (recap && view.Recap && state.index === latest()) previously.show(view.Recap);
@@ -368,7 +394,7 @@ async function awaitPlate(id: string): Promise<void> {
   const number = latest();
   for (let look = 0; look < 20; look++) {
     if (state.pages[number]?.Image) return;
-    await new Promise((resolve) => window.setTimeout(resolve, 3000));
+    await pause(3000);
     const view = await api.getStory(id).catch(() => undefined);
     if (state.view?.Header.Id !== id || state.writing || state.engraving || latest() !== number) return;
     if (view?.Pages[number]?.Image) return void (await refresh(id).catch(() => undefined));
@@ -383,7 +409,7 @@ async function forkHere(page: number): Promise<void> {
   const id = state.view?.Header.Id;
   if (!id || forking) return;
   // A turn in progress holds the story's pen: the server would refuse.
-  if (state.writing) return say("Wait for the page being written to finish.", true);
+  if (state.writing) return say(wait, true);
   forking = true;
   try {
     const fork = await api.forkStory(id, page);
@@ -392,7 +418,7 @@ async function forkHere(page: number): Promise<void> {
     writeHash();
     closePanel();
   } catch (error) {
-    say((error as Error).message, true);
+    sayError(error);
   } finally {
     forking = false;
   }
@@ -404,15 +430,9 @@ async function refresh(id: string, toLatest = false): Promise<boolean> {
   const ask = asked;
   const view = await api.getStory(id);
   if (ask !== asked || state.view?.Header.Id !== id) return false;
-  state.view = view;
-  state.pages = view.Pages;
-  state.live?.dispose();
-  state.live = undefined;
-  state.index = toLatest ? latest() : Math.min(state.index, latest());
-  quill.setStory(id, view.Pages.length);
-  book.show(spreadAt(state.index));
+  const last = view.Pages.length - 1;
+  showStory(view, toLatest ? last : Math.min(state.index, last));
   byId("book").querySelector(".dice-row")?.classList.add("arrived");
-  byId("almanac").textContent = [view.Clock, view.Weather].filter(Boolean).join(" · ");
   renderPanel();
   updateControls();
   return true;
@@ -467,13 +487,8 @@ function onPicture(storyId: string, number: number, event: TurnEvent): void {
     updateControls();
   } else if (event.kind === "PictureReady") {
     const { Number: pictured, Image, ImagePrompt } = event.picture;
-    const withPicture = (page: Page): Page => (page.Number === pictured ? { ...page, Image, ImagePrompt } : page);
-    if (state.view?.Header.Id === storyId) {
-      state.view = { ...state.view, Pages: state.view.Pages.map(withPicture) };
-      state.pages = state.pages.map(withPicture);
-      // The open Gallery shows the plate now, not when the panel is next drawn (#153).
-      if (state.panel === "gallery") renderPanel();
-    }
+    // The open Gallery shows the plate now, not when the panel is next drawn (#153).
+    if (pageGets(storyId, pictured, { Image, ImagePrompt }) && state.panel === "gallery") renderPanel();
     pictureDone(storyId, number);
     if (Object.keys(event.picture.Timings ?? {}).some((stage) => stage.startsWith("portrait-"))) void refreshPortraits(storyId);
   } else if (event.kind === "ChronicleReady") {
@@ -482,30 +497,27 @@ function onPicture(storyId: string, number: number, event: TurnEvent): void {
   }
 }
 
-/** A picture drew portraits (a first look or a changed one, #44): fetch the party and the people again, so the cameos
- *  show them now rather than after the next page. */
-async function refreshPortraits(storyId: string): Promise<void> {
+/** Read the story again and take what `news` picks of it, if the story is still open. The pages on show stay as they are. */
+async function reread(storyId: string, news: (view: StoryView) => Partial<StoryView>): Promise<void> {
   const view = await api.getStory(storyId).catch(() => undefined);
   if (!view || state.view?.Header.Id !== storyId) return;
-  state.view = { ...state.view, Party: view.Party, People: view.People };
+  state.view = { ...state.view, ...news(view) };
   renderPanel();
 }
 
+/** A picture drew portraits (a first look or a changed one, #44): the cameos show them now rather than after the next page. */
+const refreshPortraits = (storyId: string) => reread(storyId, ({ Party, People }) => ({ Party, People }));
+
 /** The DM answered at the table (#120), or a chronicle entry was written (#29): the Journal now holds it, and an answer
- *  may have changed the party or the people met. No page is written and no time passes, so the pages stay as they are. */
-async function refreshJournal(storyId: string): Promise<void> {
-  const view = await api.getStory(storyId).catch(() => undefined);
-  if (!view || state.view?.Header.Id !== storyId) return;
-  state.view = { ...state.view, Journal: view.Journal, Party: view.Party, People: view.People, Map: view.Map };
-  renderPanel();
-}
+ *  may have changed the party or the people met. */
+const refreshJournal = (storyId: string) => reread(storyId, ({ Journal, Party, People, Map }) => ({ Journal, Party, People, Map }));
 
 /** What the last steps after a page may have changed: the book has closed, and the page offers the next one (#223), or
  *  somebody here turns out to keep a shop (#328), and the page offers to trade. */
 async function refreshAfter(storyId: string): Promise<void> {
   const view = await api.getStory(storyId).catch(() => undefined);
   if (!view || state.writing || state.view?.Header.Id !== storyId) return;
-  if (view.Ended && !state.view.Ended) return void (await refresh(storyId).catch((error: Error) => say(error.message, true)));
+  if (view.Ended && !state.view.Ended) return void (await refresh(storyId).catch(sayError));
   state.view = { ...state.view, People: view.People };
   const page = state.pages[latest()];
   if (page) redrawTraders(byId("book"), page, context(page));
@@ -621,7 +633,7 @@ function giveBackSent(): void {
 
 /** Send words for a page past the quill, which may hold words not sent yet (#341). `toward`: the place they set out for. */
 function send(typed: string, toward?: string): void {
-  if (state.writing) return say("Wait for the page being written to finish.", true);
+  if (state.writing) return say(wait, true);
   closePanel();
   // The panel may have been opened from an earlier page: the turn is taken on the latest.
   void goToNamed(latest()).then(() => {
@@ -702,7 +714,7 @@ async function play(typed: string, answer?: api.Answer, toward?: string): Promis
     else if (!shown) {
       failed = true;
       live.fail((error as Error).message);
-      say((error as Error).message, true);
+      sayError(error);
     }
   } finally {
     if (watched || state.panel === "screen") void loadScreen();
@@ -711,13 +723,13 @@ async function play(typed: string, answer?: api.Answer, toward?: string): Promis
       pictureDone(storyId, page.Number);
       // Once more (#361), unless the reader has gone on meanwhile.
       if (unread && !state.writing && state.view?.Header.Id === storyId && state.view.Pages.length <= page.Number)
-        await refresh(storyId).then((read) => read && say(""), (error: Error) => say(error.message, true));
+        await refresh(storyId).then((read) => read && say(""), sayError);
       if (dropped) void awaitPlate(storyId); // its picture is still drawn, and nobody tells this tab
       await refreshAfter(storyId);
     } else {
       // Still writing while the error is read and the story reloaded: no other story is opened under the refresh.
       try {
-        if (failed) await new Promise((resolve) => window.setTimeout(resolve, 2500)); // let the error be read
+        if (failed) await pause(2500); // let the error be read
         const ask = question;
         const invites = ask?.invites;
         await refresh(storyId, true).then(
@@ -765,15 +777,12 @@ const beginSequel = (id: string, lines: api.HeroLine[]): Promise<boolean> =>
 
 /** Ask who the heroes are now, then begin the next book. A failed opening gives the form back as it was filled in. */
 async function askNextBook(id: string): Promise<void> {
-  if (state.writing) return say("Wait for the page being written to finish.", true);
+  if (state.writing) return say(wait, true);
   const open = state.view;
   const view =
     open?.Header.Id === id
       ? open
-      : await api.getStory(id).catch((error: Error) => {
-          say(error.message, true);
-          return undefined;
-        });
+      : await api.getStory(id).catch(sayError);
   if (!view) return;
   const form = nextBookForm(
     view.Header.Title,
@@ -788,13 +797,22 @@ async function askNextBook(id: string): Promise<void> {
   openPanel("next-book");
 }
 
+/** Open a story whose opening is stored: it has begun, even if showing it fails now (a reload will find it). */
+const showBegun = (id: string): Promise<void> => {
+  state.writing = false;
+  return loadLibrary()
+    .then(() => openStory(id, 0))
+    .then(() => say(""))
+    .catch((error: Error) => say(`The story began, but could not be shown. ${error.message} Reload to open it.`, true));
+};
+
 /** Begin a story: `ask` streams its opening. True once it has begun. */
 async function begin(
   title: string,
   ask: (onEvent: (event: TurnEvent) => void, onOpen: (response: Response) => void) => Promise<Response>,
 ): Promise<boolean> {
   if (state.writing) {
-    say("Wait for the page being written to finish.", true);
+    say(wait, true);
     return false;
   }
   asked++; // a story asked for before this one began is not opened over it
@@ -826,16 +844,8 @@ async function begin(
       (event) => {
         const id = storyId;
         if (shown && id) shown = shown.then(() => onPicture(id, 0, event));
-        else if (event.kind === "PageReady" && id) {
-          state.writing = false;
-          shown = loadLibrary()
-            .then(() => openStory(id, 0))
-            .then(() => say(""))
-            // The story is stored: it has begun, even if showing it fails now (a reload will find it).
-            .catch((error: Error) =>
-              say(`The story began, but could not be shown. ${error.message} Reload to open it.`, true),
-            );
-        } else {
+        else if (event.kind === "PageReady" && id) shown = showBegun(id);
+        else {
           if (event.kind === "Failed") failure = event.error;
           feed(live, event);
         }
@@ -859,15 +869,7 @@ async function begin(
     if (id && !failure && !(await api.getStory(id).then(() => true, () => false)))
       failure = "the story stopped answering before its opening was written";
     if (id && !failure) {
-      state.writing = false;
-      // The story is stored: it has begun, even if showing it fails now (a reload will find it).
-      try {
-        await loadLibrary();
-        await openStory(id, 0);
-        say("");
-      } catch (error) {
-        say(`The story began, but could not be shown. ${(error as Error).message} Reload to open it.`, true);
-      }
+      await showBegun(id);
       return true;
     }
     await loadLibrary().catch(() => undefined);
@@ -886,16 +888,15 @@ async function begin(
   // writing until then, so no other story is opened meanwhile only to be replaced).
   say(`The story could not begin: ${failure ?? "no story id"}`, true);
   try {
-    await new Promise((resolve) => window.setTimeout(resolve, 2500));
+    await pause(2500);
     await loadLibrary().catch(() => undefined);
   } finally {
     state.writing = false;
   }
   if (previousId && state.stories.some((story) => story.Id === previousId)) {
-    await openStory(previousId).catch((error: Error) => say(error.message, true));
+    await openStory(previousId).catch(sayError);
   } else {
-    state.live?.dispose();
-    state.live = undefined;
+    dropLive();
     state.pages = [];
     byId("book").classList.add("closed");
     updateControls();
@@ -957,10 +958,7 @@ const ribbons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-p
 /** Open the wizard: its form is made once (from Core's offer) and kept until its story has begun. */
 async function writeOwn(): Promise<void> {
   if (!state.wizard) {
-    const offer = await api.getCreation().catch((error: Error) => {
-      say(error.message, true);
-      return undefined;
-    });
+    const offer = await api.getCreation().catch(sayError);
     if (!offer) return;
     state.wizard ??= createWizard(offer, {
       back: () => openPanel("library"),
@@ -970,11 +968,10 @@ async function writeOwn(): Promise<void> {
       answer: api.answerTopic,
       write: api.writeBrief,
       begin: async (written) => {
-        const busy = ["Wait for the page being written to finish."];
-        if (state.writing) return busy;
+        if (state.writing) return [wait];
         const reasons = await api.checkBeginning(written).catch((error: Error) => [error.message]);
         if (reasons.length) return reasons;
-        if (state.writing) return busy;
+        if (state.writing) return [wait];
         // Checked: begin it. The form leaves at once, so it cannot be sent twice (reopening the wizard while the
         // opening is written gives a fresh form); it comes back only if the opening fails, so nothing typed is lost.
         const form = state.wizard;
@@ -992,10 +989,7 @@ async function writeOwn(): Promise<void> {
 /** Open the character library (#330). */
 async function openCharacters(): Promise<void> {
   if (!state.characters) {
-    const offer = await api.getCreation().catch((error: Error) => {
-      say(error.message, true);
-      return undefined;
-    });
+    const offer = await api.getCreation().catch(sayError);
     if (!offer) return;
     state.characters ??= createCharacters(offer, () => openPanel("library"));
   }
@@ -1005,18 +999,12 @@ async function openCharacters(): Promise<void> {
 
 function renderPanel(): void {
   if (!state.panel) return;
-  if (state.panel === "characters") {
-    if (state.characters && panelBody.firstChild !== state.characters.root) panelBody.replaceChildren(state.characters.root);
-    return;
-  }
-  if (state.panel === "wizard") {
-    if (state.wizard && panelBody.firstChild !== state.wizard) panelBody.replaceChildren(state.wizard);
-    return;
-  }
-  if (state.panel === "next-book") {
-    if (state.nextBook && panelBody.firstChild !== state.nextBook) panelBody.replaceChildren(state.nextBook);
-    return;
-  }
+  const keep = (form: HTMLElement | undefined) => {
+    if (form && panelBody.firstChild !== form) panelBody.replaceChildren(form);
+  };
+  if (state.panel === "characters") return keep(state.characters?.root);
+  if (state.panel === "wizard") return keep(state.wizard);
+  if (state.panel === "next-book") return keep(state.nextBook);
   if (state.panel === "screen") {
     // The story changed under the screen (another story opened, a page torn out): read the log again.
     const current = screenState();
@@ -1044,8 +1032,8 @@ function renderPanel(): void {
     },
     openStory: (id) => {
       // A turn in progress would land its refresh on top of the other story.
-      if (state.writing) return say("Wait for the page being written to finish.", true);
-      void openStory(id, undefined, true).catch((error: Error) => say(error.message, true));
+      if (state.writing) return say(wait, true);
+      void openStory(id, undefined, true).catch(sayError);
     },
     newStory: (tale) => void beginStory({ Tale: tale }),
     sequel: (id) => void askNextBook(id),
@@ -1056,7 +1044,7 @@ function renderPanel(): void {
         await api.keepCharacter(state.view?.Header.Id ?? "", who);
         say("Kept: they are in the character library, for any new tale.");
       } catch (error) {
-        say((error as Error).message, true);
+        sayError(error);
         throw error;
       }
     },
@@ -1071,8 +1059,7 @@ function renderPanel(): void {
   keepFocus(panelBody, () => panelBody.replaceChildren(...content), panel);
   for (const [key, select] of choices()) {
     const old = before.get(key);
-    if (!old) continue;
-    if ([...select.options].some((option) => option.value === old.value)) select.value = old.value;
+    if (old && [...select.options].some((option) => option.value === old.value)) select.value = old.value;
   }
   panelBody.scrollTop = scroll;
 }
@@ -1092,6 +1079,14 @@ function coverUnderPanel(): void {
 }
 narrow.addEventListener("change", coverUnderPanel);
 
+/** Mark the open panel's ribbon, or none. */
+const markRibbon = (name?: PanelName) =>
+  ribbons.forEach((ribbon) => {
+    const open = ribbon.dataset.panel === name;
+    ribbon.setAttribute("aria-expanded", String(open));
+    ribbon.classList.toggle("open", open);
+  });
+
 function openPanel(name: PanelName): void {
   const focused = document.activeElement;
   if (!state.panel && focused instanceof HTMLElement && !panel.contains(focused)) beforePanel = focused;
@@ -1102,11 +1097,7 @@ function openPanel(name: PanelName): void {
   panel.hidden = false;
   panel.dataset.panel = name;
   panelBody.scrollTop = 0;
-  ribbons.forEach((ribbon) => {
-    const open = ribbon.dataset.panel === name;
-    ribbon.setAttribute("aria-expanded", String(open));
-    ribbon.classList.toggle("open", open);
-  });
+  markRibbon(name);
   // The DM screen is read from the log each time it opens (calls and notebooks come after their page).
   if (name === "screen" && state.screen) state.screen.readAt = undefined;
   panelBody.replaceChildren(); // opened anew: no choice is kept from last time
@@ -1117,7 +1108,7 @@ function openPanel(name: PanelName): void {
     const [body, entry] = [panelBody.getBoundingClientRect(), reading.getBoundingClientRect()];
     if (entry.bottom > body.bottom) panelBody.scrollTop = entry.top - body.top - (body.height - entry.height) / 2;
   }
-  if (name === "library") void loadLibrary().catch((error: Error) => say(error.message, true));
+  if (name === "library") void loadLibrary().catch(sayError);
   panel.setAttribute("aria-label", panelBody.querySelector(".panel-title")?.textContent ?? "Story panel");
   // The panel itself takes the focus (its body is redrawn as the library loads, which would drop it from inside).
   panel.focus();
@@ -1129,10 +1120,7 @@ function closePanel(): void {
   coverUnderPanel();
   panel.hidden = true;
   delete panel.dataset.panel;
-  ribbons.forEach((ribbon) => {
-    ribbon.setAttribute("aria-expanded", "false");
-    ribbon.classList.remove("open");
-  });
+  markRibbon();
   const giveBack = beforePanel;
   beforePanel = undefined;
   if (hadFocus) (giveBack?.isConnected && !giveBack.closest("[hidden]") && !giveBack.matches(":disabled") ? giveBack : quillOrEnd()).focus();
@@ -1169,7 +1157,7 @@ async function start(): Promise<void> {
         giveBackSent();
         return;
       } catch (error) {
-        say((error as Error).message, true); // and offer the library, so another story can be chosen
+        sayError(error); // and offer the library, so another story can be chosen
       }
     }
     byId("book").classList.add("closed");
@@ -1183,8 +1171,8 @@ async function start(): Promise<void> {
 window.addEventListener("hashchange", () => {
   const { id, page } = readHash();
   if (!id || state.writing) return;
-  if (id !== state.view?.Header.Id) void openStory(id, page).catch((error: Error) => say(error.message, true));
+  if (id !== state.view?.Header.Id) void openStory(id, page).catch(sayError);
   else if (page !== undefined && page !== state.index) void goToNamed(page);
 });
 
-start().catch((error: Error) => say(error.message, true));
+start().catch(sayError);

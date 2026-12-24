@@ -211,13 +211,16 @@ let private creatureMentions (world: World) (words: Token array) =
             mentionOf (Array.ofList (before @ [ words[position] ] @ after))))
     |> List.ofArray
 
+/// The words of each known place's and thing's name.
+let private placesAndThings (world: World) =
+    [ for location in world.Locations.Values -> location.Name
+      for item in world.Items.Values -> item.Name ]
+    |> List.map Cues.words
+
 /// A capitalised name of up to three words, not at a sentence start, that holds a title or creature word
 /// ("Harbourmaster Corvo") or follows an attack word ("strikes Old Tam"). A known place or thing is not a creature.
 let private properMentions (world: World) (text: string) (words: Token array) =
-    let placesAndThings =
-        [ for location in world.Locations.Values -> location.Name
-          for item in world.Items.Values -> item.Name ]
-        |> List.map Cues.words
+    let placesAndThings = placesAndThings world
 
     let isName (token: Token) = token.Capital && not token.Initial && token.Lower <> "i"
 
@@ -246,11 +249,7 @@ let private properMentions (world: World) (text: string) (words: Token array) =
 /// after an attack word. A word that is also a word of a known place's or thing's name is not one ("Vale" in "Vale
 /// Road"), as `properMentions` leaves a place or a thing out.
 let private nameMentions (world: World) (voice: string) =
-    let placesAndThings =
-        [ for location in world.Locations.Values -> location.Name
-          for item in world.Items.Values -> item.Name ]
-        |> List.map Cues.words
-        |> Set.unionMany
+    let placesAndThings = Set.unionMany (placesAndThings world)
 
     world.Characters.Values
     |> Seq.collect (fun character -> Cues.namingWords character.Name)

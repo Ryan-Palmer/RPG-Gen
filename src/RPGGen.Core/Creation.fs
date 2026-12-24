@@ -244,11 +244,6 @@ let increase (ability: Ability) (amount: int) (abilities: AbilityScores) =
         { abilities with
             Cha = abilities.Cha + amount }
 
-let private require (rules: (bool * string) list) : Validation<unit, string> =
-    match rules |> List.filter (fst >> not) |> List.map snd with
-    | [] -> Ok()
-    | errors -> Error errors
-
 let private text (label: string) (limit: int) (value: string) =
     [ value.Trim() <> "", $"{label} is empty"
       value.Length <= limit, $"{label} is longer than {limit} characters" ]
@@ -279,7 +274,7 @@ let pc (choice: PcChoice) : Validation<Setup.PcSpec, string> =
                                                                            |> String.concat ", "}""" ]
 
         do!
-            require (
+            Setup.require (
                 text "a character's name" maxName choice.Name
                 @ nameRules $"{label}'s name" choice.Name
                 @ optionalText $"{label}'s concept" maxLine choice.Concept
@@ -312,7 +307,7 @@ let opening (choice: WorldChoice) : Validation<Setup.OpeningSpec, string> =
     validation {
         // and!: the world's errors and every character's errors are reported together.
         let! () =
-            require (
+            Setup.require (
                 text "the title" maxTitle choice.Title
                 @ text "the genre" maxLine choice.Genre
                 @ optionalText "the tone" maxLine choice.Tone

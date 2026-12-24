@@ -6,27 +6,9 @@
 import { expect, test } from "@playwright/test";
 import type { Page as BrowserPage } from "@playwright/test";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { fork } from "./helpers.js";
-
-const screens = path.join(path.dirname(fileURLToPath(import.meta.url)), "screens");
-const takeScreens = process.env.RPGGEN_SCREENS === "1";
-
-async function shot(page: BrowserPage, name: string) {
-  if (takeScreens) await page.screenshot({ path: path.join(screens, `${name}.png`) });
-}
+import { fork, screens, shot, takeScreens, turn, write } from "./helpers.js";
 
 const right = (page: BrowserPage) => page.locator("#right-page");
-
-/** Write a turn in the quill and wait for its page to settle. */
-async function turn(page: BrowserPage, words: string, number: number) {
-  await expect(page.locator("#input")).toBeEnabled();
-  await page.locator("#input").fill(words);
-  await page.locator("#input").press("Enter");
-  await expect(right(page).locator(".live")).toHaveCount(0);
-  await expect(page.locator("#book")).toHaveAttribute("data-page", String(number));
-  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
-}
 
 const combatants = (page: BrowserPage) => right(page).locator(".order-of-battle .combatant");
 const turnNames = (page: BrowserPage) => right(page).locator(".round-dice .turn-name");
@@ -73,8 +55,7 @@ test("a question the reader was never shown is asked again (#297)", async ({ pag
   // The story cannot be read again after the DM's question, so the card never shows it.
   await page.route(`**/api/stories/${id}`, (route) => route.fulfill({ status: 500, body: "{}" }));
   const asked = page.waitForResponse((response) => response.url().includes("/turns"));
-  await page.locator("#input").fill("We keep fighting.");
-  await page.locator("#input").press("Enter");
+  await write(page, "We keep fighting.");
   await (await asked).finished();
   await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
   await expect(page.locator("#table-talk .dm-asks")).toHaveCount(0);

@@ -3,7 +3,7 @@
 // page lays goods on the counter, asks what the trader makes of them, and shows the answer.
 import * as api from "./api.js";
 import type { Counter, CounterGood, Deal, PersonView, StoryView, Terms } from "./api.js";
-import { byId, el, signed, svg } from "./dom.js";
+import { button, byId, el, signed, svg } from "./dom.js";
 import { d20, itemIcon } from "./icons.js";
 
 type Look = "plain" | "glad" | "cross" | "wry";
@@ -97,12 +97,6 @@ const pan = (x: number) =>
   `<g class="pan"><path d="M${x} 24 ${x - 21} 62M${x} 24 ${x + 21} 62" stroke-width="1"/><path d="M${x - 25} 62h50c-3 11-13 14-25 14s-22-3-25-14Z" fill="url(#trade-brass)"/></g>`;
 const scalesMarkup = `<svg class="scales" viewBox="0 0 220 104" fill="none" stroke="#f0cf80" stroke-width="2" stroke-linecap="round"><defs><linearGradient id="trade-brass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f3d58c"/><stop offset="1" stop-color="#8a621d"/></linearGradient></defs>
   <path d="M110 22v66M84 98c4-8 14-10 26-10s22 2 26 10Z" fill="url(#trade-brass)" stroke-width="3"/>${pan(36)}${pan(184)}<g class="beam"><path d="M36 24q37-9 74-2 37-7 74 2" stroke-width="3.5"/><circle cx="36" cy="24" r="2.5" fill="#f0cf80"/><circle cx="184" cy="24" r="2.5" fill="#f0cf80"/></g><circle cx="110" cy="20" r="6" fill="url(#trade-brass)"/></svg>`;
-
-function button(attributes: Record<string, string | boolean>, run: () => void, ...children: (Node | string | false | undefined)[]) {
-  const made = el("button", { type: "button", ...attributes }, ...children);
-  made.addEventListener("click", run);
-  return made;
-}
 
 // ---------- The screen ----------
 

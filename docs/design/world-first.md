@@ -19,7 +19,7 @@ macro to micro".
 - **First experiment (run 1, 23 December): the short roll makes different stories, but it did not pass.** Plans that are the same story fell from 63% to 1%, and both
   readers would rather play them. But fewer hang together: 36 of 48, against 43 today; 42 was the mark. One round of tuning (24 December) gave
   37 of 48, but on another LM Studio engine than the plans it was judged beside, so it is no evidence. The short roll stops: the roll with places took its place, as it left the story with few places to visit.
-- **The roll with places (24 December) fails too** (section 14). One new design is on paper (section 15).
+- **The roll with places (24 December) fails too** (section 14). One new design was put on paper (section 15), and a check that it needed failed its test (section 16). **#327 stops there, on 24 December.** What stays: the tables with their settings, #365's region, and the finding that today's plans of one world are nearly all one story.
 - **Also proposed:** a character library in local files (section 8). It is worth building whatever the experiment says.
 
 ## 2. How alike the plans are
@@ -534,7 +534,7 @@ having for exploring alone, run 2 cannot see that. Then it is Ryan's call after 
 
 ## 10. The order of work
 
-1. Run 1: done, mark 2 not met (its tuning crossed a change of engine and is no evidence). The short roll stops. The roll with places (section 14): run on 24 December, it fails too, and so do names alone. Next: section 15, on paper.
+1. Run 1: done, mark 2 not met (its tuning crossed a change of engine and is no evidence). The short roll stops. The roll with places (section 14): run on 24 December, it fails too, and so do names alone. Section 15 stays on paper: its check failed (section 16), and the rolled plan stops.
 2. The character library, at any time.
 3. #288's first step (option D). It needs nothing from here, and the layers need it.
 4. The tables, then run 2. If it passes: the layers, real on page 0, with `Within`.
@@ -675,7 +675,7 @@ about what readers alone do in 9 runs of 10. The plans themselves vary too. With
 
 ## 15. The last act: one new design, on paper
 
-24 December. Only the table (change 2) is done; nothing else is built or run. If its run fails, the rolled plan stops for good.
+24 December. Only the table (change 2) was done. **The check below failed its test (section 16), so the rest was not built or run, and the rolled plan stops.**
 
 ### What the roll costs the players
 
@@ -763,3 +763,32 @@ H, and E (P with both changes): 8 plans each on six **new** worlds by a fresh au
 A larger run would only make the answer surer, and easier marks would only hide the fault.
 
 **All pass:** region, roll and last act go into Core. **Any fails:** the rolled plan stops, with no third design.
+
+## 16. Does Gemma see a broken plan?
+
+24 December, written before any call. The coordinator approved the 5-minute test of section 15. No plan is made.
+
+- **The plans:** the 144 rolled plans that have readers' verdicts: 48 each of run 1, its tuning and the roll with places. The typed briefs are out, as nobody judged whether they hang together.
+- **The verdict:** a plan is *sound* if both counted readers said that it hangs together, else *broken*, as in mark 2. A second reading changed 5 of 48 such verdicts, so no check can agree with all of them.
+- **The question:** Gemma gets what the readers got, the plan as `marks2.fsx` prints it, but with its names. YES or NO, both in `Engine/AnswerWords.fs`, asked in both orders. The score is the mean share of NO. Two wordings are tried.
+- **The split, by world:** the three sample worlds (compass, bell, greyhollow: 48 plans, 15 broken) choose the wording and the threshold, by a rule in `check-score.fsx`. The other nine worlds (96 plans, 20 broken) are the test. They are scored once, with the chosen wording only.
+
+| # | Mark, on the 96 | Pass |
+|---|---|---|
+| 1 | Broken plans that it finds | at least 10 of 20 |
+| 2 | Sound plans that it sends back for nothing | at most 7 of 76 |
+
+Both must pass. **Pass:** the check joins the design, and the coordinator decides on the 33 minutes. **Fail:** #327 stops.
+
+### The result (`20261224-200558-327-check`, 98 seconds, engine 2.90.0)
+
+**Both marks fail. #327 stops.**
+
+| # | Mark, on the 96 | Result | Pass | |
+|---|---|---|---|---|
+| 1 | Broken plans found | 8 of 20 | 10 | **failed** |
+| 2 | Sound plans sent back | 9 of 76 | 7 | **failed** |
+
+- **Gemma says YES to nearly every plan.** On the tuning part, at a threshold of 0.5, the first wording finds none of 15 broken plans and the second finds 1. The rule had to choose the lowest threshold it could, 0.05, with the first wording.
+- There is a weak signal: it sends back 40% of the broken plans and 12% of the sound ones. In the roll with places it finds 7 of 12, and in the short roll 1 of 8. That was seen after the run, so it is no reason to try again on these plans.
+- For other tickets: a yes-or-no question on whether a whole plan holds together is not one to build on with this model. The readers saw what it did not.
