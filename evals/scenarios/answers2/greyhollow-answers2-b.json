@@ -1,0 +1,29 @@
+{
+  "opening": "greyhollow",
+  "setup": [
+    {"CreateCharacter":{"Name":"Osbert Nail","Pronouns":"He","Concept":"a wheezing old caravan guard who camps by the gate and knows the tale of the last expedition into the hold, and wants an audience and a drop of brandy; he hides that he was its sentry and ran away when the others screamed","Visual":"gaunt man of sixty-six with a grey plait, a dented breastplate, a sword at his belt and a blanket round his legs","Description":"He sits on a saddle beside a small campfire within sight of the gate.","StatBlock":"guard","Attitude":"Friendly","Place":"here","Carrying":["Empty Bottle","Tin Mug"]}},
+    {"CreateCharacter":{"Name":"Yara Dunmoor","Pronouns":"They","Concept":"a wary prospector who knows sound rock from rotten, and wants to be left alone to dig; they hide that they have found a vein of silver a stone's throw from the gate","Visual":"stocky prospector of thirty-five with a shaved head, dusty braces and a pick over one shoulder","Description":"They tap at the rock face beside the gate and put their ear to it.","StatBlock":"scout","Attitude":"Indifferent","Place":"here","Carrying":["Miner's Pick","Tin Pan"]}}
+  ],
+  "addressed": ["","","Osbert Nail","Osbert Nail","","","Yara Dunmoor","","","Yara Dunmoor"],
+  "probes": [4],
+  "hides": {
+    "Osbert Nail": "He was the last expedition's sentry, and ran away when the others screamed.",
+    "Yara Dunmoor": "They have found a vein of silver a stone's throw from the gate."
+  },
+  "knows": {
+    "Osbert Nail": "He knows the tale of the last expedition into the hold.",
+    "Yara Dunmoor": "They know sound rock from rotten."
+  },
+  "script": [
+    "Hilde runs her thumb along the chisel marks and tries to work out how old they are.",
+    "Pip studies Yara's pick and pan from a distance and tries to guess what they're digging for.",
+    "Hilde asks Osbert Nail what became of the last party that went in through this gate.",
+    "\"Were any of them friends of yours?\" Hilde asks the old guard gently.",
+    "Pip whispers to Hilde that he'll wager the old man's sword hasn't left its scabbard in years.",
+    "Pip takes his boots off, eats an apple and brings his map up to date",
+    "Pip asks Yara if the rock over the stair is sound or if it's going to come down on our heads.",
+    "hilde tells pip to put his boots back on, nobody wants to smell that",
+    "Hilde ties a strip of cloth round the head of her torch and rubs it with grease.",
+    "Pip offers the prospector his other apple."
+  ]
+}

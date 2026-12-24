@@ -514,6 +514,10 @@ let private closeStage
     let events = mechanics.Events @ resolverStep.Events @ closing
     closing @ Obstacles.forgotten (Evolve.fold resolved closing) events, ambushRolls
 
+/// The Resolver's words that a page is told from: what they name, the players may know.
+let private writing (resolution: Resolution) =
+    String.concat "\n" [ resolution.Beat; resolution.Summary; resolution.Illustration.Shot ]
+
 /// The Narrator's request for the page. It sees the page as the players will (#239, `PlayersView.seen`): what the
 /// page's beat, summary or shot names is shown, and nothing hidden, unknown or arc-secret beyond it. `said`: the words it
 /// reads; `given`: whom the player gave an act.
@@ -530,10 +534,9 @@ let private narrationRequest
     (play: RoundPlay option)
     =
     let beat = resolution.Beat
-    let writing = String.concat "\n" [ beat; resolution.Summary; resolution.Illustration.Shot ]
 
     let seen =
-        let seen = PlayersView.seenOn pages allEvents writing after
+        let seen = PlayersView.seenOn pages allEvents (writing resolution) after
 
         { seen with
             Unknown = Set.union seen.Unknown hidden }
@@ -728,18 +731,34 @@ let private writeTurn
         // it to the beat and the summary (#290): the Narrator, the plate's caption and every later page read them.
         let died = Deaths.between before after
 
+        let allEvents = mechanics.Events @ resolverStep.Events @ closing
+
+        // The words of the person spoken to (#379), checked against what the page tells without them.
+        let reply =
+            let told = writing answered
+
+            Replies.check after (PlayersView.seenOn pages allEvents told after) told answered.Reply
+            |> Option.map (
+                Result.bind (fun line -> if resolverStep.SumChanged then Error Replies.SumChanged else Ok line)
+            )
+
+        let line = reply |> Option.bind Result.toOption
+
+        match reply with
+        | Some(Error why) -> Nets.replyDropped (string why) answered.Reply
+        | _ -> ()
+
         let resolution =
             { answered with
-                Beat = Deaths.toldAfter died answered.Beat
+                Beat = answered.Beat |> Replies.toldAfter line |> Deaths.toldAfter died
                 Summary = Deaths.toldAfter died answered.Summary }
 
         emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length, Some resolution.Illustration))
 
         // 4. Narrate
         emit (Stage "narrating")
-        let allEvents = mechanics.Events @ resolverStep.Events @ closing
 
-        // On a turn page the words go only when they gave an act to somebody who could not act (#385), as `requestFor`
+        // On a turn page the words go only when they gave an act to somebody who could not act (#385), as `resolveWith`
         // has it for the Resolver.
         let told =
             match play with
@@ -771,11 +790,18 @@ let private writeTurn
                     play
                  + outcomeNote
                  + CompanionPrompts.joinNote after joinAnswer
-                 + aftermathNote)
+                 + aftermathNote
+                 + Prompts.lineNote line)
                 emit
                 ct
             |> TaskResult.map (fun (narration, call) -> above + narration, call)
             |> TaskResult.mapError Broke
+
+        // A line the storyteller left out follows the page's text.
+        let missing = line |> Option.filter (Replies.isOnPage narration >> not) |> Option.map Replies.paragraph
+
+        missing |> Option.iter (NarrationDelta >> emit)
+        let narration = narration + Option.defaultValue "" missing
 
         // The storyteller tells a death as an image ("the light left her eyes"): code says it plainly under the page when
         // the page has not (#296), and the voice reads it with the rest.
@@ -813,6 +839,10 @@ let private writeTurn
             |> Map.add "castasked" (float castCounts.Asked)
             |> Map.add "tiebreakasked" (float castCounts.Tiebreaks)
             |> Map.add "tiebreakoverturned" (float castCounts.Overturned)
+            // The reply (#379): told, dropped by code's check, and added by code.
+            |> Map.add "replied" (if line.IsSome then 1.0 else 0.0)
+            |> Map.add "replydropped" (if reply |> Option.exists _.IsError then 1.0 else 0.0)
+            |> Map.add "replyadded" (if missing.IsSome then 1.0 else 0.0)
 
         let page =
             { Number = number
@@ -880,6 +910,7 @@ let private journeyPage
             | Some note ->
                 let resolution =
                     { Beat = page.Beat
+                      Reply = None
                       Time = Moments 1
                       Ops = []
                       Illustration = page.Shot |> Option.defaultValue { Shot = ""; Mood = "" }

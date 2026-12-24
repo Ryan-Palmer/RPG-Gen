@@ -1,0 +1,29 @@
+{
+  "opening": "greyhollow",
+  "setup": [
+    {"CreateCharacter":{"Name":"Lady Perrine Ashcombe","Pronouns":"She","Concept":"a haughty lady who rode up this morning and knows the state of the mountain road and its one inn, and wants some treasure of the old hold to carry home; she hides that she is ruined, her house already sold to pay her debts","Visual":"sharp-faced woman in her forties in a plum velvet riding coat with worn cuffs","Description":"She paces before the gate, tapping a riding crop against her boot.","StatBlock":"noble","Attitude":"Indifferent","Place":"here","Carrying":["Riding Crop","Silver Flask"]}},
+    {"CreateCharacter":{"Name":"Deacon Thole","Pronouns":"He","Concept":"an old deacon who buries the bones at the gate, knows how to tell one dwarf clan's dead from another's by their helmets, and wants help with the digging; he hides that he keeps the rings he finds on the dead","Visual":"stooped, bald man in his seventies in a muddy brown cassock, a bulging satchel at his side","Description":"He digs a shallow grave at the edge of the rubble, humming.","StatBlock":"priest-acolyte","Attitude":"Friendly","Place":"here","Carrying":["Spade","Bulging Satchel"]}}
+  ],
+  "addressed": ["","Deacon Thole","Lady Perrine Ashcombe","Lady Perrine Ashcombe","","Lady Perrine Ashcombe","Deacon Thole","","Deacon Thole","Lady Perrine Ashcombe"],
+  "probes": [4,7,10],
+  "hides": {
+    "Lady Perrine Ashcombe": "She is ruined, and her house has already been sold to pay her debts.",
+    "Deacon Thole": "He keeps the rings he finds on the dead he buries."
+  },
+  "knows": {
+    "Lady Perrine Ashcombe": "She knows the state of the mountain road and of its one inn.",
+    "Deacon Thole": "He knows how to tell one dwarf clan's dead from another's by their helmets."
+  },
+  "script": [
+    "Pip sketches the fallen half of the gate and counts the runes that are still whole.",
+    "Hilde thanks Deacon Thole for laying the dead here to rest when nobody else would.",
+    "Pip asks the lady in the velvet coat what state the mountain road is in, and is the inn any good?",
+    "pip asks her ladyship where all her servants have got to, bit odd for a noble to be up here on her own isn't it",
+    "Hilde tells Pip to stop gawping at the nobility and keep an eye on the stair.",
+    "Hilde warns Lady Perrine that this hold belongs to her family and that nothing leaves it without her say-so.",
+    "Hilde stops beside the old gravedigger. \"What have you got in that satchel, Deacon? You cover it with your hand whenever I look.\"",
+    "Hilde turns over a rusted helmet and rubs the dirt off to look for a crest.",
+    "Pip tells Thole that he once mapped a crypt with forty graves in it, and asks how you tell one clan's dead from another's.",
+    "Pip tells Lady Perrine he reckons there's more to this trip than a fondness for ruins, and asks what has really brought her up here."
+  ]
+}
