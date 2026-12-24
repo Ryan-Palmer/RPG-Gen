@@ -107,6 +107,32 @@ let tests =
                   Expect.equal (fights { person with Visual = look } |> fst) "Rolling Pin" look
           }
 
+          test "a quarterstaff is the staff of her look, and no second one is made" {
+              for look, thing in [ "leaning on a staff", "Quarterstaff"; "with an axe at her belt", "Battleaxe" ] do
+                  let _, things =
+                      fights
+                          { person with
+                              Visual = $"a thin woman {look}"
+                              Carrying = [ thing ] }
+
+                  Expect.equal things.Length 1 look
+          }
+
+          test "a horseshoe is not the hoe of her look" {
+              for look, carried, thing in
+                  [ "leaning on a hoe", "horseshoe", "Hoe"
+                    "leaning on a cane", "Hurricane Lamp", "Cane"
+                    "with an axe at her belt", "Ledger of Taxes", "Axe" ] do
+                  let blow, things =
+                      fights
+                          { person with
+                              Visual = $"a thin woman {look}"
+                              Carrying = [ carried ] }
+
+                  Expect.equal blow thing look
+                  Expect.equal things.Length 2 "what she carries is still hers"
+          }
+
           test "what is said of who they are counts as a look, and an edge cuts" {
               let after, _ =
                   met
@@ -184,6 +210,26 @@ let tests =
 
               let broken = Evolve.evolve returned (ItemDestroyed(pin.Id, "it snaps"))
               Expect.equal (line broken).Name "Bare Hands" "broken"
+          }
+
+          test "what her look names is one thing for life, also when the party gets it before her first fight (#467)" {
+              let armed =
+                  { person with
+                      Visual = "a stout woman, a longsword at her hip" }
+
+              for spec, name in
+                  [ armed, "Longsword"
+                    { armed with
+                        Carrying = [ "Old Longsword" ] },
+                    "Old Longsword" ] do
+                  let before = met spec
+                  let sword = World.itemsHeldBy who before |> List.exactlyOne
+                  Expect.equal sword.Name name "made with her"
+
+                  for lost in [ ItemTransferred(sword.Id, HeldBy miraId); ItemDestroyed(sword.Id, "it snaps") ] do
+                      let after, _ = begins (Evolve.evolve before lost)
+                      Expect.equal (line after).Name "Bare Hands" "no second one"
+                      Expect.equal after.Items.Count before.Items.Count "nothing is made"
           }
 
           test "two people of one trade get a thing each" {

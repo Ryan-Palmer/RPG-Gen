@@ -2,7 +2,7 @@
 import * as api from "./api.js";
 import { Book } from "./book.js";
 import { byId, focusUnlessMoved, keepFocus } from "./dom.js";
-import { LivePage, leftPage, redrawPlate, rightPage, sketch, stageText } from "./pages.js";
+import { LivePage, leftPage, redrawPlate, redrawTraders, rightPage, sketch, stageText } from "./pages.js";
 import { panelContent } from "./panels.js";
 import { Previously } from "./previously.js";
 import { bookAddress } from "./bind.js";
@@ -482,12 +482,18 @@ async function refreshJournal(storyId) {
     state.view = { ...state.view, Journal: view.Journal, Party: view.Party, People: view.People, Map: view.Map };
     renderPanel();
 }
-/** The book may have closed in the step after its last page: the page then offers the next one (#223). */
-async function refreshEnding(storyId) {
+/** What the last steps after a page may have changed: the book has closed, and the page offers the next one (#223), or
+ *  somebody here turns out to keep a shop (#328), and the page offers to trade. */
+async function refreshAfter(storyId) {
     const view = await api.getStory(storyId).catch(() => undefined);
-    if (!view?.Ended || state.writing || state.view?.Header.Id !== storyId || state.view.Ended)
+    if (!view || state.writing || state.view?.Header.Id !== storyId)
         return;
-    await refresh(storyId).catch((error) => say(error.message, true));
+    if (view.Ended && !state.view.Ended)
+        return void (await refresh(storyId).catch((error) => say(error.message, true)));
+    state.view = { ...state.view, People: view.People };
+    const page = state.pages[latest()];
+    if (page)
+        redrawTraders(byId("book"), page, context(page));
 }
 /** The engraver is done with page `number` (its picture arrived, or the stream ended without one). */
 function pictureDone(storyId, number) {
@@ -507,6 +513,7 @@ async function turnShown(storyId, typed) {
     if (input.value.trim() === typed)
         input.value = ""; // words written while the DM asked (#224) are kept
     sessionStorage.removeItem(sentKey);
+    givenBack = undefined;
     say("The page is written."); // said once, by the one status region (the engraver's stage may follow it)
     state.writing = false;
     const read = await refresh(storyId).then(() => true, (error) => {
@@ -585,7 +592,9 @@ function onScreen(storyId, number, event) {
 let questioned;
 // A page left while it is written (a reload, a phone that slept) is not written: its words wait here for the reader.
 const sentKey = "rpggen.sent";
-const keepSent = (storyId, number, typed) => sessionStorage.setItem(sentKey, JSON.stringify({ storyId, number, typed }));
+const keepSent = (sent) => sessionStorage.setItem(sentKey, JSON.stringify(sent));
+/** The kept words, once they are back in the quill: sent as they are, they still set out for their place (#348). */
+let givenBack;
 input.addEventListener("input", () => sessionStorage.removeItem(sentKey)); // changed since: the old words are not wanted
 /** Put the words of a page that was never written back in the quill, once. */
 function giveBackSent() {
@@ -594,6 +603,7 @@ function giveBackSent() {
     if (!sent || sent.storyId !== state.view?.Header.Id || sent.number !== state.pages.length || input.value)
         return;
     input.value = sent.typed;
+    givenBack = sent;
     say("That page was not written. Your words are kept: send them again.");
 }
 /** Send words for a page past the quill, which may hold words not sent yet (#341). `toward`: the place they set out for. */
@@ -625,7 +635,9 @@ async function play(typed, answer, toward) {
     state.index = latest();
     const storyId = view.Header.Id;
     const turn = `${storyId}/${page.Number}`;
-    keepSent(storyId, page.Number, typed);
+    if (givenBack?.storyId === storyId && givenBack.number === page.Number && givenBack.typed === typed)
+        toward ??= givenBack.toward;
+    keepSent({ storyId, number: page.Number, typed, toward });
     let question;
     // The server holds this turn until the last page's picture is drawn.
     const stage = state.engraving?.storyId === storyId ? "waiting" : "interpreting";
@@ -697,7 +709,7 @@ async function play(typed, answer, toward) {
                 await refresh(storyId).then((read) => read && say(""), (error) => say(error.message, true));
             if (dropped)
                 void awaitPlate(storyId); // its picture is still drawn, and nobody tells this tab
-            await refreshEnding(storyId);
+            await refreshAfter(storyId);
         }
         else {
             // Still writing while the error is read and the story reloaded: no other story is opened under the refresh.
@@ -819,6 +831,7 @@ async function begin(title, ask) {
         if (shown && storyId) {
             await shown;
             pictureDone(storyId, 0);
+            await refreshAfter(storyId);
             // The stream ends after the opening's plot step: a DM screen opened meanwhile was read too soon.
             if (state.panel === "screen")
                 void loadScreen();
@@ -848,6 +861,7 @@ async function begin(title, ask) {
             await shown; // the story began; only its picture's stream broke
             pictureDone(storyId, 0);
             void awaitPlate(storyId);
+            await refreshAfter(storyId);
             return true;
         }
         failure = error.message;
@@ -1068,6 +1082,8 @@ let beforePanel;
  *  screen all the rest. The status line stays, for it is still read aloud. */
 const narrow = window.matchMedia("(max-width: 800px), (max-aspect-ratio: 1/1)");
 function coverUnderPanel() {
+    if (trade.visible)
+        return; // the trade screen holds the whole page out of reach (`rest`), and no panel is open under it
     const open = state.panel !== undefined;
     for (const part of [byId("spread"), previous, next])
         part.inert = open;

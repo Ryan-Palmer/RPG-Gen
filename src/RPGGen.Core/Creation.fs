@@ -2,7 +2,7 @@
 /// Standard Array placed by the player, a background's increase (+2 to one ability, +1 to another), the class's
 /// skills and expertise, and the class's starting equipment (option A). The page sends choices; this module builds
 /// the opening spec from them, so the rules stay in code. Cut for the storybook (docs/rules-cuts.md): species,
-/// background skills, tools and feats; item counts (a set such as 4 Handaxes is one item); spells until Phase 5.
+/// background skills, tools and feats; spells until Phase 5.
 module RPGGen.Core.Creation
 
 open FsToolkit.ErrorHandling
@@ -61,18 +61,21 @@ let private gear name : Setup.GearSpec =
 let private many count (gear: Setup.GearSpec) = { gear with Count = count }
 
 /// The class's starting equipment (option A in the SRD's class tables). The first weapon, the armour and the shield
-/// are equipped; a set (4 Handaxes, 20 Arrows) is one item; "of your choice" items are a sensible pick.
+/// are equipped; a set (4 Handaxes, 20 Arrows) is one stack; "of your choice" items are a sensible pick.
 let kit (classKey: string) : Kit option =
     match classKey with
     | "barbarian" ->
         Some
-            { Gear = [ weapon "Greataxe" "greataxe" true; weapon "Handaxes" "handaxe" false; gear "Explorer's Pack" ]
+            { Gear =
+                [ weapon "Greataxe" "greataxe" true
+                  many 4 (weapon "Handaxes" "handaxe" false)
+                  gear "Explorer's Pack" ]
               GoldGp = 15 }
     | "bard" ->
         Some
             { Gear =
                 [ armor "Leather Armor" "leather-armor"
-                  weapon "Daggers" "dagger" true
+                  many 2 (weapon "Daggers" "dagger" true)
                   gear "Lute"
                   gear "Entertainer's Pack" ]
               GoldGp = 19 }
@@ -108,7 +111,7 @@ let kit (classKey: string) : Kit option =
         Some
             { Gear =
                 [ weapon "Spear" "spear" true
-                  weapon "Daggers" "dagger" false
+                  many 5 (weapon "Daggers" "dagger" false)
                   gear "Flute"
                   gear "Explorer's Pack" ]
               GoldGp = 11 }
@@ -139,7 +142,7 @@ let kit (classKey: string) : Kit option =
             { Gear =
                 [ armor "Leather Armor" "leather-armor"
                   weapon "Shortsword" "shortsword" true
-                  weapon "Daggers" "dagger" false
+                  many 2 (weapon "Daggers" "dagger" false)
                   weapon "Shortbow" "shortbow" false
                   many 20 (gear "Arrows")
                   gear "Quiver"
@@ -150,7 +153,7 @@ let kit (classKey: string) : Kit option =
         Some
             { Gear =
                 [ weapon "Spear" "spear" true
-                  weapon "Daggers" "dagger" false
+                  many 2 (weapon "Daggers" "dagger" false)
                   gear "Crystal"
                   gear "Dungeoneer's Pack" ]
               GoldGp = 28 }
@@ -159,7 +162,7 @@ let kit (classKey: string) : Kit option =
             { Gear =
                 [ armor "Leather Armor" "leather-armor"
                   weapon "Sickle" "sickle" true
-                  weapon "Daggers" "dagger" false
+                  many 2 (weapon "Daggers" "dagger" false)
                   gear "Orb"
                   gear "Book of Occult Lore"
                   gear "Scholar's Pack" ]
@@ -168,7 +171,7 @@ let kit (classKey: string) : Kit option =
         Some
             { Gear =
                 [ weapon "Quarterstaff" "quarterstaff" true
-                  weapon "Daggers" "dagger" false
+                  many 2 (weapon "Daggers" "dagger" false)
                   gear "Robe"
                   gear "Spellbook"
                   gear "Scholar's Pack" ]

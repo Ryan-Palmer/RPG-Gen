@@ -63,6 +63,7 @@ let private listening (asked: string -> unit) (yes: string -> bool) : PlotStep.P
               Hooks = None
               Noted = ignore }
       Looks = None
+      Shops = None
       Ways = None }
 
 let private plotter = listening ignore
@@ -139,7 +140,7 @@ let private made (world: World) : Event list =
                       Description = entry.Role
                       Category = ItemCategory.Gear
                       SrdKey = None
-                      ValueCp = None
+                      Worth = None
                       Destination = Destination "here"
                       Quantity = 1 })
 
@@ -262,7 +263,7 @@ let private wordsOf (cast: CastEntry list) (beats: Beat list) =
 
 let private sideIn (index: int) (pages: Page list) = (Evolve.ofPages pages).Sides[index]
 
-let private noteOf (pages: Page list) = NotebookPrompts.notebookNote (Evolve.ofPages pages) pages false
+let private noteOf (pages: Page list) = NotebookPrompts.notebookNote (Evolve.ofPages pages) pages false false
 
 /// The side quests (by place in the world) whose words are in the next page's note.
 let private toldIn (pages: Page list) =

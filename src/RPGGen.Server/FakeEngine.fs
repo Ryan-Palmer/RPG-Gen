@@ -632,7 +632,7 @@ let closing
 
             match Store.appendPlot root header.Id last.Number (Evolve.ofPages pages).Notebook events with
             | Ok() -> ()
-            | Error error -> eprintfn $"Fake engine: the book did not close ({error})"
+            | Error error -> Log.write "Fake engine" (Log.because "the book did not close" error)
         | _ -> do! step header pages
     }
 
@@ -656,7 +656,7 @@ let plan: Plot.Plan =
         { Question = "The fake engine's scene: will the party reach the cave before dark?"
           Endings = [ "they reach it"; "night catches them on the cliff" ] } }
 
-/// The fake plot step's calls (#30, `--fake`): no side question is ever answered (so nothing is
+/// The fake plot step's calls (#30, `--fake`): no side question but what a person sells is ever answered (so nothing is
 /// found, hindered or closed), and the plotter always writes `plan`. Clocks still tick by code.
 let plotter: PlotStep.Plotter =
     { Odds = fun _ _ _ _ -> Task.FromResult [ None; None ]
@@ -665,4 +665,5 @@ let plotter: PlotStep.Plotter =
       // No arc in the fake engine's stories (#211): its pages are canned.
       Arc = None
       Looks = None
+      Shops = Some FakeTrader.sells
       Ways = None }

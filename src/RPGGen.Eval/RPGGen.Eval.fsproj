@@ -27,6 +27,7 @@
     <Compile Include="SetPieceFixtures.fs" />
     <Compile Include="SetPieceSet.fs" />
     <Compile Include="DangerSet.fs" />
+    <Compile Include="ShopSet.fs" />
     <Compile Include="RoadSet.fs" />
     <Compile Include="JourneySet.fs" />
     <Compile Include="CreatureSet.fs" />
@@ -50,6 +51,7 @@
     <Compile Include="Gains.fs" />
     <Compile Include="Hunter.fs" />
     <Compile Include="JobSets.fs" />
+    <Compile Include="JobSamples.fs" />
     <Compile Include="GiftSet.fs" />
     <Compile Include="Quiz.fs" />
     <Compile Include="Compare.fs" />
@@ -67,6 +69,8 @@
     <Compile Include="Faults.fs" />
     <Compile Include="StoryJudge.fs" />
     <Compile Include="VoiceEval.fs" />
+    <Compile Include="DealSet.fs" />
+    <Compile Include="TalkSet.fs" />
     <Compile Include="Commands\Context.fs" />
     <Compile Include="Commands\SetRun.fs" />
     <Compile Include="Commands\LabelledCommand.fs" />
@@ -84,11 +88,15 @@
     <Compile Include="Commands\CastsCommand.fs" />
     <Compile Include="Commands\JobsCommand.fs" />
     <Compile Include="Commands\GearCommand.fs" />
+    <Compile Include="HandedSet.fs" />
+    <Compile Include="Commands\HandedCommand.fs" />
     <Compile Include="Commands\UnclearCommand.fs" />
     <Compile Include="Commands\RulingsCommand.fs" />
     <Compile Include="Commands\EdgesCommand.fs" />
     <Compile Include="Commands\SetPiecesCommand.fs" />
     <Compile Include="Commands\DangersCommand.fs" />
+    <Compile Include="Commands\ShopsCommand.fs" />
+    <Compile Include="Commands\DealsCommand.fs" />
     <Compile Include="Commands\RoadsCommand.fs" />
     <Compile Include="Commands\CreaturesCommand.fs" />
     <Compile Include="Commands\ExploitsCommand.fs" />

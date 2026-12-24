@@ -59,12 +59,12 @@
     <Compile Include="EdgeTests.fs" />
     <Compile Include="SrdKeyTests.fs" />
     <Compile Include="GoldPricesTests.fs" />
-    <Compile Include="TradeTests.fs" />
     <Compile Include="AttackChoiceTests.fs" />
     <Compile Include="PartyMoveTests.fs" />
     <Compile Include="MundaneTests.fs" />
     <Compile Include="ApostropheTests.fs" />
     <Compile Include="ArcTests.fs" />
+    <Compile Include="TradeTests.fs" />
     <Compile Include="DangersTests.fs" />
     <Compile Include="CompanionTests.fs" />
     <Compile Include="CompanionCheckTests.fs" />
@@ -72,6 +72,7 @@
     <Compile Include="BriefTests.fs" />
     <Compile Include="CharacterLibraryTests.fs" />
     <Compile Include="SideQuestTests.fs" />
+    <Compile Include="JobsTests.fs" />
     <Compile Include="RevealedLookTests.fs" />
     <Compile Include="SecretNamesTests.fs" />
     <Compile Include="PersonLookTests.fs" />

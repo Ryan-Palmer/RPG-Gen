@@ -66,7 +66,7 @@ type Character =
         Location: LocationId
         Resources: Map<string, Resource>
         Equipped: Set<ItemId>
-        Gold: int // in copper pieces, shown as gp/sp/cp
+        Purse: int // in gold, whole pieces
         Tags: Set<string>
         /// The SRD spell keys (Spells.fs) a caster knows or has prepared, cantrips included; None for a non-caster
         /// (and in logs written before #24). Spell slots are `Resources` ("spell-slots-1", "pact-slots").
@@ -89,8 +89,8 @@ type Character =
         /// Chosen when the character was made (#311): by the player for a hero, by the model that made anyone else. None
         /// only in logs written before #311.
         Pronouns: Pronouns option
-        /// What a commoner fights with (#442, Arms.fs): settled as they first come into a fight, and kept for life. None for
-        /// everyone else, and in logs written before #442.
+        /// What a commoner fights with (#442, Arms.fs): settled as they first come into a fight, or as they are made when their
+        /// look names it (#467), and kept for life. None for everyone else, and in logs written before #442.
         FightsWith: OwnThing option
     }
 
@@ -144,7 +144,7 @@ type ItemKind =
     | Weapon of key: string // SRD weapon key, e.g. "shortsword"
     | Armor of key: string // SRD armour key, e.g. "chain-mail", "shield"
     | Gear
-    | Treasure of valueCp: int
+    | Treasure of worth: int // of the whole stack, however many pieces
 
 type Item =
     { Id: ItemId
@@ -203,8 +203,8 @@ type Promise =
     {
         Id: PromiseId
         From: CharacterId
-        /// Coin owed, in copper (0 when an item is promised).
-        Cp: int
+        /// Coin owed, in gold (0 when an item is promised).
+        Amount: int
         Item: ItemId option
         For: string
         /// The clock when it was made (the page is the one whose events hold `PromiseMade`).
@@ -676,14 +676,8 @@ type Zone =
     | Far // ranged only, at Disadvantage (long range)
 
 module Gold =
-    /// Copper pieces as "8 gp 5 sp": the sheet's purse and the prompts' sums.
-    let words (copper: int) =
-        let parts =
-            [ copper / 100, "gp"; copper % 100 / 10, "sp"; copper % 10, "cp" ]
-            |> List.filter (fun (count, _) -> count > 0)
-            |> List.map (fun (count, unit) -> $"{count} {unit}")
-
-        if parts.IsEmpty then "no coin" else String.concat " " parts
+    /// A sum as every page, prompt and refusal says it. There is no smaller coin (#329).
+    let words (gold: int) = if gold = 0 then "no gold" else $"{gold} gold"
 
 module Zone =
     /// A zone in the words the table uses: the round page's order of battle (#198).
@@ -855,6 +849,16 @@ type TradeMood =
     /// A tenth off gear.
     | Warm
 
+/// What somebody sells as their trade (#328, docs/design/trade-1b.md).
+type Wares =
+    /// Everyday goods and travellers' supplies.
+    | General
+    /// Weapons and armour.
+    | Smith
+    | Apothecary
+    /// Food and drink.
+    | Inn
+
 /// What a trader has at the counter (#328, docs/design/trade-screen.md). A person without one keeps no shop.
 type Shop =
     {
@@ -862,7 +866,7 @@ type Shop =
         Stock: Map<string, int>
         /// The things they hold that are for sale. The rest of what they hold is private.
         Goods: ItemId list
-        /// The gold they trade with, in whole gold. It is not their own purse (`Character.Gold`), which a companion keeps.
+        /// The gold they trade with. It is not their own purse (`Character.Purse`), which a companion keeps.
         Till: int
         Mood: TradeMood
         /// The day of the last bargaining roll: one a day for the whole party.
@@ -917,11 +921,11 @@ type RoadStop =
         At: GameTime
     }
 
-/// How far the party has marched since it last lay still for eight hours, and when it last marched.
+/// How far the party has marched since it last lay still for eight hours or had a long rest, and when it last marched.
 type March = { Minutes: int; Until: GameTime }
 
 /// Somebody at the party's place would take them there, for this much gold or a hand with the load.
-type Ride = { Toward: LocationId; Gold: int }
+type Ride = { Toward: LocationId; Fare: int }
 
 type World =
     {
@@ -993,6 +997,8 @@ type World =
         Links: LinkRecord list
         /// The shops people keep (#328).
         Shops: Map<CharacterId, Shop>
+        /// The people known to sell nothing (#328): nobody asks again.
+        Shopless: Set<CharacterId>
         /// The ways whose length is known (#348). Any other is a short walk.
         Ways: Way list
         /// Every journey that was stopped, oldest first (#348).
@@ -1144,6 +1150,13 @@ module World =
 
     let isRoadside (world: World) (place: LocationId) =
         world.Locations.TryFind place |> Option.exists _.Tags.Contains(roadside)
+
+    /// What a reader calls a place: a stop's own name is ours, and not for them.
+    let placeName (world: World) (place: LocationId) =
+        if isRoadside world place then
+            "the roadside"
+        else
+            world.Locations.TryFind place |> Option.map _.Name |> Option.defaultValue (Id.location place)
 
     let itemsHeldBy id (world: World) =
         world.Items |> Map.values |> Seq.filter (fun item -> item.Holder = HeldBy id) |> Seq.toList

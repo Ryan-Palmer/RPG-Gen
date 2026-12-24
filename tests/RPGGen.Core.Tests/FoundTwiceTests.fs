@@ -11,7 +11,7 @@ let private lot quantity name destination =
           Description = name
           Category = ItemCategory.Gear
           SrdKey = None
-          ValueCp = None
+          Worth = None
           Destination = Destination destination
           Quantity = quantity }
 
@@ -140,7 +140,7 @@ let tests =
                         Description = "A purse"
                         Category = ItemCategory.Treasure
                         SrdKey = None
-                        ValueCp = Some value
+                        Worth = Some value
                         Destination = Destination destination
                         Quantity = 1 }
 
@@ -272,7 +272,7 @@ let onlyMade =
                         Description = "A purse"
                         Category = ItemCategory.Treasure
                         SrdKey = None
-                        ValueCp = Some value
+                        Worth = Some value
                         Destination = Destination destination
                         Quantity = 1 }
 
@@ -295,7 +295,7 @@ let onlyMade =
                         Description = "A purse"
                         Category = ItemCategory.Treasure
                         SrdKey = None
-                        ValueCp = Some value
+                        Worth = Some value
                         Destination = Destination destination
                         Quantity = 1 }
 

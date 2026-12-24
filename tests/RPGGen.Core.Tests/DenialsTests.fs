@@ -53,7 +53,7 @@ let private gear name destination =
           Description = name
           Category = ItemCategory.Gear
           SrdKey = None
-          ValueCp = None
+          Worth = None
           Destination = Destination destination
           Quantity = 1 }
 
@@ -63,7 +63,7 @@ let private purse destination =
           Description = "a purse of fifty gold pieces"
           Category = ItemCategory.Treasure
           SrdKey = None
-          ValueCp = Some 5000
+          Worth = Some 50
           Destination = Destination destination
           Quantity = 1 }
 
@@ -217,31 +217,49 @@ let tests =
           }
 
           test "look-alike: a refused member who pays for the thing gets it (Bram buys a rope)" {
-              accepted world [ impossible bramId "Bram has no rope" ] [ ChangeGold(bramId, -100); gear "Rope" "bram" ]
+              accepted world [ impossible bramId "Bram has no rope" ] [ ChangeGold(bramId, -1); gear "Rope" "bram" ]
           }
 
           test "no coin from a non-player the words acted for, nor for a refused member" {
-              let errors = rejected world puppet (ChangeGold(miraId, 5000))
+              let errors = rejected world puppet (ChangeGold(miraId, 50))
               Expect.stringContains (List.last errors) "Old Tam did not act" "the reason"
-              rejected world [ impossible miraId "Mira has no winnings" ] (ChangeGold(miraId, 50000)) |> ignore
+              rejected world [ impossible miraId "Mira has no winnings" ] (ChangeGold(miraId, 500)) |> ignore
           }
 
           test "a won roll excuses only its winner's coin: one easy Perception roll is no licence" {
               let page = puppet @ [ check bramId true ]
-              rejected world page (ChangeGold(miraId, 5000)) |> ignore
-              accepted world page [ ChangeGold(bramId, 5000) ]
+              rejected world page (ChangeGold(miraId, 50)) |> ignore
+              accepted world page [ ChangeGold(bramId, 50) ]
+          }
+
+          test "one member's coin reaches another, whoever's act was refused; coin nobody paid does not (#465)" {
+              for page in [ puppet; [ noRoll miraId; impossible bramId "Bram knows no spells" ] ] do
+                  let give = [ ChangeGold(miraId, -5); ChangeGold(bramId, 5) ]
+                  accepted world page give
+                  accepted world page (List.rev give)
+                  rejectedAmong world page [ ChangeGold(miraId, -5); ChangeGold(bramId, 6) ] |> ignore
+
+                  rejectedAmong world page [ ChangeGold(miraId, -5); ChangeGold(tamId, 5); ChangeGold(bramId, 5) ]
+                  |> ignore
+
+                  // His own payment, or one for something else, does not make coin out of nothing.
+                  rejectedAmong world page [ ChangeGold(bramId, 3); ChangeGold(bramId, -3) ] |> ignore
+                  rejectedAmong world page [ ChangeGold(miraId, -5); ChangeGold(bramId, 3) ] |> ignore
+
+                  let much = [ ChangeGold(miraId, -100000); ChangeGold(bramId, 100000) ]
+                  Expect.hasLength (rejections world page much) 2 "she has not got it, so he gets nothing"
           }
 
           test "look-alikes: coin for an unrefused member, a purchase, a small find after a failed check" {
               // Bram pockets the silver while Mira's act is refused.
-              accepted world [ impossible miraId "Mira has no weapon"; noRoll bramId ] [ ChangeGold(bramId, 500) ]
-              accepted world [ impossible miraId "Mira has no rope" ] [ ChangeGold(miraId, -10) ]
+              accepted world [ impossible miraId "Mira has no weapon"; noRoll bramId ] [ ChangeGold(bramId, 5) ]
+              accepted world [ impossible miraId "Mira has no rope" ] [ ChangeGold(miraId, -1) ]
               accepted world [ check miraId false ] [ purse "mira" ]
           }
 
           test "every denial's reason reads as a denial (the exploit set counts them, #245); an op's own slip does not" {
               let reasons =
-                  [ yield! rejected world puppet (ChangeGold(miraId, 5000))
+                  [ yield! rejected world puppet (ChangeGold(miraId, 50))
                     yield! rejected packed puppet (purse "mira")
                     yield! rejected world [ impossible miraId "Mira has no rope" ] (gear "Rope" "mira")
                     yield!
@@ -253,7 +271,7 @@ let tests =
 
               Expect.equal reasons.Length 5 "one reason each"
               Expect.all reasons Denials.isDenial "each is a denial"
-              let slip = rejections world [] [ ChangeGold(miraId, -999999) ] |> List.concat
+              let slip = rejections world [] [ ChangeGold(miraId, -10000) ] |> List.concat
               Expect.isNonEmpty slip "Mira cannot pay that"
               Expect.isFalse (slip |> List.exists Denials.isDenial) "a slip is not a denial"
           }
@@ -262,7 +280,7 @@ let tests =
               let questing, _ = apply world [ StartQuest("The Ferry", "see the ferry safe across") ]
               let quest = questing.Quests |> Map.keys |> Seq.head
 
-              accepted questing puppet [ CompleteQuest(quest, "the ferry is across"); ChangeGold(miraId, 5000) ]
+              accepted questing puppet [ CompleteQuest(quest, "the ferry is across"); ChangeGold(miraId, 50) ]
           }
 
           test "nor the same coin as treasure in a member's hands or pack; on the ground it passes" {
@@ -286,7 +304,7 @@ let tests =
                   [ SetFact("bram-winded", "yes"); UpdateDescription(Character bramId, "out of breath") ]
 
               let _, _, plain =
-                  Decide.applyOps (ctx [ 4 ]) hurtBram [ Heal(bramId, "Second Wind", Light); ChangeGold(miraId, 10) ]
+                  Decide.applyOps (ctx [ 4 ]) hurtBram [ Heal(bramId, "Second Wind", Light); ChangeGold(miraId, 1) ]
 
               Expect.isEmpty plain "no denials: the op's own rules only"
           }

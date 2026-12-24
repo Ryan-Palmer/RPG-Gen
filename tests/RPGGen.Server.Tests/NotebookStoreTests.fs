@@ -163,7 +163,11 @@ let tests =
                   // The notebook's temp file cannot be written.
                   Directory.CreateDirectory(Path.Combine(folder, "notebook.jsonl.tmp")) |> ignore
                   let logged = Collections.Concurrent.ConcurrentQueue<string>()
-                  Expect.isOk (Store.tearOutWith logged.Enqueue stories header.Id) "torn out"
+
+                  Expect.isOk
+                      (Store.tearOutWith (RPGGen.Engine.Log.text >> logged.Enqueue) stories header.Id)
+                      "torn out"
+
                   Expect.exists logged (fun line -> line.Contains "notebook.jsonl") "the file is named in the log"
                   Expect.equal (load stories header.Id).Pages.Length 2 "the page is gone"
                   Expect.equal (load stories header.Id).World.Notebook DmNotebook.Empty "and its notebook is not read"
@@ -185,7 +189,12 @@ let tests =
                   Expect.isOk (Store.appendPlot stories header.Id 2 (notebook "after-2") []) "recorded"
 
                   let reported = Collections.Concurrent.ConcurrentQueue<string>()
-                  let story = Expect.wantOk (Store.loadWith reported.Enqueue stories header.Id) "the story opens"
+
+                  let story =
+                      Expect.wantOk
+                          (Store.loadWith (RPGGen.Engine.Log.text >> reported.Enqueue) stories header.Id)
+                          "the story opens"
+
                   Expect.equal story.Pages.Length 3 "every page, to read"
                   Expect.isNone story.Pages[1].Plotted "read without the line"
 
@@ -231,7 +240,7 @@ let tests =
 let private written
     (stories: Store.StoriesRoot)
     (calls: PlotStep.Plotter)
-    (log: string -> unit)
+    (log: RPGGen.Engine.Log.Note -> unit)
     (before: Page list)
     (next: Page)
     (emit: Shared.TurnEvent -> unit)
@@ -268,7 +277,7 @@ let stepTests =
               let fake = RPGGen.Server.FakeEngine.plotter
 
               // The opening: the plotter writes the first plan.
-              let! opened = written stories fake logged.Enqueue [] (page 0) events.Enqueue
+              let! opened = written stories fake (RPGGen.Engine.Log.text >> logged.Enqueue) [] (page 0) events.Enqueue
               Expect.isOk opened "the opening"
               let afterOpening = (load stories header.Id).World.Notebook
 
@@ -281,7 +290,10 @@ let stepTests =
 
               // A turn page: the clock waits one page, by code.
               let before = (load stories header.Id).Pages
-              let! turned = written stories fake logged.Enqueue before (page 1) events.Enqueue
+
+              let! turned =
+                  written stories fake (RPGGen.Engine.Log.text >> logged.Enqueue) before (page 1) events.Enqueue
+
               Expect.isOk turned "the turn"
               let story = load stories header.Id
               Expect.equal story.World.Notebook.Clocks[0].Waited 1 "the clock waited a page"
@@ -309,9 +321,10 @@ let stepTests =
                     Scene = fun _ _ -> System.Threading.Tasks.Task.FromResult(Error "the model is away")
                     Arc = None
                     Looks = None
+                    Shops = None
                     Ways = None }
 
-              let! opened = written stories broken logged.Enqueue [] (page 0) ignore
+              let! opened = written stories broken (RPGGen.Engine.Log.text >> logged.Enqueue) [] (page 0) ignore
               Expect.isOk opened "the page is written all the same"
               Expect.equal (load stories header.Id).Pages.Length 1 "and stored"
               Expect.equal (load stories header.Id).World.Notebook DmNotebook.Empty "with no notebook yet"

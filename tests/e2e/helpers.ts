@@ -28,10 +28,15 @@ export async function viewOf<View = { Pages: unknown[] }>(request: APIRequestCon
 /** The page gets the canned story with what `change` does to it: for what the fake engine never tells. */
 export const changeStory = (page: Page, change: (view: any) => void) =>
   page.route(`**/api/stories/${story}`, async (route) => {
-    const response = await route.fetch();
-    const view = await response.json();
-    change(view);
-    await route.fulfill({ response, json: view });
+    try {
+      const response = await route.fetch();
+      const view = await response.json();
+      change(view);
+      await route.fulfill({ response, json: view });
+    } catch (error) {
+      // The page may ask once more just as its test ends: that answer is for nobody.
+      if (!/disposed|has been closed|Test ended/.test(String(error))) throw error;
+    }
   });
 
 export const pageCount = async (request: APIRequestContext) => (await viewOf(request)).Pages.length;

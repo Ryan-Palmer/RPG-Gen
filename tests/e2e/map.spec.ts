@@ -101,19 +101,49 @@ test("the map and the button under a stopped page send the place itself, not onl
   expect(sent[1]).toMatchObject({ Input: "We go on to Far Mill.", Toward: "far-mill" });
 });
 
+test("a journey left while it was written is still one when its kept words are sent again (#348)", async ({ page }) => {
+  const sent: { Input: string; Toward?: string }[] = [];
+  await page.route(`**/api/stories/${story}/turns`, (route) => { sent.push(route.request().postDataJSON()); if (sent.length > 1) return route.abort(); });
+
+  await openMap(page, story);
+  await panel(page).locator(".map-spot.visited:not(.here)").click();
+  await panel(page).locator(".map-go").click();
+  await expect.poll(() => sent.length).toBe(1);
+
+  await page.reload();
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await expect(page.locator("#input")).toHaveValue(sent[0]!.Input);
+  await page.locator("#input").press("Enter");
+  await expect.poll(() => sent.length).toBe(2);
+  expect(sent[1]).toMatchObject({ Input: sent[0]!.Input, Toward: sent[0]!.Toward });
+
+  // That try failed too: the words are still there, and still a journey.
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await expect(page.locator("#input")).toBeEnabled();
+  await expect(page.locator("#input")).toHaveValue(sent[0]!.Input);
+  await page.locator("#input").press("Enter");
+  await expect.poll(() => sent.length).toBe(3);
+  expect(sent[2]).toMatchObject({ Toward: sent[0]!.Toward });
+});
+
 test("where the way has miles, Go back there is a page of its own: the journey (#348)", async ({ page, request }) => {
   const id = await newStory(request);
   await (await request.post(`/api/stories/${id}/turns`, { data: { Input: "We walk to the old ferry landing and read the milestones." } })).body();
+
+  // The dice choose an arrival, a night on the way or a meeting, each told in many ways: the page's record says that it
+  // was a journey, not its words (JourneyStepTests holds every journey to that event).
+  const marched = async () => (await (await request.get(`/api/stories/${id}/screen`)).text()).includes("has marched");
+  expect(await marched()).toBe(false);
 
   await openMap(page, id);
   await panel(page).locator(".map-spot.visited:not(.here)").click();
   await panel(page).locator(".map-go").click();
   await expect(page.locator("#book")).toHaveAttribute("data-page", "2");
   await expect(page.locator("#right-page .live")).toHaveCount(0);
+  expect(await marched()).toBe(true);
 
-  // Most arrive, and the page says so in code's words; one that the road stops may be told in others, and offers to go on.
+  // Most arrive; one that the road stops offers to go on.
   const view = await viewOf<{ Going?: { Name: string } }>(request, id);
-  if (!view.Going) await expect(page.locator("#right-page")).toContainText(/The party (walks from|leaves) /);
   await expect(page.locator(".going-on")).toHaveCount(view.Going ? 1 : 0);
 });
 

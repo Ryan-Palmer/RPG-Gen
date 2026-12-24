@@ -183,6 +183,12 @@ let tests =
                     MetKind.Threat ] do
                   Expect.isGreaterThanOrEqual (met |> List.filter (fun row -> row.Kind = kind)).Length 10 $"{kind}"
 
+              // Those that a page can tell (#461): a story should not come to the end of a kind.
+              for kind in [ MetKind.Traveller; MetKind.News; MetKind.Need; MetKind.Sight; MetKind.Find ] do
+                  let told = met |> List.filter (fun row -> row.Kind = kind && row.Ends.IsEmpty && row.Needs.IsEmpty)
+
+                  Expect.isGreaterThanOrEqual told.Length 25 $"{kind}"
+
               Expect.isGreaterThanOrEqual (met |> List.filter _.Ride).Length 5 "rides"
           }
 

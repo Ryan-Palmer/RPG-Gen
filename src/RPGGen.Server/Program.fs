@@ -10,6 +10,7 @@ open Microsoft.Extensions.Configuration
 open Microsoft.Extensions.DependencyInjection
 open Microsoft.Extensions.FileProviders
 open Microsoft.Extensions.Hosting
+open Microsoft.Extensions.Logging
 open FsToolkit.ErrorHandling
 open Giraffe
 open Giraffe.EndpointRouting
@@ -342,7 +343,10 @@ let private beginStory (services: Services) (story: NewStory) (prepare: StoryHea
                                 let discard () =
                                     match Store.discard services.Stories header.Id with
                                     | Ok() -> ()
-                                    | Error error -> eprintfn $"Opening: {error}"
+                                    | Error error ->
+                                        Log.write
+                                            "Opening"
+                                            (Log.because "a story begun and failed was not discarded" error)
 
                                 try
                                     let! stored =
@@ -391,7 +395,7 @@ let createStory (services: Services) : HttpHandler =
                                 Setup.opening spec
                                 |> Result.defaultValue []
                                 |> CharacterStore.carryPortraits
-                                    (eprintfn "Characters: %s")
+                                    (Log.write "Characters")
                                     services.Characters
                                     services.Stories
                                     header.Id
@@ -454,7 +458,7 @@ let beginSequel (services: Services) (id: string) : HttpHandler =
                               Difficulty = earlier.Header.Difficulty
                               Follows = Some { Story = id; Book = book } }
                             (fun header ->
-                                Store.carryPeople (eprintfn "Store: %s") services.Stories earlier header sequel.Setup)
+                                Store.carryPeople (Log.write "Store") services.Stories earlier header sequel.Setup)
                             next
                             ctx
         }
@@ -573,7 +577,7 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
 /// the same number or id gets its own picture. A file that cannot be deleted never fails the tear-out; it is logged.
 let private pruneAfterTearOut (services: Services) (id: string) =
     match Store.load services.Stories id with
-    | Error error -> eprintfn $"Pictures: story {id}, after tearing out a page: {error}"
+    | Error error -> Log.write "Pictures" (Log.because $"story {id}, after tearing out a page" error)
     | Ok story ->
         let lastPage = story.Pages |> List.fold (fun last page -> max last page.Number) 0
 
@@ -599,7 +603,7 @@ let private pruneAfterTearOut (services: Services) (id: string) =
           Voice.pruneClips services.Stories story ]
         |> List.iter (function
             | Ok() -> ()
-            | Error error -> eprintfn $"Pictures: story {id}, after tearing out a page: {error}")
+            | Error error -> Log.write "Pictures" (Log.because $"story {id}, after tearing out a page" error))
 
 let undo (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
@@ -816,15 +820,20 @@ let settings (args: string array) (configuration: IConfiguration) =
 
 [<EntryPoint>]
 let main args =
-    // Traces and model-call metrics to the Aspire Dashboard (scripts/dev.ps1; OTLP on 127.0.0.1:4317 unless
+    // Traces, model-call metrics and logs to the Aspire Dashboard (scripts/dev.ps1; OTLP on 127.0.0.1:4317 unless
     // OTEL_EXPORTER_OTLP_ENDPOINT says otherwise). With no dashboard running they are dropped.
-    use _tracing =
-        Telemetry.export
-            "rpggen-server"
-            (Telemetry.endpointFromEnvironment () |> Option.defaultValue (Uri "http://127.0.0.1:4317"))
+    let viewer = Telemetry.endpointFromEnvironment () |> Option.defaultValue (Uri "http://127.0.0.1:4317")
+
+    use _tracing = Telemetry.export "rpggen-server" viewer
+    // After the export, so it stops first and the last metrics never wait for a reading.
+    use _gpu = Gpu.gauge Gpu.used
 
     // `--fake` is a bare switch; the configuration's command-line reader wants `--key value` pairs.
     let builder = WebApplication.CreateBuilder(args |> Array.filter (fun arg -> arg <> "--fake"))
+    // ASP.NET Core's own warnings and errors go there too (its console lines stay as they are).
+    builder.Logging.AddFilter<OpenTelemetry.Logs.OpenTelemetryLoggerProvider>((null: string | null), LogLevel.Warning)
+    |> Telemetry.exportLogs "rpggen-server" viewer
+
     let settings = settings args builder.Configuration
 
     Directory.CreateDirectory settings.StoriesFolder |> ignore
@@ -833,10 +842,10 @@ let main args =
     let characters = CharacterStore.LibraryRoot settings.CharactersFolder
 
     // The DM screen (#212): each page's run's spans, recorded in its story's calls.jsonl.
-    use _screen = DmScreen.listen stories (eprintfn "DM screen: %s")
+    use _screen = DmScreen.listen stories (Log.write "DM screen")
 
     // The backend, the plot step (#30) and who speaks a page's quotes (#46).
-    let plots calls = Plots.recorder calls stories (eprintfn "Notebook: %s")
+    let plots calls = Plots.recorder calls stories (Log.write "Notebook")
 
     let written, plotter, who =
         match settings.Fake with
@@ -846,7 +855,7 @@ let main args =
         | Some folder ->
             match FakeEngine.load folder with
             | Ok canned ->
-                printfn $"Fake engine: canned pages from {folder} (pace {settings.FakePace}); no model calls."
+                Log.started $"Fake engine: canned pages from {folder} (pace {settings.FakePace}); no model calls."
 
                 FakeEngine.create canned.Header.Title canned.Pages settings.FakePace,
                 FakeEngine.closing stories (plots FakeEngine.plotter),
@@ -857,24 +866,24 @@ let main args =
         match settings.Pictures with
         | NoPictures -> Pictures.none ()
         | ComfyAt address ->
-            printfn
+            Log.started
                 $"Pictures: ComfyUI at {address} (each page is shown first; its picture follows, or is logged as missing)."
 
             let pages, covers = Pictures.comfy stories address
-            Pictures.engraver pages (eprintfn "Pictures: %s") |> Pictures.withCovers covers
+            Pictures.engraver pages (Log.write "Pictures") |> Pictures.withCovers covers
         | FakePlates ->
-            printfn
+            Log.started
                 "Pictures: the fake plate, a few seconds after each page, and a fake cover after a story's first (no GPU)."
 
             let pause = TimeSpan.FromSeconds(8.0 * settings.FakePace)
 
-            Pictures.engraver (Pictures.fake stories pause) (eprintfn "Pictures: %s")
+            Pictures.engraver (Pictures.fake stories pause) (Log.write "Pictures")
             |> Pictures.withCovers (Pictures.fakeCover stories pause)
 
     // The rolling chronicle (#29): after each stored page (behind its picture), an entry when one is due.
     let pictures =
         pictures
-        |> Pictures.withChronicler (Chronicles.recorder written.Chronicle stories (eprintfn "Chronicle: %s"))
+        |> Pictures.withChronicler (Chronicles.recorder written.Chronicle stories (Log.write "Chronicle"))
 
     // The DM's notebook (#30): after each stored page, last of all.
     let pictures = pictures |> Pictures.withPlotter plotter
@@ -883,15 +892,15 @@ let main args =
         match settings.Voice with
         | NoVoice -> Voice.silent ()
         | SidecarAt address ->
-            printfn
+            Log.started
                 $"Voice: the sidecar at {address}, after each page's picture (a page it cannot read stays silent; the reason is logged)."
 
             // No timeout of its own: Voice.sentenceDeadline bounds each sentence.
             let http = new Net.Http.HttpClient(Timeout = Threading.Timeout.InfiniteTimeSpan)
-            Voice.start (Speech.sidecar http address) who stories (eprintfn "Voice: %s")
+            Voice.start (Speech.sidecar http address) who stories (Log.write "Voice")
         | FakeVoice ->
-            printfn "Voice: a fake tone for each sentence (no GPU)."
-            Voice.start (Voice.fake settings.FakePace) who stories (eprintfn "Voice: %s")
+            Log.started "Voice: a fake tone for each sentence (no GPU)."
+            Voice.start (Voice.fake settings.FakePace) who stories (Log.write "Voice")
 
     // Push-to-talk (#45): the same sidecar as the voice hears the reader; `--voice off` turns both off.
     let ears =
@@ -920,7 +929,7 @@ let main args =
         match settings.Fake, settings.Pictures with
         | Some _, _ -> Music.FakeTones, None
         | None, ComfyAt address ->
-            let log = eprintfn "Music: %s"
+            let log = Log.write "Music"
             Music.Library folder, Some(NewMusic.maker (NewMusic.comfy voice address folder log) log)
         | None, _ -> Music.Library folder, None
 
@@ -969,7 +978,7 @@ let main args =
         .UseGiraffe(
             endpoints services
             @ Characters.endpoints characters stories
-            @ Dictation.endpoints ears (eprintfn "Dictation: %s")
+            @ Dictation.endpoints ears (Log.write "Dictation")
             @ Music.endpoints music maker
         )
     |> ignore

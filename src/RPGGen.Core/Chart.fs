@@ -283,7 +283,7 @@ let private leaf (pages: Page list) (known: Known) (world: World) (region: Regio
                     promise.Item
                     |> Option.bind world.Items.TryFind
                     |> Option.map _.Name
-                    |> Option.defaultValue (Text.money promise.Cp)
+                    |> Option.defaultValue (Gold.words promise.Amount)
 
                 $"{giver.Name} owes you {what}"))
         |> List.filter (namesHidden known.Seen >> not)
@@ -351,20 +351,23 @@ let ofPages (pages: Page list) (world: World) : Chart =
         Map.toList (bends sheets)
         |> List.filter (fun ((one, other), _) -> known.States.ContainsKey one && known.States.ContainsKey other)
       Party =
+        let beside place =
+            standing.TryFind place
+            |> Option.bind (fun (number, _) ->
+                Layout.standing (letters known sheets) sheets[number] place |> Option.map (fun spot -> number, spot))
+
         let at =
-            match standing.TryFind world.PartyLocation with
-            | Some(number, _) ->
-                Layout.standing (letters known sheets) sheets[number] world.PartyLocation
-                |> Option.map (fun spot -> number, spot)
-            | None ->
-                // Stopped by the road (#348): half way along it.
+            beside world.PartyLocation
+            |> Option.orElseWith (fun () ->
+                // Stopped by the road (#348): half way along it, or where it began if no sheet draws it.
                 world.Stops
                 |> List.tryFindBack (fun stop -> stop.Place = world.PartyLocation)
                 |> Option.bind (fun stop ->
                     sheets
                     |> Map.toList
                     |> List.tryPick (fun (number, sheet) ->
-                        Layout.halfway sheet stop.From stop.Next |> Option.map (fun spot -> number, spot)))
+                        Layout.halfway sheet stop.From stop.Next |> Option.map (fun spot -> number, spot))
+                    |> Option.orElseWith (fun () -> beside stop.From)))
 
         at
         |> Option.bind (fun (number, spot) -> shown.TryFind number |> Option.map (fun number -> number, spot))

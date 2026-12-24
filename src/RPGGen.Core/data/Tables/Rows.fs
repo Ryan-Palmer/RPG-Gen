@@ -222,6 +222,54 @@ type Thing =
       Settings: Setting list
       Needs: Need list }
 
+/// Who has the thing that a trouble is about when the job is offered.
+[<RequireQualifiedAccess>]
+type ThingAt =
+    | Place
+    /// The first of the two people there.
+    | First
+    /// The party carries it there.
+    | Party
+
+/// How one sees that the job is done.
+[<RequireQualifiedAccess>]
+type TroubleEnd =
+    /// A thing is in somebody's hands.
+    | Thing
+    /// Somebody agrees, comes along or lets go.
+    | Person
+    /// Something at the place is changed.
+    | Place
+    /// The one who asks has an answer.
+    | Answer
+
+/// Somebody at the place of a trouble, and what they want there.
+type Side = { Who: Met; Wants: string }
+
+/// What lies behind a place's `Ask` (#272, docs/design/jobs-place.md): who asks a party for help with it, and what is so. Its texts
+/// say `{asker}`, `{first}`, `{second}` (the people, in that order) and `{place}`. A seed, not a story: nothing says how it goes.
+type Trouble =
+    {
+        /// A place's `Name`.
+        Place: string
+        Title: string
+        /// Somebody in the town, whom the trouble touches.
+        Asker: Met
+        /// What it costs the asker, as they believe it. The player hears it.
+        Why: string
+        /// What they ask: what, where, and when it is done. The player hears it.
+        Goal: string
+        End: TroubleEnd
+        Thing: (string * ThingAt) option
+        First: Side
+        Second: Side
+        /// What is so. Known at the place, never in the offer.
+        Really: string
+        /// What one can see or find there that gives it away.
+        Shown: string
+        Pay: JobPay
+    }
+
 /// Every name of a family.
 let names (family: NameFamily) : string list =
     let struck = Set.ofList family.Struck

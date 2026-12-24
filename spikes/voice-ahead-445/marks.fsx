@@ -2,7 +2,7 @@
 //   dotnet fsi spikes/voice-ahead-445/marks.fsx <new folder> [chain] [fake]
 // `chain`: only the chain (marks 8 and 9), up to the first line of its last page.
 // Needs Gemma in play mode, ComfyUI on 8188 and the voice sidecar on 8766 (slot.sh starts and stops the sidecar); `fake` needs
-// none of them, to try the script. Build RPGGen.slnx first. (at-the-line.fsx is the script of section 6's marks.)
+// none of them, to try the script. Build RPGGen.slnx first, at 71538790: since then the server's log takes a note, not a string. (at-the-line.fsx is the script of section 6's marks.)
 #load "../refs.fsx"
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/FSharp.Control.TaskSeq.dll"
 #r "../../src/RPGGen.Server/bin/Debug/net11.0/RPGGen.Server.dll"

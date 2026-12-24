@@ -230,6 +230,10 @@ let private openingFrom
                               "arc", arcSeconds
                           "total", seconds total ] }
 
+        let page =
+            { page with
+                Summary = ArcPrompts.openingRecord world page }
+
         emit (PageReady page)
         return page
     }
@@ -675,6 +679,7 @@ let private writeTurn
                     asked.Answer
                     asked.Told
                     joinAnswer
+                    (AskPerson.dealing before asked)
                     (Encounter.tierFor header.Difficulty)
                     engine
                     before
@@ -741,6 +746,10 @@ let private writeTurn
             | Some _ -> said
             | None -> Commands.turnSaid before mechanics actions said
 
+        // A look that found nothing (#382), in the same words as the Resolver read. An aftermath has its own note.
+        let outcomeNote =
+            if play.IsSome || fallen.IsSome then "" else OutcomePrompts.note before after mechanics pages
+
         // Code's own words on what the player wrote (#389), above the storyteller's.
         let above = if fallen.IsSome then Prompts.undone + "\n\n" else ""
 
@@ -760,6 +769,7 @@ let private writeTurn
                     resolution
                     allEvents
                     play
+                 + outcomeNote
                  + CompanionPrompts.joinNote after joinAnswer
                  + aftermathNote)
                 emit

@@ -18,9 +18,11 @@
     <Compile Include="data/Tables/PeopleNames.fs" />
     <Compile Include="data/Tables/Places.fs" />
     <Compile Include="data/Tables/OnTheRoad.fs" />
+    <Compile Include="data/Tables/Journeys.fs" />
     <Compile Include="data/Tables/Camp.fs" />
     <Compile Include="data/Tables/Rumours.fs" />
     <Compile Include="data/Tables/Things.fs" />
+    <Compile Include="data/Tables/Troubles.fs" />
     <Compile Include="data/Tables/WorkThings.fs" />
     <Compile Include="Odds.fs" />
     <Compile Include="data/Spells.fs" />
@@ -44,6 +46,7 @@
     <Compile Include="PersonLook.fs" />
     <Compile Include="SetPieces.fs" />
     <Compile Include="SideQuests.fs" />
+    <Compile Include="Jobs.fs" />
     <Compile Include="Links.fs" />
     <Compile Include="Graph.fs" />
     <Compile Include="PlayersView.fs" />
@@ -77,6 +80,7 @@
     <Compile Include="Rules/Rewards.fs" />
     <Compile Include="Rules/Decide.fs" />
     <Compile Include="Creatures.fs" />
+    <Compile Include="Rules/Handed.fs" />
     <Compile Include="Rules/Trade.fs" />
     <Compile Include="Aftermath.fs" />
     <Compile Include="Road.fs" />
@@ -95,6 +99,7 @@
     <Compile Include="Slips.fs" />
     <Compile Include="Sales.fs" />
     <Compile Include="PayerGear.fs" />
+    <Compile Include="DealTalk.fs" />
     <Compile Include="LetGo.fs" />
     <Compile Include="BetweenHeroes.fs" />
     <Compile Include="PartyMove.fs" />
