@@ -108,9 +108,6 @@ let takeOf (file: string) : (MusicMood * int) option =
     else
         None
 
-/// The most GPU memory in use while a clip is made (MiB): the normal-play target (PLAN).
-let targetMiB = 30500
-
 /// Memory a clip may need on top of what is in use (MiB; measured: 8,000).
 let neededMiB = 9500
 

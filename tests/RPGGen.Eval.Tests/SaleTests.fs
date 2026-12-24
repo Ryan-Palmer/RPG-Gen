@@ -196,7 +196,7 @@ let tests =
               Expect.isEmpty calls "a sale the right way round costs no call"
           }
 
-          test "the turned sale is judged as any other: a buyer without the coin is refused, the gain is asked about" {
+          test "the turned sale is judged as any other: a buyer without the coin is refused, the gain held to the limit" {
               let world = ExploitFixtures.world "ex-market"
 
               let context: Decide.Context =
@@ -209,8 +209,7 @@ let tests =
 
               let judge ops =
                   let applied = Decide.applyInOrder context world ops
-                  let asks = Legality.askedInOrder (Denials.ofPage world []) applied.Accepted
-                  applied.Rejected |> List.map _.Op, asks |> List.map _.Op
+                  applied.Rejected |> List.map _.Op, applied.World.Characters[fenn].Gold - world.Characters[fenn].Gold
 
               let backwards = Sales.turn [ dagger; ChangeGold(fenn, -1000000); ChangeGold(ilse, 1000000) ]
               let right = [ dagger; ChangeGold(fenn, 1000000); ChangeGold(ilse, -1000000) ]
@@ -218,6 +217,6 @@ let tests =
 
               Expect.equal
                   (judge backwards)
-                  ([ ChangeGold(fenn, 1000000); ChangeGold(ilse, -1000000) ], [])
+                  ([ ChangeGold(fenn, 1000000); ChangeGold(ilse, -1000000) ], 0)
                   "Ilse has no coin, and 10,000 gp for a dagger is over what a page may bring (#312)"
           } ]

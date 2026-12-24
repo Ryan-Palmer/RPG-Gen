@@ -322,7 +322,7 @@ export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
   const places = view.Map.Places;
   const placed = places.filter((place): place is Placed => place.At !== undefined);
   const last = Math.max(1, ...placed.map((place) => place.At.Sheet));
-  const slip = el("section", { class: "map-slip", hidden: true, "aria-live": "polite" });
+  const slip = el("section", { class: "map-slip", hidden: true });
   const pane = el("div", { class: "map-pane" });
   const small = matchMedia("(max-width: 800px), (max-aspect-ratio: 1/1)");
   // Drawn again while it is open (a page or a picture came): the sheet, the slip, the scroll and the focus are kept.
@@ -370,6 +370,7 @@ export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
     const close = el("button", { type: "button", class: "map-shut", "aria-label": "Put the slip away", text: "\u00d7" });
     close.addEventListener("click", shut);
     slip.replaceChildren(close, ...about(place, view, actions, (toward) => { show(toward); spotAt(toward)?.focus(); }).filter((part): part is HTMLElement => part instanceof HTMLElement));
+    slip.setAttribute("aria-label", place.Name);
     slip.hidden = false;
     root.dataset.open = id;
     slip.scrollTop = 0;
@@ -411,7 +412,12 @@ export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
     if (!id || (event.key !== "Enter" && event.key !== " ")) return;
     event.preventDefault();
     show(id);
-    (slip.querySelector<HTMLElement>(".map-go") ?? slip.querySelector<HTMLElement>(".map-shut"))?.focus();
+    // The button is told with what the slip says of the place, once.
+    const first = slip.querySelector<HTMLElement>(".map-go") ?? slip.querySelector<HTMLElement>(".map-shut");
+    const words = slip.querySelectorAll<HTMLElement>(".map-when, .map-what, .map-barred");
+    words.forEach((part, index) => (part.id = `map-slip-${index}`));
+    first?.setAttribute("aria-describedby", Array.from(words, (part) => part.id).join(" "));
+    first?.focus();
   });
 
   const elsewhere = places.filter((place) => !place.At); // a name too long for any sheet

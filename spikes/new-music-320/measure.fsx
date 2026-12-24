@@ -80,7 +80,7 @@ smi.OutputDataReceived.Add(fun line ->
 
         readings.Enqueue reading
 
-        if reading.MiB > Music.targetMiB && not over.IsCancellationRequested then
+        if reading.MiB > Gpu.targetMiB && not over.IsCancellationRequested then
             printfn "OVER THE TARGET: %d MiB" reading.MiB
             over.Cancel()
     | _ -> ())
@@ -130,7 +130,7 @@ if source = "words" then
 
     Thread.Sleep 1000
 
-    if (now ()).MiB + Music.neededMiB > Music.targetMiB then
+    if (now ()).MiB + Music.neededMiB > Gpu.targetMiB then
         failed $"{(now ()).MiB} MiB in use: no room for a clip"
 
     let shuffle = Random 320
@@ -157,7 +157,7 @@ if source = "words" then
                           Music.make
                               client
                               Gpu.used
-                              Music.targetMiB
+                              Gpu.targetMiB
                               (Path.Combine(clips, name))
                               (Music.graph clip)
                               over.Token

@@ -79,7 +79,26 @@ let private load (services: Program.Services) id = Expect.wantOk (Store.load ser
 let tests =
     testList
         "the last page's work"
-        [ testTask "a page the server stopped after gets its picture and its plot step before the next turn, once" {
+        [ test "a picture is still to come only for a last page whose last steps have not run, with pictures on" {
+              let pages = Fixture.story.Pages |> List.truncate 2 |> List.map stored
+              let drawing = Pictures.engraver (Pictures.fake (Store.StoriesRoot "none") TimeSpan.Zero) ignore
+
+              let plotted =
+                  { List.last pages with
+                      Plotted = Some(Fixture.hiddenNotebook "a secret" |> fst) }
+
+              Expect.isTrue (Pictures.plateToCome drawing pages) "the server stopped before it was drawn"
+              Expect.isFalse (Pictures.plateToCome (Pictures.none ()) pages) "pictures are off"
+              Expect.isFalse (Pictures.plateToCome drawing [ pages.Head; plotted ]) "it was missed for good"
+
+              let drawn =
+                  { List.last pages with
+                      Image = Some "pages/1.png" }
+
+              Expect.isFalse (Pictures.plateToCome drawing [ pages.Head; drawn ]) "it has its picture"
+          }
+
+          testTask "a page the server stopped after gets its picture and its plot step before the next turn, once" {
               do!
                   withStopped
                       (fun stories -> Plots.recorder FakeEngine.plotter stories ignore)
@@ -171,4 +190,48 @@ let tests =
                           Expect.equal (List.ofSeq order) [ "picture 1"; "plot 1" ] "no turn is written"
                           Expect.equal (load services id).Pages.Length 2 "no page after the last"
                       })
-          } ]
+          }
+
+          for times, image in [ 1, Some "pages/2.png"; 99, None ] do
+              testTask $"a page FLUX.3 had no room for is tried once more before the next turn: {times} without (#34)" {
+                  do!
+                      withStopped
+                          (fun stories -> Plots.recorder FakeEngine.plotter stories ignore)
+                          (fun services id order ->
+                              task {
+                                  let tries = ConcurrentQueue<int>()
+
+                                  let illustrator: Pictures.Illustrator =
+                                      fun story number ct ->
+                                          tries.Enqueue number
+                                          let sofar = tries |> Seq.filter ((=) 2) |> Seq.length
+
+                                          if number = 2 && sofar <= times then
+                                              Task.FromResult(Error $"{Illustrate.noRoom}: 27300 MiB")
+                                          else
+                                              Pictures.fake services.Stories TimeSpan.Zero story number ct
+
+                                  let plotter: Plots.Plotter =
+                                      fun header pages ->
+                                          order.Enqueue $"plot {(List.last pages).Number}"
+                                          Plots.recorder FakeEngine.plotter services.Stories ignore header pages
+
+                                  let services =
+                                      { services with
+                                          Pictures =
+                                              Pictures.engraver illustrator ignore |> Pictures.withPlotter plotter }
+
+                                  let! _ = turn services id
+                                  Expect.equal (load services id).Pages[2].Image None "no room yet"
+                                  let! told = turn services id
+                                  Expect.stringContains told "event: PageReady" "the turn is taken"
+                                  Expect.equal (load services id).Pages[2].Image image "page 2's picture"
+                                  let! _ = turn services id
+                                  Expect.equal (List.ofSeq tries) [ 1; 2; 2; 3; 4 ] "once more, then never again"
+
+                                  Expect.equal
+                                      (order |> Seq.filter _.StartsWith("plot") |> List.ofSeq)
+                                      [ "plot 1"; "plot 2"; "plot 3"; "plot 4" ]
+                                      "and no plot step twice"
+                              })
+              } ]

@@ -11,7 +11,6 @@ open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine
 
-
 /// The library's clips, each from its mood's own words.
 let clips (moods: MusicMoods.MusicMood list) (takes: int) (seconds: int) : Music.Clip list =
     [ for take in 1..takes do
@@ -55,12 +54,12 @@ let draw (folder: string) (clips: Music.Clip list) =
         | Error error ->
             eprintfn "ERROR: %s" error
             return 1
-        | Ok before when before + Music.neededMiB > Music.targetMiB ->
+        | Ok before when before + Music.neededMiB > Gpu.targetMiB ->
             eprintfn
                 "ERROR: %d MiB in use: a clip may need %d more, over the target of %d"
                 before
                 Music.neededMiB
-                Music.targetMiB
+                Gpu.targetMiB
 
             return 1
         | Ok before ->
@@ -76,13 +75,7 @@ let draw (folder: string) (clips: Music.Clip list) =
                         let file = Music.fileName clip
 
                         let! outcome =
-                            Music.make
-                                client
-                                Gpu.used
-                                Music.targetMiB
-                                (Path.Combine(folder, file))
-                                (Music.graph clip)
-                                ct
+                            Music.make client Gpu.used Gpu.targetMiB (Path.Combine(folder, file)) (Music.graph clip) ct
 
                         match outcome with
                         | Ok made ->
@@ -95,7 +88,7 @@ let draw (folder: string) (clips: Music.Clip list) =
                 |> TaskSeq.takeWhileInclusive Result.isOk
                 |> TaskSeq.toListAsync
 
-            let! after = Illustrate.freeAndSettle client Gpu.used before
+            let! after = Illustrate.freeAndSettle client Gpu.used (Ok before)
 
             match after with
             | Ok after -> printfn "GPU %d MiB in use after" after

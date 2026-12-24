@@ -54,11 +54,10 @@ let private storyRuns (saved: SavedPage list) (counted: ((string * int) * (int *
            Metrics = Metrics.ofStory story failures retries }
         : StoryRun))
 
-/// Each mark of `overall` on a line of its own, a long one cut short: the file has the whole.
+/// Each mark of `overall` on a line of its own.
 let private printMarks (overall: 'Overall) =
     for mark in JsonSerializer.SerializeToElement(overall, Runner.reportOptions).EnumerateObject() do
-        let value = JsonSerializer.Serialize mark.Value
-        printfn "  %-26s %s" mark.Name (if value.Length > 400 then value[..399] + "…" else value)
+        printfn "  %-26s %s" mark.Name (JsonSerializer.Serialize mark.Value)
 
 /// `rescore <run> [--out <file>]`: the story metrics recomputed from a saved run's pages with the current code
 /// (no model calls), written to `output` (by default `rescore.json` beside the original scorecard, which is left

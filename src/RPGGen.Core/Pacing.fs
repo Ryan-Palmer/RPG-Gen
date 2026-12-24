@@ -121,6 +121,8 @@ let substantive (event: Event) =
     | RoundTimerSet _
     | RoundTimerCleared _
     | DeathSaveRolled _
+    | MercyBegan
+    | HeroSpared _
     | ResourceGranted _
     | SpellsSet _
     | ConcentrationStarted _

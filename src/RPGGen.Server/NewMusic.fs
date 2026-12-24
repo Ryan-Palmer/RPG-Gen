@@ -42,14 +42,14 @@ let composer
 
                 match before with
                 | Error error -> return NotNow error
-                | Ok before when before + Music.neededMiB > Music.targetMiB ->
+                | Ok before when before + Music.neededMiB > Gpu.targetMiB ->
                     return NotNow $"{before} MiB in use, and a clip may need {Music.neededMiB} more"
                 | Ok before ->
                     let clip = Music.nextClip folder mood
                     let file = Music.fileName clip
 
                     let! made =
-                        Music.make client gpuUsed Music.targetMiB (Path.Combine(folder, file)) (Music.graph clip) ct
+                        Music.make client gpuUsed Gpu.targetMiB (Path.Combine(folder, file)) (Music.graph clip) ct
 
                     idle ()
 
@@ -58,7 +58,7 @@ let composer
                         | Ok() -> Made
                         | Error error -> Failed $"{file}: {error}"
 
-                    let! freed = Illustrate.freeAndSettle client gpuUsed before
+                    let! freed = Illustrate.freeAndSettle client gpuUsed (Ok before)
 
                     freed
                     |> Result.map ignore

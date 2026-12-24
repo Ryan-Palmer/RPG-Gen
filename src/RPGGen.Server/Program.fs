@@ -77,7 +77,8 @@ let private storyView (services: Services) (id: string) (story: Store.Story) =
     let onDisk (path: string) =
         File.Exists(Path.Combine(Store.folder services.Stories id, path.Replace('/', Path.DirectorySeparatorChar)))
 
-    StoryView.ofStoryDrawn onDisk story
+    { StoryView.ofStoryDrawn onDisk story with
+        PlateToCome = Pictures.plateToCome services.Pictures story.Pages }
 
 let getStory (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
