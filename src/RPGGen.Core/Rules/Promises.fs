@@ -139,6 +139,22 @@ let worth (item: Item) =
         int (min (int64 value * int64 (max 1 item.Quantity)) (int64 System.Int32.MaxValue))
     | _ -> 0
 
+/// Why a purse is gone when its coin has paid a promise (`paidFrom`). Nobody is told of it: the page tells of the coin.
+let paidOut = "its coin paid the promise"
+
+/// The purse `cp` paid on a promise of coin came out of (#354, docs/design/paid-purse.md): a treasure the promiser holds
+/// that is worth exactly this coin, or, when the coin settles the promise, all that was promised. The same reward held twice, so
+/// it goes with the payment and cannot be given again. None when the promiser is in the party: they pay from their own coin.
+let paidFrom (world: World) (promise: Promise) (cp: int) =
+    let all = promise.Cp + (world.PaidHere.TryFind promise.Id |> Option.defaultValue 0)
+
+    if cp <= 0 || List.contains promise.From world.Party then
+        None
+    else
+        world.Items.Values
+        |> Seq.tryFind (fun item ->
+            holds world promise.From item.Id && (worth item = cp || cp >= promise.Cp && worth item = all))
+
 /// The SRD price of a thing, all its pieces together, in cp; None for anything the tables do not list.
 let price (item: Item) =
     let each =

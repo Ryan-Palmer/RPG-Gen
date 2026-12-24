@@ -30,6 +30,42 @@ let objects =
               allowed "bram" "Bram drags the wolf by its scruff." "Wolf"
           }
 
+          test "an everyday name is met by the weapon it is said of (#416)" {
+              // Every weapon here is this one, so no other weapon's name can meet the word.
+              let armed name key words input =
+                  let world =
+                      { world with
+                          Items =
+                              world.Items
+                              |> Map.map (fun _ item ->
+                                  if item.Kind.IsWeapon then
+                                      { item with
+                                          Name = name
+                                          Kind = Weapon key }
+                                  else
+                                      item) }
+
+                  Objects.check world world.Characters[CharacterId "bram"] input (Some words)
+
+              let knife = "Bram gets his knife out so nobody can jump him."
+              Expect.isNone (armed "Dagger" "dagger" "his knife" knife) "a dagger is a knife"
+
+              Expect.equal
+                  (armed "Warhammer" "warhammer" "his knife" knife)
+                  (Some "Bram has no knife")
+                  "a hammer is not"
+
+              let sword = "Bram draws his sword."
+              Expect.isNone (armed "Rapier" "rapier" "his sword" sword) "a rapier is a sword"
+              Expect.isNone (armed "Scimitar" "scimitar" "his sword" sword) "and a scimitar"
+              Expect.equal (armed "Dagger" "dagger" "his sword" sword) (Some "Bram has no sword") "a dagger is not"
+
+              Expect.equal
+                  (armed "Dagger" "dagger" "enchanted knife" "Bram draws his enchanted knife.")
+                  (Some "Bram has no enchanted knife")
+                  "an adjective claims more"
+          }
+
           test "a general word is met by what the actor holds, not by its name (#278)" {
               allowed "bram" "Bram reaches for his weapon to defend them from the shadow." "his weapon"
               allowed "mira" "Mira readies her weapons." "weapons"

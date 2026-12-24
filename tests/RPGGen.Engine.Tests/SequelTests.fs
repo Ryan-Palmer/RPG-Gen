@@ -186,9 +186,27 @@ let tests =
                   { book[1] with
                       Events = book[1].Events @ [ AttitudeChanged(netta.Id, Friendly) ] }
 
-              let sequel = Expect.wantOk (Sequel.ofBook "Mill Ford" [ book[0]; friendly ]) "a sequel"
+              // The player had picked her from the library (#343).
+              let picked =
+                  { book[0] with
+                      Events =
+                          book[0].Events
+                          @ [ PeopleGiven
+                                  [ { Name = netta.Name
+                                      Pronouns = netta.Pronouns
+                                      Role = netta.Concept
+                                      Look = None
+                                      Talk = Some "Never says please." } ] ] }
+
+              let sequel = Expect.wantOk (Sequel.ofBook "Mill Ford" [ picked; friendly ]) "a sequel"
               let! (page: Page), (asked: (string * string) list), (heard: string) = open' (sequelBy sequel)
               let opened = Evolve.ofPages [ page ]
+              Expect.stringContains heard "when spoken to: Never says please." "she talks as her file says"
+
+              Expect.isFalse
+                  ((planned asked |> List.head |> snd).Contains "WHAT THE PLAYERS ASKED FOR")
+                  "nobody asked for her in this book"
+
               Expect.equal opened.Characters[netta.Id].Location opened.PartyLocation "brought here"
 
               Expect.equal

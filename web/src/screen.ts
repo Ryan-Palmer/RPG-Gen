@@ -3,7 +3,7 @@
 // Read-only: nothing here changes the story. The DM's notebook and the story arc are spoilers, fetched only when the
 // reader asks.
 import type { ArcAct, ArcBeat, ArcCast, NotebookLine, PageScreen, ScreenCall, ScreenRejected, StoryArc, UnwrittenScreen } from "./api.js";
-import { el, svg } from "./dom.js";
+import { button, el, svg } from "./dom.js";
 import { icons } from "./icons.js";
 
 /** What the screen shows for the open story; main keeps it, so a redraw keeps what is unfolded. */
@@ -271,13 +271,14 @@ function arcCard(arc: StoryArc | undefined): HTMLElement {
 export function screenContent(screen: ScreenState | undefined, actions: ScreenActions): HTMLElement[] {
   const heading = el("h2", { class: "panel-title" }, svg(icons.eye, "panel-icon"), el("span", { text: "DM Screen" }));
   if (!screen) return [heading, el("p", { class: "panel-empty", text: "Open a story from the library first." })];
-  const toggle = el("button", {
-    class: "plain-button screen-spoilers",
-    type: "button",
-    "aria-pressed": String(screen.spoilers),
-    text: screen.spoilers ? "Hide the DM's notebook and arc" : "Show the DM's notebook and arc (spoilers)",
-  });
-  toggle.addEventListener("click", actions.toggleSpoilers);
+  const toggle = button(
+    {
+      class: "plain-button screen-spoilers",
+      "aria-pressed": String(screen.spoilers),
+      text: screen.spoilers ? "Hide the DM's notebook and arc" : "Show the DM's notebook and arc (spoilers)",
+    },
+    actions.toggleSpoilers,
+  );
   const head = [
     heading,
     el("p", { class: "panel-sub", text: "What the engine did on each page. Read-only: nothing here changes the story." }),
