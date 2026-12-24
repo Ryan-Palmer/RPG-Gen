@@ -109,3 +109,9 @@ line, the plain "one each" lines too: Gemma writes it as "E" and "ACH", and the 
 line was left as written only because its odds were missing, and one divided reward (st-7) was split again (TOTAL 0.61 and 0.72, all but the whole of
 what was read). The word is now EVERY, one token in the model's vocabulary (read from the model file, no GPU). Nothing else in the question
 changed. The tuning lines are asked again before any blind set.
+
+**The tuning lines, EVERY** (24 Dec, `20261224-012308-350-tune2`). Every line's odds can be read: the "one each" lines give EVERY 0.99 or more. Two lines
+are wrong still. st-7, a reward divided already (12 gold offered, 6 to each of two), is split again (TOTAL 0.87 and 0.94), the
+error A1 allows none of; and st-3, one sum for each, is left (TOTAL 0.59). The question asked "What is 6 gold?" and never said what the party
+gets in all. So it is worded once more, before any blind set: it asks how much the party gets in all, and code writes both totals (6 gold
+to share, or 12 gold, 6 for every hero), so the model compares them with the quest's own sum. The marks do not change.
