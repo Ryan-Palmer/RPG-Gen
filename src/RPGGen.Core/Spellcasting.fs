@@ -430,6 +430,9 @@ let private names (text: string) (name: string) =
     let named = wordsOf name
     words.Contains named || words.Contains(" " + named.Replace(" ", "") + " ")
 
+/// Spells whose names are things people do or say every day (#404): the name alone offers no cast.
+let private everydayNames = set [ "entangle"; "heroism"; "speak-with-animals" ]
+
 /// Words that ask for magic without naming a spell: "cast", "a spell", "a cantrip".
 let private magicWords =
     Regex(@"\b(?:cast(?:s|ing)?|spells?|cantrips?)\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
@@ -438,7 +441,8 @@ let private magicWords =
 /// the player's words ask for magic, so every other turn keeps the schema and prompt it had before casts. Of `casters`
 /// (the party, or in a fight the members who can act), the casters the words name, or all of them when the words name
 /// none of `casters`; a named non-caster ("Bram casts fireball") narrows to nobody. Then offered when the words say
-/// cast, spell or cantrip, or name a spell one of those casters knows ("Fenn flicks a firebolt"); otherwise nobody.
+/// cast, spell or cantrip, or name a spell one of those casters knows ("Fenn flicks a firebolt"), save `everydayNames`
+/// ("wishes he could speak with animals"); otherwise nobody.
 /// Quoted lines are a character speaking, not the player's orders.
 let offeredCasters (world: World) (input: string) (casters: CharacterId list) =
     let voice = Cues.outsideQuotes input
@@ -454,7 +458,9 @@ let offeredCasters (world: World) (input: string) (casters: CharacterId list) =
         |> List.exists (fun character ->
             character.Spells
             |> Option.defaultValue Set.empty
-            |> Set.exists (fun key -> Spells.tryFind key |> Option.exists (fun spell -> names voice spell.Name)))
+            |> Set.exists (fun key ->
+                not (everydayNames.Contains key)
+                && Spells.tryFind key |> Option.exists (fun spell -> names voice spell.Name)))
 
     if magicWords.IsMatch voice || namesAKnownSpell then knowers |> List.map _.Id else []
 

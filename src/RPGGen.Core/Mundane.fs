@@ -11,11 +11,17 @@ let words = [ "YES"; "NO" ]
 let private threshold = 0.8
 
 /// The question is asked about this action: an ability or skill check (not a save), when the player's words cast no
-/// SRD spell by its full name (Spellcasting.namesACast). Never a Cast, an Attack, a feature, a rest, NoRoll or a
+/// SRD spell by its full name (Spellcasting.namesACast) and name no spell the actor knows ("uses Entangle", #404: "has no
+/// spell for it" would be false). Never a Cast, an Attack, a feature, a rest, NoRoll or a
 /// refusal.
-let asked (input: string) (action: PlannedAction) =
+let asked (world: World) (input: string) (action: PlannedAction) =
     match action.Kind with
-    | AbilityOrSkillCheck _ -> not (Spellcasting.namesACast input)
+    | AbilityOrSkillCheck _ ->
+        let known =
+            world.Characters.TryFind action.Actor |> Option.bind _.Spells |> Option.defaultValue Set.empty
+
+        not (Spellcasting.namesACast input)
+        && Set.intersect known (Spellcasting.namedSpells (Cues.outsideQuotes input)) |> Set.isEmpty
     | _ -> false
 
 /// Both orders say only magic could do it. False on any missing odds, too little mass or a split.

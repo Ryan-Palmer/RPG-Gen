@@ -1909,6 +1909,25 @@ let offered =
               Expect.equal (offeredFor "Cora prays for a healing spell.") [ "cora" ] "a spell word"
           }
 
+          test "a spell with an everyday name is offered by a cast word, not by its name alone (#404)" {
+              let knowing =
+                  Evolve.evolve
+                      casters
+                      (SpellsSet(CharacterId "wren", Set [ "entangle"; "heroism"; "speak-with-animals"; "fire-bolt" ]))
+
+              let offered input = Spellcasting.offeredCasters knowing input knowing.Party |> List.map Id.character
+
+              for input in
+                  [ "Wren wishes she could speak with animals."
+                    "Roots entangle Wren's foot."
+                    "Wren tells of old heroism." ] do
+                  Expect.isEmpty (offered input) input
+
+              for input in
+                  [ "Wren casts speak with animals."; "Wren uses her entangle spell."; "Wren flicks a firebolt." ] do
+                  Expect.equal (offered input) [ "wren" ] input
+          }
+
           test "a cast word naming nobody offers every caster; a named non-caster offers nobody" {
               Expect.equal (offeredFor "We cast every spell we have.") [ "wren"; "cora"; "vale" ] "the casters"
               Expect.isEmpty (offeredFor "Bram casts fireball at the wolf.") "Bram casts nothing"
@@ -2023,6 +2042,26 @@ let missedCasts =
                     "Cora casts sacred flame at him.", blow, [ "sacred-flame" ]
                     light, blow, [] ] do
                   Expect.equal (asked input kind) expected $"{input} %A{kind}"
+          }
+
+          test "a Nature or Animal Handling check may be a missed cast, when the member can pay for it now (#404)" {
+              let input = "Cora casts bless, then light."
+
+              let asked current skill difficulty =
+                  askedFor
+                      current
+                      input
+                      { easy "cora" "Cora acts" with
+                          Kind = Check("ordinary", SkillCheck skill, difficulty, Normal, None) }
+
+              for skill, difficulty in [ Nature, Medium; AnimalHandling, Easy ] do
+                  Expect.equal (asked casters skill difficulty) [ "bless"; "light" ] $"%A{skill}"
+
+              Expect.isEmpty (asked casters Nature Hard) "a hard check is a deed of its own"
+
+              let spent = Evolve.fold casters [ ResourceSet(CharacterId "cora", "spell-slots-1", 0) ]
+
+              Expect.equal (asked spent Nature Medium) [ "light" ] "no slot left: only the cantrip"
           }
 
           test "not asked about an act that drinks a potion, unless the spell heals; nor about stabilising" {

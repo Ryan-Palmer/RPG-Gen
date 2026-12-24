@@ -4,15 +4,27 @@ module RPGGen.Core.CastChoice
 
 open System.Text.RegularExpressions
 
+/// The hero has what this spell costs: nothing for a cantrip, else a slot or the class feature that pays for it.
+let private canPay (hero: Character) (spell: Spells.SpellData) =
+    let left pool = hero.Resources.TryFind pool |> Option.exists (fun uses -> uses.Current > 0)
+
+    spell.Level = 0
+    || (Spellcasting.featurePool hero spell.Key |> Option.exists left)
+    || Spellcasting.pactPool :: ([ spell.Level .. 9 ] |> List.map Spellcasting.slotPool)
+       |> List.exists left
+
 /// The acts a missed cast is written as, and nothing else, since the cast takes the act's place and its roll goes:
 /// - an act with no roll, unless code would read it as drinking a potion;
 /// - an easy Religion or Arcana check, or Medicine when the spell heals (never a check to stabilise otherwise);
+/// - a Nature or Animal Handling check, up to Medium, when the member can pay for the spell now (#404: "casts entangle");
 /// - an attack, when the spell harms ("casts hunter's mark and shoots" stays the shot).
 let canBeCast (world: World) (spell: Spells.SpellData) (action: PlannedAction) =
     match action.Kind with
     | NoRoll _ -> spell.Effect.IsHealing || (Rulings.drinkAsked world action).IsNone
     | Check(_, SkillCheck(Religion | Arcana), (VeryEasy | Easy), _, _) -> true
     | Check(_, SkillCheck Medicine, (VeryEasy | Easy), _, _) -> spell.Effect.IsHealing
+    | Check(_, SkillCheck(Nature | AnimalHandling), (VeryEasy | Easy | Medium), _, _) ->
+        world.Characters.TryFind action.Actor |> Option.exists (fun hero -> canPay hero spell)
     | Attack _ -> Spells.harms spell
     | _ -> false
 
@@ -158,12 +170,6 @@ let private told (world: World) (input: string) =
 let private smiteOf (hero: Character) (text: string) =
     let isKnown (spell: Spells.SpellData) = hero.Spells.IsSome && (Spellcasting.unknownReason hero spell).IsNone
 
-    let hasPay (spell: Spells.SpellData) =
-        let left pool = hero.Resources.TryFind pool |> Option.exists (fun uses -> uses.Current > 0)
-
-        (Spellcasting.featurePool hero spell.Key |> Option.exists left)
-        || [ spell.Level .. 9 ] |> List.exists (Spellcasting.slotPool >> left)
-
     let smites = Spells.spells |> List.filter _.Key.EndsWith("-smite")
     let named = Spellcasting.namedSpells text
 
@@ -173,7 +179,7 @@ let private smiteOf (hero: Character) (text: string) =
         known
         |> List.tryFind (fun spell -> spell.Key = "divine-smite")
         |> Option.orElse (List.tryExactlyOne known)
-    |> Option.filter (fun spell -> isKnown spell && hasPay spell)
+    |> Option.filter (fun spell -> isKnown spell && canPay hero spell)
 
 /// The blows that carry a spell (#405, docs/design/smites.md). An attack of a hero who knows a smite and can pay, when the
 /// player says that this hero smites, is the cast: the model is offered no cast for "I smite the wolf". And a cast that lands with a weapon's hit
