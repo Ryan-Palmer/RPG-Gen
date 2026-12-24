@@ -77,9 +77,7 @@ let private party =
     let built, _ =
         apply
             (Evolve.fold Evolve.empty events)
-            [ npc "Ogre" (Some "ogre")
-              npc "Wight" (Some "wight")
-              npc "Wolf" (Some "wolf") ]
+            [ npc "Ogre" (Some "ogre"); npc "Wight" (Some "wight"); npc "Wolf" (Some "wolf") ]
 
     [ ogre; wight; wolfId ]
     |> List.map (fun foe -> AttitudeChanged(foe, Hostile))
@@ -88,7 +86,16 @@ let private party =
     |> knowing pell [ "searing-smite"; "shining-smite" ]
     |> knowing rhea [ "ensnaring-strike" ]
     |> knowing wren [ "true-strike"; "flame-blade" ]
-    |> fun current -> Evolve.evolve current (ResourceGranted(pell, Spellcasting.slotPool 2, { Current = 1; Max = 1; Recharge = OnLongRest }))
+    |> fun current ->
+        Evolve.evolve
+            current
+            (ResourceGranted(
+                pell,
+                Spellcasting.slotPool 2,
+                { Current = 1
+                  Max = 1
+                  Recharge = OnLongRest }
+            ))
 
 let private uses who pool (current: World) =
     current.Characters[who].Resources.TryFind pool |> Option.map _.Current |> Option.defaultValue 0
@@ -106,8 +113,7 @@ let private act actor intent kind : PlannedAction =
 
 let private cast actor intent spell targets = act actor intent (Cast(SpellId spell, targets))
 
-let private play rolls (current: World) action =
-    Mechanics.run (Rng.fixedRolls rolls) current [ action ]
+let private play rolls (current: World) action = Mechanics.run (Rng.fixedRolls rolls) current [ action ]
 
 let private wounds (events: Event list) =
     events
@@ -160,18 +166,20 @@ let smites =
           }
 
           test "a hit spends the slot and adds the dice" {
-              let outcome =
-                  play [ 15; 6; 4; 5 ] plain (cast pell "Pell smites the ogre" "divine-smite" [ ogre ])
+              let outcome = play [ 15; 6; 4; 5 ] plain (cast pell "Pell smites the ogre" "divine-smite" [ ogre ])
 
-              Expect.equal (hitOf outcome.Rolls) (ogre, "Longsword and Divine Smite", true, false, 18) "told in one line"
+              Expect.equal
+                  (hitOf outcome.Rolls)
+                  (ogre, "Longsword and Divine Smite", true, false, 18)
+                  "told in one line"
+
               Expect.equal (wounds outcome.Events) [ ogre, 9, Slashing; ogre, 9, Radiant ] "the blow, then 2d8"
               Expect.equal (slots pell 1 outcome.World) (slots pell 1 plain - 1) "one slot"
               Expect.isTrue (outcome.Attacked.Contains ogre) "attacked on this page"
           }
 
           test "a miss spends nothing" {
-              let outcome =
-                  play [ 2 ] plain (cast pell "Pell smites the ogre" "divine-smite" [ ogre ])
+              let outcome = play [ 2 ] plain (cast pell "Pell smites the ogre" "divine-smite" [ ogre ])
 
               Expect.equal (hitOf outcome.Rolls) (ogre, "Longsword", false, false, 0) "a miss"
               Expect.isEmpty outcome.Events "no slot, no wound"
@@ -180,8 +188,7 @@ let smites =
           test "a blow that fells the foe by itself keeps the slot" {
               let weak = Evolve.fold plain (Harm.damage plain.Characters[wolfId] 9 Piercing "a test")
 
-              let outcome =
-                  play [ 15; 6 ] weak (cast pell "Pell smites the wolf" "divine-smite" [ wolfId ])
+              let outcome = play [ 15; 6 ] weak (cast pell "Pell smites the wolf" "divine-smite" [ wolfId ])
 
               Expect.equal outcome.World.Characters[wolfId].Life Dead "felled"
               Expect.equal (hitOf outcome.Rolls) (wolfId, "Longsword", true, false, 9) "by the sword"
@@ -189,8 +196,7 @@ let smites =
           }
 
           test "Paladin's Smite pays first" {
-              let outcome =
-                  play [ 15; 6; 4; 5 ] party (cast pell "Pell smites the ogre" "divine-smite" [ ogre ])
+              let outcome = play [ 15; 6; 4; 5 ] party (cast pell "Pell smites the ogre" "divine-smite" [ ogre ])
 
               Expect.equal (uses pell Features.Pools.paladinsSmite outcome.World) 0 "the free one"
               Expect.equal (slots pell 1 outcome.World) (slots pell 1 party) "no slot"
@@ -233,21 +239,18 @@ let smites =
                   { plain with
                       Items = plain.Items |> Map.filter (fun _ item -> item.Holder <> HeldBy pell) }
 
-              let outcome =
-                  play [ 15; 4; 5 ] unarmed (cast pell "Pell smites the ogre" "divine-smite" [ ogre ])
+              let outcome = play [ 15; 4; 5 ] unarmed (cast pell "Pell smites the ogre" "divine-smite" [ ogre ])
 
               let _, name, _, _, _ = hitOf outcome.Rolls
               Expect.equal name "Unarmed Strike and Divine Smite" "a fist"
           }
 
           test "Searing Smite burns with the hit; Shining Smite holds Concentration" {
-              let searing =
-                  play [ 15; 6; 4 ] plain (cast pell "Pell's searing smite" "searing-smite" [ ogre ])
+              let searing = play [ 15; 6; 4 ] plain (cast pell "Pell's searing smite" "searing-smite" [ ogre ])
 
               Expect.equal (wounds searing.Events |> List.last) (ogre, 4, Fire) "1d6 Fire"
 
-              let shining =
-                  play [ 15; 6; 4; 5 ] plain (cast pell "Pell's shining smite" "shining-smite" [ ogre ])
+              let shining = play [ 15; 6; 4; 5 ] plain (cast pell "Pell's shining smite" "shining-smite" [ ogre ])
 
               Expect.equal (wounds shining.Events |> List.last) (ogre, 9, Radiant) "2d6 Radiant"
 
@@ -256,8 +259,7 @@ let smites =
                   (Some "shining-smite")
                   "held"
 
-              let missed =
-                  play [ 2 ] shining.World (cast pell "Pell's shining smite" "shining-smite" [ ogre ])
+              let missed = play [ 2 ] shining.World (cast pell "Pell's shining smite" "shining-smite" [ ogre ])
 
               Expect.isEmpty missed.Events "refused or missed, the first one still holds"
           } ]
@@ -267,10 +269,13 @@ let strikes =
     testList
         "strikes with a weapon"
         [ test "Ensnaring Strike holds one who fails the save, while the ranger concentrates" {
-              let outcome =
-                  play [ 15; 4; 2 ] party (cast rhea "Rhea shoots the wolf" "ensnaring-strike" [ wolfId ])
+              let outcome = play [ 15; 4; 2 ] party (cast rhea "Rhea shoots the wolf" "ensnaring-strike" [ wolfId ])
 
-              Expect.equal (hitOf outcome.Rolls) (wolfId, "Longbow and Ensnaring Strike", true, false, 7) "no more damage"
+              Expect.equal
+                  (hitOf outcome.Rolls)
+                  (wolfId, "Longbow and Ensnaring Strike", true, false, 7)
+                  "no more damage"
+
               Expect.isTrue (outcome.World.Characters[wolfId].Conditions.ContainsKey Restrained) "held"
               Expect.isEmpty (Invariants.check party outcome.World) "invariants"
 
@@ -282,8 +287,7 @@ let strikes =
           }
 
           test "a made save ends Ensnaring Strike, and the slot is spent" {
-              let outcome =
-                  play [ 15; 4; 19 ] party (cast rhea "Rhea shoots the wolf" "ensnaring-strike" [ wolfId ])
+              let outcome = play [ 15; 4; 19 ] party (cast rhea "Rhea shoots the wolf" "ensnaring-strike" [ wolfId ])
 
               Expect.isNone outcome.World.Characters[rhea].Concentration "nothing to hold"
               Expect.isEmpty outcome.World.Characters[wolfId].Conditions "free"
@@ -335,7 +339,11 @@ let strikes =
 
               let again = burn (first.World |> spend wren (Spellcasting.slotPool 2))
               Expect.equal (wounds again.Events) [ ogre, 9, Fire ] "it burns on"
-              Expect.equal again.World.Characters[wren].Concentration first.World.Characters[wren].Concentration "the same"
+
+              Expect.equal
+                  again.World.Characters[wren].Concentration
+                  first.World.Characters[wren].Concentration
+                  "the same"
 
               let dropped =
                   Spellcasting.endConcentration first.World first.World.Characters[wren] "a test"
@@ -419,8 +427,7 @@ let fights =
           }
 
           test "a smite starts the fight Close, a shot with Ensnaring Strike starts it Near" {
-              let start actor spell =
-                  Combat.partyAttacks 7UL 4 plain [ cast actor "the ogre" spell [ ogre ] ]
+              let start actor spell = Combat.partyAttacks 7UL 4 plain [ cast actor "the ogre" spell [ ogre ] ]
 
               Expect.equal (start pell "divine-smite") [ ogre, Close ] "struck"
               Expect.equal (start rhea "ensnaring-strike") [ ogre, Near ] "shot at"
@@ -428,8 +435,7 @@ let fights =
 
 [<Tests>]
 let words =
-    let sword =
-        World.itemsHeldBy pell plain |> List.find (fun item -> item.Name = "Longsword") |> _.Id
+    let sword = World.itemsHeldBy pell plain |> List.find (fun item -> item.Name = "Longsword") |> _.Id
 
     let settle input actions = CastChoice.smites plain input actions
     let attack intent = act pell intent (Attack(ogre, Some sword))
@@ -462,13 +468,16 @@ let words =
               kept "I don't want to smite, just hit the ogre" pell plain
               kept "Pell says \"I will smite you\" and hits the ogre" pell plain
               kept "I smite the ogre" rhea plain
-              kept "I smite the ogre" pell (plain |> spend pell (Spellcasting.slotPool 1) |> spend pell (Spellcasting.slotPool 2))
+
+              kept
+                  "I smite the ogre"
+                  pell
+                  (plain |> spend pell (Spellcasting.slotPool 1) |> spend pell (Spellcasting.slotPool 2))
           }
 
           test "an attack and a smite at one foe are one swing" {
               let both =
-                  [ attack "Pell swings at the ogre"
-                    cast pell "Pell smites the ogre" "divine-smite" [ ogre ] ]
+                  [ attack "Pell swings at the ogre"; cast pell "Pell smites the ogre" "divine-smite" [ ogre ] ]
 
               Expect.equal (settle "I swing at the ogre and smite it" both |> kinds) [ smite "divine-smite" ] "one"
 

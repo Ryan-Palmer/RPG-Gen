@@ -185,7 +185,7 @@ let data =
               // An effect under a misspelt key reaches no spell, and the count is short.
               Expect.equal
                   (Spells.spells |> List.filter (fun spell -> spell.Effect <> Spells.Narrated) |> List.length)
-                  47
+                  53
                   "spells code resolves"
 
               for spell in Spells.spells do

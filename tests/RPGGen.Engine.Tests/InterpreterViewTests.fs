@@ -343,6 +343,7 @@ let tests =
                     "refuseUnknown", 0
                     "refuseBeyond", 0
                     Interpret.absentGuard, 1
+                    "smites", 0
                     "partyOnly", 1 ]
                   "the hidden lurker is absent; Old Tam is not the party's to move"
 

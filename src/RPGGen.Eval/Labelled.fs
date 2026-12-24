@@ -303,13 +303,14 @@ let summarise (outcomes: Outcome list) =
 
 /// The code checks that run on the Interpreter's answer and read only the player's words and the state, applied
 /// again to a saved answer, in `Interpret.answerChecks` order: the spell check, the jump check (#129),
-/// the named-target check (#132, on the slice the run sent), and the object check where the live run made no copy call
+/// the named-target check (#132, on the slice the run sent), the smites (#405), and the object check where the live run made no copy call
 /// (no ownership cue, so the copy was empty). `pages` are the fixture's pages, as the live run's view reads them (#247).
 /// A run's answers are already after the checks of the build that made it.
 let recheck (pages: Page list) (world: World) (input: string) (actions: PlannedAction list) =
     Spellcasting.refuseUnknown world input actions
     |> Jumps.refuseBeyond world input
     |> (let view = Interpret.view world pages in Targets.refuseAbsent view.Seen.World view.Slice input)
+    |> CastChoice.smites world input
     |> List.map (fun action ->
         if action.Kind.IsImpossible || Objects.mayCue input then
             action
