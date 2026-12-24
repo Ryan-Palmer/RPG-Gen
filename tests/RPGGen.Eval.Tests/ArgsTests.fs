@@ -73,6 +73,8 @@ let documented =
       "shops --check"
       "deals --label 328-deals"
       "deals --check"
+      "deals --part 2 --label 328-deals-2"
+      "deals score a,b,c"
       "deals --set talk --repeats 2 --label 328-talk"
       "jobs check"
       "jobs hubs --set confirm --repeats 3 --label L"

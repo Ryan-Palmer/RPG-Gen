@@ -95,3 +95,13 @@ The blind set is spent; `blind2` was not needed and is unread. 0 of 40 says that
 Marks 7 and 8 hold in tests (`ShopStepTests`, `TradeTests`, both cassettes). Marks 3 to 6 are open: 3 to 5 need the GPU and a new yes, 6 comes with words at the counter's prices, after #329.
 
 **Marks 3 to 5 have not run (24 December).** The three smoke scenes (`20261224-025445-328-deals-smoke`, frozen build `9946c7e3`) showed that the command works. They also showed the fault of mark 3: after a deal for torches, "I pay her and take the torches" took the 1 gold a second time, although the page was told of the deal. Mark 3 allows none in 40, so the unseen set was kept. The proposal is to build question B first.
+
+## 9. Question B
+
+The coordinator said yes on 24 December: build B, tune it, then run marks 3 to 5 once.
+
+- **When.** On the page after a deal, when the Resolver's answer moves coin or goods between the party and that trader (`DealTalk.asked`). With no deal, no question is asked and every prompt is the same to the byte.
+- **What.** From the player's words and the ledger's line: NEW (a further trade, also of the same goods, or giving something back), ENDED (only the finished deal) or OTHER. The word is ENDED and not DONE, because it is in `AnswerWords.fs` (#417).
+- **Then.** ENDED with at least 0.7 in both orders drops the coin and the goods, before the other side questions and before the rules, so nothing is refused or repaired. NEW, OTHER and unclear leave the answer as written. The counters are `dealasked` and `dealdropped`.
+- **What it does not do.** The text may still tell of the coin changing hands. That is the finished deal told as a scene, which mark 4 counts apart. Words that speak of both the finished deal and a further purchase are NEW, so a finished deal charged beside a new one stays charged.
+- **The tuning set** is `evals/deals/talk.json`: 18 ENDED, 20 NEW (8 of them more of the same goods), 10 OTHER, each with an answer that takes 1 gold. Both mistakes are counted: a finished deal charged again, and a new trade or another payment dropped. I wrote it, and I had read the players' words in `after-deal.json` when I checked that set against its rules. So the 60 scenes are unseen by the model and by the wording of the page, but not by me. None of their sentences is in the tuning set.
