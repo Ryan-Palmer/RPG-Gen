@@ -80,6 +80,50 @@ test("Go back there takes a turn", async ({ page, request }) => {
   expect(view.Pages.at(-1)!.Input).toBe(`We go back to ${name}.`);
 });
 
+test("the map and the button under a stopped page send the place itself, not only its name (#348)", async ({ page }) => {
+  await page.route(`**/api/stories/${story}`, async (route) => {
+    const response = await route.fetch();
+    const view = await response.json();
+    view.Going = { Id: "far-mill", Name: "Far Mill" };
+    await route.fulfill({ response, json: view });
+  });
+  const sent: { Input: string; Toward?: string }[] = [];
+  await page.route(`**/api/stories/${story}/turns`, (route) => { sent.push(route.request().postDataJSON()); return route.abort(); });
+
+  await openMap(page, story);
+  const place = panel(page).locator(".map-spot.visited:not(.here)");
+  await place.click();
+  const name = await panel(page).locator(".map-slip-name").textContent();
+  await panel(page).locator(".map-go").click();
+  await expect.poll(() => sent.length).toBe(1);
+  expect(sent[0]).toMatchObject({ Input: `We go back to ${name}.`, Toward: expect.any(String) });
+
+  await page.reload();
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await expect(page.locator(".going-on")).toContainText("On the road to Far Mill");
+  await page.locator(".going-on").getByRole("button", { name: "Go on" }).click();
+  await expect.poll(() => sent.length).toBe(2);
+  expect(sent[1]).toMatchObject({ Input: "We go on to Far Mill.", Toward: "far-mill" });
+});
+
+test("where the way has miles, Go back there is a page of its own: the journey (#348)", async ({ page, request }) => {
+  const made = await request.post("/api/stories", { data: { Tale: "canned" } });
+  await made.body();
+  const id = made.headers()["x-story-id"]!;
+  await (await request.post(`/api/stories/${id}/turns`, { data: { Input: "We walk to the old ferry landing and read the milestones." } })).body();
+
+  await openMap(page, id);
+  await panel(page).locator(".map-spot.visited:not(.here)").click();
+  await panel(page).locator(".map-go").click();
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "2");
+  await expect(page.locator("#right-page .live")).toHaveCount(0);
+  await expect(page.locator("#right-page")).toContainText(/The party (walks from|leaves) /);
+
+  // Most arrive; one that the road stops offers to go on.
+  const view = (await (await request.get(`/api/stories/${id}`)).json()) as { Going?: { Name: string } };
+  await expect(page.locator(".going-on")).toHaveCount(view.Going ? 1 : 0);
+});
+
 test("on a phone the sheet slides, with the slip under it", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openMap(page, story);

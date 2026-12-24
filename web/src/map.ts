@@ -8,8 +8,8 @@ import { el, svg, type Child } from "./dom.js";
 
 export interface MapActions {
   goToPage: (page: number) => void;
-  /** Take a turn with these words. */
-  command: (typed: string) => void;
+  /** Set out for a place (#348). */
+  travel: (to: string, name: string, back: boolean) => void;
 }
 
 // The sheet of Core/Layout.fs.
@@ -322,7 +322,7 @@ function about(place: MapPlace, view: StoryView, actions: MapActions, look: (id:
         ? `The way there leaves from ${listed(from.map((other) => other.Name))}.`
         : "We cannot set out for it now.";
   const go = el("button", { type: "button", class: "map-go", "data-go": place.Id, text: place.State === "visited" ? "Go back there" : "Go there" });
-  const setOut = () => actions.command(`We go ${place.State === "visited" ? "back " : ""}to ${place.Name}.`);
+  const setOut = () => actions.travel(place.Id, place.Name, place.State === "visited");
   go.addEventListener("click", () => (place.Leaf ? tell(place, setOut) : setOut()));
   const end = (to: string, name: string) => {
     const link = el("button", { type: "button", class: "map-page", text: name });

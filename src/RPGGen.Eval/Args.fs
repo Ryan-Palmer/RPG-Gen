@@ -144,6 +144,11 @@ let commands =
           [ set; "--check", Switch; repeats; label ]
           "[--set tune|gate] [--check | [--repeats N] [--label L]]"
       spec
+          [ "roads" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set tune|blind|pages-4|pages-tune-3] [--check | [--repeats N] [--label L]]"
+      spec
           [ "exploits" ]
           []
           [ "--check", Switch; set; repeats; label ]

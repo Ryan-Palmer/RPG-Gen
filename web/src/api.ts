@@ -262,6 +262,8 @@ export interface StoryView {
   Party: MemberView[];
   Quests: QuestView[];
   Map: MapView;
+  /** Where a journey that was stopped on the road was going (#348). */
+  Going?: { Id: string; Name: string };
   Journal: JournalEntry[];
   Chapters: ChapterView[];
   Recap?: Recap;
@@ -596,7 +598,7 @@ async function streamPost(
 export type Answer = { Invites?: string };
 
 /** Take a turn after the page `last`; `answer`: the DM has asked about these words already, so their page is written; with `screen`, the
- *  stream carries the DM screen's events too. */
+ *  stream carries the DM screen's events too; `toward`: the place that the map's button sets out for (#348). */
 export const takeTurn = (
   id: string,
   last: ShownPage,
@@ -604,10 +606,11 @@ export const takeTurn = (
   answer: Answer | undefined,
   onEvent: (event: TurnEvent) => void,
   screen = false,
+  toward?: string,
 ) =>
   streamPost(
     `/api/stories/${encodeURIComponent(id)}/turns${screen ? "?screen=1" : ""}`,
-    { Input: input, Answering: answer !== undefined, ...answer, LastPage: shownPage(last) },
+    { Input: input, Answering: answer !== undefined, ...answer, Toward: toward, LastPage: shownPage(last) },
     onEvent,
   );
 

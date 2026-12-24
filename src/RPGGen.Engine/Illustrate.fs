@@ -298,7 +298,7 @@ let portraitPrompt (style: string) (character: Character) =
     $"Full-length character portrait, standing, plain parchment background, facing the viewer. {who} Style: {sentence style} {noText}"
 
 /// The light the clock gives (#373).
-let private partOfDay (GameTime minutes) =
+let partOfDay (GameTime minutes) =
     match minutes % 1440 / 60 with
     | 5
     | 6 -> "at dawn"
