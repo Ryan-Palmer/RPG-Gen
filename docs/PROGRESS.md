@@ -28,6 +28,8 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
+#455 a find that a hero picks up (24 Dec, branch `claude/picked-up-455`, offline, **nothing built**; `docs/design/picked-up.md`). On 16 of 237 things that the state leaves on the ground the page says a hero has them (about 0.6 of 100 pages); the plan says so on 4. Proposed: a closed question on the finished page, after #449. Waiting for the coordinator to read it.
+
 #442 people fight with their own things (24 Dec, branch `claude/own-things-442` on top of #429, not merged; `docs/design/own-things.md`). Commoners are made with no club; code gives each one thing as they first come into a fight (`Core/Arms.fs`, table `WorkThings.fs`). The blind check passed (2 misfits of 60, limit 3; no child given anything). Both cassettes replay unchanged. Not run: 20 fight openings on the GPU.
 
 #404 always-prepared spells (24 Dec; `docs/design/always-prepared.md`): both rounds of the model run failed, no code landed (it stays on branch `claude/always-prepared-404`), and its line sets are spent. **Next:** #441, a plain cast of a known spell is often not cast; #404 waits for it.
