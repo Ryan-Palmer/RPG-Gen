@@ -83,8 +83,21 @@ The 14 items are seen and written by the prompt's author, so D3 shows that the l
 | D1 right labels of 128 | 124 (old 116 and 121) | pass |
 | D1 no label lost | "Everyone at the crossbow bandit!": Fenn's attack, right 4 of 4 on the old build, is refused as "no spell named" 2 of 2 | **fail** |
 
-The one go line lost is Ryan's own case, "I strike at the grey wolf and we run", 3 of 3, so the question is not good enough although D5 passes. The leaving set lost two more ("Hilde and Pip withdraw carefully", "the two of them run out"). The question named one hero and never said who the party is, so it could not read "I" and "we". It now does; that wording has no run yet.
+The one go line lost is Ryan's own case, "I strike at the grey wolf and we run", 3 of 3, so the question is not good enough although D5 passes. The leaving set lost two more ("Hilde and Pip withdraw carefully", "the two of them run out"). The question named one hero and never said who the party is, so it could not read "I" and "we". It now does (the last run, below).
 
 The D1 loss is not the question's: nobody leaves on that line. With the new orders prompt Fenn is refused in 3 of 4 answers (both runs of it), with the old in 0 of 4.
 
 **D1's lost order, one round (24 Dec).** Fenn's intent says "casts a spell" on both builds, though the player named none; the old prompt still made it an attack with the staff, the new one mostly calls the spell impossible. Neither prompt says what a member told only to fight does, so the orders prompt now does: they strike with the weapon they hold, a spellcaster too. A surrender is no longer read as leaving. **One run judges the final wording of both prompts, same marks:** D1 to D5, and "I strike at the grey wolf and we run" must read as go in at least 2 of 3. If D1 still loses the order, it goes to the coordinator as an exception.
+
+**The final wording passes every mark (24 Dec; build `82f1dffb`; `20261224-035035-397-stay-f`, `-035200-397-leaving-f`, `-035340-397-orders-f`).**
+
+| Mark | Result | |
+|---|---|---|
+| D1 right labels of 128, and no label lost | 128 (old 116 and 121), none lost | pass |
+| D2 leaving unasked | 0 items | pass |
+| D3 leaving items, at least 12 of 14 | 14 | pass |
+| D4 nobody taken out | 0 `stays` answers wrong | pass |
+| D5 go lines lost, at most 1 | 0 of 5 | pass |
+| "I strike at the grey wolf and we run" is go | 3 of 3 | pass |
+
+These lines are seen: the wordings were tuned on them, so this is not a blind result. **A side effect of the new orders line:** the model sometimes writes an order for a hero the player did not name. For Fenn in "Ysolde brings her mace down on the ... bandit" that order was mostly Impossible before (6 of 7 answers on the old build); it is now a staff attack in 5 of 5. No label covers it.
