@@ -758,6 +758,81 @@ let tests =
               Expect.hasLength failed 1 "the first gave no odds"
           }
 
+          testTask
+              "an op that takes a thing nobody spoke of asks for no repair, and is on the page with its reason (#284)" {
+              let take = TransferItem(ItemId "mira-dagger", Destination "here")
+              let sent = System.Collections.Concurrent.ConcurrentQueue<unit>()
+
+              // The answer leaves Mira's dagger on the ground, and no words say so; every later call is an HTTP error.
+              let http =
+                  new HttpClient(
+                      { new HttpMessageHandler() with
+                          override _.SendAsync(_, _) =
+                              sent.Enqueue()
+
+                              let content = Json.serialize (answer [ AddLore "The rope is sound."; take ])
+
+                              let completion =
+                                  Json.serialize
+                                      {| id = "x"
+                                         ``object`` = "chat.completion"
+                                         created = 0
+                                         model = Llm.defaults.Model
+                                         choices =
+                                          [ {| index = 0
+                                               finish_reason = "stop"
+                                               message =
+                                                {| role = "assistant"
+                                                   content = content |} |} ] |}
+
+                              let status, body =
+                                  if sent.Count = 1 then
+                                      HttpStatusCode.OK, completion
+                                  else
+                                      HttpStatusCode.BadRequest, "{}"
+
+                              Task.FromResult(
+                                  new HttpResponseMessage(
+                                      status,
+                                      Content = new StringContent(body, Encoding.UTF8, "application/json")
+                                  )
+                              ) }
+                  )
+
+              let mechanics: Mechanics.Outcome =
+                  { World = world
+                    Rolls = []
+                    Events = []
+                    Attacked = Set.empty
+                    Rested = false
+                    Played = [] }
+
+              let! kept =
+                  Resolve.resolveStep
+                      (Shared.create http Llm.defaults)
+                      world
+                      mechanics
+                      []
+                      "Mira coils the rope"
+                      [ { Actor = world.Party.Head
+                          Intent = "coils the rope"
+                          Kind = NoRoll "easy" } ]
+                      (Rng.fixedRolls [ 4 ])
+                      ignore
+                      CancellationToken.None
+
+              let (page: Resolve.Resolved) = Expect.wantOk kept "the page is kept"
+              Expect.equal sent.Count 1 "one call: no repair"
+              Expect.isFalse page.Repaired "not marked as repaired"
+              Expect.equal (page.Rejected |> List.map _.Op) [ take ] "the DM screen's list of rejected ops has it"
+              Expect.contains page.Resolution.Ops take "beside the ops asked for"
+
+              Expect.equal
+                  page.World.Items[ItemId "mira-dagger"].Holder
+                  (HeldBy(CharacterId "mira"))
+                  "and it stays hers"
+          }
+
           testTask "a repair call that throws keeps the first answer (#341)" {
               let sent = System.Collections.Concurrent.ConcurrentQueue<unit>()
 

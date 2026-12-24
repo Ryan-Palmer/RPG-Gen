@@ -18,7 +18,7 @@ let same (turn: Turn) (item: Item) = turn.Run, turn.Scenario, turn.Seed, turn.Pa
 
 let judged =
     [ for turn, item, op, spike in takings do
-          let _, dropped = LetGo.dropUntold turn.Before (texts turn) turn.Accepted
+          let _, dropped = LetGo.dropUntold turn.Before turn.Page.Input (texts turn).Tail turn.Accepted
           turn, item, op, spike, dropped |> List.exists (fun out -> out.Op = op) ]
 
 printfn "== replay"
@@ -28,7 +28,7 @@ printfn "the spike drops and the rule keeps %d; the rule drops and the spike kee
 // A3: nothing but such a taking is ever dropped.
 let others =
     [ for turn in turns do
-          let _, dropped = LetGo.dropUntold turn.Before (texts turn) turn.Accepted
+          let _, dropped = LetGo.dropUntold turn.Before turn.Page.Input (texts turn).Tail turn.Accepted
           for out in dropped do
               if not (takings |> List.exists (fun (other, _, op, _) -> obj.ReferenceEquals(other, turn) && op = out.Op)) then turn, out ]
 
@@ -79,16 +79,34 @@ for run in Directory.GetDirectories runs |> Array.filter (fun name -> Path.GetFi
         let said = item.GetProperty("Input").GetString() :: line.GetProperty("Beat").GetString() :: [ for act in item.GetProperty("Actions").EnumerateArray() -> act.GetProperty("Intent").GetString() ]
         let labels = [ for label in item.GetProperty("Labels").EnumerateArray() -> label.GetString() ]
         let ops = [ for op in line.GetProperty("Ops").EnumerateArray() -> JsonSerializer.Deserialize<Op>(op.GetRawText(), Json.options) ]
-        let _, dropped = LetGo.dropUntold world said ops
+        let _, dropped = LetGo.dropUntold world said.Head said.Tail ops
         for op in ops do
             match op with
             | TransferItem(id, _) | DestroyItem(id, _) when world.Items.TryFind id |> Option.exists (fun found -> match found.Holder with HeldBy who -> List.contains who world.Party | _ -> false) ->
                 let out = dropped |> List.exists (fun no -> no.Op = op)
-                if labels |> List.exists (fun label -> (label.StartsWith "lost:" || label.StartsWith "destroyed:") && label.EndsWith(Id.item id)) || labels |> List.exists _.StartsWith("carried:") then
+                // The 89: the label names the thing itself. The rest of the handings over ("carried:" names only who gets it) are counted apart.
+                if labels |> List.exists (fun label -> label.Contains(Id.item id) && not (label.StartsWith "kept")) then
                     right <- right + 1
-                    if out then lost <- lost + 1; printfn "   RIGHT OP DROPPED? %A %A | %s" op labels (String.Join(" ## ", said))
+                    if out then
+                        lost <- lost + 1
+                        printfn "   RIGHT OP DROPPED? %A %A | %s" op labels (String.Join(" ## ", said))
                 else
                     other <- other + 1
-                    if out then otherDropped <- otherDropped + 1
+                    if out then
+                        otherDropped <- otherDropped + 1
+                        printfn "   other dropped %A %A | %s" op labels (String.Join(" ## ", said))
             | _ -> ()
 printfn "A2 right ops %d, dropped %d; other %d, dropped %d" right lost other otherDropped
+
+// #379's new build: people ask and hand over in words. Every page of its runs, not only the distinct ones.
+for run, pages in load (fun name -> name.Contains "-379-") |> List.groupBy _.Run |> List.sortBy fst do
+    let found =
+        [ for turn in pages do
+              let _, dropped = LetGo.dropUntold turn.Before turn.Page.Input (texts turn).Tail turn.Accepted
+              for op in turn.Accepted do
+                  match op with
+                  | TransferItem(id, Destination target) when not (List.contains (CharacterId target) turn.Before.Party) && turn.Before.Items.TryFind id |> Option.exists (fun item -> match item.Holder with HeldBy who -> List.contains who turn.Before.Party | _ -> false) ->
+                      turn, turn.Before.Items[id], op, dropped |> List.exists (fun out -> out.Op = op)
+                  | _ -> () ]
+    printfn "379 %s: %d pages, a hero's thing handed out %d, dropped %d" run pages.Length found.Length (found |> List.filter (fun (_, _, _, out) -> out) |> List.length)
+    for turn, item, op, out in found do printfn "   %s %s p%d %s %A | %s ## %s" (if out then "DROPPED" else "kept") turn.Scenario turn.Page.Number item.Name op turn.Page.Input turn.Page.Beat

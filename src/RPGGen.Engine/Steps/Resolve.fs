@@ -82,7 +82,7 @@ let attempt
     =
     let world, rested = mechanics.World, mechanics.Rested
     let intents = mechanics.Played |> List.map (fst >> _.Intent)
-    let told, untold = LetGo.dropUntold world (input :: raw.Beat :: intents) raw.Ops
+    let told, untold = LetGo.dropUntold world input (raw.Beat :: intents) raw.Ops
     let unstarted, startsDropped = SideQuests.dropStarts world told
     let afterFall, fallDropped = Mechanics.fallDamage unstarted
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall

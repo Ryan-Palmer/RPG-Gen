@@ -8,5 +8,5 @@ let numbers = File.ReadAllLines fsi.CommandLineArgs[1] |> Array.filter _.StartsW
 for index, (turn, item, op, _) in takings |> List.indexed do
     if numbers.Contains index then
         let texts = turn.Page.Input :: turn.Page.Beat :: (turn.Page.Actions |> List.map _.Intent)
-        let _, dropped = LetGo.dropUntold turn.Before texts turn.Accepted
+        let _, dropped = LetGo.dropUntold turn.Before texts.Head texts.Tail turn.Accepted
         printfn "ROW %d %s %s" index item.Name (if dropped |> List.exists (fun out -> out.Op = op) then "dropped" else "KEPT")

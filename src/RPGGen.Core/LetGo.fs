@@ -30,7 +30,7 @@ let private lost =
 let private leaves =
     let given =
         wordOf
-            @"giv\w*|gave|hand(?:s|ed|ing)|offer\w*|pass(?:es|ed|ing)?|leav\w*|left|lay\w*|laid|puts?|putting|sets?|setting|throw\w*|threw|toss\w*|fling\w*|flung|hurl\w*"
+            @"giv\w*|gave|hand(?:s|ed|ing)|offer\w*|pass(?:es|ed|ing)?|leav\w*|left|lay\w*|laid|puts?|putting|sets?|setting|throw\w*|threw|toss\w*|fling\w*|flung|hurl\w*|press\w*"
 
     fun (text: string) -> lost.IsMatch text || given.IsMatch text
 
@@ -102,8 +102,11 @@ let private taken (world: World) (op: Op) =
     | _ -> None
 
 /// The ops that take a hero's thing nobody spoke of, each with its reason, and the others. `texts`: the player's words, the acts
-/// and the plan of the page, never its prose. An answer that pays a member coin keeps its ops: the thing may be what was sold.
-let dropUntold (world: World) (texts: string list) (ops: Op list) : Op list * Rejection list =
+/// and the plan of the page, never its prose; `input`: the player's words alone. An answer that pays a member coin keeps its ops: the thing
+/// may be what was sold. So does a handover beside a payment, which the payer's gear question has judged (`PayerGear`, #280).
+let dropUntold (world: World) (input: string) (texts: string list) (ops: Op list) : Op list * Rejection list =
+    let texts = input :: texts
+
     let paid =
         ops
         |> List.exists (function
@@ -112,7 +115,7 @@ let dropUntold (world: World) (texts: string list) (ops: Op list) : Op list * Re
 
     let untold op =
         match taken world op with
-        | Some(owner, item) when not paid && not (tells texts item) ->
+        | Some(owner, item) when not paid && not (tells texts item) && (PayerGear.asked world input ops op).IsNone ->
             Some
                 { Op = op
                   Errors =

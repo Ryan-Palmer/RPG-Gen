@@ -34,7 +34,7 @@ let private take id = TransferItem(ItemId id, Destination "old-tam")
 
 /// Does an op that takes the thing stand, on a page with this plan?
 let private stands id plan =
-    let kept, dropped = LetGo.dropUntold carrying [ "They go on."; plan ] [ take id ]
+    let kept, dropped = LetGo.dropUntold carrying "They go on." [ plan ] [ take id ]
     Expect.equal (kept.Length + dropped.Length) 1 "kept or dropped"
     dropped.IsEmpty
 
@@ -77,10 +77,11 @@ let tests =
                 "book", "She stumbles, and her heavy leather satchel slides into the canal."
                 "knife", "As she falls, her pack tumbles into the surf."
                 "sign", "Her silver pendant snaps from its cord and sinks."
-                "bow", "The guards seize her belongings." ]
+                "bow", "The guards seize her belongings."
+                "sign", "She presses her silver pendant into the old man's palm." ]
 
           test "the player's words and the acts count, not only the plan" {
-              let kept, dropped = LetGo.dropUntold carrying [ "I give Tam my longbow."; "He nods." ] [ take "bow" ]
+              let kept, dropped = LetGo.dropUntold carrying "I give Tam my longbow." [ "He nods." ] [ take "bow" ]
 
               Expect.equal kept [ take "bow" ] "the player let it go"
               Expect.isEmpty dropped "nothing dropped"
@@ -92,14 +93,26 @@ let tests =
                     SetFact("tide", "out")
                     TransferItem(ItemId "bow", Destination(Id.character owner)) ]
 
-              let kept, dropped = LetGo.dropUntold carrying [ "They wait." ] ops
+              let kept, dropped = LetGo.dropUntold carrying "They wait." [] ops
               Expect.equal kept ops.Tail "a thing that stays in the party is no loss"
               Expect.equal (dropped |> List.map _.Op) [ ops.Head ] "the book stays"
           }
 
           test "an answer that pays a member coin keeps its ops: the thing may be the one sold" {
               let ops = [ take "bow"; ChangeGold(owner, 500) ]
-              Expect.equal (LetGo.dropUntold carrying [ "They agree a price." ] ops) (ops, []) "the sale stands whole"
+              Expect.equal (LetGo.dropUntold carrying "They agree a price." [] ops) (ops, []) "the sale stands whole"
+          }
+
+          test "a handover beside a payment is left to the payer's gear question (#280)" {
+              let ops = [ take "bow"; ChangeGold(owner, -500) ]
+              let words = "She pays Tam and lets him keep the big thing on her back."
+              Expect.equal (LetGo.dropUntold carrying words [] ops) (ops, []) "judged there"
+              let ground = [ TransferItem(ItemId "bow", Destination "here"); ChangeGold(owner, -500) ]
+
+              Expect.equal
+                  (LetGo.dropUntold carrying words [] ground |> fst)
+                  ground.Tail
+                  "but not a thing left on the ground"
           }
 
           test "a thing that is not a hero's is not judged" {
@@ -114,5 +127,5 @@ let tests =
                                       Holder = HeldBy(CharacterId "old-tam") })) }
 
               let ops = [ TransferItem(ItemId "bow", Destination "here") ]
-              Expect.equal (LetGo.dropUntold tams [ "They wait." ] ops) (ops, []) "Tam's own"
+              Expect.equal (LetGo.dropUntold tams "They wait." [] ops) (ops, []) "Tam's own"
           } ]
