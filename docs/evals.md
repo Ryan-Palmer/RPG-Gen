@@ -37,7 +37,7 @@ Run: `resolver-labelled --repeats 3 --label <name>`. `--set confirm` (`resolver-
 chosen on that set.
 Lost items (#284): `--set lost`, 28 items; labels `lost:<item>` (an op left it in a place or ended it), `destroyed:<item>` and
 `kept:<item>`; its ten mishaps have no label and a blind reader reads them (`docs/design/lost-items.md`). Seen: run on 23 Dec.
-`--set lost-blind` (28 items: 12 put down on purpose, 4 handed over, 12 kept) judges the shorter line.
+`--set lost-blind` (28 items: 12 put down on purpose, 4 handed over, 12 kept) judged the shorter line. Seen: run on 24 Dec.
 
 Condition sets (#281): `--set conditions` and `--set conditions-blind`, 30 items each, both seen; labels
 `condition:<who>:<names>` and `no-condition:<who>:<names>`; items on a mid-fight fixture play the whole round.

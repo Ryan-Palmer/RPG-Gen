@@ -159,6 +159,35 @@ that the words take is not wrong, since the op then agrees with the story.
 
 If any mark is missed, the line is not added and #284 is parked. There is no third wording.
 
+### Result: missed, so the line is out and #284 is parked
+
+Runs `20261224-053549-284-last-lost-head`, `20261224-053614-284-last-lost-new`, `20261224-053936-284-last-main-head`, `20261224-053953-284-last-main-new` (builds `a00e8687` and `b5ee13f9`).
+
+| | Head | New | |
+|---|---|---|---|
+| 1. Put down on purpose | 23 of 36 | 34 of 36 | met |
+| 2. Taken wrongly (0 allowed) | 4 | 10 | **missed** |
+| 3. Handed over | 12 of 12 | 12 of 12 | met |
+| 4. The main set | 116 of 130 | 115 of 130 | met; `carried`, `pay`, `no-op` lost none |
+| 5. Errors, rejected ops | 0, 1 | 0, 1 | met |
+| Copies; `DestroyItem` ops | 1; 0 | 0; 1 | reported |
+
+The blind reader called all 28 pages "with" (one, a rope page, "a strict reader could say unclear", which counts the same).
+
+**What the 14 were.** The mark counts every op on such a thing, also when the thing ends where it began:
+
+| | Head | New |
+|---|---|---|
+| the hero really loses it, or it goes to another hero | 1 (Fenn's spellbook to Ysolde) | 4 (Mira's rope, 3 of 3 answers; her tools destroyed for one snapped pick) |
+| put down and picked up again, written as two moves | 0 | 2 |
+| "moved" to the hero who already has it | 3 | 4 |
+
+Counted by real losses alone the new arm still has 4, not 0. The rope is the line's own fault: she throws it with one end in her fist, and "dropped" is enough for the Resolver to leave it on
+the ground each time. The tools are one answer, with `DestroyItem` unnamed in both builds.
+
+Two wordings have now done the same: things put down leave the hero far more often, and a few things nobody let go of leave too. **There is no third wording.** The gain is real (7 to 16 of 18,
+then 23 to 34 of 36), so if this is taken up again it should be a separate choice about one named thing ("has the hero let go of it at the end of the page?"), not a line in the Resolver's prompt.
+
 ## Left out
 
 The same check refuses clothes and bags ("Mira has no cloak", "Pip has no satchel": about 90), which the sheet does not
