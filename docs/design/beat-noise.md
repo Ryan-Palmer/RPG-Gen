@@ -74,13 +74,17 @@ Run `20261224-233856-472-step1`: 60 pages, 240 beats, two blind readers (the sam
 | beats that end empty: 10 points fewer | 53, 40% | 53, 41% | -0.8 (error 6.0) | **fails** |
 | 2.3 sentences or fewer | 3.1, 3.0 | 1.9, 2.0 | 1.1 | passes |
 
-- **The model did as it was told, and the noise stayed.** Beats lost a third of their words, but the last sentence that was left ended on a noise as often. So the third sentence is not the cause. Section 1's cut beats
+- **The model did as it was told, and the noise stayed.** Beats lost a third of their words, but the last sentence that was left ended on a noise as often. So a shorter beat did not move the noise by anything we could measure, and the third sentence does not look like the cause. Section 1's cut beats
   showed only where the noise stands in a beat of three. The 21 saved beats with two sentences, which I counted as too few to tell, were right.
+- **The two passes differ, the builds do not.** Head's two runs are 7 points apart on signs and 13 on empty endings; the new build's are 14 and 13, the same way. Within each pass the builds are at most 3 points apart.
+  The dice were the same and the order took turns, so I know no cause; each gap is one to two standard errors.
 - **Nothing was clearly lost either:** every act told 95% and 95%, something to go on from 65% and 61% (error 4), ops the same. A noise anywhere fell from 43% to 38% (error 5): not shown.
 - **What it cannot rule out:** a true fall of up to about 10 points in signs. That is about the least that would have been worth a gate.
+- **The readers' answers and key** are in `spikes/beat-noise-472/readers/step1-*`; to score again, put the answers in the run's `readers/` as `step1-g.jsonl` and `step1-h.jsonl` and the key beside the four arms as `key.json`.
 - **No second wording,** as agreed. `gate-pages.json` (120 pages) is unread and can serve another design; `tune-pages.json` is spent.
 
-**A mark on the page itself, for any later design.** From #387's run `20261224-155452-387-tune1` (72 pages, the Resolver and the Narrator run twice):
+**A mark on the page itself, for any later design.** The coordinator settled section 3's question on 24 December, before the run: better beats alone are not enough, because the page is what the player reads. No mark is set now, as there is no step 3.
+What one could show, from #387's run `20261224-155452-387-tune1` (72 pages, the Resolver and the Narrator run twice; `page-mark.fsx`):
 
 - A page ends on a sign in 72% when its beat does, and in 28% when it does not. So a fall of 10 points in beats gives about 4 on the page.
 - With 120 pages, each build run twice, the standard error is 3.7 points for signs and 3.5 for empty endings. The least that a mark of twice the error can show is about 7.
