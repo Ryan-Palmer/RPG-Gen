@@ -305,3 +305,11 @@ Two ways to ask for the tries, on all 21 folded plans and on 35 one-try lines sp
 | An actor on each try | 16 | 14 of 35 |
 
 So the link question is a weak guard: once a line is told as two steps, it often links them. Mark 2 rests on the first question.
+
+### Run 1 on the seen lines, and a slip in the wording (24 Dec, `evals/runs/20261224-000500-273-folds-new`)
+
+`interpreter-folds`, one repeat, eval mode, the build of f73b2d0d. Chained 11 of 16 (aims 4 of 4, needs 6 of 6, helps 1 of 6),
+none of 36 one-try lines linked, 10 of 10 attacks right. Two of the five misses had been split and linked in the second probe.
+The cause to mend: the app's question ended "TWO, ONE" and the probe's "TWO or ONE", so the threshold had been set for another text.
+The app now asks the probe's text word for word, with a test that holds it. No wording is new, the threshold and the marks stay, and
+`folds-blind` has not been run. Run 1 is made again on the mended build, with v2 f219c41d merged in.
