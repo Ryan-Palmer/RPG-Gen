@@ -1,5 +1,6 @@
 /// A page that is only a journey (#348, docs/design/travel.md section 13): Core has moved the party, passed the time and
-/// rolled what stops them, so code writes the beat, the summary and the shot, and the Narrator alone tells it.
+/// rolled what stops them, so code writes the beat, the summary and the shot. Code also tells the nights and what the road
+/// table has stopped them with, in words written beforehand; the Narrator tells the walk, and an arrival.
 module RPGGen.Engine.JourneyStep
 
 open System
@@ -44,8 +45,11 @@ let private rowOf (world: World) (stop: RoadStop) =
     |> Option.map (fun row ->
         match stop.Kind with
         | RoadKind.News(Some about) ->
+            let named (text: string) = text.Replace("{place}", world.Locations[about].Name)
+
             { row with
-                Text = row.Text.Replace("{place}", world.Locations[about].Name) }
+                Text = named row.Text
+                Told = row.Told |> Option.map named }
         | _ -> row)
 
 /// What stands before the party at a stop, and what is at stake in it.
@@ -62,8 +66,53 @@ let private met (after: World) (stop: RoadStop) =
         $"Ahead on the road, seen in time and still some way off: {foes}.", ""
     | None, _ -> "Something by the road makes them stop and look.", ""
 
-/// The page as code makes it, not yet told, and the note for the Narrator.
-let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Road.Journey) : Page * string =
+/// How a journey's page is told: code's words before and after the Narrator's ("" for none), and what the Narrator is given.
+type Telling =
+    {
+        Nights: string
+        Met: string
+        Beat: string
+        Note: string
+        /// The page's events as the Narrator may know them: not what code tells after its words.
+        Events: Event list
+    }
+
+/// The page's words, once the Narrator has written its own.
+let whole (telling: Telling) (narrated: string) =
+    [ telling.Nights; narrated; telling.Met ] |> List.filter ((<>) "") |> String.concat "\n\n"
+
+/// The nights on the road, for the page. `first`: the minutes walked before the first. `way`: which of three ways to say
+/// it. Nothing about the hour or the sky: they may have set out at any time.
+let private nightsTold (way: int) (first: int) (nights: int) =
+    let opening (text: string) = string (Char.ToUpper text[0]) + text[1..]
+    let walk = howLong first
+
+    let firstNight, secondNight =
+        match way % 3 with
+        | 0 ->
+            $"The first day was {walk} of walking, and it ended in a camp beside the road.",
+            "The next day was all walking too, and ended in another camp."
+        | 1 ->
+            $"{opening walk} of road made up the first day, and then there was a camp beside it, and sleep.",
+            "The next day went the same way, and so did the night after it."
+        | _ ->
+            $"The first day's walk was {walk} long, and the night was a camp beside the road.",
+            "All the next day went by in walking, and the second night in another camp."
+
+    let firstNight =
+        if first < 15 then
+            "There was no walking left in the first day, and the night was a camp beside the road."
+        else
+            firstNight
+
+    match nights with
+    | 0 -> ""
+    | 1 -> firstNight
+    | 2 -> $"{firstNight} {secondNight}"
+    | _ -> $"{firstNight} {opening (howMany (nights - 1))} more days went the same way, each with its camp at the end."
+
+/// The page as code makes it, not yet told, and how it is told.
+let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Road.Journey) : Page * Telling =
     let before = Evolve.ofPages pages
     let rng = Rng.forPageMixed header.Seed pages.Length
     let travelled = Road.travel rng header.Difficulty pages before journey
@@ -95,9 +144,13 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
             | _ -> None)
         |> Option.defaultValue walked
 
+    let firstDay = walked - lastDay - (nights - 1) * 8 * 60
+
+    let nightsTold = nightsTold (int (header.Seed % 3UL) + pages.Length) firstDay nights
+
     // Day by day, in the order it happened: told apart from the walking, a camp was put before all of it.
     let camped =
-        match nights, walked - lastDay - (nights - 1) * 8 * 60 with
+        match nights, firstDay with
         | 0, _ -> ""
         | _, first when first < 15 -> " They camp by the road for the night."
         | _, first -> $" They walk for {howLong first} and camp by the road for the night."
@@ -116,36 +169,51 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
             | RoadStopped stop -> Some stop
             | _ -> None)
 
-    let beat, summary, shot, note =
+    // To the Narrator the days before the last are over: code has told them.
+    let setOut toward =
+        if nights = 0 then
+            $"The party leaves {start} on the road to {toward}.{past}"
+        else
+            $"The party is on the road from {start} to {toward}.{past} The nights are over, and it is the day after the last of them."
+
+    let beat, summary, shot, telling =
         match stop with
         | Some stop ->
-            let spot = nameOf stop.Place
+            let goal = nameOf stop.Goal
+            let text, stake = met after stop
 
-            let walked =
+            let onTheWay =
                 if nights = 0 then
                     $"After {lastWalk} of walking, before they are there,"
                 else
                     $"The day after, when they have walked for {lastWalk} and are not there yet,"
 
-            let text, stake = met after stop
-
-            let here =
-                events
-                |> List.choose (function
-                    | CharacterCreated person -> Some person.Name
-                    | _ -> None)
-                |> listed
-
             let stopped =
                 if stop.Kind.IsWeather then
-                    $"{walked} the weather changes: {after.Weather}. They stop by the road."
+                    $"the weather changes: {after.Weather}. They stop by the road."
                 else
-                    $"{walked} they come upon something and stop. {text}{stake}"
+                    $"they come upon something and stop. {text}{stake}"
 
-            $"The party leaves {start} on the road to {nameOf stop.Goal}.{past}{camped} {stopped}",
-            $"On the road from {start} to {nameOf stop.Goal} the party stopped. {text}",
+            let telling =
+                match rowOf after stop |> Option.bind _.Told with
+                | Some told ->
+                    { Nights = nightsTold
+                      Met = told
+                      Beat = $"{setOut goal} They walk for {lastWalk} and are still on the way."
+                      Note = RoadPrompts.walkNote nightsTold (nameOf stop.Place)
+                      Events =
+                        events |> List.filter (fun event -> not (event.IsCharacterCreated || event.IsRoadStopped)) }
+                | None ->
+                    { Nights = nightsTold
+                      Met = ""
+                      Beat = $"{setOut goal} After {lastWalk} of walking, before they are there, {stopped}"
+                      Note = RoadPrompts.stopNote nightsTold stop.Kind.IsThreat (nameOf stop.Place)
+                      Events = events }
+
+            $"The party leaves {start} on the road to {goal}.{past}{camped} {onTheWay} {stopped}",
+            $"On the road from {start} to {goal} the party stopped. {text}",
             $"{party} on the road, seen from behind. Before them: {text}",
-            RoadPrompts.stopNote stop.Kind.IsThreat here spot
+            telling
         | None ->
             let arrival = nameOf after.PartyLocation
 
@@ -155,12 +223,19 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
                 else
                     $" It is a stage on the way: {nameOf journey.Goal} is further off."
 
+            let arrived =
+                $"for {lastWalk}, nothing stops them, and they come to {arrival}. They are there now.{onward}"
+
             let walking = if nights = 0 then "They walk" else "The day after, they walk"
 
-            $"The party walks from {start} to {arrival}.{past}{camped} {walking} for {lastWalk}, nothing stops them, and they come to {arrival}. They are there now.{onward}",
+            $"The party walks from {start} to {arrival}.{past}{camped} {walking} {arrived}",
             $"The party travelled from {start} to {arrival}.",
             $"A wide shot: {party} arrive at {arrival}.",
-            RoadPrompts.arrivalNote arrival
+            { Nights = nightsTold
+              Met = ""
+              Beat = $"{setOut arrival} They walk {arrived}"
+              Note = RoadPrompts.arrivalNote nightsTold arrival
+              Events = events }
 
     { Number = pages.Length
       Input = input
@@ -196,14 +271,10 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
       Image = None
       Audio = None
       Timings = Map.empty },
-    note
+    telling
 
-/// What of the page's events the Narrator is told as facts: the beat has the road, its hours and its places.
+/// What of the page's events the Narrator is told as facts: the beat has the road, its hours and its places, and code
+/// tells the nights.
 let told (events: Event list) =
     events
-    |> List.filter (function
-        | LocationCreated _
-        | ExitAdded _
-        | TimeAdvanced _
-        | PartyMoved _ -> false
-        | _ -> true)
+    |> List.filter (fun event -> event.IsCharacterCreated || event.IsItemCreated || event.IsWeatherSet)

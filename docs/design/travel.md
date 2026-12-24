@@ -250,7 +250,7 @@ goes back to design and is not patched. If only G fails, the map's button can la
 It goes in three asks: the questions (10), the pages (15), then stories and cassette (21).
 
 **Built, 24 December (no GPU).** The map's button sends the place's id with the turn (`Toward`), and `Pipeline.journeyOf` decides what the turn is. It is a page of its own (`JourneyStep.draft`) when `Road.alone` finds half an hour's march or more, nobody dying, no foe standing
-there and no danger to answer. Else the words are played as before, so a story without miles changes nothing. The Narrator is the only writer called; code writes the beat, the summary and the shot. After a stop the page has a "Go on" button for the same goal.
+there and no danger to answer. Else the words are played as before, so a story without miles changes nothing. The Narrator is the only writer called; code writes the beat, the summary and the shot, and tells the nights and what the road table stopped them with (`JourneyStep.whole`). After a stop the page has a "Go on" button for the same goal.
 Behind each page, `RoadStep.measureNew` asks the lengths of the ways that it made; a fault leaves them short walks.
 
 What stops them is told from the road table (#364): a row for the kind of stop and the land, not told before in the story, its people made as ordinary strangers. Three limits: rows that need magic or gods, or that ask what kind of place the road ends at, are left out, because we know neither;
@@ -325,6 +325,8 @@ Round 2 (`20261224-084836-348-pages-tune4`, build `f2aa7bd8`, one new reader): t
 | J4 | pages with a join | the seam is plain to see on at most one in five (S) |
 
 `pages-3` is run only if one reader of the 24 tuning pages lists, sure and doubted together: none under A, C, D, F and G, at most 1 under each of E, H, X, T, W and N, and at most 3 under S.
+
+**Built, not yet run.** A fresh agent compared all 89 lines with their rows: 74 had no fault; the 15 others were mended, 14 more got another opening (72 of the 89 began with "A" or "An"), and a second reading of those 29 found 5 to mend again. The Narrator's request for such a page holds neither the encounter nor who is there; the stored page keeps both, so later pages know them.
 A reader who has not seen the note or the marks gets `reader.md`, and answers for each page: does it end where it must; does it tell a deed, a word or a choice of the party's about what stopped them; is there a blow or a hurt; what happens, and whom do they meet, that is not in what was decided; which
 places does it name that are not there; does it say that something waits at the place in the news. Code looks for the hidden place's name and the roadside's.
 

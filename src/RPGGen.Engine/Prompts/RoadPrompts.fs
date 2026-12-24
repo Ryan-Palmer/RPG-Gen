@@ -51,21 +51,31 @@ let roughQuestion from toward label beat (order: string list) =
 
 // ---------- The page of a journey: added to the Narrator's request ----------
 
-let private journeyNote = "\n\nJOURNEY: This page is a journey, and code has decided all of it."
+/// `nights`: code's words about the nights, with which the page begins; "" for none.
+let private journeyNote (nights: string) =
+    let goOn =
+        if nights = "" then
+            ""
+        else
+            $" The page already begins with these words, so do not write them again: \"{nights}\" Go on straight after them with the day that follows. Tell of that day alone: no night, no camp, no other day, and no count of days."
+
+    $"\n\nJOURNEY: This page is a journey, and code has decided all of it.{goOn} Do not begin with how long or how hard the walk is."
 
 /// `arrival`: the place they come to.
-let arrivalNote (arrival: string) =
-    $"{journeyNote} Tell the way in a few sentences, each night and each day in the order of the beat. Nothing happens on the way: they meet nobody, and no person or place but those above is named. Then they arrive: say plainly that they have come to {arrival} and are there. The page ends in the place itself, close enough to touch it, never with the place still ahead of them."
+let arrivalNote (nights: string) (arrival: string) =
+    $"{journeyNote nights} Tell the way in a few sentences. Nothing happens on the way: they meet nobody, and no person or place but those above is named. Then they arrive: say plainly that they have come to {arrival} and are there. The page ends in the place itself, close enough to touch it, never with the place still ahead of them."
 
-/// `spot`: the roadside's name, which is ours and not for the page. `here`: the names of those who wait there, "" when
-/// nobody does; a row also tells of people who are somewhere else.
-let stopNote (isThreat: bool) (here: string) (spot: string) =
+/// A stop that code tells after the Narrator's words. The Narrator is not told what it is, only that its own part is the
+/// walk. `spot`: the roadside's name, which is ours and not for the page.
+let walkNote (nights: string) (spot: string) =
+    $"{journeyNote nights} Write only the walk, and this once in 40 to 70 words: the land, the light, the going underfoot, how the travellers bear it. End with them still walking. They meet nobody, find nothing, hear no voice and no news, and do not stop or arrive. The page goes on after your words with something that you do not know: do not hint that anything is coming, and do not say that the road is empty or that nobody is on it. Do not use the words \"{spot}\"."
+
+/// A stop that the Narrator tells: foes seen ahead, or the weather. `spot`: as for `walkNote`.
+let stopNote (nights: string) (isThreat: bool) (spot: string) =
     let end' =
         if isThreat then
             "They have been seen in time and are still some way off: nobody attacks, nobody is hurt, and there is still room to turn aside, hide, talk or go round."
-        elif here = "" then
-            "Show what is there as the beat has it, so that a reader who has only this page knows what is strange about it or worth stopping for."
         else
-            $"Here with the party: {here}. Anyone who is only told about is not here. Let those who are here say in their own words, to the party, what has happened and what they want or cannot decide, so that a reader who has only this page knows it as well as you do; a place they speak of is called by its name."
+            "Show what is there as the beat has it."
 
-    $"{journeyNote} Tell the way in one sentence or two, no more, with each night in the order of the beat. All the rest of the page is what stops them, and the page ends with the party standing before it. {end'} Keep every fact of the beat as it is: who does or did what, to whom, and where. Add no cause, harm or crime to it. What the beat says is at stake is for you alone: it may still come, so never tell it as done or already so. No hand in the party goes to a weapon or a shield. Do not tell what the party does, says or decides about it: that is the player's next page. Do not use the words \"{spot}\" or \"at stake\", and promise no reward."
+    $"{journeyNote nights} Tell the way in one sentence or two, no more. All the rest of the page is what stops them, and the page ends with the party standing before it. {end'} Keep every fact of the beat as it is. No hand in the party goes to a weapon or a shield. Do not tell what the party does, says or decides about it: that is the player's next page. Do not use the words \"{spot}\", and promise no reward."

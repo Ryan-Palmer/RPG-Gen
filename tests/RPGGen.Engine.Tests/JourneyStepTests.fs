@@ -91,12 +91,17 @@ let tests =
           }
 
           test "one with nothing on the way ends at the place, and says so" {
-              for page, note in snd drafts.Value do
+              for page, telling in snd drafts.Value do
                   let after = Evolve.ofPages (pagesWith [ road 8 ] @ [ page ])
                   Expect.equal after.PartyLocation ford "there"
                   Expect.stringContains page.Beat "they come to Far Ford" "told"
-                  Expect.stringContains note "Nothing happens on the way" "and the Narrator is held to it"
-                  Expect.stringContains note "they have come to Far Ford and are there" "arrived, not in sight of it"
+                  Expect.stringContains telling.Note "Nothing happens on the way" "and the Narrator is held to it"
+
+                  Expect.stringContains
+                      telling.Note
+                      "they have come to Far Ford and are there"
+                      "arrived, not in sight of it"
+
                   Expect.equal page.Cast (Some []) "nobody new"
           }
 
@@ -120,19 +125,37 @@ let tests =
               Expect.stringContains (beat 84) "They walk all day for two days more and camp each night." "three"
           }
 
+          test "code tells the nights, each as many as there were, and the Narrator goes on after them" {
+              for miles, words in [ 33, [ "first day" ]; 60, [ "first day"; "next day" ]; 84, [ "Two more days" ] ] do
+                  let ways =
+                      [ 1UL .. 60UL ]
+                      |> List.map (fun seed -> draftWith seed (pagesWith [ road miles ]))
+                      |> List.filter (fun (page, _) -> (stopIn page).IsNone)
+                      |> List.map snd
+
+                  Expect.equal (ways |> List.distinctBy _.Nights).Length 3 "three ways to say it"
+
+                  for telling in ways do
+                      for word in words do
+                          Expect.stringContains (telling.Nights.ToLower()) (word.ToLower()) $"{miles} miles"
+
+                      Expect.stringContains telling.Note telling.Nights "the Narrator has read them"
+                      Expect.isFalse (telling.Beat.Contains "camp") "and is given only the last day"
+                      Expect.equal (JourneyStep.whole telling "On.") $"{telling.Nights}\n\nOn." "first on the page"
+          }
+
           test "one that is stopped tells the thing and leaves the choice; the world holds after each" {
               let before = Evolve.ofPages (pagesWith [ road 8 ])
               let stopped = fst drafts.Value
               Expect.isGreaterThan stopped.Length 20 "enough to look at"
 
-              for page, note in stopped do
+              for page, telling in stopped do
                   let stop = (stopIn page).Value
                   let after = Evolve.fold before page.Events
                   Expect.equal (Invariants.check before after) (Invariants.check before before) "nothing new is broken"
                   Expect.equal after.PartyLocation stop.Place "at the roadside"
                   Expect.equal after.Going (Some ford) "going on is to the ford"
                   Expect.isFalse (page.Beat.Contains "{") "every slot is filled"
-                  Expect.stringContains note "Do not tell what the party does" "the choice is the player's"
                   Expect.isFalse (page.Beat.Contains after.Locations[stop.Place].Name) "our name is not in the beat"
 
                   match stop.Row with
@@ -141,9 +164,20 @@ let tests =
                       Expect.stringContains page.Beat row.Choice "what is at stake"
                       Expect.equal page.Cast.Value.Length row.People.Length "its people are in the picture"
 
+                      Expect.stringEnds (JourneyStep.whole telling "They walk.") telling.Met "code tells it, at the end"
+                      let given = telling.Beat + telling.Note
+
+                      Expect.isFalse
+                          (telling.Met = "" || given.Contains row.Choice)
+                          "the Narrator is not told what it is"
+
                       for person in page.Cast.Value do
-                          Expect.stringContains note after.Characters[person].Name "the note says who is here"
-                  | None -> Expect.isTrue (stop.Kind.IsThreat || stop.Kind.IsWeather) "code's own"
+                          let known = Evolve.fold before telling.Events
+                          Expect.isFalse (known.Characters.ContainsKey person) "nor who is there"
+                  | None ->
+                      Expect.isTrue (stop.Kind.IsThreat || stop.Kind.IsWeather) "code's own"
+                      Expect.equal telling.Met "" "the Narrator tells it"
+                      Expect.stringContains telling.Note "Do not tell what the party does" "the choice is the player's"
           }
 
           test "only the button for a place with a real road is a journey; a place they cannot set out for is refused" {

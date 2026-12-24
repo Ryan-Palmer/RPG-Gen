@@ -786,32 +786,39 @@ let private journeyPage
         span.Tag("rpggen.page", pages.Length)
         span.Tag("rpggen.input", input)
         emit (Stage "rolling")
-        let page, note = JourneyStep.draft header pages input journey
+        let page, telling = JourneyStep.draft header pages input journey
         let before = Evolve.ofPages pages
         let after = Evolve.fold before page.Events
         emit (Resolved(page.Beat, page.Summary, 0, page.Shot))
         emit (Stage "narrating")
 
+        // The Narrator's request holds only its own part: what code tells after it is not in there.
         let resolution =
-            { Beat = page.Beat
+            { Beat = telling.Beat
               Time = Moments 1
               Ops = []
-              Illustration = page.Shot |> Option.defaultValue { Shot = ""; Mood = "" }
-              Summary = page.Summary }
+              Illustration = { Shot = ""; Mood = "" }
+              Summary = "" }
 
         let request =
-            narrationRequest before after pages input [] resolution (JourneyStep.told page.Events) None
+            let known = Evolve.fold before telling.Events
+            narrationRequest before known pages input [] resolution (JourneyStep.told telling.Events) None
 
-        let! narration, call = narrate engine (request + note) emit ct
+        if telling.Nights <> "" then
+            emit (NarrationDelta(telling.Nights + "\n\n"))
+
+        let! narrated, call = narrate engine (request + telling.Note) emit ct
+
+        if telling.Met <> "" then
+            emit (NarrationDelta("\n\n" + telling.Met))
+
+        let narration = JourneyStep.whole telling narrated
+        let shot = page.Shot |> Option.map _.Shot |> Option.defaultValue ""
         let settingClock = Stopwatch.StartNew()
 
-        let seen =
-            PlayersView.worldWith
-                pages
-                (String.concat "\n" [ narration; page.Summary; resolution.Illustration.Shot ])
-                after
+        let seen = PlayersView.worldWith pages (String.concat "\n" [ narration; page.Summary; shot ]) after
 
-        let! setting = askSetting (settingOdds engine) seen resolution.Illustration.Shot ct
+        let! setting = askSetting (settingOdds engine) seen shot ct
 
         let page =
             { page with
