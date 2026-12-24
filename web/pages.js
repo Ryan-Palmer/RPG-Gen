@@ -190,8 +190,12 @@ export class LivePage {
     stage;
     tray;
     narration;
+    scroll;
     text = "";
     spinner;
+    /** Where the live page scrolled itself to, and whether the reader has scrolled it since. */
+    followed = 0;
+    isReaders = false;
     constructor(page, context) {
         this.root = rightPage(page, context);
         this.root.classList.add("live");
@@ -199,9 +203,13 @@ export class LivePage {
         // Not a live region: the quill line's #status says each stage once (the page's narration is not announced).
         this.stage = el("p", { class: "stage" });
         this.tray = el("div", { class: "dice-tray", hidden: true });
-        const scroll = this.root.querySelector(".text-scroll");
-        scroll.insertBefore(this.tray, scroll.querySelector(".rule"));
-        scroll.insertBefore(this.stage, this.narration);
+        this.scroll = this.root.querySelector(".text-scroll");
+        this.scroll.insertBefore(this.tray, this.scroll.querySelector(".rule"));
+        this.scroll.insertBefore(this.stage, this.narration);
+        this.scroll.addEventListener("scroll", () => {
+            if (Math.abs(this.scroll.scrollTop - this.followed) > 2)
+                this.isReaders = true;
+        });
     }
     setStage(name) {
         this.stage.textContent = stageText(name).replace(/…$/, ""); // book.css draws the dots, one by one
@@ -242,9 +250,15 @@ export class LivePage {
     addNarration(delta) {
         this.text += delta;
         fillNarration(this.narration, this.text);
-        const scroll = this.root.querySelector(".text-scroll");
-        if (scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 120)
-            scroll.scrollTop = scroll.scrollHeight;
+        const { scroll } = this;
+        if (scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight >= 120)
+            return;
+        scroll.scrollTop = scroll.scrollHeight;
+        this.followed = scroll.scrollTop;
+    }
+    /** Where in the words the reader is, once they have scrolled the page themselves; `keepPlace` puts the finished page there. */
+    get place() {
+        return this.isReaders ? this.scroll.scrollTop - this.narration.offsetTop : undefined;
     }
     fail(error) {
         this.settle();
@@ -254,4 +268,12 @@ export class LivePage {
     dispose() {
         window.clearInterval(this.spinner);
     }
+}
+/** The finished page `root` keeps the reader's `place` in its words (`LivePage.place`): its dice stand taller or lower than the
+ *  draft's, and a sentence may have changed (#400). A reader who has not scrolled begins at its top. */
+export function keepPlace(root, place) {
+    const scroll = root.querySelector(".text-scroll");
+    const narration = root.querySelector(".narration");
+    if (place !== undefined && scroll && narration)
+        scroll.scrollTop = narration.offsetTop + place;
 }

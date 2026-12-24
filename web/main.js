@@ -2,7 +2,7 @@
 import * as api from "./api.js";
 import { Book } from "./book.js";
 import { byId, focusUnlessMoved, keepFocus } from "./dom.js";
-import { LivePage, leftPage, redrawPlate, redrawTraders, rightPage, sketch, stageText } from "./pages.js";
+import { LivePage, keepPlace, leftPage, redrawPlate, redrawTraders, rightPage, sketch, stageText } from "./pages.js";
 import { panelContent } from "./panels.js";
 import { Previously } from "./previously.js";
 import { bookAddress } from "./bind.js";
@@ -385,11 +385,14 @@ async function refresh(id, toLatest = false) {
         return false;
     state.view = view;
     state.pages = view.Pages;
-    state.live?.dispose();
+    const { live } = state;
+    live?.dispose();
     state.live = undefined;
     state.index = toLatest ? latest() : Math.min(state.index, latest());
     quill.setStory(id, view.Pages.length);
+    const place = live?.root.isConnected && live.root.dataset.number === String(state.index) ? live.place : undefined;
     book.show(spreadAt(state.index));
+    keepPlace(byId("right-page"), place);
     byId("book").querySelector(".dice-row")?.classList.add("arrived");
     byId("almanac").textContent = [view.Clock, view.Weather].filter(Boolean).join(" · ");
     renderPanel();

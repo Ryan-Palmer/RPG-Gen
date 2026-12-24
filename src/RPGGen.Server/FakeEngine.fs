@@ -27,6 +27,19 @@ let deltas (narration: string) =
     |> Seq.map String.Concat
     |> Seq.toList
 
+/// Words that make the storyteller tell a blow nobody rolled, which the finished page tells otherwise (#400).
+let missteps (input: string) = input.Contains("misstep", StringComparison.OrdinalIgnoreCase)
+
+/// The sentence as it is first told, and as the finished page tells it.
+let misstep, mended =
+    "Bram swung his longsword at the dusk and struck nothing.", "Bram stood with his shield raised and waited."
+
+/// What follows on such a page, so that it is longer than its window.
+let private lull =
+    "The ledge was slick with frost, and every step had to be felt for before it was trusted. Behind them the trail dropped away into the dark."
+    |> List.replicate 6
+    |> String.concat "\n\n"
+
 /// The fake ruling question (#181), in both option orders, with canned odds: the DM screen (#212) shows them side by
 /// side. The fake engine makes its spans as the real pipeline does (Telemetry.span), so the screen records its calls.
 let rulingOdds =
@@ -389,7 +402,18 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
             emit (Shared.Stage "narrating")
             let narrating = Telemetry.span "narrate"
 
-            for delta in deltas page.Narration do
+            let isMended = missteps page.Input
+
+            let page =
+                if isMended then
+                    { page with
+                        Narration = $"{mended} {page.Narration}\n\n{lull}" }
+                else
+                    page
+
+            let told = if isMended then page.Narration.Replace(mended, misstep) else page.Narration
+
+            for delta in deltas told do
                 do! pause pauses.Delta cancel
                 emit (Shared.NarrationDelta delta)
 
