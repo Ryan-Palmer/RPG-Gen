@@ -67,7 +67,7 @@ Dated one-line entries: what was decided, why, and the evidence (eval run id or 
 - Style and model: 7 Dec, #10. First picture path 9 Dec. When drawn: #8, #68, speed and GPU use #34. Who is in it #183. Portraits #44, #112, #376, #378. Page matched #373. Covers #38.
 
 **Voice and music**
-- Voice: 7 Dec (bard-1), #14, people's voices #46, #345, answers in their own words #379, stray sounds #291, one-word lines #308. Dictation #45. Music #47, #320.
+- Voice: 7 Dec (bard-1), #14, people's voices #46, #345, answers in their own words #379, stray sounds #291, one-word lines #308, a last word after a dash #447. Dictation #45. Music #47, #320.
 
 **The book on screen**
 - TypeScript 8 Dec, storybook page 9 Dec (1cb2952), taste #363, old text page deleted #359. Chapters #39, #113, recap #49, printed book #35. DM screen #225.
@@ -787,3 +787,4 @@ The audit's "fixPrices 0 in story play" holds only because stories rarely buy an
 - 2026-12-24 — **An event told one page after the party's move (#336) does not solve the wrong place, so it is not built; #335 and #336 stay in the Backlog.** On 136 labelled moves (four blind readers) the party is truly there on 54% of the move pages and 75% a page later; 9% move on at once. Record: docs/design/player-paced.md section 12; code on `claude/events-336` at `0ff5dd6b`.
 - 2026-12-24 — **Not built: a blow at somebody the player only describes (#478).** Trusting the attack question alone would strike the wrong person on 3 of 9 saved lines, all friendly (two blind readers). A confirming question is designed, but only 3 lines in 2,832 stories would gain. Parked by the coordinator; it opens again if Ryan meets it. `docs/design/described-targets.md`.
 - 2026-12-24 — **An act's turning point waits at its place (Ryan).** His words: "No we should go to the place where the act happens, as in most games. The AI players won't be acting like a person playing it, they will follow the clues (or they might just side quest and not follow the clues!) So long as we are laying discoverable clues and they are self healing in that if a key character is killed or otherwise made unable to deliver the clue, it is worked into some other character / plot point. That's the dynamic part." So the turn does not come to the party (act-endings.md, way C, is out). The "Go in" button is a proposal, not decided. Counts: docs/design/act-endings-count.md.
+- 2026-12-24 — **A dash before a sentence's last word is sent to the voice as a comma (#447).** The narrator's voice stops at such a dash and leaves the word out: 17 of 20 lines, 1 of 20 with the comma. Only one word after the dash: 5 longer endings lost nothing, and the rule changes 3 of 322,653 saved sentences. `docs/design/npc-voices.md` section 14.
