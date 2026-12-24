@@ -113,3 +113,20 @@ Opus readers; neither missed a plant, and their counts are the same.
 - **Mark 7.** The words outside the quotes fell (median 126, head 142) by less than the line adds. All 7 misses are over 160 words (head: 2).
 - **Dropped:** 1 line, `UnknownName`: the speaker named an inn, "the Gull". No line was added by code, so there is no added paragraph to show.
 - **Repeats:** 5 pairs of pages in one story share five words of speech or more (head 0, with far fewer lines).
+
+## 6. Bystanders (after the blind run)
+
+**The change.** Before the Resolver, one closed question (`AskedPrompts.spokenToQuestion`): do the player's words have a character speak to one of
+the others here? It reads the last page, who is here and the words, in both orders. A clear NO in both (`Asked.isNo`, 0.8, as for every refusal)
+leaves the request as it is on head: no `Reply` in the schema and no note. Any doubt lets them answer, since a person who is spoken to and stays
+silent is the worse fault. It asks once for everybody here, not for each person: the Resolver already picks the right one (29 of 30).
+
+**Why not the reader of #263.** It asks who is asked *for* a thing or a deed, and says `nobody` for a greeting or a plain question.
+
+**"The Gull".** The dropped line named The Weeping Gull, a place of the DM's arc that the party had not found, so the check did its work. Whether
+a local may name an ordinary inn is a ticket of its own.
+
+**The second blind run.** `evals/scenarios/answers2/`: ten scenarios of ten lines, 60 spoken to a person and 40 to neither (14 of those to another
+hero), written by an agent that has read no prompt, code or design. Played once, `--seeds 1`, head and new side by side: 100 pages an arm. The marks of
+section 4 stand, by the same two-reader method. Mark 2, 5 of 27, is the same share of 40: at most 7. The counts of marks 4 and 6 stay as they are,
+though there are 10 more pages. Mark 9 was asked of the first run's quotes; this change does not touch what it reads.
