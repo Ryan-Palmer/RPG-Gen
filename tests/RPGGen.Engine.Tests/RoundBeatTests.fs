@@ -156,6 +156,35 @@ let private lineTests =
                   "fails"
           }
 
+          test "an act that wounds somebody is never told as harmless" {
+              let shove =
+                  order
+                      bramId
+                      "Bram shoves the wolf into the fire"
+                      (Contest(SkillCheck Athletics, wolfId, SkillCheck Athletics))
+
+              let burnt =
+                  Damaged(
+                      wolfId,
+                      3,
+                      Fire,
+                      "the fire",
+                      { world.Characters[wolfId].Hp with
+                          Current = 1 }
+                  )
+
+              let told won =
+                  (lineOf bramId [ act shove [ Contested(bramId, d20 9, wolfId, d20 3, won) ] [ burnt ] ]).Head
+
+              Expect.stringContains
+                  (told true)
+                  "into the fire. It is done. Wolf is badly hurt"
+                  "done, and the wound is told"
+
+              for won in [ true; false ] do
+                  Expect.isFalse ((told won).Contains "wound" && (told won).Contains "nobody") "nobody is not said"
+          }
+
           test "a bare order is what someone means to do" {
               let draw = order miraId "draw the bow in haste" (Impossible "no")
 

@@ -15,6 +15,8 @@ type private Scene =
         Finish: World
         /// Whether the turn holds a blow, by this act or another.
         Strikes: bool
+        /// Whether the act itself wounds, fells or kills somebody.
+        Harms: bool
     }
 
 let private ordinals = [ "first"; "second"; "third"; "fourth"; "fifth"; "sixth"; "seventh"; "eighth" ]
@@ -165,10 +167,20 @@ let private weaponAndUnspent (weapon: string) =
     else
         withWeapon weapon, None
 
-let private noBlow = "No blow is struck in this, and nobody is wounded by it"
+/// Whether these events wound, fell or kill somebody.
+let private isHarm (events: Event list) =
+    events
+    |> List.exists (function
+        | Damaged(_, amount, _, _, _) -> amount > 0
+        | LifeChanged(_, life) -> life <> Alive
+        | _ -> false)
+
+/// After an act that failed. An act that hurts somebody says so itself.
+let private noBlow (scene: Scene) =
+    if scene.Harms then [] else [ "No blow is struck in this, and nobody is wounded by it" ]
 
 /// After an act that worked. `noBlow` there was told as a miss: the act then failed on the page.
-let private isDone = "It is done, and it wounds nobody"
+let private isDone (scene: Scene) = if scene.Harms then "It is done" else "It is done, and it wounds nobody"
 
 /// Whether an order is only a note that its actor is out cold, from the player's words, while they are up.
 let private isFalseSleep (scene: Scene) (who: CharacterId) (reason: string) =
@@ -219,10 +231,10 @@ let private rolled (scene: Scene) (order: PlannedAction option) (first: bool) (a
           | Some order when first ->
               if works then
                   $"{name order.Actor} succeeds at this: {triedAfter scene order}"
-                  isDone
+                  isDone scene
               else
                   $"{name order.Actor} tries this and fails, so it does not come about: {triedAfter scene order}"
-                  noBlow
+                  yield! noBlow scene
           | _ -> if works then "It works" else "It fails" ]
     | Contested(actor, _, opponent, _, actorWins) ->
         [ match order with
@@ -237,7 +249,7 @@ let private rolled (scene: Scene) (order: PlannedAction option) (first: bool) (a
               else
                   $"{name actor} tries to get the better of {name opponent} and fails, and nothing changes"
 
-          if actorWins then isDone else noBlow ]
+          if actorWins then isDone scene else yield! noBlow scene ]
     | Unrolled _ -> unrolled scene order
     | Refused(who, reason) when isFalseSleep scene who reason -> [ $"{name who} is awake, and does nothing this time" ]
     | Refused(who, reason) ->
@@ -446,7 +458,8 @@ let private turnLine (begun: World) (world: World) (turn: RoundTurn) =
                     { Who = turn.Who
                       Start = world
                       Finish = finish
-                      Strikes = strikes }
+                      Strikes = strikes
+                      Harms = isHarm played.Events }
 
                 act scene fell (orders.Length = 1) played, finish)
             world
@@ -460,7 +473,8 @@ let private openingLine (before: World) (begun: World) (events: Event list) =
             { Who = CharacterId ""
               Start = before
               Finish = begun
-              Strikes = false }
+              Strikes = false
+              Harms = false }
 
         [ joined ("The fight begins" :: consequences scene events) ]
     else
@@ -473,7 +487,8 @@ let private endingLine (world: World) (ending: RoundAct) =
         { Who = CharacterId ""
           Start = world
           Finish = Evolve.fold world ending.Events
-          Strikes = false }
+          Strikes = false
+          Harms = false }
 
     let broke =
         ending.Events
