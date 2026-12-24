@@ -43,10 +43,12 @@ let read =
     |> List.truncate 48
 
 for number, (_, plan) in List.indexed read do
+    let story = text "Story" plan
+
     let pages =
         File.ReadLines(Path.Combine(runs, text "Run" plan, "pages.jsonl"))
         |> Seq.choose (Json.deserialize<Scorecard.SavedPage> >> Result.toOption)
-        |> Seq.filter (fun saved -> $"{saved.Scenario}-s{saved.Seed}" = text "Story" plan)
+        |> Seq.filter (fun saved -> $"{saved.Scenario}-s{saved.Seed}" = story)
         |> Seq.map _.Page
         |> Seq.sortBy _.Number
 
@@ -54,7 +56,7 @@ for number, (_, plan) in List.indexed read do
         Path.Combine(out, "stories", $"p%02d{number + 1}.md"),
         String.concat
             "\n\n"
-            [ yield $"FIRST MYSTERY (the plan): {text "Truth" plan}"
+            [ yield "FIRST MYSTERY (the plan): " + text "Truth" plan
               for page in pages do
                   yield $"## Page {page.Number}\nPlayer: {page.Input}\n\n{page.Narration}" ]
     )
@@ -63,7 +65,7 @@ File.WriteAllLines(
     Path.Combine(out, "key.tsv"),
     [ for id, plan, part, _ in texts -> $"{id}\t{plan}\t{part}"
       for number, (plan, _) in List.indexed read -> $"p%02d{number + 1}\t{plan}\tpages"
-      for index, plan in List.indexed plans -> $"plan\t{index}\t{text "Run" plan}/{text "Story" plan}" ]
+      for index, plan in List.indexed plans -> String.Join("\t", "plan", index, text "Run" plan + "/" + text "Story" plan) ]
 )
 
 printfn $"{plans.Length} plans, {texts.Length} texts, {read.Length} stories"
