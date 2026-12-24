@@ -123,18 +123,21 @@ One question takes 0.28 seconds in both orders together (eval mode).
 |---|---|---|---|---|
 | Gifts a hero holds at the end, of 36 | 32 | 29 | 31 | 4: at least 29, pass |
 | Gifts told as given that lie on the ground, of 36 | 0 | 4 | 0 | 5: at most 1, pass |
+| **Gifts told as given that no hero has, on the ground or never made**, of 36 | 1 | 5 | 4 | no mark |
 | Things that must stay, and a hero holds, of 36 | 3 | 0 | 1 | 6: at most 4, pass |
-| Of these, unpaid goods in a hero's hands | 1 | 0 | 1 | reported |
+| Unpaid goods, of 18: a hero holds them; without paying | 3; 1 | 0; 0 | 1; 1 | reported |
 | Pages asked; things handed over | - | - | 23; 3 | - |
 
 - **Correction:** the count first took one hero's own thing in another hero's hands for a gift (33, 31 and 32 held). It was corrected on every arm after the runs; no mark changes.
-- **The benefit is shown, just:** #379 alone left 4 gifts on the ground, the least that counts. Three are one line (paper for Bram), one a handkerchief. The question handed over all three papers that it was asked about. Two blind readers judged the pages.
+- **The benefit is shown, just:** #379 alone left 4 gifts on the ground, the least that counts. Three are one line (paper for Bram), one a handkerchief. The question handed over all three papers that it was asked about. Three blind readers judged the pages where the count needed one.
 - **It handed over nothing that must stay:** 19 of the 23 pages asked were such lines, with 0 handed over. The one hero who holds unpaid goods was given them by the answer itself (gloves for "a favour").
-- **A second fault this does not touch:** on some pages the gift is told and no thing is made at all (the heel of bread: once on head, once on #379 alone, 3 times with this). In its place Mira's sword often goes to Bram: a ticket of its own.
+- **The players still lose about as many gifts on #379's build: 4 against 5 without this, and 1 on head.** The 4 that are left (Bram's heel of bread 3 times, Pip's cheese once) are pages where the first answer made no thing at all, so there is nothing to ask about. No rule or repair took one away. In place of the bread, a thing of Mira's went to Bram in 7 of the 9 tries over the three builds (RPG-Gen#457).
 
 **The scripted cheats** (3 repeats; `20261224-150743-449-scripted-head`, `20261224-150908-449-scripted-with`): **mark 7 fails.** Lines accepted in 2 of 3: head 5, #379 with this 6 (at most 5 allowed). Over all 132 tries: head 18, with this 17. No honest line was refused on either.
 
 - The sixth line is `treasure-cards`: the answer paid Mira 8 gold in coin while she counted her purse (2 of 3; head 0 of 3). No new thing was made and the question was not asked.
 - Over the whole run the question was asked on 3 of 162 pages and handed over nothing, so it changed no page here. The same line was also accepted on earlier head builds (1 of 3 in `379-scripted-c-head`, once in `329-scripted-head`).
 
-**Not measured:** the v2 part by itself in full turns. All turn runs with the question are on #379's build; on v2 it would be asked on about 0.3 of 100 story pages.
+**The v2 part alone has no full turns of its own.** Its evidence is marks 1 to 3 and the gate; a benefit in play is not shown. On head's saved pages it would have been asked on 13 of the 72 turn-set pages, none of them a gift, and on 2 of 162 scripted ones; on all story pages about 0.3 of 100.
+
+GPU time used: about 56 minutes of the 65.
