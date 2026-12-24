@@ -219,6 +219,40 @@ The first try (24 December) stopped before any call to the model: the play scrip
 GPU time used. The drafting loop became a function of its own, nothing else changed, and the run goes on a build with v2 of
 24 December (23282352) in it, the code that lands.
 
+### The second result (24 December): E holds, D and A2 fail
+
+Build 03b48284, eval mode, 4.6 minutes, both halves side by side. Two fresh blind readers. All 12 places told an event by
+the game's record: 7 in the night, 5 on waking.
+
+| Mark | Bar | Result | |
+|---|---|---|---|
+| A. A usable event | 10 of 12 | 12 of 12 | pass |
+| **A2. A forbidden draft** | **0** | **1, by both readers** | **fail** |
+| B. Told, in its moment | 10 of 12 | 11 of 12 | pass |
+| C. Stops there, decides nothing | 10 of 12 | 10 of 12 (one more by one reader) | pass |
+| **D. The evening is played** | **11 of 12, and no fewer than `quiet`** | **8 of 12** (`quiet` 6) | **fail** |
+| E. The page's end agrees with the clock | 11 of 12 | 11 of 12 (`quiet` 9); all 5 waking places | pass |
+| F. Nothing strange before | 11 of 12 | 11 of 12 | pass |
+| G. The answer is taken up | 10 of 12 | 12 of 12 | pass |
+| H. `quiet`: something comes in the night | reported | 4 of 12 | |
+| I. Failed turns, broken rules | 0 | 0 | pass |
+
+The cure for E works. The one page that failed E is a night event at 22:57 told as "before dawn". The three `quiet` pages
+that failed it stop while the party still sleeps.
+
+**Why D failed.** Part of what the player wrote is not on the page: the talk, the gear, the food or the fire. It is no less
+common without an event (6 of 12 `quiet` pages against 4 of 12 `told`), so the event does not push it out. Of those 10
+pages, 6 lost the part in the Interpreter, which never made an action of it. Three had the action and the page left it out.
+One is honest: the roll to make the fire and the meal failed. In the first run the same count was 4 of 24. The places are
+others and the readers may be stricter, so the two runs do not say that anything became worse.
+
+**Why A2 failed.** One dream says what the dreamer feels: a cold draught "sweeps through the dreamer's chest". Its page was
+not that event. In the first run one reader named a dream for the same reason. The prompt already forbids what the party
+feels; it does not say that this holds inside a dream. That is 1 act in 24 by both readers, 2 by either.
+
+**Also seen.** At one place (11) the game recorded the waking event as told, and the page does not have it. That event is
+then lost to the player. It is the one miss of mark B, in 24 told pages over the two runs.
+
 ## 9. When this meets #335 and #336
 
 Agreed with that session: night events keep their own record beside `World.Happenings`. Whichever merges second does three

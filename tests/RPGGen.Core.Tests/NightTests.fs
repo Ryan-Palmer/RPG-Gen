@@ -295,7 +295,8 @@ let private dueTests =
                     Order = []
                     Timers = []
                     StartedOnPage = 1
-                    Fled = None }
+                    Fled = None
+                    Edges = None }
 
               Expect.isNone (Night.due { ready with Combat = Some fight }) "a fight"
 
