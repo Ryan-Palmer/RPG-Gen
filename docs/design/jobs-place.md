@@ -1,6 +1,6 @@
 # Side jobs that start from a place and its trouble (#272)
 
-**Status (24 Dec): design and marks, nothing built.** Ryan read six sample jobs and said yes to starting from the place. This replaces sections 2 to 4 of `jobs.md`; its record of the first samples stays.
+**Status (24 Dec): built as far as the samples; the model call is out (section 9). The blind set comes next.** Ryan read six sample jobs and said yes to starting from the place. This replaces sections 2 to 4 of `jobs.md`; its record of the first samples stays.
 
 ## 1. In short
 
@@ -116,3 +116,14 @@ Two fresh readers (Opus) who have not seen the design. A mark holds only if it h
 
 **Later, only if the marks pass:** about 10 minutes to play six of the blind jobs for eight pages (the last run took about 10 s a page). Its marks are written before it: the two sides act on what they want, what is so comes out or is acted on, nobody follows the party, and the game ends no job
 early. Before that I look into why six of the eight sample stories spoke of a club.
+
+## 9. Tuning, and the end of the model call (24 Dec)
+
+- **Run `20261224-143046-272-place-tune1`** (Gemma, eval mode): 10 of 10 jobs accepted, 9 on the first try, p50 1.6 s, p95 3.7 s.
+- **Two fresh readers had each job in both wordings, not told which was whose, sides changed over for the second.** The row's own words were the better ones 20 times of 20. The model cut the fact that makes the trouble make sense (that a coffin's path is free for ever, that Fentivel is his sister), or made
+  nonsense ("bring Fentivel back until she agrees").
+- **So the call is gone,** with its prompt, schema, checks and step (rule in section 5). The player reads the row with the names filled in. A place is called what the table calls it. Making a job costs no GPU time.
+- **A third reader tested the ten rows against the brief** and found faults that would have been copied: two rows with one secret (somebody younger does an old person's work unseen), six rows whose two people did not want opposite things, three truths that a player would guess, and nearly every choice "tell, or
+  keep quiet about somebody who meant well". Seven of the ten truths or choices were rewritten, and the brief now has four tests for a row.
+- **What changes in the test, said before the blind set is read.** Section 4, step 2, is now code alone. P1 is held by the code checks and tests (every blind row keeps to the brief's lengths and slots, and Core takes every part). It is no longer a mark that a model could fail. All other marks stand. The blind
+  "run" is `jobs samples --set blind`, no model, still once. Of the 10 minutes of GPU time, under one was used.

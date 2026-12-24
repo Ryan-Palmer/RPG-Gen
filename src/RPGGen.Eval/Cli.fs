@@ -213,11 +213,7 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
     | [ "jobs"; "samples" ], [] ->
         match text "--set" |> Option.defaultValue "tune" with
         | "tune"
-        | "blind" as set when has "--check" -> Ok(JobsCommand.samplesCheck set)
-        | "tune"
-        | "blind" as set ->
-            Ok(fun () ->
-                Context.wait (JobsCommand.samplesRun set (text "--label" |> Option.defaultValue "jobs-samples")))
+        | "blind" as set -> Ok(JobsCommand.samples set (text "--label" |> Option.defaultValue "jobs-samples"))
         | other -> Error $"unknown set '{other}' (use tune or blind)"
     | [ "jobs"; "compare" ], [ head; now ] -> Ok(fun () -> JobsCommand.compareDrafts head now)
     | [ "setpieces" ], [] ->

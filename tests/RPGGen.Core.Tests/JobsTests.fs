@@ -25,7 +25,7 @@ let private made (roll: JobRoll) =
           RoundPage = false
           Budget = Decide.Budget.Unchecked }
 
-    Decide.applyOps context world (Jobs.parts world roll (Jobs.plain roll))
+    Decide.applyOps context world (Jobs.parts world roll)
 
 let private wordCount (text: string) = Regex.Matches(text, @"[\w'-]+").Count
 
@@ -54,11 +54,13 @@ let tests =
                   for text in [ trouble.Why; trouble.Goal ] do
                       Expect.isLessThanOrEqual (wordCount text) 45 text
 
+                  Expect.isLessThanOrEqual (wordCount trouble.Title) 5 trouble.Title
                   Expect.isLessThanOrEqual (wordCount trouble.Really) 60 trouble.Really
                   Expect.stringContains trouble.Goal "{place}" trouble.Place
 
                   for text in all do
                       Expect.isFalse (Regex.IsMatch(text, "[—–;]")) text
+                      Expect.isFalse (Regex.IsMatch(text, @"(^|[.:?!] )\{place\}")) "a place's name has a small letter"
 
                       for slot in Regex.Matches(text, @"\{[^}]*\}?") do
                           Expect.contains [ "{asker}"; "{first}"; "{second}"; "{place}" ] slot.Value text
@@ -72,17 +74,15 @@ let tests =
               Expect.isLessThanOrEqual (3 * answers.Length) troubles.Length "answers"
           }
 
-          test "the row's own words pass the check, and Core takes every part" {
+          test "Core takes every part of every trouble" {
               for trouble in troubles do
                   let roll = rollOf trouble
-                  let words = Jobs.plain roll
-                  Expect.isEmpty (Jobs.problems [ "Old Tam" ] words) trouble.Place
 
                   match made roll with
                   | made, _, [] ->
                       let at name = (made.Characters.Values |> Seq.find (fun who -> who.Name = name)).Location
                       Expect.equal (at roll.Asker) world.PartyLocation "the one who asks is in the town"
-                      Expect.equal made.Locations[at roll.First].Name words.PlaceName "the first person's place"
+                      Expect.equal made.Locations[at roll.First].Name (Jobs.placeName roll) "the first person's place"
                       Expect.equal (at roll.Second) (at roll.First) "both are there"
                       Expect.equal made.PartyLocation world.PartyLocation "nobody has gone yet"
 
@@ -103,16 +103,16 @@ let tests =
           test "the offer has no slot left, and what is hidden is only in what the people there know" {
               for trouble in troubles do
                   let roll = rollOf trouble
-                  let words = Jobs.plain roll
-                  let known = Jobs.known roll words
+                  let known = Jobs.known roll
+                  let told = [ trouble.Title; trouble.Why; trouble.Goal ] |> List.map (Jobs.filled roll)
                   Expect.equal (known |> List.map fst) [ roll.First; roll.Second ] "both know"
 
-                  for text in [ words.Title; words.Why; words.Goal ] @ List.map snd known do
+                  for text in told @ List.map snd known do
                       Expect.isFalse (text.Contains '{') text
 
-                  let hidden = Jobs.filled roll words.PlaceName trouble.Really
+                  let hidden = Jobs.filled roll trouble.Really
                   Expect.isTrue (known |> List.forall (fun (_, line) -> line.Contains hidden)) "what is so"
-                  Expect.isFalse ((words.Title + words.Why + words.Goal).Contains hidden) "not in the offer"
+                  Expect.isFalse (told |> List.exists _.Contains(hidden)) "not in the offer"
           }
 
           test "a town gets different places that suit its land, and all its people have names of their own" {
@@ -134,19 +134,8 @@ let tests =
                   Expect.hasLength (jobs |> List.distinctBy _.Place.Name) 3 "three places"
           }
 
-          test "the words are checked" {
-              let good = Jobs.plain (rollOf troubles.Head)
-              let problems words = Jobs.problems [ "Gull Light" ] words
-              Expect.isEmpty (problems good) "good words"
-              Expect.hasLength (problems { good with Why = " " }) 1 "a blank reason"
-
-              Expect.hasLength
-                  (problems
-                      { good with
-                          PlaceName = "Gull Light"
-                          Goal = "Go to Gull Light." })
-                  1
-                  "a name in the story already"
-
-              Expect.hasLength (problems { good with Goal = "Go there." }) 1 "a goal without its place"
+          test "a place whose name is in the story already is not used again" {
+              let places = Places.places |> List.filter (fun place -> place.Name = troubles.Head.Place)
+              let taken = [ "The " + troubles.Head.Place ]
+              Expect.isEmpty (Jobs.roll (Rng.seeded 3UL) troubles taken 1 places) "not twice in one story"
           } ]

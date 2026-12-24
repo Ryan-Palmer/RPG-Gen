@@ -1,4 +1,4 @@
-/// The sample jobs' sets (#272, docs/design/jobs-place.md section 6), with the rows' own words. No model.
+/// The sample jobs' sets (#272, docs/design/jobs-place.md section 6). No model.
 module RPGGen.Eval.Tests.JobSamplesTests
 
 open System.IO
@@ -43,10 +43,9 @@ let tests =
               for _, towns in sets do
                   for situation, _, jobs in towns do
                       for roll in jobs do
-                          let words = Jobs.plain roll
-                          let page = JobSamples.opening template situation roll words
+                          let page = JobSamples.opening template situation roll
                           let world = Evolve.ofPages [ page ]
-                          let hidden = Jobs.filled roll words.PlaceName roll.Trouble.Really
+                          let hidden = Jobs.filled roll roll.Trouble.Really
                           Expect.hasLength (Map.toList world.Notebook.Agendas) 2 "two people there"
 
                           for KeyValue(who, line) in world.Notebook.Agendas do

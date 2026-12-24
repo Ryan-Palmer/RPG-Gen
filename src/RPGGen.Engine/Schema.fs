@@ -632,9 +632,6 @@ let jobHooks (holders: string list) =
     |> sizeAt [ "Hooks" ] 2 SideQuests.maxOffered
     |> enumAt [ "Hooks"; "Holder" ] holders
 
-/// The words of one rolled side job (#272).
-let jobWords = forType<JobWords> Ids.Empty
-
 /// Call 3, routes: each of these beats (by key) once, three routes each, every site a cast name or anywhere.
 let arcRoutes (beats: string list) (sites: string list) =
     forType<ArcDraft.Routes> Ids.Empty

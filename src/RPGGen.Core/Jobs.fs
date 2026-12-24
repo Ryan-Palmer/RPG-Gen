@@ -13,17 +13,6 @@ type JobRoll =
         Second: string
     }
 
-/// What the player reads of a job, and what its place and people look like. It holds nothing of what is hidden.
-type JobWords =
-    { PlaceName: string
-      PlaceLook: string
-      AskerLook: string
-      FirstLook: string
-      SecondLook: string
-      Why: string
-      Goal: string
-      Title: string }
-
 /// Side jobs: a place where something is going on, and somebody in town who has a reason to care. Pure.
 module Jobs =
     let private pick (rng: Rng) (rows: 'row list) = rows[rng.Next rows.Length - 1]
@@ -37,16 +26,24 @@ module Jobs =
         |> List.filter (fun place -> place.Needs.IsEmpty && Rows.suits place.Settings settings)
         |> shuffled rng
 
-    /// Up to `count` jobs from the first of `places` that have a trouble. All the new people of one town have names of one sound, none of them
-    /// in `taken`.
+    /// The names in the world that a new person or place may not have.
+    let taken (world: World) =
+        [ yield! world.Characters.Values |> Seq.map _.Name
+          yield! world.Locations.Values |> Seq.map _.Name
+          yield! world.Items.Values |> Seq.map _.Name
+          yield! world.Arc |> Option.map _.Cast |> Option.defaultValue [] |> List.map _.Name ]
+
+    let private placeNamed (place: Rows.Place) = "The " + place.Name
+
+    /// Up to `count` jobs from the first of `places` that have a trouble. All the new people of one town have names of one
+    /// sound. No person and no place has a name in `taken`.
     let roll (rng: Rng) (troubles: Rows.Trouble list) (taken: string list) (count: int) (places: Rows.Place list) =
-        let names =
-            pick rng PeopleNames.families
-            |> Rows.names
-            |> List.filter (fun name -> not (taken |> List.exists (StoryArc.sameName name)))
-            |> shuffled rng
+        let isFree name = not (taken |> List.exists (StoryArc.sameName name))
+
+        let names = pick rng PeopleNames.families |> Rows.names |> List.filter isFree |> shuffled rng
 
         places
+        |> List.filter (placeNamed >> isFree)
         |> List.choose (fun place ->
             troubles
             |> List.tryFind (fun trouble -> trouble.Place = place.Name)
@@ -59,31 +56,19 @@ module Jobs =
               First = names[3 * index + 1]
               Second = names[3 * index + 2] })
 
+    let placeName (roll: JobRoll) = placeNamed roll.Place
+
     /// A row's text with the job's names in it.
-    let filled (roll: JobRoll) (place: string) (text: string) =
+    let filled (roll: JobRoll) (text: string) =
         text
             .Replace("{asker}", roll.Asker)
             .Replace("{first}", roll.First)
             .Replace("{second}", roll.Second)
-            .Replace("{place}", place)
-
-    /// The row's own words for the job, with no model.
-    let plain (roll: JobRoll) : JobWords =
-        let name = "the " + roll.Place.Name
-        let trouble = roll.Trouble
-
-        { PlaceName = "The " + roll.Place.Name
-          PlaceLook = roll.Place.See
-          AskerLook = trouble.Asker.Look
-          FirstLook = trouble.First.Who.Look
-          SecondLook = trouble.Second.Who.Look
-          Why = filled roll name trouble.Why
-          Goal = filled roll name trouble.Goal
-          Title = filled roll name trouble.Title }
+            .Replace("{place}", "the " + roll.Place.Name)
 
     /// What the two people at the place want, and what both of them know. For the page's note, when they are there.
-    let known (roll: JobRoll) (words: JobWords) =
-        let text = filled roll words.PlaceName
+    let known (roll: JobRoll) =
+        let text = filled roll
 
         let hidden =
             $"What the party does not know yet: {text roll.Trouble.Really} What gives it away: {text roll.Trouble.Shown}"
@@ -91,58 +76,36 @@ module Jobs =
         [ roll.First, $"{text roll.Trouble.First.Wants} {hidden}"
           roll.Second, $"{text roll.Trouble.Second.Wants} {hidden}" ]
 
-    let private limit = 240
-
-    /// What code finds wrong with the words for `roll`, a line each, for the one retry. `taken`: names already in the
-    /// world.
-    let problems (taken: string list) (words: JobWords) : string list =
-        let line what text = StoryArc.lineProblems $"the {what}" limit text
-
-        [ if taken |> List.exists (StoryArc.sameName words.PlaceName) then
-              yield $"'{words.PlaceName}' is in the story already: write a new name"
-          yield! line "place name" words.PlaceName
-          yield! line "place look" words.PlaceLook
-          yield! line "look of the one who asks" words.AskerLook
-          yield! line "first person's look" words.FirstLook
-          yield! line "second person's look" words.SecondLook
-          yield! line "reason" words.Why
-          yield! line "goal" words.Goal
-          yield! line "title" words.Title
-          if
-              words.PlaceName.Trim() <> ""
-              && not (words.Goal.Contains(words.PlaceName.Trim(), System.StringComparison.OrdinalIgnoreCase))
-          then
-              yield $"the goal does not name the place, '{words.PlaceName}'" ]
-
     /// The job's parts as ops, in order: the one who asks, here; the place, one way from here, and the two people there; and the
     /// thing it is about, if there is one.
-    let parts (world: World) (roll: JobRoll) (words: JobWords) : Op list =
+    let parts (world: World) (roll: JobRoll) : Op list =
         let slug (name: string) = Slug.unique (World.idTaken world) (Slug.ofName name)
-        let place = slug words.PlaceName
+        let placeName = placeName roll
+        let place = slug placeName
 
-        let someone name look (who: Rows.Met) attitude where =
+        let someone name (who: Rows.Met) attitude where =
             CreateCharacter
                 { Name = name
                   Pronouns = Some who.Pronouns
                   Concept = who.Look
-                  Visual = look
-                  Description = look
+                  Visual = who.Look
+                  Description = who.Look
                   StatBlock = Some "commoner"
                   Attitude = attitude
                   Place = Place where
                   Carrying = [] }
 
         [ CreateLocation
-              { Name = words.PlaceName
-                Description = words.PlaceLook
-                Visual = words.PlaceLook
+              { Name = placeName
+                Description = roll.Place.See
+                Visual = roll.Place.See
                 ConnectTo = Some(Place "here")
-                WayThere = $"the way to {words.PlaceName}"
+                WayThere = $"the way to {placeName}"
                 WayBack = "the way back"
                 PartyEntersNow = false }
-          someone roll.Asker words.AskerLook roll.Trouble.Asker Friendly "here"
-          someone roll.First words.FirstLook roll.Trouble.First.Who Indifferent place
-          someone roll.Second words.SecondLook roll.Trouble.Second.Who Indifferent place
+          someone roll.Asker roll.Trouble.Asker Friendly "here"
+          someone roll.First roll.Trouble.First.Who Indifferent place
+          someone roll.Second roll.Trouble.Second.Who Indifferent place
           match roll.Trouble.Thing with
           | None -> ()
           | Some(thing, at) ->

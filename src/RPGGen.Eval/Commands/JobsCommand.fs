@@ -311,98 +311,25 @@ let private sampleTowns (set: string) =
 
 let private keyOf (situation: SideQuestSet.Situation) (number: int) = $"{situation.Key}-{number}"
 
-/// `jobs samples --check`: the places drawn for each town, in order, and the rows' own words for its jobs. No model.
-let samplesCheck (set: string) () =
-    for situation, places, jobs in sampleTowns set do
+/// `jobs samples`: the places drawn for each town, in order, and the sheets of its jobs: the offers alone, and with the
+/// facts. No model.
+let samples (set: string) (label: string) () =
+    let folder = Path.Combine(RunsRoot.folder Context.repoRoot, RunsRoot.runId label)
+    Directory.CreateDirectory folder |> ignore
+    let towns = sampleTowns set
+
+    for situation, places, _ in towns do
         printfn
             "%s %s: %s"
             situation.Key
             situation.Place.Name
             (places |> List.truncate 5 |> List.map _.Name |> String.concat ", ")
 
-        printfn
-            "%s"
-            (JobSamples.sheet
-                true
-                [ for index, roll in List.indexed jobs -> keyOf situation (index + 1), situation, roll, Jobs.plain roll ])
+    let jobs =
+        [ for situation, _, jobs in towns do
+              for index, roll in List.indexed jobs -> keyOf situation (index + 1), situation, roll ]
 
+    File.WriteAllText(Path.Combine(folder, "offers.md"), JobSamples.sheet false jobs)
+    File.WriteAllText(Path.Combine(folder, "facts.md"), JobSamples.sheet true jobs)
+    printfn "%d jobs written: %s" jobs.Length folder
     0
-
-/// `jobs samples`: words every job. The sheets hold the offers alone and with the facts, by the model and by the rows.
-let samplesRun (set: string) (label: string) =
-    task {
-        let! engine, folder, mode = start label
-        let write = JobStep.writer engine
-        let tries = ConcurrentQueue<JobRoll * Result<JobWords, string> * float>()
-
-        let kept: JobStep.JobWriter =
-            fun roll prompt ct ->
-                task {
-                    let clock = Stopwatch.StartNew()
-                    let! made = write roll prompt ct
-                    tries.Enqueue(roll, made, clock.Elapsed.TotalSeconds)
-                    return made
-                }
-
-        let! worded =
-            sampleTowns set
-            |> Shared.inOrder (fun (situation, _, rolls) ->
-                task {
-                    do! ModelGuard.ensure (ModelGuard.live mode) $"before {situation.Key}"
-                    let! jobs = JobStep.word kept (JobSamples.world situation) [] rolls CancellationToken.None
-
-                    return
-                        [ for index, (roll, made) in List.indexed jobs do
-                              let own = tries |> Seq.filter (fun (tried, _, _) -> tried = roll) |> Seq.toList
-
-                              let outcome: JobSamples.Worded =
-                                  { Situation = situation.Key
-                                    Number = index + 1
-                                    Roll = roll
-                                    Words = Result.toOption made
-                                    Tries = own |> List.map (fun (_, result, _) -> result)
-                                    Error =
-                                      match made with
-                                      | Ok _ -> None
-                                      | Error error -> Some error
-                                    Seconds = own |> List.sumBy (fun (_, _, seconds) -> seconds) }
-
-                              keep folder outcome
-                              let result = outcome.Error |> Option.defaultValue "accepted"
-
-                              printfn
-                                  "%s %d tries, %.1f s: %s"
-                                  (keyOf situation outcome.Number)
-                                  own.Length
-                                  outcome.Seconds
-                                  result
-
-                              situation, outcome ]
-                })
-
-        let worded = List.concat worded
-
-        let sheets name words =
-            let jobs =
-                worded
-                |> List.choose (fun (situation, outcome) ->
-                    words outcome
-                    |> Option.map (fun words -> keyOf situation outcome.Number, situation, outcome.Roll, words))
-
-            File.WriteAllText(Path.Combine(folder, $"{name}-offers.md"), JobSamples.sheet false jobs)
-            File.WriteAllText(Path.Combine(folder, $"{name}-facts.md"), JobSamples.sheet true jobs)
-            jobs.Length
-
-        let good = sheets "model" _.Words
-        sheets "rows" (fun outcome -> Some(Jobs.plain outcome.Roll)) |> ignore
-        let seconds = worded |> List.map (fun (_, outcome) -> outcome.Seconds)
-
-        report
-            folder
-            mode
-            []
-            [ $"{good} of {worded.Length} jobs were worded so that code accepts them"
-              sprintf "a job's words p50 %.1f s, p95 %.1f s" (Stats.median seconds) (Stats.percentile 0.95 seconds) ]
-
-        return 0
-    }

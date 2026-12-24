@@ -193,6 +193,37 @@ section 10.
 - `jobs taken [--set tune|confirm]`: did a page take the job on offer (A1, A2)? `taken.json`; tune on `tune` only.
 - `jobs agree`: is a job taken exactly when the player agrees (H4, H5). It prints keys only: nobody reads a set's
   lines before its run. `--set agree` is spent (H4 failed on it, 22 Dec); `--set agree2` replaces it. `--set smoke`: six lines of our own, to try the wiring on.
+- `jobs samples [--set tune|blind] [--label <name>]`: side jobs from the troubles table (`docs/design/jobs-place.md`), rolled for frozen towns. No model. `offers.md` and `facts.md` in the run are the sheets for its readers.
+
+### 1b2b. Edge sets (#398; written 23 Dec, before any run)
+
+What a hero's won act gives in a fight: OPENING, HINDER, GIVEUP or OTHER (`docs/design/clever-acts.md`).
+`evals/edges/seen.json` (40 acts from saved eval fights and made up, for tuning) and `blind.json` (60 acts by an
+independent author, run once with the wording frozen; whoever words the question does not read it).
+`RPGGen.Eval edges [--set blind] --repeats 3 --label <name>`; `--check` counts the labels, no model. An unclear answer
+scores as HINDER, as play uses it. Live: `run acts --seeds 3` plays six fights whose scripts try clever acts
+(`evals/scenarios/acts/`). The simulation marks: `spikes/clever-acts-398/marks.fsx` (no model).
+
+### 1b2a. Set-piece sets (#254; written 21 Dec, before any question was worded)
+
+`evals/setpieces/dev.json` (the two knights, 60 items, for tuning) and `blind.json` (the choir, 64 items by an
+independent author, run once with the wording frozen; whoever words the question does not read it). Each item is a
+player's line with fixed actions and dice, and its labels say which parts of the set piece each action meets and whether
+it is a try (`labelling-guide.md`). `RPGGen.Eval setpieces [--set dev|blind] --repeats 3 --label <name>`; `--check` is
+the set's own checks and the calls a repeat makes, no model. Marks and tuning rules: `docs/design/set-pieces.md`
+section 10.
+
+### 1b2a. Side-quest jobs (#272; written 22 Dec, before any run)
+
+`docs/design/side-quests-in-play.md` section 8 has the marks; sets in `evals/side-quests/`, scorers in `JobSets.fs`.
+
+- `RPGGen.Eval jobs check`: the sets' own checks. No model.
+- `jobs hubs [--set tune|confirm]`: is a place a hub (H1). Tune wording on `tune` only.
+- `jobs drafts`, then `jobs compare <head-run> <new-run>`: do the arc writer's main drafts still pass (H2).
+- `jobs hooks`: jobs written for each situation (H3); `reader.md` in the run is the sheet for its fresh reader.
+- `jobs taken [--set tune|confirm]`: did a page take the job on offer (A1, A2)? `taken.json`; tune on `tune` only.
+- `jobs agree`: is a job taken exactly when the player agrees (H4, H5). It prints keys only: nobody reads a set's
+  lines before its run. `--set agree` is spent (H4 failed on it, 22 Dec); `--set agree2` replaces it. `--set smoke`: six lines of our own, to try the wiring on.
 - `jobs samples [--check | --label <name>]`: the new jobs (`docs/design/jobs.md` section 8): twenty jobs rolled for ten towns and worded, ten of them played for five
   pages. `words.md` and `stories.md` in the run are the sheets for its readers. `--check`: the rolled facts, no model.
 
