@@ -736,6 +736,62 @@ let askCasts
     |> TaskSeq.ofList
     |> TaskSeq.foldAsync ask (actions, [])
 
+/// Do the player's words give this hero nothing to do but be the target of a spell (#476)? The odds in each order asked,
+/// whether ONLY holds nearly all of them in both, and the calls. No odds: the words are taken to give an act.
+let isOnlyTarget (engine: Engine) (world: World) (input: string) (hero: CharacterId) ct =
+    task {
+        let name = world.Characters[hero].Name
+        let words = [ "ACT"; "ONLY" ]
+        let holds = Odds.allAtLeast 0.9 words "ONLY"
+
+        let! answers =
+            askClosed
+                engine
+                "targetonly"
+                QuestionPrompts.targetRule
+                words
+                holds
+                (QuestionPrompts.targetQuestion input (world.Party |> List.map (Slice.name world)) name)
+                (QuestionPrompts.rulingOrders (QuestionPrompts.targetOptions name))
+                ct
+
+        let odds = answers |> List.map fst
+        return odds, answers.Length = 2 && holds odds, answers |> List.map snd
+    }
+
+/// A round's orders without the refused ones of heroes who are only the target of another's cast (#476): such a hero plays
+/// code's default instead of losing the turn. Asked only of a hero all of whose orders are refused, so an order that can
+/// be played is never lost.
+let dropTargetOrders engine (world: World) (input: string) (actions: PlannedAction list) ct =
+    task {
+        let isCastOn hero (action: PlannedAction) =
+            match action.Kind with
+            | Cast(_, targets) -> action.Actor <> hero && List.contains hero targets
+            | _ -> false
+
+        let isRefused hero =
+            match actions |> List.filter (fun action -> action.Actor = hero) with
+            | [] -> false
+            | own -> own |> List.forall _.Kind.IsImpossible
+
+        let! answered =
+            world.Party
+            |> List.filter (fun hero -> isRefused hero && List.exists (isCastOn hero) actions)
+            |> inOrder (fun hero ->
+                task {
+                    let! _, only, calls = isOnlyTarget engine world input hero ct
+                    return hero, only, calls
+                })
+
+        let bare = answered |> List.filter (fun (_, only, _) -> only) |> List.map (fun (hero, _, _) -> hero)
+
+        return
+            actions |> List.filter (fun action -> not (List.contains action.Actor bare)),
+            (answered |> List.collect (fun (_, _, calls) -> calls))
+            @ markers "targetonlyasked" answered.Length
+            @ markers "targetonlydropped" bare.Length
+    }
+
 /// Who of `company` may answer the player's words (#379): all of them, or nobody when the words clearly speak to none of
 /// them. Any doubt lets them answer: a person spoken to who stays silent is the worse fault. `odds` asks one question
 /// (`askOdds`, or a fake in tests). The odds in each order asked, and the calls with their markers.

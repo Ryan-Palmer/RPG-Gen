@@ -179,6 +179,20 @@ let leaveQuestion (input: string) (party: string list) (hero: string) (order: (s
     let lines, words = rulingLines order
     $"The party is {Names.joinAnd party}. The player writes for all of them: \"we\" is the whole party, and \"I\" is one of them.\nThe player writes: {input}\nWhen this round is over, does {hero} leave or stay?\n{lines}\nAnswer with one word: {words}."
 
+/// Whether the player's words give a hero an act of their own, or only a spell on them (#476, docs/design/stray-orders.md).
+let targetRule =
+    "You help run a D&D 5e storybook game. The heroes are in a fight, and the player's words have a spell cast on one of them. You read the player's words and say whether they also give that hero something to do, or only say what is done to them."
+
+let targetOptions (hero: string) =
+    [ "ACT",
+      $"the words have {hero} do something this round, by name, as \"they\" or as one of a group: strike, move, guard, cast, try anything at all"
+      "ONLY", $"{hero} is only the one the spell or the help is for, and the words give {hero} nothing to do" ]
+
+/// `party`: every hero's name, so that "we" and "the other two" can be read.
+let targetQuestion (input: string) (party: string list) (hero: string) (order: (string * string) list) =
+    let lines, words = rulingLines order
+    $"The party is {Names.joinAnd party}.\nThe player writes: {input}\nDo these words give {hero} something to do this round?\n{lines}\nAnswer with one word: {words}."
+
 let drinkRule =
     "You help run a D&D 5e storybook game. You read one action and say whether the character drinks a potion during that action itself."
 
