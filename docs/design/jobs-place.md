@@ -1,6 +1,6 @@
 # Side jobs that start from a place and its trouble (#272)
 
-**Status (24 Dec): built as far as the samples; the model call is out (section 9). The blind set comes next.** Ryan read six sample jobs and said yes to starting from the place. This replaces sections 2 to 4 of `jobs.md`; its record of the first samples stays.
+**Status (24 Dec): built as far as the samples; the model call is out (section 9). The blind run passed seven marks of eight; P7 failed on one row (section 10). Not in play yet.** Ryan read six sample jobs and said yes to starting from the place. This replaces sections 2 to 4 of `jobs.md`; its record of the first samples stays.
 
 ## 1. In short
 
@@ -124,6 +124,32 @@ early. Before that I look into why six of the eight sample stories spoke of a cl
   nonsense ("bring Fentivel back until she agrees").
 - **So the call is gone,** with its prompt, schema, checks and step (rule in section 5). The player reads the row with the names filled in. A place is called what the table calls it. Making a job costs no GPU time.
 - **A third reader tested the ten rows against the brief** and found faults that would have been copied: two rows with one secret (somebody younger does an old person's work unseen), six rows whose two people did not want opposite things, three truths that a player would guess, and nearly every choice "tell, or
-  keep quiet about somebody who meant well". Seven of the ten truths or choices were rewritten, and the brief now has four tests for a row.
+  keep quiet about somebody who meant well". Six of the ten truths were rewritten, and the brief now has four tests for a row.
 - **What changes in the test, said before the blind set is read.** Section 4, step 2, is now code alone. P1 is held by the code checks and tests (every blind row keeps to the brief's lengths and slots, and Core takes every part). It is no longer a mark that a model could fail. All other marks stand. The blind
   "run" is `jobs samples --set blind`, no model, still once. Of the 10 minutes of GPU time, under one was used.
+
+## 10. The blind run (24 Dec): P7 failed, the rest passed
+
+Run `20261224-150344-272-place-blind`, once, at commit `2cd0134a` (rows, towns and brief frozen in it).
+
+**Before it.** One author wrote the towns, another the twelve rows; no place was turned down. A fresh reader then checked all 22 rows for sameness and for truths not worth finding. It named one pair with nearly the same secret (hay cliff, mule ledge) and four other rows with a fault that would spoil the job (saffron field,
+coffin road, underwater crawl, book bindery). Each author mended their own rows once; mule ledge and saffron field got new truths. Nobody checked the whole table again after that.
+
+| Mark | Bar | Reader 1 | Reader 2 | |
+|---|---|---|---|---|
+| P1 Words (code checks and tests only, section 9) | 11 | 12 | 12 | pass |
+| P2 Take | 8 | 10 | 11 | pass |
+| P3 New ones in the first six | 3 | 6 | 6 | pass |
+| P4 Care | 10 | 12 | 12 | pass |
+| P5 Clear | 10 | 11 | 12 | pass |
+| P6 Alike | at most 2 | 0 | 0 | pass |
+| P7 Hidden told | 0 | 0 | **1** | **FAIL** |
+| P8 Possible | 10 | 11 | 12 | pass |
+
+- **P7: The Boxer's New House.** Reader 2: the new house beside four straight losses, and the title too, plainly hint that he loses on purpose. The fresh reader before the run had said nearly the same of the first draft, and the mend was too small. The row now has another title, and the house is
+  only seen at the place. That mend is not tested blind.
+- **The old six measure the reader:** both would take four of the six, so these were not harsher readers than before. Average rank, 1 the best: new 7.6 and 6.9, old 13.3 and 14.7.
+- **Not taken:** Five Times Dug Out (both: a chore quarrel that promises little) and The Field Over the Hedge (one: the task is to watch soil carted).
+- Ends of the twelve: 4 things, 3 persons, 3 places, 2 answers. A job costs no model call.
+- **What this does not show:** whether the party gets mixed up in the trouble in play, or whether what is so comes out. The readers are models, not Ryan. And 127 places have no trouble yet.
+- **By the rule in section 7:** the row is mended, and the next blind run needs new places and towns. The table needs the rows in any case.
