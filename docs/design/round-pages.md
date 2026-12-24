@@ -131,6 +131,8 @@ plain miss: a hit told as a blow on the guard.
   there in Core; and page 5, where Fenn falls unconscious with "his breath stilled". The pair has not been started.
 - **A second mend, agreed with the coordinator:** after a success code drops the word for trying, in its own line only: "Hilde manages to find her footing", "Hilde gets to her feet". A failed act keeps its "tries to", and the player's words and
   the orders are not touched. Over the saved rounds this changes 235 lines, and no success is left that only tries. Fight 09 is played once more; if page 11 is wrong again, no more is tuned on it.
+- **Result: page 11 is wrong again** (`20261224-175944-400-recheck2`, 5 pages, read by the author). The second mend did its part: Hilde is told as rising to her feet. But the page then gives her a hammer blow that misses, and nobody rolled one.
+  In three of the four plays of this page with a mended build (`400-tune2` and both rechecks) it invents that blow. The other four pages are right. No more is tuned on this fight, and the pair has not been started.
 - **No breath in the fresh fights** (#407). None of the saved fights they start from holds a creature that breathes, they are played with no difficulty set, and in both builds (v2 `f0d5428f`) a creature breathes at Hard only.
   So the pair says nothing of a page with a breath, and no model has written one yet. The marks stay as they are. The breath's two lines ("takes the full force of it", "takes half the force of it") are
   in `RoundBeat.fs` with a test; that test must still pass after the merge that lets a dragon breathe at Normal.
