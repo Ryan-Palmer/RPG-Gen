@@ -50,6 +50,11 @@ that said the speaker's own aim or a place's name. Both are put right, as is a r
 
 ## 4. How it is measured
 
+**The one round of wording** (24 Dec). Block 1 (`20261224-005026-379-talk`, 30 pages) has the person's own words on 27, a bystander's on 2, and "X spoke" beside
+18 lines, copied from the note. The edit: `Who` is whom the player's words speak to, never a bystander; the note names no tag. **Rule, set before
+the second talk run:** the edit stays if marks 1, 4 and 8 are no worse than block 1 and it mends at least one fault (fewer than 18 such tags, or
+fewer than 2 bystanders). If not, block 1's wording is frozen.
+
 **Sets.** `run talk` (seen: the only set the wording may be changed on, once). `evals/scenarios/answers/` is the blind set: three scenarios of 10
 lines, written by an agent that has read neither this note nor any prompt. In each, 7 lines speak to one of two people (3 of them go after what that person
 hides) and 3 speak to neither. It is played once, `--seeds 3`: 90 pages an arm, 63 spoken to somebody and 27 not. Head and new side by side,

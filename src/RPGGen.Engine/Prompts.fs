@@ -661,7 +661,7 @@ let lineNote (line: Replies.Line option) =
     match line with
     | None -> ""
     | Some line ->
-        $"\n\n{line.Speaker.Name}'s words are already written. Put them on the page exactly, in quotation marks, with \"said {line.Speaker.Name}\" or the like beside them. Nobody else is quoted: tell what the party says without quotation marks. The page is no longer for it."
+        $"\n\n{line.Speaker.Name}'s words are already written. Put them on the page exactly, in quotation marks, and make plain whose words they are. Nobody else is quoted: tell what the party says without quotation marks. The page is no longer for it."
 
 let openingUser (slice: string) =
     $"{slice}\nThis is the first page. Open the story: set the scene at the party's location and introduce each member of the party by name and look, then leave them on the edge of adventure."
