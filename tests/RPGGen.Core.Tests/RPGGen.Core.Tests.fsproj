@@ -72,6 +72,7 @@
     <Compile Include="BriefTests.fs" />
     <Compile Include="CharacterLibraryTests.fs" />
     <Compile Include="SideQuestTests.fs" />
+    <Compile Include="JobsTests.fs" />
     <Compile Include="RevealedLookTests.fs" />
     <Compile Include="SecretNamesTests.fs" />
     <Compile Include="PersonLookTests.fs" />

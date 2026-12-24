@@ -1,0 +1,134 @@
+namespace RPGGen.Core
+
+open RPGGen.Core.Tables
+
+/// A side job that code rolled (#272, docs/design/jobs-place.md): a place with a trouble, and names for its people.
+type JobRoll =
+    {
+        Place: Rows.Place
+        Trouble: Rows.Trouble
+        /// Somebody in the town, made with the job.
+        Asker: string
+        First: string
+        Second: string
+    }
+
+/// Side jobs: a place where something is going on, and somebody in town who has a reason to care. Pure.
+module Jobs =
+    let private pick (rng: Rng) (rows: 'row list) = rows[rng.Next rows.Length - 1]
+
+    let private shuffled (rng: Rng) (rows: 'row list) =
+        rows |> List.map (fun row -> rng.Next 1_000_000, row) |> List.sortBy fst |> List.map snd
+
+    /// The places of `rows` that suit a town's land, in the order that code tries them.
+    let places (rng: Rng) (settings: Set<Rows.Setting>) (rows: Rows.Place list) =
+        rows
+        |> List.filter (fun place -> place.Needs.IsEmpty && Rows.suits place.Settings settings)
+        |> shuffled rng
+
+    /// The names in the world that a new person or place may not have.
+    let taken (world: World) =
+        [ yield! world.Characters.Values |> Seq.map _.Name
+          yield! world.Locations.Values |> Seq.map _.Name
+          yield! world.Items.Values |> Seq.map _.Name
+          yield! world.Arc |> Option.map _.Cast |> Option.defaultValue [] |> List.map _.Name ]
+
+    let private placeNamed (place: Rows.Place) = "The " + place.Name
+
+    /// Up to `count` jobs from the first of `places` that have a trouble. All the new people of one town have names of one
+    /// sound, and the three of one job have different first letters. No person and no place has a name in `taken`.
+    let roll (rng: Rng) (troubles: Rows.Trouble list) (taken: string list) (count: int) (places: Rows.Place list) =
+        let isFree name = not (taken |> List.exists (StoryArc.sameName name))
+
+        // Dealt letter by letter, round after round: a reader mixes up a Tharahan and a Tharennow.
+        let names =
+            pick rng PeopleNames.families
+            |> Rows.names
+            |> List.filter isFree
+            |> shuffled rng
+            |> List.groupBy Seq.head
+            |> List.collect (snd >> List.indexed)
+            |> List.sortBy fst
+            |> List.map snd
+
+        places
+        |> List.filter (placeNamed >> isFree)
+        |> List.choose (fun place ->
+            troubles
+            |> List.tryFind (fun trouble -> trouble.Place = place.Name)
+            |> Option.map (fun trouble -> place, trouble))
+        |> List.truncate count
+        |> List.mapi (fun index (place, trouble) ->
+            { Place = place
+              Trouble = trouble
+              Asker = names[3 * index]
+              First = names[3 * index + 1]
+              Second = names[3 * index + 2] })
+
+    let placeName (roll: JobRoll) = placeNamed roll.Place
+
+    /// A row's text with the job's names in it.
+    let filled (roll: JobRoll) (text: string) =
+        text
+            .Replace("{asker}", roll.Asker)
+            .Replace("{first}", roll.First)
+            .Replace("{second}", roll.Second)
+            .Replace("{place}", "the " + roll.Place.Name)
+
+    /// What the two people at the place want, and what both of them know. For the page's note, when they are there.
+    let known (roll: JobRoll) =
+        let text = filled roll
+
+        let hidden =
+            $"What the party does not know yet: {text roll.Trouble.Really} What gives it away: {text roll.Trouble.Shown}"
+
+        [ roll.First, $"{text roll.Trouble.First.Wants} {hidden}"
+          roll.Second, $"{text roll.Trouble.Second.Wants} {hidden}" ]
+
+    /// The job's parts as ops, in order: the one who asks, here; the place, one way from here, and the two people there; and the
+    /// thing it is about, if there is one.
+    let parts (world: World) (roll: JobRoll) : Op list =
+        let slug (name: string) = Slug.unique (World.idTaken world) (Slug.ofName name)
+        let placeName = placeName roll
+        let place = slug placeName
+
+        let someone name (who: Rows.Met) attitude where =
+            CreateCharacter
+                { Name = name
+                  Pronouns = Some who.Pronouns
+                  Concept = who.Look
+                  Visual = who.Look
+                  Description = who.Look
+                  StatBlock = Some "commoner"
+                  Attitude = attitude
+                  Place = Place where
+                  Carrying = [] }
+
+        [ CreateLocation
+              { Name = placeName
+                Description = roll.Place.See
+                Visual = roll.Place.See
+                ConnectTo = Some(Place "here")
+                WayThere = $"the way to {placeName}"
+                WayBack = "the way back"
+                PartyEntersNow = false }
+          someone roll.Asker roll.Trouble.Asker Friendly "here"
+          someone roll.First roll.Trouble.First.Who Indifferent place
+          someone roll.Second roll.Trouble.Second.Who Indifferent place
+          match roll.Trouble.Thing with
+          | None -> ()
+          | Some(thing, at) ->
+              let holder =
+                  match at, world.Party with
+                  | Rows.ThingAt.Party, first :: _ -> Id.character first
+                  | Rows.ThingAt.First, _ -> slug roll.First
+                  | _ -> place
+
+              CreateItem
+                  { Name = thing
+                    Description = thing
+                    Category = ItemCategory.Gear
+                    SrdKey = None
+                    ValueCp = None
+                    Destination = Destination holder
+                    Quantity = 1 } ]

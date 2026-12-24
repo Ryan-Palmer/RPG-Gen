@@ -96,6 +96,7 @@
     <Compile Include="HarvestTests.fs" />
     <Compile Include="SideQuestPlayTests.fs" />
     <Compile Include="JobSetsTests.fs" />
+    <Compile Include="JobSamplesTests.fs" />
     <Compile Include="JourneySetTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
