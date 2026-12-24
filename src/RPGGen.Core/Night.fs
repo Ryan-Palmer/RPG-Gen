@@ -29,14 +29,16 @@ let private inParty (world: World) (entry: CastEntry) =
     | Some(Character id) -> List.contains id world.Party
     | _ -> false
 
-/// The act in play, if its events in the night are still to be written.
-let unwritten (world: World) : (Arc * Act) option =
+/// The act in play of a story whose arc is still open.
+let private current (world: World) : (Arc * Act) option =
     world.Arc
     |> Option.filter _.Closed.IsNone
-    |> Option.bind (fun arc ->
-        StoryArc.current arc
-        |> Option.filter (fun act -> act.Detailed && not (world.Nights.ContainsKey act.Number))
-        |> Option.map (fun act -> arc, act))
+    |> Option.bind (fun arc -> StoryArc.current arc |> Option.map (fun act -> arc, act))
+
+/// The act in play, if its events in the night are still to be written.
+let unwritten (world: World) : (Arc * Act) option =
+    current world
+    |> Option.filter (fun (_, act) -> act.Detailed && not (world.Nights.ContainsKey act.Number))
 
 /// The cast this act's events may use: not what its turning point needs, which waits at its own place, and not the dead.
 let private free (world: World) (arc: Arc) (act: Act) =
@@ -159,11 +161,8 @@ let ofDraft
 
 /// The events of the act in play: an act that ends takes the untold ones with it.
 let private inPlay (world: World) =
-    world.Arc
-    |> Option.filter _.Closed.IsNone
-    |> Option.bind (fun arc ->
-        StoryArc.current arc
-        |> Option.bind (fun act -> world.Nights.TryFind act.Number |> Option.map (fun nights -> arc, act, nights)))
+    current world
+    |> Option.bind (fun (arc, act) -> world.Nights.TryFind act.Number |> Option.map (fun nights -> arc, act, nights))
 
 /// The events the last of `pages` made ready.
 let ready (pages: Page list) (world: World) : Event list =

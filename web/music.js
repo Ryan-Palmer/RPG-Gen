@@ -9,7 +9,7 @@
 // In a hidden tab it pauses, unless the storyteller is still reading there. The player's state is on #music for tests:
 // data-state (off, silent: nothing to play, or playing), data-mood (the mood playing), data-clips (clips set up so far),
 // data-ducked and data-paused.
-import { el } from "./dom.js";
+import { button, el } from "./dom.js";
 import { changedEvent } from "./settings.js";
 const volumes = { soft: 0.12, medium: 0.25, full: 0.5 };
 /** The share of its volume the music keeps while the storyteller speaks. */
@@ -130,13 +130,12 @@ export class Music {
     clips = 0;
     /** When each clip last began, by address, counted in clips. */
     turns = new Map();
-    refresh = el("button", { type: "button", class: "another-tune" });
+    refresh = button({ class: "another-tune" }, () => void this.another());
     /** `voice`: #voice, whose data-state and data-muted say whether the storyteller is heard. */
     constructor(voice) {
         this.voice = voice;
         this.root.hidden = true;
         document.body.append(this.root);
-        this.refresh.addEventListener("click", () => this.another());
         // Enter held down is one press.
         this.refresh.addEventListener("keydown", (event) => event.repeat && event.preventDefault());
         document.querySelector("#settings input[name=music]")?.closest("fieldset")?.append(this.refresh);

@@ -2,12 +2,8 @@
 // in place of the quill, as the library does, and it opens with the same party, on the shelf after the first.
 // With RPGGEN_SCREENS=1, screenshots go to tests/e2e/screens/.
 import { expect, test } from "@playwright/test";
-import type { APIRequestContext, Locator, Page as BrowserPage } from "@playwright/test";
-import { fork } from "./helpers.js";
-
-const snap = async (page: BrowserPage, name: string) => {
-  if (process.env.RPGGEN_SCREENS === "1") await page.screenshot({ path: `tests/e2e/screens/${name}.png` });
-};
+import type { Locator, Page as BrowserPage } from "@playwright/test";
+import { fork, open, shot, viewOf, write } from "./helpers.js";
 
 /** Bring part of the library into view; tried again if the shelf is redrawn meanwhile (it is, as the library loads). */
 const scrollTo = (part: Locator) => expect(() => part.scrollIntoViewIfNeeded({ timeout: 1_000 })).toPass({ timeout: 10_000 });
@@ -17,9 +13,6 @@ interface View {
   Party: { Name: string; Pronouns?: string; Concept: string; Purse: number; Items: { Name: string }[] }[];
   Ended: boolean;
 }
-
-const viewOf = async (request: APIRequestContext, id: string) =>
-  (await (await request.get(`/api/stories/${id}`)).json()) as View;
 
 /** "They" for every hero the next book's form asks about. */
 async function choosePronouns(page: BrowserPage): Promise<void> {
@@ -37,26 +30,25 @@ test("a closed book offers the next one, which opens with the same party and its
   await page.goto(`/#/${first}`);
   await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
   await expect(page.locator("#input")).toBeEnabled();
-  await page.locator("#input").fill("They live happily ever after");
-  await page.locator("#input").press("Enter");
+  await write(page, "They live happily ever after");
   await expect(page.locator("#tale-end")).toBeVisible();
   await expect(page.locator("#tale-end-note")).toContainText("The book has come to its end");
   await expect(page.locator("#quill-row")).toBeHidden();
   await expect(page.locator("#end-next")).toBeVisible();
   await expect(page.locator("#end-undo")).toBeVisible();
-  await snap(page, "sequel-closed-book");
+  await shot(page, "sequel-closed-book");
 
   // The form before it: each hero's line, reworded where the player likes.
   await page.locator("#end-next").click();
   const lines = page.locator(".next-book textarea");
-  await expect(lines).toHaveCount((await viewOf(request, first)).Party.length);
+  await expect(lines).toHaveCount((await viewOf<View>(request, first)).Party.length);
   await lines.first().fill("keeper of the light");
   // The canned story is older than #311, so nobody in it has pronouns: the book does not begin until each is chosen.
   await page.locator(".next-book .begin").click();
   expect(storyIn(page)).toBe(first);
   await expect(page.locator(".next-book select:invalid")).toHaveCount(await lines.count());
   await choosePronouns(page);
-  await snap(page, "sequel-form");
+  await shot(page, "sequel-form");
   await page.locator(".next-book .begin").click();
   await expect.poll(() => storyIn(page)).not.toBe(first);
   await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
@@ -64,10 +56,10 @@ test("a closed book offers the next one, which opens with the same party and its
   await expect(page.locator("#tale-end")).toBeHidden();
   await expect(page.locator("#input")).toBeEnabled();
   await expect(page.locator("#right-page")).toContainText("A week had gone by");
-  await snap(page, "sequel-opening");
+  await shot(page, "sequel-opening");
 
   const second = storyIn(page);
-  const [before, after] = [await viewOf(request, first), await viewOf(request, second)];
+  const [before, after] = [await viewOf<View>(request, first), await viewOf<View>(request, second)];
   expect(after.Header.Follows).toEqual({ Story: first, Book: 2 });
   expect(before.Header.MayFollow).toBe(true);
   expect(after.Header.MayFollow).toBe(false);
@@ -80,8 +72,7 @@ test("a closed book offers the next one, which opens with the same party and its
   ]);
 
   // The sequel is played like any story.
-  await page.locator("#input").fill("We look around");
-  await page.locator("#input").press("Enter");
+  await write(page, "We look around");
   await expect(page.locator("#book")).toHaveAttribute("data-page", "1");
   await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
   await expect(page.locator("#right-page .live")).toHaveCount(0);
@@ -91,13 +82,12 @@ test("the library offers the next book under a closed volume only, and shelves i
   const first = await fork(request, 0);
   await (await request.post(`/api/stories/${first}/turns`, { data: { Input: "Happily ever after" } })).body();
 
-  await page.goto("/#/silver-compass");
-  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await open(page);
   await page.getByRole("button", { name: "Library" }).click();
   await expect(page.locator('[data-next="silver-compass"]')).toHaveCount(0);
   const next = page.locator(`[data-next="${first}"]`);
   await scrollTo(next);
-  await snap(page, "sequel-library-offer");
+  await shot(page, "sequel-library-offer");
   await next.click();
   await choosePronouns(page);
   await page.locator(".next-book .begin").click();
@@ -111,7 +101,7 @@ test("the library offers the next book under a closed volume only, and shelves i
   const ids = await page.locator(".volume").evaluateAll((all) => all.map((one) => (one as HTMLElement).dataset.story));
   expect(ids.indexOf(second)).toBe(ids.indexOf(first) + 1);
   await scrollTo(volume);
-  await snap(page, "sequel-library-shelf");
+  await shot(page, "sequel-library-shelf");
 });
 
 test("a closed book offers another next book when one has been begun already", async ({ page, request }) => {
@@ -130,7 +120,7 @@ test("a closed book offers another next book when one has been begun already", a
   await expect(page.locator("#story-title")).toHaveText(/, book 2, tale 2$/);
   const third = storyIn(page);
   expect([first, second]).not.toContain(third);
-  const [one, other] = [await viewOf(request, second), await viewOf(request, third)];
+  const [one, other] = [await viewOf<View>(request, second), await viewOf<View>(request, third)];
   expect(other.Header.Follows).toEqual({ Story: first, Book: 2 });
   // The second was begun with nothing chosen (the plain request above), so only the third has pronouns.
   expect(other.Party.map((member) => ({ ...member, Pronouns: undefined }))).toEqual(one.Party.map((member) => ({ ...member, Pronouns: undefined })));
