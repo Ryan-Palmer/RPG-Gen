@@ -120,7 +120,11 @@ plain miss: a hit told as a blow on the guard.
   If it holds, the pair follows; if not, the fresh fights are not spent.
 - **That run** (`20261224-095839-400-tune3`, 43 round pages): no page tells a success as a miss (13 acts that worked, about 4 told wrong before). **The second half of the bar does not hold:**
   a hero who is up is told as falling unconscious (fight 09, page 13), which the first run told right. The line said "Hilde is unconscious and cannot act", because the reason was the one word
-  "unconscious" and the check looked for her name in it. The check now knows such a reason too. The fresh fights are not spent.
+  "unconscious" and the check looked for her name in it. A doubt, not counted: fight 03, page 3, where Ysolde "collapses, unconscious" and the page says "her breath stilled" (she breathes on the next page). The fresh fights are not spent.
+- **The mend: who is out cold is Core's to say** (`Awake.fs`). An order or a reason that calls a hero unconscious who is up in Core is overruled: "Hilde is awake, and does nothing this time", or
+  "tends to the unconscious Mira" becomes "tends to Mira". `spikes/round-pages-400/awake.fsx` plays all 2,862 saved rounds of every run again (all tuning runs and head's among them) and holds each line
+  against Core. With the build before it ten lines were wrong: four told a hero who was up as out cold, six a dead one as unconscious or fallen. With the mend none is; the seven lines it still lists are true.
+- **Before the pair** fights 09 and 03 are played once more with the mended build and read. Both must be clean.
 - Both builds are made again on v2 `f0d5428f` before that run (head is that v2 with this branch's `RPGGen.Eval` and sets). It brings a foe's breath (#407), leaving together (#397),
   edges from clever acts (#398) and the end of a won fight (#401); code's lines now tell all four. Some fights so run on differently from the first tuning run: a page with no
   match there is judged by the first half of the bar alone.

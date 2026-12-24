@@ -53,10 +53,10 @@ let private isParty (world: World) id = world.Party |> List.contains id
 /// Whether an order is only a bare act: "draw the bow", with no actor.
 let private isBare (intent: string) = Regex.IsMatch(intent, @"^[a-z]+(?<!s|ly|ing|ed)\s")
 
-/// What the order says, with its actor named, and no full stop.
+/// What the order says, with its actor named, nobody out cold who is up (`Awake`), and no full stop.
 let private tried (scene: Scene) (order: PlannedAction) =
     let actor = name scene order.Actor
-    let intent = order.Intent.Trim().TrimEnd('.')
+    let intent = (Awake.told scene.Start order.Actor (order.Intent.Trim())).Trim().TrimEnd('.')
 
     if intent = "" || Cues.namesSomeone actor (Id.character order.Actor) intent then intent
     elif isBare intent then $"{actor} means to {intent}"
@@ -188,18 +188,8 @@ let private noBlow (scene: Scene) =
 /// After an act that worked. `noBlow` there was told as a miss: the act then failed on the page.
 let private isDone (scene: Scene) = if scene.Harms then "It is done" else "It is done, and it wounds nobody"
 
-/// Whether an order is only a note that its actor is out cold, from the player's words, while they are up.
-let private isFalseSleep (scene: Scene) (who: CharacterId) (reason: string) =
-    scene.Start.Characters.TryFind who
-    |> Option.exists (fun character -> character.Life = Alive && not (character.Conditions.ContainsKey Unconscious))
-    && Regex.IsMatch(reason, @"\b(?:unconscious|dead|dying|knocked out)\b", RegexOptions.IgnoreCase)
-    && (Cues.namesSomeone (name scene who) (Id.character who) reason
-        // "unconscious", "The character is unconscious": the reason alone names nobody else.
-        || Regex.IsMatch(
-            reason,
-            @"^(?:(?:the (?:character|actor)|they|he|she) )?(?:(?:is|are) )?(?:currently |still )?(?:unconscious|dead|dying|knocked out)\b",
-            RegexOptions.IgnoreCase
-        ))
+/// What a hero does whose order says that they are out cold, while they are up.
+let private awake (scene: Scene) who = $"{name scene who} is awake, and does nothing this time"
 
 /// One die of an act in words. `first`: the first die of its act, which tells what was tried.
 let private rolled (scene: Scene) (order: PlannedAction option) (first: bool) (alone: bool) (result: RollResult) =
@@ -214,7 +204,10 @@ let private rolled (scene: Scene) (order: PlannedAction option) (first: bool) (a
                 first
                 && isParty scene.Finish order.Actor
                 && (match order.Kind with
-                    | Swing aimed -> aimed = target && not (namesAnother scene order target)
+                    | Swing aimed ->
+                        aimed = target
+                        && not (namesAnother scene order target)
+                        && not (Awake.isFalseOf scene.Start order.Actor order.Intent)
                     | _ -> false))
 
         let weapon, unspent = weaponAndUnspent weapon
@@ -268,7 +261,10 @@ let private rolled (scene: Scene) (order: PlannedAction option) (first: bool) (a
     | Unrolled _ -> unrolled scene order
     // The reason is the whole of it: "Bram stays, so the party does not leave" (#397).
     | Refused(_, reason) when Leaving.tellsWhoStayed reason -> [ reason ]
-    | Refused(who, reason) when isFalseSleep scene who reason -> [ $"{name who} is awake, and does nothing this time" ]
+    | Refused(who, reason) when Awake.isFalseOf scene.Start who reason -> [ awake scene who ]
+    | Refused(who, reason) when Awake.isFalseReason scene.Start who reason ->
+        let what = order |> Option.map (tried scene) |> Option.defaultValue (name who)
+        [ $"{what}: this does not happen" ]
     | Refused(who, reason) ->
         let what = order |> Option.map (tried scene) |> Option.defaultValue (name who)
 
@@ -449,11 +445,21 @@ let private lost (scene: Scene) (fell: bool) (act: RoundAct) =
             |> Option.toList
         | _ -> [])
 
+/// Whether an order is only a note that its actor is out cold, while they are up.
+let private isSleep (scene: Scene) (order: PlannedAction) =
+    match order.Kind with
+    | Check _
+    | Contest _
+    | NoRoll _
+    | Impossible _ -> Awake.isFalseOf scene.Start order.Actor order.Intent
+    | _ -> false
+
 /// One act in words: how it opens, its dice, and what it did. `alone`: nothing else was done on the turn.
 let private act (scene: Scene) (fell: bool) (alone: bool) (act: RoundAct) =
     let words =
         match act.Order with
         | None -> lost scene fell act
+        | Some order when isSleep scene order -> if alone then [ awake scene order.Actor ] else []
         | Some _ ->
             // A breath from far off is not breathed yet: the turn only comes nearer.
             let isUndone =

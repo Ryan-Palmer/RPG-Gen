@@ -298,10 +298,47 @@ let private lineTests =
                       [ "Mira is awake, and does nothing this time." ]
                       "a reason that names nobody is about her"
 
+              let summons = order miraId "Mira calls her dead mentor back" (Impossible "no")
+
               Expect.stringContains
-                  (lineOf miraId [ act sleeps [ Refused(miraId, "The dead stay dead") ] [] ]).Head
-                  "this does not happen"
+                  (lineOf miraId [ act summons [ Refused(miraId, "The dead stay dead") ] [] ]).Head
+                  "because"
                   "another reason stays"
+          }
+
+          test "who is out cold is the world's to say, not the words' (#400)" {
+              let lines intent kind roll (start: World) =
+                  linesFrom start [ bramId, [ act (order bramId intent kind) [ roll ] [] ] ] nothing
+                  |> String.concat " "
+
+              let check = Check("x", SkillCheck Medicine, Easy, Normal, None)
+              let works = Checked(bramId, SkillCheck Medicine, 10, d20 15, true)
+              let tends = "Bram tends to the unconscious Mira"
+              Expect.stringContains (lines tends check works world) "Bram tends to Mira." "she is up"
+              let miraDown = Evolve.fold world [ LifeChanged(miraId, Down) ]
+
+              Expect.stringContains
+                  (lines tends check works miraDown)
+                  "Bram tends to the unconscious Mira."
+                  "she is down"
+
+              for intent, told in
+                  [ "Bram shields his fallen friend", "Bram shields his friend."
+                    "Bram drags Mira's unconscious body to cover", "Bram drags Mira to cover."
+                    "Bram struggles to regain consciousness", "Bram fights to keep a clear head." ] do
+                  Expect.stringContains (lines intent check works world) told intent
+
+              Expect.equal
+                  (lines "Bram lies unresponsive in the muck" check works world)
+                  "Bram is awake, and does nothing this time."
+                  "a check too"
+
+              let stands = "Bram stands up", Impossible "x"
+
+              Expect.equal
+                  (lines (fst stands) (snd stands) (Refused(bramId, "Mira is unconscious and cannot act")) world)
+                  "Bram stands up: this does not happen."
+                  "a false reason about another is left out"
           }
 
           test "a refused order does not happen, and says why; one beside another act leaves the act standing" {

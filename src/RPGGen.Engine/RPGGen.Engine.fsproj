@@ -11,6 +11,7 @@
     <Compile Include="Llm.fs" />
     <Compile Include="Cassette.fs" />
     <Compile Include="Prompts\Slice.fs" />
+    <Compile Include="Prompts\Awake.fs" />
     <Compile Include="Prompts\RoundBeat.fs" />
     <Compile Include="Prompts\QuestionPrompts.fs" />
     <Compile Include="Prompts\CreaturePrompts.fs" />
