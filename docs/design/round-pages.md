@@ -86,3 +86,35 @@ notebook off. Two fresh Opus readers for each fight, with the study's sheet, bli
 
 If 1 or 2 fails, #400 is not merged as it is. If 10 or 13 fails, neither is #399. **GPU:** tuning 8 minutes, then about 20 for the pair, for each ticket.
 `skirmish` breaks once for each (or once, if recorded together).
+
+## 5. Result, 24 Dec: #400 fails marks 1 and 2
+
+Runs `20261224-025855-400-head` (v2 at f219c41d) and `20261224-030303-400-new` (1d33c622), 43 fights each, 119 and 108 round pages in 41 fights. Six blind Opus
+readers, two for each fight; a page counts when both list it.
+
+| # | Head | New | Limit | |
+|---|---|---|---|---|
+| 1 Fights with a wrong or missing result | 13 of 41 | **9 of 41 (22%)** | 1 in 10 | **fail** |
+| 2 Such pages | 16 of 119 (13.4%) | **9 of 108 (8.3%)**, 62% of head's share | a third | **fail** |
+| 3 Losses not told | 4 (both readers) | 0 of 33 | 2% | pass |
+| 4 Extra call; code's sentence | none; none | 4 (3.7%); 1 (0.9%) | 10%; 3% | pass |
+| 5 Code's check against a reader | | 2 missed, 1 false alarm, of 67 | 1 in 10 each | pass, but thin: the pair has 67 losses and not 100, and only 5 were untold, of which the check missed 2 |
+| 6 Alike pages | 2 | 3 | head + 3 | pass |
+| 7 Median words; `LengthOk` of round pages | 146; 95.8% | 145; **90.8%** | +10; less 5 points | **fail** by 0.01 point (10 pages of 161 to 178 words, head 5) |
+| 8 `AttackWithoutDice`; `DownedActing`; turn failures | 1; 0; 0 | **4**; 0; 0 | head + 1 | **fail**: 3 of the 4 are the metric's misreadings ("lunged toward the vessel's edge"), 1 is real |
+| 9 Whole page, p50 | 8.23 s | 7.06 s | head | pass |
+
+No sentence of code's is on a page word for word.
+
+**What the nine pages were given.** Four (and a fifth that one reader lists) had an act told as a fact and then "It works" or "It fails", with no word of what
+that means: the storyteller made it a strike, told it as done, or left the result out. Two had a false line from code: a hero with 5 hit points
+called unconscious because the player's words said so, and a hold on one man in the order and on another in the dice. Three are the storyteller's own (a hit told as
+a hit on the guard, "his breath stilled", a refused act left out).
+
+**The second try.** The lines change, nothing else:
+- The result comes first, and no blow is claimed: "Ysolde tries this and fails, so it does not come about: Ysolde throws herself over her companion. No blow is struck in this."
+- Words that name another foe than the dice are not told: "Bram gets the better of Shadow Pursuer."
+- A hero who is up is "awake, and does nothing", whatever the order says.
+
+It is measured on `evals/scenarios/rounds-2/`: 43 saved fights in none of the other sets and read by nobody. Head and new again, all marks of section 4 as they stand,
+new readers. The first 43 fights are spent.

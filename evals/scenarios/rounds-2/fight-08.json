@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 22,
+    "Run": "20261223-395-chronicle-new",
+    "Scenario": "R12",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn struggles to shove the Shadow away to free his hands, while Ysolde raises the heavy stone to strike at the intruder or the approaching guards.",
+    "Fenn attempts to grab Ysolde and pull her away from the alleyway before the patrol arrives. Ysolde reaches for the heavy stone to use as a weapon or a tool for escape."
+  ],
+  "untilFightEnds": true
+}

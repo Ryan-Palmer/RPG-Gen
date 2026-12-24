@@ -54,8 +54,27 @@ let private tried (scene: Scene) (order: PlannedAction) =
     let intent = order.Intent.Trim().TrimEnd('.')
 
     if intent = "" || Cues.namesSomeone actor (Id.character order.Actor) intent then intent
+    elif Regex.IsMatch(intent, @"^[a-z]+(?<!s|ly|ing|ed)\s") then $"{actor} means to {intent}"
     elif Char.IsLower intent[0] then $"{actor} {intent}"
     else $"{actor}: {intent}"
+
+/// Whether the order's words name someone else here and not the one the dice were rolled against: the words are then not
+/// told, for the line would say two things.
+let private namesAnother (scene: Scene) (order: PlannedAction) (target: CharacterId) =
+    let characters = scene.Start.Characters
+
+    let isNamed (character: Character) = Cues.namesSomeone character.Name (Id.character character.Id) order.Intent
+
+    match characters.TryFind target with
+    | None -> false
+    | Some opponent ->
+        not (isNamed opponent)
+        && characters.Values
+           |> Seq.exists (fun other ->
+               other.Location = opponent.Location
+               && other.Id <> target
+               && not (isParty scene.Start other.Id)
+               && isNamed other)
 
 /// "Hilde casts Bless on Bram": the order's words when they name the spell or the feature, else code's.
 let private opening (scene: Scene) (order: PlannedAction) (verb: string) (thing: string) =
@@ -133,6 +152,15 @@ let private weaponAndUnspent (weapon: string) =
     else
         withWeapon weapon, None
 
+let private noBlow = "No blow is struck in this, and nobody is wounded by it"
+
+/// Whether an order is only a note that its actor is out cold, from the player's words, while they are up.
+let private isFalseSleep (scene: Scene) (who: CharacterId) (reason: string) =
+    scene.Start.Characters.TryFind who
+    |> Option.exists (fun character -> character.Life = Alive && not (character.Conditions.ContainsKey Unconscious))
+    && Regex.IsMatch(reason, @"\b(?:unconscious|dead|dying|knocked out)\b", RegexOptions.IgnoreCase)
+    && Cues.namesSomeone (name scene who) (Id.character who) reason
+
 /// One die of an act in words. `first`: the first die of its act, which tells what was tried.
 let private rolled (scene: Scene) (order: PlannedAction option) (first: bool) (alone: bool) (result: RollResult) =
     let name = name scene
@@ -146,7 +174,7 @@ let private rolled (scene: Scene) (order: PlannedAction option) (first: bool) (a
                 first
                 && isParty scene.Finish order.Actor
                 && (match order.Kind with
-                    | Swing aimed -> aimed = target
+                    | Swing aimed -> aimed = target && not (namesAnother scene order target)
                     | _ -> false))
 
         let weapon, unspent = weaponAndUnspent weapon
@@ -170,18 +198,33 @@ let private rolled (scene: Scene) (order: PlannedAction option) (first: bool) (a
     | Checked(who, SavingThrow _, _, _, held) when who <> scene.Who ->
         [ if held then $"{name who} resists it" else $"{name who} does not resist it" ]
     | Checked(_, _, _, _, works) ->
-        [ if first then
-              yield! order |> Option.map (tried scene) |> Option.toList
-          if works then "It works" else "It fails" ]
+        // The result comes before the act: an act told as a fact and then "It fails" was read as done.
+        [ match order with
+          | Some order when first ->
+              if works then
+                  $"{name order.Actor} tries this, and it comes off just as meant: {tried scene order}"
+              else
+                  $"{name order.Actor} tries this and fails, so it does not come about: {tried scene order}"
+
+              noBlow
+          | _ -> if works then "It works" else "It fails" ]
     | Contested(actor, _, opponent, _, actorWins) ->
-        [ if first then
-              yield! order |> Option.map (tried scene) |> Option.toList
-          if actorWins then
-              $"It works: {name opponent} cannot stop it"
-          else
-              $"It fails: {name opponent} holds out against {name actor}, and nothing changes"
-          "No blow is struck in this, and nobody is wounded by it" ]
+        [ match order with
+          | Some order when first && not (namesAnother scene order opponent) ->
+              if actorWins then
+                  $"{name actor} tries this, and {name opponent} cannot stop it, so it comes about: {tried scene order}"
+              else
+                  $"{name actor} tries this, but {name opponent} holds out, so it does not come about and nothing changes: {tried scene order}"
+          | _ ->
+              if actorWins then
+                  $"{name actor} gets the better of {name opponent}"
+              else
+                  $"{name actor} tries to get the better of {name opponent} and fails, and nothing changes"
+
+          noBlow ]
     | Unrolled _ -> unrolled scene order
+    | Refused(who, reason) when isFalseSleep scene who reason ->
+        [ $"{name who} is awake, and does nothing this time" ]
     | Refused(who, reason) ->
         let what = order |> Option.map (tried scene) |> Option.defaultValue (name who)
 

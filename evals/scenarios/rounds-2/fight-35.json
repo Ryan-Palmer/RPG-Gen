@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Page": 13,
+    "Run": "20261224-030303-400-new",
+    "Scenario": "fight-15",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn swings the heavy oar at the creature, and Ysolde strikes with her mace.",
+    "Ysolde tries to steady herself in the gondola and strikes back at the creature, while Fenn swings his oar again to push the monster away from the boat.",
+    "Ysolde attempts to strike the creature again as it looms over them, while Fenn tries to regain his footing in the swaying gondola.",
+    "Fenn tries to stabilize himself in the tilting gondola and check on the unconscious Ysolde while preparing to face the Lurker."
+  ],
+  "untilFightEnds": true
+}

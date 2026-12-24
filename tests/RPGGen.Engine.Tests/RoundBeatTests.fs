@@ -121,20 +121,57 @@ let private lineTests =
 
               Expect.equal
                   (told true)
-                  [ "Bram guards Mira. It works: Wolf cannot stop it. No blow is struck in this, and nobody is wounded by it." ]
+                  [ "Bram tries this, and Wolf cannot stop it, so it comes about: Bram guards Mira. No blow is struck in this, and nobody is wounded by it." ]
                   "won"
 
               Expect.stringContains
                   (told false).Head
-                  "It fails: Wolf holds out against Bram, and nothing changes."
+                  "Bram tries this, but Wolf holds out, so it does not come about and nothing changes: Bram guards Mira."
                   "lost"
+
+              let other =
+                  order
+                      bramId
+                      "Bram pins the scout's arms"
+                      (Contest(SkillCheck Athletics, wolfId, SkillCheck Athletics))
+
+              Expect.stringStarts
+                  (lineOf bramId [ act other [ Contested(bramId, d20 9, wolfId, d20 3, true) ] [] ]).Head
+                  "Bram gets the better of Wolf. No blow"
+                  "words that name another foe than the dice are not told"
           }
 
           test "a check works or fails; words with no name get the actor's" {
               let climb = order miraId "climbs the wall." (Check("climb", SkillCheck Athletics, Easy, Normal, None))
               let told ok = lineOf miraId [ act climb [ Checked(miraId, SkillCheck Athletics, 10, d20 7, ok) ] [] ]
-              Expect.equal (told true) [ "Mira climbs the wall. It works." ] "works"
-              Expect.equal (told false) [ "Mira climbs the wall. It fails." ] "fails"
+
+              Expect.equal
+                  (told true)
+                  [ "Mira tries this, and it comes off just as meant: Mira climbs the wall. No blow is struck in this, and nobody is wounded by it." ]
+                  "works"
+
+              Expect.equal
+                  (told false)
+                  [ "Mira tries this and fails, so it does not come about: Mira climbs the wall. No blow is struck in this, and nobody is wounded by it." ]
+                  "fails"
+          }
+
+          test "a bare order is what someone means to do" {
+              let draw = order miraId "draw the bow in haste" (Impossible "no")
+
+              Expect.stringStarts
+                  (lineOf miraId [ act draw [ Refused(miraId, "Mira has no bow") ] [] ]).Head
+                  "Mira means to draw the bow in haste: this does not happen"
+                  "not \"Mira draw\""
+          }
+
+          test "a hero who is up is not told as unconscious because the player's words said so" {
+              let sleeps = order miraId "Mira is unconscious and cannot act." (Impossible "Mira is unconscious")
+
+              Expect.equal
+                  (lineOf miraId [ act sleeps [ Refused(miraId, "Mira is unconscious") ] [] ])
+                  [ "Mira is awake, and does nothing this time." ]
+                  "the world is right, not the words"
           }
 
           test "a refused order does not happen, and says why; one beside another act leaves the act standing" {

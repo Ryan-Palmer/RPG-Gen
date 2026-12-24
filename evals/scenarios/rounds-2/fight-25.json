@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 0,
+    "Run": "20261224-014416-398-live-old",
+    "Scenario": "act-compass-1",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Bram swings his longsword at the lean wolf.",
+    "Mira kicks a spray of shingle into the lean wolf's eyes.",
+    "Bram throws his cloak over the wolf's head.",
+    "Mira tosses a strip of dried meat past the wolf so it turns its head.",
+    "We keep fighting.",
+    "Bram roars and beats his sword on his shield to drive the wolf off."
+  ],
+  "untilFightEnds": true
+}
