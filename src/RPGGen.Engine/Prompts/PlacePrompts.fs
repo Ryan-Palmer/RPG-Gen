@@ -8,17 +8,20 @@ let kindRule =
     "You help run a D&D storybook game. You tell what a place is, so that the map can draw it. Judge by what the words say is there."
 
 /// Each answer word, the kind it means and what it covers. No two words begin with the same two letters: the odds are read
-/// from the first piece of a word (Llm.parseOdds).
+/// from the first piece of a word, which must be two letters or more (Llm.parseOdds). So it is STREETS and not TOWN, which
+/// the model writes as "T" and "OWN": its odds were lost (#349).
 let private kinds =
-    [ "BUILDING", PlaceKind.Building, "a building above the ground, or a room or door of one"
-      "TOWN", PlaceKind.Town, "a town or village, or a street, alley, market or docks in one"
+    [ "BUILDING",
+      PlaceKind.Building,
+      "a building above the ground, also one at the water or a cliff, or a room or door of one"
+      "STREETS", PlaceKind.Town, "a town or village, or a street, alley, market or docks in one"
       "WOOD", PlaceKind.Wood, "among trees: a wood, a thicket, an orchard"
       "UNDER",
       PlaceKind.Under,
       "under the ground or inside rock: a cave, a cellar, a mine, a tunnel, or a stair or room down there"
       "RUIN", PlaceKind.Ruin, "a broken or fallen building above the ground"
       "WATER", PlaceKind.Water, "at or on water: a shore, a river, a canal, a pier, a boat"
-      "ROAD", PlaceKind.Road, "a road, a path or a bridge"
+      "ROAD", PlaceKind.Road, "a road, a path or a bridge, also along a cliff or the water"
       "CAMP", PlaceKind.Camp, "a camp, or a sheltered spot to sleep in the open"
       "HEIGHT", PlaceKind.Height, "a cliff, a ledge, a hill, a mountain"
       "OPEN", PlaceKind.Open, "open ground: a field, a garden, a moor, a marsh"

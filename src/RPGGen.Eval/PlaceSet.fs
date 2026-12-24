@@ -108,10 +108,18 @@ let run (guard: unit -> Task<Result<unit, string>>) (engine: Shared.Engine) (ite
 
             let! odds = PlaceStep.askKind ask item.Name item.Description
 
+            let! ways =
+                item.Near
+                |> Shared.inOrder (fun (name, description) ->
+                    task {
+                        let! odds = PlaceStep.askKind ask name description
+                        return PlaceStep.kind odds
+                    })
+
             return
                 { Id = item.Id
                   Repeat = repeat
                   Wanted = item.Kinds
-                  Said = PlaceStep.kind odds
+                  Said = PlaceStep.kind odds |> Option.map (PlaceStep.settle ways)
                   Odds = odds }
         })

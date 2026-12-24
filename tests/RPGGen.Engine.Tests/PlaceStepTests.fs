@@ -44,6 +44,33 @@ let tests =
               Expect.isNone (PlaceStep.kind []) "not asked"
           }
 
+          test "a ledge or a path that only leads under the ground is under the ground" {
+              let under, water = Some PlaceKind.Under, Some PlaceKind.Water
+              Expect.equal (PlaceStep.settle [ under ] PlaceKind.Height) PlaceKind.Under "a ledge on the stair"
+              Expect.equal (PlaceStep.settle [ under; water ] PlaceKind.Height) PlaceKind.Height "a way to the shore"
+              Expect.equal (PlaceStep.settle [ under; None ] PlaceKind.Road) PlaceKind.Road "one not known"
+              Expect.equal (PlaceStep.settle [] PlaceKind.Road) PlaceKind.Road "no way"
+              Expect.equal (PlaceStep.settle [ under ] PlaceKind.Water) PlaceKind.Water "a lake down there"
+
+              let events = [ made "stair" []; made "ledge" [] ]
+
+              let way =
+                  ExitAdded(
+                      LocationId "ledge",
+                      { To = LocationId "stair"
+                        Label = "up"
+                        Tags = Set.empty }
+                  )
+
+              let ask _ _ (question: string) _ =
+                  Task.FromResult(sure (if question.StartsWith "Place: ledge" then "HEIGHT" else "UNDER"))
+
+              Expect.contains
+                  (after ask (world (made "here" [] :: events @ [ way ])) events)
+                  (KindJudged(LocationId "ledge", PlaceKind.Under))
+                  "made on the same page as the stair"
+          }
+
           test "the place the party is in and the new places are asked once, but no stop on the road" {
               let events = [ made "cave" []; made "stop" [ World.roadside ] ]
               let world = world (made "here" [] :: made "old" [] :: events)

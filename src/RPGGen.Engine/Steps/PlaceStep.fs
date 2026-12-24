@@ -24,6 +24,14 @@ let askKind (ask: Ask) (name: string) (description: string) =
     |> inOrder (fun order ->
         ask "kindcheck" PlacePrompts.kindRule (PlacePrompts.kindQuestion name description order) order)
 
+/// A ledge or a path whose every way leads to a place under the ground is under the ground too. Its own words seldom say so
+/// ("a shelf of stone halfway down the staircase"), and the question sees no other place.
+let settle (ways: PlaceKind option list) (kind: PlaceKind) =
+    match kind with
+    | PlaceKind.Height
+    | PlaceKind.Road when not ways.IsEmpty && ways |> List.forall ((=) (Some PlaceKind.Under)) -> PlaceKind.Under
+    | _ -> kind
+
 /// The places the last page made, and the one the party is in, each asked for its kind until it has one. So a story from
 /// before this is asked about a place when the party next stands there. A stop on the road is not on the map.
 let after (ask: Ask) (world: World) (last: Page) : Task<Event list> =
@@ -35,8 +43,17 @@ let after (ask: Ask) (world: World) (last: Page) : Task<Event list> =
                 task {
                     let location = world.Locations[place]
                     let! odds = askKind ask location.Name location.Description
-                    return kind odds |> Option.map (fun kind -> KindJudged(place, kind))
+                    return kind odds |> Option.map (fun kind -> place, kind)
                 })
 
-        return List.choose id kinds
+        // In the order they were made, so that a place knows the kind of the one it was made from.
+        return
+            List.choose id kinds
+            |> List.mapFold
+                (fun known (place, kind) ->
+                    let ways = world.Locations[place].Exits |> List.map (fun exit -> Map.tryFind exit.To known)
+                    let kind = settle ways kind
+                    KindJudged(place, kind), Map.add place kind known)
+                world.Kinds
+            |> fst
     }
