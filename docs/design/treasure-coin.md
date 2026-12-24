@@ -88,5 +88,26 @@ become a double over two. That leftover was there before (1 of 6 silver turns in
 **What the run did not test.** All 5 were the silver in the gutter. No reward purse, share, giver's payment, finished quest or sale set the step off, so
 their repairs are not measured; only the unit tests and the saved answers cover them.
 
-**Next, not built: drop the coin without a repair**, as ops that change nothing already are (#325, `Applied.Idle`). The rule knows which op is wrong, so
-there is nothing to ask. On all 5 first answers that leaves the silver in hand and no coin, checked offline. It also saves the second call.
+So the coin is now dropped in code, with no repair (#413, below).
+
+## Dropped in code, not repaired (#413, 24 December)
+
+The rule knows which op is the same money twice, so there is nothing to ask the model. The op goes to `Applied.Idle`, as ops that change nothing do (#325): it is
+not in `Rejected`, so it calls for no repair, it is not in the page's requested ops, and `idledropped` counts it. When the answer has another fault, the repair is
+asked for that fault alone, and a repair that writes the money twice again loses it the same way.
+
+**Offline** (`spikes/treasure-coin-353/replay.fsx`, no model, 50,795 saved pages, this build against 90c2b27f):
+
+| Answers with the same money twice | Count |
+|---|---|
+| All, first and kept | 324 |
+| The same op refused, the same other faults and the same events in both builds | 324 |
+| No other fault, so no repair now | 276 |
+| Another fault too, so still repaired | 48 |
+
+**The words and the state agree.** The storyteller reads the beat and the page's events. The events hold the treasure and no coin (tested: `ResolveTests`).
+The beat is the first answer's, unchanged. The story pages and test lines read for #353 tell of one hand-over, by the thing or its purse, on all but 3 of 233
+("Which goes?" above). In a sale (34 of the 324) it is the newly made purse that goes: the page may name a purse where the sheet shows coin.
+
+**No live run.** No prompt changed and the model is asked for nothing new. What changes is that a call is left out, and what the first answer leaves is what
+the replay shows. Not measured: how the narration reads when the first beat is told and not the repair's.

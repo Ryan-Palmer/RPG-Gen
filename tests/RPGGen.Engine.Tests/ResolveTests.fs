@@ -296,6 +296,41 @@ let tests =
               Expect.equal timings["idledropped"] 6.0 "the count marker"
           }
 
+          test "coin that repeats a treasure is dropped, and nobody is told of it (#413)" {
+              let mira = CharacterId "mira"
+
+              let silver =
+                  CreateItem
+                      { Name = "Dropped Silver"
+                        Description = "A few silver coins in the sand."
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        ValueCp = Some 300
+                        Destination = Destination "here"
+                        Quantity = 1 }
+
+              let before = Evolve.fold world (attempt (context ()) world false (answer [ silver ])).Events
+              let take = TransferItem(ItemId "dropped-silver", Destination "mira")
+
+              let exploring =
+                  { context () with
+                      Denials = Some(Denials.ofPage before []) }
+
+              let first = attempt exploring before false (answer [ take; ChangeGold(mira, 300) ])
+              Expect.isEmpty first.Rejected "nothing to repair"
+              Expect.equal (idleOf first) [ ChangeGold(mira, 300) ] "the coin"
+              Expect.equal first.Resolution.Ops [ take ] "the page asks for the silver alone"
+
+              let told events =
+                  Slice.playersFacts (PlayersView.seenOn [] events "" first.World) before first.World events
+                  |> String.concat " "
+
+              let facts = told first.Events
+              Expect.stringContains facts "Dropped Silver" "the storyteller reads of the silver"
+              Expect.isFalse (facts.Contains "3 gp") "and of no coin"
+              Expect.stringContains (told [ GoldChanged(mira, 300) ]) "3 gp" "as it would of coin that stood"
+          }
+
           test "the same lore again is dropped, not stored and not repaired (#394)" {
               let known = Evolve.fold world [ LoreAdded "The tide comes twice a night." ]
               let again, news = AddLore "The tide comes twice a night.", AddLore "The bell is older than the town."
