@@ -72,7 +72,7 @@ let commands =
           [ "labelled" ]
           []
           [ set; repeats; label ]
-          "[--set confirm|owner|adversarial|features|view|view-blind|hostile|play|play-confirm|fight-orders[-blind|-adversarial|-features|-leaving]] [--repeats N] [--label L]"
+          "[--set confirm|owner|adversarial|features|view|view-blind|hostile|play|play-confirm|fight-orders[-blind|-adversarial|-features|-leaving|-stay]] [--repeats N] [--label L]"
       spec
           [ "resolver-labelled" ]
           []

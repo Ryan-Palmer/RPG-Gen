@@ -180,7 +180,7 @@ let tests =
 
               Expect.hasLength (FightOrders.problems bad) 5 "each bad label is reported"
 
-              for set, least in [ "fight-orders", 20; "fight-orders-blind", 20; "fight-orders-leaving", 14 ] do
+              for set, least in [ "fight-orders", 20; "fight-orders-blind", 20; "fight-orders-leaving", 14; "fight-orders-stay", 10 ] do
                   let items =
                       FightOrders.load (System.IO.Path.Combine(Context.repoRoot, "evals", "labelled", set + ".json"))
 

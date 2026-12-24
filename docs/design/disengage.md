@@ -63,3 +63,9 @@ The 14 items are seen and written by the prompt's author, so D3 shows that the l
 **One order is lost all the same, outside D1's set.** "Mira runs for the ferry landing. Bram stays behind and fights the wolves." is right 3 of 3 on the old build and wrong 3 of 3 on the new: the model fills in `Leave` although the prompt says not to, and code takes Bram out of the fight against the player's words. "Ysolde ... is not going anywhere" also has one wrong answer in 3: Fenn leaves alone in the orders, which takes Ysolde too. It must be fixed before this lands.
 
 **Proposed fix, not built:** when the party leaves and a hero has another act, ask one closed question, two orders: does this hero go with the others or stay behind? If one stays, nobody leaves. The question is asked only on such rounds.
+
+**The closed question: the coordinator says yes (24 Dec), and its marks, written before the question is worded.** One run of `fight-orders-stay` (10 lines) and `fight-orders-leaving` (14), 3 repeats each, and of `fight-orders`, 2 repeats.
+
+- **D4, nobody is taken out.** On the stay lines of both sets (5 and the 5 with only `stays` labels for leaving), no `stays` label is wrong in any repeat.
+- **D5, leaving still works.** Of the 5 go lines of the new set, at most 1 is lost: not every `flee` label right in 2 of 3 repeats.
+- D1 to D3 stay as they are, against the same old runs.

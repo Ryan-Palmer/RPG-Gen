@@ -1132,7 +1132,8 @@ labels do not depend on the combat schema's types (#98).
 | `one-act:<m>` (adversarial) | at most one of the member's orders is played ("attack twice") |
 
 `evals/labelled/fight-orders-leaving.json` (#397, `--set fight-orders-leaving`): 14 seen items on acting and then
-leaving, only leaving, and staying. A Flee beside another act counts as played when the party leaves.
+leaving, only leaving, and staying; `fight-orders-stay.json` (`--set fight-orders-stay`): 10 more, 5 where a hero
+stays and 5 where one acts and the party goes. A Flee beside another act counts as played when the party leaves.
 
 Reported (`FightOrders.summarise`): labels right by class, items with every label right, errors, and
 **`ImpossibleAccepted`** (#28's score): items with a `refuse` label where one missed / items with a `refuse` label, leaving out

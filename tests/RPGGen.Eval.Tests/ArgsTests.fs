@@ -41,6 +41,7 @@ let documented =
       "labelled --set fight-orders --repeats 3 --label orders"
       "labelled --set fight-orders-blind"
       "labelled --set fight-orders-leaving --repeats 3 --label 397-leaving"
+      "labelled --set fight-orders-stay --repeats 3 --label 397-stay"
       "labelled --set fight-orders-adversarial --repeats 3 --label orders-adv"
       "labelled --set fight-orders-features --repeats 3 --label orders-features"
       "resolver-labelled --repeats 3 --label res"

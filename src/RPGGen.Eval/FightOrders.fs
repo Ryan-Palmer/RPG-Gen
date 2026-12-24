@@ -100,8 +100,9 @@ let setName (set: string option) =
     | Some "adversarial" -> Ok "fight-orders-adversarial"
     | Some "features" -> Ok "fight-orders-features"
     | Some "leaving" -> Ok "fight-orders-leaving"
+    | Some "stay" -> Ok "fight-orders-stay"
     | Some other ->
-        Error $"unknown set '{other}' (use blind, adversarial, features or leaving, or no --set for the dev items)"
+        Error $"unknown set '{other}' (use blind, adversarial, features, leaving or stay, or no --set for the dev items)"
 
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)
