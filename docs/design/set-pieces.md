@@ -833,7 +833,7 @@ Six cases are few: 6 of 6 shows that the earlier faults are gone, not how often 
 
 Not run: the question sets of `chapel`, `market` and `quay`, the play run, the `choir` recording (its test fails until then), the full gate.
 
-## 14. The redesign: the obstacle first (24 Dec; NOT BUILT, waits for Ryan)
+## 14. The redesign: the obstacle first (24 Dec; Ryan: "Yes, one more try")
 
 Today the writer invents an act's places and an obstacle then looks for one that suits it. Turned round, the obstacle is chosen first, and the writer gives one beat a new place of the kind it needs.
 
@@ -878,3 +878,19 @@ The marks are committed again, unchanged, before the first run. **If R1, R2 or R
 
 **GPU, if yes:** tuning about 3 minutes, the test about 8 (48 acts at about 15 s, two at a time; estimated from the arc timings of saved runs). Only after a pass, as already planned: the question sets of `chapel`, `market`
 and `quay` (5 minutes each), the play run (55 minutes), and the three recordings in play mode.
+
+### Before the build (24 Dec)
+
+The coordinator asked Ryan: "Shall I give puzzle obstacles one more try, or leave them out?" Ryan: "Yes, one more try". The writer picks the shape. **Marks R1 to R6 stand as written above, unchanged;** if R1, R2 or R3 fails, set
+pieces are left out.
+
+**The stories,** frozen in `evals/setpieces/spines.json` by `spikes/setpieces-275/spines.fsx`: 24 for the test and 8 others for tuning, from eval runs that section 13 does not name, a third from each of the three eval worlds. No
+story has a place with the description of one the fit question was asked about, or of another story here. Names may repeat (every canal city has a Black Canal): the obstacle gets a place of its own, so an old name does not help it.
+
+**The control.** With no shape on offer, the new build asks for an act with head's own prompt and schema, letter for letter; that is checked against a build of v2 before the runs. So one build writes both acts.
+
+**How it is counted.** R1: for each reader, the acts of each build with a beat number for an answer. R5 and R6 are counted by code; R6 counts an act as accepted when its beats and cast pass head's own checks within two tries.
+
+**If the world is rolled first (#327, not in v2).** Then an act's places are in the world before its arc is written, and nothing here may invent one. The obstacle then stands at a rolled place of the right kind that the party has not visited: code knows
+each place's kind (`KindJudged`), so it offers only the shapes that such a place can hold, and the fit question goes away. What changes is one rule in `SetPieces` (which place may be barred: today "not in the world yet") and one line of the
+prompt ("a new place of that kind"). So those two stay by themselves in the code, and nothing else of a set piece may ask where its place came from.
