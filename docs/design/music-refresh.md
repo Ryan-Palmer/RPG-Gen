@@ -1,6 +1,6 @@
 # Another tune, and votes (#320)
 
-Status, 24 December 2026: slice 1 is in v2. Slice 2 is built, and measures 1 to 4 pass (section 4). Its varied words wait for Ryan's listening test (section 5).
+Status, 24 December 2026: slice 1 is in v2. Slice 2 is in v2 too, and its measures 1 to 4 pass (section 4). Its varied words lost Ryan's listening test and are gone: a new clip has its mood's own words and a new seed (section 5).
 
 ## 1. Slice 1: the button and the votes
 
@@ -73,22 +73,34 @@ If 1 or 2 fails, slice 2 is not built this way. If only 3 fails, a clip is made 
 
 **If it fails:** `RPGGen.Eval music draw` makes the clips when nobody plays. The counts of refreshes show which moods need more. It has none of the risks above, but the reader waits for the next batch.
 
-## 5. How the words vary
+## 5. Varied words: tried, and gone
 
-Today each mood has one line of words, and only the seed differs. In slice 2 a mood keeps its feeling words and its tempo range, and code picks the rest from short lists for that mood:
+Each mood has one line of words (`Music.tags`), and only the seed differs from clip to clip. Slice 2 first drew a new clip's words from short lists for its mood: the feeling fixed, then one leading instrument of five, one under it of five, and one speed of three.
 
-| Part | Example for Calm |
-|---|---|
-| Feeling (fixed) | calm, warm, peaceful |
-| Lead, one of about five | wooden flute, soft lute, recorder, fiddle, harp |
-| Under it, one of about five | hurdy-gurdy drone, soft strings, plucked cittern, low whistle, hammered dulcimer |
-| Tempo, one of three | 60, 70, 80 bpm |
+**The rule, set before the test:** two moods, three clips with today's words and three with varied words, blind. Varied words win if their three differ by at least one mark more (0 to 3) in both moods, and at most one of the six varied clips is off its mood. If they lose, they go.
 
-That is 75 mixes for each mood (`Music.mixes`). Code takes one that no record of the mood has yet; the two lists of a mood share no instrument. The words go in the record when the clip is made.
+**Ryan's answers (24 December): both parts fail.**
 
-**The measure:** does Ryan hear more variety, and is the mood still right? Two moods, three clips with today's words and three with varied words, blind. For each set of three: "How different are these?" (0 to 3), and for each clip: "Does it fit the mood?" (yes or no). Varied words win if they are at least one mark higher in both moods and no more than one of the six varied clips fails its mood. If they lose, `Music.mixes` goes, the words stay as they are and slice 2 only adds seeds.
+| | Today's words | Varied words | Needed |
+|---|---|---|---|
+| How different, Calm | 2 | 2 | 3 |
+| How different, Tension | 2 | 2 | 3 |
+| Clips off their mood | 1 of 6 (tension-f) | 3 of 6 (tension-b, c, e) | at most 1 |
 
-Weighing instruments by the votes of the clips that have them is left out: there are too few votes to learn from.
+All three varied Tension clips were off, and no Calm clip was. New seeds alone vary as much. A clip record made with varied words still loads, plays and takes votes; the library has none.
+
+Evidence: `evals/runs/20261224-music-words-320/` (the clips, `key.json`). The lists and the script that made the clips are in `51702a94`.
+
+Weighing instruments by the votes of the clips that have them was left out: there are too few votes to learn from.
+
+**The next listening page: publish it, so that it saves the answers itself.** This test's page was a local file. It kept the answers in the browser, and Ryan had to copy and paste them. Ryan expected a page that opens in the app's browser and collects them, as #47's two pages did ("Blind music test", "Blind sound quality test"). Those work like this:
+
+- Each is a private claude.ai artifact: `index.html` with the clips beside it in `clips/`, and the `db` capability declared.
+- Each tap is saved at once: `db = await claude.use("db")`, then `db.doc("ratings/" + id).set(...)`. The page shows "Saved", or says that a tap did not save.
+- On opening it reads `db.collection("ratings").get()`, so a test can be stopped and continued. If it cannot reach the answers it says so.
+- The session reads the answers from the artifact's database. The key to the letters stays out of the page.
+- MP3s play from a plain `src`. FLAC is fetched first and played from a blob.
+- Copy from `.run/47-listen/index.html` (MP3) or `.run/47-sound-page/index.html` (FLAC) in the main checkout. They are not committed.
 
 ## 6. A rejected clip is never made again
 
@@ -105,4 +117,4 @@ Weighing instruments by the votes of the clips that have them is left out: there
 | A. Measures 1 to 4 | Gemma in play mode, ComfyUI, voice. `spikes/new-music-320/measure.fsx <story> <new folder>` | 9 minutes |
 | B. Clips for the listening test: 12 of 60 seconds | ComfyUI. `measure.fsx words <new folder>` | 1 minute |
 
-A stops at the first reading over 30,500 MiB. B runs only if A passes. The page for the listening test is `listen.html` in the evidence folder; `key.json` there says which clips have mixed words.
+A stops at the first reading over 30,500 MiB. B runs only if A passes. The page for the listening test is `listen.html` in the evidence folder; `key.json` there says which clips have varied words. The script no longer has run B (section 5).
