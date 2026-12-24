@@ -1,4 +1,5 @@
-/// Traces for a local OpenTelemetry viewer (the Aspire Dashboard; `docs/evals.md` is still the measure of quality).
+/// Traces, metrics and logs for a local OpenTelemetry viewer (the Aspire Dashboard; `docs/evals.md` is still the measure
+/// of quality).
 /// Every turn is a span with one child per stage (interpret, the side questions, mechanics, resolve, repair,
 /// narrate), tagged with what that stage decided; model calls add their own GenAI spans under them
 /// (Llm.chatClient). Nothing is recorded unless a listener is attached (`export`, or the DM screen's `listen`), so tests
@@ -6,8 +7,12 @@
 module RPGGen.Engine.Telemetry
 
 open System
+open System.Collections.Generic
 open System.Diagnostics
+open System.Threading.Tasks
+open Microsoft.Extensions.Logging
 open OpenTelemetry
+open OpenTelemetry.Logs
 open OpenTelemetry.Metrics
 open OpenTelemetry.Resources
 open OpenTelemetry.Trace
@@ -52,11 +57,43 @@ let spoilerSpan (name: string) =
     made.Tag(spoilerTag, "true")
     made
 
-/// Send our spans and the model-call spans to an OTLP endpoint (the Aspire Dashboard listens on
+/// A record's exception by its type alone: its message can hold anything (a path, a model's reply), and the console has
+/// it whole.
+type private WithoutExceptionText() =
+    inherit BaseProcessor<LogRecord>()
+
+    override _.OnEnd record =
+        match record.Exception with
+        | null -> ()
+        | error ->
+            let kind = KeyValuePair<string, obj | null>("exception.type", string (error.GetType()))
+
+            record.Attributes <-
+                match record.Attributes with
+                | null -> [| kind |]
+                | attributes -> [| yield! attributes; kind |]
+
+            record.Exception <- null
+
+let private resourceOf (serviceName: string) = ResourceBuilder.CreateDefault().AddService serviceName
+
+/// Send what `logging` hears to an OTLP endpoint, each record with the trace id of the span it is made under.
+let exportLogs (serviceName: string) (endpoint: Uri) (logging: ILoggingBuilder) =
+    logging.AddOpenTelemetry(fun options ->
+        options.IncludeFormattedMessage <- true
+
+        options
+            .SetResourceBuilder(resourceOf serviceName)
+            .AddProcessor(new WithoutExceptionText())
+            .AddOtlpExporter(fun exporter -> exporter.Endpoint <- endpoint)
+        |> ignore)
+    |> ignore
+
+/// Send our spans, our messages (Log) and the model-call spans to an OTLP endpoint (the Aspire Dashboard listens on
 /// http://127.0.0.1:4317). Dispose the result to flush and stop.
 /// Metrics too: the model calls' token usage and duration (Microsoft.Extensions.AI's GenAI metrics).
 let export (serviceName: string) (endpoint: Uri) : IDisposable =
-    let resource = ResourceBuilder.CreateDefault().AddService serviceName
+    let resource = resourceOf serviceName
 
     let traces =
         Sdk
@@ -74,10 +111,14 @@ let export (serviceName: string) (endpoint: Uri) : IDisposable =
             .AddOtlpExporter(fun options -> options.Endpoint <- endpoint)
             .Build()
 
+    let logs = LoggerFactory.Create(exportLogs serviceName endpoint)
+    let sending = Log.sendTo (logs.CreateLogger serviceName)
+
     { new IDisposable with
         member _.Dispose() =
-            traces.Dispose()
-            metrics.Dispose() }
+            sending.Dispose()
+            // Side by side: with no viewer each gives up only after some seconds.
+            Parallel.Invoke(logs.Dispose, traces.Dispose, metrics.Dispose) }
 
 /// The endpoint from the standard OTEL_EXPORTER_OTLP_ENDPOINT variable, if set.
 let endpointFromEnvironment () =

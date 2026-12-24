@@ -245,14 +245,24 @@ let tests =
                   File.AppendAllText(pagesFile, half)
 
                   let reports = Collections.Generic.List<string>()
-                  let loaded = Expect.wantOk (Store.loadWith reports.Add stories story.Id) "the story still loads"
+
+                  let loaded =
+                      Expect.wantOk
+                          (Store.loadWith (RPGGen.Engine.Log.text >> reports.Add) stories story.Id)
+                          "the story still loads"
+
                   Expect.equal loaded.Pages [ page 0; page 1 ] "the whole pages"
                   Expect.equal reports.Count 1 "the torn line is reported once"
                   Expect.stringContains reports[0] story.Id "the report names the story"
 
                   append stories story.Id (page 2)
                   let reportsAfter = Collections.Generic.List<string>()
-                  let after = Expect.wantOk (Store.loadWith reportsAfter.Add stories story.Id) "the story loads"
+
+                  let after =
+                      Expect.wantOk
+                          (Store.loadWith (RPGGen.Engine.Log.text >> reportsAfter.Add) stories story.Id)
+                          "the story loads"
+
                   Expect.equal after.Pages [ page 0; page 1; page 2 ] "the new page follows the whole ones"
                   Expect.isEmpty reportsAfter "nothing torn now"
                   Expect.isFalse ((File.ReadAllText pagesFile).Contains(half + "{")) "the half page is gone")
@@ -267,7 +277,12 @@ let tests =
                   File.AppendAllText(pagesFile, Json.serialize (page 1))
 
                   let reports = Collections.Generic.List<string>()
-                  let loaded = Expect.wantOk (Store.loadWith reports.Add stories story.Id) "the story loads"
+
+                  let loaded =
+                      Expect.wantOk
+                          (Store.loadWith (RPGGen.Engine.Log.text >> reports.Add) stories story.Id)
+                          "the story loads"
+
                   Expect.equal loaded.Pages [ page 0; page 1 ] "the unended page counts"
                   Expect.isEmpty reports "nothing torn"
 
@@ -299,7 +314,12 @@ let tests =
 
                   Expect.isOk (Store.tearOut stories story.Id) "torn out"
                   let reports = Collections.Generic.List<string>()
-                  let loaded = Expect.wantOk (Store.loadWith reports.Add stories story.Id) "the story loads"
+
+                  let loaded =
+                      Expect.wantOk
+                          (Store.loadWith (RPGGen.Engine.Log.text >> reports.Add) stories story.Id)
+                          "the story loads"
+
                   Expect.equal loaded.Pages [ page 0; page 1 ] "page 2 is torn out"
                   Expect.isEmpty reports "the torn line went with the rewrite")
           }
