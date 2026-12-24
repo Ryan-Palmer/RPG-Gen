@@ -194,6 +194,7 @@ else
                                            Ops = step.FirstOps |> List.map (Json.serialize >> fun op -> op.Split('"')[1])
                                            Rejected = step.First.Rejected.Length
                                            Repaired = step.Repaired
+                                           LastPage = (request arms[teller] page).Contains "just before this one:"
                                            Text = text |})
 
                                 return teller, text

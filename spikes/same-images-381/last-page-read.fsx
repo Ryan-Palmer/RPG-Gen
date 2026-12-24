@@ -12,7 +12,13 @@ open RPGGen.Eval
 open Common
 open Arms
 
-type Row = { Story: string; Number: int; Input: string; Text: string }
+/// `LastPage`: the writers read the last page, so an arm cannot be taken for another.
+type Row =
+    { Story: string
+      Number: int
+      Input: string
+      Text: string
+      LastPage: bool }
 type Key = { Id: string; Arm: string }
 
 /// `Retells`: it tells what the page before told already as if it happened now.
@@ -20,7 +26,7 @@ type Answer =
     { Id: string
       Contradicts: bool
       Weight: int
-      Retells: bool option }
+      Retells: bool }
 
 let part = fsi.CommandLineArgs[1]
 
@@ -57,7 +63,8 @@ if part = "copied" then
         let texts = rows |> List.map (fun (_, row) -> last[row.Story, row.Number], row.Text)
         let share = 100.0 * (texts |> List.averageBy (fun (last, text) -> ProseMetrics.echoRate [ last ] text))
         let runs = texts |> List.map (fun (last, text) -> longestRun last text)
-        printfn $"| {arm} | {rows.Length} | {share:F1}%% | {runs |> List.filter (fun run -> run >= 8) |> List.length} | {List.max runs} |"
+        let shown = rows |> List.filter (fun (_, row) -> row.LastPage) |> List.length
+        printfn $"| {arm} | {rows.Length}, last page shown on {shown} | {share:F1}%% | {runs |> List.filter (fun run -> run >= 8) |> List.length} | {List.max runs} |"
 elif part = "make" then
     let random = Random 393
     let last = lastPages ()
@@ -100,11 +107,11 @@ else
             let found = answers |> List.filter _.Contradicts
             let rows = found |> List.map (fun answer -> answer.Id.Split('.')[0]) |> List.distinct
             let heavy = found |> List.filter (fun answer -> answer.Weight >= 2) |> List.length
-            let retold = answers |> List.filter (fun answer -> answer.Retells = Some true) |> List.length
+            let retold = answers |> List.filter _.Retells |> List.length
             printfn $"{arm}, reader {index + 1}: {found.Length} of {ids.Length} go against the last page, on {rows.Length} rows; {heavy} of weight 2 or 3; {retold} tell it again"
 
     match readers with
     | [ one; two ] ->
         let same pick = keys |> List.filter (fun key -> pick one[key.Id] = pick two[key.Id]) |> List.length
-        printfn $"of {keys.Length} the readers agree on {same _.Contradicts} (against) and {same (fun answer -> if answer.Retells = Some true then true else false)} (told again)"
+        printfn $"of {keys.Length} the readers agree on {same _.Contradicts} (against) and {same _.Retells} (told again)"
     | _ -> ()

@@ -233,6 +233,10 @@ the page was copied least of all. The coordinator changed it after the tuning ru
 | D4c not told again | random pages: at most 3 more of the 120 that tell the last page again than with head |
 
 D4b and D4c are new: the coordinator asks to watch copying above all, and four-word phrases miss a retelling in other words. All six must pass. The first head beside the second is reported for each, as the noise.
+**After a review, still before the run:** two pages leave the gate. `rrkwk` 20 follows the fall of the whole party, where play sends another request; `hqjrg` 1 was also a tuning row. That leaves 34 fresh rows and 119 random pages.
+32 of the random pages are other pages of the tuning rows' stories. The scripts leave out what a ruling, an asked person or a death save would add, in all arms alike. The review names D2's and D4c's 3 pages as perhaps within chance: the marks stay, and head
+beside head says how much chance there is.
+
 D5 and D6 come after, in play. The rows of the gate are turn pages, so round pages are first seen in play too (the `combat` set).
 
 **Run 2, the gate** (as planned before run 1c; with #381 and #388 out, only section 7's marks and its rows are left of it)**,** wording frozen, once. 120 turns from 39 other stories. They share no scenario and no player's line with the tuning pages (the first split shared

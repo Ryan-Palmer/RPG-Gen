@@ -94,10 +94,13 @@ let private storyPages (set: string) =
         |> Json.deserialize<Fresh list>
         |> orFail
         |> List.map (fun row -> all |> List.find (fun turn -> turn.Source.Code = row.Story && turn.Number = row.Page))
+        // rrkwk 20: the whole party had fallen, so play sends the aftermath's request.
+        |> List.filter (fun turn -> turn.Before.Party |> List.exists (fun id -> turn.Before.Characters[id].Life = Alive))
     elif set = "arrive" then
         turns |> List.filter (fun turn -> isTune turn && moved turn && not (List.contains turn sample))
     else
-        sample
+        // hqjrg 1 is a tuning row of #393 as well (R12.1).
+        sample |> List.filter (fun turn -> (turn.Source.Code, turn.Number) <> ("hqjrg", 1))
 
 /// `known`: #393's tuning rows; `fresh`: its gate rows.
 let pagesOf (set: string) = if set = "known" then known () else storyPages set
