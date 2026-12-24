@@ -128,6 +128,9 @@ let private modifiers =
           "good"
           "mad" ]
 
+/// Is this a word that describes and does not name ("Old", "Black")?
+let describes (word: string) = modifiers.Contains(word.ToLowerInvariant())
+
 /// The pattern for `word` not touching a character of `letters` (a regex character-class body) on either side. The
 /// variants differ only in which characters count as part of a word: lower case with "-" (`wordPattern`), lower case
 /// and digits ("oil" in "oil-lamp"), or both cases.

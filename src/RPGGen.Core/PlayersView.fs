@@ -76,7 +76,7 @@ let makesForArc (page: Page) (event: Event) =
     | Some(entity, _) -> arcMadeOn page |> List.exists (fun (made, _) -> made = entity)
     | None -> false
 
-/// Does `text` name `name`: one of its identifying words (Cues.namingWords) as a whole word, written as the name writes
+/// Does `text` mean someone or something known by `name` (for a secret name see `gives`): one of its identifying words (Cues.namingWords) as a whole word, written as the name writes
 /// it? "Wenna" or "Saltgrave" names Wenna Saltgrave, "the Salt Ledger" the ledger; "a common seal" does not name the
 /// Brass Seal (Illustrate's shot rule takes a name's last word in any case, but a thing's or a place's last word is
 /// often a common noun), nor "Ann" "annual".
@@ -109,9 +109,141 @@ let rec private held (world: World) (seen: Set<ItemId>) (id: ItemId) =
     | Some(InContainer container) when not (seen.Contains container) -> held world (seen.Add id) container
     | _ -> false
 
-/// What the arc made that the players do not know yet: no page's words name it (`writing`: the words of a page being
-/// written and not stored yet, "" if none), it is not in the party or in their hands (`world`), and for a place, the
-/// party has never been there.
+// ---------- Does a page give a secret name? (#432, docs/design/secret-names.md) ----------
+// One shared word gives nobody away: "the Saltmarsh guild" is not the Saltmarsh Smugglers, "a low angle" not the Low Tide
+// Wharf. A place or a thing is given by its whole name; a person also by the one word people call them.
+
+/// A word on its own: not a part of "Silt-Walker".
+let private alone = Cues.boundedPattern "A-Za-z0-9-"
+
+let private startsUpper (word: string) = word <> "" && Char.IsUpper word[0]
+
+/// A name without its article, in words: "The Silt-Eater Scout" gives "Silt-Eater" and "Scout", "the-deep-stairs" "deep" and
+/// "stairs". And whether it had an article.
+let private nameWords (name: string) =
+    let straight = Text.straighten name
+    let bare = Regex.Replace(straight, @"^(the|an?)[\s-]+", "", RegexOptions.IgnoreCase)
+    // A name written as an id has no capitals and a "-" for each space.
+    let separators = if bare = bare.ToLowerInvariant() then [| ' '; '-' |] else [| ' ' |]
+
+    match List.ofArray (bare.Split(separators, StringSplitOptions.RemoveEmptyEntries)) with
+    | [] -> [ straight ], false
+    | words -> words, bare <> straight
+
+/// The pattern for the last word of a name. A gang's gives one of them too: "Silt-Skulker" for the Silt-Skulkers.
+let private lastPattern (word: string) =
+    if word.Length > 3 && word.EndsWith 's' && not (word.EndsWith "ss") then
+        Regex.Escape(word[.. word.Length - 2]) + "s?"
+    else
+        Regex.Escape word
+
+/// Whose it is: "Vane's" of Vane's Thugs.
+let private isOwner (word: string) =
+    word.EndsWith("'s", StringComparison.Ordinal) || word.EndsWith("s'", StringComparison.Ordinal)
+
+/// The whole name. In any case for three words or more ("the wreckage of the Gull") and for a name written as an id; for
+/// someone's, the last word ("Vane's thugs"); else as the name writes it, for "the low tide" is not the Low Tide.
+let private givesWhole (words: string list) (text: string) =
+    // The Markdown marks of a ship's name ("the *Gull*") count as a space.
+    let anyCase = words.Length >= 3 || not (words |> List.exists startsUpper)
+    let last = List.last words
+
+    // "Smuggler" is not the Smugglers: only a name of more words is given by one of its many.
+    let one = if words.Length >= 2 || last.Contains '-' then lastPattern last else Regex.Escape last
+
+    let pattern =
+        [ yield! words |> List.truncate (words.Length - 1) |> List.map Regex.Escape
+          if words |> List.exists isOwner then $"(?i:{one})" else one ]
+        |> String.concat @"[\s*_-]+"
+
+    let options = if anyCase then RegexOptions.IgnoreCase else RegexOptions.None
+    Regex.IsMatch(Text.straighten text, @"(?<![A-Za-z0-9-])" + pattern + @"(?![A-Za-z0-9-])", options)
+
+/// A first name standing as a name does: "beside Silas", never after an article, a "his" or a word of place, and never before
+/// another name ("the Saltmarsh guild", "back in Saltmarsh", "a weary Customs Watchman").
+let private givesFirst (word: string) (text: string) =
+    let before =
+        @"(?<!\b(?:the|an?|his|her|their|its|our|your|my|this|that|some|each|every)\s+(?:[\w-]+\s+)?)"
+
+    let place = @"(?<!\b(?:in|at|of|into|through|across|beyond|outside|around|near)\s+)"
+    Regex.IsMatch(text, $"(?i:{before}{place}){alone word}(?!\\s+[A-Z])")
+
+/// Does `text` give the person of this name to the players? `others`: everybody else's names. A word two people share names
+/// neither of them.
+let private givesPerson (others: string list) (name: string) (text: string) =
+    let words, hasArticle = nameWords name
+
+    let ofSomeone = words |> List.exists isOwner
+
+    let shared =
+        lazy
+            (others
+             |> List.map (nameWords >> fst)
+             |> List.filter (List.exists isOwner >> not)
+             |> List.concat
+             |> Set.ofList)
+
+    let own (word: string) = not (shared.Value.Contains word)
+
+    givesWhole words text
+    || (words.Length >= 2
+        && (let last = List.last words
+
+            // "the Sentinel" for the Silent Sentinel; "the ferryman" for Joss the ferryman.
+            let byLast =
+                if startsUpper last then
+                    Regex.IsMatch(text, @"(?<![A-Za-z0-9-])" + lastPattern last + @"(?![A-Za-z0-9-])")
+                else
+                    Regex.IsMatch(text, @"\b[Tt]he\s+" + Regex.Escape last + @"(?![A-Za-z0-9-])")
+
+            own last && byLast)
+        || (words.Length >= 2
+            && not hasArticle
+            && not ofSomeone
+            && startsUpper words.Head
+            && not (Cues.describes words.Head)
+            && own words.Head
+            && givesFirst words.Head text))
+
+/// Does `text` give the place or the thing of this name to the players? Its whole name, without a describing word before two
+/// or more others ("the Ferry Landing" for the Old Ferry Landing), or "the" and its last word written as a name ("the Foundry")
+/// when no other place or thing (`others`) ends in it.
+let private givesThing (others: string list) (name: string) (text: string) =
+    let words, _ = nameWords name
+    let last = List.last words
+
+    givesWhole words text
+    || (words.Length >= 3 && Cues.describes words.Head && givesWhole words.Tail text)
+    || (words.Length >= 2
+        && startsUpper last
+        && Regex.IsMatch(text, @"\b[Tt]he\s+" + Regex.Escape last + @"(?![A-Za-z0-9-]|\s+[A-Z])")
+        && not (others |> List.exists (fun other -> List.last (fst (nameWords other)) = last)))
+
+/// Does `text` give the name of this entity to the players?
+let gives (world: World) (entity: EntityRef, name: string) (text: string) =
+    match entity with
+    | _ when String.IsNullOrWhiteSpace name -> false
+    | EntityRef.Character id ->
+        let others =
+            [ for character in world.Characters.Values do
+                  if character.Id <> id then
+                      character.Name ]
+
+        givesPerson others name text
+    | _ ->
+        let others =
+            [ for location in world.Locations.Values do
+                  if entity <> EntityRef.Location location.Id then
+                      location.Name
+              for item in world.Items.Values do
+                  if entity <> EntityRef.Item item.Id then
+                      item.Name ]
+
+        givesThing others name text
+
+/// What the arc made that the players do not know yet: no page's words give its name (`givesPerson`,
+/// `givesThing`; `writing`: the words of a page being written and not stored yet, "" if none), it is not in the party or in
+/// their hands (`world`), and for a place, the party has never been there.
 let unrevealed (pages: Page list) (writing: string) (world: World) : Set<EntityRef> =
     let texts = writing :: (pages |> List.collect shown)
     let visited = pages |> Seq.collect _.Events |> Evolve.visited
@@ -125,7 +257,7 @@ let unrevealed (pages: Page list) (writing: string) (world: World) : Set<EntityR
             | EntityRef.Item id -> held world Set.empty id
             | EntityRef.Quest _ -> false
 
-        not seen && not (texts |> List.exists (named name)))
+        not seen && not (texts |> List.exists (gives world (entity, name))))
     |> List.map fst
     |> Set.ofList
 
@@ -354,20 +486,22 @@ let private hiddenNames (seen: Seen) =
 
     [ for place in seen.Unknown do
           match world.Locations.TryFind place with
-          | Some location -> location.Name
+          | Some location -> EntityRef.Location place, location.Name
           | None -> ()
       for character in world.Characters.Values do
           if
               (seen.ArcMade.Contains(EntityRef.Character character.Id) || character.Tags.Contains "hidden")
               && not (showsCharacter seen character.Id)
           then
-              character.Name
+              EntityRef.Character character.Id, character.Name
       for item in world.Items.Values do
           if seen.ArcMade.Contains(EntityRef.Item item.Id) && not (showsItem seen item.Id) then
-              item.Name ]
+              EntityRef.Item item.Id, item.Name ]
 
-/// Whether `text` names something a players'-view prompt may not show (a quest note, a fact, a line of lore).
-let namesHidden (seen: Seen) (text: string) = hiddenNames seen |> List.exists (fun name -> named name text)
+/// Whether `text` names something a players'-view prompt may not show (a quest note, a fact, a line of lore):
+/// by the rule that opens a name to the players (`gives`), so a line about "iron" stays though the Iron Sentinel is secret.
+let namesHidden (seen: Seen) (text: string) =
+    hiddenNames seen |> List.exists (fun hidden -> gives seen.World hidden text)
 
 // ---------- The revealed look (#243, docs/design/revealed-look.md) ----------
 
@@ -447,7 +581,7 @@ let lookAsk (pages: Page list) (world: World) (entity: EntityRef) : LookAsk opti
     |> Option.map (fun (kind, name) ->
         let words =
             pages
-            |> List.map (fun page -> page |> shown |> List.filter (named name) |> String.concat " ")
+            |> List.map (fun page -> page |> shown |> List.filter (gives world (entity, name)) |> String.concat " ")
             |> List.filter (String.IsNullOrWhiteSpace >> not)
             |> List.rev
             |> List.truncate lookPages

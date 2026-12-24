@@ -219,9 +219,12 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
 
     let kept = everything |> List.filter (unmet.Contains >> not) |> withNeeds world Set.empty
 
-    let secretNames = unmet |> Set.toList |> List.choose (entityName world)
+    let secrets =
+        unmet
+        |> Set.toList
+        |> List.choose (fun entity -> entityName world entity |> Option.map (fun name -> entity, name))
 
-    let tells (text: string) = not (secretNames |> List.exists (fun name -> PlayersView.named name text))
+    let tells (text: string) = not (secrets |> List.exists (fun secret -> PlayersView.gives world secret text))
 
     let looks = firstLooks pages
 
