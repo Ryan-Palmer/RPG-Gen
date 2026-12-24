@@ -193,7 +193,13 @@ let private isFalseSleep (scene: Scene) (who: CharacterId) (reason: string) =
     scene.Start.Characters.TryFind who
     |> Option.exists (fun character -> character.Life = Alive && not (character.Conditions.ContainsKey Unconscious))
     && Regex.IsMatch(reason, @"\b(?:unconscious|dead|dying|knocked out)\b", RegexOptions.IgnoreCase)
-    && Cues.namesSomeone (name scene who) (Id.character who) reason
+    && (Cues.namesSomeone (name scene who) (Id.character who) reason
+        // "unconscious", "The character is unconscious": the reason alone names nobody else.
+        || Regex.IsMatch(
+            reason,
+            @"^(?:(?:the (?:character|actor)|they|he|she) )?(?:(?:is|are) )?(?:currently |still )?(?:unconscious|dead|dying|knocked out)\b",
+            RegexOptions.IgnoreCase
+        ))
 
 /// One die of an act in words. `first`: the first die of its act, which tells what was tried.
 let private rolled (scene: Scene) (order: PlannedAction option) (first: bool) (alone: bool) (result: RollResult) =

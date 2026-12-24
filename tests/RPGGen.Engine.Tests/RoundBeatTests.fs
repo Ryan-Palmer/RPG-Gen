@@ -291,6 +291,17 @@ let private lineTests =
                   (lineOf miraId [ act sleeps [ Refused(miraId, "Mira is unconscious") ] [] ])
                   [ "Mira is awake, and does nothing this time." ]
                   "the world is right, not the words"
+
+              for reason in [ "unconscious"; "The character is unconscious." ] do
+                  Expect.equal
+                      (lineOf miraId [ act sleeps [ Refused(miraId, reason) ] [] ])
+                      [ "Mira is awake, and does nothing this time." ]
+                      "a reason that names nobody is about her"
+
+              Expect.stringContains
+                  (lineOf miraId [ act sleeps [ Refused(miraId, "The dead stay dead") ] [] ]).Head
+                  "this does not happen"
+                  "another reason stays"
           }
 
           test "a refused order does not happen, and says why; one beside another act leaves the act standing" {

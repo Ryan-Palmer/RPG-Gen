@@ -118,6 +118,9 @@ plain miss: a hit told as a blow on the guard.
   ten seen fights, 45 round pages) still had the "No blow is struck" words here, and about four pages told a success as a miss. "It wounds nobody" is left out when the act does hurt somebody.
   **The bar for the next tuning run, set before it:** on the same ten fights, no page tells a success as a miss, and no act that the first tuning run told right is told wrong.
   If it holds, the pair follows; if not, the fresh fights are not spent.
+- **That run** (`20261224-095839-400-tune3`, 43 round pages): no page tells a success as a miss (13 acts that worked, about 4 told wrong before). **The second half of the bar does not hold:**
+  a hero who is up is told as falling unconscious (fight 09, page 13), which the first run told right. The line said "Hilde is unconscious and cannot act", because the reason was the one word
+  "unconscious" and the check looked for her name in it. The check now knows such a reason too. The fresh fights are not spent.
 - Both builds are made again on v2 `f0d5428f` before that run (head is that v2 with this branch's `RPGGen.Eval` and sets). It brings a foe's breath (#407), leaving together (#397),
   edges from clever acts (#398) and the end of a won fight (#401); code's lines now tell all four. Some fights so run on differently from the first tuning run: a page with no
   match there is judged by the first half of the bar alone.
