@@ -779,7 +779,7 @@ let tests =
               Expect.isFalse (StoryArc.closed after) "still open"
 
               Expect.stringContains
-                  (NotebookPrompts.notebookNote after pages false)
+                  (NotebookPrompts.notebookNote after pages false false)
                   "THE STORY ENDS ON THIS PAGE"
                   "told"
 

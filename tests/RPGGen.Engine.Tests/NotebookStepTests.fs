@@ -141,7 +141,7 @@ let tests =
               Expect.isEmpty result.Arc "nor in the arc"
 
               // The next page's Resolver is told what was pending.
-              let note = NotebookPrompts.notebookNote (Evolve.ofPages pages) pages false
+              let note = NotebookPrompts.notebookNote (Evolve.ofPages pages) pages false false
               Expect.stringContains note "bells-ring-inland" "the clock's step"
               Expect.stringContains note "THE LAST SCENE IS OVER (who-took-the-boat?)" "the scene's end"
 
