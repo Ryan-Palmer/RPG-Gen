@@ -128,8 +128,25 @@ B also puts a wrong name before a finished sentence ("Fenn the crossbowman level
 
 **A look for the decision, written before it is read; it cannot turn the result.** Two fresh readers judge the Resolver's lines of today and arm A's on the same 40 pages, mixed, with the same sheet.
 
-If the shot line does not land, the rest can: #373's place questions are in v2 already and read the Resolver's shot there, and the portraits (#376, #377) and the changed
-places (#378) do not read the shot line.
+| Lines on the same 40 pages (`spikes/shots-371/today.jsonl`) | Told act | Only stand, lie, look | Not told, both; split | Clean to both readers |
+|---|---|---|---|---|
+| Today | 21 | 12 | 29; 2 | 8 |
+| Arm A | 35 | 2; 2 split | 2; 2 | 31 |
+
+The two kinds of line look different, so the readers could tell them apart, though not which was which. This is about lines; no picture has been drawn from them.
+
+**Arm A's eight failed lines by cause** (the first two readers):
+
+- *True in the game, not on the page (2):* "Hilde lies unconscious", "Pip lies there". Our own request tells Gemma who is unconscious.
+- *A name for what the page leaves dark (1):* the page has "a dark, unmoving shape", the line "Saltmarsh Smugglers". Our list of people gave the name.
+- *The wrong person (1):* Pip staggers; on the page the goblin does.
+- *The page tells hardly any act (2):* two people stand at a stair, or look at a wreck.
+- *An act passed over (2):* a wolf looms, after the bite; a crew freezes, while Pip draws the stairs.
+
+So choosing the act is not where arm A fails its mark: it shows a told act on 36 of 40.
+
+If the shot line does not land, the rest can: #373's place questions are in v2 already and read the Resolver's shot there. The portraits (#376, #377) and the changed
+places (#378) failed their own marks (`docs/design/portraits.md` on branch `claude/change-places-378`).
 
 ### Results
 
