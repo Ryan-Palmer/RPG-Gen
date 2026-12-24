@@ -52,11 +52,27 @@ let fightXpEach (world: World) (defeated: CharacterId list) =
 
     if sharers = 0 then 0 else (defeated |> List.distinct |> List.sumBy (foeXp world)) / sharers
 
-/// Code's XP for a fight that has ended, with any level-ups it brings (replaces the Resolver's `AwardXp` there).
+/// Code's XP for foes overcome, with any level-ups it brings (replaces the Resolver's `AwardXp` there). A foe already
+/// paid for is left out, whether it yielded, fled or was calmed before (#360).
 let awardFightXp (world: World) (defeated: CharacterId list) =
-    match fightXpEach world defeated with
+    let owed = defeated |> List.distinct |> List.filter (world.PaidFoes.Contains >> not)
+
+    match fightXpEach world owed with
     | 0 -> []
-    | amount -> grantXp world amount
+    | amount -> grantXp world amount @ [ FoesPaid owed ]
+
+/// The XP for a fight that ends, however it ends (#360): for every foe in the order that is Down, Dead or no longer
+/// Hostile, and every foe that fled (#136). None for a foe still up and hostile.
+let endOfFight (world: World) (fight: Combat) =
+    let beaten =
+        fight.Order
+        |> List.filter (fun combatant ->
+            combatant.Side = FoeSide
+            && world.Characters.TryFind combatant.Id
+               |> Option.exists (fun foe -> foe.Life <> Alive || foe.Attitude <> Hostile))
+        |> List.map _.Id
+
+    awardFightXp world (beaten @ (fight.Fled |> Option.defaultValue []))
 
 /// The XP a completed quest pays each living party member (#133): a High award for the party's level (SRD "XP Budget
 /// per Character"), as the design's move 6 says.

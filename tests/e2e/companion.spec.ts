@@ -9,11 +9,11 @@ const screens = path.join(path.dirname(fileURLToPath(import.meta.url)), "screens
 const takeScreens = process.env.RPGGEN_SCREENS === "1";
 
 async function turn(page: BrowserPage, words: string, number: number) {
-  await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
+  await expect(page.locator("#input")).toBeEnabled();
   await page.locator("#input").fill(words);
   await page.locator("#input").press("Enter");
-  await expect(page.locator("#book")).toHaveAttribute("data-page", String(number), { timeout: 20_000 });
-  await expect(page.locator("#book")).toHaveAttribute("data-state", "still", { timeout: 20_000 });
+  await expect(page.locator("#book")).toHaveAttribute("data-page", String(number));
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
 }
 
 test("a companion joins the party on its ribbon, and is gone from it when they part", async ({ page, request }) => {
@@ -57,9 +57,9 @@ test("someone here is asked to join from the Bestiary: and a no holds", async ({
   const panel = page.locator("#panel");
   const ribbon = (name: string) => page.getByRole("button", { name });
   const written = async (number: number) => {
-    await expect(page.locator("#book")).toHaveAttribute("data-page", String(number), { timeout: 20_000 });
-    await expect(page.locator("#book")).toHaveAttribute("data-state", "still", { timeout: 20_000 });
-    await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
+    await expect(page.locator("#book")).toHaveAttribute("data-page", String(number));
+    await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+    await expect(page.locator("#input")).toBeEnabled();
   };
 
   await turn(page, "Wren arrives on the shingle", 1);
@@ -129,12 +129,12 @@ test("typed words that ask someone to join: the DM asks first, and the reader as
   await page.route("**/turns*", (route) => route.fulfill({ status: 500, body: "{}" }), { times: 1 });
   await asks.getByRole("button", { name: "Carry on" }).click();
   await expect(page.locator("#book")).toHaveAttribute("data-page", "2");
-  await expect(page.locator("#book")).toHaveAttribute("data-page", "1", { timeout: 20_000 });
-  await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "1");
+  await expect(page.locator("#input")).toBeEnabled();
 
   // Carry on: the page is written, she has not joined, and the question goes.
   await asks.getByRole("button", { name: "Carry on" }).click();
-  await expect(page.locator("#book")).toHaveAttribute("data-page", "2", { timeout: 20_000 });
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "2");
   await expect(asks).toHaveCount(0);
   await expect(page.locator("#input")).toHaveValue("");
   await page.getByRole("button", { name: "Party" }).click();
@@ -145,7 +145,7 @@ test("typed words that ask someone to join: the DM asks first, and the reader as
   await turn(page, words, 2);
   await page.locator("#input").fill("Then we go north."); // what is written meanwhile is not lost
   await asks.getByRole("button", { name: "Ask", exact: true }).click();
-  await expect(page.locator("#book")).toHaveAttribute("data-page", "3", { timeout: 20_000 });
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "3");
   await expect(asks).toHaveCount(0);
   await expect(page.locator("#input")).toHaveValue("Then we go north.");
   await page.getByRole("button", { name: "Party" }).click();
@@ -198,4 +198,94 @@ test("an animal is won over with food, and its card is an animal's (#319)", asyn
   await turn(page, "Biscuit parts from us at the headland", 5);
   await ribbon("Party").click();
   await expect(panel.locator(".member")).toHaveCount(2);
+});
+
+test("asking from the Bestiary keeps the quill's words, the reader's choices and the right one of two of a name (#341)", async ({ page, request }) => {
+  const response = await request.post("/api/stories", { data: { Tale: "canned" } });
+  await response.body();
+  const id = response.headers()["x-story-id"]!;
+  // A second Wren stands beside the first.
+  await page.route(`**/api/stories/${id}`, async (route) => {
+    const answer = await route.fetch();
+    const view = (await answer.json()) as { People: { Id: string; Name: string }[] };
+    const wren = view.People.find((person) => person.Name === "Wren");
+    if (wren) view.People.push({ ...wren, Id: "wren-2" });
+    await route.fulfill({ response: answer, json: view });
+  });
+  await page.goto(`/#/${id}`);
+  await turn(page, "Wren arrives on the shingle", 1);
+
+  // The DM answers while the reader chooses: the Bestiary is drawn again, and the choices stay.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(`**/api/stories/${id}/ask`, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.locator("#input").fill("/ask how far is the tower?");
+  await page.locator("#input").press("Enter");
+  await expect(page.locator("#input")).toHaveValue("/ask how far is the tower?");
+  await page.getByRole("button", { name: "Bestiary" }).click();
+  const second = page.locator('#panel .person[data-id="wren-2"]');
+  const how = second.getByLabel("How to ask");
+  await second.getByLabel("Who asks").selectOption("Bram");
+  await how.selectOption("Intimidation");
+  await how.focus();
+  await how.evaluate((select) => select.setAttribute("data-old", ""));
+  release();
+  await expect(how).not.toHaveAttribute("data-old"); // drawn again
+  await expect(second.getByLabel("Who asks")).toHaveValue("Bram");
+  await expect(how).toHaveValue("Intimidation");
+  await expect(how).toBeFocused();
+  await page.keyboard.press("Escape");
+
+  // Asked from the card while the DM answers a question: sent once the answer is there.
+  let answer = () => {};
+  const waiting = new Promise<void>((resolve) => (answer = resolve));
+  await page.unroute(`**/api/stories/${id}/ask`);
+  await page.route(`**/api/stories/${id}/ask`, async (route) => {
+    await waiting;
+    await route.continue();
+  });
+  await page.locator("#input").fill("/ask is the tide out?");
+  await page.locator("#input").press("Enter");
+  await page.getByRole("button", { name: "Bestiary" }).click();
+  await second.getByRole("button", { name: "Ask to join" }).click();
+  await expect(page.locator("#quill-note")).toContainText("will be sent after");
+  const sent = page.waitForRequest("**/commands/check");
+  answer();
+  expect((await sent).postData()).toContain("/recruit wren-2");
+
+  // A plan not sent yet stays in the quill, and the second Wren is the one asked.
+  await page.locator("#input").fill("A long plan, not sent yet.");
+  await page.getByRole("button", { name: "Bestiary" }).click();
+  await second.getByLabel("Who asks").selectOption("Bram");
+  const checked = page.waitForRequest("**/commands/check");
+  await second.getByRole("button", { name: "Ask to join" }).click();
+  expect((await checked).postData()).toContain("/recruit wren-2 with persuasion by Bram");
+  await expect(page.locator("#quill-note")).toBeVisible(); // there is no second Wren for the server: refused
+  await expect(page.locator("#input")).toHaveValue("A long plan, not sent yet.");
+});
+
+test("the DM's question never takes the focus from a form the reader types in (#341)", async ({ page, request }) => {
+  const response = await request.post("/api/stories", { data: { Tale: "canned" } });
+  await response.body();
+  await page.goto(`/#/${response.headers()["x-story-id"]}`);
+  await turn(page, "Wren arrives on the shingle", 1);
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/turns*", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.locator("#input").fill("Wren, will you join us?");
+  await page.locator("#input").press("Enter");
+  await page.locator("#library").click();
+  await page.locator("[data-characters]").click();
+  await page.getByRole("button", { name: "Make a character" }).click();
+  const concept = page.locator("#panel [name=concept]");
+  await concept.focus();
+  release();
+  await expect(page.locator("#table-talk .dm-asks")).toHaveCount(1);
+  await expect(concept).toBeFocused();
 });

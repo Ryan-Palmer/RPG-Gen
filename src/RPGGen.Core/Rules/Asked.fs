@@ -40,11 +40,13 @@ type Ask =
 
 type Answer = { Ask: Ask; Yes: bool }
 
+/// Nobody asks a creature that cannot speak anything (`Srd.talks`: beasts, mindless undead).
+let canTalk (person: Character) = Srd.talks person.StatBlock
+
 /// The people here the party can deal with: seen, outside the party, able to act and to talk.
 let company (world: World) =
     PlayersView.present world
-    |> List.filter (fun person ->
-        not (List.contains person.Id world.Party) && Sheet.canAct person && Srd.canTalk person)
+    |> List.filter (fun person -> not (List.contains person.Id world.Party) && Sheet.canAct person && canTalk person)
 
 /// Whom a party member's action aims dice, a feature or a spell at.
 let private aimedAt (kind: ActionKind) =
@@ -178,8 +180,11 @@ let settle (answer: Answer option) (actions: PlannedAction list) =
                 action)
     | _ -> actions
 
+/// The page did not offer what the player's words told (#261): a clear NO in both orders. Anything less leaves the gift, for
+/// a false refusal costs more than a cheat.
+let notOffered (odds: Map<string, float> option list) = verdict odds = Some false
+
 /// The person agreed to exactly what this op gives: the thing asked for handed over or promised, or a reward promised.
-/// The legality question does not judge it again.
 let grants (answer: Answer option) (op: Op) =
     match answer with
     | Some { Ask = ask; Yes = true } ->
@@ -190,15 +195,16 @@ let grants (answer: Answer option) (op: Op) =
         | _ -> false
     | _ -> false
 
-/// The answer as the legality question reads it, when the rules rejected these ops of the page's answer: none when what
-/// the party gives for it was rejected (coin a member does not have, paid care, goods handed to the person), since the person
-/// agreed for a fair price and nobody paid it.
-let paidFor (world: World) (rejected: Op list) (answer: Answer option) =
-    answer
-    |> Option.filter (fun answer ->
-        rejected
-        |> List.exists (fun op ->
-            match op with
-            | TransferItem(_, Destination target) -> target = Id.character answer.Ask.Person
-            | _ -> Op.payer op |> Option.exists (fun who -> List.contains who world.Party))
-        |> not)
+/// The player's words told a gift, a promise or a payment of this person's (#261), so it is not theirs to have on those words
+/// alone. A deed told is left alone: an offer of help is often read as one. So is a debt being paid: the thing promised, or
+/// pay from someone who owes the party. `owed`: as `ofReading`.
+let tells (owed: Promise list) (person: CharacterId) (way: Way) (want: Want) (thing: ItemId option) =
+    let debts = owed |> List.filter (fun promise -> promise.From = person)
+
+    way = Way.Told
+    && match want with
+       | Want.Thing -> debts |> List.forall (fun promise -> promise.Item.IsNone || promise.Item <> thing)
+       | Want.Reward
+       | Want.Owed -> debts.IsEmpty
+       | Want.Deed
+       | Want.Nothing -> false

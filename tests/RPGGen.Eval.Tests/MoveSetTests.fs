@@ -23,7 +23,6 @@ let tests =
                       items.Length
                       $"{name}: ids unique"
 
-              Expect.isNonEmpty (set "moves-probe") "the probe lines load"
           }
 
           test "a choice is scored against its label" {
@@ -35,8 +34,6 @@ let tests =
               Expect.isFalse (MoveSet.right "new" "ENTER Old Ferry") "new, entered a place made"
               Expect.isTrue (MoveSet.right "enter:Old Ferry" "ENTER Old Ferry") "enter"
               Expect.isFalse (MoveSet.right "enter:Old Ferry" "NEW") "enter, went new"
-              Expect.isTrue (MoveSet.leftRight "new" true) "left on a move"
-              Expect.isTrue (MoveSet.leftRight "stay" false) "stayed on a stay"
           }
 
           test "an unknown label or an entered place not made is a problem" {

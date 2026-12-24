@@ -257,6 +257,15 @@ let weapons: WeaponData list =
       weapon "musket" "Musket" true true (Dice.d 1 12) Piercing [ "ammunition"; "loading"; "two-handed" ]
       weapon "pistol" "Pistol" true true (Dice.d 1 10) Piercing [ "ammunition"; "loading" ] ]
 
+/// The damage of a weapon held in both hands (the Versatile property's number in brackets): each of the seven Versatile
+/// weapons goes up one die size, 1d6 to 1d8 or 1d8 to 1d10 (#360).
+let twoHandedDamage (weapon: WeaponData) =
+    if weapon.Properties |> List.contains "versatile" then
+        { weapon.Damage with
+            Sides = weapon.Damage.Sides + 2 }
+    else
+        weapon.Damage
+
 let tryWeapon key = weapons |> List.tryFind (fun weaponData -> weaponData.Key = key)
 
 /// Unarmed strike: 1 + Strength modifier Bludgeoning damage (SRD).
@@ -546,7 +555,7 @@ let private bundleTable = Map.ofList [ "iron spikes", 10 ]
 /// A table's entry for a thing by its name: exact, without a leading article or count, without a bundle word
 /// ("Bundle of Torches", "Torch Bundle", "a pack of candles": #186; the Resolver writes the count as the quantity),
 /// or singular.
-let private lookup (table: Map<string, int>) (name: string) =
+let private lookup (table: Map<string, 'entry>) (name: string) =
     let replace (pattern: string) (text: string) = System.Text.RegularExpressions.Regex.Replace(text, pattern, "")
 
     let whole = name.Trim().ToLowerInvariant().Replace('’', '\'') |> replace @"^(?:a|an|the|some|\d+)\s+"
@@ -589,6 +598,187 @@ let bundleOf (name: string) = lookup bundleTable (name.Replace('-', ' ')) |> Opt
 
 /// The SRD price of `quantity` pieces of a thing whose one-bundle price is `each`: whole bundles, rounded up (#168).
 let lotPrice (bundle: int) (quantity: int) (each: int) = each * ((max 1 quantity + bundle - 1) / bundle)
+
+// ---------- prices in whole gold (#329, docs/design/gold-only.md section 5) ----------
+
+/// What a thing costs: `Gold` buys a lot of so many pieces. Nothing costs less than 1 gold.
+type Price = { Gold: int; Lot: int }
+
+/// The prices in gold, by lower-case name. What the SRD prices at 1 GP or more keeps its price; the rest costs 1 gold,
+/// alone or for a lot. Agreed with the trade screen (#328). They take the place of the copper `prices`, `bundleOf` and
+/// `lotPrice` above when the amounts in play become gold.
+let goldPrices: (string * Price) list =
+    let each gold = { Gold = gold; Lot = 1 }
+    let lot pieces = { Gold = 1; Lot = pieces }
+
+    [ // Weapons (p. 91)
+      "club", each 1
+      "dagger", each 2
+      "greatclub", each 1
+      "handaxe", each 5
+      "javelin", lot 2
+      "light hammer", each 2
+      "mace", each 5
+      "quarterstaff", each 1
+      "sickle", each 1
+      "spear", each 1
+      "dart", lot 10
+      "light crossbow", each 25
+      "shortbow", each 25
+      "sling", each 1
+      "battleaxe", each 10
+      "flail", each 10
+      "glaive", each 20
+      "greataxe", each 30
+      "greatsword", each 50
+      "halberd", each 20
+      "lance", each 10
+      "longsword", each 15
+      "maul", each 10
+      "morningstar", each 15
+      "pike", each 5
+      "rapier", each 25
+      "scimitar", each 25
+      "shortsword", each 10
+      "trident", each 5
+      "warhammer", each 15
+      "war pick", each 5
+      "whip", each 2
+      "blowgun", each 10
+      "hand crossbow", each 75
+      "heavy crossbow", each 50
+      "longbow", each 50
+      "musket", each 500
+      "pistol", each 250
+      // Armor (p. 92)
+      "padded armor", each 5
+      "leather armor", each 10
+      "studded leather armor", each 45
+      "hide armor", each 10
+      "chain shirt", each 50
+      "scale mail", each 50
+      "breastplate", each 400
+      "half plate armor", each 750
+      "ring mail", each 30
+      "chain mail", each 75
+      "splint armor", each 200
+      "plate armor", each 1500
+      "shield", each 10
+      // Adventuring Gear (p. 95)
+      "acid", each 25
+      "alchemist's fire", each 50
+      "antitoxin", each 50
+      "backpack", each 2
+      "ball bearings", each 1
+      "barrel", each 2
+      "basket", each 1
+      "bedroll", each 1
+      "bell", each 1
+      "blanket", each 1
+      "block and tackle", each 1
+      "book", each 25
+      "glass bottle", each 2
+      "bucket", each 1
+      "caltrops", each 1
+      "candle", lot 10
+      "crossbow bolt case", each 1
+      "map case", each 1
+      "scroll case", each 1
+      "chain", each 5
+      "chest", each 5
+      "climber's kit", each 25
+      "fine clothes", each 15
+      "traveler's clothes", each 2
+      "component pouch", each 25
+      "costume", each 5
+      "crowbar", each 2
+      "flask", lot 10
+      "grappling hook", each 2
+      "healer's kit", each 5
+      "holy water", each 25
+      "hunting trap", each 5
+      "ink", each 10
+      "ink pen", each 1
+      "jug", each 1
+      "ladder", each 1
+      "lamp", each 1
+      "bullseye lantern", each 10
+      "hooded lantern", each 5
+      "lock", each 10
+      "magnifying glass", each 100
+      "manacles", each 2
+      "map", each 1
+      "mirror", each 5
+      "net", each 1
+      "oil", lot 10
+      "paper", lot 5
+      "parchment", lot 10
+      "perfume", each 5
+      "basic poison", each 100
+      "pole", each 1
+      "iron pot", each 2
+      "potion of healing", each 50
+      "pouch", each 1
+      "quiver", each 1
+      "portable ram", each 4
+      "rations", lot 2
+      "robe", each 1
+      "rope", each 1
+      "sack", lot 10
+      "shovel", each 2
+      "signal whistle", each 1
+      "iron spikes", lot 10
+      "spyglass", each 1000
+      "string", lot 10
+      "tent", each 2
+      "tinderbox", each 1
+      "torch", lot 10
+      "vial", each 1
+      "waterskin", each 1
+      // Food, Drink, and Lodging (p. 101)
+      "ale", lot 10
+      "bread", lot 10
+      "cheese", lot 10
+      "wine", lot 5
+      // The starting kits' own things (SRD 5.2.1 packs, tools, foci and ammunition; a spellbook as a book)
+      "arrow", lot 20
+      "crossbow bolt", lot 20
+      "sling bullet", lot 20
+      "burglar's pack", each 16
+      "dungeoneer's pack", each 12
+      "entertainer's pack", each 40
+      "explorer's pack", each 10
+      "priest's pack", each 33
+      "scholar's pack", each 40
+      "herbalism kit", each 5
+      "thieves' tools", each 25
+      "flute", each 2
+      "lute", each 35
+      "holy symbol", each 5
+      "crystal", each 10
+      "orb", each 20
+      "sprig of mistletoe", each 1
+      "spellbook", each 25
+      "book of occult lore", each 25 ]
+
+let private goldTable = Map.ofList goldPrices
+
+/// A thing's price by its name, read as `priceOf` reads it. None for anything the table does not list.
+let listed (name: string) = lookup goldTable name
+
+/// The price of a weapon or armour by its key ("chain-mail"): its name's price.
+let listedKey (key: string) =
+    match tryWeapon key, tryArmor key with
+    | Some weapon, _ -> listed weapon.Name
+    | None, Some armour -> listed armour.Name
+    | None, None -> listed (key.Replace('-', ' '))
+
+/// What `quantity` pieces cost: whole lots, rounded up.
+let buyPrice (quantity: int) (price: Price) = price.Gold * ((max 1 quantity + price.Lot - 1) / price.Lot)
+
+/// What a trader gives for `quantity` pieces of gear: half its price for each whole lot, rounded down, and at least 1 gold
+/// for each. A broken lot brings nothing, so buying and selling again never makes a profit.
+let salePrice (quantity: int) (price: Price) = quantity / price.Lot * max 1 (price.Gold / 2)
 
 // ---------- travel (#1) ----------
 
@@ -638,20 +828,42 @@ type Temperament =
     /// Enjoys it (cultists, ogres): goes for the weakest and may strike a downed member (#107); breaks and runs.
     | Cruel
 
+/// What a stat block gives its creature beyond its attack lines (#346, docs/design/creature-abilities.md): rules about an
+/// attack or a wound, so code applies them whenever they fit and nobody chooses.
+type Trait =
+    /// Advantage on an attack while another able foe is beside the target.
+    | PackTactics
+    /// "If the target is a Medium or smaller creature, it has the Prone condition": a hit with this line.
+    | KnocksProne of line: string
+    /// "If damage reduces the zombie to 0 Hit Points, it makes a Constitution saving throw (DC 5 plus the damage taken)
+    /// unless the damage is Radiant or from a Critical Hit. On a successful save, the zombie drops to 1 Hit Point instead."
+    | UndeadFortitude
+    /// "plus 7 (2d6) Poison damage" (#367): a hit with this line does this too, its dice doubled on a Critical Hit.
+    | AddsDamage of line: string * dice: Dice * damageType: DamageType
+    | Vulnerable of DamageType
+    /// Half damage, rounded down.
+    | Resists of DamageType
+    | Immune of DamageType
+
 type StatBlock =
-    { Key: string
-      Name: string
-      Ac: int
-      Hp: Dice // the average is used
-      Abilities: AbilityScores
-      Skills: Skill list // proficient
-      Expertise: Skill list
-      Saves: Ability list // proficient
-      Attacks: AttackProfile list
-      Gear: string list // SRD weapon/armour keys
-      Multiattack: Multiattack option // None: one attack per turn
-      Xp: int
-      Temperament: Temperament }
+    {
+        Key: string
+        Name: string
+        Ac: int
+        Hp: Dice // the average is used
+        Abilities: AbilityScores
+        Skills: Skill list // proficient
+        Expertise: Skill list
+        Saves: Ability list // proficient
+        Attacks: AttackProfile list
+        Gear: string list // SRD weapon/armour keys
+        Multiattack: Multiattack option // None: one attack per turn
+        Traits: Trait list
+        /// Its Languages line gives it one to speak.
+        Talks: bool
+        Xp: int
+        Temperament: Temperament
+    }
 
 let private statBlock
     key
@@ -684,6 +896,8 @@ let private statBlock
       Attacks = attacks
       Gear = gear
       Multiattack = None
+      Traits = []
+      Talks = true
       Xp = xp
       Temperament = temperament }
 
@@ -698,7 +912,16 @@ let private withMultiattack multiattack (block: StatBlock) =
     { block with
         Multiattack = Some multiattack }
 
-let statBlocks: StatBlock list =
+let private withTraits traits (block: StatBlock) = { block with Traits = traits }
+
+let private silent (block: StatBlock) = { block with Talks = false }
+
+/// The Resistances that a specter and a ghost share.
+let private bodiless =
+    [ Acid; Bludgeoning; Cold; Fire; Lightning; Piercing; Slashing; Thunder ] |> List.map Resists
+
+/// The blocks the storyteller may name (the Resolver's `StatBlock` enum, #184).
+let offeredBlocks: StatBlock list =
     [ statBlock
           "commoner"
           "Commoner"
@@ -837,6 +1060,8 @@ let statBlocks: StatBlock list =
           [ "shortbow"; "shortsword" ]
           50
           Mindless
+      |> withTraits [ Vulnerable Bludgeoning; Immune DamageType.Poison ]
+      |> silent
       statBlock
           "zombie"
           "Zombie"
@@ -850,6 +1075,8 @@ let statBlocks: StatBlock list =
           []
           50
           Mindless
+      |> withTraits [ UndeadFortitude; Immune DamageType.Poison ]
+      |> silent
       statBlock
           "ogre"
           "Ogre"
@@ -879,6 +1106,8 @@ let statBlocks: StatBlock list =
           200
           Pack
       |> withMultiattack (Sequence [ "Bite"; "Claw" ]) // "one Bite attack and one Claw attack"
+      |> withTraits [ KnocksProne "Claw" ]
+      |> silent
       statBlock
           "giant-rat"
           "Giant Rat"
@@ -892,6 +1121,8 @@ let statBlocks: StatBlock list =
           []
           25
           Pack
+      |> withTraits [ PackTactics ]
+      |> silent
       statBlock
           "wolf"
           "Wolf"
@@ -904,28 +1135,418 @@ let statBlocks: StatBlock list =
           [ attack "Bite" 4 (Dice.d 1 6 |> Dice.plus 2) Piercing false ]
           []
           50
-          Pack ]
+          Pack
+      |> withTraits [ PackTactics; KnocksProne "Bite" ]
+      |> silent ]
 
 /// An attack that always does 1 damage (SRD 5.2.1, the Tiny animals').
 let private one = { Count = 0; Sides = 1; Bonus = 1 }
 
-/// Animals the party may win over (#319, docs/design/animals.md; figures from SRD 5.2.1, "Animals"). Not in
-/// `statBlocks`, so the Resolver is not offered them: code gives one to a stray. Not kept: the goat's charge, the mastiff's
-/// knock-down.
-let tameAnimals: StatBlock list =
-    [ statBlock
-          "cat"
-          "Cat"
+/// Blocks that the storyteller cannot name yet (#367, docs/design/more-creatures.md): the Resolver's enum, its refusals and
+/// the creature words that code reads in a player's line use `offeredBlocks` only. Everything that looks a block up by key
+/// finds these too. The melee line comes first, since a foe attacks with its first line; "Melee or Ranged" is melee, as the
+/// guard's Spear is. What the SRD gives them beyond this record is listed in the note.
+let private waitingBlocks: StatBlock list =
+    [ // people
+      statBlock
+          "tough"
+          "Tough"
           12
-          (Dice.d 1 4)
-          (3, 15, 10, 3, 12, 7)
+          (Dice.d 5 8 |> Dice.plus 10)
+          (15, 12, 14, 10, 10, 11)
+          []
+          []
+          []
+          [ attack "Mace" 4 (Dice.d 1 6 |> Dice.plus 2) Bludgeoning false
+            attack "Heavy Crossbow" 3 (Dice.d 1 10 |> Dice.plus 1) Piercing true ]
+          [ "heavy-crossbow"; "leather-armor"; "mace" ]
+          100
+          Cowardly
+      |> withTraits [ PackTactics ]
+      statBlock
+          "spy"
+          "Spy"
+          12
+          (Dice.d 6 8)
+          (10, 15, 10, 12, 14, 16)
+          [ Deception; Insight; SleightOfHand ]
+          [ Investigation; Perception; Stealth ]
+          []
+          [ attack "Shortsword" 4 (Dice.d 1 6 |> Dice.plus 2) Piercing false
+            attack "Hand Crossbow" 4 (Dice.d 1 6 |> Dice.plus 2) Piercing true ]
+          [ "hand-crossbow"; "shortsword" ]
+          200
+          Cowardly
+      |> withTraits
+          [ AddsDamage("Shortsword", Dice.d 2 6, DamageType.Poison)
+            AddsDamage("Hand Crossbow", Dice.d 2 6, DamageType.Poison) ]
+      statBlock
+          "pirate"
+          "Pirate"
+          14
+          (Dice.d 6 8 |> Dice.plus 6)
+          (10, 16, 12, 8, 12, 14)
+          []
+          []
+          [ Dexterity; Charisma ]
+          [ attack "Dagger" 5 (Dice.d 1 4 |> Dice.plus 3) Piercing false ]
+          [ "dagger"; "leather-armor" ]
+          200
+          Cowardly
+      |> withMultiattack (AnyOf(2, [ "Dagger" ]))
+      statBlock
+          "warrior-infantry"
+          "Warrior Infantry"
+          13
+          (Dice.d 2 8)
+          (13, 11, 11, 8, 11, 8)
+          []
+          []
+          []
+          [ attack "Spear" 3 (Dice.d 1 6 |> Dice.plus 1) Piercing false ]
+          [ "chain-shirt"; "spear" ]
+          25
+          Disciplined
+      |> withTraits [ PackTactics ]
+      statBlock
+          "warrior-veteran"
+          "Warrior Veteran"
+          17
+          (Dice.d 10 8 |> Dice.plus 20)
+          (16, 13, 14, 10, 11, 10)
+          [ Athletics; Perception ]
+          []
+          []
+          [ attack "Greatsword" 5 (Dice.d 2 6 |> Dice.plus 3) Slashing false
+            attack "Heavy Crossbow" 3 (Dice.d 2 10 |> Dice.plus 1) Piercing true ]
+          [ "greatsword"; "heavy-crossbow"; "splint-armor" ]
+          700
+          Disciplined
+      |> withMultiattack (AnyOf(2, [ "Greatsword"; "Heavy Crossbow" ]))
+      statBlock
+          "knight"
+          "Knight"
+          18
+          (Dice.d 8 8 |> Dice.plus 16)
+          (16, 11, 14, 11, 11, 15)
+          []
+          []
+          [ Constitution; Wisdom ]
+          [ attack "Greatsword" 5 (Dice.d 2 6 |> Dice.plus 3) Slashing false
+            attack "Heavy Crossbow" 2 (Dice.d 2 10) Piercing true ]
+          [ "greatsword"; "heavy-crossbow"; "plate-armor" ]
+          700
+          Disciplined
+      |> withMultiattack (AnyOf(2, [ "Greatsword"; "Heavy Crossbow" ]))
+      |> withTraits [ AddsDamage("Greatsword", Dice.d 1 8, Radiant); AddsDamage("Heavy Crossbow", Dice.d 1 8, Radiant) ]
+      statBlock
+          "mage"
+          "Mage"
+          15
+          (Dice.d 18 8)
+          (9, 14, 11, 17, 12, 11)
+          [ Arcana; History; Perception ]
+          []
+          [ Intelligence; Wisdom ]
+          [ attack "Arcane Burst" 6 (Dice.d 3 8 |> Dice.plus 3) Force false ]
+          []
+          2300
+          Disciplined
+      |> withMultiattack (AnyOf(3, [ "Arcane Burst" ]))
+      statBlock
+          "druid"
+          "Druid"
+          13
+          (Dice.d 8 8 |> Dice.plus 8)
+          (10, 12, 13, 12, 16, 11)
+          [ Medicine; Nature; Perception ]
+          []
+          []
+          [ attack "Vine Staff" 5 (Dice.d 1 8 |> Dice.plus 3) Bludgeoning false
+            attack "Verdant Wisp" 5 (Dice.d 3 6) Radiant true ]
+          [ "studded-leather-armor" ]
+          450
+          Disciplined
+      |> withMultiattack (AnyOf(2, [ "Vine Staff"; "Verdant Wisp" ]))
+      |> withTraits [ AddsDamage("Vine Staff", Dice.d 1 4, DamageType.Poison) ]
+      statBlock
+          "priest"
+          "Priest"
+          13
+          (Dice.d 7 8 |> Dice.plus 7)
+          (16, 10, 12, 13, 16, 13)
+          [ Perception ]
+          [ Medicine; Religion ]
+          []
+          [ attack "Mace" 5 (Dice.d 1 6 |> Dice.plus 3) Bludgeoning false
+            attack "Radiant Flame" 5 (Dice.d 2 10) Radiant true ]
+          [ "chain-shirt"; "mace" ]
+          450
+          Disciplined
+      |> withMultiattack (AnyOf(2, [ "Mace"; "Radiant Flame" ]))
+      |> withTraits [ AddsDamage("Mace", Dice.d 2 4, Radiant) ]
+      statBlock
+          "berserker"
+          "Berserker"
+          13
+          (Dice.d 9 8 |> Dice.plus 27)
+          (16, 12, 17, 9, 11, 9)
+          []
+          []
+          []
+          [ attack "Greataxe" 5 (Dice.d 1 12 |> Dice.plus 3) Slashing false ]
+          [ "greataxe"; "hide-armor" ]
+          450
+          Cruel
+      statBlock
+          "guard-captain"
+          "Guard Captain"
+          18
+          (Dice.d 10 8 |> Dice.plus 30)
+          (18, 14, 16, 12, 14, 13)
+          [ Athletics; Perception ]
+          []
+          []
+          [ attack "Longsword" 6 (Dice.d 2 10 |> Dice.plus 4) Slashing false
+            attack "Javelin" 6 (Dice.d 3 6 |> Dice.plus 4) Piercing true ]
+          [ "breastplate"; "javelin"; "longsword"; "shield" ]
+          1100
+          Disciplined
+      |> withMultiattack (AnyOf(2, [ "Longsword"; "Javelin" ]))
+      statBlock
+          "cultist-fanatic"
+          "Cultist Fanatic"
+          13
+          (Dice.d 8 8 |> Dice.plus 8)
+          (11, 14, 12, 10, 14, 13)
+          [ Deception; Persuasion; Religion ]
+          []
+          [ Wisdom ]
+          [ attack "Pact Blade" 4 (Dice.d 1 8 |> Dice.plus 2) Slashing false ]
+          [ "leather-armor" ]
+          450
+          Cruel
+      |> withTraits [ AddsDamage("Pact Blade", Dice.d 2 6, Necrotic) ]
+      // undead
+      statBlock
+          "ghoul"
+          "Ghoul"
+          12
+          (Dice.d 5 8)
+          (13, 15, 10, 7, 10, 6)
+          []
+          []
+          []
+          [ attack "Bite" 4 (Dice.d 1 6 |> Dice.plus 2) Piercing false
+            attack "Claw" 4 (Dice.d 1 4 |> Dice.plus 2) Slashing false ]
+          []
+          200
+          Mindless
+      |> withMultiattack (AnyOf(2, [ "Bite" ]))
+      |> withTraits [ AddsDamage("Bite", Dice.d 1 6, Necrotic); Immune DamageType.Poison ]
+      statBlock
+          "wight"
+          "Wight"
+          14
+          (Dice.d 11 8 |> Dice.plus 33)
+          (15, 14, 16, 10, 13, 15)
           [ Perception; Stealth ]
           []
-          [ Dexterity ]
-          [ attack "Scratch" 4 one Slashing false ]
           []
-          10
+          [ attack "Necrotic Sword" 4 (Dice.d 1 8 |> Dice.plus 2) Slashing false
+            attack "Necrotic Bow" 4 (Dice.d 1 8 |> Dice.plus 2) Piercing true ]
+          [ "studded-leather-armor" ]
+          700
+          Cruel
+      |> withMultiattack (AnyOf(2, [ "Necrotic Sword"; "Necrotic Bow" ]))
+      |> withTraits
+          [ AddsDamage("Necrotic Sword", Dice.d 1 8, Necrotic)
+            AddsDamage("Necrotic Bow", Dice.d 1 8, Necrotic)
+            Resists Necrotic
+            Immune DamageType.Poison ]
+      statBlock
+          "shadow"
+          "Shadow"
+          12
+          (Dice.d 5 8 |> Dice.plus 5)
+          (6, 14, 13, 6, 10, 8)
+          []
+          [ Stealth ]
+          []
+          [ attack "Draining Swipe" 4 (Dice.d 1 6 |> Dice.plus 2) Necrotic false ]
+          []
+          100
+          Mindless
+      |> withTraits (
+          [ Vulnerable Radiant ]
+          @ List.map Resists [ Acid; Cold; Fire; Lightning; Thunder ]
+          @ List.map Immune [ Necrotic; DamageType.Poison ]
+      )
+      |> silent
+      statBlock
+          "specter"
+          "Specter"
+          12
+          (Dice.d 5 8)
+          (1, 14, 11, 10, 10, 11)
+          []
+          []
+          []
+          [ attack "Life Drain" 4 (Dice.d 2 6) Necrotic false ]
+          []
+          200
+          Mindless
+      |> withTraits (bodiless @ List.map Immune [ Necrotic; DamageType.Poison ])
+      |> silent
+      statBlock
+          "ghost"
+          "Ghost"
+          11
+          (Dice.d 10 8)
+          (7, 13, 10, 10, 12, 17)
+          []
+          []
+          []
+          [ attack "Withering Touch" 5 (Dice.d 3 10 |> Dice.plus 3) Necrotic false ]
+          []
+          1100
+          Disciplined
+      |> withMultiattack (AnyOf(2, [ "Withering Touch" ]))
+      |> withTraits (bodiless @ List.map Immune [ Necrotic; DamageType.Poison ])
+      // made things
+      statBlock
+          "animated-armor"
+          "Animated Armor"
+          18
+          (Dice.d 6 8 |> Dice.plus 6)
+          (14, 11, 13, 1, 3, 1)
+          []
+          []
+          []
+          [ attack "Slam" 4 (Dice.d 1 6 |> Dice.plus 2) Bludgeoning false ]
+          []
+          200
+          Mindless
+      |> withMultiattack (AnyOf(2, [ "Slam" ]))
+      |> withTraits [ Immune DamageType.Poison; Immune Psychic ]
+      |> silent
+      statBlock
+          "gargoyle"
+          "Gargoyle"
+          15
+          (Dice.d 9 8 |> Dice.plus 27)
+          (15, 11, 16, 6, 11, 7)
+          []
+          [ Stealth ]
+          []
+          [ attack "Claw" 4 (Dice.d 2 4 |> Dice.plus 2) Slashing false ]
+          []
+          450
+          Cruel
+      |> withMultiattack (AnyOf(2, [ "Claw" ]))
+      |> withTraits [ Immune DamageType.Poison ]
+      statBlock
+          "shield-guardian"
+          "Shield Guardian"
+          17
+          (Dice.d 15 10 |> Dice.plus 60)
+          (18, 8, 18, 7, 10, 3)
+          []
+          []
+          []
+          [ attack "Fist" 7 (Dice.d 2 6 |> Dice.plus 4) Bludgeoning false ]
+          []
+          2900
+          Mindless
+      |> withMultiattack (AnyOf(2, [ "Fist" ]))
+      |> withTraits [ AddsDamage("Fist", Dice.d 2 6, Force); Immune DamageType.Poison ]
+      |> silent
+      // beasts
+      statBlock
+          "giant-crab"
+          "Giant Crab"
+          15
+          (Dice.d 3 8)
+          (13, 13, 11, 1, 9, 3)
+          [ Stealth ]
+          []
+          []
+          [ attack "Claw" 3 (Dice.d 1 6 |> Dice.plus 1) Bludgeoning false ]
+          []
+          25
           Pack
+      |> silent
+      statBlock
+          "giant-octopus"
+          "Giant Octopus"
+          11
+          (Dice.d 7 10 |> Dice.plus 7)
+          (17, 13, 13, 5, 10, 4)
+          []
+          [ Perception; Stealth ]
+          []
+          [ attack "Tentacles" 5 (Dice.d 2 6 |> Dice.plus 3) Bludgeoning false ]
+          []
+          200
+          Pack
+      |> silent
+      statBlock
+          "hunter-shark"
+          "Hunter Shark"
+          12
+          (Dice.d 6 10 |> Dice.plus 12)
+          (18, 14, 15, 1, 10, 4)
+          [ Perception ]
+          []
+          []
+          [ attack "Bite" 6 (Dice.d 3 6 |> Dice.plus 4) Piercing false ]
+          []
+          450
+          Pack
+      |> silent
+      statBlock
+          "crocodile"
+          "Crocodile"
+          12
+          (Dice.d 2 10 |> Dice.plus 2)
+          (15, 10, 13, 2, 10, 5)
+          [ Stealth ]
+          []
+          [ Constitution ]
+          [ attack "Bite" 4 (Dice.d 1 8 |> Dice.plus 2) Piercing false ]
+          []
+          100
+          Pack
+      |> silent
+      statBlock
+          "giant-spider"
+          "Giant Spider"
+          14
+          (Dice.d 4 10 |> Dice.plus 4)
+          (14, 16, 12, 2, 11, 4)
+          []
+          [ Perception; Stealth ]
+          []
+          [ attack "Bite" 5 (Dice.d 1 8 |> Dice.plus 3) Piercing false ]
+          []
+          200
+          Pack
+      |> withTraits [ AddsDamage("Bite", Dice.d 2 6, DamageType.Poison) ]
+      |> silent
+      statBlock
+          "giant-centipede"
+          "Giant Centipede"
+          14
+          (Dice.d 2 6 |> Dice.plus 2)
+          (5, 14, 12, 1, 7, 3)
+          []
+          []
+          []
+          [ attack "Bite" 4 (Dice.d 1 4 |> Dice.plus 2) Piercing false ]
+          []
+          50
+          Pack
+      |> silent
       statBlock
           "mastiff"
           "Mastiff"
@@ -939,6 +1560,274 @@ let tameAnimals: StatBlock list =
           []
           25
           Pack
+      |> withTraits [ KnocksProne "Bite" ]
+      |> silent
+      statBlock
+          "giant-venomous-snake"
+          "Giant Venomous Snake"
+          14
+          (Dice.d 2 8 |> Dice.plus 2)
+          (10, 18, 13, 2, 10, 3)
+          [ Perception ]
+          []
+          []
+          [ attack "Bite" 6 (Dice.d 1 4 |> Dice.plus 4) Piercing false ]
+          []
+          50
+          Pack
+      |> withTraits [ AddsDamage("Bite", Dice.d 1 8, DamageType.Poison) ]
+      |> silent
+      statBlock
+          "dire-wolf"
+          "Dire Wolf"
+          14
+          (Dice.d 3 10 |> Dice.plus 6)
+          (17, 15, 15, 3, 12, 7)
+          [ Stealth ]
+          [ Perception ]
+          []
+          [ attack "Bite" 5 (Dice.d 1 10 |> Dice.plus 3) Piercing false ]
+          []
+          200
+          Pack
+      |> withTraits [ PackTactics; KnocksProne "Bite" ]
+      |> silent
+      statBlock
+          "polar-bear"
+          "Polar Bear"
+          12
+          (Dice.d 5 10 |> Dice.plus 15)
+          (20, 14, 16, 2, 13, 7)
+          [ Stealth ]
+          [ Perception ]
+          []
+          [ attack "Rend" 7 (Dice.d 1 8 |> Dice.plus 5) Slashing false ]
+          []
+          450
+          Pack
+      |> withMultiattack (AnyOf(2, [ "Rend" ]))
+      |> withTraits [ Resists Cold ]
+      |> silent
+      statBlock
+          "swarm-of-rats"
+          "Swarm of Rats"
+          10
+          (Dice.d 4 8 |> Dice.plus -4)
+          (9, 11, 9, 2, 10, 3)
+          []
+          []
+          [ Dexterity ]
+          [ attack "Bites" 2 (Dice.d 2 4) Piercing false ]
+          []
+          50
+          Pack
+      |> withTraits (List.map Resists [ Bludgeoning; Piercing; Slashing ])
+      |> silent
+      // monsters, and people of other kinds
+      statBlock
+          "harpy"
+          "Harpy"
+          11
+          (Dice.d 7 8 |> Dice.plus 7)
+          (12, 13, 12, 7, 10, 13)
+          []
+          []
+          []
+          [ attack "Claw" 3 (Dice.d 2 4 |> Dice.plus 1) Slashing false ]
+          []
+          200
+          Cruel
+      statBlock
+          "merfolk-skirmisher"
+          "Merfolk Skirmisher"
+          11
+          (Dice.d 2 8 |> Dice.plus 2)
+          (10, 13, 12, 11, 14, 12)
+          []
+          []
+          []
+          [ attack "Ocean Spear" 2 (Dice.d 1 6) Piercing false ]
+          []
+          25
+          Disciplined
+      |> withTraits [ AddsDamage("Ocean Spear", Dice.d 1 4, Cold) ]
+      statBlock
+          "kobold-warrior"
+          "Kobold Warrior"
+          14
+          (Dice.d 3 6 |> Dice.plus -3)
+          (7, 15, 9, 8, 7, 8)
+          []
+          []
+          []
+          [ attack "Dagger" 4 (Dice.d 1 4 |> Dice.plus 2) Piercing false ]
+          [ "dagger" ]
+          25
+          Cowardly
+      |> withTraits [ PackTactics ]
+      statBlock
+          "goblin-boss"
+          "Goblin Boss"
+          17
+          (Dice.d 6 6)
+          (10, 15, 10, 10, 8, 10)
+          []
+          [ Stealth ]
+          []
+          [ attack "Scimitar" 4 (Dice.d 1 6 |> Dice.plus 2) Slashing false
+            attack "Shortbow" 4 (Dice.d 1 6 |> Dice.plus 2) Piercing true ]
+          [ "chain-shirt"; "scimitar"; "shield"; "shortbow" ]
+          200
+          Cowardly
+      |> withMultiattack (AnyOf(2, [ "Scimitar"; "Shortbow" ]))
+      statBlock
+          "troll"
+          "Troll"
+          15
+          (Dice.d 9 10 |> Dice.plus 45)
+          (18, 13, 20, 7, 9, 7)
+          []
+          [ Perception ]
+          []
+          [ attack "Rend" 7 (Dice.d 2 6 |> Dice.plus 4) Slashing false ]
+          []
+          1800
+          Cruel
+      |> withMultiattack (AnyOf(3, [ "Rend" ]))
+      statBlock
+          "hill-giant"
+          "Hill Giant"
+          13
+          (Dice.d 10 12 |> Dice.plus 40)
+          (21, 8, 19, 5, 9, 6)
+          [ Perception ]
+          []
+          []
+          [ attack "Tree Club" 8 (Dice.d 3 8 |> Dice.plus 5) Bludgeoning false
+            attack "Trash Lob" 8 (Dice.d 2 10 |> Dice.plus 5) Bludgeoning true ]
+          []
+          1800
+          Cruel
+      |> withMultiattack (AnyOf(2, [ "Tree Club"; "Trash Lob" ]))
+      |> withTraits [ KnocksProne "Tree Club" ]
+      statBlock
+          "griffon"
+          "Griffon"
+          12
+          (Dice.d 7 10 |> Dice.plus 21)
+          (18, 15, 16, 2, 13, 8)
+          []
+          [ Perception ]
+          []
+          [ attack "Rend" 6 (Dice.d 1 8 |> Dice.plus 4) Piercing false ]
+          []
+          450
+          Pack
+      |> withMultiattack (AnyOf(2, [ "Rend" ]))
+      |> silent
+      statBlock
+          "dryad"
+          "Dryad"
+          16
+          (Dice.d 5 8)
+          (10, 12, 11, 14, 15, 18)
+          [ Perception ]
+          [ Stealth ]
+          []
+          [ attack "Vine Lash" 6 (Dice.d 1 8 |> Dice.plus 4) Slashing false
+            attack "Thorn Burst" 6 (Dice.d 1 6 |> Dice.plus 4) Piercing true ]
+          []
+          200
+          Disciplined
+      statBlock
+          "green-hag"
+          "Green Hag"
+          17
+          (Dice.d 11 8 |> Dice.plus 33)
+          (18, 12, 16, 13, 14, 14)
+          [ Deception; Perception; Stealth ]
+          [ Arcana ]
+          []
+          [ attack "Claw" 6 (Dice.d 1 8 |> Dice.plus 4) Slashing false ]
+          []
+          700
+          Cruel
+      |> withMultiattack (AnyOf(2, [ "Claw" ]))
+      |> withTraits [ AddsDamage("Claw", Dice.d 1 6, DamageType.Poison) ]
+      statBlock
+          "winter-wolf"
+          "Winter Wolf"
+          13
+          (Dice.d 10 10 |> Dice.plus 20)
+          (18, 13, 14, 7, 12, 8)
+          []
+          [ Perception; Stealth ]
+          []
+          [ attack "Bite" 6 (Dice.d 2 6 |> Dice.plus 4) Piercing false ]
+          []
+          700
+          Pack
+      |> withTraits [ PackTactics; KnocksProne "Bite"; Immune Cold ]
+      statBlock
+          "owlbear"
+          "Owlbear"
+          13
+          (Dice.d 7 10 |> Dice.plus 21)
+          (20, 12, 17, 3, 12, 7)
+          []
+          [ Perception ]
+          []
+          [ attack "Rend" 7 (Dice.d 2 8 |> Dice.plus 5) Slashing false ]
+          []
+          700
+          Pack
+      |> withMultiattack (AnyOf(2, [ "Rend" ]))
+      |> silent
+      statBlock
+          "gray-ooze"
+          "Gray Ooze"
+          9
+          (Dice.d 3 8 |> Dice.plus 9)
+          (12, 6, 16, 1, 6, 2)
+          []
+          [ Stealth ]
+          []
+          [ attack "Pseudopod" 3 (Dice.d 2 8 |> Dice.plus 1) Acid false ]
+          []
+          100
+          Mindless
+      |> withTraits (List.map Resists [ Acid; Cold; Fire ])
+      |> silent
+      statBlock
+          "young-white-dragon"
+          "Young White Dragon"
+          17
+          (Dice.d 13 10 |> Dice.plus 52)
+          (18, 10, 18, 6, 11, 12)
+          [ Stealth ]
+          [ Perception ]
+          [ Dexterity; Wisdom ]
+          [ attack "Rend" 7 (Dice.d 2 4 |> Dice.plus 4) Slashing false ]
+          []
+          2300
+          Cruel
+      |> withMultiattack (AnyOf(3, [ "Rend" ]))
+      |> withTraits [ AddsDamage("Rend", Dice.d 1 4, Cold); Immune Cold ]
+      // animals a stray may be (#319); not kept: the goat's charge
+      statBlock
+          "cat"
+          "Cat"
+          12
+          (Dice.d 1 4)
+          (3, 15, 10, 3, 12, 7)
+          [ Perception; Stealth ]
+          []
+          [ Dexterity ]
+          [ attack "Scratch" 4 one Slashing false ]
+          []
+          10
+          Pack
+      |> silent
       statBlock
           "mule"
           "Mule"
@@ -952,6 +1841,7 @@ let tameAnimals: StatBlock list =
           []
           25
           Pack
+      |> silent
       statBlock
           "riding-horse"
           "Riding Horse"
@@ -965,6 +1855,7 @@ let tameAnimals: StatBlock list =
           []
           50
           Pack
+      |> silent
       statBlock
           "raven"
           "Raven"
@@ -978,6 +1869,7 @@ let tameAnimals: StatBlock list =
           []
           10
           Pack
+      |> silent
       statBlock
           "hawk"
           "Hawk"
@@ -991,6 +1883,7 @@ let tameAnimals: StatBlock list =
           []
           10
           Pack
+      |> silent
       statBlock
           "goat"
           "Goat"
@@ -1003,22 +1896,64 @@ let tameAnimals: StatBlock list =
           [ attack "Ram" 2 one Bludgeoning false ]
           []
           10
-          Pack ]
+          Pack
+      |> silent ]
 
-let tryStatBlock key = statBlocks @ tameAnimals |> List.tryFind (fun block -> block.Key = key)
+/// Every stat block: those the storyteller may name, then those that wait.
+let statBlocks: StatBlock list = offeredBlocks @ waitingBlocks
 
-/// Whether a creature can talk: not the SRD's animals, nor its mindless undead. Nobody asks them anything, and they have
-/// no voice.
-let canTalk (character: Character) =
-    not (
-        World.isAnimal character
-        || character.StatBlock |> Option.exists (set [ "zombie"; "skeleton" ]).Contains
-    )
+let tryStatBlock key = statBlocks |> List.tryFind (fun block -> block.Key = key)
 
 /// How a character with this stat block fights (#100). None, or a key no block has (an old NPC, a PC): Disciplined,
 /// which is code's plain spread of attacks (#118).
 let temperament (key: string option) =
     key |> Option.bind tryStatBlock |> Option.map _.Temperament |> Option.defaultValue Disciplined
+
+/// Whether a character's stat block has this trait (#346). Read by key, so a creature in a saved story has it too; a
+/// hero, who has no stat block, has none.
+let hasTrait (it: Trait) (key: string option) =
+    key |> Option.bind tryStatBlock |> Option.exists (fun block -> List.contains it block.Traits)
+
+/// The stat blocks whose type is Undead. None here is a Fiend.
+let private undead = set [ "ghost"; "ghoul"; "shadow"; "skeleton"; "specter"; "wight"; "zombie" ]
+
+/// The stat blocks whose size is Large or Huge.
+let private large =
+    set
+        [ "brown-bear"
+          "crocodile"
+          "dire-wolf"
+          "giant-octopus"
+          "giant-spider"
+          "griffon"
+          "hill-giant"
+          "hunter-shark"
+          "ogre"
+          "owlbear"
+          "polar-bear"
+          "shield-guardian"
+          "troll"
+          "winter-wolf"
+          "young-white-dragon" ]
+
+/// Whether a creature with this stat block is Undead (#405).
+let isUndead (key: string option) = key |> Option.exists undead.Contains
+
+/// Whether a creature with this stat block is Large or larger (#405).
+let isLarge (key: string option) = key |> Option.exists large.Contains
+
+/// The damage of another type that a hit with this line adds (#367).
+let addedDamage (line: string) (key: string option) =
+    key
+    |> Option.bind tryStatBlock
+    |> Option.map _.Traits
+    |> Option.defaultValue []
+    |> List.choose (function
+        | AddsDamage(name, dice, damageType) when name = line -> Some(dice, damageType)
+        | _ -> None)
+
+/// Whether a creature with this stat block can speak: someone with none, or with a key no block has, can.
+let talks (key: string option) = key |> Option.bind tryStatBlock |> Option.forall _.Talks
 
 /// The default for a person with no stat block of their own.
 let commoner =
@@ -1033,13 +1968,16 @@ let commoner =
 let noKey = "none"
 
 /// The stat-block keys a new character may be made from, in data order (the Resolver's `StatBlock` enum, then `noKey`).
-let statBlockKeys = statBlocks |> List.map _.Key
+let statBlockKeys = offeredBlocks |> List.map _.Key
 
 /// A key the Resolver wrote, with `noKey` read as None in any case (the one place the word is read): the stat block,
 /// and the free-text item `SrdKey`, which the Resolver also writes as "none" since the StatBlock line says it (#184).
 let chosen (key: string option) =
     key
     |> Option.filter (fun key -> not (key.Trim().Equals(noKey, System.StringComparison.OrdinalIgnoreCase)))
+
+/// A stat block's Proficiency Bonus, from its Challenge Rating: 3 from CR 5 (1,800 XP) to CR 8, the strongest here.
+let blockProficiency (block: StatBlock) = if block.Xp < 1800 then 2 else 3
 
 /// The SRD's fixed-value average: dice average rounded down, plus the bonus (2d8+2 -> 11).
 let average (dice: Dice) = dice.Count * (dice.Sides + 1) / 2 + dice.Bonus

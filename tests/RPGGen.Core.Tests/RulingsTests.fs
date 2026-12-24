@@ -323,6 +323,14 @@ let tests =
               Expect.equal (dropped |> List.map _.Op) [ prone ] "the wolf's is code's"
           }
 
+          test "a hero's conditions are not the Resolver's to give; a foe's are (#281)" {
+              let onHero = [ AddCondition(bramId, Poisoned, Some 60); AddCondition(miraId, Prone, None) ]
+              let others = [ AddCondition(wolfId, Restrained, Some 60); RemoveCondition(bramId, Poisoned) ]
+              let kept, dropped = Rulings.dropHeroConditions world (onHero @ others)
+              Expect.equal kept others "a foe tied up, and a hero cured"
+              Expect.equal (dropped |> List.map _.Op) onHero "the heroes'"
+          }
+
           test "a completed quest pays High XP; a failed one pays nothing; AwardXp pays Low" {
               let questing, _ = apply world [ StartQuest("Find the compass", "find it") ]
               let quest = QuestId "find-the-compass"
@@ -447,6 +455,36 @@ let tests =
                       [ CreateItem { spikes with Quantity = 20 }; charge ]
 
               Expect.equal (List.last twenty) (ChangeGold(miraId, -200)) "two bundles"
+          }
+
+          test "what was put in a potion's bottle is not lost when it is drunk (#341)" {
+              let thing name =
+                  CreateItem
+                      { Name = name
+                        Description = ""
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        ValueCp = None
+                        Destination = Destination "bram"
+                        Quantity = 1 }
+
+              let stocked, _ = apply world [ thing "Potion of Healing"; thing "Pearl" ]
+
+              let named name = (stocked.Items.Values |> Seq.find (fun item -> item.Name = name)).Id
+
+              let potion, pearl = named "Potion of Healing", named "Pearl"
+              let filled, _ = apply stocked [ TransferItem(pearl, Destination(Id.item potion)) ]
+              Expect.equal filled.Items[pearl].Holder (InContainer potion) "inside"
+
+              let drunk =
+                  (Mechanics.run
+                      (Rng.fixedRolls [ 3; 4 ])
+                      filled
+                      [ act bramId "Bram drinks the potion of healing" (NoRoll "safe") ])
+                      .World
+
+              Expect.isTrue (drunk.Items[potion].Tags.Contains "destroyed") "drunk"
+              Expect.equal drunk.Items[pearl].Holder (HeldBy bramId) "Bram has the pearl"
           }
 
           test "words that deny the drink or ask about it drink nothing (#168)" {
@@ -591,6 +629,21 @@ let tests =
                   (priced [ "Three silver for these, two silver for those, and 4 cp for the sack." ] [] (deal 6 54))
                   (deal 6 54)
                   "several sums make the lot"
+
+              Expect.equal
+                  (priced [ "Two platinum, he says." ] [] (deal 6 2000))
+                  (deal 6 2000)
+                  "platinum is 10 gold (#360)"
+
+              Expect.equal (priced [ "An electrum piece, no less." ] [] (deal 6 50)) (deal 6 50) "electrum is 5 silver"
+
+              // "10 Torches", one of them: ten are bought, and the price of one would be wrong (#360).
+              let counted =
+                  match deal 1 10 with
+                  | CreateItem spec :: rest -> CreateItem { spec with Name = "10 Torches" } :: rest
+                  | other -> other
+
+              Expect.equal (priced [] [] counted) counted "a count in the name leaves the charge alone"
 
               let words = "\"Done,\" says Mira, and pays fifteen silver."
 

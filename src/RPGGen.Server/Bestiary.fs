@@ -43,6 +43,8 @@ type PersonView =
         Portrait: string option
         /// None for someone who is not here, or cannot answer.
         Ask: AskView option
+        /// The party can trade with them now (#328).
+        Trades: bool
     }
 
 let private placeName (world: World) =
@@ -71,7 +73,7 @@ type private Step =
       Moments: Moment list }
 
 let private step (before: World) (page: Page) =
-    // The page's events, then its asides' (#120: a description told at the table).
+    // The page's events, its asides' among them (#120: a description told at the table).
     let events = Evolve.pageEvents page
     let worlds = events |> List.scan Evolve.evolve before
 
@@ -165,8 +167,10 @@ let private notesOn (id: CharacterId) (step: Step) : string list =
     |> List.choose (function
         | AttitudeChanged(who, value) when who = id -> Some $"Turned {attitude value}"
         | DescriptionUpdated(Character who, text) when who = id -> Some text
+        // An immunity, or a wound halved to nothing (#360).
+        | Damaged(who, 0, _, reason, _) when who = id -> Some $"Not hurt by {reason}"
         | Damaged(who, amount, _, reason, _) when who = id -> Some $"Took {amount} damage ({reason})"
-        | Healed(who, amount, _) when who = id -> Some $"Healed {amount}"
+        | Healed(who, amount, _) when who = id && amount > 0 -> Some $"Healed {amount}"
         | LifeChanged(who, Dead) when who = id ->
             match struckBy step.After id step.Page with
             | [] -> Some "Died"
@@ -253,7 +257,8 @@ let private personView
         |> Option.filter (Recruit.mayBeMeant now)
         |> Option.map (fun person ->
             { Barred = Recruit.problems now person |> List.tryHead
-              Animal = World.isAnimal person }) }
+              Animal = World.isAnimal person })
+      Trades = Trade.shopOf now id |> Result.isOk }
 
 /// Everyone the party has met, in the order they were met.
 let people (portraitOf: CharacterId -> string option) (pages: Page list) : PersonView list =

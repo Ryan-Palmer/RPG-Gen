@@ -14,7 +14,11 @@ let score (scores: AbilityScores) =
 
 let modifier (character: Character) ability = Rules.modifier (score character.Abilities ability)
 
-let proficiency (character: Character) = Rules.proficiencyBonus character.Level
+/// A hero's by level, a creature's by its stat block's Challenge Rating (#367).
+let proficiency (character: Character) =
+    match character.StatBlock |> Option.bind Srd.tryStatBlock with
+    | Some block -> Srd.blockProficiency block
+    | None -> Rules.proficiencyBonus character.Level
 
 /// Whether the character's class gives them a feature at their level (#27; Features.gained).
 let hasFeature (character: Character) (feature: Features.Feature) = Features.has character.Class character.Level feature
@@ -169,17 +173,18 @@ let private trained (character: Character) (weapon: Srd.WeaponData) =
 let monkWeapon (weapon: Srd.WeaponData) =
     not weapon.Ranged && (not weapon.Martial || weapon.Properties |> List.contains "light")
 
+let private wieldsShield (world: World) (character: Character) =
+    equippedItems world character
+    |> List.exists (function
+        | ShieldItem _ -> true
+        | _ -> false)
+
 /// Martial Arts applies (#27): a Monk "unarmed or wielding only Monk weapons" and not "wearing armor or wielding a
 /// Shield".
 let martialArts (world: World) (character: Character) =
     hasFeature character Features.MartialArts
     && (bodyArmor world character).IsNone
-    && not (
-        equippedItems world character
-        |> List.exists (function
-            | ShieldItem _ -> true
-            | _ -> false)
-    )
+    && not (wieldsShield world character)
 
 /// Rage Damage (#27): "When you make an attack using Strength ... and deal damage", the bonus from the Barbarian
 /// table, while the Rage lasts.
@@ -244,34 +249,59 @@ let attackWith (world: World) (character: Character) (weapon: ItemId option) : A
             let withMartialArts = monk && monkWeapon weaponData
 
             let ability =
-                if weaponData.Ranged then Dexterity
-                elif weaponData.Properties |> List.contains "finesse" || withMartialArts then best
+                // A Dart is Ranged and Finesse: the better of the two (#360).
+                if weaponData.Properties |> List.contains "finesse" || withMartialArts then best
+                elif weaponData.Ranged then Dexterity
                 else Strength
 
             let abilityModifier = modifier character ability
 
+            // Versatile: both hands on it when no Shield is in the way (#360).
+            let weaponDice =
+                if wieldsShield world character then weaponData.Damage else Srd.twoHandedDamage weaponData
+
             // Martial Arts Die: "roll 1d6 in place of the normal damage" of a Monk weapon, when that is better.
             let dice =
-                if withMartialArts && Srd.average martialDie > Srd.average weaponData.Damage then
+                if withMartialArts && Srd.average martialDie > Srd.average weaponDice then
                     martialDie
                 else
-                    weaponData.Damage
+                    weaponDice
+
+            // SRD 5.2.1 "Damage Rolls": a weapon that rolls no dice (the Blowgun) adds no ability modifier (#360).
+            let bonus = if dice.Count = 0 then 0 else abilityModifier
 
             { Name = weaponData.Name
               ToHit = abilityModifier + (if trained character weaponData then proficiency character else 0)
-              Damage = dice |> Dice.plus (abilityModifier + rageDamage character ability)
+              Damage = dice |> Dice.plus (bonus + rageDamage character ability)
               DamageType = weaponData.DamageType
               Ranged = weaponData.Ranged }
     | None, None, first :: _ -> first
     | None, None, [] -> unarmed
 
+/// The conditions that stop a character acting, the heaviest first.
+let incapacitating = [ Unconscious; Petrified; Paralyzed; Stunned; Incapacitated ]
+
+/// SRD 5.2.1 Heavy: Disadvantage with a Heavy weapon for a Strength score under 13 (Melee) or a Dexterity score under
+/// 13 (Ranged). Not for a stat block's own line, which has its numbers already (#360).
+let heavyHampers (world: World) (character: Character) (weapon: ItemId option) =
+    weapon
+    |> Option.bind world.Items.TryFind
+    |> Option.bind (fun item ->
+        match item.Kind with
+        | Weapon key -> Srd.tryWeapon key
+        | _ -> None)
+    |> Option.exists (fun data ->
+        data.Properties |> List.contains "heavy"
+        && not (character.Attacks |> List.exists (fun line -> line.Name = data.Name))
+        && (if data.Ranged then character.Abilities.Dex else character.Abilities.Str) < 13)
+
+/// Held where they are (Grappled, Restrained): Speed 0, so no standing up, no Dodge and no running away (#360).
+let held (character: Character) =
+    character.Conditions.ContainsKey Grappled || character.Conditions.ContainsKey Restrained
+
 /// Characters who can still act.
 let canAct (character: Character) =
-    character.Life = Alive
-    && not (
-        [ Incapacitated; Paralyzed; Petrified; Stunned; Unconscious ]
-        |> List.exists character.Conditions.ContainsKey
-    )
+    character.Life = Alive && not (incapacitating |> List.exists character.Conditions.ContainsKey)
 
 // ---------- Stat-block strikes (#97, docs/combat-rounds.md §6) ----------
 
@@ -280,44 +310,12 @@ let attackLine (character: Character) (name: string) : AttackProfile option =
     character.Attacks
     |> List.tryFind (fun line -> String.Equals(line.Name, name, StringComparison.OrdinalIgnoreCase))
 
-/// Whether a line can be used against a target in a zone: melee reaches Close, and from Near it first closes
-/// the distance (§8.4); only a ranged line works at Far.
-let usableAt (zone: Zone) (line: AttackProfile) =
-    match zone with
-    | Far -> line.Ranged
-    | Close
-    | Near -> true
+/// The attacks a foe makes on its turn (#346): its stat block's whole Multiattack ("in any combination" is its first
+/// line, `count` times), or its first line once.
+let turnAttacks (world: World) (character: Character) : AttackProfile list =
+    let first = attackWith world character None
 
-/// The attacks one Strike makes.
-type Strike =
-    { Lines: AttackProfile list // in the order they are rolled; empty when nothing works at this zone
-      Fallback: bool } // the foe had no usable line by the name asked for, so code chose one
-
-/// What a foe's Strike with the line `name` rolls at `zone`. A name the foe lacks, or a line that cannot work at the
-/// zone (melee at Far), falls back to its first line that does (and is flagged). A line that belongs to the stat
-/// block's Multiattack makes the whole Multiattack: its lines in order, or `count` attacks with the chosen line.
-let strike (character: Character) (zone: Zone) (name: string) : Strike =
-    let wanted = attackLine character name |> Option.filter (usableAt zone)
-
-    let chosen, fallback =
-        match wanted with
-        | Some line -> Some line, false
-        | None -> character.Attacks |> List.tryFind (usableAt zone), true
-
-    let multiattack = character.StatBlock |> Option.bind Srd.tryStatBlock |> Option.bind _.Multiattack
-
-    let inMultiattack (line: AttackProfile) lines =
-        lines
-        |> List.exists (fun lineName -> String.Equals(lineName, line.Name, StringComparison.OrdinalIgnoreCase))
-
-    match chosen, multiattack with
-    | None, _ -> { Lines = []; Fallback = fallback }
-    | Some line, Some(Srd.Sequence lines) when inMultiattack line lines ->
-        { Lines = lines |> List.choose (attackLine character) |> List.filter (usableAt zone)
-          Fallback = fallback }
-    | Some line, Some(Srd.AnyOf(count, lines)) when inMultiattack line lines ->
-        { Lines = List.replicate count line
-          Fallback = fallback }
-    | Some line, _ ->
-        { Lines = [ line ]
-          Fallback = fallback }
+    match character.StatBlock |> Option.bind Srd.tryStatBlock |> Option.bind _.Multiattack with
+    | Some(Srd.Sequence lines) -> lines |> List.choose (attackLine character)
+    | Some(Srd.AnyOf(count, _)) -> List.replicate count first
+    | None -> [ first ]

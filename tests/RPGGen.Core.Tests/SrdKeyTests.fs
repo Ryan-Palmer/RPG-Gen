@@ -24,13 +24,13 @@ let private madeAs (events: Event list) =
 let tests =
     testList
         "srd keys (#184)"
-        [ test "the stat-block keys are every stat block's, once" {
-              Expect.equal Srd.statBlockKeys (Srd.statBlocks |> List.map _.Key) "data order"
+        [ test "the stat-block keys are every offered stat block's, once" {
+              Expect.equal Srd.statBlockKeys (Srd.offeredBlocks |> List.map _.Key) "data order"
               Expect.equal (Srd.statBlockKeys |> List.distinct) Srd.statBlockKeys "no repeats"
               Expect.isFalse (Srd.statBlockKeys |> List.contains Srd.noKey) "none is not a key"
           }
 
-          test "the keys the Resolver failed with in the #179 runs are not stat blocks" {
+          test "the keys the Resolver failed with in the #179 runs are not on offer" {
               for key in [ "null"; "thug"; "giant-crab"; "none" ] do
                   Expect.isFalse (Srd.statBlockKeys |> List.contains key) $"stat block {key}"
           }
@@ -44,7 +44,7 @@ let tests =
           }
 
           test "free strings in stored answers are still refused, as before" {
-              for key in [ "null"; "thug"; "giant-crab" ] do
+              for key in [ "null"; "thug" ] do
                   let result = Decide.decide (ctx [ 4 ]) world (npc "Stranger" (Some key))
                   Expect.isError result key
 

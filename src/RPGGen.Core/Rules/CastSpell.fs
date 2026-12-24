@@ -68,46 +68,52 @@ let private slotFor (character: Character) (entry: Spells.ClassCasting) (spell: 
               left >= 1, $"{character.Name} has no level {level} spell slot left" ]
         |> Result.map (fun () -> level, Some pool)
 
-/// Conditions a spell imposes on one creature, and those its Concentration holds. Held conditions have no clock of
-/// their own: they end with the Concentration. Others last the spell's duration (an instantaneous spell's, such as
-/// Color Spray's "until the end of your next turn", one round): round timers in a fight, minutes outside one.
+/// Conditions a spell imposes on one creature, and those its Concentration holds. A Concentration spell holds its
+/// conditions, also those that are there already for a time: another spell's, or one with a clock (#344). One that is
+/// there with no end (a downed character's Prone) needs no holder. Other spells give theirs a clock: the spell's
+/// duration (an instantaneous spell's, such as Color Spray's "until the end of your next turn", one round), as a round
+/// timer in a fight and a minute outside one. A condition with a clock keeps the one it has.
 let private impose (world: World) (spell: Spells.SpellData) (bearer: Character) (conditions: Condition list) =
-    let fresh = conditions |> List.filter (bearer.Conditions.ContainsKey >> not)
-
     let span =
         match spell.Duration with
         | Spells.For span -> span
         | Spells.Instantaneous
         | Spells.UntilDispelled -> Spells.Rounds 1
 
-    let events =
-        [ for condition in fresh do
-              match spell.Concentration, world.Combat with
-              | true, _ -> ConditionAdded(bearer.Id, condition, None)
-              | false, Some combat ->
-                  ConditionAdded(bearer.Id, condition, None)
+    let minute = GameTime(World.startMinute world + Spellcasting.minutesOf span)
 
-                  RoundTimerSet
-                      { Who = bearer.Id
-                        Condition = condition
-                        EndsAfterRound = combat.Round + Spellcasting.roundsOf span }
-              | false, None ->
-                  ConditionAdded(
-                      bearer.Id,
-                      condition,
-                      Some(GameTime(World.startMinute world + Spellcasting.minutesOf span))
-                  ) ]
+    let events, holds =
+        [ for condition in conditions do
+              let hold =
+                  { Bearer = bearer.Id
+                    Effect = condition }
 
-    let holds =
-        if spell.Concentration then
-            fresh
-            |> List.map (fun condition ->
-                { Bearer = bearer.Id
-                  Effect = condition })
-        else
-            []
+              let there = bearer.Conditions.ContainsKey condition
+              let clocked = Spellcasting.hasOwnClock world hold
+              let held = Spellcasting.heldBySpell world hold
 
-    events, holds
+              if spell.Concentration then
+                  [ if not there then
+                        ConditionAdded(bearer.Id, condition, None) ],
+                  [ if not there || clocked || held then
+                        hold ]
+              else
+                  [ match world.Combat with
+                    | _ when there && (clocked || not held) -> ()
+                    | Some combat ->
+                        if not there then
+                            ConditionAdded(bearer.Id, condition, None)
+
+                        RoundTimerSet
+                            { Who = bearer.Id
+                              Condition = condition
+                              EndsAfterRound = combat.Round + Spellcasting.roundsOf span }
+                    | None when there -> ConditionTimed(bearer.Id, condition, minute)
+                    | None -> ConditionAdded(bearer.Id, condition, Some minute) ],
+                  [] ]
+        |> List.unzip
+
+    List.concat events, List.concat holds
 
 /// An NPC hit by a harmful spell turns Hostile, as one attacked does (Mechanics.strike); a dead one does not. Pass the
 /// target as the hit left it.
@@ -130,20 +136,26 @@ let private push (state: Resolving) (rolls: RollResult list) (events: Event list
 
 /// What one cast works with, once its guards have passed: the dice, the caster, the spell and who it is aimed at.
 type private Casting =
-    { Rng: Rng
-      Caster: Character
-      Spell: Spells.SpellData
-      Entry: Spells.ClassCasting
-      Steps: int
-      Rays: int
-      Aimed: CharacterId list
-      Reason: string }
+    {
+        Rng: Rng
+        Caster: Character
+        Spell: Spells.SpellData
+        Entry: Spells.ClassCasting
+        Steps: int
+        Rays: int
+        Aimed: CharacterId list
+        /// Who is dodging now: a spell attack at them has Disadvantage, their Dexterity saves Advantage (#360).
+        Dodging: Set<CharacterId>
+        /// The blow that carries the spell was a Critical Hit (#405).
+        Critical: bool
+        Reason: string
+    }
 
 let private current (state: Resolving) id = state.World.Characters[id]
 
 let private damageTarget (cast: Casting) (state: Resolving) (target: Character) amount damageType =
     if amount > 0 && target.Life <> Dead then
-        damageRolled cast.Rng state.World false target amount damageType cast.Reason
+        damageRolled cast.Rng state.World cast.Critical target amount damageType cast.Reason
     else
         []
 
@@ -155,7 +167,8 @@ let private resolveSpellAttack (cast: Casting) (attack: Spells.AttackSpell) (sta
           Entry = entry
           Steps = steps
           Rays = rays
-          Aimed = aimed } =
+          Aimed = aimed
+          Dodging = dodging } =
         cast
 
     let hurt = damageTarget cast
@@ -178,10 +191,14 @@ let private resolveSpellAttack (cast: Casting) (attack: Spells.AttackSpell) (sta
                 state
             else
                 // Innate Sorcery: "Advantage on the attack rolls of Sorcerer spells you cast" (#27).
-                let sorcery = if Active.has InnateSorcery caster then [ Advantage ] else []
+                let sources =
+                    [ if Active.has InnateSorcery caster then
+                          Advantage
+                      if dodging.Contains targetId && Checks.seesAttacker target (current state caster.Id) then
+                          Disadvantage ]
 
                 let roll, damageType =
-                    Checks.attackWithLine rng state.World (current state caster.Id) target line sorcery
+                    Checks.attackWithLine rng state.World (current state caster.Id) target line sources
 
                 match roll with
                 | Attacked(_, _, _, _, _, true, _, amount) ->
@@ -206,7 +223,8 @@ let private resolveForcedSave (cast: Casting) (save: Spells.SaveSpell) (start: R
           Caster = caster
           Spell = spell
           Steps = steps
-          Aimed = aimed } =
+          Aimed = aimed
+          Dodging = dodging } =
         cast
 
     let hurt = damageTarget cast
@@ -225,7 +243,9 @@ let private resolveForcedSave (cast: Casting) (save: Spells.SaveSpell) (start: R
             if target.Life = Dead then
                 state
             else
-                let roll = Checks.checkDc rng state.World target (SavingThrow save.Ability) dc Normal
+                let asked = if save.Ability = Dexterity && dodging.Contains targetId then Advantage else Normal
+
+                let roll = Checks.checkDc rng state.World target (SavingThrow save.Ability) dc asked
 
                 let saved =
                     match roll with
@@ -277,6 +297,36 @@ let private resolveAutoHit (cast: Casting) (damage: Spells.SpellDamage) (start: 
             push state [] (damaged @ provoked bearer) [])
         start
 
+/// A spell that lands with a weapon's hit (#405): its dice, doubled on a Critical Hit, then the save of one it would
+/// hold. "A Large or larger creature has Advantage on this save" (Ensnaring Strike).
+let private resolveOnHit (cast: Casting) (hit: Spells.HitSpell) (start: Resolving) =
+    let struck (state: Resolving) = current state cast.Aimed.Head
+
+    let wounded =
+        match hit.Extra with
+        | None -> start
+        | Some extra ->
+            let dice = scaled cast.Spell.Scaling cast.Steps extra.Dice
+            let bane = if Srd.isUndead (struck start).StatBlock then hit.Bane else 0
+            let count = (dice.Count + bane) * (if cast.Critical then 2 else 1)
+            let _, amount = Rng.roll cast.Rng { dice with Count = count }
+            push start [] (damageTarget cast start (struck start) amount extra.Type) []
+
+    match hit.Hold with
+    | Some(ability, conditions) when (struck wounded).Life <> Dead ->
+        let target = struck wounded
+        let dc = Sheet.spellSaveDc cast.Caster |> Option.defaultValue 10
+        let asked = if Srd.isLarge target.StatBlock then Advantage else Normal
+        let roll = Checks.checkDc cast.Rng wounded.World target (SavingThrow ability) dc asked
+
+        let events, holds =
+            match roll with
+            | Checked(_, _, _, _, true) -> [], []
+            | _ -> impose wounded.World cast.Spell target conditions
+
+        push wounded [ roll ] events holds
+    | _ -> wounded
+
 /// Healing dice for each target.
 let private resolveHealing (cast: Casting) (dice: Dice) (addModifier: bool) (start: Resolving) =
     let { Rng = rng
@@ -304,9 +354,21 @@ let private resolveHealing (cast: Casting) (dice: Dice) (addModifier: bool) (sta
 /// (`Checks.attackWithLine`), saves against the spell save DC (one damage roll for every target), healing, Magic
 /// Missile's darts. A `Narrated` spell rolls nothing. Targets who take damage roll for their own Concentration.
 /// `free`: a class feature's pool that pays for the cast instead of a slot, for a spell the feature always has
-/// `atThing`: aimed at no creature (`castAtThing`), so no target is needed and nothing is rolled.
 /// prepared (Favored Enemy's Hunter's Mark, Paladin's Smite's Divine Smite; #27), cast at its own level.
-let castPaid (atThing: bool) (free: string option) (rng: Rng) (world: World) (request: Cast) : Checked<CastOutcome> =
+/// `atThing`: a harmful spell aimed at a thing or a place, with no creature for a target (#119: "Fenn casts burning
+/// hands at the crate"): every other check holds and the slot is spent; nothing is rolled, the story tells the rest.
+/// `dodging`: who dodges on a round page.
+/// A spell that lands with a weapon's hit (`Spells.OnHit`) is cast here once the blow has hit (`Mechanics.landSpell`);
+/// `critical`: that hit was a Critical Hit. Flame Blade, while its caster holds it, strikes again with no slot.
+let castLanding
+    (critical: bool)
+    (dodging: Set<CharacterId>)
+    (atThing: bool)
+    (free: string option)
+    (rng: Rng)
+    (world: World)
+    (request: Cast)
+    : Checked<CastOutcome> =
     validation {
         let! caster = findCharacter world request.Caster
 
@@ -325,10 +387,22 @@ let castPaid (atThing: bool) (free: string option) (rng: Rng) (world: World) (re
                   not (Sheet.wearsUntrainedArmor world caster),
                   $"{caster.Name} cannot cast spells in armour they are not trained with"
                   // SRD 5.2.1 Rage: "you can't cast spells" (#27).
-                  not (Sheet.raging caster), $"{caster.Name} cannot cast spells while raging" ]
+                  not (Sheet.raging caster), $"{caster.Name} cannot cast spells while raging"
+                  // A casting time of a minute or more is a Magic action on every one of its rounds (#360).
+                  world.Combat.IsNone || not spell.CastingTime.IsLonger,
+                  $"{spell.Name} takes too long to cast in a fight"
+                  // Nothing in code or in the story's ops brings back the dead, so it would cost the slot for
+                  // nothing (#360).
+                  spell.Key <> "revivify", "the dead cannot be called back" ]
+
+        // "it lasts for the duration ... As a Magic action, you can make a melee spell attack" (Flame Blade).
+        let isHeld =
+            spell.Key = "flame-blade"
+            && caster.Concentration |> Option.exists (fun held -> held.Spell = spell.Key)
 
         let! slotLevel, pool =
             match free with
+            | _ when isHeld -> Ok(spell.Level, None)
             | Some name when request.SlotLevel |> Option.forall ((=) spell.Level) -> Ok(spell.Level, Some name)
             | Some _ -> Error [ $"a free {spell.Name} is cast at level {spell.Level}" ]
             | None -> slotFor caster entry spell request.SlotLevel
@@ -377,7 +451,7 @@ let castPaid (atThing: bool) (free: string option) (rng: Rng) (world: World) (re
             [ match pool with
               | Some name -> ResourceSet(caster.Id, name, caster.Resources[name].Current - 1)
               | None -> ()
-              if spell.Concentration then
+              if spell.Concentration && not isHeld then
                   yield! Spellcasting.endConcentration world caster $"cast {spell.Name}" ]
 
         let start =
@@ -403,6 +477,8 @@ let castPaid (atThing: bool) (free: string option) (rng: Rng) (world: World) (re
               Steps = steps
               Rays = rays
               Aimed = aimed
+              Dodging = dodging
+              Critical = critical
               Reason = reason }
 
         let resolvedState =
@@ -411,23 +487,42 @@ let castPaid (atThing: bool) (free: string option) (rng: Rng) (world: World) (re
             | Spells.Narrated -> push start [ Unrolled caster.Id ] [] []
             | Spells.SpellAttack attack -> resolveSpellAttack cast attack start
             | Spells.ForcedSave save -> resolveForcedSave cast save start
+            | Spells.OnHit hit -> resolveOnHit cast hit start
             | Spells.AutoHit(damage, _) -> resolveAutoHit cast damage start
             | Spells.Healing(dice, addModifier) -> resolveHealing cast dice addModifier start
 
-        // Anyone the spell incapacitated loses their own Concentration; then the new one, if the caster can hold it.
-        // A Rage ends too for anyone the spell incapacitated (#27).
-        let lapsed = Spellcasting.lapses resolvedState.World @ ClassFeatures.lapses resolvedState.World
+        // The new Concentration first: what it holds stays when another caster's ends (#344). Then anyone the spell
+        // left unable to act loses their own (the caster too, caught in their own spell), and a Rage (#27).
+        // "On a successful save, the vines shrivel away, and the spell ends" (Ensnaring Strike).
+        let isOver =
+            match spell.Effect, List.tryLast resolvedState.Rolls with
+            | Spells.OnHit { Hold = Some _ }, Some(Checked(_, _, _, _, true)) -> true
+            | _ -> false
 
-        let concentration =
-            [ yield! lapsed
-              if spell.Concentration && Sheet.canAct (current resolvedState caster.Id) then
+        // Nothing in code lets a foe break free, so Ensnaring Strike's hold ends in a fight after the target's next turn
+        // (docs/rules-cuts.md): this round if that turn is still to come, else the next.
+        let lastRound duration =
+            match world.Combat, spell.Effect, aimed with
+            | Some combat, Spells.OnHit { Hold = Some _ }, target :: _ ->
+                let turnOf id = combat.Order |> List.tryFindIndex (fun other -> other.Id = id)
+                Some(if turnOf target > turnOf caster.Id then combat.Round else combat.Round + 1)
+            | _ -> Spellcasting.untilRound world duration
+
+        let started =
+            [ if spell.Concentration && not isHeld && not isOver then
+                  let duration = Spells.durationAt spell slotLevel
+
                   ConcentrationStarted(
                       caster.Id,
                       { Spell = spell.Key
-                        Until = Spellcasting.until world spell.Duration
-                        EndsAfterRound = Spellcasting.untilRound world spell.Duration
+                        Until = Spellcasting.until world duration
+                        EndsAfterRound = lastRound duration
                         Holds = resolvedState.Holds }
                   ) ]
+
+        let after = Evolve.fold resolvedState.World started
+
+        let concentration = started @ Spellcasting.lapses after @ ClassFeatures.lapses after
 
         return
             { CastOutcome.Rolls = resolvedState.Rolls
@@ -435,9 +530,9 @@ let castPaid (atThing: bool) (free: string option) (rng: Rng) (world: World) (re
               SlotLevel = slotLevel }
     }
 
-/// Cast a spell, paying with a slot (see `castPaid`).
-let cast (rng: Rng) (world: World) (request: Cast) : Checked<CastOutcome> = castPaid false None rng world request
+/// `castLanding` with no weapon's blow before it.
+let castPaid dodging atThing free rng world request = castLanding false dodging atThing free rng world request
 
-/// Cast a harmful spell at a thing or a place, with no creature for a target (#119: "Fenn casts burning hands at the
-/// crate"): every check of `cast` but the target, and the slot is spent; nothing is rolled, the story tells the rest.
-let castAtThing (rng: Rng) (world: World) (request: Cast) : Checked<CastOutcome> = castPaid true None rng world request
+/// Cast a spell, paying with a slot (see `castLanding`).
+let cast (rng: Rng) (world: World) (request: Cast) : Checked<CastOutcome> =
+    castPaid Set.empty false None rng world request

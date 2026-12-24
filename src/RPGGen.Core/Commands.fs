@@ -737,6 +737,30 @@ let roundSaid (world: World) (orders: PlannedAction list) =
     |> fun party -> Mechanics.hideFallen world party [] |> fst
     |> said
 
+/// The words the Resolver and Narrator read for a turn page (#385): `words` (what the player wrote), unless they gave an
+/// act to a member who could not act (`Mechanics.hideUnable`); then the party's acts that are left, as `said` writes them,
+/// each with its actor's name. Only for the writers: the checks on the player's words read the words.
+let turnSaid (world: World) (outcome: Mechanics.Outcome) (actions: PlannedAction list) (words: string) =
+    let withName (action: PlannedAction) =
+        let actor = world.Characters[action.Actor]
+
+        if (Spellcasting.namedAt actor action.Intent).IsSome then
+            action
+        else
+            { action with
+                Intent = $"{actor.Name}: {action.Intent}" }
+
+    let shown = Mechanics.hideUnable world outcome actions |> fst
+
+    if shown.Length = actions.Length then
+        words
+    else
+        match shown |> List.filter (fun action -> List.contains action.Actor world.Party) with
+        | [] when world.Party |> List.exists (fun id -> Sheet.canAct world.Characters[id]) ->
+            "Nothing for those who can act."
+        | [] -> "Nobody in the party can act."
+        | acts -> acts |> List.map withName |> said
+
 // ---------- Completions ----------
 
 /// One choice for an argument: the words to insert and, for a skill, whether the character is proficient.

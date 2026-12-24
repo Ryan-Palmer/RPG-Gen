@@ -31,6 +31,14 @@ let tests =
               let page = timed 1 false [ "total", 5.21; "narrate", 0.95; "narrate_first", 0.19 ]
               Expect.floatClose Accuracy.high (firstText page |> Option.get) 4.45 "5.21 - 0.95 + 0.19"
 
+              let withCast = timed 1 false [ "total", 5.61; "cast", 0.4; "narrate", 0.95; "narrate_first", 0.19 ]
+
+              Expect.floatClose
+                  Accuracy.high
+                  (firstText withCast |> Option.get)
+                  4.45
+                  "the cast question follows the text"
+
               Expect.isNone
                   (firstText (timed 1 false [ "total", 5.0; "narrate", 1.0; "narrate_first", 0.0 ]))
                   "0.0 means not measured"
@@ -81,46 +89,42 @@ let tests =
           }
 
           test "a run folder's lines and a story folder's picture and voice lines read; the opening is left out" {
-              let folder = Path.Combine(Path.GetTempPath(), $"latency-{Guid.NewGuid():N}")
-              Directory.CreateDirectory folder |> ignore
+              let folder = Capture.tempFolder "latency"
 
-              try
-                  File.WriteAllLines(
-                      Path.Combine(folder, "pages.jsonl"),
-                      [ """{"Number":0,"Repaired":false,"Timings":{"narrate":1.0,"total":1.1}}"""
-                        """{"Number":1,"Repaired":true,"Events":[],"Timings":{"interpret":1.5,"repair":1.2,"total":6.0}}"""
-                        "" ]
-                  )
+              File.WriteAllLines(
+                  Path.Combine(folder, "pages.jsonl"),
+                  [ """{"Number":0,"Repaired":false,"Timings":{"narrate":1.0,"total":1.1}}"""
+                    """{"Number":1,"Repaired":true,"Events":[],"Timings":{"interpret":1.5,"repair":1.2,"total":6.0}}"""
+                    "" ]
+              )
 
-                  File.WriteAllLines(
-                      Path.Combine(folder, "pictures.jsonl"),
-                      [ """{"Number":1,"Image":"pages/1.png","Timings":{"picture":12.0}}""" ]
-                  )
+              File.WriteAllLines(
+                  Path.Combine(folder, "pictures.jsonl"),
+                  [ """{"Number":1,"Image":"pages/1.png","Timings":{"picture":12.0}}""" ]
+              )
 
-                  File.WriteAllLines(
-                      Path.Combine(folder, "voice.jsonl"),
-                      [ """{"Number":1,"Audio":"voice/1.wav","Timings":{"voice":8.0,"voice-first":0.4}}""" ]
-                  )
+              File.WriteAllLines(
+                  Path.Combine(folder, "voice.jsonl"),
+                  [ """{"Number":1,"Audio":"voice/1.wav","Timings":{"voice":8.0,"voice-first":0.4}}""" ]
+              )
 
-                  let pages = load folder
-                  Expect.equal (pages |> List.map _.Number) [ 1 ] "turn pages only"
-                  let page = pages.Head
-                  Expect.isTrue page.Repaired "repaired"
+              let pages = load folder
+              Expect.equal (pages |> List.map _.Number) [ 1 ] "turn pages only"
+              let page = pages.Head
+              Expect.isTrue page.Repaired "repaired"
 
-                  Expect.equal
-                      page.Timings
-                      (Map
-                          [ "interpret", 1.5
-                            "repair", 1.2
-                            "total", 6.0
-                            "picture", 12.0
-                            "voice", 8.0
-                            "voice-first", 0.4 ])
-                      "page, picture and voice timings"
+              Expect.equal
+                  page.Timings
+                  (Map
+                      [ "interpret", 1.5
+                        "repair", 1.2
+                        "total", 6.0
+                        "picture", 12.0
+                        "voice", 8.0
+                        "voice-first", 0.4 ])
+                  "page, picture and voice timings"
 
-                  Expect.equal ((row "Page then picture" (rows Map.empty pages)).P50) 18.0 "total + picture"
-              finally
-                  Directory.Delete(folder, true)
+              Expect.equal ((row "Page then picture" (rows Map.empty pages)).P50) 18.0 "total + picture"
           }
 
           test "a run's pages.jsonl line names its story by scenario and seed" {

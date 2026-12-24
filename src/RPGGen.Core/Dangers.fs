@@ -25,7 +25,7 @@ let suits (world: World) (statBlock: string option) =
     not (casters && statBlock = Some "skeleton")
 
 /// The story's own people (the arc's and the side quests' cast): never a danger, their part is written.
-let private isCast (world: World) (id: CharacterId) =
+let isCast (world: World) (id: CharacterId) =
     (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
     |> List.exists (fun entry -> StoryArc.entityOf entry = Some(Character id))
 
@@ -62,7 +62,7 @@ let private helpless =
 
 /// A foe a danger may be about, and that may join its fight: able to attack, and not hidden, since the players could
 /// not answer that one.
-let private mayThreaten (character: Character) =
+let mayThreaten (character: Character) =
     isFoe character
     && Sheet.canAct character
     && not (character.Conditions.ContainsKey Restrained || character.Conditions.ContainsKey Charmed)

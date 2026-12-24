@@ -182,7 +182,7 @@ let mayBeMeant (world: World) (person: Character) =
     not (List.contains person.Id world.Party)
     && List.contains person (PlayersView.present world)
     && Sheet.canAct person
-    && (Srd.canTalk person || World.isAnimal person)
+    && (Asked.canTalk person || World.isAnimal person)
 
 /// Does the text name them? An animal's name is a plain word ("the wolf"), a person's is written as a name.
 let isNamed (text: string) (person: Character) =

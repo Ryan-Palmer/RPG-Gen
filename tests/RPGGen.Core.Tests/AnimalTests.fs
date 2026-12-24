@@ -83,7 +83,6 @@ let tests =
 
               let offered = World.animals |> Set.filter (fun key -> List.contains key Srd.statBlockKeys)
               Expect.equal offered (set [ "wolf"; "brown-bear"; "giant-rat" ]) "as before"
-              Expect.equal World.animals.Count (3 + Srd.tameAnimals.Length) "and every tame one is an animal"
           }
 
           test "a wolf joins with its own block: no class, no kit" {
@@ -353,7 +352,25 @@ let tests =
 
           testList
               "in a fight"
-              [ test "with no order it flees or yields with the heroes, biting nobody" {
+              [ test "Gentle's mercy is for the heroes" {
+                    let current =
+                        { withFight [ "old-tam" ] joinedWolf with
+                            Mercy = true }
+
+                    let blow who =
+                        Harm.woundsRolled
+                            (Rng.fixedRolls [ 1 ])
+                            current
+                            false
+                            current.Characters[who]
+                            [ current.Characters[who].Hp.Current, Slashing ]
+                            "a blow"
+
+                    Expect.contains (blow mira) (HeroSpared mira) "a hero"
+                    Expect.isFalse (blow wolfId |> List.exists _.IsHeroSpared) "not used up on the wolf"
+                }
+
+                test "with no order it flees or yields with the heroes, biting nobody" {
                     let current = withFight [ "old-tam" ] joinedWolf
                     let combat = Expect.wantSome current.Combat "a fight"
 

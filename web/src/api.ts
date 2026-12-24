@@ -116,13 +116,32 @@ export interface ExitView {
   ToName: string;
 }
 
-export interface PlaceView {
+export interface MapSpot {
+  Sheet: number;
+  X: number;
+  Y: number;
+}
+
+/** A place on the book's map (#340). The server sends only what the party knows of it. */
+export interface MapPlace {
   Id: string;
   Name: string;
-  Description: string;
+  State: "visited" | "sight" | "heard";
   Here: boolean;
-  Visited: boolean;
-  Exits: ExitView[];
+  /** Its spot, on one of the map's sheets (numbered from 1). */
+  At?: MapSpot;
+  Description: string; // "" until visited
+  Ways: ExitView[]; // none until visited
+  Pages: number[]; // the pages the party was there on
+  /** Whether the party may set out for it now. */
+  SetOut: boolean;
+}
+
+export interface MapView {
+  Places: MapPlace[];
+  Roads: { From: string; To: string; Bend: number }[];
+  /** Where the party's figures stand. */
+  Party?: MapSpot;
 }
 
 /** A chapter (#39): code decides where it begins (Server/Chapters.fs). First and Last are page numbers. */
@@ -151,6 +170,12 @@ export interface AsideView {
   Answer: string;
 }
 
+/** A deal made at a trader's counter (#328). */
+export interface DealView {
+  Trader: string;
+  Line: string;
+}
+
 /** A chronicle entry (#29): what happened on pages From to Through, in short. */
 export interface ChronicleView {
   From: number;
@@ -164,6 +189,8 @@ export interface JournalEntry {
   Summary: string;
   /** Questions asked at the table while this was the latest page (#120), oldest first. */
   Asides?: AsideView[];
+  /** The deals made at traders' counters on it, oldest first. */
+  Deals: DealView[];
   /** The chronicle entry written after this page (#29), if one was. */
   Chronicle?: ChronicleView;
 }
@@ -224,12 +251,14 @@ export interface StoryView {
   Pages: Page[];
   Party: MemberView[];
   Quests: QuestView[];
-  Places: PlaceView[];
+  Map: MapView;
   Journal: JournalEntry[];
   Chapters: ChapterView[];
   Recap?: Recap;
   /** Every player character is dead (#126), or the book has closed (#211): the server refuses new turns. */
   Ended: boolean;
+  /** The last page's picture has still to be drawn (#363); any other plate without one stays without. */
+  PlateToCome: boolean;
   Dice: PageDice[];
   /** Each page's music mood, in page order (#47). */
   Moods: string[];
@@ -265,6 +294,8 @@ export interface PersonView {
   Portrait?: string;
   /** Someone here the party can talk to: they may be asked to join it (#224); Barred: why not now; Animal: won over, not asked (#319). */
   Ask?: { Barred?: string; Animal: boolean };
+  /** The party can trade with them now (#328). */
+  Trades: boolean;
 }
 
 /** A stored page's picture, drawn after the page was shown (a pictures.jsonl line). */
@@ -332,6 +363,8 @@ export interface PageScreen {
   FirstRejected: ScreenRejected[];
   Events: string[];
   Asides: ScreenAside[];
+  /** What happened at a trader's counter on the page, the events of each entry (#328). */
+  Counter: string[][];
   Beat: string;
   Summary: string;
   Timings: Record<string, number>;
@@ -413,8 +446,18 @@ async function failure(response: Response): Promise<Error> {
   return new Error(body.error ?? response.statusText);
 }
 
+const unanswered = "The storybook's server is not answering. Is it running?";
+
+/** What a lost connection says to the reader; the browser's own words are not for them. */
+const inWords = (error: unknown) => (error instanceof TypeError ? new Error(unanswered) : error);
+
+const request = (path: string, init?: RequestInit): Promise<Response> =>
+  fetch(path, init).catch((error: unknown) => {
+    throw inWords(error);
+  });
+
 async function getJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, init);
+  const response = await request(path, init);
   if (!response.ok) throw await failure(response);
   return (await response.json()) as T;
 }
@@ -502,7 +545,7 @@ async function streamPost(
   onEvent: (event: TurnEvent) => void,
   onOpen?: (response: Response) => void,
 ): Promise<Response> {
-  const response = await fetch(path, {
+  const response = await request(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body ?? {}),
@@ -512,7 +555,9 @@ async function streamPost(
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = "";
   for (;;) {
-    const { value, done } = await reader.read();
+    const { value, done } = await reader.read().catch((error: unknown) => {
+      throw inWords(error);
+    });
     if (done) break;
     buffer += value;
     const blocks = buffer.split(/\r?\n\r?\n/);
@@ -689,7 +734,7 @@ export const getCreation = () => getJson<CreationView>("/api/creation");
 
 /** Check a beginning without starting it: no reasons when it would begin, else every reason it is refused. */
 export async function checkBeginning(beginning: Beginning): Promise<string[]> {
-  const response = await fetch("/api/stories/check", {
+  const response = await request("/api/stories/check", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(beginning),
@@ -724,7 +769,7 @@ export const getCharacters = () => getJson<CharacterLibrary>("/api/characters");
 
 /** Keep a new character, or change the one with this id: no reasons when it is done, else every reason it is refused. */
 export async function saveCharacter(character: { Hero: PcChoice; Talk: string }, id?: string): Promise<string[]> {
-  const response = await fetch(id === undefined ? "/api/characters" : `/api/characters/${encodeURIComponent(id)}`, {
+  const response = await request(id === undefined ? "/api/characters" : `/api/characters/${encodeURIComponent(id)}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(character),
@@ -751,7 +796,7 @@ export interface RolledWorld {
 
 /** Ask the world roller for a whole world and party from one line ("Surprise me"). `signal` aborts it. */
 export async function rollWorld(line: string, signal?: AbortSignal): Promise<RolledWorld> {
-  const response = await fetch("/api/creation/roll", {
+  const response = await request("/api/creation/roll", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ Line: line }),
@@ -762,7 +807,7 @@ export async function rollWorld(line: string, signal?: AbortSignal): Promise<Rol
 }
 
 async function postTalk<Reply>(path: string, body: unknown, signal: AbortSignal): Promise<Reply> {
-  const response = await fetch(path, {
+  const response = await request(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -842,9 +887,89 @@ export const ask = (id: string, question: string) =>
     body: JSON.stringify({ Question: question }),
   });
 
+// ---------- The trade screen (#328): src/RPGGen.Server/Counter.fs. Everything is in whole gold. ----------
+
+export interface CounterGood {
+  Key: string;
+  Name: string;
+  Category: ItemCategory;
+  Description: string;
+  Does?: string; // "1d6 slashing"
+  Worn?: string; // "worn" | "in hand"
+  /** How many pieces go together, how many lots of them there are, and what a lot costs or brings. */
+  Lot: number;
+  Lots: number;
+  Quantity: number;
+  Price: number;
+  Barred?: string; // why it cannot be laid on the counter
+}
+
+export interface Counter {
+  Page: number;
+  Seen: number;
+  Trader: string;
+  Name: string;
+  Mood: "warm" | "plain" | "cool";
+  Till: number;
+  Stock: CounterGood[];
+  Goods: CounterGood[];
+  Packs: { Id: string; Name: string; Purse: number; MayCarry: boolean; Goods: CounterGood[] }[];
+  MayUndo: boolean;
+}
+
+/** Goods by their key, each with a count of lots; the gold is the party's, or below 0 the till's. */
+export interface Deal {
+  Receiver: string;
+  Stock: Record<string, number>;
+  Goods: Record<string, number>;
+  Sold: Record<string, number>;
+  Coin: number;
+}
+
+/** What the trader makes of the goods: `Offers` from the least gold up, each as far as the next begins. Below them all
+ *  is an insult, or no offer when the trader is `Firm`. */
+export interface Terms {
+  Gets: number;
+  Gives: number;
+  Kindness: number;
+  Price: number;
+  Fair: number;
+  Till: number;
+  Purse: number;
+  Firm?: string;
+  Offers: { From: number; Offer: string; Roll?: number }[];
+}
+
+export interface CounterReply {
+  Answer?: string; // none for a deal taken back
+  Dice?: RollView;
+  Counter: Counter;
+}
+
+const counterPost = <T>(id: string, path: string, body: object, signal?: AbortSignal) =>
+  getJson<T>(`/api/stories/${encodeURIComponent(id)}/counter${path}`, {
+    signal,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+const seen = ({ Trader, Page, Seen }: Counter) => ({ Trader, Page, Seen });
+
+/** Both sides of a trader's counter; refused (409) when the party cannot trade with them now. */
+export const counterLook = (id: string, trader: string) => counterPost<Counter>(id, "", { Trader: trader });
+export const counterTerms = (id: string, counter: Counter, deal: Deal) =>
+  counterPost<Terms>(id, "/terms", { ...seen(counter), Deal: deal });
+/** Refused (409) when the counter is not as `counter` shows it. Answered once the page's last steps are done, which can
+ *  take a while: `signal` takes the offer back until then. */
+export const counterOffer = (id: string, counter: Counter, deal: Deal, signal: AbortSignal) =>
+  counterPost<CounterReply>(id, "/offer", { ...seen(counter), Deal: deal }, signal);
+export const counterUndo = (id: string, counter: Counter, signal: AbortSignal) =>
+  counterPost<CounterReply>(id, "/undo", seen(counter), signal);
+
 /** Would this command be refused now? Its reason, or undefined when it fits (free text always fits). */
 export async function checkCommand(id: string, input: string): Promise<string | undefined> {
-  const response = await fetch(`/api/stories/${encodeURIComponent(id)}/commands/check`, {
+  const response = await request(`/api/stories/${encodeURIComponent(id)}/commands/check`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ Input: input }),
