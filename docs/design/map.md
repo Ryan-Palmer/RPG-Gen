@@ -186,3 +186,16 @@ A label may hold two or three kinds where a reader would accept each. `RPGGen.Ev
 | K3 | at most 1 place is drawn under the ground when it is above it, or the other way round |
 
 If the blind set fails, the question goes back to design and the map keeps its plain marks.
+
+**The tuning set, 24 December.** It fails K3 twice, so the blind set has not been run. Each count is the worst of 3 repeats, of 87 places:
+
+| Run | K1 (at least 70) | K2 (at most 5) | K3 (at most 1) |
+|---|---|---|---|
+| `20261224-001017-places-tune1` | 62, failed | 5 | 4, failed |
+| `20261224-023628-places-tune2` | 72 | 5 | 3, failed |
+
+Between the two: TOWN is asked as STREETS (its first token was a lone "T", which `Llm.parseOdds` does not read), a building and a road stay what they are at the water or on a cliff, and
+`PlaceStep.settle` puts a cliff or a road under the ground when all its ways lead there. That rule mended the two places it can reach. The three misses left have three causes: a space beneath a pier is
+called underground; a ledge on a stair is reached only from the gate above it, so neither its words nor its ways tell; and a chest "kept under the lockhouse" is called underground in one repeat of three.
+
+The blind set was labelled again on 24 December, before any run, by a reader who saw the places next to each one: 13 of 67 labels changed. The new key decides, and the first is kept as `kindsBefore`.
