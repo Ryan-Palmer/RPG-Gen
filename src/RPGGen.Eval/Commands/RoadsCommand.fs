@@ -44,11 +44,9 @@ let run (set: string) (repeats: int) (label: string) =
             |> SetRun.finish run marks
     }
 
-/// `--check` of the journey pages (marks P): what each will tell. No model.
+/// `--check` of the journey pages: those that code tells, as a blind reader gets them. No model.
 let checkPages (set: string) =
-    for item in JourneySet.items set do
-        printfn "%-10s %-9s %s" item.Id item.Want item.Beat
-
+    JourneySet.byCode set |> JourneySet.sheet |> printf "%s"
     0
 
 /// How alike the pages begin (a report, no mark): the words that carry an image in the first two sentences, each with the
@@ -73,10 +71,10 @@ let openings (narrations: string list) =
     let mean = if common.IsEmpty then 0.0 else common |> List.averageBy snd
     mean, common
 
-/// The journey pages, written as play writes them, and `reader.md` for a blind reader.
+/// The journey pages that the Narrator tells, written as play writes them, and `reader.md` for a blind reader.
 let runPages (set: string) (label: string) =
     task {
-        let items = JourneySet.items set
+        let items = JourneySet.byNarrator set
         let! run = SetRun.start "roads" set $"{items.Length} pages" 1 label
         let! outcomes = items |> SetRun.ask run (JourneySet.write run.Engine)
         File.WriteAllText(Path.Combine(run.Folder, "reader.md"), JourneySet.sheet outcomes)

@@ -25,6 +25,9 @@ let tests =
               Expect.equal (count [ "traveller"; "need"; "sight"; "find"; "news" ]) 22 "told from the road table"
               Expect.equal (count [ "threat" ], count [ "weather" ], count [ "news" ]) (8, 2, 4) "code's own, and news"
               Expect.equal (count [ "quiet" ], count [ "night" ]) (8, 8) "quiet"
+              Expect.equal (JourneySet.byCode "pages-3").Length 31 "told by code"
+              Expect.equal (JourneySet.byNarrator "pages-3").Length 17 "told by the Narrator"
+              Expect.isEmpty (JourneySet.byCode "pages-3" |> List.collect _.Named) "no name that is not to be told"
           }
 
           test "how alike the pages begin: the share of pages for each word of their first two sentences" {

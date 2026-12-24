@@ -433,14 +433,14 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                 // A journey (#348) is the real one, told in the words that code gives the Narrator.
                 | Ok(Some journey), _, _ ->
                     emit (Shared.Stage "rolling")
-                    let page, telling = JourneyStep.draft header pages input journey
+                    let page, _ = JourneyStep.draft header pages input journey
                     do! pause pauses.Roll cancel
                     emit (Shared.Resolved(page.Beat, page.Summary, 0, page.Shot))
 
                     let! written =
                         narrate
                             { page with
-                                Narration = JourneyStep.whole telling telling.Beat }
+                                Narration = if page.Narration = "" then page.Beat else page.Narration }
                             emit
                             cancel
 

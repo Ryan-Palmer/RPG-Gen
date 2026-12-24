@@ -815,36 +815,42 @@ let private journeyPage
         span.Tag("rpggen.page", pages.Length)
         span.Tag("rpggen.input", input)
         emit (Stage "rolling")
-        let page, telling = JourneyStep.draft header pages input journey
+        let page, note = JourneyStep.draft header pages input journey
         let before = Evolve.ofPages pages
         let after = Evolve.fold before page.Events
         emit (Resolved(page.Beat, page.Summary, 0, page.Shot))
         emit (Stage "narrating")
 
-        // The Narrator's request holds only its own part: what code tells after it is not in there.
-        let resolution =
-            { Beat = telling.Beat
-              Time = Moments 1
-              Ops = []
-              Illustration = { Shot = ""; Mood = "" }
-              Summary = "" }
+        let! narration, call =
+            match note with
+            | None ->
+                emit (NarrationDelta page.Narration)
+                TaskResult.ok (page.Narration, None)
+            | Some note ->
+                let resolution =
+                    { Beat = page.Beat
+                      Time = Moments 1
+                      Ops = []
+                      Illustration = page.Shot |> Option.defaultValue { Shot = ""; Mood = "" }
+                      Summary = page.Summary }
 
-        let request =
-            let known = Evolve.fold before telling.Events
+                // The Narrator is given no place that the journey is not about.
+                let hidden =
+                    let about =
+                        page.Events
+                        |> List.collect (function
+                            | RoadTaken(through, _) -> through
+                            | _ -> [])
 
-            let hidden = Set.difference (Set.ofSeq known.Locations.Keys) telling.Places
+                    Set.difference
+                        (Set.ofSeq after.Locations.Keys)
+                        (Set.ofList ([ before.PartyLocation; after.PartyLocation; journey.Goal ] @ about))
 
-            narrationRequest hidden before known pages input [] resolution (JourneyStep.told telling.Events) None
+                let request =
+                    narrationRequest hidden before after pages input [] resolution (JourneyStep.told page.Events) None
 
-        if telling.Nights <> "" then
-            emit (NarrationDelta(telling.Nights + "\n\n"))
+                narrate engine (request + note) emit ct
 
-        let! narrated, call = narrate engine (request + telling.Note) emit ct
-
-        if telling.Met <> "" then
-            emit (NarrationDelta("\n\n" + telling.Met))
-
-        let narration = JourneyStep.whole telling narrated
         let shot = page.Shot |> Option.map _.Shot |> Option.defaultValue ""
         let settingClock = Stopwatch.StartNew()
 

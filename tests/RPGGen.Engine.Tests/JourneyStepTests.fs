@@ -133,16 +133,14 @@ let tests =
           }
 
           test "one with nothing on the way ends at the place, and says so" {
-              for page, telling in snd drafts.Value do
+              for page, note in snd drafts.Value do
+                  let note = Expect.wantSome note "the Narrator's"
                   let after = Evolve.ofPages (pagesWith [ road 8 ] @ [ page ])
                   Expect.equal after.PartyLocation ford "there"
                   Expect.stringContains page.Beat "they come to Far Ford" "told"
-                  Expect.stringContains telling.Note "Nothing happens on the way" "and the Narrator is held to it"
+                  Expect.stringContains note "Nothing happens on the way" "and the Narrator is held to it"
 
-                  Expect.stringContains
-                      telling.Note
-                      "they have come to Far Ford and are there"
-                      "arrived, not in sight of it"
+                  Expect.stringContains note "they have come to Far Ford and are there" "arrived, not in sight of it"
 
                   Expect.equal page.Cast (Some []) "nobody new"
           }
@@ -167,73 +165,125 @@ let tests =
               Expect.stringContains (beat 84) "They walk all day for two days more and camp each night." "three"
           }
 
-          test "code tells the nights, each as many as there were, and the Narrator goes on after them" {
-              for miles, words in [ 33, [ "first day" ]; 60, [ "first day"; "next day" ]; 84, [ "Two more days" ] ] do
+          test "code tells the whole of a page with nights, each as many as there were, and the hour it ends at" {
+              for miles, words in
+                  [ 33, [ "first day"; "second day|day after" ]
+                    60, [ "first day"; "next day"; "third day|day after" ]
+                    84, [ "Two more days"; "fourth day|day after" ] ] do
                   let ways =
                       [ 1UL .. 60UL ]
                       |> List.map (fun seed -> draftWith seed (pagesWith [ road miles ]))
                       |> List.filter (fun (page, _) -> (stopIn page).IsNone)
-                      |> List.map snd
 
-                  Expect.equal (ways |> List.distinctBy _.Nights).Length 3 "three ways to say it"
+                  for page, note in ways do
+                      Expect.isNone note "no other author"
+                      Expect.stringContains page.Narration "Far Ford" "they come there"
 
-                  for telling in ways do
                       for word in words do
-                          Expect.stringContains (telling.Nights.ToLower()) (word.ToLower()) $"{miles} miles"
-
-                      Expect.isFalse (telling.Note.Contains telling.Nights) "the Narrator is not shown them, to copy"
-                      Expect.isFalse (telling.Beat.Contains "camp") "and is given only the last day"
-                      Expect.stringContains telling.Beat "This walk begins" "with its hours"
-                      Expect.equal (JourneyStep.whole telling "On.") $"{telling.Nights}\n\nOn." "first on the page"
+                          Expect.isMatch (page.Narration.ToLower()) (word.ToLower()) $"{miles} miles"
           }
 
           test "a first day with no walking left in it is not called a day's walk, nor are the days after it like it" {
               for miles in [ 60; 84 ] do
-                  let _, telling =
+                  let page, _ =
                       [ 1UL .. 400UL ]
                       |> List.map (fun seed -> draftWith seed (pagesWith [ road miles; RoadTaken([], 470) ]))
                       |> List.find (fst >> stopIn >> Option.isNone)
 
-                  Expect.stringStarts telling.Nights "There was no walking left in the first day" $"{miles} miles"
-                  Expect.isFalse (telling.Nights.Contains "same way" || telling.Nights.Contains "too") telling.Nights
+                  Expect.stringContains page.Narration "There was no walking left in the first day" $"{miles} miles"
+                  Expect.isFalse (page.Narration.Contains "same way" || page.Narration.Contains "too") page.Narration
           }
 
-          test "one that is stopped tells the thing and leaves the choice; the world holds after each" {
-              let before = Evolve.ofPages (pagesWith [ road 8 ])
+          test "one that is stopped has one author; the next turn is shown what the page tells, and who is there" {
+              let opened = pagesWith [ road 8 ]
+              let before = Evolve.ofPages opened
               let stopped = fst drafts.Value
               Expect.isGreaterThan stopped.Length 20 "enough to look at"
 
-              for page, telling in stopped do
+              for page, note in stopped do
                   let stop = (stopIn page).Value
                   let after = Evolve.fold before page.Events
                   Expect.equal (Invariants.check before after) (Invariants.check before before) "nothing new is broken"
                   Expect.equal after.PartyLocation stop.Place "at the roadside"
                   Expect.equal after.Going (Some ford) "going on is to the ford"
-                  Expect.isFalse (page.Beat.Contains "{") "every slot is filled"
-                  Expect.isFalse (page.Beat.Contains after.Locations[stop.Place].Name) "our name is not in the beat"
+                  Expect.isFalse ((page.Beat + page.Narration).Contains "{") "every slot is filled"
+                  let ours = after.Locations[stop.Place].Name
+                  Expect.isFalse (page.Beat.Contains ours || page.Narration.Contains ours) "our name is not told"
 
                   match stop.Row with
                   | Some id ->
                       let row = Tables.OnTheRoad.met |> List.find (fun row -> row.Id = id)
+                      Expect.isNone note "code tells all of it"
                       Expect.stringContains page.Beat row.Choice "what is at stake"
                       Expect.equal page.Cast.Value.Length row.People.Length "its people are in the picture"
-
-                      Expect.stringEnds (JourneyStep.whole telling "They walk.") telling.Met "code tells it, at the end"
+                      let said = page.Narration.Split("\n\n")
+                      Expect.equal said.Length 2 "the way, then what is met"
                       let halt = if row.People.IsEmpty then "something" else "somebody|company"
-                      Expect.isMatch (telling.Met.Split('.')[0]) halt "the walk stops first, for a person or a thing"
-                      let given = telling.Beat + telling.Note
+                      Expect.isMatch (said[1].Split('.')[0]) halt "the walk stops first, for a person or a thing"
+                      let told = said[1].Substring(said[1].IndexOf ". " + 2)
+                      let seen = PlayersView.seen (opened @ [ page ]) "" after
+                      let state = Slice.playersSlice seen (opened @ [ page ])
+                      Expect.stringContains state told $"{id}: the Interpreter and the Resolver read it"
 
-                      Expect.isFalse
-                          (telling.Met = "" || given.Contains row.Choice)
-                          "the Narrator is not told what it is"
-
-                      for person in page.Cast.Value do
-                          let known = Evolve.fold before telling.Events
-                          Expect.isFalse (known.Characters.ContainsKey person) "nor who is there"
+                      for CharacterId person in page.Cast.Value do
+                          Expect.stringContains state $"[{person}]" $"{id}: who is there"
                   | None ->
                       Expect.isTrue (stop.Kind.IsThreat || stop.Kind.IsWeather) "code's own"
-                      Expect.equal telling.Met "" "the Narrator tells it"
-                      Expect.stringContains telling.Note "Do not tell what the party does" "the choice is the player's"
+                      Expect.equal page.Narration "" "the Narrator tells it"
+
+                      Expect.stringContains
+                          (Expect.wantSome note "its note")
+                          "Do not tell what the party does"
+                          "the choice is the player's"
+          }
+
+          test "a threat after a night is told by code: the foes, and that there is room" {
+              let page =
+                  [ 1UL .. 3000UL ]
+                  |> List.map (fun seed -> draftWith seed (pagesWith [ road 33 ]) |> fst)
+                  |> List.find (fun page ->
+                      page.Events |> List.exists _.IsLongRestEnded && stopIn page |> Option.exists _.Kind.IsThreat)
+
+              Expect.stringContains page.Narration "danger on the road ahead: a " "who"
+              Expect.stringContains page.Narration "seen in time" "and not upon them"
+          }
+
+          test "no two pages in a row that code tells begin in the same way or stop in the same way" {
+              let next (pages: Page list) =
+                  let world = Evolve.ofPages pages
+                  let goal = if world.PartyLocation = ford then here else ford
+
+                  // A day of rest, so that the road may stop them again.
+                  let rested =
+                      { blank pages.Length with
+                          Events = [ TimeAdvanced(48 * 60) ] }
+
+                  let pages = pages @ [ rested ]
+                  let journey = Road.alone pages (Evolve.ofPages pages) goal
+
+                  // A threat would hold them there: such a journey is left out.
+                  journey
+                  |> Option.map (fun journey -> fst (JourneyStep.draft header pages "On." journey))
+                  |> Option.filter (stopIn >> Option.forall _.Row.IsSome)
+                  |> Option.map (fun page -> pages @ [ page ])
+                  |> Option.defaultValue pages
+
+              let told =
+                  [ 1..200 ]
+                  |> List.fold (fun pages _ -> next pages) (pagesWith [ road 20 ])
+                  |> List.filter (fun page -> page.Narration <> "" && (stopIn page).IsSome)
+
+              Expect.isGreaterThan told.Length 5 "enough in a row"
+
+              let shape (text: string) =
+                  text
+                      .Replace("Far Ford", "P")
+                      .Replace(world.Locations[here].Name, "P")
+                      .Replace(world.Locations[here].Name.Replace("The ", "the "), "P")
+
+              for one, other in List.pairwise told do
+                  let first (page: Page) = (shape page.Narration).Split("\n\n")[0]
+                  Expect.notEqual (first one) (first other) "the first sentence"
           }
 
           test "only the button for a place with a real road is a journey; a place they cannot set out for is refused" {
@@ -270,7 +320,7 @@ let tests =
                       Expect.equal (Pipeline.journeyOf pages sent).IsOk place.MaySetOut $"{place.Name}"
           }
 
-          testTask "in a turn only the Narrator writes, and it is told the journey" {
+          testTask "on a quiet journey only the Narrator writes, and it is told the journey" {
               let! page, request, _ = played header.Seed "The road is long, and then the ford."
               Expect.equal page.Narration "The road is long, and then the ford." "told"
               Expect.isEmpty page.Actions "nothing was interpreted"
@@ -302,31 +352,16 @@ let tests =
               Expect.stringContains request "Far Ford" "the goal is"
           }
 
-          testTask "what the road table stops them with is code's to tell: nothing the Narrator is sent holds any of it" {
-              let isKind kind (page: Page, _) =
-                  stopIn page |> Option.exists (fun stop -> stop.Row.IsSome && kind stop.Kind)
+          testTask "in a turn that the road table stops, the Narrator is not asked, and the reader sees code's page" {
+              let seed =
+                  [ 1UL .. 400UL ]
+                  |> List.find (fun seed ->
+                      stopIn (fst (draftWith seed (pagesWith [ road 8 ]))) |> Option.exists _.Row.IsSome)
 
-              for kind in [ (fun (kind: RoadKind) -> kind.IsTraveller); _.IsNews; _.IsNeed; _.IsSight; _.IsFind ] do
-                  let index = fst drafts.Value |> List.findIndex (isKind kind)
-                  let draft = (fst drafts.Value)[index] |> fst
-
-                  let seed =
-                      [ 1UL .. 400UL ]
-                      |> List.find (fun seed -> (draftWith seed (pagesWith [ road 8 ]) |> fst).Beat = draft.Beat)
-
-                  let! (page: Page), (request: string), (shown: string) = played seed "The road ran on."
-                  let row = Tables.OnTheRoad.met |> List.find (fun row -> Some row.Id = (stopIn page).Value.Row)
-
-                  for words in
-                      [ row.Text; row.Text.Split(". ")[0]; row.Choice ]
-                      @ (row.People |> List.map (fun (met: Tables.Rows.Met) -> met.Look)) do
-                      Expect.isFalse (request.Contains words) $"{row.Id}: {words}"
-
-                  for CharacterId person in page.Cast.Value do
-                      Expect.isFalse (request.Contains $"[{person}]") $"{row.Id}: who is there"
-
-                  Expect.stringStarts page.Narration "The road ran on.\n\n" "the walk first"
-                  Expect.equal shown page.Narration "what the reader saw come in is the page"
+              let! (page: Page), (request: string), (shown: string) = played seed "The road ran on."
+              Expect.equal request "" "nothing is sent"
+              Expect.equal page.Narration (fst (draftWith seed (pagesWith [ road 8 ]))).Narration "code's words"
+              Expect.equal shown page.Narration "what the reader saw come in is the page"
           }
 
           test "a new way is measured from the answer: a few steps has no miles, a day is asked about its land" {

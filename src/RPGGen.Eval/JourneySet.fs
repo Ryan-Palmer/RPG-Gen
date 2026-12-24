@@ -388,6 +388,8 @@ type Item =
         Told: string option
         /// What code decided, in its own words.
         Beat: string
+        /// Code's words, when it tells the page; "" when the Narrator does.
+        Words: string
         Ends: string
         /// The names that must not be on the page: the hidden place, and the roadside's, which is ours.
         Never: string list
@@ -419,6 +421,7 @@ let private itemOf (case: Case) (seed: uint64) =
       Want = case.Want
       Told = snd found
       Beat = page.Beat
+      Words = page.Narration
       Ends =
         (match stopOf page.Events with
          | Some _ -> $"on the road, not yet at {goal.Name}"
@@ -486,26 +489,34 @@ type Outcome =
         Seconds: float
     }
 
+let private outcomeOf (item: Item) (narration: string) failed seconds =
+    { Id = item.Id
+      Want = item.Want
+      Beat = item.Beat
+      Ends = item.Ends
+      Narration = narration
+      Failed = failed
+      Named = item.Never |> List.filter (fun name -> narration.Contains(name, StringComparison.OrdinalIgnoreCase))
+      Seconds = seconds }
+
+/// The pages of a set that code tells: no model.
+let byCode (set: string) =
+    items set
+    |> List.filter (fun item -> item.Words <> "")
+    |> List.map (fun item -> outcomeOf item item.Words None 0.0)
+
+/// The pages of a set that the Narrator tells.
+let byNarrator (set: string) = items set |> List.filter (fun item -> item.Words = "")
+
 let write (engine: Shared.Engine) (_: int) (item: Item) =
     task {
         let! turned = Pipeline.turnOrAsk engine item.Header item.Pages item.Turn ignore CancellationToken.None
 
-        let narration, failed, seconds =
-            match turned with
-            | Ok(Shared.Written page) -> page.Narration, None, page.Timings["total"]
-            | Ok(Shared.DmAsks(question, _)) -> "", Some $"asked: {question}", 0.0
-            | Error error -> "", Some error, 0.0
-
         return
-            { Id = item.Id
-              Want = item.Want
-              Beat = item.Beat
-              Ends = item.Ends
-              Narration = narration
-              Failed = failed
-              Named =
-                item.Never |> List.filter (fun name -> narration.Contains(name, StringComparison.OrdinalIgnoreCase))
-              Seconds = seconds }
+            match turned with
+            | Ok(Shared.Written page) -> outcomeOf item page.Narration None page.Timings["total"]
+            | Ok(Shared.DmAsks(question, _)) -> outcomeOf item "" (Some $"asked: {question}") 0.0
+            | Error error -> outcomeOf item "" (Some error) 0.0
     }
 
 /// The pages for a blind reader, by number: what code decided, then the page. Not what was wanted of it.
