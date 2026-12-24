@@ -33,6 +33,7 @@ let private drawn (timings: (string * float) list) (gpu: int) (error: string opt
       Timings = Map.ofList timings
       GpuBefore = gpu
       GpuAfter = Some(gpu + 100)
+      WordsOnCpu = None
       Error = error }
 
 /// Repeat 1 passes both portrait attributes; repeat 2 only the first.
