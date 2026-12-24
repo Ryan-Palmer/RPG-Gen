@@ -29,6 +29,7 @@ let run (set: string) (check: bool) (repeats: int) (label: string) =
                                     run.Engine
                                     item.Intent
                                     item.Actor
+                                    item.Check
                                     item.Foe
                                     CancellationToken.None
 

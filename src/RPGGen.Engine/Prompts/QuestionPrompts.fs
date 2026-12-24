@@ -100,17 +100,21 @@ let contestQuestion (intent: string) (actor: string) (loser: string) (order: (st
 /// What a hero's act in a fight gives against a foe if its roll is won (#398, docs/design/clever-acts.md): OPEN, WEAK,
 /// STOP or OTHER (Rulings.edgeWords).
 let edgeRule =
-    "You help run a D&D 5e storybook game. In a fight, a hero can do something other than strike, and a roll decides whether it works. You read one action and say what the hero's success does to the enemy. The action may also tell what a companion does: judge only the named hero's part."
+    "You help run a D&D 5e storybook game. In a fight, a hero can do something other than strike, and a roll decides whether it works. You read one action and say what the hero's success does to the enemy. The action may also tell what a companion does: judge only the named hero's part. Watching, reading or studying an enemy tells the hero something but does nothing to the enemy."
 
 let edgeOptions (actor: string) (foe: string) =
-    [ "OPEN", $"{foe} is distracted, fooled or out of position, so the next blow against it lands more easily"
-      "WEAK", $"{foe} fights worse: it is blinded, hampered, rattled or held off, or its blows are blocked"
-      "STOP", $"{actor} is trying to make {foe} stop fighting: give up, leave, calm down or talk"
-      "OTHER", $"none of these: {actor} searches, looks around, moves, or does something else that is not about {foe}" ]
+    [ "OPEN", $"{actor} tricks, distracts or unbalances {foe}, so the next blow against it lands more easily"
+      "WEAK",
+      $"{actor} makes {foe} fight worse: it is blinded, hampered, disarmed or held off, or its blows are blocked"
+      "STOP",
+      $"{actor} tries to make {foe} stop fighting: scares it off, calms it, talks it down or tells it to give up"
+      "OTHER",
+      $"nothing: {actor} only watches or studies {foe}, looks for something, takes something, gets up, moves, or helps a friend" ]
 
-let edgeQuestion (intent: string) (actor: string) (foe: string) (order: (string * string) list) =
+/// `rolled`: the skill or ability the hero rolls, which tells the hero's own part from a companion's.
+let edgeQuestion (intent: string) (actor: string) (rolled: string) (foe: string) (order: (string * string) list) =
     let lines, words = rulingLines order
-    $"Action: {intent}\nIf {actor} succeeds, what does it do to {foe}?\n{lines}\nAnswer with one word: {words}."
+    $"Action: {intent}\n{actor} rolls {rolled} for their own part. If {actor} succeeds, what does that do to {foe}?\n{lines}\nAnswer with one word: {words}."
 
 let drinkRule =
     "You help run a D&D 5e storybook game. You read one action and say whether the character drinks a potion during that action itself."

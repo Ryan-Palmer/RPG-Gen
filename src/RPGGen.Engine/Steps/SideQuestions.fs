@@ -224,9 +224,20 @@ let askRuling (engine: Engine) (world: World) (action: PlannedAction) (ct: Cance
             return Some(odds, read odds, answers |> List.map snd)
     }
 
+/// The skill or ability an act rolls, in one word ("Deception"); a check is all the edge question is asked about.
+let private rolledFor (kind: ActionKind) =
+    match kind with
+    | Check(_, check, _, _, _)
+    | Contest(check, _, _) ->
+        match check with
+        | SkillCheck skill -> string skill
+        | AbilityCheck ability
+        | SavingThrow ability -> string ability
+    | _ -> "a check"
+
 /// What this act gives against the foe if it is won (#398): the odds in each option order asked, the answer if they are
 /// clear in both, and the calls.
-let askEdge (engine: Engine) (intent: string) (actor: string) (foe: string) (ct: CancellationToken) =
+let askEdge (engine: Engine) (intent: string) (actor: string) (rolled: string) (foe: string) (ct: CancellationToken) =
     task {
         let! answers =
             askClosed
@@ -235,7 +246,7 @@ let askEdge (engine: Engine) (intent: string) (actor: string) (foe: string) (ct:
                 QuestionPrompts.edgeRule
                 (List.map fst Rulings.edgeWords)
                 (Rulings.edgeVerdict >> Option.isSome)
-                (QuestionPrompts.edgeQuestion intent actor foe)
+                (QuestionPrompts.edgeQuestion intent actor rolled foe)
                 (QuestionPrompts.rulingOrders (QuestionPrompts.edgeOptions actor foe))
                 ct
 
@@ -262,7 +273,8 @@ let askEdges
                 |> Option.map (fun aimed -> action, aimed))
             |> inOrder (fun (action, (actor, foe)) ->
                 task {
-                    let! odds, answer, calls = askEdge engine action.Intent actor.Name foe.Name ct
+                    let! odds, answer, calls =
+                        askEdge engine action.Intent actor.Name (rolledFor action.Kind) foe.Name ct
 
                     // Unclear odds hinder the foe; no odds at all (a failed call) give nothing.
                     let edge =

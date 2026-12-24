@@ -79,7 +79,7 @@ type private Answers(answers: (string * string) list) =
         }
 
 let private contestWords = "what does this action do to Wolf"
-let private edgeWords = "what does it do to Wolf"
+let private edgeWords = "what does that do to Wolf"
 
 /// The answers kept after the edge step, and how many questions were asked.
 let private ask answers foes before (action: PlannedAction) =

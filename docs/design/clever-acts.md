@@ -78,6 +78,8 @@ If S1 or S2 fails, the edge gets weaker; the mark stays.
 
 - **Q1** At least 85% get the labelled answer. **Q2** At most 15% of the OTHER acts get an edge.
 
+Seen runs (at most 3, to word the question; `20261224-012141-398-seen-1` is the first): Q1 76.7%, Q2 56.4%. Acts that only watch, study, get up or take something were read as an opening. The second wording names the roll and says that watching an enemy does nothing to it.
+
 **Live,** on a new frozen set of fights whose scripts try clever acts, the old build beside the new:
 
 - **L1** At least 8 in 10 won acts change something on the page (counted by code).
