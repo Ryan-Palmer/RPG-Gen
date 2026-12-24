@@ -62,7 +62,8 @@ let destination (world: World) : Destination option =
 let private unnamed (pages: Page list) (world: World) : Destination option =
     destination world
     |> Option.filter (fun destination ->
-        not (PlayersView.told pages destination.Entry.Name) && destination.Place <> Some world.PartyLocation)
+        not (PlayersView.couldRead pages destination.Entry.Name)
+        && destination.Place <> Some world.PartyLocation)
 
 /// Whether a line of the DM's notes would give the act's place away: none may, but the one of somebody who tells of it.
 let givesAway (pages: Page list) (world: World) (line: string) =
@@ -80,7 +81,8 @@ let private lost (world: World) (pointer: Pointer) =
     | Quest _ -> true
 
 /// A page has sent the party to the lead: it named the place where the lead is to be found.
-let private sent (pages: Page list) (world: World) (lead: Lead) = PlayersView.told pages (World.placeName world lead.At)
+let private sent (pages: Page list) (world: World) (lead: Lead) =
+    PlayersView.couldRead pages (World.placeName world lead.At)
 
 /// Who or what tells it, by name.
 let holderName (world: World) (pointer: Pointer) =
@@ -117,20 +119,28 @@ let private teller (pages: Page list) (world: World) (input: string) (lead: Lead
 
 // ---------- What the next page is asked for ----------
 
-/// How far the act's place is, in words: from the miles of the way that leads there, once it is made.
-let private distance (world: World) (destination: Destination) =
-    let miles =
+/// How far the act's place is from the party, in the words of the map's slip (`Road.farOff`), which tells it once a page has
+/// named the place. The slip says nothing of a short walk, or while no way that the party knows leads there.
+let private distance (pages: Page list) (world: World) (destination: Destination) =
+    let slip =
         destination.Place
-        |> Option.bind (fun place -> world.Ways |> List.tryFind (fun way -> way.One = place || way.Other = place))
-        |> Option.map _.Miles
+        |> Option.bind (fun place ->
+            let known = Road.known pages world
 
-    let about count unit = if count = 1 then $"about one {unit} on foot" else $"about {count} {unit}s on foot"
+            Road.farOff
+                { known with
+                    Unknown = known.Unknown.Remove place }
+                world
+                place)
 
-    match miles with
-    // The march of a day: eight hours at three miles an hour.
-    | Some miles when miles > 16 -> about ((miles + 23) / 24) "day"
-    | Some miles when miles > 3 -> about ((miles + 1) / 3) "hour"
-    | Some _ -> "a short walk away"
+    let near =
+        world.Ways
+        |> List.exists (fun way ->
+            way.Miles <= 3 && (Some way.One = destination.Place || Some way.Other = destination.Place))
+
+    match slip with
+    | Some far -> far
+    | None when near -> "a short walk away"
     | None when destination.Far -> "several days on foot"
     | None -> "some hours on foot"
 
@@ -157,7 +167,7 @@ let due (pages: Page list) (world: World) (input: string) : Due option =
                         pointer.Holder.IsCharacter,
                         pointer.Says,
                         destination.Entry.Name,
-                        distance world destination
+                        distance pages world destination
                     )
                 )
             | None, Some pointer when not (sent pages world lead) ->
@@ -415,7 +425,7 @@ let belief (pages: Page list) (world: World) : Belief option =
     |> Option.bind (fun (destination, lead) ->
         let name = destination.Entry.Name
 
-        match pages |> List.tryFindIndex (fun page -> PlayersView.told [ page ] name) with
+        match pages |> List.tryFindIndex (fun page -> PlayersView.couldRead [ page ] name) with
         | Some index ->
             let before = List.truncate index pages
             let page = pages[index]

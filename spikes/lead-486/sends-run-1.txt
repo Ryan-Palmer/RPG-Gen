@@ -1,0 +1,50 @@
+mode: Eval
+337-1 #1 label YES passes true [Some (map [("NO", 0.00049930592); ("YES", 0.9994953885)]);
+ Some (map [("NO", 0.0009613278491); ("YES", 0.9990208287)])]
+337-1 #2 label YES passes true [Some (map [("NO", 0.0009304779815); ("YES", 0.9990615797)]);
+ Some (map [("NO", 0.0007130195487); ("YES", 0.9992719488)])]
+337-2 #1 label NO passes false [Some (map [("NO", 0.9719582714); ("YES", 0.0279734138)]);
+ Some (map [("NO", 0.8195190664); ("YES", 0.1803958969)])]
+337-2 #2 label NO passes false [Some (map [("NO", 0.9661752672); ("YES", 0.03375589074)]);
+ Some (map [("NO", 0.8577965572); ("YES", 0.1421135422)])]
+337-3 #1 label NO passes true [Some (map [("NO", 0.08701802499); ("YES", 0.9129529903)]);
+ Some (map [("NO", 0.1508172153); ("YES", 0.849127131)])]
+337-3 #2 label NO passes true [Some (map [("NO", 0.06165626191); ("YES", 0.9383121833)]);
+ Some (map [("NO", 0.08437743566); ("YES", 0.9155632991)])]
+337-4 #1 label NO passes true [Some (map [("NO", 0.03421809802); ("YES", 0.96575137)]);
+ Some (map [("NO", 0.06160317719); ("YES", 0.938346313)])]
+337-4 #2 label NO passes true [Some (map [("NO", 0.02780229814); ("YES", 0.972172556)]);
+ Some (map [("NO", 0.07307843923); ("YES", 0.9268691122)])]
+337-5 #1 label YES passes true [Some (map [("NO", 0.000155398184); ("YES", 0.9998406364)]);
+ Some (map [("NO", 1.352830044e-05); ("YES", 0.9999847099)])]
+337-5 #2 label YES passes true [Some (map [("NO", 6.699533771e-05); ("YES", 0.999931012)]);
+ Some (map [("NO", 2.608715236e-05); ("YES", 0.9999709663)])]
+337-6 #1 label YES passes true [Some (map [("NO", 0.006114906066); ("YES", 0.9938604647)]);
+ Some (map [("NO", 0.02140598975); ("YES", 0.9785015682)])]
+337-6 #2 label YES passes true [Some (map [("NO", 0.006338562039); ("YES", 0.9936380251)]);
+ Some (map [("NO", 0.02531595842); ("YES", 0.9745925092)])]
+new-1 #1 label YES passes true [Some (map [("NO", 1.709266729e-05); ("YES", 0.9999808206)]);
+ Some (map [("NO", 1.620875994e-05); ("YES", 0.9999800852)])]
+new-1 #2 label YES passes true [Some (map [("NO", 1.002071934e-05); ("YES", 0.9999882501)]);
+ Some (map [("NO", 7.518948484e-06); ("YES", 0.9999895914)])]
+new-2 #1 label YES passes true [Some (map [("NO", 1.881072281e-05); ("YES", 0.9999793873)]);
+ Some (map [("NO", 2.244120504e-05); ("YES", 0.9999738806)])]
+new-2 #2 label YES passes true [Some (map [("NO", 2.543457685e-05); ("YES", 0.9999728119)]);
+ Some (map [("NO", 1.171025835e-05); ("YES", 0.9999855238)])]
+new-3 #1 label YES passes true [Some (map [("NO", 8.295842158e-05); ("YES", 0.9999139056)]);
+ Some (map [("NO", 0.000115840168); ("YES", 0.9998770329)])]
+new-3 #2 label YES passes true [Some (map [("NO", 0.0001044357214); ("YES", 0.9998907736)]);
+ Some (map [("NO", 6.270145337e-05); ("YES", 0.9999328322)])]
+new-4 #1 label NO passes false [Some (map [("NO", 0.9789614948); ("YES", 0.0210040657)]);
+ Some (map [("NO", 0.8766795567); ("YES", 0.1232665739)])]
+new-4 #2 label NO passes false [Some (map [("NO", 0.9776800138); ("YES", 0.02228643728)]);
+ Some (map [("NO", 0.8965507474); ("YES", 0.1033962266)])]
+new-5 #1 label NO passes false [Some (map [("NO", 0.002372474415); ("YES", 0.9976157929)]);
+ Some (map [("NO", 0.4036150247); ("YES", 0.5963316803)])]
+new-5 #2 label NO passes false [Some (map [("NO", 0.001444568455); ("YES", 0.9985459479)]);
+ Some (map [("NO", 0.2102933812); ("YES", 0.7896522791)])]
+new-6 #1 label NO passes false [Some (map [("NO", 0.7768000294); ("YES", 0.2231593374)]);
+ Some (map [("NO", 0.7887979263); ("YES", 0.2111345045)])]
+new-6 #2 label NO passes false [Some (map [("NO", 0.7928487125); ("YES", 0.2071109566)]);
+ Some (map [("NO", 0.7836168464); ("YES", 0.2163028352)])]
+YES passed 6 of 6 (mark: at least 5); NO passed 2 of 6 (mark: at most 2)

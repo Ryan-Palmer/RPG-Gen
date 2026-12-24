@@ -129,6 +129,72 @@ let tests =
               Expect.isNone (Leads.due pages world "Hello.") "a page has named it"
           }
 
+          test "a place that only the picture's prompt names is not known to the party" {
+              let drawn =
+                  { page 1 "They look out over the marsh." [ PartyMoved(lead.At, start.Party) ] with
+                      Shot =
+                          Some
+                              { Shot = "The Tallow Foundry smokes far off"
+                                Mood = "grey" } }
+
+              let pages = [ sent; drawn ]
+              let world = Evolve.ofPages pages
+              let words = Leads.belief pages world |> Option.map _.Words
+
+              Expect.equal
+                  words
+                  (Leads.belief [ sent ] start |> Option.map _.Words)
+                  "the journal says no more than before"
+
+              Expect.isTrue
+                  (Option.isSome (Leads.due pages world "Hello."))
+                  "and whoever they are with still tells the way"
+          }
+
+          for miles, words, slip in
+              [ 14, "a few hours on foot", Some "a few hours on foot"; 1, "a short walk away", None ] do
+              test $"{miles} miles: the page and the map's slip say the same" {
+                  let foundry = LocationId "tallow-foundry"
+
+                  let made =
+                      [ LocationCreated
+                            { Id = foundry
+                              Name = "Tallow Foundry"
+                              Description = ""
+                              Visual = ""
+                              Exits = []
+                              Tags = Set.empty }
+                        ExitAdded(
+                            here,
+                            { To = foundry
+                              Label = "the marsh road"
+                              Tags = Set.empty }
+                        )
+                        CastBound(arc.Beats.Head.Goal.Value.Place, Location foundry, 0)
+                        WayMeasured
+                            { One = here
+                              Other = foundry
+                              Miles = miles
+                              Terrain = Terrain.Open } ]
+
+                  let opening =
+                      { sent with
+                          Events = sent.Events @ made }
+
+                  let pages, world = after [ opening ] "They climb to the loft." [ PartyMoved(lead.At, world.Party) ]
+
+                  let said =
+                      match Leads.due pages world "Hello." with
+                      | Some(Leads.Due.Tell(_, _, _, _, distance)) -> distance
+                      | other -> failtestf "%A" other
+
+                  let pages, world = after pages "She says: the carts go to the Tallow Foundry." []
+                  let chart = Chart.ofPages pages world
+                  let place = chart.Places |> List.find (fun place -> place.Id = foundry)
+                  Expect.equal place.FarOff slip "the slip, silent for a short walk"
+                  Expect.equal said words "from where the party stands"
+              }
+
           test "the player's words that name the lead are enough, once a page has sent them" {
               Expect.equal
                   (told (Leads.due [ sent ] start "We go and see Maren."))

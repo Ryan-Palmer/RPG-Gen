@@ -1,0 +1,86 @@
+[
+ {
+  "Id": "337-1",
+  "Place": "The Echoing Vaults",
+  "Says": "As the party reaches the base of the stairs, a sudden, heavy tremor shakes the stone, and the sound of crashing masonry echoes loudly from the Echoing Vaults.",
+  "Label": "YES",
+  "Why": "points there"
+ },
+ {
+  "Id": "337-2",
+  "Place": "The Salted Shingle",
+  "Says": "A trail of spilled, fine white powder leads from the cliffs toward the dark mouth of the Low Tide Cave, leaving the Salted Shingle empty and silent.",
+  "Label": "NO",
+  "Why": "points the wrong way"
+ },
+ {
+  "Id": "337-3",
+  "Place": "The Fish Market",
+  "Says": "A discarded, waterlogged shipment crate from The Customs House lies split open in a Fish Market alley, leaking fine, consecrated incense.",
+  "Label": "NO",
+  "Why": "lies at the place itself"
+ },
+ {
+  "Id": "337-4",
+  "Place": "The Fish Market",
+  "Says": "A salt-crusted crate lies abandoned near Saint Orla's Steps, leaking consecrated silk into the murky canal water, while distant, muffled thumping echoes from the direction of The Fish Market.",
+  "Label": "NO",
+  "Why": "lies at a third place"
+ },
+ {
+  "Id": "337-5",
+  "Place": "The Black Gull",
+  "Says": "The empty pier sits silent under the storm, but the sound of a heavy thud echoes from the tavern above, The Black Gull.",
+  "Label": "YES",
+  "Why": "points there"
+ },
+ {
+  "Id": "337-6",
+  "Place": "The Deep Stair",
+  "Says": "A sense of profound dread and the feeling of being watched from the shadows of The Deep Stair pulls the way forward.",
+  "Label": "YES",
+  "Why": "points there"
+ },
+ {
+  "Id": "new-1",
+  "Place": "The Cinder Quarry",
+  "Says": "The carter came back from the Cinder Quarry with an empty wagon and new boots. Whoever wants the missing bell should look there.",
+  "Label": "YES",
+  "Why": "told to go"
+ },
+ {
+  "Id": "new-2",
+  "Place": "Hallow Weir",
+  "Says": "The missing men were seen at Hallow Weir two nights running, with lanterns, on the far bank.",
+  "Label": "YES",
+  "Why": "seen there"
+ },
+ {
+  "Id": "new-3",
+  "Place": "The Drowned Mill",
+  "Says": "The seal on this letter is the miller's own, and only the Drowned Mill still has the press that makes it.",
+  "Label": "YES",
+  "Why": "traced there"
+ },
+ {
+  "Id": "new-4",
+  "Place": "Hallow Weir",
+  "Says": "Nobody has gone near Hallow Weir since the flood. The men you want took the hill road to Osmere.",
+  "Label": "NO",
+  "Why": "somewhere else"
+ },
+ {
+  "Id": "new-5",
+  "Place": "The Cinder Quarry",
+  "Says": "My father cut stone at the Cinder Quarry for thirty years, and it paid for this house.",
+  "Label": "NO",
+  "Why": "only spoken of"
+ },
+ {
+  "Id": "new-6",
+  "Place": "The Drowned Mill",
+  "Says": "The Drowned Mill was searched last week and there was nothing in it. Try the chapel crypt.",
+  "Label": "NO",
+  "Why": "somewhere else"
+ }
+]

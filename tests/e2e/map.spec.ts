@@ -190,6 +190,7 @@ test("where the way has miles, Go back there is a page of its own: the journey (
 
   await openMap(page, id);
   await panel(page).locator(".map-spot.visited:not(.here)").click();
+  await expect(panel(page).locator(".map-far")).toHaveText("A few hours on foot from here");
   await panel(page).locator(".map-go").click();
   await expect(page.locator("#book")).toHaveAttribute("data-page", "2");
   await expect(page.locator("#right-page .live")).toHaveCount(0);
