@@ -212,6 +212,26 @@ let tests =
               Expect.equal (line broken).Name "Bare Hands" "broken"
           }
 
+          test "what her look names is one thing for life, also when the party gets it before her first fight (#467)" {
+              let armed =
+                  { person with
+                      Visual = "a stout woman, a longsword at her hip" }
+
+              for spec, name in
+                  [ armed, "Longsword"
+                    { armed with
+                        Carrying = [ "Old Longsword" ] },
+                    "Old Longsword" ] do
+                  let before = met spec
+                  let sword = World.itemsHeldBy who before |> List.exactlyOne
+                  Expect.equal sword.Name name "made with her"
+
+                  for lost in [ ItemTransferred(sword.Id, HeldBy miraId); ItemDestroyed(sword.Id, "it snaps") ] do
+                      let after, _ = begins (Evolve.evolve before lost)
+                      Expect.equal (line after).Name "Bare Hands" "no second one"
+                      Expect.equal after.Items.Count before.Items.Count "nothing is made"
+          }
+
           test "two people of one trade get a thing each" {
               let second = { person with Name = "Odo Pike" }
               let both = apply (met person) [ CreateCharacter second ] |> fst

@@ -89,7 +89,7 @@ type Character =
         /// Chosen when the character was made (#311): by the player for a hero, by the model that made anyone else. None
         /// only in logs written before #311.
         Pronouns: Pronouns option
-        /// What a commoner fights with (#442, Arms.fs): settled as they first come into a fight, and kept for life. None for
+        /// What a commoner fights with (#442, Arms.fs): settled as they first come into a fight, or as they are made when their look names it (#467), and kept for life. None for
         /// everyone else, and in logs written before #442.
         FightsWith: OwnThing option
     }

@@ -300,7 +300,8 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
           for name in spec.Carrying do
               name, Gear, false ]
 
-    CharacterCreated character :: madeFor world id wanted
+    let made = CharacterCreated character :: madeFor world id wanted
+    made @ Arms.settled (Evolve.fold world made) id
 
 /// The events for a condition on a living character, once its checks have passed: the AddCondition op's, and code's
 /// own for a won shove or grapple (Rulings, #133). The duration rules are `addCondition`'s (#138).
