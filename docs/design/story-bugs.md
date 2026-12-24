@@ -37,8 +37,10 @@ The marks said 22 pages with an able hero; the reader found an act written for o
 page for the first question and on all but one for the second. On the one page left, a downed hero walks along with the party.
 
 Not done: the ticket's "put each act next to its own result" for won rolls told as failures. It changes every turn page's
-request, so it needs its own A/B. The questions after a page (plot steps) still read the player's words with the hidden
-act in them (#408).
+request, so it needs its own A/B.
+
+The questions after a page read the player's words, with the hidden act in them, until #408 gave them the words the writers get
+(`Commands.pageSaid`).
 
 ## 3. #386: the opening's event is forgotten
 
