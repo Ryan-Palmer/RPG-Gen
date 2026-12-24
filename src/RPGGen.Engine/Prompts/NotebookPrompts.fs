@@ -181,7 +181,7 @@ let clueQuestion (clue: Clue) (input: string) (beat: string) (narration: string)
         input
         (beat + "\nThe page the player read: " + narration.ReplaceLineEndings " ")
         "Did the party get this clue?"
-        "what happened plainly gives the party this clue"
+        "what happened, or the page, plainly gives the party this clue"
         "the party does not have it yet"
         order
 

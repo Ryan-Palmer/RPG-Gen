@@ -31,7 +31,10 @@ let asHead item order =
     let page = "\nThe page the player read: " + item.Narration.ReplaceLineEndings " "
     let without = text.Replace(page, "")
     if without.Length <> text.Length - page.Length then failwith "the page's line is not there once"
-    without
+    // v2 named only what happened in the YES line.
+    let reworded = without.Replace("what happened, or the page, plainly", "what happened plainly")
+    if reworded = without then failwith "the YES line is not as expected"
+    reworded
 
 printfn "%A" (labelled |> List.countBy fst)
 
