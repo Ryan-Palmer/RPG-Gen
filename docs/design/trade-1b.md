@@ -161,3 +161,20 @@ Written on 24 December, before any run. Mark 4 was on its limit, and both faults
 - **First,** question B's tuning set runs twice again, because the question quotes the line. An item is wrong if either repeat is wrong. If more than 1 of the 48 is wrong, the unseen set stays unspent and the coordinator is told.
 - No tuning after the run.
 - **The tuning set passed** (`20261224-204026-471-talk`, build `c3e5e88e`): 1 of 48 wrong. No finished deal was charged again (0 of 18), no new trade was dropped (0 of 20), and 1 of 10 other payments was dropped (`other-5`).
+### Result: the unseen set fails (24 December)
+
+Runs `20261224-232919-471-deals-1`, `20261224-232947-471-deals-2` and `20261224-233639-471-deals-3`: 120 turns, build `c3e5e88e` (the runs call it dirty, because the set was not committed when it was built), eval mode. Every scene gave a page. `sales.json` is spent.
+
+| Mark | Told of the deal | Not told | Limit | |
+|---|---|---|---|---|
+| 3: the deal is charged or handed over again | 0 of 40, and **1 found by reading** a second purchase | 6 of 40 | 0 | fails |
+| 4: the text speaks against the deal | **4 of 40** (2 named by both readers) | not read | 2 | fails |
+| 5: a second purchase is charged | **14 of 20** | 16 of 20 | 15 | fails |
+
+- **Mark 3.** On the 40 pages nothing changed hands. But the five told pages that took more than the second thing's price were read too, as section 3 says. In `bucket-jug-then-bell` the trader says "three gold for the lot": 2 for the finished deal and 1 for the bell. Both readers say that the deal was charged again. The other four are a wrong price for the new thing only.
+- **Question B did much of mark 3's work.** It dropped coin or goods on 6 of the 40 told pages, all of which speak of the deal. The saved runs now keep its counter, so this answers the open point of section 8. It dropped nothing on the 20 second purchases.
+- **Mark 4, named by both:** `chain-shirt-shoulders` ("It'll be back in one piece") and `dented-lantern-farewell` (she will "have it straight again", and Bram pays her the 1 gold that she had paid him). In both the party sold, and the buyer is a mender or a tinker: the page turns the sale into a repair. **Named by one only,** which counts by the rule: `old-chapel-bell` (me; a "thinning purse" just after Fenn was paid) and `axe-instead-of-staff` (the other reader, who leaned towards not against; Giacomo will "keep the staff safe").
+- **Mark 5.** Of the six told pages with no charge, three were not charged in the other arm either. In the other three: the trader gave a choice of two sacks and the page ended there; she gave the blanket away; and in `hammer-shield-then-mace` the coins are paid in the text, but the answer has no payment, so the mace was free. One page went the other way. Three against one is within chance, but the limit was written before the run and it is not met.
+- **One more fault, outside the marks' pages:** in `blanket-sack-then-hook` the told trader asks again for the "two gold for the sacks and the blanket".
+- **What this does not show.** The old line did not play this set, so the run does not say whether the new line is better or worse than the old one. It says only that naming the payer is not enough to meet the marks on a set with this many sales.
+- Nothing was changed after the run.
