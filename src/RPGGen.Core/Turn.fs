@@ -324,6 +324,10 @@ type InterpreterTrace =
     { Answer: PlannedAction list
       Guards: GuardVerdict list }
 
+/// Where a page's picture is set, from two closed questions (#373, #374; docs/design/picture-match.md): are the people in
+/// the shot under the open sky, and does the place's look (Location.Visual) agree with that?
+type PictureSetting = { UnderSky: bool; LookFits: bool }
+
 type Page =
     {
         Number: int // 0 is the opening page (story setup)
@@ -374,6 +378,8 @@ type Page =
         /// order. None: not asked (older logs, the question off, or no answer); then the picture's cast comes from the
         /// names in the shot (Illustrate.cast). Missing = None.
         Cast: CharacterId list option
+        /// Whether the picture is set under the open sky (#373, #374; SideQuestions.askSetting). Missing or unanswered = None.
+        Setting: PictureSetting option
         /// The Interpreter's raw answer and its code checks' verdicts (#259); None on a command, the opening, a page
         /// with no Interpreter call, and in older logs. Missing = None.
         Interpreted: InterpreterTrace option

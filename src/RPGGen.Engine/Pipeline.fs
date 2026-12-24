@@ -165,6 +165,7 @@ let private openingFrom
               Arced = None
               Interpreted = None
               Cast = None
+              Setting = None
               FirstOps = None
               FirstRejected = None
               Events = events
@@ -213,8 +214,12 @@ let private openingFrom
                 emit
                 ct
 
+        // The shot of an opening page is code's (Illustrate.shotOf).
+        let! setting = askSetting (settingOdds engine) world (Illustrate.shotOf draft world).Shot ct
+
         let page =
             { draft with
+                Setting = setting
                 Events = events @ (following |> Option.map _.Told |> Option.defaultValue [])
                 Narration = above + narration
                 Timings =
@@ -710,8 +715,13 @@ let private writeTurn
         let! chosen, castSeconds, castCounts =
             castChoiceCounted (castOdds engine) seen resolution.Illustration.Shot ct
 
+        // Where the picture is set (#373, #374), for its weather and its walls.
+        let settingClock = Diagnostics.Stopwatch.StartNew()
+        let! setting = askSetting (settingOdds engine) seen resolution.Illustration.Shot ct
+
         let timings =
             timingsStage interpretCall extraCalls resolverStep narrateCall (seconds total) castSeconds play
+            |> Map.add "setting" (seconds settingClock)
             // The cast rule's counts (#259).
             |> Map.add "castasked" (float castCounts.Asked)
             |> Map.add "tiebreakasked" (float castCounts.Tiebreaks)
@@ -735,6 +745,7 @@ let private writeTurn
               Arced = None
               Interpreted = interpreted
               Cast = chosen
+              Setting = setting
               FirstOps = if repaired then Some first else None
               FirstRejected = if repaired then Some firstRejected else None
               Events = allEvents

@@ -174,4 +174,4 @@ let read (counted: Counted) =
     |> List.choose (fun key -> key.Read |> Option.map (fun read -> key.Name, read counted))
 
 /// The names of the side questions' seconds.
-let secondsKeys = (all |> List.choose _.Seconds |> List.map _.Name) @ [ "joinclass" ]
+let secondsKeys = (all |> List.choose _.Seconds |> List.map _.Name) @ [ "joinclass"; "setting" ]

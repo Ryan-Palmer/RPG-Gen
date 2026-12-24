@@ -31,5 +31,6 @@ let page (number: int) : Page =
       Plotted = None
       Arced = None
       Cast = None
+      Setting = None
       Interpreted = None
       Counter = None }
