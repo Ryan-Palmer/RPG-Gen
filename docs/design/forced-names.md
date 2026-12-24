@@ -13,6 +13,7 @@ So, for every closed choice:
 2. If that word begins like exactly one of our names, rename ours, or offer the word.
 3. If a kind is chosen where its words make no sense, look at the odds. A reply with logprobs shows them from before the
    grammar (`replay.fsx --probe` in `spikes/ready-322/`), so the word it wanted can be read.
+4. A new name can also lose the uses you want to keep (#351). Measure both sides before it goes on.
 
 A bare string among objects (always chosen, `Turn.fs`) is the same kind of fault: the grammar decides, not the sense.
 
@@ -25,7 +26,7 @@ Counts: `dotnet fsi spikes/ready-322/checks.fsx <runs folder>`, all saved runs s
 |---|---|---|---|
 | Kind of act, outside a fight | `Attack` | Acrobatics | **Proven:** on 33 saved moves every kind that began with the token "A" went on "cro" at 1.00 (16 of 16 with #322's change, 24 of 24 on head) |
 | Kind of act, in a fight | `Attack` | Acrobatics | Same name, same grammar. Not measured. Here it costs a blow nobody ordered |
-| Kind of check | `AbilityCheck` | Athletics, Acrobatics | **Not the cause (section 5):** of 99 reasons that open with "Athletics" or "Acrobatics", 49 came back as a plain ability check, so the hero's skill was lost, and as often now as before (#351). But where the odds were read, the model itself wanted "Ability" |
+| Kind of check | `AbilityCheck` | Athletics, Acrobatics | **Not the cause (section 5):** of 99 reasons that open with "Athletics" or "Acrobatics", 49 came back as a plain ability check, so the hero's skill was lost, and as often now as before (#351). But where the odds were read, the model itself wanted "Ability": on 43 of 47 plain checks in #351's own run. Calling it `BareAbility` cured the lost skill (plain checks 11 to 2 of 30) and took the plain check from raw force (12 to 2 of 16), so it failed (`docs/design/plain-check-name.md` section 6, branch `claude/vigilant-khorana-d4fe92`) |
 | Damage type | `Necrotic` | None, or no fitting type | **Fits:** 15 or more of 23 Necrotic reasons are slips, falls and scrapes ("Slipped on wet marble"). Nearly gone: 1 slip in about 11,000 pages since 19 Dec, since slips now seldom cause damage (#352) |
 | Condition | `Charmed` | Chilled, Cold | **Fits, few cases:** wading into a freezing sea left the hero Charmed on several saved pages. We have no word for cold |
 | Creature kind | `giant-rat` | giant crab, giant octopus | **Fits:** 3 crabs and an octopus. `none` is on offer |
