@@ -158,6 +158,9 @@ errors, every page's words read on the GPU, highest reading 26,835 MiB. The port
 Gemma counts more figures than the page should have on 16 of 78 pages, against 13 in head; the readers' marks for `extra` are in the 2s of M3. The two `-b` runs (12 pages
 each) say "NOT USABLE" because they ask no control questions; the `-a` runs' controls hold (1 of 84 in each arm).
 
+The runs were drawn before v2 491947e3 was merged in. After the merge the build still gives all 90 drawn pages the same prompt, people and seed (`prompts.fsx` against
+`drawn.jsonl`).
+
 What it costs, or does not mend:
 
 - **A 1 for `missing` is more common on the pages that lose a hero** (3 marks before, 18 after): the page's words have the hero, the shot line does not. Before, that

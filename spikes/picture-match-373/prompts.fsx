@@ -13,6 +13,16 @@ for scenario, _, pages in Images.readSet (Array.last fsi.CommandLineArgs) |> Res
         let world = PlayersView.world shown (Illustrate.worldAt pages page.Number)
         let shot = Illustrate.shotOf page world
         let cast = Illustrate.cast world shot.Shot page.Cast
+
+        // As `Illustrate.paint` draws them: with what a page has since changed in their look ("Now: ...").
+        let looks = Portraits.at pages page.Number
+
+        let cast =
+            cast
+            |> List.map (fun character ->
+                match looks |> Map.tryFind character.Id with
+                | Some(_, look) -> Portraits.drawn look character
+                | None -> character)
 #if HEAD
         let setting = World.tryLocation world.PartyLocation world
         let underSky = None
