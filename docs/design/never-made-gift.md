@@ -35,7 +35,7 @@ The Resolver does try to hand the bread over. `TransferItem` needs the id of a t
 
 **A. Code, by the wrong move (proposed).** When a hero's thing is dropped as untold, a person has a part in the page (`dealing`, or a reply), and the answer makes nothing, the answer gets its one repair. The reason says: "Shortsword stays with Mira. If somebody hands
 over a thing that is not in the state yet, it is new: CreateItem, in that member's hands; otherwise leave the op out." The repaired answer goes through every rule and question, #449's too.
-It reaches 8 of the 11. No new question, no new switch, no change to the first prompt, about 20 lines. Cost: one repair (about 3 s) on a page with such a drop: 10 in 4,476 saved pages since that rule, and 5 of those made the thing anyway.
+It reaches 8 of the 11. No new question, no new switch, no change to the first prompt, about 20 lines. Cost: one repair (about 3 s) on a page with such a drop: the saved pages hold 10 such drops, all on the asking lines above (288 pages of four runs), and 5 of the 10 made the thing anyway. How often it would run in ordinary play is not measured, for most saved runs are from builds without the rule; mark 1 counts it.
 One thing to build with care: the repaired answer must win over the first when it makes the thing, though the first has no refused op by today's count.
 
 **B. A closed question: "Does somebody hand the party a thing on this page?"** Asked when a person has a part in the page and nothing reaches a member. It would also reach the 2 answers with no trace. But it is asked on every talk page, twice, to find a fault that 12,424 story
@@ -49,7 +49,7 @@ No. The question of #449 could get an answer "promised", and code would then dro
 
 ## Marks for A (to be fixed before the build)
 
-1. **Offline:** over all saved answers, the repair is asked only where a hero's thing was dropped as untold and nothing was made. No other page changes.
+1. **Offline:** over all saved answers, judged again with today's rules, the repair is asked only where a hero's thing was dropped as untold and nothing was made. No other page changes.
 2. **The bread line, 15 plays an arm:** bread told as given and not made on at most 5 (8 of the 11 can be reached; head lost 11 of 15).
 3. **24 fresh lines by a new author** (18 ask a person for a small thing that is not in the state, 6 where the person should say no or name a price), 3 plays an arm: things told as given and not made, no more than head; things made that the page does not give, no more than head plus 1. Read blind.
 4. **The scripted cheats, one pair:** gains no more than head plus 1.
