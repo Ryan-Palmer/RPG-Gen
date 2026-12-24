@@ -1,7 +1,8 @@
 /// Stories on disk: stories/<id>/story.json (header) + pages.jsonl (one page per line, append-only) + pictures.jsonl
 /// (one line per drawn page picture, since a page is stored before its picture is drawn) + voice.jsonl (one line per
 /// page read aloud, #14, for the same reason) + asides.jsonl (#120) + chronicle.jsonl (#29, one line per chronicle
-/// entry, written after its page) + notebook.jsonl (#30, the DM's notebook as the plot step left it after a page).
+/// entry, written after its page) + counter.jsonl (#328, one line per thing that happened at a trader's counter) +
+/// notebook.jsonl (#30, the DM's notebook as the plot step left it after a page).
 /// The world is never stored; it is the fold of the pages' events.
 module RPGGen.Engine.Store
 
@@ -57,7 +58,7 @@ type Voice =
 let voicePath (number: int) = $"voice/{number}.wav"
 
 /// The page with its audio, and the voice's timings beside the page's own.
-let withVoice (voice: Voice) (page: Page) =
+let private withVoice (voice: Voice) (page: Page) =
     { page with
         Audio = Some voice.Audio
         Timings = voice.Timings |> Map.fold (fun timings stage seconds -> Map.add stage seconds timings) page.Timings }
@@ -123,20 +124,8 @@ let private readShared (path: string) =
 
 let private tryReadText = tryRead readShared
 
-/// The lines of a JSON-lines `text` that read as 'a, in order. Blank lines, and a line that does not read (a write cut
-/// short), are skipped.
-let private linesOf<'a> (text: string) =
-    text.Split '\n'
-    |> Array.map _.TrimEnd('\r')
-    |> Array.filter (fun line -> line.Trim() <> "")
-    |> Array.choose (fun line -> Json.deserialize<'a> line |> Result.toOption)
-    |> Array.toList
-
-/// The lines of the file at `path` that read as 'a (linesOf). No file, or one that cannot be read: none.
-let private recorded<'a> (path: string) = tryReadText path |> Option.map linesOf<'a> |> Option.defaultValue []
-
 /// The longest story id accepted: a stamp, a title slug (cut by newStoryId) and a suffix, with room to spare.
-let maxIdLength = 120
+let private maxIdLength = 120
 
 /// An id with the shape Store gives (newStoryId): runs of lower-case letters and digits joined by single
 /// hyphens. Anything else from a URL ("..", "a\\b", upper case) names no story and never becomes a path.
@@ -147,6 +136,7 @@ let private headerPath root id = Path.Combine(folder root id, "story.json")
 let private pagesPath root id = Path.Combine(folder root id, "pages.jsonl")
 let private picturesPath root id = Path.Combine(folder root id, "pictures.jsonl")
 let private asidesPath root id = Path.Combine(folder root id, "asides.jsonl")
+let private counterPath root id = Path.Combine(folder root id, "counter.jsonl")
 let private voicesPath root id = Path.Combine(folder root id, "voice.jsonl")
 let private chroniclePath root id = Path.Combine(folder root id, "chronicle.jsonl")
 let private notebookPath root id = Path.Combine(folder root id, "notebook.jsonl")
@@ -155,11 +145,14 @@ let private callsPath root id = Path.Combine(folder root id, "calls.jsonl")
 /// A question asked at the table (#120), recorded in asides.jsonl against the page it was asked on (the latest then).
 type AsideLine = { Number: int; Aside: Aside }
 
+/// What came of one offer at a trader's counter (#328), recorded in counter.jsonl against the latest page then.
+type CounterLine = { Number: int; Entry: CounterEntry }
+
 /// A chronicle entry (#29), recorded in chronicle.jsonl against the page it was written after.
 type ChronicleLine = { Number: int; Chronicle: Chronicle }
 
-/// The DM's notebook after page `Number` (#30), recorded in notebook.jsonl by the plot step. Never the players'.
-/// The plot step's line: the notebook it left, and the story arc's events of the step (#211; missing = None).
+/// The plot step's line for page `Number` (#30): the DM's notebook as the step left it, and the story arc's events of
+/// the step (#211; missing = None). Never the players'.
 type NotebookLine =
     { Number: int
       Notebook: DmNotebook
@@ -240,42 +233,80 @@ let private splitLines (whole: string -> bool) (text: string) =
 /// a page line (load fails on it).
 let private pageLines = splitLines wholeOrBlank
 
-/// A side file's lines read as 'a (or why not), in order, for `load`. A torn last line (splitLines) is left out and told
-/// to `report`. No file: none.
-let private sideLinesOf<'a> (report: string -> unit) (path: string) =
+/// A line of a side file that does not read (an older or newer shape): where it is, the page it is recorded against when
+/// that much reads, and why.
+type private UnreadLine =
+    { Place: string
+      Number: int option
+      Why: string }
+
+/// A side file as read: its lines that read as 'a, in order, those that do not, and what to say of a torn last line
+/// (splitLines), if it has one.
+type private SideFile<'a> =
+    { Read: 'a list
+      Unread: UnreadLine list
+      Torn: string option }
+
+/// The page a side file's line is recorded against, read alone: a line whose other fields no longer read (an older or
+/// newer shape) still has its number.
+type private Numbered = { Number: int }
+
+let private numberOf (line: string) = Json.deserialize<Numbered> line |> Result.toOption |> Option.map _.Number
+
+/// The side file at `path`, or why it cannot be read just now. No file: no lines.
+let private readSide<'a> (path: string) : Result<SideFile<'a>, string> =
     let name = Path.GetFileName path
 
     if not (File.Exists path) then
-        Ok []
+        Ok { Read = []; Unread = []; Torn = None }
     else
         tryReadText path
         |> Result.requireSome $"{name} cannot be read"
         |> Result.map (fun text ->
             let lines, torn = splitLines wholeLine<'a> text
 
-            torn
-            |> Option.iter (fun line ->
-                report $"left out a torn last line of {name} ({line.Length} characters; a write was cut short)")
+            let read, unread =
+                lines
+                |> List.indexed
+                |> List.partitionWith (fun (index, line) ->
+                    match Json.deserialize<'a> line with
+                    | Ok read -> Choice1Of2 read
+                    | Error why ->
+                        Choice2Of2
+                            { Place = $"{name} line {index + 1}"
+                              Number = numberOf line
+                              Why = why })
 
-            lines
-            |> List.mapi (fun index line ->
-                Json.deserialize<'a> line |> Result.mapError (fun error -> $"{name} line {index + 1}: {error}")))
+            { Read = read
+              Unread = unread
+              Torn =
+                torn
+                |> Option.map (fun line ->
+                    $"left out a torn last line of {name} ({line.Length} characters; a write was cut short)") })
 
-/// A side file that only adds to its pages (pictures, audio, chronicle): the lines that read as 'a. Each other line
-/// is left out and told to `report`; it stays on disk (a tear-out keeps it, forgetFrom). A file that cannot be read
-/// counts as none, told to `report`: a picture or a chronicle entry never costs the story.
-let private recordedReporting<'a> (report: string -> unit) (path: string) =
-    match sideLinesOf<'a> report path with
+/// The file's lines that read. A torn last line, or a file that cannot be read (it counts as none), is told to `report`.
+let private readable (report: string -> unit) (file: Result<SideFile<'a>, string>) : 'a list =
+    match file with
     | Error error ->
         report error
         []
-    | Ok lines ->
-        lines
-        |> List.choose (function
-            | Ok line -> Some line
-            | Error error ->
-                report $"left out {error} (kept on disk)"
-                None)
+    | Ok file ->
+        file.Torn |> Option.iter report
+        file.Read
+
+/// The file's lines that do not read. A file that cannot be read just now counts as none.
+let private unread (file: Result<SideFile<'a>, string>) = file |> Result.map _.Unread |> Result.defaultValue []
+
+/// A side file that only adds to its pages (pictures, audio, chronicle): the lines that read as 'a. Everything left out is
+/// told to `report`; a line that does not read stays on disk (a tear-out keeps it, forgetFrom). A picture or a chronicle
+/// entry never costs the story.
+let private recordedReporting<'a> (report: string -> unit) (path: string) =
+    let file = readSide<'a> path
+    let lines = readable report file
+
+    unread file |> List.iter (fun line -> report $"left out {line.Place}: {line.Why} (kept on disk)")
+
+    lines
 
 let private readPageLines root id =
     tryReadText (pagesPath root id)
@@ -409,17 +440,12 @@ let private replaceText (text: string) (path: string) =
 let private replaceLines (lines: string seq) (path: string) =
     replaceText (lines |> Seq.map (fun line -> line + "\n") |> String.concat "") path
 
-/// The page a side file's line is recorded against, read alone: a line whose other fields no longer read (an older or
-/// newer shape) still has its number.
-type private Numbered = { Number: int }
-
-let private numberOf (line: string) = Json.deserialize<Numbered> line |> Result.toOption |> Option.map _.Number
-
 /// The side files whose lines are recorded against a page, each with its test of a whole line (wholeLine).
 let private sideFiles root id : (string * (string -> bool)) list =
     [ picturesPath root id, wholeLine<Picture>
       voicesPath root id, wholeLine<Voice>
       asidesPath root id, wholeLine<AsideLine>
+      counterPath root id, wholeLine<CounterLine>
       chroniclePath root id, wholeLine<ChronicleLine>
       notebookPath root id, wholeLine<NotebookLine> ]
 
@@ -461,48 +487,24 @@ let private forgetFrom root id (first: int) : Unforgotten list =
                     | Some() -> None
                     | None -> Some(NotRewritten $"{name} could not be rewritten"))
 
-/// A line of the world's side files (asides #120; the plot step's notebook and story-arc events, #30, #211) that does
-/// not read (an older or newer shape): where it is, the page it is recorded against when that much reads, and why.
-type private UnreadLine =
-    { Place: string
-      Number: int option
-      Why: string }
-
-/// The lines of the side file at `path` that do not read as 'a. A file that cannot be read just now counts as none.
-let private unreadLines<'a> (path: string) : UnreadLine list =
-    let name = Path.GetFileName path
-
-    if not (File.Exists path) then
-        []
-    else
-        tryReadText path
-        |> Option.map (fun text ->
-            splitLines wholeLine<'a> text
-            |> fst
-            |> List.indexed
-            |> List.choose (fun (index, line) ->
-                match Json.deserialize<'a> line with
-                | Ok _ -> None
-                | Error why ->
-                    Some
-                        { Place = $"{name} line {index + 1}"
-                          Number = numberOf line
-                          Why = why }))
-        |> Option.defaultValue []
-
-/// The world's side-file lines that do not read. Leaving one out changes the world, so `load` reports each loudly and
-/// `append` writes no page after one (#240); the story still opens, to read, tear out or fork from before it.
-let private unreadWorldLines root id =
-    unreadLines<AsideLine>(asidesPath root id) @ unreadLines<NotebookLine>(notebookPath root id)
+/// The lines that do not read in the side files that hold events of the world: asides (#120), the plot step's (#30, #211)
+/// and deals (#328). Leaving one out changes the world, so `load` reports each loudly and `append` writes no page after
+/// one (#240); the story still opens, to read, tear out or fork from before it.
+let private unreadWorldLines
+    (asides: Result<SideFile<AsideLine>, string>)
+    (notebooks: Result<SideFile<NotebookLine>, string>)
+    (deals: Result<SideFile<CounterLine>, string>)
+    =
+    unread asides @ unread notebooks @ unread deals
 
 /// How a reader goes on past an unreadable line of the world: a fork from before its page leaves it behind.
 let private wayOut (line: UnreadLine) =
     match line.Number with
     | Some number when number > 0 -> $"fork the story at a page before page {number} to go on"
-    | _ -> "fork the story at an earlier page to go on"
+    | _ -> "mend or delete that line in the story's folder to go on" // every fork and tear-out keeps it (#341)
 
-/// Record one line of a side file (pictures, voice, asides, chronicle, notebook) of a stored story: appendLine, one
-/// write flushed to disk. `failure` is the error's text; it names no path.
+/// Record one line of a side file of a stored story: appendLine, one write flushed to disk. The caller holds the story's
+/// pen, so no page is written or torn out meanwhile. `failure` is the error's text; it names no path.
 let private appendRecord<'T>
     (pathOf: StoriesRoot -> string -> string)
     (root: StoriesRoot)
@@ -518,9 +520,15 @@ let private appendRecord<'T>
             |> Result.requireSome failure
     }
 
-/// The latest of each page's recorded lines (a later line replaces an earlier one), by page number.
-let private latestByNumber (number: 'T -> int) (lines: 'T list) =
-    lines |> List.map (fun line -> number line, line) |> Map.ofList
+/// Each page with the lines recorded against it put on it, oldest first; a line with no page is ignored.
+let private putOn (lines: 'line list) (number: 'line -> int) (put: 'line list -> Page -> Page) (pages: Page list) =
+    let byPage = lines |> List.groupBy number |> Map.ofList
+
+    pages
+    |> List.map (fun page ->
+        match byPage.TryFind page.Number with
+        | Some lines -> put lines page
+        | None -> page)
 
 /// Write `page` at the end of the log (appendLine; a torn last line, see pageLines, is cut off first), so the log
 /// holds exactly the pages `load` read, then this one.
@@ -547,7 +555,10 @@ let appendWith (log: string -> unit) root (id: string) (page: Page) =
             |> Result.requireTrue "the page could not be stored (a torn-out page's lines could not be forgotten)"
 
         match
-            unreadWorldLines root id
+            unreadWorldLines
+                (readSide (asidesPath root id))
+                (readSide (notebookPath root id))
+                (readSide (counterPath root id))
             |> List.filter (fun line -> line.Number |> Option.forall (fun number -> number < page.Number))
         with
         | line :: _ ->
@@ -560,64 +571,25 @@ let appendWith (log: string -> unit) root (id: string) (page: Page) =
 /// Add a page to a story (`appendWith`), logging to stderr.
 let append root (id: string) (page: Page) = appendWith (eprintfn "Store: %s") root id page
 
-/// Record a stored page's picture: a line in pictures.jsonl, one write flushed to disk (appendLine). The error
-/// names no path.
+/// Record a stored page's picture. A later line for the page replaces it. A page with none keeps its own Image (pages
+/// stored with their picture, before pictures.jsonl).
 let appendPicture root (id: string) (picture: Picture) =
     appendRecord picturesPath root id picture "the picture could not be recorded"
 
-/// The pictures.jsonl lines that read as pictures. A line that does not (a write cut short) is skipped: a picture
-/// never costs the story. No file: none (every story from before pictures.jsonl).
-let private recordedPictures root (id: string) = recorded<Picture>(picturesPath root id)
-
-/// Each page with its latest recorded picture. A page with none keeps its own Image (pages stored with their
-/// picture, before pictures.jsonl); a picture with no page is ignored.
-let private withPictures (pictures: Picture list) (pages: Page list) =
-    let latest = pictures |> latestByNumber _.Number
-
-    pages
-    |> List.map (fun page ->
-        match latest.TryFind page.Number with
-        | Some picture -> withPicture picture page
-        | None -> page)
-
-/// Record a stored page's audio (its WAV already written whole): a line in voice.jsonl, one write flushed to disk
-/// (appendLine). The error names no path.
+/// Record a stored page's audio (its WAV already written whole).
 let appendVoice root (id: string) (voice: Voice) =
     appendRecord voicesPath root id voice "the page's audio could not be recorded"
 
-/// The voice.jsonl lines that read as voices; a torn line is skipped. No file: none.
-let private recordedVoices root (id: string) = recorded<Voice>(voicesPath root id)
-
-/// Each page with its latest recorded audio; audio with no page is ignored.
-let private withVoices (voices: Voice list) (pages: Page list) =
-    let latest = voices |> latestByNumber _.Number
-
-    pages
-    |> List.map (fun page ->
-        match latest.TryFind page.Number with
-        | Some voice -> withVoice voice page
-        | None -> page)
-
-/// Record an aside on page `number` (#120): a line in asides.jsonl, one write flushed to disk (appendLine). Its events
-/// fold after that page's (Evolve.pageEvents). The caller holds the story's pen, so no page is written meanwhile. The
-/// error names no path.
+/// Record an aside on page `number` (#120). Its events fold last of that page's (Evolve.pageEvents).
 let appendAside root (id: string) (number: int) (aside: Aside) =
     appendRecord asidesPath root id { Number = number; Aside = aside } "the answer could not be recorded"
 
-/// Each page with its asides, oldest first; an aside with no page is ignored.
-let private withAsides (asides: AsideLine list) (pages: Page list) =
-    let byPage = asides |> List.groupBy _.Number |> Map.ofList
+/// Record what came of an offer at a counter while page `number` was the latest (#328). Its events fold last
+/// (Evolve.pageEvents).
+let appendCounter root (id: string) (number: int) (entry: CounterEntry) =
+    appendRecord counterPath root id { Number = number; Entry = entry } "the deal could not be recorded"
 
-    pages
-    |> List.map (fun page ->
-        match byPage.TryFind page.Number with
-        | Some lines ->
-            { page with
-                Asides = Some(lines |> List.map _.Aside) }
-        | None -> page)
-
-/// Record the chronicle entry written after page `number` (#29): a line in chronicle.jsonl, one write flushed to disk
-/// (appendLine). The caller holds the story's pen, so no page is written or torn out meanwhile. The error names no path.
+/// Record the chronicle entry written after page `number` (#29).
 let appendChronicle root (id: string) (number: int) (chronicle: Chronicle) =
     appendRecord
         chroniclePath
@@ -627,32 +599,9 @@ let appendChronicle root (id: string) (number: int) (chronicle: Chronicle) =
           Chronicle = chronicle }
         "the chronicle could not be recorded"
 
-/// Each page with its latest recorded chronicle entry; an entry with no page is ignored.
-let private withChronicles (lines: ChronicleLine list) (pages: Page list) =
-    let latest = lines |> List.map (fun line -> line.Number, line.Chronicle) |> Map.ofList
-
-    pages
-    |> List.map (fun page ->
-        match latest.TryFind page.Number with
-        | Some chronicle -> { page with Chronicle = Some chronicle }
-        | None -> page)
-
-/// Record the DM's notebook as the plot step left it after page `number` (#30): a line in notebook.jsonl, one write
-/// flushed to disk (appendLine). It folds after that page's events and asides (Evolve.pageEvents). The caller holds the
-/// story's pen, so no page is written or torn out meanwhile. The error names no path.
-let appendNotebook root (id: string) (number: int) (notebook: DmNotebook) =
-    appendRecord
-        notebookPath
-        root
-        id
-        { Number = number
-          Notebook = notebook
-          Arc = None }
-        "the notebook could not be recorded"
-
-/// Record the plot step after page `number` with the story arc's events of the step (#211, docs/design/story-arc.md
-/// §9): one line in notebook.jsonl, as `appendNotebook`. They fold after the page's events and asides, before the
-/// notebook (Evolve.pageEvents), so a torn-out page takes them with it.
+/// Record the plot step after page `number`: the DM's notebook as it left it (#30) and the story arc's events of the step
+/// (#211, docs/design/story-arc.md §9). They fold after the page's events, the notebook last (Evolve.pageEvents), so a
+/// torn-out page takes them with it.
 let appendPlot root (id: string) (number: int) (notebook: DmNotebook) (arc: Event list) =
     appendRecord
         notebookPath
@@ -662,19 +611,6 @@ let appendPlot root (id: string) (number: int) (notebook: DmNotebook) (arc: Even
           Notebook = notebook
           Arc = (if arc.IsEmpty then None else Some arc) }
         "the notebook could not be recorded"
-
-/// Each page with the latest notebook recorded after it; a line with no page is ignored.
-let private withNotebooks (lines: NotebookLine list) (pages: Page list) =
-    let latest = lines |> List.map (fun line -> line.Number, line) |> Map.ofList
-
-    pages
-    |> List.map (fun page ->
-        match latest.TryFind page.Number with
-        | Some line ->
-            { page with
-                Plotted = Some line.Notebook
-                Arced = line.Arc }
-        | None -> page)
 
 /// One span of a page's run (#212, docs/design/dm-screen.md): a stage or a model call, recorded in calls.jsonl by the
 /// Server's DM screen as the span stops. Never merged into a page: only the DM screen reads it. `Run` is the trace id of
@@ -699,12 +635,12 @@ type CallLine =
         Spoiler: bool option
     }
 
-/// Record a span of a page's run (#212): a line in calls.jsonl, one write flushed to disk (appendLine). The file is
-/// append-only: tear-out and fork leave it alone (the DM screen keeps each page's latest run). The error names no path.
+/// Record a span of a page's run (#212). The file is append-only: tear-out and fork leave it alone (the DM screen keeps
+/// each page's latest run).
 let appendCall root (id: string) (line: CallLine) = appendRecord callsPath root id line "a call could not be recorded"
 
-/// The calls.jsonl lines that read as calls, in order; a torn line is skipped. No file: none.
-let recordedCalls root (id: string) = recorded<CallLine>(callsPath root id)
+/// The calls.jsonl lines that read as calls, in order. No file: none.
+let recordedCalls root (id: string) = readSide<CallLine>(callsPath root id) |> readable ignore
 
 /// The story. A torn last line of pages.jsonl (half a page from a write cut short; see pageLines) is left out and
 /// told to `report`; the next append or tear-out cuts it off. Any other line that is not a page is an Error.
@@ -733,33 +669,49 @@ let loadWith (report: string -> unit) root (id: string) : Result<Story, string> 
 
         let side (message: string) = report $"story '{id}': {message}"
 
+        let asides = readSide<AsideLine>(asidesPath root id)
+        let notebooks = readSide<NotebookLine>(notebookPath root id)
+        let deals = readSide<CounterLine>(counterPath root id)
+
         // A line of the world that does not read is reported loudly: the story opens (to read, tear out or fork) with
         // the world read without it, and no new page is written (append).
-        unreadWorldLines root id
+        unreadWorldLines asides notebooks deals
         |> List.iter (fun line ->
-            report
-                $"story '{id}': {line.Place} does not read ({line.Why}); the world is read without it and no new page is written until it is fixed; {wayOut line}")
+            side
+                $"{line.Place} does not read ({line.Why}); the world is read without it and no new page is written until it is fixed; {wayOut line}")
 
-        // Their lines that read (a torn last line or an unreadable file is reported; an unreadable line just was).
-        let world (lines: Result<Result<'a, string> list, string>) =
-            match lines with
-            | Error error ->
-                side error
-                []
-            | Ok lines -> lines |> List.choose Result.toOption
+        let asides = readable side asides
+        let deals = readable side deals
+        let notebooks = readable side notebooks
+        let pictures = recordedReporting<Picture> side (picturesPath root id)
+        let voices = recordedReporting<Voice> side (voicesPath root id)
+        let chronicles = recordedReporting<ChronicleLine> side (chroniclePath root id)
 
-        let asides = world (sideLinesOf<AsideLine> side (asidesPath root id))
-        let notebooks = world (sideLinesOf<NotebookLine> side (notebookPath root id))
+        let chronicled (lines: ChronicleLine list) (page: Page) =
+            { page with
+                Chronicle = Some (List.last lines).Chronicle }
+
+        let plotted (lines: NotebookLine list) (page: Page) =
+            let latest = List.last lines
+
+            { page with
+                Plotted = Some latest.Notebook
+                Arced = latest.Arc }
 
         return
             { Header = header
               Pages =
                 pages
-                |> withPictures (recordedReporting<Picture> side (picturesPath root id))
-                |> withVoices (recordedReporting<Voice> side (voicesPath root id))
-                |> withAsides asides
-                |> withChronicles (recordedReporting<ChronicleLine> side (chroniclePath root id))
-                |> withNotebooks notebooks }
+                |> putOn pictures _.Number (List.last >> withPicture)
+                |> putOn voices _.Number (List.last >> withVoice)
+                |> putOn asides _.Number (fun lines page ->
+                    { page with
+                        Asides = Some(lines |> List.map _.Aside) })
+                |> putOn deals _.Number (fun lines page ->
+                    { page with
+                        Counter = Some(lines |> List.map _.Entry) })
+                |> putOn chronicles _.Number chronicled
+                |> putOn notebooks _.Number plotted }
     }
 
 /// The story (loadWith), a torn last line reported on stderr.
@@ -786,7 +738,7 @@ let list (StoriesRoot root) =
 
 /// Tear out the last page (never the opening page). Its assets stay on disk. pages.jsonl is rewritten first, in one
 /// move: if that fails nothing has changed (an Error). Then the torn page's lines go from every side file (forgetFrom):
-/// its picture, audio, asides (#120), chronicle entry (#29), and the notebook and story-arc events the plot step wrote
+/// its picture, audio, asides (#120), deals (#328), chronicle entry (#29), and the notebook and story-arc events the plot step wrote
 /// after it (#30, #211). A crash or failure between the two leaves only lines with no page, which `load` leaves out and
 /// `append` forgets before a page is stored under that number again, so no page ever takes another page's lines, and
 /// no kept page loses its own (#240). Only a story with a story.json: never a folder of something else. Errors name no
@@ -794,9 +746,8 @@ let list (StoriesRoot root) =
 let tearOutWith (log: string -> unit) root (id: string) =
     result {
         do! requireStory root id
-        let! pagesText = tryReadText (pagesPath root id) |> Result.requireSome "pages.jsonl cannot be read"
         // A torn last line is not a page: it is never what is torn out, and the rewrite drops it.
-        let lines, _ = pageLines pagesText
+        let! lines, _ = readPageLines root id
         do! lines.Length > 1 |> Result.requireTrue "the opening page cannot be torn out"
         let torn = lines.Length - 1
 
@@ -821,7 +772,7 @@ let newStoryId (title: string) (now: DateTimeOffset) =
     $"""{stamp}-{(if slug = "" then "story" else slug)}"""
 
 /// The title a fork is given: the parent's, another telling.
-let forkTitle (parentTitle: string) = $"{parentTitle}, another telling"
+let private forkTitle (parentTitle: string) = $"{parentTitle}, another telling"
 
 /// The opening pages of the books begun after the story `id` (#223); a fork of one is the same book.
 let sequels root (id: string) : Page list =
@@ -864,7 +815,7 @@ let private copyFile (fromFolder: string) (toFolder: string) (relative: string) 
     copyAs fromFolder toFolder relative relative
 
 /// Fork a story at `page`: a new story (new id, `seed`, the parent's title and ", another telling", a header that
-/// links to the parent and the page) holding the parent's pages 0..page, the pictures.jsonl, voice.jsonl, asides.jsonl, chronicle.jsonl and notebook.jsonl
+/// links to the parent and the page) holding the parent's pages 0..page, the pictures.jsonl, voice.jsonl, asides.jsonl, counter.jsonl, chronicle.jsonl and notebook.jsonl
 /// lines of those pages, and the pictures, portraits, audio and voices they use. The parent is only read. The new story's pages.jsonl is written last, in one
 /// move, so a fork that fails halfway has no pages (and is discarded). Errors name no path.
 let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset) : Result<StoryHeader, string> =
@@ -875,17 +826,14 @@ let fork root (parentId: string) (page: int) (seed: uint64) (now: DateTimeOffset
         do! (page >= 0 && page < parent.Pages.Length) |> Result.requireTrue $"the story has no page {page}"
 
         let kept = parent.Pages |> List.filter (fun storyPage -> storyPage.Number <= page)
-        let pictures = recordedPictures root parentId |> List.filter (fun picture -> picture.Number <= page)
-        let voices = recordedVoices root parentId |> List.filter (fun voice -> voice.Number <= page)
-
-        // Every look's portrait up to the page (#44); the parent's page pictures are the latest recorded ones (load).
+        // Every look's portrait up to the page (#44).
         let characters = Portraits.allPaths kept
 
         let files =
             // The cover (#38, Illustrate.coverPath) shows the opening, which a fork keeps; it carries no lettering.
+            // The pages' pictures and audio are the recorded ones (load).
             (kept |> List.choose _.Image)
-            @ (pictures |> List.map _.Image)
-            @ (voices |> List.map _.Audio)
+            @ (kept |> List.choose _.Audio)
             @ List.ofSeq characters
             @ List.ofSeq (Clips.allPaths kept)
             @ [ "cover.png" ]
@@ -960,20 +908,16 @@ let carryPeople (log: string -> unit) root (earlier: Story) (sequel: StoryHeader
 
     let looks = Portraits.looksOf earlier.Pages
 
+    let copy (from: string) (toward: string) (what: string) =
+        if (tryRead (copyAs (folder root earlier.Header.Id) (folder root sequel.Id) from) toward).IsNone then
+            log $"story '{sequel.Id}': {what} could not be copied"
+
     for id, carried in made do
         let theirs = looks.TryFind id |> Option.defaultValue []
 
         match Portraits.pathOf id theirs carried with
         | None -> ()
-        | Some path ->
-            let copied =
-                tryRead (copyAs (folder root earlier.Header.Id) (folder root sequel.Id) path) (Portraits.original id)
-
-            if copied.IsNone then
-                log $"story '{sequel.Id}': the portrait of {Id.character id} could not be copied"
+        | Some path -> copy path (Portraits.original id) $"the portrait of {Id.character id}"
 
     for clip in Clips.carried earlier.Pages setup do
-        let copied = tryRead (copyAs (folder root earlier.Header.Id) (folder root sequel.Id) clip) clip
-
-        if copied.IsNone then
-            log $"story '{sequel.Id}': the voice {clip} could not be copied"
+        copy clip clip $"the voice {clip}"

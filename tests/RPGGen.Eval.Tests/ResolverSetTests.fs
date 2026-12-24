@@ -32,7 +32,13 @@ let private quest = Fixtures.world "tam-nets" |> _.Quests |> Map.toList |> List.
 /// Score a label with the same events as all events and as the ops' events, and no asked ops.
 let private scored (label: string) (events: Event list) = ResolverSet.score label events events []
 
-let private sets = [ "resolver"; "resolver-confirm"; "resolver-falls"; "resolver-people" ]
+let private sets =
+    [ "resolver"
+      "resolver-confirm"
+      "resolver-falls"
+      "resolver-conditions"
+      "resolver-conditions-blind"
+      "resolver-people" ]
 
 let private setPath (name: string) = Path.Combine(Context.repoRoot, "evals", "labelled", name + ".json")
 
@@ -135,6 +141,16 @@ let tests =
               Expect.isFalse (scored $"subdued:{otherId}" [ ConditionAdded(hero.Id, Frightened, None) ]) "other one"
           }
 
+          test "condition and no-condition read what the ops gave, not the dice (#281)" {
+              let poisoned = [ ConditionAdded(hero.Id, Poisoned, None) ]
+              let either = $"{heroId}:Poisoned|Frightened"
+              Expect.isTrue (scored $"condition:{either}" poisoned) "given"
+              Expect.isFalse (scored $"no-condition:{either}" poisoned) "given"
+              Expect.isFalse (scored $"condition:{heroId}:Frightened" poisoned) "another condition"
+              Expect.isTrue (scored $"no-condition:{otherId}:Poisoned" poisoned) "another character"
+              Expect.isFalse (ResolverSet.score $"condition:{either}" poisoned [] []) "the dice's"
+          }
+
           test "hostile-created and no-hostile-created read the created character's attitude" {
               Expect.isTrue (scored "hostile-created" [ CharacterCreated hostile ]) "hostile"
               Expect.isFalse (scored "hostile-created" [ CharacterCreated friendly ]) "friendly"
@@ -180,6 +196,13 @@ let tests =
               Expect.equal (ResolverSet.setName (Some "confirm")) (Ok "resolver-confirm") "confirm"
               Expect.equal (ResolverSet.setName (Some "falls")) (Ok "resolver-falls") "falls"
               Expect.equal (ResolverSet.setName (Some "people")) (Ok "resolver-people") "people"
+              Expect.equal (ResolverSet.setName (Some "conditions")) (Ok "resolver-conditions") "conditions (#281)"
+
+              Expect.equal
+                  (ResolverSet.setName (Some "conditions-blind"))
+                  (Ok "resolver-conditions-blind")
+                  "conditions, blind"
+
               Expect.isError (ResolverSet.setName (Some "dev")) "unknown"
           }
 

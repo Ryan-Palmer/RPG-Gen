@@ -6,11 +6,9 @@ open System
 open System.Collections.Concurrent
 open System.IO
 open System.Text
+open System.Threading
 open System.Threading.Tasks
 open Expecto
-open Microsoft.AspNetCore.Http
-open Microsoft.Extensions.DependencyInjection
-open Giraffe
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Server
@@ -18,45 +16,20 @@ open RPGGen.Server
 /// A backend whose Turn writes the next page (the last canned page renumbered, with the player's words) and
 /// records each input it was given.
 let private recording (inputs: ConcurrentQueue<string>) : Backend.Backend =
-    { Tales = []
-      Opening = fun _ _ _ _ -> Task.FromResult(Error "not used")
-      Turn =
-        fun _ pages { Input = input } _ _ ->
-            inputs.Enqueue input
-            let last = List.last pages
+    { Fixture.unused with
+        Turn =
+            fun _ pages { Input = input } _ _ ->
+                inputs.Enqueue input
+                let last = List.last pages
 
-            Task.FromResult(
-                Ok(
-                    Shared.Written
-                        { last with
-                            Number = pages.Length
-                            Input = input }
-                )
-            )
-      Suggest = fun _ _ -> Task.FromResult(Error "not used")
-      Builder = FakeEngine.builder (fun _ -> Task.CompletedTask)
-      RollWorld = fun _ _ -> Task.FromResult(Error "not used")
-      Chronicle = fun _ _ -> Task.FromResult(Error "not used")
-      Ask = fun _ _ _ -> Task.FromResult(Error "not used") }
-
-/// The JSON serializer the server registers, so BindJsonAsync works as it does in the app.
-let private requestServices =
-    ServiceCollection()
-        .AddGiraffe()
-        .AddSingleton<Giraffe.Json.ISerializer>(Giraffe.Json.Serializer(Json.options))
-        .BuildServiceProvider()
-
-/// A POST with `body`, its response captured.
-let private post (body: string) =
-    let context = DefaultHttpContext()
-    context.RequestServices <- requestServices
-    context.Request.Method <- "POST"
-    context.Request.ContentType <- "application/json"
-    context.Request.Body <- new MemoryStream(Encoding.UTF8.GetBytes body)
-    context.Response.Body <- new MemoryStream()
-    context
-
-let private finish: HttpFunc = fun ctx -> Task.FromResult(Some ctx)
+                Task.FromResult(
+                    Ok(
+                        Shared.Written
+                            { last with
+                                Number = pages.Length
+                                Input = input }
+                    )
+                ) }
 
 /// Run `test` with a stories folder holding `pages` under `id`, removed afterwards.
 let private withPages
@@ -65,27 +38,13 @@ let private withPages
     (test: Program.Services -> ConcurrentQueue<string> -> Task<unit>)
     =
     task {
-        let root = Path.Combine(Path.GetTempPath(), $"rpggen-turns-{Guid.NewGuid():N}")
-        let stories = Store.StoriesRoot root
+        use folder = new Fixture.Stories()
+        let stories = folder.Root
         let inputs = ConcurrentQueue<string>()
 
-        try
-            Expect.isOk (Store.create stories { Fixture.story.Header with Id = id }) "created"
+        Fixture.store stories { Fixture.story.Header with Id = id } pages
 
-            for page in pages do
-                Expect.isOk (Store.append stories id page) $"page {page.Number}"
-
-            do!
-                test
-                    { Stories = stories
-                      Characters = Fixture.noCharacters
-                      Backend = recording inputs
-                      Pictures = Pictures.none ()
-                      Voice = Voice.silent () }
-                    inputs
-        finally
-            if Directory.Exists root then
-                Directory.Delete(root, true)
+        do! test (Fixture.services stories (recording inputs)) inputs
     }
 
 /// Run `test` with a stories folder holding the canned story under `id`, removed afterwards.
@@ -99,11 +58,93 @@ let private buried: Page list =
     | Some(Ok page) -> pages @ [ page ]
     | other -> failwith $"no avalanche page: {other}"
 
+/// A response body that runs `heard` as soon as an event of this name has gone out, before anything after it.
+type private Listening(event: string, heard: unit -> Task<unit>) =
+    inherit MemoryStream()
+    let pending = ref true
+
+    override this.WriteAsync(bytes: ReadOnlyMemory<byte>, ct: CancellationToken) =
+        this.Write bytes.Span
+
+        if pending.Value && Encoding.UTF8.GetString(this.ToArray()).Contains $"event: {event}\n" then
+            pending.Value <- false
+            ValueTask(heard ())
+        else
+            ValueTask.CompletedTask
+
 [<Tests>]
 let tests =
     testList
         "turns"
-        [ testTask "a turn body that is not JSON with words in Input is a 400, and no turn runs" {
+        [ testTask "a turn sent the moment a page is shown is taken, though nothing is drawn (#361)" {
+              do!
+                  withStory "at-once" (fun services inputs ->
+                      task {
+                          let next = Http.request "POST" """{"Input":"walk on"}"""
+                          let first = Http.request "POST" """{"Input":"look around"}"""
+
+                          first.Response.Body <-
+                              new Listening(
+                                  "PageReady",
+                                  fun () ->
+                                      task {
+                                          let! _ = Program.takeTurn services "at-once" Http.finish next
+                                          ()
+                                      }
+                              )
+
+                          let! _ = Program.takeTurn services "at-once" Http.finish first
+                          Expect.equal next.Response.StatusCode 200 "the second is taken"
+                          Expect.equal (List.ofSeq inputs) [ "look around"; "walk on" ] "both were written"
+                      })
+          }
+
+          testTask "what is asked for while the DM answers waits for the answer (#361)" {
+              do!
+                  withStory "while-asking" (fun services inputs ->
+                      task {
+                          let asked = TaskCompletionSource()
+                          let answer = TaskCompletionSource()
+
+                          let ask _ prompt _ =
+                              task {
+                                  asked.SetResult()
+                                  do! answer.Task
+                                  return Ok(FakeEngine.answer prompt)
+                              }
+
+                          let services =
+                              { services with
+                                  Backend = { services.Backend with Ask = ask } }
+
+                          let question = Http.request "POST" """{"Question":"how far is the tower?"}"""
+
+                          let asking =
+                              Questions.ask
+                                  services.Stories
+                                  services.Backend
+                                  services.Pictures
+                                  "while-asking"
+                                  Http.finish
+                                  question
+
+                          do! asked.Task
+                          let fork = Http.request "POST" """{"Page":1}"""
+                          let forking = Program.fork services "while-asking" Http.finish fork
+                          let turn = Http.request "POST" """{"Input":"walk on"}"""
+                          Expect.isFalse forking.IsCompleted "the fork waits"
+                          answer.SetResult()
+                          let! _ = asking
+                          let! _ = forking
+                          Expect.equal question.Response.StatusCode 200 "answered"
+                          Expect.equal fork.Response.StatusCode 201 "and then forked"
+                          let! _ = Program.takeTurn services "while-asking" Http.finish turn
+                          Expect.equal turn.Response.StatusCode 200 "and play goes on"
+                          Expect.equal (List.ofSeq inputs) [ "walk on" ] "one turn"
+                      })
+          }
+
+          testTask "a turn body that is not JSON with words in Input is a 400, and no turn runs" {
               do!
                   withStory "bad-bodies" (fun services inputs ->
                       task {
@@ -115,8 +156,8 @@ let tests =
                                 "null"
                                 """{"Input":"   "}"""
                                 """{"Input":5}""" ] do
-                              let context = post body
-                              let! _ = Program.takeTurn services "bad-bodies" finish context
+                              let context = Http.request "POST" body
+                              let! _ = Program.takeTurn services "bad-bodies" Http.finish context
                               Expect.equal context.Response.StatusCode 400 $"body {body}"
 
                           Expect.isEmpty inputs "no turn was written"
@@ -129,8 +170,8 @@ let tests =
               do!
                   withStory "good-body" (fun services inputs ->
                       task {
-                          let context = post """{"Input":"  Mira looks around  "}"""
-                          let! _ = Program.takeTurn services "good-body" finish context
+                          let context = Http.request "POST" """{"Input":"  Mira looks around  "}"""
+                          let! _ = Program.takeTurn services "good-body" Http.finish context
                           Expect.equal context.Response.StatusCode 200 "streamed"
                           Expect.equal (List.ofSeq inputs) [ "Mira looks around" ] "the turn got the trimmed words"
                           let story = Expect.wantOk (Store.load services.Stories "good-body") "loads"
@@ -156,8 +197,8 @@ let tests =
 
                           let asking = { services with Backend = backend }
 
-                          let first = post """{"Input":"Come with us, Tam"}"""
-                          let! _ = Program.takeTurn asking "questioned" finish first
+                          let first = Http.request "POST" """{"Input":"Come with us, Tam"}"""
+                          let! _ = Program.takeTurn asking "questioned" Http.finish first
                           first.Response.Body.Position <- 0L
                           let stream = (new StreamReader(first.Response.Body)).ReadToEnd()
 
@@ -171,8 +212,10 @@ let tests =
 
                           Expect.equal (pages ()) Fixture.story.Pages.Length "no page stored"
 
-                          let answer = post """{"Input":"Come with us, Tam","Answering":true,"Invites":"tam"}"""
-                          let! _ = Program.takeTurn asking "questioned" finish answer
+                          let answer =
+                              Http.request "POST" """{"Input":"Come with us, Tam","Answering":true,"Invites":"tam"}"""
+
+                          let! _ = Program.takeTurn asking "questioned" Http.finish answer
                           Expect.equal (List.ofSeq inputs) [ "Come with us, Tam" ] "played once answered"
                           Expect.equal (pages ()) (Fixture.story.Pages.Length + 1) "its page stored"
                       })
@@ -182,8 +225,8 @@ let tests =
               do!
                   withStory "long-words" (fun services inputs ->
                       task {
-                          let long = post (Json.serialize {| Input = String('x', 2001) |})
-                          let! _ = Program.takeTurn services "long-words" finish long
+                          let long = Http.request "POST" (Json.serialize {| Input = String('x', 2001) |})
+                          let! _ = Program.takeTurn services "long-words" Http.finish long
                           Expect.equal long.Response.StatusCode 400 "too long"
                           long.Response.Body.Position <- 0L
                           let reply = (new StreamReader(long.Response.Body)).ReadToEnd()
@@ -193,8 +236,10 @@ let tests =
                           Expect.equal story.Pages.Length Fixture.story.Pages.Length "no page added"
 
                           // Padding is trimmed first: 2,000 characters of words is still a turn.
-                          let longest = post (Json.serialize {| Input = "  " + String('x', 2000) + "  " |})
-                          let! _ = Program.takeTurn services "long-words" finish longest
+                          let longest =
+                              Http.request "POST" (Json.serialize {| Input = "  " + String('x', 2000) + "  " |})
+
+                          let! _ = Program.takeTurn services "long-words" Http.finish longest
                           Expect.equal longest.Response.StatusCode 200 "at the limit"
                       })
           }
@@ -209,8 +254,8 @@ let tests =
                           Expect.isTrue ended.Ended "the book says so"
                           Expect.isFalse (StoryView.ofStory Fixture.story).Ended "a living party's book goes on"
 
-                          let turn = post """{"Input":"Mira looks around"}"""
-                          let! _ = Program.takeTurn services "ended" finish turn
+                          let turn = Http.request "POST" """{"Input":"Mira looks around"}"""
+                          let! _ = Program.takeTurn services "ended" Http.finish turn
                           Expect.equal turn.Response.StatusCode 409 "refused"
                           turn.Response.Body.Position <- 0L
                           let reply = (new StreamReader(turn.Response.Body)).ReadToEnd()
@@ -219,18 +264,18 @@ let tests =
                           let stored = Expect.wantOk (Store.load services.Stories "ended") "loads"
                           Expect.equal stored.Pages.Length buried.Length "no page added"
 
-                          let fork = post $"""{{"Page":{buried.Length - 2}}}"""
-                          let! _ = Program.fork services "ended" finish fork
+                          let fork = Http.request "POST" $"""{{"Page":{buried.Length - 2}}}"""
+                          let! _ = Program.fork services "ended" Http.finish fork
                           Expect.equal fork.Response.StatusCode 201 "fork"
 
-                          let tearOut = post ""
-                          let! _ = Program.undo services "ended" finish tearOut
+                          let tearOut = Http.request "POST" ""
+                          let! _ = Program.undo services "ended" Http.finish tearOut
                           Expect.equal tearOut.Response.StatusCode 200 "tear-out"
                           let torn = Expect.wantOk (Store.load services.Stories "ended") "loads"
                           Expect.isFalse (World.partyDead torn.World) "the party lives again"
 
-                          let again = post """{"Input":"Mira looks around"}"""
-                          let! _ = Program.takeTurn services "ended" finish again
+                          let again = Http.request "POST" """{"Input":"Mira looks around"}"""
+                          let! _ = Program.takeTurn services "ended" Http.finish again
                           Expect.equal again.Response.StatusCode 200 "play goes on"
                       })
           }
@@ -256,22 +301,22 @@ let tests =
                               [ sent earlier.Number earlier.Narration
                                 // The last page torn out and written again in another tab: the same number, other words.
                                 sent last.Number "Another telling of the page." ] do
-                              let turn = post behind
-                              let! _ = Program.takeTurn services "stale-tab" finish turn
+                              let turn = Http.request "POST" behind
+                              let! _ = Program.takeTurn services "stale-tab" Http.finish turn
                               Expect.equal turn.Response.StatusCode 409 "the turn is refused"
-                              let tearOut = post behind
-                              let! _ = Program.undo services "stale-tab" finish tearOut
+                              let tearOut = Http.request "POST" behind
+                              let! _ = Program.undo services "stale-tab" Http.finish tearOut
                               Expect.equal tearOut.Response.StatusCode 409 "the tear-out is refused"
 
                           Expect.isEmpty inputs "no turn ran"
                           Expect.equal (stored ()) Fixture.story.Pages.Length "every page is still there"
 
-                          let upToDate = post (sent last.Number last.Narration)
-                          let! _ = Program.undo services "stale-tab" finish upToDate
+                          let upToDate = Http.request "POST" (sent last.Number last.Narration)
+                          let! _ = Program.undo services "stale-tab" Http.finish upToDate
                           Expect.equal upToDate.Response.StatusCode 200 "a tab that shows the last page tears it out"
                           Expect.equal (stored ()) (Fixture.story.Pages.Length - 1) "one page fewer"
-                          let turn = post (sent earlier.Number earlier.Narration)
-                          let! _ = Program.takeTurn services "stale-tab" finish turn
+                          let turn = Http.request "POST" (sent earlier.Number earlier.Narration)
+                          let! _ = Program.takeTurn services "stale-tab" Http.finish turn
                           Expect.equal turn.Response.StatusCode 200 "and then the tab writes the next page"
                           Expect.equal (List.ofSeq inputs) [ "look around" ] "one turn"
                       })
@@ -283,12 +328,12 @@ let tests =
                       task {
                           let missing = $"missing-{Guid.NewGuid():N}"
 
-                          let turn = post """{"Input":"Mira looks around"}"""
-                          let! _ = Program.takeTurn services missing finish turn
+                          let turn = Http.request "POST" """{"Input":"Mira looks around"}"""
+                          let! _ = Program.takeTurn services missing Http.finish turn
                           Expect.equal turn.Response.StatusCode 404 "turn"
 
-                          let tearOut = post ""
-                          let! _ = Program.undo services missing finish tearOut
+                          let tearOut = Http.request "POST" ""
+                          let! _ = Program.undo services missing Http.finish tearOut
                           Expect.equal tearOut.Response.StatusCode 404 "tear-out"
 
                           Expect.isFalse (Scribe.isStarted missing) "no scribe for a missing story"

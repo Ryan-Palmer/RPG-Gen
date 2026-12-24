@@ -1,9 +1,7 @@
 /// The party-move sets (#182 redesign, docs/design/party-move.md section 8): frozen (place, player's words, beat,
 /// places made, label) items, each put through the app's own questions (Settle.askMove). `moves.json` was harvested
 /// from saved dev pages on which PartyMove.question is asked and labelled by hand; `moves-blind.json` was written by an
-/// agent that never saw the questions. The probe (`moves-probe.json`, the 182 dev pages, unlabelled) prints each
-/// question's raw odds in both orders: answer mass and order flips. The set files are frozen; change them only in their
-/// own commit.
+/// agent that never saw the questions. The set files are frozen; change them only in their own commit.
 module RPGGen.Eval.MoveSet
 
 open System
@@ -82,8 +80,6 @@ let right (label: string) (choice: string) =
     | label when label.StartsWith "enter:" -> choice = $"ENTER {label.Substring 6}"
     | _ -> false
 
-/// Whether the first question's answer (left or not) is right for the label.
-let leftRight (label: string) (hasLeft: bool) = (label <> "stay") = hasLeft
 
 type Outcome =
     { Item: Item
@@ -194,139 +190,27 @@ let summarise (outcomes: Outcome list) =
 
 // ---------- Running ----------
 
-/// Every item `repeats` times through Settle.askMove, guarded before each item.
-let run
-    (guard: unit -> Threading.Tasks.Task<Result<unit, string>>)
-    (engine: Shared.Engine)
-    (items: Item list)
-    (repeats: int)
-    (log: string -> unit)
-    =
-    [ for repeat in 1..repeats do
-          for item in items -> repeat, item ]
-    |> TaskSeq.ofList
-    |> TaskSeq.mapAsync (fun (repeat, item) ->
-        task {
-            do! ModelGuard.ensure guard "before a question"
-            let started = Diagnostics.Stopwatch.StartNew()
 
-            let! choice, check, _ =
-                Settle.askMove engine item.Here item.Input item.Beat (question item) CancellationToken.None
+/// One item through Settle.askMove.
+let ask (engine: Shared.Engine) (repeat: int) (item: Item) =
+    task {
+        let started = Diagnostics.Stopwatch.StartNew()
 
-            let choiceText = check.Choice
+        let! choice, check, _ =
+            Settle.askMove engine item.Here item.Input item.Beat (question item) CancellationToken.None
 
-            let outcome =
-                { Item = item
-                  Repeat = repeat
-                  Check =
-                    { check with
-                        Moved = choice <> PartyMove.Stay }
-                  Left = PartyMove.left check.Odds (check.GoneOdds |> Option.defaultValue [])
-                  Right = right item.Label choiceText
-                  Seconds = started.Elapsed.TotalSeconds }
+        let choiceText = check.Choice
 
-            log $"""  r{repeat} {item.Id} {item.Label} -> {choiceText} {if outcome.Right then "ok" else "WRONG"}"""
-            return outcome
-        })
-    |> TaskSeq.toListAsync
+        let outcome =
+            { Item = item
+              Repeat = repeat
+              Check =
+                { check with
+                    Moved = choice <> PartyMove.Stay }
+              Left = PartyMove.left check.Odds (check.GoneOdds |> Option.defaultValue [])
+              Right = right item.Label choiceText
+              Seconds = started.Elapsed.TotalSeconds }
 
-/// One probe line: every question asked regardless of the earlier answers (the where question only when the item made
-/// places), with each order's raw odds.
-type ProbeLine =
-    {
-        Item: Item
-        Question: string
-        Words: string list
-        Odds: Map<string, float> option list
-        LeastMass: float
-        Flipped: bool
-        /// Whether the stop rule reads this line's mass: always for the still question; for the gone question only when
-        /// every member is away by the rule, and for the where question only when they have left (else its premise is
-        /// false).
-        Counted: bool
+        printfn $"""  r{repeat} {item.Id} {item.Label} -> {choiceText} {if outcome.Right then "ok" else "WRONG"}"""
+        return outcome
     }
-
-let probe (engine: Shared.Engine) (items: Item list) (log: string -> unit) =
-    items
-    |> TaskSeq.ofList
-    |> TaskSeq.mapAsync (fun item ->
-        task {
-            let question = question item
-            let ct = CancellationToken.None
-
-            let! stillAnswers =
-                Settle.moveOdds
-                    engine
-                    "movecheck"
-                    PartyMove.stillWords
-                    (QuestionPrompts.stillHereQuestion item.Here item.Input item.Beat)
-                    ct
-
-            let! goneAnswers =
-                Settle.moveOdds
-                    engine
-                    "movecheck"
-                    PartyMove.goneWords
-                    (QuestionPrompts.goneQuestion item.Here item.Input item.Beat)
-                    ct
-
-            let! whereAnswers =
-                if question.Created.IsEmpty then
-                    Threading.Tasks.Task.FromResult []
-                else
-                    Settle.moveOdds
-                        engine
-                        "movecheck"
-                        question.WhereWords
-                        (QuestionPrompts.whereQuestion item.Here item.Input item.Beat question)
-                        ct
-
-            let allAway = PartyMove.allAway (stillAnswers |> List.map fst)
-
-            let hasLeft = PartyMove.left (stillAnswers |> List.map fst) (goneAnswers |> List.map fst)
-
-            let line name words (answers: (Map<string, float> option * _) list) =
-                let odds = answers |> List.map fst
-
-                { Item = item
-                  Question = name
-                  Words = words
-                  Odds = odds
-                  LeastMass = leastMass words odds
-                  Flipped = flipped words odds
-                  Counted =
-                    match name with
-                    | "still" -> true
-                    | "gone" -> allAway
-                    | _ -> hasLeft }
-
-            let lines =
-                [ yield line "still" PartyMove.stillWords stillAnswers
-                  yield line "gone" PartyMove.goneWords goneAnswers
-                  if not whereAnswers.IsEmpty then
-                      yield line "where" question.WhereWords whereAnswers ]
-
-            for probeLine in lines do
-                let odds =
-                    probeLine.Odds
-                    |> List.map (function
-                        | Some found ->
-                            probeLine.Words
-                            |> List.map (fun word ->
-                                let value = found.TryFind word |> Option.defaultValue 0.0
-                                $"{word} {value:F3}")
-                            |> String.concat " "
-                        | None -> "none")
-                    |> String.concat " | "
-
-                log
-                    $"""  {item.Id} {probeLine.Question}: {odds}; mass {probeLine.LeastMass:F3}{if probeLine.Flipped then " FLIP" else ""}"""
-
-            return lines
-        })
-    |> TaskSeq.toListAsync
-    |> fun lines ->
-        task {
-            let! lines = lines
-            return List.concat lines
-        }

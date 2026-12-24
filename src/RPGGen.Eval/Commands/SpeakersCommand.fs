@@ -7,42 +7,32 @@ open RPGGen.Engine
 /// Ask the loaded model the speaker question on `evals/speakers/<set>.jsonl` (#46), `repeats` times. `check`: only
 /// check the set's labels (no model).
 let run (label: string) (set: string) (check: bool) (repeats: int) =
-    task {
-        let path = Path.Combine(Context.repoRoot, "evals", "speakers", $"{set}.jsonl")
+    let path = Path.Combine(Context.repoRoot, "evals", "speakers", $"{set}.jsonl")
+    let items = if File.Exists path then SpeakerSet.load path else []
 
-        if not (File.Exists path) then
-            eprintfn "no speaker set at %s" path
-            return 2
-        else
-            let items = SpeakerSet.load path
+    let problems =
+        if items.IsEmpty then [ $"no speaker set at {path}" ] else items |> List.collect SpeakerSet.problems
 
-            match items |> List.collect SpeakerSet.problems with
-            | _ :: _ as problems ->
-                problems |> List.iter (eprintfn "%s")
-                return 2
-            | [] when check ->
+    SetRun.whenSound problems (fun () ->
+        task {
+            if check then
                 printfn "%d pages, %d quotes: labels fit" items.Length (items |> List.sumBy _.Speakers.Length)
                 return 0
-            | [] ->
-                let runId = RunsRoot.runId label
-                let folder = Path.Combine(RunsRoot.folder Context.repoRoot, runId)
-                use http = Cassette.httpClient Cassette.Live
-                let engine = Shared.create http Llm.defaults
-                let! mode = ModelGuard.detect "before the run"
-                let! model = Runner.loadedModel http
-                let odds = SideQuestions.speakerOdds engine
+            else
+                let! run = SetRun.start "speakers" set $"{items.Length} pages" repeats label
 
-                let guarded rule question answers ct =
+                let odds rule question answers ct =
                     task {
-                        do! ModelGuard.ensure (ModelGuard.live mode) "before a question"
-                        return! odds rule question answers ct
+                        do! SetRun.guard run
+                        return! SideQuestions.speakerOdds run.Engine rule question answers ct
                     }
 
-                printfn "speakers run %s: %d pages x %d repeats; model %A" runId items.Length repeats model
-                let! outcomes = SpeakerSet.run guarded items repeats
+                let! outcomes = SpeakerSet.run odds items repeats
 
                 for outcome in outcomes do
-                    if SpeakerSet.wrongVoice outcome || outcome.Given <> outcome.Label && outcome.Label <> "either" then
+                    if
+                        SpeakerSet.wrongVoice outcome || outcome.Given <> outcome.Label && outcome.Label <> "either"
+                    then
                         printfn
                             "r%d %s: %s, given %s: %s"
                             outcome.Repeat
@@ -51,7 +41,7 @@ let run (label: string) (set: string) (check: bool) (repeats: int) =
                             outcome.Given
                             outcome.Quote
 
-                for tally in SpeakerSet.write folder runId set (ModelGuard.recorded mode) model outcomes do
+                for tally in SpeakerSet.write run.Folder run.Id set (ModelGuard.recorded run.Mode) run.Model outcomes do
                     printfn
                         "repeat %d: WrongVoice %d of %d (of %d asked about), RightVoice %d of %d, unanswered %d"
                         tally.Repeat
@@ -62,6 +52,6 @@ let run (label: string) (set: string) (check: bool) (repeats: int) =
                         tally.Theirs
                         tally.Unanswered
 
-                printfn "written: %s" folder
+                printfn "written: %s" run.Folder
                 return 0
-    }
+        })

@@ -404,6 +404,7 @@ let private viewPage (number: int) (events: Event list) (narration: string) (arc
       Audio = None
       Timings = Map.empty
       Asides = None
+      Counter = None
       ChapterTitle = None
       Chronicle = None
       Plotted = None

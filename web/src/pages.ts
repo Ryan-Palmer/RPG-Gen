@@ -1,8 +1,9 @@
 // One page of the story as a two-page spread: the plate (illustration) on the left, the text on the right.
-import type { ChapterView, CombatantView, Page, RollView } from "./api.js";
+import type { ChapterView, CombatantView, DealView, Page, PersonView, RollView } from "./api.js";
 import { storyFile } from "./api.js";
 import { el, paragraphs, roman, signed, svg } from "./dom.js";
 import { corner, d20, fleuron, vine } from "./icons.js";
+import { traderHere } from "./trade.js";
 
 export interface PageContext {
   storyId: string;
@@ -14,10 +15,16 @@ export interface PageContext {
   order?: CombatantView[];
   /** The page is shown and its picture is being drawn. */
   engraving?: boolean;
+  /** Its picture has still to be drawn. Neither: it has one, or never will. */
+  toCome?: boolean;
   /** The chapter this page begins, if it begins one (#39). */
   chapter?: ChapterView;
   /** The tale ends on this page: every player character is dead (#126). A closing line goes under the narration. */
   ended?: boolean;
+  /** What was bought and sold on this page (#328); and who the party can trade with now, on the latest page. */
+  deals?: DealView[];
+  traders?: PersonView[];
+  trade?: (trader: string) => void;
 }
 
 const isOpening = (page: Page) => page.Number === 0;
@@ -37,7 +44,7 @@ export function leftPage(page: Page, context: PageContext): HTMLElement {
             ? el("p", { class: "plate-shot", text: page.Shot.Shot })
             : el("p", { class: "plate-shot", text: isOpening(page) ? context.title : "The illustrator has not yet drawn this plate." }),
           page.Shot?.Mood ? el("p", { class: "plate-mood", text: page.Shot.Mood }) : null,
-          el("p", { class: "plate-note", text: context.engraving ? "The illustrator is at work" : "Plate to be drawn" }),
+          context.engraving || context.toCome ? el("p", { class: "plate-note", text: context.engraving ? "The illustrator is at work" : "Plate to be drawn" }) : null,
         ),
       );
 
@@ -250,6 +257,18 @@ export function fillNarration(container: HTMLElement, text: string): void {
   existing.slice(parts.length).forEach((paragraph) => paragraph.remove());
 }
 
+/** The deals of a page, under each trader's name. */
+function ledgers(deals: DealView[]): HTMLElement[] {
+  return [...new Set(deals.map((deal) => deal.Trader))].map((trader) =>
+    el(
+      "section",
+      { class: "ledger" },
+      el("h3", { text: `At ${trader}'s counter` }),
+      ...deals.filter((deal) => deal.Trader === trader).map((deal) => el("p", { text: deal.Line })),
+    ),
+  );
+}
+
 /** The right page: running head, the player's action, the dice, then the narration. */
 export function rightPage(page: Page, context: PageContext): HTMLElement {
   const narration = el("div", { class: "narration" });
@@ -280,8 +299,11 @@ export function rightPage(page: Page, context: PageContext): HTMLElement {
       // A chapter's first page: a vine down the margin beside its illuminated initial (book.css).
       chapter ? svg(vine, "vine") : null,
       narration,
+      ...ledgers(context.deals ?? []),
       context.ended ? el("p", { class: "tale-end-line", text: "Here the tale ends." }) : null,
     ),
+    // Under the text, not in it, so that it is in reach however long the page.
+    ...(context.traders ?? []).map((person) => traderHere(person, () => context.trade?.(person.Id))),
     el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }),
   );
 }
@@ -323,7 +345,7 @@ export class LivePage {
   }
 
   setStage(name: string): void {
-    this.stage.textContent = stageText(name);
+    this.stage.textContent = stageText(name).replace(/…$/, ""); // book.css draws the dots, one by one
     this.stage.classList.remove("error");
     if (name === "rolling" || name === "resolving" || name === "repairing") this.roll();
     this.stage.classList.toggle("quiet", name === "narrating");

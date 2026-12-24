@@ -56,6 +56,9 @@ type NewLocation =
         PartyEntersNow: bool
     }
 
+/// What one party member gets of a promised payment (`KeepPromise`), in copper.
+type PromiseShare = { Member: CharacterId; Cp: int }
+
 type Op =
     | CreateCharacter of NewCharacter
     | CreateItem of NewItem
@@ -96,11 +99,14 @@ type Op =
     | SpendResource of who: CharacterId * resource: string * amount: int
     | ChangeGold of who: CharacterId * cp: int // negative spends
     /// Someone here promises the party a reward now (#245): coin in copper, or an item they hold (cp 0), for a reason.
-    /// Paying it later is a PayPromise.
+    /// Paying it later is a KeepPromise.
     | PromiseReward of who: CharacterId * cp: int * item: ItemId option * reason: string
-    /// A promise still owed is paid, in one op that carries the whole payment (#251): coin in copper and the items its
-    /// promiser hands over, to the party member who receives them. It settles the promise, or the part it pays.
-    | PayPromise of promise: PromiseId * receiver: CharacterId * cp: int * items: ItemId list
+    /// A promise still owed is paid (#270): which one, whether in full, and how the members share it. Code writes the
+    /// payment from what Core knows of the promise (`Payments.fill`), as `PayPromise` ops.
+    | KeepPromise of promise: PromiseId * inFull: bool * shares: PromiseShare list
+    /// The payment itself, as the rules judge it (#251): coin in copper and the items its promiser hands over, to the party
+    /// member who receives them. It settles the promise, or the part it pays. Written by code, never by the Resolver (#270).
+    | [<ModelHidden>] PayPromise of promise: PromiseId * receiver: CharacterId * cp: int * items: ItemId list
     | UpdateDescription of target: EntityRef * text: string
     /// Foes who strike first, or an ambush (#101, docs/combat-rounds.md §3.1): present, alive, Hostile NPCs. Code
     /// rolls initiative at commit (the surprised party at Disadvantage); round 1 is the next page. Hidden from the

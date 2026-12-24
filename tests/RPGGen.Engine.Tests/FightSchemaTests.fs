@@ -390,6 +390,49 @@ let tests =
                   "the attack stands"
           }
 
+          test "a creature's ability is told in the turn that used it, and why a wound did what it did (#346)" {
+              let bite hit = Attacked(wolfId, bramId, "Bite", d20 15, 13, hit, false, (if hit then 5 else 0))
+
+              let told hit = Prompts.roundDice fightWorld (roundOf [ turn wolfId [ bite hit ] ])
+
+              Expect.equal (told true) [ "Wolf hits Bram with Bite, and Bram is on the ground" ] "the Narrator"
+              Expect.equal (told false) [ "Wolf attacks Bram with Bite and misses" ] "a miss knocks nobody down"
+
+              Expect.stringEnds
+                  (Prompts.roundTurns fightWorld (roundOf [ turn wolfId [ bite true ] ]))
+                  "Wolf attacks Bram with Bite: hit, 5 damage, and Bram is on the ground"
+                  "the Resolver"
+
+              let hp = fightWorld.Characters[wolfId].Hp
+
+              Expect.equal
+                  (Slice.facts
+                      fightWorld
+                      fightWorld
+                      [ Damaged(wolfId, 0, DamageType.Poison, "Mira's Poison Spray", hp) ])
+                  [ "Wolf is not hurt by Mira's Poison Spray" ]
+                  "no harm is not told as a wound"
+
+              Expect.equal
+                  (Slice.facts
+                      fightWorld
+                      fightWorld
+                      [ Damaged(
+                            wolfId,
+                            9,
+                            Piercing,
+                            "Mira's Dagger, which should have felled it",
+                            { hp with Current = 1 }
+                        )
+                        ConditionAdded(bramId, Prone, None)
+                        ConditionRemoved(bramId, Prone)
+                        ConditionAdded(bramId, Prone, None) ])
+                  [ "Wolf takes Piercing damage from Mira's Dagger, which should have felled it, and is badly hurt"
+                    "Bram is no longer Prone"
+                    "Bram is now Prone" ]
+                  "a clause is closed, and a repeated fact stands where it last came true"
+          }
+
           test "the Narrator gets the round's dice in words, misses included, in turn order (#210)" {
               let save = Checked(wolfId, SavingThrow Dexterity, 13, d20 4, true)
 

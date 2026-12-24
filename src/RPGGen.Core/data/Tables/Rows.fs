@@ -1,0 +1,229 @@
+/// The rows of the roll tables (#364, docs/design/roll-tables.md): the parts code rolls when it builds a world, which
+/// the model then puts into words. Written for this app; nothing in play reads them yet. Texts name nobody: a person is
+/// "somebody", a trade or a look, and `{other}`, `{thing}` and `{place}` stand for other rolled parts.
+module RPGGen.Core.Tables.Rows
+
+open RPGGen.Core
+
+/// Where a row fits. An empty list on a row means anywhere, a city and a mine included.
+[<RequireQualifiedAccess>]
+type Setting =
+    | City
+    | Coast
+    /// Rivers, lakes and marsh.
+    | Water
+    | Farm
+    | Mountain
+    /// Under the ground.
+    | Under
+    | Wild
+
+/// What a world must have for the row to work in it. Most rows need nothing.
+[<RequireQualifiedAccess>]
+type Need =
+    | Magic
+    | Gods
+
+/// Whether a row fits a place with these settings.
+let suits (rowSettings: Setting list) (settings: Set<Setting>) =
+    rowSettings.IsEmpty || rowSettings |> List.exists settings.Contains
+
+/// Whether a world has all that a row needs.
+let allowed (needs: Need list) (world: Set<Need>) = needs |> List.forall world.Contains
+
+/// The trouble at the heart of a story. `Driver` starts with "to" or "because" and suits anybody: who is behind it is
+/// rolled apart.
+type Threat =
+    { What: string
+      Driver: string
+      Needs: Need list }
+
+/// What somebody could do about a want for them. `Private`: nobody can do it for them.
+[<RequireQualifiedAccess>]
+type WantKind =
+    | Fetch
+    | Deliver
+    | Bring
+    | FindOut
+    | WinOver
+    | MakePeace
+    | Guard
+    | PutRight
+    | Private
+
+/// Small and private: "to get back {thing}". Never a scheme.
+type Want =
+    { Kind: WantKind
+      Text: string
+      Needs: Need list }
+
+[<RequireQualifiedAccess>]
+type SecretKind =
+    /// A thing or a person is at a place.
+    | Hid
+    | Took
+    | NotWho
+    | Paid
+    | Caused
+    | Kin
+    | Saw
+    | Owes
+    | Promised
+    | Knows
+
+/// Reads on from the person's name: "hid {thing} at {place}".
+type Secret =
+    { Kind: SecretKind
+      Text: string
+      Needs: Need list }
+
+type Trade =
+    { Trade: string
+      Settings: Setting list }
+
+/// The names of one sound: any start with any end, but for the clumsy ones struck out by hand.
+type NameFamily =
+    { Key: string
+      Sound: string
+      Starts: string list
+      Ends: string list
+      Struck: string list }
+
+/// What a map can draw a place as: the names of World.PlaceKind (#340), which takes its place once it is in v2.
+[<RequireQualifiedAccess>]
+type PlaceKind =
+    | Building
+    | Town
+    | Wood
+    | Under
+    | Ruin
+    | Water
+    | Road
+    | Camp
+    | Height
+    | Open
+    | Other
+
+/// A kind of place, never a named one.
+type Place =
+    {
+        Name: string
+        Map: PlaceKind
+        Land: Terrain
+        Safe: bool
+        /// People come and go, and might have work to offer.
+        Hub: bool
+        Settings: Setting list
+        Trades: string list
+        /// Worth seeing.
+        See: string
+        /// Worth asking about.
+        Ask: string
+        Needs: Need list
+    }
+
+/// The kinds of `RoadKind` (World.fs), without what code adds to them.
+[<RequireQualifiedAccess>]
+type MetKind =
+    | Traveller
+    | News
+    | Need
+    | Sight
+    | Find
+    | Weather
+    | Threat
+
+/// Somebody to talk to: a look, never a name.
+type Met = { Look: string; Pronouns: Pronouns }
+
+/// Something that stops a journey (#348).
+type OnRoad =
+    {
+        /// Saved stories may keep it: never renamed, never used again for another row.
+        Id: string
+        Kind: MetKind
+        /// None: any land.
+        Land: Terrain option
+        /// The kind of place needed at an end of the road; empty: any.
+        Ends: PlaceKind list
+        Text: string
+        /// What is at stake if they stop.
+        Choice: string
+        People: Met list
+        /// They could take the party along.
+        Ride: bool
+        /// It could go badly for somebody.
+        Risk: bool
+        /// An SRD stat block's key, for a threat. Code rolls how many.
+        Foe: string option
+        Needs: Need list
+    }
+
+[<RequireQualifiedAccess>]
+type CampKind =
+    /// Has `{person}` once.
+    | Visitor
+    /// Somebody already in the party; has `{person}` once.
+    | Companion
+    | Dream
+    | Sign
+
+[<RequireQualifiedAccess>]
+type CampMoment =
+    | Night
+    | Waking
+    | Either
+
+[<RequireQualifiedAccess>]
+type Shelter =
+    | Indoors
+    | Outdoors
+    | Either
+
+/// A seed for something in the night or on waking (#338), never a whole event.
+type AtCamp =
+    { Kind: CampKind
+      Moment: CampMoment
+      Shelter: Shelter
+      Settings: Setting list
+      Text: string
+      Needs: Need list }
+
+[<RequireQualifiedAccess>]
+type Truth =
+    | True
+    | Half
+    | False
+
+/// What people say, and what is so.
+type Rumour =
+    { Truth: Truth
+      Text: string
+      Really: string
+      Settings: Setting list
+      Needs: Need list }
+
+[<RequireQualifiedAccess>]
+type ThingKind =
+    | Plain
+    /// Worth a little money; code sets how much.
+    | Treasure
+    /// A weapon or armour, by its SRD key.
+    | Gear of string
+
+/// `Nature` can fill `{thing}`: "a ledger with a page cut out".
+type Thing =
+    { Kind: ThingKind
+      Nature: string
+      Past: string
+      Settings: Setting list
+      Needs: Need list }
+
+/// Every name of a family.
+let names (family: NameFamily) : string list =
+    let struck = Set.ofList family.Struck
+
+    [ for start in family.Starts do
+          for ending in family.Ends do
+              if not (struck.Contains(start + ending)) then
+                  start + ending ]

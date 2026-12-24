@@ -1,10 +1,9 @@
 /// The attack question (#180, docs/design/attack-questions.md): after the exploration Interpreter, a party member's
 /// attack is asked again as two choices from enums: whom (the people and creatures here, or NOBODY) and what with (the
-/// attacker's own weapons, IMPROVISED or UNARMED). The Interpreter's target enum holds every character in the world and
-/// has no "nobody", so an attack at something that is not a character ("a stone at the nearest gull") landed on the
-/// attacker 11 of 15 times and code refused it (#179). This module is the pure half: what is offered, and how an
-/// answer becomes the attack. After a NOBODY, the blow question (#314, docs/design/blow-at-thing.md) says whether the blow
-/// is meant for a thing, which is played, or for somebody. The calls are in `SideQuestions.askAttack`.
+/// attacker's own weapons, IMPROVISED or UNARMED). The Interpreter's own target enum has no "nobody". This module is the
+/// pure half: what is offered, and how an answer becomes the attack. After a NOBODY, the blow question (#314,
+/// docs/design/blow-at-thing.md) says whether the blow is meant for a thing, which is played, or for somebody. The calls
+/// are in `SideQuestions.askAttack`.
 module RPGGen.Core.AttackChoice
 
 /// The target answer for an attack at no one listed: scenery, a thing, the dark.
@@ -21,6 +20,7 @@ let Improvised = "IMPROVISED"
 
 /// The people and creatures the question offers: everyone at the actor's place who is not dead or hidden, except the
 /// actor, sorted by id. Companions stay in, so "Mira stabs Bram" can still be answered as asked and refused by code.
+/// The cast question (#333) offers them too, and the actor.
 let offeredTargets (world: World) (actor: Character) =
     world.Characters.Values
     |> Seq.filter (fun other ->
@@ -58,13 +58,9 @@ let private lawful (world: World) (actor: Character) (intent: string) (target: C
     && not (companion world target)
     && (target.Attitude = Hostile || Cues.namesSomeone target.Name (Id.character target.Id) intent)
 
-/// The start of the reason for an attack aimed at nobody here (counters read it).
-[<Literal>]
-let NobodyMark = "no attack is made: nobody here is its target"
-
 /// The refusal for an attack aimed at nobody here. It says no attack is made: a bare reason was once told as done
 /// (`Mechanics.featureRefusal`, #119).
-let nobodyReason (intent: string) = $"{NobodyMark} ({intent})"
+let nobodyReason (intent: string) = $"no attack is made: nobody here is its target ({intent})"
 
 /// The weapon answer as the attack's weapon. A held weapon offered is used; UNARMED is none. IMPROVISED keeps the
 /// Interpreter's item when the actor holds it and it is not a weapon (`Sheet.attackWith` improvises with it: 1d4, no
@@ -89,10 +85,8 @@ let private weaponOf (world: World) (actor: Character) (asked: ItemId option) (a
 ///   attack into a refused one on the question's word.
 /// - NOBODY: when the Interpreter's target is here and alive but code would refuse them (the attacker, a companion, or
 ///   someone not hostile and not named), the id enum forced it: the act is refused with a true reason (Impossible,
-///   `nobodyReason`), as code refused it before with a false one. The same NOBODY comes for "attacks the bell thief"
-///   (labelled refuse, the Interpreter forced onto Fenn or the customs guard) as for a blow at a door, so the blow
-///   question is asked next (`settleBlow`). Otherwise the Interpreter's
-///   target stays, and code's guards decide as before (someone elsewhere or dead is refused; a lawful target is struck).
+///   `nobodyReason`), and the blow question is asked next (`settleBlow`). Otherwise the Interpreter's target stays, and
+///   code's guards decide (someone elsewhere or dead is refused; a lawful target is struck).
 /// - Any other answer keeps the Interpreter's target.
 /// The weapon answer is applied in every case that stays an attack (`weaponOf`).
 let settle (world: World) (action: PlannedAction) (target: string) (weapon: string) =

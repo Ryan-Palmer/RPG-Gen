@@ -21,6 +21,13 @@ let findLocation (world: World) id = find "location" world.Locations.TryFind Id.
 
 let findQuest (world: World) id = find "quest" world.Quests.TryFind Id.quest id
 
+/// What is inside a thing that is destroyed or used up stays in the world: it falls to whoever or wherever held the thing.
+let spilled (world: World) (container: Item) =
+    world.Items.Values
+    |> Seq.filter (fun content -> content.Holder = InContainer container.Id && not (content.Tags.Contains "destroyed"))
+    |> Seq.map (fun content -> ItemTransferred(content.Id, container.Holder))
+    |> Seq.toList
+
 let require (rules: (bool * string) list) : Checked<unit> =
     match rules |> List.filter (fst >> not) |> List.map snd with
     | [] -> Ok()
