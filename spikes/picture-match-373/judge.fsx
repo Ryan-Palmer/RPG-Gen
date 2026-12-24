@@ -1,5 +1,6 @@
 // Gemma looks at drawn pages and says whether each matches its page (#373, #374, #375): the act, the place, the weather
 // and light. `dotnet fsi judge.fsx <out.jsonl> <story folder>...`; a story folder's name starts with its scenario.
+// `--inside` first: only that question, the one that agreed with the readers.
 // LM Studio only, one call at a time. Wording and marks: docs/design/picture-match.md, fixed before the first run.
 #load "../refs.fsx"
 
@@ -12,8 +13,10 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
 
+let onlyInside = fsi.CommandLineArgs |> Array.contains "--inside"
+
 let out, folders =
-    match fsi.CommandLineArgs |> List.ofArray with
+    match fsi.CommandLineArgs |> List.ofArray |> List.except [ "--inside" ] with
     | _ :: out :: (_ :: _ as folders) -> out, folders
     | _ -> failwith "judge.fsx <out.jsonl> <story folder>..."
 
@@ -113,7 +116,9 @@ for folder in folders do
         if File.Exists picture then
             let png = File.ReadAllBytes picture
 
-            for asked in questions page (Illustrate.worldAt pages page.Number) (sky[scenario][page.Number]) do
+            for asked in
+                questions page (Illustrate.worldAt pages page.Number) (sky[scenario][page.Number])
+                |> List.filter (fun asked -> not onlyInside || asked.Name = "inside") do
                 let words = asked.Options |> List.map fst
 
                 let orders =
