@@ -1,6 +1,6 @@
 # Refused acts, false claims and failed looks (#382, #392)
 
-23 December 2026. Design; nothing is built. Scripts: `spikes/refused-acts/`. Marks are in section 4, set before any run.
+23 December 2026. **Built: the failed look alone (section 8). The rest of this design failed its marks (section 7) and is not in the code.** Scripts: `spikes/refused-acts/`. Marks are in section 4, set before any run.
 
 ## 1. What the saved stories show
 
@@ -170,4 +170,4 @@ If v2 also gives 0, the part adds nothing and does not land.
 - **It also shows a flaw in this build:** after a failed look the plot step does not ask whether a clue was given (`PlotStep.fs`), so a clue that slips out by another way is told and not recorded, which is #303's fault again. The question should be asked as in v2. That changes no request to either writer.
 - One play each, on a set read before.
 
-**The skip is out (24 Dec):** `PlotStep.fs` is v2's again, so a clue that slips out after a failed look is asked about and recorded. Merged with v2 dd03c1fa, the newest. Four test projects: 0 failed; 8 errors, all on the `compass` recording, which misses with this change (v2 alone: none). `skirmish` still replays. **Waiting for Ryan:** should a failed look give nothing?
+**The skip is out (24 Dec):** `PlotStep.fs` is v2's again, so a clue that slips out after a failed look is asked about and recorded. Merged with v2 dd03c1fa, the newest. Four test projects: 0 failed; 8 errors, all on the `compass` recording, which misses with this change (v2 alone: none). `skirmish` still replays. **Ryan's answer (24 Dec, relayed by the coordinator):** "Yes, no clue". It lands with mark 3 failed.
