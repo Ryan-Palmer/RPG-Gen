@@ -43,12 +43,15 @@ for folder in folders do
         let scored =
             items
             |> List.map (fun (start, night, page) ->
-                Night.share night page.Narration, start)
+                snd (Night.shares night page.Narration), start)
             |> List.sort
 
         let line = scored |> List.map (fun (share, _) -> $"{share:F2}") |> String.concat " "
         let under = scored |> List.filter (fun (share, _) -> share < bar) |> List.length
         printfn "%d under %.2f" under bar
+        let lost = items |> List.filter (fun (_, night, page) -> Night.leftOut night page.Narration) |> List.length
+        let camps = items |> List.map (fun (_, night, page) -> fst (Night.shares night page.Narration))
+        printfn "%d left out by the app's rule; the most that a first paragraph has: %.2f" lost (if camps.IsEmpty then 0.0 else List.max camps)
         printfn "%s %s (%d): %s" folder label items.Length (if items.Length > 60 then "" else line)
         scored
 

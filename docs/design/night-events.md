@@ -350,7 +350,9 @@ as before. It is tried twice at most: the pages show how often. No new event in 
 told mark away. Stories saved before have it once for each event and read as they did.
 
 *The check.* The first five letters of each word of four or more that is no stop word, in the event and in the page after its first
-paragraph, where the party still makes camp. Below 0.20 of the event's words the page left it out. The bar was set
+paragraph, where the party still makes camp. Below 0.20 of the event's words the page left it out, unless its first paragraph
+has half of them: a page may start with the dream. (The half is from the review, after the count; no first paragraph of a
+page that told its event later has more than 0.36, and it changes none of the 44.) The bar of 0.20 was set
 on #338's two runs and committed before #439's was read by it (`spikes/night-437/count.fsx`):
 
 | Pages | Called left out |
@@ -363,6 +365,9 @@ on #338's two runs and committed before #439's was read by it (`spikes/night-437
 The last line is the weak side. Every page of these stories is heavy, wet and rhythmic, so a page without the event may
 still have a fifth of its words. The check would then miss about half of the lost events, and those stay lost, as all did before.
 The bar leans that way on purpose: a told event called lost would come a second time. That can happen once at most.
+
+**Not a visitor.** Whoever comes is brought to the camp before the page is written, so the next page may play them, and a
+second try would have them arrive twice. Only dreams, signs and what a companion says are tried again.
 
 Names alone do not do: few events have one, and a sign or a dream has none.
 
