@@ -161,7 +161,12 @@ let after (shows: Exit -> bool) (storySeed: uint64) (page: int) (before: World) 
                       CharacterMoved(foe.Id, way.To)
                       TagSet(EntityRef.Character foe.Id, "fled") ]
             | Kind.Captured
-            | Kind.LeftForDead None -> foes |> List.map (fun foe -> AttitudeChanged(foe.Id, Indifferent))
+            | Kind.LeftForDead None ->
+                [ for foe in foes do
+                      AttitudeChanged(foe.Id, Indifferent)
+                      // The page names them, so the party can speak to them.
+                      if foe.Tags.Contains "hidden" then
+                          TagRemoved(EntityRef.Character foe.Id, "hidden") ]
 
         let events =
             if kind.IsAllDied then

@@ -335,7 +335,13 @@ let aftermathNote (after: World) (aftermath: Aftermath.Aftermath option) =
             | Aftermath.Kind.Captured ->
                 $"The party are prisoners. {foes} stayed{taken}, and no longer fight: they watch and wait, and can be spoken to."
             | Aftermath.Kind.Robbed way ->
-                $"{foes} robbed the party and left{taken}, by this way: {way.Label}. Show plainly which way they went. They are not coming back."
+                let did =
+                    if aftermath.Taken.IsEmpty then
+                        "searched the party, found no weapon to take and left"
+                    else
+                        $"robbed the party and left{taken}"
+
+                $"{foes} {did}, by this way: {way.Label}. Show plainly which way they went. They are not coming back."
             | Aftermath.Kind.LeftForDead(Some way) ->
                 $"{foes} left the party for dead and wandered off, by this way: {way.Label}. They took nothing and are not coming back."
             | _ when aftermath.Foes.IsEmpty -> "The party lay where they fell. Nobody took anything."

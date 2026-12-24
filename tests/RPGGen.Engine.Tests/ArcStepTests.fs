@@ -716,6 +716,41 @@ let tests =
               Expect.contains result.Arc (BookClosed 2) "closed"
           }
 
+          test "a revision that falls due on an aftermath (#389) is asked for there, not lost" {
+              let fake = fakeWriter [ spine ]
+              let calls = plotter (fun _ -> false) fake
+              let opening = recorded (step calls [ openingPage () ]) [ openingPage () ]
+
+              let quiet =
+                  [ for number in 1 .. StoryArc.driftAfter - 2 ->
+                        { blank number with
+                            Narration = $"quiet {number}" } ]
+
+              let number = StoryArc.driftAfter - 1
+
+              let fall =
+                  { blank number with
+                      Events = allFall (Evolve.ofPages opening) }
+
+              let before = opening @ quiet @ [ fall ]
+
+              let made =
+                  Expect.wantSome
+                      (Aftermath.after (fun _ -> true) 7UL (number + 1) (Evolve.ofPages before))
+                      "an aftermath is owed"
+
+              let pages =
+                  before
+                  @ [ { blank (number + 1) with
+                          Events = made.Events } ]
+
+              Expect.isTrue (Aftermath.outsidePlot pages) "outside the plot"
+              Expect.isSome (StoryArc.trigger pages) "drift falls due on it"
+              fake.Asked.Clear()
+              step calls pages |> ignore
+              Expect.equal (agents fake) [ "revise" ] "the reviser is asked, and nothing else"
+          }
+
           test "the book does not close on an aftermath (#389): the next page is told to end it, and closes it" {
               let fake = fakeWriter [ spine ]
               let calls = plotter (fun _ -> false) fake

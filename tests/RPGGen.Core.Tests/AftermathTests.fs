@@ -86,6 +86,12 @@ let tests =
               Expect.equal (mira' after).Gold (mira' world).Gold "coin stays"
           }
 
+          test "a hidden captor is in sight afterwards, as the page names them" {
+              let hiding = TagSet(EntityRef.Character(CharacterId "guard"), "hidden")
+              let _, after = settled (with' [ "Guard", "guard" ] (hiding :: stable))
+              Expect.isFalse (after.Characters[CharacterId "guard"].Tags.Contains "hidden") "somebody to speak to"
+          }
+
           test "robbed: they go by a way the party can follow, with the weapons, and no danger is ever about them" {
               let aftermath, after = settled (with' [ "Goblin", "goblin-warrior"; "Wolfish", "wolf" ] stable)
               let cave = after.Locations.Values |> Seq.find (fun place -> place.Name = "Ledge Cave")

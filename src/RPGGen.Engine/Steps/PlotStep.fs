@@ -86,8 +86,8 @@ let private lookDeadline = TimeSpan.FromSeconds 45.0
 ///    or `ct` passes during the plan the step gives up on the plan, not the notebook.
 /// 4. The looks of what the arc made and a page has named (#243, LookStep), after the plan, with their own deadline;
 ///    never after a round page. They are recorded with the arc's events but are not themselves a notebook change.
-/// After a page outside the plot (Aftermath.outsidePlot: a round page or an aftermath) only step 3 runs, and 4 after an
-/// aftermath. A call that times out on its own (an HttpClient's timeout) is a failure like
+/// After a page outside the plot (Aftermath.outsidePlot: a round page or an aftermath) only step 3 runs, and after an
+/// aftermath 4 and the arc's reviser. A call that times out on its own (an HttpClient's timeout) is a failure like
 /// any other. `ct` cancels the step only during the questions, before code has moved anything.
 let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
     task {
@@ -222,7 +222,8 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let! revised, reviseProblem =
                 match calls.Arc, List.rev pages with
-                | Some writer, last :: earlier when not outsidePlot ->
+                // Also outside the plot: it reads no page's words, and a revision that falls due now would be lost.
+                | Some writer, last :: earlier ->
                     task {
                         try
                             return!

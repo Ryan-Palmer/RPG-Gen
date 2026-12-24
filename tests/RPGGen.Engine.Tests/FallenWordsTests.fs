@@ -90,7 +90,7 @@ let private recording (reply: string) =
 
 /// A turn page on which `input` is read as `acts` and the Resolver asks for `ops`, after `setup`: the page, the
 /// Resolver's request and the Narrator's.
-let private turnWith (ops: Op list) (setup: Event list) (input: string) (acts: PlannedAction list) =
+let private turnOn (ops: Op list) (pages: Page list) (input: string) (acts: PlannedAction list) emit =
     task {
         // Every side question fails (no server there), which keeps its default.
         use http = new HttpClient(new Cassette.Handler(Cassette.Replay "no-such-folder"))
@@ -116,14 +116,16 @@ let private turnWith (ops: Op list) (setup: Event list) (input: string) (acts: P
                 Resolver = agent "resolver" resolver
                 Narrator = agent "narrator" narrator }
 
-        let opening =
-            { NotebookPromptTests.blank 0 with
-                Events = setup
-                Narration = "The rain falls." }
-
-        let! page = Pipeline.turn engine PipelineTests.header [ opening ] input ignore CancellationToken.None
+        let! page = Pipeline.turn engine PipelineTests.header pages input emit CancellationToken.None
         return Expect.wantOk page "played", Seq.exactlyOne resolved, Seq.exactlyOne narrated, read.Count
     }
+
+let private openingOf (setup: Event list) =
+    { NotebookPromptTests.blank 0 with
+        Events = setup
+        Narration = "The rain falls." }
+
+let private turnWith ops setup input acts = turnOn ops [ openingOf setup ] input acts ignore
 
 let private turnAfter setup input acts =
     task {
@@ -225,47 +227,51 @@ let turnPages =
               Expect.equal shown [ rest ] "kept"
           } ]
 
+/// The compass party down and stable beside a goblin.
+let private fallenBeside =
+    let goblin =
+        CreateCharacter
+            { Name = "Goblin"
+              Pronouns = Some Pronouns.It
+              Concept = "a goblin"
+              Visual = "small and green"
+              Description = "a goblin"
+              StatBlock = Some "goblin-warrior"
+              Attitude = Hostile
+              Place = Place "here"
+              Carrying = [] }
+
+    let context: Decide.Context =
+        { Rng = Rng.fixedRolls [ 4 ]
+          AttackedThisPage = Set.empty
+          Denials = None
+          MayStopFighting = Set.empty
+          RoundPage = false
+          Budget = Decide.Budget.Unchecked }
+
+    let _, met, _ = Decide.applyOps context (Evolve.fold Evolve.empty compass) [ goblin ]
+
+    let fallen =
+        [ for id in [ miraId; bramId ] do
+              let hero = (Evolve.fold Evolve.empty compass).Characters[id]
+              Damaged(id, 9, Slashing, "a blade", { hero.Hp with Current = 0 })
+              LifeChanged(id, Down)
+              ConditionAdded(id, Unconscious, None)
+              DeathSaveRolled(id, DeathSaves.stable) ]
+
+    compass @ met @ fallen
+
 [<Tests>]
 let aftermath =
     testList
         "aftermath page (#389)"
         [ testTask
               "after the whole party falls, one page wakes them; code says the words came to nothing, and no writer reads them" {
-              let goblin =
-                  CreateCharacter
-                      { Name = "Goblin"
-                        Pronouns = Some Pronouns.It
-                        Concept = "a goblin"
-                        Visual = "small and green"
-                        Description = "a goblin"
-                        StatBlock = Some "goblin-warrior"
-                        Attitude = Hostile
-                        Place = Place "here"
-                        Carrying = [] }
-
-              let context: Decide.Context =
-                  { Rng = Rng.fixedRolls [ 4 ]
-                    AttackedThisPage = Set.empty
-                    Denials = None
-                    MayStopFighting = Set.empty
-                    RoundPage = false
-                    Budget = Decide.Budget.Unchecked }
-
-              let _, met, _ = Decide.applyOps context (Evolve.fold Evolve.empty compass) [ goblin ]
-
-              let fallen =
-                  [ for id in [ miraId; bramId ] do
-                        let hero = (Evolve.fold Evolve.empty compass).Characters[id]
-                        Damaged(id, 9, Slashing, "a blade", { hero.Hp with Current = 0 })
-                        LifeChanged(id, Down)
-                        ConditionAdded(id, Unconscious, None)
-                        DeathSaveRolled(id, DeathSaves.stable) ]
-
               let input = "Bram kicks the goblin into the sea."
               let act = order bramId input (NoRoll "ordinary")
               let harm = Damage(bramId, "a last kick", Severity.Nuisance, Bludgeoning)
 
-              let! page, resolve, narrate, read = turnWith [ harm ] (compass @ met @ fallen) input [ act ]
+              let! page, resolve, narrate, read = turnWith [ harm ] fallenBeside input [ act ]
 
               Expect.equal read 0 "nobody could act, so nobody reads the words for acts"
               Expect.isEmpty page.Actions "none is played"
@@ -278,7 +284,7 @@ let aftermath =
                   Expect.stringContains request "is alive and wakes." "who wakes"
                   Expect.stringContains request "AFTERMATH: The whole party had fallen" "what happened"
 
-              let before = Evolve.fold Evolve.empty (compass @ met @ fallen)
+              let before = Evolve.fold Evolve.empty (fallenBeside)
               let after = Evolve.fold before page.Events
 
               Expect.isTrue
@@ -296,22 +302,97 @@ let aftermath =
                   "nothing more happens to them"
 
               // The next page's writers do not get the words back.
-              let pages =
-                  [ { NotebookPromptTests.blank 0 with
-                        Events = compass @ met @ fallen }
-                    page ]
+              let! (next: Page), (resolve: string), (narrate: string), (_: int) =
+                  turnOn
+                      []
+                      [ openingOf fallenBeside; page ]
+                      "We look around."
+                      [ order bramId "We look around" (NoRoll "ordinary") ]
+                      ignore
 
-              let next = Evolve.ofPages pages
+              Expect.isFalse (next.Narration.Contains Prompts.undone) "an ordinary page again"
 
-              for state in
-                  [ Slice.resolversState next pages
-                    Slice.narratorsState (PlayersView.seen pages "" next) pages
-                    NotebookPrompts.notebookNote next pages false ] do
-                  Expect.isFalse (state.Contains input) "gone from later requests"
+              for request: string in [ resolve; narrate ] do
+                  Expect.stringContains request "We look around." "its own words"
+                  Expect.isFalse (request.Contains input) "not the last page's"
 
               // Tearing the page out leaves the story as the fall left it, and the same seed tells it again.
               Expect.equal
                   (Aftermath.after (fun _ -> true) PipelineTests.header.Seed 1 before |> Option.map _.Events)
                   (Some page.Events)
                   "undo"
+          }
+
+          testTask "the page is shown as it is written: code's line first, then the storyteller's" {
+              let shown = System.Collections.Concurrent.ConcurrentQueue<string>()
+
+              let emit event =
+                  match event with
+                  | Shared.NarrationDelta text -> shown.Enqueue text
+                  | _ -> ()
+
+              let! (page: Page), (_: string), (_: string), (_: int) =
+                  turnOn [] [ openingOf fallenBeside ] "We fight on." [] emit
+
+              Expect.equal (String.concat "" shown) page.Narration "the same words"
+          }
+
+          testTask "a way out that the players do not know is never named: the robber stays" {
+              let world = Evolve.fold Evolve.empty fallenBeside
+              let here = world.Locations[world.PartyLocation]
+
+              let den =
+                  { here with
+                      Id = LocationId "den"
+                      Name = "Secret Den"
+                      Exits = [] }
+
+              let by tags =
+                  fallenBeside
+                  @ [ LocationCreated den
+                      LocationCreated
+                          { here with
+                              Exits =
+                                  [ { To = den.Id
+                                      Label = "the crack behind the falls"
+                                      Tags = tags } ] } ]
+
+              let! (_: Page), (_: string), (known: string), (_: int) = turnWith [] (by Set.empty) "We fight on." []
+              Expect.stringContains known "by this way: the crack behind the falls" "a known way"
+
+              let! (_: Page), (_: string), (hidden: string), (_: int) =
+                  turnWith [] (by (Set [ "hidden" ])) "We fight on." []
+
+              Expect.isFalse (hidden.Contains "the crack behind the falls") "not a hidden one"
+              Expect.stringContains hidden "The party are prisoners. Goblin stayed" "captured"
+          }
+
+          test "the note says how each hero is, and that robbers who found no weapon took none" {
+              let world = Evolve.fold Evolve.empty fallenBeside
+              let made = Expect.wantSome (Aftermath.after (fun _ -> true) 7UL 1 world) "an aftermath"
+              let after = Evolve.fold world made.Events
+
+              let way =
+                  { To = world.PartyLocation
+                    Label = "the path"
+                    Tags = Set.empty }
+
+              let note events kind taken =
+                  Prompts.aftermathNote (Evolve.fold after events) (Some { made with Kind = kind; Taken = taken })
+
+              let captured =
+                  note [ LifeChanged(miraId, Dead); ConditionAdded(bramId, Paralyzed, None) ] Aftermath.Kind.Captured []
+
+              Expect.stringContains captured "Mira is dead." "the dead"
+              Expect.stringContains captured "Bram is alive and does not wake yet." "the one who cannot act"
+
+              Expect.stringContains
+                  (note [] (Aftermath.Kind.Robbed way) [])
+                  "found no weapon to take and left, by this way"
+                  "none"
+
+              Expect.stringContains
+                  (note [] (Aftermath.Kind.Robbed way) made.Taken)
+                  "robbed the party and left with"
+                  "some"
           } ]
