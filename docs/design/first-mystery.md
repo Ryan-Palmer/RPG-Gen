@@ -48,24 +48,35 @@ Some replies in the test cassettes hold a plan, so `compass` and `skirmish` may 
 
 ## Marks, and GPU minutes
 
-**Step 1, plans only: head, A, and A with B, each on the same 40 starts** (#469's 28 written worlds, 6 typed briefs, the three samples twice; `plans.fsx`). At most 40 minutes, eval mode. Two arms at a time, ten starts a turn, so that each arm works under the same load (`plans.sh`).
-It runs only when #469's blind worlds have passed, with #469's newest tip as head. At #444's 25 s a plan it may not finish: no plan starts after 37 minutes, and only the starts that all three arms have are scored, and each bar counts as a share of them.
-Two new blind readers on mixed cards (`plans-sheet.md`, `plans-score.fsx`). A card counts when both say so.
+**Step 1, plans only, on v2.** Marks frozen on 24 December before any model run. #469 found that three more fields in the arc writer's one request broke the plan (17 of 20 that hang together fell to 10), so there is an arm that leaves that request alone.
+
+| Arm | Branch | What it changes |
+|---|---|---|
+| head | `v2` | |
+| A | `claude/truth-380` | `Truth` first in each turning point and beat, in the requests there are |
+| C | `claude/truth-380-call` | the plan's requests stay as v2 has them; once an act's beats are planned, one more call writes the truth behind each; then the clues, as before. If the call fails the beats keep their leads |
+| B | `claude/truth-380-open` | C, and one line for act 1: the first beat is about what is happening as the book opens |
+
+40 starts, the same for each arm: #469's 20 blind worlds first, its 8 play worlds, 6 typed briefs, the three samples twice. Eval mode, two lanes, each start planned by all four arms (`plans.sh`). **At most 40 minutes:** no plan starts after 37. Only starts that all four arms have are scored; a bar counts as a share of them.
+Two new blind readers, each for both sheets: whole plans of the 20 blind worlds first (`whole-sheet.md`), then the mixed cards (`plans-sheet.md`). A yes counts when both say it.
 
 | Mark | Passes when |
 |---|---|
 | T1 the first secret says who or what | 34 of 40 (now 1 in 10) |
 | T2 it says why too | 28 of 40 (now none) |
 | T3 whole plans, kept by code's checks | at least head less 1 |
-| T4 scenes that are a deed of the party, or more than one thing | head plus 2 at most, of 160 |
+| T4 scenes that are a deed of the party, or more than one thing, of 160 | at most head plus 2 |
 | T5 causes that are alike: the same kind of doer and the same reason | at most 4 of 40 share one |
-| T6 time to plan, p50 | at most 2 s more |
+| T6 time to plan, p50, once before the opening page | at most 2 s more (A), 4 s more (C, B: one more call) |
 | T7 clues that tell the whole truth, of 120 | at most 6 |
 | T8 secret and scene fit each other | at least head less 2 |
-| T9 turning points with a good place (#469's M2), of 120 | at least head less 3 |
-| B1 (arm B) the first secret is what the opening shows | 30 of 40, and 5 more than arm A |
+| **T9 the plan hangs together** (the 20 blind worlds) | **at most 2 fewer than head** |
+| B1 (arm B) the first secret is what the opening shows | 30 of 40, and 5 more than C |
 
-Reported: clues that are only a noise; events that name their place (#469's rule); beats left with no truth of their own. **If only T9 fails, the one rewording is `Place` before `Truth`.**
+Reported: clues that are only a noise; beats left with no truth of their own.
+C asks for the spine and the beats in v2's own words, so any T9 difference between C and head is noise: it shows how far to trust T9.
+**Choice:** of the arms that pass all their marks, B before C before A. One rewording at most.
+Guess, written first: C passes T9 and T1; A is at risk on T9; T2, T5 and T7 are open for all.
 
 **Step 2, in play: `dev`, 3 seeds, head and new.** About 60 GPU minutes, both side by side (a seed took about 20 this morning). 24 stories each, so only a large gain can be seen. Asked for only if step 1 passes.
 
@@ -81,20 +92,18 @@ Reported: clues that are only a noise; events that name their place (#469's rule
 One rewording at most, and only after step 1. If a mark fails after that, the work stops.
 Guess, written first: T1 passes. T2 and T5 are the ones at risk. In play the gain is smaller than in the plan, because about a third of first secrets are never earned.
 
-## As built (24 December, coordinator: go; no model run yet)
+## As built (24 December; no model run yet)
 
-The order is put to #469's session, which has not answered yet. On #469's tip `a18ff648`: arm A is `claude/beat-truth-380`, arm B one commit more on `claude/beat-truth-380-b`.
-
-- **The order:** a turning point is `Truth, Place, What, Lead, Needs, Barrier`, a node beat `Truth, What, Lead, Needs`. #469 found that the place must come before the event; that stays. T9 tests whether the truth may come before both.
-- **Who sees a truth:** the calls that plan (an act's beats, the clues, the reviser). Not the calls that write words which players read (#486's lead, night events, job offers), nor the Resolver or the storyteller. A spoken reply that holds an untold truth is caught by the check that already catches secrets.
-- **Side quests** keep their leads as secrets: another request, another ticket.
+- **Who sees a truth:** the calls that plan (an act's beats, the clues, the reviser). Not the calls that write words which players read (night events, job offers), nor the Resolver or the storyteller. A spoken reply that holds an untold truth is caught by the check that already catches secrets.
+- **Side quests** keep their leads as secrets: another request, another ticket. In C so do beats that the reviser adds.
 - Beats of older stories have no truth and keep their lead. So does a beat whose truth an earlier beat already has: a secret is found by its truth, so two beats may not share one.
 - **Known gap:** when the reviser rewords or recasts a beat, its truth stays as first written.
-- `compass` and `skirmish` do not replay on #469's tip already: the same 17 tests fail there and here. They are recorded once, when all of this lands.
+- `compass` and `skirmish` do not replay, because the requests changed. They are recorded once, for the arm that lands.
+- #469 asks for places in a call of its own now, so it and this ticket no longer meet in one request.
 
 ## With #444's `Hides` as one change?
 
-**One landing, yes; one measurement, no.** Both open the same request and both need the cassettes, so they should be recorded once.
+**One landing, yes; one measurement, no.** Both need the cassettes, so they should be recorded once. (With arm C they no longer share a request.)
 
 - **They help each other.** #444 found that a person's `Role` carries the secret to the Resolver on every page. With a truth behind each beat that hurts more: the role "a smuggler who stole the bell" gives away what the truth now holds. My change does not cure that; #444's new meaning of `Role` (who anybody can see they are) does.
 - **As designed they would clash.** The cast is there for the beats, so what a person hides is mostly the truth of a beat they are in. `Hides` as a notebook secret of its own would put one fact there twice, earned by different clues, and the notebook has only two places for open secrets.
