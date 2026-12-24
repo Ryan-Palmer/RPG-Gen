@@ -82,6 +82,6 @@ Question A, eval mode, build `22acac05`, wording not changed after the first try
 | tune, once each | `20261223-222934-328-tune` | 0 of 20 | 0 of 20 | 0 |
 | **blind, 3 times each** | `20261223-232144-328-blind` | **0 of 40: mark 1 passes** | **0 of 40: mark 2 passes** | 0 |
 
-The blind set is spent; `blind2` was not needed and is unread. 0 of 40 says that the true rate is below about 9%. The author of the sets says that most of the traders' concepts name the trade plainly, so people whose trade shows only in their look or place are little tested.
+The blind set is spent; `blind2` was not needed and is unread. 0 of 40 says that the true rate is below about 9%. The author of the sets says that most of the traders' concepts name the trade plainly, so **this is an easy set**. It does not show how the question judges a trader who is known only by their look or their place.
 
 Marks 7 and 8 hold in tests (`ShopStepTests`, `TradeTests`, both cassettes). Marks 3 to 6 are open: 3 to 5 need the GPU and a new yes, 6 comes with words at the counter's prices, after #329.

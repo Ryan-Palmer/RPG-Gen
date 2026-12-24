@@ -219,6 +219,14 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         | "tune" | "gate" as set, false ->
             Ok(fun () -> Context.wait (DangersCommand.run set (count "--repeats" 3) label))
         | other, _ -> Error $"unknown danger set '{other}' (tune or gate)"
+    | [ "deals" ], [] ->
+        // The page after a deal at the counter (#328): `--check` strikes the deals (no model).
+        let label = text "--label" |> Option.defaultValue "deals"
+
+        match text "--set" |> Option.defaultValue "after-deal", has "--check" with
+        | "after-deal" as set, true -> Ok(fun () -> Context.wait (DealsCommand.check set))
+        | "after-deal" as set, false -> Ok(fun () -> Context.wait (DealsCommand.run set label))
+        | other, _ -> Error $"unknown deal set '{other}' (after-deal)"
     | [ "shops" ], [] ->
         // What a person sells (#328): `--check` the sets' counts (no model).
         let label = text "--label" |> Option.defaultValue "shops"
