@@ -172,6 +172,8 @@ No saved story changes. Not tested: a loss later than page 0, a destroyed thing 
 
 ## 5. The test
 
+**The set**: #469's 20 blind worlds (`spikes/act-journey/worlds.json`), agreed with its session. The marks below are frozen and committed before anybody here reads an output of its blind run, and neither side tunes on them.
+
 **First, the mark that matters: after five pages a reader can say where the party might go and why; the first lead is enough.** 20
 unseen openings, eight pages each, played by the ordinary cooperative bot; 10 of them five pages on unchanged v2 too. The same brief, two
 new readers.
