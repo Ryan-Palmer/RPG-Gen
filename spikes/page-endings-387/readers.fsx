@@ -1,6 +1,7 @@
 // The blind readers' packets for tell.fsx's runs (#387) and their scores. No model.
 //   dotnet fsi spikes/page-endings-387/readers.fsx make <run folder> <head> <head again> <new> <packet folder>
 //   dotnet fsi spikes/page-endings-387/readers.fsx score <packet folder>
+//   dotnet fsi spikes/page-endings-387/readers.fsx counts <run folder> <arm> [<arm> ...]   (E8, and what is only reported)
 // Each packet: endings.md (reader-kinds.md), pairs.md and sets.md (reader-pairs.md); half of the pairs are head beside head.
 // Readers write kinds-<name>.jsonl, pairs-<name>.jsonl and sets-<name>.jsonl. key.json must stay unread.
 #load "../same-images-381/common.fsx"
@@ -19,6 +20,16 @@ type Row =
       Input: string
       Beat: string
       Facts: string list
+      Ending: PageEnding option
+      Text: string }
+
+/// The fields of a run's row that only the counts read.
+type Counted =
+    { Ops: string list
+      Rejected: int
+      Repaired: bool
+      Beat: string
+      Offered: PageEnd list option
       Ending: PageEnding option
       Text: string }
 
@@ -201,7 +212,39 @@ let score (packet: string) =
             let picture, press = of' (fun (_, _, yes, _) -> yes), of' (fun (_, _, _, yes) -> yes)
             printfn $"  {arm}: E5 left out {leftOut}, added {added}; E6 picture {picture}; E7 presses {press}"
 
+/// `SamenessMetrics.menace`, frozen with #358.
+let menace =
+    Regex(
+        @"\b(shadow|dark|silence|loom|wait|closer|approach|depths|gloom|void|unseen|lurk|hungry|fog|mist(?!ake|ook|er|ress|rust))",
+        RegexOptions.IgnoreCase
+    )
+
+let counts (run: string) (arm: string) =
+    let rows = Jsonl.read<Counted> (Path.Combine(run, arm + ".jsonl")) |> orFail
+    let mean value = rows |> List.averageBy (value >> float)
+    let of' test (texts: string list) = percent (texts |> List.filter test |> List.length) texts.Length
+    let dark: string -> bool = menace.IsMatch
+    let told = rows |> List.map (fun row -> sentences row.Text |> List.rev)
+    let last = told |> List.map List.head
+    let before = told |> List.choose (List.tryItem 1)
+    let others = told |> List.collect List.tail
+    let ops, rejected = mean _.Ops.Length, mean _.Rejected
+    let repaired = percent (rows |> List.filter _.Repaired |> List.length) rows.Length
+    printfn $"{arm}: {rows.Length} pages; E8 ops {ops:F2}, first rejections {rejected:F2} a page, repaired {repaired}"
+    let words, beat = mean (fun row -> (Text.words row.Text).Length), mean (fun row -> (Text.words row.Beat).Length)
+    printfn $"  dark: last sentence {of' dark last}, the one before {of' dark before}, all others {of' dark others}; {words:F0} words, beat {beat:F0}"
+
+    let kinds = rows |> List.choose _.Ending |> List.countBy _.Ends
+    let signs = kinds |> List.filter (fst >> _.IsSign) |> List.sumBy snd
+    let offered = rows |> List.filter (_.Offered >> Option.exists (List.contains PageEnd.Sign)) |> List.length
+
+    if offered > 0 then
+        // Play offers Sign on every page with none on the two before it, so a share p of the offers gives p / (1 + 2p) of the pages.
+        let taken = float signs / float offered
+        printfn $"  kinds {kinds}; Sign taken on {signs} of {offered} offers, so about {100.0 * taken / (1.0 + 2.0 * taken):F0}%% of pages in play"
+
 match List.ofArray fsi.CommandLineArgs |> List.tail with
 | [ "make"; run; head; again; fresh; packet ] -> make run head again fresh packet
 | [ "score"; packet ] -> score packet
+| "counts" :: run :: arms -> arms |> List.iter (counts run)
 | _ -> printfn "make <run> <head> <head again> <new> <packet> | score <packet>"

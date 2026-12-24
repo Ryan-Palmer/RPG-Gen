@@ -77,10 +77,13 @@ The Resolver's answer gets one field after the beat: **the ending**, a kind and 
 ## 4. The sets
 
 - **Tuning:** the 72 turns of #381's tuning set (`Arms.pagesOf "tune"`). Already read. At most two rounds.
-- **Gate:** the 119 random turns of #393's gate (`pagesOf "gate"`), from other stories, with no scenario or player's line in common. I have not read them. Wording frozen, once.
+- **Gate:** the 119 random turns of `pagesOf "gate"`, from other stories, with no scenario or player's line in common. They were drawn for #381, whose arms never ran on them, and #393's
+  gate uses them for another question. I have not read them. Wording frozen, once.
 - **Play:** the dev set, 3 seeds.
 
-A saved page has no kind, so in a replay the limit on signs would never act. The scripts offer Sign on every third page, the most that play allows.
+A saved page has no kind, so in a replay the limit on signs would never act. The scripts offer Sign on every third page. **That gives fewer signs than play:** play offers it on every page that has
+none on the two before it. If the Resolver takes it on a share p of the offers, play has p / (1 + 2p) of its pages on a sign, and the replay p / 3. At one offer in two that is 25% against 17%.
+So the scorer prints both, and E9, in play, is the figure that binds. (Corrected after a review, before any run.)
 
 ## 5. The marks
 
@@ -110,8 +113,22 @@ Two blind readers; a mark takes their mean. Head is today's v2, run twice and av
   Resolver's request. Its fixed instructions are unchanged.
 - The Narrator has two sets of instructions that differ in the last line only. The second is used on a page with a line.
 - With no kinds on offer the schema and both requests are as they were. That is the head arm, so both arms are one build (`tell.fsx`), and there is no switch in play.
-- A hero's death on the page takes the line's place.
+- Where code adds its own sentence after the beat (a hero's death, a sum paid), the page is told as today, so that sentence is still told last (`Endings.closedBy`).
 - One thing differs from section 3: a page with a danger about keeps today's requests as long as the danger lives, not only when it attacks.
 - **Pages kept.** Tuning 72: 69 are asked for an ending, 24 of them offered Sign. Gate 119: 115 and 40.
-- **To run:** `tell.fsx play tune head,head2,new 387-tune1`, then `readers.fsx make`, the readers (`reader-kinds.md`, `reader-pairs.md`) and `readers.fsx score`.
+- **To run:** `tell.fsx play tune head,head2,new 387-tune1`, then `readers.fsx make`, the readers (`reader-kinds.md`, `reader-pairs.md`) and `readers.fsx score`. `readers.fsx counts` gives E8, and beside it `DarkEndings`, the words of a page and the same
+  count on the sentence before the last: a sign that only moves up one sentence would show there.
 - **Weak point of E3:** with 20 pairs of sets, luck alone reaches 70% about one time in 17 for each reader. E1 carries the decision.
+
+**GPU minutes wanted.** #381 took 42 minutes for 288 answers and 576 pages, so about 7 seconds for an answer and its page.
+
+| Run | Size | Minutes |
+|---|---|---|
+| Tuning, first round | 72 pages, three arms | 25 |
+| Tuning, second round, only if the wording changes | 72 pages, new only | 10 |
+| Gate | 119 pages, three arms | 42 |
+| Play | dev, 3 seeds of new and 3 of head (no saved run is today's v2) | 90, or about 60 in eval mode |
+| `resolver-labelled` | head and new | not timed; about 20 |
+| Both cassettes | by the coordinator | not timed; about 10 |
+
+Each row runs only if the one above it passed.

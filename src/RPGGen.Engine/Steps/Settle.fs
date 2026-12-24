@@ -329,8 +329,7 @@ let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input:
             if oneSum.IsNone then
                 afterMove
             else
-                { afterMove with
-                    Beat = $"{afterMove.Beat} {HandIn.told}"
+                { Endings.closedBy HandIn.told afterMove with
                     Summary = $"{afterMove.Summary} {HandIn.told}" }
 
         return

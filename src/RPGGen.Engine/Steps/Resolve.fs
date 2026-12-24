@@ -100,9 +100,12 @@ let attempt
     let lateDropped = paid.XpDropped |> List.map _.Op
     let xpDropped = xpDropped @ paid.XpDropped
 
-    let requested, beat, summary =
+    let requested, told =
         match paid.Lowered with
-        | Some fair -> fair.Ops, $"{raw.Beat} {fair.Told}".Trim(), fair.Summary
+        | Some fair ->
+            fair.Ops,
+            { Endings.closedBy fair.Told raw with
+                Summary = fair.Summary }
         | None ->
             let idle = paid.Idle |> List.map fst |> Set.ofList
             let taken = Map.ofList paid.Taken
@@ -113,7 +116,7 @@ let attempt
                 |> List.filter (fst >> idle.Contains >> not)
                 |> List.map (fun (index, op) -> taken.TryFind index |> Option.defaultValue op)
 
-            kept, raw.Beat, raw.Summary
+            kept, raw
 
     let copies, idle =
         paid.Idle |> List.map snd |> List.partition (fun refused -> refused.Errors = [ FoundTwice.reason ])
@@ -121,9 +124,7 @@ let attempt
     let twice, idle = idle |> List.map _.Op |> List.partition Decide.sameMoney
 
     { Resolution =
-        { raw with
-            Beat = beat
-            Summary = summary
+        { told with
             Ops = requested |> List.filter (fun op -> not (List.contains op lateDropped)) }
       World = paid.World
       Events = time @ paid.Events @ paid.OvercomeXp

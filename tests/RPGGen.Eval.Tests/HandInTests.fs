@@ -336,7 +336,10 @@ let tests =
                             Illustration = { Shot = "shot"; Mood = "mood" }
                             Summary = "They got forty."
                             Beat = "Oda gives them both forty gold."
-                            Ending = None }
+                            Ending =
+                              Some
+                                  { Ends = PageEnd.Answer
+                                    Line = "Oda smiles." } }
 
                       let! settled, _, _, _ =
                           Settle.settle (engine http) gate [] "Here is your bell." resolution CancellationToken.None
@@ -348,7 +351,9 @@ let tests =
               Expect.contains shared.Ops (ChangeGold(mira, 2000)) "shared"
               Expect.stringEnds shared.Beat HandIn.told "the beat"
               Expect.stringEnds shared.Summary HandIn.told "the summary"
+              Expect.isNone shared.Ending "the sum is told last, not the chosen line (#387)"
               let! (left: Resolution) = settle whole
 
               Expect.equal (left.Beat, left.Summary) ("Oda gives them both forty gold.", "They got forty.") "as written"
+              Expect.isSome left.Ending "and its ending stays"
           } ]

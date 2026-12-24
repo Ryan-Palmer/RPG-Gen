@@ -34,3 +34,10 @@ let joined (resolution: Resolution) =
         { resolution with
             Ending = Some { ending with Line = line }
             Beat = if resolution.Beat.Contains line then resolution.Beat else $"{resolution.Beat.Trim()} {line}".Trim() }
+
+/// The answer with code's own sentence after its beat (a sum paid, #312, #350; a death, #290). That is then what the page
+/// must tell last, so the chosen line is no longer the ending; it stays in the beat.
+let closedBy (told: string) (resolution: Resolution) =
+    { resolution with
+        Ending = None
+        Beat = $"{resolution.Beat} {told}".Trim() }

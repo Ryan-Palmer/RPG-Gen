@@ -157,6 +157,7 @@ else
                                Input = turn.Page.Input
                                Beat = page.Page.Beat
                                Facts = (narratorParts page).Facts
+                               Offered = offeredTo arm (index, turn)
                                Ending = step.Resolution.Ending
                                Ops = step.FirstOps |> List.map (Json.serialize >> fun op -> op.Split('"')[1])
                                Rejected = step.First.Rejected.Length
