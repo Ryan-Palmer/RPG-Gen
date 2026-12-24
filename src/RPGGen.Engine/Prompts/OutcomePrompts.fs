@@ -30,7 +30,7 @@ let private plainSight (seen: PlayersView.Seen) (clues: Set<string> list) =
         |> Option.map _.Exits
         |> Option.defaultValue []
         |> List.filter (PlayersView.showsExit seen here)
-        |> List.map _.Label
+        |> List.map _.Label.TrimEnd('.')
 
     let place = world.Locations.TryFind here |> Option.map _.Name |> Option.toList
     place @ people @ things @ ways |> List.distinct |> String.concat "; "

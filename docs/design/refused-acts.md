@@ -137,3 +137,22 @@ The readers were models and the pages come from bots' play. The 80 new pages are
 - **Mark 5, the one page:** the refusal came from the object check, "Pip has no sketch", for the sketch he is drawing on the page before. Head's play of the same turn did not refuse it. No claim was told on this page, and the claims part's change to `Objects` does not touch these words, so the check most likely answered differently from one play to the next. The page then told the refusal, as the note asks.
 - **What this shows:** the note tells a wrong refusal as firmly as a right one. On one of the 4 pages head let Hilde raise her warhammer all the same; the new page takes it from her. Telling the reason is only as good as the refusal. These causes were read after the count, with the key open: they explain the marks and do not change them.
 - **How cases were settled:** the third reader's cause for C37 is word for word reader a's, which the judge had called NOT, so it was entered as NOT without asking again.
+
+## 8. The small version: the failed look alone (24 Dec)
+
+The coordinator's decision after section 7: NOT DONE, NOBODY NEAR and FAILED come out, `FOUND NOTHING` and the clues left out after a failed look stay, and #382 stays open for refused acts. The last commit with the whole note is dd195b94. The two long stories tested a build that will not land, so both were stopped: head's at page 18 of 24, the new build's before it began. So how much later a clue comes when a failed look gives none is **not measured**.
+
+**Does v2 do this already, since #303?** No. #303 records a clue that the page told; it does not stop the page telling it. On v2 dd03c1fa all 16 requests of the failed looks still list the clues, with "on a failed roll a clue can still come, at a cost" (`play.fsx check`, no model).
+
+**Against it, from #303's own record** (`won-look.md` section 2): 41 of 181 lost looks (23%) gave a clue, at a cost on 1 or 2 only, and its writer would leave it, since it keeps a slow story moving. Since #303 such a clue is also recorded.
+
+**Offline:** of the 80 turns, the 53 with no failed look have the same requests as v2, letter for letter; the other 27 all have one.
+
+**Marks, written before the run.** The 16 failed looks of the gate set, played once more by v2 dd03c1fa and by this build, two new blind readers and a third, the same questions as before. The set has been read once, so this checks the small version and is not a fresh test.
+
+| Mark | Needed |
+|---|---|
+| 3. A failed look gives a clue | 0 of 16 |
+| 4. A failed look tells plain sight | no fewer than v2 |
+
+If v2 also gives 0, the part adds nothing and does not land.
