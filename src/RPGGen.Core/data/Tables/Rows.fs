@@ -256,6 +256,9 @@ type Trouble =
     {
         /// A place's `Name`.
         Place: string
+        /// The land of the towns that can offer it: where all that it speaks of can be found, such as salt pans or a court.
+        /// Empty: wherever its place is.
+        Settings: Setting list
         Title: string
         /// Somebody in the town, whom the trouble touches.
         Asker: Met

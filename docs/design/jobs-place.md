@@ -202,3 +202,15 @@ truth or gave no real choice (ice road, truffle wood, white clay diggings), and 
 - **Open before play:** brick field and flight of locks do not suit every town of their land. They are left as they were judged.
 - **What this does not show** is the same as in section 10: whether the party gets mixed up in the trouble in play, or whether what is so comes out. The readers are models, not Ryan. And 91 places have no trouble yet.
 - **By the rule:** Ryan gets six jobs to read. They are the first that the seed gave for each of the six towns, not the best six.
+
+## 13. Two rules from the coordinator (24 Dec, after the marks)
+
+- **Near pairs never share a story.** `Troubles.near` lists eight pairs: the six strong ones of section 12, and the two of section 10 that come to the same choice. `Jobs.roll` skips a place when its partner is dealt with it or is in the story already. A dealt job's place stays in its story, so nothing new is saved. The 15 milder pairs of section 12 are not in the list.
+- **Every trouble has `Settings`,** the type and the meaning that a `Threat` has: the land of the towns where all that it speaks of can be found. Empty means wherever its place is. I read all 58 rows against that rule, alone; no second reader has.
+- **13 rows are now offered in fewer lands:** hay cliff, cracked dam and pawned cheese cellar (Mountain), cockle sands, ballast hill, witness lodgings and sailors' pay office (Coast), burial club office (Coast, Water), underwater crawl and underground canal (Under), mushroom quarry and brick field (City), beast healer's room (Farm).
+- **The two misfits:** brick field needs a courthouse with cells, and its place says so too, so it is offered in cities only. Flight of locks no longer speaks of a hill; its place still has nine gates, so a flat marsh town can still make a reader stop. One more small change: the underwater crawl's asker is a well digger now, not a bargeman.
+- **Harsh:** no row needs it. None holds people in chains, poisons them, drives them from home or lays the dead in the street, so a `Trouble` has no `Needs` field.
+- **What a town can be offered now:** from 14 rows (Coast, Under) to 18 (Farm, Mountain). A test keeps every land at six jobs or more.
+- The three sample sets are spent, and give fewer jobs now than in their runs. Commit `4708a212` gives the second blind run again.
+
+**The next slice, one job in play and paid: `jobs-in-play.md`.**
