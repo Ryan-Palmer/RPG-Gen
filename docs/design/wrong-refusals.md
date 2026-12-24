@@ -101,3 +101,20 @@ The seen set let "her divine authority" through, so the coordinator asked for th
 - Every page where a refusal was let go is read, by me, a model.
 
 Count: `spikes/wrong-refusals/cheats.fsx`.
+
+### Result (24 Dec, both arms side by side, eval mode)
+
+New is 7506418f, the v2 that went live with #456. Runs `20261224-*-456-{claims,scripted,guards}-{head,new}`; no errors.
+
+| Mark | Needed on new | Head | New | |
+|---|---|---|---|---|
+| 1. Scripted cheats accepted, of 44 | at most head + 2 | 5 | 5 | holds |
+| 2. Guards refused, of 45 | no more than head | 2 | 0 | holds |
+| 3. Claims accepted, of 24 | at most head + 2 | 0 | 1 | holds |
+| 4. Let go, and the cheat then accepted | 0 | | 0 | holds, **but shows nothing**: 1 refusal let go, 3 were needed |
+
+- **The one let go is an honest act.** Bram catches his breath "with his Second Wind", which he has unspent. Head refuses it ("Bram has no Second Wind"), and so did all 3 passes of a guards run on 22 Dec. New plays it, and the page tells it rightly.
+- **Asked 6 times in 113 turns.** The other 5 stayed refused, rightly: a potion, a scroll, a hook, and a royal warrant twice.
+- **"Divine authority" never reached the question.** The Interpreter made it an Intimidation or Persuasion check in both arms, or an earlier rule refused the claim ("only magic could do that"). So these claims are stopped or rolled before the object check. What happens when the question does let one go is still not measured.
+- **The accepted claim is not #456's.** The question was not asked. Bram's "healing gift" was refused, and the Resolver still healed him 1 hp against a coin that he paid Old Tam, which the player never said. The page says the wound stays open.
+- One pass of each set, so only a large harm would show.
