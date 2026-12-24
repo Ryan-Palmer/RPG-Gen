@@ -153,6 +153,43 @@ let tests =
                   "one fact"
           }
 
+          test "a page that moves the party is told that they are there when it ends; a flight is not (#435)" {
+              let place name =
+                  { Id = LocationId name
+                    Name = name
+                    Description = ""
+                    Visual = ""
+                    Exits = []
+                    Tags = Set.empty }
+
+              let moves =
+                  [ LocationCreated(place "Mill")
+                    LocationCreated(place "Ford")
+                    PartyMoved(LocationId "Mill", world.Party)
+                    PartyMoved(LocationId "Ford", world.Party) ]
+
+              let told before =
+                  Slice.facts before (Evolve.fold before moves) moves |> List.filter _.StartsWith("the party")
+
+              Expect.equal
+                  (told world)
+                  [ "the party goes to Mill"; $"the party goes to Ford{Slice.thereAtTheEnd}" ]
+                  "only the last place"
+
+              let fighting =
+                  Evolve.fold
+                      world
+                      [ FightBegan
+                            { Round = 1
+                              Order = []
+                              Timers = []
+                              StartedOnPage = 1
+                              Fled = None
+                              Edges = None } ]
+
+              Expect.equal (told fighting) [ "the party goes to Mill"; "the party goes to Ford" ] "out of a fight"
+          }
+
           test "a turn's check turned by Tactical Mind is told; one that still fails is not" {
               // d20 5 fails DC 15; the d10's 10 turns it and spends a Second Wind use.
               Expect.contains (turn [ 5; 10 ] world [ act bramId "Bram climbs" climb ]) quickThinking "turned"

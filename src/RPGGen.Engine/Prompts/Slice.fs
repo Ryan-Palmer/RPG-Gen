@@ -369,6 +369,9 @@ let rolls (world: World) (results: RollResult list) =
     |> List.map (fun result -> "- " + rollLine world result)
     |> fun lines -> String.Join("\n", lines)
 
+/// "If they set out": when the beat keeps somebody back, the beat decides. Public for #435's test, which takes it out.
+let thereAtTheEnd = ", and is there when this page ends: if they set out, tell them arriving"
+
 /// Events rendered as plain facts (for the Resolver after mechanics, and for the Narrator).
 let facts (before: World) (after: World) (events: Event list) =
     let characterName id = name after id
@@ -408,6 +411,10 @@ let facts (before: World) (after: World) (events: Event list) =
           | LocationCreated location -> $"a place: {location.Name}, {location.Description}"
           | ExitAdded(from, way) -> $"from {locationName from}, {way.Label} leads to {locationName way.To}"
           | CharacterMoved(who, toward) -> $"{characterName who} goes to {locationName toward}"
+          // A page ends where the state has the party (#435): the Resolver often moves them while its beat is still on the way.
+          // A flight out of a fight is told as before.
+          | PartyMoved(toward, _) when before.Combat.IsNone && toward = after.PartyLocation ->
+              $"the party goes to {locationName toward}{thereAtTheEnd}"
           | PartyMoved(toward, _) -> $"the party goes to {locationName toward}"
           | CompanionJoined joined -> $"{joined.Name} joins the party and goes with them from now on"
           | CompanionLeft(who, Hostile, _) -> $"{characterName who} turns on the party and is no longer one of them"
