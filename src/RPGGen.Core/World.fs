@@ -861,7 +861,7 @@ type World =
         Judged: Map<LocationId, bool>
         /// Places judged a hub (true) or not (#272, `HubJudged`). A place not here has no jobs on offer.
         Hubs: Map<LocationId, bool>
-        /// What each place is (#349, `KindJudged`). A place not here has not been asked about.
+        /// What each place is (#349, `KindJudged`). A place not here has the plain mark.
         Kinds: Map<LocationId, PlaceKind>
         /// Rewards promised to the party (#245), oldest first, open or kept.
         Promises: Promise list

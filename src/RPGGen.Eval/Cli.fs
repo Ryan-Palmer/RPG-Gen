@@ -134,12 +134,6 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
 
         CastSet.setName (text "--set")
         |> Result.map (fun set -> fun () -> Context.wait (CastsCommand.run set (count "--repeats" 3) label))
-    | [ "places" ], [] ->
-        // What a place is, for the map (#349).
-        let label = text "--label" |> Option.defaultValue "places"
-
-        PlaceSet.setName (text "--set")
-        |> Result.map (fun set -> fun () -> Context.wait (PlacesCommand.run set (count "--repeats" 3) label))
     | [ "gear" ], [] ->
         // The payer's gear question on the gift sets (#280): `--check` what would be asked (no model).
         match text "--set" with

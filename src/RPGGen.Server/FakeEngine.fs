@@ -603,7 +603,6 @@ let plan: Plot.Plan =
 /// found, hindered or closed), and the plotter always writes `plan`. Clocks still tick by code.
 let plotter: PlotStep.Plotter =
     { Odds = fun _ _ _ _ -> Task.FromResult [ None; None ]
-      Ask = fun _ _ _ _ _ -> Task.FromResult None
       Plan = fun _ _ _ -> Task.FromResult(Ok plan)
       Scene = fun _ _ -> Task.FromResult(Ok({ Scene = plan.Scene }: Plot.NextScene))
       // No arc in the fake engine's stories (#211): its pages are canned.
