@@ -13,6 +13,7 @@ import { bookAddress } from "./bind.js";
 import { Quill } from "./quill.js";
 import { nextBookForm } from "./nextbook.js";
 import { createWizard } from "./wizard.js";
+import type { Wizard } from "./wizard.js";
 import { createCharacters } from "./characters.js";
 import type { CharactersPage } from "./characters.js";
 import { Voice } from "./voice.js";
@@ -112,7 +113,9 @@ interface State {
   engraving?: { storyId: string; number: number };
   panel?: PanelName;
   /** The wizard's form, kept while it is open or refused, so what was typed survives. */
-  wizard?: HTMLElement;
+  wizard?: Wizard;
+  /** The form whose tale's opening is being written: it comes back if that fails. */
+  begun?: Wizard;
   /** The character library (#330), kept so that a form left open survives. */
   characters?: CharactersPage;
   /** The form before a next book (#223), kept until its book has begun. */
@@ -634,7 +637,7 @@ function giveBackSent(): void {
 /** Send words for a page past the quill, which may hold words not sent yet (#341). `toward`: the place they set out for. */
 function send(typed: string, toward?: string): void {
   if (state.writing) return say(wait, true);
-  closePanel();
+  leavePanel();
   // The panel may have been opened from an earlier page: the turn is taken on the latest.
   void goToNamed(latest()).then(() => {
     if (input.disabled) return say("Go to the latest page to do that.", true);
@@ -800,9 +803,14 @@ async function askNextBook(id: string): Promise<void> {
 /** Open a story whose opening is stored: it has begun, even if showing it fails now (a reload will find it). */
 const showBegun = (id: string): Promise<void> => {
   state.writing = false;
+  state.begun = undefined;
+  sessionStorage.removeItem(beginningKey);
   return loadLibrary()
     .then(() => openStory(id, 0))
-    .then(() => say(""))
+    .then(() => {
+      say("");
+      focusQuill();
+    })
     .catch((error: Error) => say(`The story began, but could not be shown. ${error.message} Reload to open it.`, true));
 };
 
@@ -817,7 +825,8 @@ async function begin(
   }
   asked++; // a story asked for before this one began is not opened over it
   previously.hide();
-  closePanel();
+  leavePanel();
+  sessionStorage.setItem(beginningKey, "1");
   const previousId = state.view?.Header.Id;
   const page = draft(0, "");
   state.view = undefined;
@@ -889,6 +898,7 @@ async function begin(
   say(`The story could not begin: ${failure ?? "no story id"}`, true);
   try {
     await pause(2500);
+    sessionStorage.removeItem(beginningKey); // not before: a page that is being left fails too, and is told of when it is back
     await loadLibrary().catch(() => undefined);
   } finally {
     state.writing = false;
@@ -974,16 +984,45 @@ async function writeOwn(): Promise<void> {
         if (state.writing) return [wait];
         // Checked: begin it. The form leaves at once, so it cannot be sent twice (reopening the wizard while the
         // opening is written gives a fresh form); it comes back only if the opening fails, so nothing typed is lost.
-        const form = state.wizard;
+        const form = (state.begun = state.wizard);
         state.wizard = undefined;
         void beginStory(written).then((begun) => {
           if (!begun && !state.wizard) state.wizard = form;
+          state.begun = undefined;
         });
         return [];
       },
-    });
+    }, keptWorld());
   }
   openPanel("wizard");
+}
+
+// A world being written is a long form: it is kept over a reload, and so is the word that a tale's opening was being
+// written, for the page leaves with the reader (#480).
+const worldKey = "rpggen.world";
+const beginningKey = "rpggen.beginning";
+
+function keptWorld(): api.Written | undefined {
+  const kept = sessionStorage.getItem(worldKey);
+  sessionStorage.removeItem(worldKey);
+  return kept ? (JSON.parse(kept) as api.Written) : undefined;
+}
+
+window.addEventListener("pagehide", () => {
+  const form = state.wizard ?? state.begun;
+  if (!form) return; // one kept before and not opened since stays kept
+  const written = form.written();
+  if (written) sessionStorage.setItem(worldKey, JSON.stringify(written));
+  else sessionStorage.removeItem(worldKey);
+});
+
+/** Tell of a tale whose opening was left while it was written, with its world back in the form if there was one. */
+async function tellLeftOpening(): Promise<void> {
+  if (!sessionStorage.getItem(beginningKey)) return;
+  sessionStorage.removeItem(beginningKey);
+  const own = sessionStorage.getItem(worldKey) !== null;
+  if (own) await writeOwn();
+  say(own ? "That tale's opening was not written. Your world is kept: begin it again." : "That tale's opening was not written. Begin it again from the library.");
 }
 
 /** Open the character library (#330). */
@@ -1003,7 +1042,7 @@ function renderPanel(): void {
     if (form && panelBody.firstChild !== form) panelBody.replaceChildren(form);
   };
   if (state.panel === "characters") return keep(state.characters?.root);
-  if (state.panel === "wizard") return keep(state.wizard);
+  if (state.panel === "wizard") return keep(state.wizard?.root);
   if (state.panel === "next-book") return keep(state.nextBook);
   if (state.panel === "screen") {
     // The story changed under the screen (another story opened, a page torn out): read the log again.
@@ -1126,6 +1165,12 @@ function closePanel(): void {
   if (hadFocus) (giveBack?.isConnected && !giveBack.closest("[hidden]") && !giveBack.matches(":disabled") ? giveBack : quillOrEnd()).focus();
 }
 
+/** Close the panel for a page to be written: the quill has the focus after it, as after words typed there (#480). */
+function leavePanel(): void {
+  closePanel();
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+}
+
 ribbons.forEach((ribbon) =>
   ribbon.addEventListener("click", () => {
     const name = ribbon.dataset.panel as PanelName;
@@ -1155,6 +1200,7 @@ async function start(): Promise<void> {
       try {
         asNamed = (await openStory(chosen.Id, chosen.Id === id ? page : undefined, true)) && chosen.Id === id;
         giveBackSent();
+        await tellLeftOpening();
         return;
       } catch (error) {
         sayError(error); // and offer the library, so another story can be chosen
@@ -1163,6 +1209,7 @@ async function start(): Promise<void> {
     byId("book").classList.add("closed");
     updateControls();
     openPanel("library");
+    await tellLeftOpening();
   } finally {
     ready(asNamed);
   }
