@@ -1,62 +1,19 @@
-/// The server's messages sent to the OpenTelemetry viewer (#463), read off the wire: a small collector stands in for the
-/// Aspire Dashboard, so nothing here reaches the real one.
+/// The server's messages sent to the OpenTelemetry viewer (#463), read off the wire: Collector.fs stands in for the
+/// Aspire Dashboard.
 module RPGGen.Server.Tests.LogTests
 
 open System
-open System.Collections.Concurrent
 open System.Diagnostics
 open System.IO
 open System.Net
 open System.Net.Sockets
 open System.Threading.Tasks
 open Expecto
-open Microsoft.AspNetCore.Builder
-open Microsoft.AspNetCore.Hosting
 open Microsoft.AspNetCore.Http
-open Microsoft.AspNetCore.Server.Kestrel.Core
 open Microsoft.Extensions.Logging
 open RPGGen.Engine
 open RPGGen.Server
-
-/// A collector that answers every OTLP call, and the bodies of the log calls it had.
-let private collecting (work: Uri -> ConcurrentQueue<byte array> -> Task) =
-    task {
-        let builder = WebApplication.CreateSlimBuilder()
-        builder.Logging.ClearProviders() |> ignore
-
-        builder.WebHost.ConfigureKestrel(fun options ->
-            options.Listen(IPAddress.Loopback, 0, (fun listen -> listen.Protocols <- HttpProtocols.Http2)))
-        |> ignore
-
-        use app = builder.Build()
-        let logs = ConcurrentQueue<byte array>()
-
-        let answer (context: HttpContext) =
-            task {
-                use body = new MemoryStream()
-                do! context.Request.Body.CopyToAsync body
-
-                if context.Request.Path.Value |> string |> _.Contains("LogsService") then
-                    logs.Enqueue(body.ToArray())
-
-                context.Response.ContentType <- "application/grpc"
-                context.Response.DeclareTrailer "grpc-status"
-                // An empty message, and "done well".
-                do! context.Response.Body.WriteAsync(ReadOnlyMemory(Array.zeroCreate<byte> 5))
-                context.Response.AppendTrailer("grpc-status", "0")
-            }
-
-        app.Run(RequestDelegate(fun context -> answer context))
-
-        do! app.StartAsync()
-        do! work (Uri(Seq.head app.Urls)) logs
-        do! app.StopAsync()
-    }
-
-/// The bytes as text, one character for each byte, so words and ids can be looked for.
-let private latin (bytes: byte array) = Text.Encoding.Latin1.GetString bytes
-
-let private timesIn (whole: string) (part: string) = whole.Split(part).Length - 1
+open RPGGen.Server.Tests.Collector
 
 let private marker = "the smith hid the crown"
 
@@ -93,7 +50,7 @@ let tests =
         "logs"
         [ testTask "a failed turn sends one record, with the turn's trace id and none of the reason" {
               do!
-                  collecting (fun address logs ->
+                  collecting (fun address received ->
                       task {
                           let exporting = Telemetry.export "rpggen-tests" address
 
@@ -102,7 +59,7 @@ let tests =
 
                           let! thrown = failedPage (fun () -> raise (InvalidDataException marker))
                           exporting.Dispose()
-                          let sent = logs |> Seq.map latin |> String.concat ""
+                          let sent = received.Of "Logs"
                           Expect.equal (timesIn sent (wire refused)) 1 "one record for the refused turn"
                           Expect.equal (timesIn sent (wire thrown)) 1 "one record for the turn that threw"
                           Expect.stringContains sent "a page was not written" "what failed"
@@ -116,7 +73,7 @@ let tests =
               let before = Console.Error
 
               do!
-                  collecting (fun address logs ->
+                  collecting (fun address received ->
                       task {
                           let exporting = Telemetry.export "rpggen-tests" address
                           Console.SetError(TextWriter.Synchronized console)
@@ -127,7 +84,7 @@ let tests =
                               Console.SetError before
 
                           exporting.Dispose()
-                          let sent = logs |> Seq.map latin |> String.concat ""
+                          let sent = received.Of "Logs"
                           Expect.stringContains sent "Pictures: story a-story, page 4: no picture" "sent"
                           Expect.isFalse (sent.Contains marker) "without the reason"
                       })
@@ -140,7 +97,7 @@ let tests =
 
           testTask "an exception that ASP.NET Core logs is sent by its type, never its message" {
               do!
-                  collecting (fun address logs ->
+                  collecting (fun address received ->
                       task {
                           let factory = LoggerFactory.Create(Telemetry.exportLogs "rpggen-tests" address)
 
@@ -149,7 +106,7 @@ let tests =
                               .LogError(InvalidDataException marker, "Connection {Id}: unhandled", 7)
 
                           factory.Dispose()
-                          let sent = logs |> Seq.map latin |> String.concat ""
+                          let sent = received.Of "Logs"
                           Expect.stringContains sent "Connection 7: unhandled" "the message"
                           Expect.stringContains sent "System.IO.InvalidDataException" "the type"
                           Expect.isFalse (sent.Contains marker) "not the exception's text"
