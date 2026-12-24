@@ -670,3 +670,76 @@ about what readers alone do in 9 runs of 10. The plans themselves vary too. With
 - **Mark 1 needs care.** The spike deals each world its threats without repeats, so its 8 plans never had the same trouble. The 0% shows that the plan follows the roll. It does not show how often two rolls in play would be alike.
 - **A fault in mark 5, for the next set:** a band listed as a person ("The Azure Syndicate") counts as a wrong name, though N may name its own bands. That is 9 of N's 10 misses; the tenth is a misspelt name. The mark stays as it fell.
 - H's plans were read twice again: all 48 hang together beside P's, 44 beside N's. A reader is stricter or milder by what stands beside a plan, so a count is only good beside its own H.
+- The reader of another model (three worlds; not counted): hangs together H 24, P 14 of 24; suits 24 and 20; rather P in 10 of 24.
+
+## 15. The last act: one new design, on paper
+
+24 December. Nothing here is built or run. It is the one new design that the coordinator asked for; if its run fails, the rolled plan stops for good.
+
+### What the roll costs the players
+
+| | H | P |
+|---|---|---|
+| Stories that come apart | 0 of 48 | 12 |
+| Stories that do not suit the world or party | 0 | 6 |
+| Places of the plan with no reason to go there | 41% of 1.2 a plan | 16% of 7 |
+
+- **Places are not the cost.** P has more of them and better ones. The dull ones are lines that give only a smell or a mood ("The rent is a heavy thing").
+- **The stories that do not suit come from the trouble, in at least 5 of the 6.** A row of the threats table says nothing of settings, as a row of places does. So an orchard country got "the guides over the tidal sands", islands got a border river and carts of
+  food, a cosy tea valley got prisoners in chains. The model may pick one of three, but in some of these none of the three fitted. It also took the first of the three in 30 of 48 plans (16 by chance).
+- **Rather play:** the readers gave their reasons only in general: "a coherent stock plan against a fresher, looser one". The counts agree. Where P's plan hangs together and suits, they chose it in 23 and 27 of 31 pairs; where it does not, in 3 and 2 of 17.
+  So mark 4 should follow marks 2 and 3.
+
+### Does the last act cause it?
+
+`lastact.fsx`, fixed and committed before it was run: is whoever is behind the last act's danger already there in act 1, or in act 2? Code gives each plan its class before it looks up the arm. I had read the 12 failed plans first, so this run cannot confirm its own lead. The two older runs can: nobody had read
+their last acts for this.
+
+| Plans | | Known from act 1 | From act 2 | New in act 3 | Nobody |
+|---|---|---|---|---|---|
+| P, this run | hangs together: 36 | 25 | 4 | 5 | 2 |
+| | does not: 12 | **2** | 3 | 6 | 1 |
+| H, this run | hangs together: 48 | 31 | 6 | 8 | 3 |
+| Short roll, run 1 and tuning | hangs together: 73 | 51 | 6 | 10 | 6 |
+| | does not: 23 | 12 | 3 | 7 | 1 |
+
+- **In this run the lead is strong:** 2 of the 27 plans whose last danger is known from act 1 fail, and 10 of the other 21.
+- **In the older runs it is weak:** 12 of 63 against 11 of 33. In 5 of those failures the unused stake was to blame, and P has no stake.
+- **H does the same as P:** its last danger is new or nobody's in 11 of 48, P's in 14. H gets away with it, since its last danger is of one kind with its stock story. In P the stock ending (something eats the light, the song or the dye) comes after a story of ducks or tolls.
+- **Another way to say it:** where the last act belongs to the rolled person behind the trouble, 3 of 26 plans fail; where it belongs to a creature, 7 of 16.
+
+### The smallest change
+
+**1. The last act is a second short call, with closed choices.** The first call writes what it does today, but only acts 1 and 2 and no ending question. The second gets that plan and writes the ending question and act 3:
+
+- **Owner:** one of the people or creatures known from act 1. Code makes the list. It was never empty in P's 48 plans: one name in 23 of them, two or three in 25.
+- **Needs:** only entries that are already in the cast. A place that acts 1 and 2 leave free comes first, if there is one (40 of 48).
+- **It has no cast list,** so it cannot bring in anybody new. The request shows what the owner wants, and says that act 3 is the last step of that.
+
+With a brief it is the same: the player's own people are in the list if act 1 uses them. What it cannot stop is a nameless darkness in the *words* of act 3.
+A line in today's one call would be smaller. I do not propose it: it asks in prose for what a schema can enforce.
+
+**2. A trouble says where it can happen.** Each of the 73 rows gets the settings that places have, by hand, and code deals only those that suit. No model, no new type. Tone stays the model's choice of three. Without this, mark 3 fails again whatever the last act does.
+
+**What I expect.** If every plan fails as seldom as those whose last danger is known from act 1, then 39 (the older runs' rate) to 44 (this run's) of 48 hang together. The mark will be about 41 to 45. **So it is about an even chance, not a safe one.** And "known from act 1" may be only a sign of a good plan, not its cause.
+
+### The run, if it is approved
+
+Two arms: H, and E (P with both changes). 8 plans each on six **new** worlds by a fresh author, labelled with settings before the run, and E on the six typed briefs: 102 plans, once. The smoke is E once on each of run 1's six worlds, with one repair. Readers and their order as in section 14, without N.
+
+| # | Mark | Pass |
+|---|---|---|
+| 1 | Same story | E at least 20 points below H |
+| 2 | Hangs together, both readers | at most 3 fewer than H |
+| 3 | Suits, both readers; keeps what a brief asked | at most 3 fewer than H; 6 of 6 |
+| 4 | Rather play E than H | at least 31 of 48 for each reader |
+| 5 | Rolled names exact, no other person's name invented; pronouns | at least 42 of 48 plans; 95% |
+| 6 | Two plans of a world share a person's name word | at most 10% |
+| 7 | Places the story uses besides the start | no fewer than H |
+
+- **Mark 5 is changed for the new set only.** An invented name counts when one of its words is never written in small letters in any plan (the scorer's own rule for masking). So a band or "The Ferryman" is no fault, and "Captain Kaelen" is. Mark 7a goes: it is met, and nothing here touches it.
+- **Mark 1 shows that plans follow the roll, not how often play repeats a trouble.** Beside it I would count, by simulation, how often two stories of one world are dealt the same trouble once the rows have settings: fewer rows will suit each world.
+- **GPU:** H 12.8 s a plan, E about 22 (P's 18.2 and a guess of 4 for the second call): smoke 3 minutes, run 30, in four jobs of about 8. Also about 1 million reader tokens, as this time.
+- **All pass:** the region, the roll and the last act go into Core, as section 14 says. **Any fails:** the rolled plan stops, with no third design, and the tables stay for what already uses them.
+
+**Before any GPU** (no model): the settings of the 73 rows, how many troubles are left for each world, and the scorer's change, committed before the run.
