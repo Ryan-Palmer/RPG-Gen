@@ -14,6 +14,7 @@ let private item (id: string) (who: string) (where: string option) (movedTo: str
       HereIs = "Shingle."
       Exits = [ "Cave" ]
       Party = [ "Mira"; "Bram" ]
+      Earlier = []
       Input = "x"
       Beat = "x"
       Made = [ "Ferry" ]
@@ -25,8 +26,9 @@ let private outcome (item: MoveSet.Item) (repeat: int) (choice: string) : MoveSe
     { Item = item
       Repeat = repeat
       Check =
-        { Words = [ "ALL"; "NOBODY" ]
-          Odds = [ Some(Map [ "ALL", 0.6; "NOBODY", 0.3 ]) ]
+        { Words = [ "HERE"; "GONE" ]
+          Odds = [ Some(Map [ "HERE", 0.6; "GONE", 0.3 ]) ]
+          Heroes = None
           WhereWords = None
           WhereOdds = None
           Choice = choice
@@ -50,7 +52,7 @@ let tests =
 
           test "an item is asked as the app would ask it" {
               let question = MoveSet.question (item "a" "ALL" (Some "Cave") (Some "Cave"))
-              Expect.equal question.WhoWords [ "ALL"; "ONE"; "TWO"; "NOBODY" ] "the heroes"
+              Expect.equal (question.Walking |> List.map snd) [ "Mira"; "Bram" ] "the heroes"
               Expect.equal question.Moved (Some(LocationId "Cave")) "the state's own move"
 
               Expect.equal

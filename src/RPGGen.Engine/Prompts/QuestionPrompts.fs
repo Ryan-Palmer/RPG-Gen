@@ -203,7 +203,7 @@ let slipQuestion (name: string) (input: string option) (beat: string) (order: st
 
 /// The party-move questions (Core/PartyMove.fs, docs/design/who-moved.md): the rule both share.
 let moveRule =
-    "You help run a D&D storybook game. You read what happened on a page and say who has left a place and where they are. Looking at a way out, stepping toward it, getting ready, talking of going, or trying and failing to go is not leaving."
+    "You help run a D&D storybook game. You read what happened on a page and say who is still at a place and where the others are. Looking at a way out, stepping toward it, getting ready, talking of going, or trying and failing to go is not leaving."
 
 /// Each question in two option orders, as the other side questions.
 let moveOrders (words: string list) = [ words; List.rev words ]
@@ -212,54 +212,40 @@ let private answerLine (order: string list) =
     let words = String.Join(", ", order)
     $"Answer with one word: {words}."
 
-let private listed (names: string list) =
-    match List.rev names with
-    | last :: (_ :: _ as others) -> String.Join(", ", List.rev others) + " and " + last
-    | _ -> String.Join("", names)
-
-/// What both questions read. `away`: the hero who had gone on alone before, and where.
-let private moveLines (here: Location) (away: string option) (input: string) (beat: string) =
-    [ $"The heroes were at: {here.Name}. {here.Description}"
+/// What both questions read. `earlier`: the summaries of the last pages, for the notes may be behind the story. `away`:
+/// the hero who had gone on alone before, and where.
+let private moveLines (here: Location) (earlier: string list) (away: string option) (input: string) (beat: string) =
+    [ $"The notes have the heroes at: {here.Name}. {here.Description}"
       match away with
       | Some line -> line
       | None -> ()
+      if not earlier.IsEmpty then
+          let pages = String.Join(" ", earlier)
+          $"The pages before: {pages}"
       $"The player wrote: {input}"
       $"What happened: {beat}" ]
 
-/// The first question: who has left the party's place by the end of the beat?
-let whoLeftQuestion
+/// The first question, of each hero: are they still at the party's place at the end of the beat?
+let stillHereQuestion
     (here: Location)
+    (earlier: string list)
     (away: string option)
     (input: string)
     (beat: string)
-    (question: PartyMove.Question)
+    (hero: string)
     (order: string list)
     =
-    let names = question.Walking |> List.map snd
-    let both = if names.Length = 2 then "both" else "all"
-
     let options =
         Map
-            [ PartyMove.all,
-              (match names with
-               | [ one ] -> $"{one} has left, even if still on the way"
-               | _ -> $"{listed names} have {both} left, even if they are still on the way")
-              PartyMove.nobody,
-              (match names with
-               | [ one ] -> $"{one} is still there"
-               | _ -> $"{listed names} are {both} still there")
-              PartyMove.some, "more than one of them has left, and not all"
-              for word, (hero, name) in question.Heroes do
-                  let others = question.Walking |> List.filter (fst >> (<>) hero) |> List.map snd
-                  let verb = if others.Length = 1 then "is" else "are"
-                  word, $"only {name} has left; {listed others} {verb} still there" ]
+            [ PartyMove.still, $"{hero} is still there"
+              PartyMove.gone, $"{hero} is somewhere else, or on the way to somewhere else" ]
 
     String.Join(
         "\n",
-        [ yield! moveLines here away input beat
+        [ yield! moveLines here earlier away input beat
           yield
               $"{here.Name} is that place and everything within a few steps of it. Another room, a building, a cave, a boat that has put off, the top of a cliff or a road is somewhere else."
-          yield $"At the end of this, who has left {here.Name}?"
+          yield $"At the end of what happened, is {hero} still at {here.Name}?"
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield answerLine order ]
     )
@@ -267,6 +253,7 @@ let whoLeftQuestion
 /// The second: where is `who` (the heroes, or the one who went alone) now?
 let whereQuestion
     (here: Location)
+    (earlier: string list)
     (away: string option)
     (input: string)
     (beat: string)
@@ -282,7 +269,7 @@ let whereQuestion
 
     String.Join(
         "\n",
-        [ yield! moveLines here away input beat
+        [ yield! moveLines here earlier away input beat
           let verb = if who.Contains " and " then "are" else "is"
           yield $"Where {verb} {who} at the end of this? Not at {here.Name} any more."
           // #188 change 2: at compass-shore s1 p1 it entered a place the party was still walking toward (section 10).

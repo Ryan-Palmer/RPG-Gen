@@ -29,9 +29,9 @@ let tests =
         "party-move prompts (#182, #391)"
         [ test "two orders: as offered and reversed" {
               Expect.equal
-                  (QuestionPrompts.moveOrders question.WhoWords)
-                  [ [ "ALL"; "ONE"; "TWO"; "NOBODY" ]; [ "NOBODY"; "TWO"; "ONE"; "ALL" ] ]
-                  "who"
+                  (QuestionPrompts.moveOrders PartyMove.stillWords)
+                  [ [ "HERE"; "GONE" ]; [ "GONE"; "HERE" ] ]
+                  "still there or gone"
 
               Expect.equal
                   (QuestionPrompts.moveOrders question.WhereWords)
@@ -39,48 +39,35 @@ let tests =
                   "the places, then NEW"
           }
 
-          test "the first question names the place, what it is and each hero" {
-              let order = [ "NOBODY"; "TWO"; "ONE"; "ALL" ]
-              let text = QuestionPrompts.whoLeftQuestion here None "We go." "They go." question order
+          test "the first question is about one hero, and shows the last pages and who was away" {
+              let ask earlier away =
+                  QuestionPrompts.stillHereQuestion here earlier away "We go." "They go." "Bram" [ "GONE"; "HERE" ]
 
-              has text "The heroes were at: The Cliff Foot. A shingle beach."
+              let text = ask [] None
+              has text "The notes have the heroes at: The Cliff Foot. A shingle beach."
               has text "What happened: They go."
-              has text "At the end of this, who has left The Cliff Foot?"
-              has text "ALL: Mira and Bram have both left, even if they are still on the way"
-              has text "ONE: only Mira has left; Bram is still there"
-              has text "TWO: only Bram has left; Mira is still there"
-              has text "NOBODY: Mira and Bram are both still there"
-              Expect.stringEnds text "Answer with one word: NOBODY, TWO, ONE, ALL." "the words, order kept"
-              Expect.isFalse (text.Contains "APART") "nobody was away"
+              has text "At the end of what happened, is Bram still at The Cliff Foot?"
+              has text "GONE: Bram is somewhere else, or on the way to somewhere else"
+              has text "HERE: Bram is still there"
+              Expect.stringEnds text "Answer with one word: GONE, HERE." "the words, order kept"
+              Expect.isFalse (text.Contains "The pages before") "no page before"
 
-              let away = QuestionPrompts.whoLeftQuestion here (Some "APART: x") "We go." "They go." question order
-              has away "APART: x"
-          }
-
-          test "a party of three has SOME, one who can walk has two answers" {
-              let ask (names: string list) =
-                  let party =
-                      { question with
-                          Walking = names |> List.map (fun name -> CharacterId name, name) }
-
-                  QuestionPrompts.whoLeftQuestion here None "x" "x" party party.WhoWords
-
-              has (ask [ "Mira"; "Bram"; "Tam" ]) "SOME: more than one of them has left, and not all"
-              has (ask [ "Mira"; "Bram"; "Tam" ]) "ONE: only Mira has left; Bram and Tam are still there"
-              has (ask [ "Mira" ]) "ALL: Mira has left, even if still on the way"
-              has (ask [ "Mira" ]) "Answer with one word: ALL, NOBODY."
+              let later = ask [ "They climbed."; "They found a cave." ] (Some "APART: x")
+              has later "The pages before: They climbed. They found a cave."
+              has later "APART: x"
           }
 
           test "the second question names the places" {
               let text =
-                  QuestionPrompts.whereQuestion here None "We go." "They go." question "Bram" [ "NEW"; "TWO"; "ONE" ]
+                  QuestionPrompts.whereQuestion here [] None "We go." "They go." question "Bram" [ "NEW"; "TWO"; "ONE" ]
 
               has text "Where is Bram at the end of this? Not at The Cliff Foot any more."
               has text "NEW: somewhere else: on the way, or a place not named here"
               has text "TWO: in or at Pine Woods"
               Expect.stringEnds text "Answer with one word: NEW, TWO, ONE." "the words"
 
-              let both = QuestionPrompts.whereQuestion here None "x" "x" question "Mira and Bram" question.WhereWords
+              let both =
+                  QuestionPrompts.whereQuestion here [] None "x" "x" question "Mira and Bram" question.WhereWords
 
               has both "Where are Mira and Bram at the end of this? Not at The Cliff Foot any more."
           }

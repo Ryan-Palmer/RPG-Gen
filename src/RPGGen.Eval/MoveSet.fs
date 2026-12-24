@@ -20,6 +20,8 @@ type Item =
         /// Names of the places a way out leads to.
         Exits: string list
         Party: string list
+        /// The summaries of the last three pages.
+        Earlier: string list
         Input: string
         Beat: string
         /// Places the answer made and did not enter.
@@ -56,6 +58,7 @@ let load (path: string) =
               texts "exits"
               |> List.map (fun way -> way.Substring(way.LastIndexOf("-> ", StringComparison.Ordinal) + 3))
             Party = texts "party"
+            Earlier = texts "earlier"
             Input = text "input"
             Beat = text "beat"
             Made = texts "made"
@@ -97,9 +100,9 @@ let question (item: Item) : PartyMove.Question =
 
 /// What is wrong with an item, offline.
 let problems (item: Item) =
-    [ if item.Who <> PartyMove.all && item.Who <> PartyMove.nobody && not (List.contains item.Who item.Party) then
+    [ if item.Who <> "ALL" && item.Who <> "NOBODY" && not (List.contains item.Who item.Party) then
           $"{item.Id}: unknown label '{item.Who}'"
-      if (item.Who = PartyMove.nobody) <> item.Where.IsNone then
+      if (item.Who = "NOBODY") <> item.Where.IsNone then
           $"{item.Id}: a place goes with somebody who left, and only then" ]
 
 // ---------- Scoring (a metric: changed only in its own commit, before anything it scores) ----------
@@ -111,8 +114,8 @@ type State =
     | Alone of hero: string
 
 let truth (item: Item) =
-    if item.Who = PartyMove.all then Moved
-    elif item.Who = PartyMove.nobody then Together
+    if item.Who = "ALL" then Moved
+    elif item.Who = "NOBODY" then Together
     else Alone item.Who
 
 /// The state the answer's own ops left.
@@ -254,7 +257,15 @@ let run
             let started = Diagnostics.Stopwatch.StartNew()
 
             let! _, check, _ =
-                Settle.askMove engine (here item) None item.Input item.Beat (question item) CancellationToken.None
+                Settle.askMove
+                    engine
+                    (here item)
+                    item.Earlier
+                    None
+                    item.Input
+                    item.Beat
+                    (question item)
+                    CancellationToken.None
 
             let right = after item check.Choice = truth item
             let shown = if right then "ok" else "WRONG"

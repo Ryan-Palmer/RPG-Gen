@@ -1,17 +1,17 @@
 /// Who has gone (#384, #391, #410; docs/design/who-moved.md). The Resolver moves the party when nobody went, moves both
-/// heroes when one went, and forgets the move when both did. So a closed question on the beat asks who has left the party's
-/// place: everyone, one hero, or nobody. Code then keeps, makes or takes out the move. The party never splits: when one hero
+/// heroes when one went, and forgets the move when both did. So a closed question on the beat asks of each hero whether
+/// they are still at the party's place. Code then keeps, makes or takes out the move. The party never splits: when one hero
 /// has gone, the party stays and a line says where that hero is (`World.Apart`). A second question asks where they are, when
 /// the answer's own move does not say it.
 module RPGGen.Core.PartyMove
 
 /// The answer words. No two in one question share a two-letter prefix (Llm.parseOdds counts a token of two letters or
-/// more for every answer it starts).
-let all = "ALL"
+/// more for every answer it starts). One question for each hero: one question with a word for "all", for each hero and for
+/// "nobody" leaned to the word listed first (tuning, 24 Dec).
+let still = "HERE"
 
-let nobody = "NOBODY"
-/// In a party of three or more: more than one has gone, and not all.
-let some = "SOME"
+let gone = "GONE"
+let stillWords = [ still; gone ]
 let somewhereNew = "NEW"
 let private numbers = [ "ONE"; "TWO"; "THREE"; "FOUR"; "FIVE"; "SIX"; "SEVEN"; "EIGHT" ]
 
@@ -33,20 +33,6 @@ type Question =
         /// The hero who was away already.
         Apart: Apart option
     }
-
-    /// The heroes who may have gone alone, each with an answer word; nobody when only one can walk.
-    member question.Heroes =
-        match question.Walking with
-        | []
-        | [ _ ] -> []
-        | walking -> List.zip (List.truncate walking.Length numbers) (List.truncate numbers.Length walking)
-
-    member question.WhoWords =
-        [ all
-          yield! question.Heroes |> List.map fst
-          if question.Heroes.Length > 2 then
-              some
-          nobody ]
 
     member question.WhereWords = (question.Places |> List.map (fun (word, _, _) -> word)) @ [ somewhereNew ]
 
@@ -157,7 +143,7 @@ type Who =
     | Everyone
     | Alone of CharacterId
     | Nobody
-    /// Some of a party of three or more, or no clear answer: nothing changes.
+    /// Some of a party of three or more, or no clear answer about somebody: nothing changes.
     | Unclear
 
 /// The least share an answer needs to change anything: the mean over the option orders of its share of the offered words. The
@@ -165,7 +151,7 @@ type Who =
 /// section 7).
 let threshold = 0.7
 
-/// Nobody has gone, so plainly that the other order is not asked (only where nothing in the answer moved).
+/// So plainly still there that the other order is not asked (only where nothing in the answer moved).
 let quiet = 0.95
 
 /// Each word's mean share over the orders (`Odds.sharesInEveryOrder`); None when any order has no odds or too little
@@ -177,26 +163,33 @@ let meanShares (words: string list) (odds: Map<string, float> option list) =
         |> List.map (fun word -> word, orders |> List.averageBy (fun order -> order word))
         |> Map.ofList)
 
-/// Whether one order settles it: the state has the party where it was and together, and nobody has gone.
+/// Whether one order settles it for a hero: the state has the party where it was and together, and this hero is there.
 let settles (question: Question) (odds: Map<string, float> option) =
     question.Moved.IsNone
     && question.Apart.IsNone
-    && meanShares question.WhoWords [ odds ] |> Option.exists (fun shares -> shares[nobody] >= quiet)
+    && meanShares stillWords [ odds ] |> Option.exists (fun shares -> shares[still] >= quiet)
 
-let who (question: Question) (odds: Map<string, float> option list) =
-    meanShares question.WhoWords odds
-    |> Option.bind (fun mean -> question.WhoWords |> List.tryFind (fun word -> mean[word] >= threshold))
-    |> Option.map (fun word ->
-        if word = all then
-            Everyone
-        elif word = nobody then
-            Nobody
-        else
-            question.Heroes
-            |> List.tryFind (fun (answer, _) -> answer = word)
-            |> Option.map (snd >> fst >> Alone)
-            |> Option.defaultValue Unclear)
-    |> Option.defaultValue Unclear
+/// `answers`: the odds in each order asked, for each hero who can walk.
+let who (answers: (CharacterId * Map<string, float> option list) list) =
+    let left =
+        answers
+        |> List.map (fun (hero, odds) ->
+            meanShares stillWords odds
+            |> Option.bind (fun mean ->
+                if mean[gone] >= threshold then Some(hero, true)
+                elif mean[still] >= threshold then Some(hero, false)
+                else None))
+
+    if left.IsEmpty || left |> List.exists _.IsNone then
+        Unclear
+    else
+        let left = List.choose id left
+
+        match left |> List.filter snd with
+        | [] -> Nobody
+        | away when away.Length = left.Length -> Everyone
+        | [ hero, _ ] -> Alone hero
+        | _ -> Unclear
 
 /// Whether to ask where they are: somebody went, the answer's own moves do not say where, and there is a place to choose.
 let asksWhere (question: Question) (who: Who) =

@@ -12,8 +12,9 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 
-/// Answers "who has left" with `who` and "where" with `where`, always with full odds; NO to anything else.
-type private Answers(who: string, where: string) =
+/// Says each hero whose name is in `away` is GONE and the others HERE (any other word in `away`: that word), and answers
+/// "where" with `where`, always with full odds; NO to anything else.
+type private Answers(away: string list, where: string) =
     inherit HttpMessageHandler()
     let asked = ConcurrentQueue<string>()
     member _.Asked = List.ofSeq asked
@@ -28,9 +29,18 @@ type private Answers(who: string, where: string) =
             asked.Enqueue body
 
             let word =
-                if body.Contains "At the end of this, who has left" then who
-                elif body.Contains "at the end of this? Not at" then where
-                else "NO"
+                if body.Contains "At the end of what happened, is " then
+                    match away with
+                    | [ "HM" ] -> "HM"
+                    | names when
+                        names |> List.exists (fun name -> body.Contains $"At the end of what happened, is {name} still")
+                        ->
+                        "GONE"
+                    | _ -> "HERE"
+                elif body.Contains "at the end of this? Not at" then
+                    where
+                else
+                    "NO"
 
             let reply =
                 """{"choices":[{"logprobs":{"content":[{"token":"WORD","top_logprobs":[{"token":"WORD","logprob":-0.01}]}]}}]}"""
@@ -68,6 +78,7 @@ let private beach = world.PartyLocation
 let private cave = LocationId "ledge-cave"
 let private hero = world.Party.Head
 let private heroName = world.Characters[hero].Name
+let private bothNames = world.Party |> List.map (fun id -> world.Characters[id].Name)
 let private placeName = world.Locations[beach].Name
 
 /// The answer's ops after the side questions, the check, the counts in the calls, and the questions asked.
@@ -83,12 +94,16 @@ let private settledFrom (before: World) (start: World) who where ops =
                 before
                 start
                 []
+                []
                 "We go."
                 { ResolveTests.resolution with
                     Ops = ops }
                 CancellationToken.None
 
-        let asked = model.Asked |> List.filter (fun body -> body.Contains "The heroes were at:") |> List.length
+        let asked =
+            model.Asked
+            |> List.filter (fun body -> body.Contains "The notes have the heroes at:")
+            |> List.length
 
         return resolution.Ops, check, calls |> List.map _.Agent, asked
     }
@@ -100,23 +115,23 @@ let tests =
     testList
         "party move step (#391)"
         [ testTask "a quiet page: one question, nothing changed" {
-              let! ops, check, _, asked = settled world "NOBODY" "NEW" []
+              let! ops, check, _, asked = settled world [] "NEW" []
               Expect.isEmpty ops "no op"
-              Expect.equal asked 1 "one order is enough"
+              Expect.equal asked 2 "one order for each hero is enough"
               Expect.equal (check |> Option.map (fun (check: Settle.MoveCheck) -> check.Choice)) (Some "STAY") "kept"
           }
 
           testTask "nobody went: the answer's own move is taken out, and counted" {
-              let! ops, check, agents, asked = settled world "NOBODY" "NEW" [ MoveParty cave ]
+              let! ops, check, agents, asked = settled world [] "NEW" [ MoveParty cave ]
               Expect.isEmpty ops "no move"
-              Expect.equal asked 2 "both orders, since the answer moved them"
+              Expect.equal asked 4 "both orders, since the answer moved them"
               Expect.equal (check |> Option.map (fun (check: Settle.MoveCheck) -> check.Choice)) (Some "BACK") "back"
               Expect.contains agents "movetaken" "counted"
               Expect.contains agents "moveasked" "counted"
           }
 
           testTask "one hero went: the party stays and the line is written" {
-              let! ops, check, agents, _ = settled world "ONE" "NEW" [ MoveParty cave ]
+              let! ops, check, agents, _ = settled world [ heroName ] "NEW" [ MoveParty cave ]
               Expect.equal ops [ GoAhead(hero, Some cave) ] "the line, not the move"
 
               Expect.equal
@@ -128,9 +143,9 @@ let tests =
           }
 
           testTask "both went and the answer forgot: they are asked where, and moved" {
-              let! ops, check, _, asked = settled world "ALL" "ONE" []
+              let! ops, check, _, asked = settled world bothNames "ONE" []
               Expect.equal ops [ MoveParty cave ] "to the cave"
-              Expect.equal asked 4 "two questions, two orders"
+              Expect.equal asked 6 "each hero and where, in two orders"
 
               Expect.equal
                   (check |> Option.map (fun (check: Settle.MoveCheck) -> check.Moved))
@@ -139,13 +154,13 @@ let tests =
           }
 
           testTask "a page on which code moved the party is not asked about" {
-              let! _, check, _, asked = settledFrom world (apply world [ MoveParty cave ]) "ALL" "NEW" []
+              let! _, check, _, asked = settledFrom world (apply world [ MoveParty cave ]) bothNames "NEW" []
               Expect.isNone check "code moved them"
               Expect.equal asked 0 "no question"
           }
 
           testTask "a model with no usable answer changes nothing" {
-              let! ops, _, _, _ = settled world "HM" "HM" [ MoveParty cave ]
+              let! ops, _, _, _ = settled world [ "HM" ] "HM" [ MoveParty cave ]
               Expect.equal ops [ MoveParty cave ] "the answer stands"
           }
 
@@ -161,7 +176,7 @@ let tests =
                                   Life = Dead }
                           ) }
 
-              let! ops, _, _, _ = settled fallen "HM" "HM" []
+              let! ops, _, _, _ = settled fallen [ "HM" ] "HM" []
               Expect.equal ops [ GoAhead(hero, Some cave) ] "still away"
           }
 

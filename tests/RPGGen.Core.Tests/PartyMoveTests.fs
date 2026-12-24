@@ -37,7 +37,6 @@ let tests =
         [ test "asked on every page outside a fight, with the heroes who can walk" {
               let question = asked [ SetFact("tide", "rising") ]
               Expect.equal question.Walking [ mira, "Mira"; bram, "Bram" ] "both heroes"
-              Expect.equal question.WhoWords [ "ALL"; "ONE"; "TWO"; "NOBODY" ] "the words"
               Expect.isNone question.Moved "the answer moved nobody"
               Expect.equal question.Places [ "ONE", PartyMove.Known cave, "Ledge Cave" ] "the way out"
 
@@ -45,7 +44,7 @@ let tests =
                   { world with
                       Characters = world.Characters.Add(bram, { bram' world with Life = Dead }) }
 
-              Expect.equal (PartyMove.question fallen []).Value.WhoWords [ "ALL"; "NOBODY" ] "one who can walk"
+              Expect.equal (PartyMove.question fallen []).Value.Walking [ mira, "Mira" ] "one who can walk"
           }
 
           test "where the answer's own ops take the party" {
@@ -73,42 +72,44 @@ let tests =
 
           test "no two words of one question share a two-letter prefix" {
               let many = asked ([ 1..12 ] |> List.map (fun number -> seen $"Hut {number}" false))
-              let crowd = [ 1..8 ] |> List.map (fun number -> CharacterId $"{number}", $"{number}")
 
-              for words in [ { many with Walking = crowd }.WhoWords; many.WhereWords ] do
+              for words in [ PartyMove.stillWords; many.WhereWords ] do
                   let prefixes = words |> List.map (fun word -> word.Substring(0, 2))
                   Expect.equal (List.distinct prefixes) prefixes "distinct prefixes"
           }
 
-          test "who: a mean share of 0.7 over the orders, half the mass in each, else unclear" {
-              let question = asked []
-              let who = PartyMove.who question
-              Expect.equal (who (both "ALL")) PartyMove.Everyone "all"
-              Expect.equal (who (both "TWO")) (PartyMove.Alone bram) "the second hero"
-              Expect.equal (who (both "NOBODY")) PartyMove.Nobody "nobody"
+          test "who: each hero gone or still there by a mean share of 0.7, else unclear" {
+              let tam = CharacterId "old-tam"
+              let who = PartyMove.who
+              let there, away = both "HERE", both "GONE"
+              Expect.equal (who [ mira, away; bram, away ]) PartyMove.Everyone "all"
+              Expect.equal (who [ mira, there; bram, away ]) (PartyMove.Alone bram) "the second hero"
+              Expect.equal (who [ mira, there; bram, there ]) PartyMove.Nobody "nobody"
+              Expect.equal (who [ mira, away ]) PartyMove.Everyone "the only one who can walk"
 
               Expect.equal
-                  (who [ odds [ "ALL", 0.53; "ONE", 0.47 ]; odds [ "ALL", 0.96 ] ])
-                  PartyMove.Everyone
-                  "an order flip with mean 0.76"
+                  (who [ mira, away; bram, away; tam, there ])
+                  PartyMove.Unclear
+                  "two of three: nothing changes"
 
-              Expect.equal (who [ odds [ "ALL", 0.6; "ONE", 0.4 ] ]) PartyMove.Unclear "0.6"
-              Expect.equal (who [ odds [ "ALL", 0.3 ]; odds [ "ALL", 0.9 ] ]) PartyMove.Unclear "too little mass"
-              Expect.equal (who [ odds [ "ALL", 0.9 ]; None ]) PartyMove.Unclear "missing odds"
-              Expect.equal (who []) PartyMove.Unclear "no odds"
+              let flip = [ odds [ "GONE", 0.53; "HERE", 0.47 ]; odds [ "GONE", 0.96 ] ]
+              Expect.equal (who [ mira, there; bram, flip ]) (PartyMove.Alone bram) "an order flip with mean 0.76"
 
-              let crowd =
-                  { question with
-                      Walking = question.Walking @ [ CharacterId "old-tam", "Old Tam" ] }
+              for name, unclear in
+                  [ "0.6", [ odds [ "GONE", 0.6; "HERE", 0.4 ] ]
+                    "too little mass", [ odds [ "GONE", 0.3 ]; odds [ "GONE", 0.9 ] ]
+                    "missing odds", [ odds [ "GONE", 0.9 ]; None ]
+                    "no odds", [] ] do
+                  Expect.equal (who [ mira, there; bram, unclear ]) PartyMove.Unclear name
 
-              Expect.equal (PartyMove.who crowd (both "SOME")) PartyMove.Unclear "two of three: nothing changes"
+              Expect.equal (who []) PartyMove.Unclear "nobody asked about"
           }
 
           test "one order settles a quiet page only" {
-              let quiet = odds [ "NOBODY", 0.98 ]
+              let quiet = odds [ "HERE", 0.98 ]
               let apart = { Who = mira; Place = None; Pages = 1 }
-              Expect.isTrue (PartyMove.settles (asked []) quiet) "nothing moved, plainly nobody"
-              Expect.isFalse (PartyMove.settles (asked []) (odds [ "NOBODY", 0.9; "ALL", 0.1 ])) "not plain"
+              Expect.isTrue (PartyMove.settles (asked []) quiet) "nothing moved, plainly there"
+              Expect.isFalse (PartyMove.settles (asked []) (odds [ "HERE", 0.9; "GONE", 0.1 ])) "not plain"
               Expect.isFalse (PartyMove.settles (asked [ MoveParty cave ]) quiet) "the answer moved the party"
               Expect.isFalse (PartyMove.settles { asked [] with Apart = Some apart } quiet) "somebody was away"
           }
