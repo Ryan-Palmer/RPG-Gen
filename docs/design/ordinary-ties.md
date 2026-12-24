@@ -104,7 +104,7 @@ moment, on the head build and on the new one. Two fresh readers, not told the ar
 
 Reported: *talk* pairs, which page a reader likes better for its people; seconds; kinds; NONE.
 
-## 7. Tuning on seen moments (24 Dec); the blind set is unspent
+## 7. Tuning on seen moments (24 Dec): stopped at the code check; the blind set is unspent
 
 Three rounds on the 29 seen tuning moments. Two fresh readers judged round 3's run, and two others round 2's, with `evals/ties/reader.md`, as
 rehearsals of the blind run (`spikes/ties-276/marks.fsx`). Round 1's was not judged.
@@ -137,5 +137,20 @@ Put together **after** the results of rounds 2 and 3 were seen, from their saved
 people, first round 3's question (is the *other* one living person? YES at least 0.8 in both orders), then round 2's question, both word for word. It is
 played once on the 29 seen moments to check the code only, not as a round: every tie must be the one the saved odds foretell, or it stops. Then the
 blind set once, on these words, with new readers and section 6's marks as they stand. **If the blind run fails, #276 stops.**
+
+### The check did not agree, so the blind set was not run
+
+`20261224-063449-276-check` (code `bfe1db5d`): 14 ties foretold, 11 given, 4 moments differ. Three ties are gone (the messenger's, Captain Vane's, the
+ferryman's) and one changed kind (neighbours to friends). By the rule above it stops here. The blind set is still unspent.
+
+- **It is not the code.** The three people behind the lost ties were all passed as one living person (YES 0.99 or more), and round 2's question went out word for
+  word. Its odds moved: the largest share of GROUP and NONE went 0.147 to 0.237, 0.169 to 0.282 and 0.184 to 0.206, over the 0.2 line. None came the
+  other way.
+- **Why the odds moved is not known.** The same 25 tie questions moved by a median of 0.056 (at most 0.119) between round 2 and the check. LM Studio's
+  runtime changed between them (2.89.0, then 2.90.0), but that is not proven to be the cause: questions put twice on 2.90.0 moved too, and too few of
+  those were in doubt (12 shares) to compare. No round was ever repeated on one runtime, so this question's noise was never measured. That was a gap in the plan.
+- **The combination is at the edge of mark 3 on the seen moments.** With the earlier readers' judgements of the same ties, 11 ties are given where 23 (or, by round 3's
+  readers, 24) moments could have one: 48% or 46%, against 50%. Marks 1 and 2 would hold: 10 of 11 fit (one reader of four faulted the other), and none
+  gives anything away. Round 2's 14 of 23 was partly luck about which side of the line three answers fell.
 
 Step 2 was not reached: nothing is known about how a page uses a tie.
