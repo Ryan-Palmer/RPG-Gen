@@ -198,3 +198,15 @@ the call fails, the old one stays: the page is never worse than today. At most o
 
 The two turns the reader was unsure of count for neither. a and b are the pages the check is written on, so c and d are the real test. If one fails, the check does not go into play. The marks in section 4 do not move, and the metric in mark 8 is
 the widened one for both arms. If the pair fails after this step, #400 goes to the Backlog with this record.
+
+**Result, 24 Dec: all four hold, so the repair may be built.** The check is `ToldBlows.fs` at c7347dc9.
+
+| | Result | Limit |
+|---|---|---|
+| a | 5 of 6 (the one it misses: "grasping the hilt of his dagger in a desperate bid to strike, but the steel met only the damp, heavy air") | at least 5 |
+| b | 1 of 217 ("His heavy spear whistled", pinned on Ysolde) | at most 2 |
+| c | 44 of 55 true, all the alarms there are; the reader was unsure of 1, which counts as not true here | at least 3 in 4 |
+| d | 2 of 100 silent turns hold a blow | at most 3 |
+
+`unseen.fsx` drew c and d from every run since 16 December but the ones the wording or the check was tuned on. Most of the ten false alarms are a foe called by a word the check does not know ("the crossbowman lunged, his scimitar") beside a hero whose
+pronouns the old story does not hold. The check stays as it was read; it is not tuned on these.
