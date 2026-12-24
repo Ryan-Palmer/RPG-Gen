@@ -12,6 +12,8 @@ type Town =
         /// A key of the set's situations.
         Situation: string
         Settings: Rows.Setting list
+        /// The places drawn for it, by name.
+        Places: string list
     }
 
 type Set =
@@ -19,8 +21,7 @@ type Set =
         Seed: uint64
         /// A file of situations beside this one.
         Situations: string
-        /// The places it may use: the odd rows of Places.fs (the first is 1) or the even ones.
-        Odd: bool
+        /// How many of a town's places get a job.
         Jobs: int
         Towns: Town list
     }
@@ -30,30 +31,20 @@ let load (path: string) : Set =
     |> Json.deserialize<Set>
     |> Result.defaultWith (fun error -> failwith $"{path}: {error}")
 
-let private half (set: Set) =
-    Places.places
-    |> List.indexed
-    |> List.filter (fun (index, _) -> (index % 2 = 0) = set.Odd)
-    |> List.map snd
-
 let world (situation: SideQuestSet.Situation) = Evolve.fold Evolve.empty (SideQuestSet.opening situation)
 
-/// Each town with its places in the order that code tries them, and its jobs. No place comes twice in a set.
+/// Each town with its jobs, at the first `Jobs` of its places in the order that the seed gives.
 let rolls (set: Set) (situations: SideQuestSet.Situation list) =
-    set.Towns
-    |> List.mapFold
-        (fun used town ->
-            let situation = situations |> List.find (fun known -> known.Key = town.Situation)
-            let rng = Rng.forKey set.Seed 0 town.Situation
-            // Drawn from the whole half, so that a row written later moves no other town's places.
-            let places =
-                Jobs.places rng (Set.ofList town.Settings) (half set)
-                |> List.filter (fun place -> not (List.contains place.Name used))
+    [ for town in set.Towns do
+          let situation = situations |> List.find (fun known -> known.Key = town.Situation)
+          let rng = Rng.forKey set.Seed 0 town.Situation
 
-            let jobs = Jobs.roll rng Troubles.troubles (Jobs.taken (world situation)) set.Jobs places
-            (situation, places, jobs), used @ (jobs |> List.map _.Place.Name))
-        []
-    |> fst
+          let places =
+              Places.places
+              |> List.filter (fun place -> List.contains place.Name town.Places)
+              |> Jobs.places rng (Set.ofList town.Settings)
+
+          situation, Jobs.roll rng Troubles.troubles (Jobs.taken (world situation)) set.Jobs places ]
 
 let private told (roll: JobRoll) =
     Jobs.filled roll roll.Trouble.Title, Jobs.filled roll roll.Trouble.Goal, Jobs.filled roll roll.Trouble.Why

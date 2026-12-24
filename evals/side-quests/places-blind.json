@@ -1,8 +1,8 @@
-{"Seed":502,"Situations":"situations-blind","Odd":false,"Jobs":2,"Towns":[
-{"Situation":"blind-01","Settings":["Water"]},
-{"Situation":"blind-02","Settings":["Farm"]},
-{"Situation":"blind-03","Settings":["City"]},
-{"Situation":"blind-04","Settings":["Mountain"]},
-{"Situation":"blind-05","Settings":["Coast"]},
-{"Situation":"blind-06","Settings":["Wild","Farm"]}
+{"Seed":502,"Situations":"situations-blind","Jobs":2,"Towns":[
+{"Situation":"blind-01","Settings":["Water"],"Places":["midstream island","log raft camp"]},
+{"Situation":"blind-02","Settings":["Farm"],"Places":["saffron field","blown field"]},
+{"Situation":"blind-03","Settings":["City"],"Places":["digging out store","burnt record office"]},
+{"Situation":"blind-04","Settings":["Mountain"],"Places":["mule ledge","fasting caves"]},
+{"Situation":"blind-05","Settings":["Coast"],"Places":["pay office","notice wall"]},
+{"Situation":"blind-06","Settings":["Wild","Farm"],"Places":["bat dung pit","village seed loft"]}
 ]}

@@ -304,29 +304,20 @@ let compareDrafts (head: string) (now: string) =
 // ---------- The sample jobs (docs/design/jobs-place.md section 6) ----------
 
 
-/// The set `tune` or `blind`, each town with its places in order and its jobs.
+/// The set `tune`, `blind` or `blind2`, each town with its jobs.
 let private sampleTowns (set: string) =
     let set = JobSamples.load (file $"places-{set}")
     JobSamples.rolls set (SideQuestSet.load (file set.Situations))
 
 let private keyOf (situation: SideQuestSet.Situation) (number: int) = $"{situation.Key}-{number}"
 
-/// `jobs samples`: the places drawn for each town, in order, and the sheets of its jobs: the offers alone, and with the
-/// facts. No model.
+/// `jobs samples`: the sheets of a set's jobs: the offers alone, and with the facts. No model.
 let samples (set: string) (label: string) () =
     let folder = Path.Combine(RunsRoot.folder Context.repoRoot, RunsRoot.runId label)
     Directory.CreateDirectory folder |> ignore
-    let towns = sampleTowns set
-
-    for situation, places, _ in towns do
-        printfn
-            "%s %s: %s"
-            situation.Key
-            situation.Place.Name
-            (places |> List.truncate 5 |> List.map _.Name |> String.concat ", ")
 
     let jobs =
-        [ for situation, _, jobs in towns do
+        [ for situation, jobs in sampleTowns set do
               for index, roll in List.indexed jobs -> keyOf situation (index + 1), situation, roll ]
 
     File.WriteAllText(Path.Combine(folder, "offers.md"), JobSamples.sheet false jobs)

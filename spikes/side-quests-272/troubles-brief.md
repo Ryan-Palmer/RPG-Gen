@@ -32,6 +32,9 @@ Slots: `{asker}`, `{first}`, `{second}` for the people's names, `{place}` for th
    planned that now has to be dealt with.
 4. **Sameness.** Say the truth in one line, and lay it beside every other row, the ten examples too. If two can be told in the same line, change one.
 
+5. **Hint.** Read `Title`, `Why` and `Goal` together as a suspicious player. Do two facts side by side give the truth, or show that somebody does it on purpose? One offer failed on that: a boxer who keeps losing, and is building a house. Move one of the two facts to the place.
+6. **Two readings.** Read `Why` aloud to somebody who knows nothing. Is every person, thing and custom in it explained where it first comes? A sentence cut too short to be clear is worse than a plain one.
+
 ## Never
 
 - A hint in `Title`, `Why` or `Goal` that the asker may be wrong or that there is more to it. Nothing there may say what only `Really` or `Shown` may say.
@@ -43,3 +46,31 @@ Slots: `{asker}`, `{first}`, `{second}` for the people's names, `{place}` for th
 ## Ten examples
 
 The first ten rows of `src/RPGGen.Core/data/Tables/Troubles.fs`.
+
+## Used up: truth | choice
+
+- Two enemies play chess through a made-up dead man | clear his name or let the game finish
+- An old couple secretly hold up the cliff | keep the secret, tell, or take over the work
+- A boy mows in an old woman's coat so that she keeps her ledge | expose, or find him his own name
+- Both safe ways are right, in turn | make two rivals agree
+- The healing water is sheep dip | tell the guests, or keep the cure
+- The thief takes back unpaid wages, week by week | return the goods or honour the debt
+- An old woman is rehearsing her funeral | the farmer's barley, or her flat road
+- The asker's own knot killed their father | tell him or spare him
+- The heir was a dog, and after him whoever fed him | whose feeding counts
+- The bought steps are gravestones | trade goods, or a grave
+- A boxer falls on purpose, since the loser keeps the ground he falls on | an honest fight, or his last wall
+- The boots are a nameless man's only grave | the maker's trade, or the grave
+- The landlord has been paid in false goods for years, and jars were swapped | protect the cheat or not
+- The same soil blew the other way once, and a court gave it to the asker's family | the rule, or mercy
+- A man called lazy crawls in to keep buried people company | make him do his share, or keep his secret
+- The office's measuring rod is too short, so every deed is wrong | the false peace, or the true sum
+- The mules themselves refuse to go without a load | close the road, or put up with it
+- A husband eats better at his paid fast than at home, and hid it | sign with the reason or without
+- "The band" is an iron hoop that holds the building together | tell and empty the building, or not
+- The oldest notice makes every later one void | burn it, or let it stand
+- The snake is a show snake that waits for applause | clear the way and take her on, or leave her
+- All the sealed sacks but one are full of sawdust | feed one, or save the village
+
+Used up as clues and looks: chalk strokes that count years, "to the elbows", brick dust or mortar in the hair, a row of the same thing with one missing, somebody who goes red when asked, words on a sign that say the secret.
+Seen too often: somebody whom people blame does a secret kindness and would sooner be blamed than explain. No more of these. Also no more graves, no more sealed things with something false inside, no more hidden cracks in a building.

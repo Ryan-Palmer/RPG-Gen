@@ -222,8 +222,9 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
     | [ "jobs"; "samples" ], [] ->
         match text "--set" |> Option.defaultValue "tune" with
         | "tune"
-        | "blind" as set -> Ok(JobsCommand.samples set (text "--label" |> Option.defaultValue "jobs-samples"))
-        | other -> Error $"unknown set '{other}' (use tune or blind)"
+        | "blind"
+        | "blind2" as set -> Ok(JobsCommand.samples set (text "--label" |> Option.defaultValue "jobs-samples"))
+        | other -> Error $"unknown set '{other}' (use tune, blind or blind2)"
     | [ "jobs"; "compare" ], [ head; now ] -> Ok(fun () -> JobsCommand.compareDrafts head now)
     | [ "setpieces" ], [] ->
         // The set-piece action sets (#254): `--check` the set's checks and call count (no model).

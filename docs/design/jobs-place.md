@@ -158,3 +158,16 @@ seen the draft, so that a job's three people have names with different first let
   judged. For the next rows: change pay office, digging out store, log raft camp and mule ledge first, never offer the two of a pair in one story, and do not use chalk strokes as the clue again.
 - **What this does not show:** whether the party gets mixed up in the trouble in play, or whether what is so comes out. The readers are models, not Ryan. And 127 places have no trouble yet.
 - **By the rule in section 7:** the row is mended, and the next blind run needs new places and towns. The table needs the rows in any case.
+
+## 11. The second blind set (written 24 Dec, before its rows)
+
+The coordinator holds the rule: P7 stays failed, and 36 more rows are written for new places and towns.
+
+- **Places and towns.** `spikes/side-quests-272/draw-places.fsx` (seed 503) drew six places and two spares for each of six lands from the places that have no row. A fresh author writes the six towns. No town's author or row's author has seen this design.
+- **Rows.** Six authors side by side, one town each, six rows each. Each gets the brief with its tests, the ten examples, the truths and choices that are used up, and one field to draw its truths from, so that six people who cannot see each other do not write the same row. A place with no natural asker is turned down
+  with a reason, and the next spare is taken; more than three in all is reported.
+- **Then** a fresh reader reads all 58 rows for sameness and for truths not worth finding, and the authors mend once. After that the rows are frozen in a commit.
+- **The draw of 12.** The seed of `places-blind2.json` is the first eight hex digits of that commit, read as a number, so nobody can choose it or know it before. The first two of each town's six in the seed's order are judged, 12 in all. Nothing is drawn again.
+- **Judging** as in sections 6 and 7: the same six old jobs, two new fresh readers, the same words. **The marks are the same: P2 8, P3 3, P4 10, P5 10, P6 at most 2, P7 0, P8 10, each for both readers.** P1 is out.
+- **The other 24** get one more fresh reader, for P7 and P8 only: first the offers, then the facts. No bar. A row that fails there is mended or taken out before play, and the count is reported.
+- **All seven pass:** Ryan gets six jobs to read. One fails: it stays failed, and the coordinator decides.

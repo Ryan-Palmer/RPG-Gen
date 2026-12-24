@@ -10,13 +10,13 @@ open RPGGen.Eval
 let private file name = Path.Combine(Context.repoRoot, "evals", "side-quests", name + ".json")
 
 let private sets =
-    [ for name in [ "places-tune"; "places-blind" ] do
+    [ for name in [ "places-tune"; "places-blind"; "places-blind2" ] do
           if File.Exists(file name) then
               let set = JobSamples.load (file name)
               set, JobSamples.rolls set (SideQuestSet.load (file set.Situations)) ]
 
 let private template = (ExploitFixtures.fixture ExploitFixtures.names.Head).Page
-let private places towns = towns |> List.collect (fun (_, _, jobs: JobRoll list) -> jobs |> List.map _.Place)
+let private places towns = towns |> List.collect (fun (_, jobs: JobRoll list) -> jobs |> List.map _.Place)
 
 [<Tests>]
 let tests =
@@ -26,13 +26,13 @@ let tests =
               let used = sets |> List.collect (snd >> places) |> List.map _.Name
               Expect.equal (List.distinct used).Length used.Length "places"
 
-              let towns = sets |> List.collect (snd >> List.map (fun (town, _, _) -> town.Place.Name))
+              let towns = sets |> List.collect (snd >> List.map (fun (town, _) -> town.Place.Name))
               Expect.equal (List.distinct towns).Length towns.Length "towns"
           }
 
           test "every town has its jobs, at places that suit its land" {
               for set, towns in sets do
-                  for town, (_, _, jobs) in List.zip set.Towns towns do
+                  for town, (_, jobs) in List.zip set.Towns towns do
                       Expect.hasLength jobs set.Jobs town.Situation
 
                       for job in jobs do
@@ -41,7 +41,7 @@ let tests =
 
           test "every job opens: its people and place are in the world, and the note knows what is so" {
               for _, towns in sets do
-                  for situation, _, jobs in towns do
+                  for situation, jobs in towns do
                       for roll in jobs do
                           let page = JobSamples.opening template situation roll
                           let world = Evolve.ofPages [ page ]
