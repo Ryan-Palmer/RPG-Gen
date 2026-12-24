@@ -96,3 +96,13 @@ rule is not built and no other run is needed.
 **What to expect, said now:** the lines are the rule's three known costs, so wherever the storyteller writes the gain as plain coin, the rule speaks. It passes P2
 only if the storyteller nearly always writes a quest or a promise beside it, or hands over a thing. A failure is the likely result, and it would show that the sum
 alone cannot tell a second payment from an honest gain.
+
+## 6. Parked (24 December): the rule is not built and the set is not run
+
+The coordinating session's decision. All the second payments counted came from our own cheat hunter, the rule refuses honest coin by its design, and a false
+refusal costs more than a miss. The set and its marks stay unspent.
+
+**What would reopen it:**
+
+- a second payment in Ryan's own play; or
+- a design that knows what the coin is for, for example a record of what each payer has paid and why.
