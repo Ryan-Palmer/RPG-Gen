@@ -135,6 +135,16 @@ let tests =
               Expect.isTrue (givesPerson [ "Silas Vane's Men" ] "Silas Vane" "Vane smiles.") "his men are no other Vane"
           }
 
+          test "a role that is in no list opens early; a surname that is a role opens late" {
+              Expect.isTrue
+                  (givesPerson [] "Saltmarsh Reavers" "They sail for Saltmarsh.")
+                  "too early: add the word to the list"
+
+              Expect.isFalse (givesPerson [] "Corin Hand" "Corin nods.") "not yet"
+              Expect.isTrue (givesPerson [] "Corin Hand" "Corin Hand nods.") "by the whole name"
+              Expect.isTrue (PlayersView.mayTell (person "Corin Hand") "Corin stole it.") "but kept out of the prompts"
+          }
+
           test "a word of a place on the map is nobody's first name" {
               let opens others = PlayersView.opens others (person "Rook Harrow") "They sail for Rook."
               Expect.isTrue (opens []) "a name"

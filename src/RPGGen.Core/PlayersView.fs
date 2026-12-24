@@ -381,15 +381,25 @@ let private givesThing (reading: Reading) (name: string) (text: string) =
         && Regex.IsMatch(text, $@"\b[Tt]he\s+{alone (Regex.Escape last)}(?!\s+[A-Z])")
         && not (isShared ()))
 
-let private gives (reading: Reading) (entity: EntityRef, name: string) (text: string) =
-    if List.isEmpty (fst (nameWords name)) then
-        false
-    else
+/// Can these words hold this name at all: is one of its own words in them, in any case, one of many or whole? Without one no
+/// rule above says yes, and most pages have none. A long story is read against every secret at each request (the book's map
+/// does it for each page), so the full rules are kept for the few texts that have one. Give it the name, then the texts.
+let private mayHold (name: string) =
+    let stems =
+        fst (nameWords name)
+        |> List.map (fun word -> if isPlural word then word[.. word.Length - 2] else word)
+
+    fun (text: string) ->
         let text = Text.straighten text
+        stems |> List.exists (fun stem -> text.Contains(stem, StringComparison.OrdinalIgnoreCase))
+
+let private gives (reading: Reading) (entity: EntityRef, name: string) (text: string) =
+    mayHold name text
+    && (let text = Text.straighten text
 
         match entity with
         | EntityRef.Character _ -> givesPerson reading name text
-        | _ -> givesThing reading name text
+        | _ -> givesThing reading name text)
 
 /// Do these words open this name to the players? `others`: every other name in the story when they were written; a word that
 /// two people share names neither.
@@ -433,15 +443,18 @@ let unrevealed (pages: Page list) (writing: string) (world: World) : Set<EntityR
             | EntityRef.Item id -> held world Set.empty id
             | EntityRef.Quest _ -> false
 
-        let isOpened =
+        let mayHold = mayHold name
+
+        let isOpened () =
             read
             |> List.exists (fun (texts, names) ->
-                let others = lazy (names |> List.filter (fun (other, _) -> other <> entity))
+                match List.filter mayHold texts with
+                | [] -> false
+                | near ->
+                    let others = names |> List.filter (fun (other, _) -> other <> entity)
+                    near |> List.exists (opens others (entity, name)))
 
-                texts
-                |> List.exists (fun text -> mayTell (entity, name) text && opens others.Value (entity, name) text))
-
-        not seen && not isOpened)
+        not seen && not (isOpened ()))
     |> List.map fst
     |> Set.ofList
 
