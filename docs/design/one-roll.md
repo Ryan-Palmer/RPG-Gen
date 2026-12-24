@@ -10,15 +10,16 @@ unseen lines, and today on 3. A table asks for one roll, with help.
 
 ## 2. The rule
 
-When two heroes make the same skill check for the same act, the one with the higher bonus rolls once, with Advantage (the SRD's
-Help action). A Disadvantage and the help cancel. The other hero's act stays in the plan as `Help`. The Resolver reads "helps Mira, whose
-roll decides it for both", never "no roll needed", which reads as a success.
+When two heroes make the same skill check for the same act, the one with the better chances (bonus, conditions, exhaustion) rolls once, with Advantage (the SRD's
+Help action). The other hero's act stays in the plan as `Help`, right after the check. The Resolver reads "helps Mira with that
+check: SUCCESS" (or FAILURE), never "no roll needed", which reads as a success. Coin and things won by the check may go to either hero.
 
 **The same act** means all of these, and otherwise both roll:
 
-- the same skill, DC, thing it is made against and advantage;
-- the same words. The hero's name, small words and "attempts" or "tries" are left out. One act may say more than the other, but not
-  something else: "searches the crates" and "searches the barrels" are two acts, and so are two people asked.
+- the same skill, DC and thing it is made against, and neither asked at Disadvantage;
+- the same words, but for the hero's own name, "a", "the", "and", "to", "he", "she", "they", "attempts" and "tries". So "searches
+  the crates" and "searches the barrels" are two acts, and so are "her pack" and "his pack", and two people asked;
+- once for each hero: an act that one hero has twice is not joined.
 
 **A roll each, always:** Stealth, Athletics, Acrobatics, plain ability checks, saves, contests, attacks, anything in a fight, a hero who
 cannot act, two who tend the dying, a typed command, and an ask to join the party (its own roll decides it).

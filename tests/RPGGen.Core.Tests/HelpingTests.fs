@@ -44,17 +44,40 @@ let tests =
                     { asking[1] with Kind = Help mira } ]
                   "Mira has the better Charisma"
 
-          testCase "the better hero rolls wherever they stand in the plan"
+          testCase "the better hero rolls wherever they stand in the plan, and the helper comes next"
           <| fun () ->
-              Expect.equal
-                  (Helping.joined world (List.rev asking) |> List.map _.Kind)
-                  [ Help mira; check Persuasion Easy Advantage ]
-                  "Bram, first in the plan, helps"
+              let search = act mira "searches the wet sand" (check Investigation Easy Normal)
 
-          testCase "help and a Disadvantage cancel"
+              Expect.equal
+                  (Helping.joined world [ asking[1]; asking[0]; search ])
+                  [ { asking[0] with
+                        Kind = check Persuasion Easy Advantage }
+                    { asking[1] with Kind = Help mira }
+                    search ]
+                  "Bram's help stands beside the check it helps"
+
+          testCase "the better hero is the one with the better chances today"
           <| fun () ->
-              let hard = both "asks Tam about the bell" "asks Tam about the bell" (check Persuasion Easy Disadvantage)
-              Expect.equal (Helping.joined world hard).Head.Kind (check Persuasion Easy Normal) "a plain roll"
+              let roller hero change =
+                  Helping.joined (changed hero change) asking |> List.find _.Kind.IsCheck |> _.Actor
+
+              Expect.equal (roller mira (fun hero -> { hero with Exhaustion = 3 })) bram "Mira is worn out"
+
+              Expect.equal
+                  (roller mira (fun hero ->
+                      { hero with
+                          Conditions = world.Characters[bram].Conditions.Add(Poisoned, None) }))
+                  bram
+                  "Mira is poisoned, and Bram's help would only cancel that"
+
+          testCase "the helper has won what the roller won"
+          <| fun () ->
+              let won dice =
+                  let outcome = Mechanics.run (Rng.fixedRolls dice) world (Helping.joined world asking)
+                  (Denials.ofPage world outcome.Played).WonBy
+
+              Expect.equal (won [ 4; 15 ]) (Set [ mira; bram ]) "both"
+              Expect.isEmpty (won [ 2; 3 ]) "neither"
 
           testCase "two shared acts on one line are two rolls"
           <| fun () ->
@@ -70,16 +93,20 @@ let tests =
               let outcome = Mechanics.run (Rng.fixedRolls [ 4; 15 ]) world (Helping.joined world asking)
 
               match outcome.Rolls with
-              | [ Checked(who, _, _, roll, true); Helped(helper, whom) ] ->
+              | [ Checked(who, _, _, roll, true); Helped(helper, whom, true) ] ->
                   Expect.equal (who, helper, whom) (mira, bram, mira) "Mira rolls, Bram helps"
                   Expect.equal roll.Kept 15 "the higher die"
               | other -> failtest $"{other}"
 
-          testCase "one says more, but nothing else"
-          <| fun () ->
-              let more = both "Mira offers a coin to Old Tam" "Bram tries to offer Old Tam a coin for his trouble" ask
+          stays "one says more than the other" (both "asks Old Tam" "asks Old Tam about the bell" ask)
 
-              Expect.equal (Helping.joined world more |> List.map _.Kind |> List.last) (Help mira) "one act"
+          stays
+              "each has a pack of their own"
+              (both "searches her pack for a key" "searches his pack for a key" (check Investigation Easy Normal))
+
+          stays
+              "a check at Disadvantage"
+              (both "asks Tam about the bell" "asks Tam about the bell" (check Persuasion Easy Disadvantage))
 
           stays "other people are other acts" (both "asks Old Tam about the bell" "asks Marta about the bell" ask)
 

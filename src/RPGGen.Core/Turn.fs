@@ -236,8 +236,8 @@ type RollResult =
         critical: bool *
         damage: int
     | Unrolled of actor: CharacterId
-    /// Helped with another hero's roll (#440): what came of it is that roll's.
-    | Helped of actor: CharacterId * whom: CharacterId
+    /// Helped with another hero's check (#440): its success is theirs too.
+    | Helped of actor: CharacterId * whom: CharacterId * success: bool
     | Refused of actor: CharacterId * reason: string
     // Round pages (docs/combat-rounds.md §7). A lost or spent turn is Skipped or Closed, never Refused, so it is not
     // counted as a refusal.

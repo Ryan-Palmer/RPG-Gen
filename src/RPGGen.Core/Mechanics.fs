@@ -570,7 +570,12 @@ let private act
     // A drunk SRD healing potion heals by its dice and is used up (#133).
     | NoRoll _ -> commit outcome (Unrolled actor.Id) (Rulings.drinkWith answer rng world actor action.Intent)
     | Impossible reason -> refuse outcome actor.Id reason
-    | Help whom -> commit outcome (Helped(actor.Id, whom)) []
+    // Their act comes right after the check it helps (`Helping.joined`).
+    | Help whom ->
+        match List.tryLast (outcome.Rolls |> List.filter (_.IsHelped >> not)) with
+        | Some(Checked(roller, _, _, _, success)) when roller = whom ->
+            commit outcome (Helped(actor.Id, whom, success)) []
+        | _ -> refuse outcome actor.Id "there is nothing to help with"
     // Fight orders (model-hidden; Round.round plays them). Outside a fight they mean nothing.
     | Dodge _
     | Flee _

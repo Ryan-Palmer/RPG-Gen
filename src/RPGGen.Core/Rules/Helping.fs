@@ -5,108 +5,65 @@ module RPGGen.Core.Helping
 /// Each hero does these with their own body: one hero's help does not climb the cliff for the other.
 let private ownRoll = set [ Stealth; Athletics; Acrobatics ]
 
-/// Words of an intent that say nothing of the act: trying, whose it is, and small words.
+/// Words that say nothing of the act. Not "his" and "her": Mira's pack is not Bram's.
 let private empty =
-    set
-        [ "a"
-          "an"
-          "the"
-          "and"
-          "to"
-          "of"
-          "in"
-          "on"
-          "at"
-          "for"
-          "with"
-          "is"
-          "he"
-          "she"
-          "they"
-          "his"
-          "her"
-          "their"
-          "him"
-          "them"
-          "s"
-          "attempt"
-          "attempts"
-          "try"
-          "tries" ]
+    set [ "a"; "an"; "the"; "and"; "to"; "he"; "she"; "they"; "attempt"; "attempts"; "try"; "tries" ]
 
-/// What the act is, in words: without its hero's name, the empty words and an ending "s" ("offers", "offer").
-let private actWords (actor: Character) (intent: string) =
-    Cues.words intent - Cues.words actor.Name - Cues.words (Id.character actor.Id) - empty
-    |> Set.map (fun word -> if word.Length > 3 then word.TrimEnd 's' else word)
-
-/// One says all that the other says, and neither says anything else instead: "asks Tam about the bell" and "asks Tam",
-/// never "searches the crates" and "searches the barrels".
-let private sameWords (first: Set<string>) (second: Set<string>) =
-    min first.Count second.Count >= 2 && (first.IsSubsetOf second || second.IsSubsetOf first)
-
-/// Are these two checks one act by two heroes: the same skill, DC, thing and advantage, and the same words?
-let private sameAct (world: World) (first: PlannedAction) (second: PlannedAction) =
-    match first.Kind, second.Kind, world.Characters.TryFind first.Actor, world.Characters.TryFind second.Actor with
-    | Check(_, (SkillCheck skill as check), dc, advantage, against),
-      Check(_, check', dc', advantage', against'),
-      Some actor,
-      Some actor' ->
+/// What makes two heroes' checks one act: the same skill, DC and thing, and the same words but for the hero's own name.
+/// None for a check that is never shared. One asked at Disadvantage is not: with help it would be hard to say what is left.
+let private sharedAct (world: World) (action: PlannedAction) =
+    match action.Kind, world.Characters.TryFind action.Actor with
+    | Check(_, SkillCheck skill, dc, asked, against), Some hero when
         not (ownRoll.Contains skill)
-        && (check, dc, advantage, against) = (check', dc', advantage', against')
-        && actor.Id <> actor'.Id
-        && Sheet.canAct actor
-        && Sheet.canAct actor'
-        && List.contains actor.Id world.Party
-        && List.contains actor'.Id world.Party
-        && not (skill = Medicine && not (Harm.dyingNear world actor @ Harm.dyingNear world actor').IsEmpty)
-        && sameWords (actWords actor first.Intent) (actWords actor' second.Intent)
-    | _ -> false
+        && asked <> Disadvantage
+        && List.contains hero.Id world.Party
+        && Sheet.canAct hero
+        // Two who tend the dying are two chances to save a life.
+        && not (skill = Medicine && not (Harm.dyingNear world hero).IsEmpty)
+        ->
+        let words = Cues.words action.Intent - Cues.words hero.Name - Cues.words (Id.character hero.Id) - empty
 
-let private bonus (world: World) (action: PlannedAction) =
+        if words.Count >= 2 then Some(skill, dc, asked, against, words) else None
+    | _ -> None
+
+/// How well this hero would roll it, helped.
+let private chances (world: World) (action: PlannedAction) =
     match action.Kind with
-    | Check(_, SkillCheck skill, _, _, _) -> Sheet.skillBonus world.Characters[action.Actor] skill
-    | _ -> 0
+    | Check(_, check, _, _, _) -> Checks.average world world.Characters[action.Actor] check Advantage
+    | _ -> 0.0
 
-/// Help gives Advantage; against a Disadvantage the two cancel.
 let private helped (action: PlannedAction) =
     match action.Kind with
-    | Check(reason, check, dc, advantage, against) ->
-        let advantage = if advantage = Disadvantage then Normal else Advantage
-
+    | Check(reason, check, dc, _, against) ->
         { action with
-            Kind = Check(reason, check, dc, advantage, against) }
+            Kind = Check(reason, check, dc, Advantage, against) }
     | _ -> action
 
-/// The plan with each act that heroes share rolled once: the first of the best at it rolls, the others `Help`, each in
-/// their own place in the plan. A hero's second check of the same words is theirs alone.
+/// The plan with each act that heroes share rolled once: the one with the best chances rolls (the first of equals), and
+/// the others `Help` right after. An act that one hero has twice is not joined.
 let joined (world: World) (actions: PlannedAction list) =
-    let rec join (taken: Set<int>) (changes: Map<int, PlannedAction>) (rest: (int * PlannedAction) list) =
-        match rest with
-        | [] -> changes
-        | (index, _) :: rest when taken.Contains index -> join taken changes rest
-        | (index, action) :: rest ->
-            let others =
-                rest
-                |> List.filter (fun (other, act) -> not (taken.Contains other) && sameAct world action act)
-                |> List.distinctBy (fun (_, act) -> act.Actor)
+    let shared =
+        actions
+        |> List.indexed
+        |> List.groupBy (fun (_, action) -> sharedAct world action)
+        |> List.choose (fun (act, group) ->
+            let heroes = group |> List.distinctBy (fun (_, action) -> action.Actor)
 
-            let group = (index, action) :: others
-
-            if others.IsEmpty then
-                join taken changes rest
+            if act.IsSome && group.Length > 1 && heroes.Length = group.Length then
+                let roller = group |> List.maxBy (fun (_, action) -> chances world action)
+                Some(roller, group |> List.filter ((<>) roller))
             else
-                let lead, roller = group |> List.maxBy (fun (_, act) -> bonus world act)
+                None)
 
-                let changed =
-                    group
-                    |> List.map (fun (place, act) ->
-                        place, (if place = lead then helped act else { act with Kind = Help roller.Actor }))
+    let helpers = shared |> List.collect (snd >> List.map fst) |> Set.ofList
 
-                join
-                    (Set.union taken (group |> List.map fst |> Set.ofList))
-                    (changed |> List.fold (fun changes (place, act) -> Map.add place act changes) changes)
-                    rest
+    let rollers =
+        shared |> List.map (fun ((index, _), others) -> index, others |> List.map snd) |> Map.ofList
 
-    let indexed = List.indexed actions
-    let changes = join Set.empty Map.empty indexed
-    indexed |> List.map (fun (index, action) -> changes.TryFind index |> Option.defaultValue action)
+    actions
+    |> List.indexed
+    |> List.collect (fun (index, action) ->
+        match rollers.TryFind index with
+        | Some others -> helped action :: (others |> List.map (fun other -> { other with Kind = Help action.Actor }))
+        | None when helpers.Contains index -> []
+        | None -> [ action ])

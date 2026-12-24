@@ -23,31 +23,29 @@ let isCheck (action: PlannedAction) = action.Kind.IsCheck
 let record source (group: string) line input world (actions: PlannedAction list) =
     let after = Helping.joined world actions
 
-    let helpers =
-        List.zip actions after
-        |> List.choose (fun (before, now) ->
-            match now.Kind with
-            | Help whom when before.Kind <> now.Kind -> Some(whom, before)
-            | _ -> None)
+    // Each helper stands right after the check it helps.
+    let rec groups (rest: PlannedAction list) =
+        match rest with
+        | [] -> []
+        | roller :: rest ->
+            let helping = rest |> List.takeWhile _.Kind.IsHelp
+            let own = if helping.IsEmpty then [] else [ roller, helping ]
+            own @ groups (List.skip helping.Length rest)
 
-    let asks (action: PlannedAction) = match action.Kind with Check(_, check, dc, _, _) -> Some(check, dc) | _ -> None
+    let shared = groups after
 
-    let rollers = List.zip actions after |> List.filter (fun (before, now) -> before <> now && now.Kind.IsCheck)
-
-    for before, _ in rollers do
-        let own = helpers |> List.filter (fun (whom, act) -> whom = before.Actor && asks act = asks before)
-
+    for before, own in shared do
         let row =
             {| Source = source
                Group = group
                Id = line
                Input = input
-               Acts = (before :: (own |> List.map snd)) |> List.map (fun act -> Id.character act.Actor, act.Intent)
+               Acts = (before :: own) |> List.map (fun act -> Id.character act.Actor, act.Intent)
                Kind = sprintf "%A" before.Kind |}
 
         File.AppendAllText(sink, Json.serialize row + "\n")
 
-    actions |> List.filter isCheck |> List.length, helpers.Length
+    actions |> List.filter isCheck |> List.length, (shared |> List.sumBy (fun (_, own) -> own.Length))
 
 let mutable pages, checks, joins, pagesJoined = 0, 0, 0, 0
 
