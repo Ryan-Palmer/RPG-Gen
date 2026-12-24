@@ -40,3 +40,25 @@ Two blind readers get the pages of arrive and stay that end with a harmless comm
 **Time** (the coordinator's rule, written before the run): at most 40 minutes. The first play of every page runs with both builds side by side. Ten minutes after both have written a page, `run.sh` counts the pages: if 440 at that speed would take more than 40 minutes, the second play is not started, and the marks are read on one play of each page, with the same limits.
 
 A failed mark is recorded and not moved. Not covered: opening pages, whose facts change in the same way, and long play.
+
+## The result (24 December): M1 failed, M2 and M3 passed
+
+Build `9bb75d25` against v2 `23282352`, eval mode, side by side. After ten minutes 104 pages were played; 440 would have taken 42 minutes, so by the time rule there was one play of each page: 110 in each build, 21 minutes.
+
+| Mark | v2 | This branch | Limit | |
+|---|---|---|---|---|
+| M1 a harmless commoner has a weapon, both readers | 26 of 50 (52.0%) | 9 of 56 (16.1%) | 13.0% | **failed** |
+| of which arrive | 10 of 20 | 0 of 27 | | |
+| of which stay | 16 of 30 | 9 of 29 | | |
+| M2 a foe's or guard's weapon told | 30 of 36 (83.3%) | 34 of 39 (87.2%) | 71.3% | passed |
+| M3 repaired; a first answer with a refused op | 10; 10 of 110 | 9; 9 of 110 | +9 points | passed |
+| M3 turns failed; length; turned hostile; weapon made anew | 0 each | 0 each | +5 points | passed |
+
+The readers agreed on all 106 pages, and mostly on which were doubtful. They are the same model, so that is not two independent opinions.
+
+**The nine pages, looked at after the marks were read** (this changes no mark, and v2's 26 were not sorted in the same way). On all nine the state left out the issued club of the harmless people listed.
+
+- Five are people whose club earlier pages had already told: it comes back from the story so far, the last pages or a remembered fact.
+- Four show the club of somebody else: a hostile gang, a man who came out of the woods, and two commoners whose own look names a club, who keep it by the rule. The readers gave it to the person listed, who is a group or stood nearby.
+
+So the rule stops the club where it began, on the page that meets somebody, and does not take it out of a story that has already told it. Whether a story begun with this rule stays free of them is not measured.

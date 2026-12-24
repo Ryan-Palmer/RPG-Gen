@@ -28,6 +28,8 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
+#429 harmless people hold no clubs on the page (24 Dec, branch `claude/harmless-clubs-429`, not merged; `docs/design/harmless-clubs.md`). `Core/Arms.fs`: the storyteller is not told of the club the commoner's block handed out. One play of 110 pages in each build: **M1 failed** (52.0% to 16.1%, limit 13.0%), M2 and M3 passed. On pages that meet somebody it went from 10 of 20 to 0 of 27; what is left comes from earlier pages or somebody else's club. Prompts changed: `compass` and `skirmish` must be recorded again. Next: the coordinator decides whether it lands with M1 failed.
+
 #427 comparing runs says when LM Studio's engine changed (24 Dec, branch `claude/runtime-line`, not merged; `docs/evals.md` "Never across an engine change"). `Eval/SameEngine.fs`: a warning above `compare`, `jobs compare`, `images compare`, `latency` and `sameness`. No model used.
 
 #384, #391, #410 who moved (24 Dec; `docs/design/who-moved.md` sections 7 and 8). The full design failed its tuning marks, and its fallback D could not be judged: 9 pages from 4 player lines, 10 from 5 needed. No code landed (it stays on branch `claude/who-moved-391-4918c3`); the gate and blind sets are still unasked. Next, if anybody takes it up: pages from new player lines.
