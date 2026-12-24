@@ -106,7 +106,7 @@ let private sequelBy (sequel: Sequel.Sequel) (writer: ArcStep.ArcWriter) (engine
 
 /// The requests that shape the new story.
 let private planned (asked: (string * string) list) =
-    asked |> List.filter (fun (call, _) -> List.contains call [ "spine"; "detail"; "routes" ])
+    asked |> List.filter (fun (call, _) -> List.contains call [ "spine"; "detail"; "truths"; "routes" ])
 
 /// A stories root of its own, deleted after `work`.
 let private withStories (work: Store.StoriesRoot -> unit) =
@@ -134,7 +134,12 @@ let tests =
               Expect.equal opened.Locations[opened.PartyLocation].Name "Glasswater" "the place that is no stock one"
 
               let plans = planned asked
-              Expect.equal (plans |> List.map fst) [ "spine"; "detail"; "routes" ] "the shape, act 1, its routes"
+
+              Expect.equal
+                  (plans |> List.map fst)
+                  [ "spine"; "detail"; "truths"; "routes" ]
+                  "the shape, act 1, its truths, its routes"
+
               let old = world.Locations[world.PartyLocation]
 
               for call, request in plans do

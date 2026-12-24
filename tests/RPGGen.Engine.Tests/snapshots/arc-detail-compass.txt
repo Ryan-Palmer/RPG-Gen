@@ -31,11 +31,7 @@ BEATS:
 CAST:
 - Cliff Foot (place, met): where the story begins
 - Oriel (person): a fence Wants: coin
-THE TRUTH BEHIND THE BEATS (the players do not know it):
-- [a1] truth 1
-- [b1] truth 2
-- [c1] truth 3
 
 WRITE NOW: act 1 in detail. Its question: question 1? Its turning point: turn 1
-- Beats: three node beats, different from each other, each a way toward the turning point that does not need the others. Truth: who or what is really behind it, and why. What: one page-sized sentence saying what happens or what is there, in one place; never what the party does, finds, discovers or decides. Lead: what points the party there. Needs: the cast names it needs (a person, a creature, a place, a thing).
+- Beats: three node beats, different from each other, each a way toward the turning point that does not need the others. What: one page-sized sentence saying what happens or what is there, in one place; never what the party does, finds, discovers or decides. Lead: what points the party there. Needs: the cast names it needs (a person, a creature, a place, a thing).
 - Cast: only new people, creatures, places and things the beats need that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub, Pronouns as before); an empty list if none.

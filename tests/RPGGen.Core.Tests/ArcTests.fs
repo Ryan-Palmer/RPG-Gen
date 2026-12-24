@@ -63,7 +63,6 @@ let private act question front owner what needs : ArcDraft.Act =
       TurningPoint =
         { What = what
           Lead = $"the way to: {what}"
-          Truth = $"the truth of: {what}"
           Needs = needs } }
 
 let spine: ArcDraft.Spine =
@@ -93,7 +92,6 @@ let spine: ArcDraft.Spine =
 let private node what needs : ArcDraft.NodeBeat =
     { What = what
       Lead = $"lead to {what}"
-      Truth = $"truth of {what}"
       Needs = needs }
 
 let private detail: ArcDraft.Detail =
@@ -419,7 +417,7 @@ let private playTests =
               Expect.equal (StoryArc.aim start |> Option.map _.Key) (Some(BeatKey "a2")) "first of equals"
               let fed = StoryArc.feed start false start.Notebook
               let secret = fed.Secrets.Head
-              Expect.equal (Some secret.Truth) (beat "a2" start).Truth "the aim's truth as a secret"
+              Expect.equal secret.Truth (beat "a2" start).Lead "the aim as a secret, by its lead while it has no truth"
               // Only the anywhere route and Tam's are sited: the ledger is not bound yet. Two are enough to be earned.
               Expect.equal secret.Clues.Length 2 "bound or anywhere only"
               let twoReached = Evolve.fold start [ BeatReached(BeatKey "a2", 2); BeatReached(BeatKey "a3", 4) ]
@@ -427,42 +425,35 @@ let private playTests =
               Expect.equal (StoryArc.aim twoReached |> Option.map _.Key) (Some(BeatKey "a1")) "the turn"
           }
 
-          test "two beats never share a truth (#380): the later one keeps its lead" {
+          test "a beat's truth is its secret (#380); two beats never share one, and one with none keeps its lead" {
               let start = arcWorld ()
+              let arc = arcOf start
+              let act = arc.Beats |> List.filter (fun beat -> beat.Act = 1)
+              let others = arc.Beats |> List.filter (fun beat -> beat.Act <> 1)
+              let truth key words : ArcDraft.BeatTruth = { Beat = key; Truth = words }
 
-              let same =
-                  { detail with
-                      Beats =
-                          detail.Beats
-                          |> List.map (fun beat ->
-                              { beat with
-                                  Truth = "Oriel sank the barge." }) }
+              let drafted: ArcDraft.Truths =
+                  { Beats =
+                      [ truth "a2" "Oriel sank the barge to hide the bell."
+                        truth "a3" "Oriel sank the barge to hide the bell."
+                        truth "a4" " " ] }
 
-              let undetailed =
-                  { arcOf start with
-                      Beats = (arcOf start).Beats |> List.filter _.Turn }
+              let told = StoryArc.withTruths arc.Cast others act drafted
+              let find key = told |> List.find (fun beat -> beat.Key = BeatKey key)
+              Expect.equal told.Length act.Length "every beat stays"
+              Expect.equal (find "a2").Truth (Some "Oriel sank the barge to hide the bell.") "its truth"
 
-              let beats, _ = Expect.wantOk (StoryArc.ofDetail start 1 1 undetailed same) "kept, with no redraft"
+              for key in [ "a1"; "a3"; "a4" ] do
+                  Expect.isNone (find key).Truth $"{key}: none of its own"
 
-              Expect.equal (beats |> List.map _.Truth) [ Some "Oriel sank the barge."; None; None ] "the first holds it"
-
-              Expect.equal (beats |> List.map World.secretTruth |> List.distinct |> List.length) 3 "three secrets"
-          }
-
-          test "a beat drafted before beats had a truth (#380) keeps its lead as its secret" {
-              let start = arcWorld ()
-
-              let old =
+              let known =
                   { start with
-                      Arc =
-                          Some
-                              { arcOf start with
-                                  Beats = (arcOf start).Beats |> List.map (fun beat -> { beat with Truth = None }) } }
+                      Arc = Some { arc with Beats = others @ told } }
 
-              let fed = StoryArc.feed old false old.Notebook
-              Expect.equal fed.Secrets.Head.Truth (beat "a2" old).Lead "the lead"
-              Expect.isSome (StoryArc.secretOf fed (beat "a2" old)) "found again"
-              Expect.equal (World.storyOf old (beat "a2" old).Lead) (Some None) "the main story's"
+              let fed = StoryArc.feed known false known.Notebook
+              Expect.equal fed.Secrets.Head.Truth "Oriel sank the barge to hide the bell." "the notebook's secret"
+              Expect.isSome (StoryArc.secretOf fed (find "a2")) "found again"
+              Expect.equal (World.storyOf known fed.Secrets.Head.Truth) (Some None) "the main story's"
           }
 
           test "the turning point ends the act and begins the next; a node beat does not" {
@@ -796,7 +787,6 @@ let private editTests =
                   { Act = 1
                     What = what
                     Lead = $"lead to {what}"
-                    Truth = $"truth of {what}"
                     Needs = [] }
 
               let revision: ArcDraft.Revision =

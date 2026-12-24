@@ -19,6 +19,8 @@ type ArcWriter =
         Spine: string -> CancellationToken -> Task<Result<ArcDraft.Spine, string>>
         /// The act's node beats (StoryArc.nodesOf).
         Detail: int -> string -> CancellationToken -> Task<Result<ArcDraft.Detail, string>>
+        /// The truths behind the beats of these keys (#380).
+        Truths: string list -> string -> CancellationToken -> Task<Result<ArcDraft.Truths, string>>
         /// The beat keys and the sites (cast names) the routes may use.
         Routes: string list -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.Routes, string>>
         Revise: Schema.ReviseIds -> string -> CancellationToken -> Task<Result<ArcDraft.Revision, string>>
@@ -64,6 +66,7 @@ let writer (engine: Engine) : ArcWriter =
     { Places = fun prompt ct -> run<ArcDraft.NewPlaces> engine "places" Schema.newPlaces prompt ct
       Spine = fun prompt ct -> run<ArcDraft.Spine> engine "spine" Schema.arcSpine prompt ct
       Detail = fun nodes prompt ct -> run<ArcDraft.Detail> engine "detail" (Schema.arcDetail nodes) prompt ct
+      Truths = fun beats prompt ct -> run<ArcDraft.Truths> engine "truths" (Schema.arcTruths beats) prompt ct
       Routes =
         fun beats sites prompt ct -> run<ArcDraft.Routes> engine "routes" (Schema.arcRoutes beats sites) prompt ct
       Revise = fun ids prompt ct -> run<ArcDraft.Revision> engine "revise" (Schema.arcRevision ids) prompt ct
@@ -242,7 +245,7 @@ let private checkedDraft
                 return remade
     }
 
-/// An act's node beats and routes (calls 2 and 3), as one `ActDetailed`. `about`: what a sequel's opening tells the
+/// An act's node beats, their truths and routes, as one `ActDetailed`. `about`: what a sequel's opening tells the
 /// writer in place of the world's state (ArcPrompts.sequelAbout).
 let private detailWith
     (about: string option)
@@ -286,16 +289,27 @@ let private detailWith
                 let keys = beats |> List.map (_.Key >> StoryArc.beatKey)
                 let sites = cast |> List.map _.Name
 
-                let shown =
+                let others =
+                    arc.Beats |> List.filter (fun held -> not (List.contains held.Key (beats |> List.map _.Key)))
+
+                let planned (beats: Beat list) =
                     { arc with
                         Cast = cast
-                        Beats = arc.Beats @ nodes }
+                        Beats = others @ beats }
+
+                let! truths = calls.Truths keys (ArcPrompts.truthsUser about world pages (planned beats) act beats) ct
+
+                // With no truths the act goes on, and its beats keep their leads as their secrets.
+                let beats =
+                    match truths with
+                    | Ok drafted -> StoryArc.withTruths cast others beats drafted
+                    | Error _ -> beats
 
                 let! routed =
                     twice
                         (calls.Routes keys sites)
                         (StoryArc.withRoutes cast beats)
-                        (ArcPrompts.routesUser about world pages shown beats)
+                        (ArcPrompts.routesUser about world pages (planned beats) beats)
                         ct
 
                 match routed with

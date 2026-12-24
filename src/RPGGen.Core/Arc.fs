@@ -52,8 +52,6 @@ module ArcDraft =
 
     type TurningPoint =
         {
-            /// Who or what is really behind it, and why (#380). First, so what follows is made from it.
-            Truth: string
             What: string
             Lead: string
             /// Cast names.
@@ -93,8 +91,7 @@ module ArcDraft =
     type NewPlaces = { Places: NewPlace list }
 
     type NodeBeat =
-        { Truth: string
-          What: string
+        { What: string
           Lead: string
           Needs: string list }
 
@@ -102,6 +99,12 @@ module ArcDraft =
     type Detail =
         { Cast: Cast list
           Beats: NodeBeat list }
+
+    /// Who or what is really behind a beat, and why (#380).
+    type BeatTruth = { Beat: string; Truth: string }
+
+    /// The truths behind an act's beats (field Beat is a beat key, from an enum).
+    type Truths = { Beats: BeatTruth list }
 
     type Route =
         {
@@ -147,7 +150,6 @@ module ArcDraft =
     /// Needs: cast keys or ids of what is in the world.
     type NewBeat =
         { Act: int
-          Truth: string
           What: string
           Lead: string
           Needs: string list }
@@ -688,18 +690,6 @@ module StoryArc =
         else
             []
 
-    /// `beats` after `held`, each with a truth of its own (#380): secrets are found by their truth, so a later beat with
-    /// the truth of an earlier one keeps its lead instead.
-    let private ownTruths (held: Beat list) (beats: Beat list) =
-        beats
-        |> List.mapFold
-            (fun (taken: Set<string>) (beat: Beat) ->
-                let own = if taken.Contains(World.secretTruth beat) then { beat with Truth = None } else beat
-
-                own, taken.Add(World.secretTruth own))
-            (held |> List.map World.secretTruth |> Set.ofList)
-        |> fst
-
     /// The arc from the spine (call 1), before the opening page (`page` 0). The story starts at `start` (in the world
     /// already): it is the first cast entry, bound at once. Act 1 begins; its node beats come from call 2. Every
     /// problem is a line, for the retry.
@@ -754,7 +744,7 @@ module StoryArc =
                       Act = number
                       What = words world cast draft.TurningPoint.What
                       Lead = words world cast draft.TurningPoint.Lead
-                      Truth = Some(words world cast draft.TurningPoint.Truth)
+                      Truth = None
                       Turn = true
                       Needs = needs
                       Routes = []
@@ -792,7 +782,6 @@ module StoryArc =
                     @ lineProblems $"act {number}'s turning point" maxLine draft.TurningPoint.What
                     @ beatLength $"act {number}'s turning point" draft.TurningPoint.What
                     @ lineProblems $"act {number}'s turning point's lead" maxLine draft.TurningPoint.Lead
-                    @ lineProblems $"act {number}'s turning point's truth" maxLine draft.TurningPoint.Truth
                     @ ownerProblems
                     @ needProblems
 
@@ -829,7 +818,7 @@ module StoryArc =
                       Situation = tidy spine.Opening.Situation
                       Present = present }
                   Acts = List.map fst acts
-                  Beats = acts |> List.map snd |> ownTruths []
+                  Beats = List.map snd acts
                   Cast = cast
                   Closed = None }
         | _ -> Error problems
@@ -864,7 +853,7 @@ module StoryArc =
                   Act = number
                   What = words world cast draft.What
                   Lead = words world cast draft.Lead
-                  Truth = Some(words world cast draft.Truth)
+                  Truth = None
                   Turn = false
                   Needs = needs
                   Routes = []
@@ -875,7 +864,6 @@ module StoryArc =
                 lineProblems what maxLine draft.What
                 @ beatLength what draft.What
                 @ lineProblems $"{what}'s lead" maxLine draft.Lead
-                @ lineProblems $"{what}'s truth" maxLine draft.Truth
                 @ needProblems)
             |> List.unzip
 
@@ -888,8 +876,26 @@ module StoryArc =
             @ List.concat beatProblems
 
         match problems with
-        | [] -> Ok(ownTruths arc.Beats beats, added)
+        | [] -> Ok(beats, added)
         | _ -> Error problems
+
+    /// The beats of an act with the truths behind them (#380), after the arc's other beats `held`. Secrets are found by
+    /// their truth, so no two beats share one: a beat with none of its own keeps its lead.
+    let withTruths (cast: CastEntry list) (held: Beat list) (beats: Beat list) (drafted: ArcDraft.Truths) : Beat list =
+        beats
+        |> List.mapFold
+            (fun (taken: Set<string>) (beat: Beat) ->
+                let truth =
+                    drafted.Beats
+                    |> List.tryFind (fun entry -> entry.Beat = beatKey beat.Key)
+                    |> Option.map (fun entry -> words Evolve.empty cast entry.Truth)
+                    |> Option.filter (fun truth ->
+                        (lineProblems "a truth" maxLine truth).IsEmpty && not (taken.Contains truth))
+
+                let own = { beat with Truth = truth }
+                own, taken.Add(World.secretTruth own))
+            (held |> List.map World.secretTruth |> Set.ofList)
+        |> fst
 
     /// The beats of an act with their routes from call 3: each beat keeps its first `routes` usable routes, and every
     /// beat must have that many. A route's site is a cast name or anywhere.
@@ -1785,7 +1791,7 @@ module StoryArc =
                                 Act = drafted.Act
                                 What = words world (arc.Cast @ added) drafted.What
                                 Lead = words world (arc.Cast @ added) drafted.Lead
-                                Truth = Some(words world (arc.Cast @ added) drafted.Truth) |> Option.filter ((<>) "")
+                                Truth = None
                                 Turn = false
                                 Needs = fst needs
                                 Routes = []
@@ -1807,7 +1813,7 @@ module StoryArc =
                     match edit with
                     | AddBeat drafted ->
                         let keyed =
-                            { (ownTruths taken [ drafted ]).Head with
+                            { drafted with
                                 Key = Seq.head (beatKeys drafted.Act { arc with Beats = taken }) }
 
                         AddBeat keyed, taken @ [ keyed ]

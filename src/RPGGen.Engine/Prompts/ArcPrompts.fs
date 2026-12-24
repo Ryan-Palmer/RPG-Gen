@@ -15,7 +15,6 @@ let arcWriter =
       "Prepare situations, not plots: places, people, and what the opponents want and will do. Never decide what the party does, where they go or how they win."
       ""
       "- A beat is one concrete thing that happens or is learned, small enough to happen on one page, in one place, with the people it names. It is a situation the party can arrive at, never a deed of the party."
-      "- A truth is what is really behind a beat: who or what does it, and why, or what brought it about. One plain sentence. A sound, a smell or a trace is not a truth."
       "- A lead is what the party learns that points them to a beat: one sentence."
       "- A route is one clue to a beat: what the party could see, hear, find or be told, and where. It points toward the beat and never states it."
       "- A front is someone who wants something and the steps they take if nobody stops them; the last step is the outcome the party would want to prevent."
@@ -90,7 +89,7 @@ let spineUser (about: string option) (world: World) (pages: Page list) (start: L
           yield
               $"- Opening: the story starts at {start.Name}. Situation: one or two sentences saying what is already happening there as the book opens, in front of the party: someone in trouble, a threat arriving, a quarrel, a theft or a discovery under way. Weather, scenery and quiet study are not a situation. Present: the cast names of the people and creatures there."
           yield
-              "- Acts: three, each building on the one before. Question: what the act is about, as a question. Front: Name (a few words), Owner (a person's or creature's cast name, or nobody for a danger that is no one's plan), Wants (one sentence), Steps (three to five, one sentence each, the outcome last), Pace (Fast, Steady or Slow). TurningPoint: Truth (who or what is really behind the event, and why), What (the act's key event, one page-sized sentence: one thing that happens in one place, never what the party does, decides or chooses), Lead (what points the party there), Needs (the cast names it needs)."
+              "- Acts: three, each building on the one before. Question: what the act is about, as a question. Front: Name (a few words), Owner (a person's or creature's cast name, or nobody for a danger that is no one's plan), Wants (one sentence), Steps (three to five, one sentence each, the outcome last), Pace (Fast, Steady or Slow). TurningPoint: What (the act's key event, one page-sized sentence: one thing that happens in one place, never what the party does, decides or chooses), Lead (what points the party there), Needs (the cast names it needs)."
           yield
               $"The last act's turning point is the event that settles the ending question: something that happens, which the party can be there for; never a choice or deed of the party.{tie} Every name in Present, Owner and Needs is the exact name of an entry in your Cast: put anyone and anything you name there in the Cast."
           yield! askedFor world ]
@@ -250,9 +249,26 @@ let detailUser (about: string option) (world: World) (pages: Page list) (arc: Ar
           yield ""
           yield $"WRITE NOW: act {act.Number} in detail. Its question: {act.Question} Its turning point: {turn}"
           yield
-              $"- Beats: {countWord (StoryArc.nodesOf world)} node beats, different from each other, each a way toward the turning point that does not need the others. Truth: who or what is really behind it, and why. What: one page-sized sentence saying what happens or what is there, in one place; never what the party does, finds, discovers or decides. Lead: what points the party there. Needs: the cast names it needs (a person, a creature, a place, a thing)."
+              $"- Beats: {countWord (StoryArc.nodesOf world)} node beats, different from each other, each a way toward the turning point that does not need the others. What: one page-sized sentence saying what happens or what is there, in one place; never what the party does, finds, discovers or decides. Lead: what points the party there. Needs: the cast names it needs (a person, a creature, a place, a thing)."
           yield
               "- Cast: only new people, creatures, places and things the beats need that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub, Pronouns as before); an empty list if none." ]
+
+/// The truths behind an act's beats (#380), before their routes: the clues point to them, and the notebook keeps them.
+let truthsUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (act: Act) (beats: Beat list) =
+    String.concat
+        "\n"
+        [ yield! knownWithParty about world pages
+          yield ""
+          yield "THE STORY'S SHAPE:"
+          yield arcText arc
+          yield! truthLines arc
+          if act.Number = 1 then
+              yield $"WHAT IS HAPPENING AS THE BOOK OPENS: {arc.Opening.Situation}"
+          yield ""
+          yield "WRITE NOW: the truth behind each of these beats of the story, which the players will have to find out:"
+          yield! beats |> List.map (fun beat -> $"- [{StoryArc.beatKey beat.Key}] {beat.What} (lead: {beat.Lead})")
+          yield
+              "Truth: one plain sentence saying who or what is really behind the beat, and why, or what brought it about. It explains what happens there and what the lead comes from. A sound, a smell or a trace is not a truth. The truths fit the story's shape and each other, and no two are the same." ]
 
 /// Call 3, routes: three for each of these beats, each sited on a cast name or anywhere.
 let routesUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (beats: Beat list) =

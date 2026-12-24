@@ -109,8 +109,7 @@ let private arcOf (world: World) (situation: Situation) : Event list =
                   Steps = [ "A first sign is seen."; "The sign grows."; "It is nearly too late." ]
                   Pace = ClockPace.Slow }
               TurningPoint =
-                { Truth = $"the answer to: {question}"
-                  What = what
+                { What = what
                   Lead = $"the answer to: {question}"
                   Needs = needs } }
 
@@ -145,8 +144,7 @@ let private arcOf (world: World) (situation: Situation) : Event list =
     let needed = situation.Main.Needed.Head.Name
 
     let beat: ArcDraft.NodeBeat =
-        { Truth = $"Everything in the main story leads to {needed}."
-          What = $"{needed} turns the main story."
+        { What = $"{needed} turns the main story."
           Lead = $"Everything in the main story leads to {needed}."
           Needs = [ needed ] }
 

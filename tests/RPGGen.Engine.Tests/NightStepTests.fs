@@ -24,6 +24,7 @@ let private writer (answers: Result<NightDraft.Nights, string> list) =
         { Places = fun _ _ -> none ()
           Spine = fun _ _ -> none ()
           Detail = fun _ _ _ -> none ()
+          Truths = fun _ _ _ -> none ()
           Routes = fun _ _ _ _ -> none ()
           Revise = fun _ _ _ -> none ()
           Nights =

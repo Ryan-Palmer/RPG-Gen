@@ -31,7 +31,6 @@ let private act question owner what needs : ArcDraft.Act =
       TurningPoint =
         { What = what
           Lead = $"lead-to {what}"
-          Truth = $"truth-of {what}"
           Needs = needs } }
 
 let spine: ArcDraft.Spine =
@@ -53,7 +52,6 @@ let spine: ArcDraft.Spine =
 let private node what needs : ArcDraft.NodeBeat =
     { What = what
       Lead = $"lead-to {what}"
-      Truth = $"truth-of {what}"
       Needs = needs }
 
 let private detail: ArcDraft.Detail =
@@ -113,6 +111,19 @@ let fakeWriter (spines: ArcDraft.Spine list) =
             fun _ prompt _ ->
                 asked.Enqueue("detail", prompt)
                 Task.FromResult(Ok detail)
+          Truths =
+            fun beats prompt _ ->
+                asked.Enqueue("truths", prompt)
+
+                Task.FromResult(
+                    Ok(
+                        { Beats =
+                            [ for beat in beats ->
+                                  { Beat = beat
+                                    Truth = $"truth-of {beat}" } ] }
+                        : ArcDraft.Truths
+                    )
+                )
           Routes =
             fun beats _ prompt _ ->
                 asked.Enqueue("routes", prompt)
@@ -230,7 +241,7 @@ let tests =
                       "ok"
 
               Expect.isNone problem "no problem"
-              Expect.equal (agents fake) [ "spine"; "detail"; "routes" ] "three calls"
+              Expect.equal (agents fake) [ "spine"; "detail"; "truths"; "routes" ] "four calls"
               let arc = (Evolve.fold world events).Arc.Value
 
               Expect.equal
@@ -305,7 +316,7 @@ let tests =
 
               let result = run (ArcStep.draft writer world [] world.PartyLocation 0 CancellationToken.None)
               Expect.isOk result "kept"
-              Expect.equal (agents fake) [ "spine"; "spine"; "detail"; "routes" ] "one redraft, no loop"
+              Expect.equal (agents fake) [ "spine"; "spine"; "detail"; "truths"; "routes" ] "one redraft, no loop"
               let again = fake.Asked |> Seq.filter (fst >> (=) "spine") |> Seq.item 1 |> snd
               Expect.stringContains again "FAILED A CHECK" "told"
               Expect.stringContains again ArcPrompts.underWayFailed "the question named"
@@ -387,7 +398,7 @@ let tests =
               Expect.contains (agents fake) "safecheck" "the start place is asked"
               Expect.contains result.Arc (PlaceJudged(world.PartyLocation, false)) "not safe"
               let notebook = Expect.wantSome result.Notebook "recorded"
-              Expect.equal (notebook.Secrets |> List.map _.Truth) [ "truth-of node-one-event" ] "the aim's truth"
+              Expect.equal (notebook.Secrets |> List.map _.Truth) [ "truth-of a2" ] "the aim's truth"
               Expect.equal (notebook.Clocks |> List.map _.Name) [ "front of act-one-question?" ] "the front"
           }
 
@@ -404,8 +415,7 @@ let tests =
               Expect.equal entry.Bound (Some(Item made.Id, 0)) "bound"
               Expect.isEmpty (StoryArc.unsited after) "nothing left to site"
 
-              let secret =
-                  after.Notebook.Secrets |> List.find (fun secret -> secret.Truth = "truth-of node-one-event")
+              let secret = after.Notebook.Secrets |> List.find (fun secret -> secret.Truth = "truth-of a2")
 
               Expect.equal secret.Clues.Length 3 "all three routes are clues now"
           }
@@ -902,6 +912,24 @@ let tests =
               Expect.isFalse (unnamed.Contains "Netta Crane") "the opening names them, or nothing shows them"
           }
 
+          test "with no truths written (#380) the act goes on, and its beats keep their leads" {
+              let fake = fakeWriter [ spine ]
+
+              let writer =
+                  { fake.Writer with
+                      Truths = fun _ _ _ -> Task.FromResult(Error "no answer") }
+
+              let events, problem =
+                  Expect.wantOk
+                      (run (ArcStep.draft writer world [] world.PartyLocation 0 CancellationToken.None))
+                      "drafted"
+
+              Expect.isNone problem "no problem"
+              let beats = (Evolve.fold world events).Arc.Value.Beats
+              Expect.isTrue (beats |> List.forall _.Truth.IsNone) "no truth"
+              Expect.isTrue (beats |> List.exists (fun beat -> beat.Routes.Length = StoryArc.routes)) "with their clues"
+          }
+
           test "the truth behind a beat (#380) is shown to the calls that plan, not to those that write for the players" {
               let pages = [ openingPage () ]
               let opened = Evolve.ofPages pages
@@ -912,7 +940,7 @@ let tests =
                   [ "detail", ArcPrompts.detailUser None opened pages arc act
                     "routes", ArcPrompts.routesUser None opened pages arc arc.Beats
                     "reviser", ArcPrompts.reviseUser opened pages arc (Drift 8) ] do
-                  Expect.stringContains prompt "truth-of node-one-event" name
+                  Expect.stringContains prompt "truth-of a2" name
 
               for name, prompt in
                   [ "jobs", ArcPrompts.hooksUser opened pages
