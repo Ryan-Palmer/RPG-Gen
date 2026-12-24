@@ -1,0 +1,118 @@
+# Side jobs that start from a place and its trouble (#272)
+
+**Status (24 Dec): design and marks, nothing built.** Ryan read six sample jobs and said yes to starting from the place. This replaces sections 2 to 4 of `jobs.md`; its record of the first samples stays.
+
+## 1. In short
+
+- **Code rolls a place where something odd is going on.** The roll tables have 149 that need no magic and no gods.
+- **People are in it already, on two sides.** One of those it touches is in the town, and asks the party to go. So the reason to care is part of the trouble, and nobody has to invent it.
+- **The party hears only what the giver believes.** What is really so is known at the place.
+- **Nothing says how it goes.** No event, step or clue is written ahead, and there is no clock. The trouble waits there, taken or not. A party that never goes misses it, and nothing breaks.
+
+## 2. Why the giver comes out of the trouble
+
+The first samples failed because rolled parts did not belong together. A giver who is in the town already could bring that fault back. I drew ten places at random (seed 272), one for each of the ten old towns, and looked by hand for a plain reason why somebody
+there would care. **Five had one, five were forced.** Good: a skipper will not collect his figurehead, and lodges at the inn. Forced: a quarantine house, and a widow with an orchard.
+
+So the giver is a new person in the town, made with the job. People who are there already stay as they are. A job from somebody the party knows is for later, when a world is built with its ties (#327).
+
+## 3. What a trouble holds
+
+A new hand-written table, one row for a place, beside the place's own `See` and `Ask`. The place rows have only the oddity, not what is behind it. The model has shown twice that it does not find a good reason by itself.
+
+| Field | Example (bell foundry) | Who knows it |
+|---|---|---|
+| Asker, and what it costs them | A trumpeter. No trumpet, no work at the weddings | the player, in the offer |
+| What they believe | Somebody took it and gave it to be melted for the new bell | the player, in the offer |
+| What they ask, and when it is done | Get the trumpet back into my hands | the player, in the offer |
+| Two sides at the place, and what each wants | The bell founder wants no gift taken back, or everybody will come for their spoons. The furnace hand wants it melted soon | at the place |
+| What is so | The trumpeter's own mother gave it. She wants one quiet house before she dies. The furnace hand promised her not to tell | at the place |
+| What shows it | A receipt on a nail, in the mother's writing | at the place |
+| Pay | Small | the player |
+
+These are facts with no order. The party can ask, buy, steal, swear an oath, or carry the mother's reason home.
+
+**Rules for a row.** The giver never hints that they may be wrong. The end is something one can see: a thing in a hand, a person who agrees, a gate that opens. **At most one row in three ends with "find out"**, since that end is soft and the game sees it badly. Both sides
+have an ordinary reason. No deadline, and nobody comes after the party. Where no asker is natural, the place gets no row.
+
+## 4. How it runs
+
+1. In a town with work, code rolls one or two places that suit the land and have not been used in this story.
+2. Code takes the names from the names table. One model call words the row for this world: names of places, looks, the reason, the goal, the title.
+3. The place, its people and its things are made at once, one way from the town. The giver is made in the town.
+4. At the place, the page's note tells the sides and what is so. The notebook does this already for what a person wants. Nowhere else is it told.
+5. It ends when the quest check says that the goal is met. The promise and the pay go through `Rewards` (#350), so it is paid once.
+
+**The land.** A world does not say yet whether a town is by the sea. The test set says it for each town. In play it needs one question for a town with a fixed list of answers, or #327's world. That is decided when it goes into play.
+
+**#431, a con with a fake:** not built. What is so and what somebody believes are kept apart from the start. So a thing can later be a fake that its new owner believes in, and finding out can wait at the place where they live.
+
+## 5. What stays and what goes
+
+- **Stays:** towns with offers, choosing and taking a job, the names from the table, one call for each job, making the parts, the promise and the pay, the sample command.
+- **Goes with this change:** the nine tasks, the "how", the seven twists, the rolled wants, hunts and rumours, the pick of three places, the second list of names, and the schema that changes with the task.
+- **Goes after #339 lands** (it is not in v2 yet): the five-part side quest and the code that shares pages out between stories.
+- **Maybe goes too: the model call.** With good rows, code could fill in the names and show the row as it is. The tuning runs look at both. If the model's words read no better, the call goes.
+
+## 6. Test: words only
+
+It asks if the offers are good. **It cannot show if the party gets mixed up in the trouble, or if what is so comes out.** Only play shows that (section 8), and it was the worst fault after the parts.
+
+**Sets, apart in places and in towns**
+
+| | Tuning | Blind |
+|---|---|---|
+| Places | odd rows of `Places.fs` as it is at v2 `0bfe50ce` (row 1 is the mine workings) | even rows |
+| Towns | the ten old ones, one job each | six new ones, two jobs each, by an author who has not seen this design or the old jobs. Each says its land |
+| Seed | 501 | 502 |
+| Trouble rows | by me | by a fresh author, from the brief as tuning leaves it |
+| Runs | at most three | one |
+
+Code draws the blind places first. The author may turn down a place with no natural asker, with a reason, and gets the next one drawn; more than three times is reported. The rows, towns and brief are committed before the blind run. No job is drawn again after it. Every example in the brief
+and the prompt is an odd row. `--check` shows, with no model, that no place or town is in both sets, that each place suits its town's land, and that each job's parts apply.
+
+**The six old jobs mixed in,** the ones on Ryan's page:
+`20261224-004549-272-samples`: `sit-03-1`, `sit-10-1`, `sit-07-2`. `20261224-071928-272-min-length`: `sit-04-2`, `sit-03-1`, `sit-05-2`.
+All 18 have the same five lines (title, asker, goal, why, pay), no numbers of ours, in an order shuffled with seed 502. The second reader reads from last to first.
+
+## 7. Marks (frozen before any run)
+
+Two fresh readers (Opus) who have not seen the design. A mark holds only if it holds for **both**. The readers answer step 1 on the offers alone, and only then get step 2.
+
+| Mark | Step | Bar, of the 12 new jobs |
+|---|---|---|
+| P1 Words: code accepts them after at most one retry | code | 11 |
+| P2 **Take:** "would you take this one?" | 1 | **8** |
+| P3 Beside the best old ones: new jobs among the reader's first six of 18 | 1 | 3 |
+| P4 **Care:** the offer shows why this matters to the one who asks | 1 | 10 |
+| P5 Clear: what is asked, where, and when it is done | 1 | 10 |
+| P6 Alike: jobs that are really the same as another new one | 1 | at most 2 |
+| P7 **Nothing hidden told:** the offer tells or plainly hints at what is so | 2 | 0 |
+| P8 Possible: place, people, thing and end fit together and fit the town | 2 | 10 |
+
+- **Where 8 of 12 comes from:** it is the old bar (13 of 20). The first samples got 6 of 16, the later ten got 3 of 10.
+- **P3 is easy by chance** (four of six), but the old six are the best of 26. It is there to catch a set of dull jobs that a kind reader takes all the same.
+- **The old six measure the reader.** They are on the page because two readers took them, so a new reader will take fewer: when the first six were read again, each of the two new readers took only three. If a reader now takes
+  two or fewer, that reading was harsher than the ones before. A failed P2 is then still a failed mark, but it is recorded as no clear answer on the design.
+- Counted with no bar: how the jobs end (thing, person, find out), the call's time, the average rank of new and old, places turned down.
+- **What follows.** P2 or P4 fails: the rows are wrong, and the design goes back to Ryan. P7 or P8 fails: the rows or the words are mended, and the next blind run needs new places and towns. All pass: Ryan gets six jobs to read, and I ask for the play test.
+
+**Step 1, word for word**
+
+> Read only this file. It holds 18 side jobs that people in a town offer a party in an illustrated D&D storybook. The player is an adult who likes to explore, meet people and find that something is going on. Judge strictly, on the offer alone, as that player.
+> For each job, one line: number | TAKE yes/no | CARE yes/no | CLEAR yes/no | ALIKE number or none | why, in at most 20 plain words.
+> TAKE: you would take this job. CARE: the offer shows why this matters to the one who asks. CLEAR: it says what is asked, where, and when it is done. ALIKE: another job here that is really the same job.
+> Then rank all 18 numbers from the one you would most like to take to the least, with no ties.
+
+**Step 2, word for word**
+
+> This file holds 12 of those jobs again, each with its town and with what only the game master knows. Do not change your first answers.
+> For each job, one line: number | TOLD yes/no | POSSIBLE yes/no | why, in at most 20 plain words.
+> TOLD: the offer tells, or plainly hints at, something that only the game master should know. POSSIBLE: the place, the people, the thing and the end fit together and fit the town, and a party could really do it.
+
+## 8. GPU time
+
+**Asked for now: 10 minutes in all, eval mode,** for at most three tuning runs of ten jobs and one blind run of twelve. A job took 1 to 2.5 s to word in the last probe, so the model works for about two minutes. The rest is starting up and retries.
+
+**Later, only if the marks pass:** about 10 minutes to play six of the blind jobs for eight pages (the last run took about 10 s a page). Its marks are written before it: the two sides act on what they want, what is so comes out or is acted on, nobody follows the party, and the game ends no job
+early. Before that I look into why six of the eight sample stories spoke of a club.

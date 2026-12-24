@@ -1,6 +1,6 @@
 # Side jobs: a reason to go somewhere and meet somebody (#272)
 
-**Status (24 Dec): the ten sample jobs failed their marks (section 9). Core waits for Ryan.** Ryan said yes to the design on 23 Dec ("let's go with it"), with play testing at the end. It replaces the five-part job, whose drafts failed three times
+**Since 24 Dec sections 2 to 4 are replaced by `jobs-place.md` (Ryan: jobs start from a place and its trouble). The record of the samples here stays.** **Status (24 Dec): the ten sample jobs failed their marks (section 9).** Ryan said yes to the design on 23 Dec ("let's go with it"), with play testing at the end. It replaces the five-part job, whose drafts failed three times
 (`side-quests-in-play.md` §8), and the one-event job proposed after it (in git at `d9951a80`).
 
 Ryan, 23 December: jobs "could be 'deliver something to person x' / 'fetch something from place Y' but could also be richer, in world
