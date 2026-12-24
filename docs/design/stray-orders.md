@@ -43,7 +43,7 @@ One run. If S1 or S3 fails the rule is dropped, not patched.
 
 The two are one line: "... on Garrick, Korga and Shen. Garrick takes on the grey wolf, **the other two** go for the scarred one." It misses most bare targets, because players write "Bless on Garrick pls", "Shen, who is bleeding badly", "blesses Garrick and Shen and charges". More patterns would chase the last line each time. Dropped, not patched. Code in `e30d468f`, removed here; the 60 lines are `spikes/stray-orders-476/lines.json` and are spent.
 
-## 5. Proposal: one closed question (not built)
+## 5. Proposal: one closed question
 
 **When.** In a fight, after the cast question: a hero who is the target of another's cast on this line and whose own order is Impossible. That was 16 heroes in 144 fight answers of #441's set; of the 499 saved played round pages that cast or name a spell, 11 have a hero cast on beside an order of their own, and in all 11 the words gave that order. So the question is rare: two short calls on such a page.
 
@@ -61,3 +61,7 @@ The two are one line: "... on Garrick, Korga and Shen. Garrick takes on the grey
 If one fails: stop, and #476 is parked with what is written here.
 
 **GPU, eval mode:** tuning about 2 minutes, unseen lines about 4, T3 about 8. **14 minutes in three jobs.** No prompt of another step changes and no cassette can.
+
+## 6. Built and frozen before any run (24 Dec)
+
+Approved as section 5 says: `SideQuestions.dropTargetOrders`, `QuestionPrompts.targetQuestion`. The unseen lines are `spikes/stray-orders-476/blind.json`, committed before the question was put to the model at all. Their author read only the facts of the three fights, but the last commit titles stood in their context: they knew that the answers are ACT and ONLY, not the question. The tuner knows the counts and has not read the lines. T1, T2 and T4 are asked of every hero whom a spell is cast on, whatever their order would be: the harder test. T3's head is v2 at `76b83b9a`. "Dropped" is 2 of 3.
