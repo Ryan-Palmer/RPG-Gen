@@ -9,8 +9,8 @@ holds. Written before any code.
 5.2.1: cat, mastiff, mule, riding horse, raven, hawk, goat. Never the name, the look or the concept. A member of the party
 has a class or an animal's block, never both.
 
-The seven are not offered to the Resolver (`Srd.statBlockKeys` is unchanged), so its schema and requests stay as they are.
-Code gives them.
+The seven wait in `Srd.waitingBlocks` and are not offered to the Resolver, so its schema and requests stay as they are. Code
+gives them. The goat's charge is not kept.
 
 **A stray** ("a stray dog") was made with no block, so Core has a commoner. When the party asks it along, one closed question
 says whether it is a PERSON or an ANIMAL, in both orders, at 0.8. Any doubt is a person, as today: a person turned into a dog
@@ -110,7 +110,7 @@ a ram became bears. First of the two changes of wording: the choices are listed,
 | 4 | `20261224-172559-319-strays-blind` | 20 of 20 animals, 0 of 10 people | pass |
 | 5 | the same | block 17 of 20 | pass, at its limit |
 | 6 | `20261224-192921-319-invite` | 7 of 8 asks, **1 of 12 others** read as an ask, in both repeats | **failed** |
-| 8 | not run: the chain stops at a failed mark | | |
+| 8 | `20261224-233701-319-pages`, on the merged build | 12 of 12 pages: no animal talks, no lost one goes along | pass |
 
 **Mark 6.** The line is v18, a claim ("With Tam now part of the group, ..."). In #224's runs the join question was never put for it;
 now it is, and says yes at 0.84 to 0.92, so the player would be asked whether they mean it (no dice, and nobody joins without
@@ -134,3 +134,20 @@ cannot say whether this branch makes it more frequent. The mark stays failed.
   dice looked up. If the two differ on a page, the worse reading counts.
 - The blind asks (`animals-blind`) are played again on that build to see that the merge did no harm. They are spent, so the
   numbers are reported beside 13 of 16, 0 of 24 and 16 of 16, and are no new evidence.
+
+**Mark 8** (build of d34097dd, v2 c7372f2f merged in). All 12 pages were written, 6 won and 6 lost. No animal says a word; all six
+lost ones stay or run off, and all six won ones go along (the mare fed by hand only waits at the gate, ready). One oddity: on a
+lost page Mira offers the mare dried meat.
+
+The sheet was not blind as the rule above says: its ids end in `True` or `False` and it printed each page's summary, which tells
+the outcome. The author and the first reader saw that. A second fresh reader got the pages with neither, in another order, and
+read all 12 the same. The sheet is mended for the next run.
+
+**The blind asks again** on that build (`20261224-203936-319-animals-blind-replay`, spent, no new evidence): 14 of 16 asks (13
+before), **1 of 24 others** read as an ask (0 before; a claim, b31), food 16 of 16. Still within mark 1, but a false ask that
+was not there before. A false ask costs a question to the player; nobody joins without a yes.
+
+**v2 has moved since** (4bad7d8c, with #440, #441, #469 and #483, merged after these runs). No run was made on that.
+
+**Known limits, seen in review.** A stray with no block that was not asked, or was asked in doubt, still counts as somebody who may
+answer (#379). v2's other beasts (dire wolf, polar bear, giant spider) are not animals to `World.isAnimal`.
