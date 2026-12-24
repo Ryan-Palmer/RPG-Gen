@@ -1,6 +1,6 @@
 # People fight with their own things (#442)
 
-**Design, not built.** Ryan's idea, 24 December: no hidden clubs; a baker might use a rolling pin.
+**Approved by the coordinator, 24 December,** with one cut (saved stories). Ryan's idea, 24 December: no hidden clubs; a baker might use a rolling pin.
 
 ## What the saved stories show
 
@@ -39,21 +39,11 @@ On the 949 people a draft table gave: work 625, carried 35, look 18, bare hands 
 
 ## Saved stories
 
-The log is never rewritten. At the start of the next turn code writes one event, `ClubTakenBack(who, item)`, for each person who still has the handed-out club: it removes the item and renames the line. Only people made by an old build have a line called "Club", so it can happen once for each and never to anybody new.
-
-They keep it if
-
-- they have fought (56 of the 1,316), since the page has named it;
-- their look names it (33);
-- it was given away, put down or changed by a later event (at most 62): then it is an ordinary thing of the story.
-
-About 1,165 clubs (89%) go. Where an old page already told of a harmless person's club, the text still says so and the state does not. #429 has the same gap (five of its nine misses).
-
-`Arms.told` and its two filters in `Slice.fs` then go. How it knows the handed-out club moves into the step that takes it back.
+Nothing is taken back (the coordinator's cut: a step for that would be code to keep for ever for a few old stories). People made before this keep their club as an ordinary item, told as before #429, and fight with it unless their look names something else. `Arms.told` and its two filters in `Slice.fs` go.
 
 ## What changes for the storyteller
 
-- Harmless commoners: nothing, as #429 already hides the club.
+- Harmless commoners: nothing in a new story, as #429 already hid the club. In a story begun before this, their club is told again.
 - **Hostile commoners who are not in a fight:** the state no longer says "carrying Club". Until a fight settles it, the page may name any weapon. I would accept that; the other way is to settle it as they turn hostile.
 - Fights with commoners: the thing's name in place of Club.
 - The club's id leaves the lists of ids that the model may answer with, so both cassettes probably need recording once more. **#429 should not wait for this.**
@@ -62,10 +52,14 @@ About 1,165 clubs (89%) go. Where an old page already told of a harmless person'
 
 1. **No model:** on every saved page, prompts differ only by the club's words and ids; all saved logs fold and keep the invariants; dice and damage in the 60 saved fights are the same, name apart.
 2. **Tests:** each of the four sources, the order between them, a second fight, the thing taken, a joiner, a child, an "it", and each reason for keeping an old club.
-3. **A blind set for the table:** 60 people from new settings, written by somebody who has not seen it. Mark, set now: at most 3 get a thing that does not fit them. Bare hands is never a miss, and is counted.
-4. **GPU, about 10 minutes, to be asked for:** 20 fight openings with a commoner, one play. Mark: no page gives that person a club that is not theirs, and at least 15 of the pages where they have a thing name it.
+3. **A blind set for the table** (marks set before the table was written). A fresh author, told nothing of the table or of what it is for, writes 60 ordinary people of new and varied settings: name, concept, look and what they carry. Code chooses once. Two fresh readers each see the person and the thing, and say whether it fits: something this person might well have at hand and strike with.
+   - **B1** People given a thing that either reader says does not fit: at most 3 of 60.
+   - **B2** Children given anything but bare hands: none.
+   - Reported, no mark: how many get bare hands, and how many of those had work that suggests a thing.
 
-## To decide
+   The set is run once. A failed mark is recorded and not moved.
+4. **GPU, about 10 minutes, to be asked for with the next shared recording:** 20 fight openings with a commoner, one play. Mark: no page gives that person a club that is not theirs, and at least 15 of the pages where they have a thing name it.
 
-1. **Thieves and enforcers get a Cosh?** I recommend yes: it is their own tool. It is also the nearest thing to a club here.
-2. **Settle at the fight, or already when somebody turns hostile?** I recommend at the fight, as the ticket says.
+## Decided (coordinator)
+
+Thieves and enforcers get a Cosh. The thing is settled at the fight, not as somebody turns hostile.
