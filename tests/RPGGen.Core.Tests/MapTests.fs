@@ -427,6 +427,24 @@ let tests =
                     Expect.equal ((find "ford" (chartOf walked)).Ways |> List.map _.To) [ LocationId "inn" ] "not told"
                 }
 
+                test "a place's kind shows once the party has been there or a page has named it" {
+                    let kinds pages =
+                        let judged =
+                            page
+                                2
+                                "They rest."
+                                [ for id in [ "inn"; "ford"; "mill" ] -> KindJudged(LocationId id, PlaceKind.Water) ]
+
+                        (chartOf (pages @ [ judged ])).Places
+                        |> List.choose (fun place -> place.Kind |> Option.map (fun _ -> Id.location place.Id))
+
+                    let unnamed = pages |> List.map (fun page -> { page with Page.Narration = "On." })
+                    Expect.equal (kinds unnamed) [ "ford"; "inn" ] "where they have been"
+                    let mill = (find "mill" (chartOf pages)).Name
+                    let named = unnamed @ [ page 3 $"They see {mill}." [] ]
+                    Expect.equal (kinds named) [ "ford"; "inn"; "mill" ] "and what a page has named"
+                }
+
                 test "one word of a name is not the place" {
                     let spoken = pages @ [ page 2 "They speak of Iron." [] ]
 
