@@ -61,8 +61,8 @@ arc (`spikes/clues-486/reader.md`, answers in `first-pages/`).
 | **... with a clear goal** | **0** |
 
 The pages do point, but at the next noise in the dark: down these stairs, the cave above this beach. Three of the five with
-a goal are stolen-bell openings, where a missing thing sets the goal. In 15 of the 30 the party already stands where the act
-turns, so no page could point there; of the other 15, 2 do (one reader found the goal clear in one of them).
+a goal are stolen-bell openings, where a missing thing sets the goal. In 15 of the 30 the act turns where the story began or
+where the party stands, so there is no way to point; of the other 15, 2 do (one reader found the goal clear in one of them).
 The readers agree on whether there is a place (28 of 30), less on the goal (22 of 30): the goal is the softer number.
 
 ## 3. The design
