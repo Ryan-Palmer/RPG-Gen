@@ -89,3 +89,25 @@ The quiz guards against a chronicle that is true because it says little.
 First facts, then the chronicle; each lands alone. Facts: about 15 minutes to tune and 10 for the gate. Chronicle: about
 15 minutes for the entries and 10 for the quiz. No cassette holds the plot step or the chronicler; a cassette breaks only
 if a replayed page's list gets shorter.
+
+## 4. Measured: the facts question is not built into play (24 Dec)
+
+Both wordings fail the mark that decides on its own, on the three tuning stories (3 repeats each, eval mode). The gate set was
+not run and stays unseen by the model.
+
+| | Mark | First wording | Second wording |
+|---|---|---|---|
+| Ended lines taken off within 3 pages | at least 50% | 52.9% | 54.9% |
+| Taken off while still true, of lines that never ended | at most 3% | **6.7%** | **13.3%** |
+| Fewer tokens, pages 31 on | at least 15% | 15.6% | 21.7% |
+| Seconds, median and 95% | 0.6 and 1.5 | 0.44 and 1.01 | **0.62** and 1.17 |
+
+Runs: `20261224-010049-394-tune1`, `20261224-023029-394-tune2-v1`, `20261224-023537-394-tune2-v2` (the second wording: ea6be99e,
+taken back).
+
+- The first wording gives the same answers in every repeat, so its 6.7% is not noise.
+- No limit on the odds helps: wrong picks are as sure as right ones (0.98 to 1.00 in both orders).
+- The wrong ones are lines about a passing moment ("is weeping", "is staring at the sea") where the page tells of the same person
+  in other words, and things seen once that are then out of sight. Telling the model that a death ends such lines found two more
+  that had ended, and took off three more that were still true (6 of 45, not 3).
+- 17 ended lines and 45 that never ended are few: one line is 2.2 points of the deciding mark.
