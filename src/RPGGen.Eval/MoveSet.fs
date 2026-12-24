@@ -28,6 +28,8 @@ type Item =
         Made: string list
         /// Where the answer's own move took the party.
         MovedTo: string option
+        /// The question of that day made the move (#182), not the answer: play now asks as if nothing had moved.
+        ByQuestion: bool
         /// ALL, NOBODY or a hero's name.
         Who: string
         /// A place's name, ROAD or "NEW: ...".
@@ -63,6 +65,10 @@ let load (path: string) =
             Beat = text "beat"
             Made = texts "made"
             MovedTo = maybe "movedTo" |> Option.filter (fun place -> place <> text "here")
+            ByQuestion =
+              (match entry.TryGetProperty "byQuestion" with
+               | true, value -> value.ValueKind = JsonValueKind.True
+               | _ -> false)
             Who = text "who"
             Where = maybe "where" } ]
 
@@ -82,6 +88,9 @@ let here (item: Item) : Location =
       Exits = []
       Tags = Set.empty }
 
+/// Where the answer's own ops took the party.
+let private answersMove (item: Item) = item.MovedTo |> Option.filter (fun _ -> not item.ByQuestion)
+
 /// The question as the app would ask it for this item; a place's name is its id.
 let question (item: Item) : PartyMove.Question =
     let places =
@@ -94,7 +103,7 @@ let question (item: Item) : PartyMove.Question =
 
     { Here = LocationId item.Here
       Walking = item.Party |> List.map (fun name -> CharacterId name, name)
-      Moved = item.MovedTo |> Option.map LocationId
+      Moved = answersMove item |> Option.map LocationId
       Places = PartyMove.withWords places
       Apart = None }
 
@@ -118,13 +127,13 @@ let truth (item: Item) =
     elif item.Who = "NOBODY" then Together
     else Alone item.Who
 
-/// The state the answer's own ops left.
+/// The state of that day.
 let before (item: Item) = if item.MovedTo.IsSome then Moved else Together
 
 /// The state after a choice as MoveCheck words it.
 let after (item: Item) (choice: string) =
     match choice with
-    | "STAY" -> before item
+    | "STAY" -> if (answersMove item).IsSome then Moved else Together
     | "BACK" -> Together
     | choice when choice.StartsWith("ALONE ", StringComparison.Ordinal) -> Alone(choice.Substring 6)
     | _ -> Moved

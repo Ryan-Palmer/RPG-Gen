@@ -19,6 +19,7 @@ let private item (id: string) (who: string) (where: string option) (movedTo: str
       Beat = "x"
       Made = [ "Ferry" ]
       MovedTo = movedTo
+      ByQuestion = false
       Who = who
       Where = where }
 
@@ -66,6 +67,10 @@ let tests =
               Expect.equal (MoveSet.after still "STAY") MoveSet.Together "left alone: as it was"
               Expect.equal (MoveSet.after moved "STAY") MoveSet.Moved "left alone: as it was"
               Expect.equal (MoveSet.after moved "BACK") MoveSet.Together "taken out"
+              let asked = { moved with ByQuestion = true }
+              Expect.isNone (MoveSet.question asked).Moved "a move the old question made is not the answer's"
+              Expect.equal (MoveSet.before asked) MoveSet.Moved "the state of that day had it"
+              Expect.equal (MoveSet.after asked "STAY") MoveSet.Together "nobody makes it now"
               Expect.equal (MoveSet.after still "ALONE Bram") (MoveSet.Alone "Bram") "one hero"
               Expect.equal (MoveSet.after still "ENTER Cave") MoveSet.Moved "found"
               Expect.isTrue (MoveSet.placed still "ENTER Cave") "the readers' place"
