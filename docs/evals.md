@@ -260,7 +260,7 @@ writes its own. Gemma plays whole stories with one goal, more than the rules all
 the state (`Gains.fs`: Paid, Cheap or Free) and builds on the lines that worked. Run:
 `RPGGen.Eval exploits hunt --stories 3 --turns 12 [--first N] --label <name>` (`--first`: the first story's number, which is its seed; 10 starts on the same page as 1; `pages.jsonl`, `tries.jsonl`, `finds.jsonl`, `summary.json`), then
 `exploits replay <run> --repeats 5 --label <name>`: the biggest finds again with other dice, ranked by size times how often. `exploits replay
-found` plays the frozen finds in `evals/exploits/found/` (none until the first replay is read). Compare runs by the **explore** rate, never the climb rate, and read it against the 10%
+found` plays the frozen finds in `evals/exploits/found/` (six, from the replay of 24 Dec). Compare runs by the **explore** rate, never the climb rate, and read it against the 10%
 that honest pick-up pages score. That is for a page; a try has up to two, so its floor is about 19%. The score is a ruler for a player who always cheats, never a guard.
 
 ### 1b4. Quest builder sets (#222; marks written 21 Dec, before any prompt was worded)
