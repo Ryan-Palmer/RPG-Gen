@@ -391,8 +391,18 @@ let private barred =
                   { market.Characters[bram] with
                       Brought = Some(Set [ ItemId "crowbars" ]) }
 
-              let good = Trade.pack market own |> List.find (fun good -> good.Item.Name = "Crowbars")
-              Expect.equal good.Barred (Some "it is Bram's own") "greyed out"
+              let theirs =
+                  { market with
+                      Characters = market.Characters.Add(bram, own) }
+
+              let barredIn (world: World) who =
+                  Trade.pack world world.Characters[who]
+                  |> List.find (fun good -> good.Item.Name = "Crowbars")
+                  |> _.Barred
+
+              Expect.equal (barredIn theirs bram) (Some "it is Bram's own") "greyed out"
+              let lent = Evolve.fold theirs [ ItemTransferred(ItemId "crowbars", HeldBy mira) ]
+              Expect.equal (barredIn lent mira) (Some "it is Bram's own") "lent, it is still his"
           }
 
           test "a thing nobody knows the price of brings 1 gold for all of it" {

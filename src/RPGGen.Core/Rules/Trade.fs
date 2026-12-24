@@ -131,7 +131,11 @@ let shelf (world: World) (trader: CharacterId) (shop: Shop) =
 
 /// What a member of the party carries, packs and pouches included.
 let pack (world: World) (member': Character) =
-    let brought = member'.Brought |> Option.defaultValue Set.empty
+    // Also when a companion has lent it to somebody else of the party.
+    let owner (item: Item) =
+        world.Party
+        |> List.choose world.Characters.TryFind
+        |> List.tryFind (fun one -> one.Brought |> Option.exists (Set.contains item.Id))
 
     /// An open quest names it, and it is no plain thing that any shop has.
     let wanted (item: Item) =
@@ -148,9 +152,10 @@ let pack (world: World) (member': Character) =
 
         { good with
             Barred =
-                if brought.Contains item.Id then Some $"it is {member'.Name}'s own"
-                elif wanted item then Some "a quest needs it"
-                else good.Barred })
+                match owner item with
+                | Some companion -> Some $"it is {companion.Name}'s own"
+                | None when wanted item -> Some "a quest needs it"
+                | None -> good.Barred })
     |> Seq.toList
 
 let party (world: World) = world.Party |> List.choose world.Characters.TryFind
