@@ -250,7 +250,7 @@ let private pass (rng: Rng) (world: World) (through: LocationId list) (marching:
         let slept =
             match Rest.restRefusal world LongRest with
             // The camp's own hours are set, so nobody sleeps on until morning.
-            | None -> Rest.restFor (Rest.nightOf world) rng world LongRest
+            | None -> Rest.restFor (8 * 60) rng world LongRest
             | Some _ -> advanceTime world (8 * 60)
 
         add (world, before) (fun _ -> slept)

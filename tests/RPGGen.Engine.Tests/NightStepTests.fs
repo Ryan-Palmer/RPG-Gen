@@ -233,7 +233,7 @@ let tests =
 
                   let loaded = (Expect.wantOk (Store.load root "night") "loads").Pages
                   let world = Evolve.ofPages loaded
-                  Expect.equal (World.nightLeft world) 240 "half the night left"
+                  Expect.equal (World.nightLeft world) 500 "from 21:40 to 06:00"
                   Expect.equal (rest loaded) (rest woken) "the same sleep"
 
                   let morning = Evolve.fold world (rest loaded)

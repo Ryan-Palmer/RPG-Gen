@@ -101,7 +101,7 @@ A waking event comes when the party wakes: in the morning, or later if they slep
 **A night ends in the morning** (24 December, the coordinator's decision, after mark E failed; on the list Ryan checks in
 play). A long rest is eight hours. If they are over in the dark (20:00 to 06:00) the party sleeps on until 06:00
 (`Rest.sleepOf`); if by day, it wakes then. It holds for every long rest, with an event or without. No page tells the rule:
-the Narrator is told "the party sleeps until morning", never how many hours. What is counted in hours:
+the Narrator is told "the party sleeps until morning", never how many hours, when the sleep ends at 06:00. What is counted in hours:
 
 | What | What moves | What the party can lose |
 |---|---|---|
@@ -125,13 +125,15 @@ the same night back from the log (test).
 By the SRD a long rest is broken by a fight, damage, casting a spell or an hour's effort. Talk, a dream and a sign are
 none of these, so **the party has its whole recovery before the event is told**, and keeps it whatever follows.
 
-- **Going back to sleep** is allowed until the eight hours are over. The party then sleeps until morning. If they
+- **Going back to sleep** is allowed until the morning: 06:00, or the end of the eight hours if that is by day. (Until the
+  review of 24 December it was only until the eight hours were over. After an early camp that left an hour or two, and then
+  a refusal in the middle of the night.) The party then sleeps until morning. If they
   fought or cast spells in between, they recover again, as the SRD gives a rest that is taken up again and finished.
   Exhaustion falls once a night, not twice. (The SRD adds an hour for each break. Left out: it only costs.)
 - **Staying up** costs nothing.
 - The next long rest is 16 hours after the eight hours, as after any other.
 
-Known and left: going back to sleep one minute before the eight hours are over is still a full recovery. It can happen once for each
+Known and left: going back to sleep one minute before the morning is still a full recovery. It can happen once for each
 event, and only helps. And an event counts as told once its page is written, even if the page told it badly (mark B).
 
 ## 7. Resting is never punished
@@ -249,6 +251,21 @@ others and the readers may be stricter, so the two runs do not say that anything
 **Why A2 failed.** One dream says what the dreamer feels: a cold draught "sweeps through the dreamer's chest". Its page was
 not that event. In the first run one reader named a dream for the same reason. The prompt already forbids what the party
 feels; it does not say that this holds inside a dream. That is 1 act in 24 by both readers, 2 by either.
+
+**Cures, and what they cost.** Neither is built.
+
+- D: not here. The plain rest loses as much, so the cure is the Interpreter's: every part of what the player wrote gets an
+  action. That is a ticket of its own, with its own sets. Advice: accept the missed mark for this ticket.
+- A2: one clause in `NightPrompts`, that a dream tells what is seen and heard in it and never what the dreamer feels. The
+  drafts cost about 2.5 seconds each. At 1 act in 24, twelve new acts would show none more often than not without any
+  change; 60 acts for each arm is about 5 GPU minutes, and still weak evidence. Advice: accept it, and look again if Ryan
+  meets one in play.
+
+**After the run** a fresh review of the morning rule found one fault in play: an early camp broken in the night could not
+be slept out (section 6). Mended, with a test; so are a line about marches, which play cannot reach yet, and an untested
+number. The fact line "the party sleeps until morning" now also stands for a rest from 22:00 and for a night taken up
+again, which read "8 hours pass" before. No page of the live run was made with that. Two of its night pages say "Four hours"
+of sleep; none tells the rule. The run's build had v2 of 23282352; the branch now has 4684906d.
 
 **Also seen.** At one place (11) the game recorded the waking event as told, and the page does not have it. That event is
 then lost to the player. It is the one miss of mark B, in 24 told pages over the two runs.

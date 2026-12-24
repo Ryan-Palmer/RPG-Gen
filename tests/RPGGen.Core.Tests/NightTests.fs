@@ -111,7 +111,7 @@ let private restTests =
               Expect.equal woken.Characters[mira].Hp.Current woken.Characters[mira].Hp.Max "healed first"
               Expect.equal woken.Characters[mira].Exhaustion 1 "one level less"
               Expect.isTrue (hourOf woken >= 20 || hourOf woken < 5) "dark"
-              Expect.equal (World.nightLeft woken) 240 "half the night left"
+              Expect.equal (World.nightLeft woken) 500 "from 21:40 to 06:00"
 
               let again = sleep woken
               Expect.isEmpty (tellings again) "one a night"
@@ -149,9 +149,22 @@ let private restTests =
 
           test "staying up needs nothing: the next long rest is 16 hours after that morning" {
               let woken = (sleep (having [ sign ])).World
-              Expect.isNone (Rest.restRefusal (later 3 woken) LongRest) "still the night"
-              Expect.isSome (Rest.restRefusal (later 5 woken) LongRest) "past it"
+              Expect.isNone (Rest.restRefusal (later 8 woken) LongRest) "05:40, still the night"
+              Expect.isSome (Rest.restRefusal (later 9 woken) LongRest) "past it"
               Expect.isNone (Rest.restRefusal (later 20 woken) LongRest) "16 hours on"
+          }
+
+          test "an early camp broken in the night: back to sleep until 06:00, though the eight hours are over" {
+              let woken = (sleep (later 20 (having [ sign ]))).World
+              Expect.equal (hourOf woken) 20 "camped at 13:40, woken at 20:40"
+              let late = hurt (later 3 woken)
+              Expect.isTrue (late.Clock > late.LastLongRest.Value) "23:40, past the eight hours"
+              Expect.isNone (Rest.restRefusal late LongRest) "still the night"
+              let morning = sleep late
+              Expect.isEmpty (tellings morning) "one a night"
+              Expect.equal (World.minutes morning.World.Clock % 1440) 360 "until morning"
+              Expect.equal morning.World.LastLongRest woken.LastLongRest "the same rest"
+              Expect.equal morning.World.Characters[mira].Exhaustion 2 "Exhaustion fell once, before"
           }
 
           test "on waking: at the end of the rest" {

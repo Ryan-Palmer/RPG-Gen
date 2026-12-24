@@ -1006,10 +1006,20 @@ module World =
         |> Option.map (fun arc -> arc.Acts |> List.filter _.Ended.IsSome |> List.length)
         |> Option.defaultWith (fun () -> world.Quests.Values |> Seq.filter _.Status.IsCompleted |> Seq.length)
 
-    /// Minutes of a long rest still to sleep: the party was woken in the night (#338). 0 at any other time.
+    /// When a party wakes whose long rest has its eight hours at `rested`: then, or at 06:00 if that is in the dark (from
+    /// 20:00), so that a night ends in the morning (#338).
+    let morningAfter (GameTime rested) =
+        let hour = rested % 1440
+        let dawn, dusk = 6 * 60, 20 * 60
+
+        if hour < dawn then GameTime(rested + dawn - hour)
+        elif hour >= dusk then GameTime(rested + dawn + 1440 - hour)
+        else GameTime rested
+
+    /// Minutes until the morning of the last long rest: the party was woken in the night (#338). 0 at any other time.
     let nightLeft (world: World) =
         match world.LastLongRest with
-        | Some ends -> max 0 (minutes ends - minutes world.Clock)
+        | Some rested -> max 0 (minutes (morningAfter rested) - minutes world.Clock)
         | None -> 0
 
     /// A round of a fight in seconds (SRD 5.2.1: "A round represents about 6 seconds in the game world").

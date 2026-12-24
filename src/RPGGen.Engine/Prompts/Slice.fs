@@ -393,18 +393,15 @@ let facts (before: World) (after: World) (events: Event list) =
         | [] -> []
         | _ :: rest -> List.zip events ((rest |> List.map Some) @ [ None ])
 
-    // The sleep of a long rest that goes on until morning (#338): the page says so, never the hours.
-    let sleptOn =
-        if events |> List.exists _.IsLongRestEnded then
-            events
-            |> List.takeWhile (_.IsLongRestEnded >> not)
-            |> List.tryFindBack (function
-                | TimeAdvanced minutes -> minutes > Rest.nightOf before
-                | _ -> false)
-        else
-            None
+    // The sleep of a long rest that ends at 06:00 (#338): the page says that it is morning, never the hours.
+    let untilMorning =
+        events
+        |> List.tryFindIndex _.IsLongRestEnded
+        |> Option.map (fun ended -> List.take ended events)
+        |> Option.filter (fun rest -> World.minutes (Evolve.fold before rest).Clock % 1440 = 6 * 60)
+        |> Option.bind (List.tryFindIndexBack _.IsTimeAdvanced)
 
-    [ for change, next in withNext do
+    [ for index, (change, next) in List.indexed withNext do
           match change with
           | CharacterCreated character -> $"{character.Name} appears: {character.Description}"
           | ItemCreated item -> $"there is {item.Name}: {item.Description}"
@@ -444,7 +441,7 @@ let facts (before: World) (after: World) (events: Event list) =
           | QuestNoted(quest, note) -> note
           | QuestEnded(quest, Completed outcome) -> $"{after.Quests[quest].Title} is done: {outcome}"
           | QuestEnded(quest, Failed outcome) -> $"{after.Quests[quest].Title} has failed: {outcome}"
-          | TimeAdvanced _ when sleptOn = Some change -> "the party sleeps until morning"
+          | TimeAdvanced _ when untilMorning = Some index -> "the party sleeps until morning"
           | TimeAdvanced minutes when minutes >= 60 -> $"{minutes / 60} hours pass"
           | NightTold _ ->
               match Night.told after [ change ] |> Option.map _.Moment with

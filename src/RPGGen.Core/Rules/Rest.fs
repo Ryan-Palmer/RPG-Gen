@@ -43,27 +43,15 @@ let arcaneRecovery (character: Character) =
         | slots -> slots @ [ ResourceSet(character.Id, pool, recovery.Current - 1) ]
     | _ -> []
 
-/// The minutes a long rest that starts now needs: eight hours, or what is left of a night broken off (#338).
-let nightOf (world: World) =
-    match World.nightLeft world with
-    | 0 -> 8 * 60
-    | left -> left
+/// When a long rest that starts now has had its eight hours; a night broken off and taken up again keeps its own (#338). The
+/// next long rest counts from here, however long the party sleeps on.
+let restedAt (world: World) =
+    match world.LastLongRest with
+    | Some rested when World.nightLeft world > 0 -> rested
+    | _ -> GameTime(World.minutes world.Clock + 8 * 60)
 
-/// When it has had them. The next long rest counts from here, however long the party sleeps on.
-let restedAt (world: World) = GameTime(World.minutes world.Clock + nightOf world)
-
-/// The minutes the party sleeps when nothing wakes it: until 06:00 if the rest is over in the dark (from 20:00), so that
-/// they wake in the morning (#338).
-let sleepOf (world: World) =
-    let over = World.minutes (restedAt world) % 1440
-    let dawn, dusk = 6 * 60, 20 * 60
-
-    let sleptOn =
-        if over < dawn then dawn - over
-        elif over >= dusk then dawn + 1440 - over
-        else 0
-
-    nightOf world + sleptOn
+/// The minutes the party sleeps when nothing wakes it: until the morning.
+let sleepOf (world: World) = World.minutes (World.morningAfter (restedAt world)) - World.minutes world.Clock
 
 /// Rests for the whole party (SRD). Short rest: one hour; spend Hit Dice (rolled, plus Con) while at least
 /// half a die's worth of HP is missing; short-rest pools refill. Long rest: eight hours; full HP, all Hit Dice,
