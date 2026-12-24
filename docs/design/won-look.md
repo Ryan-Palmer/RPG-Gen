@@ -9,6 +9,8 @@
 - **A fault nobody had seen:** the page often tells the player the clue, and the story does not record it. The clue check
   reads the Resolver's beat. The clue is only in the facts the Resolver wrote, and the Narrator tells it from those.
 - **Proposal:** the clue check reads the page too. One question changes. No other prompt, no new rule.
+- **Result:** it finds 40 of 47 such clues in the blind set (head 0) and none where the page has nothing. One mark failed: a page that
+  only hints at a clue counts as finding it on 4 of 9 (section 7).
 
 ## 2. The counts
 
