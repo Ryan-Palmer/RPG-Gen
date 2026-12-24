@@ -51,21 +51,21 @@ let roughQuestion from toward label beat (order: string list) =
 
 // ---------- The page of a journey: added to the Narrator's request ----------
 
-let private journeyNote =
-    "\n\nJOURNEY: This page is a journey, and code has decided all of it. Tell the way in passing: the land, the light, the hours going by. Tell it with the things of this world: change what does not belong in it."
+let private journeyNote = "\n\nJOURNEY: This page is a journey, and code has decided all of it."
 
-let arrivalNote =
-    $"{journeyNote} Nothing happens on the way: they meet nobody, and no person or place but those above is named. End as they arrive and see the place."
+/// `arrival`: the place they come to.
+let arrivalNote (arrival: string) =
+    $"{journeyNote} Tell the way in a few sentences, each night and each day in the order of the beat. Nothing happens on the way: they meet nobody, and no person or place but those above is named. Then they arrive: say plainly that they have come to {arrival} and are there. The page ends in the place itself, close enough to touch it, never with the place still ahead of them."
 
 /// `spot`: the roadside's name, which is ours and not for the page. `here`: the names of those who wait there, "" when
 /// nobody does; a row also tells of people who are somewhere else.
 let stopNote (isThreat: bool) (here: string) (spot: string) =
     let end' =
         if isThreat then
-            "They have been seen in time: nobody attacks, nobody is hurt, and there is still room to turn aside, hide, talk or go round."
+            "They have been seen in time and are still some way off: nobody attacks, nobody is hurt, no hand goes to a weapon in the party, and there is still room to turn aside, hide, talk or go round."
         elif here = "" then
-            "Show it plainly."
+            "Show what is there as the beat has it, so that a reader who has only this page knows what is strange about it or worth stopping for."
         else
-            $"Show it plainly, and what the people there say or want. Here with the party: {here}. Anyone who is only told about is not here: let those who are here speak of them."
+            $"Here with the party: {here}. Anyone who is only told about is not here. Let those who are here say in their own words, to the party, what has happened and what they want or cannot decide, so that a reader who has only this page knows it as well as you do."
 
-    $"{journeyNote} End the page with the party standing before what stops them. {end'} Do not tell what the party does, says or decides about it: that is the player's next page. Do not use the words \"{spot}\" or \"at stake\", and promise no reward."
+    $"{journeyNote} Tell the way in one sentence or two, no more, with each night in the order of the beat. All the rest of the page is what stops them, and the page ends with the party standing before it. {end'} Keep every fact of the beat as it is: who does or did what, to whom, and where. Add no cause, harm or crime to it. Do not tell what the party does, says or decides about it: that is the player's next page. Do not use the words \"{spot}\" or \"at stake\", and promise no reward."

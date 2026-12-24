@@ -96,7 +96,28 @@ let tests =
                   Expect.equal after.PartyLocation ford "there"
                   Expect.stringContains page.Beat "they come to Far Ford" "told"
                   Expect.stringContains note "Nothing happens on the way" "and the Narrator is held to it"
+                  Expect.stringContains note "they have come to Far Ford and are there" "arrived, not in sight of it"
                   Expect.equal page.Cast (Some []) "nobody new"
+          }
+
+          test "the nights are told in their order: the walking before each camp, and what is left after the last" {
+              let beat miles =
+                  [ 1UL .. 400UL ]
+                  |> List.map (fun seed -> draftWith seed (pagesWith [ road miles ]) |> fst)
+                  |> List.find (stopIn >> Option.isNone)
+                  |> _.Beat
+
+              Expect.stringContains
+                  (beat 33)
+                  "They walk for eight hours and camp by the road for the night. The day after, they walk for three hours,"
+                  "one night"
+
+              Expect.stringContains
+                  (beat 60)
+                  "camp by the road for the night. They walk all the next day and camp again. The day after, they walk for four hours,"
+                  "two"
+
+              Expect.stringContains (beat 84) "They walk all day for two days more and camp each night." "three"
           }
 
           test "one that is stopped tells the thing and leaves the choice; the world holds after each" {

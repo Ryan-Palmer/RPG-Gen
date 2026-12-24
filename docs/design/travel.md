@@ -274,6 +274,8 @@ Round 2 (`20261224-075255-348-pages-tune2`, build `df5df32a`): no club on a harm
 
 What the marks do not count: whether the thing is told right. The reader found it clearly wrong on 4 of the 22 stops that come from the road table (pages 9, 12, 16, 31: bruises became broken limbs, a sawyer spoke of himself as "he", sold puppets became real constables, a wreck elsewhere stood by the road), and in doubt on 9 more. On 3 of the 4 pages with a night the hours or days are off, since the beat tells the camp before all the hours of walking. The walk takes half the page and what is wanted of the party is often left out. The pages also open alike ("the rhythmic squelch of boots", "suddenly the path was blocked"). So the page did not land (coordinator, 24 December), and the note gets another round.
 
+**The blind run of lengths and land passes** (24 December, `20261224-080927-348-blind`, eval mode, three repeats, once): L1 at least 40 of 48 right on every repeat (41 on the worst; 8 ways were missed on some repeat), L2 0 of 12, L3 0 of 24, L4 24 of 24. So a new way's length and land are asked in play.
+
 **The second set, `pages-2`** (written down and committed before the wording was changed, and before any of its pages was written): 48 pages on three new maps, with rows of the road table that no other set tells: 8 quiet, 8 with nights, 8 threats, 4 pieces of news, 18 other stops from the table, 2 of weather. Two blind readers, each alone, with the brief `evals/roads/pages-reader.md`. **A page has a fault when either reader is sure of it, or when both doubt it**; the marks count those pages, whoever saw them.
 
 | | Set | Mark |

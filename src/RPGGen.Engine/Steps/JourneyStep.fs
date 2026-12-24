@@ -11,31 +11,31 @@ let private listed (names: string list) =
     | [ only ] -> only
     | last :: earlier -> String.Join(", ", List.rev earlier) + " and " + last
 
+let private howMany (count: int) =
+    [ "no"
+      "one"
+      "two"
+      "three"
+      "four"
+      "five"
+      "six"
+      "seven"
+      "eight"
+      "nine"
+      "ten"
+      "eleven"
+      "twelve" ]
+    |> List.tryItem count
+    |> Option.defaultValue (string count)
+
 /// "three hours", "a day and a half": as somebody would say it.
 let howLong (minutes: int) =
-    let words =
-        [| "no"
-           "one"
-           "two"
-           "three"
-           "four"
-           "five"
-           "six"
-           "seven"
-           "eight"
-           "nine"
-           "ten"
-           "eleven"
-           "twelve" |]
-
-    let count number = if number < words.Length then words[number] else string number
-
     match (minutes + 15) / 30 with
     | halves when halves <= 1 -> "half an hour"
     | 2 -> "an hour"
     | 3 -> "an hour and a half"
-    | halves when halves % 2 = 0 -> $"{count (halves / 2)} hours"
-    | halves -> $"{count (halves / 2)} and a half hours"
+    | halves when halves % 2 = 0 -> $"{howMany (halves / 2)} hours"
+    | halves -> $"{howMany (halves / 2)} and a half hours"
 
 /// What the road table says of a stop, with its place put in; None for weather and threats.
 let private rowOf (world: World) (stop: RoadStop) =
@@ -83,16 +83,31 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
     let past =
         if through.IsEmpty then "" else $" The road takes them past {listed (List.map nameOf through)}."
 
-    // On the road by day; each night's camp is told apart.
     let nights = events |> List.filter _.IsLongRestEnded |> List.length
 
-    let slept =
-        match nights with
-        | 0 -> ""
-        | 1 -> " They camp by the road for one night."
-        | count -> $" They camp by the road for {count} nights."
+    // Of all the walking, what the last day had; the whole days between two camps are eight hours each.
+    let walked = World.minutes after.Clock - World.minutes before.Clock - nights * 16 * 60
 
-    let onTheWay = howLong (World.minutes after.Clock - World.minutes before.Clock - nights * 16 * 60)
+    let lastDay =
+        events
+        |> List.tryPick (function
+            | RoadTaken(_, marched) when nights > 0 -> Some marched
+            | _ -> None)
+        |> Option.defaultValue walked
+
+    // Day by day, in the order it happened: told apart from the walking, a camp was put before all of it.
+    let camped =
+        match nights, walked - lastDay - (nights - 1) * 8 * 60 with
+        | 0, _ -> ""
+        | _, first when first < 15 -> " They camp by the road for the night."
+        | _, first -> $" They walk for {howLong first} and camp by the road for the night."
+        + (match nights with
+           | 0
+           | 1 -> ""
+           | 2 -> " They walk all the next day and camp again."
+           | _ -> $" They walk all day for {howMany (nights - 1)} days more and camp each night.")
+
+    let lastWalk = howLong lastDay
     let party = after.Party |> List.choose after.Characters.TryFind |> List.map _.Name |> listed
 
     let stop =
@@ -105,7 +120,12 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
         match stop with
         | Some stop ->
             let spot = nameOf stop.Place
-            let walked = $"After {onTheWay} of walking, before they are there,"
+
+            let walked =
+                if nights = 0 then
+                    $"After {lastWalk} of walking, before they are there,"
+                else
+                    $"The day after, when they have walked for {lastWalk} and are not there yet,"
 
             let text, stake = met after stop
 
@@ -122,7 +142,7 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
                 else
                     $"{walked} they come upon something and stop. {text}{stake}"
 
-            $"The party leaves {start} on the road to {nameOf stop.Goal}.{past}{slept} {stopped}",
+            $"The party leaves {start} on the road to {nameOf stop.Goal}.{past}{camped} {stopped}",
             $"On the road from {start} to {nameOf stop.Goal} the party stopped. {text}",
             $"{party} on the road, seen from behind. Before them: {text}",
             RoadPrompts.stopNote stop.Kind.IsThreat here spot
@@ -135,10 +155,12 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
                 else
                     $" It is a stage on the way: {nameOf journey.Goal} is further off."
 
-            $"The party walks from {start} to {arrival}.{past}{slept} They walk for {onTheWay}, nothing stops them, and they come to {arrival}.{onward}",
+            let walking = if nights = 0 then "They walk" else "The day after, they walk"
+
+            $"The party walks from {start} to {arrival}.{past}{camped} {walking} for {lastWalk}, nothing stops them, and they come to {arrival}. They are there now.{onward}",
             $"The party travelled from {start} to {arrival}.",
             $"A wide shot: {party} arrive at {arrival}.",
-            RoadPrompts.arrivalNote
+            RoadPrompts.arrivalNote arrival
 
     { Number = pages.Length
       Input = input
