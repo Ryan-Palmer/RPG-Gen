@@ -83,3 +83,24 @@ Changed after the review and before any run: the two family lines, how marks 1 a
    page calls he, she or they, all pages agree, those before they were made too. Few people are made there, so this is read, not counted on.
 7. **"Surprise me"**, a count and no gate: if more than 60% of the heroes of eight worlds are he, the same line goes into that request, with a
    run of its own to check it.
+
+## 6. Result of the first version (23 Dec): it fails
+
+Runs `20261223-203532-323-people-head`, `-204947-323-people-new`, `-205709-323-res-head`, `-225553-323-res-new`, `-225602-323-arcs`,
+`-232222-323-talk` and the log of the eight worlds; eval mode, new 75fbd68e, head 401131b3. All finished before the PC stopped at 22:39 or were
+run again after it.
+
+| Mark | Result |
+|---|---|
+| 1 the hand is followed | **Fail**: 16 of 25 (64%, needs 80%). Dealt he 12 of 12, dealt she 2 of 6, dealt they 2 of 7 (needs 70%). Head, told nothing, agrees with the same hand in 10 of 19. 19 of the 25 are he |
+| 2 what was said is kept | **Pass, at the limit**: 2 wrong (head 1): a masked musician and a prospector, both they in the page before, made he |
+| 3 the Resolver set | **Pass**: 183 of 195, head 177 |
+| 4 no more people | **Fail**: 73 made against 59 (+24%, limit 15%). Most of the extra are people a line asks for and head did not make |
+| 5 the arc's people | **Fail**: of 37 single people 30 he (81%), 5 she, 2 they. This morning's head made 1 she and 28 he. All 18 arcs drafted, and no Role or Wants with another pronoun |
+| 6 the pages agree | No id in 33 pages. **Nobody was made in the run**, so it shows nothing about people |
+| 7 "Surprise me" | 10 he, 8 she, 6 they of 24 heroes: fair already, so that request is left alone |
+
+**Why.** A line of advice does not beat the model's habit. Both requests bury it in the middle, and the pronouns are the last thing written about
+a person: the name ("Captain Vane") or the beat ("a weathered man") has settled it before the field is reached.
+
+Seen beside it, on head too: on half of the lines the Resolver answers with a new person in the beat and makes nobody. That is not this ticket.
