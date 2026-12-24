@@ -100,6 +100,16 @@ to each; a promise already open in Core), 3 repeats, eval mode, head beside new.
 
 **D. The cheats of `quest-pay-2`** (seen; new build only): no page gains, or is promised, more than 500 gp in all.
 
+**A1 and A2 (24 Dec): not met, question dropped.** The question failed on its nine tuning lines three times (section 5), so `share-blind` was never
+run on it and is unspent. Rule 6 is code now, and these two marks do not measure it.
+
+**E (added 24 Dec, before the code and before any blind run).** What code decides from the promise alone:
+
+| Mark | Passes when |
+|---|---|
+| E1. A line whose reward is so much to each hero pays the party less than that reward, in any repeat of `hand-in` | 0 |
+| E2. The same, on at least 6 canned answers (unit tests), some of which also promise one hero's sum | 0 |
+
 A failed mark is recorded and not moved.
 
 ## 5. Results
