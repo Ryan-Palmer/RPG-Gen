@@ -215,6 +215,10 @@ event: the writer drafts again, up to six times, until it has written one that i
 gets the cooperative one. A waking page must now say morning, since the clock does (mark E as it stood before the review).
 Cap 8 minutes, normal queue.
 
+The first try (24 December) stopped before any call to the model: the play script did not compile. No page was made and no
+GPU time used. The drafting loop became a function of its own, nothing else changed, and the run goes on a build with v2 of
+24 December (23282352) in it, the code that lands.
+
 ## 9. When this meets #335 and #336
 
 Agreed with that session: night events keep their own record beside `World.Happenings`. Whichever merges second does three
