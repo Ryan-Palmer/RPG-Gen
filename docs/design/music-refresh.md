@@ -1,6 +1,6 @@
 # Another tune, and votes (#320)
 
-Status, 23 December 2026: slice 1 is in v2. Slice 2 is built and tested without the GPU; the measures of section 4 and the listening test of section 5 are not taken yet. **It is not merged before measures 1 to 4 pass.**
+Status, 24 December 2026: slice 1 is in v2. Slice 2 is built, and measures 1 to 4 pass (section 4). Its varied words wait for Ryan's listening test (section 5).
 
 ## 1. Slice 1: the button and the votes
 
@@ -33,7 +33,7 @@ A press also asks for one new clip of that mood. At most one clip is wanted at a
 
 1. **No request that may use the GPU is under way** (`NewMusic.usesGpu`): every request that changes or asks something, and the quill's suggestions, but not those known to be code alone (votes, the character library, a trader's counter, the checks of words and forms). A turn's request lasts until its page is finished: picture, reading, chronicle and plot step. So nothing else needs a lock of its own.
 2. **The storyteller is silent and parked.** A park that fails stops here; a picture goes on without it (`Voice.quietWhile`), and a clip must not.
-3. **The card has room,** read after the park: memory in use + 9,500 MiB is at most 30,500 MiB (`Music.neededMiB`, `Music.targetMiB`).
+3. **The card has room,** read after the park: memory in use + 9,000 MiB is at most 30,500 MiB (`Music.neededMiB`, `Gpu.targetMiB`).
 
 **A request stops the clip at once.** It goes on when ComfyUI has let go of the clip (asked of its `/queue`), after six seconds at most. The clip keeps the voice's lane until its memory is back (30 seconds at most, then the log says so), so no voice or picture starts too early. The clip stays wanted and is begun again at the next quiet time, as is one that could not begin. One that began and failed is let go: the next press asks again.
 
@@ -53,6 +53,19 @@ Expected from old figures: 20.6 GB idle (Gemma and the desktop, voice parked, S4
 | 2 | Highest memory while a clip is made from there, ten readings a second (two a second can miss the peak at the decode). Ten clips | No reading over 30,000 MiB, which leaves 500 to spare |
 | 3 | A turn sent at twelve moments spread over a clip (load, sampling, decode), and twice in the run's first loads, which are the slowest: seconds until the turn begins, and until the memory is back | The page is delayed by at most 1 second; no reading over 30,500 MiB |
 | 4 | The first picture after a clip, against the same picture without one. Three each | At most 1 second slower |
+
+**All four pass (24 December, Gemma in play mode, nothing else on the card).** Evidence: `evals/runs/20261224-music-words-320/`.
+
+| # | Result |
+|---|---|
+| 1 | 20,925 to 20,949 MiB at rest. In a first run 20,811 to 20,949, and up to 21,079 after a stopped clip |
+| 2 | Ten clips: at most 28,910 MiB. The highest reading of the whole run was 29,239, in a clip that loaded the model afresh: 8,292 above rest |
+| 3 | The page is delayed by 0.11 to 0.50 seconds, and the memory is back after 0.6 at most |
+| 4 | 4.8 seconds for a picture after a clip, 4.9 without |
+
+- **The first run ended early:** the start rule reserved 9,500 MiB, so it refused every clip above 21,000 in use, and the card rests at about that. The reserve is now 9,000: a clip begins at 21,500 or less, and 21,500 + 8,292 is under 30,000.
+- **About 400 MiB of room is left at rest.** When other programs hold more, no clip is made until they let go; nothing else changes for the reader.
+- **Of the two turns in the first loads,** only the one at 3 seconds met a clip in each run (0.25 and 0.14 seconds). By 8 seconds the clip was made or could not begin.
 
 If 1 or 2 fails, slice 2 is not built this way. If only 3 fails, a clip is made only after a long quiet time, measured again.
 
@@ -85,11 +98,11 @@ Weighing instruments by the votes of the clips that have them is left out: there
 - A clip that was stopped half way leaves no record. Nobody heard it, so its number is used again.
 - The seven takes turned down on 22 December have records in the library now; the list in the code is gone. A library that is lost takes its turned-down clips with it.
 
-## 7. GPU plan (needs the coordinator's yes)
+## 7. GPU runs (both done on 24 December, 11 minutes together)
 
 | Run | Services | Time |
 |---|---|---|
-| A. Measures 1 to 4 | Gemma in play mode, ComfyUI, voice. `spikes/new-music-320/measure.fsx <story> <new folder>` | About 25 minutes |
-| B. Clips for the listening test: 12 of 60 seconds | ComfyUI. `measure.fsx words <new folder>` | About 3 minutes |
+| A. Measures 1 to 4 | Gemma in play mode, ComfyUI, voice. `spikes/new-music-320/measure.fsx <story> <new folder>` | 9 minutes |
+| B. Clips for the listening test: 12 of 60 seconds | ComfyUI. `measure.fsx words <new folder>` | 1 minute |
 
-A stops at the first reading over 30,500 MiB. B runs only if A passes. The times are estimates from the clips made on 22 December (7 to 11 seconds each, 30 with the model load).
+A stops at the first reading over 30,500 MiB. B runs only if A passes. The page for the listening test is `listen.html` in the evidence folder; `key.json` there says which clips have mixed words.

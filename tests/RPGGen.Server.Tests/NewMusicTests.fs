@@ -238,7 +238,7 @@ let tests =
           testTask "a clip joins the library with its record only when the voice is parked and the card has room" {
               let cases =
                   [ Ok(), 20600, [ "calm-3.json"; "calm-3.mp3" ]
-                    Ok(), 21001, []
+                    Ok(), 21501, []
                     Error "the sidecar hung", 20600, [] ]
 
               for parked, inUse, added in cases do

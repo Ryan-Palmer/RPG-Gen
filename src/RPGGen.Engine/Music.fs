@@ -108,8 +108,8 @@ let takeOf (file: string) : (MusicMood * int) option =
     else
         None
 
-/// Memory a clip may need on top of what is in use (MiB; measured: 8,000).
-let neededMiB = 9500
+/// Memory a clip may need on top of what is in use (MiB; measured: 8,000 to 8,300; at rest the card holds up to 21,100).
+let neededMiB = 9000
 
 /// ComfyUI's own instrumental template for ACE-Step v1 (audio_ace_step_1_t2a_instrumentals), with our words and seed. The
 /// model and the sampler are named here only.

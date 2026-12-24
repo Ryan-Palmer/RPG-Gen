@@ -2,11 +2,11 @@
 // illustrator and the maker of new clips. Nothing is written outside <new folder>: the story is copied there and the clips
 // stay there (ComfyUI also keeps each file in its own output folder, as in play).
 //   dotnet fsi spikes/new-music-320/measure.fsx <story folder> <new folder>
-// Needs Gemma in play mode (dev.ps1 up lmstudio), ComfyUI and the voice sidecar. Build RPGGen.slnx first. About 25 minutes.
+// Needs Gemma in play mode (dev.ps1 up lmstudio), ComfyUI and the voice sidecar. Build RPGGen.slnx first. About 10 minutes.
 // It ends at the first reading over 30,500 MiB.
 //   dotnet fsi spikes/new-music-320/measure.fsx words <new folder>
 // The listening test of section 5: for Calm and Tension three clips with today's words and three with mixed words, under
-// shuffled letters; key.json says which is which. About 3 minutes.
+// shuffled letters; key.json says which is which. About 1 minute.
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/FSharp.Control.TaskSeq.dll"
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Core.dll"
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Engine.dll"
@@ -65,6 +65,10 @@ let finish (code: int) =
     Comfy.free client CancellationToken.None |> wait |> printfn "ComfyUI freed: %A"
     Thread.Sleep 3000
     smi.Kill()
+    File.WriteAllLines(
+        Path.Combine(folder, "readings.csv"),
+        readings |> Seq.map (fun one -> $"{one.At:O},{one.MiB},{one.Busy}")
+    )
     exit code
 
 /// Set at the first reading over the target: whatever runs is stopped.
@@ -329,10 +333,5 @@ let after, without =
 
 printfn "  after a clip %.1f s, without %.1f s (means of three)" (List.average after) (List.average without)
 printfn "The highest reading of all: %d MiB" (readings |> Seq.map _.MiB |> Seq.max)
-
-File.WriteAllLines(
-    Path.Combine(folder, "readings.csv"),
-    readings |> Seq.map (fun one -> $"{one.At:O},{one.MiB},{one.Busy}")
-)
 
 finish 0
