@@ -196,7 +196,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                                             Notebook.yes
                                             "cluecheck"
                                             NotebookPrompts.clueRule
-                                            (NotebookPrompts.clueQuestion clue last.Input last.Beat)
+                                            (NotebookPrompts.clueQuestion clue last.Input last.Beat last.Narration)
 
                                     return if got then Some place else None
                                 })
@@ -255,6 +255,20 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let pages = withArc revised pages
 
+            // The events in the night (#338): written once for each act, and marked ready by what the party has done.
+            let! nights, nightProblem =
+                match calls.Arc with
+                | Some writer when last.Number > 0 && last.Round.IsNone ->
+                    task {
+                        try
+                            return! NightStep.step writer pages ct
+                        with error ->
+                            return [], Some $"the events in the night failed: {error.Message}"
+                    }
+                | _ -> Threading.Tasks.Task.FromResult([], None)
+
+            let pages = withArc nights pages
+
             // The danger on its way to the party (#286), once the notebook and the arc have moved. A fault leaves it as it
             // was, and then it does not strike: nobody judged the page (Dangers.strikes).
             let! danger, dangerEvents, dangerProblem =
@@ -288,7 +302,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                 | _ -> Threading.Tasks.Task.FromResult([], None)
 
             let pages = withArc ways pages
-            let arcEvents = arcBefore @ arcAfter @ revised @ dangerEvents @ ways
+            let arcEvents = arcBefore @ arcAfter @ revised @ nights @ dangerEvents @ ways
             let world = Evolve.ofPages pages
             let wanted = Notebook.needs (World.parked world) advanced
 
@@ -349,7 +363,8 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                         | Error error -> return advanced, Some error
                     }
 
-            let problems = arcProblems @ List.choose id [ reviseProblem; dangerProblem; wayProblem; problem ]
+            let problems =
+                arcProblems @ List.choose id [ reviseProblem; nightProblem; dangerProblem; wayProblem; problem ]
 
             // The looks (#243), last: after the plan, so they never take its time, with their own deadline inside the
             // caller's, and never after a round page (a fight's pages name no one new to the arc). Kept apart from the

@@ -376,7 +376,7 @@ let tests =
               Expect.equal second.Pending [ Meanwhile "Tam sends word to a buyer" ] "the step happened off-page"
           }
 
-          test "a long rest ticks every running clock; a hindered clock starts its wait again" {
+          test "a long rest is one page like any other (#338); a hindered clock starts its wait again" {
               let rest =
                   { Actor = miraId
                     Intent = "The party sleeps"
@@ -385,7 +385,7 @@ let tests =
               let pages = story notebook (quiet 1)
               let rested = [ pages[0]; { pages[1] with Actions = [ rest ] } ]
               let after = Notebook.advance rested Notebook.noAnswers
-              Expect.equal after.Clocks[0].Filled 1 "a night is time enough"
+              Expect.equal after.Clocks[0].Filled 0 "resting is never punished"
 
               let waiting =
                   { notebook with

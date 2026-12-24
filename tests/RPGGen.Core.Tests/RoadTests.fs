@@ -529,6 +529,11 @@ let tests =
                     Expect.equal (whereAfter 60) ([ spot; spot; spot ], "a cart on a broken wheel") "the same day"
 
                     Expect.equal
+                        (whereAfter (30 * 60))
+                        ([ spot; spot; spot ], "a cart on a broken wheel")
+                        "a day and a night slept out"
+
+                    Expect.equal
                         (whereAfter (2 * 1440))
                         ([ mill; spot; spot ], "a road through open country")
                         "two days later"

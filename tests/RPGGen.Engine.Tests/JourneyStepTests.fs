@@ -183,6 +183,25 @@ let tests =
                           Expect.isMatch (page.Narration.ToLower()) (word.ToLower()) $"{miles} miles"
           }
 
+          test "an arrival after a night shows the place by the state's own words, but never by one that tells a secret" {
+              let arrivalAt look =
+                  let pages = pagesWith [ road 33; DescriptionUpdated(EntityRef.Location ford, look) ]
+
+                  [ 1UL .. 400UL ]
+                  |> List.map (fun seed -> draftWith seed pages |> fst)
+                  |> List.filter (stopIn >> Option.isNone)
+                  |> List.truncate 3
+
+              for page in arrivalAt "A ford of flat stones. The water is cold." do
+                  Expect.isMatch page.Narration "Far Ford(, at \\w+)?: a ford of flat stones\\.$" "its first sentence"
+
+              for page in arrivalAt "Three huts by the water." do
+                  Expect.stringEnds page.Narration "Far Ford. Three huts by the water." "a sentence of its own"
+
+              for page in arrivalAt "" do
+                  Expect.isMatch page.Narration "Far Ford(, at \\w+)?\\.$" "nothing to show"
+          }
+
           test "a first day with no walking left in it is not called a day's walk, nor are the days after it like it" {
               for miles in [ 60; 84 ] do
                   let page, _ =

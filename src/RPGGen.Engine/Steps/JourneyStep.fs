@@ -295,11 +295,29 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
                 let day = dayAfter nights
                 let atHour = if light = "in daylight" then "" else $", {light}"
 
+                // What the place looks like, in the state's own words, if they give away no name.
+                let look =
+                    let words =
+                        after.Locations[after.PartyLocation]
+                            .Description.Trim()
+                            .Split([| ". "; "\n" |], StringSplitOptions.None)[0]
+
+                    let seen = PlayersView.seenOn pages events arrival after
+
+                    if words = "" || words = arrival || PlayersView.namesHidden seen words then
+                        "."
+                    elif words.StartsWith "A " || words.StartsWith "An " || words.StartsWith "The " then
+                        $": {words[..0].ToLowerInvariant()}{words[1..].TrimEnd '.'}."
+                    else
+                        $". {words.TrimEnd '.'}."
+
                 let came =
                     match way % 3 with
-                    | 0 -> $"The {day} day's walk was {lastWalk} long, and it ended at {there}{atHour}."
-                    | 1 -> $"The day after had {lastWalk} of walking in it, and brought {party} to {there}{atHour}."
-                    | _ -> $"After {lastWalk} of the {day} day's walk{atHour}, the road brought {party} to {there}."
+                    | 0 -> $"The {day} day's walk was {lastWalk} long, and it ended at {there}{atHour}{look}"
+                    | 1 ->
+                        $"The day after had {lastWalk} of walking in it, and brought {party} to {there}{atHour}{look}"
+                    | _ ->
+                        $"After {lastWalk} of the {day} day's walk{atHour}, the road brought {party} to {there}{look}"
 
                 let further =
                     if journey.Goal = after.PartyLocation then

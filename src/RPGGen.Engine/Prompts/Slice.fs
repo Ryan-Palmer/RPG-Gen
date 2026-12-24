@@ -393,7 +393,15 @@ let facts (before: World) (after: World) (events: Event list) =
         | [] -> []
         | _ :: rest -> List.zip events ((rest |> List.map Some) @ [ None ])
 
-    [ for change, next in withNext do
+    // The sleep of a long rest that ends at 06:00 (#338): the page says that it is morning, never the hours.
+    let untilMorning =
+        events
+        |> List.tryFindIndex _.IsLongRestEnded
+        |> Option.map (fun ended -> List.take ended events)
+        |> Option.filter (fun rest -> World.minutes (Evolve.fold before rest).Clock % 1440 = 6 * 60)
+        |> Option.bind (List.tryFindIndexBack _.IsTimeAdvanced)
+
+    [ for index, (change, next) in List.indexed withNext do
           match change with
           | CharacterCreated character -> $"{character.Name} appears: {character.Description}"
           | ItemCreated item -> $"there is {item.Name}: {item.Description}"
@@ -433,7 +441,12 @@ let facts (before: World) (after: World) (events: Event list) =
           | QuestNoted(quest, note) -> note
           | QuestEnded(quest, Completed outcome) -> $"{after.Quests[quest].Title} is done: {outcome}"
           | QuestEnded(quest, Failed outcome) -> $"{after.Quests[quest].Title} has failed: {outcome}"
+          | TimeAdvanced _ when untilMorning = Some index -> "the party sleeps until morning"
           | TimeAdvanced minutes when minutes >= 60 -> $"{minutes / 60} hours pass"
+          | NightTold _ ->
+              match Night.told after [ change ] |> Option.map _.Moment with
+              | Some InTheNight -> "the party's sleep is broken in the dark, and it is still night"
+              | _ -> "the party has slept, and wakes"
           | WeatherSet weather -> $"the weather turns: {weather}"
           | LevelGained(who, level, _) -> $"{characterName who} grows stronger (level {level})"
           | Equipped(who, item) -> $"{characterName who} readies {itemName item}"

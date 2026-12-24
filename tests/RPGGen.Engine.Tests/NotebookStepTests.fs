@@ -165,6 +165,13 @@ let tests =
               Expect.equal (agents model) [ "scenecheck"; "cluecheck"; "hindercheck" ] "in this order"
               let asked = model.Asked |> Seq.map snd |> Seq.toList
               Expect.stringContains asked[1] "Clue: clue-on-the-beach" "the clue at the party's place"
+
+              Expect.stringContains
+                  asked[1]
+                  "The page the player read: fresh words for page 1"
+                  "the page as told (#303)"
+
+              Expect.isFalse (asked[0].Contains "fresh words") "the scene check reads the beat only"
               Expect.isFalse (asked |> List.exists _.Contains("clue-tam-carries")) "one clue of a secret at a time"
               Expect.isFalse (asked |> List.exists _.Contains("clue-in-the-mill")) "never the clue in the mill"
               Expect.stringContains asked[0] "The player wrote: We search the beach." "the player's words"

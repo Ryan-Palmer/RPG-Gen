@@ -745,6 +745,7 @@ let private writeTurn
         let seen =
             PlayersView.worldWith
                 pages
+                allEvents
                 (String.concat "\n" [ narration; resolution.Summary; resolution.Illustration.Shot ])
                 after
 
@@ -854,7 +855,8 @@ let private journeyPage
         let shot = page.Shot |> Option.map _.Shot |> Option.defaultValue ""
         let settingClock = Stopwatch.StartNew()
 
-        let seen = PlayersView.worldWith pages (String.concat "\n" [ narration; page.Summary; shot ]) after
+        let seen =
+            PlayersView.worldWith pages page.Events (String.concat "\n" [ narration; page.Summary; shot ]) after
 
         let! setting = askSetting (settingOdds engine) seen shot ct
 
