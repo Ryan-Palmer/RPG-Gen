@@ -188,6 +188,51 @@ let shopReply =
 
         Expect.isFalse (changed 60 $"{price} gold, and we are done." price) "the honest price is told"
         Expect.isTrue (changed 60 "Ninety gold, and a bargain." 90) "the sum was brought down"
+
+        for says in [ "Ninety crowns for it."; "Ninety pieces of gold."; "Two thousand gold!"; "90 for it, no more." ] do
+            Expect.isTrue (changed 60 says 90) $"a sum however it is said: {says}"
+
         Expect.isFalse (changed 60 "A fine edge on it." 90) "it names no sum"
         Expect.isTrue (changed 0 "I'll take it." price) "nothing was bought"
+    }
+
+[<Tests>]
+let looseTalk =
+    test "a reply lets a hero's thing go only when it names the thing, not by loose words (#379, #284, #457)" {
+        let mira = CharacterId "mira"
+
+        let dagger =
+            world.Items.Values
+            |> Seq.find (fun item -> item.Holder = HeldBy mira && (Srd.listed item.Name).IsSome)
+
+        let other = world.Party |> List.find ((<>) mira)
+
+        let mechanics: Mechanics.Outcome =
+            { World = world
+              Rolls = []
+              Events = []
+              Attacked = Set.empty
+              Rested = false
+              Played = [] }
+
+        let holder says target =
+            let answer =
+                { ResolveTests.resolution with
+                    Beat = "Old Tam shrugs."
+                    Reply =
+                        Some
+                            { Who = ReplierId "old-tam"
+                              Says = says }
+                    Ops = [ TransferItem(dagger.Id, Destination target) ] }
+
+            let attempt =
+                Resolve.attempt (ResolveTests.context ()) world mechanics [] "Mira asks Old Tam about the tide." answer
+
+            attempt.World.Items[dagger.Id].Holder
+
+        for target in [ "old-tam"; Id.character other ] do
+            for says in [ "I have told you everything I know."; "All I have is this net."; "Steel will not help you." ] do
+                Expect.equal (holder says target) (HeldBy mira) $"{says} ({target})"
+
+        Expect.equal (holder "I will keep that dagger until noon." "old-tam") (HeldBy(CharacterId "old-tam")) "named"
     }

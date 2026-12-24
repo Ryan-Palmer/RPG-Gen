@@ -308,3 +308,10 @@ Limits as in section 4, in every repeat: at least 90% of the people's lines go t
 `ReplyTests` does.
 
 **Left:** RPG-Gen#474 (a gift told and never made) and RPG-Gen#454 (a price that becomes a "bounty").
+
+**The last review** found two faults where the reply meets v2's checks, both mended before the cassettes (unit tests only, no run with full turns):
+a reply's loose words ("everything I know", "all I have") let a hero's thing go that nobody spoke of, so now a reply counts there only by naming the thing (`Replies.named`);
+and a reply with a changed sum was told when it said the sum in other words ("ninety crowns"), so now any number in it drops it (`Replies.namesSum`).
+
+Known and left, each narrow: a reward written whole for both heroes and shared by code can stand beside a reply that names the larger sum; "each" in a reply can stop that sharing;
+and on a page with a quotation mark never closed, the added paragraph can make code tell a death twice.

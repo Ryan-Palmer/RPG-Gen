@@ -132,3 +132,24 @@ let heard (world: World) (resolution: Resolution) =
     match written world resolution.Reply with
     | Some line when line.Says <> "" -> toldAfter (Some line) resolution.Beat
     | _ -> resolution.Beat
+
+/// The things the answer moves or destroys that the reply speaks of by name ("I will keep that dagger"), for the checks of
+/// a hero's thing nobody spoke of (`LetGo`, `BetweenHeroes`). Not the reply itself: their loose words ("everything", "all I
+/// have") are common in talk.
+let named (world: World) (resolution: Resolution) : string list =
+    match resolution.Reply with
+    | None -> []
+    | Some reply ->
+        resolution.Ops
+        |> List.choose (function
+            | TransferItem(id, _)
+            | DestroyItem(id, _) -> world.Items.TryFind id
+            | _ -> None)
+        |> List.filter (Cues.namesThing reply.Says)
+        |> List.map _.Name
+
+let private anyNumber =
+    Regex($@"\b{Text.number}\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
+/// May the reply name a sum? Any number counts ("ninety crowns", "ninety for it"): it is asked only when code changed the sum.
+let namesSum (says: string) = anyNumber.IsMatch says || not (Rulings.sums says).IsEmpty

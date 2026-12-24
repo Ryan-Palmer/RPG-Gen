@@ -98,7 +98,7 @@ let attempt
     =
     let world, rested = mechanics.World, mechanics.Rested
     let intents = mechanics.Played |> List.map (fst >> _.Intent)
-    let plan = Replies.heard world raw :: intents
+    let plan = raw.Beat :: Replies.named world raw @ intents
     let told, taken = LetGo.dropUntold world input plan raw.Ops
     let told, handedOver = BetweenHeroes.dropUntold world input plan told
     let untold = taken @ handedOver
@@ -185,7 +185,7 @@ let attempt
         paid.Lowered.IsSome
         || resold |> List.exists _.IsTransferItem
         || (not (priceFixed.IsEmpty && resold.IsEmpty)
-            && raw.Reply |> Option.exists (fun reply -> not (Rulings.sums reply.Says).IsEmpty)) }
+            && raw.Reply |> Option.exists (_.Says >> Replies.namesSum)) }
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
 /// valid answer); on a tie in accepted ops, fewer rejections wins.
