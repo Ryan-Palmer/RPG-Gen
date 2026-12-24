@@ -220,7 +220,11 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
            | _ -> $" They walk all day for {howMany (nights - 1)} days more and camp each night.")
 
     let lastWalk = howLong lastDay
-    let names = after.Party |> List.choose after.Characters.TryFind |> List.map _.Name
+
+    // Who walks: the dead are still of the party, and the fallen are carried.
+    let names =
+        after.Party |> List.choose after.Characters.TryFind |> List.filter Sheet.canAct |> List.map _.Name
+
     let party = listed names
 
     let stop =
@@ -252,7 +256,9 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
             match way % 3 with
             | 0 -> $"{party} took the road from {from} to {inside goal}."
             | 1 -> $"{party} left {from} for {inside goal}."
-            | _ -> $"For {party}, the road from {from} to {inside goal} was longer than a day."
+            | _ when firstDay + (nights - 1) * Srd.marchingHoursPerDay * 60 + lastDay > Srd.marchingHoursPerDay * 60 ->
+                $"For {party}, the road from {from} to {inside goal} was longer than a day."
+            | _ -> $"For {party}, the rest of the day was too short for the road from {from} to {inside goal}."
 
         $"{setOut}{weather} {nightsTold way firstDay nights}"
 
