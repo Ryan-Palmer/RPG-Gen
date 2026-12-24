@@ -185,6 +185,21 @@ Watch in the next run: in one of the three care lines the Resolver wrote a price
 
 Only one repeat was allowed, on lines already seen. New at `c31f57a1`, run `20261224-093526-329-blind3-repeat`: 3 of 105 honest tries denied (head 4), paid care given 9 times of 9. The three: a dried fish that Bram does not hold (head and the first run have it too), one try of `d-buy-maud-self`, and an XP award refused beside a payment that was made. A price of 0 for "two silver" came once of 3; the repair call put it right.
 
+### Resolver sets: the confirmation set is level, the main set is not decided
+
+Head at `3616a118`, new at `c31f57a1`, 3 repeats, eval mode.
+
+| Set | Head | New |
+|---|---|---|
+| Confirmation, of 102 | 82 (`20261224-115841-329-resc-head`) | 82 (`20261224-120215-329-resc-new`) |
+| Main, of 195 | 174 (`20261224-065107-329-res-head`) | 167 (`20261224-115830-329-res-fixed`) |
+
+Mark 1 asks for the noise between two head runs, and the plan above held only one, so the mark cannot be applied to the main set as it stands. The nearest stand-in is head runs of three different commits in eval mode: 171 (`20261223-111614-311-res-head`), 177 (`20261223-205709-323-res-head`) and 174, a spread of 6 against a gap of 7. That is not a pass, so the jobs still waiting were stopped.
+
+Six of the net seven come from one line, the wolf pack in the pine woods, which scores two labels a try: the page tells of wolves and no wolf is made. Tries that made them: this head 3 of 3, the two older heads 1 and 2 of 3, the first new build 1 of 3, this one 0 of 3. `quest-ended` fell from 3 of 3 to 1 of 3; the older heads had 2 and 3.
+
+Proposed, and written before any such run: two more runs of the main set for each arm. All three runs of an arm count. The mark fails if the new mean is below the head mean by more than the spread (highest less lowest) of the three head runs. The wolf line is reported by itself, nine tries an arm.
+
 ## 10. Order
 
 After #312, #261 and #270 (#324 is in). They change these same lines (`PageLimit`, `Promises`, `Payments`, `Rulings.fixPrices`, `money`), so building earlier means doing the rename twice.
