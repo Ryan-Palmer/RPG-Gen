@@ -184,7 +184,7 @@ new readers.
 | ... and give the reason the opening gave, with a clear goal | 14 of 20 | 0 of 30 |
 | By page 8 a page has named the act's place, of the stories where the party went to the lead (a reader judges) | 8 in 10 | not counted |
 | The party went to the lead by page 8 | reported; under 10 stories, the mark above is not judged | |
-| The act's place named on page 0, or on page 1 when the party did not go to the lead | not set: from #469's count, before this run. Page 0 has one redraft and no promise, and a typed quest can name its own place (counted apart) | not counted |
+| The act's place named on page 0, or on page 1 when the party did not go to the lead | at most 2 of 20. A typed quest that names the place itself is counted apart. Set from saved stories, not from these worlds: page 0 named such a place in 13 of 644 and page 1 in 14 of 479, so about 1 in 20 by chance | not counted |
 | Act 1 over before page 6 | 0 | not counted |
 | A page sets a task or a deadline, or gives away what waits there | 0 | not counted |
 | The journal's line and the ring agree with what a page has told | all, by code | none |
