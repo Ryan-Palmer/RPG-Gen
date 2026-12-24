@@ -56,14 +56,7 @@ let foeOrders
         |> Map.ofList
 
     let standingMembers = standingOn world combat PartySide
-
-    let weakest =
-        standingMembers
-        |> List.mapi (fun position combatant -> (world.Characters[combatant.Id].Hp.Current, position), combatant.Id)
-        |> List.sortBy fst
-        |> List.tryHead
-        |> Option.map snd
-
+    let weakest = foeTarget world combat
     let downed = fallen world combat
 
     let choosing =
@@ -83,34 +76,20 @@ let foeOrders
                 let block = world.Characters[foe.Id].StatBlock |> Option.defaultValue ""
                 let spread = spreadTarget world combat lastRound assigned foe.Id
 
+                // Only a Cruel foe gives the downed any weight (`Tactics.weight`).
                 let candidates =
-                    (standingMembers
-                     |> List.map (fun partyMember ->
-                         { Id = partyMember.Id
-                           Down = false
-                           Weakest = Some partyMember.Id = weakest
-                           StruckMe = struck partyMember.Id foe.Id
-                           Spread = Some partyMember.Id = spread }))
-                    @ (if temperament = Srd.Cruel then
-                           downed
-                           |> List.map (fun partyMember ->
-                               { Id = partyMember.Id
-                                 Down = true
-                                 Weakest = false
-                                 StruckMe = struck partyMember.Id foe.Id
-                                 Spread = false })
-                       else
-                           [])
-
-                let followed =
-                    match temperament with
-                    | Srd.Pack ->
-                        packs.TryFind block
-                        |> Option.filter (fun target -> candidates |> List.exists (fun one -> one.Id = target))
-                    | _ -> None
+                    [ for down, members in [ false, standingMembers; true, downed ] do
+                          for partyMember in members ->
+                              { Id = partyMember.Id
+                                Down = down
+                                Weakest = Some partyMember.Id = weakest
+                                StruckMe = struck partyMember.Id foe.Id
+                                Spread = Some partyMember.Id = spread } ]
 
                 let choice =
-                    followed |> Option.orElseWith (fun () -> Tactics.target (streamOf foe.Id) temperament candidates)
+                    match temperament, packs.TryFind block with
+                    | Srd.Pack, Some target -> Some target
+                    | _ -> Tactics.target (streamOf foe.Id) temperament candidates
 
                 match choice with
                 | None -> assigned, packs, picked

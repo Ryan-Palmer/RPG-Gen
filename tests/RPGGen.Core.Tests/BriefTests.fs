@@ -6,7 +6,7 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Core.Tests.Fixture
 
-let private brief: QuestBrief =
+let brief: QuestBrief =
     { Premise = "A cold coast."
       MainQuest = "Find the lost bell."
       People =
@@ -35,7 +35,7 @@ let private act number : ArcDraft.Act =
           Lead = $"lead {number}"
           Needs = [ "The Split Oar" ] } }
 
-let private spine: ArcDraft.Spine =
+let spine: ArcDraft.Spine =
     { Throughline = "a bell is lost"
       Ending = "will it ring?"
       Cast =

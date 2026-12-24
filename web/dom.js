@@ -14,6 +14,12 @@ export function el(tag, attributes = {}, ...children) {
     append(element, children);
     return element;
 }
+/** A button that does `act` when pressed. */
+export function button(attributes, act, ...children) {
+    const made = el("button", { type: "button", ...attributes }, ...children);
+    made.addEventListener("click", act);
+    return made;
+}
 export function append(parent, children) {
     for (const child of children) {
         if (child === null || child === undefined || child === false)

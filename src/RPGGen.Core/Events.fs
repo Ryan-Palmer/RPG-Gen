@@ -132,6 +132,11 @@ type Event =
     | PlaceJudged of place: LocationId * safe: bool
     /// Whether a place has work on offer (#272): the hub question's answer, or the arc writer's choice for its own.
     | HubJudged of place: LocationId * hub: bool
+    /// What a place is, for the map (#349). Written by code that knows it, never asked of the model.
+    | KindJudged of place: LocationId * kind: PlaceKind
+    /// An act's own map is ready, and the road to it known (#365). Its places are made before
+    /// this, on the same page: else they are drawn on the old map.
+    | RegionOpened of Region
     /// What the book's map gained (#340): each new place's sheet and spot, and the new roads with how far each leans. Only of
     /// what the players know. Kept so that nothing on a map ever moves (Chart.drawn). It changes nothing in the world.
     | MapDrawn of spots: (LocationId * int * Layout.Spot) list * roads: (LocationId * LocationId * float) list
@@ -151,6 +156,10 @@ type Event =
     | ArcRevised of cause: Revision * page: int
     /// What the player asked for in the quest builder (#222), among the opening page's setup events.
     | BriefGiven of QuestBrief
+    /// Who is given to the arc (#331), among the opening page's setup events.
+    | PeopleGiven of GivenPerson list
+    /// On a sequel's page 0 (#343): those given to the arc of an earlier book whom the party met. The new arc need not have them.
+    | PeopleKept of GivenPerson list
     /// On a sequel's page 0: the length the earlier book was asked to be (#222), all that goes on of its brief.
     | ScaleKept of StoryScale
     /// On a sequel's page 0 (#223): of what its events make, what the earlier book's arc made and no page named. A secret

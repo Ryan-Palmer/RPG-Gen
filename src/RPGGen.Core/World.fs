@@ -160,6 +160,23 @@ type Location =
       Exits: Exit list
       Tags: Set<string> }
 
+/// What a place is, as the map draws it (#349, docs/design/map.md section 9).
+[<RequireQualifiedAccess>]
+type PlaceKind =
+    | Building
+    | Town
+    | Wood
+    /// A cave, a cellar, a mine, and any stair or room down there.
+    | Under
+    | Ruin
+    | Water
+    | Road
+    | Camp
+    | Height
+    | Open
+    /// Not a place to draw, or its words do not tell.
+    | Other
+
 type QuestStatus =
     | Active
     | Completed of outcome: string
@@ -339,6 +356,20 @@ type QuestBrief =
       People: BriefPerson list
       Places: BriefPlace list
       Scale: StoryScale }
+
+/// Someone code puts in the arc's cast before the story is written (#331): so far those the player picked from the
+/// character library. The players may know all of it, so nothing secret belongs here.
+type GivenPerson =
+    {
+        Name: string
+        Pronouns: Pronouns option
+        /// Who they are, in a line.
+        Role: string
+        /// None: they get a look as anyone else the arc makes.
+        Look: string option
+        /// How they talk.
+        Talk: string option
+    }
 
 // ---------- The story arc (#211, docs/design/story-arc.md §4) ----------
 // Hidden from the players, like the notebook. Written by the arc writer before the opening and at act breaks, moved
@@ -804,6 +835,13 @@ type Way =
     member way.Joins (first: LocationId) (second: LocationId) =
         (way.One = first && way.Other = second) || (way.One = second && way.Other = first)
 
+// ---------- A map for each act (#365, docs/design/map-acts.md) ----------
+
+/// A part of the world with a map of its own. A place made later belongs to the region of the place it is joined to.
+type Region =
+    { Name: string
+      Places: Set<LocationId> }
+
 /// What stops a journey.
 [<RequireQualifiedAccess>]
 type RoadKind =
@@ -869,6 +907,10 @@ type World =
         Judged: Map<LocationId, bool>
         /// Places judged a hub (true) or not (#272, `HubJudged`). A place not here has no jobs on offer.
         Hubs: Map<LocationId, bool>
+        /// What each place is (#349, `KindJudged`). A place not here has the plain mark.
+        Kinds: Map<LocationId, PlaceKind>
+        /// The regions opened so far, in order (#365). None: the whole world is on one map.
+        Regions: Region list
         /// Rewards promised to the party (#245), oldest first, open or kept.
         Promises: Promise list
         /// Coin paid on each promise (0 for an item) since the party last moved, or on one still open (#332): the same
@@ -880,6 +922,10 @@ type World =
         Refusals: Map<CharacterId, Refusal>
         /// What the player asked for in the quest builder (#222). None: the story was begun without it.
         Brief: QuestBrief option
+        /// The people given to the arc as the story began (#331).
+        Given: GivenPerson list
+        /// Those given to an earlier book's arc whom the party met (#343): how they talk goes on with them.
+        KeptPeople: GivenPerson list
         /// The length asked for: the brief's, or the earlier book's in a sequel (#223). None: as `Full`.
         Scale: StoryScale option
         /// Jobs on offer or taken (#227), oldest first.
@@ -943,6 +989,9 @@ module World =
         | _ -> None
 
     let tryLocation id (world: World) = world.Locations |> Map.tryFind id
+    /// The region a place is in.
+    let regionOf (place: LocationId) (world: World) = world.Regions |> List.tryFind _.Places.Contains(place)
+
     let tryQuest id (world: World) = world.Quests |> Map.tryFind id
 
     /// Everyone at the party's location (party members first).

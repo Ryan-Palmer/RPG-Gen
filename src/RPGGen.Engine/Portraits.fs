@@ -154,8 +154,22 @@ let pathOf (id: CharacterId) (looks: Look list) (text: string) : string option =
 let paths (pages: Page seq) : Map<CharacterId, string list> =
     looksOf pages |> Map.map (fun id looks -> looks |> List.mapi (path id))
 
-/// Every portrait the pages own, whether drawn or not.
-let allPaths (pages: Page seq) : Set<string> = paths pages |> Map.values |> Seq.concat |> Set.ofSeq
+/// Those given to the arc (#331) who have a look, by the id they get when a page makes them: nobody has their name before.
+let given (events: Event list) : (CharacterId * string * Pronouns option) list =
+    [ for event in events do
+          match event with
+          | PeopleGiven people ->
+              for person in people do
+                  for look in Option.toList person.Look do
+                      CharacterId(Slug.unique (fun _ -> false) (Slug.ofName person.Name)), look, person.Pronouns
+          | _ -> () ]
+
+/// Every portrait the pages own, whether drawn or not, and whether its character has come into the story yet or not.
+let allPaths (pages: Page seq) : Set<string> =
+    Seq.append
+        (paths pages |> Map.values |> Seq.concat)
+        (pages |> Seq.collect (_.Events >> given) |> Seq.map (fun (id, _, _) -> original id))
+    |> Set.ofSeq
 
 /// Each character's look on page `number` (after its events), with that look's portrait.
 let at (pages: Page seq) (number: int) : Map<CharacterId, string * Look> =
