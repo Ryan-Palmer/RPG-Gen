@@ -92,6 +92,7 @@ let tests =
                     Timings = Map.empty
                     Asides = None
                     Counter = None
+                    EndsOn = None
                     ChapterTitle = None
                     Chronicle = None
                     Plotted = None

@@ -84,6 +84,7 @@ let private page number narration events : Page =
       Timings = Map.empty
       Asides = None
       Counter = None
+      EndsOn = None
       ChapterTitle = None
       Chronicle = None
       Cast = None

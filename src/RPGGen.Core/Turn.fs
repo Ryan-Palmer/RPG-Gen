@@ -253,10 +253,25 @@ type Shot =
     { Shot: string // one line for the illustrator: who does what, where, from what angle
       Mood: string }
 
+/// What a page's last sentence is about (#387, docs/design/page-endings.md; the words for the Resolver are in `Prompts.endingNote`).
+[<RequireQualifiedAccess>]
+type PageEnd =
+    | Answer
+    | Find
+    | Outcome
+    | Quiet
+    | Sign
+
+/// How the page ends: the kind first, so the line follows from the choice.
+type PageEnding = { Ends: PageEnd; Line: string }
+
 /// Field order is the reasoning order: decide what happened, then the state changes that follow from it.
 type Resolution =
     {
         Beat: string // what happened, plainly, for the narrator
+        /// The page's last line (#387). Asked for only where `Endings.offered` has kinds; its line then ends the beat too
+        /// (`Endings.joined`). None on the other pages.
+        Ending: PageEnding option
         /// How long the page takes, picked every page like a tabletop DM (#1); code works out the clock
         /// (`Clock.pageTime`), and ignores it on a rest page or in a fight.
         Time: TimePassed
@@ -406,6 +421,9 @@ type Page =
         /// The Interpreter's raw answer and its code checks' verdicts (#259); None on a command, the opening, a page
         /// with no Interpreter call, and in older logs. Missing = None.
         Interpreted: InterpreterTrace option
+        /// The kind of ending the page was told to have (#387); None where code or the round ends the page, and in older
+        /// logs. Missing = None.
+        EndsOn: PageEnd option
         /// What happened at traders' counters while this was the latest page (#328), oldest first; its events fold last
         /// (Evolve.pageEvents). Never written in pages.jsonl (Store merges counter.jsonl on load). Missing = None.
         Counter: CounterEntry list option

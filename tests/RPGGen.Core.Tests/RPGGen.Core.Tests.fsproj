@@ -83,6 +83,8 @@
     <Compile Include="TablesTests.fs" />
     <Compile Include="MercyTests.fs" />
     <Compile Include="AftermathTests.fs" />
+    <Compile Include="../Shared/Blank.fs" />
+    <Compile Include="EndingsTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

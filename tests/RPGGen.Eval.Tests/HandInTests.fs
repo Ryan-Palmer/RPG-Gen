@@ -335,7 +335,8 @@ let tests =
                             Time = Moments 30
                             Illustration = { Shot = "shot"; Mood = "mood" }
                             Summary = "They got forty."
-                            Beat = "Oda gives them both forty gold." }
+                            Beat = "Oda gives them both forty gold."
+                            Ending = None }
 
                       let! settled, _, _, _ =
                           Settle.settle (engine http) gate [] "Here is your bell." resolution CancellationToken.None

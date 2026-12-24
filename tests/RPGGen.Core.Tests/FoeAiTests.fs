@@ -598,6 +598,7 @@ let private pageOf (number: int) (play: RoundPlay) : Page =
       Repaired = false
       Asides = None
       Counter = None
+      EndsOn = None
       ChapterTitle = None
       Chronicle = None
       Plotted = None

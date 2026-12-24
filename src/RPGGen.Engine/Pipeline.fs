@@ -17,7 +17,7 @@ open RPGGen.Engine.Resolve
 open RPGGen.Engine.TableCalls
 
 
-let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
+let private narrate (narrator: Llm.Agent) (prompt: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
     task {
         use span = Telemetry.span "narrate"
         // With thinking off Gemma sometimes opens with a lone "thought" (Holly); drop it.
@@ -34,7 +34,7 @@ let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) 
         // Text so far (newest first), the first token's time, whether the cap stopped it, and the total once the
         // stream finishes.
         let! parts, firstAt, capped, total =
-            Llm.stream engine.Narrator prompt ct
+            Llm.stream narrator prompt ct
             |> TaskSeq.fold
                 (fun (parts: string list, firstAt: float option, capped: bool, total: float option) item ->
                     match item with
@@ -50,7 +50,7 @@ let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) 
                     | Llm.Finished seconds -> parts, firstAt, capped, Some seconds)
                 ([], None, false, None)
 
-        let record = total |> Option.map (Llm.streamRecord engine.Narrator.Name firstAt)
+        let record = total |> Option.map (Llm.streamRecord narrator.Name firstAt)
         let narration = String.Concat(List.rev parts).Trim()
         span.Tag("rpggen.narration", narration)
         firstAt |> Option.iter (fun first -> span.Tag("rpggen.first_text_seconds", first))
@@ -159,6 +159,7 @@ let private openingFrom
               Repaired = false
               Asides = None
               Counter = None
+              EndsOn = None
               ChapterTitle = None
               Chronicle = None
               Plotted = None
@@ -209,7 +210,7 @@ let private openingFrom
 
         let! narration, call =
             narrate
-                engine
+                engine.Narrator
                 (Prompts.openingUser (Slice.narratorsState seen []) + ArcPrompts.openingBrief world + brief)
                 emit
                 ct
@@ -640,6 +641,7 @@ let private writeTurn
                     asked.Answer
                     asked.Told
                     joinAnswer
+                    (if play.IsSome then [] else Endings.offered pages before)
                     (Encounter.tierFor header.Difficulty)
                     engine
                     before
@@ -683,6 +685,8 @@ let private writeTurn
 
         let resolution =
             { answered with
+                // A death is the page's ending, whatever line was written before it.
+                Ending = if died.IsEmpty then answered.Ending else None
                 Beat = Deaths.toldAfter died answered.Beat
                 Summary = Deaths.toldAfter died answered.Summary }
 
@@ -707,10 +711,11 @@ let private writeTurn
 
         let! narration, narrateCall =
             narrate
-                engine
+                (if resolution.Ending.IsSome then engine.NarratorToLine else engine.Narrator)
                 (narrationRequest before after pages told (played |> List.map _.Actor) resolution allEvents play
                  + CompanionPrompts.joinNote after joinAnswer
-                 + aftermathNote)
+                 + aftermathNote
+                 + Prompts.lastLineNote resolution.Ending)
                 emit
                 ct
             |> TaskResult.map (fun (narration, call) -> above + narration, call)
@@ -757,6 +762,7 @@ let private writeTurn
               Plotted = None
               Arced = None
               Interpreted = interpreted
+              EndsOn = resolution.Ending |> Option.map _.Ends
               Cast = chosen
               Setting = setting
               FirstOps = if repaired then Some first else None

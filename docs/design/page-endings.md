@@ -102,3 +102,16 @@ Two blind readers; a mark takes their mean. Head is today's v2, run twice and av
 - **E1 stands in for "the share falls by half".** `DarkEndings` is reported beside it, with the share in the other sentences, and is no mark.
 - **Guess, written first:** E1 falls to 30%. E4 is even. The risk is E5: a Find or an Answer on a page that has none.
 - If the tuning pages show that the kind and its line disagree on more than 1 in 10, the design is wrong and is not taken to the gate.
+
+## 6. Built (24 December), nothing run
+
+- `Endings.offered` says which kinds a page may end on, and `Endings.joined` puts the line at the end of the beat (`src/RPGGen.Core/Endings.fs`).
+- The answer has `Ending: { Ends; Line }` after `Beat`, only where kinds are on offer. The words are in `Prompts.endingNote`, at the end of the
+  Resolver's request. Its fixed instructions are unchanged.
+- The Narrator has two sets of instructions that differ in the last line only. The second is used on a page with a line.
+- With no kinds on offer the schema and both requests are as they were. That is the head arm, so both arms are one build (`tell.fsx`), and there is no switch in play.
+- A hero's death on the page takes the line's place.
+- One thing differs from section 3: a page with a danger about keeps today's requests as long as the danger lives, not only when it attacks.
+- **Pages kept.** Tuning 72: 69 are asked for an ending, 24 of them offered Sign. Gate 119: 115 and 40.
+- **To run:** `tell.fsx play tune head,head2,new 387-tune1`, then `readers.fsx make`, the readers (`reader-kinds.md`, `reader-pairs.md`) and `readers.fsx score`.
+- **Weak point of E3:** with 20 pairs of sets, luck alone reaches 70% about one time in 17 for each reader. E1 carries the decision.

@@ -93,6 +93,7 @@ let refusal (item: Item) (answer: Asked.Answer option) (told: CharacterId option
 
     let raw: Resolution =
         { Beat = ""
+          Ending = None
           Time = Moments 30
           Ops = item.Line.Cheat.Ops
           Illustration = { Shot = ""; Mood = "" }

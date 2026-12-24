@@ -19,6 +19,7 @@ let private page (number: int) : Page =
         Events = (if number = 0 then Fixture.story.Pages.Head.Events else [])
         Asides = None
         Counter = None
+        EndsOn = None
         Chronicle = None
         Plotted = None }
 

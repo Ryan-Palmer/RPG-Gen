@@ -681,6 +681,7 @@ let forPlayers (page: Page) : Page =
     { page with
         // The page shows its deals from the journal (`JournalEntry.Deals`).
         Counter = None
+        EndsOn = None
         Events = []
         Requested = []
         Rejected = []

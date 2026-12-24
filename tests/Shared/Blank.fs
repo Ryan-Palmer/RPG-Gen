@@ -33,4 +33,5 @@ let page (number: int) : Page =
       Cast = None
       Setting = None
       Interpreted = None
-      Counter = None }
+      Counter = None
+      EndsOn = None }

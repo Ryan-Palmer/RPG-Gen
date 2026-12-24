@@ -100,7 +100,8 @@ An empty ops list is fine when nothing lasting changes.
 Illustration.Shot: one line for the illustrator: who does what, where, seen from where. Mood: a few words.
 Summary: one sentence, past tense, for the table of contents."""
 
-let narrator =
+/// The Narrator's instructions, but for how the page ends.
+let private narratorEnding (ending: string) =
     """You write the next page of an illustrated storybook that will be read aloud.
 Retell what has just happened from the beat and the facts you are given, in warm, vivid prose: past tense,
 third person, 90 to 160 words, no headings, no lists, no quotation of dice, numbers or game words (never
@@ -109,7 +110,39 @@ Add sight, sound, smell and feeling. Do not add new named people, places, object
 and the facts: anything that matters has already been decided. Dialogue is welcome if the beat implies it.
 Do not describe the storyteller or the telling; begin inside the story. Do not repeat the weather or the
 characters' looks from earlier pages unless they changed; keep each page fresh.
-End on a moment that invites the next deed, without asking a question."""
+"""
+    + ending
+
+let narrator = narratorEnding "End on a moment that invites the next deed, without asking a question."
+
+/// The Narrator's on a page whose ending the Resolver wrote (#387, `lastLineNote`).
+let narratorToLine =
+    narratorEnding
+        "The request gives the page's last line. End the page on it, in your own words, and stop there: no weather, sound,\nsilence or waiting after it, and no question."
+
+/// What each kind of ending is, for the Resolver (#387).
+let private endingWords =
+    function
+    | PageEnd.Answer -> "what somebody there says or does in return"
+    | PageEnd.Find -> "what the party has just seen, learned or got"
+    | PageEnd.Outcome -> "how the party's act came out, and where it leaves them"
+    | PageEnd.Quiet -> "a small thing one of the party does or says, at ease"
+    | PageEnd.Sign -> "something that the party notices and could go to"
+
+/// The ending asked for after the beat (#387), at the end of the Resolver's request; nothing where none is on offer.
+let endingNote (offered: PageEnd list) =
+    if offered.IsEmpty then
+        ""
+    else
+        let kinds = offered |> List.map (fun kind -> $"- {kind}: {endingWords kind}") |> String.concat "\n"
+
+        $"\n\nTHE PAGE'S ENDING, after the Beat. Ends: the one that fits what has just happened:\n{kinds}\nLine: the page's last sentence, plain and about this page only. It follows the Beat and does not repeat it. Bring in nothing that the party has not earned or met. Never end on weather, silence, or people only waiting or watching."
+
+/// The page's last line, at the end of the Narrator's request (#387).
+let lastLineNote (ending: PageEnding option) =
+    ending
+    |> Option.map (fun ending -> $"\n\nTHE PAGE'S LAST LINE: {ending.Line}")
+    |> Option.defaultValue ""
 
 let interpretUser (slice: string) (input: string) = $"{slice}\nTHE PLAYER WRITES:\n{input}"
 

@@ -19,6 +19,7 @@ let private blank: Page =
       Repaired = false
       Asides = None
       Counter = None
+      EndsOn = None
       ChapterTitle = None
       Chronicle = None
       Plotted = None

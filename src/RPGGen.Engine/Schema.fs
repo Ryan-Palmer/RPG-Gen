@@ -53,6 +53,9 @@ type Ids =
         /// `HealerId` (#250): who here could tend a hurt member (`Care.healers`). Empty on most pages, which leaves
         /// `TendWound` out of the schema.
         Healers: string list
+        /// `PageEnd` (#387): how the page may end (`Endings.offered`). Empty where code ends the page, and then
+        /// `Resolution.Ending` is left out.
+        Endings: string list
     }
 
     static member Empty =
@@ -72,7 +75,8 @@ type Ids =
           Wielded = []
           Turns = []
           Promises = []
-          Healers = [] }
+          Healers = []
+          Endings = [] }
 
     /// The spells these characters know, each once, sorted.
     static member spellsOf (world: World) (casters: CharacterId list) =
@@ -117,6 +121,11 @@ type Ids =
                 |> Seq.filter (fun place -> not (seen.Unknown.Contains place))
                 |> Seq.map Id.location
                 |> Seq.toList }
+
+    /// These ids with these page endings offered (#387).
+    member ids.ending(kinds: PageEnd list) =
+        { ids with
+            Endings = kinds |> List.map string }
 
     /// These ids with these class features offered (#27; the keys from `ClassFeatures.offeredKeys`).
     member ids.withFeatures(keys: string list) = { ids with Features = keys }
@@ -205,15 +214,19 @@ let private idEnum (ids: Ids) (dataType: Type) =
         Some(ids.AttackTargets @ [ AttackChoice.Nobody ])
     elif dataType = typeof<TurnId> then
         Some ids.Turns
+    elif dataType = typeof<PageEnd> then
+        Some ids.Endings
     elif dataType = typeof<WieldId> then
         Some(ids.Wielded @ [ AttackChoice.Improvised; AttackChoice.Unarmed ])
     else
         None
 
 /// A field left out of its object when its id kind has no ids this turn, where any other field would take the whole
-/// case with it: an optional `ObstacleId` (#135). The object is then the one it was before the field existed, so the
+/// case with it: an optional `ObstacleId` (#135), a page's ending (#387). The object is then the one it was before the field existed, so the
 /// schema text is unchanged, and the missing field reads as None (Json.options).
-let private leftOutWhenEmpty (ids: Ids) (dataType: Type) = dataType = typeof<ObstacleId option> && ids.Obstacles.IsEmpty
+let private leftOutWhenEmpty (ids: Ids) (dataType: Type) =
+    (dataType = typeof<ObstacleId option> && ids.Obstacles.IsEmpty)
+    || (dataType = typeof<PageEnding option> && ids.Endings.IsEmpty)
 
 /// The ids of one call and the union cases it hides on top of the `[<ModelHidden>]` ones (a union type and a case
 /// name: StartFight on a round page, docs/combat-rounds.md §3.1).
@@ -241,8 +254,8 @@ let private keyField (field: Reflection.PropertyInfo) =
         |> List.tryPick (fun ((keyOwner, name), keys) ->
             if keyOwner = owner && name = field.Name then Some keys else None)
 
-/// A field whose None only means "written before it existed" (#311): the model always chooses.
-let private alwaysChosen (dataType: Type) = dataType = typeof<Pronouns option>
+/// A field whose None only means "written before it existed" (#311) or "not asked for" (#387): the model always chooses.
+let private alwaysChosen (dataType: Type) = dataType = typeof<Pronouns option> || dataType = typeof<PageEnding option>
 
 /// Largest list the model may write (ops per page, actions, items carried by a new character).
 let maxItems = 16
