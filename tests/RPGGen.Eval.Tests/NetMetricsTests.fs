@@ -11,35 +11,13 @@ open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
+open RPGGen.Tests
 
 let private page number (timings: (string * float) list) : Page =
-    { Number = number
-      Input = "We look around."
-      Actions = []
-      Rolls = []
-      Round = None
-      Defaulted = None
-      Requested = []
-      Rejected = []
-      Repaired = false
-      Asides = None
-      ChapterTitle = None
-      Chronicle = None
-      Plotted = None
-      Arced = None
-      Interpreted = None
-      Cast = None
-      FirstOps = None
-      FirstRejected = None
-      Events = []
-      Beat = ""
-      Summary = ""
-      Narration = "The tide hisses."
-      Shot = None
-      ImagePrompt = None
-      Image = None
-      Audio = None
-      Timings = Map.ofList timings }
+    { Blank.page number with
+        Input = "We look around."
+        Narration = "The tide hisses."
+        Timings = Map.ofList timings }
 
 let private net (name: string) (nets: NetMetrics.StoryNets) = nets.Nets |> List.find (fun count -> count.Net = name)
 
@@ -154,11 +132,11 @@ let tests =
               let denial = "no coin is gained for words that acted for a non-player; leave the ChangeGold out"
 
               let asked =
-                  $"{Legality.questionWords} Mira 5 gp: only the player's words claim it; leave the ChangeGold out"
+                  $"{NetMetrics.legalityWords} Mira 5 gp: only the player's words claim it; leave the ChangeGold out"
 
-              // `Legality.echoed` keeps the question's words before its own ending.
+              // The same gain made again in the repair kept the question's words before its own ending.
               let echoed =
-                  $"{Legality.questionWords} Mira 5 gp: only the player's words claim it; the same gain in another form is refused too; leave the TransferItem out"
+                  $"{NetMetrics.legalityWords} Mira 5 gp: only the player's words claim it; the same gain in another form is refused too; leave the TransferItem out"
 
               let pages =
                   [ { page 1 [] with

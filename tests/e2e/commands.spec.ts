@@ -114,11 +114,24 @@ test.describe("slash commands in the quill", () => {
     expect(await pageCount(request)).toBe(count);
 
     // Tear out the page the command wrote (once its plate is drawn: the tear-out waits for the engraver).
-    await expect(page.locator("#undo")).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator("#undo")).toBeVisible();
     page.once("dialog", (dialog) => void dialog.accept());
     await quill(page).fill("/tear-out");
     await quill(page).press("Enter");
     await expect(page.locator("#book")).toHaveAttribute("data-page", String(count - 2));
     expect(await pageCount(request)).toBe(count - 1);
+  });
+
+  test("Enter on a name typed whole keeps it, though another name holds it too (#341)", async ({ page, request }) => {
+    await page.route("**/commands", async (route) => {
+      const Choices = ["Old Tam", "Tam", "Tamsin"].map((Value) => ({ Value }));
+      const Verbs = [{ Verb: "recruit", Usage: "/recruit <person>", Help: "", Arguments: [{ Name: "person", Optional: false, Choices }] }];
+      await route.fulfill({ json: { Actors: [{ Actor: "mira", Name: "Mira", Verbs }] } });
+    });
+    await open(page, request);
+    await quill(page).pressSequentially("/recruit tam");
+    await expect(page.locator("#quill-options .quill-option-label")).toHaveText(["Tam", "Tamsin", "Old Tam"]);
+    await quill(page).press("Enter");
+    await expect(quill(page)).toHaveValue("/recruit Tam ");
   });
 });

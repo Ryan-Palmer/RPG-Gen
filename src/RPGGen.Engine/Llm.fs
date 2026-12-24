@@ -4,6 +4,7 @@
 module RPGGen.Engine.Llm
 
 open System
+open FsToolkit.ErrorHandling
 open System.Diagnostics
 open System.Net.Http
 open System.Collections.Generic
@@ -44,10 +45,21 @@ type CallRecord =
         Retried: string option
     }
 
+/// A call's record with nothing known but its time.
+let callRecord (agentName: string) (seconds: float) =
+    { Agent = agentName
+      Seconds = seconds
+      FirstTokenSeconds = None
+      InputTokens = None
+      OutputTokens = None
+      Resampled = false
+      Salvaged = false
+      Retried = None }
+
 /// How long a call waits for LM Studio to list the model again after a transport failure, and how often it asks.
 type ReloadWait = { Limit: TimeSpan; Poll: TimeSpan }
 
-let defaultReloadWait =
+let private defaultReloadWait =
     { Limit = TimeSpan.FromMinutes 5.0
       Poll = TimeSpan.FromSeconds 2.0 }
 
@@ -141,7 +153,12 @@ let rec private pollForModel
     }
 
 /// Waits until LM Studio reports the model loaded (`modelState`), asking every `wait.Poll`; false when `wait.Limit` passes first or the state cannot be told.
-let waitForModel (http: HttpClient) (settings: Settings) (wait: ReloadWait) (ct: CancellationToken) : Task<bool> =
+let private waitForModel
+    (http: HttpClient)
+    (settings: Settings)
+    (wait: ReloadWait)
+    (ct: CancellationToken)
+    : Task<bool> =
     pollForModel http settings wait (Stopwatch.StartNew()) ct
 
 /// A 400 reply read by hand (the direct HTTP calls); the chat client's own is a `ClientResultException`.
@@ -346,10 +363,9 @@ let chatClient (http: HttpClient) (settings: Settings) : IChatClient = chatClien
 
 /// Thinking is always off (see the top of this file).
 let private noThinking () = ReasoningOptions(Effort = ReasoningEffort.None)
-
-/// Output cap for structured replies, unless the agent sets its own. The largest real Resolver reply in the baselines
-/// was about 1,100 tokens; a repetition loop (DECISIONS 8 Dec) runs to the end of the context, so the cap ends it early.
-let maxJsonTokens = 3000
+/// Output cap for structured replies, unless the agent sets its own: a repetition loop (DECISIONS 8 Dec) runs to the end of
+/// the context, so the cap ends it early.
+let private maxJsonTokens = 3000
 
 type Agent =
     {
@@ -405,8 +421,7 @@ let rec private longestList (element: JsonElement) : int =
     | _ -> 0
 
 /// A reply that parses but has a list at the schema's cap. With the cap in the grammar, a repetition loop ends
-/// there and parses (a dozen identical CreateItems would become world state), so a full list counts as a loop.
-/// No real page has used more than 10 ops (4,922 pages, 8 Dec).
+/// there and parses, so a full list counts as a loop.
 let private loopCheck (text: string) value =
     use document = JsonDocument.Parse text
 
@@ -446,11 +461,9 @@ let rec private dropRepeats (element: JsonElement) : JsonNode | null =
 let private salvageOptions =
     JsonSerializerOptions(WriteIndented = true, Encoder = Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping)
 
-/// A repetition loop's reply without the repeats (#187), or None. A reply whose list reached the cap and whose
-/// repeats (items equal to an earlier item in the same list) bring every list back under the cap. Gemma's loops repeat
-/// one op exactly (compass-trouble s2 p9: `MoveCharacter bram` to where the party stands, 14 times after the ops the
-/// beat needs), and the rest of such a reply is whole: the grammar closes the list at the cap and the fields after it
-/// follow. None for a reply that does not parse, has no list at the cap, or is still at the cap without its repeats.
+/// A repetition loop's reply without the repeats (#187): each list at the cap keeps the first of its equal items. None for
+/// a reply that does not parse, has no list at the cap, or is still at the cap without its repeats. The rest of such a
+/// reply is whole: the grammar closes the list at the cap and the fields after it follow.
 let salvageLoop (text: string) : string option =
     try
         use document = JsonDocument.Parse text
@@ -471,8 +484,7 @@ let salvageLoop (text: string) : string option =
 /// Structured output: the reply is grammar-constrained to `schemaJson`, then deserialised with Json.options.
 /// A reply that does not parse, or has a list at the cap (in practice a repetition loop either way), is resampled once,
 /// unless the agent does not ask again (`AsksAgain`: its caller has something to write instead, #292).
-/// If the second reply fails too, a loop in either reply is kept without its repeats when that is enough
-/// (`salvageLoop`, #187: both samples looped on the same page in three saved dev runs, failing the turn).
+/// If the second reply fails too, a loop in either reply is kept without its repeats when that is enough (`salvageLoop`).
 /// Returns the value, the raw text (for logs and repair prompts) and the call record (both attempts' time).
 let runJson<'T> (chatAgent: Agent) (schemaName: string) (schemaJson: string) (prompt: string) (ct: CancellationToken) =
     task {
@@ -554,6 +566,19 @@ let runJson<'T> (chatAgent: Agent) (schemaName: string) (schemaJson: string) (pr
         return result, text, record
     }
 
+/// `runJson`'s value alone. The error is its first line, which is for the reader; the rest went to the logs with the call.
+let jsonAnswer<'T>
+    (chatAgent: Agent)
+    (schemaName: string)
+    (schemaJson: string)
+    (prompt: string)
+    (ct: CancellationToken)
+    =
+    task {
+        let! result, _, _ = runJson<'T> chatAgent schemaName schemaJson prompt ct
+        return result |> Result.mapError (fun error -> error.Split('\n')[0])
+    }
+
 /// The odds of each word in `answers` in a chat completion: the first token's top_logprobs, with case and spacing
 /// variants summed. None when the reply has no logprobs.
 let parseOdds (answers: string list) (completion: string) =
@@ -597,6 +622,25 @@ let private postChat (http: HttpClient) (settings: Settings) (body: string) (ct:
                     (if response.IsSuccessStatusCode then text else $"{int response.StatusCode}: {text}")
         })
 
+/// POSTs a chat completion body and reads the reply. Error says why there is nothing (the HTTP status and reply, or the
+/// exception). Beside it, why the call was retried, if it was (#231).
+let private askChat http settings (body: string) (read: string -> Result<'T, string>) (ct: CancellationToken) =
+    task {
+        try
+            let! (success, text), retried = postChat http settings body ct
+            let shown = if text.Length > 400 then text.Substring(0, 400) + "..." else text
+
+            return
+                (if success then
+                     read text |> Result.mapError (fun error -> $"{error}: {shown}")
+                 else
+                     Error $"HTTP {shown}"),
+                retried
+        with
+        | :? OperationCanceledException as cancelled when ct.IsCancellationRequested -> return raise cancelled
+        | error -> return Error error.Message, None
+    }
+
 /// One question at temperature 0 whose answer is one word, and the odds of each word in `answers` (see
 /// firstWordOdds). `user` is the user turn's content: a string, or a list of content parts (text and images).
 /// Error says why there are no odds (the HTTP status and reply, or the exception).
@@ -626,35 +670,12 @@ let private oddsOfFirstWord
                        {| role = "user"; content = user |} |] |}
 
         let! odds, retried =
-            task {
-                try
-                    let! (success, text), wasRetried = postChat http settings body ct
-                    let shown = if text.Length > 400 then text.Substring(0, 400) + "..." else text
+            askChat http settings body (parseOdds answers >> Result.requireSome "no logprobs in the reply") ct
 
-                    return
-                        (if not success then
-                             Error $"HTTP {shown}"
-                         else
-                             match parseOdds answers text with
-                             | Some odds -> Ok odds
-                             | None -> Error $"no logprobs in the reply: {shown}"),
-                        wasRetried
-                with
-                | :? OperationCanceledException as cancelled when ct.IsCancellationRequested -> return raise cancelled
-                | error -> return Error error.Message, None
-            }
-
-        let record =
-            { Agent = agentName
-              Seconds = stopwatch.Elapsed.TotalSeconds
-              FirstTokenSeconds = None
-              InputTokens = None
-              OutputTokens = None
-              Resampled = false
-              Salvaged = false
-              Retried = retried }
-
-        return odds, record
+        return
+            odds,
+            { callRecord agentName stopwatch.Elapsed.TotalSeconds with
+                Retried = retried }
     }
 
 /// One plain-text question at temperature 0 whose answer is one word, and the odds of each word in `answers`,
@@ -770,27 +791,12 @@ let jsonWithLogprobs
                            schema = Nodes.JsonNode.Parse schemaJson |} |}
                    messages = [| {| role = "system"; content = system |}; {| role = "user"; content = user |} |] |}
 
-        let! reply =
-            task {
-                try
-                    let! (success, text), _ = postChat http settings body ct
-                    let shown = if text.Length > 400 then text.Substring(0, 400) + "..." else text
-
-                    return
-                        if success then
-                            parseJsonReply text |> Result.mapError (fun error -> $"{error}: {shown}")
-                        else
-                            Error $"HTTP {shown}"
-                with
-                | :? OperationCanceledException as cancelled when ct.IsCancellationRequested -> return raise cancelled
-                | error -> return Error error.Message
-            }
-
+        let! reply, _ = askChat http settings body parseJsonReply ct
         return reply, stopwatch.Elapsed.TotalSeconds
     }
 
 /// A data URL for a PNG, as the OpenAI image content part takes it.
-let pngDataUrl (png: byte array) = "data:image/png;base64," + Convert.ToBase64String png
+let private pngDataUrl (png: byte array) = "data:image/png;base64," + Convert.ToBase64String png
 
 /// firstWordOdds about pictures (the image judge, docs/evals.md § 3): the user turn is each PNG, then the question.
 /// Needs a model loaded with its vision projector (Gemma 4's mmproj in LM Studio). Error says why there are no odds.
@@ -852,11 +858,5 @@ let stream (chatAgent: Agent) (prompt: string) (ct: CancellationToken) =
     }
 
 let streamRecord (agentName: string) (firstTokenSeconds: float option) (seconds: float) =
-    { Agent = agentName
-      Seconds = seconds
-      FirstTokenSeconds = firstTokenSeconds
-      InputTokens = None
-      OutputTokens = None
-      Resampled = false
-      Salvaged = false
-      Retried = None }
+    { callRecord agentName seconds with
+        FirstTokenSeconds = firstTokenSeconds }

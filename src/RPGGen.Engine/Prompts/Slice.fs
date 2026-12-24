@@ -237,7 +237,7 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
                         let what =
                             match promise.Item |> Option.bind world.Items.TryFind with
                             | Some found -> found.Name
-                            | None -> Legality.money promise.Cp
+                            | None -> Text.money promise.Cp
 
                         let promiser =
                             world.Characters.TryFind promise.From
@@ -392,13 +392,16 @@ let facts (before: World) (after: World) (events: Event list) =
           | JoinRefused(who, _) -> $"{characterName who} will not join the party"
           | ItemTransferred(item, toward) -> $"{itemName item}: {holder toward}"
           | ItemDestroyed(item, why) -> $"{itemName item} is destroyed ({why})"
+          | Damaged(who, 0, _, why, _) -> $"{characterName who} is not hurt by {why}"
           | Damaged(who, amount, damageType, why, hp) ->
               let state =
                   if hp.Current = 0 then "and falls"
                   elif hp.Current * 2 < hp.Max then "and is badly hurt"
                   else "and is hurt"
 
-              $"{characterName who} takes {damageType} damage from {why} {state}"
+              // A reason with a clause of its own ("a blade, which should have felled it") is closed before the state.
+              let pause = if why.Contains ',' then "," else ""
+              $"{characterName who} takes {damageType} damage from {why}{pause} {state}"
           | Healed(who, 0, _) -> $"{characterName who} is already unhurt, and nothing heals"
           | Healed(who, _, _) -> $"{characterName who} recovers some strength"
           | LifeChanged(who, Down) -> $"{characterName who} is down, unconscious"
@@ -432,6 +435,8 @@ let facts (before: World) (after: World) (events: Event list) =
           | DeathSaveRolled(who, tally) when tally.Successes >= 3 -> $"{characterName who} is stable"
           | DeathSaveRolled(who, tally) ->
               $"{characterName who} clings to life ({tally.Successes} successes, {tally.Failures} failures)"
+          // Gentle's mercy (#402), with no hit points for the page to repeat.
+          | HeroSpared who -> $"{characterName who} is all but felled, and is still in the fight"
           | FightEnded FightEnd.Won -> "the fight is won"
           | FightEnded FightEnd.Fled -> "the party escapes the fight"
           | FightEnded FightEnd.Surrendered -> "the party surrenders"
@@ -463,7 +468,10 @@ let facts (before: World) (after: World) (events: Event list) =
           | ResourceSet(who, pool, current) when pool = Features.Pools.uncannyMetabolism && spent who pool current ->
               $"{characterName who}'s breath steadies and focus returns"
           | _ -> () ]
+    // A repeated fact is told where it last came true: knocked down, up again, down again ends on "is now Prone" (#346).
+    |> List.rev
     |> List.distinct
+    |> List.rev
 
 /// Whether the Narrator may be told an event (#239): not one about a person or thing the players may not see, nor one
 /// that names a place they do not know (`PlayersView.seen`).
@@ -506,6 +514,7 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | JoinRefused(who, _)
     | ZoneChanged(who, _)
     | DeathSaveRolled(who, _)
+    | HeroSpared who
     | FeatureStarted(who, _)
     | FeatureEnded(who, _, _)
     | ResourceSet(who, _, _) -> person who

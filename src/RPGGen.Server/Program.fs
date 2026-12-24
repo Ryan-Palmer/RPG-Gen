@@ -64,14 +64,7 @@ type Services =
 
 let repoRoot = RepoRoot.find (DirectoryInfo(AppContext.BaseDirectory))
 
-/// A story with its opening page written. One without (its opening failed) cannot be shown or played.
-let private loadOpened (services: Services) (id: string) =
-    Store.load services.Stories id
-    |> Result.bind (fun story ->
-        if story.Pages.IsEmpty then
-            Error $"story '{id}' has no opening page (its opening failed)"
-        else
-            Ok story)
+let private loadOpened (services: Services) (id: string) = opened services.Stories id
 
 /// A story's header for the library, with its cover when drawn (#38), and whether another book may follow it (#223).
 let private shelved (services: Services) (header: StoryHeader) =
@@ -86,7 +79,8 @@ let private storyView (services: Services) (id: string) (story: Store.Story) =
     let onDisk (path: string) =
         File.Exists(Path.Combine(Store.folder services.Stories id, path.Replace('/', Path.DirectorySeparatorChar)))
 
-    StoryView.ofStoryDrawn onDisk story
+    { StoryView.ofStoryDrawn onDisk story with
+        PlateToCome = Pictures.plateToCome services.Pictures story.Pages }
 
 let getStory (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
@@ -467,20 +461,6 @@ let private isBehind (pages: Page list) (shown: ShownPage option) =
     | Some shown, Some last -> shown.Number <> last.Number || shown.Narration <> last.Narration
     | _ -> false
 
-/// The request's JSON body, or None when it is missing or does not read.
-let private bodyOf<'Body> (ctx: HttpContext) =
-    task {
-        try
-            let! body = ctx.BindJsonAsync<'Body>()
-
-            return
-                match box body with
-                | null -> None
-                | _ -> Some body
-        with _ ->
-            return None
-    }
-
 /// What the player sent in a turn's body, with the last page their tab shows: the words trimmed; an Error with the reason for a body that is not JSON with
 /// some words in Input, or words longer than `maxInput`.
 let private turnInput (ctx: HttpContext) =
@@ -700,6 +680,10 @@ let endpoints (services: Services) =
             routef
                 "/api/stories/%s/ask"
                 (Replies.storyId (Questions.ask services.Stories services.Backend services.Pictures))
+            routef "/api/stories/%s/counter" (Replies.storyId (Counter.look services.Stories))
+            routef "/api/stories/%s/counter/terms" (Replies.storyId (Counter.terms services.Stories))
+            routef "/api/stories/%s/counter/offer" (Replies.storyId (Counter.offer services.Pictures services.Stories))
+            routef "/api/stories/%s/counter/undo" (Replies.storyId (Counter.undo services.Pictures services.Stories))
             routef "/api/stories/%s/turns" (Replies.storyId (takeTurn services))
             routef "/api/stories/%s/undo" (Replies.storyId (undo services))
             routef "/api/stories/%s/fork" (Replies.storyId (fork services))

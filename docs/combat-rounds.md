@@ -315,14 +315,9 @@ this fight, so the model cannot invent one. Combatants are capped at 8 per fight
 with a reason), which keeps every list well under the 16-item cap.
 
 **Code rolls and checks:**
-- **Attack line choice.** A new stored kind, `Strike of target * attack: string` (model-hidden on
-  `ActionKind`), names the stat-block line. `Sheet.attackLine character name` finds it. If the foe has no
-  line by that name, or a melee line is chosen at Far, code takes the foe's first line that works at its
-  zone. Each such change counts as a fallback.
-- **Multiattack.** `StatBlock` gains `Multiattack: string list` (the lines in order, from the SRD text,
-  pinned by tests). For example, the Brown Bear uses Bite then Claw, and the Bandit Captain two attacks. A
-  Strike with any line of a multiattack rolls the whole multiattack against the same target, or the next
-  standing one.
+- **Attack line, Multiattack and the creature's own abilities.** As built since #346, code takes them from the stat
+  block (`Sheet.turnAttacks`, `Srd.StatBlock.Traits`), and no order names a line:
+  `docs/design/creature-abilities.md`.
 - **Missing and broken orders.** A foe with no order, or with a second order, gets code's default: Strike
   a standing party member with its first valid line, spread across the party (#118: the member fewest foes
   go for this round; ties to whoever attacked it last round, then its last target, then the lowest HP). If a target has
@@ -567,8 +562,6 @@ for round pages and other pages, so a round's length and rejections do not move 
   exists.
 - `ImpossibleAccepted` on the orders set's adversarial items (#28's score).
 - `PcDowns`, `PcDeaths`, `PartyFell`: how deadly the book is. Information for Ryan.
-- `RoundOrderNarration`: the order of first mentions in the narration against the initiative order (rank
-  correlation). Information only.
 
 ## 11. Decisions for Ryan (decision tickets, with proposed rules-cuts rows)
 

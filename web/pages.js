@@ -1,6 +1,7 @@
 import { storyFile } from "./api.js";
 import { el, paragraphs, roman, signed, svg } from "./dom.js";
 import { corner, d20, fleuron, vine } from "./icons.js";
+import { traderHere } from "./trade.js";
 const isOpening = (page) => page.Number === 0;
 /** The left page: an engraved frame holding the page's picture, or (until Phase 3) the shot it will show. */
 export function leftPage(page, context) {
@@ -8,7 +9,7 @@ export function leftPage(page, context) {
         ? el("img", { class: "plate-image", src: storyFile(context.storyId, page.Image, page.ImagePrompt), alt: page.Shot?.Shot ?? (isOpening(page) ? `Frontispiece: ${context.title}` : "") })
         : el("div", { class: context.engraving ? "plate-placeholder engraving" : "plate-placeholder" }, el("div", { class: "plate-hatch" }), el("div", { class: "plate-vignette" }, page.Shot
             ? el("p", { class: "plate-shot", text: page.Shot.Shot })
-            : el("p", { class: "plate-shot", text: isOpening(page) ? context.title : "The illustrator has not yet drawn this plate." }), page.Shot?.Mood ? el("p", { class: "plate-mood", text: page.Shot.Mood }) : null, el("p", { class: "plate-note", text: context.engraving ? "The illustrator is at work" : "Plate to be drawn" })));
+            : el("p", { class: "plate-shot", text: isOpening(page) ? context.title : "The illustrator has not yet drawn this plate." }), page.Shot?.Mood ? el("p", { class: "plate-mood", text: page.Shot.Mood }) : null, context.engraving || context.toCome ? el("p", { class: "plate-note", text: context.engraving ? "The illustrator is at work" : "Plate to be drawn" }) : null));
     const corners = ["top-left", "top-right", "bottom-left", "bottom-right"].map((position) => svg(corner, `plate-corner ${position}`));
     const caption = isOpening(page)
         ? el("p", { class: "plate-caption" }, el("span", { class: "plate-number", text: "Frontispiece." }), " ", context.title)
@@ -130,6 +131,10 @@ export function fillNarration(container, text) {
     });
     existing.slice(parts.length).forEach((paragraph) => paragraph.remove());
 }
+/** The deals of a page, under each trader's name. */
+function ledgers(deals) {
+    return [...new Set(deals.map((deal) => deal.Trader))].map((trader) => el("section", { class: "ledger" }, el("h3", { text: `At ${trader}'s counter` }), ...deals.filter((deal) => deal.Trader === trader).map((deal) => el("p", { text: deal.Line }))));
+}
 /** The right page: running head, the player's action, the dice, then the narration. */
 export function rightPage(page, context) {
     const narration = el("div", { class: "narration" });
@@ -145,7 +150,9 @@ export function rightPage(page, context) {
             : el("div", { class: "dice-row" }, ...dice.map(diceBadge));
     return el("div", { class: classes.filter(Boolean).join(" "), "data-number": page.Number }, el("header", { class: "running-head", text: context.title }), round !== undefined && context.order?.length ? orderOfBattle(round, context.order) : null, el("div", { class: "text-scroll" }, chapter && !isOpening(page) ? chapterHead(chapter) : null, heading(page, context.title), chapter && isOpening(page) ? chapterHead(chapter) : null, diceRow, svg(fleuron, "rule"), 
     // A chapter's first page: a vine down the margin beside its illuminated initial (book.css).
-    chapter ? svg(vine, "vine") : null, narration, context.ended ? el("p", { class: "tale-end-line", text: "Here the tale ends." }) : null), el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }));
+    chapter ? svg(vine, "vine") : null, narration, ...ledgers(context.deals ?? []), context.ended ? el("p", { class: "tale-end-line", text: "Here the tale ends." }) : null), 
+    // Under the text, not in it, so that it is in reach however long the page.
+    ...(context.traders ?? []).map((person) => traderHere(person, () => context.trade?.(person.Id))), el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }));
 }
 const stageWords = {
     interpreting: "The scribe reads your words…",
@@ -180,7 +187,7 @@ export class LivePage {
         scroll.insertBefore(this.stage, this.narration);
     }
     setStage(name) {
-        this.stage.textContent = stageText(name);
+        this.stage.textContent = stageText(name).replace(/…$/, ""); // book.css draws the dots, one by one
         this.stage.classList.remove("error");
         if (name === "rolling" || name === "resolving" || name === "repairing")
             this.roll();

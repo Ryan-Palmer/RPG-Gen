@@ -19,26 +19,17 @@ module Dice =
 
         $"{dice.Count}d{dice.Sides}{bonus}"
 
-    let tryParse (text: string) =
-        let parsed =
-            System.Text.RegularExpressions.Regex.Match(text.Replace(" ", ""), @"^(\d*)d(\d+)([+-]\d+)?$")
-
-        if not parsed.Success then
-            None
-        else
-            let count = if parsed.Groups[1].Value = "" then 1 else int parsed.Groups[1].Value
-            let bonus = if parsed.Groups[3].Success then int parsed.Groups[3].Value else 0
-
-            Some
-                { Count = count
-                  Sides = int parsed.Groups[2].Value
-                  Bonus = bonus }
-
 /// Deterministic random numbers. A story's Rng for page n is seeded from (story seed, n),
 /// so a page re-run gives the same rolls and the log never needs re-rolling (events store results).
 type Rng = { Next: int -> int } // Next sides -> 1..sides
 
 module Rng =
+    /// SplitMix64's output mix on its own: a bijection of 64-bit values that scatters nearby inputs.
+    let private mix (value: uint64) =
+        let mixed = (value ^^^ (value >>> 30)) * 0xBF58476D1CE4E5B9UL
+        let mixed = (mixed ^^^ (mixed >>> 27)) * 0x94D049BB133111EBUL
+        mixed ^^^ (mixed >>> 31)
+
     /// SplitMix64: small, fast, and identical on every platform (System.Random's algorithm is not a contract).
     /// An Rng is stateful by nature, and its two generators hold the only mutable state in Core: this counter and the
     /// cursor of `fixedRolls` below, each hidden behind `Next`, so the rules
@@ -48,39 +39,21 @@ module Rng =
 
         let next () =
             state <- state + 0x9E3779B97F4A7C15UL
-            let mixed = (state ^^^ (state >>> 30)) * 0xBF58476D1CE4E5B9UL
-            let mixed = (mixed ^^^ (mixed >>> 27)) * 0x94D049BB133111EBUL
-            mixed ^^^ (mixed >>> 31)
+            mix state
 
         { Next = fun sides -> int (next () % uint64 sides) + 1 }
 
-    /// Seed for one page of one story, the rule before #7 (11 Dec): kept only for the overlap test that shows why it
-    /// was replaced. Play and evals draw from `forPageMixed`.
-    let forPage (storySeed: uint64) (page: int) = seeded (storySeed ^^^ (uint64 page * 0x9E3779B97F4A7C15UL))
-
-    /// SplitMix64's output mix on its own: a bijection of 64-bit values that scatters nearby inputs.
-    let private mix (value: uint64) =
-        let mixed = (value ^^^ (value >>> 30)) * 0xBF58476D1CE4E5B9UL
-        let mixed = (mixed ^^^ (mixed >>> 27)) * 0x94D049BB133111EBUL
-        mixed ^^^ (mixed >>> 31)
-
-    /// The page's generator seed in `forPageMixed`.
-    let pageSeedMixed (storySeed: uint64) (page: int) = mix (storySeed ^^^ mix (uint64 page + 1UL))
-
-    /// A page's dice (#7, 11 Dec; review finding 10, 9 Dec). `forPage` stepped the page seed by the same constant
-    /// SplitMix64 adds per draw, so with a small story seed page n+1's rolls were page n's shifted by one draw
-    /// (exactly so for seed 0). Here the page number and the story seed are mixed before seeding, so the pages'
-    /// streams start at scattered points. A story's rolls are stored on its pages, so loading never re-rolls.
-    let forPageMixed (storySeed: uint64) (page: int) = seeded (pageSeedMixed storySeed page)
+    /// A page's dice (#7). The page number and the story seed are mixed before seeding, so the pages' streams start at
+    /// scattered points. A story's rolls are stored on its pages, so loading never re-rolls.
+    let forPageMixed (storySeed: uint64) (page: int) = seeded (mix (storySeed ^^^ mix (uint64 page + 1UL)))
 
     /// FNV-1a over the text's UTF-8 bytes: a hash that is stable across processes, unlike String.GetHashCode.
     let hashText (text: string) =
         System.Text.Encoding.UTF8.GetBytes text
         |> Array.fold (fun hash (byte: byte) -> (hash ^^^ uint64 byte) * 0x100000001B3UL) 0xCBF29CE484222325UL
 
-    /// An eval story's seed (#7, the Runner's `run`) from its scenario name and seed number, so two scenarios with
-    /// the same seed number do not share dice. FNV-1a over the name's UTF-8 bytes (stable across processes,
-    /// unlike String.GetHashCode), mixed with the number.
+    /// An eval story's seed (#7) from its scenario name and seed number, so two scenarios with the same seed number do not
+    /// share dice.
     let scenarioSeed (scenario: string) (seed: int) = mix (hashText scenario ^^^ uint64 seed)
 
     /// A stream of its own for one key on one page (round pages: each combatant, and each initiative roll group,

@@ -1,0 +1,234 @@
+/// The roll tables (#364, docs/design/roll-tables.md): each row has the shape its readers need, and no two are alike.
+module RPGGen.Core.Tests.TablesTests
+
+open System.Text.RegularExpressions
+open Expecto
+open RPGGen.Core
+open RPGGen.Core.Tables
+open RPGGen.Core.Tables.Rows
+
+let private threats = Threats.threats
+let private wants = Wants.wants
+let private secrets = Secrets.secrets
+let private places = Places.places
+let private met = OnTheRoad.met
+let private seeds = Camp.seeds
+let private rumours = Rumours.rumours
+let private things = Things.things
+
+/// Each table's rows, as the words that tell one from another; and the slots its texts may have.
+let private tables =
+    [ "threats", threats |> List.map (fun row -> $"{row.What} {row.Driver}"), []
+      "wants", wants |> List.map _.Text, [ "{other}"; "{thing}"; "{place}" ]
+      "secrets", secrets |> List.map _.Text, [ "{other}"; "{thing}"; "{place}" ]
+      "manners", Manners.manners, []
+      "places", places |> List.map (fun row -> $"{row.Name}. {row.See} {row.Ask}"), []
+      "road", met |> List.map (fun row -> $"{row.Text} {row.Choice}"), [ "{place}" ]
+      "camp", seeds |> List.map _.Text, [ "{person}" ]
+      "rumours", rumours |> List.map (fun row -> $"{row.Text} {row.Really}"), [ "{other}"; "{thing}"; "{place}" ]
+      "things", things |> List.map (fun row -> $"{row.Nature}. {row.Past}"), [] ]
+
+let private words (text: string) = Regex.Matches(text, @"[\w'-]+").Count
+
+let private slots (text: string) = [ for found in Regex.Matches(text, @"\{[^}]*\}?") -> found.Value ]
+
+/// The telling words, roughly without their endings.
+let private stems (text: string) =
+    [ for found in Regex.Matches(text.ToLowerInvariant(), "[a-z]+") -> found.Value ]
+    |> List.filter (fun word -> word.Length > 3)
+    |> List.map (fun word -> Regex.Replace(word, "(ing|ers|er|ed|es|s)$", ""))
+    |> Set.ofList
+
+let private overlap one other = float (Set.intersect one other).Count / float (Set.union one other).Count
+
+/// Stock words, clocks, and the marks our texts do without.
+let private unwanted =
+    Regex(
+        @"\b(hooded|cloaked|prophec\w*|necromancer\w*|amulets?|runes?|eerie|ominous|mysterious\w*|ancient|deadline|hurry|too late|before dawn|by tomorrow)\b|[;–—]",
+        RegexOptions.IgnoreCase
+    )
+
+let private none (rows: 'row list) message = Expect.isEmpty rows message
+
+let private isSentence (text: string) =
+    text.Length > 1
+    && text = text.Trim()
+    && not (System.Char.IsLower text[0])
+    && Regex.IsMatch(text, @"[.?!]['""]?$")
+
+[<Tests>]
+let tests =
+    testList
+        "Roll tables (#364)"
+        [ test "every table is long enough" {
+              for name, rows, _ in tables do
+                  Expect.isGreaterThanOrEqual rows.Length 70 name
+
+              Expect.isGreaterThanOrEqual Trades.trades.Length 90 "trades"
+          }
+
+          test "no table has a row twice, or two rows much alike" {
+              for name, rows, _ in tables do
+                  Expect.equal (List.distinct rows).Length rows.Length name
+
+                  let stemmed = rows |> List.map (fun row -> row, stems row) |> List.indexed
+
+                  let alike =
+                      [ for index, (row, one) in stemmed do
+                            for _, (other, second) in List.skip (index + 1) stemmed do
+                                if one.Count > 2 && overlap one second > 0.5 then
+                                    row, other ]
+
+                  none alike name
+
+              let trades = Trades.trades |> List.map _.Trade
+              Expect.equal (List.distinct trades).Length trades.Length "trades"
+
+              for name, short in
+                  [ "places", places |> List.map _.Name
+                    "things", things |> List.map _.Nature
+                    "threats", threats |> List.map _.Driver ] do
+                  Expect.equal (List.distinct short).Length short.Length name
+          }
+
+          test "plain words, no stock ones, no clocks, only the slots a table may have" {
+              for name, rows, allowed in tables do
+                  none (rows |> List.filter unwanted.IsMatch) $"{name}: a word we do without"
+                  none (rows |> List.filter (slots >> List.except allowed >> List.isEmpty >> not)) $"{name}: slots"
+                  none (rows |> List.filter (fun row -> (slots row).Length > 2)) $"{name}: at most two slots"
+                  none (rows |> List.filter (fun row -> words row > 70)) $"{name}: too long"
+          }
+
+          test "threats, wants, secrets and manners read on from a name" {
+              none (threats |> List.filter (_.What >> isSentence >> not)) "what is a sentence"
+              none (threats |> List.filter (fun row -> not (Regex.IsMatch(row.Driver, "^(to|because) ")))) "driver"
+              none (wants |> List.filter (fun row -> not (row.Text.StartsWith "to "))) "wants start with to"
+
+              for text in (wants |> List.map _.Text) @ (secrets |> List.map _.Text) @ Manners.manners do
+                  Expect.isTrue (System.Char.IsLower text[0]) text
+                  Expect.isFalse (text.EndsWith '.') text
+
+              let atPlaces = secrets |> List.filter _.Text.Contains("{place}")
+              Expect.isGreaterThanOrEqual atPlaces.Length 30 "enough secrets lead to a place"
+          }
+
+          test "places: enough for every setting, and all that a place needs" {
+              for setting in
+                  [ Setting.City
+                    Setting.Coast
+                    Setting.Water
+                    Setting.Farm
+                    Setting.Mountain
+                    Setting.Under
+                    Setting.Wild ] do
+                  let fitting = places |> List.filter (fun row -> suits row.Settings (Set.singleton setting))
+                  Expect.isGreaterThanOrEqual fitting.Length 30 $"{setting}"
+
+              for row in places do
+                  Expect.isTrue (row.Trades.Length >= 2 && row.Trades.Length <= 3) row.Name
+                  Expect.isTrue (isSentence row.See && isSentence row.Ask) row.Name
+                  Expect.isLessThanOrEqual (words row.Name) 4 row.Name
+          }
+
+          test "the road: ids once each, and each kind keeps its rules" {
+              Expect.equal (met |> List.distinctBy _.Id).Length met.Length "ids"
+              none (met |> List.filter (fun row -> not (Regex.IsMatch(row.Id, "^[a-z]+(-[a-z]+){1,2}$")))) "id's form"
+
+              for row in met do
+                  Expect.isTrue (isSentence row.Text) row.Id
+                  Expect.isLessThanOrEqual (words row.Text) 45 row.Id
+
+                  match row.Kind with
+                  | MetKind.Traveller
+                  | MetKind.News
+                  | MetKind.Need -> Expect.isTrue (row.People.Length >= 1 && row.People.Length <= 3) row.Id
+                  | MetKind.Sight
+                  | MetKind.Find
+                  | MetKind.Weather -> Expect.isEmpty row.People row.Id
+                  | MetKind.Threat -> Expect.isLessThanOrEqual row.People.Length 3 row.Id
+
+                  Expect.isLessThanOrEqual (slots row.Text).Length (if row.Kind = MetKind.News then 1 else 0) row.Id
+                  Expect.isEmpty (slots row.Choice) row.Id
+                  Expect.isTrue (row.Kind = MetKind.Traveller || not row.Ride) $"{row.Id}: a ride"
+                  Expect.equal row.Foe.IsSome (row.Kind = MetKind.Threat) $"{row.Id}: a foe"
+                  Expect.isTrue (row.Foe |> Option.forall (Srd.tryStatBlock >> Option.isSome)) $"{row.Id}: stat block"
+
+                  if List.contains row.Foe [ Some "skeleton"; Some "zombie" ] then
+                      Expect.contains row.Needs Need.Magic row.Id
+
+              for kind in
+                  [ MetKind.Traveller
+                    MetKind.News
+                    MetKind.Need
+                    MetKind.Sight
+                    MetKind.Find
+                    MetKind.Weather
+                    MetKind.Threat ] do
+                  Expect.isGreaterThanOrEqual (met |> List.filter (fun row -> row.Kind = kind)).Length 10 $"{kind}"
+
+              Expect.isGreaterThanOrEqual (met |> List.filter _.Ride).Length 5 "rides"
+          }
+
+          test "the camp: a person where one comes, and nobody else named" {
+              for row in seeds do
+                  let expected =
+                      match row.Kind with
+                      | CampKind.Visitor
+                      | CampKind.Companion -> 1
+                      | CampKind.Dream
+                      | CampKind.Sign -> 0
+
+                  Expect.equal (slots row.Text).Length expected row.Text
+                  Expect.isTrue (isSentence row.Text || row.Text.StartsWith "{person}") row.Text
+          }
+
+          test "rumours: as many true as half true and false" {
+              for truth in [ Truth.True; Truth.Half; Truth.False ] do
+                  Expect.isGreaterThanOrEqual
+                      (rumours |> List.filter (fun row -> row.Truth = truth)).Length
+                      24
+                      $"{truth}"
+
+              none (rumours |> List.filter (_.Really >> isSentence >> not)) "what is so"
+          }
+
+          test "things: a nature that fills a slot, and gear that the rules know and a hero can lift" {
+              none (things |> List.filter (fun row -> not (Regex.IsMatch(row.Nature, "^an? ")))) "nature"
+              none (things |> List.filter (_.Past >> isSentence >> not)) "past"
+
+              let light =
+                  [ "leather-armor"; "padded-armor"; "studded-leather-armor"; "hide-armor"; "chain-shirt"; "shield" ]
+
+              for row in things do
+                  match row.Kind with
+                  | ThingKind.Gear key ->
+                      Expect.isTrue ((Srd.tryWeapon key).IsSome || (Srd.tryArmor key).IsSome) key
+                      Expect.isTrue ((Srd.tryArmor key).IsNone || List.contains key light) key
+                  | ThingKind.Plain
+                  | ThingKind.Treasure -> ()
+          }
+
+          test "names: enough in each sound that two stories seldom share one" {
+              Expect.equal PeopleNames.families.Length 8 "sounds"
+
+              for family in PeopleNames.families do
+                  let all = names family
+                  Expect.isGreaterThanOrEqual all.Length 450 family.Key
+                  Expect.equal (List.distinct all).Length all.Length $"{family.Key}: a name made in two ways"
+                  Expect.isTrue (all |> List.forall (fun name -> Regex.IsMatch(name, "^[A-Z][a-z]{2,9}$"))) family.Key
+
+                  let made =
+                      Set.ofList
+                          [ for start in family.Starts do
+                                for ending in family.Ends -> start + ending ]
+
+                  none (family.Struck |> List.filter (made.Contains >> not)) $"{family.Key}: struck, never made"
+          }
+
+          test "a row fits a place by its settings, and a world by its needs" {
+              Expect.isTrue (suits [] (set [ Setting.Under ])) "empty is anywhere"
+              Expect.isTrue (suits [ Setting.City; Setting.Under ] (set [ Setting.Under ])) "one of them"
+              Expect.isFalse (suits [ Setting.City ] (set [ Setting.Under; Setting.Wild ])) "none of them"
+              Expect.isTrue (allowed [] Set.empty) "needs nothing"
+              Expect.isFalse (allowed [ Need.Magic ] (set [ Need.Gods ])) "no magic here"
+          } ]

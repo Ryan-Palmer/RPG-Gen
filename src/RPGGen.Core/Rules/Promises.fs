@@ -20,6 +20,18 @@ let lapsed (world: World) (promise: Promise) =
 /// The promises still owed to the party, oldest first: not paid and not lapsed.
 let opened (world: World) = world.Promises |> List.filter (fun promise -> promise.Open && not (lapsed world promise))
 
+/// `who` has paid the party this very reward (the same coin in all, or the same item) and the party has not moved since
+/// (#332, docs/design/promised-again.md): promised now, it is the same reward again.
+let justPaid (world: World) (who: CharacterId) (cp: int) (item: ItemId option) =
+    world.Promises
+    |> List.exists (fun promise ->
+        promise.From = who
+        && not promise.Open
+        && match world.PaidHere.TryFind promise.Id, promise.Item with
+           | Some _, Some paid -> item = Some paid
+           | Some paid, None -> item.IsNone && cp = paid
+           | None, _ -> false)
+
 /// The `PromiseLapsed` events the world now calls for (#251): each promise still marked open that can no longer be
 /// kept. Recorded once, so a lapsed promise stays closed if its item later comes back. Only `Decide.applyInOrder` records
 /// it, after an accepted op: a promiser killed by a round page's dice is recorded at the next accepted op, and `opened`
@@ -50,8 +62,8 @@ let sells (world: World) (promisers: CharacterId list) (op: Op) =
 /// purchase; #264: a payout spent on another member's share does not also buy the purse); treasure made in a member's
 /// hands or pack has no payer, unless it is worth nothing: a letter or keepsake is not the reward again (#257, section
 /// 36). Coin taken from a member who pays what they promised, the same sum again, is the payment once more: it left their
-/// purse with the `PayPromise` (#324). A won roll does not make a second payment legitimate. Gains from anyone else go to the
-/// legality question.
+/// purse with the `PayPromise` (#324). A won roll does not make a second payment legitimate. Gains from anyone else are
+/// not judged here.
 let duplicates (accepted: (int * Op * World) list) =
     let party (world: World) (who: CharacterId) = world.Party |> List.contains who
 
@@ -81,7 +93,7 @@ let duplicates (accepted: (int * Op * World) list) =
     let sale = accepted |> List.exists (fun (_, op, world) -> sells world promisers op)
 
     let again =
-        "the PayPromise in this answer already pays the promise, and nobody in the answer pays for this gain, so it is the same reward again: put the whole payment in the one PayPromise and nothing beside it"
+        "this answer already pays the promise, and nobody in the answer pays for this gain, so it is the same reward again: leave it out; a member's part of the reward goes in the Shares of the KeepPromise"
 
     // Coin ups in answer order, each covered while the payouts last (a sale covers them all).
     let unspent, uncovered =
@@ -122,5 +134,17 @@ let duplicates (accepted: (int * Op * World) list) =
 /// What a treasure item is worth in all: its value (per unit) times its quantity.
 let worth (item: Item) =
     match item.Kind with
-    | Treasure value -> value * max 1 item.Quantity
+    | Treasure value ->
+        // No sum is too large to compare: it stops at the largest an int holds.
+        int (min (int64 value * int64 (max 1 item.Quantity)) (int64 System.Int32.MaxValue))
     | _ -> 0
+
+/// The SRD price of a thing, all its pieces together, in cp; None for anything the tables do not list.
+let price (item: Item) =
+    let each =
+        match item.Kind with
+        | Weapon key
+        | Armor key -> Srd.priceOfKey key
+        | _ -> Srd.priceOf item.Name
+
+    each |> Option.map (Srd.lotPrice (Srd.bundleOf item.Name) item.Quantity)

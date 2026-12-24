@@ -6,6 +6,7 @@
 module RPGGen.Server.DmScreen
 
 open System
+open System.Text
 open System.Collections.Concurrent
 open System.Diagnostics
 open System.Threading.Channels
@@ -48,14 +49,95 @@ let private time (GameTime minutes) = $"day {minutes / 1440 + 1}, {minutes % 144
 let private until (expiry: GameTime option) =
     expiry |> Option.map (fun at -> $" until {time at}") |> Option.defaultValue ""
 
+let private nameOf (world: World) id =
+    world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
+
+let private placeOf (world: World) id =
+    world.Locations.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.location id)
+
+let private itemOf (world: World) id = world.Items.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.item id)
+
+/// What a check is made against (`Obstacles`): a person, a thing, a place, or an exit by the place it leads to.
+let private againstOf (world: World) against =
+    let id = Id.obstacle against
+
+    world.Characters.TryFind(CharacterId id)
+    |> Option.map _.Name
+    |> Option.orElse (world.Items.TryFind(ItemId id) |> Option.map _.Name)
+    |> Option.orElse (world.Locations.TryFind(LocationId id) |> Option.map _.Name)
+    |> Option.defaultValue id
+
+/// A case's name as words: "SleightOfHand" is "sleight of hand".
+let private spaced (case: 'case) =
+    RegularExpressions.Regex.Replace(string case, "(?<=[a-z])(?=[A-Z])", " ").ToLowerInvariant()
+
+let private checkWords check =
+    match check with
+    | SkillCheck skill -> $"{spaced skill} check"
+    | AbilityCheck ability -> $"{spaced ability} check"
+    | SavingThrow ability -> $"{spaced ability} saving throw"
+
+/// What an action asks of the rules, in plain words (#363). Total over `ActionKind`, as `words` is over `Event`.
+let private kindWords (world: World) (kind: ActionKind) =
+    let named ids = ids |> List.map (nameOf world) |> String.concat ", "
+
+    match kind with
+    | Check(reason, check, difficulty, advantage, against) ->
+        let how =
+            match advantage with
+            | Normal -> ""
+            | Advantage -> ", with advantage"
+            | Disadvantage -> ", with disadvantage"
+
+        let against =
+            against |> Option.map (fun it -> $" against {againstOf world it}") |> Option.defaultValue ""
+
+        $"Roll: {checkWords check}{against} ({spaced difficulty}{how}): {reason}"
+    | Contest(check, opponent, opposing) ->
+        $"Roll: {checkWords check} against {nameOf world opponent}'s {checkWords opposing}"
+    | Attack(target, weapon) ->
+        // None: unarmed, or a creature's own claws and teeth.
+        let how = weapon |> Option.map (fun held -> $" with {itemOf world held}") |> Option.defaultValue ""
+        $"Attack on {nameOf world target}{how}"
+    | UseFeature(feature, target) ->
+        let name =
+            Features.tryUsable (Id.feature feature)
+            |> Option.map _.Name
+            |> Option.defaultValue (Id.feature feature)
+
+        let on = target |> Option.map (fun who -> $" on {nameOf world who}") |> Option.defaultValue ""
+        $"Uses {name}{on}"
+    | Cast(spell, targets) ->
+        let name = Spells.tryFind (Id.spell spell) |> Option.map _.Name |> Option.defaultValue (Id.spell spell)
+        let on = if targets.IsEmpty then "" else $" on {named targets}"
+        $"Casts {name}{on}"
+    | TakeRest kind -> $"Takes a {spaced kind}"
+    | NoRoll reason -> $"No roll: {reason}"
+    | Impossible reason -> $"Impossible: {reason}"
+    | Dodge reason -> $"Dodges: {reason}"
+    | Flee toward -> $"Flees toward {placeOf world toward}"
+    | Yield said -> $"Yields: {said}"
+
+/// An action in plain words: what they do, then what the rules are asked. The actor is named once.
+let actionWords (world: World) (action: PlannedAction) =
+    let name = nameOf world action.Actor
+    let intent = action.Intent.Trim().TrimEnd '.'
+    let told = if intent.StartsWith(name, StringComparison.Ordinal) then intent else $"{name}: {intent}"
+    $"{told}. {kindWords world action.Kind}"
+
 /// One event in plain words, with every number it carries. `world` names the ids (the world after the page, so a
 /// character made on the page has its name). Total over `Event`: a new case must be given words here.
 let words (world: World) (event: Event) : string =
-    let character id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
+    let character = nameOf world
+    let place = placeOf world
+    let item = itemOf world
 
-    let place id = world.Locations.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.location id)
-
-    let item id = world.Items.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.item id)
+    let obstacle against =
+        match against with
+        | Person who -> character who
+        | Thing thing -> item thing
+        | Scene location -> place location
+        | Way(one, other) -> $"the way between {place one} and {place other}"
 
     let quest id = world.Quests.TryFind id |> Option.map _.Title |> Option.defaultValue (Id.quest id)
 
@@ -71,13 +153,6 @@ let words (world: World) (event: Event) : string =
         | InLocation location -> $"left at {place location}"
         | HeldBy who -> $"to {character who}"
         | InContainer container -> $"into {item container}"
-
-    let obstacle against =
-        match against with
-        | Person who -> character who
-        | Thing thing -> item thing
-        | Scene location -> place location
-        | Way(one, other) -> $"the way between {place one} and {place other}"
 
     let hp (points: Hp) =
         if points.Temp > 0 then
@@ -141,6 +216,7 @@ let words (world: World) (event: Event) : string =
     | LongRestEnded at -> $"the long rest ends at {time at}"
     | WeatherSet weather -> $"the weather: {weather}"
     | XpGained(who, amount) -> $"{character who} gains {amount} XP"
+    | FoesPaid foes -> foes |> List.map character |> String.concat ", " |> sprintf "XP paid for %s"
     | LevelGained(who, level, after) -> $"{character who} reaches level {level}: {hp after}"
     | Equipped(who, thing) -> $"{character who} equips {item thing}"
     | Unequipped(who, thing) -> $"{character who} unequips {item thing}"
@@ -176,6 +252,10 @@ let words (world: World) (event: Event) : string =
     | QuestServed _
     | SideQuestReturning _
     | SideQuestEnded _ -> "the DM's side quests change"
+    | MapDrawn(spots, _) ->
+        match spots |> List.map (fun (id, _, _) -> id) with
+        | [] -> "a road is drawn on the map"
+        | gained -> $"""on the map: {String.Join(", ", gained |> List.map place)}"""
     | SequelBegan _ -> "the DM settles what the new book is about"
     | ArcRevised _ -> "the DM looks over the arc"
     | BriefGiven brief -> $"The tale asked for: {brief.MainQuest}"
@@ -200,6 +280,8 @@ let words (world: World) (event: Event) : string =
     | RoundTimerCleared(who, condition) -> $"{character who}'s round timer for {plain condition} is cleared"
     | DeathSaveRolled(who, tally) ->
         $"{character who}'s death saves: {tally.Successes} successes, {tally.Failures} failures"
+    | MercyBegan -> "Gentle: the first blow of this fight that would fell a hero will leave them at 1 HP"
+    | HeroSpared who -> $"{character who} is left at 1 HP, still up: Gentle's one mercy of this fight is used"
     | FightEnded ending -> $"the fight ends: {plain ending}"
     | ResourceGranted(who, resource, pool) -> $"{character who} gets {resource} {pool.Current}/{pool.Max}"
     | SpellsSet(who, spells) -> $"""{character who}'s spells: {String.Join(", ", spells)}"""
@@ -209,6 +291,16 @@ let words (world: World) (event: Event) : string =
     | FeatureEnded(who, feature, reason) -> $"{character who}'s {effect feature} ends ({reason})"
     | TemporaryHpGained(who, amount, after) -> $"{character who} gains {amount} temporary HP: {hp after}"
     | DcSet set -> $"the DC for {plain set.Check} against {obstacle set.Against} is now {plain set.Difficulty}"
+    | QuantitySet(what, count) -> $"there are now {count} of {item what}"
+    | ShopSet(trader, shop) -> $"{character trader}'s shop: {shop.Till} gold in the till, {plain shop.Mood}"
+    | WayMeasured way ->
+        $"the way between {place way.One} and {place way.Other} is {way.Miles} miles, {plain way.Terrain}"
+    | RoadTaken([], marched) -> $"the party has marched {marched} minutes today"
+    | RoadTaken(through, marched) ->
+        let past = through |> List.map place |> String.concat ", "
+        $"the party goes past {past}, and has marched {marched} minutes today"
+    | RoadStopped stop -> $"the journey to {place stop.Goal} stops at {place stop.Place}: {plain stop.Kind}"
+    | RideOffered ride -> $"a ride to {place ride.Toward} is on offer, for {ride.Gold} gold or a hand with the load"
     | DcsForgotten against -> $"the DCs set against {obstacle against} are forgotten"
 
 // ---------- Screens ----------
@@ -238,23 +330,27 @@ type AsideScreen =
 
 /// One page on the DM screen.
 type PageScreen =
-    { Number: int
-      Input: string
-      Round: int option
-      Actions: string list
-      Dice: string list
-      Refused: string list
-      Ops: string list
-      Rejected: Rejected list
-      Repaired: bool
-      FirstOps: string list
-      FirstRejected: Rejected list
-      Events: string list
-      Asides: AsideScreen list
-      Beat: string
-      Summary: string
-      Timings: Map<string, float>
-      Calls: Call list }
+    {
+        Number: int
+        Input: string
+        Round: int option
+        Actions: string list
+        Dice: string list
+        Refused: string list
+        Ops: string list
+        Rejected: Rejected list
+        Repaired: bool
+        FirstOps: string list
+        FirstRejected: Rejected list
+        Events: string list
+        Asides: AsideScreen list
+        /// Each offer at a trader's counter (#328): what it set, in plain words.
+        Counter: string list list
+        Beat: string
+        Summary: string
+        Timings: Map<string, float>
+        Calls: Call list
+    }
 
 /// The latest run after the last stored page that left no page: a turn that failed, or a page torn out since.
 type Unwritten = { Number: int; Calls: Call list }
@@ -335,9 +431,7 @@ let ofPage (spoilers: bool) (before: World) (page: Page) (calls: Call list) : Pa
     { Number = page.Number
       Input = page.Input
       Round = page.Round
-      Actions =
-        page.Actions
-        |> List.map (fun action -> $"{name action.Actor}: {action.Intent} ({plain action.Kind})")
+      Actions = page.Actions |> List.map (actionWords after)
       Dice = dice
       Refused =
         page.Rolls
@@ -367,6 +461,13 @@ let ofPage (spoilers: bool) (before: World) (page: Page) (calls: Call list) : Pa
               Answer = aside.Answer
               Events = aside.Events |> List.map (words after)
               Rejected = rejected aside.Rejected })
+      Counter =
+        page.Counter
+        |> Option.defaultValue []
+        |> List.map (fun entry ->
+            [ if entry.TakesBack then
+                  "the last deal is taken back"
+              yield! entry.Events |> List.map (words after) ])
       Beat = page.Beat
       Summary = page.Summary
       Timings = page.Timings |> Map.filter (fun name _ -> spoilers || not (companionStage name))

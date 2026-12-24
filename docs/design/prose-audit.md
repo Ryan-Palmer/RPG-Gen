@@ -16,7 +16,7 @@ Read-only (11 Dec, v2 at 35d1265). No model was run. Counts come from saved runs
 
 Runs are git-ignored; the worktree names say where they are (`I:\Repos\RPGGen\.claude\worktrees\<name>\evals\runs`).
 
-Player's words read by code (`dropUnasked`, `mayRest`, object cues, `refuseMismatch`) are not model output and are
+Player's words read by code (`dropUnasked`, `mayRest`, object cues) are not model output and are
 not in scope.
 
 ## 1. Fields code relies on

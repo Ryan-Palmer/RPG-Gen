@@ -198,6 +198,12 @@ let tests =
 
                   Expect.isFalse (snd (begin' "fourth" "woodcut" aged)) "another look is drawn again"
 
+                  let other =
+                      { one.Character.Hero with
+                          Pronouns = Some(if sheet.Pronouns = Some Pronouns.He then Pronouns.She else Pronouns.He) }
+
+                  Expect.isFalse (snd (begin' "fifth" "woodcut" other)) "other pronouns are drawn again (#341)"
+
                   // The library's own card: no portrait while they look otherwise, and it comes back with the look.
                   let shown () =
                       CharacterStore.load root id |> Result.toOption |> Option.bind (CharacterStore.portrait root)
@@ -227,7 +233,11 @@ let tests =
 
                   let drawn =
                       { tamsin with
-                          Portrait = Some { Look = look; ArtStyle = "woodcut" } }
+                          Portrait =
+                              Some
+                                  { Look = look
+                                    Pronouns = tamsin.Hero.Pronouns
+                                    ArtStyle = "woodcut" } }
 
                   Directory.CreateDirectory folder |> ignore
                   File.WriteAllText(Path.Combine(folder, "ferry.json"), Json.serialize drawn)

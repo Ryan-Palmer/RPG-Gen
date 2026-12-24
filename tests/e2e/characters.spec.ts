@@ -226,7 +226,7 @@ test("a hero kept from a story begins another tale with the same sheet, look and
   await expect(form.getByRole("checkbox", { name: "Mira" })).not.toBeChecked();
   await form.getByRole("button", { name: "Begin this tale" }).click();
   await expect(page.locator("#story-title")).toHaveText("The Lantern Road");
-  await expect(page).toHaveURL(/the-lantern-road(-\d+)?\/0$/, { timeout: 20_000 });
+  await expect(page).toHaveURL(/the-lantern-road(-\d+)?\/0$/);
   const id = new URL(page.url()).hash.split("/")[1]!;
   const [after, ...others] = await partyOf(request, id);
   expect(others).toHaveLength(0);
