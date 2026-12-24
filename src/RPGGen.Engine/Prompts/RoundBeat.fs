@@ -48,15 +48,28 @@ let private sentence (words: string) =
 
 let private isParty (world: World) id = world.Party |> List.contains id
 
+/// Whether an order is only a bare act: "draw the bow", with no actor.
+let private isBare (intent: string) = Regex.IsMatch(intent, @"^[a-z]+(?<!s|ly|ing|ed)\s")
+
 /// What the order says, with its actor named, and no full stop.
 let private tried (scene: Scene) (order: PlannedAction) =
     let actor = name scene order.Actor
     let intent = order.Intent.Trim().TrimEnd('.')
 
     if intent = "" || Cues.namesSomeone actor (Id.character order.Actor) intent then intent
-    elif Regex.IsMatch(intent, @"^[a-z]+(?<!s|ly|ing|ed)\s") then $"{actor} means to {intent}"
+    elif isBare intent then $"{actor} means to {intent}"
     elif Char.IsLower intent[0] then $"{actor} {intent}"
     else $"{actor}: {intent}"
+
+/// The same after its result, where a bare act is no mere wish: "Bram succeeds at this: to shove the thug aside".
+let private triedAfter (scene: Scene) (order: PlannedAction) =
+    let words = tried scene order
+    let means = $"{name scene order.Actor} means to "
+
+    if isBare (order.Intent.Trim()) && words.StartsWith means then
+        "to " + words.Substring means.Length
+    else
+        words
 
 /// Whether the order's words name someone else here and not the one the dice were rolled against: the words are then not
 /// told, for the line would say two things.
@@ -154,6 +167,9 @@ let private weaponAndUnspent (weapon: string) =
 
 let private noBlow = "No blow is struck in this, and nobody is wounded by it"
 
+/// After an act that worked. `noBlow` there was told as a miss: the act then failed on the page.
+let private isDone = "It is done, and it wounds nobody"
+
 /// Whether an order is only a note that its actor is out cold, from the player's words, while they are up.
 let private isFalseSleep (scene: Scene) (who: CharacterId) (reason: string) =
     scene.Start.Characters.TryFind who
@@ -202,26 +218,26 @@ let private rolled (scene: Scene) (order: PlannedAction option) (first: bool) (a
         [ match order with
           | Some order when first ->
               if works then
-                  $"{name order.Actor} tries this, and it comes off just as meant: {tried scene order}"
+                  $"{name order.Actor} succeeds at this: {triedAfter scene order}"
+                  isDone
               else
-                  $"{name order.Actor} tries this and fails, so it does not come about: {tried scene order}"
-
-              noBlow
+                  $"{name order.Actor} tries this and fails, so it does not come about: {triedAfter scene order}"
+                  noBlow
           | _ -> if works then "It works" else "It fails" ]
     | Contested(actor, _, opponent, _, actorWins) ->
         [ match order with
           | Some order when first && not (namesAnother scene order opponent) ->
               if actorWins then
-                  $"{name actor} tries this, and {name opponent} cannot stop it, so it comes about: {tried scene order}"
+                  $"{name actor} succeeds at this, and {name opponent} cannot stop it: {triedAfter scene order}"
               else
-                  $"{name actor} tries this, but {name opponent} holds out, so it does not come about and nothing changes: {tried scene order}"
+                  $"{name actor} tries this, but {name opponent} holds out, so it does not come about and nothing changes: {triedAfter scene order}"
           | _ ->
               if actorWins then
                   $"{name actor} gets the better of {name opponent}"
               else
                   $"{name actor} tries to get the better of {name opponent} and fails, and nothing changes"
 
-          noBlow ]
+          if actorWins then isDone else noBlow ]
     | Unrolled _ -> unrolled scene order
     | Refused(who, reason) when isFalseSleep scene who reason -> [ $"{name who} is awake, and does nothing this time" ]
     | Refused(who, reason) ->

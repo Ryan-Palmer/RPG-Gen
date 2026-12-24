@@ -114,6 +114,8 @@ plain miss: a hit told as a blow on the guard.
 
 **The second try.** The lines change, nothing else:
 - The result comes first, and no blow is claimed: "Ysolde tries this and fails, so it does not come about: Ysolde throws herself over her companion. No blow is struck in this."
+- An act that worked: "Hilde succeeds at this: Hilde steps in front of Pip. It is done, and it wounds nobody." The tuning run (`20261224-065934-400-tune2`,
+  ten seen fights, 45 round pages) still had the "No blow is struck" words here, and about four pages told a success as a miss.
 - Words that name another foe than the dice are not told: "Bram gets the better of Shadow Pursuer."
 - A dying hero is "unconscious but still breathing", and the request asks also for "what could not be done at all".
 - A hero who is up is "awake, and does nothing", whatever the order says.

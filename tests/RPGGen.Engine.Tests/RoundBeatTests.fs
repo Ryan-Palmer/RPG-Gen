@@ -121,7 +121,7 @@ let private lineTests =
 
               Expect.equal
                   (told true)
-                  [ "Bram tries this, and Wolf cannot stop it, so it comes about: Bram guards Mira. No blow is struck in this, and nobody is wounded by it." ]
+                  [ "Bram succeeds at this, and Wolf cannot stop it: Bram guards Mira. It is done, and it wounds nobody." ]
                   "won"
 
               Expect.stringContains
@@ -137,7 +137,7 @@ let private lineTests =
 
               Expect.stringStarts
                   (lineOf bramId [ act other [ Contested(bramId, d20 9, wolfId, d20 3, true) ] [] ]).Head
-                  "Bram gets the better of Wolf. No blow"
+                  "Bram gets the better of Wolf. It is done"
                   "words that name another foe than the dice are not told"
           }
 
@@ -147,7 +147,7 @@ let private lineTests =
 
               Expect.equal
                   (told true)
-                  [ "Mira tries this, and it comes off just as meant: Mira climbs the wall. No blow is struck in this, and nobody is wounded by it." ]
+                  [ "Mira succeeds at this: Mira climbs the wall. It is done, and it wounds nobody." ]
                   "works"
 
               Expect.equal
@@ -163,6 +163,13 @@ let private lineTests =
                   (lineOf miraId [ act draw [ Refused(miraId, "Mira has no bow") ] [] ]).Head
                   "Mira means to draw the bow in haste: this does not happen"
                   "not \"Mira draw\""
+
+              let leap = order miraId "leap the gap" (Check("leap", SkillCheck Athletics, Easy, Normal, None))
+
+              Expect.stringStarts
+                  (lineOf miraId [ act leap [ Checked(miraId, SkillCheck Athletics, 10, d20 7, true) ] [] ]).Head
+                  "Mira succeeds at this: to leap the gap. It is done"
+                  "after its result it is no mere wish"
           }
 
           test "a hero who is up is not told as unconscious because the player's words said so" {
