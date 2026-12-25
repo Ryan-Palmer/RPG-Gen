@@ -267,3 +267,98 @@ let finish (world: World) (held: Set<QuestId>) (input: string) (ops: Op list) : 
                   CompleteQuest(handover.Quest, $"{handover.Asker.Name} has {handover.Thing.Name}.") ])
 
     ops @ added, finished |> List.map (fst >> _.Quest) |> Set.ofList
+
+/// A take that is told as done: "to snatch it" is only meant.
+let private taking =
+    Regex(
+        @"(?<!\bto\s)\b(?:snatch(?:es|ed|ing)|grab(?:s|bed|bing)|seiz(?:es|ed|ing)|clutch(?:es|ed|ing)|pocket(?:s|ed|ing)|grip(?:s|ped|ping)|tak(?:es|en|ing)|took|pull(?:s|ed|ing)\s+(?:out|up|free|loose|down)|pr(?:ies|ied|ying)|lift(?:s|ed|ing)|secur(?:es|ed|ing)|retriev(?:es|ed|ing)|recover(?:s|ed|ing)|holds|held|holding|swip(?:es|ed|ing)|scoop(?:s|ed|ing)|receiv(?:es|ed|ing)|accept(?:s|ed|ing)|collect(?:s|ed|ing)|pluck(?:s|ed|ing)|pick(?:s|ed|ing)\s+up|carr(?:ies|ied|ying)|clos(?:e|es|ed|ing)\s+(?:around|on|over))\b",
+        options
+    )
+
+/// Words with which a take is not told as done.
+let private doubtful =
+    Regex(
+        @"n['’]t\b|\b(?:not|never|without|cannot|fail\w*|attempt\w*|tr(?:y|ies|ied|ying)|nearly|almost|unable|slips?|slipped|refus\w*|wants?|hop(?:e|es|ing)|asks?|demand\w*|offers?|would|could|might|if|unless|until|before)\b",
+        options
+    )
+
+let private pronoun = Regex(@"^\W*(?:with\s+)?(?:he|she|they|his|her|their)\b", options)
+
+/// Who has the thing after a page that tells of it: a member who takes or holds it in one of its sentences, by name or as the
+/// one person named in the sentence before.
+let private taker (world: World) (nouns: Set<string>) (text: string) : CharacterId option =
+    let people = World.present world
+
+    let namedIn (part: string) =
+        people |> List.filter (fun person -> Cues.namesSomeone person.Name (Id.character person.Id) part)
+
+    /// Whoever the words speak of last.
+    let lastNamed (part: string) =
+        let at (person: Character) =
+            Cues.namingWords person.Name
+            |> List.map (fun word -> part.LastIndexOf(word, System.StringComparison.OrdinalIgnoreCase))
+            |> List.append [ -1 ]
+            |> List.max
+
+        match namedIn part with
+        | [] -> None
+        | named -> Some(List.maxBy at named)
+
+    let sentences = Regex.Split(text, @"(?<=[.!?;])\s+") |> Array.toList
+
+    List.zip ("" :: List.truncate (sentences.Length - 1) sentences) sentences
+    |> List.tryPick (fun (before, sentence) ->
+        if doubtful.IsMatch sentence then
+            None
+        else
+            taking.Matches sentence
+            |> Seq.tryPick (fun found ->
+                let rest = sentence[found.Index + found.Length ..]
+                let clause = Regex.Split(rest, @"[,:“”""]")[0]
+
+                if Set.isEmpty (Set.intersect (Objects.words clause) nouns) then
+                    None
+                else
+                    match lastNamed sentence[.. found.Index - 1], namedIn before with
+                    | Some person, _ -> Some person
+                    | None, [ person ] when pronoun.IsMatch sentence -> Some person
+                    | _ -> None))
+    |> Option.filter (fun person -> isMember world person.Id)
+    |> Option.map _.Id
+
+/// The page says that a member has the job's thing now, and no op moved it: it is handed to them (334-stories-second ran off with a stamp
+/// that its keeper still had). Not where somebody stops it, nor for a member whose try failed, nor where the rules refuse it.
+let recorded
+    (world: World)
+    (held: Set<QuestId>)
+    (isAllowed: Op -> bool)
+    (rolls: RollResult list)
+    (text: string)
+    (ops: Op list)
+    : Op list =
+    let hasFailed who =
+        rolls
+        |> List.exists (function
+            | Checked(roller, SkillCheck(Perception | Investigation), _, _, false) when roller = who -> false
+            | Checked(roller, _, _, _, false)
+            | Contested(roller, _, _, _, false) -> roller = who
+            | _ -> false)
+
+    let isMoved (thing: Item) =
+        ops
+        |> List.exists (function
+            | TransferItem(item, _)
+            | DestroyItem(item, _) -> item = thing.Id
+            | _ -> false)
+
+    let taken =
+        wanted world held
+        |> List.filter (fun wanted -> not (wanted.IsHeld || isMoved wanted.Thing))
+        |> List.choose (fun wanted ->
+            taker world (nouns wanted.Thing.Name + nouns wanted.Called) text
+            |> Option.filter (hasFailed >> not)
+            |> Option.map (fun who -> TransferItem(wanted.Thing.Id, Destination(Id.character who))))
+        |> List.filter isAllowed
+
+    // First, for the answer may take the party away.
+    taken @ ops

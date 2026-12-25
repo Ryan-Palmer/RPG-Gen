@@ -747,6 +747,58 @@ let tests =
               Expect.isTrue (second.Events |> List.exists _.IsQuestEnded) "so the next is accepted"
           }
 
+          test "what the page says a member took is theirs (334-stories-second)" {
+              let world = Evolve.ofPages [ taken true; walkIn 1; page 2 [ GoalRefused(HookKey "h1") ] ]
+
+              let recorded rolls text = JobEnd.recorded world Set.empty (fun _ -> true) rolls text []
+
+              let theirs = [ TransferItem(stamp.Id, Destination "mira") ]
+
+              for text in
+                  [ "Mira snatches the owl stamp from the shelf."
+                    "Orra looks away. Mira runs, clutching the wooden stamp to her chest."
+                    "Mira makes a lunge for the shelf. Her fingers close around the wooden stamp just as Orra turns." ] do
+                  Expect.equal (recorded [] text) theirs text
+
+              for text in
+                  [ "Mira tries to snatch the owl stamp."
+                    "Mira reaches to take the stamp, and Orra steps in."
+                    "Orra takes the owl stamp from the shelf."
+                    "Mira watches as Orra grabs the stamp."
+                    "Mira takes a look at the kiln, and the stamp lies on its shelf."
+                    "Mira does not take the stamp."
+                    "Mira takes the lantern." ] do
+                  Expect.isEmpty (recorded [] text) text
+
+              let snatches = "Mira snatches the owl stamp from the shelf."
+
+              let failed skill =
+                  Checked(
+                      miraId,
+                      SkillCheck skill,
+                      15,
+                      { Faces = [ 3 ]
+                        Kept = 3
+                        Modifier = 0
+                        Total = 3
+                        Advantage = Normal },
+                      false
+                  )
+
+              Expect.isEmpty (recorded [ failed SleightOfHand ] snatches) "her try failed"
+              Expect.equal (recorded [ failed Perception ] snatches) theirs "a failed look is no failed take"
+
+              let held = JobEnd.recorded world (Set.singleton quest) (fun _ -> true) [] snatches []
+              Expect.isEmpty held "somebody stops it"
+              Expect.isEmpty (JobEnd.recorded world Set.empty (fun _ -> false) [] snatches []) "the rules refuse it"
+              let written = [ TransferItem(stamp.Id, Destination "bram") ]
+
+              Expect.equal
+                  (JobEnd.recorded world Set.empty (fun _ -> true) [] snatches written)
+                  written
+                  "the answer knows better"
+          }
+
           test "the question reads the pages at the place, the latest ones, and where the thing is" {
               let told pages = (JobStory.since (Evolve.ofPages pages) pages quest).Value.Happened
 

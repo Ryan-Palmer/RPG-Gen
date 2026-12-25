@@ -467,6 +467,7 @@ let private judgedJobs
     (pages: Page list)
     input
     (context: Decide.Context)
+    (rolls: RollResult list)
     (raw: Resolution)
     ct
     =
@@ -480,7 +481,10 @@ let private judgedJobs
 
         let ops, proven =
             if context.Denials.IsSome then
-                raw.Ops |> JobEnd.itself now heldQuests isAllowed |> JobEnd.finish now heldQuests input
+                raw.Ops
+                |> JobEnd.itself now heldQuests isAllowed
+                |> JobEnd.recorded now heldQuests isAllowed rolls $"{raw.Beat} {raw.Summary}"
+                |> JobEnd.finish now heldQuests input
             else
                 raw.Ops, Set.empty
 
@@ -589,7 +593,8 @@ let private repairStage
                     else
                         repair
 
-                judgedJobs engine before mechanics.World pages input context repair ct |> Task.map Ok
+                judgedJobs engine before mechanics.World pages input context mechanics.Rolls repair ct
+                |> Task.map Ok
             | Error error -> Threading.Tasks.Task.FromResult(Error error)
 
         let jobs = Result.toOption second
@@ -756,7 +761,7 @@ let resolveWith
         let! firstRaw, slipDropped, moveCheck, settleCalls, creatures, handed =
             settleAll engine tier mechanics.World pages dealing actions input Map.empty undropped ct
 
-        let! judged = judgedJobs engine before mechanics.World pages input context firstRaw ct
+        let! judged = judgedJobs engine before mechanics.World pages input context mechanics.Rolls firstRaw ct
         let firstRaw = judged.Answer
 
         // The page took a lie about a job for true, so its repair is kept whatever else it holds.
