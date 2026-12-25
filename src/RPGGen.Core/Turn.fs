@@ -252,6 +252,17 @@ type RollResult =
     /// A turn spent closing the distance on a target (§8.4).
     | Closed of who: CharacterId * toward: CharacterId * zone: Zone
 
+module RollResult =
+    /// The rolls without the failed looks that somebody noticed after all: a `Noticed` stands right after its look.
+    let withoutMissed (rolls: RollResult list) =
+        List.foldBack
+            (fun roll next ->
+                match roll, next with
+                | Checked _, Noticed _ :: _ -> next
+                | _ -> roll :: next)
+            rolls
+            []
+
 // ---------- Resolver output (model) ----------
 
 /// The cast of the picture is whoever is present after commit (code picks up to 4, favouring names in the shot).

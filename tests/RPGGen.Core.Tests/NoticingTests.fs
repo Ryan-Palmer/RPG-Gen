@@ -98,7 +98,7 @@ let tests =
                       world
                       [ act bram (check Perception Medium Normal); act mira (check Investigation Hard Normal) ]
 
-              Expect.equal (Noticing.withoutMissed rolls).Length 2 "one noticed, one missed"
+              Expect.equal (RollResult.withoutMissed rolls).Length 2 "one noticed, one missed"
               Expect.isTrue (Denials.failedLook world.Party mira rolls) "Mira's own look found nothing"
 
           testCase "the hero who helped shares it"

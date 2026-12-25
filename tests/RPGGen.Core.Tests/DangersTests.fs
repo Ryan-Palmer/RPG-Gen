@@ -322,6 +322,16 @@ let tests =
               Expect.equal (after (answer persuasion (Some(ObstacleId "wolf")) false)) strikes "a lost roll"
               Expect.equal (after (answer (SkillCheck Perception) None true)) strikes "a won search"
 
+              // A look noticed after all (#511) is a won one: an answer only when it was aimed at the foe.
+              let noticed against =
+                  let page2 = answer (SkillCheck Perception) against false
+
+                  { page2 with
+                      Rolls = page2.Rolls @ [ Noticed(CharacterId "bram", mira, SkillCheck Perception, 12, 15) ] }
+
+              Expect.equal (after (noticed (Some(ObstacleId "wolf")))) over "watched the foe"
+              Expect.equal (after (noticed None)) strikes "looked at something else"
+
               let hit target =
                   { page 2 [] with
                       Rolls = [ Attacked(mira, target, "dagger", roll, 12, true, false, 1) ] }

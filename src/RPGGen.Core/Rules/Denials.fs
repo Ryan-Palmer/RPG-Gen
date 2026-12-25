@@ -77,7 +77,7 @@ let partyWon (world: World) (rolls: RollResult list) = not (partyWinners world r
 /// `actor`, one of the party, rolled a look among `rolls` and failed it, and nobody noticed it after all (#511).
 let failedLook (party: CharacterId list) (actor: CharacterId) (rolls: RollResult list) =
     List.contains actor party
-    && Noticing.withoutMissed rolls
+    && RollResult.withoutMissed rolls
        |> List.exists (function
            | Checked(who, check, _, _, false) -> who = actor && Noticing.isLook check
            | _ -> false)

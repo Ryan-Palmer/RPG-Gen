@@ -30,13 +30,3 @@ let afterFailed (world: World) (asked: Advantage) (roll: RollResult) : RollResul
         |> List.tryHead
         |> Option.map (fun (hero, reached) -> Noticed(hero, rollerId, check, dc, reached))
     | _ -> None
-
-/// The rolls without the failed looks that somebody noticed after all: a `Noticed` stands right after its look.
-let withoutMissed (rolls: RollResult list) =
-    List.foldBack
-        (fun roll next ->
-            match roll, next with
-            | Checked _, Noticed _ :: _ -> next
-            | _ -> roll :: next)
-        rolls
-        []

@@ -405,7 +405,7 @@ let rollsTold (world: World) (results: RollResult list) =
             $"{name world who}: notices what {name world roller} is looking for, before {name world roller} does: {checkWords kind} against DC {dc}: SUCCESS"
         | other -> rollLine world other
 
-    Noticing.withoutMissed results
+    RollResult.withoutMissed results
     |> List.map (fun result -> "- " + told result)
     |> fun lines -> String.Join("\n", lines)
 
