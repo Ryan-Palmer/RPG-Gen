@@ -1,5 +1,5 @@
 // #511: the whole stories against the marks of docs/design/slow-exploring.md section 6. No model.
-//   dotnet fsi spikes/slow-511/stories-score.fsx <folder of stories.fsx, with out/A1.jsonl ... B3.jsonl>
+//   dotnet fsi spikes/slow-511/stories-score.fsx <folder of stories.fsx, with notes/A1.jsonl ... B3.jsonl>
 #load "../refs.fsx"
 
 open System
@@ -33,7 +33,7 @@ let isThere story (mark: Mark) =
 
 let readings =
     Map.ofList
-        [ for file in Directory.GetFiles(Path.Combine(folder, "out"), "*.jsonl") do
+        [ for file in Directory.GetFiles(Path.Combine(folder, "notes"), "*.jsonl") do
               for reading in Jsonl.read<Reading> file |> orFail do
                   let kept = reading.Faults |> List.filter (fun fault -> fault.Pages |> List.exists (isThere reading.Story))
                   ((Path.GetFileName file).Substring(0, 1), reading.Story), { reading with Faults = kept } ]
