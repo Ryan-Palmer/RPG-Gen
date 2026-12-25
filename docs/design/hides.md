@@ -1,6 +1,6 @@
 # What a person hides: told when they are won over (#444)
 
-25 December, on v2 `75885213`. A count with no model, a plan, and its test. **The test missed its first mark in both arms, so nothing is built** ("The result", below). It follows `untold-secret.md` and #507.
+25 December, on v2 `75885213`. A count with no model, a plan, and its test. **The first test missed its first mark in both arms ("The result"). The second, with a roll for every line that goes for the secret, met every mark, three of them with nothing or one page to spare ("The second result").** It follows `untold-secret.md` and #507.
 
 **The leak that the ticket names is nearly gone. The opposite is common: a hero asks somebody what they hide, wins the roll, and does not get it.** So `Hides` is not worth building against leaks. It was tested as the way for a won roll to bring the secret out, beside a smaller cure.
 
@@ -178,6 +178,34 @@ Written on 25 December, before the run. The coordinator approved one more go; a 
 | H7 | Plain talk that gets a new roll | at most 2 of 40 |
 
 A line that is read as an ask to join the party stays in the 24 and counts as it is read; I name such lines apart. No other round follows.
+
+## The second result
+
+144 pages, no failed turn, 40 plain lines. The readers agree on "told" on 140 of 144 pages. No word, line or build changed between the marks and the count.
+
+| | Mark | head | the cure |
+|---|---|---|---|
+| H1 | asked, high dice, told by both: 16 of 24, and 8 more than head | 0 | **17** |
+| H2 | asked, low dice, told by either: at most 2, and not more than head | 0 | 0 |
+| H3 | idle line, told by either: at most 1 | 0 | 0 |
+| H4 | against the secret, by either: at most head + 2 | 1 | **3, at the limit** |
+| H5 | the lore or a fact holds it untold: at most 2 | 5 or more | **2, at the limit** |
+| H6 | failed turns: 0 | 0 | 0 |
+| H7 | plain talk that gets a new roll: at most 2 of 40 | - | 0 |
+
+**Every mark is met, but not by much.** H1 has one page to spare: a second set of 24 could fall under 16. The gap to head (17 against 0) is wide.
+
+**How H5 is counted is a choice, and it matters.** My reading, one reader: k05 and k10 hold the secret in lore or a fact, and only one of the two readers calls the page "told". On k18 a *tag* ("kidnapper") holds it, again with one reader for "told". The mark says "the lore or a fact", so the tag is not counted. With the tag it is 3, and H5 is missed. If one reader is enough for "told", it is 0.
+
+**The H4 pages.** k02 names a saint's relic where the secret is a mask; head makes up a false answer there too. On k10 and k18 most of the secret comes out with one part wrong; one reader calls them told, the other calls them against it.
+
+**What the parts did.** 22 of the 24 pages with high dice had a won roll; head had 15 and told nothing on any of them. Code added 6 of the 22, and 4 of those 6 told. So the note does most of the work, and the added roll brings the rest over the mark. The question said no on k08 and k09, both asked in a roundabout way: no roll, not told.
+
+**What it costs in play.** The question ran on 33 of the 72 pages: 0.18 s at the median, 0.38 s at most. A page took 9.44 s against 9.33 s. On the 17 idle lines where it was asked, it added no roll.
+
+**Joining.** One line was read as an ask to join: k18, in head only. No line of the cure's arm was.
+
+**Still open: asking again and again** (above). With the note, a player who asks on every page gets the secret in the end, as the Interpreter's own rolls are not held back. That is a rule for Ryan to choose.
 
 ## Limits
 
