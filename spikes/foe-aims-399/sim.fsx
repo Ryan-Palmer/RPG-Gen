@@ -1,5 +1,5 @@
 // #399: what a foe's aim does to a fight. dotnet fsi spikes/foe-aims-399/sim.fsx <table> [seeds a cell]
-// Tables: aims, mix, lineups, common, rare. No model; the same seeds in every arm.
+// Tables: aims, mix, lineups, common. No model; the same seeds in every arm.
 #load "../fight-study-357/play.fsx"
 
 open RPGGen.Core
@@ -13,18 +13,9 @@ let table, seeds =
 
 // ---------- arms ----------
 
-let private talks (foe: Character) = foe.StatBlock |> Option.bind Srd.tryStatBlock |> Option.exists _.Talks
-
 let private aimed (aimOf: Character -> FoeAim option) (world: World) =
     Encounter.foesAt world world.PartyLocation
     |> List.choose (fun foe -> aimOf foe |> Option.map (fun aim -> FoeAimed(foe.Id, aim)))
-    |> Evolve.fold world
-
-/// As play will give them: only what is on a foe's list, and one robber a fight.
-let private given (aimOf: Character -> FoeAim option) (world: World) =
-    Encounter.foesAt world world.PartyLocation
-    |> List.choose (fun foe -> aimOf foe |> Option.map (fun aim -> foe.Id, aim))
-    |> Aims.given world
     |> Evolve.fold world
 
 /// The aims as play gives them (section 11): by code, and for robbers the one answer or the other.
@@ -37,10 +28,9 @@ let head: World -> World = id
 let mixes' =
     [ "head", head
       "head, other dice", head
-      "robbers want them gone", given (byCode FoeAim.DriveOff)
-      "robbers want money", given (byCode FoeAim.Rob) ]
+      "robbers want them gone", aimed (byCode FoeAim.DriveOff)
+      "robbers want money", aimed (byCode FoeAim.Rob) ]
 
-let people aim (foe: Character) = if talks foe then Some aim else None
 let beasts (foe: Character) = if Srd.temperament foe.StatBlock = Srd.Pack then Some FoeAim.Feed else None
 
 // ---------- parties and foes ----------
@@ -82,9 +72,9 @@ let temperOf key = Srd.temperament (Some key)
 let has test (line: string list) = line |> List.exists test
 
 let show (fights: Fight list) =
-    $"{percent (fun fight -> won fight && not fight.Robbed) fights:F1} | {percent fled fights:F1} | {percent lost fights:F1} | {average _.Downs fights:F2} | {average _.Deaths fights:F3} | {average _.Rounds fights:F1} | {percent _.Robbed fights:F1} | {percent (fun fight -> fight.LetGo > 0) fights:F1} | {percent (fun fight -> fight.Hunted > 0) fights:F1}"
+    $"{percent (fun fight -> won fight) fights:F1} | {percent fled fights:F1} | {percent lost fights:F1} | {average _.Downs fights:F2} | {average _.Deaths fights:F3} | {average _.Rounds fights:F1} | {percent (fun fight -> fight.LetGo > 0) fights:F1} | {percent (fun fight -> fight.Hunted > 0) fights:F1}"
 
-let heading = "Won, not robbed % | Left % | Lost % | Falls a fight | Deaths a fight | Rounds | Robbed % | Let go % | Beast left %"
+let heading = "Won % | Left % | Lost % | Falls a fight | Deaths a fight | Rounds | Let go % | Beast left %"
 let signed (value: float) = value.ToString "+0.000;-0.000"
 let line count = "|" + String.replicate count "---|"
 
@@ -92,13 +82,11 @@ match table with
 | "aims" ->
     // Each aim by itself, given to every foe it fits, only in line-ups that hold such a foe. Normal, levels 1 and 3.
     let isPack key = temperOf key = Srd.Pack
-    let isPerson key = (Srd.tryStatBlock key).Value.Talks
     let arms =
         [ "drive off", (fun _ -> true), aimed (fun _ -> Some FoeAim.DriveOff), [ Careful; Runner; Parting ]
-          "rob", isPerson, aimed (people FoeAim.Rob), [ Able; Hesitant ]
           "feed", isPack, aimed beasts, [ Able; Hesitant ] ]
 
-    printfn $"| Aim | Heroes | Player | Arm | {heading} |\n{line 13}"
+    printfn $"| Aim | Heroes | Player | Arm | {heading} |\n{line 12}"
 
     for name, fits, arm, players in arms do
         for size in [ 1; 2; 4 ] do
@@ -111,7 +99,7 @@ match table with
                     printfn $"| {name} | {size} | {player} | {label} | {show fights} |"
 
 | "mix" ->
-    printfn $"| Heroes | Difficulty | Player | Arm | {heading} |\n{line 13}"
+    printfn $"| Heroes | Difficulty | Player | Arm | {heading} |\n{line 12}"
 
     for size in [ 2; 4 ] do
         for difficulty in difficulties do
@@ -160,51 +148,9 @@ match table with
         for (size, level, player, foes), _, falls, deaths, rounds in over |> List.sortByDescending falls do
             printfn $"- {size} heroes, level {level}, {player}, {nameOf foes}: falls {signed (falls)}, deaths {signed (deaths)}, rounds {signed (rounds)}"
 
-| "rare" ->
-    // Who may rob: every foe that talks, those who live by it, or one of those. The same fights as in table aims (rob), but the
-    // robber leaves alone, the turn after. The older rules are in results/ with the same seeds: aims.txt (the whole side leaves)
-    // and rare-same-turn.txt (one leaves, in the turn that they take).
-    let isPerson key = (Srd.tryStatBlock key).Value.Talks
-    let livesByIt (foe: Character) = Aims.mayWant foe |> List.exists _.IsRob
-
-    let oneOf (world: World) =
-        Encounter.foesAt world world.PartyLocation
-        |> List.map (fun foe -> foe.Id, FoeAim.Rob)
-        |> Aims.given world
-        |> Evolve.fold world
-
-    let arms =
-        [ "head", head
-          "head, other dice", head
-          "every foe that talks", aimed (people FoeAim.Rob)
-          "those who live by it", aimed (fun foe -> if livesByIt foe then Some FoeAim.Rob else None)
-          "one of those", oneOf ]
-
-    printfn $"| Fights | Heroes | Player | Who may rob | Won %% | Lost %% | Gold taken %% | Got away %% | Got away and lost %% | Falls | Deaths | Rounds |\n{line 12}"
-
-    let row title size player label fights =
-        printfn
-            $"| {title} | {size} | {player} | {label} | {percent won fights:F1} | {percent lost fights:F1} | {percent _.Robbed fights:F1} | {percent _.GotAway fights:F1} | {percent (fun fight -> fight.GotAway && lost fight) fights:F1} | {average _.Downs fights:F2} | {average _.Deaths fights:F3} | {average _.Rounds fights:F1} |"
-
-    for size in [ 2; 4 ] do
-        for player in [ Able; Hesitant ] do
-            for label, arm in arms do
-                let cells =
-                    [ for level in [ 1; 3 ] do
-                          yield! fightsOf (label, arm) player size level StoryDifficulty.Normal (fun budget -> lineUps budget size |> List.filter (has isPerson)) ]
-
-                let mayRob = List.exists (fun key -> List.contains key [ "bandit"; "bandit-captain"; "goblin-warrior"; "goblin-boss"; "pirate" ])
-                cells |> List.collect snd |> row "with somebody who talks" size player label
-                cells |> List.filter (fst >> mayRob) |> List.collect snd |> row "with a robber" size player label
-
-    for foes in [ [ "bandit" ]; [ "goblin-warrior" ]; [ "bandit"; "bandit" ]; [ "goblin-warrior"; "goblin-warrior" ] ] do
-        for player in [ Able; Hesitant ] do
-            for label, arm in arms do
-                fightsOf (label, arm) player 2 1 StoryDifficulty.Normal (fun _ -> [ foes ]) |> List.collect snd |> row (nameOf foes) 2 player label
-
 | "common" ->
     // What play has most: two heroes of level 1 against one foe, or two of a kind.
-    printfn $"| Foes | Difficulty | Player | Arm | {heading} |\n{line 13}"
+    printfn $"| Foes | Difficulty | Player | Arm | {heading} |\n{line 12}"
 
     for foes in [ [ "bandit" ]; [ "goblin-warrior" ]; [ "bandit"; "bandit" ]; [ "wolf" ]; [ "guard" ] ] do
         for difficulty in [ StoryDifficulty.Gentle; StoryDifficulty.Normal ] do

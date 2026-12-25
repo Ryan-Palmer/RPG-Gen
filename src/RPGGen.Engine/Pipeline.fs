@@ -488,7 +488,9 @@ let private withSpeaker (before: World) (pages: Page list) (mechanics: Mechanics
     let lines = if before.Combat.IsSome then linesSaid pages else 0
 
     { play with
-        Speaks = Aims.speaker aimed mechanics.World play.Fight play.Orders mechanics.Events lines |> Option.map _.Id }
+        Speaks =
+            Aims.speaker aimed mechanics.World play.Fight play.Orders mechanics.Events lines
+            |> Option.map (fun foe -> foe.Id, aimed.FoeAims[foe.Id]) }
 
 /// A round page (#99): the fight runs, or a party attack that passes every guard starts one (round 1).
 let private playStage
@@ -702,7 +704,6 @@ let private timingsStage
         |> Map.add Nets.harmDropped (dropped Nets.harmDropped)
         |> Map.add Nets.xpDropped (dropped Nets.xpDropped)
         |> Map.add Nets.proneDropped (dropped Nets.proneDropped)
-        |> Map.add Nets.purseDropped (dropped Nets.purseDropped)
         |> Map.add "turnmissing" (float resolverStep.TurnGaps.Missing)
         |> Map.add "turnextra" (float resolverStep.TurnGaps.Dropped)
         |> Map.add "turndoubled" (float resolverStep.TurnGaps.Doubled)
@@ -944,9 +945,7 @@ let private writeTurn
 
         // What the foes still standing want, in code's own sentence, on the page where it is chosen (#399).
         let wanting =
-            play
-            |> Option.map _.Wants
-            |> Option.defaultValue []
+            (if play.IsSome then wants else [])
             |> List.filter (fun (foe, _) ->
                 mechanics.World.Characters.TryFind foe
                 |> Option.exists (fun foe ->

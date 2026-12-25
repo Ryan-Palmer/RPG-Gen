@@ -63,13 +63,12 @@ let private endsName (spoken: Set<string>) (word: string) =
         && (said.Length >= 4 || said = "bow" || said = "axe")
         && word.EndsWith(said, StringComparison.Ordinal))
 
-/// Do these words speak of the thing as one that could leave its owner: by its name, by a word that takes it in, or as what is in a bag
-/// that is lost?
-let tells (texts: string list) (item: Item) =
+/// Do these words name the thing, or take it in?
+let private named (item: Item) =
     let own =
         Cues.namingWords (Cues.ownName item) |> List.map (fun word -> word.ToLowerInvariant().TrimEnd 's')
 
-    let named (text: string) =
+    fun (text: string) ->
         let spoken = Cues.words text
 
         Cues.namesThing text item
@@ -79,12 +78,18 @@ let tells (texts: string list) (item: Item) =
         || (item.Kind.IsWeapon && arms.IsMatch text)
         || (item.Kind.IsArmor && armour.IsMatch text)
 
+/// Do these words speak of the thing as one that could leave its owner: by its name, by a word that takes it in, or as what is in a bag
+/// that is lost?
+let tells (texts: string list) (item: Item) =
+    let own =
+        Cues.namingWords (Cues.ownName item) |> List.map (fun word -> word.ToLowerInvariant().TrimEnd 's')
+
     let hinted (sentence: string) =
         (fitsBag item && lost.IsMatch sentence && ownBag.IsMatch sentence)
         || (leaves sentence
             && others |> List.exists (fun (name, words) -> List.contains name own && words.IsMatch sentence))
 
-    texts |> List.exists named
+    texts |> List.exists (named item)
     || texts
        |> List.collect (fun text -> Regex.Split(text, @"(?<=[.!?;])\s+") |> List.ofArray)
        |> List.exists hinted
@@ -127,3 +132,40 @@ let dropUntold (world: World) (input: string) (texts: string list) (ops: Op list
         | _ -> None
 
     ops |> List.filter (untold >> Option.isNone), ops |> List.choose untold
+
+/// Somebody lets go of what the words after it name, up to the next preposition: "hurls his dagger at the thug", never "throws
+/// herself at him with her dagger".
+let private letsGoOf =
+    Regex(
+        @"\b(?:throw(?:s|ing)?|threw|hurl\w*|toss\w*|fling\w*|flung|drop\w*|giv(?:es?|ing)|gave|hand(?:s|ed|ing)?|offer\w*|surrender\w*|yield\w*|discard\w*|leav(?:es?|ing)"
+        + @"|lay(?:s|ing)?|laid|put(?:s|ting)?|set(?:s|ting)?|slid(?:es?|ing)?|let(?:s|ting)? go of|cast(?:s|ing)? (?:down|aside|away))"
+        + @"((?: (?!(?:with|at|and|then|to|in|into|for|against|from|by|on|onto|as|while|using)\b)[\w'’-]+){1,6})",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+let private letsGo (item: Item) (text: string) =
+    letsGoOf.Matches text
+    |> Seq.map _.Groups[1].Value
+    |> Seq.exists (fun phrase ->
+        named item phrase
+        || (named item text && Regex.IsMatch(phrase, @"^ (?:it|them)\b", RegexOptions.IgnoreCase)))
+
+/// In a fight a hero's weapon leaves them only by their own act (#399): no rule disarms a hero, and the Resolver gives the foe
+/// the sword that has just struck it. The ops that take one from a hero who does not let go of it, each with its reason, and
+/// the others. `acts`: what each did on the page.
+let dropWeapons (world: World) (input: string) (acts: (CharacterId * string) list) (ops: Op list) =
+    let refused op =
+        match op, taken world op with
+        | TransferItem _, Some(owner, item) when item.Kind.IsWeapon ->
+            let own = acts |> List.filter (fst >> (=) owner.Id) |> List.map snd
+
+            if input :: own |> List.exists (letsGo item) then
+                None
+            else
+                Some
+                    { Op = op
+                      Errors =
+                        [ $"{owner.Name} does not let go of {item.Name} in this round, and nobody can take it; it stays with them" ] }
+        | _ -> None
+
+    ops |> List.filter (refused >> Option.isNone), ops |> List.choose refused

@@ -109,10 +109,6 @@ type Event =
     | HeroSpared of who: CharacterId
     /// What this foe wants in the fight (#399). It holds until the fight ends.
     | FoeAimed of who: CharacterId * aim: FoeAim
-    /// A robber took the fallen hero's gold in a fight, and means to be gone with it (#399).
-    | PurseTaken of robber: CharacterId * hero: CharacterId * gold: int
-    /// The robber was beaten, and the gold is a hero's again.
-    | PurseReturned of robber: CharacterId * hero: CharacterId * gold: int
     // Spellcasting (#24). Slots are Resources: ResourceSet spends and refills them; ResourceGranted sets a whole pool
     // (new slots at a level-up).
     | ResourceGranted of who: CharacterId * resource: string * pool: Resource

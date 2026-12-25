@@ -75,8 +75,8 @@ type Attempt =
         /// Code changed a sum the reply (#379) may speak of: a quest's reward brought down (#312), or a price put right
         /// or a sale brought down (#329) while the reply names one; or a shop did not take a thing sold (#328).
         SumChanged: bool
-        /// The ops that take a hero's thing nobody spoke of (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`), left out before the rules see them. No repair is
-        /// asked for them; on the page they stand with the rejected ops, so the DM screen says which and why.
+        /// The ops that take a hero's thing nobody spoke of (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`), or a hero's weapon in a
+        /// fight (`LetGo.dropWeapons`), left out before the rules see them. No repair is asked for them; on the page they stand with the rejected ops, so the DM screen says which and why.
         Untold: Rejection list
     }
 
@@ -111,7 +111,15 @@ let attempt
     let plan = raw.Beat :: Replies.named world raw @ intents
     let told, taken = LetGo.dropUntold world input plan raw.Ops
     let told, handedOver = BetweenHeroes.dropUntold world input plan told
-    let untold = taken @ handedOver
+
+    let told, held =
+        if context.RoundPage then
+            let acts = mechanics.Played |> List.map (fun (action, _) -> action.Actor, action.Intent)
+            LetGo.dropWeapons world input acts told
+        else
+            told, []
+
+    let untold = taken @ handedOver @ held
     let unstarted, startsDropped = SideQuests.dropStarts world told
     let afterFall, fallDropped = Mechanics.fallDamage unstarted
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
@@ -317,24 +325,12 @@ let private requestFor
        else
            Prompts.replyNote (repliers |> List.map (fun person -> person, AskPerson.aim mechanics.World person.Id)))
 
-/// What a round's request says of the foes' aims (#399): the gold a robber has, and the foe who speaks.
-let private aimNotes (before: World) (mechanics: Mechanics.Outcome) (speaker: Character option) (play: RoundPlay) =
-    let world = mechanics.World
-    let robbers = play.Fight.Order |> List.map _.Id |> List.filter world.Stolen.ContainsKey
-
-    let line =
-        speaker
-        |> Option.map (fun foe ->
-            let aim =
-                play.Wants
-                |> List.tryFind (fst >> (=) foe.Id)
-                |> Option.map snd
-                |> Option.orElse (Aims.of' world foe.Id)
-                |> Option.defaultValue FoeAim.Kill
-
-            AimPrompts.lineNote before foe aim (Aims.quits play.Fight mechanics.Events foe.Id))
-
-    AimPrompts.purseNote world robbers + Option.defaultValue "" line
+/// What a round's request says of the foe who speaks (#399).
+let private speaksNote (before: World) (mechanics: Mechanics.Outcome) (play: RoundPlay) =
+    match play.Speaks with
+    | Some(foe, aim) ->
+        AimPrompts.lineNote before mechanics.World.Characters[foe] aim (Aims.quits play.Fight mechanics.Events foe)
+    | None -> ""
 
 /// What the rules need to judge an answer.
 let private contextFor
@@ -375,20 +371,16 @@ let private contextFor
       // The tier is the story's difficulty's (#154).
       Budget = Decide.budgetFor tier pages }
 
-/// On a round page, drop the answer's harm, XP, Prone and a robber's gold (the dice and code own them): the answer and the dropped ops.
+/// On a round page, drop the answer's harm, XP and Prone (the dice and code own them): the answer and the dropped ops.
 let private dropFight (fight: Combat option) (mechanics: Mechanics.Outcome) (resolution: Resolution) =
     match fight with
     | None -> resolution, []
     | Some fight ->
         let unharmed, harm, xp = Combat.dropResolverOps fight resolution.Ops
         let kept, prone = Combat.dropResolverProne fight mechanics.Rolls mechanics.Events unharmed
-        let kept, purse = Aims.dropPurse fight mechanics.World kept
 
         { resolution with Ops = kept },
-        under Nets.harmDropped harm
-        @ under Nets.xpDropped xp
-        @ under Nets.proneDropped prone
-        @ under Nets.purseDropped purse
+        under Nets.harmDropped harm @ under Nets.xpDropped xp @ under Nets.proneDropped prone
 
 /// The answer without what code decides: a fight's harm (`dropFight`), or, outside a fight, the lore that gives away a
 /// truth no page has told (#507). No told check runs behind a round's page, so its lore stands. Public
@@ -649,7 +641,7 @@ let resolveWith
         let speaker = standing |> Option.bind (_.Person >> person)
 
         // On a round page, the foe who says a line (#399).
-        let foe = round |> Option.bind _.Speaks |> Option.bind mechanics.World.Characters.TryFind
+        let foe = round |> Option.bind _.Speaks |> Option.map (fun (foe, _) -> mechanics.World.Characters[foe])
 
         let standsNote =
             match standing with
@@ -697,7 +689,7 @@ let resolveWith
             request
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
             + NotebookPrompts.askedForNote truth
-            + (round |> Option.map (aimNotes before mechanics foe) |> Option.defaultValue "")
+            + (round |> Option.map (speaksNote before mechanics) |> Option.defaultValue "")
             + Prompts.goingNote mechanics.World press
 
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining

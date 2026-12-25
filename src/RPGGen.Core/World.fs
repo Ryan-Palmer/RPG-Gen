@@ -748,18 +748,15 @@ type Edge =
       By: CharacterId
       EndsAfterRound: int }
 
-/// What a foe wants in a fight (#399). Set by a `FoeAimed` event; a foe without one fights as if to kill.
+/// What a foe wants in a fight (#399). Set by a `FoeAimed` event; a foe without one fights to the end.
 [<RequireQualifiedAccess>]
 type FoeAim =
-    /// To take a fallen hero's gold and run.
+    /// To have the party's money. It shows in the words alone: nothing is taken yet (#399).
     | Rob
-    /// To be gone with the gold it has taken. Never chosen: it follows from `PurseTaken`.
-    | GetAway
     /// To have the party gone, kept out or stopped.
     | DriveOff
     /// To eat, or to have at the living.
     | Feed
-    | Kill
 
 /// A fight in progress.
 type Combat =
@@ -781,8 +778,6 @@ type Combat =
 type LeftHow =
     | Fled
     | Yielded
-    /// Gone with what they took (#399). They pay no XP: they are not beaten yet.
-    | Robbed
 
 /// How a fight ends. Won: every foe is down, dead or no longer hostile. Fled: the party left by a Flee order.
 /// Routed: no foe stands here, but one is still alive and hostile somewhere else (XP only for foes that fled, #136). PartyFell: D3, Ryan's call.
@@ -995,8 +990,6 @@ type World =
         Mercy: bool
         /// What each foe of the fight wants (#399). Empty outside a fight.
         FoeAims: Map<CharacterId, FoeAim>
-        /// Each robber who has a hero's gold, whose it was and how much (#399), until they are beaten.
-        Stolen: Map<CharacterId, CharacterId * int>
         /// The DCs set so far (#135): at most one for an obstacle and a kind of check.
         Dcs: SetDc list
         /// The story arc (#211). None: no arc yet, and every log written before it.

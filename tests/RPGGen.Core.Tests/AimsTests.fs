@@ -102,8 +102,8 @@ let private guardTests =
               Expect.isTrue kind.IsAttack "the fight goes on"
           }
 
-          test "one that means to kill strikes as they leave" {
-              let current = fight [ "Bandit", "bandit" ] [ banditId, FoeAim.Kill ] []
+          test "one that wants their money strikes as they leave" {
+              let current = fight [ "Bandit", "bandit" ] [ banditId, FoeAim.Rob ] []
               let _, kind = foeOrders current leaving |> List.exactlyOne
               Expect.isTrue kind.IsAttack "as without an aim"
           } ]
@@ -111,192 +111,8 @@ let private guardTests =
 let private gone (events: Event list) =
     events
     |> List.choose (function
-        | CombatantLeft(who, (LeftHow.Fled | LeftHow.Robbed)) -> Some who
+        | CombatantLeft(who, LeftHow.Fled) -> Some who
         | _ -> None)
-
-let private taken = List.filter<Event> _.IsPurseTaken
-
-let private robTests =
-    let gold id amount = GoldChanged(id, amount - world.Characters[id].Purse)
-    let rich = fallen bramId @ [ gold bramId 7 ]
-
-    /// The robber is hurt to half: only then they go for a purse.
-    let hurt (current: World) =
-        let hp = current.Characters[banditId].Hp
-        let left = hp.Max / 2
-        Evolve.fold current [ Damaged(banditId, hp.Max - left, Slashing, "a blade", { hp with Current = left }) ]
-
-    let robbers events =
-        fight [ "Bandit", "bandit"; "Thief", "bandit" ] [ banditId, FoeAim.Rob; thiefId, FoeAim.Kill ] events
-        |> hurt
-
-    let lone events = fight [ "Bandit", "bandit" ] [ banditId, FoeAim.Rob ] events |> hurt
-
-    let next (current: World) = (play current [ order miraId (Dodge "waits") ]).Outcome
-
-    /// The round after the gold was taken: the robber is about to run.
-    let loaded current = Evolve.fold current [ PurseTaken(banditId, bramId, 7) ]
-
-    let paid (events: Event list) =
-        events
-        |> List.choose (function
-            | FoesPaid foes -> Some foes
-            | _ -> None)
-
-    let slain current = Evolve.fold current [ LifeChanged(banditId, Dead) ]
-
-    testList
-        "a robber"
-        [ test "takes the fallen hero's gold instead of a blow, and is still there" {
-              let current = robbers rich
-              let kinds = foeOrders current [] |> Map.ofList
-              Expect.isTrue kinds[banditId].IsNoRoll "the robber goes for the purse"
-              Expect.isTrue kinds[thiefId].IsAttack "the other strikes"
-              let outcome = next current
-              Expect.equal (taken outcome.Events) [ PurseTaken(banditId, bramId, 7) ] "all of it"
-              Expect.isEmpty (gone outcome.Events) "nobody has left"
-
-              Expect.equal
-                  (outcome.Turns |> List.find (fst >> (=) banditId) |> snd)
-                  [ Unrolled banditId ]
-                  "the turn is played, with no die"
-
-              let after = outcome.World
-              Expect.equal after.Characters[bramId].Purse 0 "the purse is empty"
-              let had = current.Characters[banditId].Purse
-              Expect.equal after.Characters[banditId].Purse (had + 7) "the robber has it"
-              Expect.equal (Aims.of' after banditId) (Some FoeAim.GetAway) "and means to be gone"
-              Expect.equal (Invariants.check current after) [] "the invariants"
-          }
-
-          test "runs the turn after, by a way the party can see; the others fight on" {
-              let current = loaded (robbers rich)
-              let kinds = foeOrders current [] |> Map.ofList
-              Expect.isTrue kinds[banditId].IsNoRoll "no blow: it runs"
-              Expect.isTrue kinds[thiefId].IsAttack "the other strikes"
-              let outcome = next current
-              Expect.contains outcome.Events (CombatantLeft(banditId, LeftHow.Robbed)) "away"
-              let place = outcome.World.Characters[banditId].Location
-
-              Expect.isTrue
-                  (Commands.exits current |> List.exists (fun exit -> exit.To = place))
-                  "where the party can follow"
-          }
-
-          test "felled in the round it would run, it does not get away, and the gold is the hero's again" {
-              let before = loaded (lone rich)
-              let after = slain before
-              Expect.isEmpty (Aims.settled before after) "a dead robber goes nowhere"
-              let closing = Combat.close after
-              Expect.contains closing (PurseReturned(banditId, bramId, 7)) "given back"
-              Expect.equal (paid closing) [ [ banditId ] ] "and the robber is paid for"
-              let over = Evolve.fold after closing
-              Expect.equal over.Characters[bramId].Purse 7 "all of it"
-              Expect.isTrue over.Stolen.IsEmpty "nothing is owed"
-          }
-
-          test "pays no XP for getting away; caught and beaten later, the full sum once and the gold back" {
-              let away = (next (loaded (lone rich))).World
-              let closing = Combat.close away
-              Expect.contains closing (FightEnded FightEnd.Routed) "nobody is left to fight"
-              Expect.isEmpty (paid closing) "nothing for being robbed"
-              Expect.isFalse (closing |> List.exists _.IsXpGained) "nor any XP"
-              let over = Evolve.fold away closing
-              Expect.isTrue (over.Stolen.ContainsKey banditId) "the log knows whose gold it is"
-
-              let again =
-                  Evolve.fold
-                      over
-                      [ PartyMoved(over.Characters[banditId].Location, over.Party)
-                        FightBegan
-                            { Round = 1
-                              Order = [ one miraId PartySide None 20; one banditId FoeSide (Some Close) 10 ]
-                              Timers = []
-                              StartedOnPage = 9
-                              Fled = None
-                              Edges = None } ]
-
-              Expect.equal
-                  (Aims.given again [ banditId, FoeAim.Rob ])
-                  [ FoeAimed(banditId, FoeAim.Kill) ]
-                  "it has what it came for"
-
-              let caught = slain again
-              let last = Combat.close caught
-              Expect.equal (paid last) [ [ banditId ] ] "beaten, and paid for"
-              Expect.contains last (PurseReturned(banditId, bramId, 7)) "with the gold"
-              Expect.isEmpty (Xp.awardFightXp (Evolve.fold caught last) [ banditId ]) "once"
-          }
-
-          test "whose nerve breaks with the gold has got away with it" {
-              let before = loaded (lone (ZoneChanged(banditId, Near) :: rich))
-              let hp = before.Characters[banditId].Hp
-
-              let hurt =
-                  Evolve.fold before [ Damaged(banditId, hp.Max, Slashing, "a blade", { hp with Current = 1 }) ]
-
-              let _, events = FoeAi.moraleWith None (fun _ -> Rng.fixedRolls [ 1 ]) [ banditId ] before hurt
-              Expect.contains events (CombatantLeft(banditId, LeftHow.Robbed)) "away with the gold, and unpaid for"
-          }
-
-          test "finds an empty purse, and fights on" {
-              let current = lone (fallen bramId @ [ gold bramId 0 ])
-              Expect.isNone (Aims.robbery current (combatOf current)) "nothing to take"
-              Expect.all (foeOrders current [] |> List.map snd) _.IsAttack "a blow"
-          }
-
-          test "in good health strikes, though a hero lies there with gold" {
-              let current = fight [ "Bandit", "bandit" ] [ banditId, FoeAim.Rob ] rich
-              Expect.isNone (Aims.robbery current (combatOf current)) "it goes well: no purse yet"
-              Expect.all (foeOrders current [] |> List.map snd) _.IsAttack "a blow"
-          }
-
-          test "has the gold by code alone: the answer's own order for the same sum is dropped" {
-              let current = loaded (lone rich)
-
-              let same =
-                  [ ChangeGold(bramId, 7); ChangeGold(miraId, 7); ChangeGold(banditId, -7); ChangeGold(bramId, -7) ]
-
-              let other = [ ChangeGold(bramId, 3); ChangeGold(CharacterId "innkeeper", 7) ]
-
-              Expect.equal
-                  (Aims.dropPurse (combatOf current) current (same @ other))
-                  (other, same)
-                  "only that sum, theirs or the robber's"
-
-              Expect.equal (Aims.dropPurse (combatOf current) (lone rich) same) (same, []) "nothing was taken"
-
-              let another =
-                  { combatOf current with
-                      Order = (combatOf current).Order |> List.filter (fun one -> one.Id <> banditId) }
-
-              Expect.equal (Aims.dropPurse another current same) (same, []) "the robber is not in this fight"
-          }
-
-          test "strikes as before while every hero is up" {
-              Expect.all (foeOrders (robbers [ gold bramId 7 ]) [] |> List.map snd) _.IsAttack "blows"
-          }
-
-          test "takes nothing when nobody stands: that page is the aftermath's" {
-              let current = robbers (rich @ fallen miraId)
-              Expect.isNone (Aims.robbery current (combatOf current)) "nobody is left to follow them"
-          }
-
-          test "with no way out takes nothing, and with the gold in hand fights on" {
-              let shut (current: World) =
-                  { current with
-                      Locations = world.Locations |> Map.map (fun _ place -> { place with Exits = [] }) }
-
-              let current = shut (robbers rich)
-              Expect.isNone (Aims.robbery current (combatOf current)) "nowhere to run"
-              Expect.all (foeOrders (shut (loaded (lone rich))) [] |> List.map snd) _.IsAttack "cornered"
-          }
-
-          test "takes nothing once the hero is up again, or when felled in the same round" {
-              let before = robbers rich
-              Expect.isEmpty (Aims.settled before (Evolve.fold before [ LifeChanged(bramId, Alive) ])) "the hero is up"
-              Expect.isEmpty (Aims.settled before (slain before)) "a dead robber robs nobody"
-          } ]
 
 let private beastTests =
     let bloody (current: World) =
@@ -354,23 +170,6 @@ let private listTests =
                   Expect.isFalse (named "Foe" block |> List.exists _.IsRob) block
           }
 
-          test "one foe a fight robs, the least of those who would" {
-              let world =
-                  fight [ "Chief", "bandit-captain"; "Bandit", "bandit"; "Thief", "bandit"; "Sentry", "guard" ] [] []
-
-              let rob = FoeAim.Rob
-
-              Expect.equal
-                  ([ "chief"; "bandit"; "thief"; "sentry" ]
-                   |> List.map (fun foe -> CharacterId foe, rob)
-                   |> Aims.given world)
-                  [ FoeAimed(CharacterId "chief", FoeAim.Kill)
-                    FoeAimed(CharacterId "bandit", rob)
-                    FoeAimed(CharacterId "thief", FoeAim.Kill)
-                    FoeAimed(CharacterId "sentry", FoeAim.Kill) ]
-                  "the captain fights on, and a guard is no robber"
-          }
-
           test "code chooses for everybody but robbers" {
               for block in [ "wolf"; "zombie"; "ghoul"; "shadow" ] do
                   Expect.equal (named "Foe" block) [ FoeAim.Feed ] block
@@ -384,7 +183,6 @@ let tests =
     testList
         "what a foe wants (#399)"
         [ guardTests
-          robTests
           beastTests
           listTests
           test "an aim ends with the fight" {
@@ -423,7 +221,7 @@ let choiceTests =
                   [ [ banditId; thiefId ]; [ CharacterId "guard" ] ]
                   "two kinds"
 
-              let aimed = Evolve.fold current [ FoeAimed(banditId, FoeAim.Kill) ]
+              let aimed = Evolve.fold current [ FoeAimed(banditId, FoeAim.Rob) ]
               Expect.isEmpty (Aims.kinds aimed foes) "chosen already"
           }
 
@@ -435,10 +233,8 @@ let choiceTests =
 
               Expect.equal
                   (played.Outcome.Events |> List.truncate 2)
-                  [ FoeAimed(banditId, FoeAim.Rob); FoeAimed(thiefId, FoeAim.Kill) ]
-                  "one robs"
-
-              Expect.equal played.Wants wants "the page tells what the gang wants"
+                  [ FoeAimed(banditId, FoeAim.Rob); FoeAimed(thiefId, FoeAim.Rob) ]
+                  "the whole gang's aim"
           }
 
           test "the chief speaks first, once as the fight begins" {
@@ -446,8 +242,8 @@ let choiceTests =
                   fight
                       [ "Bandit", "bandit"; "Captain", "bandit-captain"; "Zombie", "zombie" ]
                       [ banditId, FoeAim.Rob
-                        CharacterId "captain", FoeAim.Kill
-                        CharacterId "zombie", FoeAim.DriveOff ]
+                        CharacterId "captain", FoeAim.DriveOff
+                        CharacterId "zombie", FoeAim.Feed ]
                       []
 
               Expect.equal (speaker 0 [] [] current) (Some(CharacterId "captain")) "the chief"
@@ -459,33 +255,24 @@ let choiceTests =
 
           test "nobody speaks who cannot talk, or in a fight without aims" {
               Expect.isNone
-                  (speaker 0 [] [] (fight [ "Zombie", "zombie" ] [ CharacterId "zombie", FoeAim.DriveOff ] []))
+                  (speaker 0 [] [] (fight [ "Zombie", "zombie" ] [ CharacterId "zombie", FoeAim.Feed ] []))
                   "a zombie"
 
               Expect.isNone (speaker 0 [] [] (fight [ "Bandit", "bandit" ] [] [])) "no aims"
           }
 
-          test "the robber speaks as they take the purse, and a foe who lets the party go; never a third line" {
-              let robbed =
-                  fight [ "Bandit", "bandit"; "Captain", "bandit-captain" ] [ banditId, FoeAim.Rob ] (fallen bramId)
-
-              let taken = [ PurseTaken(banditId, bramId, 7) ]
-              Expect.equal (speaker 1 [] taken robbed) (Some banditId) "the robber, not the chief"
-              Expect.isNone (speaker 2 [] taken robbed) "two lines are enough"
-
+          test "a foe who lets the party go speaks once more; never a third line" {
               let guarded = fight [ "Bandit", "bandit" ] [ banditId, FoeAim.DriveOff ] []
-
-              Expect.equal
-                  (speaker 1 leaving [ PartyMoved(way, [ miraId; bramId ]) ] guarded)
-                  (Some banditId)
-                  "the party goes"
+              let left = [ PartyMoved(way, [ miraId; bramId ]) ]
+              Expect.equal (speaker 1 leaving left guarded) (Some banditId) "the party goes"
+              Expect.isNone (speaker 2 leaving left guarded) "two lines are enough"
           }
 
           test "a foe who gives up or runs says its line then, if nobody has spoken and nobody else is left to" {
               let gang =
                   fight
                       [ "Bandit", "bandit"; "Captain", "bandit-captain" ]
-                      [ banditId, FoeAim.Rob; CharacterId "captain", FoeAim.Kill ]
+                      [ banditId, FoeAim.Rob; CharacterId "captain", FoeAim.Rob ]
                       []
 
               let alone name block = fight [ name, block ] [ CharacterId(name.ToLowerInvariant()), FoeAim.DriveOff ] []

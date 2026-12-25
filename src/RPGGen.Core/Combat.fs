@@ -186,7 +186,7 @@ module Combat =
                           DeathSaveRolled(character.Id, DeathSaves.stable)
                   yield! Clock.endFight world FightEnd.PartyFell
                   yield! Xp.endOfFight world fight ]
-            | Some other -> Aims.returned world @ Clock.endFight world other @ Xp.endOfFight world fight
+            | Some other -> Clock.endFight world other @ Xp.endOfFight world fight
             | None -> endRound world
 
     // ---------- a won fight ends (#401, docs/design/clever-acts.md section 3) ----------
@@ -199,9 +199,6 @@ module Combat =
         let all, defaulted = withDefaults world fight lastRound (orders @ chosen)
         let played = roundAnswered answers difficulty streamOf (lastDodgers lastRound) world all
         let saves, broke = moraleWith difficulty streamOf played.Demanded world played.World
-        let shaken = Evolve.fold played.World broke
-        // A robbery is settled after the morale: a robber whose nerve broke took nothing (#399).
-        let broke = broke @ Aims.settled world shaken
         let steadied = Evolve.fold played.World broke
         let recharged = recharge difficulty streamOf steadied
 
@@ -297,7 +294,8 @@ module Combat =
 
     /// Play a round page: on round 1 (`world` has no fight and `foes` is not empty) the fight starts first, with
     /// initiative; then every combatant without an order gets code's default (`withDefaults`; `lastRound` is the
-    /// previous round page's Actions) and the round runs. `wants`: the aims chosen for the foes on this page (#399), if any. None if there is no fight to play.
+    /// previous round page's Actions) and the round runs. `wants`: the aims chosen for the foes on this page (#399), if any.
+    /// None if there is no fight to play.
     let playRoundAnswered
         (wants: (CharacterId * FoeAim) list)
         (answers: RulingAnswers)
@@ -330,7 +328,7 @@ module Combat =
         started
         |> Option.bind (fun (startEvents, initiative) ->
             // What the foes want (#399) is known before anybody acts.
-            let startEvents = startEvents @ Aims.given (Evolve.fold world startEvents) wants
+            let startEvents = startEvents @ List.map FoeAimed wants
             let begun = Evolve.fold world startEvents
 
             begun.Combat
@@ -364,7 +362,6 @@ module Combat =
                     |> List.filter (fun id -> sideOf id = Some PartySide)
                   FoeFallbacks = outcome.Fallbacks |> List.filter (fun id -> sideOf id = Some FoeSide) |> List.length
                   Lines = Map.empty
-                  Wants = wants
                   Speaks = None
                   Outcome =
                     { outcome with

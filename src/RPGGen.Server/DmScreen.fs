@@ -307,15 +307,11 @@ let words (world: World) (event: Event) : string =
     | FoeAimed(who, aim) ->
         let wants =
             match aim with
-            | FoeAim.Rob -> "to rob the party"
-            | FoeAim.GetAway -> "to get away with the gold"
+            | FoeAim.Rob -> "the party's money"
             | FoeAim.DriveOff -> "to drive the party off"
             | FoeAim.Feed -> "to eat"
-            | FoeAim.Kill -> "to kill"
 
         $"{character who} wants {wants}"
-    | PurseTaken(robber, hero, gold) -> $"{character robber} takes {Gold.words gold} from {character hero}"
-    | PurseReturned(robber, hero, gold) -> $"{character hero} has {Gold.words gold} back from {character robber}"
     | FightEnded ending -> $"the fight ends: {plain ending}"
     | ResourceGranted(who, resource, pool) -> $"{character who} gets {resource} {pool.Current}/{pool.Max}"
     | SpellsSet(who, spells) -> $"""{character who}'s spells: {String.Join(", ", spells)}"""

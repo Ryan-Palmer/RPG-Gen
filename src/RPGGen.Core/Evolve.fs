@@ -28,7 +28,6 @@ let empty: World =
       Combat = None
       Mercy = false
       FoeAims = Map.empty
-      Stolen = Map.empty
       Dcs = []
       Arc = None
       Judged = Map.empty
@@ -81,11 +80,6 @@ let private updateCharacter id update (world: World) =
         { world with
             Characters = world.Characters.Add(id, update character) }
     | None -> world
-
-let private movePurse giver taker gold (world: World) =
-    world
-    |> updateCharacter giver (fun one -> { one with Purse = one.Purse - gold })
-    |> updateCharacter taker (fun one -> { one with Purse = one.Purse + gold })
 
 let private updateNight key update (world: World) =
     { world with
@@ -612,13 +606,6 @@ let evolve (world: World) (event: Event) : World =
     | FoeAimed(who, aim) ->
         { world with
             FoeAims = world.FoeAims.Add(who, aim) }
-    | PurseTaken(robber, hero, gold) ->
-        { movePurse hero robber gold world with
-            FoeAims = world.FoeAims.Add(robber, FoeAim.GetAway)
-            Stolen = world.Stolen.Add(robber, (hero, gold)) }
-    | PurseReturned(robber, hero, gold) ->
-        { movePurse robber hero gold world with
-            Stolen = world.Stolen.Remove robber }
     | ResourceGranted(who, name, pool) ->
         world
         |> updateCharacter who (fun character ->

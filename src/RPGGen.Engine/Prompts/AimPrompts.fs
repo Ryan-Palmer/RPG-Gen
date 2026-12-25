@@ -13,12 +13,10 @@ let rule =
 /// `place`: the name of the place of the fight.
 let private meaning (place: string) (aim: FoeAim) =
     match aim with
-    | FoeAim.Rob
-    | FoeAim.GetAway -> "the party's money or goods, as robbers are"
+    | FoeAim.Rob -> "the party's money or goods, as robbers are"
     | FoeAim.DriveOff ->
         $"something else, plainly shown: they guard {place} or a secret, or do a killing they were hired for, and want the party stopped or gone"
     | FoeAim.Feed -> "to eat"
-    | FoeAim.Kill -> "to see the party dead, wherever it goes"
 
 /// What a question about a fight's foes begins with. `foes`: everyone of the one kind; `wants`: the first's aim in the arc;
 /// `page`: the page before.
@@ -62,12 +60,10 @@ let told (world: World) (wanted: (CharacterId * FoeAim) list) =
         let verb one many = if distinct.Length = 1 then one else many
 
         match aim with
-        | FoeAim.Rob
-        | FoeAim.GetAway -> $"""{names} {verb "wants" "want"} the party's money."""
+        | FoeAim.Rob -> $"""{names} {verb "wants" "want"} the party's money."""
         | FoeAim.DriveOff -> $"""{names} {verb "wants" "want"} the party stopped or gone."""
         | FoeAim.Feed when isBeast -> $"""{names} {verb "hunts" "hunt"} for food."""
-        | FoeAim.Feed -> $"""{names} {verb "hungers" "hunger"} for the living."""
-        | FoeAim.Kill -> $"""{names} {verb "wants" "want"} the party dead.""")
+        | FoeAim.Feed -> $"""{names} {verb "hungers" "hunger"} for the living.""")
     |> String.concat " "
 
 /// The most words of a foe's line, as it is asked for.
@@ -82,22 +78,18 @@ let private says (place: string) (aim: FoeAim) =
     match aim with
     | FoeAim.Rob ->
         "means to take the party's money by force. The words gloat over it or say what it is for. They never ask for it or tell the party to hand it over, and make no bargain"
-    | FoeAim.GetAway -> "has the purse and means to be gone with it. The words show that; they offer nothing"
     | FoeAim.DriveOff ->
         $"wants the party stopped or gone from {place}. The words may tell the party to go, and that nobody will follow if it does"
-    | FoeAim.Feed
-    | FoeAim.Kill ->
+    | FoeAim.Feed ->
         "wants the party dead. The words show why, as far as the party can know; they offer no way out and no mercy"
 
 /// What the last words of a foe may say who gives up or runs in this round.
 let private saysLast (aim: FoeAim) (how: LeftHow) =
     let came =
         match aim with
-        | FoeAim.Rob
-        | FoeAim.GetAway -> "came for the party's money"
+        | FoeAim.Rob -> "came for the party's money"
         | FoeAim.DriveOff -> "wanted the party stopped or gone"
-        | FoeAim.Feed
-        | FoeAim.Kill -> "wanted the party dead"
+        | FoeAim.Feed -> "wanted the party dead"
 
     match how with
     | LeftHow.Fled ->
@@ -118,11 +110,3 @@ let shownNote (told: string) =
         ""
     else
         $"\n\nMake plain to the reader what the enemies want, by what they do and how: {told} One short clause is enough, and the page is no longer for it."
-
-/// While a robber of this fight has a hero's gold: code moves it, both ways.
-let purseNote (world: World) (robbers: CharacterId list) =
-    if robbers.IsEmpty then
-        ""
-    else
-        let names = robbers |> List.map (Slice.name world) |> Names.joinAnd
-        $"\n\nTHE STOLEN GOLD: the code has moved the gold that {names} took from a fallen hero, and gives it back when the fight is won. Write no ChangeGold and no item for it."

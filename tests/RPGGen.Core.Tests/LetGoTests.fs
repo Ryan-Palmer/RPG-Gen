@@ -135,3 +135,42 @@ let tests =
               let ops = [ TransferItem(ItemId "bow", Destination "here") ]
               Expect.equal (LetGo.dropUntold tams "They wait." [] ops) (ops, []) "Tam's own"
           } ]
+
+/// #399, a hero's weapon in a fight.
+[<Tests>]
+let weaponTests =
+    let leaves input act id =
+        LetGo.dropWeapons carrying input [ owner, act; CharacterId "old-tam", "Tam throws his sword away." ] [ take id ]
+        |> snd
+        |> List.isEmpty
+
+    let all expected lines =
+        [ for id, act in lines do
+              test $"{id}: {act}" { Expect.equal (leaves "They fight on." act id) expected "" } ]
+
+    testList
+        "LetGo in a fight (#399)"
+        [ testList
+              "the hero uses it, or does something else: it stays"
+              (all
+                  false
+                  [ "sword", "Mira strikes at the man with her shortsword."
+                    "bow", "Mira fires a longbow arrow at the archer."
+                    "knife", "Mira throws herself at the thug with her dagger."
+                    "knife", "Mira's breath is shallow; a hand reaches for the gold on her belt."
+                    "sword", "Mira gives a shout and swings her sword."
+                    "hammer", "Mira raises her warhammer in both hands." ])
+          testList
+              "the hero lets go of it: it leaves"
+              (all
+                  true
+                  [ "knife", "Mira hurls her dagger at the bandit."
+                    "knife", "Mira draws her dagger and throws it at the bandit."
+                    "sword", "Mira drops the sword."
+                    "sword", "Mira lays down her weapons and yields."
+                    "bow", "Mira hands Tam her longbow." ])
+
+          test "the player's own words count, and only a weapon is held" {
+              Expect.isTrue (leaves "I give him my sword." "Mira waits." "sword") "the player says so"
+              Expect.isTrue (leaves "They fight on." "Mira waits." "ledger") "no weapon: judged elsewhere"
+          } ]

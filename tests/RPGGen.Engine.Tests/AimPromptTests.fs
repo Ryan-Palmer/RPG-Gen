@@ -68,8 +68,8 @@ let tests =
                   "both"
 
               Expect.equal
-                  (AimPrompts.told world [ rask, FoeAim.Feed; odo, FoeAim.Kill ])
-                  "Rask hungers for the living. Odo wants the party dead."
+                  (AimPrompts.told world [ rask, FoeAim.Feed; odo, FoeAim.DriveOff ])
+                  "Rask hungers for the living. Odo wants the party stopped or gone."
                   "each"
 
               Expect.equal
@@ -84,7 +84,7 @@ let tests =
               let note aim = AimPrompts.lineNote world world.Characters[rask] aim None
               Expect.stringContains (note FoeAim.DriveOff) "nobody will follow" "the party may go"
               Expect.stringContains (note FoeAim.Rob) "no bargain" "nothing can be handed over in a round"
-              Expect.isFalse ((note FoeAim.Kill).Contains "nobody will follow") "no way out"
+              Expect.isFalse ((note FoeAim.Feed).Contains "nobody will follow") "no way out"
 
               let last = AimPrompts.lineNote world world.Characters[rask] FoeAim.DriveOff
 

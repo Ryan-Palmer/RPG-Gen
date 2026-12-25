@@ -62,9 +62,6 @@ type Scenario =
         /// "untilFightEnds": play no more once a fight has ended (#400: the words that follow were for a fight). False
         /// in the sets that play whole stories.
         UntilFightEnds: bool
-        /// "rob": the fight that runs on the saved page is given aims by code (#399): whoever may rob wants to, the others
-        /// kill. False elsewhere: the engine asks.
-        Rob: bool
     }
 
 let loadScenarios (folder: string) =
@@ -112,10 +109,6 @@ let loadScenarios (folder: string) =
           UntilFightEnds =
             match root with
             | Prop "untilFightEnds" flag -> flag.GetBoolean()
-            | _ -> false
-          Rob =
-            match root with
-            | Prop "rob" flag -> flag.GetBoolean()
             | _ -> false })
     |> Array.toList
 
@@ -142,23 +135,8 @@ let startPages (root: string) (scenario: Scenario) =
 
         match List.rev pages with
         | last :: earlier when last.Number = start.Page ->
-            let aims =
-                if scenario.Rob then
-                    let world = Evolve.ofPages pages
-
-                    world.Combat
-                    |> Option.map (fun fight ->
-                        fight.Order
-                        |> List.filter (fun one -> one.Side = FoeSide)
-                        |> List.map (fun one -> one.Id, FoeAim.Rob)
-                        |> Aims.given world)
-                    |> Option.defaultWith (fun () -> failwith $"{file}: no fight runs on page {start.Page}")
-                else
-                    []
-
             List.rev (
                 { last with
-                    Events = last.Events @ aims
                     Plotted = None
                     Arced = None }
                 :: earlier

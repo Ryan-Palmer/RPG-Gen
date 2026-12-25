@@ -110,7 +110,7 @@ let freshBreaths (world: World) (foes: CharacterId list) =
 /// foes choose in initiative order. A Pack foe follows the first of its stat block to choose this round (one draw
 /// for the pack). A foe whose breath serves (`breathNow`, by the story's difficulty) breathes and picks nobody. A foe with
 /// nobody to strike gets nothing here (`withDefaults` makes it dodge). A foe's aim comes first (#399, `Aims`): one that wants
-/// the party gone holds its blow as they leave, and one robber goes for a fallen hero's things. Orders already given count toward the spread.
+/// the party gone holds its blow as they leave. Orders already given count toward the spread.
 let foeOrders
     (difficulty: StoryDifficulty option)
     (streamOf: CharacterId -> Rng)
@@ -150,23 +150,13 @@ let foeOrders
             && world.Characters.TryFind combatant.Id |> Option.exists Sheet.canAct
             && (outOfFight world combatant).IsNone)
 
-    let robbery = Aims.robberyOrder world combat
+    let holding, choosing = able |> List.partition (fun foe -> Aims.holdsBlow world combat orders foe.Id)
 
-    let byAim: PlannedAction list =
-        able
-        |> List.choose (fun foe ->
-            if Aims.holdsBlow world combat orders foe.Id then
-                Some
-                    { Actor = foe.Id
-                      Intent = $"{name foe.Id} lets them go"
-                      Kind = Dodge "lets the party go" }
-            else
-                robbery
-                |> Option.filter (fun order -> order.Actor = foe.Id)
-                |> Option.orElse (Aims.runOrder world combat foe.Id))
-
-    let choosing =
-        able |> List.filter (fun foe -> not (byAim |> List.exists (fun order -> order.Actor = foe.Id)))
+    let held: PlannedAction list =
+        [ for foe in holding ->
+              { Actor = foe.Id
+                Intent = $"{name foe.Id} lets them go"
+                Kind = Dodge "lets the party go" } ]
 
     let _, _, picked =
         choosing
@@ -223,7 +213,7 @@ let foeOrders
                     picked @ [ order ])
             (given, Map.empty, [])
 
-    byAim @ picked
+    held @ picked
 
 /// The foe in the fight with the most stat-block XP, if one has strictly more than every other (a bandit captain
 /// among bandits); None with one foe, or with a tie at the top.
@@ -256,10 +246,7 @@ let private wayOut (world: World) (foe: Character) =
 /// The events of a foe whose nerve is gone: it runs, yields, or fights on (none).
 let private breaks (rng: Rng) (world: World) (foe: Character) (zone: Zone option) =
     match Tactics.broken rng (temperamentOf world foe.Id) (zone = Some Close) (wayOut world foe) with
-    | Flees toward ->
-        // With a hero's gold on it, it is a robber who got away (#399).
-        let how = if world.Stolen.ContainsKey foe.Id then LeftHow.Robbed else LeftHow.Fled
-        [ CombatantLeft(foe.Id, how); CharacterMoved(foe.Id, toward) ]
+    | Flees toward -> [ CombatantLeft(foe.Id, LeftHow.Fled); CharacterMoved(foe.Id, toward) ]
     | Yields -> [ AttitudeChanged(foe.Id, Indifferent) ]
     | FightsOn -> []
 
@@ -330,12 +317,8 @@ let moraleWith
 
         let lastOfSeveral =
             let foes = fight.Order |> List.filter (fun combatant -> combatant.Side = FoeSide)
-            let ran = fight.Fled |> Option.defaultValue []
-            // Whoever left with their loot is on no list of the fight, but had an aim in it (#399).
-            let robbed = before.FoeAims |> Map.keys |> Seq.toList
-
-            ((foes |> List.map _.Id) @ ran @ robbed |> List.distinct).Length > 1
-            && (standingOn after current FoeSide).Length = 1
+            let gone = fight.Fled |> Option.defaultValue []
+            foes.Length + gone.Length > 1 && (standingOn after current FoeSide).Length = 1
 
         // The fallen leader is not standing, so it never checks.
         fight.Order

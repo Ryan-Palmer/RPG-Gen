@@ -255,9 +255,7 @@ type Fight =
       Lost: int
       HeroTurns: int
       Fallen: string list
-      /// #399: a robber took the gold; got away with it; rounds in which a foe let the party go; beasts that left to live.
-      Robbed: bool
-      GotAway: bool
+      /// #399: rounds in which a foe let the party go; beasts that left to live.
       LetGo: int
       Hunted: int }
 
@@ -331,16 +329,6 @@ let playFrom (ambushed: bool) player (difficulty: StoryDifficulty option) (start
                        |> List.length)
                   HeroTurns = soFar.HeroTurns + turns.Length
                   Fallen = soFar.Fallen @ (fell |> List.map (fun who -> start.Characters[who].Class.Value))
-                  Robbed =
-                    soFar.Robbed
-                    || events |> List.exists (function
-                        | PurseTaken _ -> true
-                        | _ -> false)
-                  GotAway =
-                    soFar.GotAway
-                    || events |> List.exists (function
-                        | CombatantLeft(_, LeftHow.Robbed) -> true
-                        | _ -> false)
                   LetGo =
                     soFar.LetGo
                     + (if played.Orders |> List.exists (fun order -> order.Kind = Dodge "lets the party go") then 1 else 0)
@@ -354,7 +342,7 @@ let playFrom (ambushed: bool) player (difficulty: StoryDifficulty option) (start
 
     go begun [] 1
         { End = None; Rounds = 0; Downs = 0; Deaths = 0; Blank = 0; FromFull = false; WorstRound = 0.0; Left = 1.0; Broke = 0
-          Felled = 0; Refused = 0; Lost = 0; HeroTurns = 0; Fallen = []; Robbed = false; GotAway = false; LetGo = 0; Hunted = 0 }
+          Felled = 0; Refused = 0; Lost = 0; HeroTurns = 0; Fallen = []; LetGo = 0; Hunted = 0 }
 
 let play player difficulty start seed = playFrom false player difficulty start seed
 

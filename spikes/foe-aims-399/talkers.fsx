@@ -12,7 +12,7 @@ open RPGGen.Engine
 open RPGGen.Eval
 open Sets
 
-let scenarioSets = [ "rounds-aims"; "rounds-aims-four"; "rounds-aims-tune"; "rounds-rob"; "rounds-3"; "rounds-4" ]
+let scenarioSets = [ "rounds-aims"; "rounds-aims-four"; "rounds-aims-tune"; "rounds-3"; "rounds-4" ]
 
 let spent =
     let ofScenarios =

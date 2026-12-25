@@ -2,7 +2,6 @@
 ///   dotnet fsi spikes/foe-aims-399/pair.fsx sheets <head run> <new run> <out folder>   the pair: marks 1 to 4, 6 and 7
 ///   dotnet fsi spikes/foe-aims-399/pair.fsx count <run>[,<run>...]                      length, seconds and lines of any runs
 ///   dotnet fsi spikes/foe-aims-399/pair.fsx speed <head run> <new run>                  mark 7 on the pages that both played
-///   dotnet fsi spikes/foe-aims-399/pair.fsx rob <new run> <out folder>                  the robberies: marks 9 and 10
 ///   dotnet fsi spikes/foe-aims-399/pair.fsx score <out folder>                          the pair's sheets
 /// The files hold stories' text: keep them out of the repo.
 #load "../refs.fsx"
@@ -25,7 +24,7 @@ let private storiesOfOne run =
 let storiesOf (run: string) = run.Split (char 43) |> Array.toList |> List.collect storiesOfOne
 
 let startOf =
-    [ "rounds-3"; "rounds-4"; "rounds-aims"; "rounds-aims-four"; "rounds-aims-tune"; "rounds-rob"; "rounds-talk-1"; "rounds-talk-2" ]
+    [ "rounds-3"; "rounds-4"; "rounds-aims"; "rounds-aims-four"; "rounds-aims-tune"; "rounds-talk-1"; "rounds-talk-2" ]
     |> List.collect (fun set -> Runner.loadScenarios (Path.Combine(__SOURCE_DIRECTORY__, "..", "..", "evals", "scenarios", set)))
     |> List.map (fun scenario -> scenario.Name, scenario.From |> Option.map _.Page |> Option.defaultValue 0)
     |> Map.ofList
@@ -58,8 +57,6 @@ let changes round =
           | CombatantLeft(who, how) -> $"{name who} left the fight ({how})"
           | CharacterMoved(who, toward) -> $"{name who} went to {place round toward}"
           | PartyMoved(toward, _) -> $"the party went to {place round toward}"
-          | PurseTaken(robber, hero, gold) -> $"{name robber} took {gold} gold from {name hero}"
-          | PurseReturned(robber, hero, gold) -> $"{name hero} has {gold} gold back from {name robber}"
           | GoldChanged(who, gold) -> $"{name who} {gold} gold"
           | ItemTransferred(item, toward) -> $"{round.After.Items[item].Name} is now {toward}"
           | AttitudeChanged(who, how) -> $"{name who} is now {how}"
@@ -102,10 +99,10 @@ let count name (own: (string * Round list) list) =
     printfn "%s: %d fights, %d pages" name own.Length played.Length
     printfn "  words median %.0f; 90 to 160 in %d of %d (%.1f%%)" (played |> List.map (fun round -> float (words round.Page.Narration)) |> median) good.Length played.Length (100.0 * float good.Length / float (max 1 played.Length))
     printfn "  seconds p50 %.2f; first pages p50 %.2f; aim question p50 %.2f where asked" (played |> List.map (timing "total") |> median) (first |> List.map (timing "total") |> median) (played |> List.map (timing "aimcheck") |> List.filter ((<) 0.0) |> median)
-    printfn "  lines told %.0f, dropped %.0f, added by code %.0f; purse orders dropped %.0f" (sum "replied") (sum "replydropped") (sum "replyadded") (sum "pursedropped")
+    printfn "  lines told %.0f, dropped %.0f, added by code %.0f" (sum "replied") (sum "replydropped") (sum "replyadded")
     let talkers = own |> List.filter (fun (_, rounds) -> rounds |> List.exists (fun round -> foesOf round |> List.exists (fun foe -> Srd.talks foe.StatBlock)))
     let spoke = talkers |> List.filter (fun (_, rounds) -> rounds |> List.sumBy (timing "replied") > 0.0)
-    printfn "  fights with a foe who can talk %d, a foe speaks in %d; purse taken in %d fights" talkers.Length spoke.Length (own |> List.filter (fun (_, rounds) -> rounds |> List.exists (fun round -> round.Page.Events |> List.exists _.IsPurseTaken)) |> List.length)
+    printfn "  fights with a foe who can talk %d, a foe speaks in %d" talkers.Length spoke.Length
     played |> List.collect (fun round -> round.Page.Events) |> List.choose (function FoeAimed(_, aim) -> Some $"{aim}" | _ -> None) |> List.countBy id |> printfn "  aims given %A"
 
 let fightsOf run =
@@ -202,51 +199,4 @@ match fsi.CommandLineArgs |> Array.toList |> List.tail with
 
             for one, two in bad do
                 printfn "    %s p%s | %s | %s" one[0] one[1] one[4] two[4]
-| [ "rob"; fresh; out ] ->
-    let fights = fightsOf fresh
-    fights |> List.map (fun (scenario, _, _, own) -> scenario, own) |> count fresh
-    Directory.CreateDirectory out |> ignore
-
-    let rows =
-        fights
-        |> List.mapi (fun index (scenario, _, pages, own) ->
-            let file = $"r{index + 1:D2}"
-
-            // Only what a reader of the book sees, and who is who.
-            let lines =
-                [ "THE HEROES: " + (World.heroes own.Head.Before |> List.map _.Name |> String.concat ", ")
-                  "THEIR FOES: " + (foesOf own.Head |> List.map _.Name |> String.concat ", ")
-                  ""
-                  yield! before own.Head pages
-                  for round in own do
-                      $"=== Page {round.Page.Number}"
-                      round.Page.Narration
-                      "" ]
-
-            File.WriteAllText(Path.Combine(out, file + ".txt"), String.concat "\n" lines)
-
-            // The truth, for the score by hand.
-            let truth =
-                [ $"{file} = {scenario}"
-                  for round in own do
-                      for change in changes round do
-                          $"  p{round.Page.Number}: {change}"
-                      for robber in round.After.Stolen.Keys do
-                          let here = round.After.Characters[robber].Location = round.After.PartyLocation
-                          $"  p{round.Page.Number}: {Slice.name round.After robber} has the gold and is here at the end: {here}" ]
-
-            let sheet =
-                [ $"{file}\t-\twho\t\t"
-                  $"{file}\t-\twhere\t\t"
-                  for round in own do
-                      $"{file}\t{round.Page.Number}\tother\t\t"
-                      $"{file}\t{round.Page.Number}\tthere\t\t"
-                      $"{file}\t{round.Page.Number}\tback\t\t" ]
-
-            truth, sheet)
-
-    File.WriteAllLines(Path.Combine(out, "truth.txt"), rows |> List.collect fst)
-
-    for reader in [ "1"; "2" ] do
-        File.WriteAllLines(Path.Combine(out, $"R{reader}.tsv"), rows |> List.collect snd)
-| _ -> printfn "sheets | count | score | rob: see the head of this file"
+| _ -> printfn "sheets | count | speed | score: see the head of this file"

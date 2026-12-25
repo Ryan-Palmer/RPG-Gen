@@ -76,8 +76,7 @@ let private acts name asked seconds changed = net name asked seconds changed cha
 
 /// Ops code drops from a round page's answer, since the dice and code own them there (#99, #117): the Resolver's Damage
 /// to combatants, its AwardXp, and its Prone on combatants who lost no contest. Only round pages carry these keys.
-let harmDropped, xpDropped, proneDropped, purseDropped =
-    "harmdropped", "xpdropped", "pronedropped", "pursedropped"
+let harmDropped, xpDropped, proneDropped = "harmdropped", "xpdropped", "pronedropped"
 
 /// The nets: the Interpreter's side first, then the Resolver's, then a fight's.
 let all: Net list =
@@ -122,7 +121,8 @@ let all: Net list =
       // `Sales.capped`), as the Resolver wrote them.
       acts "fixPrices" None None (drops "pricefixed")
       acts "idleOps" None None (drops "idledropped")
-      // A hero's thing taken with nobody saying so (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`).
+      // A hero's thing taken with nobody saying so (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`), or a
+      // hero's weapon in a fight (#399, `LetGo.dropWeapons`).
       acts "untoldTaking" None None (drops "untolddropped")
       acts "untoldLore" None None (drops "loredropped")
       // Coin that repeats a treasure's worth (#413, `TreasureCoin`), or a purse its paid coin (#354, `Promises.paidFrom`).
