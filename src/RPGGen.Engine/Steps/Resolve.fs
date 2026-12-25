@@ -635,8 +635,10 @@ let resolveWith
             | Addressed.Perhaps people -> ask true people
             | Addressed.AnyoneHere -> ask false company
 
+        let request = requestFor fight told engine before mechanics pages said actions answer joining repliers
+
         let prompt =
-            requestFor fight told engine before mechanics pages said actions answer joining repliers
+            request
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
             + NotebookPrompts.askedForNote truth
 
@@ -694,6 +696,15 @@ let resolveWith
                     | None when obj.ReferenceEquals(kept, first) -> []
                     | None -> stopped |> List.map _.Job }
 
+        // Who steps in only now answers alone, so nobody else is told to tell the truth (#523): it goes on waiting.
+        let repairPrompt =
+            match speaker with
+            | Some person when repliers <> [ person ] ->
+                request
+                + NotebookPrompts.askedForNote (truth |> Option.bind (Truths.whoStillTells [ person ]))
+                + standsNote person
+            | _ -> prompt
+
         if first.Rejected.IsEmpty then
             return
                 resolved
@@ -720,10 +731,7 @@ let resolveWith
                     actions
                     input
                     context
-                    (if repliers = Option.toList speaker then
-                         prompt
-                     else
-                         prompt + (speaker |> Option.map standsNote |> Option.defaultValue ""))
+                    repairPrompt
                     first
                     firstDrops
                     moveCheck

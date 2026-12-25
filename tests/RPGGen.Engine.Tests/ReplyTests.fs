@@ -86,9 +86,10 @@ let private recordingEach (requests: ResizeArray<string>) (answer: int -> string
 let private recording requests (text: string) = recordingEach requests (fun _ -> text)
 
 /// The odds calls: the player's words speak to somebody (`word`, for certain); every other question gets no odds.
-type private Spoken(word: string) =
+type Spoken(word: string, question: string) =
     inherit HttpMessageHandler()
     let asked = System.Collections.Concurrent.ConcurrentQueue<string>()
+    new(word) = new Spoken(word, "have a character speak to one of the others?")
     member _.Asked = List.ofSeq asked
 
     override _.SendAsync(request, ct) =
@@ -98,7 +99,7 @@ type private Spoken(word: string) =
                 | null -> Task.FromResult ""
                 | content -> content.ReadAsStringAsync ct
 
-            if body.Contains "have a character speak to one of the others?" then
+            if body.Contains question then
                 asked.Enqueue body
 
                 let token =
