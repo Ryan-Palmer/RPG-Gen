@@ -43,11 +43,11 @@ let private rewarded (start: World) (accepted: (int * Op * World) list) : (Quest
     | [ quest ], [ taker ] -> Some(quest, Some taker)
     | _ -> None
 
-/// What each payment of the answer brings a member, in gold: coin, treasure made in their hands, or a purse somebody living
+/// What each payment of the answer brings a member, in gold, with the position of its op: coin, treasure made in their hands, or a purse somebody living
 /// outside the party hands them. A promise paid by code (`PayPromise`) is judged by `Promises`.
-let private payments (accepted: (int * Op * World) list) =
+let private paying (accepted: (int * Op * World) list) =
     accepted
-    |> List.choose (fun (_, op, world) ->
+    |> List.choose (fun (index, op, world) ->
         let holder target = Denials.holderOf world Set.empty target
         let toMember target = holder target |> Option.exists (inParty world)
 
@@ -62,11 +62,78 @@ let private payments (accepted: (int * Op * World) list) =
                        Destination = Destination target }) when value > 0 && toMember target -> Some value
         | TransferItem(item, Destination target) when toMember target && holder (Id.item item) |> Option.exists isGiver ->
             world.Items.TryFind item |> Option.map Promises.worth |> Option.filter (fun gold -> gold > 0)
-        | _ -> None)
+        | _ -> None
+        |> Option.map (fun gold -> index, gold))
+
+let private payments accepted = paying accepted |> List.map snd
 
 /// The sum is what the answer pays, in all or in one of its payments. Any other sum may be a part, with more to come.
 let private isPaid (payments: int list) (gold: int) =
     gold > 0 && (List.contains gold payments || int64 gold = (payments |> List.sumBy int64))
+
+/// The end of the reason `unfinished` gives.
+let private onlyAtItsEnd = "its reward is paid only when it ends: leave this out unless the quest ends"
+
+/// Is this a reward refused because its quest did not end?
+let isUnfinished (refused: Rejection) = refused.Errors |> List.exists _.EndsWith(onlyAtItsEnd)
+
+/// The open side jobs with a place of their own (#334), whether or not the answer asks to end them. The model may write
+/// "success" in the job's notes and pay. Not when somebody other than the asker takes goods: the coin may be their price.
+let private openJobs (accepted: (int * Op * World) list) (after: World) : Quest list =
+    let takers = snd (goods accepted) |> List.map ContactPerson
+
+    after.Hooks
+    |> List.filter (fun hook ->
+        hook.Place.IsSome && World.isOpenJob after hook && takers |> List.forall ((=) hook.Holder))
+    |> List.choose (fun hook -> hook.Taken |> Option.bind (fun (quest, _) -> after.Quests.TryFind quest))
+
+/// The reward of a quest whose ending the rules refused and that is still open (#503), or of an open side job (`openJobs`), by position, each with its reason:
+/// the quest still owes it, and it would be paid twice. It is what the answer pays when that comes to a sum the quest's own
+/// goal and notes name, and else each payment of such a sum (each hero given the whole). Any other gain is from elsewhere
+/// and stands, and so does a sum the members themselves pay out in the answer. Goods handed over change nothing: they are
+/// most often the quest's own. Nothing goes when another quest ends in the answer, for the pay may be that one's; and it is
+/// judged once, for what is left of the gains may come to the sum by chance. `accepted`: as `Promises.duplicates` takes them; `rejected`: the answer's other ops; `after`:
+/// the world after them all.
+let unfinished (accepted: (int * Op * World) list) (rejected: Rejection list) (after: World) : (int * string) list =
+    let isJudged =
+        rejected |> List.exists isUnfinished
+        || accepted |> List.exists (fun (_, op, _) -> op.IsCompleteQuest)
+
+    let owed =
+        rejected
+        |> List.map _.Op
+        |> List.choose (function
+            | CompleteQuest(id, _) -> after.Quests.TryFind id |> Option.filter _.Status.IsActive
+            | _ -> None)
+        |> List.append (openJobs accepted after)
+        |> List.collect (fun quest ->
+            quest.Goal :: quest.Notes
+            |> List.collect (Text.sums >> Set.toList)
+            |> List.map (fun sum -> quest, int64 sum))
+
+    let paidOut =
+        accepted
+        |> List.sumBy (fun (_, op, world) ->
+            match op with
+            | ChangeGold(who, gold) when gold < 0 && inParty world who -> -(int64 gold)
+            | _ -> 0L)
+
+    let gains =
+        (if isJudged then [] else paying accepted) |> List.map (fun (index, gold) -> index, int64 gold)
+
+    let named gold =
+        if gold <= paidOut then
+            None
+        else
+            owed |> List.tryFind (fun (_, sum) -> sum = gold) |> Option.map fst
+
+    let whole = named (gains |> List.sumBy snd)
+
+    gains
+    |> List.choose (fun (index, gold) ->
+        whole
+        |> Option.orElse (named gold)
+        |> Option.map (fun quest -> index, $"'{quest.Title}' did not end here, and {onlyAtItsEnd}"))
 
 /// The promises of an answer that finishes a quest which are no reward of their own, by position, each with its reason: one
 /// of the sum the answer pays, from the one who took the goods or, with no goods, from anybody (`paidHere`); and one of the

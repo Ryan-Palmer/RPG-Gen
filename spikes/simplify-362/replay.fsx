@@ -279,11 +279,15 @@ let foesHere (before: Page list) =
         |> List.filter (fun person -> person.Kind = NonPlayer && person.Attitude = Hostile && person.Life = Alive)
         |> List.map _.Id
 
+/// Of the page as played, not as saved: "round" in a fight.
+let mutable kind = ""
+
 let play (key: string) (mode: Mode) (before: Page list) (page: Page) =
     script <- { Mode = mode; Page = page; Foes = foesHere before; Words = words before page }
     requests.Clear()
     tags.Clear()
     resolutions <- 0
+    kind <- "none"
     let events = List<Shared.TurnEvent>()
 
     let result =
@@ -293,6 +297,7 @@ let play (key: string) (mode: Mode) (before: Page list) (page: Page) =
             match turned with
             | Error error -> "ERROR " + error
             | Ok written ->
+                kind <- if written.Round.IsSome then "round" else "turn"
                 let step = (PlotStep.plotStep (PlotStep.plotter engine) (before @ [ written ]) CancellationToken.None).Result
                 Json.serialize (timeless written) + "\n" + Json.serialize step
         with error ->
@@ -308,7 +313,7 @@ let play (key: string) (mode: Mode) (before: Page list) (page: Page) =
     let traced = short (String.concat "\n" tags)
     let asked = requests |> Seq.map short |> String.concat " "
     let outcome = if result.StartsWith "ERROR" || result.StartsWith "RAISED" then result.Substring(0, min 90 result.Length).Replace('\n', ' ') else "ok"
-    writer.WriteLine $"{key}\t{outcome}\tpage {short result}\tevents {short told}\ttags {traced}\tasked {requests.Count} {short asked}"
+    writer.WriteLine $"{key}\t{outcome}\tpage {short result}\tevents {short told}\ttags {traced}\tasked {requests.Count} {short asked}\t{kind}"
 
     if show = Some key then
         File.WriteAllText(Path.Combine(out, "show.txt"), String.concat "\n----\n" [ yield! requests; result; told; String.concat "\n" tags ])

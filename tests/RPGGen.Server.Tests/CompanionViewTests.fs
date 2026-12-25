@@ -1,5 +1,4 @@
-/// A companion in the story view (#224): marked on the Party tab with when they joined, their secret role shown
-/// nowhere, and one of the people again once they leave. Over the fake engine's events, which come from Core.
+/// A companion in the story view (#224): marked on the Party tab with when they joined and who they are, and one of the people again once they leave. Over the fake engine's events, which come from Core.
 module RPGGen.Server.Tests.CompanionViewTests
 
 open Expecto
@@ -34,9 +33,9 @@ let tests =
               Expect.hasLength (marks |> List.filter snd) 1 "the story's own characters carry no mark"
           }
 
-          test "their secret role reaches no part of the view" {
-              let json = System.Text.Json.JsonSerializer.Serialize(viewOf joined, Json.options)
-              Expect.isFalse (json.Contains "wrecker") "the arc's role for Wren stays with the DM"
+          test "who joined is still who they were, with a class for the rules (#494)" {
+              let wren = (viewOf joined).Party |> List.last
+              Expect.equal wren.Concept "a ferrywoman who lost her boat" "not their class"
           }
 
           test "one who parts is out of the party and among the people" {

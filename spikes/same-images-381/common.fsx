@@ -69,8 +69,8 @@ let narratorParts (turn: Turn) =
     let after = Evolve.fold turn.Before page.Events
     let seen = PlayersView.seenOn turn.Previous page.Events writing after
 
-    {| Slice = Slice.narratorsState seen turn.Previous
-       State = Slice.narratorsState seen []
+    {| Slice = Slice.narratorsState false seen turn.Previous
+       State = Slice.narratorsState false seen []
        Summaries = Slice.storySoFar turn.Previous |> String.concat "\n"
        // The words play sends, and its note on who could not act (#385).
        Said = Commands.pageSaid turn.Before page
@@ -81,7 +81,7 @@ let narratorParts (turn: Turn) =
 
 let resolverNote (turn: Turn) = NotebookPrompts.notebookNote turn.Before turn.Previous false
 
-let resolverSlice (turn: Turn) = Slice.resolversState turn.Before turn.Previous
+let resolverSlice (turn: Turn) = Slice.resolversState false turn.Before turn.Previous
 
 let has (pattern: string) (text: string) = Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase)
 let percent hits total = if total = 0 then "-" else $"{100.0 * float hits / float total:F0}%%"

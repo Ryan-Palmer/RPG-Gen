@@ -65,7 +65,7 @@ let work =
                     let odds = Shared.askOdds run.Engine "spokencheck"
 
                     let! repliers, answered, _ =
-                        SideQuestions.spokenTo odds item.World item.Earlier item.Input item.Company CancellationToken.None
+                        SideQuestions.spokenTo false odds item.World item.Earlier item.Input item.Company CancellationToken.None
 
                     return
                         {| Source = item.Source

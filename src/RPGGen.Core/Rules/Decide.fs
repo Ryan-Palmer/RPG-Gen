@@ -237,7 +237,8 @@ let private madeFor (world: World) (owner: CharacterId) (wanted: (string * ItemK
 /// A new NPC from an SRD stat block (or a commoner), with the stat block's gear equipped, what a commoner's look says
 /// that they have (#442), and their own extras. Someone the
 /// player asked for looks as the player said (#222), someone given to the arc is who they were given as (#331), and
-/// someone the arc cast has the arc's pronouns (#311), whoever makes them: the arc, or a page's own op.
+/// someone the arc cast has the arc's pronouns (#311) and a look that does not say their secret role (#505), whoever makes
+/// them: the arc, or a page's own op.
 let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: CharacterId) =
     let statBlock =
         Srd.chosen spec.StatBlock |> Option.bind Srd.tryStatBlock |> Option.defaultValue Srd.commoner
@@ -300,7 +301,7 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
           for name in spec.Carrying do
               name, Gear, false ]
 
-    let made = CharacterCreated character :: madeFor world id wanted
+    let made = CharacterCreated(StoryArc.withPublicLook world character) :: madeFor world id wanted
     made @ Arms.settled (Evolve.fold world made) id
 
 /// The events for a condition on a living character, once its checks have passed: the AddCondition op's, and code's
@@ -504,14 +505,8 @@ let private decideCreateItem (world: World) (spec: NewItem) : Checked<Event list
 
 /// The place a CreateLocation names that is already there (#368): the same name but for case and "the". Two inns may
 /// each have a Common Room, so the name is enough only for the place it is to be joined to (the party's when it names
-/// none) or one right beside that; farther off the description must be word for word the same too. Numbers count: "Vault
-/// 2" is not "Vault".
+/// none) or one right beside that; farther off the description must be word for word the same too.
 let private placeNamed (world: World) (spec: NewLocation) (connect: LocationId option) =
-    let key (name: string) =
-        (Slug.ofName name).Split '-'
-        |> Array.filter (fun word -> word <> "the" && word <> "")
-        |> String.concat "-"
-
     let joint = connect |> Option.defaultValue world.PartyLocation
 
     let leadsTo toward (location: Location) = location.Exits |> List.exists (fun way -> way.To = toward)
@@ -524,7 +519,7 @@ let private placeNamed (world: World) (spec: NewLocation) (connect: LocationId o
 
     let named =
         world.Locations.Values
-        |> Seq.filter (fun location -> key spec.Name <> "" && key location.Name = key spec.Name)
+        |> Seq.filter (fun location -> Slug.samePlace spec.Name location.Name)
         |> Seq.toList
 
     [ (fun (location: Location) -> location.Id = joint); beside; toldTheSame ]
@@ -638,7 +633,8 @@ let private decideMoveCharacter (ctx: Context) (world: World) (who, toward) : Ch
             else
                 Ok()
 
-        return [ CharacterMoved(character.Id, destination) ]
+        // Somebody who is already there goes nowhere: told as news, they arrive a second time (#492).
+        return if character.Location = destination then [] else [ CharacterMoved(character.Id, destination) ]
     }
 
 let private decideMoveParty (world: World) toward : Checked<Event list> =
@@ -875,7 +871,8 @@ let private decideSetAttitude (ctx: Context) (world: World) (who, attitude) : Ch
 
         do!
             require
-                [ character.Kind = NonPlayer, "attitude is for NPCs"
+                [ alive character
+                  character.Kind = NonPlayer, "attitude is for NPCs"
                   character.Attitude <> attitude, $"{character.Name} is already {attitude}"
                   // A foe stops fighting only with a cause this round (§3.2), not because the fight is dull.
                   not (
@@ -1195,6 +1192,7 @@ let private decidePayPromise
             @ [ settled ]
     }
 
+/// How somebody looks never says their secret role (#505); no event when it says nothing else.
 let private decideUpdateDescription (world: World) (target, text) : Checked<Event list> =
     validation {
         let! () = entityExists world target
@@ -1207,7 +1205,14 @@ let private decideUpdateDescription (world: World) (target, text) : Checked<Even
                    | _ -> true),
                   "a place keeps its description; mark lasting changes with SetTag (e.g. 'flooded', 'burned') or SetFact" ]
 
-        return [ DescriptionUpdated(target, text) ]
+        let text =
+            match target with
+            | Character id -> StoryArc.withoutRole world world.Characters[id].Name text
+            | _ -> text
+
+        return
+            [ if text <> "" then
+                  DescriptionUpdated(target, text) ]
     }
 
 // No events here: initiative is rolled at commit (`Combat.ambush`), against the page's final world.
@@ -1462,7 +1467,7 @@ let private refusedExcuses (world: World) (judged: (Op * Verdict) list) (applied
             None)
 
 /// Reject what only the whole answer shows to be wrong and apply the answer again, until a pass finds nothing new: a
-/// quest's end or a payment the rules refused (`refusedExcuses`), the
+/// quest's end or a payment the rules refused (`refusedExcuses`), the reward of a quest that so did not end (`Rewards.unfinished`, #503), the
 /// duplicates of a payment, then the gifts nothing stands behind (`Gifts`, #261), then a treasure paid as coin too
 /// (`TreasureCoin`, #353; not after a sum was lowered, for that can make two sums alike), then a thing handed over that is made again
 /// too (`FoundTwice`, #411), all on an exploration page, then a finished quest's reward promised beside its payment
@@ -1487,6 +1492,7 @@ let rec private settled
 
     let found =
         [ fun () -> refuse (refusedExcuses world judged applied accepted)
+          fun () -> refuse (Rewards.unfinished accepted applied.Rejected applied.World)
           fun () -> onPage (fun _ -> refuse (Promises.duplicates accepted))
           fun () -> onPage (fun denials -> refuse (Gifts.unearned denials accepted (applied.Rejected |> List.map _.Op)))
           if not down then

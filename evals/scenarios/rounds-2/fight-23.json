@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 10,
+    "Run": "20261223-395-chronicle-new",
+    "Scenario": "R17",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Bram attempts to parry the Brute's next step to create space, while Mira lunges toward the creature's flank with her shortsword.",
+    "Bram rushes to Mira's side to check her condition while the Brine-Stained Brute struggles to rise from the shingle."
+  ],
+  "untilFightEnds": true
+}

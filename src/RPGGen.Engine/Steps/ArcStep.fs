@@ -306,8 +306,9 @@ let private detailWith
 let detailAct (calls: ArcWriter) = detailWith None calls
 
 /// The arc's events for a story that starts (or, with no arc yet, stands) at `start` (§6): the spine as
-/// `ArcDrafted`, then act 1 in detail. A failed spine is an error (the story goes on without an arc, and it is asked
-/// for after the next turn page); a failed detail keeps the spine (the detail is asked for after the next page).
+/// `ArcDrafted`, then act 1 in detail, then the writer's hub answers for places already here (#508). A failed spine is
+/// an error (the story goes on without an arc, and it is asked for after the next turn page); a failed detail keeps the
+/// spine (the detail is asked for after the next page).
 /// `about` as for `detailWith`.
 let draftWith
     (about: string option)
@@ -357,16 +358,18 @@ let draftWith
                     let unused = StoryArc.unused (Evolve.fold drafted [ ActDetailed(number, beats, added) ]).Arc.Value
                     let keep (entry: CastEntry) = not (unused.Contains entry.Key) || StoryArc.askedFor world entry
 
+                    let cast = arc.Cast |> List.filter keep
+                    let added = added |> List.filter keep
+
                     return
                         Ok(
-                            [ ArcDrafted
-                                  { arc with
-                                      Cast = arc.Cast |> List.filter keep }
-                              ActDetailed(number, beats, added |> List.filter keep) ],
+                            [ ArcDrafted { arc with Cast = cast }
+                              ActDetailed(number, beats, added)
+                              yield! StoryArc.hubsHeld world (cast @ added) ],
                             None
                         )
-                | Ok detailed -> return Ok([ ArcDrafted arc; detailed ], None)
-                | Error error -> return Ok([ ArcDrafted arc ], Some error)
+                | Ok detailed -> return Ok([ ArcDrafted arc; detailed; yield! StoryArc.hubsHeld world arc.Cast ], None)
+                | Error error -> return Ok([ ArcDrafted arc; yield! StoryArc.hubsHeld world arc.Cast ], Some error)
     }
 
 let draft (calls: ArcWriter) = draftWith None calls
@@ -388,6 +391,22 @@ let private oldThreats (calls: ArcWriter) (finished: Arc) (ct: CancellationToken
                 })
 
         return List.choose id asked
+    }
+
+/// The kind of trouble of a new story in a world where stories have been told (#482), picked by `seed`; None when none
+/// has been.
+let pickTrouble (calls: ArcWriter) (seed: uint64) (told: Sequel.Told) (ct: CancellationToken) : Task<Event option> =
+    task {
+        if told = Sequel.noneTold then
+            return None
+        else
+            // The questions hold earlier stories' arcs, and the pick is the DM's: a spoiler on the DM screen (#238).
+            use span = Telemetry.spoilerSpan "troublepick"
+            let! asked = told.Unknown |> inOrder (fun arc -> oldThreats calls arc ct)
+            let trouble, earlier = Sequel.pickTrouble seed (List.concat asked @ told.Known)
+            span.Tag("rpggen.old_threats", String.concat "; " earlier)
+            span.Tag("rpggen.picks", trouble)
+            return Some(TroublePicked(trouble, earlier))
     }
 
 /// A sequel ready for its opening (#223, docs/design/sequel-books.md §9): what code picks for the story by `seed`, and the

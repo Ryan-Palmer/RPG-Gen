@@ -3,7 +3,7 @@
 // run leaves them alone).
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
-import { book, changeStory, newStory, open, shot, still, story, takeScreens, viewOf, write } from "./helpers.js";
+import { book, changeStory, fillWorld, newStory, open, settledOn, shot, story, takeScreens, viewOf, write, writeOwn } from "./helpers.js";
 
 interface StoryPage {
   Number: number;
@@ -17,13 +17,6 @@ const pages = async (request: APIRequestContext) => (await viewOf<{ Pages: Story
 async function snap(page: BrowserPage, name: string) {
   await page.locator("#panel").evaluate((panel) => Promise.all(panel.getAnimations().map((animation) => animation.finished)));
   await shot(page, name);
-}
-
-/** Wait until no leaf is turning and the book shows `number`. */
-async function settledOn(page: BrowserPage, number: number) {
-  await still(page, number);
-  await expect(page.locator("#right-page .page-content")).toHaveAttribute("data-number", String(number));
-  await expect(page.locator("#left-page .page-content")).toHaveAttribute("data-number", String(number));
 }
 
 /** A small engraving-like picture, served for every story file a test pretends has been drawn. */
@@ -471,12 +464,7 @@ test.describe("with reduced motion", () => {
 
 test.describe("the new-story wizard", () => {
   /** Open the wizard from the library. */
-  async function openWizard(page: BrowserPage) {
-    await open(page);
-    await page.getByRole("button", { name: "New story" }).click();
-    await page.locator("[data-own]").click();
-    await expect(page.locator("form.wizard")).toBeVisible();
-  }
+  const openWizard = (page: BrowserPage) => open(page).then(() => writeOwn(page));
 
   const wizard = (page: BrowserPage) => page.locator("form.wizard");
   const card = (page: BrowserPage, index: number) => page.locator(".character-card").nth(index);
@@ -538,11 +526,7 @@ test.describe("the new-story wizard", () => {
     const form = wizard(page);
     await form.getByLabel("Art style").selectOption({ label: "Watercolour" });
     await form.getByLabel("Difficulty").selectOption("Gentle");
-    await form.locator("[name=title]").fill("The Lantern Road");
-    await form.locator("[name=genre]").fill("low fantasy on a cold coast");
-    await form.locator("[name=place]").fill("Mill Ford");
-    await form.locator("[name=place-description]").fill("A ford by a ruined mill.");
-    await form.locator("[name=place-looks]").fill("a river crossing by a ruined stone watermill");
+    await fillWorld(page);
 
     await card(page, 0).locator("[name=name]").fill("Wren");
     await card(page, 0).locator("[name=looks]").fill("a thin young woman in a grey hooded cloak");

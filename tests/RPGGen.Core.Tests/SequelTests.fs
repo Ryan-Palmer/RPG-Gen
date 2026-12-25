@@ -974,4 +974,65 @@ let tests =
               Expect.isEmpty (Companions.leaveProblems sequel.World carried) "free to leave"
               Expect.equal (Evolve.fold Evolve.empty sequel.Setup) sequel.World "fold is state"
               Expect.isEmpty (Invariants.check Evolve.empty sequel.World) "invariants"
+          }
+          test "a new story in a world is told apart from those told there: only new ones are asked about (#482)" {
+              let threats = Sequel.threats
+              let opened events = { blank with Events = events }
+              let unread () = failtest "read again"
+              let another = { arc with Throughline = "another" }
+
+              Expect.equal (Sequel.told []) Sequel.noneTold "none before"
+
+              Expect.equal
+                  (Sequel.told [ opened [], (fun () -> None) ])
+                  Sequel.noneTold
+                  "one with no plan counts for nothing"
+
+              let told =
+                  Sequel.told
+                      [ opened [ SequelBegan(threats[4], [ threats[9] ], "") ], unread
+                        opened [], (fun () -> Some another)
+                        opened [ TroublePicked(threats[1], [ threats[0] ]) ], unread
+                        opened [], unread ]
+
+              Expect.equal
+                  told
+                  { Known = [ threats[4]; threats[1]; threats[0] ]
+                    Unknown = [ another ] }
+                  "back to the newest story that holds the kinds of all before it"
+
+              let many = Sequel.told (List.replicate 5 (opened [], (fun () -> Some arc)))
+              Expect.equal many.Unknown.Length 3 "few are asked about, for the player waits"
+          }
+
+          test "the trouble of a new story is of no kind told in its world, until all have been (#482)" {
+              let picked had = [ for seed in 0UL .. 59UL -> fst (Sequel.pickTrouble seed had) ] |> Set.ofList
+              let threats = Sequel.threats
+              Expect.equal (picked []) (Set.ofList threats) "any"
+
+              Expect.equal
+                  (picked [ "a forbidden rite" ])
+                  (Set.ofList (List.except [ "a forbidden rite"; "a curse or the restless dead" ] threats))
+                  "nor one alike"
+
+              Expect.equal (picked threats) (set [ List.last threats ]) "all told: the one told longest ago"
+
+              Expect.equal
+                  (snd (Sequel.pickTrouble 1UL [ "a sickness"; "a sickness" ]))
+                  [ "a sickness" ]
+                  "each kept once"
+          }
+          test "a book after a story whose trouble was picked has none picked that way (#482)" {
+              match closedBook [] "" [] with
+              | first :: rest ->
+                  let pages =
+                      { first with
+                          Events = first.Events @ [ TroublePicked("a sickness", []) ] }
+                      :: rest
+
+                  Expect.equal (Evolve.ofPages pages).Trouble (Some "a sickness") "the story's own"
+                  let sequel = sequelOf pages
+                  Expect.isNone sequel.World.Trouble "not the next book's"
+                  Expect.equal (Evolve.fold Evolve.empty sequel.Setup) sequel.World "fold is state"
+              | [] -> failtest "no pages"
           } ]

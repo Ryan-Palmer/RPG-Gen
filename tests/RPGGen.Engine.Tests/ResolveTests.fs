@@ -54,7 +54,9 @@ let resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
       MoveChecks = []
       MoveMade = false
       TurnGaps = 0, 0
-      KeptSettleCalls = [] }
+      KeptSettleCalls = []
+      InTheWay = None
+      Stopped = [] }
 
 /// The fixture world of the Core tests is not visible here: the compass opening will do.
 let private world =

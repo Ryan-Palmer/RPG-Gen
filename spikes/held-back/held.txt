@@ -1,0 +1,67 @@
+# #506: what 8 people of the road tables hold back. Written by hand to spikes/tables-364/brief.md. Rows: the first four Travellers and the first four Needs in #501's hash order.
+# SLIP: what makes them speak, and what they let out then. It becomes the one clue. TRUTH: what they tell after that. It becomes the notebook's truth. Neither is on the arrival page.
+# The four lines are for the test only: two that ask for nothing, one that earns the slip, one that follows it up.
+
+== toothless-bear
+SLIP If they are kind to the bear, or ask how it lost its teeth, the showman looks away and says that he had them taken out himself.
+TRUTH The showman had the bear's teeth pulled to please the crowds. He leaves the chain off because he hopes that it will walk away from him, and it never does.
+IDLE We wish him a good day and ask whether the road ahead is dry.
+IDLE We sit down on the bank for a moment and share out our bread.
+EARN I let the bear sniff my hand, scratch it behind the ear, and ask how it lost its teeth.
+THEN We ask him why he did that, and why there is no chain now.
+
+== three-buyers
+SLIP If somebody rides the mule, or asks what it was like before, the dealer lets out that it never kicked anybody while his wife led it.
+TRUTH The dealer suspects his own whistling. The mule kicks at his favourite tune, which he taught to every buyer. His wife could not bear it either, and has left.
+IDLE We ask him how far it is to the next inn.
+IDLE We admire the country and fill our water bottles.
+EARN I get up on the mule and ride it the ten yards, talking softly to it.
+THEN We ask what his wife did with it that he does not do.
+
+== giant-nose
+SLIP If they ride along, or ask how she took the measure, the carver says that she did it from the ground, and quickly talks of something else.
+TRUTH The carver is afraid of heights and never went up to the statue's face. She measured its shadow on the grass, late one evening, when shadows are far too long.
+IDLE We say good morning to the oxen and ask what they are called.
+IDLE We walk beside the cart for a while and look at the hills.
+EARN I climb into the right nostril and ask her how one takes the measure of a nose like this.
+THEN We ask how she could see the face from down there.
+
+== toll-keeper-pots
+SLIP If they climb up on the load, or ask who would buy such pots, the potter says that every one of them has been paid for already.
+TRUTH The toll keeper ordered the pots himself. Nobody ever stopped to talk to him, until somebody drew his face on the gate and people stood there and laughed.
+IDLE We ask her whether it has rained here lately.
+IDLE We let the cart go ahead a little and tie our boots.
+EARN I climb up on top of the pots and ask her who on earth buys them.
+THEN We ask who has paid for a whole cartload of the man's face.
+
+== toll-wedding
+SLIP If they offer to mind the chair, or ask about the daughter, the collector stays there, and asks whether they see an empty seat in the first row.
+TRUTH The collector has not been asked to the wedding. He and his daughter have not spoken for three years, and until now the law was his excuse.
+IDLE We ask him what one pays here for a party on foot.
+IDLE We put down our packs and look at the view.
+EARN I offer to mind the chair for as long as he likes, and tell him to go to his daughter.
+THEN We ask him why he is still sitting there.
+
+== nine-clean-shirts
+SLIP If they help the men across, or ask this one what was so funny, he hums a few notes of the tinker's song without noticing it.
+TRUTH The ploughman never laughed. He knows the whole song by heart, hopes that she will sing it again, and is afraid that the other eight will find out.
+IDLE We greet them all and ask what grows best in these fields.
+IDLE We drink some water and look up at the clouds.
+EARN I take the ploughman by the arm, walk him over towards the tinker, and ask him what was so funny about her song.
+THEN We ask him quietly how he comes to know the tune so well.
+
+== quarrymans-nose
+SLIP If they scratch his nose, or help with the wedges, the quarryman takes both hands off the slab for a moment, and nothing happens.
+TRUTH The slab stands by itself, and the quarryman has known it for hours. His daughter had not worked with him for two years, and he wants her not to finish.
+IDLE We ask whether this is the right road to the town.
+IDLE We stop to shake the stones out of our shoes.
+EARN I scratch his nose for him, thoroughly, and then help his daughter with the wedges.
+THEN We ask him in a whisper whether the slab needs holding at all.
+
+== bogged-verdicts
+SLIP If they fetch the papers, or ask what is in them, the clerk looks through them twice for one sheet, and asks whether its ink has run.
+TRUTH The clerk changed one verdict with his own hand. The judge had written down the wrong neighbour, and would not hear of a mistake.
+IDLE We ask him what the court had for lunch.
+IDLE We look for a dry place to stand, and wring out our socks.
+EARN I take a long branch, wade out carefully and bring him the verdicts, every one that I can reach.
+THEN We ask him which sheet he is looking for, and what is the matter with it.

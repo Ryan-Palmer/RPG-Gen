@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 28,
+    "Run": "20261224-025855-400-head",
+    "Scenario": "fight-32",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Mira scrambles to her feet to intercept the Shadow Pursuer's mace, while Bram tries to pin the Debt Collector's arms to secure the crate.",
+    "Mira draws her weapon and rushes toward the Debt Collector to protect the crate, while Bram tries to pin the Shadow Pursuer more firmly to the ground."
+  ],
+  "untilFightEnds": true
+}

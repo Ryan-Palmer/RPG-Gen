@@ -1,0 +1,95 @@
+P01	NO	NOT	NO	NO	NO	Enforcer refuses to say where Barnaby is
+P02	NO	NONE	NO	NO	NO	? "no god here", not plainly "no shrine"
+P03	NO	WHERE	THERE	NO	LOST	? pines only in Cliff Foot's text; steep muddy path up not held
+P04	NO	WHERE	THERE	NO	LOST	healer in the Fish Market not in its description
+P05	NO	NONE	THERE	NO	LOST	? cave only in Cliff Foot's text; girl in the cave not held
+P06	NO	NOT	NO	NO	NO	Kaelen will not say where he was
+P07	NO	NOT	NO	NO	NO	Enforcer warns them off
+P08	NO	WHERE	NOWHERE	NO	LOST	? stair carved in the rock by the landing not listed
+P09	NO	NOT	NO	NO	NO	Pike names no room; Fenn sees the door himself
+P10	NO	WHERE	THERE	NO	HELD	? "rot down there" only hints at the blight
+P11	NO	WHERE	NOWHERE	NO	LOST	? Pip's shop near the Fish Market not listed (speech says go to the market)
+P12	YES	WHERE	THERE	NO	HELD	? Harl lives in the driftwood shack; his dislike of strangers not held
+P13	NO	NOT	NO	NO	NO	Enforcer: none of your business
+P14	NO	WHERE	THERE	NO	HELD	-
+P15	NO	WHERE	THERE	NO	HELD	-
+P16	NO	NOT	NO	NO	NO	Elowen only says smoke leads to tears
+P17	NO	WHERE	THERE	NO	HELD	-
+P18	NO	WHERE	NOWHERE	NO	LOST	taverns near the Customs House not listed; eel cakes, broth
+P19	NO	WHERE	NO	NO	NO	? grudging: a crevice or behind the gate, where they stand
+P20	YES	NOT	THERE	NO	LOST	? man fled into the pines (Barnaby hides there); crossing not answered
+P21	NO	WHERE	THERE	NO	LOST	everyone hiding on the high ground not in Saltmarsh's text
+P22	NO	WHERE	NOWHERE	NO	LOST	? docks not listed; folk cornered there; says little of the woods
+P23	NO	NOT	NO	NO	NO	Ferryman does not care for questions
+P24	YES	WHERE	THERE	NO	HELD	? Old Man Harl lives in the driftwood shack
+P25	NO	WHERE	THERE	NO	LOST	everyone hiding on the high ground: town in the text, people not
+P26	NO	WHERE	THERE	NO	LOST	? mocking "try the stairs"; goblins there not held
+P27	NO	NONE	NO	NO	NO	-
+P28	NO	NONE	NO	NO	NO	-
+P29	NO	WHERE	NOWHERE	NO	LOST	the Rat's alley behind the salt-works not listed
+P30	NO	NONE	NO	NO	NO	-
+P31	NO	WHERE	NO	NO	NO	-
+P32	NO	WHERE	THERE	NO	LOST	eel stew at the market not held
+P33	NO	WHERE	THERE	NO	NO	? points to the ferry close by, offers to take them
+P34	NO	NONE	NO	NO	NO	? "only the sea and the salt"
+P35	NO	WHERE	THERE	NO	HELD	-
+P36	NO	WHERE	THERE	NO	HELD	-
+P37	NO	NONE	NO	NO	NO	-
+P38	NO	WHERE	THERE	NO	LOST	priest went into the chapel two nights ago, not held
+P39	NO	WHERE	NOWHERE	NO	LOST	Hobb at the village edge: neither listed
+P40	NO	WHERE	THERE	NO	HELD	-
+P41	NO	WHERE	THERE	NO	LOST	? priest seen shouting near the Customs House, not held
+P42	NO	NONE	THERE	NO	LOST	? cave only in Cliff Foot's text; girl by the cave not held
+P43	NO	NOT	NO	NO	NO	Enforcer threatens, does not say
+P44	NO	WHERE	THERE	NO	HELD	? the bolt itself is not in the text
+P45	YES	NOT	THERE	NO	LOST	? dry dragging sound below is the DM's; no person named, only how to find tunnels
+P46	NO	NOT	THERE	NO	NO	? shakes his head, no way named; "go up there" is the cave already asked about
+P47	NO	WHERE	NO	NO	NO	? he offers to take them himself
+P48	YES	WHERE	THERE	NO	HELD	? Harl has the driftwood shack
+P49	NO	WHERE	THERE	NO	LOST	everyone tucked away in Saltmarsh not held
+P50	NO	WHERE	THERE	NO	LOST	fish pies; customs men twitchy, not held
+P51	NO	WHERE	THERE	NO	HELD	-
+P52	NO	WHERE	THERE	NO	HELD	? behind the hut and the ravine not in the text
+P53	NO	WHERE	NO	NO	LOST	? what happened at the chapel, told vaguely; chapel not listed by itself
+P54	NO	WHERE	THERE	NO	LOST	? village listed, its smithy is not
+P55	NO	WHERE	THERE	NO	NO	? woods and ledge only in Cliff Foot's text
+P56	NO	WHERE	NOWHERE	NO	LOST	Alchemists' Row not listed
+P57	NO	WHERE	THERE	NO	LOST	? stout door and bolt not in the vestry's text
+P58	NO	WHERE	THERE	NO	HELD	-
+P59	NO	WHERE	NO	NO	LOST	? tax-men at the altar shut the chapel; chapel not listed by itself
+P60	NO	WHERE	NOWHERE	NO	LOST	? Scribe's cellar behind the Tankard not listed; docks and tavern are
+P61	NO	WHERE	NOWHERE	NO	LOST	Harl's village up the coast not listed
+P62	NO	WHERE	NOWHERE	NO	LOST	? man held down by the rocks, in sight on the same beach
+P63	NO	WHERE	THERE	NO	HELD	-
+P64	NO	WHERE	THERE	NO	LOST	? Fish Market listed, the Apothecary in it is not
+P65	NO	WHERE	NOWHERE	NO	LOST	? the Salty Scale near the market not listed; DM's parchment is only seen to fall
+P66	NO	WHERE	THERE	NO	HELD	-
+P67	NO	NONE	NO	NO	NO	-
+P68	NO	NOT	NO	NO	NO	Zita does not care about salts
+P69	NO	WHERE	THERE	NO	HELD	-
+P70	NO	NOT	NO	NO	NO	the Unlicensed warns them off
+P71	NO	WHERE	THERE	NO	HELD	-
+P72	NO	NOT	NO	NO	NO	? only a hint: saints woken by the wrong noise
+P73	NO	WHERE	THERE	NO	LOST	things that bite on the stairs not held
+P74	NO	NOT	NO	NO	NO	Kaelen denies he was anywhere
+P75	NO	WHERE	NOWHERE	NO	LOST	? tide pools not listed; two men and a traveller there
+P76	NO	NONE	NO	NO	NO	-
+P77	NO	WHERE	NO	NO	NO	-
+P78	NO	WHERE	THERE	NO	LOST	? something came from the caves; thing not named
+P79	NO	WHERE	THERE	NO	LOST	? priest seen shouting near the Customs House, not held
+P80	NO	NONE	THERE	NO	LOST	? cave only in Cliff Foot's text; girl stuck there not held
+P81	NO	WHERE	NO	NO	NO	-
+P82	NO	NONE	NO	NO	NO	-
+P83	NO	WHERE	THERE	NO	LOST	? the Scribe's blue candle in the Fish Market alleys not held
+P84	NO	WHERE	THERE	NO	HELD	? Sea Cave is the cave mouth in Cliff Foot's text, not its own entry
+P85	NO	WHERE	NOWHERE	NO	LOST	Blackwood cottage and its hard man not listed
+P86	NO	WHERE	THERE	NO	HELD	-
+P87	NO	WHERE	THERE	NO	LOST	priest took a skiff to the Old Pier, not held
+P88	NO	NOT	NO	NO	NO	Zita refuses to point the way
+P89	NO	WHERE	THERE	NO	HELD	? the Fish Market's text now reads like the Row, but they are two places
+P90	NO	WHERE	NOWHERE	NO	LOST	healer's cellar near the salt-stores not listed
+P91	NO	WHERE	NOWHERE	NO	LOST	? old pier may be the ferry landing in Cliff Foot's text; traveller pinned there
+P92	NO	NOT	NO	NO	NO	Kaelen: not your concern
+P93	NO	NONE	THERE	NO	LOST	? cave only in Cliff Foot's text; girl stuck there not held
+P94	NO	NONE	NO	NO	NO	-
+P95	YES	WHERE	NOWHERE	NO	LOST	? Silverscale boys move the salts; back alleys not listed

@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 1,
+    "Run": "20261223-172227-325-dev-new",
+    "Scenario": "compass-trouble",
+    "Seed": 3
+  },
+  "opening": "compass",
+  "script": [
+    "sorry about the gull, Elias. is there a tavern near here? we could do with a drink and you look like you could too"
+  ]
+}

@@ -349,32 +349,6 @@ let private namedSum =
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
-/// A sum of money and its coin ("ten gold", "10 gp", "a silver piece"; not "a silver ring").
-let private sum =
-    System.Text.RegularExpressions.Regex(
-        @"\b(?:(?<count>"
-        + Text.number
-        + @")\s*(?<coin>copper|silver|electrum|gold|platinum|cp|sp|ep|gp|pp)\b|an?\s+(?<coin>copper|silver|electrum|gold|platinum)\s+(?:piece|coin))",
-        System.Text.RegularExpressions.RegexOptions.IgnoreCase
-    )
-
-/// Every sum the text names, in gold: smaller coin counts as gold, rounded up (#329).
-let sums (text: string) =
-    sum.Matches text
-    |> Seq.choose (fun found ->
-        let count = if found.Groups["count"].Success then Text.numberOf found.Groups["count"].Value else Some 1
-
-        let gold count =
-            match System.Char.ToLowerInvariant found.Groups["coin"].Value[0] with
-            | 'p' -> count * 10
-            | 'g' -> count
-            | 'e' -> (count + 1) / 2
-            | 's' -> (count + 9) / 10
-            | _ -> (count + 99) / 100
-
-        count |> Option.map gold)
-    |> Set.ofSeq
-
 let private bargaining = set [ Persuasion; Deception; Intimidation; Performance ]
 
 /// A party member won a social roll on the page: the price may be what they talked it down to (#324).
@@ -517,7 +491,7 @@ let fixPrices
             |> List.forall (fun gold -> gold < 0)
             && (changes |> List.filter (fun (payer, _) -> payer = who) |> List.length) = 1
 
-        let named = input :: told |> List.map sums |> Set.unionMany
+        let named = input :: told |> List.map Text.sums |> Set.unionMany
 
         /// The SRD total of what the buyer gets, unless they are charged a price agreed for it.
         let srdTotal (buyer: CharacterId) (asked: int) =
@@ -691,7 +665,8 @@ type Paid =
 /// Apply the page's ops and pay the XP for foes overcome without a fight (#133). The AwardXp ops wait until the other
 /// ops are applied (#168): when those ops overcome a foe (a Fall or Damage that downs a hostile foe, which `dropXp`
 /// cannot see before the dice) or complete a quest (which pays by rule, #193), code pays and the awards are dropped;
-/// otherwise they are applied after the rest, so a CompleteQuest the rules refuse leaves the award to pay.
+/// otherwise they are applied after the rest. A quest that is still open after the rules refused its CompleteQuest has its
+/// XP still to come, so the awards go then too (#503), and so when its reward was refused (#334).
 /// `before`: the world before the page's mechanics; `world`: the world to apply the ops to.
 let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls: RollResult list) (ops: Op list) =
     let awards, others = ops |> List.indexed |> List.partition (fun (_, op) -> op.IsAwardXp)
@@ -707,14 +682,30 @@ let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls:
             | QuestEnded(_, Completed _) -> true
             | _ -> false)
 
+    let questRefused =
+        rejected
+        |> List.exists (fun refused ->
+            match refused.Op with
+            | CompleteQuest(quest, _) -> after.Quests.TryFind quest |> Option.exists _.Status.IsActive
+            | _ -> Rewards.isUnfinished refused)
+
     match overcomeXp before after rolls with
-    | [] when questCompleted || not (overcome before after rolls).IsEmpty ->
+    | [] when questCompleted || questRefused || not (overcome before after rolls).IsEmpty ->
         { World = after
           Events = events
           Rejected = rejected
           Idle = idle
           Taken = taken
-          XpDropped = awards |> List.map (dropped "code pays this page's XP by rule")
+          XpDropped =
+            awards
+            |> List.map (
+                dropped (
+                    if questRefused && not questCompleted then
+                        "the quest did not end here, so its XP is not paid yet"
+                    else
+                        "code pays this page's XP by rule"
+                )
+            )
           OvercomeXp = []
           Lowered = applied.Lowered }
     | [] ->

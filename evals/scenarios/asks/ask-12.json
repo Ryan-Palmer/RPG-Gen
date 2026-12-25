@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 5,
+    "Run": "20261223-134950-311d-lone",
+    "Scenario": "lone-they",
+    "Seed": 3
+  },
+  "opening": "lone",
+  "script": [
+    "\"Harl, is it? I took a bad fall. Is there a house nearby where I could warm up and rest?\""
+  ]
+}

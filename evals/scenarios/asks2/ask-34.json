@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 6,
+    "Run": "20261223-095123-286-c2-new",
+    "Scenario": "compass-shore",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Mira calls into the cave to the hermit: \"Hello in there! Have you got a dry corner where two wet travellers can sit out the rain?\""
+  ]
+}

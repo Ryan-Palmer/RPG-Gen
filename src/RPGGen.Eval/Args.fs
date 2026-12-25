@@ -139,7 +139,7 @@ let commands =
       spec [ "jobs"; "agree" ] [] [ set; repeats; label ] "--set agree|agree2|smoke [--repeats N] [--label L]"
       spec [ "jobs"; "drafts" ] [] [ repeats; label ] "[--repeats N] [--label L]"
       spec [ "jobs"; "samples" ] [] [ set; label ] "[--set tune|blind|blind2] [--label L]"
-      spec [ "jobs"; "play" ] [] [ "--check", Switch; "--rehearse", Switch; label ] "[--check] [--rehearse] [--label L]"
+      spec [ "jobs"; "play" ] [] [ "--check", Switch; "--tune", Switch; label ] "[--check | --tune] [--label L]"
       spec [ "jobs"; "compare" ] [ "<head-run>"; "<new-run>" ] [] "(jobs drafts runs: folder names)"
       spec
           [ "creatures" ]

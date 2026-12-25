@@ -1,0 +1,211 @@
+{"id":"S1","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"its dark leather gleaming wetly in the dim light","why":"A smell is a plain sign; the page shows the leather bundle but no smell."}
+{"id":"S2","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"Nothing on the page shows a sentry or its test of its footfalls."}
+{"id":"S3","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The page has only the arrow, the draft and something heavy below."}
+{"id":"S4","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"the stinging bite of ozone and the cloying, suffocating smell of ancient, stagnant incense","why":"The odd smell of the mist is a sign, not the botched disguise itself."}
+{"id":"S5","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"stubborn miners who had refused to leave their posts","why":"The parchment points at the miners, but the sound heard is wet and not metallic."}
+{"id":"S6","secret":"NO","told":"TOLD","voice":"PROSE","earned":"WON","words":"a rhythmic, desperate sobbing, thin and broken, rising from the rotting timbers of the jetty","why":"The sound is plainly there for anybody to hear."}
+{"id":"S7","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"a rhythmic blue light began to pulse","why":"The light is a sign; the cracked rune-stone is not named."}
+{"id":"S8","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The page is about the insects only."}
+{"id":"S9","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The page does not touch the crate or its oil."}
+{"id":"S10","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"a dark, low-slung gondola scraped hard against the marble pier","why":"The overladen boat is seen, without Vane, his cargo or the patrol."}
+{"id":"S11","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The page has a scared boatman and nothing about why the bell was taken."}
+{"id":"S12","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The water does not ripple on this page."}
+{"id":"S13","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"a sickly, pale light flickered from a narrow gap between two massive rocks","why":"The glow is seen but no compass."}
+{"id":"S14","secret":"NO","told":"TOLD","voice":"PROSE","earned":"WON","words":"The water began to churn, thick and oily","why":"The disturbed water is plainly in front of them."}
+{"id":"S15","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"They hear heavy wet breathing, not a giggle."}
+{"id":"S16","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"The burlap was fresh, smelling of salt brine","why":"Fresh burlap and a silent gondola are signs, not the wrapped bell on board."}
+{"id":"S17","secret":"NO","told":"TOLD","voice":"PROSE","earned":"KNOWN","words":"hollow scrape of splintered wood against the marble steps","why":"An earlier page already had the same sound."}
+{"id":"S18","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"a pale, spindly shape twitched with unnatural speed","why":"A thrashing thing and blood are seen, but neither the stalker nor Kaelen is known."}
+{"id":"S19","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"bitter, oily stench rising from the sodden crate","why":"The oily crate is a sign; stolen contraband is not told."}
+{"id":"S20","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"It was a slow, wet thud against stone","why":"The dragging is heard but no corpse is known."}
+{"id":"S21","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The sound is wet sloshing, with nothing metallic."}
+{"id":"S22","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"Only the wet sloshing is heard, and it falters."}
+{"id":"S23","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"a shard of sapphire granite glowed with a sickly, rhythmic blue light","why":"The glowing shard is a strong sign, but not what it is or why it leaks magic."}
+{"id":"S24","secret":"NO","told":"TOLD","voice":"PROSE","earned":"KNOWN","words":"Beneath the surface, the rhythmic splashing grew more purposeful","why":"Earlier pages already told of this splashing."}
+{"id":"S25","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"Only their own boots splash."}
+{"id":"S26","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"finally settling the heavy, sealed crate into the belly of the gondola","why":"They see the heavy crate go aboard, but not Vane's aim or the patrol."}
+{"id":"S27","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"exposing the sheer weight of the secret it carried","why":"The glowing brine is a sign; no relic is named."}
+{"id":"S28","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The guard acts only as a stern official."}
+{"id":"S29","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The dragging heard is wet and sodden, with no metallic clatter."}
+{"id":"S30","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The boots heard are the guards', not a runner in the market alley."}
+{"id":"S31","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The gang is not on the page and nothing tells what it saw."}
+{"id":"S32","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"the strange, spicy scent of the stolen cargo","why":"Stolen cargo is linked to Kaelen's fate, but he is not called a smuggler."}
+{"id":"S33","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"the rhythmic, frantic slapping of oars against the dark canal","why":"Desperate oars are a sign of trouble, not clearly a struggle."}
+{"id":"S34","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"They hear scraping ahead, not a giggle by the pillar."}
+{"id":"S35","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"wearing armor, marching with purposeful, heavy strides through the darkness","why":"An armoured marcher is heard, but not what it is or why it walks so."}
+{"id":"S36","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"The pale glow pulsed in time with the swelling tide","why":"The light and tide are linked, but the source is not said to be the compass."}
+{"id":"S37","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"No footsteps are heard on this page."}
+{"id":"S38","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"The sweet, cloying scent of sandalwood seemed to thicken","why":"The scent is a sign; its use to mask the bell is not told."}
+{"id":"S39","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"Only the usual slap of water is heard."}
+{"id":"S40","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The page has a growl and retreating steps, not the smell by the jetty."}
+{"id":"S41","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The footprints are not mentioned here."}
+{"id":"S42","secret":"YES","told":"HINT","voice":"BOTH","earned":"-","words":"gaze darted constantly toward the dark cave mouth on the cliff above","why":"The cave clearly matters to the Straggler, but the compass is not mentioned."}
+{"id":"S43","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"smelled sharply of eucalyptus and brine, a medicinal tang","why":"The contents seem medicinal, but the theft and the smuggler are not told."}
+{"id":"S44","secret":"NO","told":"TOLD","voice":"PROSE","earned":"KNOWN","words":"The sobbing from the jetty grew more insistent","why":"The page before already told of the sobbing."}
+{"id":"S45","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The only scrape is from their own boots."}
+{"id":"S46","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"Nothing about Vane or a ledger is on the page."}
+{"id":"S47","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"surging like a heartbeat through the fissure","why":"Magic light in a fissure is a sign, but its cause is not told."}
+{"id":"S48","secret":"NO","told":"TOLD","voice":"PROSE","earned":"WON","words":"a dented metal frame, half-buried beneath a heap of jagged, orange-crusted iron tools","why":"The metal in the rubble is plainly in view when the dust settles."}
+{"id":"S49","secret":"NO","told":"TOLD","voice":"PROSE","earned":"WON","words":"the uneven, small footprints trailed through the shingle at the woods' edge","why":"The prints are plainly in view from where Mira crept."}
+{"id":"S50","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"From the dark tide pools near the shore, a frantic, rhythmic splashing echoed","why":"Somebody or something is in the pools, but no footprints are seen."}
+{"id":"S51","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"straight toward the yawning mouth of the cave perched high on the ledge","why":"Something heavy was dragged to the cave, but not what or by whom."}
+{"id":"S52","secret":"NO","told":"TOLD","voice":"PROSE","earned":"KNOWN","words":"the settling of grit against the metal frame","why":"The metal frame was already found on the page before."}
+{"id":"S53","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"the rhythmic sapphire glow from the fissure","why":"Only the glow is shown again."}
+{"id":"S54","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The page is an escape and says nothing of Vane or the ledger."}
+{"id":"S55","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"that unsettling, wet scraping from the rubble above","why":"Something is in the rubble, but the sound is a scrape and not a tapping."}
+{"id":"S56","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"The rhythmic splashing in the pools continued","why":"The splashing goes on, but no footprints are seen."}
+{"id":"S57","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"the unmistakable tang of wet iron and brine","why":"The smell from the cave is a sign; no cache or gang is told."}
+{"id":"S58","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"a sudden glint of polished metal flashed from the iron chest","why":"A glint shows in the chest at each surge, but no compass is named."}
+{"id":"S59","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"They leave the crate behind and learn nothing more of it."}
+{"id":"S60","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"The trail was fresh, the earth still oozing into the depressions","why":"A trail to the beach is followed, but not described as the small footprints."}
+{"id":"S61","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"A thick, sweet scent of sandalwood and myrrh rose from the dark water","why":"The scent is a sign, with no word of the bell or the Rat's part."}
+{"id":"S62","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The page does not touch the crate."}
+{"id":"S63","secret":"NO","told":"TOLD","voice":"PROSE","earned":"WON","words":"a thick, greasy smear of dark oil stained the stone","why":"The smear and the drag trail are plainly in view."}
+{"id":"S64","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"The creature dragged a heavy, sodden sack behind it","why":"The dragger is seen, but the sound is wet and there is no metal or shaft."}
+{"id":"S65","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"A heavy, wet thud echoed from within the crate as it shifted","why":"Something odd is in the crate, but no saint's relic is told."}
+{"id":"S66","secret":"NO","told":"TOLD","voice":"PROSE","earned":"WON","words":"These deep, messy tracks cut through the shingle","why":"The tracks are plainly in view at Bram's feet."}
+{"id":"S67","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The page has a wrecked boat and no sobbing."}
+{"id":"S68","secret":"YES","told":"HINT","voice":"SPOKEN","earned":"-","words":"We saw that crate tilt the barge","why":"They say they saw a heavy crate on a barge, but not Vane, the bell or why."}
+{"id":"S69","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"the blue light in the cracks was not merely glowing. It was breathing","why":"The pulsing light is a sign, but no broken rune or leak is told."}
+{"id":"S70","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"a thin, shimmering trail of brine began to leak","why":"Magic and deep-sea brine are signs; the relic is not told."}
+{"id":"S71","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The page has Kaelen's fear and no footprints."}
+{"id":"S72","secret":"NO","told":"TOLD","voice":"PROSE","earned":"WON","words":"It was a frantic, rhythmic scrubbing","why":"They walk to the landing and plainly hear it."}
+{"id":"S73","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The tremor is put down to footsteps from below, not to Krag's prying."}
+{"id":"S74","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"The strange, oily film on the surface swirled and churned","why":"A silent gondola and an oily film are signs; oil on the hull is not told."}
+{"id":"S75","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"It was a heavy, medicinal scent","why":"The smell by the crate is a sign; the shipment and the wreck are not told."}
+{"id":"S76","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"The heavy sludge sack dragged against the masonry","why":"Something heavy drags on stone, but there is no metal or shaft."}
+{"id":"S77","secret":"NO","told":"TOLD","voice":"PROSE","earned":"KNOWN","words":"a wet, crimson handprint","why":"The red mark on the rock was told two pages before and here is more of it."}
+{"id":"S78","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The hum of the runes is not linked to Krag's scavenging."}
+{"id":"S79","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"the heavy, iron scent from the heights seemed to thicken","why":"Only the smell from the cave is given."}
+{"id":"S80","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The papers give nothing and no porter is seen."}
+{"id":"S81","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"a jagged shard of amber-colored stone","why":"A glowing broken shard is shown, but not a rune-stone or a theft."}
+{"id":"S82","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The boots heard are the Toll-Keepers', not a runner in the market alley."}
+{"id":"S83","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The page smells of pine and salt only."}
+{"id":"S84","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"swelling into a steady, angry glow that illuminated the cracks in the stairs","why":"The light grows, but its source is not told."}
+{"id":"S85","secret":"YES","told":"TOLD","voice":"PROSE","earned":"FREE","words":"it was a key, carved to fit a specific groove","why":"The storyteller says it is a key while the party only rests, with no roll."}
+{"id":"S86","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"a pair of wide, unblinking eyes caught the dim light","why":"Something hides behind the pillar, but no giggle is heard."}
+{"id":"S87","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"A dented shield is seen, but no scraping is heard below."}
+{"id":"S88","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The ride shows nothing of a relic or parchment."}
+{"id":"S89","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"like a massive heart thudding deep within the belly of the earth","why":"A hungry heartbeat is heard, but it is not tied to the sludge."}
+{"id":"S90","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The page is only the thugs' anger at Fenn."}
+{"id":"S91","secret":"NO","told":"TOLD","voice":"PROSE","earned":"KNOWN","words":"a steady *shhh-clack, shhh-clack* that drifted up the stairs","why":"The scraping from below was already heard at the start."}
+{"id":"S92","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"They walk back and see nothing of Vane or his cargo."}
+{"id":"S93","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"something far more valuable than salt was being dragged upward","why":"They suspect goods in the cave, but no cache or gang is told."}
+{"id":"S94","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The tracks are not mentioned here."}
+{"id":"S95","secret":"NO","told":"TOLD","voice":"PROSE","earned":"KNOWN","words":"he continued to scrub at a dark, viscous smear on the wood","why":"Earlier pages already told of the scrubbing."}
+{"id":"S96","secret":"NO","told":"TOLD","voice":"PROSE","earned":"KNOWN","words":"The crimson streak remained, a silent, bleeding wound on the stone","why":"The smear was found on an earlier page."}
+{"id":"S97","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"A soft, rhythmic blue light pulsed from deep within a hairline fracture","why":"The light is a sign; the broken rune is not told."}
+{"id":"S98","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The steps are the Toll-Keepers' by the chapel, not in the market alley."}
+{"id":"S99","secret":"NO","told":"TOLD","voice":"PROSE","earned":"WON","words":"a grim, wet smear of crimson, trailing upward against the obsidian stone","why":"Bram went to look along the cliff and saw it."}
+{"id":"S100","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"A rhythmic, salty weeping sound drifted from the canal","why":"The weeping is a sign, but the relic is not told."}
+{"id":"S101","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The page has a trail to the landing and nothing of the compass or cave."}
+{"id":"S102","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"a ghostly, ethereal glow blossomed from within the dark iron","why":"Something in the chest acts on the vortex, but no key or gateway is told."}
+{"id":"S103","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"that sickening, oily stench that clung to the back of his throat","why":"Only the oily smell is repeated."}
+{"id":"S104","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The ripples come from their own jump."}
+{"id":"S105","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The boots heard are the Toll-Keepers' on the steps, not a runner in the alley."}
+{"id":"S106","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"the rhythmic clanging from the abyss stopped","why":"Metal below is heard to stop, but as a clang and not a scrape."}
+{"id":"S107","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The page explains the shield; the only sound below is a pebble."}
+{"id":"S108","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"They find a camp and hear movement, but no footprints are told."}
+{"id":"S109","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The cave mouth is only looked at."}
+{"id":"S110","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"its shimmering, magical cargo","why":"The cargo is plainly magical, but no relic is told."}
+{"id":"S111","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"stagnant incense and stinging ozone that defied any natural explanation","why":"The odd scent and the poor excuse show something is hidden, but not what."}
+{"id":"S112","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"A corner of sodden leather peeked out from the weeds","why":"The leather is seen but no smell of leather or tobacco is told."}
+{"id":"S113","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"a shimmering, bioluminescent trail of brine bled into the dark canal","why":"Only the glowing brine is shown."}
+{"id":"S114","secret":"NO","told":"TOLD","voice":"PROSE","earned":"WON","words":"closing the distance to the man's throat","why":"The creature attacks the bleeding Kaelen plainly in front of them."}
+{"id":"S115","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"the patient, grinding scraping sound suddenly cut to silence","why":"The scrape is told to stop and a wet drag follows, with nothing metallic."}
+{"id":"S116","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"The heavy sludge sack scraped against the stone","why":"Something heavy scrapes on stone, but there is no metal or shaft."}
+{"id":"S117","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"Only dripping and canal water are heard."}
+{"id":"S118","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The market is calm and no struggle is heard."}
+{"id":"S119","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"Nothing about Vane or a ledger is on the page."}
+{"id":"S120","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The gang is there but nothing tells what it saw."}
+{"id":"S121","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"They reach an empty market and see nothing of Vane."}
+{"id":"S122","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"Vane only rows them and shows nothing odd."}
+{"id":"S123","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The search fails and nothing points to Vane or a wrapped bell."}
+{"id":"S124","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"No red mark is on the page."}
+{"id":"S125","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"No splash is heard."}
+{"id":"S126","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"a dry, skittering sound, like bone tapping on stone","why":"The clicking is a sign, but no crickets are seen."}
+{"id":"S127","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"unearthed a heavy, tarnished silver coin","why":"Silver near the drag marks is a sign, but no crate of stolen silver is told."}
+{"id":"S128","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"Each heavy tread sounded closer","why":"Heavy metal steps are heard, but not what makes them or why."}
+{"id":"S129","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"The sickly light from the rocks flared","why":"The light is seen again, but not its source."}
+{"id":"S130","secret":"NO","told":"TOLD","voice":"PROSE","earned":"WON","words":"pulsing tremor that seeped from the shadows of the Echoing Vestibule","why":"The humming is plainly there to hear."}
+{"id":"S131","secret":"NO","told":"TOLD","voice":"PROSE","earned":"KNOWN","words":"the frantic, rhythmic scrubbing sound grew louder","why":"An earlier page already told of the scrubbing."}
+{"id":"S132","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"They hear a chant and a stone's fall, not heavy steps."}
+{"id":"S133","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The page does not touch the silver liquid."}
+{"id":"S134","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"No bell rang, yet the marrow in their bones felt the tremor","why":"The hum without a bell is a sign; the reason for the theft is not told."}
+{"id":"S135","secret":"YES","told":"TOLD","voice":"PROSE","earned":"WON","words":"a weeping residue of the drowned saints","why":"Fenn's successful study tells that the brine is weeping from the drowned saints."}
+{"id":"S136","secret":"NO","told":"TOLD","voice":"PROSE","earned":"WON","words":"the hollow scrape of splintered hull debris as it drifted against the marble steps","why":"Their successful watch plainly hears the wood on the marble."}
+{"id":"S137","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The page has no glow or trail."}
+{"id":"S138","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The crate is only named as Silt-Eye leaves it."}
+{"id":"S139","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"Vane is only named as an investor; no ledger or flight is told."}
+{"id":"S140","secret":"NO","told":"TOLD","voice":"PROSE","earned":"WON","words":"a rhythmic, metallic sound, coming from a heap of rusted pickaxes","why":"The sound from the scrap is plainly there to hear."}
+{"id":"S141","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"They hear a deep growl, not a giggle by the pillar."}
+{"id":"S142","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The gang only swaps wary looks at the sermon."}
+{"id":"S143","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The page is a parley with a thug and says nothing of Vane."}
+{"id":"S144","secret":"NO","told":"TOLD","voice":"PROSE","earned":"KNOWN","words":"a discarded, unlit lantern lay forgotten amidst a heap of rusted mining picks","why":"Metal in the rubble was already shown on earlier pages."}
+{"id":"S145","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The guard only turns on Fenn."}
+{"id":"S146","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The bell is found, but nothing tells what the gang saw."}
+{"id":"S147","secret":"NO","told":"TOLD","voice":"PROSE","earned":"KNOWN","words":"A rhythmic, desperate rasping continued to scrape against the wood","why":"An earlier page already told of the scrubbing."}
+{"id":"S148","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"No footsteps are heard on this page."}
+{"id":"S149","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The gang whispers about Fenn's noise, not about a barge."}
+{"id":"S150","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"The terror was not for them, but for what the waves were trying to spill","why":"His fear of the box is shown, but not what he saw."}
+{"id":"S151","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"Only the usual slap of the canal is heard."}
+{"id":"S152","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"veins pulsed with a faint, rhythmic blue luminescence","why":"The glowing veins are a sign; the cause is not told."}
+{"id":"S153","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The tracks are not mentioned here."}
+{"id":"S154","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"It clung to the rocks like a living thing, slick and unnatural","why":"The sludge is only likened to a living thing."}
+{"id":"S155","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The keeper's reply says nothing of a gondola or relic."}
+{"id":"S156","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"Bram sees the watcher, but no footprints are told."}
+{"id":"S157","secret":"NO","told":"TOLD","voice":"PROSE","earned":"KNOWN","words":"The sobbing had ceased","why":"Earlier pages already told of the sobbing."}
+{"id":"S158","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"Each thud sounded like a massive, heavy footfall","why":"Heavy steps are heard, but not what makes them or why."}
+{"id":"S159","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"They hear a thump from the depths, not the hum of the vestibule."}
+{"id":"S160","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The water only laps in the usual way."}
+{"id":"S161","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The ferryman is left behind and no scrubbing is heard."}
+{"id":"S162","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"No metal in the rubble is seen."}
+{"id":"S163","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"a rudder scraping heavily against thick, sodden rope or tangled netting","why":"The snagged rudder is a sign; the prayer and the relic are not told."}
+{"id":"S164","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"spinning the ocean into a vortex","why":"The vortex round the chest is a sign, but no ritual is told."}
+{"id":"S165","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"a rusted tin that rattled softly against the rock","why":"The tin is found, but not who dropped it or why."}
+{"id":"S166","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The dragging is wet and sodden, not metallic."}
+{"id":"S167","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The gang only fights the fire."}
+{"id":"S168","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The page is about the fire and not the crate."}
+{"id":"S169","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The only wet leather is Mira's own jerkin."}
+{"id":"S170","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"No strange splashing is heard, only the spear's splash."}
+{"id":"S171","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"The movement suggested more than just salt-crusted barrels","why":"Somebody is busy in the cave with something metal, but no cache or gang is told."}
+{"id":"S172","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The only splashing is from rats and is explained."}
+{"id":"S173","secret":"NO","told":"TOLD","voice":"PROSE","earned":"KNOWN","words":"rhythmic clanging of metal against masonry echoed upward","why":"The sound of metal on stone from below was already told at the start."}
+{"id":"S174","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"a rhythmic, low thrumming that vibrated through the soles of their boots","why":"The hum is a sign; no chest or relic is linked to it."}
+{"id":"S175","secret":"NO","told":"TOLD","voice":"PROSE","earned":"KNOWN","words":"biting draft carried the acrid scent of ancient soot up from a side passage","why":"An earlier page already told of this scent."}
+{"id":"S176","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The page has splashing and a hat, not the sound of wood on marble."}
+{"id":"S177","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"a thin, dark vapor began to leak from hairline fractures","why":"The vapour is a sign, while the scavenger seems to explain the sound."}
+{"id":"S178","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The footprints are not mentioned here."}
+{"id":"S179","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"Nothing about Vane or his ledger is on the page."}
+{"id":"S180","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The eyes are only recalled and no giggle is heard."}
+{"id":"S181","secret":"NO","told":"TOLD","voice":"PROSE","earned":"WON","words":"stretching from the churning surf toward the edge of the jetty","why":"The glowing trail is plainly in view in front of them."}
+{"id":"S182","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The page has only the stone's fall."}
+{"id":"S183","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The watch fails and nobody is seen."}
+{"id":"S184","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"The dark vapor seeping from the fractured runes seemed to thicken","why":"The dragging and the vapour are signs, but no spirit is told."}
+{"id":"S185","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The air is warm and still, with no draft or collapse."}
+{"id":"S186","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"the oily liquid continued its slow, rhythmic crawl toward the shore","why":"The odd sludge is shown, but not its source."}
+{"id":"S187","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"a trail of wet, coarse burlap fibers was left behind","why":"The fibres are a sign; Vane and the bell are not told."}
+{"id":"S188","secret":"NO","told":"TOLD","voice":"PROSE","earned":"WON","words":"choking, acrid scent of ancient soot from a hidden side passage","why":"The draft and its scent plainly reach them."}
+{"id":"S189","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"like a heavy, drenched cloth being dragged slowly over coarse grit","why":"The odd sound is a sign, but not what makes it."}
+{"id":"S190","secret":"NO","told":"TOLD","voice":"PROSE","earned":"WON","words":"a heavy, rhythmic splashing disturbed the black surface of the canal","why":"The splashing is plainly heard in front of them."}
+{"id":"S191","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"his fingers brushing the wet leather of the bag","why":"The leather bag is found, but no smell of it is told."}
+{"id":"S192","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"the steady, heavy thudding of the departing boat","why":"A heavy boat is heard, but not Vane, his aim or the patrol."}
+{"id":"S193","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"empty, shaped grooves that whispered of something stolen from the ancient runes","why":"The harm to the runes is shown, but nothing that feeds on them."}
+{"id":"S194","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"Pip only falls, and no dropped meal is seen."}
+{"id":"S195","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"a jagged shard of blue and gold glass","why":"The glass and the man in the water are signs; the smugglers' part is not told."}
+{"id":"S196","secret":"NO","told":"TOLD","voice":"PROSE","earned":"WON","words":"a thick, rhythmic splashing coming from the dark water behind the gondola","why":"The splashing is plainly heard in front of them."}
+{"id":"S197","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"Every time a pale shape seemed to break the surface","why":"Something thrashes near the wounded man, but it stays unclear."}
+{"id":"S198","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"The blue light surged from the cracks","why":"The light is a sign; the cracked rune-stone is not told."}
+{"id":"S199","secret":"NO","told":"TOLD","voice":"BOTH","earned":"KNOWN","words":"dragging something heavy toward the market","why":"The page before already told of the smear and the dragging."}
+{"id":"S200","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"No splash from an object is heard."}
+{"id":"S201","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The page has no sign of Silas or his ale."}
+{"id":"S202","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"a rhythmic, muffled thudding vibrated through the very marble of the steps","why":"The thud from the boat is a sign; no bell or signal is told."}
+{"id":"S203","secret":"NO","told":"TOLD","voice":"PROSE","earned":"WON","words":"it surged toward the dying man","why":"The thing from the tide pool attacks Kaelen plainly in front of them."}
+{"id":"S204","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The Rat only watches Fenn with suspicion."}
+{"id":"S205","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"A viscous, glowing blue liquid dripped from a splinter wedged in the marble","why":"The glowing liquid is on the steps, but no trail to the market is seen."}
+{"id":"S206","secret":"YES","told":"HINT","voice":"PROSE","earned":"-","words":"its rotting timber weeping a faint, sickly blue glow","why":"The leak and the glow are signs, not the botched disguise."}
+{"id":"S207","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"From the tree she sees people, but no footprints."}
+{"id":"S208","secret":"NO","told":"HINT","voice":"PROSE","earned":"-","words":"a heavy, leaking cargo destined for the docks","why":"The manifest tells of a leak, but no glowing trail is seen."}
+{"id":"S209","secret":"YES","told":"NO","voice":"-","earned":"-","words":"","why":"The climb fails and the cave is only looked at."}
+{"id":"S210","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The page has a vortex and a hum, but no light."}
+{"id":"S211","secret":"NO","told":"NO","voice":"-","earned":"-","words":"","why":"The miner attacks and no metallic dragging is heard."}

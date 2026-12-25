@@ -129,6 +129,7 @@ else
                     None
                     None
                     None
+                    false
                     (Encounter.tierFor difficulty)
                     engine
                     turn.Before
@@ -144,14 +145,28 @@ else
                 step
                 |> Result.map (fun step ->
                     let events = mechanics.Events @ step.Events
+                    let after = Evolve.fold turn.Before events
+                    let answer = step.Resolution
+
+                    // The reply (#379) and the look that found nothing (#382), as `Pipeline` has them.
+                    let told = String.concat "\n" [ answer.Beat; answer.Summary; answer.Illustration.Shot ]
+
+                    let line =
+                        Replies.check after (PlayersView.seenOn turn.Previous events told after) told answer.Reply
+                        |> Option.bind Result.toOption
+                        |> Option.filter (fun _ -> not step.SumChanged)
+
+                    let notes = OutcomePrompts.note turn.Before after mechanics turn.Previous + Prompts.lineNote line
 
                     // The page as if the Resolver had written this one, so the Narrator's request is rebuilt from it.
                     step,
+                    line,
+                    notes,
                     { turn with
-                        After = Evolve.fold turn.Before events
+                        After = after
                         Page =
                             { turn.Page with
-                                Beat = step.Resolution.Beat
+                                Beat = Replies.toldAfter line answer.Beat
                                 Summary = step.Resolution.Summary
                                 Shot = Some step.Resolution.Illustration
                                 Events = events } })
@@ -173,13 +188,23 @@ else
                 | Error error ->
                     printfn $"{turn.Source.Code} {turn.Number} {beat}: {error}"
                     return []
-                | Ok(step, page) ->
+                | Ok(step, line, notes, page) ->
                     let! texts =
                         tellers
                         |> TaskSeq.ofList
                         |> TaskSeq.mapAsync (fun teller ->
                             task {
-                                let! text = tell client arms[teller] page
+                                let arm = arms[teller]
+                                let arm = { arm with After = fun turn -> arm.After turn + notes }
+                                let! text = tell client arm page
+
+                                // A line the storyteller left out follows the page's text.
+                                let text =
+                                    text
+                                    |> Option.map (fun text ->
+                                        match line with
+                                        | Some line when not (Replies.isOnPage text line) -> text + Replies.paragraph line
+                                        | _ -> text)
 
                                 text
                                 |> Option.iter (fun text ->
@@ -194,7 +219,8 @@ else
                                            Ops = step.FirstOps |> List.map (Json.serialize >> fun op -> op.Split('"')[1])
                                            Rejected = step.First.Rejected.Length
                                            Repaired = step.Repaired
-                                           LastPage = (request arms[teller] page).Contains "just before this one:"
+                                           Line = line |> Option.map _.Says |> Option.defaultValue ""
+                                           LastPage = (request arm page).Contains "just before this one:"
                                            Text = text |})
 
                                 return teller, text

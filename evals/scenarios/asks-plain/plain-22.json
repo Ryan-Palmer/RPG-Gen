@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261222-033209-soak32-compass-cooperative",
+    "Scenario": "compass-cooperative",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Bram attempts to grab the guide and pull him away from the rising surf toward higher ground. Mira tries to snap the man out of his trance to ensure he moves with them."
+  ]
+}

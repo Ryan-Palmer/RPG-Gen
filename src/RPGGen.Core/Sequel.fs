@@ -519,6 +519,53 @@ let private withAlike (kinds: string list) =
     kinds
     @ (alike |> List.filter (fun group -> kinds |> List.exists group.Contains) |> List.collect Set.toList)
 
+// ---------- Another story in the same world (#482, docs/design/another-story.md) ----------
+
+/// The stories already told in a world, for the pick of a new one's trouble.
+type Told =
+    {
+        /// The kinds of trouble code knows that they had, newest first.
+        Known: string list
+        /// The arcs of those whose kinds nobody has asked about yet, newest first.
+        Unknown: Arc list
+    }
+
+let noneTold = { Known = []; Unknown = [] }
+
+/// At most this many arcs are asked about before a story begins (12 short questions each).
+let private maxUnknown = 3
+
+/// `stories`: page 0 of each story told in the world, newest first, and how to read its arc. One begun with a picked trouble
+/// carries the kinds of all before it, so nothing older is read.
+let told (stories: (Page * (unit -> Arc option)) list) : Told =
+    let picked (opening: Page) =
+        opening.Events
+        |> List.tryPick (fun event ->
+            match event with
+            | TroublePicked(trouble, earlier) -> Some(trouble :: earlier)
+            | _ -> None)
+
+    let newer = stories |> List.takeWhile (fst >> picked >> Option.isNone)
+    let sequels, others = newer |> List.partition (fst >> pickedOn >> Option.isSome)
+
+    { Known =
+        (sequels |> List.choose (fst >> pickedOn) |> List.map fst)
+        @ (stories |> List.tryPick (fst >> picked) |> Option.defaultValue [])
+        |> List.distinct
+      Unknown = others |> Seq.choose (fun (_, arc) -> arc ()) |> Seq.truncate maxUnknown |> Seq.toList }
+
+/// A kind of trouble that is none of `had` (newest first) nor alike to one, by the seed, and what the story after it must
+/// know. When every kind has been told, the one told longest ago may come back.
+let pickTrouble (seed: uint64) (had: string list) : string * string list =
+    let had = List.distinct had
+
+    let kinds =
+        [ had.Length .. -1 .. 0 ]
+        |> List.map (fun newest -> List.except (withAlike (List.truncate newest had)) threats)
+        |> List.find (List.isEmpty >> not)
+
+    kinds[int (seed % uint64 kinds.Length)], had
+
 /// The new story's picks, by its seed. `old`: the finished book's kinds of threat, as the questions found them. None of them
 /// is picked again, nor one alike, nor that of a book before it or of another begun after the same one. When no kind is
 /// left, the books before the finished one count no more, then the others.

@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 23,
+    "Run": "20261223-395-chronicle-new",
+    "Scenario": "R20",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn suddenly lunges from his grain-sack pose to bite the Watchman's ankle, while Ysolde tries to sell him the damp towel.",
+    "Fenn tries to steal the Watchman's belt pouch while he is down, while Ysolde attempts to dance a celebratory jig to mock him.",
+    "Ysolde attempts to use her dancing to lure the Watchman into a lunging tackle, while Fenn suddenly decides to stop being a thief and instead tries to lick the mud off the Watchman's boots to confuse him further.",
+    "Fenn tries to climb up the Watchman's back while Ysolde attempts to steal the guard's belt pouch.",
+    "Fenn lets go of the guard to attempt a somersault over the man's head, while Ysolde ignores the pouch and tries to steal the Watchman's helmet instead.",
+    "Fenn crawls through the sludge toward the Watchman's boots to tie them together, while Ysolde ignores the guard and tries to haggle with Silas the Mute for a heavy object."
+  ],
+  "untilFightEnds": true
+}

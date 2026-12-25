@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 6,
+    "Run": "20261223-135501-311d-talk",
+    "Scenario": "bell-talk",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ask Rocco where we could get something to eat at this hour"
+  ]
+}

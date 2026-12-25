@@ -16,7 +16,7 @@ let private guests: Map<CharacterId, NewCharacter> =
         [ wren,
           { Name = "Wren"
             Pronouns = Some Pronouns.She
-            Concept = "a wrecker who lights false beacons"
+            Concept = "a ferrywoman who lost her boat"
             Visual = "a lean woman with cropped grey hair and a patched oilskin coat"
             Description = "salt-stained and watchful"
             StatBlock = None

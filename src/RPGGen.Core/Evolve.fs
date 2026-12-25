@@ -38,6 +38,7 @@ let empty: World =
       PaidFoes = Set.empty
       Refusals = Map.empty
       Brief = None
+      Trouble = None
       Given = []
       KeptPeople = []
       Scale = None
@@ -686,6 +687,7 @@ let evolve (world: World) (event: Event) : World =
         { world with
             Brief = Some brief
             Scale = Some brief.Scale }
+    | TroublePicked(trouble, _) -> { world with Trouble = Some trouble }
     | PeopleGiven people -> { world with Given = people }
     | PeopleKept people -> { world with KeptPeople = people }
     | ScaleKept scale -> { world with Scale = Some scale }
@@ -697,6 +699,16 @@ let evolve (world: World) (event: Event) : World =
         { world with
             Hooks = world.Hooks @ hooks
             Seeded = world.Seeded.Add(place, page) }
+    | GoalRefused key ->
+        { world with
+            Hooks =
+                world.Hooks
+                |> List.map (fun hook ->
+                    if hook.Key = key then
+                        { hook with
+                            Place = hook.Place |> Option.map (fun place -> { place with Stood = true }) }
+                    else
+                        hook) }
     | HookTaken(key, quest, page) ->
         { world with
             Hooks =

@@ -1,0 +1,126 @@
+P001 G N N N - N - crossing made; customs house barred windows, lantern over door
+P002 G N N N - Y - failed dig still hands over a silver locket
+P003 N N N N - N - silt hides everything; no shape seen
+P004 V N N N - N - only a thud like something being dragged
+P005 N Y N Y - N - smear dissolves into tide; military tunic named
+P006 G N N N - N - bearded man in woolens hauling a chest
+P007 G N N N - N - wound bound, traveler paid; cliff look finds nothing
+P008 V N N N - N - only thumping from deep in the mountain
+P009 N N N N - N - night watch sees and hears nothing
+P010 G N N N T N - Pip pulls a leather-bound book from crevice
+P011 N N N N - N - no trace of crate; Vane brushes them off
+P012 N N N N - N - nothing seen, nothing heard from the water
+P013 G N N N - N - crates with rusted iron bands and briny residue
+P014 G N N N - N - thick-set man in wool, iron-banded crate
+P015 G N N N - N - crossing made; customs house windowless granite
+P016 V N N N - N - only the same thrumming and empty lantern light
+P017 V N Y N - N - near creature gone, dust unmarked; a scrape ahead
+P018 N N N N - N - woods offer no answers; watcher vanished
+P019 V N Y Y E N - pale hand simply gone; niche only dust, pebbles
+P020 G N N N - Y - failed weapon search shows a dagger in puddle
+P021 G N N N - N - manifests of salted fish, grain and tallow
+P022 N N N N E N - Mira's won search finds clean rock, no clues
+P023 G Y N N T N - rope is tarred maritime cable
+P024 G N N N - N - man crouched with scimitar; dials tell nothing
+P025 G N N N - N - armed stranger steps out of the dark
+P026 V N N N E N - silver only glints again; nothing new learned
+P027 N N N N - N - water swallows the cause of the splash
+P028 N N N N - N - crate vanished, only ripples and fog
+P029 G N N N - Y - failed search still gives a silver brooch
+P030 N N N N - N - no glimpse of relic; Fenn walks off
+P031 G Y N N T N - watchman watches alley; straining thuds behind crates
+P032 G N Y N - N - camp made; three aiming thugs simply gone
+P033 N N N Y - N - manifest vanishes into the dark currents
+P034 V N N N E N - vague wrong feeling, residue; shape lost in fog
+P035 G N N N - N - parchment drifts just out of reach, ink bleeding
+P036 V N N N E N - fishmonger blank; only thumping and muffled shouts
+P037 G N N N T N - Bram sees lone figure watching from pines
+P038 G N N N - N - guards' breastplates and halberds described, no tell
+P039 G N N N T N - nook found, hour rested, armor stands motionless
+P040 G N N N - N - jagged fissure winds up toward cave mouth
+P041 N N N N E N - prayer finds hollow ache; mist hides shape
+P042 N N N N E N - bones and iron crumble, no secrets left
+P043 G N N N - N - wound bound for a gold; cliff shows nothing
+P044 G N N N - N - ribbon mute, but a boat is approaching
+P045 G N N N T N - Pip finds iron key and silver coins
+P046 V N N N - N - smuggler stays an indistinct shape
+P047 G N N N T N - Pip sees tall thin figure watching
+P048 G N Y N T N - nook, brazier, rope; armor facing them is ignored
+P049 N N N N - N - listening gives only hollow silence
+P050 G N N N T N - Mira finds heavy leather purse
+P051 G N N N - N - iridescent black slime widening into gelatinous pool
+P052 V N N N - N - dark, no spark; only a distant drip
+P053 G N Y N - N - vanished man now stands by crate, near scimitar
+P054 N N N Y - N - the ledger was gone; only filth
+P055 G Y N N T N - locket holds parchment with jagged coastline
+P056 N N N N - N - she finds only gutter filth
+P057 N N Y N - N - near creature gone, powder undisturbed, nothing found
+P058 V N N N - N - only thumping from the mountain's foundations
+P059 G N N N - N - ledgers list salt, grain and timber
+P060 G N N N - N - man spins round; big crate bobs; clang continues
+P061 G N N N - N - dial markings worn smooth, grease-coated; armed figure
+P062 G Y N N T N - Fenn sees crew hauling crates, not fish
+P063 N N N N - N - water gives no answers; Fenn walks on
+P064 N N N N - N - nothing emerges from crack or stairs
+P065 G N N N T N - Pip hears bare feet slapping wet stone
+P066 G Y Y N E N - coin-scooper now idle local with mug; Mira empty-handed
+P067 G N Y N - N - camp made; three aiming thugs forgotten
+P068 G N N N - N - desk's ledgers, paperweights described; everyday merchant records
+P069 G Y N N T N - locket's parchment shows jagged coastline
+P070 G N N N - N - descent over grit and old bone; no movement
+P071 G N N N - N - green algae on steps; otherwise nothing
+P072 G Y N N T N - bloodied altar linen; metal glint in the muck
+P073 G N N Y - N - ledger now useless smears; nervous man watches
+P074 G N N N - N - figure in gondolier's vest slips down side-street
+P075 G Y N N T N - Fenn traces shimmering fluid to pier's edge
+P076 N N N N - N - no movement, only surf and rain
+P077 N N N N - N - hands meet only empty void
+P078 V N Y Y E N - pale hand gone, niche empty; almond scent only
+P079 V N Y N - N - charging goblins gone; haze and clatter only
+P080 G Y N N T N - thudding from crew too weighty for fish
+P081 N N N N - N - darkness empty; corpse still dead
+P082 V N N N - N - metallic pulse like heartbeat; nothing seen
+P083 G N N N T N - overturned thudding crate; fishmonger terrified of it
+P084 N N N N - N - watches gondolas, sees nobody; silk still there
+P085 G Y N N T N - only way out is blocked door; pipe vibrates
+P086 G Y N N T N - priestess's stole, fresh blood; glimmer in the muck
+P087 N N N N - N - only pebbles, shell and grit
+P088 G Y N N T N - glowing fluid trail leads to pier's edge
+P089 N N N N - N - ripples tell nothing; same crate bobs
+P090 G N N N T N - bell lost at peak of last gale
+P091 G N N N T N - Fenn hears thrashing under water; flag mute
+P092 G N N N - N - Dredge-Kin with notched blades circle them
+P093 N N N N E N - Bram's won look finds only swaying shadows
+P094 N N N N - N - dark, no spark, nothing noticed
+P095 N N N N - N - cliff offers no foothold, only slickness
+P096 G Y N N E N - map shows no way; copper pipe vibrates
+P097 N N N N - N - shadows offer nothing on the stairs
+P098 N N N N - N - woods give only wind and rain
+P099 G N Y N T N - theft dated, yet stolen bell hangs there
+P100 G N N N T N - Fenn takes iron-buckled pouch from corpse
+P101 N N N Y - N - earlier dark shape now merely branches
+P102 N N N N - N - no sign of crate, ripples gone
+P103 V N N N - N - smuggler only a hulking silhouette
+P104 G Y N N T N - splash; wet hempen rope hits the pier
+P105 G N N N T N - Mira spots oil streak leading into cave
+P106 G N N N - N - lists of dried fish, grain and salt
+P107 N N N N - N - forest offers no answers
+P108 G N N N - N - guards halt, eye Vane, crate, then the pair
+P109 N N N N - N - six hours of watching, nothing moves
+P110 G Y N N T N - plate, bones, heavy furrow pressed in silt
+P111 V N N Y E N - white sand gone, beach blank; a flickering shadow
+P112 G N N N T N - silver coins and dented tableware
+P113 G N N N - N - ripples and oily residue where crate sank
+P114 G Y N N T N - hammering from the fish market identified
+P115 G N N N - N - narrow muddy path into the woods
+P116 N N N N - N - no gold; the rock slips away
+P117 V N N N - N - thrumming goes on; boots draw closer
+P118 G N N N - N - viscous residue; greasy oak barrel drifts past
+P119 G Y N N T N - blue silk with ritual salt on stone
+P120 G N N N - N - ledger reached: sodden, leather-bound, scale-smeared
+P121 N N N N - N - nobody passes; only moored gondolas
+P122 N N N N - N - forest gives only shifting silhouettes
+P123 N N N N - N - averted glances; crates stay silent
+P124 G Y N N T N - watchman is a lookout; thuds and Doge's flag
+P125 G N N Y - N - ledger's words vanished; nervous man steps out
+P126 G Y N N T N - hammers heard from the fish market

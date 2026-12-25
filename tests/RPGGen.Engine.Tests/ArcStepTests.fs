@@ -813,6 +813,55 @@ let tests =
               Expect.isFalse (named.Contains "role-of") "still no role"
           }
 
+          test "a page that brings one of the cast in with their role: the Narrator sees them, never the role (#489)" {
+              let opening = openingPage ()
+              let pages = recorded (step (plotter (fun _ -> false) (fakeWriter [ spine ])) [ opening ]) [ opening ]
+              let before = Evolve.ofPages pages
+
+              let context: Decide.Context =
+                  { Rng = Rng.seeded 1UL
+                    AttackedThisPage = Set.empty
+                    Denials = None
+                    MayStopFighting = Set.empty
+                    RoundPage = false
+                    Budget = Decide.Budget.Unchecked }
+
+              let after, events, refused =
+                  Decide.applyOps
+                      context
+                      before
+                      [ CreateCharacter
+                            { Name = "Oriel Vane"
+                              Pronouns = None
+                              Concept = "role-of-oriel"
+                              Visual = "a thin man with ringed fingers"
+                              Description = "Role of Oriel."
+                              StatBlock = None
+                              Attitude = Indifferent
+                              Place = Place "here"
+                              Carrying = [] } ]
+
+              Expect.isEmpty refused "made"
+              Expect.stringContains (Slice.stateSlice after pages) "role-of-oriel" "the Resolver's slice keeps the role"
+              let narrator = Slice.playersSlice (PlayersView.seenOn pages events "Oriel Vane waits." after) pages
+              Expect.stringContains narrator "Oriel Vane" "seen"
+
+              for words in [ "role-of-oriel"; "Role of Oriel" ] do
+                  Expect.isFalse (narrator.Contains words) $"no '{words}'"
+
+              // What happened on the page is told beside the state (#504).
+              let oriel = (after.Characters.Values |> Seq.find (fun person -> person.Name = "Oriel Vane")).Id
+              let look text = UpdateDescription(EntityRef.Character oriel, text)
+              let _, looks, _ = Decide.applyOps context after [ look "Role of Oriel, now afraid."; look "He sweats." ]
+              let told = events @ looks
+              let seen = PlayersView.seenOn pages told "Oriel Vane waits." (Evolve.fold before told)
+              let facts = Slice.playersFacts seen before (Evolve.fold before told) told |> String.concat "\n"
+              Expect.stringContains facts "Oriel Vane appears: a thin man with ringed fingers" "by their look"
+              Expect.stringContains facts "Now afraid." "what else the page says of them is told"
+              Expect.stringContains facts "He sweats." "a look of its own is told"
+              Expect.isFalse (facts.Contains "Role of Oriel") "never by their role"
+          }
+
           test "the Interpreter's request names nothing the arc made that no words named, and no role (#247)" {
               let fake = fakeWriter [ spine ]
               let opening = openingPage ()

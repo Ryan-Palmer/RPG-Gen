@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 6,
+    "Run": "20261222-173735-286-b-new-s3",
+    "Scenario": "foe-12",
+    "Seed": 3
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Pip lunges at the first scavenger, while Hilde holds her torch steady to keep the creatures illuminated.",
+    "Hilde swings her torch at the nearest skeleton while Pip attempts to stand or reach for his blade."
+  ],
+  "untilFightEnds": true
+}

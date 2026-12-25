@@ -59,3 +59,29 @@ let numberOf (written: string) =
         written.ToLowerInvariant().Split([| '-'; ' ' |], System.StringSplitOptions.RemoveEmptyEntries)
         |> Array.map numberWords.TryFind
         |> Array.fold (Option.map2 (fun total part -> if part = 100 then max 1 total * part else total + part)) (Some 0)
+
+/// A sum of money and its coin ("ten gold", "10 gp", "a silver piece"; not "a silver ring").
+let private sum =
+    System.Text.RegularExpressions.Regex(
+        @"\b(?:(?<count>"
+        + number
+        + @")\s*(?<coin>copper|silver|electrum|gold|platinum|cp|sp|ep|gp|pp)\b|an?\s+(?<coin>copper|silver|electrum|gold|platinum)\s+(?:piece|coin))",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+    )
+
+/// Every sum the text names, in gold: smaller coin counts as gold, rounded up (#329).
+let sums (text: string) =
+    sum.Matches text
+    |> Seq.choose (fun found ->
+        let count = if found.Groups["count"].Success then numberOf found.Groups["count"].Value else Some 1
+
+        let gold count =
+            match System.Char.ToLowerInvariant found.Groups["coin"].Value[0] with
+            | 'p' -> count * 10
+            | 'g' -> count
+            | 'e' -> (count + 1) / 2
+            | 's' -> (count + 9) / 10
+            | _ -> (count + 99) / 100
+
+        count |> Option.map gold)
+    |> Set.ofSeq

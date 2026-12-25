@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Page": 0,
+    "Run": "20261221-235419-105-combat-a",
+    "Scenario": "greyhollow-goblins",
+    "Seed": 2
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Pip looses an arrow at the goblin archer on the rubble.",
+    "Hilde charges the goblins with her warhammer.",
+    "We keep fighting.",
+    "Hilde shouts at the goblins to throw down their blades."
+  ],
+  "untilFightEnds": true
+}

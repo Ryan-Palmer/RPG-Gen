@@ -64,6 +64,10 @@ let leavable (world: World) =
     |> List.choose world.Characters.TryFind
     |> List.filter (leaveProblems world >> List.isEmpty)
 
+/// Whether the arc or a side quest has this person in its cast: bound to them, or of their name (not bound, or a copy).
+let private inCast (world: World) (person: Character) =
+    Dangers.isCast world person.Id || (StoryArc.castNamed world person.Name).IsSome
+
 /// A level-1 sheet of the class and its starting kit, with the class's suggested scores and first skills. `pcAs` in a
 /// world where this id is a player character: the events are the sheet, then the kit made and equipped.
 let private classSheet (world: World) (classData: Srd.ClassData) (person: Character) =
@@ -78,11 +82,13 @@ let private classSheet (world: World) (classData: Srd.ClassData) (person: Charac
         let spec: Setup.PcSpec =
             { Name = person.Name
               Pronouns = person.Pronouns
-              // Never the arc's words for them (#238): a member's Concept is shown to the players.
+              // Who they are, never their class (#494): that is only for the rules. A member's Concept is shown to the
+              // players, so it is never the arc's words for its own people (#238).
               Concept =
-                StoryArc.given world person.Name
-                |> Option.map _.Role
-                |> Option.defaultValue $"a {classData.Name.ToLowerInvariant()} who joined the party"
+                match StoryArc.given world person.Name with
+                | Some given -> given.Role
+                | None when inCast world person || person.Concept = "" -> "someone who joined the party"
+                | None -> person.Concept
               Visual = person.Visual
               Description = person.Description
               Class = classData.Key

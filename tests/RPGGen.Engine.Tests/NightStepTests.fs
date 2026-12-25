@@ -153,7 +153,7 @@ let tests =
               let world = Evolve.ofPages ready
 
               for request in
-                  [ Slice.resolversState world ready
+                  [ Slice.resolversState false world ready
                     Slice.stateSlice world ready
                     NotebookPrompts.notebookNote world ready false false
                     NotebookPrompts.notebookText world
@@ -184,7 +184,7 @@ let tests =
               let told = Night.rest (Rng.fixedRolls [ 5; 5 ]) world LongRest
               let after = Evolve.fold world told
 
-              let request (beat: string) = Slice.narratorsState (PlayersView.seenOn pages told beat after) pages
+              let request (beat: string) = Slice.narratorsState false (PlayersView.seenOn pages told beat after) pages
 
               Expect.stringContains (request "Pell is at the fire.") "Pell" "shown, once the beat names them"
               Expect.isFalse ((request "Pell is at the fire.").Contains "the role of Pell") "not their role"

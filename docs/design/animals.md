@@ -65,6 +65,8 @@ stray a class, as before.
 - **#297** (`CombatOrders.leftOut`): must leave animals out, or `/attack wolf; bram: /dodge` asks "What does Rex do?".
 - **#311**: an animal keeps the pronouns it was made with. Nothing to do.
 - **#379**: the animal that was asked is not among those who may answer (`Recruit.mayReply`); a person beside it still may.
+- **#491**: words that ask an animal along are read as any others, so a person spoken to beside it may answer (`Addressed.onPage`).
+- **#334**: what the asker of a side job hands the party goes to a hero, never to an animal that is its first member.
 - **#328, #329**: no trade talk and no gold for an animal.
 - **#449**: a new thing goes to a living hero, never to an animal (`Handed.members`).
 - **Travel**: animals set out only with a hero on their feet (`Road.alone`).
@@ -161,3 +163,6 @@ tell it from noise. A false ask costs a question to the player; nobody joins wit
 
 **Known limits, seen in review.** A stray with no block that was not asked, or was asked in doubt, still counts as somebody who may
 answer (#379). v2's other beasts (dire wolf, polar bear, giant spider) are not animals to `World.isAnimal`.
+
+**Ryan's decision** (25 Dec), told that mark 6 failed (1 of 12 ordinary lines read as an invitation, as v2 does on that line in 1
+of 2 tries): "Yes, put them in".

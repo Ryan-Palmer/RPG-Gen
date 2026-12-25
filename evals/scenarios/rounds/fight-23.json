@@ -1,0 +1,17 @@
+{
+  "from": {
+    "Page": 15,
+    "Run": "20261222-154046-286-b-new",
+    "Scenario": "foe-39",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn tries to roll out of the way of the club while Ysolde reaches for her dagger to strike at the Shadow's legs.",
+    "Fenn scrambles to his feet and attempts to intercept the Shadow before it can strike Ysolde again, while Ysolde tries to push herself up and find a defensive position.",
+    "Ysolde holds her shield tight and searches the mist for an opening, while Fenn attempts to circle around the Shadow to strike from the flank.",
+    "Fenn attempts to scramble to his feet to find a new footing, while Ysolde braces herself behind her shield to guard their flank.",
+    "Fenn attempts to circle around the Shadow to provide cover, while Ysolde tries to brace herself and prepare a defensive strike."
+  ],
+  "untilFightEnds": true
+}

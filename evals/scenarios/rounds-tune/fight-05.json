@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Page": 7,
+    "Run": "20261222-154754-286-b-head",
+    "Scenario": "foe-15",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde swings her weapon toward the scraping sound while Pip scrambles to raise his torch to illuminate the threat.",
+    "Hilde attempts to push herself up and swing her warhammer again, while Pip tries to strike the scavenger with his torch or a weapon.",
+    "Pip attempts to defend the unconscious Hilde while searching for a way to strike the scavenger, while the Shadowy Scavenger advances on her wounded form.",
+    "Pip frantically searches the nearby pile of junk for a makeshift weapon or a distraction to defend himself. Hilde attempts to stir from her unconsciousness to rejoin the fray."
+  ],
+  "untilFightEnds": true
+}

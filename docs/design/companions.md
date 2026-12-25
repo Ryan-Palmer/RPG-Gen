@@ -82,7 +82,8 @@ The story is over when every member is dead, companions included (`World.partyDe
 ## 5. Secrets and guards
 
 - **Concept is the arc's secret role** for arc-made people (#238). A member's Concept is shown on the Party tab, in the
-  bound book and in every prompt. So joining replaces it with "a fighter who has joined the party". The role stays in
+  bound book and in every prompt. So joining replaces it with "someone who joined the party"; anybody else
+  keeps their own Concept, and nobody becomes their class (#494). The role stays in
   the arc's cast entry, which only the DM's prompts read. This also holds after they leave.
 - **Agenda:** kept in the notebook, not told to the Resolver while they are in the party (`agendasHere` reads
   non-players), and told again if they leave.

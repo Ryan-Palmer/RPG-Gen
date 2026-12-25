@@ -1,0 +1,366 @@
+[
+  {
+    "Id": "w01",
+    "Title": "The Salt Bell of Orrumay",
+    "Genre": "classic fantasy sea-town mystery",
+    "Tone": "cosy but a bit eerie",
+    "Magic": "Small charms are common, proper spells are learned from tide-priests and cost a night's sleep.",
+    "Limits": "Nobody drowns and no child comes to real harm.",
+    "StartName": "Orrumay Harbour",
+    "StartDescription": "A crooked fishing town built on stilts over the mudflats. The great bell in the harbour tower has gone missing and the fog will not lift without it.",
+    "Weather": "thick fog",
+    "Hour": 7,
+    "Party": [
+      {"Name": "Tamsel Quaye", "Pronouns": "She", "Class": "cleric", "Concept": "junior bell-keeper who slept through the theft and feels awful about it"},
+      {"Name": "Bodric Fen", "Pronouns": "He", "Class": "fighter", "Concept": "retired eel fisher with a very big gaff hook"}
+    ],
+    "Premise": "Without the Salt Bell the fog stays, the boats can't go out, and the town will be hungry by the end of the month.",
+    "MainQuest": "Find the Salt Bell and ring it again. Fisherfolk say something dragged it out toward Gannet Skerry."
+  },
+  {
+    "Id": "w02",
+    "Title": "night shift at the museum",
+    "Genre": "modern spooky comedy",
+    "Tone": "silly",
+    "Magic": "exhibits wake up after midnight, nobody knows why",
+    "Limits": "nothing gets permanently broken",
+    "StartName": "The Pennywhistle Museum",
+    "StartDescription": "a dusty little museum with a stuffed walrus in the lobby. the lights just went out.",
+    "Weather": "rain on the skylights",
+    "Hour": 0,
+    "Party": [
+      {"Name": "Dev", "Pronouns": "He", "Class": "rogue", "Concept": "new security guard, first night, has snacks"}
+    ],
+    "Premise": null,
+    "MainQuest": null
+  },
+  {
+    "Id": "w03",
+    "Title": "Kestrel's Long Burn",
+    "Genre": "space opera on a creaking cargo ship",
+    "Tone": "hopeful, found-family, some real tension",
+    "Magic": "None to speak of. Some people call the old drive core's humming a spirit, and engineers roll their eyes.",
+    "Limits": "No faster-than-light travel and nobody comes back from the dead.",
+    "StartName": "The cargo deck of the Umber Kestrel",
+    "StartDescription": "Crates strapped floor to ceiling in half gravity. One of them, not on the manifest, has started knocking from the inside.",
+    "Weather": "recycled air, a bit cold",
+    "Hour": 3,
+    "Party": [
+      {"Name": "Captain Ysolde Varn", "Pronouns": "She", "Class": "paladin", "Concept": "swore an oath never to leave anyone behind, it keeps costing her money"},
+      {"Name": "Pim Okoro-Tal", "Pronouns": "They", "Class": "wizard", "Concept": "ship's tinkerer who talks to the machines"},
+      {"Name": "Hux", "Pronouns": "He", "Class": "fighter", "Concept": "loader with bad knees and a soft heart"},
+      {"Name": "Niree", "Pronouns": "She", "Class": "rogue", "Concept": "stowaway turned cook"}
+    ],
+    "Premise": "The Kestrel is three weeks out from Pallas Reach with a cargo that pays off the ship. Someone swapped one crate at the last dock.",
+    "MainQuest": "Get whoever is in the crate safely home to the Drift Gardens of Selvane before the people who boxed them up catch us."
+  },
+  {
+    "Id": "w04",
+    "Title": "Grandma Wen's Allotment",
+    "Genre": "gentle countryside fantasy",
+    "Tone": "slow, warm, funny",
+    "Magic": "Vegetables can be coaxed with songs. Some of them answer.",
+    "Limits": "No fighting that draws blood.",
+    "StartName": "Plot Seven",
+    "StartDescription": "A muddy allotment with a leaning shed, a water butt and the largest marrow anyone has seen. The village show is on Saturday and the judges come up from Little Hobbing.",
+    "Weather": "bright after rain",
+    "Hour": 9,
+    "Party": [
+      {"Name": "Wenna Barleycorn", "Pronouns": "She", "Class": "wizard", "Concept": "grandma, grows things, takes no nonsense"},
+      {"Name": "Ollie", "Pronouns": "He", "Class": "ranger", "Concept": "her grandson, eight, very good at finding slugs"}
+    ],
+    "Premise": null,
+    "MainQuest": null
+  },
+  {
+    "Id": "w05",
+    "Title": "The Room With Nine Doors",
+    "Genre": "surreal puzzle",
+    "Tone": "curious and dreamlike",
+    "Magic": "The room rearranges itself when nobody is looking.",
+    "Limits": "Nobody can be hurt here.",
+    "StartName": "The Nine-Door Room",
+    "StartDescription": "A round room with nine painted doors, a checkered floor and a teapot that is still warm. Every door is shut.",
+    "Weather": "still indoor air",
+    "Hour": 12,
+    "Party": [
+      {"Name": "Marlo", "Pronouns": "They", "Class": "rogue", "Concept": "woke up here with chalk on their fingers"}
+    ],
+    "Premise": null,
+    "MainQuest": null
+  },
+  {
+    "Id": "w06",
+    "Title": "DUSTWATER",
+    "Genre": "weird western",
+    "Tone": "dry, tense, tall-tale",
+    "Magic": "Water-witching is real. Dowsers can hear rivers underground and a few can call them up.",
+    "Limits": "No guns. The land swallowed all the iron powder long ago.",
+    "StartName": "Cinder Gulch",
+    "StartDescription": "One street, a saloon, a dry well and a lot of people packing wagons.",
+    "Weather": "hot wind",
+    "Hour": 16,
+    "Party": [
+      {"Name": "Josephine Alder", "Pronouns": "She", "Class": "ranger", "Concept": "dowser, stubborn as her mule"},
+      {"Name": "Reverend Amos Pike", "Pronouns": "He", "Class": "cleric", "Concept": "preacher who lost his congregation to the drought"},
+      {"Name": "Little Sal", "Pronouns": "They", "Class": "rogue", "Concept": "card sharp trying to go straight"}
+    ],
+    "Premise": "The wells of the whole valley went dry in one night, the same night the Meridian Company finished its dam up at Hollow Pass.",
+    "MainQuest": "Bring the water back to Cinder Gulch."
+  },
+  {
+    "Id": "w07",
+    "Title": "Under-Burrow Post",
+    "Genre": "talking animal adventure",
+    "Tone": "light, plucky",
+    "Magic": "none really, unless you count how moles always know which way is up",
+    "Limits": "nobody gets eaten",
+    "StartName": "The Root Cellar Sorting Office",
+    "StartDescription": "A snug underground post room with pigeonholes made of acorn cups. A letter marked VERY URGENT has been sitting behind the stove for a year.",
+    "Weather": "warm and earthy",
+    "Hour": 6,
+    "Party": [
+      {"Name": "Nettle", "Pronouns": "She", "Class": "ranger", "Concept": "shrew postie, fastest paws on the round"},
+      {"Name": "Old Crumble", "Pronouns": "He", "Class": "wizard", "Concept": "mole who has read a lot of other people's postcards"},
+      {"Name": "Bramwell", "Pronouns": "He", "Class": "paladin", "Concept": "a toad who takes the Postal Oath extremely seriously"}
+    ],
+    "Premise": "A year-old urgent letter has turned up, and the post must go through.",
+    "MainQuest": "Deliver the letter to Lady Sorrel, last known address the Hollow Oak across the Big Meadow."
+  },
+  {
+    "Id": "w08",
+    "Title": "the lighthouse",
+    "Genre": "quiet ghost story",
+    "Tone": "melancholy but kind",
+    "Magic": "there is a ghost. thats about it",
+    "Limits": "no gore, the ghost is never cruel",
+    "StartName": "lighthouse",
+    "StartDescription": "an old lighthouse. someone keeps winding the clock.",
+    "Weather": "storm",
+    "Hour": 22,
+    "Party": [
+      {"Name": "Ana Reyes-Moll", "Pronouns": "She", "Class": "cleric", "Concept": "came to look after the place for the winter"}
+    ],
+    "Premise": null,
+    "MainQuest": null
+  },
+  {
+    "Id": "w09",
+    "Title": "The Ninefold Crown of Aszharet",
+    "Genre": "epic high fantasy, continent-spanning",
+    "Tone": "grand and serious, but the heroes are allowed to joke",
+    "Magic": "Sorcery flows from nine star-stones, each held by a different realm. A wizard without one nearby can barely light a candle.",
+    "Limits": "Prophecies can always be refused. The dead stay dead.",
+    "StartName": "The Ember Gate of Castle Veyrholm",
+    "StartDescription": "The northern gate of a mountain fortress, where refugees from the lowlands queue in the snow. The sky to the south has been dark for eleven days.",
+    "Weather": "light snow",
+    "Hour": 17,
+    "Party": [
+      {"Name": "Ser Corvane Ashdown", "Pronouns": "He", "Class": "paladin", "Concept": "disgraced knight looking for one more chance"},
+      {"Name": "Ilithe of the Reedmarsh", "Pronouns": "She", "Class": "wizard", "Concept": "marsh-born scholar who can read the old star script"},
+      {"Name": "Garrow", "Pronouns": "He", "Class": "fighter", "Concept": "dwarf-sized opinions, human-sized man, carries a door as a shield"},
+      {"Name": "Fennick Thrale", "Pronouns": "They", "Class": "ranger", "Concept": "scout with a tame snow-owl"}
+    ],
+    "Premise": "The Hollow Regent has taken the lowland capital of Meruvane and three of the nine stones. The free realms have not agreed on anything in two hundred years.",
+    "MainQuest": "Unite the realms before the thaw: win over the Sea Lords of Quell, the horse clans of the Ambersteppe and the hermits of Mount Ossan, and take back the stones."
+  },
+  {
+    "Id": "w10",
+    "Title": "Robot Recess",
+    "Genre": "kids' science fiction, school",
+    "Tone": "bouncy, funny",
+    "Magic": "No magic, just gadgets that mostly work.",
+    "Limits": "No one gets hurt worse than a scraped knee.",
+    "StartName": "Cogsworth Primary playground",
+    "StartDescription": "The school caretaker robot has gone haywire and is collecting every left shoe.",
+    "Weather": "sunny and breezy",
+    "Hour": 11,
+    "Party": [
+      {"Name": "Zuzu", "Pronouns": "She", "Class": "wizard", "Concept": "science club president, age 10"},
+      {"Name": "Kofi", "Pronouns": "He", "Class": "fighter", "Concept": "dodgeball champion"}
+    ],
+    "Premise": "Lunch is in an hour and half the school is hopping.",
+    "MainQuest": "Stop the caretaker bot and get all the shoes back."
+  },
+  {
+    "Id": "w11",
+    "Title": "The Great Library, After Closing",
+    "Genre": "bookish fantasy",
+    "Tone": "hushed, whimsical",
+    "Magic": "Books leak a little. A cookbook smells of bread, an atlas has its own weather.",
+    "Limits": "No book is ever burned.",
+    "StartName": "The Reading Hall",
+    "StartDescription": "Green lamps, long oak tables and shelves that go up into the dark. You have been locked in by accident.",
+    "Weather": "quiet, a slight draught",
+    "Hour": 20,
+    "Party": [
+      {"Name": "Perpetua Vint", "Pronouns": "She", "Class": "wizard", "Concept": "overdue fines: enormous. curiosity: also enormous"},
+      {"Name": "Ambrose", "Pronouns": "He", "Class": "rogue", "Concept": "was definitely not trying to borrow anything from the locked case"}
+    ],
+    "Premise": null,
+    "MainQuest": null
+  },
+  {
+    "Id": "w12",
+    "Title": "Deepvein",
+    "Genre": "underground survival adventure",
+    "Tone": "claustrophobic, brave",
+    "Magic": "Glow-crystals store light and a trained singer can make them flare. Nothing else.",
+    "Limits": "No monsters that can't be outwitted. No one is abandoned.",
+    "StartName": "Shaft Four landing",
+    "StartDescription": "A wooden platform deep in a crystal mine. The lift cable snapped an hour ago and the rubble is still settling.",
+    "Weather": "dripping, cool",
+    "Hour": 14,
+    "Party": [
+      {"Name": "Marn Ketterick", "Pronouns": "She", "Class": "fighter", "Concept": "shift boss"},
+      {"Name": "Tobin", "Pronouns": "He", "Class": "cleric", "Concept": "apprentice medic, scared of the dark, bad luck for him"}
+    ],
+    "Premise": "A collapse has sealed the way up and there are six other miners somewhere below.",
+    "MainQuest": "Find the others and get everyone to the surface by the old drainage tunnels."
+  },
+  {
+    "Id": "w13",
+    "Title": "Lanterns over Jinwei Market",
+    "Genre": "city heist in an invented eastern-style port",
+    "Tone": "quick, clever, caper",
+    "Magic": "Paper charms, written by licensed scribes, do one small thing once.",
+    "Limits": "The crew never kills anyone.",
+    "StartName": "Jinwei Night Market",
+    "StartDescription": "Steam from dumpling stalls, strings of red lanterns and a thousand people haggling at once. Magistrate Ruo's palanquin is passing through.",
+    "Weather": "humid, clear",
+    "Hour": 21,
+    "Party": [
+      {"Name": "Sparrow Lin", "Pronouns": "She", "Class": "rogue", "Concept": "best pickpocket on the east docks, mostly retired"},
+      {"Name": "Master Obi Hollis", "Pronouns": "He", "Class": "wizard", "Concept": "charm forger with shaky hands"},
+      {"Name": "Tuk", "Pronouns": "They", "Class": "fighter", "Concept": "noodle seller who used to wrestle"}
+    ],
+    "Premise": "Magistrate Ruo has seized the deed to the orphans' house on Kettle Lane and keeps it in his summer pavilion.",
+    "MainQuest": "Steal the deed back before the new moon."
+  },
+  {
+    "Id": "w14",
+    "Title": "stuck in the lift",
+    "Genre": "modern day, small and silly",
+    "Tone": "awkward comedy",
+    "Magic": "none",
+    "Limits": "no one is ever in real danger",
+    "StartName": "the lift",
+    "StartDescription": "a lift stopped between floors",
+    "Weather": "stuffy",
+    "Hour": 8,
+    "Party": [
+      {"Name": "Priya", "Pronouns": "She", "Class": "rogue", "Concept": "late for an interview"},
+      {"Name": "Gus", "Pronouns": "He", "Class": "fighter", "Concept": "delivering a very large cake"}
+    ],
+    "Premise": null,
+    "MainQuest": null
+  },
+  {
+    "Id": "w15",
+    "Title": "Where the Glass Elk Walk",
+    "Genre": "wilderness myth",
+    "Tone": "awed, quiet, a little sad",
+    "Magic": "The land is alive and bargains. Every favour is paid back in kind.",
+    "Limits": "Animals are never hunted for sport and nothing is taken without a price.",
+    "StartName": "The Birch Ford",
+    "StartDescription": "A shallow river crossing in a white birch forest. Hoofprints of clear glass lead up the far bank.",
+    "Weather": "frosty, still",
+    "Hour": 5,
+    "Party": [
+      {"Name": "Eira Nightjar", "Pronouns": "She", "Class": "ranger", "Concept": "tracker who promised her village she'd bring spring back"}
+    ],
+    "Premise": "Spring is two months late. The elders say the Glass Elk, who carry the seasons on their antlers, have stopped walking.",
+    "MainQuest": "Follow the Glass Elk and find out what stopped them."
+  },
+  {
+    "Id": "w16",
+    "Title": "Sir Pudding and the Dragon Who Sneezes",
+    "Genre": "fairy tale comedy",
+    "Tone": "bedtime-story silly",
+    "Magic": "Wishes, frogs, the usual. Magic always rhymes.",
+    "Limits": "Nothing too scary, please, my daughter is five.",
+    "StartName": "Bumbleford village green",
+    "StartDescription": "A maypole, some ducks, and a large scorch mark.",
+    "Weather": "sunshine",
+    "Hour": 10,
+    "Party": [
+      {"Name": "Sir Pudding", "Pronouns": "He", "Class": "paladin", "Concept": "a very round, very kind knight"},
+      {"Name": "Princess Mip", "Pronouns": "She", "Class": "wizard", "Concept": "princess who does magic and likes purple"}
+    ],
+    "Premise": "A dragon with a terrible cold keeps sneezing fire on the washing.",
+    "MainQuest": "Find the dragon a cure for its sniffles."
+  },
+  {
+    "Id": "w17",
+    "Title": "Greenhouse Nine",
+    "Genre": "soft post-apocalypse",
+    "Tone": "hopeful and hands-on",
+    "Magic": "There is no magic. Old machines can be mended with patience.",
+    "Limits": "No violence between people. The seeds are never lost for good.",
+    "StartName": "The Greenhouse",
+    "StartDescription": "A huge cracked glasshouse full of overgrown tomato vines and one working water pump. You are the ones who look after it.",
+    "Weather": "warm, dusty light",
+    "Hour": 13,
+    "Party": [
+      {"Name": "Juniper Sato", "Pronouns": "She", "Class": "ranger", "Concept": "knows every plant by its smell"},
+      {"Name": "Bolt", "Pronouns": "They", "Class": "fighter", "Concept": "fixes stuff by hitting it, surprisingly often works"},
+      {"Name": "Old Teodor", "Pronouns": "He", "Class": "cleric", "Concept": "remembers how things were and makes a good soup"}
+    ],
+    "Premise": null,
+    "MainQuest": null
+  },
+  {
+    "Id": "w18",
+    "Title": "The Skyrail Murders (not really murders)",
+    "Genre": "steampunk whodunnit on a moving train",
+    "Tone": "witty detective",
+    "Magic": "No spells. Aether engines do impossible-looking things, but always with gears.",
+    "Limits": "The victim is never actually dead. It's thefts, disappearances and fainting only.",
+    "StartName": "The dining car of the Aurelian Skyrail",
+    "StartDescription": "Brass lamps and white tablecloths, swaying a mile above the clouds. Countess Delaval has just screamed: her clockwork songbird is gone.",
+    "Weather": "clear above the clouds",
+    "Hour": 19,
+    "Party": [
+      {"Name": "Inspector Horatia Plume", "Pronouns": "She", "Class": "rogue", "Concept": "on holiday. was on holiday."},
+      {"Name": "Mr. Fitch", "Pronouns": "He", "Class": "fighter", "Concept": "her very polite assistant, former boxer"}
+    ],
+    "Premise": "The train reaches Castellmere at dawn, and then every suspect walks off.",
+    "MainQuest": "Find the songbird and unmask the thief before we arrive."
+  },
+  {
+    "Id": "w19",
+    "Title": "Snowed In",
+    "Genre": "winter cabin",
+    "Tone": "cosy with a mystery if it wants one",
+    "Magic": "maybe a tiny bit? I'm not sure, surprise me",
+    "Limits": "no death",
+    "StartName": "Grandad's cabin",
+    "StartDescription": "One room, a wood stove, a trapdoor nobody has opened in years, and snow up to the windowsills.",
+    "Weather": "blizzard",
+    "Hour": 18,
+    "Party": [
+      {"Name": "Robin", "Pronouns": "They", "Class": "ranger", "Concept": "the sensible sibling"},
+      {"Name": "Kit", "Pronouns": "He", "Class": "rogue", "Concept": "the other one"}
+    ],
+    "Premise": null,
+    "MainQuest": null
+  },
+  {
+    "Id": "w20",
+    "Title": "Tidepool",
+    "Genre": "tiny underwater fantasy",
+    "Tone": "bright, gentle, wondering",
+    "Magic": "Creatures who are very kind to each other can make the water shine.",
+    "Limits": "Nobody is ever eaten, and the pool never dries up.",
+    "StartName": "The Anemone Garden",
+    "StartDescription": "A waving garden at the bottom of one rock pool, which is the whole world as far as anyone here knows.",
+    "Weather": "calm clear water",
+    "Hour": 15,
+    "Party": [
+      {"Name": "Pipkin", "Pronouns": "She", "Class": "cleric", "Concept": "a small shrimp who looks after everyone"},
+      {"Name": "Sergeant Clack", "Pronouns": "He", "Class": "fighter", "Concept": "hermit crab, very proud of his shell"}
+    ],
+    "Premise": null,
+    "MainQuest": null
+  }
+]
