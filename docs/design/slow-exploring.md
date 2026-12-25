@@ -99,7 +99,26 @@ and the writers read it as a success of theirs. No prompt text and no call is ad
 - **Looking for them** is a look like any other, so it is covered: 31 different saved lines look for a trap, a follower or someone lying in wait. A trap at DC 10 is then never missed by a hero who looks for it.
 - **A trap nobody looks for:** no trap exists in the state before it goes off. The Resolver picks the harm after the dice, so there is no DC to compare a score with.
 - **An ambush:** the party is never surprised in play. The surprise is built (#101), but no model is offered it, and a danger always warns first (#286).
-- **A foe that the party was warned of** (#286): a look that is won by a roll holds back its attack on that page. A noticed look does not: the page says that the hero sees something, and the foe still strikes. That is as it is today after a failed look. If Ryan says yes, choose one and test it.
+- **A foe that the party was warned of** (#286): a look that is won by a roll holds back its attack on that page. In the test of the 40 looks a noticed look did not; since then it does (`679bb20d`), and it is an answer to the foe when it was aimed at the foe, both as for a won roll.
 - **A foe who hides or sneaks** is a contest, which the rule does not touch. By the SRD the passive score belongs there. To do it, foes would have to roll to hide, which is a ticket of its own.
 
-**If Ryan says yes:** six slow stories, head against new (35 GPU minutes); the `compass` cassette recorded again (one of its looks is turned, so 8 tests fail until then); a review; the line in `rules-cuts.md`; and two readers of the dice that still count a noticed look as failed: XP for a foe overcome without a fight (`Rulings.overcome`) and the plot metric (`Pacing.failedRoll`, in a commit of its own before the stories). If he says no, the branch is dropped.
+**If Ryan says yes:** the `compass` cassette recorded again (one of its looks is turned, so 8 tests fail until then); a review; the line in `rules-cuts.md`. XP for a foe overcome without a fight and the plot metric count a noticed look as won since `679bb20d` and `1c007aad`. If he says no, the branch is dropped.
+
+## 6. Whole stories: the plan and the marks, written before any was played
+
+Ryan has not answered yet. The stories are played now, so that the choice can be made with the result in hand.
+
+- **Stories:** six new ones of 12 turns, two for each world, all exploring slowly (`evals/scenarios/slow-511`), with lines nobody has used. One seed (511), `--difficulty normal`, eval mode. Head is v2 as it stands in the branch's last merge.
+- **Reading:** #358's sheet, section 3, word for word. Two blind readers a story, six in all. The two stories of one script are never in one batch. A story shows its dice, as the player sees them, so a reader can see that somebody notices without a roll; no reader is told that there are two builds.
+- **Marks,** the mean over the six scripts and both readers:
+
+| Mark | Needed |
+|---|---|
+| An act leads to nothing (`dead-end`) | at least 0.5 lower than head |
+| Would play on | not lower than head |
+| Too easy (`too-easy`) | at most 0.5 higher than head |
+| Contradiction; something important is dropped (`forgotten`) | each at most 0.5 higher than head |
+
+- **The price, reported and not a mark:** clues and truths for each ten pages; the leads of the act that are earned; stories where the act runs out of leads (`pace.fsx`).
+- **What six pairs can show:** only a large change. In #481 a mark moved by 0.5 to 1 from story to story by chance. A failed mark is reported as failed; a passed one does not prove much alone.
+- **Today's pace, from saved stories:** 2.8 to 3.3 clues for each ten pages in #481's exploring stories, 2.6 in the 24-turn ones. No act ran out of leads: 1 to 3 of 4 were earned after 24 pages, and in one soak story 3 of 4 after 60. One lead of a story gives a clue at a time and then rests a page, so clues cannot come faster than one in two pages for each lead, with two leads open at most.
