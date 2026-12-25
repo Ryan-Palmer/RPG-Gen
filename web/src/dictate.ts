@@ -67,6 +67,12 @@ function say(text: string): void {
   said = text;
 }
 
+/** Back at rest, with a word on why. */
+function rest(text: string): void {
+  set("idle");
+  say(text);
+}
+
 const holdHint = `Hold ${talkKey}, or the Speak button, while you speak.`;
 
 /** Why the microphone could not be opened, in the reader's words. */
@@ -98,15 +104,13 @@ async function press(): Promise<void> {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch (error) {
     if (mine !== ticket) return;
-    set("idle");
-    return say(refusal(error));
+    return rest(refusal(error));
   }
   if (mine !== ticket) return release(stream);
   // Let go while the browser was still asking (the first time): nothing was recorded.
   if (!held) {
     release(stream);
-    set("idle");
-    return say(`The microphone is ready. ${holdHint}`);
+    return rest(`The microphone is ready. ${holdHint}`);
   }
   const chunks: Blob[] = [];
   let recorder: MediaRecorder;
@@ -117,8 +121,7 @@ async function press(): Promise<void> {
     recorder.start();
   } catch (error) {
     release(stream);
-    set("idle");
-    return say(refusal(error));
+    return rest(refusal(error));
   }
   // The microphone was unplugged, or the browser took it back.
   stream.getTracks().forEach((track) => track.addEventListener("ended", () => lost(stream)));
@@ -130,13 +133,11 @@ async function press(): Promise<void> {
 /** While it records: how the reader says that they have finished. */
 const tellHow = () => state === "recording" && say(clicked ? "Speak now; click again when you have finished." : "Speak now; let go when you have finished.");
 
-const lostNote = "The microphone stopped; try again.";
-
 /** The recording of `stream` failed under us: close it and say so. */
 function lost(stream: MediaStream): void {
   if (recording?.stream !== stream) return;
   cancel();
-  say(lostNote);
+  say("The microphone stopped; try again.");
 }
 
 /** The key or button came up (or the window lost the reader): hear what was said. */
@@ -156,8 +157,7 @@ function letGo(): void {
   });
   take.recorder.stop();
   if (long < shortestMs) {
-    set("idle");
-    say(holdHint);
+    rest(holdHint);
   } else {
     set("hearing");
     say("Writing down your words…");
@@ -176,8 +176,7 @@ function cancel(): void {
     recording = undefined;
   }
   asked?.abort();
-  set("idle");
-  say("");
+  rest("");
 }
 
 /** The recording as the server takes it: 16 kHz, one channel, 16-bit PCM behind a 44-byte header. */
@@ -221,14 +220,12 @@ async function hear(blob: Blob, mine: number): Promise<void> {
     });
     const answer = (await response.json().catch(() => ({}))) as { text?: string; error?: string };
     if (mine !== ticket) return;
+    if (!response.ok) return rest(answer.error ?? "Your words could not be heard.");
+    if (!answer.text) return rest("I heard no words. Try again, a little louder.");
     set("idle");
-    if (!response.ok) say(answer.error ?? "Your words could not be heard.");
-    else if (!answer.text) say("I heard no words. Try again, a little louder.");
-    else write(answer.text);
+    write(answer.text);
   } catch {
-    if (mine !== ticket) return;
-    set("idle");
-    say("Your words could not be heard: the recording could not be sent.");
+    if (mine === ticket) rest("Your words could not be heard: the recording could not be sent.");
   }
 }
 
