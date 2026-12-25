@@ -124,6 +124,20 @@ Step 2 waits for Ryan's word on #382. The note has three forms, by the turn's di
 
 No limit meets both marks here (71% right, 8% false). 0.995 is the one with the most right picks whose false ones are inside Q2. Gemma finds the line; it seldom says that there is none.
 
+**Unseen, run once (25 December, 23 s of GPU, eval mode, limit 0.995): Q1 passes, Q2 fails, so it stops here.**
+
+| Mark | Needed | Got |
+|---|---|---|
+| Q1, the right line on a spot | 17 of 24 | **24 of 24** |
+| Q2, a line on a plain page | at most 2 of 24 | **3 of 24** |
+
+- Over every labelled entry: 45 of 48 right, 2 another line, and 3 of 28 plain pages with a line.
+- **The three false ones** are lore or facts about the very place or danger that the heroes are in already: a handhold on the cliff they hang from, stones that click at the cliff where they dig, silt on the ground where they stand. The two false ones in tuning were people's own lines, so listing
+  only people's lines is not shown to help.
+- **Q1 flatters.** Its lines were written to follow something up. On the tuning pages, which hold lines as they were played, the same limit found 24 of 37.
+- Another limit would now be chosen on the unseen set, so none is. The set is spent. A new try needs a new question and new unseen pages.
+- Nothing of this is in the game. The small half (A) rests on this question to know which telling to name, so it is not built either. Form B rests on it too.
+
 ## 5. What this count cannot say
 
 - It is small, and cases from one story hang together: four of the 33 come from the ticket's own story.
