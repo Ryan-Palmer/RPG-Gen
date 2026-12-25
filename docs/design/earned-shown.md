@@ -106,3 +106,16 @@ Changes to step S, before it is asked for:
 - **S1 counts only places where a proof waits.** It says nothing about other looks.
 - **S6, new: the looks with nothing to find stay plain.** By a test: with no proof waiting, the request to the storyteller is word for word today's. On 20 such looking pages in the new build, readers mark any page that settles a hidden truth: at most head's count + 1.
 - **The look must be aimed at it.** The closed question asks whether the player's words look at, search or read the place or thing that holds the proof, not only whether they look. Ten more lines look at something else while a proof waits (S7): told on at most 2 of 10.
+
+## Step P, first wording: missed (25 December)
+
+**P1: 0 of 40, 32 needed.** Smoke 0 of 3. No proof got past the check, so no reader was asked. 1.4 GPU minutes. Data: `spikes/earned-shown/step-p/`.
+
+73 tries: 65 refused as "a reader would not know the whole truth from it"; in 8 the writer said that nothing there can show it, and yet wrote something. I read all of them, and the refusals are mostly right. The faults:
+
+1. **It writes one more sign.** Glows, pulses and liquids that "match the rhythm": 'violet light flickers in time with the vibration' for "the runes are seals holding something back".
+2. **It shows the thing without the point.** A bell in the sludge, for "the bell was taken to pay a debt". Who, whose and what for are missing.
+3. **It hardly ever takes a writing** (2 of 73), also where the truth is a plan, a debt or a name, which no thing can show. My words told it to avoid them.
+4. Two or three that would do were marked as nowhere ("a suit of plate armor strides upward", with no head).
+
+**The one rewording**, for set B: say things by their plain names; show who or what and what for together; a plan, a name or a past deed needs a writing; one example of a sign and a proof, from a world that is in no set; and the check asks for the heart of the truth, as the matchers' brief does. Same marks, P4 too. **My odds that it reaches 32: about 1 in 20.** It is run because it was agreed, and costs 2 minutes.
