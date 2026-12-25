@@ -49,3 +49,20 @@ Reported beside them, no marks: facts that hold a truth no page told; the YES fo
 Forty minutes would show nothing, so it is **not run**.
 
 **A cheaper way, if wanted.** Most of a whole story goes by with no earned truth waiting. Start instead from saved stories at the page where a truth has just been earned, and play four more turns in each build with a player who explores and never asks. Every place then gives one truth. 42 places take about 40 minutes and would show only a fall to nothing. 75 places, about as many as are left unused, take 70 minutes and would show a fall from 16% to 3%. The asking side is part 1's already. It does not show how often a player asks in a real story; that number sets how the two sides add up.
+
+## Part 3: the cheaper way, by the coordinator's yes
+
+Written before part 1's result was known. **It runs only if part 1 gives at least 24 of 40 told and at least 10 more than head.** Below that the change is not worth Ryan's question. Normal queue, in two halves (moments 1 to 38, then 39 to 75), the second queued when the first is done.
+
+**What is played.** 75 pages of saved stories on which a truth has just been earned, one a story, none used before. On 47 of them nobody is there who could talk, the share of saved play (63%). From each, four more turns in each build, played as `run` plays a story, with notebook and chronicle. The player explores and is told never to ask or press anybody.
+
+**What is counted,** for that one truth of each moment:
+
+1. **Told** on one of the four pages, both readers. This is the count that decides.
+2. The same without moments where the player asked after all, and apart: after a look at the thing, without one; with somebody there, with nobody.
+3. In the lore or a fact though no page told it (code).
+4. Moments left out of both builds: BEFORE told it already, either reader. Failed turns.
+
+**What this size can show.** In the count, 10 of 61 truths that nobody asked about came out, 16%, over up to five pages. If head gives 16% here, 75 moments show a fall to 3% or less (four chances in five): about 12 against 2. A smaller loss, say 12 against 6, would not be told from chance, and the report must say so and not "no loss".
+
+**What it does not show.** A player who never asks is the worst case for this change, not how Ryan plays. The gain is on the lines that ask, and those are part 1's.
