@@ -108,3 +108,19 @@ C needs a place for each event as data, and that is `At`. When an event is told,
 1. **B5.** The big event keeps its words, so it may owe the land nothing but an address. If so, the next try writes it again with the land in hand, which risks B1.
 2. **A3 and A4.** In #327 the model took the first of three in 30 of 48 plans. If it cannot choose, code should.
 3. **The whole:** I guess one chance in three for all of it, and better than even for the probe.
+
+## 8. The probe's result: stopped (25 December)
+
+48 saved plans, 12 worlds, 1.1 s of questions for a plan. Run `20261225-469-land-probe`, counted by `spikes/region-469/score.fsx`. No reader was asked, because A1 alone stops it.
+
+| | Mark | Found | |
+|---|---|---|---|
+| A1 | a setting that the label lacks, in at most 3 of 12 worlds; no world with no right one | in 7 worlds; 1 world with no right one | **failed** |
+| A3 | the same land in all four orders, 36 of 48 | 19 of the 34 plans that had four lands. The other 14 had two or three, and could not lift it over 33 | **failed** |
+| A2, A4, A5 | blind readers | not read | |
+
+**Why A1 failed.** The model is sure of itself: nearly every answer is under 0.02 or over 0.9. It reads the words of my options more widely than the labels do. "Farms, orchards and villages" takes a village on rope bridges and an inn among tea terraces; "ice" takes a city in a glacier; "high hills" takes a hillside city. The labels are one hand's, and narrow. The one plain miss is the valley of hot springs: Farm at 0.60, Mountain at 0.31, Water at 0.00.
+
+**What the picks show, beyond the marks.** The land goes with the world and hardly with the story. All 8 plans of the steppe got one and the same land, out of four, and 7 of 8 of the caves. (All 8 of the atolls and of the orchards did too, but most of those had only two or three lands to choose from.) So the question "where would this story be hardest" does not do what it was meant to do, and a world would often open in the same land in each new game.
+
+**Proposed, not agreed: ask about the land itself, and let code choose.** The seven settings only stand in for one thing: can this land lie near where the story starts? So ask that. Code puts the 40 lands in order (the aim first, then `Has`, then the seed), leaves out what `Never` refuses, and asks of one land at a time, YES or NO in both orders: "Could this land lie a few days' walk from there?" The first sure YES is the land. The settings questions, the choice of four and its orders all go. A new game gets another land, because the seed does the choosing. It needs its own marks, by blind readers, written before a run.
