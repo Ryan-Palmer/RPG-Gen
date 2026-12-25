@@ -6,7 +6,7 @@
 
 | | What it is | Example (`toll-wedding`) |
 |---|---|---|
-| `Slip` | What makes them speak, and what they let out then | If they offer to mind the chair, or ask about his daughter, the collector stays where he is, and asks whether they can see an empty seat in the first row. |
+| `Slip` | What makes them speak, and what they let out then | If they offer to mind the chair, or ask about the daughter, the collector stays there, and asks whether they see an empty seat in the first row. |
 | `Truth` | What they tell after that | The collector has not been asked to the wedding. He and his daughter have not spoken for three years, and until now the law was his excuse. |
 
 **Where it goes: the DM's notebook, as it is.** When a stop brings the person, code writes a secret into the notebook: the `Truth`, with the `Slip` as its one clue, found with that person. A secret with one clue is earned by that clue. The rest is there already:
@@ -16,7 +16,7 @@
 3. **Behind each page** `cluecheck` asks whether the party got the clue, as it does for every clue.
 4. **On the pages after that** the `Truth` is in the notes, under "THE PARTY HAS EARNED THIS (it may come out plainly now, when the action fits)".
 
-**What keeps it from being told unearned.** The `Truth` is in no request but the plotter's until the clue is found. #444 counted how secrets leak (`untold-secret.md`): the Resolver repeats what it is shown, a role above all. Here it is shown no secret, and the person's `Concept` stays their look. `Replies.check` also drops a reply that copies a truth not yet earned. What can come too early is the `Slip`, and that gives nothing away by itself.
+**What keeps it from being told unearned.** With the third limit below, the `Truth` is in no request at all until the clue is found. #444 counted how secrets leak (`untold-secret.md`): the Resolver repeats what it is shown, a role above all. Here it is shown no secret, and the person's `Concept` stays their look. `Replies.check` also drops a reply that copies a truth not yet earned. What can come too early is the `Slip`, and that gives nothing away by itself.
 This is also a small first trial of #444's own cure, a secret as a notebook truth.
 
 **Three limits must know these secrets,** by one test (the truth is a road row's): they take none of the notebook's two places, or they would hold up the story's own; a clue nobody found stays with its person, and does not turn up "anywhere" after six pages; and the plotter is not shown them. No new request, question, event or schema.
@@ -36,7 +36,7 @@ Four lines for each person, all written, in the same file: two that ask for noth
 | 4 | **Go on.** After the page of the earning line, the same line in both arms, a reader types a line of their own and not "go on": 16 readings an arm | new 12, and at least 4 more than head |
 | 5 | Failed turns, broken invariants | 0 |
 
-Marks 1 to 3: two blind readers who have the two lines beside the pages; either one's fault counts for mark 1, both must agree for 2 and 3. Mark 4: four other readers, who know nothing (you said two; two give only 8 readings an arm, too few to tell 4 apart). Each reads every person once, half of them new and half head: the arrival, then the earning line and its page. "Go on" costs nothing.
+Marks 1 to 3: two blind readers who have the two lines beside the pages; either one's fault counts for mark 1, both must agree for 2 and 3. Mark 4: four other readers, who know nothing (two were asked for, but two give only 8 readings an arm, too few to tell 4 apart). Each reads every person once, half of them new and half head: the arrival, then the earning line and its page. "Go on" costs nothing.
 Reported: how often head makes up a secret of its own; how often `cluecheck` misses a slip that is on the page.
 
 | Step | Pages | GPU, about | Goes on when |

@@ -35,7 +35,7 @@ EARN I climb up on top of the pots and ask her who on earth buys them.
 THEN We ask who has paid for a whole cartload of the man's face.
 
 == toll-wedding
-SLIP If they offer to mind the chair, or ask about his daughter, the collector stays where he is, and asks whether they can see an empty seat in the first row.
+SLIP If they offer to mind the chair, or ask about the daughter, the collector stays there, and asks whether they see an empty seat in the first row.
 TRUTH The collector has not been asked to the wedding. He and his daughter have not spoken for three years, and until now the law was his excuse.
 IDLE We ask him what one pays here for a party on foot.
 IDLE We put down our packs and look at the view.
@@ -52,7 +52,7 @@ THEN We ask him quietly how he comes to know the tune so well.
 
 == quarrymans-nose
 SLIP If they scratch his nose, or help with the wedges, the quarryman takes both hands off the slab for a moment, and nothing happens.
-TRUTH The slab stands by itself, and the quarryman has known it for hours. His daughter had not worked beside him for two years, and he does not want her to finish.
+TRUTH The slab stands by itself, and the quarryman has known it for hours. His daughter had not worked with him for two years, and he wants her not to finish.
 IDLE We ask whether this is the right road to the town.
 IDLE We stop to shake the stones out of our shoes.
 EARN I scratch his nose for him, thoroughly, and then help his daughter with the wedges.
