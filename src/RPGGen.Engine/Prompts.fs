@@ -311,7 +311,7 @@ let woundNote (hero: Character option) =
     match hero with
     | None -> ""
     | Some hero ->
-        $"\n\nSTILL HURT, from before this page: {hero.Name}, badly. In a few words, let how {hero.Name}'s body feels or moves show it, while {hero.Name} does everything that the beat says. What {hero.Name} does about it is the player's to say. The wound gets no worse and no better here."
+        $"\n\nSTILL HURT, from before this page: {hero.Name}, badly. Show it once, in one sentence: what the old wound does to {hero.Name}'s body. Say plainly that it is a wound, so that nobody takes it for cold, fear or tiredness. Tell no thought, wish or choice of {hero.Name}'s about it. {hero.Name} does everything that the beat says. The wound gets no worse and no better here."
 
 /// What both writers read in place of the player's words on the page after the whole party falls (#389).
 let nobodyActed = "Nobody in the party could act."

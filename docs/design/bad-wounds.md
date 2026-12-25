@@ -63,6 +63,10 @@ If M2 or M4 is missed, it is dropped. If M1 is missed, it is dropped too. If onl
 
 **GPU: about 20 minutes, eval mode** (no mark needs play mode; the coordinator, before the run). Wording 2, gate 4 (80 pages at 2 to 3 seconds), stories 12 (48 turns at 12 to 15 seconds), and the loads.
 
+**The wording, before the gate.** Round 1 (the draft in section 3): by my reading the wound is plain on about 7 of 12 pages; on the others the pain passes for cold, fear or drowning, and twice the hero "ignores" it. Round 2, which goes to the gate: 12 of 12, one sentence each, no harm that I see. But on nearly every page "a deep wound in her side throbs", which M6 may not forgive.
+
+> STILL HURT, from before this page: Mira, badly. Show it once, in one sentence: what the old wound does to Mira's body. Say plainly that it is a wound, so that nobody takes it for cold, fear or tiredness. Tell no thought, wish or choice of Mira's about it. Mira does everything that the beat says. The wound gets no worse and no better here.
+
 ## 5. What this cannot say
 
 - The stories are short and many begin in a fight, so 1.5% is not how often a long book meets it. Two stories give 70 of the 203 pages.
