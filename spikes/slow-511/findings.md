@@ -73,3 +73,10 @@ Limits: 40 pages, one by one. What it does to a whole story is not measured. The
 - **Not fully blind:** the dice of the new build say "notices what the roll missed", so a reader could guess that the stories differ. All six stories of the new build have such a line.
 - **What both builds share, by all six readers:** one rhythmic sound on every page that never arrives, finds that are never used, and nobody who speaks a word.
 - **Limits:** six pairs, one seed, 12 pages, set lines. The readers are one model family.
+
+## The second set (25 December)
+
+- **Plan and end** committed before the run (`81ba0050`), the scorer that pools before anybody read (`9ebff861`). Seed 512, the same builds, scripts, brief and settings; six new readers; other story codes (`stories.fsx ... 512`).
+- **Notes:** two readers wrote their `shared` note into the file as a fifth line; those two lines are in `shared.txt`, nothing else was touched. 538 page marks, every quote on its page.
+- **The twelve are six scripts played twice,** so the interval counts pairs that are not fully independent and is a little too narrow.
+- **`finds.fsx`:** new things that lie somewhere at the end of their page: 60 in the four runs, 9 stored in another place than the heroes'. On 5 the heroes had moved on that page. The other 4 I did not judge; some are things seen lower on the stairs.

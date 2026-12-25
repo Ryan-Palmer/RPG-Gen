@@ -1,6 +1,6 @@
 # Exploring slowly leads to nothing (#511)
 
-25 December 2026. Sections 1 to 4 were written before anything was built. **The test of 40 single looks passes (section 5). The whole stories do not: two of five marks fail (section 7).** Built on the branch `claude/slow-exploring-511`, not landed: Ryan decides. All figures, their base and their limits: `spikes/slow-511/findings.md`.
+25 December 2026. Sections 1 to 4 were written before anything was built. **Dropped (section 9).** The test of 40 single looks passes (section 5), but over twelve pairs of whole stories "would play on" is just below head, and the rule written before the second set says that this drops the branch. Built on `claude/slow-exploring-511`, not landed. All figures, their base and their limits: `spikes/slow-511/findings.md`.
 
 ## 1. Where it is lost
 
@@ -61,7 +61,7 @@ and the writers read it as a success of theirs. No prompt text and no call is ad
 
 ## 5. The test: all marks met, two of them just
 
-**For Ryan:**
+**For Ryan, as asked after the first set (section 9 has what to tell him now):**
 
 > Today half of all looks fail, and then the page finds nothing; I would like a hero who is good enough at looking to notice the thing anyway, without luck.
 > For example, Bram searches the wet sand and rolls badly, but Mira, who has sharp eyes, sees the boot print beside him: the page says that Mira found it, and Bram's bad roll still shows.
@@ -165,3 +165,76 @@ Not a mark, but also worse: the player's line is passed over (`ignored`), 0.92 t
 - **Marks:** those of section 6, unchanged, on the mean over all twelve pairs. Section 7's two marks failed and stay failed for the first set.
 - **The end:** if contradiction is more than 0.5 above head, or would play on is below head, over the twelve pairs, the branch is dropped. Any other mark that fails is told to Ryan with the question. There is no third set.
 - **Beside it, no mark:** every contradiction that both readers of a story name, in both builds, and whether a thing that was found, or a look noticed after all, is part of it.
+
+## 9. Twelve pairs: would play on fails again, so the branch is dropped
+
+Second set: head `20261225-111252-511-stories2-head`, new `20261225-105656-511-stories2-new`; seed 512, 72 played pages each, no failed turn. Notes and scores: `spikes/slow-511/readers/whole-2` (`score.md` this set, `score-twelve.md` both).
+
+| Mark (mean of two readers) | Second set: head, new | Twelve pairs: head, new | Difference (90%) | |
+|---|---|---|---|---|
+| An act leads to nothing | 2.08, 1.33 | 2.08, 1.29 | -0.79 (-1.21 to -0.33) | met |
+| Would play on | 2.33, 2.42 | 2.58, 2.50 | -0.08 (-0.33 to 0.17) | **failed** |
+| Too easy | 0.17, 0.00 | 0.25, 0.00 | -0.25 (-0.50 to -0.04) | met |
+| Contradiction | 2.25, 1.50 | 1.75, 1.83 | +0.08 (-0.54 to 0.71) | met |
+| Something important is dropped | 2.58, 1.33 | 2.04, 1.67 | -0.38 (-1.04 to 0.25) | met |
+
+- **The mark fails by the least it could mean:** two points in 24 readings. The set cannot tell this from no change. But the mark was "not lower" and the end was written down before the run, so it holds.
+- **The rise in contradictions was chance.** It was +0.92 in the first set and -0.75 in the second. Both intervals left out zero, so six pairs are too few for this mark, and its interval says too little.
+- **What the rule wins may only change its name.** Empty acts fall by 0.79, but `goes-nowhere` (a scene goes on and nothing changes) rises by 1.00 (0.42 to 1.58): +0.25 in the first set, +1.75 in the second. It had no mark, and it is one of 23 codes looked at afterwards, so it is a hint. The readers' notes name one cause in both builds: a sound or a threat that comes nearer on every page and never arrives.
+- **Pace over the twelve:** looks where nothing was won, 37 of 102 to 20 of 105. Clues for each ten pages 2.6 and 2.7, truths 0.9 and 1.1. The act ran out of leads in no story.
+
+**For Ryan:**
+
+> I tried a hero who notices a thing without luck when they are good enough at looking, and played twelve stories with it and twelve without.
+> For example, Bram searches the sand and rolls badly, but Mira sees the boot print beside him; far fewer looks came to nothing.
+> But the readers did not want to play on more than before, and more scenes stood still, so I leave it out.
+
+### The contradictions that both readers name
+
+I read each one on its page and in the state (`contradictions.fsx`). How they are split into single points is my reading.
+
+| Story | What goes wrong | A found thing? |
+|---|---|---|
+| **Head, 511** | | |
+| bell-chapel p7 | The ring that Ysolde holds lies on the steps again | yes: who holds it was not stored |
+| bell-chapel p8 | The seal has another mark than the first | yes: the summary had the right one |
+| compass-shore-walk p9 | The dry rope is soaked | yes: the summary said dry |
+| greyhollow-gate p11 | Niches with no marks have numerals | no: a failed look, then a won one |
+| **New, 511** | | |
+| bell-chapel p6 | The pouch lies in a dry hollow and in a puddle | yes: within one page |
+| bell-quay p10 | The man with the cudgel becomes the victim | no: a person |
+| compass-shore-walk p8 | Round the bend, then back at the jetty | no: a place |
+| greyhollow-gate p8 | Fresh tracks, then dust that nobody has touched | yes: tracks are stored nowhere, but the last page was shown |
+| greyhollow-valley | The sound is in the shields, then deep below | yes: stored three times, each time elsewhere |
+| greyhollow-valley | Deep in the earth while they stand at the gate | no: a place |
+| **Head, 512** | | |
+| bell-chapel p8 | The thief is gone, then bursts out of the same door | no: a person |
+| bell-chapel p5 | Moonlight in the morning | no |
+| bell-quay p9 | Behind the chapel, then at the steps | no: a place |
+| compass-ledge p7 to p10 | In the cave, below it, on the ledge | no: a place |
+| compass-ledge p8 | The smell of blood and tallow is gone | yes: it was stored and shown; a failed look took it back |
+| compass-shore-walk p7 | A man weeps; round the bend it is a woman | no: a person |
+| greyhollow-gate p4 | The journal seen on the ledge is not there | yes: **stored in the place they had left** |
+| greyhollow-valley p10 | The drumming stopped and goes on | yes: the state still said that it drums |
+| **New, 512** | | |
+| bell-chapel p5 | The crate goes to a gondola, its trail into the chapel | yes, the trail; the crate is no item |
+| bell-chapel p11 | Alone, though the guard stands there | no: a person |
+| bell-quay p12 | One smuggler is counted as two | no: a person |
+| greyhollow-gate p9 | The alcove of the gate is on the landing below | no: a place |
+| greyhollow-gate p10 | A scraping goes on in silence | no |
+| greyhollow-valley p6 | The humming runes are dead | no: a failed look |
+| greyhollow-valley p12 | The creature is on the stairs' top, then a sound below | no: a person |
+
+- **Count:** head 12, of which 6 have a found thing in them; new 13, of which 4. **A look noticed after all is part of none.** One reader alone names two such: the cave's creature (section 7) and a scrap of paper under a guard's boot that turns up by a pillar (`bell-chapel` 512, page 9).
+- **So finds that are forgotten are not what the rule makes worse.** There is no rise over the twelve to explain, and head has as many of them.
+
+### Which record is missing
+
+No single one. Of the 10 with a found thing, the right words were in front of the writers in at least 5 (seal, rope, tracks, smell, journal). Four gaps are real, in both builds:
+
+1. **A find on a page where the heroes move is stored in the place they left.** It happened to five things on four of the 288 pages (`finds.fsx`); once it made a shared contradiction, the journal. Its page shows it in the Guard Nook, the state has it at the Broken Gate, and the next page finds an empty nook. This is the clearest fault. Code can see that the heroes moved, but not alone whether the thing was found before or after.
+2. **Who holds a find that the page says was picked up** (the ring; near #449).
+3. **A sound that has stopped, or tracks and trails:** the first stays in the state for good, the others are never stored.
+4. **What a thing looks like** (`Item.Description`) is stored and never shown again: about 100 characters a page. It explains none of these alone.
+
+**The more common cause is no find at all:** where the heroes stand inside a place, and who a person is, 11 of the 25. #499 (a failed look takes back what was found) covers the journal, the smell and the runes.
