@@ -76,7 +76,7 @@ The board has the order (`gh project view 1 --owner Ryan-Palmer --web`). Work in
 | #382, #392 refused and false acts | `refused-acts-392` |
 | #440 acts nobody wrote; #435 on the way | `invented-acts-440`, `on-the-way-435-cause` |
 | #387 how a page ends; #393 the last page's words | `page-endings-387`, `funny-curie-c2ec0c` |
-| #399, #400 fights on the page | `round-pages-400-224423` |
+| #400 fights on the page: failed marks 1 and 2 twice, not merged (`docs/design/round-pages.md` § 7); #399 waits with it | `round-pages-400-224423` |
 | In progress with no branch pushed yet | #441 |
 
 Rules that hold for every run: never judge a mark across a change of LM Studio's engine (`docs/evals.md`, #427); after a change to a prompt, schema or Core rule, `compass` and `skirmish` are recorded again once, on the merged branches.

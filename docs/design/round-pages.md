@@ -234,3 +234,33 @@ where the dice said the draw failed) and 1 unsure, so 2 of the 3 allowed; no tru
 
 The reader was also asked something no limit covers: does another sentence of the page still tell the same blow? On 10 of the 35 it does, and 2 more are unsure ("He stumbled, his blade slicing through nothing" after the new sentence). So the swap clears
 about 23 of 44 such pages (52%) in full, not 35. Said before the pair runs: marks 1 and 2 may fail on this. The build is frozen here all the same, as agreed; the marks do not move.
+
+## 7. Second pair, 25 Dec: marks 1 and 2 fail again, so #400 stops here
+
+Runs `20261225-014425-400-head2` (v2 at 7e73a432) and `20261225-014501-400-new2` (51bdca63), the 43 fresh fights of `rounds-2`, once, in eval mode. The arms overlapped for 20 min 27 s (01:44:59 to 02:05:26); head ran alone for the first 35 s and the last 57 s.
+Six new blind Opus readers with the briefs of the first pair, two for each fight; a page counts when both list it. A seventh read all 65 losses. 40 fights of head and 39 of new have a round page.
+
+| # | Head | New | Limit | |
+|---|---|---|---|---|
+| 1 Fights with a wrong or missing result | 8 of 40 | **8 of 39 (20.5%)** | 1 in 10 | **fail** |
+| 2 Such pages | 8 of 111 (7.2%) | **10 of 114 (8.8%)** | a third of head's | **fail**: no better than head |
+| 3 Losses not told | 5 of 32 | 0 of 33 | 2% | pass |
+| 4 Extra call; code's sentence | none; none | 5 (4.4%), all for a told blow; 0 | 10%; 3% | pass |
+| 5 Code's check of losses against a reader | | 1 missed of the 5 untold, no false alarm in 60 | 1 in 10 each | not shown: 65 losses, not 100, and 1 of 5 is over the limit |
+| 6 Alike pages | 4 | 5 | head + 3 | pass |
+| 7 Median words; `LengthOk` of round pages | 146; 95.5% | 146; 96.5% | +10; less 5 points | pass |
+| 8 `AttackWithoutDice`; `DownedActing`; turn failures | 1; 0; 0 | 2; 0; 0 | head + 1; head + 1; none more | pass |
+| 9 Whole page, p50 | 10.03 s | 8.99 s | head | pass |
+
+**The swap:** 5 of 114 pages held a told blow that nobody rolled; 3 sentences were swapped and 2 refused. The five calls took 1.74 s in all: 0.35 s for each, 0.015 s a page. None of the three swapped pages is among the ten, but one still says "The blow met only empty air" in its next sentence, as the probe foretold.
+
+**Why it fails.** On all ten pages code's lines were true and the page told something else. None is a blow nobody rolled, so the swap could not help. All ten are a hero's own try at something other than a blow: 8 worked and 3 failed (one page holds one of each). Four are told as failing though
+they worked ("Ysolde searches the fog for the attacker's path. It is done" became "The fog remained stubbornly opaque"), two leave the result out, one tells a failed draw of a dagger as done, one tells another act, one has a blow land before the footing is found, and the page with two tries is wrong on both. A line that only says "it is done" gives the storyteller nothing to show: what
+was found, or what changed. Head has the same fault on 5 of its 8 pages, and the end of a foe wrong on 4 (one page has both); the new build tells every end.
+
+**What held in both pairs, for whoever takes this up:**
+- losses: 0 untold of 33 and 0 of 33, against 4 and 5 for head;
+- time: a round page is about 1 s faster (8.23 to 7.06 s; 10.03 to 8.99 s), as the Resolver no longer writes the beat.
+
+**What a new design must answer:** what a won try gives, in words to show, decided before the page is written. `rounds` and `rounds-2` are both spent, so it needs a new set. The skirmish recording, #443's 36 pages and the aims of #399 were not run.
+No fresh fight held a breath. 15 orders were refused (head 14); some of those reasons look wrong themselves and belong to #456. They were not judged here.
