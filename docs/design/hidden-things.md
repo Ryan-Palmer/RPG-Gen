@@ -98,3 +98,11 @@ I read these sessions' pages; none has answered this one yet.
 2. **May most finds have nothing to do with the main story?** I advise yes: that makes the world larger than the plot. Until `Leads` makes people real, a reader may call them dropped.
 
 **Least sure of:** whether a stranger's small secret makes anybody want to play on. In #481, lines whose rolls were all won gave something 23 times in 26, and those stories still got 2.25 of 5. This makes finds true, lasting and connected. It may not make them exciting.
+
+## 7. Step 1 as run (written 25 December, before the fresh places were asked)
+
+- **The rows** (`spikes/hidden-501/rows.txt`) were frozen by commit before any place was drawn. Each piece has a closer look that ends in a question: a name, a place, something missing.
+- **A sixth piece, `Stir`:** something that still moves or sounds there. #500 found that 7 of its 10 empty pages asked "is anybody there?". Two readers labelled 103 fresh looks (`fresh/labels.tsv`, 88 agreed): 26 of them ask that, 10 search openly, 3 ask for writing or tracks,
+  49 for something else or for a thing already in sight. So the six kinds would answer about 4 looks in 10 here, and nearly always by `Stir` or by "anything".
+- **The places:** 24, one agreed look at each, drawn by code, none of #481. Most are places of the three sample worlds, which I knew when I wrote the rows.
+- **The fit question was tried on six places of #481.** It took five first rows, one of them on open water. So before the fresh places: a harder NO, a limit of 0.9 in both orders in place of 0.5, and up to six rows in place of three. **A place that gets no row counts as failed.**

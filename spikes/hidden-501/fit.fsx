@@ -1,4 +1,4 @@
-/// #501, step 1: which row could be at a place. Code rolls three rows; each is asked about in turn, in both orders, and the
+/// #501, step 1: which row could be at a place. Code rolls six rows; each is asked about in turn, in both orders, and the
 /// first YES is taken. `check` needs no model; `ask` asks Gemma (through the GPU queue).
 /// Usage: dotnet fsi spikes/hidden-501/fit.fsx check|ask <runs folder> <places.tsv: id, run, story, page, kind> <out folder>
 #load "rows.fsx"
@@ -36,8 +36,8 @@ let question (turn: Saved.Turn) (row: Row) (order: string list) =
 
     let options =
         Map
-            [ "YES", "all of it could be at this place, in this story"
-              "NO", "something of it could not be there: there is no room or ground for it, water or weather would take it, or it belongs to another kind of world" ]
+            [ "YES", "every piece has room and dry ground here, nobody here would have cleared it away, and it suits the people and the world of this story"
+              "NO", "at least one piece could not be there: the place is water, a ledge or a gap too small for it, wind or tide would take it, it is a busy spot, the last page shows otherwise, or it belongs to another kind of world or story" ]
 
     String.concat
         "\n"
@@ -57,7 +57,7 @@ let question (turn: Saved.Turn) (row: Row) (order: string list) =
 let rolled (id: string) (turn: Saved.Turn) =
     let rng = Rng.forKey 501UL 0 $"hidden {id}"
     let deal = rows |> List.map (fun row -> rng.Next 1_000_000, row) |> List.sortBy fst |> List.map snd
-    deal |> List.truncate 3 |> List.map (fill rng turn.Before)
+    deal |> List.truncate 6 |> List.map (fill rng turn.Before)
 
 Directory.CreateDirectory out |> ignore
 
@@ -69,18 +69,18 @@ let fits (turn: Saved.Turn) (row: Row) =
               (Shared.askOdds engine.Value "hiddenfit" rule (question turn row order) [ "YES"; "NO" ] CancellationToken.None).Result
               |> fst ]
 
-    odds, Odds.allAtLeast 0.5 [ "YES"; "NO" ] "YES" odds
+    odds, Odds.allAtLeast 0.9 [ "YES"; "NO" ] "YES" odds
 
 let chosen =
     [ for id, key, kind in places do
           let turn = turns[key]
-          let three = rolled id turn
+          let dealt = rolled id turn
 
           if mode = "check" then
-              id, turn, kind, Some three.Head, []
+              id, turn, kind, Some dealt.Head, []
           else
               let answers =
-                  three
+                  dealt
                   |> Seq.map (fun row -> row, fits turn row)
                   |> Seq.fold
                       (fun (done', all) (row, (odds, yes)) -> if done' then done', all else yes, all @ [ row, odds, yes ])
