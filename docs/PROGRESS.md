@@ -51,7 +51,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #276 ordinary ties | `ordinary-ties.md` | the question's noise measured first |
 | #490 asking a price buys it | `ask-or-pay.md` | A design that does not ask the Resolver twice (it then makes things of its own) |
 | #384, #391, #410 who moved | `who-moved.md` § 7, 8; `page-place.md` § 8 | page and state disagree on 85 of 281 pages; asked of one page, 5 of 37 put right. A next try carries what earlier pages said, or has the page name its place |
-| #412, #430 promises paid twice or by another | `promise-once.md`, `paid-again.md` | #412's small rule waits for a decision |
+| #412, #430 promises paid twice or by another | `promise-once.md`, `paid-again.md`, `paid-twice.md` | #430: a rule that asks, designed on `claude/paid-twice-430`; it waits for a yes and for #334. #412's small rule waits for a decision |
 | #444 a secret told unearned | `hides.md` (claude/hides-444) | the leak is nearly gone with #507; the test of `Hides` is about won rolls: only 14 of 66 bring out what was asked for |
 | #380 the first mystery has nothing behind it | `first-mystery-next.md` (code on `claude/truth-380-next`): the plan has good causes, but in 14 of 40 nobody in it could tell them; stopped before play | A new yes for `earned-shown.md`: a truth the party finds with nobody there |
 | #455, #450 what a hero picks up or puts down | `picked-up-put-down.md` § 8: 4 of 16 let-go things leave the hero | finds go missing in play; then a yes/no question and a wider trigger |
