@@ -42,19 +42,19 @@ the request already tells the Resolver what came of it.
 **"The guard" and "a guard" stay with the model.** A first version silenced everybody when no record here had the trade. It was wrong too often: the guard meant was
 "Captain Vane" or a "Customs Official", and "a question", "a smile" and "a local" read as people to be met.
 
-A page that code leaves with nobody to answer, though somebody is here, counts `answernobody` in its timings.
+A page that code leaves with nobody to answer, though somebody is here, counts `answernobody` in its timings (the net "addressed").
 
 ## 3. What the page does instead
 
 With nobody who may answer, the request has no `Reply` and no note about one: it is the request of a page where nobody is spoken to, and of every page
-before #379. The page is still written, and the beat still tells what comes of the words:
+before #379. The page is still written, and the beat still tells what comes of the words. What is expected of it, not measured:
 
 - **Nobody here by that name or trade.** The Resolver may bring the person in, as it always could, and tell their answer in the beat. They get words of
   their own from the next page. If it does not, the page tells that no such person is about.
 - **The person is elsewhere.** They are not in the list of people here, so the page has the party speak and find them gone. Nobody else speaks for them.
 - **A hero is asked.** No bystander cuts in. What a hero says is the player's to write.
 
-Whether those pages tell it well is not measured here. A page where the person asked should have been made is #415's.
+A page where the person asked should have been made is #415's.
 
 ## 4. The count, with no model
 
@@ -71,4 +71,4 @@ Whether those pages tell it well is not measured here. A page where the person a
 **How far to trust it.** These pages were seen while the rule was written, and most of their lines are scripted. An independent reviewer, writing lines of their own, found that
 the first version silenced people who were spoken to ("asks a few questions", "Corvus's clerk", "asks to speak with Corvus"). Those are put right and are in the tests; other wordings may
 still slip through. The wrong answerer comes back when somebody absent is asked for by a plain trade ("the keeper", "the customs officers"). Two people who share a surname may be taken
-for each other. No page has been played live.
+for each other. "Tries to ask Hob" goes to the model's question like any other "to ask". No page has been played live, though the list of who may answer is shorter on about 5% of pages.

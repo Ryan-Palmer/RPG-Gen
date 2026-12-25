@@ -112,7 +112,13 @@ type private Spoken(word: string) =
 
 /// A turn on `pages`: the page, the text as it streamed, and what the Resolver and the Narrator were asked. `odds`
 /// answers the closed questions.
-let private turnWith (odds: HttpMessageHandler) (pages: Page list) (answer: Reply option) (narration: string) =
+let private turnOn
+    (input: string)
+    (odds: HttpMessageHandler)
+    (pages: Page list)
+    (answer: Reply option)
+    (narration: string)
+    =
     task {
         use http = new HttpClient(odds)
         let resolving, narrating = ResizeArray<string>(), ResizeArray<string>()
@@ -142,14 +148,7 @@ let private turnWith (odds: HttpMessageHandler) (pages: Page list) (answer: Repl
                 Resolver = agent "resolver" (recording resolving (Json.serialize resolution))
                 Narrator = agent "narrator" (recording narrating narration) }
 
-        let! page =
-            Pipeline.turn
-                engine
-                PipelineTests.header
-                pages
-                "Mira asks about the tide."
-                events.Add
-                CancellationToken.None
+        let! page = Pipeline.turn engine PipelineTests.header pages input events.Add CancellationToken.None
 
         let streamed =
             events
@@ -160,6 +159,8 @@ let private turnWith (odds: HttpMessageHandler) (pages: Page list) (answer: Repl
 
         return Expect.wantOk page "played", streamed, List.ofSeq resolving, List.ofSeq narrating
     }
+
+let private turnWith (odds: HttpMessageHandler) = turnOn "Mira asks about the tide." odds
 
 /// The same with no answer to any closed question.
 let private turn pages answer narration =
@@ -450,6 +451,42 @@ let tests =
               Expect.stringContains (List.last resolving) "WHO CAN ANSWER" "the note"
               Expect.stringContains (List.last resolving) "\"Reply\"" "the field"
               Expect.equal (yes.Asked.Length, page.Timings["spokennobody"]) (1, 0.0) "settled by the first"
+          }
+
+          testTask "whom the words name decides who may answer, on the way to the Resolver (#491)" {
+              let someone id name =
+                  { tam with
+                      Id = CharacterId id
+                      Name = name }
+
+              let dora, corvus = someone "dora" "Dora Pinn", someone "corvus" "Corvus Brand"
+              let events = setup @ [ CharacterCreated tam; CharacterCreated dora ]
+              let far = LocationId "far-away"
+
+              let town = [ page 0 (events @ [ CharacterCreated { corvus with Location = far } ]) "Tam mends a net." ]
+
+              let play input =
+                  task {
+                      let yes = new Spoken "YES"
+                      let! (page: Page), _, (resolving: string list), _ = turnOn input yes town None "The rain falls."
+                      return page.Timings, List.last resolving, yes.Asked.Length
+                  }
+
+              let! (timings: Map<string, float>), (request: string), (asked: int) =
+                  play "Mira asks Dora about the tide."
+
+              Expect.stringContains request "\"enum\":[\"dora\",\"nobody\"]" "only Dora may"
+              Expect.equal (asked, timings["answernobody"]) (0, 0.0) "the model is not asked"
+
+              let! (timings: Map<string, float>), (request: string), (asked: int) =
+                  play "Mira asks Corvus about the tide."
+
+              Expect.isFalse (request.Contains "\"Reply\"") "he is not here: no field"
+              Expect.equal (asked, timings["answernobody"]) (0, 1.0) "settled by code, and counted"
+
+              let! _, (request: string), (asked: int) = play "Mira asks Bram about the tide."
+              Expect.stringContains request "\"enum\":[\"dora\",\"tam\",\"nobody\"]" "a clear yes: all of them may"
+              Expect.equal asked 2 "a hero is named: asked in both orders"
           }
 
           test "a hero named by the player: only a clear yes lets somebody else answer (#491)" {
