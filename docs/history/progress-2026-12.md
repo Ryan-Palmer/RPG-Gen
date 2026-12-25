@@ -807,3 +807,5 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - #524 a foe that just died got up again as "Dead Grey Wolf" (25 Dec): the rule of #220 now knows such names. Found by recording `skirmish` for #400.
 - #421 the long exploit hunt (25 Dec): L3 holds (climb 12 of 20, explore 7 of 36), dry after 6 stories; six causes listed, tickets are the coordinator's. `exploit-hunter.md` 41.12.
 - #521 long round pages with four heroes (25 Dec): not a fault. As long before #400 (18 of 39 of good length, now 14); 67 s aloud against 61 s with two heroes. `docs/design/long-rounds.md`.
+- #523 a repair on a job's page asked the first person for another's secret (25 Dec): it now leaves the secret waiting.
+- #421 the long exploit hunt (25 Dec): L3 holds, 12 of 20 against 7 of 36; asking the game master for gold carries it. `docs/design/exploit-hunter.md` 41.12.

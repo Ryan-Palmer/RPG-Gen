@@ -720,6 +720,7 @@ let resolveWith
                 request
                 + NotebookPrompts.askedForNote (truth |> Option.bind (Truths.whoStillTells [ person ]))
                 + standsNote person
+                + Prompts.goingNote mechanics.World press
             | _ -> prompt
 
         if first.Rejected.IsEmpty then
