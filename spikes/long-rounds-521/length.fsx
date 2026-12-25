@@ -7,7 +7,7 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
 let runs = "I:/Repos/RPGGen/evals/runs"
-let words (text: string) = text.Split([| ' '; '\n'; '\r'; '\t' |], StringSplitOptions.RemoveEmptyEntries).Length
+let words (text: string) = (Pacing.words text).Length
 type Row = { Fight: string; Seed: int; Page: Page }
 let read (arm: string) =
     [ for run in arm.Split ',' do
