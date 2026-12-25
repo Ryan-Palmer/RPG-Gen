@@ -1,41 +1,78 @@
-# An earned truth with nobody there to tell it (#507, second path)
+# A proof: an earned truth that the party finds, with nobody there to tell it
 
-**Step B of `earned-told.md` failed (25 December), so by its own condition this does not run.** #507 is in v2 by Ryan's word since; #380 now waits for this (`first-mystery-next.md`, the result of 25 December). A new yes is needed.
+25 December, on paper: no code, no GPU. Next try for #380 (coordinator's yes). It replaces the half page written for #507; that one was tied to #507's step B, which failed. #507 is in v2 all the same, by Ryan's word.
 
-25 December. Half a page, nothing built. It runs only if step B of `earned-told.md` passes, and after a new yes.
+## Why
 
-**The need.** Of 270 earned truths of the plotter's own (saved runs since 23 December, `alone.fsx`), 169 were earned with nobody there who could talk, and on 159 nobody came on the next two pages either. 119 of the 169 were earned by a clue at a place or on a thing. #380 has the same: 11 of 17.
+Saved runs since 23 December, no model (`spikes/earned-507/lone.fsx`): **179 truths were earned with nobody there who could talk.**
 
-**What the party sees that says it: a proof.** One thing that shows the truth to any reader. It is one of four, a choice and no prose:
+| In the next pages, before anybody is met | |
+|---|---|
+| Within 2 pages a look that no roll failed | 58 of 163 |
+| Within 8 pages | 44 of 80, and 39 of them still at the place of the earning |
+| 8 pages, no such look, and nobody met | 30 of 80 |
 
-| | What the page shows | "The bell was stolen to be melted down" |
+So the most that a proof can reach is about 55%. The rest stays untold, and may: big things can be missed. These are scripted players; a slow explorer looks more.
+
+## What is there without #507's step B
+
+Already in v2: `Notebook.waiting`, the told question behind the page, the lore that waits, the question to a person. **New: only the look.** Nothing below needs the part of #507 that failed.
+
+## How
+
+1. **Written behind the page**, in hidden time, when a truth has been earned, waits, and nobody there can talk. One call. It picks, then writes at most two sentences:
+   - **where it is:** a closed list from code: this place, and the things in it that are not the party's.
+   - **what it is:** `Thing` (the thing itself, or what is left of it), `Writing` (its words, quoted) or `Act` (it happens in sight, done by a creature or a thing). No voice behind a door: whoever speaks there could be asked.
+2. **It fits and is new.** Code refuses words that name a hero, that share five words in a row with a clue of this truth, found or not, or that name a person who is not there. Then two closed questions, each in both orders: would a reader who sees only this know the truth? Could it be here, by what the last page says? A no: one more try, then none, and the truth goes on waiting. A clue points to the truth and may not state it; a proof must state it. That is why #486's fault (8 of its 13 bad clues gave the secret away) does no harm here.
+3. **It is found by a look only.** After the dice: a Perception or Investigation check that succeeded, or a look that needed no roll (one closed question). **A failed look finds nothing** (#382), and that page's note also leaves out the list of earned truths, which v2 leaves in today.
+4. **The page shows it.** The note then holds the proof and not the truth. No hero thinks or concludes. Code adds a `Writing`'s words if the page dropped them. The told question reads the page. Not told: it stays, for one more look.
+5. **It heals itself.** It belongs to the truth and not to the place. The player has not seen it, so when the party leaves, or its thing is destroyed, it is dropped and written anew where they are, at most three times a truth. If they meet somebody first, that person can tell it, as now.
+
+Nothing comes to the player, no page points at it, and the interface shows nothing (the DM screen keeps it behind the spoiler toggle).
+
+## With #469 C (`event-one-thing.md`): one mechanism, two sources
+
+Both have a truth of the notebook that is earned, waits, and comes out inside a page that answers the player. The ways out are one list, and code picks at most one for a page:
+
+| Way out | A cause (#380) | A lead (#469) |
 |---|---|---|
-| WRITING | Its words, quoted | A bill in the crate: "One chapel bell, for the furnace. Paid." |
-| THING | The thing itself, or its missing part | Half a bell, sawn through, beside a cold crucible |
-| ACT | It happens in front of them, or they see it from afar | Two men lower a bell into a furnace |
-| OVERHEARD | A voice that does not speak to them | Behind the door: "Melt it tonight." |
+| A person is asked | #507, in v2 | the same |
+| A look that did not fail | a proof | the lead itself: it is one plain sentence and needs no proof |
+| Untold for three pages, then a quiet page: "somebody or something here lets it out" | **no** | yes |
 
-**No hero thinks.** The page gives what is seen, heard or read, and stops. No "she realises", "it can only mean", "the truth is clear". If the thing needs a hero's thought to be understood, it is no proof.
+The last row differs on purpose. Without its lead an act stands still. A cause may be missed.
 
-**How.**
-1. **When a truth is earned and nobody there can tell it,** one small call behind the page writes the proof: its kind, and at most two sentences. It gets the truth, the clues found, the place and what is there. Code refuses a proof that names a hero.
-2. **One closed question on the proof alone:** does a reader who sees only this know the truth? NO: one more try. NO again: no proof, and the truth waits for a person.
-3. **The proof lies at that place and waits** (nothing is forced on a slow explorer). The next look, search or reading there finds it, by a closed question as in `earned-told.md`, step 2. A failed roll finds nothing (#382) and the proof stays: only a look that needs no roll or wins one gets it.
-4. **The page shows it.** The notes hold the proof and not the truth, so the storyteller has nothing to explain. A WRITING's words are put on the page by code when they are missing, as a reply's are.
-5. The told question behind the page is the same as for a person. If the party meets somebody first, the person tells it and the proof is dropped.
+**My proposal: I build the ways out** (`Truths.fs`, the note, the look, and #469's quiet line in its own words). **Session 7b1623e6 keeps the event and makes the lead an earned truth.** Its marks E do not need my part; its marks L do. The quiet line does not depend on the proof, so it is built even if step P fails.
 
-**Marks, set now.** Step P, the proofs alone: 40 truths; two blind readers see the page before and the proof, and write who or what it is and why; two others match that with the truth. Step S, in play: 40 saved places where nobody is there, a line that looks and a line that does something else, head (v2 with #507) and new, 160 pages.
+## Marks, set now, before any code
+
+**Step P, the proofs alone.** 40 lone truths from saved runs, 15 of them #380's causes, with their last page. Two blind readers see that page and the proof, and write who or what it is, and why. Two others match this with the truth, with decoys among them.
 
 | | Mark | Needed |
 |---|---|---|
-| P1 | The proof gives the truth, all readers | 32 of 40 |
-| P2 | A proof that says what somebody thinks or concludes, or goes against the truth | 0 |
-| S1 | Told: the looking pages with no failed roll, both readers | 80%, and at least 30 points more than head |
-| S2 | The page says what a hero thinks or concludes about it, either reader | at most 2 of 40, and at most head |
-| S3 | A failed look tells it | 0 |
+| P1 | The proof gives the truth, all four; no proof counts as a miss | 32 of 40 |
+| P2 | It says what somebody thinks, or goes against the page or the truth, either reader | at most 1 |
+| P3 | It only says a clue of this truth again, either reader | at most 2 |
+| P4 | `Writing` | at most 20 |
+
+**Step S, in play.** 40 other lone places, a line that looks and a line that does something else, head and new: 160 pages.
+
+| | Mark | Needed |
+|---|---|---|
+| S1 | Told on the looking pages with no failed roll, both readers (25 such pages, or it is not scored) | 80%, and 30 points over head |
+| S2 | The page says what a hero concludes, either reader | at most 2 |
+| S3 | A page with a failed look tells it | 0 |
 | S4 | The other 40 pages tell it | at most head + 3 |
-| S5 | Marks 5 to 8 of `earned-told.md` | the same |
+| S5 | Another hidden thing told; a page against the page before; failed turns | at most head + 2; head + 2; 0 |
 
-S1 needs at least 25 looking pages with no failed roll in each arm; with fewer it is reported and not scored. If P1 fails, it stops there. GPU: P 3 minutes, S 20 minutes.
+One rewording, after P only. A miss after that ends it. Then, on a new yes, #380's own play test with the same marks N1 to N5.
 
-**Costs and doubts.** A new text call, about one for each such truth, in hidden time. Truths about what somebody wants, or about why, are hard to show without a WRITING, so half the proofs may turn out to be letters: the kinds are reported, and more than half WRITING is a fault to cure before play. A proof may also be a new thing in the world: it stays words on a page unless the party takes it. Truths that no thing can show ("cracked during a tectonic shift") are #380's to write better.
+**GPU:** P about 5 minutes (10 with the rewording), S about 20.
+
+## Odds (guesses, written first)
+
+- **P1: a little better than even.** Of 40 lone truths I sorted myself, 22 can be seen as a thing or an act ("the bell has been hollowed out"), 13 need a writing ("the inspector takes bribes"), and 5 are hard to show at all ("the warmth is the life-force of a trapped entity"). Those 5 leave room for three more misses.
+- **S, if P passes:** about 6 in 10. S1 needs every step to work: the look seen, the proof kept by the page, no thinking.
+- **Both: about 1 in 3.** Then #380's main mark is about even, against 1 in 10 today.
+
+**Doubts.** The proof is one more text call for each lone truth. An `Act` may start a scene of its own; it is told to end in sight, not to come nearer. Letters that explain everything are a cheap trick: P4 only bounds them.
