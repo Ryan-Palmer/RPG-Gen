@@ -244,9 +244,11 @@ let ordersUser (slice: string) (block: string) (input: string) = $"{slice}\n{blo
 
 /// Appended to the Resolver's request on a round page (§7): the turns above are the whole round, and the harm and the
 /// fight's XP are code's. The beat is the turns' lines (#210): one per turn told, its dice and nothing more. `down`:
-/// who is down (`downNote`).
-let combatNote (round: int) (down: string) =
-    $"\n\nTHIS PAGE IS ROUND {round} OF A FIGHT. The turns above are the whole round, in turn order, and the code has already applied all their harm. Write no Damage for anyone in the fight and no AwardXp: the code awards the fight's XP when it is won. There is no Beat on this page: in Turns write one line for each turn above that has an id, in the same order and with its id, saying only what that turn's dice show. A turn that does not attack harms nobody. Ops are only for what the dice do not cover: a condition from a won shove or grapple, a dropped or taken weapon, a foe who runs.{down}"
+/// who is down (`downNote`). `isPartly`: code has told some of the turns itself (#400).
+let combatNote (round: int) (isPartly: bool) (down: string) =
+    let turns = if isPartly then "what is left to tell of the round" else "the whole round"
+
+    $"\n\nTHIS PAGE IS ROUND {round} OF A FIGHT. The turns above are {turns}, in turn order, and the code has already applied all their harm. Write no Damage for anyone in the fight and no AwardXp: the code awards the fight's XP when it is won. There is no Beat on this page: in Turns write one line for each turn above, in the same order and with its id, saying only what that turn's dice show. A turn that does not attack harms nobody. Ops are only for what the dice do not cover: a condition from a won shove or grapple, a dropped or taken weapon, a foe who runs.{down}"
 
 /// Which party members are down on a round page (#115), between the world as the round began and as it ended: those
 /// down all round take no part in it, and those who fell take no part after their fall. The dead have lines of their
@@ -550,15 +552,21 @@ let private endActs (world: World) (forNarrator: bool) (round: RoundTurns.Round)
     (round.End |> List.choose (act world forNarrator None))
     @ (round.Leaving |> Option.map (leavingAct world) |> Option.toList)
 
-/// One turn's act in the Resolver's request on a round page (#210): its id, then what it did (`act`). A turn with code's
-/// own line has no id: no line is asked for it.
+/// One turn's act in the Resolver's request on a round page (#210): its id, then what it did (`act`).
 let turnAct (world: World) (turn: RoundTurns.Told) =
-    let acts = String.Join("; ", turnActs world false turn)
+    $"""- {Id.turn turn.Id}: {String.Join("; ", turnActs world false turn)}"""
 
-    if turn.Said.IsSome then
-        $"- (its line is written already) {acts}"
-    else
-        $"- {Id.turn turn.Id}: {acts}"
+/// Code's plain line for a turn that the Resolver left without one (#400): its acts as the Narrator is told them.
+let plainTurn (world: World) (round: RoundTurns.Round) (id: TurnId) =
+    let acts =
+        match round.Turns |> List.tryFind (fun turn -> turn.Id = id) with
+        | None -> endActs world true round
+        | Some turn ->
+            match turn.Rolls |> List.choose (act world true (Some turn)) with
+            | [] when world.Characters[turn.Who].Life = Down -> [ $"{Slice.name world turn.Who} lies unconscious" ]
+            | acts -> acts
+
+    String.Join(". ", acts)
 
 /// Code's own line for a hero's try (`TryLines`), with whatever else the turn's dice did; None when `result` is, and when
 /// the turn has an act without dice, which the Resolver tells.
@@ -577,7 +585,8 @@ let tryLine (world: World) (turn: RoundTurns.Told) (made: TryLines.Try) (result:
         result |> Option.map (fun result -> TryLines.line world made result others)
 
 /// The round's dice in the Resolver's request (#210), in place of the dice lines: the initiative rolls (round 1), then
-/// one act per turn (`turnAct`), then the dice after every turn as the round's end.
+/// one act per turn (`turnAct`), then the dice after every turn as the round's end. The turns that code told itself (#400)
+/// are not in the list, or the answer spends a line on them: they stand before it, for the summary and the picture.
 let roundTurns (world: World) (round: RoundTurns.Round) =
     let initiative =
         if round.Initiative.IsEmpty then "" else $"INITIATIVE:\n{Slice.rolls world round.Initiative}\n\n"
@@ -588,8 +597,18 @@ let roundTurns (world: World) (round: RoundTurns.Round) =
         else
             [ $"""- {Id.turn RoundTurns.endId}: after every turn: {String.Join("; ", endActs world false round)}""" ]
 
-    let acts = (round.Turns |> List.map (turnAct world)) @ ending |> String.concat "\n"
-    $"{initiative}TURNS, in turn order:\n{acts}"
+    match round.Turns |> List.choose _.Said with
+    | [] ->
+        let acts = (round.Turns |> List.map (turnAct world)) @ ending |> String.concat "\n"
+        $"{initiative}TURNS, in turn order:\n{acts}"
+    | said ->
+        let left =
+            match (round.Turns |> List.filter _.Said.IsNone |> List.map (turnAct world)) @ ending with
+            | [] -> [ $"- {Id.turn RoundTurns.endId}: nothing more happens" ]
+            | left -> left
+
+        let told, left = String.concat " " said, String.concat "\n" left
+        $"{initiative}ALREADY TOLD, for the Summary and the picture; write no line for this: {told}\n\nTURNS left to tell, in turn order:\n{left}"
 
 /// The round's dice as plain facts for the Narrator (#210), misses included, in turn order, with no numbers: each
 /// turn's acts (`turnActs`), then the dice after every turn.

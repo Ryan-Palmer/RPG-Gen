@@ -656,8 +656,9 @@ let private timingsStage
         |> Map.add Nets.harmDropped (dropped Nets.harmDropped)
         |> Map.add Nets.xpDropped (dropped Nets.xpDropped)
         |> Map.add Nets.proneDropped (dropped Nets.proneDropped)
-        |> Map.add "turnmissing" (float (fst resolverStep.TurnGaps))
-        |> Map.add "turnextra" (float (snd resolverStep.TurnGaps))
+        |> Map.add "turnmissing" (float resolverStep.TurnGaps.Missing)
+        |> Map.add "turnextra" (float resolverStep.TurnGaps.Dropped)
+        |> Map.add "turndoubled" (float resolverStep.TurnGaps.Doubled)
         // The act question (#297): its seconds, and whether the words gave nobody an act.
         |> Map.add "actcheck" (extraCalls |> List.filter (fun call -> call.Agent = "actcheck") |> List.sumBy _.Seconds)
         |> Map.add "actnone" (extraCalls |> List.filter (fun call -> call.Agent = "actnone") |> List.length |> float)

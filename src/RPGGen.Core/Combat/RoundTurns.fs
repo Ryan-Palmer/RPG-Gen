@@ -3,6 +3,8 @@
 /// into the beat, in code's order.
 module RPGGen.Core.RoundTurns
 
+open System
+
 /// One turn as told: its id, the turn-taker, the orders it played (as the Resolver is shown them) and its dice. `Said`:
 /// code's own line for it (#400), which the Resolver then does not write.
 type Told =
@@ -119,25 +121,82 @@ let private allIds (round: Round) =
 
 let private saidBy (round: Round) id = round.Turns |> List.tryFind (fun turn -> turn.Id = id) |> Option.bind _.Said
 
-/// The turns that the Resolver writes a line for, the end included, in order: its enum. Those with code's own line are
-/// left out, unless every turn has one: the answer needs a turn to name, and its line is then dropped.
+/// The turns left for the Resolver to tell, the end included, in order.
+let open' (round: Round) = allIds round |> List.filter (saidBy round >> Option.isNone)
+
+/// The Resolver's enum: the turns left to it. With none left the answer still needs a turn to name: the round's end,
+/// whose line is then dropped.
 let ids (round: Round) =
-    match allIds round |> List.filter (saidBy round >> Option.isNone) with
-    | [] -> allIds round
-    | open' -> open'
+    match open' round with
+    | [] -> [ endId ]
+    | left -> left
 
-/// The beat: for each turn told, in code's order, code's own line or the first that the Resolver wrote for it. A turn
-/// with no line is left out; a line for a turn code did not name, or a second line for a turn, is dropped. Also the
-/// count of turns with no line and of lines dropped (the page's "turnmissing" and "turnextra").
-let beat (round: Round) (lines: TurnLine list) =
-    let asked = ids round
-    let written id = lines |> List.tryFind (fun line -> line.Turn = id) |> Option.map _.Line.Trim()
+/// What was wrong with the Resolver's lines (a round page's counts): the turns it left without a line of their own, its
+/// lines that were not used, and how many of those told another turn again.
+type Gaps =
+    { Missing: int
+      Dropped: int
+      Doubled: int }
 
-    let chosen =
+    static member None =
+        { Missing = 0
+          Dropped = 0
+          Doubled = 0 }
+
+/// Whether a line written for `id` tells another turn (#400): it holds code's own line, or it opens with a hero whose
+/// turn code told and does not name the one whose turn it is.
+let private tellsAnother (nameOf: CharacterId -> string) (round: Round) id (line: string) =
+    let holds (text: string) = line.Contains(text, StringComparison.OrdinalIgnoreCase)
+    let opens (text: string) = line.StartsWith(text, StringComparison.OrdinalIgnoreCase)
+    let coded = round.Turns |> List.filter (fun turn -> turn.Id <> id && turn.Said.IsSome)
+
+    let isCopy =
+        coded |> List.exists (fun turn -> turn.Said |> Option.exists (fun said -> holds (said.TrimEnd '.')))
+
+    let isAnothers =
+        round.Turns
+        |> List.tryFind (fun turn -> turn.Id = id)
+        |> Option.exists (fun own ->
+            not (holds (nameOf own.Who)) && coded |> List.exists (fun turn -> opens (nameOf turn.Who)))
+
+    isCopy || isAnothers
+
+/// The beat: every turn told once, in code's order. A turn has code's own line, else the first that the Resolver wrote
+/// for it and that is not another turn's (`tellsAnother`) or said before, else code's plain line (`plain`, empty when
+/// there is nothing to tell). Lines for a turn code did not name, and second ones, are dropped.
+let beat (nameOf: CharacterId -> string) (plain: TurnId -> string) (round: Round) (lines: TurnLine list) =
+    let left = open' round
+
+    let told =
+        lines
+        |> List.map (fun line -> line.Turn, line.Line.Trim())
+        |> List.filter (fun (_, line) -> line <> "")
+
+    let isAgain index (id, line) =
+        List.contains id left
+        && (tellsAnother nameOf round id line
+            || told |> List.truncate index |> List.exists (fun (other, before) -> other <> id && before = line))
+
+    let again, own = told |> List.indexed |> List.partition (fun (index, one) -> isAgain index one)
+
+    let written id = own |> List.tryPick (fun (_, (turn, line)) -> if turn = id then Some line else None)
+
+    let sentence (line: string) = if line = "" || ".!?”\"’'".Contains(line[line.Length - 1]) then line else line + "."
+
+    let text =
         allIds round
-        |> List.choose (fun id -> saidBy round id |> Option.orElseWith (fun () -> written id))
+        |> List.map (fun id ->
+            saidBy round id
+            |> Option.orElseWith (fun () -> written id)
+            |> Option.defaultWith (fun () -> sentence (plain id)))
         |> List.filter (fun line -> line <> "")
+        |> String.concat " "
 
-    let answered = asked |> List.filter (fun id -> lines |> List.exists (fun line -> line.Turn = id))
-    let missing = asked |> List.filter (written >> Option.forall ((=) ""))
-    String.concat " " chosen, missing.Length, lines.Length - answered.Length
+    let used = left |> List.filter (written >> Option.isSome)
+    // With nothing left to tell, the one line asked for is not a fault.
+    let expected = max used.Length (if left.IsEmpty then 1 else 0)
+
+    text,
+    { Missing = left.Length - used.Length
+      Dropped = max 0 (lines.Length - expected)
+      Doubled = again.Length }

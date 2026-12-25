@@ -370,7 +370,7 @@ let tests =
               Expect.stringContains (snd (save 3)) "Mira dies" "the Narrator"
               Expect.stringContains (fst (save 2)) "Mira is dying (death saving throw" "two failures: dying"
               Expect.isFalse ((snd (save 2)).Contains "dies") "and the Narrator is not told a death"
-              Expect.stringEnds (Prompts.combatNote 2 note) note "so does the Resolver's"
+              Expect.stringEnds (Prompts.combatNote 2 false note) note "so does the Resolver's"
           }
           test "a round page's Resolver schema: one line per turn told, the turn ids as an enum, no Beat (#210)" {
               let round =

@@ -202,7 +202,7 @@ let tests =
               Expect.isEmpty calls "no call"
           }
 
-          test "the Resolver is told code's line and not asked for one; the storyteller reads it too" {
+          test "the turns that the Resolver must write do not hold code's; the storyteller reads it too" {
               let coded =
                   { turn "Mira looks" Perception true with
                       Said = Some "Mira looks. She sees." }
@@ -219,13 +219,48 @@ let tests =
 
               let text = Prompts.roundTurns world round
 
-              Expect.stringContains
-                  text
-                  "- (its line is written already) Mira looks. She sees; Mira does not attack"
-                  "told"
+              let list = text.Substring(text.IndexOf "TURNS left to tell")
+              Expect.isFalse (list.Contains "Mira") "not in the list"
+              Expect.stringContains list "- wolf: Wolf does not attack" "the wolf's is"
+              Expect.stringContains text "write no line for this: Mira looks. She sees." "known for the summary"
 
-              Expect.isFalse (text.Contains "- mira:") "no id to write a line for"
+              let all = Prompts.roundTurns world (roundOf [ coded ])
+              Expect.stringEnds all "- round-end: nothing more happens" "nothing left"
+
+              Expect.isTrue
+                  ((Prompts.roundTurns world (roundOf [ { coded with Said = None } ])).StartsWith
+                      "TURNS, in turn order:")
+                  "as before"
+
               Expect.contains (Prompts.roundDice world round) "Mira looks. She sees" "the storyteller"
+          }
+
+          test "code's plain line for a turn that the Resolver left out" {
+              let foes rolls : RoundTurns.Told =
+                  { Id = TurnId "wolf"
+                    Who = wolf
+                    Orders = []
+                    Rolls = rolls
+                    Said = None }
+
+              let bite = Attacked(wolf, mira, "Bite", d20 4, 12, false, false, 0)
+              let round = roundOf [ foes [ bite ] ]
+
+              Expect.equal
+                  (Prompts.plainTurn world round (TurnId "wolf"))
+                  "Wolf attacks Mira with Bite and misses"
+                  "a miss"
+
+              Expect.equal (Prompts.plainTurn world round RoundTurns.endId) "" "nothing after the turns"
+
+              let down =
+                  { world with
+                      Characters = world.Characters.Change(wolf, Option.map (fun one -> { one with Life = Down })) }
+
+              Expect.equal
+                  (Prompts.plainTurn down (roundOf [ foes [] ]) (TurnId "wolf"))
+                  "Wolf lies unconscious"
+                  "no act to tell"
           }
 
           test "one sentence for each who fell, died, gave up or ran; a hero's death has its own" {

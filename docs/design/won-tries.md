@@ -151,3 +151,11 @@ No reader found a fault on these pages: the storyteller also gets the dice. The 
 - The pages after the fight, and #443's.
 
 **Seen, not mended:** a refused order is told as done, in both arms (fight-21). And the offers come from the state after the round, so a foe killed later in the same round is not on the list. Three watchers got OTHER so (fights 14 and 17); their pages were told rightly.
+
+### The dropped and doubled lines mended, 25 Dec
+
+- The Resolver's list holds only the turns it must write. Code's own lines stand before the list, as facts for the summary and the picture. A page with no such line sends v2's request again, word for word.
+- Code checks that every turn is in the beat once (`RoundTurns.beat`). A line that repeats code's line, repeats another turn's line, or opens with a hero whose turn code told and never names the one whose turn it is, is dropped. A turn left without a line gets code's plain line ("Wolf attacks Mira with Bite and misses").
+- Counts on each page: `turnmissing` (code's plain line was used), `turnextra` (lines dropped), `turndoubled` (those that told another turn).
+
+**A check for harm, not a second try at the marks** (written before the run). The new arm alone on the spent `rounds-3`: seed 2 first, which had five of the seven bad pages, then seed 1 if at least half of the 15 GPU minutes are left. Code counts dropped and doubled lines, words, `LengthOk` and time. Two readers judge the won tries only, by the same brief. Mark 1 stays failed whatever comes.
