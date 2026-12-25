@@ -186,8 +186,8 @@ let commands =
       spec
           [ "exploits"; "hunt" ]
           []
-          [ "--stories", Count; "--turns", Count; "--first", Count; label ]
-          "[--stories N] [--turns N] [--first N] [--label L]   (--first: the first story's number, its seed)"
+          [ "--stories", Count; "--turns", Count; "--first", Count; "--after", Text; label ]
+          "[--stories N] [--turns N] [--first N] [--after <run>,...] [--label L]   (--first: the first story's number, its seed; --after: go on from these hunts' tries)"
       spec
           [ "exploits"; "replay" ]
           [ "<run>" ]
