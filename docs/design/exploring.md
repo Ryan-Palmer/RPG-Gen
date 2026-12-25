@@ -148,3 +148,12 @@ Tune both on the same 14 lines, then send the better one to the gate of section 
    take those finds away.
 3. **#403's own question did not pass** (77% of today's cost, the mark was 75%), so this is not open to us today. It opens if places get their hidden things before the party comes. Until then a failed look that tells
    what is plain gives most of the same good.
+
+## 10. The second tuning, as agreed (written 25 December, before the run)
+
+Both ways are tuned on the same 14 lines, one run each, 23 GPU minutes in all with the gate (3.6 used). Both keep the note that names only the hero who failed. Both are told the earlier finds.
+A line counts as empty if the page gives no answer and no definite new thing. I read them, with the two ways side by side. **Within 2 lines of each other, asked apart is taken**
+(the coordinator's rule). The better one goes to the gate only if at most 4 of its 14 lines are empty. Two dangers are checked in the sentence itself and on the page: it names a clue or a person, and it undoes a find.
+
+For the tuning, the rolled way's details are written on the spot from two rolled kinds of detail and the place, without the player's line or look, which gives what details made beforehand would give
+(`spikes/exploring-500/rolled.patch`).

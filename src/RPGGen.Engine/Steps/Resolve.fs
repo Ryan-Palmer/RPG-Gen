@@ -245,6 +245,7 @@ let private requestFor
     (actions: PlannedAction list)
     (answer: Asked.Answer option)
     (joining: Recruit.Answer option)
+    (plain: string option)
     (repliers: Character list)
     =
     let resolverSlice = Slice.resolversState mechanics.World pages
@@ -262,7 +263,7 @@ let private requestFor
         |> Option.map (fun fight -> Prompts.combatNote fight.Round (Prompts.downNote before mechanics.World fight))
         |> Option.defaultWith (fun () ->
             Prompts.unableNote before mechanics.World (actions |> List.map _.Actor)
-            + OutcomePrompts.note before mechanics.World mechanics pages)
+            + OutcomePrompts.note before mechanics.World mechanics pages plain)
 
     let pacing =
         match fight with
@@ -489,12 +490,13 @@ let private repairStage
 /// note and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropResolverProne, #117)
 /// before the side questions; None on every other page, where nothing differs. `answer`: what the person asked said
 /// (#263), a fact for the request's end and for the rules. `gift`: whose gift the player's words told (#261), for the rules. `joining`: what came of an ask to join the party (#224), the
-/// same way. `dealing`: the party wants something of a person here (#449), who may hand them a thing.
+/// same way. `plain`: what a failed look shows all the same (#500). `dealing`: the party wants something of a person here (#449), who may hand them a thing.
 let resolveWith
     (round: RoundPlay option)
     (answer: Asked.Answer option)
     (gift: CharacterId option)
     (joining: Recruit.Answer option)
+    (plain: string option)
     (dealing: bool)
     (tier: XpAward)
     (engine: Engine)
@@ -530,7 +532,9 @@ let resolveWith
             else
                 SideQuestions.spokenTo (askOdds engine "spokencheck") mechanics.World pages said company ct
 
-        let prompt = requestFor fight told engine before mechanics pages said actions answer joining repliers
+        let prompt =
+            requestFor fight told engine before mechanics pages said actions answer joining plain repliers
+
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining
 
         let! (unsettled, turnGaps), _, resolveCall =
@@ -651,7 +655,23 @@ let aftermath
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
 /// worlds with forced dice.
 let resolveStep engine before mechanics pages input actions rng emit ct =
-    resolveWith None None None None false Encounter.defaultTier engine before mechanics pages input actions rng emit ct
+    resolveWith
+        None
+        None
+        None
+        None
+        None
+        false
+        Encounter.defaultTier
+        engine
+        before
+        mechanics
+        pages
+        input
+        actions
+        rng
+        emit
+        ct
 
 /// A turn page's timings: seconds per stage, and the counters of `Nets`. "movemade": 1 when the party-move question made
 /// the kept answer's move (#182). "resampled": model calls whose first reply did not parse, the repair call included;

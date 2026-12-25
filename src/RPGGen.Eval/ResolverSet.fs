@@ -243,6 +243,7 @@ let run
                                 None
                                 None
                                 None
+                                None
                                 false
                                 Encounter.defaultTier
                                 engine
