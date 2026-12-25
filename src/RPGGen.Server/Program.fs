@@ -302,10 +302,14 @@ let checkBeginning (services: Services) : HttpHandler =
 
 /// What the header of a story about to begin holds, besides its id and seed.
 type private NewStory =
-    { Title: string
-      Beginning: Beginning
-      Difficulty: StoryDifficulty option
-      Follows: FollowsLink option }
+    {
+        Title: string
+        Beginning: Beginning
+        /// The stories already told in its world (#482).
+        Told: Sequel.Told
+        Difficulty: StoryDifficulty option
+        Follows: FollowsLink option
+    }
 
 /// Begin a story: its folder and header, then `prepare` (before anything is drawn), then its opening page, streamed.
 let private beginStory (services: Services) (story: NewStory) (prepare: StoryHeader -> unit) : HttpHandler =
@@ -355,7 +359,7 @@ let private beginStory (services: Services) (story: NewStory) (prepare: StoryHea
                                             services.Stories
                                             header
                                             []
-                                            (services.Backend.Opening story.Beginning header)
+                                            (services.Backend.Opening story.Beginning story.Told header)
                                             ignore
                                             (forPlayersAndScreen watched [] emit show)
                                             ctx.RequestAborted
@@ -387,6 +391,7 @@ let createStory (services: Services) : HttpHandler =
                         services
                         { Title = title
                           Beginning = beginning
+                          Told = Store.told services.Stories title
                           Difficulty = difficulty
                           Follows = None }
                         (fun header ->
@@ -455,6 +460,7 @@ let beginSequel (services: Services) (id: string) : HttpHandler =
                             services
                             { Title = title
                               Beginning = NextBook(sequel, earlier.Header.Style)
+                              Told = Sequel.noneTold
                               Difficulty = earlier.Header.Difficulty
                               Follows = Some { Story = id; Book = book } }
                             (fun header ->

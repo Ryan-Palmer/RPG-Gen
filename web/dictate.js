@@ -50,6 +50,11 @@ function say(text) {
         status.textContent = text;
     said = text;
 }
+/** Back at rest, with a word on why. */
+function rest(text) {
+    set("idle");
+    say(text);
+}
 const holdHint = `Hold ${talkKey}, or the Speak button, while you speak.`;
 /** Why the microphone could not be opened, in the reader's words. */
 function refusal(error) {
@@ -83,16 +88,14 @@ async function press() {
     catch (error) {
         if (mine !== ticket)
             return;
-        set("idle");
-        return say(refusal(error));
+        return rest(refusal(error));
     }
     if (mine !== ticket)
         return release(stream);
     // Let go while the browser was still asking (the first time): nothing was recorded.
     if (!held) {
         release(stream);
-        set("idle");
-        return say(`The microphone is ready. ${holdHint}`);
+        return rest(`The microphone is ready. ${holdHint}`);
     }
     const chunks = [];
     let recorder;
@@ -104,8 +107,7 @@ async function press() {
     }
     catch (error) {
         release(stream);
-        set("idle");
-        return say(refusal(error));
+        return rest(refusal(error));
     }
     // The microphone was unplugged, or the browser took it back.
     stream.getTracks().forEach((track) => track.addEventListener("ended", () => lost(stream)));
@@ -143,8 +145,7 @@ function letGo() {
     });
     take.recorder.stop();
     if (long < shortestMs) {
-        set("idle");
-        say(holdHint);
+        rest(holdHint);
     }
     else {
         set("hearing");
@@ -164,8 +165,7 @@ function cancel() {
         recording = undefined;
     }
     asked?.abort();
-    set("idle");
-    say("");
+    rest("");
 }
 /** The recording as the server takes it: 16 kHz, one channel, 16-bit PCM behind a 44-byte header. */
 async function toWav(blob) {
@@ -209,19 +209,16 @@ async function hear(blob, mine) {
         const answer = (await response.json().catch(() => ({})));
         if (mine !== ticket)
             return;
-        set("idle");
         if (!response.ok)
-            say(answer.error ?? "Your words could not be heard.");
-        else if (!answer.text)
-            say("I heard no words. Try again, a little louder.");
-        else
-            write(answer.text);
+            return rest(answer.error ?? "Your words could not be heard.");
+        if (!answer.text)
+            return rest("I heard no words. Try again, a little louder.");
+        set("idle");
+        write(answer.text);
     }
     catch {
-        if (mine !== ticket)
-            return;
-        set("idle");
-        say("Your words could not be heard: the recording could not be sent.");
+        if (mine === ticket)
+            rest("Your words could not be heard: the recording could not be sent.");
     }
 }
 /** Add the words to the quill, after whatever the reader has written there. Never sends them. */

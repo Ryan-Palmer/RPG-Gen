@@ -90,7 +90,7 @@ let private classSheet (world: World) (classData: Srd.ClassData) (person: Charac
                 | None when inCast world person || person.Concept = "" -> "someone who joined the party"
                 | None -> person.Concept
               Visual = person.Visual
-              Description = person.Description
+              Description = StoryArc.publicLook world person
               Class = classData.Key
               Abilities = abilities
               Skills = skills

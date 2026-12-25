@@ -1,25 +1,7 @@
 // What the second walk as a new player found (#480): the keyboard's place, a world kept over a reload, and words that
 // were not true.
 import { expect, test } from "@playwright/test";
-import type { Page } from "@playwright/test";
-import { changeStory, newStory, open, quill, still, turn, write } from "./helpers";
-
-const writeOwn = async (page: Page) => {
-  await page.click("#new-story");
-  await page.click("[data-own]");
-  await expect(page.locator("form.wizard")).toBeVisible();
-};
-
-/** Hold back what the page posts to `url` until the test lets it go. */
-async function hold(page: Page, url: string) {
-  let go = () => {};
-  const gone = new Promise<void>((resolve) => (go = resolve));
-  await page.route(url, async (route) => {
-    await gone;
-    await route.continue().catch(() => undefined);
-  });
-  return go;
-}
+import { changeStory, hold, newStory, open, quill, still, turn, write, writeOwn } from "./helpers.js";
 
 test("a form that is refused keeps the keyboard's place, and says what it needs", async ({ page }) => {
   await open(page);
@@ -63,7 +45,7 @@ test("an offer that waits gives the focus back to the counter's button", async (
   await page.locator(".trader-here button").click();
   await page.locator("#trade .good", { hasText: "Climber's Kit" }).first().click();
   await page.locator("#trade .good", { hasText: "Dagger" }).first().click();
-  const go = await hold(page, "**/counter/offer");
+  const offered = await hold(page, "**/counter/offer");
   const offer = page.locator("#trade .act.offer");
   await page.locator("#trade [data-focus=slider]").focus();
   await page.keyboard.press("ArrowLeft");
@@ -72,7 +54,7 @@ test("an offer that waits gives the focus back to the counter's button", async (
   await page.keyboard.press("Enter");
   await expect(offer).toBeDisabled();
   await expect(page.locator("#trade")).toBeFocused();
-  go();
+  offered.release();
   await expect(offer).not.toHaveText("Waiting…");
   // On the button if it can be pressed again, else on the screen: never lost behind it.
   await expect(page.locator("#trade:focus, #trade :focus")).toHaveCount(1);
@@ -135,12 +117,12 @@ test("a world written is kept over a reload, also while its opening is written",
 test("a tale left while its opening is written is told of once, and a story that began leaves nothing behind", async ({ page }) => {
   await open(page);
   await page.click("#new-story");
-  const go = await hold(page, "**/api/stories");
+  const asked = await hold(page, "**/api/stories");
   await page.getByRole("button", { name: /^Begin this tale/ }).first().click();
   await expect(page.locator("#where")).toHaveText("Writing the next page…");
   await page.unroute("**/api/stories");
   await page.reload();
-  go();
+  asked.release();
   await expect(page.locator("#status")).toHaveText("That tale's opening was not written. Begin it again from the library.");
   await page.click("#new-story");
   await page.getByRole("button", { name: /^Begin this tale/ }).first().click();

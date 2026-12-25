@@ -201,9 +201,10 @@ let tests =
               let opening =
                   ChapterTitles.opening
                       (answering "Where It Began")
-                      (fun (_: string) _ (_: unit) (_: CancellationToken) -> Task.FromResult(Ok pages[0]))
+                      (fun (_: string) (_: Sequel.Told) _ (_: unit) (_: CancellationToken) ->
+                          Task.FromResult(Ok pages[0]))
 
-              let first = (opening "tale" fixture.Header () CancellationToken.None).Result
+              let first = (opening "tale" Sequel.noneTold fixture.Header () CancellationToken.None).Result
               Expect.equal (first |> Result.map _.ChapterTitle) (Ok(Some "Where It Began")) "the opening too"
 
               let broken =
@@ -220,7 +221,13 @@ let tests =
               let backend = FakeEngine.create "The Silver Compass" pages 0.0
 
               let opened =
-                  (backend.Opening (Backend.FromTale "canned") fixture.Header ignore CancellationToken.None).Result
+                  (backend.Opening
+                      (Backend.FromTale "canned")
+                      Sequel.noneTold
+                      fixture.Header
+                      ignore
+                      CancellationToken.None)
+                      .Result
 
               Expect.equal (opened |> Result.map _.ChapterTitle) (Ok(Some FakeEngine.chapterTitles[0])) "chapter I"
 
