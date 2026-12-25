@@ -152,3 +152,47 @@ With A and B the two v2 draws and C the third form, each the count of worlds bot
 | neither | no clear answer: the numbers go to the coordinator to decide |
 
 Also reported: the counts paired by world, and for the first reading's failures (11 of the third form's, 7 of v2's) one line each saying whether the place caused the fault or any plan could have it, and by setting.
+
+## 11. M4's noise: the result (25 December)
+
+Two fresh readers, 72 plans mixed and unmarked, both must pass (of 24 worlds):
+
+| | both pass | reader C | reader D |
+|---|---|---|---|
+| v2, first draw | 18 | 21 | 18 |
+| v2, second draw | 19 | 20 | 22 |
+| third form | 16 | 17 | 17 |
+
+**Outcome by §10: neither.** The third form is 2 below the lower v2 draw (not 4), and the two v2 draws differ by 1.
+Paired by world: v2's draws differ from each other in 7 worlds (3 one way, 4 the other). Third against first draw: 2 worlds only the third passes, 4 only v2. Against the second: 3 and 6.
+The same plans moved between reader pairs: the third form was 13 with the first pair and 16 with this one; v2's first draw 17 and 18.
+
+| Setting (worlds) | v2 first | v2 second | third |
+|---|---|---|---|
+| shut in (12) | 9 | 11 | 7 |
+| town (5) | 5 | 3 | 3 |
+| open country (7) | 4 | 5 | 6 |
+
+The third form is behind only where the story is shut in or in a town, and ahead in open country. Small counts.
+
+**The first reading's failures**, sorted by me from the texts and the readers' reasons (not blind). "Place": the fault is that the acts were sent to places. "Plan": any form could have it.
+
+| World (setting) | Fault | Kind |
+|---|---|---|
+| third: w19 (shut in) | a traveller is put in a cellar so that act 1 has a room to happen in | place |
+| third: w02 (shut in) | each act is a new room with its own unrelated nuisance | place |
+| third: compass (open) | each act is a new sight at a new place; they do not join | place |
+| third: w14 (shut in) | the party is in a lift; the acts happen in the shaft and the lobby and do not move the escape | place |
+| third: w05 (shut in) | puzzle rooms with no cause between them; the Architect of act 2 is nobody | plan |
+| third: w10 (shut in) | the bell that is the deadline rings in act 2 | plan |
+| third: w11 (shut in) | the story turns from escaping stories to a ledger of debts | plan |
+| third: w09 (open) | the stones are never found | plan |
+| third: w20 (town) | the stone that shines was never found | plan |
+| third: w13 (town) | the brawl does not show where the deed is | plan |
+| third: bell (town) | the funder is never shown | plan |
+| v2: w19, w14 (shut in) | causes that do not join; people the ending needs are never set up | plan |
+| v2: w05 (shut in) | the ending question is never reached | plan |
+| v2: w09, w06 (open) | the stones are never sought; the dam falls by itself | plan |
+| v2: compass, t-compass-short (open) | things that come from nowhere; no single cause | plan |
+
+So 4 of the third form's 11 are the place's own, 3 of them in a shut-in story; v2 has none of that kind.
