@@ -474,9 +474,16 @@ let private judgedJobs
         let held = context.Denials |> Option.map _.Held |> Option.defaultValue []
         let heldQuests = held |> List.map _.Quest |> Set.ofList
 
+        let isAllowed op =
+            let _, _, rejected = Decide.applyOps context now [ op ]
+            rejected.IsEmpty
+
         let raw =
             { raw with
-                Ops = JobEnd.inFront now heldQuests raw.Ops }
+                Ops =
+                    raw.Ops
+                    |> (if context.Denials.IsSome then JobEnd.itself now heldQuests isAllowed else id)
+                    |> JobEnd.inFront now heldQuests }
 
         let! unshown, calls = JobDone.unshown engine before pages held input raw ct
 

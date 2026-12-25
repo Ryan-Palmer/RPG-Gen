@@ -628,6 +628,46 @@ let tests =
               Expect.isTrue (ends dead [ ending ]) "nobody waits for the dead"
           }
 
+          test "a copy of the job's thing is the thing (334-stories-second)" {
+              let pages = [ taken true; walkIn 1; page 2 [ GoalRefused(HookKey "h1") ] ]
+              let world = Evolve.ofPages pages
+
+              let made name target =
+                  CreateItem
+                      { Name = name
+                        Description = "It is here."
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        Worth = Some 0
+                        Destination = Destination target
+                        Quantity = 1 }
+
+              let itself = JobEnd.itself world Set.empty (fun _ -> true)
+              let handedOver = TransferItem(stamp.Id, Destination "mira")
+              Expect.equal (itself [ made "the owl stamp" "mira" ]) [ handedOver ] "by the job's name for it"
+              Expect.equal (itself [ made "wooden owl stamp" "mira" ]) [ handedOver ] "by its own name, shorter"
+              Expect.isEmpty (itself [ made "the owl stamp" "here" ]) "it is there already"
+
+              Expect.equal
+                  (itself [ made "the owl stamp" "here"; TransferItem(ItemId "the-owl-stamp", Destination "mira") ])
+                  [ handedOver ]
+                  "made and then taken"
+
+              for other in [ "a crack"; "a wooden owl"; "a bronze stamp"; "a rope" ] do
+                  Expect.equal (itself [ made other "mira" ]) [ made other "mira" ] $"{other}: another thing"
+
+              let refusing = JobEnd.itself world Set.empty (fun _ -> false)
+              let copy = [ made "the owl stamp" "mira" ]
+              Expect.equal (refusing copy) copy "where the rules refuse it, the answer stands"
+              let heldStill = JobEnd.itself world (Set.singleton quest) (fun _ -> false)
+              Expect.equal (heldStill copy) [ handedOver ] "but somebody in the way stops it as they stop the thing"
+
+              let inTown = Evolve.ofPages (pages @ [ page 3 [ PartyMoved(town, opened.Party) ] ])
+              Expect.equal (JobEnd.itself inTown Set.empty (fun _ -> true) copy) copy "not in town"
+              let has = Evolve.ofPages (pages @ [ page 3 [ ItemTransferred(stamp.Id, HeldBy miraId) ] ])
+              Expect.equal (JobEnd.itself has Set.empty (fun _ -> true) copy) copy "nor once the party has it"
+          }
+
           test "the question reads the pages at the place, the latest ones, and where the thing is" {
               let told pages = (JobStory.since (Evolve.ofPages pages) pages quest).Value.Happened
 
