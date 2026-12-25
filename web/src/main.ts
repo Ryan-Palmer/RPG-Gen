@@ -843,7 +843,7 @@ const showBegun = (id: string): Promise<void> => {
 /** Begin a story: `ask` streams its opening. True once it has begun. */
 async function begin(
   title: string,
-  ask: (onEvent: (event: TurnEvent) => void, onOpen: (response: Response) => void) => Promise<Response>,
+  ask: (onEvent: (event: TurnEvent) => void, onOpen: (response: Response) => void) => Promise<void>,
   /** The world is the reader's own, from the form. */
   own = false,
 ): Promise<boolean> {

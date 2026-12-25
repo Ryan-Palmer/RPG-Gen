@@ -324,13 +324,13 @@ export interface Picture {
 /** Server-sent events from a turn or an opening (Pipeline.TurnEvent). */
 export type TurnEvent =
   | { kind: "Stage"; name: string }
-  | { kind: "Interpreted"; actions: unknown[] }
+  | { kind: "Interpreted" }
   | { kind: "Rolled"; text: string }
-  | { kind: "Resolved"; beat: string; summary: string; rejected: number; shot?: { Shot: string; Mood: string } }
+  | { kind: "Resolved"; shot?: Shot }
   | { kind: "NarrationDelta"; text: string }
   | { kind: "PageReady"; page: Page }
   | { kind: "PictureReady"; picture: Picture }
-  | { kind: "ChronicleReady"; number: number }
+  | { kind: "ChronicleReady" }
   /** The DM asks about the words, and no page was written: do they ask `invites` to join the party (#224), or, with
    *  nobody named, what do the heroes do (#297)? */
   | { kind: "Questioned"; question: string; invites?: string }
@@ -531,47 +531,25 @@ function parseEvent(block: string): TurnEvent | undefined {
   const data = lines.filter((line) => line.startsWith("data:")).map((line) => field(line, "data")).join("\n");
   if (!name || !data) return undefined;
   if (name === "Screen") return { kind: "Screen", screen: JSON.parse(data) as ScreenEvent };
-  const payload = (JSON.parse(data) as Record<string, unknown>)[name] as Record<string, unknown>;
+  const payload = (JSON.parse(data) as Record<string, object>)[name];
   switch (name) {
-    case "Stage":
-      return { kind: "Stage", name: String(payload["name"]) };
-    case "Interpreted":
-      return { kind: "Interpreted", actions: (payload["actions"] as unknown[]) ?? [] };
-    case "Rolled":
-      return { kind: "Rolled", text: String(payload["text"]) };
-    case "Resolved":
-      return {
-        kind: "Resolved",
-        beat: String(payload["beat"]),
-        summary: String(payload["summary"]),
-        rejected: Number(payload["rejected"]),
-        shot: payload["shot"] as { Shot: string; Mood: string } | undefined,
-      };
-    case "NarrationDelta":
-      return { kind: "NarrationDelta", text: String(payload["text"]) };
     case "PageReady":
-      return { kind: "PageReady", page: payload as unknown as Page };
+      return { kind: name, page: payload as Page };
     case "PictureReady":
-      return { kind: "PictureReady", picture: payload as unknown as Picture };
-    case "ChronicleReady":
-      return { kind: "ChronicleReady", number: Number(payload["Number"]) };
-    case "Questioned":
-      return { kind: "Questioned", question: String(payload["question"]), invites: payload["invites"] as string | undefined };
-    case "Failed":
-      return { kind: "Failed", error: String(payload["error"]) };
+      return { kind: name, picture: payload as Picture };
     default:
-      return undefined;
+      return { kind: name, ...payload } as TurnEvent;
   }
 }
 
-/** A POST answered with text/event-stream; calls onEvent for each event. Returns the response (for headers) once the
- *  stream ends; `onOpen` gets it as soon as it arrives, before the first event. */
+/** A POST answered with text/event-stream; calls onEvent for each event, until the stream ends. `onOpen` gets the response
+ *  (for headers) as soon as it arrives, before the first event. */
 async function streamPost(
   path: string,
   body: unknown,
   onEvent: (event: TurnEvent) => void,
   onOpen?: (response: Response) => void,
-): Promise<Response> {
+): Promise<void> {
   const response = await request(path, posted(body));
   if (!response.ok || !response.body) throw await failure(response);
   onOpen?.(response);
@@ -601,7 +579,6 @@ async function streamPost(
     })();
     if (last) onEvent(last);
   }
-  return response;
 }
 
 /** The player's answer to the DM's question about their words (#224): whom to ask to join, or nobody. */
@@ -946,11 +923,8 @@ export const counterUndo = (id: string, counter: Counter, signal: AbortSignal) =
   counterPost<CounterReply>(id, "/undo", seen(counter), signal);
 
 /** Would this command be refused now? Its reason, or undefined when it fits (free text always fits). */
-export async function checkCommand(id: string, input: string): Promise<string | undefined> {
-  const response = await request(`${storyAddress(id)}/commands/check`, posted({ Input: input }));
-  if (response.ok) return undefined;
-  return (await failure(response)).message;
-}
+export const checkCommand = async (id: string, input: string): Promise<string | undefined> =>
+  (await refusals(`${storyAddress(id)}/commands/check`, { Input: input }))[0];
 
 /** Start a new story; the new id is in the X-Story-Id header (given to `onOpen` before the opening's events). */
 export const newStory = (beginning: Beginning, onEvent: (event: TurnEvent) => void, onOpen?: (response: Response) => void) =>
