@@ -1,6 +1,8 @@
 # What a won try gives is decided before the page (#400)
 
-25 Dec. The question (section 5) is built and passed its blind set; the rest is a design on paper. It stands on v2, not on the branch that failed (`round-pages.md`). I sorted the wrong pages myself; that is not a blind count.
+**In v2 by Ryan's word (25 Dec: "Yes, put them in"), with two marks failed and standing:** in the pair, won tries told wrongly 3 of 37 (2 allowed); in the last check, good length 65 of 77 pages (95% wanted), 9 of 19 with four heroes (#521). The results are at the end of this page.
+
+Written 25 Dec as a design on paper, on v2 and not on the branch that failed (`round-pages.md`); all of it is built since. I sorted the wrong pages myself; that is not a blind count.
 
 ## 1. The 46 wrong pages of both pairs
 
@@ -231,3 +233,4 @@ Told but not marked: the same counts for parties of four alone, lost tries, loss
 - **Does v2 run long with four heroes too? Not known: no saved run had more than two.** 332 runs read, 996 different round pages, all of two heroes (of the 27 runs that could not be read, one has fights, and nobody joined the party in it). A stand-in points at this branch: in the runs that are not #400's, long beats did not make long pages (beats of 80 to 100 words: 54 pages, median 145 words, 93% good), and in the last check they did (80 words or more: 15 pages, 7 of them good). Few pages, and the stand-in has two heroes.
 - **A fresh reviewer on `aa318830` alone** found nothing that must be mended. Mended: an act without words that stops a foe ("waves a burning torch to drive the wolf off") is no longer "convincing", only what it won follows; the test now fails without the wiring; "tries to struggle to" is gone. These mends are newer than the build that the check played.
 - **Known limit:** a demand rolled with another skill, whose question gave no clear "gives up", still ends with "and it works" ("commands the wolf to yield", Religion).
+- **Beside #518** (a blow with a weapon that the hero does not hold is struck with their own, or unarmed): no clash. That check settles a blow's weapon among the orders, before the dice; code's lines are for acts that are no blow. They meet in one place: a try that puts a weapon in hand (`WonTries.events`) changes which weapon is in hand, and #518 takes the one in hand first when several of the hero's own would do. A weapon in hand by a try is always one that the hero holds already.
