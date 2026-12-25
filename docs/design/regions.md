@@ -44,6 +44,21 @@ What lies **below** is a part of the region. What lies **beside** it is another 
 
 **Sample.** *A night ferry.* **Happens:** the passengers wake to find the crew gone and the ropes neatly coiled. **Ends:** the ferry has run aground, and everybody is ashore. **Leads:** the captain's chart has one landing ringed, and it is the nearest one.
 
+## Whole adventures (Ryan, 25 December)
+
+> "they describe whole adventures which we can directly use / cop as well as take as inspiration for our generated stories and maps"
+
+Nine published adventures are retold in our own words in the private `worlds/adventures.md`. Each fits the shape of #469: an opening, an aim, what is really so, one to three regions in order with a big event at a place,
+and an end. **Proposed:** a private file that is a chain of regions, which a story follows as it would follow regions that code picked. It needs no second way to play. Our public rows take none of its plots, names or words.
+
+What the nine share is a guide for our own rolls:
+
+1. The aim fits in one line on page 1, and changes once.
+2. The way to the end is learned at several places, in any order.
+3. A region has one hub, one place that is not what it seems, and a part below.
+4. The big event waits at a place that the party can name early.
+5. What the enemy wants explains several small troubles at once.
+
 ## Open, for #469
 
 1. Does each region hold its own places (so built), or point at rows of `Places`?
@@ -51,7 +66,8 @@ What lies **below** is a part of the region. What lies **beside** it is another 
 3. Are miles, joins between places, or a mark on the places that could hold the big event needed?
 4. Do `Ends` and `Leads` give the intro what it lacks?
 5. Must every region have two places `Below`? A region that is already under the ground, or on another plane, had to stretch the word. "Below or beside" would be looser.
-6. Will anything group regions by `World`? Then a plane and a land of the same setting need one spelling.
+6. Can a picked chain (aim, regions in order, the event's place in each) take the place of the plan's own acts?
+7. Will anything group regions by `World`? Then a plane and a land of the same setting need one spelling.
 
 ## Limits
 
