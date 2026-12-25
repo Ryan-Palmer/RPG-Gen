@@ -123,7 +123,7 @@ let private counted (name: string) (page: Resolve.Resolved) =
 let tests =
     testList
         "ask or pay (#490, #287)"
-        [ test "any coin that moves is asked about, but only a payment or a seller's gain is a sale" {
+        [ test "only a payment or a seller's gain is a sale, so only they are asked about" {
               let care = TendWound(HealerId "brother-anselm", fenn, fenn, 1)
 
               for ops, sale in
@@ -131,10 +131,9 @@ let tests =
                     [ care ], true
                     [ ChangeGold(ilse, 2) ], true
                     [ ChangeGold(ilse, -1); ChangeGold(fenn, 1); rope "fenn" ], false ] do
-                  Expect.isTrue (AskOrPay.movesCoin ops) $"{ops}"
                   Expect.equal (AskOrPay.sells market ops) sale $"{ops}"
 
-              Expect.isFalse (AskOrPay.movesCoin [ lore; rope "fenn"; wage ]) "no coin"
+              Expect.isFalse (AskOrPay.sells market [ lore; rope "fenn"; wage ]) "no coin"
           }
           test "what comes with a charge goes with it; without one, a gift stays" {
               let gone = [ charge; ChangeGold(ilse, 1); rope "fenn" ]
@@ -173,15 +172,15 @@ let tests =
               Expect.hasLength sent 2 "no third answer"
               Expect.equal (counted "chargedropped" page) 1 "counted"
           }
-          testTask "a reward read as only asking is answered again, and never taken by code" {
+          testTask "a reward collected is no sale: the words are not asked about" {
               let reward = ChangeGold(fenn, 5)
 
               let! (page: Resolve.Resolved), (sent: string list) =
                   play "NOT" "We ask for our reward." [ answer "Here." [ reward ] ]
 
-              Expect.hasLength sent 2 "two answers"
+              Expect.hasLength sent 1 "one answer"
               Expect.equal page.Resolution.Ops [ reward ] "it stands"
-              Expect.equal (counted "chargedropped" page) 0 "nothing dropped"
+              Expect.equal (counted "payasked" page) 0 "not asked"
           }
           testTask "words that pay, or that nobody can read, play as written" {
               for word in [ "PAY"; "OTHER"; "BANANA" ] do

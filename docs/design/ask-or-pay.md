@@ -114,7 +114,18 @@ If B fails again it is out, and A goes on alone. v2 was merged first, and it cha
 - **1f fails because of change 3, not because of the words.** The three lines ask for a reward or ask to settle up (C011, C015, C067), and only the party gains coin there. "Asks for the reward he put up" is asking, so the question is the wrong one for such a page.
 - **A narrower trigger, counted on saved pages without the model:** ask only when a member pays or somebody outside the party gains coin (`AskOrPay.sells`, which code already uses to take a sale out). It asks about 1 of the 70 collecting lines, none of the three, where "coin moves" asks about 49. It still asks about all 1,061 saved pages where a member pays.
 - **What it misses:** in step 2 the new build had 6 pages where somebody gained coin that nobody paid. It asks about the 3 where an outsider gained. On the other 3 (`s-haggle`, `s-strap` and the purchase `s-room`) the party gained 1 or 2 gold.
-- Nothing was changed after the run. The narrower trigger needs a yes.
+- Nothing was changed after the run.
+
+**The narrower trigger (25 December, the coordinator's yes): the last form on seen lines.** 1f stays failed for "whenever coin moves". Beside it, written before the change and step 2:
+
+| | Counted, no model |
+|---|---|
+| 1f, narrower: collecting lines that are asked about at all (`AskOrPay.sells`) | 1 of 70 (C064, not judged NOT) |
+| Saved pages where a member pays that are asked about | 1,061 of 1,061 |
+
+Step 2 then runs for the new build only, with the marks above. Afterwards A and B each stand on their own marks: the one that fails is out for good, and the other goes to step 3 with a new yes.
+
+**Outside this ticket: gold from nowhere on the party's own side.** On `s-haggle`, `s-strap` and `s-room` a member gained 1 or 2 gold that nobody paid. Neither question looks at that.
 
 **A new case for B, from another session (25 December), not yet asked:** run `20261225-043058-334-play2`, `play2-03`, pages 7 and 8 (a side job: do not quote its story). A person names a fee for a favour, and it is kept as their own promise of 2 gold. When the hero pays it on the next page, the hero gains the 2 gold. The wrong step is the promise on page 7, which is what B asks about. The fee is no trade price, so B's words have not been tried on this kind.
 

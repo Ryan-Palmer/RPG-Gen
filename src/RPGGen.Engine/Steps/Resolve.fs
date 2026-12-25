@@ -423,11 +423,11 @@ let private resolveAgain (engine: Engine) world repliers told prompt ct =
         | error -> return Error error.Message, "", marker engine.Resolver.Name
     }
 
-/// Do the player's words only ask, on an answer that moves coin (#490)? `known`: what they were read as already, once for a
+/// Do the player's words only ask, on an answer with a sale (#490)? `known`: what they were read as already, once for a
 /// page.
-let private readWords (engine: Engine) (known: bool option) input (answer: Resolution) ct =
+let private readWords (engine: Engine) (world: World) (known: bool option) input (answer: Resolution) ct =
     match known with
-    | None when AskOrPay.movesCoin answer.Ops ->
+    | None when AskOrPay.sells world answer.Ops ->
         AskOrPayStep.judgePay engine input ct |> Task.map (fun (asks, calls) -> Some asks, calls)
     | known -> Threading.Tasks.Task.FromResult(known, [])
 
@@ -440,11 +440,11 @@ let private uncharged (world: World) (asks: bool option) (answer: Resolution) =
     else
         answer, []
 
-/// The first answer, or a second in its place when the words only ask and the first moved coin (#490): the page must not
+/// The first answer, or a second in its place when the words only ask and the first held a sale (#490): the page must not
 /// tell a sale nobody agreed to. Returns the answer, the request it came from, what the words were read as, and the calls.
 let private withoutSale (engine: Engine) (world: World) repliers prompt input (first: Resolution) ct =
     task {
-        let! asks, payCalls = readWords engine None input first ct
+        let! asks, payCalls = readWords engine world None input first ct
 
         if asks <> Some true then
             return first, prompt, asks, payCalls
@@ -496,7 +496,7 @@ let private repairStage
                         if fight.IsSome then
                             Threading.Tasks.Task.FromResult(asks, [])
                         else
-                            readWords engine asks input undropped ct
+                            readWords engine mechanics.World asks input undropped ct
 
                     let undropped, charged = uncharged mechanics.World asks undropped
 

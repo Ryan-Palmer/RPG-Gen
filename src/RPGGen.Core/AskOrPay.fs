@@ -13,7 +13,8 @@ let movesCoin (ops: Op list) =
         | TendWound _ -> true
         | _ -> false)
 
-/// A member pays, or somebody outside the party gains coin. The party's own gain is no sale: it may be a reward collected.
+/// A member pays, or somebody outside the party gains coin: a sale is sometimes written as the seller's
+/// gain alone. The party's own gain is no sale: it may be a reward collected.
 let sells (world: World) (ops: Op list) =
     let inParty who = List.contains who world.Party
 

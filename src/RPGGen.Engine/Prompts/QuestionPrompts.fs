@@ -616,7 +616,7 @@ let dealQuestion (deals: (string * string) list) (input: string) (order: string 
 
 // ---------- Ask or pay, and who does it (#490, #287, docs/design/ask-or-pay.md) ----------
 
-/// Asked when coin moves in an answer, from the player's words alone: the beat is the Resolver's, and tells its own sale.
+/// Asked when an answer holds a sale (`AskOrPay.sells`), from the player's words alone: the beat is the Resolver's, and tells its own sale.
 let payRule =
     "You help run a D&D storybook game. You read what the player wrote for the heroes and say whether the heroes part with coin, or only ask."
 
