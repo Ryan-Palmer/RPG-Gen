@@ -62,7 +62,7 @@ if args[0] = "draw" then
         |> List.mapi (fun index line -> { line with Id = $"S{index + 1:D3}" })
 
     File.WriteAllLines($"{folder}/key.jsonl", lines |> List.map Json.serialize)
-    File.WriteAllLines($"{folder}/lines.txt", lines |> List.map (fun line -> $"{line.Id}\t{line.Input.ReplaceLineEndings " "}"))
+    File.WriteAllLines($"{folder}/lines.txt", lines |> List.map (fun line -> line.Id + "\t" + line.Input.ReplaceLineEndings " "))
     printfn "%d lines" lines.Length
 else
     let key = Jsonl.read<Line> $"{folder}/key.jsonl" |> Result.defaultWith failwith
