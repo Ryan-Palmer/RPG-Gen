@@ -1,0 +1,54 @@
+{"id":"p01","knows":"NEITHER","why":"Wanders aisles; nothing puts it by the tray","others":["the-porcelain-dancer"]}
+{"id":"p02","knows":"DID","why":"Vane stole the tax map","others":[]}
+{"id":"p03","knows":"DID","why":"He hid the bell in the crate","others":[]}
+{"id":"p04","knows":"NEITHER","why":"Nothing ties her to the theft or side-tunnel","others":["The Gilded Scavenger"]}
+{"id":"p05","knows":"NEITHER","why":"Visits the shore, not the lantern room","others":[]}
+{"id":"p06","knows":"DID","why":"Pip misplaced the letter","others":[]}
+{"id":"p07","knows":"DID","why":"One of the workers dropped the lantern","others":[]}
+{"id":"p08","knows":"NEITHER","why":"A smuggler; nothing places him at the case","others":["The Curator"]}
+{"id":"p09","knows":"SAW","why":"Came from upstream telling of the stone wall","others":["The Meridian Company","Silas Vane"]}
+{"id":"p10","knows":"DID","why":"The child is kicking the crates","others":[]}
+{"id":"p11","knows":"DID","why":"He keeps the ledger of the debt","others":["The Well-keeper","Zerrin"]}
+{"id":"p12","knows":"DID","why":"They stole the shields","others":[]}
+{"id":"p13","knows":"SAW","why":"Guards the garden where the pearl rested","others":[]}
+{"id":"p14","knows":"NEITHER","why":"An officer; nothing places him at the camp","others":["The Ash-Walkers"]}
+{"id":"p15","knows":"DID","why":"He was attacked","others":["Blackwood"]}
+{"id":"p16","knows":"NEITHER","why":"Wanderers seeking soil; no tie to the pipe","others":[]}
+{"id":"p17","knows":"NEITHER","why":"Remembers warmth; nothing about the bird cries","others":[]}
+{"id":"p18","knows":"DID","why":"The bird was snatched from her table","others":["Baron Vane","The Skyrail Steward"]}
+{"id":"p19","knows":"DID","why":"Silas hid the goods in the boat","others":[]}
+{"id":"p20","knows":"DID","why":"He is rationing the last cup","others":["The Thirst-Mad"]}
+{"id":"p21","knows":"NEITHER","why":"A sailor; no reason to be in the museum","others":["The Curator"]}
+{"id":"p22","knows":"SAW","why":"There at the well, though asleep","others":["Zerrin's Man","Zerrin"]}
+{"id":"p23","knows":"DID","why":"The net is pulling him to sea","others":[]}
+{"id":"p24","knows":"NEITHER","why":"Works at the school, but not placed there","others":[]}
+{"id":"p25","knows":"NEITHER","why":"High official; not placed in the fish market","others":["The Crimson Guard"]}
+{"id":"p26","knows":"SAW","why":"Keeps order aboard, amid this very chaos","others":["Baron Vane","Countess Delaval"]}
+{"id":"p27","knows":"SAW","why":"Spends his days among the exhibits","others":[]}
+{"id":"p28","knows":"DID","why":"Feng is telling the loud stories","others":[]}
+{"id":"p29","knows":"NEITHER","why":"Nothing puts him at the lift or motor","others":[]}
+{"id":"p30","knows":"NEITHER","why":"Collects scrap; no tie to the cracked line","others":[]}
+{"id":"p31","knows":"SAW","why":"Laundry burnt, singed apron, points to the hill","others":[]}
+{"id":"p32","knows":"SAW","why":"They corner the fishmonger over the eels","others":[]}
+{"id":"p33","knows":"DID","why":"Its sweeping lifted the page","others":[]}
+{"id":"p34","knows":"NEITHER","why":"Manages the building; not placed at the lift","others":[]}
+{"id":"p35","knows":"NEITHER","why":"Nothing ties them to the crate","others":["Captain Vane"]}
+{"id":"p36","knows":"NEITHER","why":"Only their messenger Kaelen was there","others":["Kaelen","Silas Vane"]}
+{"id":"p37","knows":"NEITHER","why":"A traveler; no tie to skiff or bell","others":[]}
+{"id":"p38","knows":"SAW","why":"Moves in the steam beside the tray","others":[]}
+{"id":"p39","knows":"NEITHER","why":"Nervous fishermen; not placed at the sludge","others":["Sprat","The Tide Witch"]}
+{"id":"p40","knows":"NEITHER","why":"At the gate, heard only rumours","others":["The Ambersteppe Clans","The Ambersteppe Messenger"]}
+{"id":"p41","knows":"DID","why":"He was intercepted and died","others":["Rat-Skinner"]}
+{"id":"p42","knows":"NEITHER","why":"A garden snail; no reason to be there","others":["The Silent Librarian"]}
+{"id":"p43","knows":"DID","why":"She is vibrating the foundations","others":[]}
+{"id":"p44","knows":"NEITHER","why":"Teaches at the school, but not placed there","others":[]}
+{"id":"p45","knows":"DID","why":"His men attacked Elias","others":["Elias"]}
+{"id":"p46","knows":"SAW","why":"Stands there pointing at the sludge","others":["The Tide Witch"]}
+{"id":"p47","knows":"NEITHER","why":"Nothing places them on the cargo deck","others":["The Unlisted Passenger"]}
+{"id":"p48","knows":"NEITHER","why":"Lives in her tree, not the office","others":["Pip"]}
+{"id":"p49","knows":"NEITHER","why":"A sailor; no tie to the thief's skiff","others":[]}
+{"id":"p50","knows":"NEITHER","why":"Nothing places the secretary there","others":["Vane","Rat-Skinner"]}
+{"id":"p51","knows":"SAW","why":"Busy in the bakery's back room","others":[]}
+{"id":"p52","knows":"DID","why":"They are the starving scavengers","others":[]}
+{"id":"p53","knows":"SAW","why":"Museum employee; the stretching happens nightly","others":[]}
+{"id":"p54","knows":"NEITHER","why":"A fisherman, but the boat is not his","others":[]}

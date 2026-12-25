@@ -1,0 +1,47 @@
+plans 40, with an error 0
+first secret: nobody or dropped 6; behind it 11; no place 8
+   the person is there as the book opens 11; in the beat's needs 17; in either 20
+   people in the plan: none 3, one 13, more 24
+act 1: one person knows every truth in 22; truths 162, with nobody 25
+beats with no truth, act 1: 0; T6 p50 30.9 s
+head: 40 cards; T1 4; T2 0; T4 1.5; T7 0.5; T8 38; shown 0; noise 28.5
+c: 40 cards; T1 40; T2 36; T4 0.5; T7 2; T8 39; shown 17; noise 25
+k: 40 cards; T1 40; T2 37; T4 0; T7 1; T8 39; shown 23; noise 28.5
+K1: 26 of 40 by both (34 have a person)
+decoys that reader a calls DID or SAW: 4 of 20
+decoys that reader b calls DID or SAW: 3 of 20
+the culprit alone, by both: 11; DID by one or both: 17
+  p02 real t-greyhollow-campaign Vane: DID / DID
+  p03 real bell-1 Captain Vane: DID / DID
+  p05 real w08 Elias: NEITHER / NEITHER
+  p06 real w07 Pip: DID / DID
+  p07 real w12 The Six Miners: DID / DID
+  p09 real w06 Mudge: SAW / SAW
+  p10 real w03 The Unlisted Passenger: DID / DID
+  p11 real p7 Zerrin's Man: DID / DID
+  p12 real t-greyhollow-full The Gilded Scavenger: DID / DID
+  p13 real w20 Barnaby: SAW / SAW
+  p15 real t-compass-short Elias: DID / DID
+  p17 real w15 Elder Oryn: NEITHER / NEITHER
+  p18 real w18 Countess Delaval: DID / DID
+  p19 real compass-2 Silas: DID / DID
+  p20 real p5 Elder Kael: DID / DID
+  p23 real compass-1 Old Man Hobb: DID / DID
+  p27 real p6 The Curator: SAW / SAW
+  p28 real w13 Officer Feng: DID / DID
+  p29 real w14 the-maintenance-man: NEITHER / NEITHER
+  p30 real w17 Rusty Pip: NEITHER / NEITHER
+  p31 real w16 Barnaby Bumble: SAW / SAW
+  p32 real t-bell-short The Crimson Guard: SAW / SAW
+  p33 real w11 The Silent Librarian: DID / DID
+  p36 real bell-2 The Unlicensed: NEITHER / NEITHER
+  p38 real w05 the-porcelain-dancer: SAW / SAW
+  p40 real w09 The Refugee Line: NEITHER / NEITHER
+  p41 real t-bell-full Vane: DID / DID
+  p43 real p1 The Brine-Witch: DID / DID
+  p44 real w10 Professor Sprocket: NEITHER / NEITHER
+  p46 real t-compass-campaign Sprat: SAW / SAW
+  p49 real w01 Captain Marrow: NEITHER / NEITHER
+  p51 real p2 Grizelda: SAW / SAW
+  p52 real p3 The Ash-Walkers: DID / DID
+  p53 real w02 The Curator: SAW / SAW

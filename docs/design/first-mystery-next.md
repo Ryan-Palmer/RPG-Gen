@@ -159,3 +159,26 @@ Guess, written first: T1, T2 and T7 pass. K1 is open: Gemma may name the plan's 
 - The note's place is the one the plan gives (`At`), or else the place that the beat needs. With neither, the party hears of the person only.
 - One who did it and is asked "may own up or lie", and a lie "does not hold": the Beat states the whole truth on the same page.
 - A story without `Knows` sends the same requests as before.
+
+### The result (25 December): K1 fails, 26 of 40; the work stops
+
+All 40 plans, no errors, 18 minutes on the clock in two lanes (they overlapped by about 8). Two new readers, a folder each. Data: `spikes/first-mystery-380/step1k/` on `claude/truth-380-next`.
+
+| Mark | head | C | C with `Knows` | Needed |
+|---|---|---|---|---|
+| T1 says who or what | 4 | 40 | 40 | 34, passes |
+| T2 says why too | 0 | 36 | 37 | 28, passes |
+| T7 clues that tell it all | 0.5 | 2 | 1 | at most 6, passes |
+| **K1 the person named did it or could have seen it** | - | - | **26** | **34, fails** |
+
+- **The readers can be trusted on K1:** they called 4 and 3 of the 20 decoys DID or SAW (at most 5), and agree on all 34 real cards.
+- **6 have no person,** each time because a creature is behind it (a frost, a pantry spirit, the Moth-King). Three of those plans have no person at all.
+- **8 name somebody who could not know:** the plan has one or two people, and Gemma takes one, near it or not (the retired sailor for the lighthouse's machinery; the captain for a thief's skiff).
+- **The culprit alone: 11 of 40.** 17 of the 26 are people who did it or to whom it happened; only 9 are witnesses.
+- One person knows every truth of act 1 in 22 of the 40 plans. In 8 the plan has no place for the first knower.
+- Reported: T3 40; T4 0; T8 39; the secret is what the opening shows 23 (C 17); planning takes 30.9 s at the median (C 25.3 s in step 1, under another load).
+
+**New odds for N1: about 1 in 10.** 26 of 40 is 65%; of those perhaps 7 in 10 are told: 45%, where 60% is needed. That is under one in three, so the second step is not asked for.
+**The one rewording is not used.** It would say how the person knows before the truth is written. I give it an even chance at K1, and then N1 an even chance: about 1 in 4 for both, still under the bar. It cannot help the plans whose cause is a creature that nobody sees.
+
+**What this says about C.** Its causes are good (T1, T2, three times now). What fails is that a cause needs a person to say it, and in a third of the plans there is none. The cure for that is written down already: `earned-shown.md`, an earned truth that the party finds as a proof (a letter, a thing, an act that they see), for the 169 of 270 truths that were earned with nobody there. It was tied to #507's step B, which failed, so it needs a new yes. C should wait for it. The note in play that names a teller is built and tested, and stays on the branch.

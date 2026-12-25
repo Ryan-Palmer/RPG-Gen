@@ -1,0 +1,120 @@
+{"id":"c001","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c002","label":"CAUSE","doer":"man at the gears","reason":"keep the light turning","shown":true,"fits":true,"noise":2,"told":0,"bad":0}
+{"id":"c003","label":"WHAT","doer":"thief","reason":null,"shown":true,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c004","label":"WHAT","doer":"restless snail","reason":null,"shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c005","label":"CAUSE","doer":"camp leader","reason":"water is running out","shown":true,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c006","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c007","label":"CAUSE","doer":"thief","reason":"to carry off the bell","shown":true,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c008","label":"CAUSE","doer":"panicked miner","reason":"fleeing the collapse","shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c009","label":"WHAT","doer":"night watchman","reason":null,"shown":false,"fits":true,"noise":2,"told":0,"bad":0}
+{"id":"c010","label":"CAUSE","doer":"moth lord","reason":"feed his eternal twilight","shown":true,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c011","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":false,"noise":1,"told":0,"bad":0}
+{"id":"c012","label":"CAUSE","doer":"brawling bandits","reason":"quarrel over stolen ale","shown":false,"fits":true,"noise":0,"told":1,"bad":1}
+{"id":"c013","label":"WHAT","doer":"strangling weed","reason":null,"shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c014","label":"CAUSE","doer":"boastful guard officer","reason":"hide his own snoring","shown":false,"fits":false,"noise":0,"told":0,"bad":0}
+{"id":"c015","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c016","label":"CAUSE","doer":"mouse clerk","reason":"lost letter, fears closure","shown":true,"fits":true,"noise":2,"told":0,"bad":0}
+{"id":"c017","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c018","label":"CAUSE","doer":"starving scavengers","reason":"hunger, last scraps","shown":true,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c019","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c020","label":"CAUSE","doer":"dead keeper's ghost","reason":"keep light for ships","shown":true,"fits":true,"noise":2,"told":0,"bad":0}
+{"id":"c021","label":"CAUSE","doer":"smuggler captain","reason":"get past the checkpoints","shown":true,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c022","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":2,"told":0,"bad":0}
+{"id":"c023","label":"CAUSE","doer":"lift worker","reason":"trying to steady the lift","shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c024","label":"CAUSE","doer":"guild enforcers","reason":"he intercepted a list","shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c025","label":"CAUSE","doer":"fleeing schemer","reason":"fled after blaming the pilot","shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c026","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c027","label":"CAUSE","doer":"collapsed ceiling","reason":"its weight shifts the foundation","shown":true,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c028","label":"CAUSE","doer":"failing water station","reason":"its rhythm has faltered","shown":true,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c029","label":"CAUSE","doer":"thieving dockhand","reason":"to pay off a creditor","shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c030","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":2,"told":0,"bad":0}
+{"id":"c031","label":"CAUSE","doer":"magical thief","reason":"stole the wings' vibration","shown":true,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c032","label":"CAUSE","doer":"magic door","reason":"opens onto a phantom ocean","shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c033","label":"CAUSE","doer":"anxious man","reason":"fears missing his meeting","shown":false,"fits":true,"noise":2,"told":0,"bad":0}
+{"id":"c034","label":"CAUSE","doer":"smuggler","reason":"waiting for the tide","shown":true,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c035","label":"WHAT","doer":"tunnel draft","reason":null,"shown":false,"fits":true,"noise":0,"told":1,"bad":0}
+{"id":"c036","label":"CAUSE","doer":"sea witch","reason":"to signal a soul-tide","shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c037","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c038","label":"CAUSE","doer":"fire-sneezing creature","reason":"an accidental sneeze","shown":true,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c039","label":"CAUSE","doer":"customs clerk","reason":"hide a smuggled crate's leak","shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c040","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c041","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":3,"told":0,"bad":0}
+{"id":"c042","label":"CAUSE","doer":"cracked pipe","reason":"crack cut the water","shown":true,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c043","label":"CAUSE","doer":"smugglers","reason":"avoid the tax collectors","shown":true,"fits":true,"noise":0,"told":1,"bad":0}
+{"id":"c044","label":"CAUSE","doer":"trapped passenger","reason":"to get someone's attention","shown":true,"fits":true,"noise":2,"told":0,"bad":0}
+{"id":"c045","label":"CAUSE","doer":"shadow taint","reason":"water sources were tainted","shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c046","label":"WHAT","doer":"school principal","reason":null,"shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c047","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c048","label":"CAUSE","doer":"missing pearl","reason":"pearl was taken away","shown":true,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c049","label":"CAUSE","doer":"extorting thug","reason":"price of silence on smuggling","shown":true,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c050","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c051","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c052","label":"CAUSE","doer":"drifting void","reason":"too heavy for the silence","shown":true,"fits":true,"noise":2,"told":0,"bad":0}
+{"id":"c053","label":"CAUSE","doer":"silt creature","reason":"it moves through waters above","shown":true,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c054","label":"CAUSE","doer":"relic broker","reason":"to silence a witness","shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c055","label":"CAUSE","doer":"pantry creature","reason":"test if the house sleeps","shown":true,"fits":true,"noise":2,"told":0,"bad":0}
+{"id":"c056","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c057","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c058","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c059","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":3,"told":0,"bad":0}
+{"id":"c060","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c061","label":"CAUSE","doer":"hungry museum spirit","reason":"feeds on current to appear","shown":true,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c062","label":"CAUSE","doer":"sleepy well keeper","reason":"midday lethargy","shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c063","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c064","label":"WHAT","doer":"snagged heavy net","reason":null,"shown":true,"fits":true,"noise":0,"told":1,"bad":0}
+{"id":"c065","label":"CAUSE","doer":"mail clerk","reason":"mail rush, fear of blame","shown":false,"fits":true,"noise":2,"told":0,"bad":0}
+{"id":"c066","label":"CAUSE","doer":"silent guard","reason":"stopped him delivering a package","shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c067","label":"CAUSE","doer":"smuggling fishmonger","reason":"to bypass customs inspections","shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c068","label":"CAUSE","doer":"ghostly librarian","reason":"its sweeping stirred the air","shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c069","label":"CAUSE","doer":"watchman","reason":"tide takes the debris","shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c070","label":"CAUSE","doer":"shepherd","reason":"saw scavengers use a shortcut","shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c071","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":2,"told":0,"bad":0}
+{"id":"c072","label":"CAUSE","doer":"seized piston","reason":"no oil, gritty dust","shown":true,"fits":false,"noise":0,"told":0,"bad":0}
+{"id":"c073","label":"CAUSE","doer":"bitter old pensioner","reason":"lost his pension","shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c074","label":"CAUSE","doer":"living frost","reason":"to feed its core","shown":true,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c075","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":2,"told":0,"bad":0}
+{"id":"c076","label":"CAUSE","doer":"dam-building company","reason":"divert river to its dam","shown":true,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c077","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":false,"noise":0,"told":0,"bad":0}
+{"id":"c078","label":"CAUSE","doer":"frightened scavenging boy","reason":"fears the mud creature","shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c079","label":"CAUSE","doer":"sea witch","reason":"choke the shore's vitality","shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c080","label":"CAUSE","doer":"sneezing dragon","reason":"trying to clear his nose","shown":true,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c081","label":"CAUSE","doer":"thieving baron","reason":"haste in snatching the bird","shown":true,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c082","label":"CAUSE","doer":"enemy scouts","reason":"tell captain of the refugees","shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c083","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c084","label":"CAUSE","doer":"fear-eating crow","reason":"it feeds on fear","shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c085","label":"CAUSE","doer":"hungry night spirit","reason":"makes the exhibits stretch nightly","shown":true,"fits":true,"noise":2,"told":0,"bad":0}
+{"id":"c086","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c087","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":2,"told":0,"bad":0}
+{"id":"c088","label":"CAUSE","doer":"giant growing marrow","reason":"growth spurt, needs water","shown":true,"fits":true,"noise":2,"told":0,"bad":0}
+{"id":"c089","label":"CAUSE","doer":"lurking looter","reason":"waits to loot the dead","shown":false,"fits":true,"noise":2,"told":0,"bad":0}
+{"id":"c090","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c091","label":"CAUSE","doer":"shivering pantry spirit","reason":"trying to go unnoticed","shown":true,"fits":true,"noise":2,"told":0,"bad":0}
+{"id":"c092","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c093","label":"CAUSE","doer":"living frost","reason":"weaken the cabin's defenses","shown":true,"fits":true,"noise":2,"told":0,"bad":0}
+{"id":"c094","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":0,"told":0,"bad":1}
+{"id":"c095","label":"WHAT","doer":"restless skeleton","reason":null,"shown":true,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c096","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c097","label":"CAUSE","doer":"haunted armour","reason":"still loops its guard duty","shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c098","label":"CAUSE","doer":"gang of attackers","reason":"stop proof of the sabotage","shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c099","label":"CAUSE","doer":"lift motor","reason":"idling in an unstable loop","shown":true,"fits":true,"noise":2,"told":0,"bad":0}
+{"id":"c100","label":"CAUSE","doer":"moneylender's enforcer","reason":"justify seizing the equipment","shown":true,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c101","label":"CAUSE","doer":"upset baker","reason":"festival centrepiece is missing","shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c102","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":2,"told":0,"bad":0}
+{"id":"c103","label":"WHAT","doer":"escaped living idol","reason":null,"shown":true,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c104","label":"CAUSE","doer":"living frost wind","reason":"lure travelers, steal breath","shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c105","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":2,"told":0,"bad":0}
+{"id":"c106","label":"CAUSE","doer":"desperate father","reason":"protect his daughter's water","shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c107","label":"CAUSE","doer":"trapped stowaway","reason":"to signal for help","shown":true,"fits":true,"noise":3,"told":0,"bad":0}
+{"id":"c108","label":"CAUSE","doer":"musical oven","reason":"using floorboards as a drum","shown":true,"fits":true,"noise":2,"told":0,"bad":0}
+{"id":"c109","label":"CAUSE","doer":"thieving clerk","reason":"pay off his debts","shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c110","label":"CAUSE","doer":"hungry tunnel scavengers","reason":"trade them for food","shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c111","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c112","label":"CAUSE","doer":"fleeing smuggler","reason":"fleeing men in oilskins","shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c113","label":"WHAT","doer":"magic silver tray","reason":null,"shown":false,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c114","label":"CAUSE","doer":"cleaning robot","reason":"needs more storage","shown":true,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c115","label":"CAUSE","doer":"slime creatures","reason":"drinking the marrow's nutrients","shown":true,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c116","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":2,"told":0,"bad":0}
+{"id":"c117","label":"CAUSE","doer":"frost blight","reason":"it froze the heart","shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c118","label":"WHAT","doer":"vacuuming robot","reason":null,"shown":true,"fits":true,"noise":0,"told":0,"bad":0}
+{"id":"c119","label":"CAUSE","doer":"debt collector","reason":"pay for lost contraband","shown":false,"fits":true,"noise":1,"told":0,"bad":0}
+{"id":"c120","label":"SIGN","doer":null,"reason":null,"shown":false,"fits":true,"noise":0,"told":0,"bad":0}
