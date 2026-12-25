@@ -876,7 +876,8 @@ let private decideSetAttitude (ctx: Context) (world: World) (who, attitude) : Ch
 
         do!
             require
-                [ character.Kind = NonPlayer, "attitude is for NPCs"
+                [ alive character
+                  character.Kind = NonPlayer, "attitude is for NPCs"
                   character.Attitude <> attitude, $"{character.Name} is already {attitude}"
                   // A foe stops fighting only with a cause this round (§3.2), not because the fight is dull.
                   not (
