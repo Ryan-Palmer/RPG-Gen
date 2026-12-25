@@ -28,7 +28,7 @@ A blanket hung between two birches beside the road, to make a small room, and a 
 - A lens is being ground on a dish of wet sand, and it is almost clear. / Closer: It is for the good eye and not the bad one. Whoever wears it will read better than ever before.
 - The reader is an old man in black, with the paper almost at his nose. It is always the same page of the same lease. / Closer: He stops before the end, puts the paper down and says to nobody, "Well, she needs the house."
 
-## Q07
+## Q08
 A handcart stood before an open shed beside the road, and four new coffin handles hung from the roof to dry. A thin man in a black coat sat on a box and ate a pie.
 - A man laughs somewhere behind the shed, and at once pretends to cough. / Closer: It comes again when anybody says a kind word about the dead.
 - A red coat hangs at the back of the shed, with a razor in the pocket. It is much too wide for him. / Closer: It has a name sewn in it, Orlen, and a mourning band, which the owner seems to have worn for himself.
@@ -38,7 +38,7 @@ A handcart stood before an open shed beside the road, and four new coffin handle
 - The four handles are of tin, painted to look like silver. / Closer: On the inside of the last one is a tally: burials paid, burials owed, and one marked only "came back for his hat".
 - He gets up, wipes his mouth and says: "My deepest sympathy. Or is it only the road that you want?" / Closer: He has begun a letter to a widow nine times. How does one tell a lady that her husband's coffin was full of sand, and that he owes for it?
 
-## Q09
+## Q11
 A small graveyard lay beside the road, with a jar full of letters at the foot of one stone. A young man with ink on his fingers stood behind the wall, and ducked.
 - Behind the wall somebody has practised another man's handwriting, the same three words again and again: "All is forgiven." / Closer: The last few are changed to "All is forgiven, but where is the money?"
 - He comes up from behind the wall with a pen behind his ear and says: "I am only the gardener." / Closer: The dead man is his father, and he writes his father's answers. He meant to do it once. The old partner has begun to laugh again, and now he cannot stop.
@@ -48,7 +48,7 @@ A small graveyard lay beside the road, with a jar full of letters at the foot of
 - A mason's hammer can be heard, three taps and a rest, and it stops whenever anybody else makes a noise. / Closer: It answers if somebody taps back. Quarrymen do that when there is a man behind the stone.
 - There is a pen, good paper and a bottle of cheap ink, thinned to make it look old. / Closer: Among the spoilt sheets is one in no disguise: "I am his boy. Please keep writing."
 
-## Q11
+## Q14
 A long coat hung from a branch beside the road, finished but for one button. A woman in slippers sat under it with her back against the tree, and sorted buttons into her lap.
 - The buttons come out of a bag, and each is tied to a label with a name. / Closer: One label is written in red, "Orlen: paid", and there is a brown stain on the thread.
 - Scissors open and close somewhere behind the tree, as if somebody were thinking. / Closer: When a name from the list is said aloud, they stop.
@@ -58,7 +58,7 @@ A long coat hung from a branch beside the road, finished but for one button. A w
 - The coat is made for a very tall man with one shoulder higher than the other. / Closer: It is lined with pockets that no tailor is asked for, and each is the shape of something: a key, a cup, a small knife.
 - Names and streets are listed on a sheet, in the order in which one would walk past them. / Closer: A line has been drawn round the last house, twice, and the words "in daylight only".
 
-## Q12
+## Q17
 A dry stone hut stood beside the road, open on one side, with two cups set out on its sill. In front of it sat a man with a stick, who was reading down a long sheet of paper and shaking his head.
 - He looks up and says: "You have been about the world. When you offended somebody, how did you find out what it was?" / Closer: The saddler was his friend for forty years, and died in spring. He has asked everybody but the sister, because he thinks that she would tell him.
 - A small old dog comes round the hut, sits down by the dusty cup and waits. / Closer: It wears a saddler's collar, and it has been fed this morning, by somebody else than him.
@@ -68,7 +68,7 @@ A dry stone hut stood beside the road, open on one side, with two cups set out o
 - A list of guesses is pencilled on the wall of the hut: "The horse. The ladder. His sister. The soup." Three are crossed out. / Closer: "His sister" is not crossed out, and under it, pressed hard: "But who told him?"
 - One of the two cups is used, and the other is full of dust. / Closer: The dusty cup has a slip of paper folded in it: "Not until you say it first. Orlen."
 
-## Q13
+## Q18
 In a hollow beside the road a copper no bigger than a hat stood over a fire, with an old trumpet for a pipe. Nine cups stood on a plank beside it, and a young woman was smelling number seven.
 - The copper is well made, and the trumpet is soldered to it by somebody who knew how. / Closer: Inside the bell of the trumpet a dent has been beaten out, and a name scratched: "Property of the Thornby band. Give it back."
 - The cups are numbered, with a sip left in each. / Closer: Beside number seven is written "This!" with two names, and under those: "Then who sold a cask of it at Thornby?"
@@ -78,7 +78,7 @@ In a hollow beside the road a copper no bigger than a hat stood over a fire, wit
 - A recipe is chalked on a barrel, in two hands, with much crossing out. / Closer: One line is in a third hand, and is the only one not crossed out: "Less honey. Orlen."
 - Something is bubbling behind her, slowly and with great content. / Closer: A cork flies off with a bang. Somebody not far away says, "Not yet, you fool," and then nothing more.
 
-## Q14
+## Q20
 A sloping desk stood under a lean-to beside the road, with a lamp set behind it to shine up through the paper. A man in a clean collar was writing very fast, and laid his sleeve over the page.
 - He lays down the pen and says: "Do not tell me. You want something copied." His face falls. "Everybody does, in the end." / Closer: He wants honest work, and has been refused eleven times. He has copied many papers for his master, and thinks now that one of them was a will.
 - Beside him are ink bottles, a spare collar and eleven letters of refusal on a spike. / Closer: The twelfth, at the bottom, is an offer, with good wages. He has written across it: "How do they know my name?"
@@ -88,7 +88,7 @@ A sloping desk stood under a lean-to beside the road, with a lamp set behind it 
 - One signature is written forty times on the sheet under his sleeve, and gets better all the way down. / Closer: The fortieth is perfect. After it comes a new name, tried only once: Orlen.
 - While he talks, the scratching of a pen goes on, quick and steady, from the other side of the boards. / Closer: A sheet comes sliding out under them with one wet line on it: "Did he send you?"
 
-## Q15
+## Q21
 On a tree stump beside the road stood a clock made of odd wheels, a spoon and a fishing weight, and it was going. A man with an oil can sat next to it on a folding chair, with two beer mugs on a cloth at his feet.
 - The same neat boots have come and gone here at every hour, and never once ran. / Closer: On one day alone they ran. They came from Thornby, and they went back faster.
 - He looks at the clock, then at them, and says: "You are eleven minutes early. Or you are not the ones." / Closer: He winds the clocks at two inns, and has promised not to say what else he does for them. Yesterday the two clocks said something that he has no word for.
@@ -98,7 +98,7 @@ On a tree stump beside the road stood a clock made of odd wheels, a spoon and a 
 - The clock on the stump has three hands. / Closer: The third moves only a little, and points at a spot on the ground.
 - The mugs come from two different inns. They are washed, and stand apart. / Closer: Each has a wedding date scratched beneath it. It is the same date.
 
-## Q16
+## Q22
 A shed stood open beside the road, hung from end to end with carved wooden fish. A woman in a wet apron was knocking on them, one after another, and listening.
 - She holds up a hand for silence, knocks once more and says: "Empty. Tell me, do you owe anybody money? No? Then you are the first today." / Closer: All the town owed the old man, and everybody comes to thank her, and nobody will say for what. He burnt the list himself, the night before he died.
 - One of the fish is older than the rest, and its hinge is worn. The list that was kept in it is gone. / Closer: Its ink has printed backwards on the wood. One line can still be read: "Orlen: never ask."
@@ -108,7 +108,7 @@ A shed stood open beside the road, hung from end to end with carved wooden fish.
 - A fat cat with a torn ear sits on the floor, and will not be moved from a certain board. / Closer: Under the board there is paper ash, and one corner that did not burn: "Take the rest to Thornby."
 - Many people have come here one at a time, each with a heavy load going and none coming back. / Closer: They did not go far with it. The marks of baskets, set down and emptied, are all in one corner.
 
-## Q18
+## Q24
 A great white sail hung between two posts in the field beside the road, to make a tent, with a lamp behind it. In front of it a young woman was trying on an old pair of white shoes.
 - The lamp behind the sail moves, although she is standing out here. / Closer: Somebody has just drawn it closer. The shadow is small, and is packing something.
 - A sea chest in the tent is laid out as a bed, with a clean sheet. / Closer: Somebody has embroidered the pillow: "Sleep. Nobody knows you are here." The needle is new.

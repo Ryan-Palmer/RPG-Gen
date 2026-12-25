@@ -65,6 +65,10 @@ TOLD: A stone nose as big as a cow was going uphill on an ox cart, to be fixed t
 KNOWS: A stone nose as big as a cow is going uphill on an ox cart, for a statue that somebody else carved. The carver rides in the left nostril and offers the right one to anybody going her way. A snug seat, with a carver who has just begun to doubt her measurements.
 
 ## Q07
+TOLD: On a stool by the road sat a huge drover with exactly half a beard, keeping very still. His barber had caught the hiccups, and the drover wanted somebody with a steadier hand to take the razor and finish.
+KNOWS: A barber has shaved exactly half of a huge drover's beard and then caught the hiccups. The drover sits very still and wants somebody with a steadier hand to take the razor and finish. He would rather risk a stranger's hand than go home with half a beard.
+
+## Q08
 TOLD: A handcart stood before an open shed beside the road, and four new coffin handles hung from the roof to dry. A thin man in a black coat sat on a box and ate a pie.
 KNOWS: He is an undertaker. A dead man meant his gold tooth to pay for his burial. The undertaker cannot tell the widow, because the coffin was much too light.
 - A seen: A man laughs somewhere behind the shed, and at once pretends to cough.
@@ -82,11 +86,15 @@ KNOWS: He is an undertaker. A dead man meant his gold tooth to pay for his buria
 - G seen: He gets up, wipes his mouth and says: "My deepest sympathy. Or is it only the road that you want?"
 - G closer: He has begun a letter to a widow nine times. How does one tell a lady that her husband's coffin was full of sand, and that he owes for it?
 
-## Q08
+## Q09
+TOLD: At a tooth puller's chair beside the road, a drummer played loudly to cover the screams. He had a badly swollen cheek of his own, and between customers he begged everybody in a whisper not to tell the tooth puller.
+KNOWS: A tooth puller works beside the road with a drummer, who plays loudly to cover the screams. The drummer has a badly swollen cheek, and is begging her customers in whispers not to tell her. His secret keeps him from the chair, and the tooth is getting worse.
+
+## Q10
 TOLD: An old showman was walking his toothless bear home without a chain, its empty collar on his belt. He asked which villages ahead tied up their dogs.
 KNOWS: An old showman is walking his toothless bear home without a chain. He asks which villages ahead tie up their dogs. The next village does not know that the bear is harmless.
 
-## Q09
+## Q11
 TOLD: A small graveyard lay beside the road, with a jar full of letters at the foot of one stone. A young man with ink on his fingers stood behind the wall, and ducked.
 KNOWS: He is a quarryman's son. His father's old partner leaves letters on the grave for the dead man. The son has read them, answers in his father's name, and the old man believes it.
 - A seen: Behind the wall somebody has practised another man's handwriting, the same three words again and again: "All is forgiven."
@@ -104,11 +112,15 @@ KNOWS: He is a quarryman's son. His father's old partner leaves letters on the g
 - G seen: There is a pen, good paper and a bottle of cheap ink, thinned to make it look old.
 - G closer: Among the spoilt sheets is one in no disguise: "I am his boy. Please keep writing."
 
-## Q10
+## Q12
 TOLD: An old quarryman stood with both hands flat against a leaning slab as tall as a house, while his daughter crawled about wedging stones under it. He asked for only one thing, and that was somebody to scratch his nose.
 KNOWS: An old quarryman stands with both hands flat against a leaning slab as tall as a house, while his daughter wedges stones under it. He asks for only one thing, which is that somebody scratch his nose. It is a very small favour, in a very bad place to stand.
 
-## Q11
+## Q13
+TOLD: A young court clerk was up to his knees in a bog, where a gust had emptied his satchel. He had got back the bills and the lunch list, but the verdicts had gone farthest out, and he could not swim.
+KNOWS: A gust has emptied a court clerk's satchel over a bog. He has the bills and the lunch list back, but the verdicts have gone farthest out, and he cannot swim. Some of those papers say who goes free.
+
+## Q14
 TOLD: A long coat hung from a branch beside the road, finished but for one button. A woman in slippers sat under it with her back against the tree, and sorted buttons into her lap.
 KNOWS: She is a tailor. She cut a button from every coat that was not paid for, and means to give them all back. But one was cut from the coat of a man who had paid, and in his pocket she found a knife.
 - A seen: The buttons come out of a bag, and each is tied to a label with a name.
@@ -126,7 +138,15 @@ KNOWS: She is a tailor. She cut a button from every coat that was not paid for, 
 - G seen: Names and streets are listed on a sheet, in the order in which one would walk past them.
 - G closer: A line has been drawn round the last house, twice, and the words "in daylight only".
 
-## Q12
+## Q15
+TOLD: A fisherman came by with a piece of plank under his arm. He had paid for a blessing on his boat and it had sunk at its mooring, so he was taking the blessing back to the priest, and was looking for company that could argue.
+KNOWS: A fisherman paid for a blessing on his boat, and it sank at its mooring. He is taking the blessing back to the priest, and is looking for company that can argue. A poor man's money is at stake, and so is a priest's good name.
+
+## Q16
+TOLD: An old potter, trying not to laugh, was driving a cart of chamber pots, each painted with the face of the local toll keeper. She offered seats to anyone who would sit on top of the load while she passed his gate.
+KNOWS: An old potter drives a cart of chamber pots, each painted with the face of the local toll keeper. She offers seats to anyone who will sit on top of the load while she passes his gate. The ride is free until the toll keeper sees his own face.
+
+## Q17
 TOLD: A dry stone hut stood beside the road, open on one side, with two cups set out on its sill. In front of it sat a man with a stick, who was reading down a long sheet of paper and shaking his head.
 KNOWS: He is a carpet layer. A dying saddler struck him off the list of mourners, and he comes to the spot where the two of them last spoke, to work out what he did.
 - A seen: He looks up and says: "You have been about the world. When you offended somebody, how did you find out what it was?"
@@ -144,7 +164,7 @@ KNOWS: He is a carpet layer. A dying saddler struck him off the list of mourners
 - G seen: One of the two cups is used, and the other is full of dust.
 - G closer: The dusty cup has a slip of paper folded in it: "Not until you say it first. Orlen."
 
-## Q13
+## Q18
 TOLD: In a hollow beside the road a copper no bigger than a hat stood over a fire, with an old trumpet for a pipe. Nine cups stood on a plank beside it, and a young woman was smelling number seven.
 KNOWS: She is a brewer's daughter. She and the son of the rival brewery have been mixing the two beers here in secret, and theirs is better than either. Now somebody else is selling it.
 - A seen: The copper is well made, and the trumpet is soldered to it by somebody who knew how.
@@ -162,7 +182,11 @@ KNOWS: She is a brewer's daughter. She and the son of the rival brewery have bee
 - G seen: Something is bubbling behind her, slowly and with great content.
 - G closer: A cork flies off with a bang. Somebody not far away says, "Not yet, you fool," and then nothing more.
 
-## Q14
+## Q19
+TOLD: Strapped into the harness, a farmer was pulling his own plough while his horse stood by and watched. He meant to find out what made her sulk, and he needed somebody to steer from behind and shout at him properly.
+KNOWS: A farmer has strapped himself into the harness and is pulling his own plough, while his horse stands and watches. He wants to learn why she sulks, and needs somebody to steer and shout at him. A foolish hour behind the plough might do the horse some good.
+
+## Q20
 TOLD: A sloping desk stood under a lean-to beside the road, with a lamp set behind it to shine up through the paper. A man in a clean collar was writing very fast, and laid his sleeve over the page.
 KNOWS: He is a clerk whom nobody will hire. His old master's letter of reference praises only his handwriting. He has come to believe that it was a warning, and is comparing the handwriting with a forged will.
 - A seen: He lays down the pen and says: "Do not tell me. You want something copied." His face falls. "Everybody does, in the end."
@@ -180,7 +204,7 @@ KNOWS: He is a clerk whom nobody will hire. His old master's letter of reference
 - G seen: While he talks, the scratching of a pen goes on, quick and steady, from the other side of the boards.
 - G closer: A sheet comes sliding out under them with one wet line on it: "Did he send you?"
 
-## Q15
+## Q21
 TOLD: On a tree stump beside the road stood a clock made of odd wheels, a spoon and a fishing weight, and it was going. A man with an oil can sat next to it on a folding chair, with two beer mugs on a cloth at his feet.
 KNOWS: He winds the clocks of two rival inns, and carries the innkeepers' messages without a word, by setting the clocks a little wrong. Everybody thinks that the two of them hate each other.
 - A seen: The same neat boots have come and gone here at every hour, and never once ran.
@@ -198,7 +222,7 @@ KNOWS: He winds the clocks of two rival inns, and carries the innkeepers' messag
 - G seen: The mugs come from two different inns. They are washed, and stand apart.
 - G closer: Each has a wedding date scratched beneath it. It is the same date.
 
-## Q16
+## Q22
 TOLD: A shed stood open beside the road, hung from end to end with carved wooden fish. A woman in a wet apron was knocking on them, one after another, and listening.
 KNOWS: She has taken on the stall of an old fishmonger, her cousin. The list of who owed him money is missing from its hiding place. She has found out that he burnt it himself, and wants to know why.
 - A seen: She holds up a hand for silence, knocks once more and says: "Empty. Tell me, do you owe anybody money? No? Then you are the first today."
@@ -216,11 +240,11 @@ KNOWS: She has taken on the stall of an old fishmonger, her cousin. The list of 
 - G seen: Many people have come here one at a time, each with a heavy load going and none coming back.
 - G closer: They did not go far with it. The marks of baskets, set down and emptied, are all in one corner.
 
-## Q17
+## Q23
 TOLD: A dealer with a bruise the shape of a hoof was holding a mule at arm's length. He had sold it three times, and each buyer had come back bruised; he wanted somebody it had never met to ride it ten yards while he watched its ears.
 KNOWS: A dealer has sold the same mule three times, and each buyer came back bruised. He wants a person it has never met to ride it ten yards while he watches its ears. It may show what frightens the mule, and it may break somebody's arm.
 
-## Q18
+## Q24
 TOLD: A great white sail hung between two posts in the field beside the road, to make a tent, with a lamp behind it. In front of it a young woman was trying on an old pair of white shoes.
 KNOWS: She is a sailmaker's granddaughter. She is hunting the seven lost buttons of a wedding dress. She has found out that they were not lost: her grandmother gave them away, one at a time, to people who then left.
 - A seen: The lamp behind the sail moves, although she is standing out here.
