@@ -189,7 +189,9 @@ v2's own plans could give the place for some stories (`spikes/lead-486/places.fs
 - The other stories would have no lead, and play as today. So section 5's bars (16 and 14 of 20) could not be met: they would need new marks, over the stories with a lead.
 - **Not known: whether the turning point really happens at that place.** By hand, #469 found it in about 4 of 7 plans that name one. A lead
   to a wrong place is worse than none.
-- First check, with no GPU: two readers judge 30 such saved plans. Built only if it holds.
+- **First check, with no GPU** (coordinator, 25 Dec; frozen before a reader starts): 30 of the 325 drawn by a hash (`draw.fsx`), two fresh
+  readers who see the plan only (`plans/reader.md`, `plans/sheet.md`). **Bar: both readers say `PLACE` in 24 of 30.** How far the place is, and
+  the causes of a miss, are reported only. A pass does not start a build: the coordinator decides it together with #469. #469's count of 4 in 7 says a fail is likely; the bar does not move.
 
 ## 5. The test
 
