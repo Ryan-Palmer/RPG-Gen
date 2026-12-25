@@ -32,9 +32,9 @@ Runs `20261225-145144-521-before-s1`, `-145924-521-before-s2`, `-145414-521-now-
 | Good length (90 to 160) | 18 (46%) | 14 (36%) |
 | Words in the beat, average | 75 | **97** |
 
-Now minus before: **2.0 words**, and chance gives as much in 29 of 100 shuffles. By the rule above that is "not #400". With 10 fights an arm, a true difference of 6 words would most likely have shown; one of 2 or 3 would not.
+Now minus before: **2.0 words**, and chance gives as much in 29 of 100 shuffles. By the rule above that is "not #400". **The limit:** with 10 fights an arm chance moves the difference by about 3.6 words, more than I reckoned beforehand. A true 6 would have shown only about half the time, and up to about 8 cannot be ruled out. What does not hang on that: the build before #400 has the same fault, with 21 of its 39 pages too long.
 
-**v2 always ran long with four heroes.** Nobody had seen it, because no saved run before #400 had four.
+**So v2 ran long with four heroes before #400 too.** Nobody had seen it, because no saved run before #400 had four.
 
 ## 3. Where the words go
 
