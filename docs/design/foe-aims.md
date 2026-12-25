@@ -372,3 +372,27 @@ The wider sentence is taken. It also says less: that is why it fits a thief who 
 3. The tuning fights (`rounds-aims-tune`), for the look of the page: 5 minutes.
 4. The pair (marks 1 to 4 and 6 to 8): 14 minutes.
 5. The 12 robberies (marks 9 and 10): 6 minutes.
+
+## 13. Result of 25 Dec: the aims show, but foes speak too seldom (mark 4 failed; robberies not run)
+
+**The question:** the first wording said "away" for all 12 robbers (runs `399-w1-*`). The second says that robbers want money unless the page shows another reason. It fits 10 of 12, so it was frozen (`399-w2-*`).
+
+| # | Mark | Limit | Result | |
+|---|---|---|---|---|
+| 5 | The aim fits, both readers | 26 of 30 | **26** (`399-foes-2`) | met, with none to spare |
+| 1 | Fights where both readers find an aim | 11 of 22 | **12** (head 1) | met |
+| 2 | Pages with a result told wrongly, both readers | at most head | 1 of 45 (head 3 of 42) | met |
+| 3 | Pages where a foe does what the log lacks | head + 1 | 0 (head 0) | met |
+| 4 | Fights with a talker in which one speaks | 8 of 10 | **4 of 9** | **failed** |
+| 6 | Pages of a good length: two heroes; four | head | 44 of 45 (head 40 of 42); 13 of 19 (head 8 of 19) | met |
+| 7 | Turn failures; p50 of a whole page; of first pages | none more; + 0.5 s | 0; **+ 0.55 s**; - 0.27 s | **failed by 0.05 s** |
+| 8 to 10 | Gold and robberies | | no purse taken in the pair; `rounds-rob` not run | not judged |
+
+Runs `399-pair-head`, `399-pair-new`, `399-four-head`, `399-four-new`; the readers' sheets are in `spikes/foe-aims-399/results/labels/`.
+
+- **Why foes are silent.** Of the 5 silent fights, 4 ended in round 1: the foe gave up (3) or ran (1). Core lets only a foe who is still fighting at the round's end speak, so nobody was asked for a line. In the fifth a line was written and the check dropped it. No foe that cannot talk spoke. With four heroes a foe spoke in 3 of 3.
+- **What would mend it:** let the foe who gives up or runs in the first round say its line then. If all four lines passed the check, that is 8 of 9. This is a new rule and needs talkers from other fights; these are spent.
+- **Mark 7 is inside the noise.** On the 37 pages that both arms played, the median difference is -0.02 s. The p50 difference could be anything from -0.4 to +1.3 s (95%). It is still a failed mark. The four-hero arms ran one after the other, so their times are not compared.
+- **Mark 1 by kind of foe:** talkers 4 of 9 (head 0 of 8), mindless 6 of 9 (0 of 8), beasts 2 of 2 (1 of 2). The 4 talkers are the 4 who spoke: without a line no pair of readers saw what a talker wants. Two of the 22 fights had no round page in the new arm, four in head's.
+- **Mark 5 if robbers were as rare as in a free draw (3 of 30):** 10 of 12 robbers fit and 16 of 18 others, which weighs to 26.5 of 30.
+- **GPU: about 35 minutes, 8 over the 27 agreed.** The two-hero pair took 15 minutes (over the 10-minute limit for a job), and the queue ran the four-hero arms one after the other for another 15.
