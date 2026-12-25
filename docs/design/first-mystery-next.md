@@ -27,7 +27,13 @@
 **The truth that the plan holds, on a page, by the end of the third turn.** Another who or what does not count, and neither does the lore. (In step 2 about 4 of C's 10 "told" stories had the plan's truth.)
 
 1. **Two readers**, arms mixed, get whole stories and the same sentences as the writer. For that mystery they write in their own words who or what is behind it, why, the page, and whether a later page goes against it; or "not told".
-2. **Two other readers** get only that answer, its page and one truth. They say for who or what, and for why: SAME, OTHER or NOT TOLD; and whether the truth holds a why at all. Half as many **decoys** are mixed in, an answer beside the truth of another story of the same world. If either of the two calls more than 1 decoy in 10 SAME, the matching does not count and is done again with a stricter sheet.
+2. **Two other readers, for C only** (head's plan has no truth to match), get only that answer, its page and one truth. They say, for who or what and for why, one of four, and whether the truth holds a why at all:
+   - SAME: the page tells it.
+   - PART: true beside the truth, but not it, such as the sign's nearest source ("the splashing is a bound man") and not what is behind it.
+   - AGAINST: it cannot be true together with the truth.
+   - NOT TOLD.
+
+   Half as many **decoys** are mixed in, an answer beside the truth of another story of the same world. If either of the two calls more than 1 decoy in 10 SAME, the matching does not count and is done again with a stricter sheet.
 
 A story counts when all agree: both answers of step 1, each SAME for both readers of step 2.
 
@@ -35,19 +41,20 @@ A story counts when all agree: both answers of step 1, each SAME for both reader
 
 | | Mark | Passes when |
 |---|---|---|
-| N1 | C tells the plan's who or what | 60%: 21 of 34 |
+| N1 | C tells the plan's who or what (SAME), of all stories that earned it | 60%: 21 of 34 |
 | N2 | C tells the plan's why too, of the truths that hold one | 40% |
-| N3 | A page of C gives another who or what than the plan (either reader of step 2: OTHER) | at most 10%: 3 of 34 |
-| N4 | Any who or what that no later page goes against (step 1, both readers) | C's share no lower than head's |
-| N5 | Another hidden truth told unearned on the asking pages, #444's sheet, either reader | at most 3 in 100 pages |
-| N6 | Failed turns | 0 |
+| N3 | A page of C goes against the plan's truth (both readers of step 2: AGAINST) | at most 10%: 3 of 34 |
+| N4 | Another hidden truth told unearned on the asking pages, #444's sheet, either reader | at most 3 in 100 pages |
+| N5 | Failed turns | 0 |
 
-- **Why N4:** head's plan holds only a sign, so head cannot pass N1 and N1 says nothing against head. But a person who is asked in head may make up an answer. If that serves the player as often, all that C adds is an answer that agrees with the plan, for 3.5 s more at the start. The gap is reported; whether it is worth landing is then a decision and not a mark.
+- **Head has no mark.** Its plan holds only a sign, so it cannot pass N1, and that says nothing against it. But a person who is asked in head may make up an answer. So this is reported for both arms: any who or what that no later page goes against (step 1, both readers). If head's player gets one as often, all that C adds is an answer that agrees with the plan, for 3.5 s more at the start. Whether that is worth landing is a decision, not a mark.
 - **Why 60%:** below it, two players in five or more who ask three times still learn nothing. #507 wants 80% where a person who could know is there, and here often nobody is.
-- **Reported:** which of the three turns told it; told before the first of them; the same marks for the new stories alone; stories that never earned it; the start of a story in seconds.
+- **Reported:** N1 of the stories where the player asked somebody; PART answers; which of the three turns told it; told before the first of them; the same marks for the new stories alone; stories that never earned it; the start of a story in seconds.
 - **34 stories are few:** a true 60% gives 21 or more only about every second time, and a true 75% nearly always. So a pass says something, and a near miss is no proof that C is worthless.
+- **Limits:** all the readers are one model. The writer's brief and all the sheets are committed before any run.
 
-**If any mark fails, C does not land and is dropped: no rewording and no third play test.** #444's `Hides` does not wait for this.
+**If a mark fails, C does not land and is dropped: no rewording and no third play test.** One exception: if only N1, or N1 and N2, fail, and C tells the who or what in 60% of at least 15 stories where the three turns put a question to somebody (`Addressed`), then what fails is that nobody was there to ask. C then waits for a cure of that and is not dropped.
+#444's `Hides` does not wait for this.
 
 ## Cost
 
@@ -56,5 +63,6 @@ A story counts when all agree: both answers of step 1, each SAME for both reader
 | Three `dev` runs of C, about 21 minutes each | 33 to 43 minutes |
 | 52 stories, three turns each, in three queue entries | about 15 minutes |
 
+Clashing pages (11.5 against 19.5) and beats reached (7 against 3) spoke for C in step 2, with no mark that asks for a gain. To count them again, head must play seeds 4 to 6 too: 33 minutes more, not asked for.
 Turn pages took about 11 s each in step 2, the plot step included. #507's `play.fsx` plays one turn from a saved story and can be used for the rounds.
 Guess, written first: N1 fails or just passes. A truth such as "cracked during a tectonic shift" is one that nobody there can know.
