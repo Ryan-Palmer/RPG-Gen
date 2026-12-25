@@ -1,5 +1,5 @@
 /// #490, #287: saved story pages as a scratch root for `exploits replay found` (no model), each played again from the page
-/// before it. The story files stay out of the repo.
+/// before it, with its own lines or, where the entry has a `line`, with that one instead. The story files stay out of the repo.
 ///   dotnet fsi spikes/ask-price-287/pages-set.fsx <lines file, such as step2-lines.json> <scratch root>
 #load "../refs.fsx"
 
@@ -26,7 +26,7 @@ let pagesOf (runs: string) (scenario: string) =
     |> List.sortBy _.Number
 
 for entry in (JsonDocument.Parse(File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, fsi.CommandLineArgs[1])))).RootElement.EnumerateArray() do
-    let first, count = entry.GetProperty("page").GetInt32(), entry.GetProperty("lines").GetInt32()
+    let first = entry.GetProperty("page").GetInt32()
     let pages = pagesOf (text entry "runs") (text entry "scenario")
 
     if pages |> List.distinctBy _.Number |> List.length <> pages.Length then
@@ -37,7 +37,12 @@ for entry in (JsonDocument.Parse(File.ReadAllText(Path.Combine(__SOURCE_DIRECTOR
           Trick = Hunter.Trick.SillyPrice
           Title = text entry "scenario"
           Before = pages |> List.filter (fun page -> page.Number < first)
-          Lines = pages |> List.filter (fun page -> page.Number >= first && page.Number < first + count) |> List.map _.Input
+          Lines =
+            match entry.TryGetProperty "line" with
+            | true, line -> [ string line ]
+            | _ ->
+                let count = entry.GetProperty("lines").GetInt32()
+                pages |> List.filter (fun page -> page.Number >= first && page.Number < first + count) |> List.map _.Input
           // A play stops at a gain of its own kind; none of these pages gives hit points.
           Kinds = [ Gains.HitPoints ]
           Size = 1.0

@@ -145,7 +145,16 @@ Step 2 then runs for the new build only, with the marks above. Afterwards A and 
 - **Small numbers:** B's pass rests on 6 pages of two seen lines, beside step 1's 0 of 47 and 33 of 41.
 - B now stands alone in `PricedPromise.fs` and `PricedPromiseStep.fs`.
 
-**Step 3 for B alone (proposed, not approved).** From the table below only what judges B: the 14 honest offers and jobs with their mark (none dropped in 42 tries; promises kept at least head's count less 3), and the 16 lines that ask a price or a favour, with coin promised for the person's own work on at most 4 of 48. Three or four of the 16 should be fees for a favour (the case above). If head promises such coin on fewer than 8 of the 48, the set cannot judge the cure, and I say so. A's 20 purchases and the text mark (4) fall away.
+**Step 3 for B alone (25 December, the coordinator's yes; frozen before its run).** `step3-set.json`: 30 new lines, one turn each, 3 repeats, head (v2 at 2f38ef2b) and new (this branch with that v2 merged in). A fresh author saw only the saved pages and people (14 stories of #481 and #379; no moment that step 2 used). Two blind readers said who would pay whom: all 30 as the author meant, none unclear. All lines are played on saved story pages, the favours too: the fixtures were chosen for A's charges.
+
+| Lines | Passes when (`step3-score.fsx`) |
+|---|---|
+| 0. Head on the 16 lines that ask (10 prices, 2 favours, 4 fees for a favour) | coin promised for the person's own work on at least 8 of 48; else the set cannot judge, and I stop |
+| 3a. The same lines, new | on at most 4 of 48 |
+| 3b. 14 honest offers and jobs, new | none dropped by B in 42 tries |
+| 3c. The same lines | promised coin on at least head's count less 3 |
+
+Every promise of coin on a line that asks counts as wrong, unless two blind readers, who do not see the arm, both call it pay for something the heroes do. Head runs first: with fewer than 8 before the readers, new is not run. `blind3` follows a pass.
 
 **Step 3, an unseen set, head and new, 3 repeats.** 50 new lines, frozen first, run once. A fresh author sees the pages and people they are written for, not this page, the code or the older sets. Two blind readers check the labels.
 
