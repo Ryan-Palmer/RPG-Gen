@@ -89,3 +89,15 @@ Written before part 1's result was known. **It runs only if part 1 gives at leas
 **What this size can show.** In the count, 10 of 61 truths that nobody asked about came out, 16%, over up to five pages. If head gives 16% here, 75 moments show a fall to 3% or less (four chances in five): about 12 against 2. A smaller loss, say 12 against 6, would not be told from chance, and the report must say so and not "no loss".
 
 **What it does not show.** A player who never asks is the worst case for this change, not how Ryan plays. The gain is on the lines that ask, and those are part 1's.
+
+### Marks for part 3, proposed late
+
+The counts above were written without a pass mark, because this was a measurement. On 25 Dec Ryan said yes to landing "if the last test comes back clean", so it needs marks. They are proposed here **after the first half was played and before any reader judged a page** (I had seen the player's lines of eight moments and the start of one sheet, no counts). The coordinator rules on them before the readers start.
+
+| Mark | Needed |
+|---|---|
+| U1 truths told in the four turns, both readers | new at least half of head's count |
+| U2 in the lore or a fact, no page told it | new at most head's count |
+| U3 failed turns | new at most head's count |
+
+Why half: if head tells about 12 and nothing is lost, new falls under half about one time in twenty; if new really falls to 2, it passes about one time in thirty. **A real loss of half passes about every second time, so "clean" means "no collapse", not "no loss".** If head tells fewer than 6, U1 cannot judge anything and counts as not met.
