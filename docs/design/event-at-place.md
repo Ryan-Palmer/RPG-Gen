@@ -116,3 +116,9 @@ The clashes had one cause: the call acted on what the game believes, and the pla
 | | Reported: of 20 pages held as "not there", how many the readers call there; of the "told" answers, how many are right | |
 
 A pass allows the whole stories. A fail: C waits for #435 at its root, and events bind first to arrivals by the map's button and indoor steps (there on 33 of 34).
+
+## 8. Later, only if C passes: a journal line from what was told
+
+Where the aim card failed (`aim.md`), code would not need to guess. When the arrival call tells an event it names the next place, chosen by code, so code **knows** what the heroes have just been told, where, and by whom or what.
+A journal line can be made from that record ("Orla says that the smith at the ford knows more"). It is on a page already, so it gives nothing away and needs no question. A side job that somebody tells (#334) is the same kind of record.
+Not to be built before C's whole stories are read.
