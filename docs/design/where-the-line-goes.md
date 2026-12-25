@@ -182,3 +182,26 @@ Place changes a story: 0, 2, 4, 1; the twins 0, 0, 1, 1.
 - Not sent of the ten: three by the first question or the second ("continue their careful descent", 0.86 and 0.14), one with 0.40 for a hero who "trails closely behind", one that moved all the same.
 
 The code stays on its branch and is not merged. A next try needs new lines: these stories, the tuning half and the gate half are all read.
+
+## 13. One last test: the rehearsal's next reading (marks written before any story of this build was played)
+
+The coordinator keeps the question for one test more, as four stories could not tell a cause from luck. **If it fails, the question goes for good.** Both misses stand: 22 of 50 where 25 were needed
+(section 10), and 2 wrong moves where 1 was allowed (section 12). Ryan hears all three results before anything lands.
+
+**Changed since section 12, and nothing else of the question:** an answer that enters a place and then moves back to where they stood loses the way back (`PartyMove.withoutReturn`).
+
+**The test:** twelve new stories, the three rehearsal sets with seeds 1 to 4, against the twelve of 25 December on the same sets and seeds (`rehearsal-test.md`). Two blind labellers mark every line of all 24 stories, shuffled,
+by `leave-brief.md` as it stands (`stories.fsx draw`, then `count`, which gives a to d).
+
+| Mark | Met when |
+|---|---|
+| a. Lines that take the whole party away (both labellers) move it on that page | at least 50 in 100, **and** at least 25 in 100 more than the old twelve; at least 10 such lines |
+| b. Pages where the question or code sent the party against the words | at most 1 in all twelve. Counted when **either** labeller does not call the line `party`, and also when the older move question (#182) moved it |
+| c. Every wrong move, whoever made it (both labellers say `one` or `no`) | at most the old rate a page, plus 1 in 100 |
+| d. New places a story | at most twice the old: 15 in the old twelve, so at most 30 |
+| e. The readers (`score.fsx`) | "the story stops" has a lower mean than the old twelve, and no other fault's mean is worse by 0.75 or more |
+
+Sharper than the coordinator's words: the ten lines of a, and in b either labeller and the older question.
+
+**What it cannot say.** The old build also lacks the button, #523 and all else that v2 got since, so a better mark is this build's and not surely the question's. I read pages of my own build on Bell and Greyhollow, seeds 1 and 2, and the mend comes from
+Greyhollow 1: a to d are also told for the other eight stories alone. In e, "lower" by itself is luck half the time; `score.fsx` says whether it is more, and that is told beside it. No build after this one is read on these seeds for this question.

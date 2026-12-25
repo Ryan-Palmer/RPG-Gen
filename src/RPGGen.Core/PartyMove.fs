@@ -58,6 +58,11 @@ let lands (world: World) (ops: Op list) =
         | CreateLocation location -> location.PartyEntersNow
         | _ -> false)
 
+let private enters (op: Op) =
+    match op with
+    | CreateLocation place -> place.PartyEntersNow
+    | _ -> false
+
 /// None when nothing is asked: in a fight; when the answer already moves the party (after Mechanics.shapeMoves, a
 /// MoveParty or an entering CreateLocation is left); or when it shows no move (no MoveParty that shapeMoves drops and
 /// no CreateLocation that is not entered and is joined to here or to nothing).
@@ -210,6 +215,18 @@ type Aim =
 let mayLeave (pages: Page list) (now: World) (rolls: RollResult list) =
     not (isBarred pages now rolls) && (stuck now).IsEmpty && not (List.exists (isLost now) rolls)
 
+/// An answer that takes the party away and then back to where it stood, without the way back; None for any other.
+let withoutReturn (world: World) (ops: Op list) =
+    let shaped, _, _ = Mechanics.shapeMoves world ops
+    let last = shaped |> List.tryFindBack (fun op -> op.IsMoveParty || enters op)
+
+    if last = Some(MoveParty world.PartyLocation) then
+        let isBack (op: Op) = op = MoveParty world.PartyLocation || (not op.IsMoveParty && isMemberMove world op)
+
+        Some(ops |> List.filter (isBack >> not))
+    else
+        None
+
 /// Typed words end as the button does (`mayLeave` holds). None: as today. A place that is a journey away is that (#348: typed
 /// words first do something here too often). No new place on the page after one was made: "we climb on" twice is one place.
 let typed (pages: Page list) (now: World) (aim: Aim) =
@@ -229,11 +246,6 @@ let why (stuck: Character list) =
     |> List.map (fun member' ->
         if Sheet.canAct member' then $"{member'.Name} is held fast" else $"{member'.Name} cannot walk")
     |> String.concat " and "
-
-let private enters (op: Op) =
-    match op with
-    | CreateLocation place -> place.PartyEntersNow
-    | _ -> false
 
 /// The answer's ops with no move of the party: a place that they entered is only made.
 let stay (world: World) (ops: Op list) =

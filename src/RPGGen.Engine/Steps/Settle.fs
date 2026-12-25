@@ -334,7 +334,11 @@ let private settleMove (engine: Engine) (world: World) press (input: string) (re
         | Some PartyMove.Leaves, _ when
             PartyMove.lands world resolution.Ops || resolution.Ops |> List.exists _.IsStartFight
             ->
-            return resolution, None, []
+            // An answer that comes back again has not taken them away.
+            match PartyMove.withoutReturn world resolution.Ops with
+            | Some ops when not (ops |> List.exists _.IsStartFight) ->
+                return { resolution with Ops = ops }, None, markers "leavemade" 1
+            | _ -> return resolution, None, []
         | Some PartyMove.Leaves, question ->
             let! choice, whereCalls =
                 match question with

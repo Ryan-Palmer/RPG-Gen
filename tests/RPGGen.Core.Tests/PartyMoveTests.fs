@@ -382,6 +382,23 @@ let tests =
               Expect.equal (typed [ opened; later [] ] PartyMove.Somewhere) (Some PartyMove.Leaves) "else"
           }
 
+          test "an answer that goes and comes back loses the way back (#435)" {
+              let without = PartyMove.withoutReturn world
+              let fact = SetFact("tide", "rising")
+              let gone = [ seen "Old Ferry" true; fact ]
+              Expect.equal (without (gone @ [ MoveParty beach ])) (Some gone) "to where they stood"
+
+              Expect.equal
+                  (without (gone @ [ MoveCharacter(mira, Id.location beach |> Place) ]))
+                  (Some gone)
+                  "by a member's name"
+
+              Expect.equal (without [ MoveParty cave; MoveParty beach ]) (Some [ MoveParty cave ]) "from a known place"
+              Expect.isNone (without (gone @ [ MoveParty cave ])) "on to another place"
+              Expect.isNone (without gone) "no way back"
+              Expect.isNone (without [ MoveParty beach ]) "no move at all"
+          }
+
           test "code makes the button's move where the answer left it out, and the rules never refuse it (#435)" {
               let goTo = PartyMove.goTo world cave
               let fact = SetFact("tide", "rising")

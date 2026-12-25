@@ -724,6 +724,7 @@ let tests =
 
               for ops, sketches, comes, made in
                   [ [ place true ], [], "Net Loft", 0.0
+                    [ place true; MoveParty here ], [], "Net Loft", 1.0
                     [ place false ], [], "Net Loft", 1.0
                     [], [ sketch ], "Tar Shed", 1.0 ] do
                   let! (page: Page), _, (requests: string list), _ =
