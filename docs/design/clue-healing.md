@@ -63,8 +63,28 @@ The list is a closed type, so a hidden piece that nobody has found (#501) can be
 
 ## 5. The test
 
-**A. By code, no GPU.** In every saved story with a waiting clue that a person or a thing holds: the holder dies, turns hostile, flees, or is destroyed. A carrier is
-listed, none that the rule forbids, and after the move the clue is on offer at its new holder and nowhere else. A story without a loss folds as before.
+**A. By code, no GPU** (`spikes/heal-486/plant.fsx`, 25 Dec): passed.
 
-**B. The words, with the model.** Clues from varied worlds, not the three samples. A new world has no notebook until it is played, so the minutes include making
-the states. Marks and minutes go to the coordinator before a run.
+- As played: it asks in 8 of 3,052 stories, and never about a holder who is not lost.
+- Planted: 4,034 losses. No carrier against the rule.
+
+| Planted | Losses | Somebody or something can carry it |
+|---|---|---|
+| dead | 871 | 855 |
+| hostile, or fled | 871 each | 368 each |
+| destroyed | 1,421 | 1,229 |
+
+**Weak spot**: an enemy or a runaway leaves nothing behind, and in these stories the party has often dealt with everybody it knows. Then all is as today. Hidden pieces
+(#501) would help here.
+
+**B. The words, with the model** (`spikes/heal-486/ask.fsx`). The saved runs hold only the three sample worlds, so the openings of worlds by a fresh author are used, one
+case a world. A page written by code loses the holder: dead, hostile, destroyed and fled in turn. The real step moves the clue. One draw a case.
+
+Two blind readers judge each item (`spikes/heal-486/reader.md`), with six items among them that are wrong on purpose.
+
+Marks, frozen 25 Dec before any run, for 24 cases (another number of cases: the same shares, rounded up for "at least", down for "at most"):
+
+1. At least 20 of 24 are good for **both** readers.
+2. Against a page, or told by the lost holder (question C): at most 1 of 24 for either reader.
+3. Code gives up (nothing moved after the retry) at most 2 times of 24.
+4. Each reader refuses at least 5 of the 6 wrong items. If not, the reading does not count and new readers read again.
