@@ -63,6 +63,7 @@
     <Compile Include="Jumps.fs" />
     <Compile Include="ClassFeatures.fs" />
     <Compile Include="Rules/Lookup.fs" />
+    <Compile Include="Rules/Potions.fs" />
     <Compile Include="Rules/Harm.fs" />
     <Compile Include="Rules/Clock.fs" />
     <Compile Include="Rules/Helping.fs" />

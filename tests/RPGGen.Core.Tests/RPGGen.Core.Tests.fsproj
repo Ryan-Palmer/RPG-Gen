@@ -27,6 +27,7 @@
     <Compile Include="ProneTests.fs" />
     <Compile Include="ObjectsTests.fs" />
     <Compile Include="PronounsTests.fs" />
+    <Compile Include="PotionsTests.fs" />
     <Compile Include="TargetsTests.fs" />
     <Compile Include="JumpsTests.fs" />
     <Compile Include="HostilityTests.fs" />

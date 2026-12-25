@@ -493,6 +493,17 @@ type PlayerMove = { Input: string }
 /// The player-bot's schema.
 let playerMove = forType<PlayerMove> Ids.Empty
 
+/// The follower's "set out for no place" (#469).
+[<Literal>]
+let nowhere = "nowhere"
+
+/// The follower's move (#469): a place on the map to set out for, or `nowhere`, then its words.
+type FollowerMove = { Go: string; Input: string }
+
+/// The follower's schema, with the places that the map has a button for.
+let followerMove (places: string list) =
+    (objectSchema [ "Go", enumOf (nowhere :: places); "Input", typeSchema "string" ]).ToJsonString()
+
 /// The classes a rolled party may take: the SRD classes the wizard offers (a suggested array and a kit in Core).
 let worldClasses =
     Srd.classes
