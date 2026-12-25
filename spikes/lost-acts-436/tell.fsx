@@ -118,15 +118,18 @@ let play (set: string) (part: int, parts: int) (repeats: int) (label: string) (o
 
                 match narratorRequest calls with
                 | None -> printfn $"{item.Id} {repeat}: no storyteller's request"
-                | Some request when note = "" || not (request.EndsWith note) ->
-                    printfn $"{item.Id} {repeat}: no note on this page (round {page.Round.IsSome})"
                 | Some request ->
-                    let bare = request.Substring(0, request.Length - note.Length)
+                    let hasNote = note <> "" && request.EndsWith note
+                    let bare = if hasNote then request.Substring(0, request.Length - note.Length) else request
 
+                    // Without a note both arms are the same request, told once: "both" stands for each of them.
                     let arms =
-                        [ "head", bare
-                          "new", request
-                          yield! other |> Option.map (fun file -> "other", bare + "\n\n" + (File.ReadAllText file).Trim()) |> Option.toList ]
+                        if not hasNote then
+                            [ "both", request ]
+                        else
+                            [ "head", bare
+                              "new", request
+                              yield! other |> Option.map (fun file -> "other", bare + "\n\n" + (File.ReadAllText file).Trim()) |> Option.toList ]
 
                     let start = index % arms.Length
 
@@ -169,7 +172,7 @@ let sheets (out: string) (arms: string list) (from: string list) =
     let pages =
         [ for run in from do
               for told in Jsonl.read<Told> (Path.Combine(runs, run, "told.jsonl")) |> orFail do
-                  for arm in arms -> told, arm ]
+                  for arm in (if told.Pages.ContainsKey "both" then [ "both" ] else arms) -> told, arm ]
         |> List.groupBy (fun (told, _) -> told.Id)
         |> List.randomShuffleWith random
         |> List.map (snd >> List.randomShuffleWith random)

@@ -150,6 +150,9 @@ wordings of the evenings in eight places (not the first count's own stories), an
 
 One of the 24 lines gets no note ("drops a silver into Emeric's bowl with a word of thanks": one part to code).
 
+The unseen set is `unseen.json` (70 lines, written 25 Dec by a fresh author who saw only the places and a brief, not read by me; every line gets the note), with its acts in `unseen-acts.jsonl`.
+The readers' brief is `questions-3.md`. A page counts for mark 1 when both readers find a small act missing; a third reader decides where they differ.
+
 ## 8. Decided
 
 25 Dec, coordinator: build the note, with these marks. The word to a friend played as a deed is #487 and came first (`word-as-deed.md`).
