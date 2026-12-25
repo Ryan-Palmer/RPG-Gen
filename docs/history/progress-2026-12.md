@@ -802,3 +802,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - #511 a failed look noticed after all by a passive score (25 Dec): dropped. Twelve pairs of whole stories: far fewer empty looks, but "would play on" 2.50 against 2.58. Code on `claude/slow-exploring-511`. `slow-exploring.md`.
 - #519 a thing found in a place that the page made is stored there, not where the party came from (25 Dec). `new-place-finds.md`.
 - #507 a secret that the party has earned is told when they ask for it (25 Dec): in by Ryan's word, with marks failed. Asked for: 52 of 80 pages, before 23; a player who never asks: 17 of 71, before 23. Left: #522, #523. `earned-told-measure.md`.
+- #400 code writes the lines of tries and losses in a fight (25 Dec): in by Ryan's word, with two marks failed (won tries told wrongly 3 of 37 in the pair, 0 of 40 in the last check; good length 84%, nearly all four heroes: #521). `won-tries.md`.
