@@ -666,7 +666,7 @@ type Paid =
 /// ops are applied (#168): when those ops overcome a foe (a Fall or Damage that downs a hostile foe, which `dropXp`
 /// cannot see before the dice) or complete a quest (which pays by rule, #193), code pays and the awards are dropped;
 /// otherwise they are applied after the rest. A quest that is still open after the rules refused its CompleteQuest has its
-/// XP still to come, so the awards go then too (#503).
+/// XP still to come, so the awards go then too (#503), and so when its reward was refused (#334).
 /// `before`: the world before the page's mechanics; `world`: the world to apply the ops to.
 let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls: RollResult list) (ops: Op list) =
     let awards, others = ops |> List.indexed |> List.partition (fun (_, op) -> op.IsAwardXp)
@@ -687,7 +687,7 @@ let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls:
         |> List.exists (fun refused ->
             match refused.Op with
             | CompleteQuest(quest, _) -> after.Quests.TryFind quest |> Option.exists _.Status.IsActive
-            | _ -> false)
+            | _ -> Rewards.isUnfinished refused)
 
     match overcomeXp before after rolls with
     | [] when questCompleted || questRefused || not (overcome before after rolls).IsEmpty ->

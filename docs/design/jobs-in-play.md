@@ -117,6 +117,13 @@ That page came after the opponent's two, so nothing was held. The answer never a
 
 Also seen: of the two built-in reasons, one told a part of what is so and one did not. In the second story a riddle stood unsolved for six pages. In the third, the same 50 gold was asked for on two pages after 10 had been paid.
 
+**Changed between that run and the last tuning, and before the six** (25 Dec):
+
+- **An open side job does not pay** (`Rewards.unfinished`, on the shared rule of #503): while it is open, an answer that does not end it cannot pay the sum that its notes name, to each hero or in all, nor XP beside it. Any other sum stands, and so does coin when somebody other than the asker takes goods.
+- **v2 is merged in**, with #503 and with #393 (both writers now read the last page). The six test what will be played.
+
+**This is the last tuning**, with the same two conditions. If a page still pays or tells the goal as met while the job is open, nothing more is mended here: the next thing to judge is a plain side job, without the opponent.
+
 **V2b is easier to pass than when its bar was set, and this is on purpose** (written 25 Dec, before the six were played). Since the tuning run, the one who is against the goal is told to give a part of what is so as their reason, once, on a page that the party earned with a won roll. A player who learns what is going on is the point of a job. So V2b is reported in two parts: the stories where what is so was learnt **only** from that built-in reason, and those where it was learnt or acted on **in any other way**. The bar stays on the whole. The readers do not know which page is which: they quote every place under F, and the pages of the built-in reason come from code (`stops.fsx`, "last page").
 
 In the first run V2b was 2 of 6 (01 in part, and 06), counted by the rules' author from the three readers' sheets, before the question was written.

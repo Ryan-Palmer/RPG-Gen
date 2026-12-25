@@ -246,6 +246,27 @@ let tests =
               Expect.isFalse (refused arrived (TransferItem(stamp.Id, Destination "pell"))) "among themselves"
           }
 
+          test "an open job pays nothing, though the answer never asks to end it" {
+              // The run of 25 Dec: "success" as the job's note, and its pay to each hero in plain coin.
+              let pages =
+                  [ taken true
+                    walkIn 1
+                    page 2 [ GoalRefused(HookKey "h1"); QuestNoted(quest, "The pay is 10 gold for the whole party.") ] ]
+
+              let world = Evolve.ofPages pages
+
+              let refusedOf ops =
+                  let paid = Rulings.applyPaying (context pages) world world [] ops
+                  paid.Rejected @ paid.XpDropped |> List.map _.Op
+
+              let gold amount = ChangeGold(miraId, amount)
+              let success = UpdateQuest(quest, "success")
+              let award = AwardXp("done", XpAward.Moderate)
+              Expect.equal (refusedOf [ success; gold 10; award ]) [ gold 10; award ] "its pay, and the XP for it"
+              Expect.isEmpty (refusedOf [ gold 7 ]) "another sum"
+              Expect.isEmpty (refusedOf [ CompleteQuest(quest, "done"); gold 10 ]) "the pay with the ending"
+          }
+
           test "what is in view is told when they walk in, once, and again when a look fails" {
               let atHome = [ taken true ]
               let world = Evolve.ofPages atHome
