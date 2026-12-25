@@ -800,3 +800,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - #414 the web page's files made shorter, all five parts (25 Dec).
 - #518 a blow in a fight with a weapon the hero does not hold is struck with their own, or unarmed; somebody else's thing by name stays refused (25 Dec; code only, 27 of 30 saved orders change). `wrong-weapon.md`.
 - #511 a failed look noticed after all by a passive score (25 Dec): dropped. Twelve pairs of whole stories: far fewer empty looks, but "would play on" 2.50 against 2.58. Code on `claude/slow-exploring-511`. `slow-exploring.md`.
+- #519 a thing found in a place that the page made is stored there, not where the party came from (25 Dec). `new-place-finds.md`.
