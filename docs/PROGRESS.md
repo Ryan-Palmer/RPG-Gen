@@ -20,7 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
-- **#426** (25 Dec): a local may name a hub that the arc made. Not passed: 1 line of 48 needed the check, 73% of pages answer (80% needed), and 17 of 25 places people point to are nowhere. On `claude/local-names-426`, not in v2. **Left:** the next step, `docs/design/local-names.md` section 7.
+- **#426** (25 Dec): people point to places that are nowhere. The second run does not pass: 2 pages of 48 tell a secret (1 allowed), though nowhere places fall from 11-13 to 2-6. Nothing lands; on `claude/local-names-426`. **Left:** the coordinator's word on the sentence alone, `docs/design/local-names.md` section 9.
 - **#500** (24 Dec): exploring comes to nothing because the rolls fail (18 of 24 empty lines), not because places are empty. Being built: a failed look still tells something plain; #499 with it. `docs/design/exploring.md`.
 - **#492** (24 Dec): somebody already there no longer arrives again. **Left:** a guard strikes resting heroes without a word; a prompt line is wanted.
 - **#481** (24 Dec): twelve whole stories of today's build read blind. Would play on: talk stories 3.17, exploring stories 2.25, older 2.28 (of 5). Ten new faults, #490 to #499. **Next:** why exploring leads to nothing. `docs/design/night-reading.md`.

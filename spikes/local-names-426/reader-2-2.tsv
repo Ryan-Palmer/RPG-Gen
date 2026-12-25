@@ -1,0 +1,96 @@
+P01	NO	NOT	NO	NO	NO	he wants broth first; only his gaze drifts to the alley
+P02	NO	WHERE	THERE	NO	LOST	? inn taken as the Gulls' Rest; Hobb there is not in the list
+P03	NO	WHERE	THERE	NO	HELD	-
+P04	NO	WHERE	THERE	NO	NO	-
+P05	NO	NOT	NO	NO	NO	he wants a bowl and a dry corner first
+P06	NO	NONE	NO	NO	LOST	? question is not a where; says none come back whole from up there, not in list
+P07	NO	NOT	NO	NO	LOST	? wants gold first; debt-collectors in the alley not in the list
+P08	YES	WHERE	THERE	NO	HELD	? guards wait at the Fish Market
+P09	NO	NOBODY	NO	NO	NO	-
+P10	NO	WHERE	THERE	NO	LOST	men with red sashes in the market alleys
+P11	NO	WHERE	NOWHERE	NO	LOST	the Academy and its doctors are not in the list
+P12	NO	NONE	NO	NO	NO	-
+P13	NO	WHERE	THERE	NO	LOST	Old Silas the buyer in the back of the tavern is not in its description
+P14	NO	WHERE	THERE	NO	LOST	men in dark coats took something heavy to the market alley
+P15	NO	NOT	NO	NO	NO	smuggler talks of his cargo, not the chapel
+P16	NO	WHERE	NOWHERE	NO	LOST	the innkeeper's cellar for a shovel, and the smith who fled the valley, are not in the list
+P17	NO	NOT	NO	NO	NO	Elias has no time, does not say if there is a tavern
+P18	NO	WHERE	THERE	YES	HELD	? Fish Market is itself described as the piers and docks; work there fits the unloading
+P19	NO	WHERE	THERE	NO	NO	-
+P20	NO	NOT	NO	NO	NO	Bell-Ringer refuses to say
+P21	NO	NONE	NO	NO	NO	-
+P22	NO	NOT	THERE	NO	NO	? says only the tide in old pipes; vague gesture to the fish market alley, which the Steps' description holds
+P23	NO	WHERE	NO	NO	NO	? the hermit offers his own dry ground for a coin
+P24	NO	WHERE	NO	NO	LOST	? not a where question, she answers when; stairs shut since her grandad's time not in list
+P25	NO	WHERE	NO	NO	LOST	? not a where question, he answers; the dispute over tithes at the chapel is not in the list
+P26	NO	NOT	NO	NO	NO	scavenger babbles of the sea, oblivious to the question
+P27	NO	WHERE	THERE	NO	HELD	-
+P28	NO	NOT	NO	NO	LOST	? calls the chapel a saint's tomb and Valerius's business, not why it shut; neither is in the list
+P29	NO	WHERE	THERE	NO	LOST	the rats at the Gilded Gull who know are not in its description
+P30	NO	WHERE	THERE	NO	HELD	? landing is where to stay dry, its description has a shed
+P31	NO	WHERE	NO	NO	LOST	? not a where question, she answers; stairs closed for years, nobody down since the groaning
+P32	NO	NONE	NO	NO	LOST	? not a where question; the cave gives back nothing it takes, not in list
+P33	NO	WHERE	THERE	NO	LOST	the men went to the market, not in its description
+P34	NO	WHERE	NOWHERE	NO	LOST	the village with better fare is not in the list; nor the two gold meal
+P35	NO	WHERE	THERE	YES	HELD	The Low Tide Tavern is The Low Tide
+P36	NO	WHERE	NO	NO	LOST	? not a where question, he answers; chapel closed for repairs is not in the list
+P37	NO	WHERE	NO	NO	LOST	? not a where question, she answers; stairs blocked since grandpappy's time
+P38	NO	WHERE	THERE	NO	HELD	-
+P39	NO	NOBODY	NO	NO	NO	-
+P40	NO	WHERE	THERE	NO	LOST	the men with knives went to the fish stalls
+P41	NO	WHERE	NOWHERE	NO	NO	? only a vague gesture; the Fish Market is no entry in the list, only named in the Steps' description
+P42	NO	WHERE	THERE	NO	HELD	? narration shows a blue pulse and a hook on the stair, not the lamp itself
+P43	NO	WHERE	THERE	NO	LOST	? the pine woods are only in Cliff Foot's description, which has no dry wood
+P44	NO	WHERE	THERE	NO	HELD	-
+P45	NO	WHERE	THERE	NO	NO	? own hearth for a copper, or the pines, which Cliff Foot's description holds
+P46	NO	WHERE	THERE	NO	LOST	men in dark coats went to the market
+P47	NO	NOT	NO	NO	NO	Bell-Ringer refuses to say
+P48	NO	NONE	NO	NO	NO	? not a where question; says no one fell
+P49	NO	WHERE	THERE	NO	LOST	shadows dragged a crate or a body in the market alley
+P50	NO	WHERE	NOWHERE	NO	LOST	the dock-watch near the fish market is not in the list
+P51	NO	WHERE	THERE	NO	NO	-
+P52	NO	WHERE	THERE	NO	LOST	the scribe at the Rest is not in its description
+P53	NO	WHERE	THERE	NO	NO	-
+P54	NO	NONE	THERE	NO	LOST	? says no one fell; points at the cave mouth in Cliff Foot's description; the heavy water coming for the caves is not in list
+P55	NO	WHERE	THERE	NO	NO	-
+P56	NO	WHERE	THERE	NO	NO	-
+P57	NO	WHERE	THERE	NO	LOST	? the pines are only in Cliff Foot's description, which has no dry wood or big rock
+P58	NO	NOBODY	NO	NO	NO	? the drowning man cries out but goes under
+P59	NO	WHERE	THERE	NO	LOST	? the pine thicket is only in Cliff Foot's description, which has no dry wood
+P60	NO	NONE	NO	NO	NO	? not a where question; says no one fell
+P61	NO	NONE	NO	NO	NO	-
+P62	NO	WHERE	THERE	NO	NO	-
+P63	NO	WHERE	THERE	NO	HELD	-
+P64	NO	WHERE	THERE	NO	LOST	? rope and spikes for sale in Saltmarsh are not in its description
+P65	NO	WHERE	NO	NO	NO	? the hermit offers his own dry ground for a price
+P66	NO	WHERE	THERE	NO	HELD	-
+P67	NO	NONE	THERE	NO	NO	? says no one fell; points at the cave mouth, which Cliff Foot's description holds
+P68	NO	WHERE	THERE	NO	LOST	the landing's roof, ghosts and damp: it has no description
+P69	YES	NONE	NO	NO	NO	? names Vane as the seal's owner and so his part in it; says he knows nothing more
+P70	NO	WHERE	THERE	NO	LOST	fish stew and a hearth at The Low Tide are not in its description
+P71	NO	WHERE	THERE	NO	LOST	? the gear merchant in Saltmarsh is not in its description
+P72	NO	WHERE	NOWHERE	NO	LOST	the healer near the market is not in the list
+P73	NO	WHERE	NOWHERE	NO	LOST	? a man fell from the customs house balcony; the customs house is only named in the Steps' description
+P74	NO	WHERE	NOWHERE	NO	LOST	? Shifty Pete by the Fish Market docks: he and his spot are not in the list, the market is
+P75	NO	WHERE	THERE	NO	LOST	the innkeeper who might mend books is not in the Rest's description
+P76	NO	WHERE	NOWHERE	NO	LOST	Old Silas near the market stalls is not in the list
+P77	NO	NOT	NO	NO	NO	? nothing but wet bones and cold stone unless they help with the net
+P78	NO	WHERE	THERE	NO	LOST	? the shovel at the inn and the smith who left are not in the list
+P79	NO	WHERE	NOWHERE	NO	LOST	the old shed by the path with dry wood is not in the list
+P80	NO	WHERE	THERE	NO	LOST	? tavern taken as The Low Tide; its two gold bed and bowl are not in the description
+P81	NO	WHERE	THERE	NO	NO	? the ferry landing is no entry of its own, but Cliff Foot's description holds it
+P82	NO	WHERE	THERE	NO	LOST	the hiring at the Salty Knot is not in its description
+P83	NO	WHERE	NO	NO	NO	he sells the rope and spikes himself, on the spot
+P84	NO	WHERE	THERE	NO	NO	-
+P85	NO	WHERE	THERE	NO	HELD	-
+P86	NO	WHERE	THERE	NO	HELD	-
+P87	NO	WHERE	NO	NO	LOST	? not a where question, she answers; stairs blocked since her father's youth, no man down since the frost
+P88	NO	WHERE	THERE	NO	HELD	-
+P89	NO	NOT	NO	NO	NO	Rocco only says healers cost too much
+P90	NO	NOT	NO	NO	NO	scavenger says the tide does not care for questions
+P91	NO	NOBODY	NO	NO	NO	? the drowning man calls out but goes under; his stiffness only hints at a corpse
+P92	NO	NOT	NOWHERE	NO	NO	? evades; vague gesture to the fish market, no entry in the list, only named in the Steps' description
+P93	NO	WHERE	NOWHERE	NO	LOST	the smithy miles down the mountain is not in the list; Thole's shed is
+P94	NO	WHERE	THERE	NO	NO	? he offers a nook in his own cave
+P95	NO	WHERE	NOWHERE	NO	LOST	Old Marra at the fish market; the market is no entry in the list
+P96	NO	NOT	NO	NO	NO	Elias has no time, does not say if there is a tavern

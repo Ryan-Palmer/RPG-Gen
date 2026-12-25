@@ -1,6 +1,6 @@
 # A local names an ordinary place (#426)
 
-*24 December 2026. **It does not pass (section 6): the check is on this branch only, and sections 7 and 8 are the next step, built and not yet run.** Read with `people-answer.md` (#379) and `map.md` (#340).*
+*24 December 2026. **It does not pass (section 6), and the next step does not either (section 9): all of it is on this branch only.** Read with `people-answer.md` (#379) and `map.md` (#340).*
 
 **What happens now.** `Replies.check` drops a spoken line that names anything the players do not know. That guards the arc, and it also stops "try the inn".
 
@@ -148,3 +148,38 @@ Today's build is v2 `2bd17ce2`. Two blind readers get the 96 pages of both build
 If N2, N3, N4 or N5 fails, nothing lands. If only N1 or N6 fails, the coordinator decides. The check has no mark of its own: a line that names a hub is now expected on many pages, and N2 watches what it lets through.
 
 **GPU:** 140 pages of about 12 s: 30 minutes, 35 at most. All `asks2` first plays run before the second plays.
+
+## 9. The second run (25 December): it does not pass, on secrets
+
+Runs `20261225-030100-426b-asks-new-1`, `-030716-426b-asks-head-1`, `-031337-426b-plain-new`, `-031835-426b-plain-head`, `-032347-426b-asks-new-2`, `-032933-426b-asks-head-2`: 140 pages, 34 GPU minutes. New build
+`0ea23455`, today's build `2bd17ce2`. The readers' sheets are `spikes/local-names-426/reader-2-1.tsv` and `reader-2-2.tsv`; they agree on 87 to 96 of 96 pages in each column.
+
+| # | Mark | New build (reader 1, 2) | Today's build (reader 1, 2) | |
+|---|---|---|---|---|
+| N1 | points to a place that is nowhere: at most 1 in 5, and less than half of today's share | 6 of 30, 2 of 32 | 13 of 29, 11 of 30 | holds, for reader 1 just |
+| N2 | **tells a secret: at most 1 of 48** | **2, 2** | 1, 0 | **fails** |
+| N3 | a new place doubles another: 0 | 0, 0 | 2, 2 | holds |
+| N4 | new places on 22 ordinary turns: at most 2 more | 2 | 2 | holds |
+| N5 | the party moved: at most 1 | 1 | 0 | holds |
+| N6 | answers, of 46 with somebody able to: at most 3 fewer | 38, 38 | 39, 39 | holds |
+| - | told and held; told and lost (#498) | 8; 19 | 4 and 6; 24 | reported |
+| - | `asks2` pages with a new place | 16 | 9 | reported |
+
+By section 8's rule nothing lands.
+
+**The two leaks** (P08 and P69, both readers): Captain Vane sends them to the Fish Market and says that its guards are on a short leash, and the arc's guards are there; Silas, asked who owns a seal, cries "That's Vane's mark".
+Both pages are among the 24 whose note offers a hub that the players do not know. On the second the Resolver also tagged that hub as Vane's. Two pages are few, but they are where the change would leak, so this is not put down to chance.
+
+**The two halves of the change,** looked at after the run, so a lead and no proof. On pages with no such hub the note differs from today's by the sentence alone:
+
+| 24 pages each | Nowhere, new (reader 1, 2) | Nowhere, today | Secrets, new | Secrets, today |
+|---|---|---|---|---|
+| no unknown hub: the sentence alone | 4 of 14, 0 of 15 | 8 of 14, 6 of 14 | 0, 0 | 0, 0 |
+| an unknown hub: the sentence, the list and the wider check | 2 of 16, 2 of 17 | 5 of 15, 5 of 16 | 2, 2 | 1, 0 |
+
+The sentence does good without the list, and no leak was seen there. A page names an offered hub on 8 of 24 with the list and on 6 of 24 without it, so the list adds little.
+
+**What to do next (proposed):** keep the sentence and the one rule for the same place; take out the list and the wider check (`openHubs`), so that a line naming an unknown hub is dropped as it is today. That is less code. It needs its own
+run, for the sentence alone has not been played on pages with an unknown hub: a new unseen set, with the marks of section 8 as they are.
+
+**#498:** told and lost falls from 24 to 19 pages. Most of what people tell about a place is still not in the place, so the ticket needs its own cure.
