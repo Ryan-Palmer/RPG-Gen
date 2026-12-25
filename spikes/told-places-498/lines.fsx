@@ -27,3 +27,8 @@ let perStory = stories |> List.map (fun s -> s.Pages |> List.collect spoken)
 let words = perStory |> List.map (List.sumBy (fun (l: string) -> l.Split(' ').Length))
 printfn "lines per story: %A" (perStory |> List.map _.Length |> List.countBy id |> List.sort)
 printfn "words per story: median %d, most %d; per line %.0f" (words |> List.sort |> List.item (words.Length / 2)) (List.max words) (float (List.sum words) / float (perStory |> List.sumBy _.Length))
+// Which followed cases stand in the person's own line, by the key of cases.fsx; and how many pages lie between.
+let order (text: string) = Convert.ToHexString(Security.Cryptography.SHA256.HashData(Text.Encoding.UTF8.GetBytes("498 " + text)))
+let followed = rows |> List.filter (fun row -> row[6] <> "-") |> List.sortBy (fun row -> order (String.Join("|", row)))
+for index, row in List.indexed followed do
+    printfn "CASE\tT%02d\t%s\t%s\t%d" (index + 1) row[0] (if held row then "LINE" else "-") (int row[6] - int row[1])
