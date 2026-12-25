@@ -46,6 +46,7 @@
     <Compile Include="CompanionSetTests.fs" />
     <Compile Include="RecruitSetTests.fs" />
     <Compile Include="InviteSetTests.fs" />
+    <Compile Include="StraySetTests.fs" />
     <Compile Include="PictureCastTests.fs" />
     <Compile Include="SpeakerSetTests.fs" />
     <Compile Include="RulingsSetTests.fs" />
