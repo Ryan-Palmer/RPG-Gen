@@ -40,7 +40,7 @@ let question (case: Case) (order: string list) =
             [ "YES",
               "at the end of both pages the same danger hangs over the heroes, plainly seen or only heard, felt or told of, and now a hero deals with that danger: goes to it, looks or listens for it, asks about it, talks to it, holds it off, strikes at it, guards against it, hides from it or gets away from it"
               "NO",
-              "anything else: the pages have no danger, only a dark place, bad weather or a gloomy mood; or the danger is on one page only; or the heroes do something else and leave the danger be" ]
+              "anything else: the pages have no danger, only a dark place, bad weather, a gloomy mood, a riddle to solve, a strange sound far away or somebody who is afraid; or the danger is on one page only; or it is gone; or the heroes only do something else, such as study a thing, search, talk of other matters or help a friend, and leave the danger be" ]
 
     String.Join(
         "\n",
