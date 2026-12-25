@@ -26,3 +26,17 @@ the event, until 30. Two readers, blind to the arm.
 All met: the whole stories, marks S1 to S5 of `event-at-place.md`. **A risk for S1, seen before any run:** of the first
 acts in saved stories, 2489 of 4079 smaller events have a place the world knows, and 537 of 1360 stories have two
 smaller events and the turning point placed.
+
+## Added 25 December, after the first job and before the second (the coordinator's rules)
+
+The first job hit its 10-minute cap with 10 turns given (42 places walked). Nobody had read a finished turn then: only
+their count and the log's times. Two more jobs of 10 minutes, the same build, set and marks. v2 is not merged in before
+the run is done.
+
+**If 30 are still not reached**, the run stops and what there is, n turns, is counted. Below 20 nothing is judged. Else:
+M1 at least 0.9 n, rounded up. M2 and M3: `new` at most `head` + 2n/30, rounded down. M4: `new` at most `head` + n/30,
+rounded down. M5 stays 9 in 10, M6 stays 0.
+
+**Reported beside the marks:** the share of pages at a waiting place that let the event on (turns given, of places where
+it was found due, and of all places walked), and the mean turns there until it comes, taken as 1 / share, which is an
+estimate since each place is asked once. A wording change for the needless waits is a new question with a new set.
