@@ -1,6 +1,8 @@
 # Does a whole story get to its events more often? (#469 C, `event-given-once.md`)
 
 Written before any run, 25 December. `old` is `v2` at the commit merged into `claude/event-469`; `new` is that branch.
+**Replaced by the pilot sections below: the curious player, W1 to W5 and 9 stories no longer stand.** As first written:
+
 **Not to be run until typed moves move the party** (#435's typed lines): without them the test measures lost moves.
 It also waits for `claude/rehearsal` (the "goes nowhere" reading: `rehearsal-test.md`, its scripts).
 
@@ -50,3 +52,72 @@ a fixed suffix: change that line for this test).
   the log holds and no reader saw (a missed event's price), turn times.
 - W1 or W2 missed, or W4 broken: the shape stops here. W2 missed with W1 met means more events but no nearer an end.
   W3 missed: repeats are read and named, and it lands only if Ryan accepts them. No tuning on these stories.
+
+## The pilot, written before it (25 December)
+
+Asked by the coordinator after typed moves failed for good: **the player now follows leads and presses the map's button**
+(persona `follower`: it sees the whole journal, the latest page and the places the map has a button for, near and far;
+`Runner.followerPrompt`). Both builds get the same player (branch `claude/event-469-player`, cut from `v2`). This
+replaces the curious player and the wait for typed moves.
+
+**Pilot:** `v2` with that player alone, nothing of #469. Bell and Greyhollow, 36 turns, **seed 4** (the real run keeps
+1 to 3), one story a GPU job. Counted by code (`spikes/event-pilot-469/count.fsx`), from the log:
+
+- places stood at (by `PartyLocation`), places the map offered;
+- for each event of act 1: has it a place, is that the start, was there a button, was the party there;
+- events **due**: waiting, the party at their place, no fight or danger; also without the start place. An upper bound.
+- pages on which the button was pressed, and whether the party moved.
+
+**Stop rule:** below 3 places stood at in a story, stop and say what holds the party.
+
+**Already seen on the six rehearsal stories** (curious or cooperative, typed): the map had a button on nearly every page,
+offering 3 to 5 places, yet the parties stood at 1 to 5. Of act 1's events and turning points 11 of 24 had **no place**
+(Bell: 7 of 8), so no button can lead to them, and `new` acts only on events with a place.
+
+## The pilot's result: stopped by its rule (25 December)
+
+Runs `20261225-212847-pilot-bell` and `20261225-213804-pilot-greyhollow`, about 17 GPU minutes, `v2` with the follower.
+
+| | Bell | Greyhollow |
+|---|---|---|
+| Places stood at | 3 | **2** |
+| Places the map ever had a button for | 5 | 2 |
+| Act 1's events and turning point with a place | 4 (1 where the party waited) | 4 |
+| Of those places, stood at | 1 of 2 (the Fish Market never) | 1 of 1 (all 4 at one place) |
+| Events due, away from the start (upper bound) | 1 | 4 |
+| Events the log holds as reached | 1 (page 28) | 1 (page 29) |
+| Button pressed, and the party moved | 2 of 2 | 1 of 1 |
+
+**What holds the party:**
+1. **Greyhollow has two places in this story**, the Broken Gate and the Stair Down, each the other's only way, after 36
+   pages. The map offers no third.
+2. **The follower stays.** It pressed the button on page 1 for the act's place and then chose "nowhere" for some 30
+   pages. Its typed lines are acts on the spot (questions, watching, then a fight); one line of 68 tries to draw back
+   toward the entrance. So this is the player and the pages, not lost moves.
+3. **The follower sees less than a person.** It is given only the places with a button. At the Shuttered Chapel that was
+   the way back alone, while the page's map also draws the Fish Market and says that the way there leaves from the steps.
+   Three of Bell's four placed lines wait at the Fish Market.
+
+**Seen already:** both parties stood at an act's place from page 1, and `v2` reached one event there on pages 28 and 29,
+after its page-count push (pages 20 and 24). That wait can be measured even in a small world.
+
+**To try before the marks:** show the follower the places in sight with where the way leaves from, as the map does, and
+run one more pilot story in Bell and one in Compass (about 17 GPU minutes). Not run.
+
+**Changed marks, proposed (not agreed).** Places reached cannot mark the change: both builds move the same way. The log's
+"reached" cannot either: `new` writes it on giving, told or not. A yes/no model question over many pages would say
+"shown" by luck (1 false yes in 23). Two choices for one instrument for both builds:
+
+- **A.** The event question (`ArrivalPrompts.shownQuestion`) once for each event, on the page where the log first has it.
+  Cheap; stricter on `v2`, which has already passed its own check.
+- **B.** Two blind readers give each event of act 1 the first page that shows it (`spikes/event-stories-469/reader.md`):
+  a count, not a mark from 0 to 4. It also sees what `v2` brings elsewhere. Preferred.
+
+| | Mark |
+|---|---|
+| C1 | Act 1 events shown per story: `new` above `old` |
+| C2 | Acts whose turning point is shown: `new` at least `old` |
+| C3 | Harm, by readers: an event told twice as new, and `goes-nowhere`, no worse |
+| C4 | Failed turns and broken rules: 0 |
+
+The bars and the number of stories are not set: two pilot stories give no spread.
