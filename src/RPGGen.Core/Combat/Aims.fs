@@ -75,6 +75,9 @@ let private canGo aim (world: World) (fight: Combat) (foe: CharacterId) =
         wayOut world robber
     | _ -> None
 
+/// It goes badly for the robber: hurt to half or worse. Until then they fight for more than one purse.
+let private isPressed (foe: Character) = foe.Hp.Current * 2 <= foe.Hp.Max
+
 /// The one robber who goes for a fallen hero this round, that hero, and the gold they have. Somebody else must be up: when
 /// all have fallen, what the foes do is `Aftermath`'s. None for an empty purse: the foe fights on.
 let robbery (world: World) (fight: Combat) =
@@ -84,7 +87,8 @@ let robbery (world: World) (fight: Combat) =
         let robber =
             standingOn world fight FoeSide
             |> List.filter (fun foe -> foe.Zone <> Some Far)
-            |> List.tryFind (fun foe -> (canGo FoeAim.Rob world fight foe.Id).IsSome)
+            |> List.tryFind (fun foe ->
+                isPressed world.Characters[foe.Id] && (canGo FoeAim.Rob world fight foe.Id).IsSome)
 
         let fallen =
             World.heroes world
@@ -133,6 +137,20 @@ let settled (before: World) (after: World) =
                   CharacterMoved(foe.Id, way)
               | _ -> () ]
     | _ -> []
+
+/// The answer's own coin orders for gold that a robber took (#399), dropped and counted, never rejected: code moves it, as it
+/// is taken and as it comes back. Only the same sum, in either direction, to or from a robber of this fight or a party member.
+let dropPurse (fight: Combat) (world: World) (ops: Op list) =
+    let taken =
+        world.Stolen |> Map.filter (fun robber _ -> fight.Order |> List.exists (fun one -> one.Id = robber))
+
+    ops
+    |> List.partition (function
+        | ChangeGold(who, gold) ->
+            taken
+            |> Map.exists (fun robber (_, sum) -> abs gold = sum && (who = robber || List.contains who world.Party))
+            |> not
+        | _ -> true)
 
 /// The gold that the party has back as a fight ends: from each robber who is here and beaten, to its owner, or to another
 /// hero when the owner is dead or gone. `world`: a party member still stands.

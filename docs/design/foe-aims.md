@@ -139,33 +139,33 @@ With two heroes a longer beat does not go with a longer page (-0.08 words for ea
 **The rule, in Core** (`Combat/Aims.fs`; nothing sets an aim in play yet):
 
 1. **Who:** only foes who live by it: bandit, bandit captain, pirate, goblin, goblin boss (`mayWant`). One a fight, the least of those who would: a chief sends a man (`given`). If that one falls first, nobody robs.
-2. **When:** a hero is down with gold on them, another hero stands, the robber is not far off and has a way out that the players can see.
+2. **When:** the robber is hurt to half or worse (the coordinator, 25 Dec), a hero is down with gold on them, another hero stands, the robber is not far off and has a way out that the players can see.
 3. **The first turn** goes on the purse: no blow. The robber has all of the gold as the round ends, if they are still able and the hero still lies there (`PurseTaken`).
 4. **The next turn** they run (`LeftHow.Robbed`), as that round ends. So the party has a whole round to stop them, and heroes who act after the robber count too. The turn's words say only the try ("goes for the purse", "makes for the way out"); what came of it is told by the events. With no way out they fight on. The other foes fight on in any case.
 5. **An empty purse:** nothing to take, and the foe fights as today.
-6. **Beaten,** in this fight or a later one: code gives the gold back as the fight ends (`PurseReturned`), to its owner, or to another hero if the owner is dead or gone.
+6. **Beaten,** in this fight or a later one: code gives the gold back as the fight ends (`PurseReturned`), to its owner, or to another hero if the owner is dead or gone. If the model writes an order for the same sum in a fight with that robber, code drops it (`dropPurse`, counted as `pursedropped`).
 7. **XP:** none for a robber who got away. Beaten later, the full sum, once.
 
 The gold does not come back if the party itself runs or surrenders, if every hero has fallen, or if the robber is won over outside a fight.
 
 **Numbers** (`sim.fsx rare 12`: Normal, levels 1 and 3, line-ups with somebody who talks, the same seeds in every column):
 
-| Heroes, player | Lost %: head | Whole side robs and leaves (section 7) | One robber, gone in the same turn | **One robber, runs the turn after** | Gold taken % | Got away % |
+| Heroes, player | Lost %: head | Whole side robs and leaves (section 7) | One robber, gone in the same turn | **One robber hurt to half, runs the turn after** | Gold taken % | Got away % |
 |---|---|---|---|---|---|---|
-| 2, plays well | 28.5 | 9.8 | 27.8 | **27.8** | 3.3 | 1.6 |
-| 2, loses turns | 77.8 | 19.8 | 75.1 | **75.5** | 12.0 | 7.3 |
+| 2, plays well | 28.5 | 9.8 | 27.8 | **28.1** | 1.1 | 0.6 |
+| 2, loses turns | 77.8 | 19.8 | 75.1 | **77.0** | 2.5 | 1.4 |
 | 4, plays well | 0.9 | 0.0 | 0.9 | **0.9** | 0.0 | 0.0 |
-| 4, loses turns | 47.4 | 0.2 | 46.3 | **46.4** | 8.4 | 6.8 |
+| 4, loses turns | 47.4 | 0.2 | 46.3 | **47.0** | 4.2 | 2.5 |
 
 - **Fights are as hard as on head.** Falls and deaths are within 0.03 of head in every row.
-- **The round to stop the robber counts:** with two heroes 4 to 5 in 10 do not get away, some because the party had fallen first.
-- **Stop rule** (`lineups 12`, 764 cells): falls -0.070 a fight on average, worst cell +0.08; deaths -0.005, worst +0.11; none past the noise (1.11 and 0.89 with so few seeds).
+- **The round to stop the robber counts:** 4 to 5 in 10 do not get away, some because the party had fallen first.
+- **Stop rule** (`lineups 12`, 764 cells): falls -0.067 a fight on average, worst cell +0.08; deaths -0.005, worst +0.04; none past the noise (1.11 and 0.89 with so few seeds).
 
-**Where it is not rare: a robber who fights alone.** Two fresh heroes against one bandit lose the gold in 1 to 6% of fights, against one goblin in 6 to 14%. In the saved stories the chance came up in 174 of 874 fights. Those are test fights, many with hurt heroes, played by bots. If the robber also had to be hurt to half first, 41 of the 174 would be left. Not built; the coordinator's to choose.
+**A robber who fights alone** was the case where it was not rare: 1 to 14% of fights, and a chance in 174 of 874 saved fights. Hurt to half first, two fresh heroes lost no gold to one bandit or one goblin in the simulator, and 41 of the 174 are left.
 
-**Not seen yet:** the Resolver may also write gold for the hero as the robber falls. Then it would come back twice. The prompt must say that code does it, as it does for paid work, and the play test counts it (mark 10).
+**Not seen yet:** the Resolver may write another sum for the hero as the robber falls. The prompt must say that code gives the gold back, and the play test counts it (mark 10).
 
-`results/`: `rare.txt` and `lineups-now.txt` are the rule above. `rare-same-turn.txt` and `lineups-one.txt` are one robber, gone in the same turn. `aims.txt`, `mix.txt`, `common.txt` and `lineups.txt` are the rule of section 7.
+`results/`: `rare.txt` and `lineups-now.txt` are the rule above; `rare-any-health.txt` and `lineups-any-health.txt` the same for a robber of any health. `rare-same-turn.txt` and `lineups-one.txt` are one robber, gone in the same turn. `aims.txt`, `mix.txt`, `common.txt` and `lineups.txt` are the rule of section 7.
 
 ## 9. Who gives the aim, and the play test (draft; no prompt written)
 

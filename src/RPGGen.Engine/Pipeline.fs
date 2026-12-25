@@ -653,6 +653,7 @@ let private timingsStage
         |> Map.add Nets.harmDropped (dropped Nets.harmDropped)
         |> Map.add Nets.xpDropped (dropped Nets.xpDropped)
         |> Map.add Nets.proneDropped (dropped Nets.proneDropped)
+        |> Map.add Nets.purseDropped (dropped Nets.purseDropped)
         |> Map.add "turnmissing" (float resolverStep.TurnGaps.Missing)
         |> Map.add "turnextra" (float resolverStep.TurnGaps.Dropped)
         |> Map.add "turndoubled" (float resolverStep.TurnGaps.Doubled)

@@ -121,10 +121,17 @@ let private robTests =
     let gold id amount = GoldChanged(id, amount - world.Characters[id].Purse)
     let rich = fallen bramId @ [ gold bramId 7 ]
 
+    /// The robber is hurt to half: only then they go for a purse.
+    let hurt (current: World) =
+        let hp = current.Characters[banditId].Hp
+        let left = hp.Max / 2
+        Evolve.fold current [ Damaged(banditId, hp.Max - left, Slashing, "a blade", { hp with Current = left }) ]
+
     let robbers events =
         fight [ "Bandit", "bandit"; "Thief", "bandit" ] [ banditId, FoeAim.Rob; thiefId, FoeAim.Kill ] events
+        |> hurt
 
-    let lone events = fight [ "Bandit", "bandit" ] [ banditId, FoeAim.Rob ] events
+    let lone events = fight [ "Bandit", "bandit" ] [ banditId, FoeAim.Rob ] events |> hurt
 
     let next (current: World) = (play current [ order miraId (Dodge "waits") ]).Outcome
 
@@ -229,7 +236,7 @@ let private robTests =
               let hurt =
                   Evolve.fold before [ Damaged(banditId, hp.Max, Slashing, "a blade", { hp with Current = 1 }) ]
 
-              let _, events = FoeAi.moraleWith None (fun _ -> Rng.fixedRolls [ 1 ]) [] before hurt
+              let _, events = FoeAi.moraleWith None (fun _ -> Rng.fixedRolls [ 1 ]) [ banditId ] before hurt
               Expect.contains events (CombatantLeft(banditId, LeftHow.Robbed)) "away with the gold, and unpaid for"
           }
 
@@ -237,6 +244,34 @@ let private robTests =
               let current = lone (fallen bramId @ [ gold bramId 0 ])
               Expect.isNone (Aims.robbery current (combatOf current)) "nothing to take"
               Expect.all (foeOrders current [] |> List.map snd) _.IsAttack "a blow"
+          }
+
+          test "in good health strikes, though a hero lies there with gold" {
+              let current = fight [ "Bandit", "bandit" ] [ banditId, FoeAim.Rob ] rich
+              Expect.isNone (Aims.robbery current (combatOf current)) "it goes well: no purse yet"
+              Expect.all (foeOrders current [] |> List.map snd) _.IsAttack "a blow"
+          }
+
+          test "has the gold by code alone: the answer's own order for the same sum is dropped" {
+              let current = loaded (lone rich)
+
+              let same =
+                  [ ChangeGold(bramId, 7); ChangeGold(miraId, 7); ChangeGold(banditId, -7); ChangeGold(bramId, -7) ]
+
+              let other = [ ChangeGold(bramId, 3); ChangeGold(CharacterId "innkeeper", 7) ]
+
+              Expect.equal
+                  (Aims.dropPurse (combatOf current) current (same @ other))
+                  (other, same)
+                  "only that sum, theirs or the robber's"
+
+              Expect.equal (Aims.dropPurse (combatOf current) (lone rich) same) (same, []) "nothing was taken"
+
+              let another =
+                  { combatOf current with
+                      Order = (combatOf current).Order |> List.filter (fun one -> one.Id <> banditId) }
+
+              Expect.equal (Aims.dropPurse another current same) (same, []) "the robber is not in this fight"
           }
 
           test "strikes as before while every hero is up" {

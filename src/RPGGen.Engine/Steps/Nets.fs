@@ -76,7 +76,8 @@ let private acts name asked seconds changed = net name asked seconds changed cha
 
 /// Ops code drops from a round page's answer, since the dice and code own them there (#99, #117): the Resolver's Damage
 /// to combatants, its AwardXp, and its Prone on combatants who lost no contest. Only round pages carry these keys.
-let harmDropped, xpDropped, proneDropped = "harmdropped", "xpdropped", "pronedropped"
+let harmDropped, xpDropped, proneDropped, purseDropped =
+    "harmdropped", "xpdropped", "pronedropped", "pursedropped"
 
 /// The nets: the Interpreter's side first, then the Resolver's, then a fight's.
 let all: Net list =

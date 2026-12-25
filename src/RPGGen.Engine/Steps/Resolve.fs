@@ -345,16 +345,20 @@ let private contextFor
       // The tier is the story's difficulty's (#154).
       Budget = Decide.budgetFor tier pages }
 
-/// On a round page, drop the answer's harm, XP and Prone (the dice and code own them): the answer and the dropped ops.
+/// On a round page, drop the answer's harm, XP, Prone and a robber's gold (the dice and code own them): the answer and the dropped ops.
 let private dropFight (fight: Combat option) (mechanics: Mechanics.Outcome) (resolution: Resolution) =
     match fight with
     | None -> resolution, []
     | Some fight ->
         let unharmed, harm, xp = Combat.dropResolverOps fight resolution.Ops
         let kept, prone = Combat.dropResolverProne fight mechanics.Rolls mechanics.Events unharmed
+        let kept, purse = Aims.dropPurse fight mechanics.World kept
 
         { resolution with Ops = kept },
-        under Nets.harmDropped harm @ under Nets.xpDropped xp @ under Nets.proneDropped prone
+        under Nets.harmDropped harm
+        @ under Nets.xpDropped xp
+        @ under Nets.proneDropped prone
+        @ under Nets.purseDropped purse
 
 /// The answer without what code decides: a fight's harm (`dropFight`), or, outside a fight, the lore that gives away a
 /// truth no page has told (#507). No told check runs behind a round's page, so its lore stands. Public

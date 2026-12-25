@@ -4,79 +4,79 @@
 | with a robber | 2 | Able | head | 70.4 | 29.6 | 0.0 | 0.0 | 0.0 | 0.87 | 0.039 | 3.0 |
 | with somebody who talks | 2 | Able | head, other dice | 73.1 | 26.9 | 0.0 | 0.0 | 0.0 | 0.77 | 0.066 | 3.0 |
 | with a robber | 2 | Able | head, other dice | 73.3 | 26.7 | 0.0 | 0.0 | 0.0 | 0.76 | 0.051 | 2.8 |
-| with somebody who talks | 2 | Able | every foe that talks | 76.2 | 23.8 | 18.7 | 8.1 | 5.3 | 0.78 | 0.059 | 3.0 |
-| with a robber | 2 | Able | every foe that talks | 75.5 | 24.5 | 21.5 | 10.3 | 7.6 | 0.82 | 0.048 | 3.0 |
-| with somebody who talks | 2 | Able | those who live by it | 72.9 | 27.1 | 5.9 | 2.9 | 2.2 | 0.81 | 0.073 | 3.1 |
-| with a robber | 2 | Able | those who live by it | 75.2 | 24.8 | 21.5 | 10.5 | 8.0 | 0.83 | 0.048 | 3.0 |
-| with somebody who talks | 2 | Able | one of those | 72.2 | 27.8 | 3.3 | 1.6 | 1.3 | 0.82 | 0.070 | 3.1 |
-| with a robber | 2 | Able | one of those | 72.7 | 27.3 | 12.2 | 6.0 | 4.8 | 0.85 | 0.037 | 3.0 |
+| with somebody who talks | 2 | Able | every foe that talks | 73.9 | 26.1 | 5.5 | 2.1 | 1.4 | 0.80 | 0.062 | 3.0 |
+| with a robber | 2 | Able | every foe that talks | 72.4 | 27.6 | 6.0 | 3.1 | 2.0 | 0.85 | 0.037 | 2.9 |
+| with somebody who talks | 2 | Able | those who live by it | 72.1 | 27.9 | 1.4 | 0.8 | 0.5 | 0.82 | 0.070 | 3.1 |
+| with a robber | 2 | Able | those who live by it | 72.4 | 27.6 | 5.2 | 2.8 | 1.9 | 0.85 | 0.037 | 2.9 |
+| with somebody who talks | 2 | Able | one of those | 71.9 | 28.1 | 1.1 | 0.6 | 0.3 | 0.82 | 0.070 | 3.1 |
+| with a robber | 2 | Able | one of those | 71.6 | 28.4 | 4.2 | 2.2 | 1.2 | 0.86 | 0.037 | 3.0 |
 | with somebody who talks | 2 | Hesitant | head | 22.2 | 77.8 | 0.0 | 0.0 | 0.0 | 1.73 | 0.204 | 5.2 |
 | with a robber | 2 | Hesitant | head | 19.4 | 80.6 | 0.0 | 0.0 | 0.0 | 1.79 | 0.156 | 5.4 |
 | with somebody who talks | 2 | Hesitant | head, other dice | 17.0 | 83.0 | 0.0 | 0.0 | 0.0 | 1.86 | 0.268 | 5.3 |
 | with a robber | 2 | Hesitant | head, other dice | 15.6 | 84.4 | 0.0 | 0.0 | 0.0 | 1.89 | 0.224 | 5.5 |
-| with somebody who talks | 2 | Hesitant | every foe that talks | 42.5 | 57.5 | 55.6 | 35.1 | 19.8 | 1.52 | 0.120 | 4.7 |
-| with a robber | 2 | Hesitant | every foe that talks | 34.9 | 65.1 | 62.7 | 37.3 | 25.8 | 1.63 | 0.102 | 5.2 |
-| with somebody who talks | 2 | Hesitant | those who live by it | 26.4 | 73.6 | 17.0 | 10.2 | 7.0 | 1.68 | 0.189 | 5.1 |
-| with a robber | 2 | Hesitant | those who live by it | 34.9 | 65.1 | 62.5 | 37.3 | 25.8 | 1.63 | 0.102 | 5.2 |
-| with somebody who talks | 2 | Hesitant | one of those | 24.5 | 75.5 | 12.0 | 7.3 | 5.0 | 1.70 | 0.194 | 5.2 |
-| with a robber | 2 | Hesitant | one of those | 28.1 | 71.9 | 44.1 | 26.7 | 18.2 | 1.69 | 0.122 | 5.4 |
+| with somebody who talks | 2 | Hesitant | every foe that talks | 29.1 | 70.9 | 12.5 | 6.3 | 5.9 | 1.66 | 0.175 | 5.0 |
+| with a robber | 2 | Hesitant | every foe that talks | 24.1 | 75.9 | 13.1 | 6.5 | 5.7 | 1.75 | 0.128 | 5.2 |
+| with somebody who talks | 2 | Hesitant | those who live by it | 23.5 | 76.5 | 2.8 | 1.4 | 1.2 | 1.72 | 0.196 | 5.1 |
+| with a robber | 2 | Hesitant | those who live by it | 24.2 | 75.8 | 10.2 | 5.2 | 4.5 | 1.74 | 0.128 | 5.2 |
+| with somebody who talks | 2 | Hesitant | one of those | 23.0 | 77.0 | 2.5 | 1.4 | 1.2 | 1.72 | 0.199 | 5.1 |
+| with a robber | 2 | Hesitant | one of those | 22.5 | 77.5 | 9.1 | 5.1 | 4.5 | 1.76 | 0.137 | 5.3 |
 | with somebody who talks | 4 | Able | head | 99.1 | 0.9 | 0.0 | 0.0 | 0.0 | 0.47 | 0.026 | 2.3 |
 | with a robber | 4 | Able | head | 99.7 | 0.3 | 0.0 | 0.0 | 0.0 | 0.44 | 0.007 | 2.0 |
 | with somebody who talks | 4 | Able | head, other dice | 99.9 | 0.1 | 0.0 | 0.0 | 0.0 | 0.34 | 0.023 | 2.2 |
 | with a robber | 4 | Able | head, other dice | 100.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.25 | 0.003 | 1.7 |
-| with somebody who talks | 4 | Able | every foe that talks | 99.9 | 0.1 | 1.1 | 0.6 | 0.0 | 0.41 | 0.018 | 2.2 |
-| with a robber | 4 | Able | every foe that talks | 100.0 | 0.0 | 0.3 | 0.0 | 0.0 | 0.37 | 0.007 | 1.9 |
-| with somebody who talks | 4 | Able | those who live by it | 99.2 | 0.8 | 0.1 | 0.0 | 0.0 | 0.45 | 0.026 | 2.3 |
-| with a robber | 4 | Able | those who live by it | 100.0 | 0.0 | 0.3 | 0.0 | 0.0 | 0.36 | 0.007 | 1.9 |
-| with somebody who talks | 4 | Able | one of those | 99.1 | 0.9 | 0.0 | 0.0 | 0.0 | 0.46 | 0.026 | 2.3 |
-| with a robber | 4 | Able | one of those | 99.7 | 0.3 | 0.0 | 0.0 | 0.0 | 0.41 | 0.007 | 2.0 |
+| with somebody who talks | 4 | Able | every foe that talks | 99.4 | 0.6 | 0.6 | 0.1 | 0.0 | 0.45 | 0.025 | 2.3 |
+| with a robber | 4 | Able | every foe that talks | 99.7 | 0.3 | 0.0 | 0.0 | 0.0 | 0.42 | 0.007 | 2.0 |
+| with somebody who talks | 4 | Able | those who live by it | 99.1 | 0.9 | 0.0 | 0.0 | 0.0 | 0.47 | 0.026 | 2.3 |
+| with a robber | 4 | Able | those who live by it | 99.7 | 0.3 | 0.0 | 0.0 | 0.0 | 0.42 | 0.007 | 2.0 |
+| with somebody who talks | 4 | Able | one of those | 99.1 | 0.9 | 0.0 | 0.0 | 0.0 | 0.47 | 0.026 | 2.3 |
+| with a robber | 4 | Able | one of those | 99.7 | 0.3 | 0.0 | 0.0 | 0.0 | 0.43 | 0.007 | 2.0 |
 | with somebody who talks | 4 | Hesitant | head | 52.6 | 47.4 | 0.0 | 0.0 | 0.0 | 2.67 | 0.737 | 8.1 |
 | with a robber | 4 | Hesitant | head | 49.3 | 50.7 | 0.0 | 0.0 | 0.0 | 2.73 | 0.771 | 7.4 |
 | with somebody who talks | 4 | Hesitant | head, other dice | 50.0 | 50.0 | 0.0 | 0.0 | 0.0 | 2.89 | 0.905 | 8.8 |
 | with a robber | 4 | Hesitant | head, other dice | 48.6 | 51.4 | 0.0 | 0.0 | 0.0 | 2.83 | 0.802 | 8.4 |
-| with somebody who talks | 4 | Hesitant | every foe that talks | 91.6 | 8.4 | 60.4 | 55.0 | 8.0 | 1.67 | 0.358 | 6.3 |
-| with a robber | 4 | Hesitant | every foe that talks | 88.9 | 11.1 | 61.1 | 57.3 | 11.1 | 1.87 | 0.469 | 6.7 |
-| with somebody who talks | 4 | Hesitant | those who live by it | 61.6 | 38.4 | 16.2 | 15.0 | 4.1 | 2.48 | 0.688 | 8.0 |
-| with a robber | 4 | Hesitant | those who live by it | 83.0 | 17.0 | 60.8 | 56.2 | 15.3 | 2.00 | 0.587 | 7.1 |
-| with somebody who talks | 4 | Hesitant | one of those | 53.6 | 46.4 | 8.4 | 6.8 | 4.2 | 2.65 | 0.732 | 8.1 |
-| with a robber | 4 | Hesitant | one of those | 53.1 | 46.9 | 31.6 | 25.3 | 15.6 | 2.64 | 0.753 | 7.5 |
+| with somebody who talks | 4 | Hesitant | every foe that talks | 62.6 | 37.4 | 24.6 | 18.2 | 12.9 | 2.40 | 0.612 | 7.4 |
+| with a robber | 4 | Hesitant | every foe that talks | 55.2 | 44.8 | 25.3 | 17.4 | 10.8 | 2.61 | 0.715 | 7.3 |
+| with somebody who talks | 4 | Hesitant | those who live by it | 53.9 | 46.1 | 6.6 | 4.4 | 2.9 | 2.65 | 0.730 | 8.0 |
+| with a robber | 4 | Hesitant | those who live by it | 54.2 | 45.8 | 24.7 | 16.7 | 10.8 | 2.64 | 0.743 | 7.4 |
+| with somebody who talks | 4 | Hesitant | one of those | 53.0 | 47.0 | 4.2 | 2.5 | 1.9 | 2.67 | 0.736 | 8.1 |
+| with a robber | 4 | Hesitant | one of those | 50.7 | 49.3 | 15.6 | 9.4 | 7.3 | 2.71 | 0.767 | 7.5 |
 | bandit | 2 | Able | head | 100.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.01 | 0.000 | 1.2 |
 | bandit | 2 | Able | head, other dice | 100.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.01 | 0.000 | 1.1 |
-| bandit | 2 | Able | every foe that talks | 100.0 | 0.0 | 1.4 | 1.4 | 0.0 | 0.01 | 0.000 | 1.2 |
-| bandit | 2 | Able | those who live by it | 100.0 | 0.0 | 1.4 | 1.4 | 0.0 | 0.01 | 0.000 | 1.2 |
-| bandit | 2 | Able | one of those | 100.0 | 0.0 | 1.4 | 1.4 | 0.0 | 0.01 | 0.000 | 1.2 |
+| bandit | 2 | Able | every foe that talks | 100.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.01 | 0.000 | 1.2 |
+| bandit | 2 | Able | those who live by it | 100.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.01 | 0.000 | 1.2 |
+| bandit | 2 | Able | one of those | 100.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.01 | 0.000 | 1.2 |
 | bandit | 2 | Hesitant | head | 95.8 | 4.2 | 0.0 | 0.0 | 0.0 | 0.12 | 0.014 | 1.6 |
 | bandit | 2 | Hesitant | head, other dice | 97.2 | 2.8 | 0.0 | 0.0 | 0.0 | 0.17 | 0.014 | 1.8 |
-| bandit | 2 | Hesitant | every foe that talks | 100.0 | 0.0 | 5.6 | 4.2 | 0.0 | 0.08 | 0.014 | 1.6 |
-| bandit | 2 | Hesitant | those who live by it | 100.0 | 0.0 | 5.6 | 4.2 | 0.0 | 0.08 | 0.014 | 1.6 |
-| bandit | 2 | Hesitant | one of those | 100.0 | 0.0 | 5.6 | 4.2 | 0.0 | 0.08 | 0.014 | 1.6 |
+| bandit | 2 | Hesitant | every foe that talks | 95.8 | 4.2 | 0.0 | 0.0 | 0.0 | 0.12 | 0.014 | 1.6 |
+| bandit | 2 | Hesitant | those who live by it | 95.8 | 4.2 | 0.0 | 0.0 | 0.0 | 0.12 | 0.014 | 1.6 |
+| bandit | 2 | Hesitant | one of those | 95.8 | 4.2 | 0.0 | 0.0 | 0.0 | 0.12 | 0.014 | 1.6 |
 | goblin-warrior | 2 | Able | head | 98.6 | 1.4 | 0.0 | 0.0 | 0.0 | 0.10 | 0.000 | 1.4 |
 | goblin-warrior | 2 | Able | head, other dice | 100.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.03 | 0.000 | 1.2 |
-| goblin-warrior | 2 | Able | every foe that talks | 100.0 | 0.0 | 5.6 | 5.6 | 0.0 | 0.08 | 0.000 | 1.4 |
-| goblin-warrior | 2 | Able | those who live by it | 100.0 | 0.0 | 5.6 | 5.6 | 0.0 | 0.08 | 0.000 | 1.4 |
-| goblin-warrior | 2 | Able | one of those | 100.0 | 0.0 | 5.6 | 5.6 | 0.0 | 0.08 | 0.000 | 1.4 |
+| goblin-warrior | 2 | Able | every foe that talks | 98.6 | 1.4 | 0.0 | 0.0 | 0.0 | 0.10 | 0.000 | 1.4 |
+| goblin-warrior | 2 | Able | those who live by it | 98.6 | 1.4 | 0.0 | 0.0 | 0.0 | 0.10 | 0.000 | 1.4 |
+| goblin-warrior | 2 | Able | one of those | 98.6 | 1.4 | 0.0 | 0.0 | 0.0 | 0.10 | 0.000 | 1.4 |
 | goblin-warrior | 2 | Hesitant | head | 88.9 | 11.1 | 0.0 | 0.0 | 0.0 | 0.38 | 0.028 | 2.5 |
 | goblin-warrior | 2 | Hesitant | head, other dice | 87.5 | 12.5 | 0.0 | 0.0 | 0.0 | 0.46 | 0.056 | 2.5 |
-| goblin-warrior | 2 | Hesitant | every foe that talks | 100.0 | 0.0 | 13.9 | 11.1 | 0.0 | 0.25 | 0.014 | 2.3 |
-| goblin-warrior | 2 | Hesitant | those who live by it | 100.0 | 0.0 | 13.9 | 11.1 | 0.0 | 0.25 | 0.014 | 2.3 |
-| goblin-warrior | 2 | Hesitant | one of those | 100.0 | 0.0 | 13.9 | 11.1 | 0.0 | 0.25 | 0.014 | 2.3 |
+| goblin-warrior | 2 | Hesitant | every foe that talks | 91.7 | 8.3 | 0.0 | 0.0 | 0.0 | 0.33 | 0.014 | 2.3 |
+| goblin-warrior | 2 | Hesitant | those who live by it | 91.7 | 8.3 | 0.0 | 0.0 | 0.0 | 0.33 | 0.014 | 2.3 |
+| goblin-warrior | 2 | Hesitant | one of those | 91.7 | 8.3 | 0.0 | 0.0 | 0.0 | 0.33 | 0.014 | 2.3 |
 | 2 bandit | 2 | Able | head | 97.2 | 2.8 | 0.0 | 0.0 | 0.0 | 0.29 | 0.028 | 1.9 |
 | 2 bandit | 2 | Able | head, other dice | 95.8 | 4.2 | 0.0 | 0.0 | 0.0 | 0.33 | 0.014 | 1.9 |
-| 2 bandit | 2 | Able | every foe that talks | 98.6 | 1.4 | 8.3 | 6.9 | 1.4 | 0.28 | 0.014 | 1.8 |
-| 2 bandit | 2 | Able | those who live by it | 98.6 | 1.4 | 8.3 | 6.9 | 1.4 | 0.28 | 0.014 | 1.8 |
-| 2 bandit | 2 | Able | one of those | 98.6 | 1.4 | 5.6 | 4.2 | 1.4 | 0.28 | 0.028 | 2.0 |
+| 2 bandit | 2 | Able | every foe that talks | 98.6 | 1.4 | 2.8 | 2.8 | 0.0 | 0.28 | 0.028 | 1.9 |
+| 2 bandit | 2 | Able | those who live by it | 98.6 | 1.4 | 2.8 | 2.8 | 0.0 | 0.28 | 0.028 | 1.9 |
+| 2 bandit | 2 | Able | one of those | 98.6 | 1.4 | 2.8 | 2.8 | 0.0 | 0.28 | 0.028 | 1.9 |
 | 2 bandit | 2 | Hesitant | head | 76.4 | 23.6 | 0.0 | 0.0 | 0.0 | 0.82 | 0.125 | 3.6 |
 | 2 bandit | 2 | Hesitant | head, other dice | 56.9 | 43.1 | 0.0 | 0.0 | 0.0 | 1.18 | 0.167 | 3.5 |
-| 2 bandit | 2 | Hesitant | every foe that talks | 94.4 | 5.6 | 23.6 | 20.8 | 2.8 | 0.64 | 0.056 | 3.1 |
-| 2 bandit | 2 | Hesitant | those who live by it | 94.4 | 5.6 | 23.6 | 20.8 | 2.8 | 0.64 | 0.056 | 3.1 |
-| 2 bandit | 2 | Hesitant | one of those | 83.3 | 16.7 | 18.1 | 15.3 | 2.8 | 0.75 | 0.139 | 3.7 |
+| 2 bandit | 2 | Hesitant | every foe that talks | 84.7 | 15.3 | 9.7 | 8.3 | 0.0 | 0.74 | 0.125 | 3.6 |
+| 2 bandit | 2 | Hesitant | those who live by it | 84.7 | 15.3 | 9.7 | 8.3 | 0.0 | 0.74 | 0.125 | 3.6 |
+| 2 bandit | 2 | Hesitant | one of those | 81.9 | 18.1 | 9.7 | 8.3 | 0.0 | 0.76 | 0.139 | 3.7 |
 | 2 goblin-warrior | 2 | Able | head | 90.3 | 9.7 | 0.0 | 0.0 | 0.0 | 0.62 | 0.014 | 2.6 |
 | 2 goblin-warrior | 2 | Able | head, other dice | 97.2 | 2.8 | 0.0 | 0.0 | 0.0 | 0.40 | 0.028 | 2.3 |
-| 2 goblin-warrior | 2 | Able | every foe that talks | 95.8 | 4.2 | 12.5 | 9.7 | 2.8 | 0.54 | 0.028 | 2.4 |
-| 2 goblin-warrior | 2 | Able | those who live by it | 95.8 | 4.2 | 12.5 | 9.7 | 2.8 | 0.54 | 0.028 | 2.4 |
-| 2 goblin-warrior | 2 | Able | one of those | 94.4 | 5.6 | 9.7 | 8.3 | 2.8 | 0.56 | 0.028 | 2.7 |
+| 2 goblin-warrior | 2 | Able | every foe that talks | 91.7 | 8.3 | 5.6 | 4.2 | 1.4 | 0.61 | 0.028 | 2.6 |
+| 2 goblin-warrior | 2 | Able | those who live by it | 91.7 | 8.3 | 5.6 | 4.2 | 1.4 | 0.61 | 0.028 | 2.6 |
+| 2 goblin-warrior | 2 | Able | one of those | 91.7 | 8.3 | 5.6 | 4.2 | 1.4 | 0.61 | 0.028 | 2.7 |
 | 2 goblin-warrior | 2 | Hesitant | head | 45.8 | 54.2 | 0.0 | 0.0 | 0.0 | 1.39 | 0.194 | 4.2 |
 | 2 goblin-warrior | 2 | Hesitant | head, other dice | 37.5 | 62.5 | 0.0 | 0.0 | 0.0 | 1.54 | 0.250 | 4.3 |
-| 2 goblin-warrior | 2 | Hesitant | every foe that talks | 81.9 | 18.1 | 27.8 | 20.8 | 4.2 | 1.01 | 0.139 | 4.0 |
-| 2 goblin-warrior | 2 | Hesitant | those who live by it | 81.9 | 18.1 | 27.8 | 20.8 | 4.2 | 1.01 | 0.139 | 4.0 |
-| 2 goblin-warrior | 2 | Hesitant | one of those | 54.2 | 45.8 | 19.4 | 15.3 | 5.6 | 1.31 | 0.222 | 4.7 |
+| 2 goblin-warrior | 2 | Hesitant | every foe that talks | 51.4 | 48.6 | 9.7 | 8.3 | 4.2 | 1.32 | 0.208 | 4.3 |
+| 2 goblin-warrior | 2 | Hesitant | those who live by it | 51.4 | 48.6 | 9.7 | 8.3 | 4.2 | 1.32 | 0.208 | 4.3 |
+| 2 goblin-warrior | 2 | Hesitant | one of those | 48.6 | 51.4 | 9.7 | 8.3 | 4.2 | 1.36 | 0.222 | 4.4 |
