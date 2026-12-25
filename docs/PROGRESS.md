@@ -23,7 +23,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - **#476** (25 Dec), parked: a hero who is only a spell's target may still get a refused order. The closed question dropped 2 of 37 true acts (1 allowed); 60 unseen lines are left. `docs/design/stray-orders.md`.
 - **#484** (25 Dec), not in play: places the opening tells of now get made (11 wrong places to 0), but mark M4 failed; a second run on new lines follows. `docs/design/missing-place.md` section 7.
 - **#393** (25 Dec): both writers read the whole last page, except on a round page, and contradict it less: 18.5 of 102 pages against 46 (6.5 against 45 in the first gate). All marks pass, in play too. #381 and #388 failed: the stock words are Gemma's own. First words come no later. `docs/design/same-pages.md`.
-- **#400** (25 Dec), not in play: fight pages with a wrong or missing result 8 of 39 fights against 9 of 40; losses all told (0 of 33 untold against 5 of 32). **Next:** on paper, what a won try gives is decided before the page. `round-pages.md` section 7, `round-pages-losses.md`.
+- **#400** (25 Dec), not in play: fight pages with a wrong or missing result 8 of 39 fights against 9 of 40; losses all told (0 of 33 untold against 5 of 32). `round-pages.md` section 7, `round-pages-losses.md`. The question that decides what a won try gives passed its blind set (96.7%); play does not ask it. **Next:** the lines and the pair of fights, about 30 GPU minutes, on a yes. `won-tries.md`.
 - **#499, #500, #501** (25 Dec), not in play: failed looks stay empty. Wording did not mend it, nor hidden things rolled beforehand (they answer 5 of 24: a look is about the last page), nor places of their own with nobody there. Finds are kept already; a failed look at a known thing spoils it. **Next:** a last paper test with somebody there. `exploring.md`, `hidden-things.md`, `road-places.md`, `finds-kept.md`.
 - **#492** (24 Dec): somebody already there no longer arrives again. **Left:** a guard strikes resting heroes without a word; a prompt line is wanted.
 - **#481** (24 Dec): twelve whole stories of today's build read blind. Would play on: talk stories 3.17, exploring stories 2.25, older 2.28 (of 5). Ten new faults, #490 to #499. **Next:** why exploring leads to nothing. `docs/design/night-reading.md`.
@@ -88,7 +88,7 @@ The board has the order (`gh project view 1 --owner Ryan-Palmer --web`). Work in
 | #272, #334 side jobs | `side-jobs-272` |
 | #319 animal companions | `animals-319-74497b` |
 | #382, #392 refused and false acts | `refused-acts-392` |
-| #399, #400 fights on the page | `round-pages-400-224423` |
+| #399, #400 fights on the page | `round-pages-400-224423`, `won-tries-400` |
 | In progress with no branch pushed yet | #441 |
 
 Rules that hold for every run: never judge a mark across a change of LM Studio's engine (`docs/evals.md`, #427); after a change to a prompt, schema or Core rule, `compass` and `skirmish` are recorded again once, on the merged branches.

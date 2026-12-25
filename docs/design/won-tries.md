@@ -1,6 +1,6 @@
 # What a won try gives is decided before the page (#400)
 
-25 Dec. A design on paper: no code, no model run. It stands on v2, not on the branch that failed (`round-pages.md`). I sorted the wrong pages myself; that is not a blind count.
+25 Dec. The question (section 5) is built and passed its blind set; the rest is a design on paper. It stands on v2, not on the branch that failed (`round-pages.md`). I sorted the wrong pages myself; that is not a blind count.
 
 ## 1. The 46 wrong pages of both pairs
 
@@ -70,6 +70,17 @@ If the storyteller follows the lines, 10 of head's 13 won tries, its 4 other end
 | **3, frozen** (`20261225-064737-400-tune3`) | 97.5% | 0 of 42 | One line, three times: a wound the hero does not have |
 
 From wording 2 on the reading changes too: every order must give OTHER at most 0.3, then the likelier result counts, with a quarter or more in each order (a tenth from wording 3). The marks and the labels stay.
+
+**The blind set, once (`20261225-072615-400-blind`, 60 lines, 3 repeats): the question passes.**
+
+| | Result | Limit |
+|---|---|---|
+| Q1 | 96.7% (58 of 60 lines, the same in every repeat) | at least 90% |
+| Q2 | 5.0% (1 of 20 lines) | at most 10% |
+
+- The two misses: a climb up a bell rope got firm ground, and a look over a hedge to judge how tired a knight is got OTHER.
+- **What it does not show.** The repeats agree, so there are 60 cases and not 180, and only 20 for Q2: 1 of 20 could be 1 in 5 by chance. The writer's lines are cleaner than an Interpreter's; the 30 real lines were used for tuning. The offers for the blind lines come from a made-up state. No page has been written with an answer: whether the storyteller follows it is the pair's work.
+- The question is asked by the eval only. Nothing in play calls it.
 
 **The pair:** 28 saved fights in no set yet, each with two tries or more in its words (all there are), 2 seeds, v2 beside the new build. I expect about 60 won tries for each arm. Two plays of one fight are not independent. Six blind readers, two for each fight; a page counts when both list it.
 
