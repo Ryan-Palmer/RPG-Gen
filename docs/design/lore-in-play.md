@@ -221,3 +221,32 @@ The wording is tuned on the 20 seen names only, on labels made before the calls.
 - **C shows nothing about secrets,** as no line of A was marked hidden. It only takes away lines of A, so it cannot be useful on 5 entries more than A.
 - **Entries left with nothing,** of the 30 without a story beside them: A 0, B 10, C 12.
 - **Not done:** M2 and M3 were not read, and the 30 questions were not asked.
+
+### Arm A once more, on what is gone and on gods (25 December, bars before the draw)
+
+Arm A failed one mark: 7 of 40 cards misled (bar 2), most because a place that is gone was told as standing. The code was mended after that reading and nobody has read it since. The question about each sentence is dropped, and no other wording of it is tried.
+
+- **The draw.** By code, not by hand. Pool 1: places that the region files name or that those entries link to, whose summary or categories say that they are ruined, fallen, lost, abandoned, destroyed or former; not by the fields that the mended code reads. Pool 2: the deity entries of the same links. Names used before are out. Each pool is sorted by the SHA-256 of "516-a2:" and the title: the first 10 places and the first 5 gods. The line that asks is the same for all: "what do people say about X?"
+- **The code** is `spikes/lore-514/cards.fsx` as it is in this commit.
+- **Two blind readers** with the whole entry in front of them.
+
+| | Mark | Bar |
+|---|---|---|
+| R1 | Cards that would mislead a player who believes them, each reader | at most 1 of 15 |
+| R2 | Cards that tell a secret of the entry, each reader | 0 |
+| Reported | useful cards; names that found no entry or a wrong one | |
+
+**Both hold:** the 30 questions of the first run are asked with A's card, 5 GPU minutes, with the marks G1 to G3 above. **One fails:** #516 is parked.
+
+**Read (25 December): R1 fails, so #516 is parked.** 15 names from pools of 224 gone places and 125 gods.
+
+| | Bar | Reader 1 | Reader 2 |
+|---|---|---|---|
+| R1: misleads | 1 | **2** | **3** |
+| R2: tells a secret | 0 | 0 | 0 |
+| Useful | none | 13 | 13 |
+
+- **The cards that mislead:** halls that are a ruin held by monsters, told as standing; a god who has died, told as living (both readers); a demon lord told as a god of civilisation (reader 2).
+- **Why code cannot mend it.** The entry says such a thing in its running text and in no field. To find it there takes a reader, and that is the question which was just dropped.
+- One name of 15 found nothing: a kingdom whose name another entry shares.
+- **What holds:** for 55 fresh names, over both draws, no reader found a secret in a card of the open fields, and 43 cards were useful to both. The harm is old news told as today's. If #516 is ever opened again, that is the thing to solve. The 30 questions were not asked.

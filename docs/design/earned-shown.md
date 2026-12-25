@@ -1,6 +1,6 @@
 # An earned truth with nobody there to tell it (#507, second path)
 
-**Step B of `earned-told.md` failed (25 December), so by its own condition this does not run.**
+**Step B of `earned-told.md` failed (25 December), so by its own condition this does not run.** #507 is in v2 by Ryan's word since; #380 now waits for this (`first-mystery-next.md`, the result of 25 December). A new yes is needed.
 
 25 December. Half a page, nothing built. It runs only if step B of `earned-told.md` passes, and after a new yes.
 
