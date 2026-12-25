@@ -191,7 +191,12 @@ module SideQuests =
             { hook with
                 Key = HookKey $"h{world.Hooks.Length + index + 1}" })
 
-    let private ownWords (text: string) = Pacing.words text |> Array.filter (fun word -> word.Length > 3) |> Set.ofArray
+    /// "Zelirel's" is "zelirel" (334-stories-first started a second quest for a job that it had just told).
+    let private ownWords (text: string) =
+        Pacing.words text
+        |> Array.map (fun word -> System.Text.RegularExpressions.Regex.Replace(word, "['’]s$", ""))
+        |> Array.filter (fun word -> word.Length > 3)
+        |> Set.ofArray
 
     /// Whether the text tells this job's goal: it has at least 0.4 of the goal's own words.
     let tellsGoal (goal: string) (text: string) =

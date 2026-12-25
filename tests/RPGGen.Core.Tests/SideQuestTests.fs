@@ -307,6 +307,18 @@ let private hookTests =
                   "never another quest's id"
           }
 
+          test "a possessive hides no name from a job's goal (334-stories-first)" {
+              let goal =
+                  "Go to the pawned cheese cellar, tell Marrow that Zelirel can pay off his loan, and bring back the cheese."
+
+              for text in
+                  [ "Retrieve Zelirel's cheese from the pawned cheese cellar."
+                    "Retrieve Zelirel’s cheese from the pawned cheese cellar." ] do
+                  Expect.isTrue (SideQuests.tellsGoal goal text) text
+
+              Expect.isFalse (SideQuests.tellsGoal goal "Find Zelirel's missing brother.") "another matter"
+          }
+
           test "a page cannot start a job on offer itself (272-agree, agree-17)" {
               let onOffer = Evolve.fold opened [ HooksSeeded(here, 1, hooks) ]
               let job = StartQuest("the salt mill!", "Any goal")
