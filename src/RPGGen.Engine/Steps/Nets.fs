@@ -112,6 +112,8 @@ let all: Net list =
       acts "fallDamage" None None (drops "falldropped")
       // Moves to where the party already is (#131, `Mechanics.shapeMoves`).
       acts "shapeMoves" None None (drops "shapedropped")
+      // A hero's healing with nothing behind it (#530, `Heals`), in the first answer. A magic spring or shrine would show here.
+      acts "unfoundedHeal" None None (elsewhere "healrefused")
       // Results code already applied by rule (#133, `Rulings.dropApplied`, `Rulings.dropXp`), or that code alone starts
       // (#272, `SideQuests.dropStarts`).
       acts "ruleDrops" None None (drops "ruledropped")

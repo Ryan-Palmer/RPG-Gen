@@ -862,6 +862,7 @@ let pageTimings
         [ "interpret", interpretCall.Seconds
           "resolve", resolved.ResolveCall.Seconds
           "movemade", (if resolved.MoveMade then 1.0 else 0.0)
+          "healrefused", resolved.First.Rejected |> List.filter Heals.isUnfounded |> List.length |> float
           "repair", resolved.RepairSeconds
           "narrate", narrateCall |> Option.map _.Seconds |> Option.defaultValue 0.0
           "narrate_first", narrateCall |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0

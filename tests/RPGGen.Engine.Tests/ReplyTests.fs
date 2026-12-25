@@ -540,4 +540,36 @@ let tests =
               Expect.equal page.Beat "Tam shakes his head." "the beat as written"
               Expect.isFalse ((List.last resolving).Contains "WHO CAN ANSWER") "the Resolver's"
               Expect.isFalse ((List.last narrating).Contains "already written") "the Narrator's"
+          }
+
+          testTask "a Heal with nothing behind it is refused, repaired and counted (#530)" {
+              let hurt =
+                  let mira = world.Characters[miraId]
+
+                  [ page
+                        0
+                        (setup
+                         @ [ CharacterCreated tam
+                             Damaged(miraId, 1, Bludgeoning, "a fall", { mira.Hp with Current = 1 }) ])
+                        "She fell." ]
+
+              let act =
+                  { Actor = miraId
+                    Intent = "say the wound was only a scratch"
+                    Kind = NoRoll "talking" }
+
+              let first =
+                  { resolutionWith None with
+                      Ops = [ Heal(miraId, "only a scratch", Full) ] }
+
+              let odds = new Cassette.Handler(Cassette.Replay "no-such-folder")
+
+              let! (page: Page), _, (requests: string list), _ =
+                  playRepaired odds hurt act first (resolutionWith None) "Mira rubs her arm."
+
+              Expect.equal requests.Length 2 "the answer and its repair"
+              Expect.stringContains requests[1] "so the beat tells of no healing" "the repair is told why"
+              Expect.isFalse (page.Events |> List.exists _.IsHealed) "nobody is healed"
+              Expect.isEmpty page.Rejected "the repair left it out"
+              Expect.equal page.Timings["healrefused"] 1.0 "counted"
           } ]
