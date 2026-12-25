@@ -167,22 +167,22 @@ let edgeQuestion (intent: string) (actor: string) (rolled: string) (foe: string)
 /// What a hero has from a won act that did nothing to a foe (#400, docs/design/won-tries.md): a digit for each gain that
 /// the state allows (`WonTries.offered`), then OTHER.
 let gainRule =
-    "You help run a D&D 5e storybook game. In a fight, a hero did something other than strike, and the dice say that it worked. You read the action and say what the hero has from it, out of a short list. Many actions have no place in the list: then the answer is OTHER, and OTHER is a good answer. The action may also tell what a companion does: judge only the named hero's part."
+    "You help run a D&D 5e storybook game. In a fight, a hero did something other than strike, and the dice say that it worked. You read the action and say what the hero has from it, out of a short list. Watching, searching for or sizing up an enemy counts as seeing it. Going to a friend counts as reaching the friend, whatever for. If the action gives nothing on the list, the answer is OTHER. The action may also tell what a companion does: judge only the named hero's part."
 
 /// `name`: a person's or a thing's name.
 let private gainMeaning (actor: string) (who: CharacterId -> string) (what: ItemId -> string) (gain: WonTries.Gain) =
     match gain with
-    | WonTries.Sees foe ->
-        $"{actor} watched or studied {who foe}, and now sees how badly it is hurt and how it holds itself"
+    | WonTries.Sees foe -> $"{actor} watched, studied or looked out for {who foe}, and now sees it better"
     | WonTries.Breath -> $"{actor} has breath, calm or focus back"
     | WonTries.Bound one -> $"the wound of {who one} is bound"
     | WonTries.Footing -> $"{actor} is up, or has reached firm or safe ground"
     | WonTries.Beside friend -> $"{actor} has reached {who friend}, or has pulled {who friend} close"
-    | WonTries.InHand thing -> $"{actor} has the {what thing} in hand"
+    | WonTries.InHand thing -> $"{actor} has got the {what thing} in hand or ready"
 
 let gainOptions actor who what (gains: WonTries.Gain list) =
     (WonTries.words gains |> List.map (fun (word, gain) -> word, gainMeaning actor who what gain))
-    @ [ WonTries.none, $"none of these: {actor} finds, takes, learns, makes or does something else" ]
+    @ [ WonTries.none,
+        $"none of these: {actor} finds a thing or a place, takes what is not theirs, learns a fact, makes something, or does something else" ]
 
 /// `rolled`: the skill or ability the hero rolled.
 let gainQuestion (intent: string) (actor: string) (rolled: string) (order: (string * string) list) =

@@ -58,9 +58,18 @@ let offered (world: World) (foe: CharacterId option) (action: PlannedAction) : G
 /// Each gain with its answer word, a digit (`Rulings.tendWords` says why not names).
 let words (gains: Gain list) = gains |> List.mapi (fun index gain -> string (index + 1), gain)
 
-/// The gain that is clear in both orders; None for OTHER, for unclear odds and for a failed call.
+/// The gain, when every order is sure that there is one: OTHER holds at most 0.3 of the odds in each. Two gains may both be
+/// right ("grabs the sword and stands up") and share the odds, so the one whose lowest share is highest is taken, if every
+/// order gives it a quarter. None for OTHER, for unclear odds and for a failed call.
 let verdict (gains: Gain list) (odds: Map<string, float> option list) =
     let words = words gains
 
-    Rulings.verdict Rulings.answerThreshold (List.map fst words @ [ none ]) odds
-    |> Option.bind (fun word -> words |> List.tryFind (fst >> (=) word) |> Option.map snd)
+    Odds.sharesInEveryOrder (List.map fst words @ [ none ]) odds
+    |> Option.filter (List.forall (fun order -> order none <= 1.0 - Rulings.answerThreshold))
+    |> Option.bind (fun orders ->
+        words
+        |> List.map (fun (word, gain) -> orders |> List.map (fun order -> order word) |> List.min, gain)
+        |> List.filter (fun (share, _) -> share >= 0.25)
+        |> function
+            | [] -> None
+            | shares -> shares |> List.maxBy fst |> snd |> Some)

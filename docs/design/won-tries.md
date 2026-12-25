@@ -61,6 +61,14 @@ If the storyteller follows the lines, 10 of head's 13 won tries, its 4 other end
 - The 38 tuning lines are 30 different ones (8 were in both arms). In three of them the hero has no wound to bind, so I changed my labels: once to OTHER, twice to breath or the blade in hand. Ten made-up lines were added, for no wound in the 30 could truly be bound and only 9 were OTHER. A line that asks for two things has two right answers.
 - Which of two results a line gets when it asks for both is not measured.
 
+**Tuning** (40 lines, 3 repeats each):
+
+| Wording | Q1 | Q2 | What was wrong |
+|---|---|---|---|
+| 1 (`20261225-045546-400-tune1`) | 72.5% | 0 of 42 | Watching was not seen as SEES (2 of 18); two right answers shared the odds and neither reached 0.7 |
+
+From wording 2 on the reading changes too: every order must give OTHER at most 0.3, then the likelier result counts, with a quarter or more in each order. The marks and the labels stay.
+
 **The pair:** 28 saved fights in no set yet, each with two tries or more in its words (all there are), 2 seeds, v2 beside the new build. I expect about 60 won tries for each arm. Two plays of one fight are not independent. Six blind readers, two for each fight; a page counts when both list it.
 
 | # | | Limit |

@@ -97,4 +97,11 @@ let tests =
               Expect.equal (verdict gains [ breath; odds "2" [ "1"; none ] ]) None "the orders differ"
               Expect.equal (verdict gains [ odds none [ "1"; "2" ]; odds none [ "1"; "2" ] ]) None "none of these"
               Expect.equal (verdict gains [ breath; None ]) None "a failed call"
+          }
+
+          test "two right gains share the odds, and one is still given" {
+              let shared = Some(Map.ofList [ "1", 0.3; "2", 0.65; none, 0.05 ])
+              Expect.equal (verdict [ Breath; Footing ] [ shared; shared ]) (Some Footing) "the likelier"
+              let doubtful = Some(Map.ofList [ "1", 0.3; "2", 0.35; none, 0.35 ])
+              Expect.equal (verdict [ Breath; Footing ] [ shared; doubtful ]) None "one order is not sure of any"
           } ]
