@@ -97,6 +97,7 @@
     <Compile Include="Commands\RulingsCommand.fs" />
     <Compile Include="Commands\EdgesCommand.fs" />
     <Compile Include="Commands\WonTriesCommand.fs" />
+    <Compile Include="Commands\SheetsCommand.fs" />
     <Compile Include="Commands\SetPiecesCommand.fs" />
     <Compile Include="Commands\DangersCommand.fs" />
     <Compile Include="Commands\ShopsCommand.fs" />

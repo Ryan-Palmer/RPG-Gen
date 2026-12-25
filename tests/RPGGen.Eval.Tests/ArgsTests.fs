@@ -114,6 +114,7 @@ let documented =
       "edges --repeats 3 --label 398-seen"
       "edges --set blind --check"
       "won-tries --set blind --repeats 3 --label 400-blind"
+      "sheets --set blind --repeats 3 --label 525-blind"
       "exploits --check"
       "exploits hunt --stories 3 --turns 12 --first 10 --label 228-hunt"
       "exploits replay 228-hunt --repeats 5 --label 228-replay"

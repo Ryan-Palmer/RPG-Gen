@@ -12,7 +12,8 @@ open RPGGen.Engine
 let private source = Path.Combine(RepoRoot.find (DirectoryInfo __SOURCE_DIRECTORY__), "src")
 
 /// Lists in capitals that are never put to the model: a set's labels, and code's own names for the roll question's odds.
-let private notAsked = [ [ "YES"; "NO"; "EITHER" ]; [ "ROLL"; "NOROLL" ] ]
+let private notAsked =
+    [ [ "YES"; "NO"; "EITHER" ]; [ "ROLL"; "NOROLL" ]; [ "CHANGE"; "STORY"; "REMIND" ] ]
 
 /// Every list of capital words written out in the source, a new question's too: `[ "YES"; "NO" ]`.
 let private written =

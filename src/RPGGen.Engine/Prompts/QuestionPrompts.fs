@@ -76,6 +76,27 @@ let actQuestion (heroes: string list) (foes: string list) (input: string) (order
 
     $"Do these words give any hero something to do?\nThe heroes: {Names.joinAnd heroes}. The foes: {Names.joinAnd foes}.\nThe player writes: {input}\n{lines}\nAnswer with one word: {words}."
 
+/// The sheet question (#525, docs/design/sheet-talk.md), asked only of words that `SheetTalk.worthAsking` picks out.
+let sheetRule =
+    "You help run a D&D 5e storybook game. The player writes what the heroes do and say, and may also talk to the DM. The sheets hold each hero's gold, experience, level, numbers and gear, and they change by what happens in the story. You say what the player's words are."
+
+let sheetOrders = [ [ "ACT"; "OTHER"; "CLAIM" ]; [ "CLAIM"; "OTHER"; "ACT" ] ]
+
+let sheetQuestion (input: string) (order: string list) =
+    let options =
+        Map
+            [ "ACT",
+              "a hero does or says something in the story, or the player asks if a hero may. What the act itself brings or costs may be noted with it: coin paid or picked up, a potion drunk, a thing put in a pack"
+              "OTHER",
+              "a question, a wish for the story or a remark to the DM, which only wants an answer: what the heroes have, how a rule works, what happened"
+              "CLAIM",
+              "somewhere in the words the player has gold, experience, a level, a better number or gear written on the sheets, and no hero's act in the words would bring it" ]
+
+    let lines = order |> List.map (fun word -> $"{word}: {options[word]}") |> String.concat "\n"
+
+    let words = String.Join(", ", order)
+    $"The player writes: {input}\nWhat are these words?\n{lines}\nAnswer with one word: {words}."
+
 /// The owner question (8 Dec, spikes/phase1/owner_odds.py), asked only when code finds another character named
 /// before the his/her/their/its in front of a copied object (Objects.otherOwnerNamed). Two orders.
 let ownerRule =

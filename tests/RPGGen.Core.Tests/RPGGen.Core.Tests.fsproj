@@ -35,6 +35,7 @@
     <Compile Include="CompletionTests.fs" />
     <Compile Include="SlipsTests.fs" />
     <Compile Include="CommandsTests.fs" />
+    <Compile Include="SheetTalkTests.fs" />
     <Compile Include="AskTests.fs" />
     <Compile Include="DiceTests.fs" />
     <Compile Include="CreationTests.fs" />

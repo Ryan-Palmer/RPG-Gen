@@ -117,6 +117,7 @@
     <Compile Include="CompanionCheck.fs" />
     <Compile Include="Pay.fs" />
     <Compile Include="Commands.fs" />
+    <Compile Include="SheetTalk.fs" />
     <Compile Include="Ask.fs" />
     <Compile Include="MusicMoods.fs" />
     <Compile Include="Brief.fs" />

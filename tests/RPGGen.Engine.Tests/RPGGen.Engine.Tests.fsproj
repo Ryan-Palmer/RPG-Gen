@@ -54,6 +54,7 @@
     <Compile Include="LackTests.fs" />
     <Compile Include="CastQuestionTests.fs" />
     <Compile Include="JoinStepTests.fs" />
+    <Compile Include="SheetTalkTests.fs" />
     <Compile Include="EdgeStepTests.fs" />
     <Compile Include="TryLinesTests.fs" />
     <Compile Include="FallenWordsTests.fs" />

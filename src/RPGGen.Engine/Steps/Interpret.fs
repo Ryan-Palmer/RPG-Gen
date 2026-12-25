@@ -358,6 +358,29 @@ let givesNobodyAnAct (engine: Engine) (world: World) (fight: Combat) (input: str
             return second, firstCall :: secondCall :: markers "actnone" (if second then 1 else 0)
     }
 
+/// Would the player's words write on the sheets by themselves (#525)? Only when CLAIM holds nearly all the odds in both
+/// orders. No odds: no, since stopping an honest player costs more than a missed cheat. With each order's odds and call.
+let writesOnSheets (engine: Engine) (input: string) ct =
+    task {
+        if not (SheetTalk.worthAsking input) then
+            return false, []
+        else
+            let holds = Odds.allAtLeast 0.9 QuestionPrompts.sheetOrders.Head "CLAIM"
+
+            let! answers =
+                askClosed
+                    engine
+                    "sheettalk"
+                    QuestionPrompts.sheetRule
+                    QuestionPrompts.sheetOrders.Head
+                    holds
+                    (QuestionPrompts.sheetQuestion input)
+                    QuestionPrompts.sheetOrders
+                    ct
+
+            return holds (answers |> List.map fst), answers
+    }
+
 /// The player's words in a fight (#297): whom the DM asks about, and the orders.
 type FightWords =
     {
