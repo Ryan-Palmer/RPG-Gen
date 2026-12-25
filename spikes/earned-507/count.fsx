@@ -89,7 +89,7 @@ match fsi.CommandLineArgs |> Array.toList with
         Directory.GetDirectories runs
         |> Array.filter (fun folder ->
             let name = Path.GetFileName folder
-            name.Length > 8 && Char.IsDigit name[0] && String.CompareOrdinal(name.Substring(0, from.Length), from) >= 0 && File.Exists(Path.Combine(folder, "pages.jsonl")))
+            Char.IsDigit name[0] && String.CompareOrdinal(name, from) >= 0 && File.Exists(Path.Combine(folder, "pages.jsonl")))
         |> Array.sort
         |> Array.toList
         |> List.collect rowsOf
