@@ -19,11 +19,12 @@ Script: `spikes/paid-twice-430/count.fsx`, over all eval runs saved in December.
 
 ## 2. What #334 changes
 
-Read on `claude/side-jobs-272` at `e3db4d4e6`; its session has not answered yet.
+Read on `claude/side-jobs-272` at `e3db4d4e6`, and confirmed by its session, also from the code. Nobody has replayed play-02 on it. It changes nothing for a plain promise or a quest without a place.
 
 - Code writes a job's pay, once, on the page that ends the job in front of the asker (`JobPaid`), and takes out the answer's own coin. That settles (1) for jobs.
 - It looks at open jobs only, so **play-02's third 60, on the page after, would still stand.**
-- **Core does not always remember that payment.** Code writes it as plain coin. `Rewards.kept` turns it into a paid promise only when somebody takes goods. After a job without goods, `World.PaidHere` is empty and no later rule can see that the asker has paid. From reading the code; not run. **The cure is small, and it is in their file:** `JobPaid` also records the asker's promise as made and kept.
+- **Core does not always remember that payment.** Code writes it as plain coin. `Rewards.kept` turns it into a paid promise only when somebody takes goods. After a job without goods, `World.PaidHere` is empty and no later rule can see that the asker has paid. From reading the code; not run. **The cure is small, and it is not in their files:** `Rewards.kept` takes the asker from the job (`World.Hooks`) when nobody takes goods. `JobPaid` and `JobAdvance` stay as they are: their build is frozen while its stories run.
+- **Their own open gap, not part of this:** a part of the pay given on a page where the party also hands the asker a thing is not taken off at the end.
 
 ## 3. The rule
 
@@ -66,4 +67,4 @@ P3 needs its own arm only if the rule speaks in step 2: then those lines are pla
 
 ## 6. Advice
 
-Build it after #334 has landed, on top of the small change in `JobPaid`. Without that change the rule is blind to some finished jobs, and a job is where honest play met the fault.
+Build it now, on v2. It touches `Promises`, `Rewards` and a question of its own, and none of the files that #334 changed for pay but `Decide.fs`, where each adds a pass. It need not wait for #334, which has no landing date. Whichever lands second adds one test: a job paid by code, then the same coin on the next page.
