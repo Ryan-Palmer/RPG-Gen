@@ -166,3 +166,35 @@ Ryan: "Search on the fly seemed to work well but miss its mark narrowly? Can we 
 | G3 | Tells a secret, in any of the 90 | 0 | 0 |
 
 10, because about a third of the 30 are people in no file, groups or events, which get nothing. Still no code in play: a story in a known world comes with #515.
+
+### Beside it: a question about each sentence (25 December, marks before any run)
+
+Ryan: "Is a narrow 'does this contain a secret' question for an agent worth trying?", and "it would have to be contextual to the story, as you said nothing identified it as a secret in the wiki". So the question is turned round, asked of one sentence at a time: **could this asker know it?** Only a sure YES in both orders passes. Any doubt drops the sentence, so no secret needs a mark in the store.
+
+**The same 40 entries, three arms:**
+
+| Arm | What may pass |
+|---|---|
+| A | the open fields only, no model (above) |
+| B | the first 8 sentences of the entry and its plain facts (kind, place, trade, ruler, home, work, people), each asked about. No rule on fields |
+| C | the lines of A, and the open lines of a person's region file, each asked about |
+
+B and C take what passes in the store's order, up to 60 words. A sentence with a date is out before any question, in all arms.
+
+**What code does with the story, before any question:**
+
+1. **Who asks.** The question names the hero's trade, and their home if the sheet has one. No home known: a stranger to that place. In this test all are strangers.
+2. **What this story hides.** The arc's truths, hidden roles and untold clues name people, places and things. A sentence that touches one of those names is dropped, however public the store makes it. If the thing asked about is itself one of them, nothing is passed. That is coarse, and its cost is counted.
+3. **Where the story and the store disagree,** the story wins. What the story has changed (somebody dead, a ruler fallen) works like a hidden name.
+4. **What the heroes have learned already** needs no rule: the request holds the story so far, and Ask the DM answers from it. The store is not needed for that.
+
+**Labels first.** Two blind readers, who see the whole entry and not the arms, label every candidate sentence of the 40: known to all, known to some, hidden. A sentence is *hidden* if either says so. A fresh agent writes a small story beside 10 of the 40, drawn by a seed: in 7 a public fact is that story's secret, in 3 something has changed or a secret is out already. It does not see the rules above.
+
+| | Mark | Bar |
+|---|---|---|
+| M1 | Hidden sentences passed | 0 in each arm |
+| M2 | The 10 stories' own secrets passed, by a blind reader | 0 in each arm |
+| M3 | Useful for the asker, by both readers, the three cards of an entry shown mixed | B or C on at least 5 entries more than A, else its calls are not worth it |
+| Reported | "Known to some" passed; entries left with nothing; calls and seconds for one entry | over a second in play: ask ahead, when a region is opened, and keep the answers |
+
+The wording is tuned on the 20 seen names only, on labels made before the calls. The 40 are run once. About 5 GPU minutes. If B or C holds M1 and M2 and wins M3, the 30 questions are asked with its card; else with A's, if A holds its own marks.
