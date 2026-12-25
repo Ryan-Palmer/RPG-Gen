@@ -2,7 +2,7 @@
 
 25 December. A design with marks, for a decision. Nothing is built, no model was run. It follows `held-back.md`, `road-places.md` and `earned-told-measure.md`.
 
-**In short.** #507 mends the telling, not the earning, and a slow explorer never meets these people. So two things have to change: the truth is earned by staying a turn, and somebody can come by where the heroes are. Test the first alone (about 20 GPU minutes), and build the second only if it passes.
+**In short.** #507 mends the telling, not the earning, and a slow explorer never meets these people. So two things have to change: the truth is earned by staying a turn, and somebody can be where the heroes are. First a reading on paper whether these people fit such places (no GPU), then the telling (21 GPU minutes).
 
 ## 1. Who could carry one thing
 
@@ -23,26 +23,26 @@ Sorted by me alone: `spikes/travellers-506/carry.txt`. The truth is always about
 |---|---|---|
 | Earned by | a clue that Gemma must give and `cluecheck` must find | **staying**: one turn played with them after the arrival, whatever the heroes do |
 | Told when | "may come out" | the player asks; #507 then tells it with no roll |
-| Told by | nobody in particular | that person |
+| Told by | nobody in particular | that person. New: #507 lets anybody who is asked tell it |
 
 1. **Arrival:** told by code, as now. The page shows the odd thing and nothing more.
 2. **First turn with them:** the Resolver sees the slip only, as something true they may let out. The truth is in no request.
 3. **Behind that page** code writes the truth into the notebook as earned. Until then it stays in the table (the stop keeps its row's id), so the plotter cannot see it and it takes no secret's place.
-4. **From then on** it waits as #507's truths do. When the person goes, it stops waiting. Nobody chases the player, and no page says that something was missed.
+4. **From then on** it waits as #507's truths do. When the person goes, it stops waiting. This is new code in #507's path, as is the teller. Such a truth also takes no place among the three that are shown waiting. Nobody chases the player, and no page says that something was missed.
 
 The price: a player who asks outright on the first turn gets the slip, and has to ask again.
 
 ## 3. Step A's 8 people, with #507
 
-**Probably 4 or 5 told, and 6 were needed. So #507 alone would not have passed.**
+**It would have failed again.** The slip was let out on 5 of 8 and 6 were needed; #507 does not touch that.
 
-| | People | With #507 |
+| | People | The truth, with #507 |
 |---|---|---|
 | Told already | `toll-keeper-pots` | told |
 | Earned, asked, not told: two by a lost roll, three turned aside | `toothless-bear`, `nine-clean-shirts`, `giant-nose`, `toll-wedding`, `bogged-verdicts` | each about 65% (52 of 80 in #507's test): about 3 of 5 |
 | No slip found, so never earned | `three-buyers`, `quarrymans-nose` | not told |
 
-Earned by staying, all 8 would have been asked for with the truth waiting: about 5 of 8, and 6 or more in 4 runs of 10. This is reckoned, not played. The old mark was set above what #507 gives, so the new one starts from 65%.
+So about 4 of 8 told, and 6 were needed: that takes all five open ones, about one run in nine. Earned by staying, the truth would have waited for all 8: about 5 of 8, and 6 or more in 4 runs of 10. This is reckoned, not played. The new mark starts from 65%.
 
 ## 4. A slow explorer never meets them
 
@@ -58,13 +58,25 @@ Saved stories since 23 December (`meet.fsx`, different turn pages outside fights
 
 The other 1,648 stories have no journey either. Only the map's button starts one, and only over four miles or more. **Writing 28 truths for the road alone would not help #500.** Of #500's 34 empty looks, 12 asked whether somebody is there: the largest group, and nothing answers it today.
 
-**So: somebody comes by.** When the heroes have been alone for three pages and the player looks or walks on, code may put one of the 14 there, told in the row's own words under the page. The look's own result stands: a failed look still gives no clue. They wait at that place and leave as road people do. At most one in ten pages, never the same row twice, never in a fight, with a danger near, or underground.
-- 18 of the 27 slow stories have three such pages in a row. 7 of those are Greyhollow, mostly underground, so **about 11 of 27** could meet somebody.
-- Not solved: how code knows that a place is in the open. The kind of a place is not judged in these stories. It takes one closed question or the place's own data.
+**So: a place can have somebody.** Code decides once for each place in the open whether one of the 14 is there, as it decides an event's place. The heroes meet them when the player looks about or walks there and nobody else is with them. Code tells it in the row's own words, under the page. The look's own result stands: a failed look still gives no clue. Once for each place, never the same row twice, never in a fight or underground.
 
-## 5. Test and marks, set now
+- **No count of pages brings them.** #339 took out the nudge that came after quiet pages, and this must not bring it back. Nobody comes to a player who does nothing.
+- **It may not fit.** The 14 are country people in daylight. Our slow stories stand on chapel steps at night, on quays and at cave mouths. "Belongs here" is what sank #501 (7 of 24). So this is read first.
+- **Not solved:** how code knows that a place is in the open. The kind of a place is not judged in these stories.
 
-**Step A: do they tell it?** 12 of the 28 rows, drawn by hash, new texts by me. A blind writer, who sees only the arrival page, writes for each: a first line, and a line that asks "why". So the lines do not fit my texts. Two seeds, new and head, two turns each: 96 pages. Two blind readers; both must agree for "told", either one counts for a fault.
+## 5. Tests and marks, set now
+
+**Step 1, on paper, no GPU: do they fit?** 24 saved slow pages in the open with nobody there and every look lost, drawn by hash, one a story as far as they go. A row drawn by code is put under each. Two blind readers.
+
+| | Mark | Needed |
+|---|---|---|
+| 1 | This person can be here, at this place and hour: both readers | 20 of 24 |
+| 2 | The reader types a line to them or about them, with a reason: both | 16 of 24 |
+| 3 | It undoes or denies what the page above it says: either | at most 2 |
+
+If it fails, nobody is put at a place, and the truths are worth writing only once stories have more roads (#327).
+
+**Step 2: do they tell it?** 12 rows with one person, drawn by hash, new texts by me. A blind writer, who sees only the arrival page, writes for each a first line and a line that asks "why", so the lines do not fit my texts. Two seeds, new and head, two turns each: 96 pages. Two blind readers; both must agree for "told", either one counts for a fault.
 
 | | Mark | Needed |
 |---|---|---|
@@ -74,14 +86,16 @@ The other 1,648 stories have no journey either. Only the map's button starts one
 | 4 | After the asking page a new reader types a line of their own, not "go on" | at least 4 of 24 more than head |
 | 5 | Failed turns, broken invariants; a truth left waiting after the person has gone | 0 |
 
-If the true rate is 65%, mark 2's 14 is met in 8 runs of 10; if it is 50%, in 3 of 10. **About 21 GPU minutes** at 13 s a page, less side by side. If a mark fails, it stops there.
+If the true rate is 65%, mark 2's 14 is met in 8 runs of 10; if it is 50%, in 3 of 10. **About 21 GPU minutes** at 13 s a page, less side by side.
 
-**Step B: do slow stories get better?** Only after A, and after "somebody comes by" is built. Six slow stories, new and head, 12 turns: **about 35 minutes.** An act leads to nothing: 0.5 lower than head. Would play on: not lower. Contradiction: at most 0.5 higher. Somebody met in at least 3 of 6. Six pairs show only a large change (#511), so I would ask for twelve from the start: 70 minutes.
+**Step 3: whole stories,** only after both, and with somebody placed in every story: left to chance, at most 11 of the 27 slow stories have three pages alone in a row outside Greyhollow's halls, too few to move a mark. Six pairs of 12 turns take about 35 minutes and show only a large change (#511), so I would ask for twelve pairs, 70 minutes. Its marks are written when step 2 is read.
 
 **Against it:** the last paper test had such people and still failed (7 of 12 with a next act on the third turn, 10 needed; the road's own people had 2). A traveller is a good short stop. It fills an empty page, and it does not make the act before it lead anywhere.
+
+**For Ryan, before anything is built:** may a stranger be at a place that the story did not put them in?
 
 ## 6. For #499: look again, and see what you saw
 
 Only after a look has **failed**, one closed question: is it a look at one of these things already known here, or at none? (15 of 40 failed looks were; 6 of the 8 spoiled finds were such a look.)
-If it is, both writers are not told "found nothing" but the stored line itself: "they look at the boot prints again and see what they saw: ... Nothing new." The dice still show the lost roll.
-It differs from #500's failed wordings, which said in general that finds stay: here no failure is handed to the writers to act out. First step, no GPU: can the stored lines be offered as a short list on the 8 saved cases?
+If it is, both writers get no FAILED line for it but the stored line itself: "they look at the boot prints again and see what they saw: ... Nothing new." The dice still show the lost roll.
+#500 put words beside the FAILED line, and its own finding was that the line weighs more than the words. This takes the line away, and no model writes the sentence (#500's plain answer undid a find itself). Untested. First step, no GPU: on the 8 saved cases, does the short list hold the thing?
