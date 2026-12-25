@@ -117,12 +117,13 @@ async function press() {
 }
 /** While it records: how the reader says that they have finished. */
 const tellHow = () => state === "recording" && say(clicked ? "Speak now; click again when you have finished." : "Speak now; let go when you have finished.");
+const lostNote = "The microphone stopped; try again.";
 /** The recording of `stream` failed under us: close it and say so. */
 function lost(stream) {
     if (recording?.stream !== stream)
         return;
     cancel();
-    say("The microphone stopped; try again.");
+    say(lostNote);
 }
 /** The key or button came up (or the window lost the reader): hear what was said. */
 function letGo() {

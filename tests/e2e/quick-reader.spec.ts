@@ -53,7 +53,7 @@ test("a second click on a fork begins no second telling", async ({ page, request
 });
 
 test("a second click on Copy makes no second copy", async ({ page, request }) => {
-  const made = await request.post("/api/characters", { data: tamsin });
+  const made = await request.post("/api/characters", { data: { Hero: { ...tamsin.Hero, Name: "Oda Marsh" } } });
   expect(made.ok()).toBe(true);
   const { Id: id } = (await made.json()) as { Id: string };
   await open(page);
@@ -63,7 +63,7 @@ test("a second click on Copy makes no second copy", async ({ page, request }) =>
   await page.locator(`[data-character="${id}"]`).getByRole("button", { name: "Copy" }).dblclick();
   await expect.poll(() => copies.asked).toBe(1);
   copies.release();
-  await expect(page.locator(".characters-status")).toHaveText("Tamsin Reed is copied.");
+  await expect(page.locator(".characters-status")).toHaveText("Oda Marsh is copied.");
   expect(copies.asked).toBe(1);
 });
 
