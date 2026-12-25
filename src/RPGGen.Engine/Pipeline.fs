@@ -545,8 +545,7 @@ let private narrationRequest
     let facts =
         Slice.playersFacts seen before after (allEvents |> List.filter (fun event -> not event.IsRoundBegan))
 
-    let alone = play.IsSome && not (Slice.fightJustBegan before)
-    let narratorSlice = Slice.narratorsState alone seen pages
+    let narratorSlice = Slice.narratorsState play.IsSome seen pages
     let worn = Prompts.wornPhrases (pages |> List.map _.Narration)
 
     let roundNote =
@@ -800,7 +799,7 @@ let private writeTurn
                  + outcomeNote
                  + CompanionPrompts.joinNote after joinAnswer
                  + aftermathNote
-                 + Prompts.lineNote pages line)
+                 + Prompts.lineNote line)
                 emit
                 ct
             |> TaskResult.map (fun (narration, call) -> above + narration, call)

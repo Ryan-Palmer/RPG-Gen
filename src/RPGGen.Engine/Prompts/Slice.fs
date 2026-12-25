@@ -334,15 +334,11 @@ let resolversState (round: bool) (world: World) (pages: Page list) =
     + (if round then "" else lastPage (fun _ -> true) pages)
     + pronounLine (fun _ -> true) world
 
-/// Did a fight begin on the last page, with no round of it played yet? Its first round page shows the Narrator that page,
-/// unlike every other round page: without it, a foe already met came in again (#493).
-let fightJustBegan (before: World) = before.Combat |> Option.exists (fun fight -> fight.Round = 1)
-
-/// The Narrator's: the players' slice, the last page unless it names what the players may not know (`alone`:
-/// without it, as most round pages are), then the pronouns of the people it shows.
-let narratorsState (alone: bool) (seen: PlayersView.Seen) (pages: Page list) =
+/// The Narrator's: the players' slice, the last page unless it names what the players may not know (never on a round
+/// page), then the pronouns of the people it shows.
+let narratorsState (round: bool) (seen: PlayersView.Seen) (pages: Page list) =
     playersSlice seen pages
-    + (if alone then "" else lastPage (PlayersView.namesHidden seen >> not) pages)
+    + (if round then "" else lastPage (PlayersView.namesHidden seen >> not) pages)
     + pronounLine (fun character -> PlayersView.showsCharacter seen character.Id) seen.World
 
 let name (world: World) id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)

@@ -155,22 +155,6 @@ let tests =
                   (narrator.Replace(line, ""))
                   "the Narrator's round"
 
-              // Only the first round of a fight that began on the page before shows it to the Narrator (#493).
-              let at round =
-                  { hidden with
-                      Combat =
-                          Some
-                              { Round = round
-                                Order = []
-                                Timers = []
-                                StartedOnPage = 2
-                                Fled = None
-                                Edges = None } }
-
-              Expect.isTrue (Slice.fightJustBegan (at 1)) "no round played yet"
-              Expect.isFalse (Slice.fightJustBegan (at 2)) "a later round"
-              Expect.isFalse (Slice.fightJustBegan { hidden with Combat = None }) "the party opens the fight"
-
               // Code's recall of the last book is no page of this one (#223), and names nothing of it.
               let recall = "The Grey Lurker sank.\n\n"
 
