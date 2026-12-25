@@ -232,7 +232,7 @@ let private missed (world: World) (answer: RulingAnswer option) (made: Try) =
 let known (world: World) (events: Event list) (answer: RulingAnswer option) (made: Try) =
     if made.IsWon then byTheDice world events made else Some(missed world answer made)
 
-/// The turn's line: the try with `result`, then whatever else the turn's dice did (`others`, in the storyteller's words).
+/// The turn's line: the try with `result` (empty when nothing is known of what it gave), then whatever else the turn's dice did (`others`, in the storyteller's words).
 /// A lost try's result comes first: an act told as a fact, with "and fails" after it, was told as done.
 let line (world: World) (made: Try) (result: string) (others: string list) =
     let hero = Slice.name world made.Order.Actor
@@ -253,7 +253,7 @@ let line (world: World) (made: Try) (result: string) (others: string list) =
 
             [ $"{failing}: {tried hero made.Order}"; result ]
 
-    told @ others |> List.map sentence |> String.concat " "
+    told @ others |> List.map sentence |> List.filter ((<>) "") |> String.concat " "
 
 /// One sentence for each fighter who fell, died, gave up or ran on the page, in the fight's order. A hero's death has a
 /// sentence of its own (`Deaths.toldAfter`). `events`: the whole page's.

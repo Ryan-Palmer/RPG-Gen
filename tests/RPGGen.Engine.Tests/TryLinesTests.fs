@@ -186,7 +186,7 @@ let tests =
           }
 
           test
-              "a won try that the dice gave nothing is asked about: its answer is the line, OTHER leaves it to the Resolver" {
+              "a won try that the dice gave nothing is asked about: its answer ends the line, and after OTHER the line says no more than that it worked" {
               // The first offer is the breath: the world has no fight, so there is no foe to see.
               let steady = turn "Mira steadies her breathing" Medicine true
               let told, calls = tell "1" (roundOf [ steady ])
@@ -196,7 +196,14 @@ let tests =
               Expect.isTrue (calls |> List.exists (fun call -> call.Agent = "wontrytold")) "counted"
 
               let told, calls = tell "OTHER" (roundOf [ steady ])
-              Expect.isNone (told |> List.exactlyOne |> (fun (_, line, _) -> line)) "the Resolver's"
+              let _, line, events = List.exactlyOne told
+
+              Expect.equal
+                  line
+                  (Some "Mira steadies her breathing, and it works.")
+                  "the act, and nothing of what it gave"
+
+              Expect.isEmpty events "nothing changes"
               Expect.isFalse (calls |> List.exists (fun call -> call.Agent = "wontrytold")) "asked, not told"
           }
 

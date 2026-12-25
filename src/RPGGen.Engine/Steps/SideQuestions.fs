@@ -420,14 +420,17 @@ let tellTries (engine: Engine) (answers: RulingAnswers) (round: RoundTurns.Round
                                 gains
                                 ct
 
-                        let said = gain |> Option.map (TryLines.gained ended turn.Who >> line)
+                        // With no clear answer the line says only that the hero manages it: the Resolver told such a
+                        // win as a failure.
+                        let said =
+                            gain |> Option.map (TryLines.gained ended turn.Who) |> Option.defaultValue "" |> line
 
                         // The hero may have fallen since, but holds what they took.
                         let events =
                             gain |> Option.map (WonTries.events outcome.World turn.Who) |> Option.defaultValue []
 
                         return
-                            (turn.Who, said, events),
+                            (turn.Who, Some said, events),
                             calls @ markers "wontryasked" 1 @ markers "wontrytold" (if gain.IsSome then 1 else 0)
                 })
 
