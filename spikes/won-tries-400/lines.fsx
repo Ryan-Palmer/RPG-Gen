@@ -61,11 +61,17 @@ for run in runs do
                                     | other -> other
 
                                 let result =
-                                    TryLines.known after page.Events None made
+                                    // In play an act at a foe has an answer from before the dice; unclear odds hinder it.
+                                    let answer =
+                                        Edges.asked None before (Edges.foes before fight) made.Order
+                                        |> Option.map (fun (_, foe) -> EdgeAnswer(foe.Id, Hinder))
+
+                                    let during = { after with Combat = Some { fight with Round = page.Round.Value } }
+                                    TryLines.known during page.Events answer made
                                     |> Option.orElseWith (fun () ->
                                         given.TryFind made.Order.Intent |> Option.bind byId |> Option.map (TryLines.gained after who))
 
-                                Prompts.tryLine after turn made result |> Option.defaultValue $"(the Resolver's: {made.Order.Intent})"))
+                                Prompts.tryLine { after with Combat = Some { fight with Round = page.Round.Value } } turn made result |> Option.defaultValue $"(the Resolver's: {made.Order.Intent})"))
 
                     let losses = TryLines.losses before after fight page.Events
 

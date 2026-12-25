@@ -142,11 +142,24 @@ let tests =
 
               let line = settled [] (Some(EdgeAnswer(wolf, GiveUp))) lost |> Option.get
 
-              Expect.stringEnds
-                  line
-                  ": Mira shouts at the wolf to back off. Wolf does not give in, and fights on."
-                  "the aim"
+              Expect.stringContains line ": Mira shouts at the wolf to back off. " "the act"
 
+              let aims =
+                  [ 0..2 ]
+                  |> List.map (fun round ->
+                      let fight =
+                          { Round = round
+                            Order = []
+                            Timers = []
+                            StartedOnPage = 1
+                            Fled = None
+                            Edges = None }
+
+                      let world = { world with Combat = Some fight }
+                      TryLines.known world [] (Some(EdgeAnswer(wolf, GiveUp))) (made lost) |> Option.get)
+
+              Expect.contains aims "Wolf does not give in, and fights on" "what was aimed at"
+              Expect.hasLength (List.distinct aims) 3 "another way of saying it each round"
               Expect.isTrue (line.IndexOf ':' < line.IndexOf "shouts") "the result comes first"
 
               let hidden = turn "Mira slips into the reeds" Stealth false |> settled [] None |> Option.get
@@ -257,6 +270,16 @@ let tests =
                   (TryLines.losses world world fight [ CombatantLeft(wolf, LeftHow.Yielded) ])
                   [ "Wolf has given up and fights no more." ]
                   "gave up"
+
+              let calmed =
+                  { world with
+                      Characters =
+                          world.Characters.Change(wolf, Option.map (fun one -> { one with Attitude = Indifferent })) }
+
+              Expect.equal
+                  (TryLines.losses world calmed fight [])
+                  [ "Wolf has given up and fights no more." ]
+                  "no longer Hostile by the page's ops"
 
               Expect.isEmpty (TryLines.losses after after fight []) "told once"
           } ]

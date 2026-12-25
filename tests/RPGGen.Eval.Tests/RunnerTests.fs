@@ -334,7 +334,7 @@ let tests =
           }
 
           test "the round-page fights (#400) play on from a saved page and stop with the fight" {
-              for set, count in [ "rounds-2", 43; "rounds-3", 28 ] do
+              for set, count in [ "rounds-2", 43; "rounds-3", 21 ] do
                   let scenarios = Runner.loadScenarios (Path.Combine(Context.repoRoot, "evals", "scenarios", set))
                   Expect.equal scenarios.Length count set
 

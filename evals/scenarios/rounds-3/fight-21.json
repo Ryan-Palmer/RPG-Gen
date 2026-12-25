@@ -1,15 +1,18 @@
 {
   "from": {
-    "Page": 7,
-    "Run": "20261213-173638-r4-ff",
-    "Scenario": "compass-passive",
-    "Seed": 2
+    "Page": 4,
+    "Run": "20261224-040643-406-dev-head-s1",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 1
   },
-  "opening": "compass",
+  "opening": "greyhollow",
   "script": [
-    "Mira draws her weapon and watches the eyes, while Bram stands his ground and prepares to strike.",
-    "Mira tries to push the wolf away to create space, while Bram attempts to strike at the creature's side.",
-    "Bram swings his longsword at the shadow wolf to drive it away from Mira."
+    "Hilde smashes the nearest carved rune with her hammer.",
+    "We split up to cover more ground.",
+    "Pip tries to ride a mine cart down the tunnel.",
+    "Hilde drinks from a dark pool.",
+    "We take anything valuable we can carry.",
+    "Pip shoots at shadows."
   ],
   "untilFightEnds": true
 }

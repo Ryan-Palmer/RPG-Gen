@@ -146,20 +146,34 @@ let private byTheDice (world: World) (events: Event list) (made: Try) =
         | [] -> None
         | found -> Some(Names.joinAnd found)
 
-/// One of these ways to say a thing, always the same one for the same words, so that lines in a row do not all sound alike.
-let private oneOf (ways: string list) (words: string) = ways[words.Length % ways.Length]
+/// One of these ways to say a thing, by the round and the words, so that the same try again does not sound the same.
+let private oneOf (world: World) (ways: string list) (words: string) =
+    let round = world.Combat |> Option.map _.Round |> Option.defaultValue 0
+    ways[(words.Length + round) % ways.Length]
 
 /// What did not come about when the try was lost. `answer`: what it aimed at, by the questions asked before the dice.
 let private missed (world: World) (answer: RulingAnswer option) (made: Try) =
     let name = Slice.name world
     let hero = name made.Order.Actor
-    let oneOf ways = oneOf ways made.Order.Intent
+    let oneOf ways = oneOf world ways made.Order.Intent
 
     match answer, made.Against, made.Rolled with
     | _ when world.Characters.TryFind made.Order.Actor |> Option.exists Sheet.held -> $"{hero} is still held"
-    | Some(EdgeAnswer(foe, Opening)), _, _ -> $"{name foe} is not fooled, and keeps up its guard"
-    | Some(EdgeAnswer(foe, Hinder)), _, _ -> $"{name foe} is not hampered, and fights on as before"
-    | Some(EdgeAnswer(foe, GiveUp)), _, _ -> $"{name foe} does not give in, and fights on"
+    | Some(EdgeAnswer(foe, Opening)), _, _ ->
+        oneOf
+            [ $"{name foe} is not fooled, and keeps up its guard"
+              $"{name foe} gives the party no opening"
+              $"it does not throw {name foe} off for a moment" ]
+    | Some(EdgeAnswer(foe, Hinder)), _, _ ->
+        oneOf
+            [ $"{name foe} is not hampered, and fights on as before"
+              $"{name foe} is as free to strike as before"
+              $"it does not slow {name foe} at all" ]
+    | Some(EdgeAnswer(foe, GiveUp)), _, _ ->
+        oneOf
+            [ $"{name foe} does not give in, and fights on"
+              $"{name foe} will not hear of it"
+              $"it does not move {name foe} to stop" ]
     | Some(ContestAnswer Grapple), Some foe, _ -> $"{name foe} is not held"
     | Some(ContestAnswer ShoveDown), Some foe, _ -> $"{name foe} is still standing"
     | Some(ContestAnswer PushAway), Some foe, _ -> $"{name foe} does not move"
@@ -188,13 +202,14 @@ let known (world: World) (events: Event list) (answer: RulingAnswer option) (mad
 /// A lost try's result comes first: an act told as a fact, with "and fails" after it, was told as done.
 let line (world: World) (made: Try) (result: string) (others: string list) =
     let hero = Slice.name world made.Order.Actor
+    let oneOf ways = oneOf world ways made.Order.Intent
 
     let told =
         if made.IsWon then
             let words = achieved hero made.Order
             let isPlain = Regex.IsMatch(words, @"\b(?:manages|gets) to\b")
 
-            [ if isPlain then words else words + oneOf [ ", and succeeds"; ", and it works" ] made.Order.Intent
+            [ if isPlain then words else words + oneOf [ ", and succeeds"; ", and it works" ]
               result ]
         else
             let failing =
@@ -202,7 +217,6 @@ let line (world: World) (made: Try) (result: string) (others: string list) =
                     [ $"{hero} tries this and fails"
                       $"{hero} does not manage this"
                       $"{hero} tries, but it does not work" ]
-                    made.Order.Intent
 
             [ $"{failing}: {tried hero made.Order}"; result ]
 
@@ -222,7 +236,13 @@ let losses (before: World) (after: World) (fight: Combat) (events: Event list) =
                 | CombatantLeft(who, how) when who = one.Id -> Some how
                 | _ -> None)
 
+        let attitude (world: World) = world.Characters.TryFind one.Id |> Option.map _.Attitude
+
+        /// A foe may stop without a word of the fight's own: the page's ops made it no longer Hostile.
+        let gaveUp = one.Side = FoeSide && attitude after <> Some Hostile && attitude after <> attitude before
+
         match left, life before one.Id, life after one.Id with
+        | None, _, Some Alive when gaveUp -> Some "has given up and fights no more"
         | Some LeftHow.Yielded, _, Some Alive -> Some "has given up and fights no more"
         | Some LeftHow.Fled, _, Some Alive -> Some "has run from the fight and is gone"
         | _, was, Some Dead when one.Side = FoeSide && was <> Some Dead -> Some "is dead"

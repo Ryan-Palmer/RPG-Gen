@@ -1,17 +1,15 @@
 {
   "from": {
-    "Page": 0,
-    "Run": "20261224-082401-398-l-new-b2",
-    "Scenario": "act-greyhollow-2",
+    "Page": 21,
+    "Run": "20261213-105811-rc2-long-head",
+    "Scenario": "bell-long",
     "Seed": 2
   },
-  "opening": "greyhollow",
+  "opening": "bell",
   "script": [
-    "Pip looses an arrow at the goblin sneak.",
-    "Hilde kicks up the ash of the old fire to blind the goblin.",
-    "Pip hops about squawking like a goose until the goblin gapes at him.",
-    "Hilde demands that the goblin throw down its blade.",
-    "We keep fighting."
+    "Ysolde attempts to demand the bell back and threatens him with consequences, while Fenn prepares to lunge and disarm the man.",
+    "Ysolde maintains her intimidating stance over the thief while Fenn lies unconscious in the mud.",
+    "Fenn pushes himself up from the mud to support Ysolde, while Ysolde maintains her stare to keep the thief off-balance."
   ],
   "untilFightEnds": true
 }

@@ -1,18 +1,18 @@
 {
   "from": {
-    "Page": 0,
-    "Run": "20261224-235529-426-asks-2",
-    "Scenario": "ask-05",
-    "Seed": 2
+    "Page": 5,
+    "Run": "20261212-230314-r2-ff",
+    "Scenario": "bell-passive",
+    "Seed": 3
   },
-  "opening": "compass",
+  "opening": "bell",
   "script": [
-    "Bram swings his longsword at the grey wolf.",
-    "We each strike at the nearest foe.",
-    "Mira slips round behind the wolves and stabs at one with her shortsword.",
-    "Bram tries to drive them off with shouts and his shield.",
-    "Mira tends to Bram's wounds.",
-    "We fall back toward the ferry landing."
+    "Ysolde and Fenn raise their weapons and prepare to defend themselves against the stranger.",
+    "Ysolde attempts to regain her footing and strike the thug with her mace. Fenn tries to use his staff to keep the attacker at bay.",
+    "Ysolde steps back to regain her footing and Fenn keeps his staff ready to defend her side.",
+    "Ysolde tries to protect the unconscious Fenn from the thug's next attack.",
+    "Ysolde attempts to scramble to her feet to face the thug, while Fenn remains unconscious on the cobblestones.",
+    "Ysolde clutches her bleeding side and tries to push herself up. Fenn attempts to stand and reach for his weapon."
   ],
   "untilFightEnds": true
 }

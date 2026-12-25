@@ -1,5 +1,5 @@
 // #400: the pair's fights: saved fights in no set yet whose words give two tries or more (no model). The newest fight of
-// each scenario and seed first, then a second one, to 28; at most six rounds of words. Usage, after a build:
+// each scenario and seed first, then a second one, to 28 at most; at most six rounds of words. Usage, after a build:
 //   dotnet fsi spikes/won-tries-400/sets.fsx <folder of used sets>[,<folder>...] <new folder> <runs before this stamp>
 #load "../refs.fsx"
 
@@ -26,6 +26,19 @@ let spent =
         let from = text.RootElement.GetProperty "from"
         from.GetProperty("Scenario").GetString(), from.GetProperty("Seed").GetInt32())
     |> Set.ofList
+
+/// Every line of the used sets: other runs cut the same saved fights again under other names.
+let spentLines =
+    used
+    |> List.collect (fun folder -> Directory.GetFiles(folder, "*.json") |> Array.toList)
+    |> List.collect (fun path ->
+        use text = JsonDocument.Parse(File.ReadAllText path)
+        [ for line in text.RootElement.GetProperty("script").EnumerateArray() -> line.GetString() ])
+    |> Set.ofList
+
+/// Half of its lines or more were used before.
+let isSpent (words: string list) =
+    2 * (words |> List.filter spentLines.Contains |> List.length) >= words.Length
 
 let scripted = set [ "bell-bandits"; "compass-wolves"; "greyhollow-goblins" ]
 let isFightSet (scenario: string) = scenario.StartsWith "foe-" || Regex.IsMatch(scenario, @"^fight-\d\d$")
@@ -59,7 +72,7 @@ let ready (run: string) (scenario: string, seed: int, pages: Page list) =
                 page.Actions |> List.filter (fun act -> List.contains act.Actor party && (act.Kind.IsCheck || act.Kind.IsContest)) |> List.length)
 
         match opening with
-        | Some opening when rounds.Length >= 2 && tries >= 2 && rounds.Head.Number > 0 ->
+        | Some opening when rounds.Length >= 2 && tries >= 2 && rounds.Head.Number > 0 && not (isSpent (rounds |> List.map _.Input)) ->
             Some { Run = run; Scenario = scenario; Seed = seed; From = rounds.Head.Number - 1; Words = rounds |> List.map _.Input; Tries = tries; Opening = opening }
         | _ -> None)
     |> List.sortByDescending _.Tries
@@ -83,7 +96,7 @@ let found =
     |> Array.distinctBy (fun fight -> List.head fight.Words)
     // One for each scenario and seed before a second one.
     |> Array.groupBy (fun fight -> fight.Scenario, fight.Seed)
-    |> Array.collect (fun (_, same) -> Array.indexed same)
+    |> Array.collect (fun (_, same) -> same |> Array.truncate 2 |> Array.indexed)
     |> Array.sortBy fst
     |> Array.map snd
     |> Array.truncate 28

@@ -1,16 +1,17 @@
 {
   "from": {
-    "Page": 4,
-    "Run": "20261224-081353-398-l-new-b1",
-    "Scenario": "act-compass-2",
+    "Page": 0,
+    "Run": "20261224-081559-398-l-old-a1",
+    "Scenario": "act-greyhollow-1",
     "Seed": 1
   },
-  "opening": "compass",
+  "opening": "greyhollow",
   "script": [
-    "We keep fighting.",
-    "Bram feints high to pull the wrecker's guard up for Mira.",
-    "Mira tells them the tide is coming in and nobody here need drown.",
-    "We look over what is left on the beach."
+    "Hilde strikes the stiff zombie with her warhammer.",
+    "Pip runs a line of rope between two stones to foul the zombie's feet.",
+    "Hilde shoves a fallen beam between herself and the zombie to hold it off.",
+    "Pip clatters a pan on the far side so the zombie turns toward the noise.",
+    "We keep fighting."
   ],
   "untilFightEnds": true
 }

@@ -1,18 +1,17 @@
 {
   "from": {
-    "Page": 13,
-    "Run": "20261224-395c-fresh-new",
-    "Scenario": "F10",
-    "Seed": 1
+    "Page": 0,
+    "Run": "20261224-081847-398-l-new-a2",
+    "Scenario": "act-bell-1",
+    "Seed": 2
   },
   "opening": "bell",
   "script": [
-    "Ysolde swings her mace at the armored figure's helm while Fenn lunges toward the vessel's edge to find a better vantage point.",
-    "Ysolde swings her mace in a wide sweep to knock the armor off balance, while Fenn attempts to push himself up and draw his weapon.",
-    "Ysolde attempts to recover her breath and prepare for a follow-up strike, while Fenn tries to find his footing and launch an attack against the prone sentinel.",
-    "Fenn attempts to drag Ysolde to a safer position while the Hollow Sentinel is staggered, then uses a healing salve or spell on her if possible.",
-    "Fenn attempts to drag Ysolde to safety behind a nearby pillar while Ysolde's shadow-self attempts to steady herself and reach for her weapon.",
-    "Fenn tries to pull Ysolde further into the shadows and searches for any magical reagent or spell to stave off the darkness. Meanwhile, the Hollow Sentinel lunges forward to strike."
+    "Ysolde strikes the hook bandit with her mace.",
+    "Fenn flings a handful of canal mud into the hook bandit's face.",
+    "Ysolde tells the hook bandit that the watch is two streets away and he had better run.",
+    "Fenn yanks the wet mooring rope across the hook bandit's path so he has to fight round it.",
+    "We keep fighting."
   ],
   "untilFightEnds": true
 }

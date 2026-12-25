@@ -83,9 +83,19 @@ From wording 2 on the reading changes too: every order must give OTHER at most 0
 - **The reading changed in tuning** (above). It is not what passed the set: with the first reading, 0.7 for one answer in every order, the same odds give 163 of 180 right (90.6%) and the same 1 in 20. The new reading adds 11 answers on 4 lines, all right.
 - SEES got wider: it covers a search for the foe. So the line that code writes for it must be true of a search too, not only "sees that the guard is badly hurt".
 - The list is cut at nine, friends last. In a party of four with several hurt, the right friend can fall off it. The blind lines had eight offers at most, so this was not measured.
-- The question is asked by the eval only. Nothing in play calls it.
+- When the set was run, only the eval asked the question. Play asks it since the build below.
 
-**The pair:** 28 saved fights in no set yet, each with two tries or more in its words (all there are), 2 seeds, v2 beside the new build. I expect about 60 won tries for each arm. Two plays of one fight are not independent. Six blind readers, two for each fight; a page counts when both list it.
+**As built, before the pair (25 Dec).** `TryLines` writes the lines, `SideQuestions.tellTries` asks. Where it differs from section 3:
+
+- Every lost try gets code's line, with no question. What did not come about is taken from the answer before the dice (a foe not hampered, not held), else from the skill. Two or three ways to say each, by the round.
+- A turn that also has an act without dice stays the Resolver's.
+- A weapon taken in hand is ready, and the hero's others are put away.
+- A foe that the page's ops made no longer Hostile has given up too: 37 of 940 saved round pages have one that never "left" the fight.
+- Lines read in a row, no model (`lines.fsx`). Mended before the run: "manages to find it, and succeeds", and one opening for all lost tries.
+
+**The set is 21 fights, not 28** (`evals/scenarios/rounds-3`, `sets.fsx`). Some of the 28 had been played in the first pairs under other names; a fight is out when half its lines or more were used. Some stories give two fights. The marks stand. The readers' brief, sheets and score (`reader.md`, `pair.fsx`) are frozen before the run. Mark 4 counts lost tries told as won or as another act; those left out are shown beside it.
+
+**The pair:** 21 saved fights in no set yet, each with two tries or more in its words, 2 seeds, v2 beside the new build. I expect about 45 won tries for each arm. Two plays of one fight are not independent. Six blind readers, two for each fight; a page counts when both list it.
 
 | # | | Limit |
 |---|---|---|

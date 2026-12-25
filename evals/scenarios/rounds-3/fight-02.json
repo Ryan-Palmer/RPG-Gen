@@ -1,15 +1,18 @@
 {
   "from": {
-    "Page": 27,
+    "Page": 33,
     "Run": "20261224-395c-fresh-new",
-    "Scenario": "F03",
+    "Scenario": "F04",
     "Seed": 1
   },
-  "opening": "greyhollow",
+  "opening": "bell",
   "script": [
-    "Hilde lunges to intercept the Brute's descending strike, while Pip tries to scramble away from the glowing runes to find stable ground.",
-    "Pip scrambles toward the unconscious Hilde to drag her away from the pulsing runes while attempting to conjure a light spell to pierce the magical haze.",
-    "Pip attempts to use his magic to create a barrier between the Runic Brute and the unconscious Hilde while Hilde tries to regain consciousness."
+    "Ysolde swings her mace at the debt collector's head to intercept the blade, while Fenn tries to scramble backward away from the sound of the approaching footsteps.",
+    "Ysolde attempts to shove the debt collector back to create space for Fenn, while Fenn tries to crawl toward the edge of the canal to find a way out.",
+    "Ysolde attempts to grapple the Debt Collector to halt his advance while Fenn tries to scramble to his feet.",
+    "Ysolde releases the Debt Collector to rush to Fenn's side, while the Messenger attempts to intervene or create a distraction.",
+    "Ysolde attempts to shield Fenn with her own body while Fenn tries to reach for a hidden dagger.",
+    "Ysolde swings her mace at the Debt Collector to force him back from Fenn, while Fenn attempts to crawl toward the canal to escape the enforcer's reach."
   ],
   "untilFightEnds": true
 }

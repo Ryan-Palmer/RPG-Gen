@@ -1,17 +1,16 @@
 {
   "from": {
-    "Page": 0,
-    "Run": "20261224-081847-398-l-new-a2",
-    "Scenario": "act-bell-1",
-    "Seed": 2
+    "Page": 4,
+    "Run": "20261224-081353-398-l-new-b1",
+    "Scenario": "act-compass-2",
+    "Seed": 1
   },
-  "opening": "bell",
+  "opening": "compass",
   "script": [
-    "Ysolde strikes the hook bandit with her mace.",
-    "Fenn flings a handful of canal mud into the hook bandit's face.",
-    "Ysolde tells the hook bandit that the watch is two streets away and he had better run.",
-    "Fenn yanks the wet mooring rope across the hook bandit's path so he has to fight round it.",
-    "We keep fighting."
+    "We keep fighting.",
+    "Bram feints high to pull the wrecker's guard up for Mira.",
+    "Mira tells them the tide is coming in and nobody here need drown.",
+    "We look over what is left on the beach."
   ],
   "untilFightEnds": true
 }

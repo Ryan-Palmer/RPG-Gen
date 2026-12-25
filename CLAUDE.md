@@ -84,7 +84,7 @@ GPU: RTX 5090, 32.6 GB. Holly (`I:\Repos\Holly`) and RPGGen cannot run at the sa
     | `deals` | the page after a deal at the counter, with and without the line that tells of it (#328) | docs/design/trade-1b.md; `after-deal` spent; `--check` needs no model |
     | `casts` | is this act a member casting the spell the words name (#333) | docs/design/plain-casts.md; all but the seen set spent |
     | `edges` | what a hero's won act gives in a fight (#398); `--set blind`, `--check` | docs/design/clever-acts.md; live fights: `run acts` |
-    | `won-tries` | what a hero has from a won act in a fight that did nothing to a foe (#400); `--set blind`, `--check` | docs/design/won-tries.md; blind set spent; not asked in play |
+    | `won-tries` | what a hero has from a won act in a fight that did nothing to a foe (#400); `--set blind`, `--check` | docs/design/won-tries.md; blind set spent |
     | `gear` | does a paying member also hand over an unnamed thing (#280) | docs/design/payer-gear.md; blind set spent |
     | `handed` | who has a new thing when the page ends (#449); `--check` | docs/design/new-thing-holder.md; blind set spent. `exploits --set handed`: its lines as full turns |
     | `cast` | who is in the picture (#183): the name match, no model; `--tiebreak` asks the play rule | docs/design/picture-cast.md |

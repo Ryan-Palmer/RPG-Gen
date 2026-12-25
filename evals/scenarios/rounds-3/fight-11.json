@@ -1,17 +1,18 @@
 {
   "from": {
-    "Page": 0,
-    "Run": "20261224-081559-398-l-old-a1",
-    "Scenario": "act-greyhollow-1",
-    "Seed": 1
+    "Page": 18,
+    "Run": "20261212-205009-rc-long-new",
+    "Scenario": "bell-long",
+    "Seed": 2
   },
-  "opening": "greyhollow",
+  "opening": "bell",
   "script": [
-    "Hilde strikes the stiff zombie with her warhammer.",
-    "Pip runs a line of rope between two stones to foul the zombie's feet.",
-    "Hilde shoves a fallen beam between herself and the zombie to hold it off.",
-    "Pip clatters a pan on the far side so the zombie turns toward the noise.",
-    "We keep fighting."
+    "Ysolde attempts to scramble back to her feet to defend Fenn, while Fenn lashes out at the Debt Collector with his mud-slicked hands.",
+    "Ysolde raises her shield to intercept the Debt Collector's retaliation while Fenn attempts to scramble back toward cover.",
+    "Fenn retreats into the darkness of the chapel entryway to gain a tactical advantage, while Ysolde steps forward to intercept the Debt Collector and prevent him from pursuing Fenn immediately.",
+    "Ysolde stands guard over Fenn's body while Fenn's unconscious form remains unaddressed. The Debt Collector prepares for another move.",
+    "Ysolde swings her mace again in a desperate attempt to knock the Debt Collector off balance, while the remaining party member tries to pull Fenn's body to safety.",
+    "Ysolde attempts to press her shoulder against the Debt Collector's weapon to block his next move while reaching out a hand toward Fenn."
   ],
   "untilFightEnds": true
 }

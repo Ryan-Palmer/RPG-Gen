@@ -1,15 +1,18 @@
 {
   "from": {
-    "Page": 21,
-    "Run": "20261213-105811-rc2-long-head",
-    "Scenario": "bell-long",
+    "Page": 2,
+    "Run": "20261212-230314-r2-ff",
+    "Scenario": "compass-passive",
     "Seed": 2
   },
-  "opening": "bell",
+  "opening": "compass",
   "script": [
-    "Ysolde attempts to demand the bell back and threatens him with consequences, while Fenn prepares to lunge and disarm the man.",
-    "Ysolde maintains her intimidating stance over the thief while Fenn lies unconscious in the mud.",
-    "Fenn pushes himself up from the mud to support Ysolde, while Ysolde maintains her stare to keep the thief off-balance."
+    "Mira turns away from the cave to look toward Bram, while Bram raises his sword toward the movement in the treeline.",
+    "Mira clutches her side to stem the bleeding while Bram keeps his longsword leveled at the staggered figure.",
+    "Bram stands over Mira's unconscious body and prepares to defend her from the shadowy figure.",
+    "Bram maintains his defensive stance with his shield up and watches the shadowy figure's next move, while Mira remains unconscious on the beach.",
+    "Bram stays braced against the scout, watching for the next move, while Mira remains unconscious on the stones.",
+    "Bram watches the rising tide approach Mira's unconscious body while the shadowy figure continues to strike his shield. Mira remains unconscious on the shore."
   ],
   "untilFightEnds": true
 }

@@ -1,18 +1,16 @@
 {
   "from": {
-    "Page": 3,
-    "Run": "20261212-171832-nb-ff",
-    "Scenario": "bell-passive",
+    "Page": 10,
+    "Run": "20261213-161531-r4-nb-b",
+    "Scenario": "compass-passive",
     "Seed": 3
   },
-  "opening": "bell",
+  "opening": "compass",
   "script": [
-    "Ysolde and Fenn react to the creature's sudden attack.",
-    "Ysolde and Fenn watch the Drowned Rat struggle in the canal.",
-    "Ysolde raises her mace to guard her legs, while Fenn prepares to swing his staff at the creature's head.",
-    "Ysolde holds her mace ready as the creature retreats, and Fenn watches the bubbling water to see if it will resurface.",
-    "Ysolde tries to help Fenn and scans the water for the creature's return.",
-    "Ysolde tries to scramble back to her feet and reach for Fenn, while Fenn tries to push himself up from the ground."
+    "Bram raises his sword to strike at the creature as it approaches, while Mira keeps her eyes on the beast's pulsing light.",
+    "Bram tries to help Mira up and push the creature back. Mira tries to scramble to her feet and defend herself.",
+    "Mira lunges forward with her shortsword at the creature's soft underside while Bram braces himself behind his shield.",
+    "Mira lunges to strike the creature's core while Bram braces himself against the thrashing weight."
   ],
   "untilFightEnds": true
 }

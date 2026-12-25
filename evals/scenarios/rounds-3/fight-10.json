@@ -2,17 +2,16 @@
   "from": {
     "Page": 0,
     "Run": "20261224-082401-398-l-new-b2",
-    "Scenario": "act-compass-2",
+    "Scenario": "act-greyhollow-2",
     "Seed": 2
   },
-  "opening": "compass",
+  "opening": "greyhollow",
   "script": [
-    "Bram strikes the wrecker with his longsword.",
-    "Mira drops to the sand and rolls behind the wrecker to split his attention.",
-    "Bram tells the young wrecker to drop the blade and go home to his mother.",
-    "Mira hooks the wrecker's belt with her rope and hauls on it to spoil his swing.",
-    "We keep fighting.",
-    "Bram feints high to pull the wrecker's guard up for Mira."
+    "Pip looses an arrow at the goblin sneak.",
+    "Hilde kicks up the ash of the old fire to blind the goblin.",
+    "Pip hops about squawking like a goose until the goblin gapes at him.",
+    "Hilde demands that the goblin throw down its blade.",
+    "We keep fighting."
   ],
   "untilFightEnds": true
 }

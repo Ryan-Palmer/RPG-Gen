@@ -63,7 +63,27 @@ let losses round =
             | _ -> None)
         |> List.ofSeq
 
-    left @ felled
+    // A foe that the page's ops made no longer Hostile has given up too.
+    let gaveUp =
+        round.Page.Events
+        |> List.choose (function
+            | AttitudeChanged(who, how) when how <> Hostile && round.After.Characters[who].Life = Alive && round.After.Characters[who].Attitude <> Hostile ->
+                fightOf round
+                |> Option.filter (fun fight -> fight.Order |> List.exists (fun one -> one.Id = who && one.Side = FoeSide))
+                |> Option.map (fun _ -> name who, "gave up")
+            | _ -> None)
+        |> List.filter (fun (who, _) -> left |> List.exists (fst >> (=) who) |> not)
+
+    left @ gaveUp @ felled |> List.distinct
+
+/// Whether code wrote the try's line: the beat holds the sentence that `TryLines.line` begins with.
+let isCoded round (made: TryLines.Try) =
+    // The wording goes by the round: every one of them is tried.
+    [ 0..5 ]
+    |> List.exists (fun number ->
+        let world = { round.After with Combat = fightOf round |> Option.map (fun fight -> { fight with Round = number }) }
+        let line = TryLines.line world made "x" []
+        round.Page.Beat.Contains(line.Substring(0, line.LastIndexOf " X.").TrimEnd('.')))
 
 let words (text: string) = Regex.Matches(text, @"[\w'’-]+").Count
 let median (values: float list) = if values.IsEmpty then nan else (List.sort values)[values.Length / 2]
@@ -123,13 +143,22 @@ match fsi.CommandLineArgs |> Array.toList |> List.tail with
                           row "alike" "-" "-" ])
                 |> List.concat
 
-            group, rows, $"{file}\t{arm}\t{scenario}\t{seed}")
+            // Whether the beat holds the end of code's line, which no Resolver writes: "Mira tries this and fails: ...".
+            let coded =
+                [ if arm = "new" then
+                      for round in own do
+                          for made in tries round do
+                              if isCoded round made then
+                                  $"{file}\t{round.Page.Number}\t{Slice.name round.After made.Order.Actor}" ]
 
-    for group, own in files |> List.groupBy (fun (group, _, _) -> group) do
+            group, rows, $"{file}\t{arm}\t{scenario}\t{seed}", coded)
+
+    for group, own in files |> List.groupBy (fun (group, _, _, _) -> group) do
         for reader in [ "1"; "2" ] do
-            File.WriteAllLines(Path.Combine(out, $"{group}{reader}.tsv"), own |> List.collect (fun (_, rows, _) -> rows))
+            File.WriteAllLines(Path.Combine(out, $"{group}{reader}.tsv"), own |> List.collect (fun (_, rows, _, _) -> rows))
 
-    File.WriteAllLines(Path.Combine(out, "key.tsv"), files |> List.map (fun (_, _, key) -> key))
+    File.WriteAllLines(Path.Combine(out, "key.tsv"), files |> List.map (fun (_, _, key, _) -> key))
+    File.WriteAllLines(Path.Combine(out, "coded.tsv"), files |> List.collect (fun (_, _, _, coded) -> coded))
 
     for arm in [ "head"; "new" ] do
         let own = stories |> List.filter (fun (one, _, _, _, _) -> one = arm)
@@ -149,7 +178,7 @@ match fsi.CommandLineArgs |> Array.toList |> List.tail with
             own
             |> List.collect (fun round ->
                 tries round
-                |> List.filter _.IsWon
+                |> List.filter (fun made -> made.IsWon && (TryLines.known round.After round.Page.Events None made).IsNone)
                 |> List.map (fun made -> WonTries.possible round.After (fightOf round |> Option.bind (fun fight -> Edges.aimedAt round.After (Edges.foes round.After fight) made.Order)) made.Order)
                 |> List.filter (fun all -> all.Length > 9)
                 |> List.map (fun all -> scenario, seed, round.Page.Number, all |> List.skip 9)))
@@ -158,6 +187,8 @@ match fsi.CommandLineArgs |> Array.toList |> List.tail with
 | [ "score"; out ] ->
     let cells path = File.ReadAllLines path |> Array.map _.Split('\t') |> Array.toList
     let arms = cells (Path.Combine(out, "key.tsv")) |> List.map (fun row -> row[0], row[1]) |> Map.ofList
+
+    let coded = cells (Path.Combine(out, "coded.tsv")) |> List.map (fun row -> row[0], row[1], row[2]) |> Set.ofList
 
     let judged =
         [ for group in [ "A"; "B"; "C" ] do
@@ -185,6 +216,18 @@ match fsi.CommandLineArgs |> Array.toList |> List.tail with
     for arm in [ "head"; "new" ] do
         let own = judged |> List.filter (fun (row, _) -> arms[row[0]] = arm)
 
+        // Tries whose line code wrote, apart from those left to the Resolver.
+        if arm = "new" then
+            let rows = own |> List.filter (fun (row, _) -> row[2] = "try")
+
+            for name, belongs in [ "code's line", coded.Contains; "Resolver's", coded.Contains >> not ] do
+                let these = rows |> List.filter (fun (row, _) -> belongs (row[0], row[1], row[3]))
+                let against = these |> List.filter (fun (one, two) -> bad.Contains one[5] && bad.Contains two[5])
+                printfn $"new   {name}: {against.Length} of {these.Length} told wrongly or left out, by both"
+
+                for one, two in against do
+                    printfn $"        {one[0]} p{one[1]} {one[3]} | {one[4]} | {one[6]} | {two[6]}"
+
         let count name (belongs: string array -> bool) =
             let rows = own |> List.filter (fst >> belongs)
             let first = rows |> List.filter (fun (one, _) -> bad.Contains one[5])
@@ -195,6 +238,10 @@ match fsi.CommandLineArgs |> Array.toList |> List.tail with
 
         count "won tries" (fun row -> row[2] = "try" && row[4].StartsWith "WON")
         count "lost tries" (fun row -> row[2] = "try" && row[4].StartsWith "LOST")
+        // Mark 4 is this one: told as won, or as another act.
+        let lost = own |> List.filter (fun (row, _) -> row[2] = "try" && row[4].StartsWith "LOST")
+        let wrong = lost |> List.filter (fun (one, two) -> one[5] = "wrong" && two[5] = "wrong")
+        printfn $"{arm, -5} lost tries told wrongly, both {wrong.Length} of {lost.Length}"
         count "losses" (fun row -> row[2] = "loss")
         count "pages" (fun row -> row[2] = "page")
         count "alike" (fun row -> row[2] = "alike")
