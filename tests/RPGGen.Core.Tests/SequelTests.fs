@@ -1019,4 +1019,18 @@ let tests =
                   (snd (Sequel.pickTrouble 1UL [ "a sickness"; "a sickness" ]))
                   [ "a sickness" ]
                   "each kept once"
+          }
+          test "a book after a story whose trouble was picked has none picked that way (#482)" {
+              match closedBook [] "" [] with
+              | first :: rest ->
+                  let pages =
+                      { first with
+                          Events = first.Events @ [ TroublePicked("a sickness", []) ] }
+                      :: rest
+
+                  Expect.equal (Evolve.ofPages pages).Trouble (Some "a sickness") "the story's own"
+                  let sequel = sequelOf pages
+                  Expect.isNone sequel.World.Trouble "not the next book's"
+                  Expect.equal (Evolve.fold Evolve.empty sequel.Setup) sequel.World "fold is state"
+              | [] -> failtest "no pages"
           } ]

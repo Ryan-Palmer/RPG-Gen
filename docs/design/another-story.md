@@ -171,7 +171,8 @@ suit the world is what hurt #327's roll. The run as a whole: about one in three.
   `World.Trouble`, and the arc writer's request ends with the tested line. A plan that failed and is asked for after a later page has it too.
 - **Which stories are read:** `Store.told` goes back from the newest story of the world's title to the first one with a
   `TroublePicked`, which holds all before it. Only stories newer than that are asked about, and at most the newest 3.
-- **The start wait:** about 2.5 s more for each story asked about (from step 1's times, eval mode; not measured in play), so 8 s at most. In the usual case that is once
+- **The start wait:** about 2.5 s more for each story asked about (from step 1's times, eval mode; § 2 guessed 4 s;
+  not measured in play), so 8 to 12 s at most. The `troublepick` span has it; page 0's own timings do not. In the usual case that is once
   in each world, at its second story. After that the pick costs nothing.
 - **A deleted story** still counts if a later story holds its kind. This differs from § 3.
 - **Nothing is added** for the first story (a test: byte for byte), for a quest from the builder, for a sequel, and in evals.
