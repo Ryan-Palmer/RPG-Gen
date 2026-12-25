@@ -200,7 +200,7 @@ The gold does not come back if the party itself runs or surrenders, if every her
 
 - `evals/aims/tune.json` (20 kinds of foe) for the wording, `foes.json` (30) for mark 5, asked once with the wording frozen. The files say only where each fight is. 264 kinds in saved fights, taken in turn by stat block.
 - `rounds-rob` (12): a hero lies there with gold beside a robber hurt to half. There were 15 such starts with two rounds of words after them, in 7 stories. The names, which make the dice, were picked so that the purse is taken when the saved orders are played by dice alone: 5 robbers get away, 6 are beaten with the gold, 1 still has it. The model may read the words another way, hence the 9.
-- `rounds-aims-tune` (8, spent, two rounds each) for the wording of the line. `rounds-aims` (22) and `rounds-aims-four` (5) are the pair.
+- `rounds-aims-tune` (9, spent, one or two rounds each) for the wording of the line. `rounds-aims` (22) and `rounds-aims-four` (5) are the pair.
 - Readers' brief: `spikes/foe-aims-399/reader.md`. Sheets and score: `pair.fsx`.
 
 **Mark 7, before the run:** the question's two calls should take about 0.25 s for each kind of foe (#400's questions: 0.23 to 0.27 s a pair). The line is about 30 tokens more. That is near the limit of 0.5 s on a first page.

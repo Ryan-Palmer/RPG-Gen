@@ -1,0 +1,13 @@
+{
+  "from": {
+    "Page": 10,
+    "Run": "20261213-161531-r4-nb-b",
+    "Scenario": "compass-passive",
+    "Seed": 3
+  },
+  "opening": "compass",
+  "script": [
+    "Bram raises his sword to strike at the creature as it approaches, while Mira keeps her eyes on the beast's pulsing light."
+  ],
+  "untilFightEnds": true
+}

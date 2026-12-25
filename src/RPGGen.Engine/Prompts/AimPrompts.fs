@@ -79,7 +79,7 @@ let mostWords = 14
 let private says (place: string) (aim: FoeAim) =
     match aim with
     | FoeAim.Rob ->
-        "wants the party's money. The words show that greed, but offer no bargain: never that the party is spared or let go if it pays"
+        "means to take the party's money by force. The words gloat over it or say what it is for. They never ask for it or tell the party to hand it over, and make no bargain"
     | FoeAim.GetAway -> "has the purse and means to be gone with it. The words show that; they offer nothing"
     | FoeAim.DriveOff ->
         $"wants the party gone from {place}. The words may tell the party to go, and that nobody will follow if it does"
@@ -92,6 +92,13 @@ let private says (place: string) (aim: FoeAim) =
 /// At the end of the Resolver's request on a page where a foe speaks (its schema has `Reply`).
 let lineNote (world: World) (speaker: Character) (aim: FoeAim) =
     $"\n\nONE ENEMY SPEAKS: {speaker.Name} [{Id.character speaker.Id}], who {says (place world) aim}.\nReply, after the Turns: Says is what {speaker.Name} calls out in this round, in their own voice: one sentence of {mostWords} words at most, only the spoken words. No price, no promise beyond the one above, nothing about what the dice did. What the DM NOTES hold back they never say or hint at. Write nobody's spoken words in the Turns."
+
+/// At the end of the storyteller's request on the page where the aims are chosen and no foe says it: `told`'s sentence.
+let shownNote (told: string) =
+    if told = "" then
+        ""
+    else
+        $"\n\nMake plain to the reader what the enemies want, by what they do and how: {told} One short clause is enough, and the page is no longer for it."
 
 /// While a robber of this fight has a hero's gold: code moves it, both ways.
 let purseNote (world: World) (robbers: CharacterId list) =

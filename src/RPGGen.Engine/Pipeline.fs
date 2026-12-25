@@ -993,7 +993,8 @@ let private writeTurn
                  + outcomeNote
                  + CompanionPrompts.joinNote after joinAnswer
                  + aftermathNote
-                 + Prompts.lineNote line)
+                 + Prompts.lineNote line
+                 + (if line.IsNone then AimPrompts.shownNote wanting else ""))
                 emit
                 ct
             |> TaskResult.map (fun (narration, call) -> above + narration, call)

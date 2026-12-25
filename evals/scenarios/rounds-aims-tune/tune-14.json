@@ -1,0 +1,13 @@
+{
+  "from": {
+    "Page": 5,
+    "Run": "20261212-222859-r2-new",
+    "Scenario": "bell-passive",
+    "Seed": 3
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn and Ysolde recoil from the edge of the canal and watch the water."
+  ],
+  "untilFightEnds": true
+}
