@@ -201,3 +201,20 @@ count too.
 So a model asked for a harmless detail either gives too little or too much. What is there has to be known before anyone looks: that is #501.
 
 The pages are in `evals/runs/20261225-500-gate/` (main checkout, not committed); the readers' lines are in `spikes/exploring-500/gate-*.txt`.
+
+## 12. The winner's note alone, on the 24 mixed pages (marks written before its run)
+
+As the coordinator laid down before the gate. The branch is v2 again but for one sentence, on pages where one hero won and another failed a look:
+"Only {who} failed: tell in full what the others won." Every other page's request is v2's, letter for letter (checked on the 40 failed looks, no model).
+
+One run of the 24 mixed pages by this build (about 3 GPU minutes), shuffled with head's pages of section 11, and two new blind readers with the same sheet.
+
+| Mark | Needed |
+|---|---|
+| A. A won look told as nothing, both readers | at most 3 of 24, and at least 5 fewer than head |
+| B. The failed look gives a clue or a find of its own (MORE) | at most 1, and no more than head + 1 |
+| C. Disagrees with the page before or the place | at most 1 more than head |
+| D. Something found is undone | no more than head |
+
+A is looser than mark 4 (1 of 24): this part is one sentence, and it is asked to mend most of Ryan's complaint, not all of it. **These 24 pages have been read once for another build**, so this is a check and not a fresh
+test; the sentence itself was not tuned on them.

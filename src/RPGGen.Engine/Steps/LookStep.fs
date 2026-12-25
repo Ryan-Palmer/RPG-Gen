@@ -37,20 +37,6 @@ let writer (engine: Engine) : Writer =
             | error -> return Error $"transport: {error.Message}"
         }
 
-/// What a failed look shows all the same (#500), by `OutcomePrompts.plainAsk`. The page goes on without a call that fails.
-let plain (engine: Engine) (request: string option) (ct: CancellationToken) =
-    task {
-        match request with
-        | None -> return None, []
-        | Some prompt ->
-            use _span = Telemetry.span "plainlook"
-            let! draft, call = tryJson<Schema.LookDraft> engine.Describer "look" Schema.look prompt ct
-
-            return
-                draft |> Result.toOption |> Option.map _.Look.Trim() |> Option.filter ((<>) ""),
-                [ { call with Agent = "plainlook" } ]
-    }
-
 /// What the looks of one step did: their events (LookWritten, and LookRefused for each refusal or failure), and the
 /// problems, one line each, for the log.
 type Looks =

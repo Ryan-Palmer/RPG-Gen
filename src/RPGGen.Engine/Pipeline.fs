@@ -678,15 +678,6 @@ let private writeTurn
             | None when fallen.IsSome -> Prompts.nobodyActed
             | None -> said
 
-        // A look that failed still shows what anyone there would see (#500). A round page and an aftermath have their own notes.
-        let! plain, plainCalls =
-            if play.IsSome || fallen.IsSome then
-                Threading.Tasks.Task.FromResult(None, [])
-            else
-                LookStep.plain engine (OutcomePrompts.plainAsk before mechanics pages said) ct
-
-        let extraCalls = extraCalls @ plainCalls
-
         let aftermathNote = Prompts.aftermathNote mechanics.World fallen
 
         // 3. Resolve, with one repair pass
@@ -699,7 +690,6 @@ let private writeTurn
                     asked.Answer
                     asked.Told
                     joinAnswer
-                    plain
                     (AskPerson.dealing before asked)
                     (Encounter.tierFor header.Difficulty)
                     engine
@@ -785,7 +775,7 @@ let private writeTurn
 
         // A look that found nothing (#382), in the same words as the Resolver read. An aftermath has its own note.
         let outcomeNote =
-            if play.IsSome || fallen.IsSome then "" else OutcomePrompts.note before after mechanics pages plain
+            if play.IsSome || fallen.IsSome then "" else OutcomePrompts.note before after mechanics pages
 
         // Code's own words on what the player wrote (#389), above the storyteller's.
         let above = if fallen.IsSome then Prompts.undone + "\n\n" else ""

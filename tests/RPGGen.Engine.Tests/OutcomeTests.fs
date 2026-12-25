@@ -25,7 +25,7 @@ let private played face world acts = Mechanics.run (Rng.fixedRolls [ face ]) wor
 
 let private noteIn world face acts =
     let mechanics = played face world acts
-    OutcomePrompts.note world mechanics.World mechanics (NotebookPromptTests.pages 1) None
+    OutcomePrompts.note world mechanics.World mechanics (NotebookPromptTests.pages 1)
 
 let private noteOf = noteIn world
 
@@ -36,25 +36,6 @@ let notes =
         [ test "no failed look: no note, so the request is as it was" {
               Expect.equal (noteOf 20 [ look; climb ]) "" "both won"
               Expect.equal (noteOf 1 [ act bramId "Bram sits down" (NoRoll "ordinary") ]) "" "no roll"
-          }
-
-          test "what anyone sees is asked without the roll, and told in the note (#500)" {
-              let mechanics = played 1 world [ look ]
-              let pages = NotebookPromptTests.pages 1
-
-              let ask =
-                  OutcomePrompts.plainAsk world mechanics pages "Mira looks around." |> Flip.Expect.wantSome "asked"
-
-              Expect.stringContains ask "Mira searches the beach" "the look"
-              Expect.stringContains ask "Mira looks around." "the player's line"
-              Expect.isFalse (ask.ToLowerInvariant().Contains "fail") "not that it failed"
-
-              Expect.stringContains
-                  (OutcomePrompts.note world mechanics.World mechanics pages (Some "Grey shingle."))
-                  "What Mira sees all the same: Grey shingle."
-                  "told"
-
-              Expect.isNone (OutcomePrompts.plainAsk world (played 20 world [ look ]) pages "") "a won look needs none"
           }
 
           test "a refused act or any other failed roll has no note" {
@@ -71,9 +52,8 @@ let notes =
 
           test "a failed look tells what is in plain sight, and nothing hidden" {
               let note = noteOf 1 [ look ]
-              Expect.stringContains note "THE LOOK FAILED: Mira searches the beach." "the look"
-              Expect.stringContains note "In plain sight here: Cliff Foot: " "the place, with its description"
-              Expect.stringContains note "; Old Tam" "who is there"
+              Expect.stringContains note "FOUND NOTHING: Mira searches the beach." "the look"
+              Expect.stringContains note "Cliff Foot; Old Tam" "the place and who is there"
 
               let hidden =
                   { world with
@@ -93,7 +73,7 @@ let notes =
                   { world with
                       Characters = world.Characters.Remove NotebookPromptTests.tam }
 
-              let note = OutcomePrompts.note world gone mechanics (NotebookPromptTests.pages 1) None
+              let note = OutcomePrompts.note world gone mechanics (NotebookPromptTests.pages 1)
               Expect.isFalse (note.Contains "Old Tam") "he left on this page"
           }
 
@@ -113,7 +93,7 @@ let notes =
                           Items = withClues.Items.Add(shard.Id, { shard with Name = name }) }
 
                   let mechanics = played 1 world [ look ]
-                  OutcomePrompts.note world mechanics.World mechanics (NotebookPromptTests.pages 1) None
+                  OutcomePrompts.note world mechanics.World mechanics (NotebookPromptTests.pages 1)
 
               Expect.isFalse ((note "Clue on the Beach").Contains "Clue on the Beach") "the clue's own thing"
               Expect.stringContains (note "Net on the Beach") "Net on the Beach" "any other"
@@ -129,9 +109,15 @@ let notes =
               let mixed = Mechanics.run (Rng.fixedRolls [ 1; 20 ]) world [ look; climb ]
               Expect.isFalse (Denials.foundNothing world mixed.Rolls) "something was won"
 
-              let mixedNote = OutcomePrompts.note world mixed.World mixed (NotebookPromptTests.pages 1) None
+              let mixedNote = OutcomePrompts.note world mixed.World mixed (NotebookPromptTests.pages 1)
 
               Expect.stringContains mixedNote "This look itself gives no clue" "the other hero may have won one"
+
+              Expect.stringContains
+                  mixedNote
+                  "Only Mira failed: tell in full what the others won."
+                  "the winner's is told (#500)"
+
               Expect.isFalse (mixedNote.Contains "Give no new clue") "no ban on the whole page"
 
               let withClues = NotebookPromptTests.withNotebook NotebookPromptTests.notebook
