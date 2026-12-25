@@ -64,12 +64,9 @@ let leavable (world: World) =
     |> List.choose world.Characters.TryFind
     |> List.filter (leaveProblems world >> List.isEmpty)
 
-/// Whether the arc or a side quest has this person in its cast: bound to them, or not bound yet (a plot step that failed)
-/// but of their name.
+/// Whether the arc or a side quest has this person in its cast: bound to them, or of their name (not bound, or a copy).
 let private inCast (world: World) (person: Character) =
-    Dangers.isCast world person.Id
-    || (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
-       |> List.exists (fun entry -> entry.Bound.IsNone && StoryArc.sameName entry.Name person.Name)
+    Dangers.isCast world person.Id || (StoryArc.castNamed world person.Name).IsSome
 
 /// A level-1 sheet of the class and its starting kit, with the class's suggested scores and first skills. `pcAs` in a
 /// world where this id is a player character: the events are the sheet, then the kit made and equipped.

@@ -1,0 +1,46 @@
+P001 G Y N N T N - way out buried, dead end; pipe vibrating
+P002 G N Y N T N - coins recovered; silver became gold pieces
+P003 G N N N T N - vestment silk with fresh blood stain
+P004 G N N N T N - coins and trinkets heaped; bony hand appears
+P005 G Y N N T N - loose latch explains creak; hammering from market
+P006 G N N N T N - silver pile of coins and trinkets described
+P007 N N N N E N - nothing learned; only waves and unease
+P008 G Y N N T N - locket holds parchment showing jagged coastline
+P009 N N N N E N - no answer; only unease and empty shells
+P010 G Y N N T N - stained cloth and Saint Orla ring found
+P011 G Y Y Y T N - unmistakable crest now unrecognizable; serpentine splashing heard
+P012 G N N N T N - bell vanished during surge three nights ago
+P013 G Y Y N T N - fled boat is back; silver trail found
+P014 G N N N T N - hard cold object found in crevice
+P015 G Y N N T N - creak was timber; hammering from fish market
+P016 G N N N T N - watchman terrified, watching the alley
+P017 G N N N T N - fishmonger terrified, eyes darting to alley
+P018 V N N N T N - sensed unnatural pulse; no confrontation happens
+P019 G N N N T N - bleeding slowed; traveler offers bandages
+P020 G Y N N T N - blue silk scrap taken from body
+P021 G N N N T N - wound bandaged; traveler helps for coin
+P022 N N N N E N - only dripping; darkness offers nothing
+P023 N N N N E N - nothing to see but the known hand
+P024 G N N N T N - dry sheltered spot found for rest
+P025 G Y N N T N - parchment with coastline inside locket
+P026 G N N N T N - deliberate scraping heard in the darkness
+P027 G Y N N T N - flag is trash; someone struggling in water
+P028 G Y N N T N - tarred mooring cable found in crevice
+P029 G Y N N T N - crew seen hauling heavy crates
+P030 G Y N N T N - crew hoisting large crates onto vessel
+P031 G N N Y T N - white sand now buried by the sea
+P032 G N N N T N - silvered eye medallion recovered
+P033 V N N N E N - only a vague heartbeat; no answers
+P034 G N N N T N - tide out, white sand exposed
+P035 V N N N E N - only dust, smear, vague stirring shape
+P036 G Y N N T N - dead end confirmed; pipe vibrates
+P037 G N Y N T N - ten gold pieces, though coins were silver
+P038 G Y Y N T N - Ysolde suddenly soaked; silver trail found
+P039 G N N N E N - ancient remains only, no secrets told
+P040 G Y N N T N - magic residue and blue silk scrap
+P041 G N N N T N - bell vanished during tide surge
+P042 G Y N N T N - watchman is a frightened lookout; thuds heard
+P043 G N N N T N - fishmonger's dread; cries from the stalls
+P044 N N N N E N - no sign of Olaf; same sounds
+P045 G N N N E N - bones and helmets, but no answers
+P046 G N N N T N - alcove shelter found behind fallen pillar
