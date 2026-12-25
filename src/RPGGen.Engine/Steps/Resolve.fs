@@ -709,8 +709,7 @@ let resolveWith
 
         let eventNote = event |> Option.map snd |> Option.defaultValue ""
 
-        let request =
-            requestFor fight told engine asBefore mechanics pages said actions answer joining repliers
+        let request = requestFor fight told engine asBefore mechanics pages said actions answer joining repliers
 
         let prompt =
             request
