@@ -998,7 +998,8 @@ module StoryArc =
         (turn: Beat)
         (move: ArcDraft.PlaceDraft)
         : Result<Beat * CastEntry list, string list> =
-        let name = tidy move.Place
+        // The writer copies the state's "Name [id]" form.
+        let name = tidy (Regex.Replace(move.Place, @"\s*\[[a-z0-9-]+\]", ""))
         let same (other: string) = sameName (bare other) (bare name)
 
         let others =

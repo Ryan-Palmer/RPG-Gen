@@ -994,7 +994,9 @@ let private journeyTests =
               let turn = plainArc.Beats.Head
 
               let moved, added =
-                  Expect.wantOk (StoryArc.ofMove world 0 plainArc turn (moveTo "The Salt Stair" turn)) "moved"
+                  Expect.wantOk
+                      (StoryArc.ofMove world 0 plainArc turn (moveTo "The Salt Stair [the-salt-stair]" turn))
+                      "moved"
 
               let entry = Expect.wantSome (List.tryExactlyOne added) "one"
               Expect.equal (entry.Name, entry.Kind) ("The Salt Stair", CastPlace) "a place"
@@ -1008,6 +1010,7 @@ let private journeyTests =
                   Expect.isError (StoryArc.ofMove world 0 arc turn (moveTo name turn)) name
 
               refused plainArc "Cliff Foot"
+              refused plainArc "Cliff Foot [cliff-foot]"
               refused plainArc "the cliff foot"
               refused plainArc "Old Tam"
 

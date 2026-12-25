@@ -115,3 +115,13 @@ Head (v2) and new on the same worlds, the whole opening as play writes it; acts 
 | M5 readers, opening pages in pairs: which is better, or no difference | pairs lost by both at most 2 more than pairs won by both |
 
 **GPU:** about 35 s a story for the new arm, about 25 s for head: **20 minutes, stop at 30**, in jobs of 10 minutes or less.
+
+## 8. The tuning run (25 December, 00:00; 14 GPU minutes)
+
+The 4 seen stories and 17 of the 20 used worlds (the last 3 did not fit the time). Plans: `spikes/act-journey/tune/`.
+
+- **The second call works:** every act 1 has a place of its own away from the start; 62 of 63 acts have one (`w02` act 3 took another act's place twice).
+- **A fault, fixed:** six worlds got names like "The Salted Cask [the-salted-cask]", copied from the state the call reads. Code now strips the id, before it checks the name.
+- **Not always moved:** in 2 acts the sentence still happens somewhere else (`w06` act 1, "collapses in The Saloon, claiming he saw ... at Hollow Pass"; `w09` act 3 names a spire while the place is a pass). Readers judge this in M3.
+- **The setting question is not good enough:** 10 of 17 on the used worlds by the sorter's labels, and 8 of 17 with `w03` (a ship) and `w12` (a mine) counted as shut in, where 4 shut-in worlds were called open country and 2 a town.
+  The seen four: 3 of 4. **M0 would fail.** The wording asks where the story goes, with the plan's throughline, and a plan written by the v2 request often does go out. Two other wordings are in `spikes/act-journey/surrounds.fsx`, not run.
