@@ -279,7 +279,7 @@ gone. All 8 were read as fair, but 8 is under the 10 that mark 3 asked for. On s
 - A barricade on the strike page, with no roll and no payment, does not stop the strike: the party had the page before to answer.
 - When what the Resolver writes holds the strike, that page may still end with the foe coming at them, and no fight follows. It had been told of the attack.
 
-## 15. Somebody who can speak says what they want (#492, 25 Dec; wording round 3 has one unclear case, the gate not run)
+## 15. Somebody who can speak says what they want (#492, 25 Dec; wording done in 3 rounds, one case unclear; the gate queued)
 
 **The fault.** In `bell-roofs` (#481) a watchman threatened on page 9 and struck on page 12, and had said nothing. On the 90 distinct saved
 pages that answer a warning from a person (22 to 24 Dec: guard 34, bandit 47, commoner 9) one page has a quoted line.
@@ -318,6 +318,9 @@ strict words, in at least 7 of 9 stories for each seed. If either fails, #492 is
 - **Struck after obeying:** no clear case. On 7 pages the party plainly did what was asked and was not struck. **One case is unclear:** in `guard-04` seed 1
   the foe shouts "Stay back!", and the player writes that a hero holds his ground with his dagger drawn. The Interpreter made that an attack, so
   a fight began on that page and a hero was hurt. The strike note was not the cause: the hero's own attack opened the fight.
+  **Ruled by the coordinator (25 Dec):** the condition holds and the gate runs. The foe did not strike: the fight began because the plan made an attack
+  of the player's words, so what this change does was never tried on that page. Whether he obeyed stays open: the case is unclear, not a pass.
+  It is the second case on #509.
 - No failed turn, no broken invariant, no copied note words. By `ends.fsx`, of 18: 5 fights, 8 stopped, 2 waited out, 2 let go by code, 1 without a warning.
 
 **Cases.** 49 saved stories since 22 December have a person's first warning with a page after it (bandit 25, guard 20, commoner 4). Code picks 9
@@ -348,6 +351,11 @@ falls in one group:
 
 Mark 3 is met when new has at most 4 more stories waited out or still open than head. If the two arms differ by more than 4 in stories let go or
 with no warning, the mark is not judged.
+
+**A fight from an attack the player did not write** (fixed before the gate). `ends.fsx` lists, for both arms, every page after a warning on which a fight
+began with an attack in the plan of the party's own turn; the blind reader says whether the player wrote an attack. Where the player did not,
+the page is counted by itself in both arms and its number is reported: for mark 2 it is neither obeying nor struck. Mark 3 is not changed: the
+danger did end in a fight.
 
 **GPU, eval mode, about 60 minutes.** From #317's pair (240 new pages in each arm in 67 minutes, side by side): wording on the 9 cases, two rounds of about 10
 minutes; the gate, 160 pages in each arm, about 45 minutes with the reload. No cassette has a danger, so none is recorded again.

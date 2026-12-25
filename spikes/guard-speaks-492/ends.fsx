@@ -71,6 +71,18 @@ let ending (asked: Map<int, Map<string, float> option list>) (pages: Page list) 
             | _ -> "waited out"
         | None, None -> "still open"
 
+/// Mark 2: the pages after the warning on which a fight began from an attack in the plan of the party's own turn. The
+/// blind reader says of each whether the player wrote an attack.
+let ownAttacks (pages: Page list) =
+    match pages |> List.tryFind (fun page -> (stageOf page).IsSome) with
+    | None -> []
+    | Some warned ->
+        [ for page in pages do
+              if page.Number > warned.Number && page.Events |> List.exists _.IsFightBegan then
+                  match page.Interpreted with
+                  | Some plan when plan.Answer |> List.exists _.Kind.IsAttack -> page.Number
+                  | _ -> () ]
+
 for run in fsi.CommandLineArgs |> Array.skip 1 do
     match Images.readSet (Path.Combine(runs, run, "pages.jsonl")) with
     | Error error -> printfn $"{run}: {error}"
@@ -82,3 +94,10 @@ for run in fsi.CommandLineArgs |> Array.skip 1 do
 
         for how, which in ends |> List.groupBy snd |> List.sortBy fst do
             printfn "  %-11s %2d  %s" how which.Length (which |> List.map fst |> String.concat " ")
+
+        printfn "  fights begun by an attack in the party's own plan (did the player write it?):"
+
+        for scenario, seed, pages in stories do
+            for number in ownAttacks pages do
+                let page = pages |> List.find (fun page -> page.Number = number)
+                printfn $"    {scenario}-s{seed} p{number}: {page.Input}"
