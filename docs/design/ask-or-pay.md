@@ -116,6 +116,8 @@ If B fails again it is out, and A goes on alone. v2 was merged first, and it cha
 - **What it misses:** in step 2 the new build had 6 pages where somebody gained coin that nobody paid. It asks about the 3 where an outsider gained. On the other 3 (`s-haggle`, `s-strap` and the purchase `s-room`) the party gained 1 or 2 gold.
 - Nothing was changed after the run. The narrower trigger needs a yes.
 
+**A new case for B, from another session (25 December), not yet asked:** run `20261225-043058-334-play2`, `play2-03`, pages 7 and 8 (a side job: do not quote its story). A person names a fee for a favour, and it is kept as their own promise of 2 gold. When the hero pays it on the next page, the hero gains the 2 gold. The wrong step is the promise on page 7, which is what B asks about. The fee is no trade price, so B's words have not been tried on this kind.
+
 **Step 3, an unseen set, head and new, 3 repeats.** 50 new lines, frozen first, run once. A fresh author sees the pages and people they are written for, not this page, the code or the older sets. Two blind readers check the labels.
 
 The fixtures cannot judge A on prices: there v2 charged on 1 of 42 price questions. In the stories of #481 5 of the 7 lines that a text search finds asking a price or terms were charged. **So the price lines are played on saved story pages of #481,** and the favours, which do get charged on the fixtures (cheese, bread, twine), stay there.
