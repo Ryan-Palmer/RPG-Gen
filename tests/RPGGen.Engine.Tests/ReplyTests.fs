@@ -564,12 +564,67 @@ let tests =
 
               let odds = new Cassette.Handler(Cassette.Replay "no-such-folder")
 
-              let! (page: Page), _, (requests: string list), _ =
-                  playRepaired odds hurt act first (resolutionWith None) "Mira rubs her arm."
+              // The repair leaves the Heal out, and still writes that she is well.
+              let look = UpdateDescription(EntityRef.Character miraId, "her wound is closed")
+              let tams = UpdateDescription(EntityRef.Character tamId, "he frowns")
+
+              let repair =
+                  { resolutionWith None with
+                      Ops = [ look; tams ] }
+
+              let! (page: Page), _, (requests: string list), (narrating: string list) =
+                  playRepaired odds hurt act first repair "Mira rubs her arm."
 
               Expect.equal requests.Length 2 "the answer and its repair"
               Expect.stringContains requests[1] "so the beat tells of no healing" "the repair is told why"
               Expect.isFalse (page.Events |> List.exists _.IsHealed) "nobody is healed"
               Expect.isEmpty page.Rejected "the repair left it out"
               Expect.equal page.Timings["healrefused"] 1.0 "counted"
+
+              let still = "But none of this heals Mira: every wound is still there, and hurts as before."
+              Expect.stringEnds page.Beat still "the beat"
+              Expect.stringEnds page.Summary still "the summary"
+              Expect.stringContains (List.last narrating) still "the storyteller reads it"
+              Expect.equal page.Requested [ tams ] "her new look goes, his stays"
+              let after = Evolve.ofPages (hurt @ [ page ])
+              Expect.notEqual after.Characters[miraId].Description "her wound is closed" "nor on her sheet"
+              Expect.equal after.Characters[tamId].Description "he frowns" "his is"
+              Expect.equal page.Timings["lookdropped"] 1.0 "counted too"
+          }
+
+          testTask "a page that heals, or refuses no Heal, ends as it was written (#530)" {
+              let odds () = new Cassette.Handler(Cassette.Replay "no-such-folder")
+              let hurtWorld = world.Characters[miraId].Hp
+
+              let hurt =
+                  [ page
+                        0
+                        (setup
+                         @ [ CharacterCreated { tam with Attitude = Friendly }
+                             Damaged(miraId, 1, Bludgeoning, "a fall", { hurtWorld with Current = 1 }) ])
+                        "She fell." ]
+
+              let act =
+                  { Actor = miraId
+                    Intent = "sit down"
+                    Kind = NoRoll "sitting" }
+
+              let healing =
+                  { resolutionWith None with
+                      Ops = [ Heal(miraId, "Tam binds the wound", Light) ] }
+
+              let look =
+                  { resolutionWith None with
+                      Ops = [ UpdateDescription(EntityRef.Character miraId, "she looks well") ] }
+
+              // The first answer's Heal is refused, and the repair's stands.
+              let refused =
+                  { resolutionWith None with
+                      Ops = [ Heal(miraId, "luck", Light) ] }
+
+              for first, repair in [ healing, healing; look, look; refused, healing ] do
+                  let! (page: Page), _, _, _ = playRepaired (odds ()) hurt act first repair "The rain falls."
+                  Expect.equal page.Beat "Tam shakes his head." "the beat as written"
+                  Expect.equal page.Summary "Mira asked." "the summary too"
+                  Expect.equal page.Timings["lookdropped"] 0.0 "no look dropped"
           } ]

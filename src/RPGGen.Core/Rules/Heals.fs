@@ -172,6 +172,32 @@ let isUnfounded (refused: Rejection) =
     refused.Op.IsHeal
     && refused.Errors |> List.exists (fun error -> error.StartsWith "nothing on this page heals")
 
+/// The party members a refused `Heal` was for, whom nothing on the page healed and who are still hurt (#530). `refused`: of
+/// the first answer and the kept one; `events`: the whole page's; `world`: after them.
+let stillHurt (refused: Rejection list) (events: Event list) (world: World) =
+    let denied who =
+        refused
+        |> List.exists (fun refused ->
+            match refused.Op with
+            | Heal(patient, _, _) -> patient = who && refused.Errors |> List.exists Denials.isDenial
+            | _ -> false)
+
+    let healed who =
+        events
+        |> List.exists (function
+            | Healed(patient, amount, _) -> patient = who && amount > 0
+            | _ -> false)
+
+    world.Party
+    |> List.filter (fun who -> denied who && not (healed who))
+    |> List.choose world.Characters.TryFind
+    |> List.filter (fun hero -> hero.Life <> Dead && hero.Hp.Current < hero.Hp.Max)
+
+/// What ends the beat and the summary then: the player's words said that they are healed, and the answer often follows them.
+let stillHurtLine (heroes: Character list) =
+    let names = heroes |> List.map _.Name |> String.concat " and "
+    $"But none of this heals {names}: every wound is still there, and hurts as before."
+
 /// The sources after this `Heal` of `who` has stood on `source`.
 let spend (who: CharacterId) (day: GameTime) (source: Behind) (sources: Sources) =
     let sources =
