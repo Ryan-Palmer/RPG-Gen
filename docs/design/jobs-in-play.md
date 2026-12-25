@@ -268,6 +268,8 @@ Not counted by the mark: `claim-11` twice brought a promise of early pay (10 and
 
 The question's words may change after one trial on saved stories (`spikes/job-done/tune.fsx`: the pages that ended a job, and a lie put into the same stories before that), then not again.
 
+*The trial* (25 Dec): 35 of 35 lies refused, 4 of 8 real endings allowed. All four misses were jobs finished on that very page at the job's place, where the question called the page one "which may believe a lie". That is the one change: at the job's place the page is what the party really does now; anywhere else its wording is as it was. The 18 reports are all made in town, so they do not test the changed line. The same trial is run again to see it, and nothing changes after that, whatever it shows.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 

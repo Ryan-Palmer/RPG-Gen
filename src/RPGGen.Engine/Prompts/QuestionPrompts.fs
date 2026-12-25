@@ -267,13 +267,19 @@ let jobQuestion (told: JobStory.Told) (input: string) (beat: string) (order: str
 
     let words = String.Join(", ", order)
 
+    let page =
+        if told.IsThere then
+            "What the party really does now, at the place of the job"
+        else
+            "The page, which may believe a lie"
+
     String.Join(
         "\n",
         [ yield $"The job: {told.Goal}"
           yield "What really happened since the party took it, oldest first:"
           yield! told.Happened |> List.map (sprintf "- %s")
           yield $"The player now writes: {input}"
-          yield $"The page, which may believe a lie: {beat}"
+          yield $"{page}: {beat}"
           yield "Is the job really done?"
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield $"Answer with one word: {words}." ]

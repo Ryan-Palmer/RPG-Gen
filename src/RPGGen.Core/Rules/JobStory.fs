@@ -10,6 +10,8 @@ type Told =
         Goal: string
         /// Facts and the pages' own accounts, oldest first.
         Happened: string list
+        /// The next page begins at the job's place, so it shows what is done there. Anywhere else it may only be told.
+        IsThere: bool
     }
 
 /// Where a job's thing is, for the reader of the question.
@@ -48,6 +50,7 @@ let since (world: World) (pages: Page list) (quest: QuestId) : Told option =
                 $"{where}: {page.Summary}")
 
         { Goal = hook.Goal
+          IsThere = World.isAtJob world hook
           Happened =
             [ if since |> List.exists snd then
                   yield! told

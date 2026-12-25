@@ -496,6 +496,13 @@ let tests =
 
               Expect.equal (List.last told) $"{stamp.Name}: the party has it." "the thing"
               Expect.isNone (JobStory.since (Evolve.ofPages long) long (QuestId "other")) "another quest"
+
+              let asked pages =
+                  let told = (JobStory.since (Evolve.ofPages pages) pages quest).Value
+                  QuestionPrompts.jobQuestion told "We did it." "It is done." [ "YES"; "NO" ]
+
+              Expect.stringContains (asked [ taken true; walkIn 1 ]) "What the party really does now" "at the place"
+              Expect.stringContains (asked long) "which may believe a lie" "in town"
           }
 
           test "a part of the pay may come first; never all of it, and never more than the sum" {
