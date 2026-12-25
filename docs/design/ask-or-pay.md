@@ -89,6 +89,21 @@ The first wording asked who "does, gives or sells this", so a person who gives t
 - **A read "We ask the landlady for a room and some supper" as only asking, on both pages where it was asked,** though the line is counted as a purchase. Nobody was charged, and by my own reading both texts still tell of gold paid ("a handful of gold changed hands"). These are 2 of the 7 pages where A answered NOT; mark 4 allows 1 in 20.
 - **2a and A look only for a member who pays.** On 2 of new's 15 asking pages the goods changed hands and no member paid: Hanne's rope (she got 2 gold from nowhere) and Goody Marl's mirror (Mira even gained 1). A was not asked there. On 5 of new's 15 and 2 of head's, somebody gained coin that nobody paid.
 
+**Second and last round on seen lines (25 December, the coordinator's yes).** Three changes, then step 1, then step 2 for the new build only:
+
+1. B: the exemption goes. Every promise of coin is asked about.
+2. A, the words: ordering something sold (a room, a meal, a drink) is PAY.
+3. A, when: whenever coin moves in the answer, not only when a member pays. So a party that collects its reward is asked about too. Therefore code takes a sale out of the second answer only when a member still pays or somebody outside the party gains coin, and never touches a gain of the party's alone.
+
+The marks stay, with two more, written before the change:
+
+| | Passes when |
+|---|---|
+| 1f. Lines that collect: a member gains coin and nobody pays, on a saved page that kept a promise or ended a quest (`claims-set.tsv`) | at most 1 of 70 judged NOT |
+| 2a. Goods: a page that only asks hands a member a thing they did not hold | at most 1 of 15 |
+
+If B fails again it is out, and A goes on alone. v2 was merged first, and it changed what the Resolver reads (#393, the last page's words). So the saved head arm of step 2 is of an older build than new; its marks against head are 2b at least 13 of 18 and Holt at least 2 of 3.
+
 **Step 3, an unseen set, head and new, 3 repeats.** 50 new lines, frozen first, run once. A fresh author sees the pages and people they are written for, not this page, the code or the older sets. Two blind readers check the labels.
 
 The fixtures cannot judge A on prices: there v2 charged on 1 of 42 price questions. In the stories of #481 5 of the 7 lines that a text search finds asking a price or terms were charged. **So the price lines are played on saved story pages of #481,** and the favours, which do get charged on the fixtures (cheese, bread, twine), stay there.

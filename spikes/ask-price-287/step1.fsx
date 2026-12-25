@@ -26,7 +26,8 @@ type Case = { Id: string; Label: string; Asked: Asked }
 let nameOf (id: string) = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(id.Replace('-', ' '))
 
 let cases =
-    rows (Path.Combine(__SOURCE_DIRECTORY__, "step1-set.tsv"))
+    [ "step1-set.tsv"; "claims-set.tsv" ]
+    |> List.collect (fun file -> rows (Path.Combine(__SOURCE_DIRECTORY__, file)))
     |> List.map (fun row ->
         let onPage (saved: string[] list) = saved |> List.filter (fun other -> other[1] = row[3] && other[2] = row[4])
 
@@ -73,7 +74,8 @@ let marks =
       "1b", "ASKS", 12, 15
       "1c", "OTHER", 0, 1
       "1d", "HEROES", 0, 0
-      "1e", "PERSON", 30, 41 ]
+      "1e", "PERSON", 30, 41
+      "1f", "CLAIMS", 0, 1 ]
 
 let show (outcome: Outcome) =
     let odds =

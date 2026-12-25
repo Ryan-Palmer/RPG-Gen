@@ -146,3 +146,19 @@ fsi.CommandLineArgs
                     (if row.Page.Requested |> List.exists _.IsTendWound then "care" else "-")
                     string (row.Page.Rolls |> List.exists (function Checked(_, SkillCheck(Persuasion | Deception), _, _, true) -> true | _ -> false))
                     clean row.Page.Input; clean row.Page.Beat; clean row.Page.Narration ] ]))
+
+// A member gains coin and nobody of the party pays, on a page that keeps a promise or ends a quest: the lines that collect. The input is in
+// the same column as in the charges.
+fsi.CommandLineArgs
+|> Array.tryItem 5
+|> Option.iter (fun file ->
+    let collects (row: Row) =
+        let events = Evolve.pageEvents row.Page
+        List.contains (kind row) [ "story"; "honest" ]
+        && paid row = 0
+        && events |> List.exists (function GoldChanged(who, sum) -> sum > 0 && List.contains who row.Before.Party | _ -> false)
+        && events |> List.exists (function PromiseKept _ | PromisePaid _ | QuestEnded _ -> true | _ -> false)
+
+    System.IO.File.WriteAllLines(file,
+        [ for row in rows |> List.filter collects |> List.distinctBy _.Page.Input do
+              String.concat "\t" [ kind row; row.Story; string row.Page.Number; "0"; "-"; "-"; "-"; "-"; "-"; clean row.Page.Input ] ]))
