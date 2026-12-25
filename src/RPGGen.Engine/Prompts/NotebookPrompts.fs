@@ -276,19 +276,26 @@ let private dangerLines (world: World) (pages: Page list) (strikes: bool) =
     | None -> []
     | Some danger ->
         let foe = $"{Slice.name world danger.Foe} [{Id.character danger.Foe}]"
+        let speaks = world.Characters.TryFind danger.Foe |> Option.exists Creatures.isPerson
 
         if strikes then
-            [ $"DANGER: {foe} attacks as this page ends. First let the party's action happen, then end the beat with {foe} coming at them. No blow lands and nobody is hurt on this page: the fight is played from the next page. If what the party did truly stops {foe} (they got away, or won it over), say so instead, with the op that shows it." ]
+            // The first page on which the party can have heard what somebody asks is this one (#492): doing it is an answer.
+            let ways =
+                if speaks then
+                    "they got away, won it over, or did what it asked"
+                else
+                    "they got away, or won it over"
+
+            [ $"DANGER: {foe} attacks as this page ends. First let the party's action happen, then end the beat with {foe} coming at them. No blow lands and nobody is hurt on this page: the fight is played from the next page. If what the party did truly stops {foe} ({ways}), say so instead, with the op that shows it." ]
         else
             // Somebody who can speak says what they want (#492), so that the party can answer in words.
-            let speaks =
-                world.Characters.TryFind danger.Foe
-                |> Option.filter Creatures.isPerson
-                |> Option.map (fun _ ->
-                    " In the beat they say aloud what they want from the party, and the reason: something the party can do or refuse.")
-                |> Option.defaultValue ""
+            let asks =
+                if speaks then
+                    " In the beat they say aloud what they want from the party, and the reason: something the party can do or refuse."
+                else
+                    ""
 
-            [ $"DANGER: {foe} is about to attack the party. Show it in the beat, close and ready.{speaks} No blow lands on this page: this is the party's moment to answer. If what they do works against {foe}, let it work, and say so plainly." ]
+            [ $"DANGER: {foe} is about to attack the party. Show it in the beat, close and ready.{asks} No blow lands on this page: this is the party's moment to answer. If what they do works against {foe}, let it work, and say so plainly." ]
 
 /// The Resolver's note from the DM's notebook, appended after its request on a turn page (never in a fight, never in
 /// the state slice, which the Interpreter and Narrator also read). `world` and `pages`: before the page being written.

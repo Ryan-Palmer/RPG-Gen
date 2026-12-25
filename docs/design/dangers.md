@@ -279,7 +279,7 @@ gone. All 8 were read as fair, but 8 is under the 10 that mark 3 asked for. On s
 - A barricade on the strike page, with no roll and no payment, does not stop the strike: the party had the page before to answer.
 - When what the Resolver writes holds the strike, that page may still end with the foe coming at them, and no fight follows. It had been told of the attack.
 
-## 15. Somebody who can speak says what they want (#492, 25 Dec; not run yet)
+## 15. Somebody who can speak says what they want (#492, 25 Dec; wording, the gate not run)
 
 **The fault.** In `bell-roofs` (#481) a watchman threatened on page 9 and struck on page 12, and had said nothing. On the 90 distinct saved
 pages that answer a warning from a person (22 to 24 Dec: guard 34, bandit 47, commoner 9) one page has a quoted line.
@@ -287,6 +287,14 @@ pages that answer a warning from a person (22 to 24 Dec: guard 34, bandit 47, co
 **The change.** One sentence in the danger's note, on every page before the strike, only for a foe with a person's stat block
 (`Creatures.isPerson`): they say aloud what they want from the party, and the reason, something the party can do or refuse. For a wolf or a zombie
 the note stays the same to the letter (a test). The rule that strikes does not change.
+
+**Wording, round 1** (the 9 cases, `20261225-041917-492-tune1-new` beside `20261225-042228-492-tune1-head`; read by the author, not blind). A warning
+came in 8 new stories and 7 head ones. The foe asked for something aloud on the next page in 8 of 8, head 1 of 7; each fits its story; no
+failed turn. One fault: in `guard-08` the heroes held up empty hands when told to halt, and the fight began as that page closed. The demand is first
+read on the page after the warning, so the strike page is the first on which the party can do what was asked, and its note counted only getting
+away and winning the foe over. For the same foes it now also says "or did what it asked". Round 2 runs the same 9 cases.
+Three new stories ended the danger with no fight or stop, head one. In two of them code let it go for its own reasons (a new Hostile bystander
+put the fight over its limit; a won Perception check against the foe), and in the third the strike had waited twice. Mark 3 watches this.
 
 **Cases.** 49 saved stories since 22 December have a person's first warning with a page after it (bandit 25, guard 20, commoner 4). Code picks 9
 of them, spread evenly, to word the line, and the other 40 are the gate, run once. Each is played on for 4 pages from the warning, new beside

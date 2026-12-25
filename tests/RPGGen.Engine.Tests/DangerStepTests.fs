@@ -240,6 +240,16 @@ let tests =
               Expect.isFalse ((note (Some "wolf") false).Contains speaks) "a wolf does not"
               Expect.stringContains (note (Some "wolf") false) "close and ready. No blow lands" "its note is as before"
               Expect.isFalse ((note (Some "guard") true).Contains speaks) "nor anybody on the strike page"
+
+              Expect.stringContains
+                  (note (Some "guard") true)
+                  "or did what it asked"
+                  "but doing what they asked stops them"
+
+              Expect.stringContains
+                  (note (Some "wolf") true)
+                  "(they got away, or won it over)"
+                  "and a wolf asks nothing"
           }
 
           testTask "the answer page never ends in a fight, nor a strike page on which the foe is won over" {
