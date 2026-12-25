@@ -1,6 +1,6 @@
 # Small acts the player writes that no page tells (#436)
 
-**The note to the Narrator is built (25 Dec, `Prompts.actsNote`), on v2 80a0ee99, where the Narrator reads the last page (#393). Its marks (section 6) are frozen.** Section 5 is the page to read. Sections 1 to 4 are the
+**The note to the Narrator is built (25 Dec, `Prompts.actsNote`), on v2 80a0ee99, where the Narrator reads the last page (#393). Its marks (section 6) are frozen. Tuning shows almost nothing for it to mend (section 9): I propose to stop.** Section 5 is the page to read. Sections 1 to 4 are the
 first count, from before #379. No GPU was used for either.
 
 ## 1. The question
@@ -156,3 +156,22 @@ The readers' brief is `questions-3.md`. A page counts for mark 1 when both reade
 ## 8. Decided
 
 25 Dec, coordinator: build the note, with these marks. The word to a friend played as a deed is #487 and came first (`word-as-deed.md`).
+
+## 9. Tuning (25 Dec, `20261225-031432-436-tune-1`, `20261225-044040-436-tune-2`)
+
+57 beats (the 58th line gets no note), each page told without the note and with it, two blind readers (`reading-3.jsonl`). The unseen set was not run.
+
+| Pages that lose a small act, both readers | Without | With |
+|---|---|---|
+| The seen lines | 3 of 23 | 3 of 23 |
+| Evenings | 1 of 24 | 0 of 24 |
+| Traps | 4 of 10 | 3 of 10 |
+| **All** | **8 of 57** | **6 of 57** |
+
+- **Four losses mended, two new, four the same.** A hat tipped, feet stamped, a nod: the storyteller had the note and left them out all the same. From so few this is no effect that can be shown.
+- **No harm seen:** no trap act granted by either, nothing told twice or out of place, one invented act in each arm (the same one), one more page against the beat (two against one, both readers).
+  Median 151 words against 149.
+- **The page loses few now.** Without the traps it is 4 of 47 pages (9%). The second count found 6 of 39 acts. The samples and units differ, so I do not claim that #393 did it.
+- **The unseen set would probably give no result.** Mark 0 needs 12 of 90 pages from head; 9% gives about 8.
+
+**Proposed: stop.** Drop the note's code and keep the counts and sets. The one more wording that section 6 allows would be chosen from 8 faults, which is choosing by chance.
