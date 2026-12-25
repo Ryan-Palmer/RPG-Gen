@@ -98,7 +98,7 @@ Run `20261225-064442-455-blind` (72 plans, 3 repeats, once, on `5781f029`).
 | 4. Let go: gone, every repeat | 13 of 16 | **4 of 16** | **fails** |
 | 8. Median time of a question | 0.5 s | 0.15 s | passes |
 
-The run stopped there, as agreed. Marks 5, 6 and 7 were **not run**, so nothing here says how it does on saved pages or in full turns. The blind set is spent.
+The run stopped there, as agreed. Marks 5, 6 and 7 were **not run**, so nothing here says how it does on saved pages or in full turns. The blind set is spent. The 24 lines for full turns (`evals/play/placed-lines.json`) were not run and are still unread, so a second try can use them. The four runs asked for 96 seconds in all, loading not counted.
 
 **Why the 12 were missed:**
 
@@ -107,6 +107,6 @@ The run stopped there, as agreed. Marks 5, 6 and 7 were **not run**, so nothing 
 - **2, fixed to something.** A torch in a bracket and a rope tied to a rock went to "the text does not say". The frozen wording had just lost "stands or hangs" for a thing a hero has, so my last change may have cost these two. It cannot be tested on a spent set.
 - **2, read wrongly.** A lantern hung on a nail, and **a shield thrown at a goblin: the question says Hilde still has it** (0.83 to 0.92). That is the case #450 is about.
 
-**With hindsight, on spent plans:** five of these had their odds split between "it lies there" and "the text does not say", which both mean that the hero has it no more. With the two added together, 9 of 16 pass and no kept thing is taken, but on the seen lines it also takes 8 of 15 whose reader could not say where the thing was. So it is not a mend. A second try would be another question (does the hero still have it, yes or no?), a wider trigger, and new unseen plans.
+**With hindsight, on spent plans:** five of these had their odds split between "it lies there" and "the text does not say", which both mean that the hero has it no more. With the two added together, at most 9 of 16 pass (for four of them the second order was not asked every time) and no kept thing is taken, but on the seen lines it also takes up to 8 of 15 whose reader could not say where the thing was. So it is not a mend. A second try would be another question (does the hero still have it, yes or no?), a wider trigger, and new unseen plans.
 
 The code, the sets and the spikes are on the branch `claude/where-things-455-450`.
