@@ -955,4 +955,50 @@ let tests =
               Expect.isGreaterThan sent.Count 1 "a repair was asked for"
               Expect.hasLength page.Rejected 1 "with the first answer's refusal"
               Expect.equal page.Resolution.Beat resolution.Beat "and its beat"
+          }
+
+          test "a hero's potion that a Heal was poured from is used up, with no repair (#530)" {
+              let mira = CharacterId "mira"
+              let potion = ItemId "potion-of-healing"
+
+              let holding =
+                  attempt
+                      (context ())
+                      world
+                      false
+                      (answer
+                          [ CreateItem
+                                { Name = "Potion of Healing"
+                                  Description = ""
+                                  Category = ItemCategory.Treasure
+                                  SrdKey = None
+                                  Worth = None
+                                  Destination = Destination "mira"
+                                  Quantity = 1 } ])
+                  |> _.World
+
+              let hp = holding.Characters[mira].Hp
+              let hurt = Evolve.fold holding [ Damaged(mira, 5, Bludgeoning, "a fall", { hp with Current = 1 }) ]
+              let pour = Heal(mira, "a healing potion", Light)
+
+              let page = attempt (context ()) hurt false (answer [ pour ])
+              Expect.isEmpty page.Rejected "no repair"
+              Expect.isEmpty page.Dropped "nothing dropped"
+              Expect.isGreaterThan page.World.Characters[mira].Hp.Current 1 "healed"
+              Expect.contains page.Events (ItemDestroyed(potion, Potions.pouredReason)) "used up in the page's events"
+              Expect.isTrue (page.World.Items[potion].Tags.Contains "destroyed") "and in its world"
+
+              // On a round page too, though a round destroys no gear of a hero (#221): it was drunk.
+              for name, context, ops in
+                  [ "written twice", context (), [ pour; pour ]
+                    "in a fight", { context () with RoundPage = true }, [ pour ] ] do
+                  let page = attempt context hurt false (answer ops)
+                  Expect.isGreaterThan page.World.Characters[mira].Hp.Current 1 $"{name}: healed"
+                  Expect.isTrue (page.World.Items[potion].Tags.Contains "destroyed") $"{name}: used up"
+
+              let kept (page: Resolve.Attempt) = not (page.World.Items[potion].Tags.Contains "destroyed")
+              Expect.isTrue (kept (attempt (context ()) holding false (answer [ pour ]))) "a refused Heal pours none"
+
+              let bound = Heal(mira, "her wound is bound", Light)
+              Expect.isTrue (kept (attempt (context ()) hurt false (answer [ bound ]))) "nor does a bandage"
           } ]
