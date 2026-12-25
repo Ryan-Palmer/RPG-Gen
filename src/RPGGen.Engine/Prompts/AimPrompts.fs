@@ -70,8 +70,11 @@ let told (world: World) (wanted: (CharacterId * FoeAim) list) =
         | FoeAim.Kill -> $"""{names} {verb "wants" "want"} the party dead.""")
     |> String.concat " "
 
-/// The most words of a foe's line.
+/// The most words of a foe's line, as it is asked for.
 let mostWords = 14
+
+/// The longest first sentence that is still told: Gemma does not count its words.
+let longestSentence = 24
 
 /// What the line may say, by what code keeps to: nobody can hand a thing over in a round, and only a foe who wants the
 /// party gone lets it go.
@@ -86,9 +89,28 @@ let private says (place: string) (aim: FoeAim) =
     | FoeAim.Kill ->
         "wants the party dead. The words show why, as far as the party can know; they offer no way out and no mercy"
 
-/// At the end of the Resolver's request on a page where a foe speaks (its schema has `Reply`).
-let lineNote (world: World) (speaker: Character) (aim: FoeAim) =
-    $"\n\nONE ENEMY SPEAKS: {speaker.Name} [{Id.character speaker.Id}], who {says (place world) aim}.\nReply, after the Turns: Says is what {speaker.Name} calls out in this round, in their own voice: one sentence of {mostWords} words at most, only the spoken words. No price, no promise beyond the one above, nothing about what the dice did. What the DM NOTES hold back they never say or hint at. Write nobody's spoken words in the Turns."
+/// What the last words of a foe may say who gives up or runs in this round.
+let private saysLast (aim: FoeAim) (how: LeftHow) =
+    let came =
+        match aim with
+        | FoeAim.Rob
+        | FoeAim.GetAway -> "came for the party's money"
+        | FoeAim.DriveOff -> "wanted the party stopped or gone"
+        | FoeAim.Feed
+        | FoeAim.Kill -> "wanted the party dead"
+
+    match how with
+    | LeftHow.Fled ->
+        $"{came}, but is hurt and runs from the fight in this round. The words are called back over the shoulder, and show what they came for or why they run. They offer and promise nothing"
+    | _ ->
+        $"{came}, but is hurt and gives up in this round. The words show what they came for, and that it is not worth dying for. They offer and promise nothing"
+
+/// At the end of the Resolver's request on a page where a foe speaks (its schema has `Reply`). `quits`: how it goes out of
+/// the fight in this round, if it does.
+let lineNote (world: World) (speaker: Character) (aim: FoeAim) (quits: LeftHow option) =
+    let says = quits |> Option.map (saysLast aim) |> Option.defaultWith (fun () -> says (place world) aim)
+
+    $"\n\nONE ENEMY SPEAKS: {speaker.Name} [{Id.character speaker.Id}], who {says}.\nReply, after the Turns: Says is what {speaker.Name} calls out in this round, in their own voice: one sentence of {mostWords} words at most, only the spoken words. No price, no promise beyond the one above, nothing about what the dice did. What the DM NOTES hold back they never say or hint at. Write nobody's spoken words in the Turns."
 
 /// At the end of the storyteller's request on the page where the aims are chosen and no foe says it: `told`'s sentence.
 let shownNote (told: string) =

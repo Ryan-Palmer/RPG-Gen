@@ -82,9 +82,21 @@ let holdsBlow (world: World) (fight: Combat) (orders: PlannedAction list) (foe: 
 /// The most lines foes say in a fight.
 let private mostLines = 2
 
+/// How a foe who could fight on goes out of the fight in this round, if it does: it gives up, or it runs.
+let quits (fight: Combat) (events: Event list) (foe: CharacterId) =
+    if not (fight.Order |> List.exists (fun one -> one.Id = foe && one.Side = FoeSide)) then
+        None
+    else
+        events
+        |> List.tryPick (function
+            | AttitudeChanged(who, Indifferent) when who = foe -> Some LeftHow.Yielded
+            | CombatantLeft(who, LeftHow.Fled) when who = foe -> Some LeftHow.Fled
+            | _ -> None)
+
 /// The foe who says a line on this page, if any: one who can talk, is still in the fight and has a hero to say it to, the
 /// chief first. A foe speaks once as the fight begins (on the next page, if no line came of it: `lines` counts those told), and
-/// once when its aim changes something: the robber who has just taken the purse, or a foe who lets the party go. `before`: the
+/// once when its aim changes something: the robber who has just taken the purse, or a foe who lets the party go. With no line
+/// told yet and nobody left to say one, a foe who gives up or runs in this round says it. `before`: the
 /// round's start, with the aims; `after`: its end.
 let speaker
     (before: World)
@@ -94,6 +106,12 @@ let speaker
     (events: Event list)
     (lines: int)
     =
+    /// Those who can say a line now, the chief first.
+    let speakers foes =
+        foes
+        |> List.filter (fun foe -> foe.Life = Alive && Sheet.canAct foe && Srd.talks foe.StatBlock)
+        |> List.sortByDescending (fun foe -> Xp.foeXp after foe.Id)
+
     let able =
         // Where the round began: the party may have left.
         standingOn
@@ -103,12 +121,15 @@ let speaker
             FoeSide
         |> List.map _.Id
         |> List.choose after.Characters.TryFind
-        |> List.filter (fun foe ->
-            foe.Location = before.PartyLocation
-            && foe.Attitude = Hostile
-            && Sheet.canAct foe
-            && Srd.talks foe.StatBlock)
-        |> List.sortByDescending (fun foe -> Xp.foeXp after foe.Id)
+        |> List.filter (fun foe -> foe.Location = before.PartyLocation && foe.Attitude = Hostile)
+        |> speakers
+
+    let quitting =
+        fight.Order
+        |> List.map _.Id
+        |> List.filter (quits fight events >> Option.isSome)
+        |> List.choose after.Characters.TryFind
+        |> speakers
 
     let isHeard = World.heroes after |> List.exists (fun hero -> hero.Life = Alive)
 
@@ -126,7 +147,7 @@ let speaker
         match robber, lets with
         | Some robber, _ -> able |> List.tryFind (fun foe -> foe.Id = robber)
         | None, foe :: _ -> Some foe
-        | None, [] -> if lines = 0 then List.tryHead able else None
+        | None, [] -> if lines = 0 then List.tryHead (able @ quitting) else None
 
 // ---------- rob ----------
 

@@ -41,8 +41,16 @@ let private resolve
             let joined (answer: RoundResolution) =
                 let beat, gaps = RoundTurns.beat (Slice.name world) (Prompts.plainTurn world round) round answer.Turns
 
+                let reply =
+                    answer.Reply |> Option.map (Replies.shortened AimPrompts.mostWords AimPrompts.longestSentence)
+
+                // Cut to nothing, its own words are kept in the calls.
+                match reply with
+                | Some { Says = "" } -> Nets.replyDropped "TooLong" answer.Reply
+                | _ -> ()
+
                 { Beat = beat
-                  Reply = answer.Reply |> Option.map (Replies.shortened AimPrompts.mostWords)
+                  Reply = reply
                   Time = Moments 6
                   Ops = answer.Ops
                   Illustration = answer.Illustration
@@ -310,7 +318,8 @@ let private requestFor
            Prompts.replyNote (repliers |> List.map (fun person -> person, AskPerson.aim mechanics.World person.Id)))
 
 /// What a round's request says of the foes' aims (#399): the gold a robber has, and the foe who speaks.
-let private aimNotes (before: World) (world: World) (speaker: Character option) (play: RoundPlay) =
+let private aimNotes (before: World) (mechanics: Mechanics.Outcome) (speaker: Character option) (play: RoundPlay) =
+    let world = mechanics.World
     let robbers = play.Fight.Order |> List.map _.Id |> List.filter world.Stolen.ContainsKey
 
     let line =
@@ -323,7 +332,7 @@ let private aimNotes (before: World) (world: World) (speaker: Character option) 
                 |> Option.orElse (Aims.of' world foe.Id)
                 |> Option.defaultValue FoeAim.Kill
 
-            AimPrompts.lineNote before foe aim)
+            AimPrompts.lineNote before foe aim (Aims.quits play.Fight mechanics.Events foe.Id))
 
     AimPrompts.purseNote world robbers + Option.defaultValue "" line
 
@@ -688,7 +697,7 @@ let resolveWith
             request
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
             + NotebookPrompts.askedForNote truth
-            + (round |> Option.map (aimNotes before mechanics.World foe) |> Option.defaultValue "")
+            + (round |> Option.map (aimNotes before mechanics foe) |> Option.defaultValue "")
             + Prompts.goingNote mechanics.World press
 
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining

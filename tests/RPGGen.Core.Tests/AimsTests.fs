@@ -479,4 +479,24 @@ let choiceTests =
                   (speaker 1 leaving [ PartyMoved(way, [ miraId; bramId ]) ] guarded)
                   (Some banditId)
                   "the party goes"
+          }
+
+          test "a foe who gives up or runs says its line then, if nobody has spoken and nobody else is left to" {
+              let gang =
+                  fight
+                      [ "Bandit", "bandit"; "Captain", "bandit-captain" ]
+                      [ banditId, FoeAim.Rob; CharacterId "captain", FoeAim.Kill ]
+                      []
+
+              let alone name block = fight [ name, block ] [ CharacterId(name.ToLowerInvariant()), FoeAim.DriveOff ] []
+              let yields who = [ AttitudeChanged(CharacterId who, Indifferent) ]
+              let runs who = [ CombatantLeft(CharacterId who, LeftHow.Fled); CharacterMoved(CharacterId who, way) ]
+
+              let bandit = alone "Bandit" "bandit"
+              Expect.equal (speaker 0 [] (yields "bandit") bandit) (Some banditId) "it gives up"
+              Expect.equal (speaker 0 [] (runs "bandit") bandit) (Some banditId) "it runs"
+              Expect.isNone (speaker 1 [] (yields "bandit") bandit) "it has spoken"
+              Expect.isNone (speaker 0 [] (runs "wolf") (alone "Wolf" "wolf")) "a wolf does not talk"
+              Expect.equal (speaker 0 [] (yields "captain") gang) (Some banditId) "one who fights on goes first"
+              Expect.isNone (speaker 0 [] [ LifeChanged(banditId, Dead) ] bandit) "the dead say nothing"
           } ]
