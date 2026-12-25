@@ -89,3 +89,19 @@ if args.Length > 2 then
     for row, lost in read do
         if lost then
             printfn $"{row.Story.Substring 16} p{row.Page} again {row.IsAgain} danger {row.Danger} clue {row.Clue}"
+
+// #382 holds a clue back only on a page where a look failed and the party won nothing at all.
+let held =
+    [ for story, pages in stories do
+          match (try Some(Pacing.worldsOf pages) with _ -> None) with
+          | None -> ()
+          | Some worlds ->
+              for number in 1 .. pages.Length - 1 do
+                  let world = worlds[number - 1]
+                  let rolled = looks world pages[number]
+
+                  if pages[number].Round.IsNone && world.Combat.IsNone && not rolled.IsEmpty && List.forall not rolled
+                     && not (Notebook.cluesOnOffer world number).IsEmpty then
+                      Denials.foundNothing world pages[number].Rolls ]
+
+printfn $"   all looks lost and a clue ready {held.Length}: held back by #382 {held |> List.filter id |> List.length}, another roll was won {held |> List.filter not |> List.length}"
