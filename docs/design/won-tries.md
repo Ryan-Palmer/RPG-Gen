@@ -111,3 +111,34 @@ From wording 2 on the reading changes too: every order must give OTHER at most 0
 Fights with a wrong page are reported beside the old 1 in 10. If 1, 2 or 3 fails, it is not merged as it is. If head has fewer than 5 wrong won tries, mark 1 shows nothing, and that is said.
 
 **GPU:** the question 5 minutes (at most three wordings) and its blind set 2; the pair about 30 with the arms side by side. **37 in all,** the first 7 before anything else is built. After a pass: `skirmish` recorded again (the Resolver's schema changes) and #443's 36 pages looked at again, about 15 more.
+
+### The pair, 25 Dec: seven marks of eight pass, mark 1 misses by one try
+
+Runs `20261225-084311-400-head3` and `20261225-084720-400-new3` (new build `caaa40f7`), about 30 GPU minutes. 130 round pages on head, 118 on the new build. Six blind readers; both must list a fault for it to count.
+
+| # | Head | New | Limit | |
+|---|---|---|---|---|
+| 1 Won tries told wrongly or left out | 11 of 42 (26.2%) | 3 of 37 (8.1%) | 1 in 15 (6.7%), so 2 of 37; half of head | **fail**: the half passes, the 1 in 15 does not |
+| 2 Pages with a wrong or missing result | 16 of 130 (12.3%) | 4 of 118 (3.4%) | 6.2% | pass |
+| 3 Losses not told | 2 of 37 | 0 of 36 | 2% | pass |
+| 4 Lost tries told as won or another act | 0 of 44 | 0 of 38 | head's | pass (left out: 2 against 0) |
+| 5 Alike pages | 7 of 92 | 4 of 82 | 10 | pass |
+| 6 Median words; `LengthOk` | 147; 93.8% | 147; 93.7% | | pass |
+| 7 `AttackWithoutDice`, `DownedActing`, failures | 4, 0, 0 | 4, 0, 0 | | pass |
+| 8 Round page p50 | 8.9 s | 8.6 s | | pass |
+
+Fights with a wrong page: 4 of 36 against 14 of 38 (the old aim was 1 in 10). By the rule above the build is not merged as it is. The numbers are small: one try decides mark 1.
+
+**The three won tries:**
+
+- One had code's line, and the page went against it: the line gave Ysolde a clear view of the foe, and the page let her watch to no use. That is the only one of code's 64 lines told wrongly or left out.
+- Two had no line from code, because the question answered OTHER or was unsure. "Watches the limb to find a weakness" got sight 1.00 in one order, and OTHER 0.46 in the other. "Searches the rubble for valuables" got OTHER, rightly; the Resolver then wrote that she finds nothing.
+
+Tries left to the Resolver: 2 of 11 told wrongly. The fourth wrong page is a refused order (Hilde may not drink from the pool) told as done; head has the same one.
+
+**What the pair does not show:**
+
+- Parties of four: every party here had two heroes, and no won try had more than nine offers. Whether the right friend falls off the list is not tested.
+- The pages after the fight, and #443's.
+
+**Seen, not mended:** the offers come from the state after the round, so a foe killed later in the same round is not on the list. Three watchers got OTHER so (fights 14 and 17); their pages were told rightly.
