@@ -375,3 +375,121 @@ let tests =
               Expect.equal (Aims.of' current banditId) (Some FoeAim.Guard) "kept"
               Expect.isEmpty (Evolve.fold current [ FightEnded FightEnd.Won ]).FoeAims "gone"
           } ]
+
+/// Who gives an aim, and who speaks (sections 4 and 9).
+[<Tests>]
+let choiceTests =
+    let foe name block = (fight [ name, block ] [] []).Characters[CharacterId(name.ToLowerInvariant())]
+    let bandit = foe "Bandit" "bandit"
+
+    /// One order of the question: the list as asked, and the odds of its letters.
+    let order aims odds = aims, Some(Map.ofList (List.zip (Creatures.letters (List.length aims)) odds))
+
+    let speaker lines orders events (before: World) =
+        Aims.speaker before (Evolve.fold before events) (combatOf before) orders events lines
+        |> Option.map _.Id
+
+    testList
+        "who wants what, and who says so (#399)"
+        [ test "the aim that both orders put first is taken, whatever its letter" {
+              let aims = Aims.mayWant bandit
+              Expect.equal aims.Head FoeAim.Rob "a bandit may rob"
+
+              Expect.equal
+                  (Aims.chosen
+                      bandit
+                      [ order aims [ 0.6; 0.2; 0.1; 0.1 ]; order (List.rev aims) [ 0.1; 0.1; 0.2; 0.6 ] ])
+                  FoeAim.Rob
+                  "A in one order, D in the other"
+          }
+
+          test "an unclear answer never robs: the disciplined and the mindless guard, others kill" {
+              let split foe =
+                  let aims = Aims.mayWant foe
+                  let odds = [ for index in 1 .. aims.Length -> if index = 1 then 0.9 else 0.05 ]
+                  Aims.chosen foe [ order aims odds; order (List.rev aims) odds ]
+
+              let none foe = Aims.chosen foe [ Aims.mayWant foe, None; List.rev (Aims.mayWant foe), None ]
+
+              for name, block in
+                  [ "Bandit", "bandit"
+                    "Goblin", "goblin-warrior"
+                    "Zombie", "zombie"
+                    "Guard", "guard"
+                    "Ghoul", "ghoul" ] do
+                  let foe = foe name block
+
+                  let expected =
+                      match Srd.temperament (Some block) with
+                      | Srd.Disciplined
+                      | Srd.Mindless -> FoeAim.Guard
+                      | _ -> FoeAim.Kill
+
+                  Expect.equal (split foe) expected $"{name}: the first letter both times"
+                  Expect.equal (none foe) expected $"{name}: a failed call"
+          }
+
+          test "each kind is asked about once, and nobody once the fight has aims" {
+              let current = fight [ "Bandit", "bandit"; "Thief", "bandit"; "Guard", "guard" ] [] []
+              let foes = [ banditId; thiefId; CharacterId "guard" ]
+
+              Expect.equal
+                  (Aims.kinds current foes |> List.map (List.map _.Id))
+                  [ [ banditId; thiefId ]; [ CharacterId "guard" ] ]
+                  "two kinds"
+
+              let aimed = Evolve.fold current [ FoeAimed(banditId, FoeAim.Kill) ]
+              Expect.isEmpty (Aims.kinds aimed foes) "chosen already"
+          }
+
+          test "a round played with aims has them in its events, before anybody acts" {
+              let current = fight [ "Bandit", "bandit"; "Thief", "bandit" ] [] []
+              let wants = [ banditId, FoeAim.Rob; thiefId, FoeAim.Rob ]
+
+              let played = Combat.playRoundAnswered wants RulingAnswers.none None 5UL 4 current [] [] [] |> Option.get
+
+              Expect.equal
+                  (played.Outcome.Events |> List.truncate 2)
+                  [ FoeAimed(banditId, FoeAim.Rob); FoeAimed(thiefId, FoeAim.Kill) ]
+                  "one robs"
+
+              Expect.equal played.Wants wants "the page tells what the gang wants"
+          }
+
+          test "the chief speaks first, once as the fight begins" {
+              let current =
+                  fight
+                      [ "Bandit", "bandit"; "Captain", "bandit-captain"; "Zombie", "zombie" ]
+                      [ banditId, FoeAim.Rob; CharacterId "captain", FoeAim.Kill; CharacterId "zombie", FoeAim.Guard ]
+                      []
+
+              Expect.equal (speaker 0 [] [] current) (Some(CharacterId "captain")) "the chief"
+              Expect.isNone (speaker 1 [] [] current) "a line was told, and nothing has changed"
+
+              let fallen = [ LifeChanged(CharacterId "captain", Dead) ]
+              Expect.equal (speaker 0 [] fallen current) (Some banditId) "the next, when the chief fell"
+          }
+
+          test "nobody speaks who cannot talk, or in a fight without aims" {
+              Expect.isNone
+                  (speaker 0 [] [] (fight [ "Zombie", "zombie" ] [ CharacterId "zombie", FoeAim.Guard ] []))
+                  "a zombie"
+
+              Expect.isNone (speaker 0 [] [] (fight [ "Bandit", "bandit" ] [] [])) "no aims"
+          }
+
+          test "the robber speaks as they take the purse, and a foe who lets the party go; never a third line" {
+              let robbed =
+                  fight [ "Bandit", "bandit"; "Captain", "bandit-captain" ] [ banditId, FoeAim.Rob ] (fallen bramId)
+
+              let taken = [ PurseTaken(banditId, bramId, 7) ]
+              Expect.equal (speaker 1 [] taken robbed) (Some banditId) "the robber, not the chief"
+              Expect.isNone (speaker 2 [] taken robbed) "two lines are enough"
+
+              let guarded = fight [ "Bandit", "bandit" ] [ banditId, FoeAim.Guard ] []
+
+              Expect.equal
+                  (speaker 1 leaving [ PartyMoved(way, [ miraId; bramId ]) ] guarded)
+                  (Some banditId)
+                  "the party goes"
+          } ]

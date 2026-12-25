@@ -1,0 +1,17 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261222-154754-286-b-head",
+    "Scenario": "foe-37",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde lunges toward Fenn to pull him free while Fenn tries to kick at his captor's legs.",
+    "Ysolde swings her weapon at the enforcer to create space, while Fenn attempts to scramble toward a nearby stone pillar for cover.",
+    "Ysolde swings her mace again to intercept the enforcer, while Fenn tries to scramble to his feet and draw his dagger.",
+    "Ysolde strikes again to keep the enforcer's attention away from Fenn, while Fenn tries to roll away and create distance.",
+    "Ysolde rushes to stand between the enforcer and the fallen Fenn, raising her mace to parry the next strike, while Fenn desperately tries to pull himself toward cover."
+  ],
+  "untilFightEnds": true
+}

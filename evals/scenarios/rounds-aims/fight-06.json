@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 7,
+    "Run": "20261222-154046-286-b-new",
+    "Scenario": "foe-28",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde prepares to strike with her warhammer, and Pip retreats toward Hilde to find a better footing.",
+    "Hilde swings her warhammer at the wounded Wet Shadow, while Pip draws his weapon to defend the dwarf.",
+    "Hilde stands her ground to protect Pip while he attempts to stand up from the wet stone.",
+    "Hilde keeps her shield raised and waits for the creature's next move, while Pip tries to pull himself up from the slippery floor.",
+    "Hilde and Pip watch the creature as it stumbles into the darkness.",
+    "Hilde rushes to Pip's side to check his condition while the Wet Shadow looms over them."
+  ],
+  "untilFightEnds": true
+}

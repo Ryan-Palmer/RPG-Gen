@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Page": 13,
+    "Run": "20261222-173725-286-b-new-s2",
+    "Scenario": "foe-20",
+    "Seed": 2
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde and Fenn struggle to find their footing in the dark water while the creature reaches down for them.",
+    "Fenn tries to steady himself and push back against the creature, while Ysolde reaches for her weapon to defend him.",
+    "Ysolde and Fenn struggle to stay afloat and keep their weapons ready while watching the Drowned Lurker's next move.",
+    "Ysolde tries to time her next strike as the creature's limbs move, while Fenn attempts to support her or strike the Lurker again."
+  ],
+  "untilFightEnds": true
+}

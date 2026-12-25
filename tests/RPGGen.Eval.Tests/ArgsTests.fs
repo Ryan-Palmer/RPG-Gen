@@ -113,6 +113,7 @@ let documented =
       "rulings --set blind --repeats 3 --label 181-blind"
       "edges --repeats 3 --label 398-seen"
       "edges --set blind --check"
+      "aims --set foes --label aims-foes"
       "won-tries --set blind --repeats 3 --label 400-blind"
       "exploits --check"
       "exploits hunt --stories 3 --turns 12 --first 10 --label 228-hunt"

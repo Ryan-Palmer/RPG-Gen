@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261222-154046-286-b-new",
+    "Scenario": "foe-21",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn draws his dagger and prepares to lunge, while Ysolde raises her holy symbol to prepare a defensive spell.",
+    "Ysolde rushes to Fenn's side to stabilize him while Fenn tries to scramble to his feet and draw a weapon. The party turns their full attention to the Syndicate Enforcer.",
+    "Ysolde tries to shield Fenn with her own body while Fenn attempts to draw his dagger to defend them both.",
+    "Fenn attempts to stab the Enforcer with his dagger, while Ysolde tries to scramble to her feet and cast a spell to protect her companion.",
+    "Ysolde tries to scramble to her feet and cast a spell to push the Enforcer back, while Fenn attempts to stab at the Enforcer's legs with his dagger.",
+    "Ysolde attempts to strike the Enforcer to create space, while Fenn tries to crawl toward a nearby stone pillar to find cover."
+  ],
+  "untilFightEnds": true
+}

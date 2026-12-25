@@ -20,6 +20,7 @@
     <Compile Include="CassetteTests.fs" />
     <Compile Include="LineBreakTests.fs" />
     <Compile Include="AnswerWordsTests.fs" />
+    <Compile Include="AimPromptTests.fs" />
     <Compile Include="WaitedClock.fs" />
     <Compile Include="ReloadRetryTests.fs" />
     <Compile Include="PipelineTests.fs" />

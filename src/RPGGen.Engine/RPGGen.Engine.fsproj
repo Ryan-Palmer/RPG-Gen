@@ -14,6 +14,7 @@
     <Compile Include="Prompts\Slice.fs" />
     <Compile Include="Prompts\QuestionPrompts.fs" />
     <Compile Include="Prompts\TryLines.fs" />
+    <Compile Include="Prompts\AimPrompts.fs" />
     <Compile Include="Prompts\CreaturePrompts.fs" />
     <Compile Include="Prompts\HandedPrompts.fs" />
     <Compile Include="Prompts\AskedPrompts.fs" />

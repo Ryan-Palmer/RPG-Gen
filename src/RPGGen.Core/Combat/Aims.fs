@@ -18,6 +18,34 @@ let mayWant (foe: Character) =
           FoeAim.Guard
           FoeAim.Kill ]
 
+/// The foes who need an aim, one list for each kind (stat block): `foes` are those of the fight, arriving or here. None once
+/// the fight has aims, so they are chosen once.
+let kinds (world: World) (foes: CharacterId list) : Character list list =
+    if world.FoeAims.IsEmpty then
+        foes
+        |> List.choose world.Characters.TryFind
+        |> List.filter (fun foe -> foe.Life = Alive)
+        |> List.groupBy _.StatBlock
+        |> List.map snd
+    else
+        []
+
+/// The aim that a kind of foe is given by the question's odds, each order's list with its odds: the one that every order puts
+/// first. With no clear answer the disciplined and the mindless guard and the others kill; an unclear answer never robs.
+let chosen (foe: Character) (orders: (FoeAim list * Map<string, float> option) list) : FoeAim =
+    let firsts =
+        orders
+        |> List.map (fun order -> Creatures.shares [ order ] |> Option.map (List.maxBy snd >> fst))
+        |> List.distinct
+
+    match firsts with
+    | [ Some aim ] -> aim
+    | _ ->
+        match Srd.temperament foe.StatBlock with
+        | Srd.Disciplined
+        | Srd.Mindless -> FoeAim.Guard
+        | _ -> FoeAim.Kill
+
 /// The events that give foes the aims chosen for them. A foe never gets one that is not on its list, and one foe a fight
 /// robs, the least of those who would: a chief sends a man, and fights on. Whoever is left out means to kill.
 let given (world: World) (wanted: (CharacterId * FoeAim) list) =
@@ -52,6 +80,57 @@ let holdsBlow (world: World) (fight: Combat) (orders: PlannedAction list) (foe: 
     | Some FoeAim.DriveOff
     | Some FoeAim.Guard -> (fleeing world fight orders).IsOk && not (List.exists isAct own)
     | _ -> false
+
+// ---------- the one who speaks ----------
+
+/// The most lines foes say in a fight.
+let private mostLines = 2
+
+/// The foe who says a line on this page, if any: one who can talk, is still in the fight and has a hero to say it to, the
+/// chief first. A foe speaks once as the fight begins (on the next page, if no line came of it: `lines` counts those told), and
+/// once when its aim changes something: the robber who has just taken the purse, or a foe who lets the party go. `before`: the
+/// round's start, with the aims; `after`: its end.
+let speaker
+    (before: World)
+    (after: World)
+    (fight: Combat)
+    (orders: PlannedAction list)
+    (events: Event list)
+    (lines: int)
+    =
+    let able =
+        // Where the round began: the party may have left.
+        standingOn
+            { after with
+                PartyLocation = before.PartyLocation }
+            fight
+            FoeSide
+        |> List.map _.Id
+        |> List.choose after.Characters.TryFind
+        |> List.filter (fun foe ->
+            foe.Location = before.PartyLocation
+            && foe.Attitude = Hostile
+            && Sheet.canAct foe
+            && Srd.talks foe.StatBlock)
+        |> List.sortByDescending (fun foe -> Xp.foeXp after foe.Id)
+
+    let isHeard = World.heroes after |> List.exists (fun hero -> hero.Life = Alive)
+
+    let robber =
+        events
+        |> List.tryPick (function
+            | PurseTaken(robber, _, _) -> Some robber
+            | _ -> None)
+
+    let lets = able |> List.filter (fun foe -> holdsBlow before fight orders foe.Id)
+
+    if before.FoeAims.IsEmpty || not isHeard || lines >= mostLines then
+        None
+    else
+        match robber, lets with
+        | Some robber, _ -> able |> List.tryFind (fun foe -> foe.Id = robber)
+        | None, foe :: _ -> Some foe
+        | None, [] -> if lines = 0 then List.tryHead able else None
 
 // ---------- rob ----------
 

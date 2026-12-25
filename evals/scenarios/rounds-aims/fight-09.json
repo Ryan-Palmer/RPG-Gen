@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261222-173725-286-b-new-s2",
+    "Scenario": "foe-03",
+    "Seed": 2
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn rushes to Ysolde's side to check on her while the Shadowy Figure prepares for another strike. Ysolde attempts to find her footing and swing her mace at the attacker.",
+    "Fenn attempts to intercept the attacker, while Ysolde tries to regain her footing and strike back."
+  ],
+  "untilFightEnds": true
+}

@@ -57,4 +57,9 @@ type RoundPlay =
         /// Code's own lines for the turns that are a hero's try at something other than a blow (#400), by who took them.
         /// Empty until the Engine has written them (`TryLines`).
         Lines: Map<CharacterId, string>
+        /// What each kind of foe wants, on the page where it is chosen (#399): the whole gang's aim, where the log has only one
+        /// robber's (`Aims.given`). Empty on every other page.
+        Wants: (CharacterId * FoeAim) list
+        /// The foe who says a line on this page (`Aims.speaker`), written by the Resolver.
+        Speaks: CharacterId option
     }

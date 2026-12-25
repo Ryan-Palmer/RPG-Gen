@@ -297,8 +297,9 @@ module Combat =
 
     /// Play a round page: on round 1 (`world` has no fight and `foes` is not empty) the fight starts first, with
     /// initiative; then every combatant without an order gets code's default (`withDefaults`; `lastRound` is the
-    /// previous round page's Actions) and the round runs. None if there is no fight to play.
+    /// previous round page's Actions) and the round runs. `wants`: the aims chosen for the foes on this page (#399), if any. None if there is no fight to play.
     let playRoundAnswered
+        (wants: (CharacterId * FoeAim) list)
         (answers: RulingAnswers)
         (difficulty: StoryDifficulty option)
         (storySeed: uint64)
@@ -328,6 +329,8 @@ module Combat =
 
         started
         |> Option.bind (fun (startEvents, initiative) ->
+            // What the foes want (#399) is known before anybody acts.
+            let startEvents = startEvents @ Aims.given (Evolve.fold world startEvents) wants
             let begun = Evolve.fold world startEvents
 
             begun.Combat
@@ -361,14 +364,16 @@ module Combat =
                     |> List.filter (fun id -> sideOf id = Some PartySide)
                   FoeFallbacks = outcome.Fallbacks |> List.filter (fun id -> sideOf id = Some FoeSide) |> List.length
                   Lines = Map.empty
+                  Wants = wants
+                  Speaks = None
                   Outcome =
                     { outcome with
                         Rolls = initiative @ outcome.Rolls
                         Events = startEvents @ outcome.Events } }))
 
-    /// `playRoundAnswered` with no answers: the rulings' words decide (#181).
+    /// `playRoundAnswered` with no aims and no answers: the rulings' words decide (#181).
     let playRoundWith difficulty storySeed page world foes lastRound orders =
-        playRoundAnswered RulingAnswers.none difficulty storySeed page world foes lastRound orders
+        playRoundAnswered [] RulingAnswers.none difficulty storySeed page world foes lastRound orders
 
     // ---------- endings the Resolver may ask for (#101, §3.1, §3.2) ----------
 

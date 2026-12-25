@@ -29,7 +29,8 @@ let private scenario: Runner.Scenario =
       Setup = []
       Player = Runner.Scripted [ Runner.Say "Mira looks around."; Runner.Say "Bram waits." ]
       From = None
-      UntilFightEnds = false }
+      UntilFightEnds = false
+      Rob = false }
 
 /// An opening page with these events.
 let private opening events : Page = { Blank.page 0 with Events = events }
@@ -67,7 +68,8 @@ let tests =
                     Setup = []
                     Player = Runner.Bot(EvalPrompts.Cooperative, 24)
                     From = None
-                    UntilFightEnds = false }
+                    UntilFightEnds = false
+                    Rob = false }
 
               let scripted =
                   { bot with

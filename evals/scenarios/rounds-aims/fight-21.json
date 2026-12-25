@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Page": 8,
+    "Run": "20261222-173725-286-b-new-s2",
+    "Scenario": "foe-35",
+    "Seed": 2
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde raises her weapon to meet the machine's charge while Pip readies a spell to assist her.",
+    "Hilde swings her hammer in a wide arc to keep the sentry at bay while Pip prepares a spell to strike at its exposed, sparking joints.",
+    "Pip attempts to aim a precision shot at the sentry's glowing eyes while Hilde circles to deliver another heavy blow to its legs.",
+    "Pip fires another arrow at the sentry's sparking joints while Hilde prepares a crushing blow to finish the machine."
+  ],
+  "untilFightEnds": true
+}

@@ -7,6 +7,20 @@ open System.Text.RegularExpressions
 /// The Resolver's word for "the party speaks to none of them".
 let nobody = "nobody"
 
+/// The first whole sentences of the words that are `most` words long at most; no words when the first is longer.
+let shortened (most: int) (reply: Reply) =
+    let sentences = Regex.Split(reply.Says.Trim(), @"(?<=[.!?…])\s+") |> Array.toList
+    let length (text: string) = text.Split(' ', System.StringSplitOptions.RemoveEmptyEntries).Length
+
+    let kept =
+        [ 1 .. sentences.Length ]
+        |> List.map (fun count -> sentences |> List.truncate count |> String.concat " ")
+        |> List.filter (fun text -> length text <= most)
+        |> List.tryLast
+
+    { reply with
+        Says = Option.defaultValue "" kept }
+
 /// One person's words, checked.
 type Line = { Speaker: Character; Says: string }
 

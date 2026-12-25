@@ -1,0 +1,17 @@
+{
+  "from": {
+    "Page": 12,
+    "Run": "20261222-154046-286-b-new",
+    "Scenario": "foe-16",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Bram raises his shield to intercept the beast, while Mira draws her weapon to defend herself.",
+    "Mira tries to push the Shadow Stalker's head away from her throat while Bram attempts to strike the creature's side to force it off her.",
+    "Mira tries to push the wolf off her, and Bram swings his sword to drive the creature away from her.",
+    "Mira and Bram watch the wolf as it stares at them from the stones.",
+    "Mira watches the wolf's movement to find an opening, while Bram maintains his defensive stance with his shield ready."
+  ],
+  "untilFightEnds": true
+}

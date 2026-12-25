@@ -35,14 +35,14 @@ let private resolve
             let! result, raw, call = Llm.runJson<Resolution> engine.Resolver "Resolution" schema prompt ct
             return result |> Result.map (fun resolution -> resolution, RoundTurns.Gaps.None), raw, call
         | Some round ->
-            let schema = Schema.roundResolution world round
+            let schema = Schema.roundResolution world (repliers |> List.tryHead |> Option.map _.Id) round
             let! result, raw, call = Llm.runJson<RoundResolution> engine.Resolver "Resolution" schema prompt ct
 
             let joined (answer: RoundResolution) =
                 let beat, gaps = RoundTurns.beat (Slice.name world) (Prompts.plainTurn world round) round answer.Turns
 
                 { Beat = beat
-                  Reply = None
+                  Reply = answer.Reply |> Option.map (Replies.shortened AimPrompts.mostWords)
                   Time = Moments 6
                   Ops = answer.Ops
                   Illustration = answer.Illustration
@@ -304,7 +304,28 @@ let private requestFor
     + AskedPrompts.resolverNote mechanics.World answer
     + CompanionPrompts.joinNote mechanics.World joining
     + NightPrompts.resolverNote mechanics.World mechanics.Events
-    + Prompts.replyNote (repliers |> List.map (fun person -> person, AskPerson.aim mechanics.World person.Id))
+    + (if fight.IsSome then
+           ""
+       else
+           Prompts.replyNote (repliers |> List.map (fun person -> person, AskPerson.aim mechanics.World person.Id)))
+
+/// What a round's request says of the foes' aims (#399): the gold a robber has, and the foe who speaks.
+let private aimNotes (before: World) (world: World) (speaker: Character option) (play: RoundPlay) =
+    let robbers = play.Fight.Order |> List.map _.Id |> List.filter world.Stolen.ContainsKey
+
+    let line =
+        speaker
+        |> Option.map (fun foe ->
+            let aim =
+                play.Wants
+                |> List.tryFind (fst >> (=) foe.Id)
+                |> Option.map snd
+                |> Option.orElse (Aims.of' world foe.Id)
+                |> Option.defaultValue FoeAim.Kill
+
+            AimPrompts.lineNote before foe aim)
+
+    AimPrompts.purseNote world robbers + Option.defaultValue "" line
 
 /// What the rules need to judge an answer.
 let private contextFor
@@ -603,6 +624,9 @@ let resolveWith
 
         let speaker = standing |> Option.bind (_.Person >> person)
 
+        // On a round page, the foe who says a line (#399).
+        let foe = round |> Option.bind _.Speaks |> Option.bind mechanics.World.Characters.TryFind
+
         let standsNote =
             match standing with
             | Some { IsLast = true } -> NotebookPrompts.standsLastNote
@@ -616,33 +640,38 @@ let resolveWith
 
         // Nobody answers in place of the one who was asked (#491): code says who may, where it can.
         let! repliers, _, spokenCalls =
-            let ask perhaps people =
-                SideQuestions.spokenTo perhaps (askOdds engine "spokencheck") mechanics.World pages said people ct
+            if round.IsSome then
+                Threading.Tasks.Task.FromResult(Option.toList foe, [], [])
+            else
 
-            let addressed =
-                match speaker, truth with
-                | Some person, _ -> Addressed.Only [ person ]
-                | None, Some asked -> Addressed.Only asked.People
-                | None, None -> Addressed.onPage players company answer joining said
+                let ask perhaps people =
+                    SideQuestions.spokenTo perhaps (askOdds engine "spokencheck") mechanics.World pages said people ct
 
-            match addressed with
-            | Addressed.Only people ->
-                // Counted, so that play shows how often code leaves nobody to answer.
-                let silenced = people.IsEmpty && not company.IsEmpty
+                let addressed =
+                    match speaker, truth with
+                    | Some person, _ -> Addressed.Only [ person ]
+                    | None, Some asked -> Addressed.Only asked.People
+                    | None, None -> Addressed.onPage players company answer joining said
 
-                Threading.Tasks.Task.FromResult(
-                    (people,
-                     [],
-                     [ if silenced then
-                           marker "answernobody" ])
-                )
-            | Addressed.Perhaps people -> ask true people
-            | Addressed.AnyoneHere -> ask false company
+                match addressed with
+                | Addressed.Only people ->
+                    // Counted, so that play shows how often code leaves nobody to answer.
+                    let silenced = people.IsEmpty && not company.IsEmpty
+
+                    Threading.Tasks.Task.FromResult(
+                        (people,
+                         [],
+                         [ if silenced then
+                               marker "answernobody" ])
+                    )
+                | Addressed.Perhaps people -> ask true people
+                | Addressed.AnyoneHere -> ask false company
 
         let prompt =
             requestFor fight told engine before mechanics pages said actions answer joining repliers
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
             + NotebookPrompts.askedForNote truth
+            + (round |> Option.map (aimNotes before mechanics.World foe) |> Option.defaultValue "")
 
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining
 

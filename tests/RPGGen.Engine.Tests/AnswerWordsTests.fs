@@ -33,6 +33,7 @@ let private built =
       "blow", AttackChoice.blowWords
       "edge", List.map fst (QuestionPrompts.edgeOptions "Mira" "the wolf")
       "leave", List.map fst (QuestionPrompts.leaveOptions "Bram")
+      "what a foe wants", Creatures.letters 4
       "kind of creature", Creatures.letters Creatures.kinds.Length
       yield!
           Creatures.kinds

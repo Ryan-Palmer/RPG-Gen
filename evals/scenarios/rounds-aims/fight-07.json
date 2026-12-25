@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 17,
+    "Run": "20261222-173735-286-b-new-s3",
+    "Scenario": "foe-02",
+    "Seed": 3
+  },
+  "opening": "compass",
+  "script": [
+    "Mira lunges toward the stranger to intercept them, while Bram tries to scramble back to his feet.",
+    "Mira attempts to strike the figure with her shortsword, while Bram raises his lantern to blind the attacker."
+  ],
+  "untilFightEnds": true
+}
