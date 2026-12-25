@@ -143,9 +143,14 @@ Also seen: of the two built-in reasons, one told a part of what is so and one di
 | V4 Would you play on | 4 of 6 | 3 | **4** (03, 04, 05, 06) | pass, **just**: one more no fails it. One reader calls 04 a weak yes, another 06 a narrow one |
 | V5 Failed turns, broken rules | 0 | 0 | **0** | pass |
 
-**V2b in its two parts.** Learnt only from the built-in reason: **1** (02, one line, and the one that the readers split on). In another way: **4** (01, 03, 05, 06). In 06 the built-in reason told it first, and the party then acted on it. So the bar would hold without the built-in reason alone, by one.
+**V2b in its two parts.** Learnt only from the built-in reason: **1** (02, one line, and the one that the readers split on). In another way: **4** (01, 03, 05, 06). But in 06 the built-in reason told it first and the party then acted on it, so with no help at all from that reason it is 3 (01, 03, 05), just at the bar, and 03 rests on one line.
 
-**The two conditions of the tuning hold here too.** The opponent comes on page 2 in all six, and again on the page that the rule names, once in each. No sum was paid while a job was open. In 01 the heroes got XP on two pages for steps on the way (won rolls), which is allowed.
+**The two conditions of the tuning, on the six** (the rules' author's reading):
+
+- *The opponent comes on the page that the rule names:* holds. Page 2 in all six, and again on the first page after it with a won roll that is no look, checked against the saved rolls: pages 6, 4, 3, 3, 4 and 3.
+- *No page pays or tells the goal as met while the job stays open:* no page paid the job's sum early. The nearest: in 05 the job's note says "success" on page 6 with nothing paid, and the job ends on page 8 when the answer is told in town; in 06 the page tells a success on page 6, but the goal also asks that somebody else finish their work, and the job stays open.
+- **XP is not covered by the rule.** In 01 each hero got 150 XP on page 6 and again on page 7, for won rolls, with the job open; page 7's reason names most of the goal. That is more than the two finished jobs gave (200 and 100).
+- **Gold the wrong way, not the job's pay:** in 03 the opponent asked for 2 gold, the page says that the party paid, and the books gave the party 2. That is the known fault #287.
 
 **What this does not show.** Six stories show that it works, not how often. V4 went from 3 to 4 on other towns and other jobs, which is within chance.
 
