@@ -730,7 +730,7 @@ let private writeTurn
         let asked = joining.Asked
 
         // A truth the party has earned, asked for (#507): it is told, and no roll can hide it.
-        let! truth, truthCalls =
+        let! truth, pressedFor, truthCalls =
             match joining.Asking with
             | JoinStep.Nobody when
                 play.IsNone
@@ -739,7 +739,7 @@ let private writeTurn
                 && not (not actions.IsEmpty && actions |> List.forall cannotAct)
                 ->
                 TruthStep.ask (askSecretOdds engine) before pages asked.Answer actions said ct
-            | _ -> Threading.Tasks.Task.FromResult(None, [])
+            | _ -> Threading.Tasks.Task.FromResult(None, None, [])
 
         let actions =
             truth
@@ -759,6 +759,25 @@ let private writeTurn
         let extraCalls = extraCalls @ tryCalls
         let! mechanics, joinAnswer, joinCalls = JoinStep.settle engine rng joining.Asking mechanics ct
         let extraCalls = extraCalls @ asked.Calls @ joining.Calls @ joinCalls
+
+        // What a person hides (#444) is earned by the dice, at once; else the Resolver hears only that they hold something back.
+        let isWon =
+            pressedFor
+            |> Option.exists (fun asked ->
+                Truths.wonOver before asked.People actions mechanics.Rolls |> List.isEmpty |> not)
+
+        let mechanics, truth =
+            match truth, pressedFor with
+            | None, Some asked when isWon ->
+                let events = [ NotebookUpdated(Truths.earn number asked mechanics.World.Notebook) ]
+
+                { mechanics with
+                    Events = mechanics.Events @ events
+                    World = Evolve.fold mechanics.World events },
+                Some asked
+            | _ -> mechanics, truth
+
+        let keptBack = if isWon then None else pressedFor
 
         // A round page's actions are every order played, the defaults included, in initiative order.
         let played = play |> Option.map _.Orders |> Option.defaultValue actions
@@ -786,6 +805,7 @@ let private writeTurn
                     asked.Told
                     joinAnswer
                     truth
+                    keptBack
                     (AskPerson.dealing before asked)
                     (Encounter.tierFor header.Difficulty)
                     engine
@@ -844,8 +864,7 @@ let private writeTurn
         let reply =
             let told = writing answered
 
-            let won =
-                if play.IsSome then [] else Truths.wonOver before (Asked.company players) played mechanics.Rolls
+            let won = ([]: Character list)
 
             Replies.check after (PlayersView.seenOn pages allEvents told after) won told answered.Reply
             |> Option.map (

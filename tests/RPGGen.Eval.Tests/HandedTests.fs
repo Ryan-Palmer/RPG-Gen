@@ -284,6 +284,7 @@ let tests =
                       None
                       None
                       None
+                      None
                       true
                       Encounter.defaultTier
                       (Shared.create http Llm.defaults)

@@ -26,12 +26,17 @@ let private askWith (actions: PlannedAction list) (world: World) (said: string) 
         let yes = share question
         Task.FromResult(Some(Map [ "YES", yes; "NO", 1.0 - yes ]), Shared.marker "askedforcheck")
 
-    let asked, _ =
+    let asked, pressedFor, _ =
         (TruthStep.ask odds world (pages 3) None actions said CancellationToken.None).GetAwaiter().GetResult()
 
-    asked, questions.Count
+    asked, pressedFor, questions.Count
 
-let private ask = askWith []
+/// The earned truth asked for.
+let private askEarned actions world said share =
+    let asked, _, count = askWith actions world said share
+    asked, count
+
+let private ask = askEarned []
 
 let private check skill against = Check("why", SkillCheck skill, Medium, Normal, against |> Option.map ObstacleId)
 
@@ -82,6 +87,32 @@ let tests =
               Expect.stringContains (note company) "WON OVER ON THIS PAGE: Old Tam [old-tam]" "the exception"
               Expect.isFalse ((note []).Contains "WON OVER") "else the rule holds"
               Expect.stringStarts (note company) (note []) "the rest is as before"
+          }
+
+          test "what a person hides is asked about, and no request names it until it is won (#444)" {
+              let truth = "Old Tam burned the ferry"
+
+              let world =
+                  holding
+                      [ { secret truth None None with
+                            Clues = [] } ]
+
+              let earned, pressedFor, _ = askWith [] world "I ask Old Tam what he did." (fun _ -> 1.0)
+              Expect.isNone earned "not earned"
+              let hidden = Expect.wantSome pressedFor "his to hide"
+              Expect.equal (hidden.Truth, hidden.People |> List.map _.Id) (truth, [ tam ]) "Old Tam's"
+              Expect.isFalse ((NotebookPrompts.keptBackNote pressedFor).Contains "ferry") "the note does not say what"
+
+              Expect.isFalse
+                  ((NotebookPrompts.notebookNote world (pages 3) false false).Contains "burned")
+                  "nor the notes"
+
+              let won =
+                  { world with
+                      Notebook = Truths.earn 3 hidden world.Notebook }
+
+              Expect.equal (Notebook.waiting won) [ truth ] "won: earned"
+              Expect.isEmpty (Truths.hiddenBy won [ world.Characters[tam] ]) "and hidden no more"
           }
 
           test "nothing waits, or nobody is there to answer: no question" {
@@ -139,7 +170,7 @@ let tests =
                       Characters = world.Characters |> Map.add crew.Id crew }
 
               let asks kinds =
-                  askWith (kinds |> List.map act) here "I ask Old Tam what he saw." (fun _ -> 1.0)
+                  askEarned (kinds |> List.map act) here "I ask Old Tam what he saw." (fun _ -> 1.0)
                   |> fst
                   |> Option.map (fun asked -> asked.People |> List.map _.Id)
 

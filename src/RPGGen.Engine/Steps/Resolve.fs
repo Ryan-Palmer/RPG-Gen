@@ -304,9 +304,7 @@ let private requestFor
     + AskedPrompts.resolverNote mechanics.World answer
     + CompanionPrompts.joinNote mechanics.World joining
     + NightPrompts.resolverNote mechanics.World mechanics.Events
-    + Prompts.replyNote
-        (if fight.IsSome then [] else Truths.wonOver before repliers actions mechanics.Rolls)
-        (repliers |> List.map (fun person -> person, AskPerson.aim mechanics.World person.Id))
+    + Prompts.replyNote [] (repliers |> List.map (fun person -> person, AskPerson.aim mechanics.World person.Id))
 
 /// What the rules need to judge an answer.
 let private contextFor
@@ -543,6 +541,7 @@ let resolveWith
     (gift: CharacterId option)
     (joining: Recruit.Answer option)
     (truth: Truths.Asked option)
+    (keptBack: Truths.Asked option)
     (dealing: bool)
     (tier: XpAward)
     (engine: Engine)
@@ -641,6 +640,7 @@ let resolveWith
             requestFor fight told engine before mechanics pages said actions answer joining repliers
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
             + NotebookPrompts.askedForNote truth
+            + NotebookPrompts.keptBackNote keptBack
 
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining
 
@@ -792,6 +792,7 @@ let aftermath
 /// worlds with forced dice.
 let resolveStep engine before mechanics pages input actions rng emit ct =
     resolveWith
+        None
         None
         None
         None

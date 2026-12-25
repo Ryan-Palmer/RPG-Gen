@@ -251,6 +251,13 @@ let askedForNote (asked: Truths.Asked option) =
 
         $"\n\nTHE PARTY ASKS FOR THIS NOW: {asked.Truth}\nThe party has earned it, so {people}, whomever the words are put to, tells it on this page: all of it, plainly, in their own words, in Says and in the Beat. Nothing above holds it back. Whatever else they hide, they still keep to themselves."
 
+/// The end of the Resolver's request when the words went for what a person hides and the dice did not win it (#444).
+let keptBackNote (asked: Truths.Asked option) =
+    match asked with
+    | Some { People = person :: _ } ->
+        $"\n\nHELD BACK: {person.Name} [{Id.character person.Id}] hides something that the player's words go for, and the party has not won it. You are not told what it is, so do not make it up: in Says and in the Beat {person.Name} keeps it to themselves, and the page shows that something is held back."
+    | _ -> ""
+
 /// Did the page tell a truth that waited (#507)? Asked behind the page.
 let toldRule =
     "You help run a D&D 5e storybook game. The player knows only what the pages say. A page tells a hidden truth when a reader who did not know it now does: somebody says it, or the telling states it, in any words. A hint, a sign or a part of it does not tell it."

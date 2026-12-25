@@ -36,12 +36,19 @@ let ask
 
         let page = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
         let truths = if people.IsEmpty then [] else Notebook.waiting world
+        let hidden = Truths.hiddenBy world people
 
         let! answers =
-            truths
+            truths @ (hidden |> List.map _.Truth)
             |> inOrder (fun truth ->
                 task {
-                    let question = NotebookPrompts.askedForQuestion truth (people |> List.map _.Name) page said
+                    let mayTell =
+                        hidden
+                        |> List.tryFind (fun asked -> asked.Truth = truth)
+                        |> Option.map _.People
+                        |> Option.defaultValue people
+
+                    let question = NotebookPrompts.askedForQuestion truth (mayTell |> List.map _.Name) page said
 
                     let! answers =
                         QuestionPrompts.yesNoOrders
@@ -56,12 +63,20 @@ let ask
                     return truth, Notebook.yes shares, least, answers |> List.map snd
                 })
 
-        let asked =
+        let surest =
             answers
             |> List.filter (fun (_, isAsked, _, _) -> isAsked)
             |> List.sortByDescending (fun (_, _, least, _) -> least)
-            |> List.tryHead
-            |> Option.map (fun (truth, _, _, _) -> { Truth = truth; People = people }: Truths.Asked)
+            |> List.map (fun (truth, _, _, _) -> truth)
+
+        let asked =
+            surest
+            |> List.tryFind (fun truth -> List.contains truth truths)
+            |> Option.map (fun truth -> { Truth = truth; People = people }: Truths.Asked)
+
+        // What a person hides is asked for: the dice say whether they tell it (#444).
+        let pressedFor =
+            surest |> List.tryPick (fun truth -> hidden |> List.tryFind (fun asked -> asked.Truth = truth))
 
         let calls = answers |> List.collect (fun (_, _, _, calls) -> calls)
 
@@ -71,5 +86,5 @@ let ask
               if asked.IsSome then
                   marker "truthasked" ]
 
-        return asked, calls @ counts
+        return asked, pressedFor, calls @ counts
     }

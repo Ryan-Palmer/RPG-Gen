@@ -55,6 +55,26 @@ let wonOver (world: World) (company: Character list) (actions: PlannedAction lis
         | [] -> false
         | results -> List.forall id results)
 
+/// What the people here hide and nobody has won out of them (#444): in this build of the test, a notebook secret without
+/// clues that names its person.
+let hiddenBy (world: World) (people: Character list) =
+    world.Notebook.Secrets
+    |> List.filter (fun secret -> secret.Clues.IsEmpty && secret.EarnedOn.IsNone)
+    |> List.choose (fun secret ->
+        people
+        |> List.tryFind (fun person -> PlayersView.named person.Name secret.Truth)
+        |> Option.map (fun person ->
+            { Truth = secret.Truth
+              People = [ person ] }))
+
+/// The notebook once this truth is earned on page `number`.
+let earn (number: int) (asked: Asked) (notebook: DmNotebook) =
+    { notebook with
+        Secrets =
+            notebook.Secrets
+            |> List.map (fun secret ->
+                if secret.Truth = asked.Truth then { secret with EarnedOn = Some number } else secret) }
+
 /// The dice are not asked for what the party has earned: a check or contest to get an answer out of these people, or out
 /// of nobody named, needs no roll. Every other act keeps its own, a search on the same page too, and so does a song or a
 /// bluff put to nobody. Of two such rolls code cannot tell which is the asking (the other may be for a ring), so both
