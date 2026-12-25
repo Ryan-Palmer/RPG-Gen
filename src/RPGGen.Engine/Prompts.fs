@@ -319,6 +319,10 @@ let goingNote (world: World) (press: PartyMove.Press option) =
     | None -> ""
     | Some(PartyMove.Kept(toward, stuck)) ->
         $"\n\nWHERE THEY GO (settled): the party wants to go to {World.placeName world toward} and stays here on this page, because {PartyMove.why stuck} and nobody leaves without them. Tell in the beat that this is what keeps them. No MoveParty."
+    | Some PartyMove.Leaves ->
+        let here = World.placeName world world.PartyLocation
+
+        $"\n\nWHERE THEY GO (settled): on this page the whole party leaves {here}, and is at another place when the page ends, unless a fight begins first. If the player's words lead to a place that the state has, write MoveParty to it; else CreateLocation for where they come to, with ConnectTo `here` and PartyEntersNow true. Tell in the beat that they come there."
     | Some(PartyMove.Goes toward) ->
         let name = World.placeName world toward
 

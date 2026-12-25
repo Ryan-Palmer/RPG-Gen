@@ -131,3 +131,31 @@ Both lines of mark 1 are ones where both readers were unsure ("Mira rushes after
 Of the 28 that were not sent, the first question let 16 go by and the second held 12. Today moved 16 of the 50, partly
 others: today's moves and the question's together are 30. Together they also move 13 of the 284 where nobody goes, against 11
 today, and 6 of the 36 where one hero goes, as today. That sum supposes that today's moves stay as they are; no page was played.
+
+## 11. Built on its branch, and the marks for the stories (25 December, before any story was played)
+
+The coordinator said yes to building it, though mark 2 of section 4 was missed (22 of 50, 25 needed). That miss stands, and Ryan decides on the landing with it
+in front. `Engine/Steps/LeaveStep.fs` holds the questions: for all 620 lines of the set the text is the one that was measured, and over the saved odds it gives the same 22, 2 and 0.
+
+**How it works.** After the dice, a sure answer becomes a press like the button's. To a known place near by: the Resolver is told, and code makes the move that it leaves
+out. To somewhere else: the Resolver is told that they leave, and code enters or makes the place if its answer does not. Not asked, and the page is as today:
+
+- in a fight, for a command or the button, after the party's fall; when captors or a danger's strike hold them, a hero is down or held
+  (the words may carry them), or a roll of the way is lost. Typed words keep their rolls;
+- with other than two living heroes in the party (one hero, three, or a companion): no such line was measured.
+
+A sure answer changes nothing when the place is a journey away (#348: such lines too often do something here first), or when it is a new place on the page after one was made.
+
+**The stories.** `rehearsal-bell/bell-curious` and `rehearsal-greyhollow/greyhollow-long`, seeds 1 and 2, 24 turns, normal difficulty, eval mode: each has its twin in the rehearsal.
+Only Bell has the curious player. Two blind labellers mark every player's line of the eight stories, shuffled, by `spikes/rehearsal/leave-brief.md` as it stands.
+In the twins, by the labels of that day: 12 lines take the party away and 1 moved it; the party changed place on 0, 0, 1 and 1 pages; 1 page moved it with no such line; 6 new places in 96 pages.
+
+1. **Help:** of the lines that both labellers call `party`, at least half move the party on that page.
+2. **Harm, the question's own:** no page where the question sent the party, and it moved, on a line that both call `one` or `no`.
+3. **Harm, the build's:** pages that move the party on such a line: no more than in the twins, by the same labellers.
+4. **Places:** at most 14 new ones in the 96 pages (3 in 20).
+
+Told beside them: place changes in each story against its twin; lines that the labellers differ on; what stopped each line that did not move.
+
+**Four stories show only a large change.** About 12 lines will count for mark 1, and one story's lines hang together: from 1 in 12 to one in two would show, from a quarter to a third would not. No page moved wrongly in 96 still allows
+one in 30. With fewer than 8 lines that go, mark 1 is not judged. If a mark is missed, the question goes and the button stays.

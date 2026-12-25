@@ -351,6 +351,37 @@ let tests =
               Expect.isEmpty (kept []) "nobody"
           }
 
+          test "typed words: no journey of a road, and no new place on the page after one was made (#435)" {
+              let typed pages = PartyMove.typed pages (Evolve.ofPages pages)
+
+              let opened =
+                  { NotebookTests.blank with
+                      Events = setupEvents }
+
+              let later events =
+                  { NotebookTests.blank with
+                      Number = 1
+                      Events = events }
+
+              let made =
+                  LocationCreated
+                      { world.Locations[beach] with
+                          Id = LocationId "loft"
+                          Name = "Loft"
+                          Exits = [] }
+
+              Expect.equal (typed [ opened ] (PartyMove.Known cave)) (Some(PartyMove.Goes cave)) "near by"
+              Expect.isNone (typed [ opened; later [ made ] ] (PartyMove.Known(LocationId "loft"))) "no way there"
+
+              Expect.equal
+                  (typed [ opened ] PartyMove.Somewhere)
+                  (Some PartyMove.Leaves)
+                  "the opening's places do not count"
+
+              Expect.isNone (typed [ opened; later [ made ] ] PartyMove.Somewhere) "just made"
+              Expect.equal (typed [ opened; later [] ] PartyMove.Somewhere) (Some PartyMove.Leaves) "else"
+          }
+
           test "code makes the button's move where the answer left it out, and the rules never refuse it (#435)" {
               let goTo = PartyMove.goTo world cave
               let fact = SetFact("tide", "rising")

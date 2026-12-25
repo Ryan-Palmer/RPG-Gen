@@ -780,11 +780,30 @@ let private writeTurn
 
         let aftermathNote = Prompts.aftermathNote mechanics.World fallen
 
-        let press =
-            if play.IsSome then
-                None
-            else
-                sent.Toward |> Option.bind (PartyMove.press pages mechanics.World mechanics.Rolls)
+        // The player's own words, when they surely take the whole party away, are a press too (#435).
+        let! press, leaveCalls =
+            match sent.Toward with
+            | _ when play.IsSome || fallen.IsSome -> Threading.Tasks.Task.FromResult(None, [])
+            | Some toward ->
+                Threading.Tasks.Task.FromResult(PartyMove.press pages mechanics.World mechanics.Rolls toward, [])
+            | None when Commands.isCommand input || not (PartyMove.mayLeave pages mechanics.World mechanics.Rolls) ->
+                Threading.Tasks.Task.FromResult(None, [])
+            | None ->
+                task {
+                    match LeaveStep.lineOf pages view.Seen input with
+                    | None -> return None, []
+                    | Some line ->
+                        let! aim, calls = LeaveStep.ask engine line ct
+                        let press = aim |> Option.bind (PartyMove.typed pages mechanics.World)
+
+                        return
+                            press,
+                            calls
+                            @ markers "leavesent" (if press.IsSome then 1 else 0)
+                            @ markers "leavenew" (if press = Some PartyMove.Leaves then 1 else 0)
+                }
+
+        let extraCalls = extraCalls @ leaveCalls
 
         // 3. Resolve, with one repair pass
         let! resolverStep =

@@ -127,7 +127,14 @@ let private played seed narration = playedOn (pagesWith [ road 8 ]) seed narrati
 
 /// The button for the cave above the beach (#435), with these answers of the Resolver: the page, where they are after it,
 /// and what the Resolver and the side questions were asked.
-let private pressedAfter (events: Event list) toward (answers: Op list list) =
+let private playedAfter
+    skill
+    replies
+    (sketches: PartyMove.Sketch list)
+    (events: Event list)
+    toward
+    (answers: Op list list)
+    =
     task {
         let cave = LocationId "ledge-cave"
 
@@ -155,7 +162,7 @@ let private pressedAfter (events: Event list) toward (answers: Op list list) =
         let climb: PlannedAction =
             { Actor = world.Party.Head
               Intent = "climbs the rock"
-              Kind = Check("slick rock", SkillCheck Athletics, Hard, Normal, None) }
+              Kind = Check("slick rock", SkillCheck skill, Hard, Normal, None) }
 
         let answer ops () =
             Json.serialize
@@ -166,8 +173,12 @@ let private pressedAfter (events: Event list) toward (answers: Op list list) =
                   Illustration = { Shot = "shot"; Mood = "mood" }
                   Summary = "They climbed." }
 
-        let resolver = new AskPersonTests.Scripted(answers |> List.map answer)
-        let side = new JoinStepTests.Answers([])
+        let resolver =
+            new AskPersonTests.Scripted(
+                (answers |> List.map answer) @ (sketches |> List.map (fun sketch () -> Json.serialize sketch))
+            )
+
+        let side = new JoinStepTests.Answers(replies)
         let agent name client = Llm.agent client name "" 0.0f
 
         let engine =
@@ -195,6 +206,8 @@ let private pressedAfter (events: Event list) toward (answers: Op list list) =
             return page, (Evolve.ofPages (pages @ [ page ])).PartyLocation = cave, resolver.Requests, side.Asked
         | other -> return failtest $"no page: {other}"
     }
+
+let private pressedAfter = playedAfter Athletics [] []
 
 let private pressed = pressedAfter []
 
@@ -663,6 +676,85 @@ let tests =
                   Expect.isFalse isThere "they stay, whatever the answer moves"
                   Expect.stringContains requests.Head "cannot walk and nobody leaves without them" "it is told why"
                   Expect.stringContains page.Beat "They do not get to Ledge Cave" "and so is the page"
+          }
+
+          testTask
+              "typed words that surely take the whole party to a known place are a press, with its roll kept (#435)" {
+              // `B`: the first place offered, which the line names.
+              let away = [ "take the whole party?", "B"; "Do these words take ", "YES" ]
+              let! (page: Page), isThere, (requests: string list), _ = playedAfter Perception away [] [] false [ [] ]
+              Expect.isTrue isThere "there"
+              Expect.isTrue (page.Rolls |> List.exists _.IsChecked) "with the roll that the words ask for"
+              Expect.stringContains requests.Head "goes to Ledge Cave" "the Resolver was told"
+              Expect.equal (page.Timings["leavesent"], page.Timings["pressmoved"]) (1.0, 1.0) "counted"
+
+              let! (page: Page), isThere, _, (asked: string list) = playedAfter Athletics away [] [] false [ [] ]
+
+              Expect.isTrue
+                  (page.Rolls
+                   |> List.exists (function
+                       | Checked(_, _, _, _, isWon) -> not isWon
+                       | _ -> false))
+                  "the climb is lost"
+
+              Expect.isFalse isThere "so they stay"
+              Expect.isFalse (asked |> List.exists _.Contains("take the whole party?")) "and nothing is asked"
+          }
+
+          testTask "typed words that take them somewhere new: code makes the move that the answer left out (#435)" {
+              // `E`: after the three places offered, one that the list does not have.
+              let away = [ "take the whole party?", "E"; "Do these words take ", "YES"; "Where is it at", "ONE" ]
+
+              let place enters =
+                  CreateLocation
+                      { Name = "Net Loft"
+                        Description = "A loft."
+                        Visual = "Nets."
+                        ConnectTo = Some(Place "here")
+                        WayThere = "up"
+                        WayBack = "down"
+                        PartyEntersNow = enters }
+
+              let sketch: PartyMove.Sketch =
+                  { Name = "Tar Shed"
+                    Description = "A shed."
+                    Visual = "Tar."
+                    WayThere = "along"
+                    WayBack = "back" }
+
+              for ops, sketches, comes, made in
+                  [ [ place true ], [], "Net Loft", 0.0
+                    [ place false ], [], "Net Loft", 1.0
+                    [], [ sketch ], "Tar Shed", 1.0 ] do
+                  let! (page: Page), _, (requests: string list), _ =
+                      playedAfter Perception away sketches [] false [ ops ]
+
+                  Expect.stringContains requests.Head "the whole party leaves" "the Resolver was told"
+                  Expect.isFalse page.Repaired "no repair"
+                  Expect.equal (page.Timings["leavenew"], page.Timings["leavemade"]) (1.0, made) "counted"
+
+                  let moved =
+                      page.Events
+                      |> List.choose (function
+                          | PartyMoved(toward, _) -> Some(Id.location toward)
+                          | _ -> None)
+
+                  Expect.equal moved [ Slug.ofName comes ] "there"
+          }
+
+          testTask "one hero whom the words leave here keeps the page as it was (#435)" {
+              let! (page: Page), isThere, (requests: string list), (asked: string list) =
+                  playedAfter Perception [ "take the whole party?", "B" ] [] [] false [ [] ]
+
+              Expect.isFalse isThere "not sent"
+              Expect.isFalse (requests.Head.Contains "WHERE THEY GO") "nothing is told"
+
+              Expect.isLessThan
+                  (asked |> List.filter _.Contains("Do these words take") |> List.length)
+                  2
+                  "one no is enough"
+
+              Expect.equal page.Timings["leavesent"] 0.0 "counted"
           }
 
           testTask "on a quiet journey only the Narrator writes, and it is told the journey" {

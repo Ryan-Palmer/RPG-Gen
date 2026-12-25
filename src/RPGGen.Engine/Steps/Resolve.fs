@@ -548,7 +548,7 @@ let private repairStage
 /// before the side questions; None on every other page, where nothing differs. `answer`: what the person asked said
 /// (#263), a fact for the request's end and for the rules. `gift`: whose gift the player's words told (#261), for the rules. `joining`: what came of an ask to join the party (#224), the
 /// same way. `truth`: the earned truth the words ask for (#507), and who tells it. `dealing`: the party wants something of a
-/// person here (#449), who may hand them a thing. `press`: what the map's button for a place near by comes to (#435).
+/// person here (#449), who may hand them a thing. `press`: what the map's button for a place near by, or words that take the party away, come to (#435).
 let resolveWith
     (round: RoundPlay option)
     (answer: Asked.Answer option)

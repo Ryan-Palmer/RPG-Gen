@@ -48,19 +48,21 @@ let private isMemberMove (world: World) (op: Op) =
         |> Option.exists (fun character -> character.Kind <> NonPlayer && character.Joined.IsNone)
     | _ -> false
 
+/// Does the answer move the party by itself (after Mechanics.shapeMoves)?
+let lands (world: World) (ops: Op list) =
+    let shaped, _, _ = Mechanics.shapeMoves world ops
+
+    shaped
+    |> List.exists (function
+        | MoveParty _ -> true
+        | CreateLocation location -> location.PartyEntersNow
+        | _ -> false)
+
 /// None when nothing is asked: in a fight; when the answer already moves the party (after Mechanics.shapeMoves, a
 /// MoveParty or an entering CreateLocation is left); or when it shows no move (no MoveParty that shapeMoves drops and
 /// no CreateLocation that is not entered and is joined to here or to nothing).
 let question (world: World) (ops: Op list) =
-    let shaped, dropped, _ = Mechanics.shapeMoves world ops
-
-    let lands =
-        shaped
-        |> List.exists (function
-            | MoveParty _ -> true
-            | CreateLocation location -> location.PartyEntersNow
-            | _ -> false)
-
+    let _, dropped, _ = Mechanics.shapeMoves world ops
     let droppedMove = dropped |> List.exists (fun drop -> drop.Op.IsMoveParty)
 
     // Only a place joined to here (or to nothing, which code joins to here) is offered: entering one joined elsewhere
@@ -79,7 +81,7 @@ let question (world: World) (ops: Op list) =
             | _ -> None)
         |> List.truncate placeWords.Length
 
-    if world.Combat.IsSome || lands || (not droppedMove && created.IsEmpty) then
+    if world.Combat.IsSome || lands world ops || (not droppedMove && created.IsEmpty) then
         None
     else
         Some
@@ -147,12 +149,15 @@ let private isOnTheWay (check: CheckKind) =
     | AbilityCheck ability
     | SavingThrow ability -> List.contains ability [ Strength; Dexterity; Constitution ]
 
-/// What the map's button for a place near by comes to (#435).
+/// What the map's button for a place near by comes to, or typed words that take the whole party away (#435).
 type Press =
     /// They go: the Resolver is told so, and code makes the move if the answer does not.
     | Goes of toward: LocationId
     /// These members are down or held, and the others do not leave them: the Resolver is told so.
     | Kept of toward: LocationId * by: Character list
+    /// They leave for a place that the words do not name by one the story has: the Resolver is told so, and code makes one if
+    /// the answer does not move them.
+    | Leaves
 
 /// The plan of a press for a place near by: the heroes roll for nothing, since its words say nothing but the going, and nobody
 /// rolls to walk a known way. Unless something stands against it: a foe here who can attack, a danger in play, or captors.
@@ -174,31 +179,49 @@ let withoutRolls (pages: Page list) (world: World) (toward: LocationId) (actions
                     Kind = NoRoll "on the way to a place near by" }
             | _ -> action)
 
+/// Down or held.
+let private stuck (now: World) =
+    let isStuck (member': Character) = member'.Life <> Dead && (not (Sheet.canAct member') || Sheet.held member')
+    now.Party |> List.choose now.Characters.TryFind |> List.filter isStuck
+
+let private isLost (now: World) (roll: RollResult) =
+    match roll with
+    | Checked(who, check, _, _, isWon) -> not isWon && isOnTheWay check && List.contains who now.Party
+    | Contested(who, _, _, _, isWon) -> not isWon && List.contains who now.Party
+    | _ -> false
+
+let private isBarred (pages: Page list) (now: World) (rolls: RollResult list) =
+    not (Road.captors pages).IsEmpty || Dangers.strikes pages now rolls
+
 /// Where a press for a place near by leaves them. None: as any words would, when foes hold them prisoner, a danger strikes on
 /// this page, or a hero lost a roll of the body, which the way asked for (`isOnTheWay`). `now`: after the dice.
 let press (pages: Page list) (now: World) (rolls: RollResult list) (toward: LocationId) =
-    let isStuck (member': Character) = member'.Life <> Dead && (not (Sheet.canAct member') || Sheet.held member')
+    if not (Road.isNear pages now toward) || isBarred pages now rolls then None
+    elif not (stuck now).IsEmpty then Some(Kept(toward, stuck now))
+    elif List.exists (isLost now) rolls then None
+    else Some(Goes toward)
 
-    let isLost =
-        function
-        | Checked(who, check, _, _, isWon) -> not isWon && isOnTheWay check && List.contains who now.Party
-        | Contested(who, _, _, _, isWon) -> not isWon && List.contains who now.Party
-        | _ -> false
+/// Where typed words surely take the whole party (LeaveStep).
+type Aim =
+    | Known of LocationId
+    | Somewhere
 
-    let stuck = now.Party |> List.choose now.Characters.TryFind |> List.filter isStuck
+/// Where typed words may take them at all: the stops of `press`, and nobody down or held, whom the words may carry.
+let mayLeave (pages: Page list) (now: World) (rolls: RollResult list) =
+    not (isBarred pages now rolls) && (stuck now).IsEmpty && not (List.exists (isLost now) rolls)
 
-    if
-        not (Road.isNear pages now toward)
-        || not (Road.captors pages).IsEmpty
-        || Dangers.strikes pages now rolls
-    then
-        None
-    elif not stuck.IsEmpty then
-        Some(Kept(toward, stuck))
-    elif List.exists isLost rolls then
-        None
-    else
-        Some(Goes toward)
+/// Typed words end as the button does (`mayLeave` holds). None: as today. A place that is a journey away is that (#348: typed
+/// words first do something here too often). No new place on the page after one was made: "we climb on" twice is one place.
+let typed (pages: Page list) (now: World) (aim: Aim) =
+    let isJustMade =
+        pages
+        |> List.tryLast
+        |> Option.exists (fun last -> last.Number > 0 && last.Events |> List.exists _.IsLocationCreated)
+
+    match aim with
+    | Known toward when Road.isNear pages now toward -> Some(Goes toward)
+    | Somewhere when not isJustMade -> Some Leaves
+    | _ -> None
 
 /// What keeps the party, in words.
 let why (stuck: Character list) =

@@ -298,10 +298,18 @@ let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (
             (stillAnswers |> List.map snd) @ (goneAnswers |> List.map snd) @ (whereAnswers |> List.map snd)
     }
 
+/// Code moved the party: told in the words that the page and later pages are told from.
+let private comesTo (name: string) (resolution: Resolution) =
+    let arrived = $"The party comes to {name}."
+
+    { resolution with
+        Beat = $"{resolution.Beat} {arrived}"
+        Summary = $"{resolution.Summary} {arrived}" }
+
 /// The party-move check (Core/PartyMove.fs, #182): when the answer shows a move that does not land, ask whether the
 /// party has left and where it is; code makes the move. Returns the answer (changed only when the party moves), the
 /// check as asked (None when not asked) and the calls. Any failure changes nothing.
-/// `press`: what the map's button comes to (#435). Then nothing is asked: code makes the move, or keeps them there, and says it in the words
+/// `press`: what the map's button or the player's sure words come to (#435). Then nothing is asked: code makes the move, or keeps them there, and says it in the words
 /// that the page and later pages are told from.
 let private settleMove (engine: Engine) (world: World) press (input: string) (resolution: Resolution) ct =
     task {
@@ -321,15 +329,54 @@ let private settleMove (engine: Engine) (world: World) press (input: string) (re
             match PartyMove.goTo world toward resolution.Ops with
             | None -> return resolution, None, []
             | Some ops ->
-                let arrived = $"The party comes to {World.placeName world toward}."
-
                 return
-                    { resolution with
-                        Ops = ops
-                        Beat = $"{resolution.Beat} {arrived}"
-                        Summary = $"{resolution.Summary} {arrived}" },
-                    None,
-                    markers "pressmoved" 1
+                    comesTo (World.placeName world toward) { resolution with Ops = ops }, None, markers "pressmoved" 1
+        | Some PartyMove.Leaves, _ when
+            PartyMove.lands world resolution.Ops || resolution.Ops |> List.exists _.IsStartFight
+            ->
+            return resolution, None, []
+        | Some PartyMove.Leaves, question ->
+            let! choice, whereCalls =
+                match question with
+                | Some question when not question.Created.IsEmpty ->
+                    task {
+                        let! answers =
+                            moveOdds
+                                engine
+                                "movecheck"
+                                question.WhereWords
+                                (QuestionPrompts.whereQuestion
+                                    (World.placeName world world.PartyLocation)
+                                    input
+                                    resolution.Beat
+                                    question)
+                                ct
+
+                        return
+                            answers
+                            |> List.map fst
+                            |> PartyMove.where question
+                            |> Option.defaultValue (PartyMove.Enter(snd question.Created.Head)),
+                            List.map snd answers
+                    }
+                | _ -> Threading.Tasks.Task.FromResult(PartyMove.GoNew, [])
+
+            let! made, placeCalls =
+                match choice, world.Locations.TryFind world.PartyLocation with
+                | PartyMove.GoNew, Some here -> newPlace engine here input resolution.Beat ct
+                | _ -> Threading.Tasks.Task.FromResult(None, [])
+
+            let name =
+                match choice, made with
+                | PartyMove.Enter name, _ -> name
+                | _, Some(CreateLocation place) -> place.Name
+                | _ -> ""
+
+            let calls = whereCalls @ placeCalls
+
+            match PartyMove.rewrite world resolution.Ops choice made with
+            | None -> return resolution, None, calls
+            | Some ops -> return comesTo name { resolution with Ops = ops }, None, calls @ markers "leavemade" 1
         | None, None -> return resolution, None, []
         | None, Some question ->
             let here = world.Locations.TryFind question.Here
