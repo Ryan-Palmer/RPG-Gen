@@ -209,14 +209,14 @@ The pages are in `evals/runs/20261225-500-gate/` (main checkout, not committed);
 As the coordinator laid down before the gate. The branch is v2 again but for one sentence, on pages where one hero won and another failed a look:
 "Only {who} failed: tell in full what the others won." Every other page's request is v2's, letter for letter (checked on the 40 failed looks, no model).
 
-One run of the 24 mixed pages by this build (about 3 GPU minutes), shuffled with head's pages of section 11, and two new blind readers with the same sheet.
+Both arms play the 23 mixed pages that have a winner, on v2 `80a0ee99` (with #393, so head's pages are new too). Two new blind readers, the same sheet, both arms shuffled. About 6 GPU minutes.
 
 | Mark | Needed |
 |---|---|
 | A. A won look told as nothing, both readers | at most 3 of the 23 pages with a winner, and at least 5 fewer than head |
-| B. The failed look gives a clue or a find of its own (MORE) | at most 1, and no more than head + 1 |
+| B. The failed hero's look gives away something that only a won roll should (MORE), either reader | 0 of 23 |
 | C. Disagrees with the page before or the place | at most 1 more than head |
 | D. Something found is undone | no more than head |
 
-A is looser than mark 4 (1 of 24): this part is one sentence, and it is asked to mend most of Ryan's complaint, not all of it. **These 24 pages have been read once for another build**, so this is a check and not a fresh
+**The earlier gate asked for at most 1.** A is looser because this part is one sentence, on mixed pages only, and it is asked to mend most of Ryan's complaint, not all of it (agreed by the coordinator before the run). **The pages are spent: they have been read once for another build**, so this is a check and not a fresh
 test; the sentence itself was not tuned on them.
