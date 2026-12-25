@@ -246,7 +246,7 @@ let ordersUser (slice: string) (block: string) (input: string) = $"{slice}\n{blo
 /// fight's XP are code's. The beat is the turns' lines (#210): one per turn told, its dice and nothing more. `down`:
 /// who is down (`downNote`).
 let combatNote (round: int) (down: string) =
-    $"\n\nTHIS PAGE IS ROUND {round} OF A FIGHT. The turns above are the whole round, in turn order, and the code has already applied all their harm. Write no Damage for anyone in the fight and no AwardXp: the code awards the fight's XP when it is won. There is no Beat on this page: in Turns write one line for each turn above, in the same order and with its id, saying only what that turn's dice show. A turn that does not attack harms nobody. Ops are only for what the dice do not cover: a condition from a won shove or grapple, a dropped or taken weapon, a foe who runs.{down}"
+    $"\n\nTHIS PAGE IS ROUND {round} OF A FIGHT. The turns above are the whole round, in turn order, and the code has already applied all their harm. Write no Damage for anyone in the fight and no AwardXp: the code awards the fight's XP when it is won. There is no Beat on this page: in Turns write one line for each turn above that has an id, in the same order and with its id, saying only what that turn's dice show. A turn that does not attack harms nobody. Ops are only for what the dice do not cover: a condition from a won shove or grapple, a dropped or taken weapon, a foe who runs.{down}"
 
 /// Which party members are down on a round page (#115), between the world as the round began and as it ended: those
 /// down all round take no part in it, and those who fell take no part after their fall. The dead have lines of their
@@ -520,9 +520,13 @@ let private act (world: World) (forNarrator: bool) (turn: RoundTurns.Told option
     | Closed(who, toward, _) -> Some $"{name who} spends the turn closing on {name toward}"
     | Initiative _ -> None
 
-/// A turn's acts in order, ending "<name> does not attack" when its dice struck nothing.
+/// A turn's acts in order, ending "<name> does not attack" when its dice struck nothing. Code's own line (#400) stands in
+/// place of the acts.
 let private turnActs (world: World) (forNarrator: bool) (turn: RoundTurns.Told) =
-    let acts = turn.Rolls |> List.choose (act world forNarrator (Some turn))
+    let acts =
+        match turn.Said with
+        | Some line -> [ line.TrimEnd('.') ]
+        | None -> turn.Rolls |> List.choose (act world forNarrator (Some turn))
 
     if RoundTurns.struck turn then acts else acts @ [ $"{Slice.name world turn.Who} does not attack" ]
 
@@ -546,9 +550,31 @@ let private endActs (world: World) (forNarrator: bool) (round: RoundTurns.Round)
     (round.End |> List.choose (act world forNarrator None))
     @ (round.Leaving |> Option.map (leavingAct world) |> Option.toList)
 
-/// One turn's act in the Resolver's request on a round page (#210): its id, then what it did (`act`).
+/// One turn's act in the Resolver's request on a round page (#210): its id, then what it did (`act`). A turn with code's
+/// own line has no id: no line is asked for it.
 let turnAct (world: World) (turn: RoundTurns.Told) =
-    $"""- {Id.turn turn.Id}: {String.Join("; ", turnActs world false turn)}"""
+    let acts = String.Join("; ", turnActs world false turn)
+
+    if turn.Said.IsSome then
+        $"- (its line is written already) {acts}"
+    else
+        $"- {Id.turn turn.Id}: {acts}"
+
+/// Code's own line for a hero's try (`TryLines`), with whatever else the turn's dice did; None when `result` is, and when
+/// the turn has an act without dice, which the Resolver tells.
+let tryLine (world: World) (turn: RoundTurns.Told) (made: TryLines.Try) (result: string option) =
+    let isTry =
+        function
+        | Checked(_, SavingThrow _, _, _, _) -> false
+        | Checked(who, _, _, _, _)
+        | Contested(who, _, _, _, _) -> who = turn.Who
+        | _ -> false
+
+    if turn.Rolls |> List.exists (fun roll -> roll.IsUnrolled || roll.IsHelped) then
+        None
+    else
+        let others = turn.Rolls |> List.filter (isTry >> not) |> List.choose (act world true (Some turn))
+        result |> Option.map (fun result -> TryLines.line world made result others)
 
 /// The round's dice in the Resolver's request (#210), in place of the dice lines: the initiative rolls (round 1), then
 /// one act per turn (`turnAct`), then the dice after every turn as the round's end.

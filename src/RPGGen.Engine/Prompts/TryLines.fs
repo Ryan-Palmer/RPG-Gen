@@ -1,0 +1,246 @@
+/// Code's own lines on a round page (#400, docs/design/won-tries.md): what a hero tried that was no blow, whether it
+/// worked, and what is so now; and who fell, died, gave up or ran. The Resolver and the Narrator read the same words.
+module RPGGen.Engine.TryLines
+
+open System
+open System.Text.RegularExpressions
+open RPGGen.Core
+
+/// A hero's check or contest on a round page, as rolled.
+type Try =
+    {
+        Order: PlannedAction
+        Rolled: CheckKind
+        /// Whom it was rolled against.
+        Against: CharacterId option
+        IsWon: bool
+    }
+
+/// The try of this turn, if it is a hero's own check or contest; a saving throw is none.
+let ofTurn (world: World) (turn: RoundTurns.Told) =
+    let order = turn.Orders |> List.tryFind (fun order -> order.Kind.IsCheck || order.Kind.IsContest)
+
+    let rolled =
+        turn.Rolls
+        |> List.tryPick (function
+            | Checked(_, SavingThrow _, _, _, _) -> None
+            | Checked(who, kind, _, _, isWon) when who = turn.Who -> Some(kind, None, isWon)
+            | Contested(who, _, foe, _, isWon) when who = turn.Who -> Some(AbilityCheck Strength, Some foe, isWon)
+            | _ -> None)
+
+    match order, rolled with
+    | Some order, Some(kind, against, isWon) when List.contains turn.Who world.Party ->
+        let kind =
+            match order.Kind with
+            | Contest(asked, _, _) -> asked
+            | _ -> kind
+
+        Some
+            { Order = order
+              Rolled = kind
+              Against = against
+              IsWon = isWon }
+    | _ -> None
+
+/// A sentence: a capital first, and a full stop unless it has its own end.
+let private sentence (words: string) =
+    let words = words.Trim()
+
+    if words = "" then
+        ""
+    else
+        let ended = if ".!?\"”".Contains words[words.Length - 1] then words else words + "."
+        string (Char.ToUpperInvariant ended[0]) + ended.Substring 1
+
+/// Whether an order is only a bare act: "draw the bow", with no actor.
+let private isBare (intent: string) = Regex.IsMatch(intent, @"^[a-z]+(?<!s|ly|ing|ed)\s")
+
+/// What the order says, with its actor named and no full stop. A bare act keeps its "to": "to draw the bow".
+let private tried (actor: string) (order: PlannedAction) =
+    // "she tries to hide" is the actor's own.
+    let intent =
+        Regex.Replace(
+            order.Intent.Trim().TrimEnd('.'),
+            "^(?:he|she|they) (?=[a-z]+s )",
+            actor + " ",
+            RegexOptions.IgnoreCase
+        )
+
+    if intent = "" || Cues.namesSomeone actor (Id.character order.Actor) intent then intent
+    elif isBare intent then $"to {intent}"
+    elif Char.IsLower intent[0] then $"{actor} {intent}"
+    else $"{actor}: {intent}"
+
+/// The same after a success, where a word for trying reads as a failure: "struggles to find her footing" is "manages to
+/// find her footing", and "struggles to her feet" is "gets to her feet". Only the actor's own trying, not a foe's.
+let private achieved (actor: string) (order: PlannedAction) =
+    let first = Regex.Escape(actor.Split(' ')[0])
+    let trying = "(?:tries|attempts|struggles|scrambles|strains|strives|seeks|fights|endeavou?rs)"
+    let actorDoes = $@"(\b{first}|\b(?:he|she|they|and|then)|:|,)((?: \w+ly)?)"
+
+    let replace (pattern: string) (into: string) (words: string) =
+        Regex.Replace(words, pattern, into, RegexOptions.IgnoreCase)
+
+    tried actor order
+    |> replace $@"{actorDoes} {trying} to (?=(?:his|her|their|its) feet\b)" "$1$2 gets to "
+    |> replace $@"{actorDoes} {trying} to (?!(?:the|a|an|his|her|their|its)\b)" "$1$2 manages to "
+    |> replace "^to (?:(?:try|attempt|struggle|strain|strive|seek|fight) to )?" $"{actor} manages to "
+
+/// How a foe stands, as somebody who watches it can tell.
+let private health (foe: Character) =
+    if foe.Hp.Current >= foe.Hp.Max then "unhurt so far"
+    elif foe.Hp.Current * 2 >= foe.Hp.Max then "hurt, but still strong"
+    else "badly hurt"
+
+/// What is so now, from the gain that the question gave.
+let gained (world: World) (actor: CharacterId) (gain: WonTries.Gain) =
+    let name = Slice.name world
+    let hero = name actor
+
+    match gain with
+    | WonTries.Sees foe ->
+        let how = world.Characters.TryFind foe |> Option.map health |> Option.defaultValue "still there"
+
+        $"{hero} has a clear view of {name foe}, who is {how}"
+    | WonTries.Breath -> $"{hero} has breath and a steady hand again"
+    | WonTries.Bound one when one = actor -> $"{hero}'s wound is bound and no longer bleeds"
+    | WonTries.Bound one -> $"{hero} has bound {name one}'s wound, and it no longer bleeds"
+    | WonTries.Footing -> $"{hero} is up, with firm ground underfoot"
+    | WonTries.Beside friend -> $"{hero} and {name friend} are side by side now"
+    | WonTries.InHand thing -> $"{hero} has the {world.Items[thing] |> Cues.ownName |> _.Trim()} in hand"
+
+/// What a won try did by the round's own events: an edge, a hold, a knock-down, a hero freed or out of danger. None when
+/// the dice gave nothing, and the question is asked.
+let private byTheDice (world: World) (events: Event list) (made: Try) =
+    let name = Slice.name world
+    let actor = made.Order.Actor
+
+    let refused foe =
+        events
+        |> List.exists (function
+            | EdgeWon { On = on; Kind = EdgeKind.Steeled } -> on = foe
+            | _ -> false)
+
+    events
+    |> List.choose (function
+        | EdgeWon edge when edge.By = actor ->
+            match edge.Kind with
+            | EdgeKind.Open -> Some $"{name edge.On} is left open to the party's blows"
+            | EdgeKind.Hindered -> Some $"{name edge.On} is hampered, and will strike badly"
+            | EdgeKind.Unbalanced when refused edge.On ->
+                Some $"{name edge.On} does not give up, but is shaken, and the next blow from there will go badly"
+            | EdgeKind.Unbalanced -> Some $"{name edge.On} is shaken, and the next blow from there will go badly"
+            | EdgeKind.Hidden -> Some $"{name actor} is out of the foes' sight"
+            | EdgeKind.Steeled -> None
+        | ConditionAdded(foe, (Grappled | Restrained), _) when made.Against = Some foe ->
+            Some $"{name actor} has hold of {name foe}"
+        | ConditionAdded(foe, Prone, _) when made.Against = Some foe -> Some $"{name foe} is down on the ground"
+        | ConditionRemoved(who, (Grappled | Restrained)) when who = actor -> Some $"{name actor} is free again"
+        | DeathSaveRolled(who, tally) when
+            made.Rolled = SkillCheck Medicine && who <> actor && tally = DeathSaves.stable
+            ->
+            Some $"{name who} is out of danger, but still unconscious"
+        | _ -> None)
+    |> List.distinct
+    |> function
+        | [] -> None
+        | found -> Some(Names.joinAnd found)
+
+/// One of these ways to say a thing, always the same one for the same words, so that lines in a row do not all sound alike.
+let private oneOf (ways: string list) (words: string) = ways[words.Length % ways.Length]
+
+/// What did not come about when the try was lost. `answer`: what it aimed at, by the questions asked before the dice.
+let private missed (world: World) (answer: RulingAnswer option) (made: Try) =
+    let name = Slice.name world
+    let hero = name made.Order.Actor
+    let oneOf ways = oneOf ways made.Order.Intent
+
+    match answer, made.Against, made.Rolled with
+    | _ when world.Characters.TryFind made.Order.Actor |> Option.exists Sheet.held -> $"{hero} is still held"
+    | Some(EdgeAnswer(foe, Opening)), _, _ -> $"{name foe} is not fooled, and keeps up its guard"
+    | Some(EdgeAnswer(foe, Hinder)), _, _ -> $"{name foe} is not hampered, and fights on as before"
+    | Some(EdgeAnswer(foe, GiveUp)), _, _ -> $"{name foe} does not give in, and fights on"
+    | Some(ContestAnswer Grapple), Some foe, _ -> $"{name foe} is not held"
+    | Some(ContestAnswer ShoveDown), Some foe, _ -> $"{name foe} is still standing"
+    | Some(ContestAnswer PushAway), Some foe, _ -> $"{name foe} does not move"
+    | _, _, SkillCheck Stealth -> $"{hero} is still in plain sight"
+    | _, Some foe, _ ->
+        oneOf [ $"{name foe} holds out against it"; $"{name foe} gives no ground"; $"{name foe} shrugs it off" ]
+    | _, _, SkillCheck(Perception | Insight | Investigation | Arcana | History | Nature | Religion | Survival) ->
+        oneOf
+            [ $"{hero} learns nothing from it"
+              $"{hero} makes out nothing new"
+              $"it leaves {hero} none the wiser" ]
+    | _, _, SkillCheck Medicine ->
+        oneOf [ "it does no good"; "the hurt is no better for it"; $"{hero}'s hands cannot do it in time" ]
+    | _, _, SkillCheck(Athletics | Acrobatics) ->
+        oneOf
+            [ $"{hero} is no better placed than before"
+              $"{hero} does not get that far"
+              $"{hero} cannot do it in time" ]
+    | _ -> oneOf [ "nothing comes of it"; $"{hero} cannot do it in time"; "it changes nothing" ]
+
+/// What code can say of a try before the question: its result, or that the question is to be asked (None).
+let known (world: World) (events: Event list) (answer: RulingAnswer option) (made: Try) =
+    if made.IsWon then byTheDice world events made else Some(missed world answer made)
+
+/// The turn's line: the try with `result`, then whatever else the turn's dice did (`others`, in the storyteller's words).
+/// A lost try's result comes first: an act told as a fact, with "and fails" after it, was told as done.
+let line (world: World) (made: Try) (result: string) (others: string list) =
+    let hero = Slice.name world made.Order.Actor
+
+    let told =
+        if made.IsWon then
+            let words = achieved hero made.Order
+            let isPlain = Regex.IsMatch(words, @"\b(?:manages|gets) to\b")
+
+            [ if isPlain then words else words + oneOf [ ", and succeeds"; ", and it works" ] made.Order.Intent
+              result ]
+        else
+            let failing =
+                oneOf
+                    [ $"{hero} tries this and fails"
+                      $"{hero} does not manage this"
+                      $"{hero} tries, but it does not work" ]
+                    made.Order.Intent
+
+            [ $"{failing}: {tried hero made.Order}"; result ]
+
+    told @ others |> List.map sentence |> String.concat " "
+
+/// One sentence for each fighter who fell, died, gave up or ran on the page, in the fight's order. A hero's death has a
+/// sentence of its own (`Deaths.toldAfter`). `events`: the whole page's.
+let losses (before: World) (after: World) (fight: Combat) (events: Event list) =
+    let nameOf id = Slice.name after id
+    let namesakes id = fight.Order |> List.filter (fun one -> nameOf one.Id = nameOf id)
+    let life (world: World) id = world.Characters.TryFind id |> Option.map _.Life
+
+    let lost (one: Combatant) =
+        let left =
+            events
+            |> List.tryPick (function
+                | CombatantLeft(who, how) when who = one.Id -> Some how
+                | _ -> None)
+
+        match left, life before one.Id, life after one.Id with
+        | Some LeftHow.Yielded, _, Some Alive -> Some "has given up and fights no more"
+        | Some LeftHow.Fled, _, Some Alive -> Some "has run from the fight and is gone"
+        | _, was, Some Dead when one.Side = FoeSide && was <> Some Dead -> Some "is dead"
+        | _, was, Some Down when was <> Some Down && was <> Some Dead -> Some "has fallen, and lies unconscious"
+        | _ -> None
+
+    fight.Order
+    |> List.choose (fun one -> lost one |> Option.map (fun what -> one.Id, what))
+    |> List.mapFold
+        (fun told (id, what) ->
+            let name = nameOf id
+
+            let called =
+                match (namesakes id).Length > 1, List.contains name told with
+                | false, _ -> name
+                | true, false -> $"one {name}"
+                | true, true -> $"another {name}"
+
+            sentence $"{called} {what}", name :: told)
+        []
+    |> fst

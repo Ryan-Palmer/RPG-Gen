@@ -3,12 +3,14 @@
 /// into the beat, in code's order.
 module RPGGen.Core.RoundTurns
 
-/// One turn as told: its id, the turn-taker, the orders it played (as the Resolver is shown them) and its dice.
+/// One turn as told: its id, the turn-taker, the orders it played (as the Resolver is shown them) and its dice. `Said`:
+/// code's own line for it (#400), which the Resolver then does not write.
 type Told =
     { Id: TurnId
       Who: CharacterId
       Orders: PlannedAction list
-      Rolls: RollResult list }
+      Rolls: RollResult list
+      Said: string option }
 
 /// The party's leaving as told (#397): who gets away on their feet, who is carried, and the foes that struck as they
 /// went.
@@ -76,7 +78,8 @@ let ofRound (before: World) (after: World) (orders: PlannedAction list) (outcome
             { Id = TurnId(Id.character who)
               Who = who
               Orders = orders |> List.filter (fun order -> order.Actor = who)
-              Rolls = shown rolls })
+              Rolls = shown rolls
+              Said = None })
 
     let rest = outcome.Rolls |> List.skip (initiative.Length + inTurns) |> shown
 
@@ -101,22 +104,40 @@ let ofRound (before: World) (after: World) (orders: PlannedAction list) (outcome
       End = rest
       Leaving = leaving }
 
-/// The ids of every turn told, the end included, in order: the Resolver's enum.
-let ids (round: Round) =
+/// The round with code's own lines (`RoundPlay.Lines`) on the turns that have one.
+let withLines (lines: Map<CharacterId, string>) (round: Round) =
+    { round with
+        Turns =
+            round.Turns
+            |> List.map (fun turn ->
+                { turn with
+                    Said = lines.TryFind turn.Who }) }
+
+let private allIds (round: Round) =
     (round.Turns |> List.map _.Id)
     @ (if round.End.IsEmpty && round.Leaving.IsNone then [] else [ endId ])
 
-/// The beat from the Resolver's lines: for each turn told, in code's order, the first line written for it. A turn
+let private saidBy (round: Round) id = round.Turns |> List.tryFind (fun turn -> turn.Id = id) |> Option.bind _.Said
+
+/// The turns that the Resolver writes a line for, the end included, in order: its enum. Those with code's own line are
+/// left out, unless every turn has one: the answer needs a turn to name, and its line is then dropped.
+let ids (round: Round) =
+    match allIds round |> List.filter (saidBy round >> Option.isNone) with
+    | [] -> allIds round
+    | open' -> open'
+
+/// The beat: for each turn told, in code's order, code's own line or the first that the Resolver wrote for it. A turn
 /// with no line is left out; a line for a turn code did not name, or a second line for a turn, is dropped. Also the
 /// count of turns with no line and of lines dropped (the page's "turnmissing" and "turnextra").
 let beat (round: Round) (lines: TurnLine list) =
-    let told = ids round
+    let asked = ids round
+    let written id = lines |> List.tryFind (fun line -> line.Turn = id) |> Option.map _.Line.Trim()
 
     let chosen =
-        told
-        |> List.choose (fun id -> lines |> List.tryFind (fun line -> line.Turn = id))
-        |> List.map _.Line.Trim()
+        allIds round
+        |> List.choose (fun id -> saidBy round id |> Option.orElseWith (fun () -> written id))
         |> List.filter (fun line -> line <> "")
 
-    let answered = told |> List.filter (fun id -> lines |> List.exists (fun line -> line.Turn = id))
-    String.concat " " chosen, told.Length - chosen.Length, lines.Length - answered.Length
+    let answered = asked |> List.filter (fun id -> lines |> List.exists (fun line -> line.Turn = id))
+    let missing = asked |> List.filter (written >> Option.forall ((=) ""))
+    String.concat " " chosen, missing.Length, lines.Length - answered.Length

@@ -27,8 +27,8 @@ let private saidOrAll (nameOf: 'one -> string) (intent: string) (all: 'one list)
 
 /// What this act can have given its hero, as `world` stands after the round's dice. `foe`: whom the act is aimed at, if
 /// one still stands. A friend must be alive in the party, a wounded one hurt and on their feet, and a thing in the hero's
-/// keeping: those the words name, else their first two weapons. At most nine, for the answers are digits.
-let offered (world: World) (foe: CharacterId option) (action: PlannedAction) : Gain list =
+/// keeping: those the words name, else their first two weapons.
+let possible (world: World) (foe: CharacterId option) (action: PlannedAction) : Gain list =
     match world.Characters.TryFind action.Actor with
     | None -> []
     | Some actor ->
@@ -53,7 +53,9 @@ let offered (world: World) (foe: CharacterId option) (action: PlannedAction) : G
           yield! things |> List.map (fun item -> InHand item.Id)
           yield! party |> List.filter isHurt |> List.map (fun one -> Bound one.Id)
           yield! friends |> List.map (fun one -> Beside one.Id) ]
-        |> List.truncate 9
+
+/// The gains that the question offers: the first nine of `possible`, for the answers are digits.
+let offered world foe action = possible world foe action |> List.truncate 9
 
 /// Each gain with its answer word, a digit (`Rulings.tendWords` says why not names).
 let words (gains: Gain list) = gains |> List.mapi (fun index gain -> string (index + 1), gain)
@@ -73,3 +75,14 @@ let verdict (gains: Gain list) (odds: Map<string, float> option list) =
         |> function
             | [] -> None
             | shares -> shares |> List.maxBy fst |> snd |> Some)
+
+/// What a gain changes in the state: a weapon taken in hand is ready, and the hero's others are put away, so that the
+/// next blow is struck with it. No other gain changes anything.
+let events (world: World) (actor: CharacterId) (gain: Gain) =
+    match gain, world.Characters.TryFind actor with
+    | InHand thing, Some hero when world.Items[thing].Kind.IsWeapon && not (hero.Equipped.Contains thing) ->
+        [ for item in hero.Equipped do
+              if world.Items.TryFind item |> Option.exists _.Kind.IsWeapon then
+                  Unequipped(actor, item)
+          Equipped(actor, thing) ]
+    | _ -> []

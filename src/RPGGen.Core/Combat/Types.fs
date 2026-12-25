@@ -43,4 +43,7 @@ type RoundPlay =
         /// The round: initiative rolls first on round 1, then the turns; on round 1 the events start with the foes
         /// turning Hostile (if any were not), then FightBegan.
         Outcome: RoundOutcome
+        /// Code's own lines for the turns that are a hero's try at something other than a blow (#400), by who took them.
+        /// Empty until the Engine has written them (`TryLines`).
+        Lines: Map<CharacterId, string>
     }

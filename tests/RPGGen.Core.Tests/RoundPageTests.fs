@@ -1035,7 +1035,8 @@ let turnTests =
                   { Id = TurnId "mira"
                     Who = miraId
                     Orders = []
-                    Rolls = [ save ] }
+                    Rolls = [ save ]
+                    Said = None }
 
               Expect.isTrue (RoundTurns.struck turn) "the wolf's save is Mira's blow"
 
@@ -1054,7 +1055,8 @@ let turnTests =
                             { Id = TurnId(Id.character id)
                               Who = id
                               Orders = []
-                              Rolls = [] } ]
+                              Rolls = []
+                              Said = None } ]
                     End = [ Skipped(bramId, "x") ]
                     Leaving = None }
 
@@ -1071,6 +1073,22 @@ let turnTests =
               Expect.equal beat "Mira lunges. The wolf snaps." "code's order"
               Expect.equal missing 1 "the round's end has no line"
               Expect.equal extra 2 "the second Mira line and Pip's are dropped"
+
+              // Code's own line (#400): the Resolver is not asked for that turn, and code's stands whatever it writes.
+              let coded = round |> RoundTurns.withLines (Map.ofList [ miraId, "Mira gets up." ])
+              Expect.equal (RoundTurns.ids coded) [ TurnId "wolf"; RoundTurns.endId ] "Mira's is written"
+
+              Expect.equal
+                  (RoundTurns.beat coded [ line "mira" "Mira stumbles."; line "wolf" "The wolf snaps." ])
+                  ("Mira gets up. The wolf snaps.", 1, 1)
+                  "in the turns' order"
+
+              let all =
+                  { round with End = [] }
+                  |> RoundTurns.withLines (Map.ofList [ miraId, "Mira gets up."; wolfId, "It waits." ])
+
+              Expect.isNonEmpty (RoundTurns.ids all) "an answer has a turn to name"
+              Expect.equal (RoundTurns.beat all [ line "wolf" "It leaps." ]) ("Mira gets up. It waits.", 1, 0) "code's"
           } ]
 
 let private guardTests =

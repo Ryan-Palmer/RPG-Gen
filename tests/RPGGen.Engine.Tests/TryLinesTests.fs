@@ -1,0 +1,262 @@
+/// Code's own lines on a round page (#400): a hero's try and what came of it, and who fell, died, gave up or ran.
+module RPGGen.Engine.Tests.TryLinesTests
+
+open System.Net
+open System.Net.Http
+open System.Text
+open System.Threading
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+
+let private mira = CharacterId "mira"
+let private bram = CharacterId "bram"
+let private wolf = CharacterId "wolf"
+
+let private world =
+    let opened =
+        match Setup.opening Samples.compass with
+        | Ok events -> Evolve.fold Evolve.empty events
+        | Error errors -> failwithf "%A" errors
+
+    let context: Decide.Context =
+        { Rng = Rng.fixedRolls [ 4 ]
+          AttackedThisPage = Set.empty
+          Denials = None
+          MayStopFighting = Set.empty
+          RoundPage = false
+          Budget = Decide.Budget.Unchecked }
+
+    let built, _, _ =
+        Decide.applyOps
+            context
+            opened
+            [ CreateCharacter
+                  { Name = "Wolf"
+                    Pronouns = None
+                    Concept = "wolf"
+                    Visual = "wolf"
+                    Description = "wolf"
+                    StatBlock = Some "wolf"
+                    Attitude = Hostile
+                    Place = Place "here"
+                    Carrying = [] } ]
+
+    built
+
+let private d20 face =
+    { Faces = [ face ]
+      Kept = face
+      Modifier = 0
+      Total = face
+      Advantage = Normal }
+
+let private act intent kind : PlannedAction =
+    { Actor = mira
+      Intent = intent
+      Kind = kind }
+
+let private check skill = Check("a try", SkillCheck skill, Difficulty.Easy, Normal, None)
+
+/// Mira's turn: one check of `skill`, won or lost.
+let private turn intent skill isWon : RoundTurns.Told =
+    { Id = TurnId "mira"
+      Who = mira
+      Orders = [ act intent (check skill) ]
+      Rolls = [ Checked(mira, SkillCheck skill, 10, d20 9, isWon) ]
+      Said = None }
+
+let private made turn = TryLines.ofTurn world turn |> Option.get
+
+/// The turn's line when the dice settle it.
+let private settled events answer turn =
+    let made = made turn
+    Prompts.tryLine world turn made (TryLines.known world events answer made)
+
+/// Answers every odds question with this word.
+type private Always(word: string) =
+    inherit HttpMessageHandler()
+
+    override _.SendAsync(_, _) =
+        let reply =
+            """{"choices":[{"logprobs":{"content":[{"token":"WORD","top_logprobs":[{"token":"WORD","logprob":-0.01}]}]}}]}"""
+                .Replace("WORD", word)
+
+        new HttpResponseMessage(
+            HttpStatusCode.OK,
+            Content = new StringContent(reply, Encoding.UTF8, "application/json")
+        )
+        |> Tasks.Task.FromResult
+
+let private tell word (round: RoundTurns.Round) =
+    let engine = Shared.create (new HttpClient(new Always(word))) Llm.defaults
+
+    let mechanics: Mechanics.Outcome =
+        { World = world
+          Rolls = []
+          Events = []
+          Attacked = Set.empty
+          Rested = false
+          Played = [] }
+
+    (SideQuestions.tellTries engine world RulingAnswers.none round mechanics CancellationToken.None).Result
+
+let private roundOf turns : RoundTurns.Round =
+    { Initiative = []
+      Turns = turns
+      End = []
+      Leaving = None }
+
+[<Tests>]
+let tests =
+    testList
+        "code's lines for a round's tries (#400)"
+        [ test "a won try is told as done, with what the dice gave" {
+              let edge =
+                  EdgeWon
+                      { On = wolf
+                        Kind = EdgeKind.Open
+                        By = mira
+                        EndsAfterRound = 4 }
+
+              Expect.equal
+                  (turn "Mira tries to blind the wolf with sand" SleightOfHand true |> settled [ edge ] None)
+                  (Some "Mira manages to blind the wolf with sand. Wolf is left open to the party's blows.")
+                  "no word for trying is left"
+
+              Expect.equal
+                  (turn "she tries to hide" Stealth true
+                   |> settled
+                       [ EdgeWon
+                             { On = mira
+                               Kind = EdgeKind.Hidden
+                               By = mira
+                               EndsAfterRound = 4 } ]
+                       None)
+                  (Some "Mira manages to hide. Mira is out of the foes' sight.")
+                  "her name stands for 'she', once"
+          }
+
+          test "a lost try says so first, then what did not come about" {
+              let lost = turn "Mira shouts at the wolf to back off" Intimidation false
+
+              let line = settled [] (Some(EdgeAnswer(wolf, GiveUp))) lost |> Option.get
+
+              Expect.stringEnds
+                  line
+                  ": Mira shouts at the wolf to back off. Wolf does not give in, and fights on."
+                  "the aim"
+
+              Expect.isTrue (line.IndexOf ':' < line.IndexOf "shouts") "the result comes first"
+
+              let hidden = turn "Mira slips into the reeds" Stealth false |> settled [] None |> Option.get
+              Expect.stringEnds hidden "Mira is still in plain sight." "no answer: the skill says it"
+          }
+
+          test "a saving throw, a foe's check and a blow are no tries" {
+              let saved =
+                  { turn "Mira holds on" Athletics true with
+                      Rolls = [ Checked(mira, SavingThrow Dexterity, 10, d20 9, true) ] }
+
+              Expect.isNone (TryLines.ofTurn world saved) "a saving throw"
+
+              let foes =
+                  { turn "sniffs" Perception true with
+                      Who = wolf
+                      Rolls = [ Checked(wolf, SkillCheck Perception, 10, d20 9, true) ] }
+
+              Expect.isNone (TryLines.ofTurn world foes) "the wolf"
+          }
+
+          test
+              "a won try that the dice gave nothing is asked about: its answer is the line, OTHER leaves it to the Resolver" {
+              // The first offer is the breath: the world has no fight, so there is no foe to see.
+              let steady = turn "Mira steadies her breathing" Medicine true
+              let told, calls = tell "1" (roundOf [ steady ])
+              let _, line, events = List.exactlyOne told
+              Expect.stringEnds line.Value "Mira has breath and a steady hand again." "the gain"
+              Expect.isEmpty events "nothing changes"
+              Expect.isTrue (calls |> List.exists (fun call -> call.Agent = "wontrytold")) "counted"
+
+              let told, calls = tell "OTHER" (roundOf [ steady ])
+              Expect.isNone (told |> List.exactlyOne |> (fun (_, line, _) -> line)) "the Resolver's"
+              Expect.isFalse (calls |> List.exists (fun call -> call.Agent = "wontrytold")) "asked, not told"
+          }
+
+          test "a lost try asks nothing" {
+              let told, calls = tell "1" (roundOf [ turn "Mira steadies her breathing" Medicine false ])
+              Expect.isSome (told |> List.exactlyOne |> (fun (_, line, _) -> line)) "code's line"
+              Expect.isEmpty calls "no call"
+          }
+
+          test "the Resolver is told code's line and not asked for one; the storyteller reads it too" {
+              let coded =
+                  { turn "Mira looks" Perception true with
+                      Said = Some "Mira looks. She sees." }
+
+              let round =
+                  roundOf
+                      [ coded
+                        { coded with
+                            Id = TurnId "wolf"
+                            Who = wolf
+                            Orders = []
+                            Rolls = []
+                            Said = None } ]
+
+              let text = Prompts.roundTurns world round
+
+              Expect.stringContains
+                  text
+                  "- (its line is written already) Mira looks. She sees; Mira does not attack"
+                  "told"
+
+              Expect.isFalse (text.Contains "- mira:") "no id to write a line for"
+              Expect.contains (Prompts.roundDice world round) "Mira looks. She sees" "the storyteller"
+          }
+
+          test "one sentence for each who fell, died, gave up or ran; a hero's death has its own" {
+              let fighter id side : Combatant =
+                  { Id = id
+                    Side = side
+                    Initiative = 5
+                    Zone = None }
+
+              let pup = CharacterId "wolf-2"
+
+              let two =
+                  { world with
+                      Characters = world.Characters.Add(pup, { world.Characters[wolf] with Id = pup }) }
+
+              let fight =
+                  { Round = 1
+                    Order =
+                      [ fighter mira PartySide; fighter bram PartySide; fighter wolf FoeSide; fighter pup FoeSide ]
+                    Timers = []
+                    StartedOnPage = 1
+                    Fled = None
+                    Edges = None }
+
+              let life (id, life) (world: World) =
+                  { world with
+                      Characters = world.Characters.Change(id, Option.map (fun one -> { one with Life = life })) }
+
+              let after = two |> life (mira, Down) |> life (bram, Dead) |> life (wolf, Dead) |> life (pup, Dead)
+
+              Expect.equal
+                  (TryLines.losses two after fight [])
+                  [ "Mira has fallen, and lies unconscious."; "One Wolf is dead."; "Another Wolf is dead." ]
+                  "in the fight's order"
+
+              Expect.equal
+                  (TryLines.losses world world fight [ CombatantLeft(wolf, LeftHow.Fled) ])
+                  [ "Wolf has run from the fight and is gone." ]
+                  "ran"
+
+              Expect.equal
+                  (TryLines.losses world world fight [ CombatantLeft(wolf, LeftHow.Yielded) ])
+                  [ "Wolf has given up and fights no more." ]
+                  "gave up"
+
+              Expect.isEmpty (TryLines.losses after after fight []) "told once"
+          } ]

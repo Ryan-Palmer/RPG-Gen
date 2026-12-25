@@ -99,6 +99,25 @@ let tests =
               Expect.equal (verdict gains [ breath; None ]) None "a failed call"
           }
 
+          test "a weapon taken in hand is ready and the other is put away; another thing changes nothing" {
+              let dagger, sword = ItemId "Dagger", ItemId "Longsword"
+
+              let world =
+                  ready [ "Dagger", Weapon "dagger"; "Longsword", Weapon "longsword"; "Tin Whistle", Gear ]
+                  |> change miraId (fun one ->
+                      { one with
+                          Equipped = Set.singleton sword })
+
+              Expect.equal
+                  (events world miraId (InHand dagger))
+                  [ Unequipped(miraId, sword); Equipped(miraId, dagger) ]
+                  "the dagger"
+
+              Expect.isEmpty (events world miraId (InHand sword)) "in hand already"
+              Expect.isEmpty (events world miraId (InHand(ItemId "Tin Whistle"))) "no weapon"
+              Expect.isEmpty (events world miraId Footing) "no thing"
+          }
+
           test "two right gains share the odds, and one is still given" {
               let shared = Some(Map.ofList [ "1", 0.3; "2", 0.65; none, 0.05 ])
               Expect.equal (verdict [ Breath; Footing ] [ shared; shared ]) (Some Footing) "the likelier"

@@ -104,7 +104,8 @@ let private turn who rolls : RoundTurns.Told =
     { Id = TurnId(Id.character who)
       Who = who
       Orders = []
-      Rolls = rolls }
+      Rolls = rolls
+      Said = None }
 
 let private roundOf turns : RoundTurns.Round =
     { Initiative = []
