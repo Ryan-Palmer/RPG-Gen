@@ -428,9 +428,11 @@ One fault in the wiring: on page 1 the Resolver also started a quest of its own 
 
 **The mend: they stay with the job's people** (`JobVisit.stay`, no model). On the first page that begins at an open job's place, when the player's words still head for that place or for one of its people, the party does not enter a new place that the answer makes. The place is made all the same. The party goes in when the words name the new place, or leave.
 
-- **Not #182's questions, as first planned.** They ask where the page has the party, and count a ledge beside a place as somewhere else, so they would have moved the party here too.
-- **Over the saved job pages** (121 that began at a job's place): 7 made a new place, and 4 of those entered one. The rule holds 1, the ledge of the third trial, and is right to. Two entered the place they were in already. The fourth, the pickers' patch, it lets go, because the player's words share a word with its name: as before the rule. **No move of the player's own is held.**
-- **What it cannot see:** "past the kiln, down the narrow path" with a new place called Ravine names the kiln and not the ravine, so the party stays.
+- **Not #182's questions, as first planned.** They ask where the page has the party, and count a ledge beside a place as somewhere else. We expect that they would have moved the party here too; not measured.
+- **A word for the old place or its people does not name the new place:** "find the pickers" is no wish for The Picker's Patch.
+- **Over the saved job pages** (121 that began at a job's place): four entered a new place. Two of those were the place they were in already, and the rule leaves them. Two left both of the job's people behind, the pickers' patch and the ledge of the third trial: the rule holds both, and is right to. The first version let the patch go.
+- **How little that shows:** the saved pages have no move of the player's own to a new place from a job's place. That such a move goes through rests on the tests alone ("we climb down to the ledge", "we go on into the dark", "we leave the kiln and walk on").
+- **What it cannot see:** "past the kiln, down the narrow path" with a new place called Ravine names the kiln and not the ravine, so the party stays, on that first page only. Nor a MoveParty into the place on a later page.
 
 v2 is merged in (75885213). One thing meets: **a truth that the words ask for (#507) goes before a job**, and the job waits for a later page. So the trial's rule has one more exception.
 

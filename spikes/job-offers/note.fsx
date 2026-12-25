@@ -1,9 +1,9 @@
 /// What the Resolver was told about jobs on each page of a `jobs stories` run, with the page's beat and reply. No model.
 /// dotnet fsi spikes/job-offers/note.fsx <run folder> <story key>
-#r "../../.run/eval-six/FSharp.SystemTextJson.dll"
-#r "../../.run/eval-six/RPGGen.Core.dll"
-#r "../../.run/eval-six/RPGGen.Engine.dll"
-#r "../../.run/eval-six/RPGGen.Eval.dll"
+#r "../../.run/eval-stay/FSharp.SystemTextJson.dll"
+#r "../../.run/eval-stay/RPGGen.Core.dll"
+#r "../../.run/eval-stay/RPGGen.Engine.dll"
+#r "../../.run/eval-stay/RPGGen.Eval.dll"
 
 open System.IO
 open RPGGen.Core

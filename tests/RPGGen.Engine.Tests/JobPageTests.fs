@@ -317,6 +317,14 @@ let tests =
               let! toHer = endOf arrived "They walk on to find the potter."
               Expect.equal toHer ("the-kiln", Some 1.0) "one of its people, by what she is"
 
+              let ofHers = { made with Name = "The Potter's Yard" }
+              let toYard = [ CreateLocation ofHers ]
+              let world = Evolve.ofPages arrived
+              let _, held = JobVisit.stay world arrived "They walk on to find the potter." toYard
+              Expect.equal held 1 "her word does not name the yard"
+              let _, held = JobVisit.stay world arrived "They walk on to the potter's yard." toYard
+              Expect.equal held 0 "the yard's own word does"
+
               for input in
                   [ "We climb down to the ledge."
                     "We pass the kiln and climb down to the ledge."
