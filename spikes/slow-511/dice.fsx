@@ -77,3 +77,11 @@ for name, some in rows |> List.filter _.Looks |> List.groupBy dice do
 let madeSomething (row: Row) = row.Made |> List.exists (fun made -> made.StartsWith "thing" || made.StartsWith "person")
 let arrived = rows |> List.filter _.Arrived
 printfn $"\nFirst arrivals {arrived.Length}: known before {share _.KnownBefore arrived}; a thing or person made {share madeSomething arrived}; a clue found {share (_.FoundClues.IsEmpty >> not) arrived}"
+
+printfn "\nWhat the floor hands back of #382 (a lost look gives no clue), pages with a look rolled and nothing won:"
+let lostPages = rows |> List.filter (fun row -> not (looksOf row).IsEmpty && not (List.exists _.Won row.Checks))
+let turned = lostPages |> List.filter (looksOf >> List.exists best)
+printfn $"  a clue on offer: {share (_.Clues.IsEmpty >> not) lostPages} of all, {share (_.Clues.IsEmpty >> not) turned} of those that the best hero's score turns"
+printfn $"  by the roller's own score: {share (_.Clues.IsEmpty >> not) (lostPages |> List.filter (looksOf >> List.exists own))}"
+let easier (roll: Roll) = passive _.Best roll >= roll.Dc - 5
+printfn $"  at Gentle (every DC 5 lower; the die counted again) lost pages would be {(lostPages |> List.filter (looksOf >> List.forall (fun roll -> roll.Kept + roll.Bonus < roll.Dc - 5))).Length}, and the floor turns {(lostPages |> List.filter (looksOf >> List.forall (fun roll -> roll.Kept + roll.Bonus < roll.Dc - 5)) |> List.filter (looksOf >> List.exists easier)).Length} of them"

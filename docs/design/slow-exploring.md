@@ -1,71 +1,60 @@
 # Exploring slowly leads to nothing (#511)
 
-25 December 2026. Counts only: no model was run and nothing is built. Scripts, sheets and answers: `spikes/slow-511/`.
+25 December 2026. Counts only: no model was run and nothing is built. All figures, their base and their limits: `spikes/slow-511/findings.md`.
 
 ## 1. Where it is lost
 
-3,432 pages of 486 saved stories since 23 December on which the player searches, looks, follows a way or comes to a new place. Two blind readers read a sample of 225 different lines; both call 123 of them exploring. Two others judged what was there before the page, and
-what came of 54 finds. The sample is weighted back to all different lines. **Of 100 exploring lines:**
+3,432 saved pages since 23 December on which the player searches, looks, follows a way or comes to a new place. Two blind readers read 225 different lines and both call 123 exploring; two others read what was there and what came of the finds. **Of 100 exploring lines:**
 
-| | Lines | Who can cure it |
-|---|---|---|
-| **1. Every roll failed, and the page gives nothing definite** | **24** | the dice |
-| – nothing was written down for it either | 15 | |
-| – it was there and the roll hid it | 8 | |
-| **2. A find that ought to lead on, and nothing comes of it in 4 or 5 pages** | **about 18** | the notebook |
-| 3. No roll was needed, or one was won, and the page is still thin | 11 | tried in #500 and #303 |
-| – it was there (6); nothing was written down (5) | | |
-| The readers differ | 8 | |
-| Comes to something, as far as they could see | about 39 | |
+| | Every roll failed | A roll won, or none needed | Together |
+|---|---|---|---|
+| Nothing was there, and the page gives nothing definite | 15 | 5 | **20** |
+| It was there: the roll hid it, or the page is vague | 8 | 6 | **14** |
+| Found, and nothing new comes of it in 4 or 5 pages | | | **19** (12 to 26) |
+| – the player went back to it | | | 5 |
+| – the player never went back | | | 14 |
+| Comes to something | | | about 39 |
+| The readers differ | | | 8 |
 
-- **The dice decide what a page gives,** as #500 found: a won look gives something definite on 31 of 35 pages, a lost one on 7 of 33. An empty place does not: with every roll won, 18 definite answers had something written down and 18 had nothing.
-- **Coming to a new place is not where it goes wrong:** 11 of 17 give something definite. Nor are looks without a roll.
-- **New: looks fail half the time.** Of 2,565 looks that were rolled, 51% were won. The Interpreter sets more than half at DC 15, which our heroes (+2 or +3) win 40% of the time. No look was won on 34% of the pages with one.
-- **New: a find is loose or tied.** Of 452 won looks that made a thing, 296 found no clue of the notebook. By the readers, 22 of 28 tied finds led on, and 8 of 20 loose ones. The gap is not in the find: when the player went back to a loose one, it led on 6 times in 8.
-  When they did not, the story brought it back on 2 of 12 (tied: 5 of 8). A silk scarf with blood on it, a glowing trail, a locket: never heard of again.
+- **The largest cause is the failed roll: 24 of the 34 lines with an empty page.** Whether something was there hardly matters: a won look makes its own answer (18 of 36 had nothing written down).
+- **New: looks fail half the time.** 2,565 were rolled, 51% won. More than half are set at DC 15, which our heroes (+2 or +3) win 40% of the time. On 34% of the pages with a look, nobody won.
+- **"Nothing ever came of it" is mostly the player walking on:** 13 of the 18 such finds were never gone back to. Where the player did go back, 23 of 28 led to something new. Ryan's rule is that what one walks past may be missed, so I count only the 5 as a fault. If you see it otherwise, tell me.
+- New places are not where it goes wrong: 11 of 17 give something definite.
 
-## 2. What is taken already
+## 2. Taken already, so not proposed
 
-| Design | What it has | So not here |
-|---|---|---|
-| `exploring.md` (#500) | A better note, a plain answer on a failed look, a sentence for the winner: all failed | No new words for a failed look, nor for row 3 |
-| `hidden-things.md`, `road-places.md` (#501) | Things rolled before the party comes: they do not answer the look or fit the place | No tables. Cure B starts from what the page itself has shown |
-| `finds-kept.md` (#499) | Finds are stored nine times in ten | Storing is not the fault. Leading on is |
-| `missing-place.md` (#484), clue-facts (#486), earned-told (#507) | Places of an opening; clues whose holder is lost; an earned truth that is asked for | Each keeps its own. #507 bears on B: see the risks |
+- **Words for a failed or won look** (#500): the note, the plain answer and the winner's sentence all failed. **Things rolled beforehand** (#501): stopped for good, also with a person there. **Storing finds** (#499): nine in ten are stored.
+- **Places, lost clue holders, earned truths** (#484, #486, #507) have their own designs. #507 was read at `ffceb53a`; I could not find `68c5009d`.
+- **I drew up a second cure and dropped it:** a secret of its own for a find that no clue belongs to. It could start on only 5 of the 18 dead finds, and mostly on finds the player had left behind.
 
-## 3. Cure A: what sharp eyes see without a roll
+## 3. The cure: what sharp eyes see
 
-**The rule we left out.** The SRD gives everybody a Passive Perception: 10 and their bonus, 5 less at Disadvantage. `rules-cuts.md` lists it as a cut. **When a look is rolled outside a fight and fails, code compares the DC with the passive score of every hero there who can act. If one
-reaches it, that hero notices it,** and the writers read "Mira notices it: SUCCESS". No prompt text changes, no call is added.
+**A rule we left out.** The SRD gives everybody a Passive Perception: 10 and their bonus, 5 less at Disadvantage (`rules-cuts.md` lists it as a cut). **When a look outside a fight fails, code compares its DC with the passive score of every hero there who can act. If one reaches it, that hero notices it,**
+and the writers read it as a success of theirs. No prompt text and no call is added.
 
-- It turns about half of the lost pages (394 of 721; 12 of the 28 thin ones read). Row 1 falls from 24 lines to about 15. DC 10 is then always met, DC 15 only by a hero with +5.
-- **#382 stays:** a look that nobody's score reaches fails as now, with no clue. But fewer looks fail, so clues come faster (found on 34% of won looks, 15% of lost ones).
-- **Two house rules, for Ryan:** the SRD means this for what one notices *without* looking, and only for Perception. We would use it as the least that a look gives, and for Investigation too. With Perception alone, and the roller's own score, it turns 154 of 721.
+- **What it gives:** about half of the lost pages are won (394 of 721; 164 of 378 different lines). Of 100 exploring lines, those lost to the dice go from 24 to about 15. DC 10 is then always met, and DC 15 by a hero with +5.
+- **What it does not give:** the other 15 stay empty. And a won look at an empty place makes up a find, two in three of which belong to no clue, so row 3 may grow a little.
 
-## 4. Cure B: a loose find gets a story of its own
+**Ryan has to decide this,** because it gives back much of what he withheld:
 
-**After a page where a won look made a thing and found no clue, code asks the plotter for one secret about that thing,** if no other such secret is open. Today a secret is written only when none is open, and about anything.
+1. **Clues.** "A failed look gives no clue" (#382) stays word for word, but fewer looks fail. On 274 of the 394 pages (70%) a clue was on offer. A won look finds the clue on offer about half the time, so roughly 145 more finds beside today's 560.
+2. **House rules.** The SRD means the score for what one notices *without* looking, and only for Perception. We would use it as the least a look gives, for Investigation too, and by anybody there. The strict form (Perception, the one who rolled) turns 154 pages in place of 394.
+3. **Gentle** already lowers each DC by 5. There hardly any look would fail. Nearly all counted runs have no level, which rolls as Normal does.
 
-- **Code sets the places of its clues,** and drops a draft that does otherwise: the first on the thing (a closer look), the second with a living person the party can meet, or wherever the party is. So somebody knows of it, or misses it.
-- No clock and no danger. A party that does not care loses nothing, and the main story's own secret stays open beside it.
-- Cost: one call behind the page on about one page in seven with a look. The player does not wait.
+## 4. The test, with marks set now
 
-## 5. Tests, with marks set now
+40 saved lost looks that the rule turns, not read by anybody yet, one for each line; head and new with the same dice; two new blind readers, both must agree.
 
-| Step | Marks (both of two new blind readers) | GPU |
-|---|---|---|
-| **A.** 40 saved lost looks, not read by anyone, that the rule turns; head and new, same dice | Gives something definite: 30 of 40, and 15 more than head. Told as another hero's find: at most 2. Against an earlier page: at most 1 more than head. Every look that the rule does not turn sends the same request as head, byte for byte | 10 min |
-| **B1.** The secrets alone, for 30 saved loose finds; at most two wordings, on others | About this find, and fits what was told: 24 of 30. Against a page: at most 1. "I would want to know": 20 of 30 | 5 min |
-| **B2.** 24 other loose finds, played four pages on, head and new, with the saved next lines, none of which goes back to the find | Something new comes of it: at least 7 more than head, and twice the error. Feels forced on the party: at most 2 more than head. The main secret's clues found: no more than 3 fewer | 25 min |
+| Mark | Needed |
+|---|---|
+| Gives something definite | 30 of 40, and 15 more than head |
+| The page gives the find to the wrong hero | at most 2 |
+| Goes against an earlier page | at most 1 more than head |
+| Looks that the rule does not turn | the same request as head, letter for letter |
+| Reported: clues found; finds with no clue | |
 
-- **Stops:** if A fails, A ends. If B1 fails, B2 is not run. A and B do not depend on each other. **I ask for A and B1 now: 15 minutes.** (7 s a page, measured in #500.)
-- **A is nearly sure to pass,** since won looks give something 31 times in 35. It is there to catch harm. B2 is open: I expect 4 of 24 today and about 12 with the change. It can show 7 or more, not less.
-- **What Ryan would feel** ("would play on", 2.25) needs whole stories: six slow ones, head against new, 35 minutes, and only a large change would show. I would ask for it after both pass, for both together.
+- **10 GPU minutes** (80 pages at 7 s, as measured in #500). A cassette is recorded again only if one of its looks is turned.
+- **It will probably pass:** won looks give something definite on 31 of 35 pages, lost ones on 7 of 33. The test is there to catch harm. If a mark fails, it ends there.
+- **What Ryan would feel** needs whole stories: six slow ones, head against new, about 35 minutes more. Only a large change would show. I would ask for it after a pass.
 
-## 6. Risks and limits
-
-- **B may end where #507 begins:** only 22 of 104 earned secrets were told by a page. The two clues lead on by themselves, but the last answer may stay untold until #507 is solved.
-- **More things that come back** can crowd a story. One loose secret at a time is the brake.
-- The players are bots and set lines that mostly do not go back to what they found. A person like Ryan may go back more often, and then B gives less than this says.
-- The readers are models. "About 18" is 17 of the 48 finds that ought to lead on, applied to all, so it is rough: 11 to 25 by chance alone. "Nothing comes of it" was read four or five pages on, not to the end.
-- After A, about 15 lines in 100 still fail and stay empty. The next lever there is how often a look is set at DC 15, which is the Interpreter's choice; I did not judge whether those looks were hard.
+**After that, with no GPU:** are the looks at DC 15 really hard? Readers can say. If many are ordinary searches, code could set the DC of a look, and that is the next lever for the 15 lines that stay empty.

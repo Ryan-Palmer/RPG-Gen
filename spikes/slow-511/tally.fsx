@@ -89,3 +89,22 @@ let bestPasses (roll: Roll) = passes { roll with Bonus = roll.Best }
 for name, test in [ "the roller's own", passes; "the best there", bestPasses ] do
     let turned = lostThin |> List.filter (fun (key, _) -> rows[key.Story, key.Number].Checks |> List.exists test)
     printfn $"  {100.0 * (turned |> List.sumBy (fst >> weight)) / whole, 5:F1}%%  thin and lost, but the passive score of {name} reaches the DC ({turned.Length} of {lostThin.Length} pages)"
+
+// ---------- finds that ought to lead on and did not: whose, and which of them cure B could reach ----------
+
+let came (first: Later, second: Later) = first.Story = "leads" && second.Story = "leads"
+let wentBack (first: Later, second: Later) = first.Player && second.Player
+let wonLook (row: Row) = row.Checks |> List.exists (fun roll -> roll.Look && roll.Won)
+let madeAThing (row: Row) = row.Made |> List.exists _.StartsWith("thing: ")
+let dead = ought |> List.filter (came >> not)
+let back, notBack = ought |> List.partition wentBack
+printfn $"\nNothing new came (not 'leads' by both): went back {(back |> List.filter (came >> not)).Length} of {back.Length}; did not {(notBack |> List.filter (came >> not)).Length} of {notBack.Length}"
+let reach = dead |> List.filter (fun (first, _) -> let row = madeThing first.Id in wonLook row && madeAThing row && row.FoundClues.IsEmpty)
+printfn $"cure B could start on {reach.Length} of the {dead.Length}: items {reach |> List.map (fun (first, _) -> first.Id)}"
+
+/// The dead finds as a share of all exploring lines: their share of the finds followed, times the definite share.
+let definite = pages |> List.filter (cause >> (=) "definite") |> List.sumBy (fst >> weight) |> fun some -> some / whole
+let per100 (count: float) = 100.0 * count / float later.Length * definite
+let share = float dead.Length / float ought.Length
+let error = 1.96 * sqrt (share * (1.0 - share) / float ought.Length) * float ought.Length
+printfn $"of 100 exploring lines: dead finds {per100 (float dead.Length):F0} ({per100 (float dead.Length - error):F0} to {per100 (float dead.Length + error):F0}); went back {per100 (float (back |> List.filter (came >> not)).Length):F0}, did not {per100 (float (notBack |> List.filter (came >> not)).Length):F0}; in B's reach {per100 (float reach.Length):F0}"
