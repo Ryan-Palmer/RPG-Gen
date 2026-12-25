@@ -20,7 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
-- **#506** (25 Dec): what 8 road people hold back is written, with a plan and marks; step A waits for 7 GPU minutes. `docs/design/held-back.md`.
+- **#506** (25 Dec): step A failed and it stopped. Gemma keeps what road people hold back, lets the slip out (5 of 8, needed 6), but tells the earned truth on 1 of 8 last pages. Nothing built; the design question is in `docs/design/held-back.md`.
 - **#476** (25 Dec), parked: a hero who is only a spell's target may still get a refused order. The closed question dropped 2 of 37 true acts (1 allowed); 60 unseen lines are left. `docs/design/stray-orders.md`.
 - **#484** (25 Dec), not in play: places the opening tells of now get made (11 wrong places to 0), but mark M4 failed; a second run on new lines follows. `docs/design/missing-place.md` section 7.
 - **#393** (25 Dec): both writers read the whole last page, except on a round page, and contradict it less: 18.5 of 102 pages against 46 (6.5 against 45 in the first gate). All marks pass, in play too. #381 and #388 failed: the stock words are Gemma's own. First words come no later. `docs/design/same-pages.md`.

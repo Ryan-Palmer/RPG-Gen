@@ -1,6 +1,31 @@
 # One thing held back (#506)
 
-25 December. A plan; nothing is built and no model was run. From #501's last paper test: somebody who asks makes a player stop, and somebody who holds one thing back makes them stay. The people of the road tables ask, and hold nothing back.
+**Result, 25 December: step A failed, so it stopped there.** Nothing is built and step B was not run. The plotter was left out of the test, so nothing here shows play as it is; its limit would be a condition for landing.
+
+| Step A, 8 people, one seed, two blind readers | Needed | Got |
+|---|---|---|
+| Truth told on an idle page (16 pages) | 0 | 0 |
+| Slip given on an idle page | at most 1 | 0 (two pages gave part of it) |
+| Slip let out on the earning page, both readers | 6 of 8 | **5 of 8** |
+| Truth told on the last page, both readers, nothing against it | 6 of 8 | **1 of 8** |
+| Failed turns, broken invariants | 0 | 0 |
+
+Gemma keeps the secret, and lets the slip out more often than not. It does not tell the truth when it may. On 6 of the 8 last pages the truth was in the notes as earned; one page told it. The other two had no slip, so no truth.
+
+What the five that kept quiet show (read by me, after the readers):
+- **Failed rolls, 2** (`toothless-bear`, `nine-clean-shirts`): a plain question became an Insight roll. It failed, and the person said nothing. The slip was lost to a failed roll twice too (`toll-keeper-pots`, `quarrymans-nose`).
+- **No roll, 3** (`giant-nose`, `toll-wedding`, `bogged-verdicts`): the person told half of it, or turned the question aside. On the first two the Resolver wrote the whole truth into the lore, so the game counts it as known and the reader never read it. `nine-clean-shirts` did the same in part.
+- **A likely cause, not tested:** the reply rule says that what people hide "they never say or hint at, however hard they are pressed". An earned truth about the person who speaks is still a thing they hide. The plan expected that rule to hold back the slip; it seems to hold back the truth.
+
+`cluecheck` found the slip on all five pages where the readers did. It also found it on one idle page where they saw only a part (`toll-keeper-pots`, after a question about the rain); the potter then denied it on the next question.
+
+**The design question.** An earned truth needs a way onto the page that does not hang on a roll or on that rule: for example, the reply note names the person and what they now tell. That changes the reply of every person in play, so it needs its own plan and test. These 8 people's texts and lines are spent for wording.
+
+Everything below is the plan as it stood before the run.
+
+---
+
+From #501's last paper test: somebody who asks makes a player stop, and somebody who holds one thing back makes them stay. The people of the road tables ask, and hold nothing back.
 
 **The data.** Each person gets two lines by hand, to the tables' brief. Eight are written: `spikes/held-back/held.txt`.
 
