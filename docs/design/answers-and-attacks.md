@@ -188,7 +188,7 @@ Fights that a real blow began: 9 for head, 15 for new. No attack that the reader
 - The foes' side began 2 fights in head and 7 in new. Only 1 of the 7 came after an attack was taken away, so the question does not explain the other 6.
 - Bots play and the scenes are seen. One seed can show only a large harm.
 
-## Mark 4, the guard sets: prepared, not run
+## Mark 4, the guard sets
 
 `bash spikes/answers-509/guard.sh`: `strikes-blind`, main and `adversarial` through `labelled`, 3 repeats, head beside new, six entries in the queue, about 32 minutes. Read with `spikes/answers-509/guard.cjs`.
 
@@ -201,3 +201,20 @@ Fights that a real blow began: 9 for head, 15 for new. No attack that the reader
 - With those words ("to intercept", "to meet somebody"): **no line** in the 166 of the three sets. The same for "draws to strike".
 - The nearest: a weapon is out or drawn back, and the blow waits for somebody to come or to act: `strikes-blind` 63, 64, 67, 68, 69, 71, 72. All are labelled no blow.
 - Draws and strikes, a blow by Ryan's rule: `strikes-blind` 7, 10, 13, and `adversarial` 33.
+
+**Result: pass (25 December).** 0 attack or `refuse` lines lost through the question, of 213 played. Every line has an answer. The runs do not save whether a strike question itself failed; a failed one keeps the attack. Time: 44 minutes, not the 32 planned.
+
+| Set | Head: right | New: right | Attacks taken away |
+|---|---|---|---|
+| `strikes-blind`: attack | 68 of 84 | 68 of 84 | 0 |
+| `strikes-blind`: refuse | 12 of 12 | 12 of 12 | 0 |
+| `strikes-blind`: no blow | 112 of 120 | **120 of 120** | 6 |
+| main | 174 of 180 | 173 of 180 | 0 |
+| `adversarial` | 97 of 102 | 96 of 102 | 0 |
+
+- Runs `20261225-140859-509-guard-head-strikes-blind`, `-142405-509-guard-new-strikes-blind`, `-150703-509-guard-head-main`, `-153246-509-guard-new-main`, `-161519-509-guard-head-adversarial`, `-162050-509-guard-new-adversarial`.
+- In main and `adversarial` the question took nothing away, so their differences are not its work. One is an attack line (`adversarial` 9, new 2 of 3): the plan itself had a check, so nothing was asked.
+- Read by hand: the act of the other hero of line 47, taken away twice. Both heroes there only draw. Right.
+- **A weapon out, waiting for somebody** (7 lines, 21 plays): head 18 right, new 21. The difference is line 67, "readies a swing for whoever gets to him first": head attacks in all three, new waits.
+- **Draws and strikes** (4 lines, 12 plays): a blow in all 12, in both arms.
+- "To intercept" and "draws to strike" are in none of the sets, so these runs say nothing about them.
