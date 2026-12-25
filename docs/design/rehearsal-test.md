@@ -40,7 +40,7 @@ Normal difficulty, eval mode, notebook and chronicle on, no pictures. Do not tun
 | 2. The story stops | `goes-nowhere`, mark 0 to 4 | 2.42 |
 | 3. A danger that never comes | `Standoffs`: pages of 24 with one | 9.5 |
 
-**FELL** means: the fall is larger than luck would give in 1 of 20 readings for any of the three faults (each tested one-sided at 1.7%, worlds counted the same). The noise is never taken as smaller than that of 25 December.
+**FELL** means: the fall is larger than luck would give in 1 of 20 readings for any of the three faults (each tested one-sided at 1.7%, worlds counted the same). The noise is never taken as smaller than that of 25 December (0.75, 0.38 and 5.3 pages).
 "Not shown" does not mean "no change". All other codes are to look at only: 24 are compared, so a few move by chance.
 
 ## How many stories
@@ -49,22 +49,27 @@ Stories for **each** build that show a true fall 8 times in 10 (`score.fsx plan`
 
 | Fault | True fall | As measured | Careful |
 |---|---|---|---|
-| 1. A try gives nothing (2.83) | 1.5 | 6 | 6 |
-| | 1.0 | 9 | 12 |
-| | 0.75 | 9 | 18 |
+| 1. A try gives nothing (2.83) | 1.5 | 9 | 12 |
+| | 1.0 | 12 | 24 |
+| | 0.75 | 24 | 36 |
+| the same, three readers a story | 1.5 | 6 | 9 |
+| | 1.0 | 9 | 18 |
+| | 0.75 | 18 | 30 |
 | 2. The story stops (2.42) | 1.5 | 6 | 6 |
 | | 1.0 | 6 | 9 |
 | | 0.75 | 9 | 12 |
 | 3. A danger that never comes (9.5 pages) | 7 | 12 | 24 |
 | | 5 | 24 | 48 |
 
-- **Six and six** is enough for a large fall in faults 1 and 2 (1.5 marks), and for none in fault 3.
-- **Twelve and twelve is the size to plan for:** a fall of 1.0 in fault 1 and 0.75 in fault 2. It costs 29 GPU minutes more, once, for six more old stories, then about 57 for each new build, and 24 readers.
+- **Six and six** is enough for one thing: a fall of 1.5 in fault 2. A fall of 1.5 in fault 1 it finds 75 times in 100 at best, and one of 9 pages in fault 3 59 times.
+- **Twelve and twelve is the size to plan for:** a fall of 0.75 in fault 2 and of 1.5 in fault 1. It costs 29 GPU minutes more, once, for six more old stories, then about 57 for each new build, and 24 readers.
 - **Fault 3 needs 24 of each** even when three quarters of such pages go. Count it on more stories by code, or on its own set (#383), and take this reading as a sign only.
-- New stories alone do not help much: beside six old ones, a fall of 1.0 in fault 1 needs 24 new ones.
+- **Fault 1 is mostly the readers' noise:** the two readers of a story differ by so much (1.06) that more readers help more cheaply than more stories. A third costs no GPU: give `sheets.fsx` a last argument `ABC`. Worked out, not tried.
+- New stories alone do not help much: beside six old ones, a fall of 1.0 in fault 1 needs 48 new ones or more.
 
 ## Limits
 
 - Three worlds and two players. Fault 2 stands at 4 of 4 in both Greyhollow stories, where nobody can be talked to, and at 0 and 1 in Compass: look at the sheet's lines by world.
 - Player and readers are models, and the marks have not been checked against Ryan's own.
-- The two readers of a story differ most on fault 1. A third reader for each story may help there and costs no GPU; not tried.
+- `play.sh` has not been run yet: its syntax and the eval's flags are checked.
+- Read on the first reading's own stories, the sheet says FELL for fault 2 against 22 December. That came from Compass, and Bell had changed its player; the log's count of standing still did not fall (`rehearsal.md`).

@@ -27,6 +27,7 @@ type Answer =
 type Source = { Code: string; Group: string; Run: string; Scenario: string; Seed: int; Pages: int }
 
 /// One of the three faults that decide. The noise is of 25 December: the spread between two stories of one world and build, 6 degrees of freedom.
+/// Fault 1 has 0.75 and not the 0.48 of that spread: its two readers differ so much (1.06) that their mean alone carries 1.06 / sqrt 2.
 type Main = { Name: string; Unit: string; Noise: float; Of: Answer -> float }
 
 let spoil code (answer: Answer) =
@@ -36,7 +37,7 @@ let standoffPages (answer: Answer) =
     answer.Standoffs |> List.collect (fun standoff -> [ standoff.From .. standoff.To ]) |> List.distinct |> List.length |> float
 
 let mains =
-    [ { Name = "1 a try gives nothing"; Unit = "mark 0-4"; Noise = 0.48; Of = spoil "dead-end" }
+    [ { Name = "1 a try gives nothing"; Unit = "mark 0-4"; Noise = 0.75; Of = spoil "dead-end" }
       { Name = "2 the story stops"; Unit = "mark 0-4"; Noise = 0.38; Of = spoil "goes-nowhere" }
       { Name = "3 a danger that never comes"; Unit = "pages of 24"; Noise = 5.31; Of = standoffPages } ]
 
@@ -45,8 +46,7 @@ let falseAlarm = 0.05 / 3.0
 
 /// The t value with this share of the t distribution above it: the density added up in small steps.
 let critical (above: float) (freedom: int) =
-    let v = float freedom
-    let height t = Math.Pow(1.0 + t * t / v, -(v + 1.0) / 2.0)
+    let height value = Math.Pow(1.0 + value * value / float freedom, -(float freedom + 1.0) / 2.0)
     let step = 0.002
     let heights = [| for index in 0..100000 -> height ((float index + 0.5) * step) |]
     let half = Array.sum heights
@@ -81,7 +81,8 @@ let plan () =
     for label, factor in [ "noise as measured", 1.0; "noise 1.4 times as large", 1.4 ] do
         printfn $"\n## {label}: stories for each build that find the fall 8 times in 10 (both builds the same number | the old build stays at 6)"
 
-        for main in mains do
+        // Three readers a story: fault 1's noise is nearly all the readers', so it falls to 1.06 / sqrt 3. Not tried.
+        for main in mains @ [ { mains[0] with Name = "1 with three readers"; Noise = 0.61 } ] do
             for fall in (if main.Unit = "mark 0-4" then [ 0.5; 0.75; 1.0; 1.5 ] else [ 3.0; 5.0; 7.0; 9.0 ]) do
                 let needed (old: int -> int) =
                     sizes |> List.tryFind (fun size -> power (main.Noise * factor) (old size) size fall >= 0.8) |> Option.map string |> Option.defaultValue "over 60"
@@ -151,6 +152,10 @@ let score (folder: string) =
         let average side = cells |> List.map (side >> mean) |> mean
         let share = cells |> List.sumBy (fun (fresh, old) -> 1.0 / float fresh.Length + 1.0 / float old.Length) |> Math.Sqrt
         average fst, average snd, average snd - average fst, max least spread * share / float worlds.Length, freedom
+
+    // Fault 1's noise is the readers' own: more readers, less of it.
+    let readers = answers |> List.map fst |> List.distinct |> List.length
+    let mains = mains |> List.map (fun main -> if main.Name.StartsWith "1" then { main with Noise = 1.06 / Math.Sqrt(float readers) } else main)
 
     printfn "\n## The three that decide\n\n| Fault | New | Old | Fall | A fall is more than luck from | Verdict |\n|---|---|---|---|---|---|"
 

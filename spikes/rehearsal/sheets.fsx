@@ -1,5 +1,5 @@
 // The story files for the rehearsal's blind readers (docs/design/rehearsal-test.md). No model.
-//   dotnet fsi spikes/rehearsal/sheets.fsx <runs folder> <folder> <draw number> <new run>[,<new run>...] <old run>[,<old run>...]
+//   dotnet fsi spikes/rehearsal/sheets.fsx <runs folder> <folder> <draw number> <new run>[,<new run>...] <old run>[,<old run>...] [<readers, AB>]
 // A run is the end of its folder's name. Writes <folder>/stories/<code>.md, <folder>/key.json (code -> run, scenario, seed), <folder>/batches.json,
 // and for each reader a folder of their own, <folder>/readers/<letter><batch>/, with the brief and their two stories.
 #load "../refs.fsx"
@@ -138,7 +138,8 @@ let batches (reader: string) =
            Stories = stories |})
 
 File.WriteAllText(Path.Combine(folder, "key.json"), Json.serialize (sources |> List.map fst))
-let drawn = batches "A" @ batches "B"
+let readers = fsi.CommandLineArgs |> Array.tryItem 6 |> Option.defaultValue "AB"
+let drawn = readers |> Seq.collect (string >> batches) |> Seq.toList
 File.WriteAllText(Path.Combine(folder, "batches.json"), Json.serialize drawn)
 
 for group, ofGroup in sources |> List.map fst |> List.groupBy _.Group do
