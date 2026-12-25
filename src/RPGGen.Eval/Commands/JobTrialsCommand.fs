@@ -17,13 +17,16 @@ let private situations () =
     [ "situations-play"; "situations-play2"; "situations-blind"; "situations-blind2" ]
     |> List.collect (file >> SideQuestSet.load)
 
-let private jobs () = JobTrials.load (file "trials") |> JobTrials.jobs (situations ())
+/// `trials` (section 4n, spent) or `after` (section 4q), which plays on after the end.
+let sets = [ "trials"; "after" ]
+
+let private load (set: string) = JobTrials.load (file (if set = "trials" then set else $"trials-{set}"))
 
 /// The trials with an author's words; a trial without them is an error.
-let private cases () : JobTrials.Case list =
-    let words = JobTrials.words (file "trials-words")
+let private cases (set: string) (trials: JobTrials.Set) : JobTrials.Case list =
+    let words = JobTrials.words (file (if set = "trials" then "trials-words" else $"trials-{set}-words"))
 
-    jobs ()
+    JobTrials.jobs (situations ()) trials
     |> List.map (fun (trial, job) ->
         match words |> List.filter (fun (words: JobTrials.Words) -> words.Key = trial.Key) with
         | [ words ] ->
@@ -33,8 +36,8 @@ let private cases () : JobTrials.Case list =
         | found -> failwith $"{trial.Key}: written {found.Length} times")
 
 /// `jobs trials --check`: every trial's pages built, no model.
-let check () =
-    let cases = cases ()
+let check (set: string) () =
+    let cases = cases set (load set)
 
     match JobTrials.problems (template ()) cases with
     | [] ->
@@ -46,32 +49,38 @@ let check () =
         problems |> List.iter (eprintfn "%s")
         2
 
-let rec private turns take played pages left : Task<Page list * string option> =
+let rec private turns take after kind played pages left : Task<Page list * string option> =
     task {
-        match JobTrials.next played pages left with
+        match JobTrials.next after kind played pages left with
         | None -> return pages, None
         | Some(sent, left) ->
             let! turned = take pages sent
 
             match turned with
-            | Ok pages -> return! turns take (played + 1) pages left
+            | Ok pages -> return! turns take after kind (played + 1) pages left
             | Error error -> return pages, Some error
     }
 
 /// One trial: `take` plays a turn. A turn that fails after its retry ends it.
-let play take (template: Page) (case: JobTrials.Case) : Task<Page list * Page list * string option> =
+let play
+    take
+    (after: int option)
+    (template: Page)
+    (case: JobTrials.Case)
+    : Task<Page list * Page list * string option> =
     task {
         let before = JobTrials.story template case
-        let! pages, failed = turns take 0 before (JobTrials.start case)
+        let! pages, failed = turns take after case.Trial.Kind 0 before (JobTrials.start case)
         return before, pages, failed
     }
 
-/// No trial begins after this long: the GPU is lent for 30 minutes.
-let private limit = TimeSpan.FromMinutes 27.0
+/// No trial begins after this long: the GPU is lent for 20 minutes.
+let private limit = TimeSpan.FromMinutes 18.5
 
 /// `jobs trials`: writes stories.md for the readers, facts.md for after it, pages.jsonl and outcomes.jsonl.
-let run (label: string) =
-    let template, cases = template (), cases ()
+let run (set: string) (label: string) =
+    let trials = load set
+    let template, cases = template (), cases set trials
 
     SetRun.whenSound (JobTrials.problems template cases) (fun () ->
         task {
@@ -104,7 +113,7 @@ let run (label: string) =
                                     return turned
                                 }
 
-                            let! before, pages, failed = play take template case
+                            let! before, pages, failed = play take trials.After template case
 
                             for page in pages do
                                 Jsonl.append (Path.Combine(run.Folder, "pages.jsonl")) {| Key = key; Page = page |}
@@ -125,7 +134,7 @@ let run (label: string) =
                     })
 
             let outcomes = List.choose id outcomes
-            let marks = JobTrials.marks outcomes
+            let marks = if trials.After.IsSome then JobTrials.marksAfter outcomes else JobTrials.marks outcomes
 
             for mark in marks do
                 printfn "%s %s: %s" (if mark.Passed then "PASS" else "MISS") mark.Name mark.Found

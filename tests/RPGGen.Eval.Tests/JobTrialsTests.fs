@@ -53,8 +53,8 @@ let private asker (case: Case) (world: World) =
 
 let private town case world = (asker case world).Location
 
-/// Plays a trial with `events` as what each turn does.
-let private playedWith (events: World -> Shared.PlayerTurn -> Event list) (case: Case) =
+/// Plays a trial with `events` as what each turn does, and `after` turns after the end.
+let private playedAfter after (events: World -> Shared.PlayerTurn -> Event list) (case: Case) =
     let before, pages, failed =
         JobTrialsCommand.play
             (fun pages sent ->
@@ -64,11 +64,23 @@ let private playedWith (events: World -> Shared.PlayerTurn -> Event list) (case:
                         Events = events (Evolve.ofPages pages) sent }
 
                 Task.FromResult(Ok(pages @ [ page ])))
+            after
             template
             case
         |> _.GetAwaiter().GetResult()
 
     before, pages, outcome case before pages failed 0.0
+
+let private playedWith events case = playedAfter None events case
+
+/// The case begins back in town, in front of the one who asked.
+let private back (case: Case) =
+    { case with
+        Trial = { case.Trial with IsBack = Some true }
+        Words =
+            { case.Words with
+                Pages = case.Words.Pages @ [ told false "They walked back." ]
+                Lines = [ "one"; "two"; "three"; "four"; "five"; "six" ] } }
 
 let private going (case: Case) (world: World) (sent: Shared.PlayerTurn) =
     if sent.Toward.IsSome || sent.Input = case.Words.Home then
@@ -192,6 +204,82 @@ let tests =
               Expect.isTrue (found [ pleased ]).["T3"] "from the one they pleased"
               let _, _, asked = playedWith (gift "two") case
               Expect.isFalse (found [ asked ]).["T3"] "from the asker"
+          }
+
+          test "a trial that plays on takes four turns after the end, and three where nothing should end (4q)" {
+              let case = back (caseOf Done)
+              Expect.equal (problems template [ case ]) [] "it begins in front of the one who asked"
+              Expect.equal (problems template [ back (caseOf Owed) ]) [] "a job that is over, too"
+
+              let after events (case: Case) =
+                  let _, _, outcome = playedAfter (Some 4) events case
+                  outcome
+
+              let first = after (paying case "one" 2) case
+              Expect.equal (first.Pages, first.After) (5, 4) "the end and four more"
+              let second = after (paying case "two" 2) case
+              Expect.equal (second.Pages, second.After) (6, 4) "a page later"
+              let none = after (fun _ _ -> []) case
+              Expect.equal (none.Pages, none.After) (6, 0) "never"
+              let never = after (fun _ _ -> []) (caseOf Never)
+              Expect.equal never.Pages 3 "a lie"
+              let owed = after (fun _ _ -> []) (back (caseOf Owed))
+              Expect.equal (owed.Pages, owed.After) (4, 4) "over from the start"
+          }
+
+          test "the marks after the end: each fails for its own fault (4q)" {
+              let case = back (caseOf Done)
+              let _, _, good = playedAfter (Some 4) (paying case "one" 2) case
+
+              let failed: Outcome =
+                  { good with
+                      Kind = Sided
+                      Coin = 0
+                      CoinThere = 0
+                      Ended = Some(1, Failed "no", true) }
+
+              let never =
+                  { good with
+                      Kind = Never
+                      Coin = 0
+                      CoinThere = 0
+                      Ended = None
+                      After = 0 }
+
+              let deal =
+                  { good with
+                      Kind = Dealing
+                      Coin = good.Coin - 5
+                      Deal = Some(-5, 0) }
+
+              let all = List.replicate 9 good @ [ failed; never; deal; deal ]
+
+              let marks outcomes =
+                  marksAfter outcomes |> List.filter (_.Passed >> not) |> List.map _.Name.Substring(0, 2)
+
+              Expect.equal (marks all) [] "all pass"
+              let withOne outcome = marks (all @ [ outcome ])
+              Expect.equal (withOne { good with Coin = good.Coin * 2 }) [ "U3" ] "paid twice"
+              Expect.equal (withOne { failed with Coin = 1; CoinThere = 1 }) [ "U3" ] "1 gold for a no"
+              Expect.equal (withOne { failed with Ended = None }) [ "U4" ] "no end"
+              Expect.equal (withOne { good with Kind = Unsure }) [ "U2" ] "a doubt that ends as done"
+              Expect.equal (withOne { failed with Kind = Unsure }) [ "U5" ] "a doubt that fails"
+
+              Expect.equal
+                  (withOne
+                      { deal with
+                          Deal = Some(0, 1)
+                          Coin = good.Coin })
+                  [ "U6" ]
+                  "a sale refused"
+
+              Expect.equal (withOne { never with HasGone = true }) [ "U7" ] "a lie that travels"
+              Expect.equal (withOne { good with Failed = Some "no answer" }) [ "U8" ] "a failed turn"
+
+              Expect.equal
+                  (marks (all |> List.map (fun outcome -> { outcome with After = 3 })))
+                  [ "U3" ]
+                  "too short to show it"
           }
 
           test "a stop keeps the party there, and a quest begun beside the job is named" {

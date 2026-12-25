@@ -303,11 +303,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
                 Ok(fun () -> Context.wait (JobStoriesCommand.run set label))
             | other -> Error $"--set must be smoke or first to sixth, not '{other |> Option.defaultValue String.Empty}'"
     | [ "jobs"; "trials" ], [] ->
-        if has "--check" then
-            Ok JobTrialsCommand.check
+        let set = text "--set" |> Option.defaultValue "trials"
+
+        if not (List.contains set JobTrialsCommand.sets) then
+            Error $"--set must be trials or after, not '{set}'"
+        elif has "--check" then
+            Ok(JobTrialsCommand.check set)
         else
             let label = text "--label" |> Option.defaultValue "jobs-trials"
-            Ok(fun () -> Context.wait (JobTrialsCommand.run label))
+            Ok(fun () -> Context.wait (JobTrialsCommand.run set label))
     | [ "jobs"; "compare" ], [ head; now ] -> Ok(fun () -> JobsCommand.compareDrafts head now)
     | [ "setpieces" ], [] ->
         // The set-piece action sets (#254): `--check` the set's checks and call count (no model).

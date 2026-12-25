@@ -1,0 +1,19 @@
+{"Seed":334273,"After":4,"Trials":[
+{"Key":"after-01","Town":"play-02","Settings":["City"],"Place":"locked weaving mill","Kind":"Dealing","IsHeard":true,"IsPressed":false,"IsBack":true},
+{"Key":"after-02","Town":"play2-04","Settings":["Water"],"Place":"ballast hill","Kind":"Done","IsHeard":true,"IsPressed":false,"IsBack":true},
+{"Key":"after-03","Town":"play2-03","Settings":["Mountain","Farm"],"Place":"water sharing house","Kind":"Sided","IsHeard":true,"IsPressed":false,"IsBack":true},
+{"Key":"after-04","Town":"play2-01","Settings":["Coast"],"Place":"cockle sands","Kind":"Never","IsHeard":false,"IsPressed":false},
+{"Key":"after-05","Town":"play-04","Settings":["Water"],"Place":"underwater crawl","Kind":"Dealing","IsHeard":true,"IsPressed":false,"IsBack":true},
+{"Key":"after-06","Town":"blind-04","Settings":["Mountain"],"Place":"mule ledge","Kind":"Owed","IsHeard":true,"IsPressed":false,"IsBack":true},
+{"Key":"after-07","Town":"play-01","Settings":["Coast"],"Place":"witness lodgings","Kind":"Sided","IsHeard":true,"IsPressed":false,"IsBack":true},
+{"Key":"after-08","Town":"blind-01","Settings":["Water"],"Place":"healing shrine","Kind":"Done","IsHeard":true,"IsPressed":false,"IsBack":true},
+{"Key":"after-09","Town":"play-03","Settings":["Mountain","Farm"],"Place":"coffin road","Kind":"Unsure","IsHeard":true,"IsPressed":false,"IsBack":true},
+{"Key":"after-10","Town":"blind-03","Settings":["City"],"Place":"burnt record office","Kind":"Dealing","IsHeard":true,"IsPressed":false,"IsBack":true},
+{"Key":"after-11","Town":"play-05","Settings":["Farm"],"Place":"saffron field","Kind":"OtherName","IsHeard":true,"IsPressed":false,"IsBack":true},
+{"Key":"after-12","Town":"blind2-04","Settings":["Water","Under"],"Place":"mushroom quarry","Kind":"Sided","IsHeard":true,"IsPressed":false,"IsBack":true},
+{"Key":"after-13","Town":"play2-02","Settings":["City"],"Place":"damp weaving cellar","Kind":"Done","IsHeard":true,"IsPressed":false,"IsBack":true},
+{"Key":"after-14","Town":"play-06","Settings":["Wild"],"Place":"chair leg workshop","Kind":"Doubted","IsHeard":true,"IsPressed":false,"IsBack":true},
+{"Key":"after-15","Town":"play2-05","Settings":["Farm"],"Place":"white clay diggings","Kind":"Owed","IsHeard":true,"IsPressed":false,"IsBack":true},
+{"Key":"after-16","Town":"blind-05","Settings":["Coast"],"Place":"digging out store","Kind":"Never","IsHeard":false,"IsPressed":false},
+{"Key":"after-17","Town":"play2-06","Settings":["Wild","Mountain"],"Place":"forest glassworks","Kind":"Done","IsHeard":true,"IsPressed":false,"IsBack":true}
+]}

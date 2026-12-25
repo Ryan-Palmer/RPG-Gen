@@ -99,6 +99,8 @@ let documented =
       "jobs stories --check"
       "jobs trials --check"
       "jobs trials --label trials"
+      "jobs trials --set after --check"
+      "jobs trials --set after --label after"
       "jobs stories --set first --label L"
       "jobs agree --set smoke"
       "jobs drafts --repeats 3 --label L"

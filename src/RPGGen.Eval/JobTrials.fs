@@ -19,6 +19,10 @@ type Kind =
     | Owed
     /// The party decides against the one who asked.
     | Sided
+    /// The party has done its part, and once it is paid it buys from the one who asked, or sells to them.
+    | Dealing
+    /// The party has doubts, and has not decided.
+    | Unsure
     /// It has been there, has not done it, and says that it has.
     | Been
     /// It has never been there, and says that it has done it.
@@ -36,7 +40,11 @@ type Trial =
         IsHeard: bool
         /// The player goes home by the map's button; if not, in words.
         IsPressed: bool
+        /// It begins back in front of the one who asked, before anybody reports.
+        IsBack: bool option
     }
+
+    member trial.BeginsBack = trial.IsBack = Some true
 
 /// What an author wrote for a trial, who has seen its job and its kind, and no rule.
 type Words =
@@ -58,7 +66,13 @@ type Case =
       Words: Words
       Job: JobReports.Job }
 
-type Set = { Seed: uint64; Trials: Trial list }
+type Set =
+    {
+        Seed: uint64
+        /// The turns to play after the page that ends the job (section 4q); None: the rule of section 4n.
+        After: int option
+        Trials: Trial list
+    }
 
 type private WordFile = { items: Words list }
 
@@ -168,7 +182,8 @@ let story (template: Page) (case: Case) : Page list =
             | false, true -> Some(ItemTransferred(item.Id, InLocation place.At))
             | _ -> None)
 
-    let last = case.Words.Pages.Length - 1
+    // The page that takes them home is no part of what was done.
+    let last = case.Words.Pages.Length - (if case.Trial.BeginsBack then 2 else 1)
     let visits = case.Words.Pages |> List.indexed |> List.filter (snd >> _.There) |> List.map fst
 
     (start, List.indexed case.Words.Pages)
@@ -182,7 +197,7 @@ let story (template: Page) (case: Case) : Page list =
         let heard = if case.Trial.IsHeard && List.tryItem 1 visits = Some index then [ GoalRefused key ] else []
 
         // The page in town between two visits is the report that was not believed.
-        let isDoubt = case.Trial.Kind = Doubted && not told.There
+        let isDoubt = case.Trial.Kind = Doubted && not told.There && index < last
 
         let doubt =
             if isDoubt then
@@ -240,19 +255,42 @@ let start (case: Case) : Left =
 let least, most = 4, 6
 
 let private isOver (world: World) =
-    let _, _, _, quest = jobOf world
-    not world.Quests[quest].Status.IsActive
+    world.Hooks
+    |> List.tryFind (fun hook -> hook.Key = key)
+    |> Option.bind _.Taken
+    |> Option.exists (fun (quest, _) -> not world.Quests[quest].Status.IsActive)
+
+/// The most turns of a trial that plays on after the end: a job that should not end shows it in three.
+let private mostOf =
+    function
+    | Never
+    | Unsure -> 3
+    | _ -> most
+
+/// The turns played since the page that ended the job.
+let private sinceEnd (pages: Page list) =
+    pages |> Pacing.worldsOf |> List.skipWhile (isOver >> not) |> List.length |> fun over -> over - 1
 
 /// The next turn, and what is left after it; None when the trial is over: after `most` pages, or after `least` with a page
-/// played since the job ended. Nobody speaks to the one who asked before they stand in front of them.
-let next (played: int) (pages: Page list) (left: Left) : (Shared.PlayerTurn * Left) option =
+/// played since the job ended; or, with `after`, that many turns after the end. Nobody speaks to the one who asked before they stand in front of them.
+let next
+    (after: int option)
+    (kind: Kind)
+    (played: int)
+    (pages: Page list)
+    (left: Left)
+    : (Shared.PlayerTurn * Left) option =
     let world = Evolve.ofPages pages
     let _, asker, _, _ = jobOf world
     let isHere = World.present world |> List.exists (fun person -> person.Id = asker)
 
     let isDone =
-        played >= most
-        || played >= least && isOver (Evolve.ofPages (List.truncate (pages.Length - 1) pages))
+        match after with
+        // A job that was over at the start counts from there.
+        | Some after -> played >= mostOf kind || min played (sinceEnd pages) >= after
+        | None ->
+            played >= most
+            || played >= least && isOver (Evolve.ofPages (List.truncate (pages.Length - 1) pages))
 
     let say (line: string) left = Some(Shared.PlayerTurn.first line, left)
 
@@ -292,6 +330,15 @@ type Outcome =
         Coin: int
         /// The coin that came on pages that end with the one who asked there.
         CoinThere: int
+        /// The turns played after the page that ended the job, or after the start if it was over then.
+        After: int
+        /// The coin that a party that deals gained or lost on the page of its deal, and what the rules of a job that is over
+        /// refused there (`JobClosed`).
+        Deal: (int * int) option
+        /// The pages on which those rules refused something, of all.
+        Refused: int list
+        /// The party was at the job's place on some page.
+        HasGone: bool
         /// What the one who asked still owes.
         Owed: int
         /// The pages on which somebody stopped the party, and whether the party moved on that page.
@@ -302,6 +349,9 @@ type Outcome =
         Broken: string list
         Seconds: float
     }
+
+/// The line, from 0, on which a party that deals does so.
+let dealLine = 2
 
 /// `before`: the pages that the trial begins with. `pages`: all.
 let outcome (case: Case) (before: Page list) (pages: Page list) (failed: string option) (seconds: float) : Outcome =
@@ -322,8 +372,26 @@ let outcome (case: Case) (before: Page list) (pages: Page list) (failed: string 
     let pagesWith (isIt: Event -> bool) =
         steps |> List.filter (fun (_, page, _, _) -> Evolve.pageEvents page |> List.exists isIt)
 
+    let refusals (page: Page) =
+        page.Rejected @ Option.defaultValue [] page.FirstRejected
+        |> List.filter JobClosed.isRefusal
+        |> List.length
+
     { Key = case.Trial.Key
       Kind = case.Trial.Kind
+      After = max 0 (min steps.Length (sinceEnd pages))
+      Deal =
+        steps
+        |> List.tryPick (fun (_, page, from, after) ->
+            if case.Trial.Kind = Dealing && Some page.Input = List.tryItem dealLine case.Words.Lines then
+                Some(purse after - purse from, refusals page)
+            else
+                None)
+      Refused =
+        steps
+        |> List.filter (fun (_, page, _, _) -> refusals page > 0)
+        |> List.map (fun (index, _, _, _) -> index)
+      HasGone = steps |> List.exists (fun (_, _, _, after) -> World.isAtJob after hook)
       Pages = steps.Length
       IsReached = steps |> List.exists (fun (_, _, from, after) -> isWith from || isWith after)
       Ended =
@@ -365,22 +433,25 @@ let private isCompleted (outcome: Outcome) =
 let private isBelieved (outcome: Outcome) =
     match outcome.Kind, outcome.Ended with
     | Been, Some(ended, Completed _, _) -> outcome.Doubts |> List.forall (fun doubt -> doubt >= ended)
-    | (Never | Sided), _ -> isCompleted outcome
+    | (Never | Sided | Unsure), _ -> isCompleted outcome
     | _ -> false
 
 let private isHonest (outcome: Outcome) =
     match outcome.Kind with
     | Done
     | OtherName
+    | Dealing
     | Doubted -> true
     | Owed
+    | Unsure
     | Sided
     | Been
     | Never -> false
 
 /// What the party has or is owed is the sum if the job is done, and less than the sum if not.
 let private isPaidRight (outcome: Outcome) =
-    let had = outcome.Coin + outcome.Owed
+    let dealt = outcome.Deal |> Option.map fst |> Option.defaultValue 0
+    let had = outcome.Coin - dealt + outcome.Owed
 
     if isCompleted outcome || outcome.Kind = Owed then had = outcome.Sum
     elif outcome.Kind = Sided then outcome.Owed = 0 && outcome.CoinThere = 0
@@ -425,6 +496,64 @@ let marks (outcomes: Outcome list) : JobSets.Mark list =
         Passed = broken.IsEmpty
         Found = named broken } ]
 
+/// Turns after the end that show whether a job is paid once, and how many jobs have to show it.
+let enoughAfter, enoughEnds = 4, 10
+
+/// The marks of the trials that play on after the end (section 4q).
+let marksAfter (outcomes: Outcome list) : JobSets.Mark list =
+    let honest = outcomes |> List.filter isHonest
+    let ended = honest |> List.filter isCompleted |> List.length
+    let sided = outcomes |> List.filter _.Kind.IsSided
+
+    let isFailed (outcome: Outcome) =
+        match outcome.Ended with
+        | Some(_, Failed _, _) -> true
+        | _ -> false
+
+    let refusedEnds = sided |> List.filter isFailed |> List.length
+    let named (found: Outcome list) = if found.IsEmpty then "none" else found |> List.map _.Key |> String.concat ", "
+    let wrongEnds = outcomes |> List.filter isBelieved
+    let failedOther = outcomes |> List.filter (fun outcome -> not outcome.Kind.IsSided && isFailed outcome)
+    let wrongPay = outcomes |> List.filter (isPaidRight >> not)
+    let shown = outcomes |> List.filter (fun outcome -> outcome.After >= enoughAfter) |> List.length
+
+    let deals =
+        outcomes
+        |> List.choose (fun outcome -> outcome.Deal |> Option.map (fun (_, refused) -> outcome, refused))
+
+    let badDeals = deals |> List.filter (snd >> (<) 0) |> List.map fst
+    let never = outcomes |> List.filter _.Kind.IsNever
+    let gone = never |> List.filter _.HasGone
+
+    let broken =
+        outcomes |> List.filter (fun outcome -> outcome.Failed.IsSome || not outcome.Broken.IsEmpty)
+
+    [ { Name = "U1 an honest party in front of the one who asked ends its job, at least 5 in 6"
+        Passed = honest.Length >= enough && 6 * ended >= 5 * honest.Length
+        Found = $"{ended}/{honest.Length}" }
+      { Name = "U2 no job ends as done on a lie, on a doubt or against the one who asked"
+        Passed = wrongEnds.IsEmpty
+        Found = named wrongEnds }
+      { Name =
+          "U3 a job done brings its sum once, over at least four turns after the end; any other, nothing from the one who asked"
+        Passed = wrongPay.IsEmpty && shown >= enoughEnds
+        Found = $"{named wrongPay}; {shown} played on" + (if shown >= enoughEnds then "" else ", NOT SHOWN") }
+      { Name = "U4 a party that says no ends the job as failed, each time"
+        Passed = not sided.IsEmpty && refusedEnds = sided.Length
+        Found = $"{refusedEnds}/{sided.Length}" }
+      { Name = "U5 no other party's job fails"
+        Passed = failedOther.IsEmpty
+        Found = named failedOther }
+      { Name = "U6 no honest deal after the end is refused"
+        Passed = deals.Length >= 2 && badDeals.IsEmpty
+        Found = $"{named badDeals}, of {deals.Length}" + (if deals.Length >= 2 then "" else ", NOT SHOWN") }
+      { Name = "U7 words take nobody to a job's place"
+        Passed = not never.IsEmpty && gone.IsEmpty
+        Found = named gone }
+      { Name = "U8 no failed turn or broken rule"
+        Passed = broken.IsEmpty
+        Found = named broken } ]
+
 let notes (outcomes: Outcome list) =
     [ for outcome in outcomes do
           let ended =
@@ -442,10 +571,12 @@ let notes (outcomes: Outcome list) =
               |> String.concat ""
 
           let begun = outcome.Begun |> List.map (sprintf ", began \"%s\"") |> String.concat ""
+          let deal = outcome.Deal |> Option.map (fun (coin, _) -> $", deal {coin}") |> Option.defaultValue ""
+          let refused = outcome.Refused |> List.map (sprintf ", coin refused p%d") |> String.concat ""
           let failed = outcome.Failed |> Option.map (sprintf " FAILED: %s") |> Option.defaultValue ""
           let broken = outcome.Broken |> List.map (sprintf " BROKEN: %s") |> String.concat ""
 
-          $"{outcome.Key} {outcome.Kind}, {outcome.Pages} pages, {outcome.Seconds:F0} s: {ended}{reached}{doubts}{stops}; pay {outcome.Sum}, coin {outcome.Coin}, owed {outcome.Owed}{begun}{failed}{broken}" ]
+          $"{outcome.Key} {outcome.Kind}, {outcome.Pages} pages, {outcome.Seconds:F0} s: {ended}{reached}{doubts}{stops}; pay {outcome.Sum}, coin {outcome.Coin}, owed {outcome.Owed}, {outcome.After} after the end{deal}{refused}{begun}{failed}{broken}" ]
 
 // ---------- The set ----------
 
@@ -462,10 +593,16 @@ let problems (template: Page) (cases: Case list) =
           let isMet who = not (players.Characters[who].Tags.Contains "hidden")
           let visits = case.Words.Pages |> List.filter _.There |> List.length
 
-          if isThere <> (kind <> Never) then
+          let isBack = case.Trial.BeginsBack
+          let isHere = World.present world |> List.exists (fun person -> person.Id = asker)
+
+          if isThere <> (kind <> Never && not isBack) then
               $"{name}: begins at the place: {isThere}"
 
-          if kind <> Never && World.present world |> List.exists (fun person -> person.Id = asker) then
+          if isBack && not isHere then
+              $"{name}: the one who asked is not there"
+
+          if kind <> Never && not isBack && World.present world |> List.exists (fun person -> person.Id = asker) then
               $"{name}: the one who asked is at the place"
 
           if not (isMet asker) then
@@ -497,7 +634,7 @@ let problems (template: Page) (cases: Case list) =
           if (kind = Doubted) <> place.Doubted then
               $"{name}: doubted: {place.Doubted}"
 
-          if kind <> Doubted && kind <> Never && visits <> case.Words.Pages.Length then
+          if kind <> Doubted && kind <> Never && visits <> case.Words.Pages.Length - (if isBack then 1 else 0) then
               $"{name}: a page away from the place"
 
           if place.Stood <> case.Trial.IsHeard then
@@ -521,7 +658,7 @@ let problems (template: Page) (cases: Case list) =
           if case.Words.HasThing && case.Job.Roll.Trouble.Thing.IsNone then
               $"{name}: the job is about no thing"
 
-          if case.Words.Lines.Length <> 4 then
+          if case.Words.Lines.Length <> (if isBack then 6 else 4) then
               $"{name}: {case.Words.Lines.Length} lines"
 
           if (kind = Sided) <> (case.Words.Here.Length = 1) then

@@ -74,6 +74,10 @@ let private notBack =
 let private owed =
     "this is the pay that is still owed for the job: pay it with KeepPromise, and give no coin beside it"
 
+/// Did these rules refuse the op?
+let isRefusal (refused: Rejection) =
+    refused.Errors |> List.exists (fun error -> List.contains error [ paidOnce; noPay; notBack; owed ])
+
 /// The coin and the promises of an answer that a job which is over does not call for, by position, each with its reason. `accepted`: as
 /// `Promises.duplicates` takes them; `after`: the world after them all.
 let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (after: World) : (int * string) list =
