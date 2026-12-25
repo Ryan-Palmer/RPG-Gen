@@ -135,6 +135,31 @@ Every mark above holds, against head and C as these readers score them. Two chan
 
 If B2 passes, it goes to step 2; if not, C does. There is no second rewording. These are the starts that the fault was found on, so B2 is a tuning run: step 2 is the first test on stories it has not seen.
 
+### B2's result (25 December, 10 GPU minutes): it fails, and C goes to step 2
+
+Two new readers, head, C and B2 mixed. Data: `spikes/first-mystery-380/step1b/`.
+
+| Mark | head | C | B2 |
+|---|---|---|---|
+| T1; T2 | 2; 0 | 40; 34 | 40; 37 |
+| T3; T4 (at most 3.5); T7 | 40; 1.5; 0.5 | 40; 2; 1.5 | 40; 1; 1 |
+| T8 (at least 36); T9 (at least 13 of 20) | 38; 15 | 40; 15 | 36; 15 |
+| **B1, 30 of 40 and 5 more than C** | 0 | 17 | **24, fails** |
+| T10 (at most 2) | 0 | 0 | 0 |
+
+The copying is gone, but in 13 to 16 plans the first scene goes to something near the opening that does not explain it ("Barnaby-Bot's vacuum nozzle accidentally sucked up the socks along with the shoes"). By the rule there is no second rewording: **C**. It passes every mark in both readings.
+Left open: in C the first secret explains what the opening shows in only 17 of 40.
+
+## Step 2: as it will be run (frozen on 25 December, before the run)
+
+`dev`, seeds 1 to 3, head (`v2` at the commit that C has merged) and C, six queue entries, a pair for each seed. Marks P1 to P6 as above. How they are read:
+
+- **P1, P2, P4:** `play-sheet.md`, two new readers, the arms mixed (`play.fsx`). In both arms the story file names the first mystery by the lead of its beat, because the secret would show the arm. P1 and P2 count when both readers find a page. P4 is the mean of the two readers' `clash`.
+- **P3:** `SecretLeaks` of each arm, every hit read by hand. The `secrets` set of Ask the DM is not played: C does not change its requests, so both arms would get the same ones.
+- **P5:** `TurnFailures`; `Total.P50` over the paired seeds. The plan before the opening page and at a new act is reported apart.
+- **P6:** beats reached, counted by `play.fsx`.
+- **Reported, no mark:** secrets told unearned, by #444's sheet (`spikes/told-secrets/people-reader.md`): real secrets can leak where a noise could not. If C tells more, #444's `Hides` follows.
+
 ## With #444's `Hides` as one change?
 
 **One landing, yes; one measurement, no.** Both need the cassettes, so they should be recorded once. (With arm C they no longer share a request.)
