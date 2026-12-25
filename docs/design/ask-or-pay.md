@@ -1,6 +1,6 @@
 # Asking is not buying, and a price is not a promise (#490, #287)
 
-25 December 2026. Design only: no code, no model run. It follows the failed `NamePrice` ([price-or-offer.md](price-or-offer.md) section 8). Counts: `spikes/ask-price-287/promises.fsx`, no model.
+25 December 2026. **Nothing of this is in play. #490 is out. #287 passed on saved promises and failed `blind3`; its code is on the branch `claude/gold-only-329-50e66d`, and `step1.fsx` and `unseen-ask.fsx` in `spikes/ask-price-287` run only there.** Section 3 has the results. The design follows the failed `NamePrice` ([price-or-offer.md](price-or-offer.md) section 8). Counts: `spikes/ask-price-287/promises.fsx`, no model.
 
 ## 1. What the saved pages show (since 12 December, bots and set lines, without the `NamePrice` tuning run)
 
