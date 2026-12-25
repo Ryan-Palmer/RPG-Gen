@@ -149,7 +149,8 @@ The sheet was not blind as the rule above says: its ids end in `True` or `False`
 the outcome. The author and the first reader saw that. A second fresh reader got the pages with neither, in another order, and
 read all 12 the same. The sheet is mended for the next run.
 
-**Not as the rule says:** only one of the three readings was blind, so the coordinator judges whether that is enough.
+**Not as the rule says:** only one of these three readings was blind. The coordinator asked for one more fresh reader on the same
+sheet without ids and summaries (25 Dec): the same answer on all 12 pages, and nothing wrong but the dried meat. **Mark 8 passes.**
 
 **The blind asks again** on that build (`20261224-203936-319-animals-blind-replay`, spent, no new evidence): 14 of 16 asks (13
 before), **1 of 24 others** read as an ask (0 before; a claim, b31), food 16 of 16. The same kind
