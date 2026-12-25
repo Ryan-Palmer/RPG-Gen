@@ -1,6 +1,6 @@
 # Regions and openings to begin a story from (#514)
 
-25 December 2026. **A proposal with samples.** Nothing in play reads it, and no model was asked anything. #469 (an act as a region) is its reader and has not agreed the shape yet.
+25 December 2026. **Two tables of 20 rows and a loader. Nothing in play reads them yet**, and no model was asked anything. #469 (an act as a region) is the reader, and agreed the shape on 25 December.
 
 ## Two sources, one shape
 
@@ -20,8 +20,9 @@
 | `Name`, `World` | the name; the known world, or left out | |
 | `Land`, `Tone` | one or two sentences each | 40 words |
 | `Settings`, `Needs` | as in the other tables | at least one setting |
-| `Places` | name, map kind, open or rough, safe, hub, `Here` or `Below`, who is there, one thing to see, one to ask about | 8 to 14, at least 2 `Below`, at least 1 hub |
-| `Ways` | how one comes in and goes out, and the Id of the region there if there is one (`To`) | 2 to 4 |
+| `Places` | name, map kind, open or rough, safe, hub, `Here` or `Below`, who is there, one thing to see, one to ask about | 8 to 14, at least 2 `Below`, at least 1 hub, at least 3 not safe (code puts the big event at one of them) |
+| `BelowShut` | what the player sees when the way down is shut, or left out | code decides whether it is shut, and what opens it |
+| `Ways` | how one comes in and goes out, the Id of the region there if there is one (`To`), and what the player sees when it is shut (`Shut`) | 2 to 4 |
 | `Dangers` | what, a stat block if one fits, and from which party level | 3 or 4 |
 
 What lies **below** is a part of the region. What lies **beside** it is another region, reached by a way. `Atlas.faults` checks a file and our rows by the same rules.
@@ -32,17 +33,17 @@ What lies **below** is a part of the region. What lies **beside** it is another 
 - **Old galleries** (below). Pillars of salt as thick as cottages hold up the roof. *Six pillars have been shaved thin, neatly and from the back, and salt that good fetches double.*
 - **A danger:** white crabs as big as handcarts round the brine lake, drawn to any light.
 
-## An opening (not built: it waits for #469's answer)
+## An opening (`Tables/Openings.fs`)
 
 | Field | What |
 |---|---|
 | `Id`, `Settings`, `Needs` | as above |
 | `Place`, `Map` | where the book opens |
 | `Happens` | what goes on there |
-| `Ends` | what is so when the intro is over |
+| `Ends` | the way out: one thing that happens, and the party can go |
 | `Leads` | what points the party to a region. It cannot name the region, because that is picked apart |
 
-**Sample.** *A night ferry.* **Happens:** the passengers wake to find the crew gone and the ropes neatly coiled. **Ends:** the ferry has run aground, and everybody is ashore. **Leads:** the captain's chart has one landing ringed, and it is the nearest one.
+**Sample.** *A night ferry.* **Happens:** two passengers have been sold the same bunk, and each has a stamped ticket. **Ends:** the ferry ties up at the quay and lowers its ramp. **Leads:** both tickets were bought by a third person, who gave a town as the address.
 
 ## Whole adventures (Ryan, 25 December)
 
@@ -65,15 +66,17 @@ and an end. **Proposed:** a private file that is a chain of regions, which a sto
 
 **For our rolls:** one safe hub, one big place seen early and shut, three pieces of the way in at three other places with any two enough, and everything else free to miss.
 
-## Open, for #469
+## A whole campaign as a file (a sample only; no code reads it)
 
-1. Does each region hold its own places (so built), or point at rows of `Places`?
-2. Is a filled-in `World` enough to tell the naming call to leave the names alone?
-3. Are miles, joins between places, or a mark on the places that could hold the big event needed?
-4. Do `Ends` and `Leads` give the intro what it lacks?
-5. Must every region have two places `Below`? A region that is already under the ground, or on another plane, had to stretch the word. "Below or beside" would be looser.
-6. Can a picked chain (aim, regions in order, the event's place in each) take the place of the plan's own acts?
-7. Will anything group regions by `World`? Then a plane and a land of the same setting need one spelling.
+It uses the arc's own fields (`Throughline`, `Ending`, `Opening`, `Acts`, `Cast`, `Beats`). The arc cannot hold these yet: the aim that the heroes believe and the truth; the opening's way out; an act's region, part, end and lock ("any N of these beats open it"); that a beat can be missed, and which lock it helps to open; where a person is.
+
+One sample fills three acts from one region and its part below, so "one act, one region" is too strict.
+
+## Open
+
+1. Can a campaign take the place of the plan's own acts? (#469)
+2. Will anything group regions by `World`? Then a plane and a land of one setting need one spelling.
+3. Nobody reads `Dangers` yet.
 
 ## Limits
 

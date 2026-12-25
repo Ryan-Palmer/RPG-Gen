@@ -15,6 +15,11 @@ let faults (region: RegionRow) : string list =
               $"what to ask at {place.Name}", place.Ask
           for way in region.Ways do
               "a way", way.Text
+
+              for shut in Option.toList way.Shut do
+                  "how a way is shut", shut
+          for shut in Option.toList region.BelowShut do
+              "how the part below is shut", shut
           for danger in region.Dangers do
               "a danger", danger.Text ]
 
@@ -35,6 +40,9 @@ let faults (region: RegionRow) : string list =
           "it needs at least 2 places below, and one that is not"
       if not (region.Places |> List.exists _.Hub) then
           "no place where people come and go"
+      // The big event waits at one of them (#469).
+      if (region.Places |> List.filter (_.Safe >> not)).Length < 3 then
+          "it needs at least 3 places that are not safe"
       if region.Ways.Length < 2 || region.Ways.Length > 4 then
           $"it has {region.Ways.Length} ways in and out, not 2 to 4"
       if region.Dangers.Length < 3 || region.Dangers.Length > 4 then

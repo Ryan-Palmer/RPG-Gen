@@ -25,6 +25,7 @@
     <Compile Include="data/Tables/Troubles.fs" />
     <Compile Include="data/Tables/WorkThings.fs" />
     <Compile Include="data/Tables/Regions.fs" />
+    <Compile Include="data/Tables/Openings.fs" />
     <Compile Include="Atlas.fs" />
     <Compile Include="Odds.fs" />
     <Compile Include="data/Spells.fs" />

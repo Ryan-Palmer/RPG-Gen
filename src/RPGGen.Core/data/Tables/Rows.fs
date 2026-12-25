@@ -315,6 +315,8 @@ type RegionWay =
         Text: string
         /// The `Id` of the region it leads to, if there is a row for it.
         To: string option
+        /// What the player sees when it cannot be used yet: "The pass lies under snow." What opens it is code's. None: open.
+        Shut: string option
     }
 
 type RegionDanger =
@@ -341,8 +343,28 @@ type RegionRow =
         Settings: Setting list
         Needs: Need list
         Places: RegionPlace list
+        /// What the player sees at the way to the part below, if it can be shut.
+        BelowShut: string option
         Ways: RegionWay list
         Dangers: RegionDanger list
+    }
+
+/// How a book can begin (#514): a short scene in one place, with a way out that leads into a region.
+type OpeningRow =
+    {
+        /// Saved stories may keep it: never renamed, never used again for another row.
+        Id: string
+        /// Where it begins, as a kind of place: "night ferry".
+        Place: string
+        Map: PlaceKind
+        /// What goes on there as the book opens.
+        Happens: string
+        /// The way out that ends it once the party takes it: "The ferry ties up at the quay."
+        Ends: string
+        /// What points the party on. It cannot name the region, which is picked apart.
+        Leads: string
+        Settings: Setting list
+        Needs: Need list
     }
 
 /// Every name of a family.
