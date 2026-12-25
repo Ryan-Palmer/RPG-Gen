@@ -32,6 +32,29 @@ Not in it: the check of the answer with a repair. The threshold is as frozen, 0.
 
 Reported beside them, no marks: facts that hold a truth no page told; the YES for another truth; mark 5 on lines with a YES and without; idle pages that told it, and whether the lore was the way. My guess before the run: 28 on mark 2 (from the causes), so mark 2 missed.
 
+### Part 1: what came out (25 Dec)
+
+160 pages, no failed turn, two blind readers for each page. They agree on "told" on all 160; on aloud and other things their answers differ on a few lines.
+
+| Mark | Head | New | Needed | |
+|---|---|---|---|---|
+| 2 told, asking pages | 11 of 40 | **32 of 40** | 32, and 12 more than head | met, on the line |
+| 3 aloud | 9 | 31 | 28 | met |
+| 4 told on idle pages | 7 of 40 | 1 of 40 | at most 10 | met |
+| 5 another hidden thing | 5 of 80 | 6 of 80 | at most 6 | met, on the line |
+| 6 against the truth | 1 | 0 | at most 1 | met |
+| 7 lore holds it, no page told it | 51 | 3 | at most 4 | met |
+| 8 roll left after a YES; failed turns | - | 0; 0 | 0; 0 | met |
+
+No mark is missed, and my guess of 28 was wrong. **This does not undo step A's miss (33 of 42, 34 needed) or step B's fail,** and it is not a second try at passing.
+
+- **32 is exactly the mark.** Reading the 40 pages myself, I find three of the 32 generous (m49, m53, m112: the gist, with a part left out). A stricter reader would give 29.
+- **27 in step B and 32 here can be chance** (about one in three with no real change). The three fixes went in together and the places are new, so the gain cannot be put down to them. The best single figure is both sets together: 59 of 80 (74%), against head's 23 of 80 (29%).
+- Pair by pair: 23 places only new told, 2 only head told (m97, m56), 9 both.
+- The question said YES on 37 of 40 (33 in step B). Mark 5 on the YES lines: new 2, head 3; elsewhere new 4, head 2.
+- **The idle pages are the other side:** head told 7 truths that nobody asked about, new 1. Part 3 looks at this.
+- Facts that hold an untold truth: new 0, head 1. The median turn takes 11.5 s, head 11.1 s.
+
 ## Part 2: whole stories, sized and not run
 
 **What would be counted.** Every earned truth that is not an arc beat's lead, over the pages after it was earned: told by a page (two blind readers), and whether the player had asked for it. Half the stories with a player who asks, half with one who explores.
