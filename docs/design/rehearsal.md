@@ -31,3 +31,13 @@
   in 4 of 12 older ones (`stuck.fsx`). The player's lines could be the reason. Two blind labellers mark every line of the six new and the
   twelve older stories (`288-head1`, `393-play-long-new`), shuffled, with no story or build shown: does the line have the whole party go to
   another place, or further on? Counted: the share of such lines, and how many of them moved the party in the log.
+
+## 4. The map's button near by (written before any press was played)
+
+- For a place that no road leads to, "Go there" only sends "We go to X." as an ordinary turn (`Pipeline.journeyOf`). How often does the party get there?
+- **The presses:** `spikes/rehearsal/presses.json`, 24, each played once, in 24 places of different names: one for each of the first four stories (the Fish Market in
+  `bell-curious` seed 1, the others drawn), and 20 drawn from older stories of 22 to 25 December. Each is one turn from the story's last page, with the button's words
+  and `Toward`, and a dice seed from the press's own `Id`, so a mend can be measured on the same ones. No plot step after it.
+- **Counted**, from the log and then the page: `there`; `not there, with a reason on the page` (a fight, a lost roll, a way that is shut); `lost`, no reason
+  on the page, or the page tells them there and the log does not. One who stands in a third place is listed apart.
+- Five GPU minutes beside the 40, agreed with the coordinator.
