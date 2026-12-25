@@ -25,7 +25,12 @@ let tests =
               let backend, _, _ = Backend.live ()
 
               let! opened =
-                  backend.Opening (Backend.FromTale "nowhere") Fixture.story.Header ignore CancellationToken.None
+                  backend.Opening
+                      (Backend.FromTale "nowhere")
+                      Sequel.noneTold
+                      Fixture.story.Header
+                      ignore
+                      CancellationToken.None
 
               Expect.equal opened (Error "no tale 'nowhere'") "refused"
           } ]

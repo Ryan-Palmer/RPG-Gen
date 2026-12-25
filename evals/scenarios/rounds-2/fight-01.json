@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Page": 7,
+    "Run": "20261224-025855-400-head",
+    "Scenario": "fight-12",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde watches the guard's movement closely while Fenn continues to struggle to pull himself out of the water.",
+    "Ysolde watches the guard's movements closely, while Fenn continues to struggle for breath on the slippery steps.",
+    "Ysolde watches the guard's hands for a movement, while Fenn tries to catch his breath on the marble steps.",
+    "Ysolde watches the guard's stance for a sign of another strike while Fenn tries to catch his breath."
+  ],
+  "untilFightEnds": true
+}

@@ -782,3 +782,13 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - The fight strip says "pressed the attack" for a hero with no order whose attack cantrip code repeats (24 Dec).
 - **#494** (24 Dec): somebody who joins the party keeps who they are, no longer "a bard who joined the party"; only the arc's own people lose their concept.
 - 25 Dec: #488 Core refuses a change of attitude for the dead (4100d35e).
+- **#477** (24 Dec): a plain attack on somebody not hostile was refused when the model's rewording left out their name. Code now reads the player's own words; no saved line strikes somebody not named. `spikes/lost-attacks-477/findings.md`. **Left:** #478, targets only described.
+- **#443** (24 Dec): a dragon's breath comes only after a page that shows it drawn in, at Normal and Hard, so never in round 1. All six marks pass on 36 pages. **Left:** when it meets #400 the signs must go into `Ending.Events`, and the set is played again. `docs/design/dragon-breath.md` § 5.
+- **#479** (24 Dec): a hunt over the merges of the day; 18 bugs mended, each with a test.
+- 25 Dec: #489 a cast member's secret role stays out of the players' view (57b554cc). The prose is not measured.
+- 25 Dec: #491 nobody answers in place of the one who was asked (75bdff1b), `docs/design/wrong-answerer.md`.
+- 25 Dec: #503 a quest whose ending is refused pays no reward and no XP in that answer (cf3f4fce), `docs/design/quest-handin.md`.
+- **#445** (24 Dec): after each page a voice is made for everybody present who has none; a player who acts stops it. Marks 4 and 7 failed, 8 and 9 pass (9 narrowly), Ryan accepts it. A player who acts within 10 s still meets the pause. `docs/design/voice-ahead.md`.
+- **#441** (24 Dec): a spell the player plainly casts is cast in a fight too; all marks pass on 48 unseen lines (`docs/design/plain-casts-441.md`). **Left:** #476, a spell's target also gets an order nobody gave.
+- 25 Dec: #504 a hunt over the merges of the night: four bugs mended, each with a test (823c3f65). #505 is left: clean a secret role out once, when it is written.
+- 25 Dec: #501 closed, nothing built: places with hidden things of their own (`hidden-things.md`, `road-places.md`).

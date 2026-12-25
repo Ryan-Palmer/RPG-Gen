@@ -63,10 +63,88 @@ let private arcMadeOn (page: Page) =
 
 let private arcMade (pages: Page list) = pages |> List.collect arcMadeOn
 
-/// `world` with the Concept of everyone the arc made, which is the arc's secret role, replaced by their public look: for
-/// a reader that asks who someone is and must not learn the role (the Interpreter's questions, the pictures, #258).
+/// The people whom a page's own answer made while the arc's cast, or a side quest's, had their name (#489). The DM's note
+/// offers a cast member with their secret role, and the answer mostly copies it as the new person's Concept. What binds the
+/// entry later, or that nothing does (a fight's page has no plot step; "The Gulls" were made as "Gulls"), changes nothing.
+/// Not somebody made before the cast named them: their Concept came first. Page 0 is `arcMadeOn`'s.
+let private broughtIn (pages: Page list) (events: Event list) : EntityRef list =
+    let named (entries: CastEntry list) (cast: Set<string>) =
+        entries |> List.fold (fun (cast: Set<string>) entry -> cast.Add(Names.nameKey entry.Name)) cast
+
+    let folder (isOpening: bool) (cast: Set<string>, people: EntityRef list) (event: Event) =
+        match event with
+        | ArcDrafted arc -> named arc.Cast cast, people
+        | ActDetailed(_, _, added) -> named added cast, people
+        | ArcEdited(AddCast entry, _) -> named [ entry ] cast, people
+        | SideQuestDrafted side -> named side.Cast cast, people
+        | CharacterCreated person when
+            not isOpening && person.Kind = NonPlayer && cast.Contains(Names.nameKey person.Name)
+            ->
+            cast, EntityRef.Character person.Id :: people
+        | _ -> cast, people
+
+    let ofPage known (page: Page) =
+        List.fold (folder (page.Number = 0)) known (page.Events @ (page.Arced |> Option.defaultValue []))
+
+    List.fold (folder pages.IsEmpty) (List.fold ofPage (Set.empty, []) pages) events |> snd
+
+/// `world` without the looks that say a secret role (#489): the Resolver sees the role and sometimes writes it as how they
+/// look, then or later. `made`: whose role is the arc's.
+let private withoutRoleLooks (made: Set<EntityRef>) (world: World) : World =
+    { world with
+        Characters =
+            world.Characters
+            |> Map.map (fun id character ->
+                if made.Contains(EntityRef.Character id) then
+                    { character with
+                        Description = StoryArc.publicLook world character }
+                else
+                    character) }
+
+/// Everyone whose Concept is the arc's secret role, as the stored `pages` made them.
+let private secretRoles (pages: Page list) = (arcMade pages |> List.map fst) @ broughtIn pages [] |> Set.ofList
+
+/// `world` with the looks the book may print: none that says a secret role (#504).
+let publicLooks (pages: Page list) (world: World) : World = withoutRoleLooks (secretRoles pages) world
+
+/// How somebody looks to the players, without their secret role, for the stored `pages`, whose world is `world` (#504).
+let publicLookOf (pages: Page list) (world: World) : Character -> string =
+    let made = secretRoles pages
+
+    fun character ->
+        if made.Contains(EntityRef.Character character.Id) then
+            StoryArc.publicLook world character
+        else
+            character.Description
+
+/// An event as the players may be told it (#504): how somebody looks, without their secret role; None when nothing is left.
+/// `made`: whose role is the arc's; `world`: with its cast.
+let private withoutRoleIn (made: Set<EntityRef>) (world: World) (event: Event) : Event option =
+    match event with
+    | CharacterCreated character when made.Contains(EntityRef.Character character.Id) ->
+        Some(
+            CharacterCreated
+                { character with
+                    Description = StoryArc.publicLook world character }
+        )
+    | DescriptionUpdated(EntityRef.Character id as who, text) when made.Contains who ->
+        match world.Characters.TryFind id with
+        | Some character ->
+            match StoryArc.withoutRole world character.Name text with
+            | "" -> None
+            | text -> Some(DescriptionUpdated(who, text))
+        | None -> Some event
+    | event -> Some event
+
+/// `withoutRoleIn` for the stored `pages`, whose world is `world`.
+let publicEvents (pages: Page list) (world: World) : Event -> Event option = withoutRoleIn (secretRoles pages) world
+
+/// `world` with the Concept of everyone the arc made or a page brought in from its cast, which is the arc's secret role,
+/// replaced by their public look, as is a look that says it: for a reader that asks who someone is and must not learn the
+/// role (the Interpreter's questions, the pictures, #258).
 let roleless (pages: Page list) (world: World) : World =
-    let made = arcMade pages |> List.map fst |> Set.ofList
+    let made = secretRoles pages
+    let world = withoutRoleLooks made world
 
     { world with
         Characters =
@@ -244,7 +322,7 @@ let private trades =
           "women" ]
 
 /// Does this name end in a role, a kind or a group? Then its other words describe, and no one is called by them.
-let private isRole (last: string) =
+let isRole (last: string) =
     let word = last.ToLowerInvariant()
     let single = if isPlural word then word[.. word.Length - 2] else word
     // "Saltmarsh Silt-Walkers" too.
@@ -564,8 +642,9 @@ let carriedNames (page: Page) (world: World) : string list =
               world.Locations[place].Name ]
 
 /// What a prompt written from the players' view may show (#239: the Narrator's), with the words of the page being
-/// written. `World`: `worldWith`, so what the arc made and no words named is tagged hidden, as are the ways to it.
-/// `ArcMade`: everything the arc made, named or not; its people's Concept is the arc's secret role, so such a prompt
+/// written. `World`: `worldWith`, so what the arc made and no words named is tagged hidden, as are the ways to it. No look
+/// there says a secret role (`withoutRoleLooks`).
+/// `ArcMade`: everything the arc made, named or not, and whoever a page brought in from its cast (#489); its people's Concept is the arc's secret role, so such a prompt
 /// never shows it (but for those given to the arc, #331: theirs is the player's own words). `Unknown`: places the players do not know, never shown, nor anyone or anything there: what the arc
 /// made and no words named, and places never visited whose every way in is hidden. `Used`: the ways the party has gone
 /// (both directions), shown even when hidden: the players found them by going.
@@ -609,10 +688,15 @@ let seenOn (pages: Page list) (events: Event list) (writing: string) (world: Wor
             | _ -> None)
         |> Set.ofSeq
 
-    { World = players
-      ArcMade = arcMade pages @ visitors events |> List.map fst |> Set.ofList
+    let arcMade = (arcMade pages @ visitors events |> List.map fst) @ broughtIn pages events |> Set.ofList
+
+    { World = withoutRoleLooks arcMade players
+      ArcMade = arcMade
       Unknown = Set.union unnamedPlaces (unfound players visited)
       Used = usedWays all }
+
+/// `withoutRoleIn` for the page being written.
+let withoutRole (seen: Seen) : Event -> Event option = withoutRoleIn seen.ArcMade seen.World
 
 /// `seenOn` with no events of the page's own.
 let seen (pages: Page list) (writing: string) (world: World) : Seen = seenOn pages [] writing world

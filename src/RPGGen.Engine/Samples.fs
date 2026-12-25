@@ -92,7 +92,8 @@ let compass: Setup.OpeningSpec =
       Weather = "cold rain off the sea"
       StartMinutes = 17 * 60 + 40
       Brief = None
-      Given = [] }
+      Given = []
+      Nearby = [] }
 
 let drownedBell: Setup.OpeningSpec =
     { Bible =
@@ -175,7 +176,8 @@ let drownedBell: Setup.OpeningSpec =
       Weather = "thick fog and a low drizzle"
       StartMinutes = 6 * 60 + 15
       Brief = None
-      Given = [] }
+      Given = []
+      Nearby = [] }
 
 let greyhollow: Setup.OpeningSpec =
     { Bible =
@@ -263,7 +265,8 @@ let greyhollow: Setup.OpeningSpec =
       Weather = "a thin, cold wind off the peaks"
       StartMinutes = 15 * 60
       Brief = None
-      Given = [] }
+      Given = []
+      Nearby = [] }
 
 let openings = Map [ "compass", compass; "bell", drownedBell; "greyhollow", greyhollow ]
 
@@ -278,8 +281,73 @@ let lone: Setup.OpeningSpec =
                   Visual =
                       "lean and freckled, short copper-red hair, green hooded cloak, brown leather jerkin, dagger at the belt" } ] }
 
+let private place name description visual there back : Setup.NearbyPlace =
+    { Name = name
+      Description = description
+      Visual = visual
+      WayThere = there
+      WayBack = back }
+
+let private beachPlaces =
+    [ place
+          "Cliff Ledge"
+          "A narrow shelf of wet rock forty feet up the cliff, at the mouth of a dark cave."
+          "narrow wet ledge high on a black cliff, dark cave mouth, sea far below"
+          "a climb up the slick black cliff"
+          "the climb down to the beach"
+      place
+          "Old Ferry Landing"
+          "A rotting timber jetty and an empty ferryman's hut at the water's edge."
+          "rotting timber jetty on a grey sea, small empty hut, frayed mooring ropes"
+          "the shore path"
+          "the shore path back to the cliff"
+      place
+          "Pine Woods"
+          "Close-set black pines above the beach, dim and dripping."
+          "dense dark pines in the rain, roots and needles, little light"
+          "the slope at the top of the beach"
+          "the slope down to the beach" ]
+
+let private canalPlaces =
+    [ place
+          "Customs House"
+          "A tall stone hall on the far bank of the canal, where every cargo is weighed and taxed."
+          "tall stone customs hall on a misty canal, water gate, barred windows"
+          "a gondola across the canal"
+          "a gondola back across the canal"
+      place
+          "Fish Market"
+          "An arcade of wet stone slabs and awnings, where the night's catch is sold."
+          "arcaded fish market in fog, wet stone slabs, baskets and awnings"
+          "the alley toward the market"
+          "the alley back to the steps"
+      place
+          "Shuttered Chapel"
+          "A small chapel beside the steps, its doors shut and its windows boarded."
+          "small canal-side chapel, boarded windows, heavy closed doors"
+          "the chapel doors beside the steps"
+          "out through the chapel doors" ]
+
+let private gatePlaces =
+    [ place
+          "The Stair Down"
+          "A worn dwarf stair that goes down from the gate into the dark."
+          "wide worn stone stair descending into darkness, carved walls"
+          "the stair beyond the gate"
+          "the stair up to the gate" ]
+
+/// The openings as a new story begins them: with the places that their descriptions tell of (#484). The frozen sets and
+/// the cassettes keep the bare ones above.
+let ready =
+    Map
+        [ "compass", { compass with Nearby = beachPlaces }
+          "bell",
+          { drownedBell with
+              Nearby = canalPlaces }
+          "greyhollow", { greyhollow with Nearby = gatePlaces } ]
+
 /// Every opening a scenario may name.
-let scenarioOpenings = openings |> Map.add "lone" lone
+let scenarioOpenings = ready |> Map.add "lone" { lone with Nearby = beachPlaces }
 
 /// The smoke-test script (recorded as the `compass` cassette; changing it needs a re-record).
 let smokeScript =

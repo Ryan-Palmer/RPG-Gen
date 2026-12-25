@@ -38,6 +38,7 @@ let empty: World =
       PaidFoes = Set.empty
       Refusals = Map.empty
       Brief = None
+      Trouble = None
       Given = []
       KeptPeople = []
       Scale = None
@@ -686,6 +687,7 @@ let evolve (world: World) (event: Event) : World =
         { world with
             Brief = Some brief
             Scale = Some brief.Scale }
+    | TroublePicked(trouble, _) -> { world with Trouble = Some trouble }
     | PeopleGiven people -> { world with Given = people }
     | PeopleKept people -> { world with KeptPeople = people }
     | ScaleKept scale -> { world with Scale = Some scale }
