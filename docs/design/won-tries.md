@@ -1,0 +1,73 @@
+# What a won try gives is decided before the page (#400)
+
+25 Dec. A design on paper: no code, no model run. It stands on v2, not on the branch that failed (`round-pages.md`). I sorted the wrong pages myself; that is not a blind count.
+
+## 1. The 46 wrong pages of both pairs
+
+"Head" is v2 as it was, "lines" the failed branch. A try is a check or a contest.
+
+| What went wrong | Head (27) | Lines (19) | What was tried |
+|---|---|---|---|
+| **A won try**, told as failed, as a blow, or left out | **13** | **12** | see section 2 |
+| A lost try, told as another act, as done, or left out | 7 | 3 | shove, slip past, search, grab, tie boots, cover a friend, draw, watch |
+| A refused act | 3 | 2 | bubbles, a prayer, magic; twice a standing hero called unconscious (#456) |
+| A fall, an end or a hit | 4 | 2 | a foe dead or done, told as fighting on; two heroes' falls |
+
+One of head's won tries also has a foe's end wrong.
+
+**Where it starts.** On head the Resolver writes one line for each turn, and the storyteller follows it. In 18 of head's 24 pages that are not refusals, that line was already wrong or silent: "fails to find purchase" for a climb that was won, "her warhammer down in a crushing blow" for a friend pulled clear. In all 5 pages with an end, the lines do not say it. **On the branch the lines were true but empty** ("It is done"), and the storyteller made up the result. So both are needed: code owns the line, and the line says something.
+
+## 2. The closed list, against the 25 won tries
+
+| What it gives | The line says, for example | Wrong pages | Won tries in the second pair (78) |
+|---|---|---|---|
+| An edge, a hold or a knock-down: **there already** | "The guard is left open to the party's blows" | 8 | 40 |
+| SEES how it stands with a foe | "Ysolde sees that the guard is badly hurt" (code knows) | 5 | 9 |
+| EASED: breath back, a wound bound | "Pip's wound is bound" (no hit points) | 3 | 8 |
+| FOOTING: up, or on firm ground | "Pip has firm ground under him" | 1 | 5 |
+| WITH a friend | "Pip is at Hilde's side" | 2 | 4 |
+| HAND: their own thing is in it | "Fenn has his dagger in hand" | 3 | 3 |
+| **Outside any list** | the Resolver's line, as now | 3 | 9 |
+
+- **Outside:** what a search finds, what a theft takes, what a taste tells. That is content: the place or the foe must hold it first, and #501 has just failed at it.
+- The new results change no dice, so #398's simulated marks stand. HAND is the only one that changes the state: the item is really held, or the next page would refuse the blow.
+
+## 3. The change, on v2
+
+1. **After the dice, before the Resolver,** one closed question for each won try that gave no edge, hold or knock-down: SEES, EASED, FOOTING, WITH, HAND, OTHER. Both orders, read from odds; unclear is OTHER. It is asked on about 1 page in 6, 0.26 s each. #398's question is not touched. Whose friend, foe or thing: from the words and the lists that code holds, as #398 picks a foe; if there is none, OTHER.
+2. **Code writes the line of a turn that is a try,** won or lost, unless the answer is OTHER. The Resolver is told it and no longer writes that line (`RoundTurns.ids` leaves the turn out); the storyteller reads the same words in the beat and in the dice note. Attack turns stay as they are. A lost try says what did not happen: "Bram does not move the creature".
+3. **Code adds one sentence to the beat for each fall, death, yield or flight.** Head left out 10 of 66; the branch, whose lines held them, none. There is no check of the page and no extra call.
+
+Step 3 can stand without the others, and the others without it.
+
+**Dropped from the branch:** the lines for attacks (`RoundBeat`, 634 lines), the told-blow check and the swap (663), the word lists that read a page for losses (about 240), the extra calls, the change in the browser. **Kept:** who was lost in a round, and its sentence (about 45 lines). **My estimate:** 250 lines of source and 200 of tests, against the branch's 2,295 and 1,408.
+
+## 4. What it may reach
+
+If the storyteller follows the lines, 10 of head's 13 won tries, its 4 other ends and perhaps half of the 7 lost tries are mended: 27 wrong pages in 81 fights become about 10. **So the old mark, 1 fight in 10, would be a near thing; I do not promise it.** Against it: "magic by gestures" had a true line and an edge, and was told as failed in both arms.
+
+## 5. Marks, frozen before any code
+
+**The question, first** (stop if it fails): a tuning set from the 38 won tries above that had no edge, then 60 new lines from a fresh writer, read once.
+
+| # | | Limit |
+|---|---|---|
+| Q1 | Answers that match the label | at least 9 in 10 |
+| Q2 | Lines labelled OTHER that get a result | at most 1 in 10 |
+
+**The pair:** 28 saved fights in no set yet, each with two tries or more in its words (all there are), 2 seeds, v2 beside the new build. I expect about 60 won tries for each arm. Two plays of one fight are not independent. Six blind readers, two for each fight; a page counts when both list it.
+
+| # | | Limit |
+|---|---|---|
+| 1 | Won tries told wrongly or left out | at most 1 in 15, and at most half of head's share |
+| 2 | Round pages with any wrong or missing result | at most half of head's share |
+| 3 | Falls, deaths, yields and flights not told | at most 2% |
+| 4 | Lost tries told as won, or as another act | no more than head's share |
+| 5 | Pages both readers call alike | at most head + 3 |
+| 6 | Median words; `LengthOk` | at most head + 10; at least head less 5 points |
+| 7 | `AttackWithoutDice`, `DownedActing`; turn failures | at most head + 1 each; none more |
+| 8 | Whole round page, p50 | at most head + 0.2 s |
+
+Fights with a wrong page are reported beside the old 1 in 10. If 1, 2 or 3 fails, it is not merged as it is. If head has fewer than 5 wrong won tries, mark 1 shows nothing, and that is said.
+
+**GPU:** the question 5 minutes (at most three wordings) and its blind set 2; the pair about 30 with the arms side by side. **37 in all,** the first 7 before anything else is built. After a pass: `skirmish` recorded again (the Resolver's schema changes) and #443's 36 pages looked at again, about 15 more.
