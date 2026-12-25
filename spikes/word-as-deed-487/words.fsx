@@ -2,6 +2,7 @@
 //   dotnet fsi spikes/word-as-deed-487/words.fsx gather <out.jsonl>        every different act of the saved story runs that play would ask about; no model
 //   dotnet fsi spikes/word-as-deed-487/words.fsx ask <set.jsonl> <part>/<parts> <label>
 //   dotnet fsi spikes/word-as-deed-487/words.fsx plans <lines.json> <part>/<parts> <repeats> <label>   the plan of each line with the question (its answer) and before it
+//   dotnet fsi spikes/word-as-deed-487/words.fsx pages <lines.json> <plans run>,<plans run>... <label>   mark 4: full turns of up to 25 lines whose plan was corrected
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/FSharp.Control.TaskSeq.dll"
 #load "../refs.fsx"
 
@@ -202,8 +203,75 @@ let plans (set: string) (part: string) (repeats: int) (label: string) =
         printfn $"{clock.Elapsed.TotalMinutes:F1} minutes; {folder}"
     }
 
+type Written =
+    { Id: string
+      Input: string
+      /// The question changed this turn's plan: only these pages count for mark 4.
+      Corrected: bool
+      Plan: string list
+      Beat: string
+      Text: string }
+
+/// Full turns, as play writes them, of 25 of the corrected talk plans (drawn by a fixed seed).
+let pages (set: string) (from: string list) (label: string) =
+    task {
+        let lines = File.ReadAllText set |> Json.deserialize<Line list> |> orFail |> List.map (fun line -> line.Id, line) |> Map.ofList
+
+        let corrected =
+            [ for run in from do
+                  for plan in Jsonl.read<Planned> (Path.Combine(runs, run, "plans.jsonl")) |> orFail do
+                      if plan.Kind = "talk" && plan.Before <> plan.After then plan.Id, plan.Repeat ]
+            |> List.sort
+            |> List.randomShuffleWith (Random 487)
+            |> List.truncate 25
+
+        let folder, mode = started label
+        use http = Cassette.httpClient Cassette.Live
+        let engine = { Shared.create http Llm.defaults with Notebook = false }
+        let clock = Diagnostics.Stopwatch.StartNew()
+
+        for id, repeat in corrected do
+            let line = lines[id]
+
+            let start =
+                Runner.startPages
+                    repo
+                    { Name = line.From.Scenario
+                      Opening = ""
+                      Setup = []
+                      Player = Runner.Scripted []
+                      From = Some line.From }
+
+            let header: StoryHeader =
+                { LogVersion = Store.currentLogVersion
+                  Id = $"{id}-{repeat}"
+                  Title = ""
+                  Seed = Rng.scenarioSeed id repeat
+                  Created = DateTimeOffset.UnixEpoch
+                  Parent = None
+                  Style = None
+                  Difficulty = None
+                  Follows = None }
+
+            match! Pipeline.turn engine header start line.Input ignore CancellationToken.None with
+            | Error error -> printfn $"{id} {repeat}: no page: {error}"
+            | Ok page ->
+                Jsonl.append
+                    (Path.Combine(folder, "written.jsonl"))
+                    { Id = id
+                      Input = line.Input
+                      Corrected = page.Timings.ContainsKey "wordsonly"
+                      Plan = page.Actions |> List.map (fun action -> $"{Id.character action.Actor} [{kindOf action}] {action.Intent}")
+                      Beat = page.Beat
+                      Text = page.Narration }
+
+        do! ModelGuard.ensure (ModelGuard.live mode) "after the run (its result is not valid)"
+        printfn $"{corrected.Length} turns in {clock.Elapsed.TotalMinutes:F1} minutes; {folder}"
+    }
+
 match fsi.CommandLineArgs |> Array.toList |> List.tail with
 | [ "gather"; out ] -> gather out
 | [ "ask"; set; part; label ] -> (ask set part label).Wait()
 | [ "plans"; set; part; repeats; label ] -> (plans set part (int repeats) label).Wait()
+| [ "pages"; set; from; label ] -> (pages set (List.ofArray (from.Split ',')) label).Wait()
 | other -> failwith $"unknown: {other}"

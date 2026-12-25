@@ -83,3 +83,10 @@ unchanged unless a line of `compass` meets the trigger; the tests will say.
 
 **Tuning** (`20261225-041903-487-tune-1`, 25 Dec): 27 of the 28 talk acts read as only said, none of the 36 real acts. The one missed (`s14`, an order to put boots back on) had one order at 0.82, under the
 0.9 it needs. The first wording is kept and frozen.
+
+**Mark 3, the saved acts** (`20261225-060621-487-saved`): **passes, on its limit.** The question changes 5 of the 478 acts. Two readers (who saw the 5 among 15 others) agree on all five: the four known faults
+are only talk, and one is a real act lost, the one allowed. It is "Ysolde whispers to Fenn to keep an eye on the one with the sword while she does the rounds": the plan's search was made up, but
+doing the rounds is an act of hers. Both call it borderline. 0.12 s for an act asked (median, eval mode).
+
+**Mark 4 is measured so:** `words.fsx pages` plays full turns of up to 25 corrected talk plans, drawn by a fixed seed, and the pages count on which the question changed the plan. The Interpreter runs
+again on these turns, so a few may not. Written before any unseen plan was seen.
