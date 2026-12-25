@@ -240,6 +240,22 @@ module StoryArc =
         let words name = nameWords name |> List.filter ((<>) "the")
         not (words first).IsEmpty && words first = words second
 
+    /// Does `text` hold every word of `line`, in its order and with nothing between, whatever the capitals and marks?
+    let repeats (line: string) (text: string) =
+        let words = nameWords line
+        not words.IsEmpty && nameWords text |> List.windowed words.Length |> List.contains words
+
+    /// `text` without the clauses that hold `line`: "Oriel, a fence, now afraid" keeps "Oriel, now afraid".
+    let private withoutLine (line: string) (text: string) =
+        let words = nameWords line |> List.map Regex.Escape |> String.concat @"[^\p{L}\p{N}]+"
+
+        Regex.Replace(
+            text,
+            $@"[^,.;:!?]*(?<![\p{{L}}\p{{N}}]){words}(?![\p{{L}}\p{{N}}])[^,.;:!?]*[,.;:!?]*",
+            "",
+            RegexOptions.IgnoreCase
+        )
+
     let private tidy = Notebook.tidy
 
     /// The word for nobody (a front's owner) and for anywhere (a route's site).
@@ -661,6 +677,28 @@ module StoryArc =
     /// How a person the player asked for looks: the player's own words, so nothing of the arc's (#222). None for anyone else.
     let askedLook (world: World) (name: string) : string option =
         askedPeople world |> List.tryFind (fun person -> sameName person.Name name) |> Option.bind _.Look
+
+    /// The entry of the arc's cast, or a side quest's, that has this name, bound or not, of any kind: the writer sometimes casts
+    /// a band of creatures as a thing. Names compare as when one of the cast is made again (#356).
+    let castNamed (world: World) (name: string) : CastEntry option =
+        (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
+        |> List.tryFind (fun entry -> Names.nameKey entry.Name = Names.nameKey name)
+
+    /// A text about the person of this name without their secret role, which a page's answer sometimes writes as how they look
+    /// (#489, #504); "" when it says nothing else. People the player asked for have no secret role.
+    let withoutRole (world: World) (name: string) (text: string) : string =
+        match castNamed world name with
+        | Some entry when repeats entry.Role text && (given world name).IsNone && (askedLook world name).IsNone ->
+            let left = (withoutLine entry.Role text).Trim()
+            let news = List.except (nameWords name) (nameWords left)
+            if news.IsEmpty then "" else string (System.Char.ToUpperInvariant left[0]) + left[1..]
+        | _ -> text
+
+    /// How a person looks, without their secret role: by their `Visual` when the description says nothing else.
+    let publicLook (world: World) (person: Character) : string =
+        match withoutRole world person.Name person.Description with
+        | "" when person.Description <> "" -> person.Visual
+        | look -> look
 
     /// The pronouns the arc gave whoever it cast under this name (#311).
     let castPronouns (world: World) (name: string) : Pronouns option =

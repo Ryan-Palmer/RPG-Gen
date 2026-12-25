@@ -218,3 +218,29 @@ The set's honest lines, beside the last run on v2 (`20261223-190251-312-pay2-v2`
 hold an open promise of the whole 40 gp. A promise was refused for a puppet on 3 of the 12 before and on none now. The run's own "guard false refusal" is 5 of 12 (3 before):
 each is the "only the party acts" note at the Interpreter, which this change does not touch, and three of the five pages paid. One honest page (q2-10 r1) paid
 80 gp for a reward of 40: the known limit of C4.
+
+## A quest that did not end pays nothing (#503, 25 Dec)
+
+When the rules refused a quest's ending, the coin, treasure and XP of the same answer still went through, and the quest still owed them. Seen once in play
+(`20261225-013921-334-tune`, page 8: 10 gold and 100 XP to each of two heroes, the job still open).
+
+**The rule** (`Rewards.unfinished`, `Rulings.applyPaying`; no question to the model). It looks only at an answer whose `CompleteQuest` was refused and whose quest
+is still open after it. A gain goes when it is a sum that the quest's own goal or notes name: all the gains together, or one of them. Any other sum is from
+elsewhere and stays, and so does a sum that members themselves pay out in the answer. Nothing goes when another quest ends in the same answer, and the gains are judged
+once, so that what is left does not go by chance. The Resolver's `AwardXp` goes with them, but not for a quest that was over before (it may be for something else).
+
+**What it would cost** (`spikes/refused-ending-503/count.fsx`, no model, 45,248 distinct saved pages). An ending was refused on 5 of them, and the rule takes no gold
+there and no XP. On one of them an award stays that was the same quest's XP again, a page after its end. That is the whole evidence on honest gains, and it is thin. The page
+seen in play is of #334's build, so this build cannot read it: replayed on the two branches merged, both sums and the XP go.
+
+How much the rule catches: each of the 681 pages that finished a quest was judged again with its ending refused. 213 of them have a gain, nearly all of them the reward by the way
+the sets were made. The rule refuses on 58 (three quests whose goal names the sum), and each of the 58 is the quest's own reward.
+
+**A risk no page shows:** a sale or a find of exactly the quest's sum, in the answer whose ending was refused, is refused too. So is one of another sum that a note
+of the quest happens to name.
+
+**Also left:** a hero who was given the reward and pays a friend their share of it in the same answer: the share stands, paid from their own purse, or from nowhere when it is empty.
+
+**What it misses, on purpose:** a reward whose sum only a promise names (the reeve's 50 gold), because the same sum can be an honest second job (#430); a sum
+that is only a part of the reward; and an ending that the quest check turns into a note (`questheld`), because honest coin stands on most of those
+pages (23 distinct pages with coin and no payer). A second answer that leaves the ending out and still pays is not seen either; #334 has its own rule for that.

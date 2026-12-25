@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261222-173725-286-b-new-s2",
+    "Scenario": "foe-37",
+    "Seed": 2
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde swings her mace to intercept the scimitar, while Fenn draws his dagger to strike at the enforcer's side.",
+    "Ysolde swings her mace in a wide horizontal arc to keep the enforcer at bay, while Fenn attempts to grab a heavy mooring rope to trip the masked man.",
+    "Ysolde swings her mace in a wide arc to intercept the enforcer's advance, while Fenn casts a defensive spell to create a barrier between them and the attacker.",
+    "Fenn rallies himself and attempts to strike the enforcer with his dagger, while Ysolde tries to parry the next blow to keep Fenn safe."
+  ],
+  "untilFightEnds": true
+}

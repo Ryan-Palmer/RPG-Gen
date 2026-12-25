@@ -1,0 +1,143 @@
+/// A page's answer brings in one of the arc's own people and copies their secret role (#489): the role stays on the DM's
+/// side, as for the people the arc makes itself. The fixture story, with Oriel waiting in the cast.
+module RPGGen.Core.Tests.BroughtInTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Core.Tests.Fixture
+
+let private role = "a fence who moves stolen goods"
+let private oriel = CharacterId "oriel"
+
+let private arcDrafted =
+    ArcDrafted(Expect.wantOk (StoryArc.ofSpine world (LocationId "cliff-foot") 0 ArcTests.spine) "the spine passes")
+
+let private withArc = Evolve.evolve world arcDrafted
+
+let private copied: NewCharacter =
+    { Name = "Oriel"
+      Pronouns = None
+      Concept = role
+      Visual = "a thin man with ringed fingers"
+      Description = "A fence who moves stolen goods."
+      StatBlock = None
+      Attitude = Indifferent
+      Place = Place "here"
+      Carrying = [] }
+
+let private opening =
+    { ArcTests.blank with
+        Events = setupEvents
+        Arced = Some [ arcDrafted ] }
+
+let private brought spec = apply withArc [ CreateCharacter spec ]
+
+/// The page that brings them in, before its plot step (`arced` None) or after.
+let private page events arced =
+    { ArcTests.blank with
+        Number = 1
+        Events = events
+        Arced = arced }
+
+let private isRoleKept (pages: Page list) (events: Event list) (world: World) =
+    (PlayersView.seenOn pages events "" world).ArcMade.Contains(EntityRef.Character oriel)
+
+let private tellsRole (world: World) = StoryArc.repeats role world.Characters[oriel].Concept
+
+[<Tests>]
+let tests =
+    testList
+        "one of the arc's people brought in by a page (#489)"
+        [ test "their role is the arc's from the page being written on, and the DM keeps it" {
+              let after, events = brought copied
+              Expect.isTrue (tellsRole after) "the DM's side has the role"
+              Expect.isTrue (isRoleKept [ opening ] events after) "on the page being written"
+
+              let unplotted = [ opening; page events None ]
+              Expect.isTrue (isRoleKept unplotted [] after) "stored, its plot step not run"
+
+              let inFight = unplotted @ [ page [] None; page [] None ]
+              Expect.isTrue (isRoleKept inFight [] after) "made in a fight: no plot step ever binds them"
+
+              let bound = StoryArc.bind after 1 events
+              Expect.isNonEmpty bound "the plot step binds them"
+              let plotted = [ opening; page events (Some bound); page [] None ]
+              let later = Evolve.fold after bound
+              Expect.isTrue (isRoleKept plotted [] later) "on every later page"
+              Expect.isFalse (tellsRole (PlayersView.roleless plotted later)) "nor in a question's view"
+          }
+
+          test "what is bound later changes nothing: the entry to them, or to somebody else" {
+              let after, events = brought copied
+              let key = (StoryArc.castNamed after "Oriel").Value.Key
+
+              for bound in [ oriel; CharacterId "old-tam" ] do
+                  let late = CastBound(key, EntityRef.Character bound, 3)
+                  let pages = [ opening; page events None; page [] None; page [] (Some [ late ]) ]
+                  Expect.isTrue (isRoleKept pages [] (Evolve.evolve after late)) $"bound to {bound}"
+          }
+
+          test "a second one, made when the first is bound, tells no role either" {
+              let first, events = brought copied
+              let bound = StoryArc.bind first 1 events
+
+              let copy =
+                  { first.Characters[oriel] with
+                      Id = CharacterId "oriel-2" }
+
+              let pages = [ opening; page events (Some bound); page [ CharacterCreated copy ] None ]
+              let later = Evolve.fold first (bound @ [ CharacterCreated copy ])
+              let seen = PlayersView.seen pages "" later
+              Expect.isTrue (seen.ArcMade.Contains(EntityRef.Character copy.Id)) "the copy"
+          }
+
+          test "a look that says the role, now or after a later page, is their picture's look to the players" {
+              let look (events: Event list) (world: World) =
+                  (PlayersView.seenOn [ opening ] events "" world).World.Characters[oriel].Description
+
+              let after, events = brought copied
+              Expect.equal (look events after) copied.Visual "made with it"
+              Expect.equal after.Characters[oriel].Description copied.Description "the DM's side keeps it"
+
+              let own = "He turns a ring on his finger, over and over."
+              let after, events = brought { copied with Description = own }
+              Expect.equal (look events after) own "a look of its own stays"
+
+              let rewritten = DescriptionUpdated(EntityRef.Character oriel, $"Oriel, {role}, now afraid.")
+
+              Expect.equal
+                  (look (events @ [ rewritten ]) (Evolve.evolve after rewritten))
+                  "Oriel, now afraid."
+                  "rewritten later: what else it says stays (#504)"
+          }
+
+          test "nobody else changes: a stranger, and one the story had before its arc" {
+              let after, events = brought { copied with Name = "Petra" }
+              let petra = EntityRef.Character(CharacterId "petra")
+              let seen = PlayersView.seenOn [ opening ] events "" after
+              Expect.isFalse (seen.ArcMade.Contains petra) "a stranger is who the page says"
+              Expect.equal after.Characters[CharacterId "petra"].Description copied.Description "and looks so"
+
+              let tam = EntityRef.Character(CharacterId "old-tam")
+              Expect.isFalse (seen.ArcMade.Contains tam) "Old Tam was here first"
+          }
+
+          test "the cast's The is no other name, though it keeps them from being bound" {
+              let after, events = brought { copied with Name = "The Oriel" }
+              let seen = PlayersView.seenOn [ opening ] events "" after
+              Expect.isTrue (seen.ArcMade.Contains(EntityRef.Character(CharacterId "the-oriel"))) "Oriel all the same"
+          }
+
+          test "someone met before the arc was written keeps their Concept" {
+              let after, events = apply world [ CreateCharacter copied ]
+              let plotted = arcDrafted :: StoryArc.bind (Evolve.evolve after arcDrafted) 1 events
+              let drafted = [ { opening with Arced = None }; page events (Some plotted) ]
+              let later = Evolve.fold after plotted
+              Expect.isFalse (isRoleKept (drafted @ [ page [] None ]) [] later) "their Concept came first"
+          }
+
+          test "a role is repeated only whole and in its order" {
+              Expect.isTrue (StoryArc.repeats role "He is a FENCE who moves stolen goods, and tired.") "whole"
+              Expect.isFalse (StoryArc.repeats role "a fence of stolen goods") "in part"
+              Expect.isFalse (StoryArc.repeats "" "anything") "no role"
+          } ]

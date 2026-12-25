@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 8,
+    "Run": "20261224-025855-400-head",
+    "Scenario": "fight-26",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn draws his weapon and rushes the assassin, while Ysolde calls out to the killer or prepares a spell.",
+    "Ysolde swings her mace again toward the assassin's head, while Fenn attempts to push past the killer to grab the messenger or the ledger.",
+    "Ysolde clutches her wound and tries to stand, while Fenn watches the prone assassin and listens to the rising hum.",
+    "Ysolde tries to stabilize her breathing and find her focus to counterattack the assassin. Fenn turns his attention toward the direction of the fish market to investigate the source of the rhythmic thrumming.",
+    "Fenn watches the assassin's next move while Ysolde tries to steady her breathing. The party listens to the rhythmic thrumming coming from the fish market.",
+    "Fenn attempts to move to Ysolde's side to protect her, while the Drowned Messenger and The Messenger watch the encounter."
+  ],
+  "untilFightEnds": true
+}

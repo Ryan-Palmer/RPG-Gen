@@ -408,7 +408,7 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
             Genre = "the canned story (fake engine)"
             Party = party } ]
       Opening =
-        fun beginning _ emit cancel ->
+        fun beginning _ _ emit cancel ->
             task {
                 use _opening = Telemetry.span "opening"
                 do! pause pauses.Interpret cancel

@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 11,
+    "Run": "20261212-220819-r2-smoke",
+    "Scenario": "bell-passive",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde swings her mace at the Drowned Thug while Fenn tries to shake off the daze and focus on a spell.",
+    "Ysolde turns to face the Drowned Thug while attempting to shield Fenn's body from the creature's path."
+  ],
+  "untilFightEnds": true
+}
