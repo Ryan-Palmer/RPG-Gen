@@ -56,12 +56,17 @@ let callRecord (agentName: string) (seconds: float) =
       Salvaged = false
       Retried = None }
 
-/// How long a call waits for LM Studio to list the model again after a transport failure, and how often it asks.
-type ReloadWait = { Limit: TimeSpan; Poll: TimeSpan }
+/// How long a call waits for LM Studio to list the model again after a transport failure, how often it asks, and the
+/// clock both are read from (a test's own passes no real time, #512).
+type ReloadWait =
+    { Limit: TimeSpan
+      Poll: TimeSpan
+      Clock: TimeProvider }
 
 let private defaultReloadWait =
     { Limit = TimeSpan.FromMinutes 5.0
-      Poll = TimeSpan.FromSeconds 2.0 }
+      Poll = TimeSpan.FromSeconds 2.0
+      Clock = TimeProvider.System }
 
 /// The tag a retried call leaves on its reply (`ChatResponse.AdditionalProperties`) and on its trace span (#231).
 let retriedKey = "rpggen.retried"
@@ -137,7 +142,7 @@ let rec private pollForModel
     (http: HttpClient)
     (settings: Settings)
     (wait: ReloadWait)
-    (deadline: Stopwatch)
+    (started: int64)
     (ct: CancellationToken)
     : Task<bool> =
     task {
@@ -145,11 +150,11 @@ let rec private pollForModel
         | Loaded -> return true
         | Unknown -> return false
         | NotLoaded ->
-            if deadline.Elapsed + wait.Poll > wait.Limit then
+            if wait.Clock.GetElapsedTime started + wait.Poll > wait.Limit then
                 return false
             else
-                do! Task.Delay(wait.Poll, ct)
-                return! pollForModel http settings wait deadline ct
+                do! Task.Delay(wait.Poll, wait.Clock, ct)
+                return! pollForModel http settings wait started ct
     }
 
 /// Waits until LM Studio reports the model loaded (`modelState`), asking every `wait.Poll`; false when `wait.Limit` passes first or the state cannot be told.
@@ -159,7 +164,7 @@ let private waitForModel
     (wait: ReloadWait)
     (ct: CancellationToken)
     : Task<bool> =
-    pollForModel http settings wait (Stopwatch.StartNew()) ct
+    pollForModel http settings wait (wait.Clock.GetTimestamp()) ct
 
 /// A 400 reply read by hand (the direct HTTP calls); the chat client's own is a `ClientResultException`.
 type private BadRequestReply(text: string) =
