@@ -1,6 +1,6 @@
 # Foes in a fight want something, and say so (#399)
 
-25 Dec. On paper only: no code, no model. Read against v2 at 43e95cf2. It replaces section 3 of `round-pages.md` (e48ce8ac). Counts are from the saved runs: 1,054 fights, 3,626 round pages (`spikes/foe-aims-399/count.fsx`, no model).
+25 Dec. Sections 1 to 6 are the design, written before any code. **Section 7 has the results without a model.** The rules of section 3 are in Core, and nothing sets an aim in play yet. Read against v2 at 43e95cf2. It replaces section 3 of `round-pages.md` (e48ce8ac). Counts are from the saved runs: 1,054 fights, 3,626 round pages (`spikes/foe-aims-399/count.fsx`, no model).
 
 ## 1. What still holds of the old design
 
@@ -34,7 +34,7 @@ The question sees who the foe is, the page before, and its want in the arc. Few 
 | **Kill** | As today | | |
 
 - **"Drags off" is left out.** No rule moves a fallen hero away from the party, and the party never splits.
-- **For you to decide: may a robber take a weapon in mid-fight?** I say yes. The robber then leaves instead of felling the next hero, and the thing can be won back, for the robber is in the next place with it. The simulator will tell whether it saves heroes. Without it the rob rule will rarely fire.
+- **For Ryan to decide: may a robber take a weapon in mid-fight?** I said yes here; after the simulator I advise gold (section 7). The robber then leaves instead of felling the next hero, and the thing can be won back, for the robber is in the next place with it. The simulator will tell whether it saves heroes. Without it the rob rule will rarely fire.
 
 ## 4. The line
 
@@ -45,6 +45,8 @@ The question sees who the foe is, the page before, and its want in the arc. Few 
 - **Checks:** those of `Core/Replies.fs`. If the line is not on the page, code adds it as a paragraph.
 
 ## 5. Length (#521)
+
+**Tried on saved pages: it does not pay (section 7).**
 
 The 525 saved first rounds with a talker have a median of 147 words. 372 have 141 to 160, and 37 are already over 160. So there is no room. In exchange:
 
@@ -76,3 +78,54 @@ Reported, with no limit: the fights where an aim changed an order.
 **Mark 1 may well fail.** "Kill" looks like "only strikes". If the 10 mindless fights show nothing, 11 of the other 12 must. A zombie that guards a door is what could save it. The mark stays; I will also report the three groups apart.
 
 **GPU, eval mode:** the aim question 2 minutes, tuning on spent fights 8, the pair 14 (from #400: 43 fights an arm in 20 minutes). **24 minutes**, and one shared recording of `skirmish`.
+
+## 7. Results without a model (25 Dec)
+
+Section 3 is in Core (`Combat/Aims.fs`, 19 tests), and nothing sets an aim yet, so play is as before. The robber spends their turn on the fallen; the thing changes hands at the round's end, if the robber is still able and the hero still lies there. A way out is always one the players can see. One part of section 3 is not built: that robbers leave when they already hold something of the party's. The log does not say whose a thing was.
+
+**The stop rule holds: no line-up is worse than the noise** (`sim.fsx lineups 25`; 764 cells of line-up, level 1, 3 and 5, two or four heroes, four kinds of player; Normal; code gives the aims by temperament). Head against its own other dice differs by up to 0.80 falls and 0.48 deaths a fight.
+
+| Against head | Falls a fight | Deaths a fight | Worst cell, falls; deaths | Cells past the noise |
+|---|---|---|---|---|
+| Aims, robbers take nothing | -0.066 | -0.004 | +0.05; +0.07 | 0 |
+| Aims, robbers take | -0.103 | -0.013 | +0.05; +0.07 | 0 |
+
+**Each aim alone, given to every foe it fits** (`aims 12`; levels 1 and 3, Normal; head, then with the aim):
+
+| Aim | Heroes, player | Fires in | Won, not robbed % | Lost % | Falls | Deaths | Rounds |
+|---|---|---|---|---|---|---|---|
+| Guard | 2, leaves when hurt | 56% | 39, 39 | 20, 5 | 0.73, 0.41 | 0.028, 0.021 | 2.3, 2.3 |
+| Guard | 4, leaves when hurt | 43% | 57, 57 | 1, 0 | 0.58, 0.36 | 0.020, 0.014 | 1.9, 1.9 |
+| Guard | 2 or 4, strikes and then leaves | never | the same fights | | | | |
+| Rob | 2, plays well | 18% | 72, 73 | 29, 10 | 0.83, 0.70 | 0.070, 0.040 | 3.1, 2.8 |
+| Rob | 2, loses turns | 55% | 22, 26 | 78, 20 | 1.73, 1.29 | 0.204, 0.060 | 5.2, 3.9 |
+| Rob | 4, plays well | 1% | 99, 99 | 1, 0 | 0.47, 0.41 | 0.026, 0.013 | 2.3, 2.2 |
+| Rob | 4, loses turns | 60% | 53, 40 | 47, 0 | 2.67, 1.11 | 0.737, 0.073 | 8.1, 4.0 |
+| Feed | 2, plays well | 66% | 60, 66 | 40, 34 | 1.15, 1.02 | 0.049, 0.039 | 2.9, 2.5 |
+| Feed | 4, plays well | 77% | 94, 95 | 6, 5 | 1.05, 0.90 | 0.060, 0.040 | 2.2, 1.8 |
+
+- **Guard:** no gain from striking and leaving, as meant.
+- **Rob makes fights with robbers much easier.** Most fights that would have been lost end in a robbery. With four heroes who lose turns, it also ends 13 in 100 that would have been won. A hero alone is never robbed, for nobody else stands.
+- **A robbery pays full XP today**, as any foe that ran does (#136). Paid for being robbed is wrong: a robber who got away with something should pay none until beaten. Not built; it needs a yes.
+- With mixed foes and aims by temperament the effect is small: robbed in 5% of fights with two heroes who play well, 1% with four (`mix 5`, Normal).
+
+**What becomes of the weapon** (`after.fsx`, all saved runs):
+
+- **It can be won back.** The robber is in the next place and holds it. The party can go there, and take it from the robber once beaten (a test).
+- **It is not always won back.** 68 foes ran in the saved stories, all by a way the players could see. 46 stories went on: the party met that foe again in 25, and it died later in 11. The players there are scripts and bots, not people.
+- **Nothing helps the players today.** The state lists who is in the next place, but not what they carry, and the page says only that the robber ran. So the page must say who took what, and which way they went. Without that the honest answer is "mostly lost".
+- **Until then** the hero draws another weapon, if the class kit has one. The cleric and the bard have none, and fight with bare hands or spells. A hero of level 1 alone against one common foe wins, before and after: rogue 71, 63%; ranger 81, 70%; monk 78, 73%; cleric 74, 70%; the other eight within 2 points.
+
+**The cheaper version: gold, or with none a thing that is no weapon or armour.** It fires just as often and gives the same fights. In the saved stories a hero fell 258 times while another stood and a talking foe was up. A weapon could be taken 256 times, gold 258 times (median 5 gold), a spare thing 247 times. So gold is always there, and no hero loses what they fight with.
+
+**My advice: gold.** It has all of the effect on the fight and none of the cost to the hero. The weapon makes the better chase.
+
+**Section 5's exchange does not pay** (`words.fsx`; 3,643 round pages with two heroes, 19 with four):
+
+| | Words of the beat now | Code's sentence | Saved in the beat | Likely saved on the page |
+|---|---|---|---|---|
+| Foes who all miss, two heroes (102 pages) | 29 | 7 | 22 | none |
+| The same, four heroes (13 pages) | 35 | 5 | 29 | about 8 |
+| The speaker's own blow, two heroes (383 first rounds) | 17 | 4 | 13 | none |
+
+With two heroes a longer beat does not go with a longer page (-0.08 words for each word); with four it does, a little (0.26). This is a count of what goes together, not a trial. So shorter lines will not make room for the foe's words with two heroes. The storyteller has to be told to put the line inside the length it is given, and mark 6 must judge that. Code's paragraph for a line left out adds its full length, so mark 6 will count those pages too.
