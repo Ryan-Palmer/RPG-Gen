@@ -638,7 +638,8 @@ let private decideMoveCharacter (ctx: Context) (world: World) (who, toward) : Ch
             else
                 Ok()
 
-        return [ CharacterMoved(character.Id, destination) ]
+        // Somebody who is already there goes nowhere: told as news, they arrive a second time (#492).
+        return if character.Location = destination then [] else [ CharacterMoved(character.Id, destination) ]
     }
 
 let private decideMoveParty (world: World) toward : Checked<Event list> =

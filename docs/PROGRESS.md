@@ -20,6 +20,10 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
+- **#500** (24 Dec): exploring comes to nothing because the rolls fail (18 of 24 empty lines), not because places are empty. Being built: a failed look still tells something plain; #499 with it. `docs/design/exploring.md`.
+- **#492** (24 Dec): somebody already there no longer arrives again. **Left:** a guard strikes resting heroes without a word; a prompt line is wanted.
+- **#481** (24 Dec): twelve whole stories of today's build read blind. Would play on: talk stories 3.17, exploring stories 2.25, older 2.28 (of 5). Ten new faults, #490 to #499. **Next:** why exploring leads to nothing. `docs/design/night-reading.md`.
+- **#469** (24 Dec): the map's slip says how far a journey is. **Left:** the act's place, on `act-journey-469` with #486; blind plans running.
 - **#477** (24 Dec): a plain attack on somebody not hostile was refused when the model's rewording left out their name. Code now reads the player's own words; no saved line strikes somebody not named. `spikes/lost-attacks-477/findings.md`. **Left:** #478, targets only described.
 - **#379** (24 Dec): a person you speak to answers in their own words. Marks 3, 4 and 10 failed, Ryan accepts it ("Yes, put it in"). **Left:** #474 a gift told and never made, a repair is being built (`never-made-gift.md`); #454 parked. `docs/design/people-answer.md`.
 - **#443** (24 Dec): a dragon's breath comes only after a page that shows it drawn in, at Normal and Hard, so never in round 1. All six marks pass on 36 pages. **Left:** when it meets #400 the signs must go into `Ending.Events`, and the set is played again. `docs/design/dragon-breath.md` § 5.
@@ -48,7 +52,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 |---|---|---|
 | #273 chained checks | `chained-checks.md` § 10 | #428 mended, then new marks and a new blind set |
 | #276 ordinary ties | `ordinary-ties.md` | the question's noise measured first |
-| #287 a price question makes a promise | `npc-question.md` § 15, 16 | bar the promise and the payment on such a page |
+| #287, #490 asking a price makes a promise, or buys it | `price-or-offer.md` § 8 | `NamePrice` failed its tuning and is out; one check on the Resolver's answer is being designed |
 | #384, #391, #410 who moved | `who-moved.md` § 7, 8 | pages from new player lines |
 | #287, #490 a price becomes a promise, and asking buys | `ask-or-pay.md` | two questions on the answer, before the text; the design waits for a yes. `NamePrice` failed (`price-or-offer.md` section 8) |
 | #412, #430 promises paid twice or by another | `promise-once.md`, `paid-again.md` | #412's small rule waits for a decision |
@@ -60,12 +64,14 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #478 targets only described | `described-targets.md` (branch `claude/described-targets-478`) | met in Ryan's own play |
 | #371, #372 the shot line from the page | `picture-moment.md` | another design, on new pages; #372 alone perhaps |
 | #376, #377, #378 portraits | `portraits.md` | a shot line that knows who does what (#371 failed) |
-| #351, #322, #317 names of acts and checks | `one-check-list.md`, `ready.md`, `forced-names.md` | a cure that also stops the needless roll |
+| #351 names of checks | `one-check-list.md`, `forced-names.md` | a cure that also stops the needless roll |
+| #317, #322 getting ready to strike | `ready-question.md` (code on `claude/ready-is-not-attack-317`) | lines from stand-offs like the failed ones, and a new blind set |
 | #283 breath under water | `breath.md` | count again since #277, #281 and #293 |
 | #253 people as their own agents | `npc-agents.md` § 13 | — |
 | #298 options panel | `options-panel.md` § 10 | Ryan's five questions, after play |
-| #387 pages that end on a noise | `docs/design/page-endings.md`: two designs; the second passed seven gate marks and failed the place | The beats first (#472); then "end where the beat ends" (`efb60fad`) with something that keeps the place |
-| #383 threats only heard | `docs/design/heard-threats.md`: the question failed two of five blind marks | Count again after #472 and #339; then a different design |
+| #387 pages that end on a noise | `docs/design/page-endings.md`: two designs; the second passed seven gate marks and failed the place | A design that quiets the beats (#472's did not); then "end where the beat ends" (`efb60fad`) with something that keeps the place |
+| #383 threats only heard | `docs/design/heard-threats.md`: the question failed two of five blind marks | Count again after #339 (#472 changed nothing); then a different design |
+| #472 beats that end on a noise | `docs/design/beat-noise.md` § 4: shorter beats end on a noise as often | A design that is not about length, with a mark on the page's own ending; 120 unread pages wait in `gate-pages.json` |
 | #435 moved, but still on the way | `on-the-way.md` § 7, `on-the-way-cause.md` | the Storyteller's line and "did they all go?" both failed; #336 tries it without a question |
 | #327 the world first: a story planned over rolled parts | `world-first.md` §§ 14 to 16 | another way to stop today's plans of one world from being nearly all one story |
 
