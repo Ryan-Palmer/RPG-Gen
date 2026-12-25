@@ -781,3 +781,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - **#404** (24 Dec): always-prepared spells come on top of the number prepared; heroes in play get theirs at a Long Rest or a level. "Uses his Entangle spell" may still be refused. `docs/design/always-prepared.md`.
 - The fight strip says "pressed the attack" for a hero with no order whose attack cantrip code repeats (24 Dec).
 - **#494** (24 Dec): somebody who joins the party keeps who they are, no longer "a bard who joined the party"; only the arc's own people lose their concept.
+- 25 Dec: #488 Core refuses a change of attitude for the dead (4100d35e).
