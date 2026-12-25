@@ -1,6 +1,6 @@
 # A secret role cleaned out once, when it is written (#505)
 
-Design only. 25 December 2026. Nothing here is built.
+25 December 2026. Built as designed the same day; the last section has the result.
 
 ## The fault
 
@@ -54,3 +54,27 @@ stories do, and nobody plays them on; an eval that rebuilds an old page would se
 2. No refused order and no repair that head does not have.
 3. The tests of #489 and #504 pass with the later cleanings gone. They ask what the players see, so they need no change but the ones that build an event by hand.
 4. Fewer lines than before in `src`.
+
+## Result
+
+`count.fsx` now decides every saved order about one of the cast again with the new code: 626 different orders since 7 December, 68 of which say the role.
+
+1. **Met.** 58 are cleaned. 10 still say it: 7 whose picture's look is that text, and 3 with a one-word role ("guard", "enforcer", "skeleton").
+2. **Met for these orders.** None is refused. On the DM's side no role is lost.
+3. **Met.** The tests of #489 and #504 pass with the later cleanings gone. Those that built the event by hand now give the order instead, and the companion sheet's own test went with
+   its cleaning. Both cassettes replay as they are.
+4. **Met.** `src` is shorter.
+
+The review of the build found three things that the design had missed; all are mended:
+
+- News in the same clause as the role went with it ("now a fence with a crossbow bolt in his shoulder"). Only the role's words are cut when five or more others are left.
+- "A harbour guard" counted as three words. The article no longer counts.
+- A cast entry that the arc renames before anybody meets it (7 in all saved stories) left its role in view as the new person's Concept. `broughtIn` now follows the
+  new name, and an entry whose person is already in the story under nearly the same name is not renamed.
+
+Known, and left:
+
+- **A role in other words, or in part, is not caught:** 17 of 623 saved orders keep four or more of its words in a row, about four of them tell something secret.
+- **A role that is no secret** (a stranger the arc cast by how they look) is cut from a rewritten look too. No saved order shows it, and the news beside it stays.
+- **The eval metric `CalmHostilePeople`** looks for monster words in the Concept, which is now the role a little more often (13 of the 67 orders). Compare it across
+  this change with care.

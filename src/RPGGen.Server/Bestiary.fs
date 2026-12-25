@@ -159,10 +159,9 @@ let private struckBy (world: World) (id: CharacterId) (page: Page) =
     |> List.distinct
 
 /// What the party saw happen to them on one page.
-/// `told`: the event as the players may read it (`PlayersView.publicEvents`).
-let private notesOn (told: Event -> Event option) (id: CharacterId) (step: Step) : string list =
+let private notesOn (id: CharacterId) (step: Step) : string list =
     seenEvents id step
-    |> List.choose (_.Event >> told)
+    |> List.map _.Event
     |> List.choose (function
         | AttitudeChanged(who, value) when who = id -> Some $"Turned {attitude value}"
         | DescriptionUpdated(Character who, text) when who = id -> Some text
@@ -212,7 +211,6 @@ let private turnedFriendly id step =
 
 /// One person, from the pages the party saw them on (oldest first; at least one).
 let private personView
-    (told: Event -> Event option)
     (portraitOf: CharacterId -> string option)
     (now: World)
     (id: CharacterId)
@@ -250,8 +248,7 @@ let private personView
         { Page = pageOf first
           Text = $"Met at {together List.tryFind id first}" }
         :: (seen
-            |> List.collect (fun step ->
-                notesOn told id step |> List.map (fun text -> { Page = pageOf step; Text = text })))
+            |> List.collect (fun step -> notesOn id step |> List.map (fun text -> { Page = pageOf step; Text = text })))
       Portrait = portraitOf id
       Ask =
         now.Characters.TryFind id
@@ -263,8 +260,6 @@ let private personView
 let people (portraitOf: CharacterId -> string option) (pages: Page list) : PersonView list =
     let steps = steps pages
     let now = steps |> List.tryLast |> Option.map _.After |> Option.defaultValue Evolve.empty
-    let look = PlayersView.publicLookOf pages now
-    let told = PlayersView.publicEvents pages now
 
     now.Characters.Values
     |> Seq.filter (fun character -> character.Kind = NonPlayer)
@@ -278,8 +273,5 @@ let people (portraitOf: CharacterId -> string option) (pages: Page list) : Perso
             let last = List.last seen
 
             World.tryCharacter character.Id (scene character.Id last)
-            |> Option.map (fun person ->
-                { person with
-                    Description = look person })
-            |> Option.map (personView told portraitOf now character.Id (first, last, seen)))
+            |> Option.map (personView portraitOf now character.Id (first, last, seen)))
     |> List.sortBy (fun person -> person.Met, person.Name)

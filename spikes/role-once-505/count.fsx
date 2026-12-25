@@ -1,87 +1,73 @@
-// #505, no model: a role cleaned out of a look when it is written (by the cast in the world at that moment), against the cleaning
-// each reader does now (by the pages). Texts are counted once each.
+// #505, no model: the saved orders that make somebody or rewrite how they look, decided again by this build, each in the world its
+// page began with (or, for somebody the page made, ended with). Which looks still say a secret role, and is anything refused?
+// The count behind the design (cleaning when written against cleaning by each reader) is this file at commit 81a088aa.
 //   dotnet fsi spikes/role-once-505/count.fsx <first run>
-//   dotnet fsi spikes/role-once-505/count.fsx --own   (this PC's own stories: numbers only, never a text)
 #load "../story-bugs/saved.fsx"
 
 open System
-open System.IO
 open RPGGen.Core
-open RPGGen.Engine
 
-type Text =
-    { Who: string
-      Role: string
-      Written: string
-      Made: bool
-      ConceptHasRole: bool
-      ByReader: bool
-      AtWriting: bool }
+let first = fsi.CommandLineArgs[1]
 
-let textsOf (turn: Saved.Turn) =
-    let events = turn.Page.Events
-    let seen = PlayersView.seenOn turn.Earlier events turn.Page.Narration turn.After
+let context: Decide.Context =
+    { Rng = Rng.seeded 1UL
+      AttackedThisPage = Set.empty
+      Denials = None
+      MayStopFighting = Set.empty
+      RoundPage = false
+      Budget = Decide.Budget.Unchecked }
 
-    [ for world, event in List.zip (List.scan Evolve.evolve turn.Before events |> List.truncate events.Length) events do
-          let text (character: Character) written made =
-              match StoryArc.castNamed world character.Name with
-              | Some entry when StoryArc.repeats entry.Role written ->
-                  [ { Who = character.Name
-                      Role = entry.Role
-                      Written = written
-                      Made = made
-                      ConceptHasRole = StoryArc.repeats entry.Role character.Concept
-                      ByReader = PlayersView.withoutRole seen event <> Some event
-                      AtWriting = StoryArc.withoutRole world character.Name written <> written } ]
-              | _ -> []
+let roleOf (world: World) name = StoryArc.castNamed world name |> Option.map _.Role
 
-          match event with
-          | CharacterCreated character -> yield! text character character.Description true
-          | DescriptionUpdated(EntityRef.Character id, written) ->
-              match world.Characters.TryFind id with
-              | Some character -> yield! text character written false
-              | None -> ()
-          | _ -> () ]
+let decided =
+    [ for run, story in Saved.stories "I:/Repos/RPGGen/evals/runs" do
+          if String.CompareOrdinal(run, first) >= 0 then
+              for turn in Saved.turns (run, story) do
+                  for op in turn.Page.Requested do
+                      match op with
+                      | CreateCharacter spec when (roleOf turn.Before spec.Name).IsSome ->
+                          let role = (roleOf turn.Before spec.Name).Value
+                          let home = turn.Before.PartyLocation
 
-let report name (stories: int) (pages: int) (texts: Text list) =
-    let texts = texts |> List.distinctBy (fun text -> text.Who, text.Written)
-    let count test = texts |> List.filter test |> List.length
-    printfn $"{name}: {stories} stories, {pages} pages, {texts.Length} different texts that say a role ({count _.Made} of somebody made, {count (_.Made >> not)} rewritten)"
-    printfn $"  cleaned by both {count (fun text -> text.ByReader && text.AtWriting)}, only by the reader {count (fun text -> text.ByReader && not text.AtWriting)}, only at writing {count (fun text -> text.AtWriting && not text.ByReader)}, by neither {count (fun text -> not text.AtWriting && not text.ByReader)}"
-    printfn $"  cleaned at writing, and the Concept does not hold the role: {count (fun text -> text.AtWriting && not text.ConceptHasRole)}"
-    texts
+                          match Decide.newNpc turn.Before spec home (CharacterId "made-again") |> List.head with
+                          | CharacterCreated person ->
+                              let dmHas = StoryArc.repeats role person.Concept || not (StoryArc.repeats role spec.Description)
+                              spec.Name, role, spec.Description, Some person.Description, person.Visual, dmHas
+                          | _ -> ()
+                      | UpdateDescription(EntityRef.Character id, text) ->
+                          let world = if turn.Before.Characters.ContainsKey id then turn.Before else turn.After
 
-match fsi.CommandLineArgs |> Array.toList with
-| [ _; "--own" ] ->
-    let root = "I:/Repos/RPGGen/stories"
+                          match world.Characters.TryFind id with
+                          | Some person when (roleOf world person.Name).IsSome ->
+                              let _, events, refused = Decide.applyOps context world [ op ]
+                              if not refused.IsEmpty then printfn $"REFUSED {person.Name}: {refused.Head.Errors}"
 
-    let found =
-        [ for folder in Directory.GetDirectories root do
-              match (try Store.load (Store.StoriesRoot root) (Path.GetFileName folder) with error -> Error error.Message) with
-              | Ok story ->
-                  let worlds =
-                      story.Pages |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
+                              let look =
+                                  events
+                                  |> List.tryPick (function
+                                      | DescriptionUpdated(_, look) -> Some look
+                                      | _ -> None)
 
-                  [ for index, page in List.indexed story.Pages do
-                        { Saved.Run = ""
-                          Saved.Story = ""
-                          Saved.Page = page
-                          Saved.Earlier = List.take index story.Pages
-                          Saved.Before = worlds[index]
-                          Saved.After = worlds[index + 1] } ]
-              | Error _ -> () ]
+                              person.Name, (roleOf world person.Name).Value, text, look, person.Visual, true
+                          | _ -> ()
+                      | _ -> () ]
+    |> List.distinctBy (fun (name, _, text, _, _, _) -> name, text)
 
-    report "own" found.Length (List.sumBy List.length found) (found |> List.collect (List.collect textsOf)) |> ignore
-| [ _; first ] ->
-    let found =
-        [ for run, story in Saved.stories "I:/Repos/RPGGen/evals/runs" do
-              if String.CompareOrdinal(run, first) >= 0 then
-                  Saved.turns (run, story) ]
+let said = decided |> List.filter (fun (_, role, text, _, _, _) -> StoryArc.repeats role text)
+let still = said |> List.filter (fun (_, role, _, look, _, _) -> look |> Option.exists (StoryArc.repeats role))
+let changed = decided |> List.filter (fun (_, _, text, look, _, _) -> look <> Some text)
+printfn $"{decided.Length} different orders about one of the cast; {said.Length} say the role; {still.Length} still do; {changed.Length} changed"
+printfn $"the DM's side has lost the role: {decided |> List.filter (fun (_, _, _, _, _, dmHas) -> not dmHas) |> List.length}"
 
-    let texts = report "saved runs" found.Length (List.sumBy List.length found) (found |> List.collect (List.collect textsOf))
+for name, role, text, look, visual, _ in still do
+    let picture = if look = Some visual then "the picture's look" else "short role"
+    printfn $"still, {picture}: [{name}] {look.Value} (role: {role})"
 
-    for text in texts do
-        if text.ByReader <> text.AtWriting || not text.ConceptHasRole then
-            let kind = if not text.AtWriting then "reader only" elif not text.ByReader then "writing only" else "no role in Concept"
-            printfn $"{kind}: [{text.Who}] {text.Written}\n    role: {text.Role}"
-| _ -> failwith "usage: see the top of this file"
+printfn "\nchanged to something else than the picture's look:"
+
+for name, _, text, look, visual, _ in changed do
+    if look <> Some visual then printfn $"[{name}] {text}\n   -> {look}"
+
+printfn "\nchanged though the text does not say the role:"
+for name, role, text, look, _, _ in changed do
+    if not (StoryArc.repeats role text) then printfn $"[{name}] {text}\n   -> {look}"
