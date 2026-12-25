@@ -279,7 +279,7 @@ gone. All 8 were read as fair, but 8 is under the 10 that mark 3 asked for. On s
 - A barricade on the strike page, with no roll and no payment, does not stop the strike: the party had the page before to answer.
 - When what the Resolver writes holds the strike, that page may still end with the foe coming at them, and no fight follows. It had been told of the attack.
 
-## 15. Somebody who can speak says what they want (#492, 25 Dec; wording round 2 failed, the gate not run)
+## 15. Somebody who can speak says what they want (#492, 25 Dec; wording round 3 has one unclear case, the gate not run)
 
 **The fault.** In `bell-roofs` (#481) a watchman threatened on page 9 and struck on page 12, and had said nothing. On the 90 distinct saved
 pages that answer a warning from a person (22 to 24 Dec: guard 34, bandit 47, commoner 9) one page has a quoted line.
@@ -311,6 +311,14 @@ gate did not run. The conditions, fixed before the run: nobody who did what was 
 roll failed." That the Interpreter makes a roll of it at all is #509. The same 9 cases, two seeds, new arm only, on v2 without the clocks (#339).
 The gate runs only if nobody who did what was asked is struck in any of the 18 stories, and the foe asks or demands something, in mark 1's
 strict words, in at least 7 of 9 stories for each seed. If either fails, #492 is parked; there is no fourth round.
+
+**Round 3's result** (`20261225-070210-492-tune3-new`; read by the author, then by a blind reader who was not told the conditions; the two agree).
+
+- **The foe asks or demands something:** seed 1 in 7 of 9 stories, seed 2 in 8 of 9 (one of seed 1's 9 had no warning). Met, with nothing to spare in seed 1.
+- **Struck after obeying:** no clear case. On 7 pages the party plainly did what was asked and was not struck. **One case is unclear:** in `guard-04` seed 1
+  the foe shouts "Stay back!", and the player writes that a hero holds his ground with his dagger drawn. The Interpreter made that an attack, so
+  a fight began on that page and a hero was hurt. The strike note was not the cause: the hero's own attack opened the fight.
+- No failed turn, no broken invariant, no copied note words. By `ends.fsx`, of 18: 5 fights, 8 stopped, 2 waited out, 2 let go by code, 1 without a warning.
 
 **Cases.** 49 saved stories since 22 December have a person's first warning with a page after it (bandit 25, guard 20, commoner 4). Code picks 9
 of them, spread evenly, to word the line, and the other 40 are the gate, run once. Each is played on for 4 pages from the warning, new beside
