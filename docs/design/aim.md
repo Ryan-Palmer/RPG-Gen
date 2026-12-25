@@ -65,3 +65,10 @@ Reported, not judged: how often code refused a line, the calls' time, and the li
 | M5 | 0 failed calls |
 
 The closed question said no to almost every cut. Data: `spikes/aim-469/out-1.jsonl`. These 36 cuts are now seen.
+
+## 6. The gate (written before any gate cut is drawn or run; with the coordinator)
+
+- Fresh cuts: whole stories that neither run used, page 12, asked page by page as play does.
+- Labels before the run: two blind readers say, for each cut, the FIRST page after which the heroes have something that they mean to do, or NONE.
+- M1, M2 as in section 4. Reported too: how many pages after the readers' first page the line comes, and whether it still comes when that page is more than six pages before the cut.
+- **If M1 fails here, no further wording.** The report says where the aim is already known (the opening's words, a quest taken up, #337's believed goal) and whether code could take it from there.
