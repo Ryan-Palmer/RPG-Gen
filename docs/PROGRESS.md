@@ -52,9 +52,8 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #490 asking a price buys it | `ask-or-pay.md` | A design that does not ask the Resolver twice (it then makes things of its own) |
 | #384, #391, #410 who moved | `who-moved.md` § 7, 8; `page-place.md` § 8 | page and state disagree on 85 of 281 pages; asked of one page, 5 of 37 put right. A next try carries what earlier pages said, or has the page name its place |
 | #412, #430 promises paid twice or by another | `promise-once.md`, `paid-again.md` | #412's small rule waits for a decision |
-| #444 a person won over tells what they hide | `hides.md`: leaks are nearly gone after #507, but 14 of 66 won rolls bring the secret out | A yes to about 40 GPU minutes |
+| #444 a won roll brings no secret out | `hides.md`: the smaller cure tells 10 of 24 (head 2, 16 needed), and none on a lost roll; `Hides` 4. Most misses had no roll at all | The roll check no longer asked about a roll to get an answer out of somebody; then new people and new marks |
 | #380 the first mystery has nothing behind it | `first-mystery.md` (code on `claude/truth-380-call`): better plans, but the pages tell it hardly more often (10 of 24 stories, head 8) | #507 is in: one test with a player who asks, marks in `first-mystery-next.md` |
-| #444 a secret told unearned | `hides.md` (claude/hides-444) | the leak is nearly gone with #507; the test of `Hides` is about won rolls: only 14 of 66 bring out what was asked for |
 | #380 the first mystery has nothing behind it | `first-mystery-next.md` (code on `claude/truth-380-next`): the plan has good causes, but in 14 of 40 nobody in it could tell them; stopped before play | A new yes for `earned-shown.md`: a truth the party finds with nobody there |
 | #455, #450 what a hero picks up or puts down | `picked-up-put-down.md` § 8: 4 of 16 let-go things leave the hero | finds go missing in play; then a yes/no question and a wider trigger |
 | #493, #497 somebody arrives twice; talk pages built alike | `arrives-again.md`: two forms each | #493: a way to show the last page that cannot be copied |

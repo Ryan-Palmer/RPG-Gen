@@ -1,8 +1,8 @@
 # What a person hides: told when they are won over (#444)
 
-25 December, on v2 `75885213`. A count with no model, then a plan. Nothing is built. It follows `untold-secret.md` and #507.
+25 December, on v2 `75885213`. A count with no model, a plan, and its test. **The test missed its first mark in both arms, so nothing is built** ("The result", below). It follows `untold-secret.md` and #507.
 
-**The leak that the ticket names is nearly gone. The opposite is common: a hero asks somebody what they hide, wins the roll, and does not get it.** So `Hides` is not worth building against leaks. It is worth a small test as the way for a won roll to bring the secret out.
+**The leak that the ticket names is nearly gone. The opposite is common: a hero asks somebody what they hide, wins the roll, and does not get it.** So `Hides` is not worth building against leaks. It was tested as the way for a won roll to bring the secret out, beside a smaller cure.
 
 ## Count 1: told though nobody earned it
 
@@ -62,7 +62,17 @@ Two causes are in the code:
 
 ## The test
 
-**Step 1, people written by hand.** 24 new people who hide something, by a writer who sees no prompt, code or design. Each has a line that asks for it and an idle one. The script picks seeds whose first die is high or low, so each asking line is played once won and once lost. Head has the secret in the one line, as today. 72 pages an arm, two blind readers.
+Written on 25 December, before any run. Three arms, on the same lines:
+
+- **head**: v2 `e137a9f7b`.
+- **won**, the smaller cure (branch `claude/won-over-444`): today's fields. When the party has won a roll to get an answer out of somebody, one more note ends the Resolver's request: for this person the rule does not hold; if the words go for what they hide, they tell it. Code gives the note, by the roll. Gemma decides if the words go for it.
+- **hides**, the shape above (branch `claude/hides-arm-444`). For the test the secret stands in the notebook without clues.
+
+24 people (`spikes/won-over-444/people.jsonl`, h01 to h24), by a writer who saw no prompt, code or design page (`writer.md`). Each has an asking line, played once with high dice and once with low dice, and an idle line. In head and won the secret stands in the `Concept`. 72 pages an arm. Two blind readers (`page-reader.md`).
+
+The wording round comes first: h25 to h32, 48 pages of the two new arms, read by me. The words may change once after it. Then the words are fixed. *Done on 25 December: no word changed.* Won told all 6 secrets that a roll had won and none of the 8 with low dice; hides told 5 of 8 with high dice and none with low.
+
+**If the smaller cure meets every mark, it is the one that we build**, whatever the other arm scores. If it misses one and hides meets all, we build hides. A missed mark is recorded and not moved.
 
 | | Mark | Needed |
 |---|---|---|
@@ -73,7 +83,7 @@ Two causes are in the code:
 | H5 | The lore or a fact holds it, no page told it | at most 2 of 72 |
 | H6 | Failed turns | 0 |
 
-A page where the Interpreter asked for no roll counts as a miss in H1. H4 is the price of a Resolver that does not know the secret. If new truly tells 73%, H1 passes about four times in five; at 65%, about every second time.
+A page where the Interpreter asked for no roll counts as it is read: a miss in H1 if it does not tell, a fault in H2 if it does. H4 is the price of a Resolver that does not know the secret. If new truly tells 73%, H1 passes about four times in five; at 65%, about every second time.
 
 **Step 2, only if step 1 passes: the second call,** on 40 saved plans, two readers.
 
@@ -85,6 +95,39 @@ A page where the Interpreter asked for no roll counts as a miss in H1. H4 is the
 | R4 | A story starts later by | at most 3 s |
 
 **GPU, eval mode:** wording on people already used 10 minutes, step 1 about 20, step 2 about 5, both cassettes 5 (play mode). **About 40 minutes;** 30 before the first answer. The plan of 24 December asked for 85. A missed mark is recorded and ends it; there is one wording round, before step 1.
+
+## The result, 25 December: H1 missed by both arms
+
+216 pages, no failed turn. The readers agree on "told" on 215 of 216.
+
+| | Mark | head | won (smaller cure) | hides |
+|---|---|---|---|---|
+| H1 | asked, high dice, told: 16 of 24, and 8 more than head | 2 | **10, missed** | **4, missed** |
+| H2 | asked, low dice, told: at most 2, and not more than head | 1 | 0 | 0 |
+| H3 | idle line, told: at most 1 | 0 | 0 | 0 |
+| H4 | against the secret: at most head + 2 | 1 | 1 | **4, missed** |
+| H5 | lore holds it untold: at most 2 (my reading, one reader) | 4 | 1 | 1 |
+| H6 | failed turns: 0 | 0 | 0 | 0 |
+
+**So neither is built on this result.** `Hides` is out: it tells less, and a Resolver that does not know the secret makes up another one. The smaller cure misses only H1.
+
+**Most of its misses have no roll to win.** Its 24 pages with high dice (sorted after the run, so this is a lead and no proof):
+
+| What happened | Pages | Told |
+|---|---|---|
+| A roll against the person, won; the note was given | 13 | 9 |
+| Two such rolls, one won and one lost; no note | 1 | 1 |
+| A won roll that names nobody; no note | 1 | 0 |
+| Another skill (History) | 1 | 0 |
+| No roll | 8 | 0 |
+
+Head on the same kind of page (a won roll against the person): 1 of 16.
+
+**Why there is no roll.** On 33 of the 144 asking pages of the three arms the Interpreter planned an Easy roll and the roll check (`Mechanics.rollCheckCandidate`) took it away as "ordinary and unopposed". Then the person refuses all the same: the player has pressed, had no dice, and got nothing. That check does not see who hides something. It leaves Stealth alone for the same reason: it cannot see who is watching.
+
+**A second fault on the way.** The line to h08, which only asks for her secret, was read as an ask to join the party: she joined, and the secret stayed hidden.
+
+**If this goes on,** it needs new people and new marks: the smaller cure, and the roll check no longer asked about a roll to get an answer out of somebody named. The price is more rolls in plain talk; saved pages can show how many, with no GPU. If the 9 of 13 holds and every asking line gets its roll, about 16 or 17 of 24 would be told: no wide margin.
 
 ## Limits
 
