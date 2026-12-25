@@ -196,3 +196,21 @@ The third form is behind only where the story is shut in or in a town, and ahead
 | v2: compass, t-compass-short (open) | things that come from nowhere; no single cause | plan |
 
 So 4 of the third form's 11 are the place's own, 3 of them in a shut-in story; v2 has none of that kind.
+
+## 12. Can code know, before the plan, that the party is shut in? (marks written before the worlds exist)
+
+**Saved stories come from 24 openings only** (10,684 page logs, 11 titles, mostly the three samples; 25 December). Every share of saved stories in this page and in `act-endings-count.md` is about those few worlds, not about what players make.
+
+One closed question on the world and its start, before the plan: two answers, the party can leave and travel, or it is shut in (town and open country are treated alike).
+
+- **Worlds:** about 75 new ones by a fresh author that sees no code, no wording and no used or unseen world, and is not told what is tested; about 20 where the heroes cannot simply leave, and some in between. 60 are drawn by seed.
+- **Label:** two fresh readers, from the world and start alone. **Their rule: can the party set out on a journey today if it chooses to?** Yes: free. No: shut in. Judged as the start is described, not on what may happen later. Where they differ, the world is left out and counted.
+- **Split:** 20 of the 60 tune the wording, 40 give the one run. If the 40 hold fewer than 10 shut-in worlds, more are drawn until they do.
+- **Asked** in both orders (YES, NO); free only if both say YES. A split is shut in.
+
+| Mark, on the 40 | Bar |
+|---|---|
+| shut-in worlds called free (the form that seems to harm them) | at most 1 in 10 of them |
+| free worlds found | at least 24 of every 30 |
+
+**GPU:** about 3 minutes, normal queue. Worlds used here are spent for the later test; the 20 unseen stay unread. A fail parks #469.
