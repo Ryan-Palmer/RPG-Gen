@@ -1,0 +1,5 @@
+Gentle: 1160 fights, lost 17.33%, rounds 2.441, hit points left 0.58897
+Normal: 1360 fights, lost 38.31%, rounds 3.100, hit points left 0.38782
+Hard: 1340 fights, lost 71.87%, rounds 2.891, hit points left 0.16714
+with its scimitar: [(("Scimitar", "Normal"), 262); (("Scimitar", "Disadvantage"), 138)]
+without it: [(("Pistol", "Disadvantage"), 400)]
