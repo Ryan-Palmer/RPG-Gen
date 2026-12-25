@@ -79,7 +79,7 @@ If M2 or M4 is missed, it is dropped. If M1 is missed, it is dropped too. If onl
 | M5 same request without a note | a test; the cassettes replay | | | pass |
 | M6 four stories | 2 of 4 | - | 3 of 4 | **missed** |
 
-By my reading, two or three of the five lost beats have nothing to do with the wound (a goblin who is no longer afraid). One has: Pip lies still on the stairs where the beat has him stand.
+The five lost beats, by my reading: in two a goblin is no longer afraid, which has nothing to do with the wound; in one a trail that should fade is found, and in one a hero's failed demand is missing, where the sentence may have taken the room; and in one Pip lies still on the stairs where the beat has him stand, which is the wound's doing.
 
 **M6 (`20261225-194209-528-wounds`, `stories.fsx`; counted by me).**
 
@@ -88,7 +88,7 @@ By my reading, two or three of the five lost beats have nothing to do with the w
 - wound-3: both heroes are at 1 hit point and each had a count of their own, so a wound is told on 6 of 12 pages. Fenn's is in his side twice and then in his shoulder. A miss.
 - wound-4: Pip's wound on 3 pages and in the fight, always in his side. Passes.
 
-**The one change that the terms allow: the pages.** The party has one count, the worst-off hero's. When it is not their page, or they are hurt or healed on it, nobody else's wound is told in their place. On wound-3's pages that gives 4 notes in 12, all Ysolde's.
+**The one change that the terms allow: the pages.** The party has one count, the worst-off hero's. When it is not their page, or they are hurt or healed on it, nobody else's wound is told in their place. On wound-3's pages that gives 3 notes in 12, all Ysolde's (57, 61, 66).
 
 **M6 again, before it is run.** Four other stories, the next four of the same draw (`evals/scenarios/wounds-2`), the same mark. One rule is new: a story in which the hero is healed above a quarter or falls before the sixth page is not scored, at least three must be scored, and at most one of the scored may fail. By that rule the first run would still have been a miss (2 of 3). About 12 minutes, which is 7 more than are left of the 20. **If it is missed, #528 is dropped.**
 
