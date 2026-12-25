@@ -1,0 +1,60 @@
+1	sample	thing	Under Greyhollow	A Flickering Blue Flame
+2	fresh	person	Caravan of the Painted Wagons	The Mute Merchant
+3	fresh	thing	Night Ferry	The Iron Bell
+4	sample	thing	The Silver Compass	The Ferryman's Boat
+5	sample	person	The Silver Compass	Old Man Hobb
+6	fresh	person	Jam and Sabotage	Old Silas
+7	sample	thing	The Silver Compass	The Iron Sledge
+8	sample	thing	The Silver Compass	The Saltmarsh Guild
+9	fresh	person	Harbour of Lanterns	Old Silas
+10	sample	person	The Silver Compass	The Grey Silt
+11	fresh	person	Clockwork Harvest	Silas Vane
+12	sample	person	The Drowned Bell	Crossbow Bandit
+13	sample	thing	The Silver Compass	The Driftwood Pile
+14	sample	thing	The Drowned Bell	The Silvered Purse
+15	sample	person	The Silver Compass	Olin
+16	fresh	person	Frostbound Crossing	The Sledge Dogs
+17	fresh	person	The Mycel Deep	Dwarf Prospector
+18	fresh	person	Salt Road East	The Drifting Camel
+19	sample	thing	The Silver Compass	The Broken Crate
+20	fresh	person	The Orchard Wall	Mayor Pips
+21	fresh	person	Turnip Lane	Barnaby
+22	fresh	person	The Glassblower's Daughter	The Silent Merchant
+23	fresh	person	Goat on the Ridge	Mayor Pips
+24	sample	person	The Silver Compass	Kaelen
+25	sample	person	The Silver Compass	The Ferryman
+26	fresh	person	The Verdant Ruin	The Canopy Monkeys
+27	fresh	person	The Judge's Cellar	Silas Vane
+28	fresh	person	Kite Season	Mayor Bellows
+29	sample	person	The Silver Compass	Silas
+30	sample	person	The Silver Compass	Elias
+31	sample	person	The Silver Compass	The Sea-Glass Scavengers
+32	sample	thing	The Silver Compass	The Broken Crate
+33	fresh	person	The Beekeeper's War	The Ironwood Sentinels
+34	sample	person	The Drowned Bell	Milo
+35	fresh	person	Dust and Deeds	The Surveyors
+36	fresh	thing	Wreck of the Aurora	A Loose Lift-Crystal
+37	fresh	person	Cell Seven	The Night Guard
+38	sample	person	The Drowned Bell	Kaelen
+39	fresh	person	Inside the Whale	Silas the Barnacled
+40	sample	person	The Silver Compass	Kaelen
+41	fresh	person	Where the Reeds Bend	The Grey Heron
+42	sample	person	The Drowned Bell	Pike
+43	fresh	person	Thornwick Fair	Barnaby
+44	sample	person	The Silver Compass	The Crag-Runner
+45	sample	person	The Silver Compass	Silas
+46	fresh	person	Hollow Oak Crossroads	Herald Valerius
+47	sample	thing	The Silver Compass	The Wrecked Skiff
+48	fresh	thing	The Thirteenth Carriage	The Silver Tray
+49	sample	person	The Silver Compass	Old Elara
+50	sample	person	The Silver Compass	Kaelen
+51	fresh	thing	Sanctuary	the-sealed-letter
+52	sample	person	The Silver Compass	The Smuggler's Crew
+53	fresh	person	The Glass Lift	The Voice
+54	sample	person	The Silver Compass	Old Man Harl
+55	fresh	person	Stilts and Secrets	The Mud-Slicks
+56	fresh	person	Greasepaint	The Stagehands
+57	sample	person	The Silver Compass	Old Gilly
+58	fresh	person	The Emberwood	Soot-Stained Scavenger
+59	sample	person	The Silver Compass	The Ferryman
+60	fresh	person	The Last Tram	The Iron Moth

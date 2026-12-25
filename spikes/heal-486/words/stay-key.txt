@@ -1,0 +1,25 @@
+1	fled	person:the-surveyors	A group of locals lean against the well, their eyes fixed on the cemetery fence.
+2	dead	place:level-five	A pair of frantic, soot-stained eyes reflect the lantern light from a dark corner.
+3	destroyed	place:the-guest-cloister	A sudden, metallic clang rings out, followed by the frantic, rhythmic tapping of fingers against wood.
+4	dead	place:tethergate-terraces	A frantic official holding a piece of shredded blue cloth while staring up at the nests.
+5	fled	person:mrs-gable	A local gossip claims a secret message was found beneath a jar of onions.
+6	dead	place:dock-ring-of-station-halle	A group of workers is desperately trying to tighten the clamps on a heavy crate near a service hatch.
+7	fled	person:the-protagonist-mask	A panicked rumor passed between the Stagehands about a director having a complete breakdown in his private sanctuary.
+8	dead	place:pennywhistle-orchard	A flurry of bright orange petals and the sharp scent of crushed marigolds drift on a sudden, agitated breeze.
+9	dead	place:the-passenger-saloon	A stack of paper slips is scattered across a small side table, looking like fallen leaves. Via: Purser Silas
+10	fled	person:the-spiral-harvester	A man in grease-smudged goggles frantically gestures toward the rhythmic, spinning blades of the machine.
+11	dead	person:mayor-pips	A flurry of bright orange petals and the sharp scent of crushed marigolds drift on a sudden, agitated breeze.
+12	dead	place:the-marker-stone	The camel's bell rings out, drawing attention to the fallen man.
+13	dead	place:mrs-garrow-s-apiary	The sound of something heavy and hollow snapping echoes through the garden.
+14	destroyed	person:the-mud-slicks	A discarded scrap of laundry shows a fresh, muddy footprint near a heavy, metallic object.
+15	fled	person:barnaby	A strange, rhythmic thumping of straw against wood echoes from the gate.
+16	dead	place:the-great-barn	The Elder insists that the guests must eat everything provided, for to leave a morsel is to invite a famine. Via: The Elder
+17	dead	person:cinder-walkers	A single, unburnt twig rests atop a pile of gray soot near a hollowed log.
+18	dead	place:the-under-gaol	The jingle of metal on leather hangs in the air every time the guard bends down. Via: The Night Guard
+19	dead	place:depot-terminus	A trail of thick, black liquid seeps from the threshold of the tram and onto the platform.
+20	dead	place:cobble-rise	A heavy, metallic chill emanates from the carcass of a ewe that died without a mark upon it.
+21	dead	place:the-reading-room	A frantic librarian's hand trembles as she points toward a section where the spine titles have vanished into nothingness.
+22	dead	person:elspeth	A heavy, metallic chill emanates from the carcass of a ewe that died without a mark upon it.
+23	destroyed	person:the-silent-valet	The liquid in the crystal glasses reflects the moonlight in patterns that do not match the room's architecture. Via: The Silver Tray
+24	dead	place:a-wine-cellar-on-lantern-street	A frantic man's trembling shadow dances erratically against the damp brickwork.
+25	dead	place:the-embassy-garden	A dying man's breath hitches in a wet, rattling gasp amidst the white pebbles.

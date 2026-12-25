@@ -1,0 +1,67 @@
+# Clues that can move (#486): a redesign to agree on
+
+25 December 2026. No code yet. It replaces sections 3 and 4 of `clue-healing.md` if it is agreed. Ryan's words: "if a key character is killed or otherwise made unable to deliver
+the clue, it is worked into some other character / plot point".
+
+**The proposal: the plan writes each clue as a fact, not as a sight of the scene. Then code can move it with its own words, and the model only says who could have it.**
+
+## 1. Why
+
+Test B failed on new words (9 of 23 good). So: keep the old words? `clue-healing.md` section 4 refused "the old words again", without a reason or a test. Now tested, no GPU, two readers
+with different briefs on two different models (`spikes/heal-486/words/`, `words.fsx`):
+
+| Old words, nothing rewritten | Both readers say yes |
+|---|---|
+| Test B's 23 cases (read before, so tuning only): stands at a possible new holder | 7 of 23; none of the 5 runaways |
+| 60 clues that a person or a thing holds, from saved plans: somebody else could give it | 19 of 60 |
+| the same 60: at least the body, or what is left, could show it | 28 of 60 |
+
+**Under half can move at all.** Most show the holder in the act: "A frantic honking near the fence", "A man is seen hunched over a pile of wreckage". When the holder is gone, so is the clue.
+Of the 11 that both readers call a thing to know, 7 can move. Of the other 49, 12 can. (Few clues, and it is a link, not a proof.)
+
+It comes from the request. A route is "what the party could see, hear, find or be told", and so is a clue of the plotter. For the plan's beats the notebook's secret is the beat's **lead**,
+which should be "what the party learns", but Gemma writes signs there too: the lead to a hidden map is "a draft of cold air whistling through the masonry". The plan wrote 548 of the 1,613
+clues that people and things held in 3,076 saved stories, the plotter the rest, so both requests must change.
+
+## 2. The change
+
+1. **A clue is a fact.** One sentence that is still true tomorrow and in another place, and that does not say who gives it or how. Not "Old Gilly mutters about something lost to the waves"
+   but "A chest went over the side in the last swell". The holder stays beside it, as now: who knows it, or where it can be seen. The Narrator, who already gets both, shows it on
+   the page. The same for a lead. Wording only, no new field: `ArcPrompts` (lead, route) and `NotebookPrompts` (clue).
+2. **A move changes the holder and nothing else.** When a holder is lost, code goes down its list (as in `clue-healing.md`: what is left of the holder first, then people met, then known
+   places) and asks one closed question each: could this one naturally know or show this, as it is worded? The first yes takes it. No yes: all is as today.
+3. **Code gets smaller.** The writer, its schema, its retry, its checks and the clue's `Was` field all go. When a holder is lost, and who may be asked, stay as built and tested (test A).
+
+A clue about the holder's own person has the body and the place where they fell at the top of the list.
+
+## 3. What it may cost
+
+- **It changes every story, not only those with a loss.** A fact may be told too plainly, or make dull pages. So the play check (gate 3) can stop it.
+- A fact may give the beat away. Gate 1 counts that.
+- **Enemies and runaways stay weak.** They leave nothing behind, and in more than half of the planted cases nobody else is free to have the clue. This does not mend that.
+- The saved `compass` and `skirmish` turns hold neither request, so they should need no new recording.
+
+## 4. The gates
+
+Wording is tuned on the 57 spent worlds only. Then **60 new worlds by a fresh author**, not seen before by anybody who tunes: test B got 23 cases from 57, so 60 give about 24. The two
+readers have different briefs and models. Items are shuffled and unlabelled. Another number of cases: the same shares, rounded up for "at least" and down for "at most".
+
+**Gate 1, the plan's words.** On each new world, the same plan gets its routes twice: today's wording and the new one. 40 worlds, one held clue from each arm, 80 items.
+
+1. New: somebody else could give it, both readers: at least 28 of 40. (Today about 13 of 40.)
+2. New: its own holder could naturally have it, both readers: at least 36 of 40.
+3. New: gives the beat away: at most 4 of 40 for either reader, and at most 2 more than today's.
+
+**Gate 2, the move.** Losses forced as in test B, 24 cases on the same worlds, and 12 holders that are wrong on purpose.
+
+1. The clue moves in at least 14 of 24. "Nobody" is an honest answer, but not every time.
+2. Of those that move, at least 5 in 6 are good for both readers: the holder could have it, and nothing is against a page.
+3. Against a page: at most 1 for either reader.
+4. The question refuses at least 10 of the 12 wrong holders.
+
+**Gate 3, play.** Whole stories, today's build against the new one from the same openings, with today's build run twice first for the noise. The new one finds no fewer clues and earns no
+fewer secrets than today's by more than that noise. A blind reader does not prefer today's pages in more than 6 of 10 pairs.
+
+Gate 1 fails: stop there, and healing is parked with its reason. Gate 2 fails: the facts may still be worth having, but that is another decision. Nothing is merged before gate 3.
+
+**GPU:** gates 1 and 2 need 60 openings at about 34 s each (measured in test B), so about 35 minutes, plus a few for the short calls. Tuning and gate 3 are asked for on their own, with minutes.

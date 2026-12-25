@@ -74,7 +74,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #472 beats that end on a noise | `docs/design/beat-noise.md` § 4: shorter beats end on a noise as often | A design that is not about length, with a mark on the page's own ending; 120 unread pages wait in `gate-pages.json` |
 | #471 who paid at the counter | `trade-1b.md` § 11 (code on `claude/deal-payer-471`) | the page told that the sold thing is the trader’s for good, on a new set |
 | #474, #454 a gift told and never made | `never-made-gift.md` (code on `claude/never-made-474`) | such a gift lost in real play |
-| #486 a clue whose holder is lost moves to a new one | `clue-healing.md` (code on `claude/heal-clues-486`; the lead is parked on `claude/clue-lead-486`) | test B failed 25 Dec: 9 of 23 moved clues good (needs 20); not to be merged; park or redesign: coordinator |
+| #486 a clue whose holder is lost moves to a new one | `clue-healing.md` (code on `claude/heal-clues-486`; the lead is parked on `claude/clue-lead-486`) | test B failed 25 Dec: 9 of 23 moved clues good (needs 20); not merged; the redesign waits for the coordinator: `clue-facts.md` |
 | #435 moved, but still on the way | `on-the-way.md` § 7, `on-the-way-cause.md` | the Storyteller's line and "did they all go?" both failed; #336 tries it without a question |
 | #327 the world first: a story planned over rolled parts | `world-first.md` §§ 14 to 16 | another way to stop today's plans of one world from being nearly all one story |
 
