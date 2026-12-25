@@ -167,7 +167,7 @@ The gold does not come back if the party itself runs or surrenders, if every her
 
 `results/`: `rare.txt` and `lineups-now.txt` are the rule above; `rare-any-health.txt` and `lineups-any-health.txt` the same for a robber of any health. `rare-same-turn.txt` and `lineups-one.txt` are one robber, gone in the same turn. `aims.txt`, `mix.txt`, `common.txt` and `lineups.txt` are the rule of section 7.
 
-## 9. Who gives the aim, and the play test (agreed 25 Dec; built, nothing run)
+## 9. Who gives the aim, and the play test (agreed 25 Dec; mark 5 failed, stopped there: section 10)
 
 **Who.** The engine asks Gemma one closed question for each kind of foe, on the first round page that has no aims in the log. Code gives the aims with `Aims.given`, once a fight, so no answer can make a second robber or give a foe an aim off its list. The arc's builder cannot do it: only 51 of 1,053 first rounds had a foe from the arc's cast.
 
@@ -210,3 +210,37 @@ If mark 9 fails, code adds the sentence itself, as it does for a line left out, 
 **GPU, eval mode, one run each:** the aim question on 30 labelled foes 2 minutes; tuning on spent fights 8; the pair 14; the 12 robberies 6. **30 minutes**, and one shared recording of `skirmish`. An estimate from #400's times.
 
 **Before it:** the prompt, the schema and the two frozen sets, committed before the run.
+
+## 10. Result of 25 Dec: mark 5 failed, and the rest was not run
+
+Run `20261225-163353-399-foes`: the 30 foes once, with the wording frozen (commit `be31d38aa`). Two blind readers, `reader.md` task 3.
+
+| | Reader 1 | Reader 2 | Both | Mark |
+|---|---|---|---|---|
+| The aim fits | 19 of 30 | 19 of 30 | 18 | at least 26 |
+
+**All 10 aims that both refuse are "guard".** Gemma gave "guard" to 18 of the 30. Both readers accept 7 of those, both refuse 10, and they disagree on one. Of the 12 other aims both accept 11 and disagree on one.
+
+| Refused by both | Fights |
+|---|---|
+| A creature that hunts or lunges at the party, and watches over nothing | 5 |
+| Something that comes at the party from elsewhere (one foe, two fights) | 2 |
+| Watchmen who want to seize the party | 2 |
+| Someone who demands payment | 1 |
+
+- **The odds do not show it.** 26 of the 30 answers were clear, and 9 of the 10 refused ones were among them.
+- **The likely cause is the list.** A creature that hunts has no true answer on it unless it is a beast, and a watchman who arrests has none at all. "Guard" is the nearest.
+- **The set is smaller than 30.** Some foes stand in it more than once, from fights of one story.
+- **The warning was there.** On the tuning set 15 of 20 answers were "guard". No reader judged that set before the wording was frozen, and they should have.
+- Two more wordings on the tuning set were no better by our own reading: `399-aims-tune2` (guarding means at one's post) made 5 answers unclear, `399-aims-tune3` 2. The first wording was kept.
+
+**Not run:** the pair (marks 1 to 4, 6 to 8) and the 12 robberies (marks 9 and 10). They judge nothing yet. `foes.json` is spent.
+
+**From the spent fights** (`399-tune1`, `399-tune2`; read by us only, no mark): a foe spoke in 4 of the 6 and 3 of the 4 fights with a foe who can talk, and no line was dropped. Two changes came of it. A robber no longer asks for the money, as the fight has no way to pay. When no foe speaks on the page where the aims are chosen, the Narrator is asked to show what they want.
+
+**Proposed next, not built:** change the list and not the wording.
+
+1. "Guard" leaves the list and joins "drive off", which acts the same in Core.
+2. "Feed" is offered to every creature that does not think, not to beasts alone. The simulator must say again that fights stay as hard.
+3. "Take them prisoner" is offered to those who serve a law. Core has no such aim: what it does to a fallen hero is a rule to decide.
+4. Two readers judge the tuning set first. Then a new set of 30 is drawn with no foe twice, and mark 5 stays at 26.
