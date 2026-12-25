@@ -1,0 +1,103 @@
+# The plan and its land, made together (#469 step B)
+
+25 December 2026. On paper: no code, no run. For the coordinator and #469's step C (`event-next-page.md`). Counts: `spikes/lore-514/cut.fsx` and saved runs, no model.
+
+Ryan: "you want the landscape and locations to support the story, not sit alongside it."
+
+**In one line:** the plan's first call stays as it is; then code and one closed choice pick a land that serves it; then act 1's detail, which is written now anyway, is written with that land in hand.
+
+**What #327 teaches.** Planning over rolled places fell from 48 to 36 of 48 plans that hang together. In 10 of the 12 that fell apart, the last danger came late or was nobody's. The land was in the *first* call, which writes all three acts. Two tries at adding a field to that call broke plans too (`book-shape.md`, section 5). So nothing about the land goes there.
+
+## 1. Where each part goes
+
+| Step, before page 0 | Today | With the land |
+|---|---|---|
+| 1. The spine: aim, ending, three acts, cast | 1 call | **the same request, letter for letter** |
+| 2. What the plan is about | nothing | closed questions: which of 7 settings the world has, which of 6 aims, which of 9 natures its main thing has, or none |
+| 3. The cut | nothing | code. **Hard:** the settings, and `Never` against that nature. **Order only:** the aim, then `Has`, then lands not told lately. The first four go on |
+| 4. The choice | nothing | "In which of these lands would this be hardest, or mean the most?" One of four, from the odds, with the order turned about |
+| 5. Tying | nothing | code. The land's places join the cast, as the quest builder's places do. One of its troubles, with its slot filled by a person or thing of the plan, joins as a person who wants something. One danger fit for the party's level. A place that the spine named for act 1 is one of the land's ("which?", closed) or is added |
+| 6. Where act 1's big event waits | in its words, or nowhere: **23 of 59 plans of today name no place for it** | `At`: the place it needs, or else a closed choice among the land's places that are not safe. **Its words are not written again** |
+| 7. Act 1's smaller events | 1 call | the same call. New: each has an `At`, a closed list of places that hide, show or gather, each used once. It adds no places of its own |
+| 8. Clues | 1 call | the same call. A clue's place is already a closed list, and now holds the land |
+
+- **Acts 2 and 3** get their land by the same steps when their detail is written, as today, and so from what the story has become.
+- **The misfit:** in a story of ours `Never` forbids it. Only a campaign may have one, with somebody who can tell why.
+- **Names:** the kind of place serves as its name ("the Old Galleries"), and code names the land and its town from a sound family. A naming call costs about 4 s, so it comes only if readers ask for it.
+- **Code checks, with one redraft:** every `At` is in the land and not where the story starts, no two are alike, and **at least one smaller event needs the one behind the trouble.** #327's rolled stake was named and never used.
+
+## 2. Sizes and time
+
+| Request, in letters | Today | With the land |
+|---|---|---|
+| Spine | 4,100 | 4,100 |
+| Act 1's detail | 5,200 to 6,300 | about 1,500 more (+26%) |
+| Clues | 5,600 to 6,600 | about 1,500 more (+25%) |
+
+A land with all its words is 2,200 letters. Without what one can ask about, it is 1,300; the trouble and the danger are the rest. The detail loses its request for new places. The start takes about 3 s more (a guess): some 25 short questions at 0.1 s, and longer requests.
+
+**Care:** the cast grows by about ten places, and the reviser's request prints the whole cast. It should be shown only the act's own.
+
+## 3. Twenty lands are few
+
+| What is left of 20 | Least | Median | Fewer than 4 |
+|---|---|---|---|
+| World of one setting | 3 | 5 | 2 of 7 settings |
+| One setting, and `Never` for one nature | 0 | 4 | 31 of 63 cases |
+| Two settings, and `Never` | 0 | 7 | 14 of 189 |
+| Two settings, `Never`, and the aim as a cut too | 0 | 3 | 644 of 1,134 |
+
+So the aim must only order the list, and never cut it. Even so an underground world has 3 lands, and its fourth book must tell one again. The plans of one world do not grow more alike by this, but their lands will. More rows are the cure, and they are cheap. If the cut leaves one land, that one is taken; if none, the story has no land and goes as today.
+
+## 4. A story of ours, a known world, a campaign
+
+| | Ours | A land from a private file | A campaign file |
+|---|---|---|---|
+| Aim, ending, acts | the spine call | the same | the file |
+| Land | cut and choice | the same, only that world's lands | the file |
+| Names | kinds, and code | the file's | the file's |
+| Events and their places | the detail call | the same | the file |
+| The model's part | as in section 1 | as in section 1 | fits the party in |
+
+A person's `Secret` never goes into their cast line, as the storyteller may see that (#444). All three end as one record, run by the same code.
+
+## 5. With step C
+
+C needs a place for each event as data, and that is `At`. When an event is told, how, and what a lead says are C's alone. The land is opened and the detail written before page 0, as the detail is now.
+**Asked of step C's session, not answered yet:** is one `At` for each event what it needs, is "each place used once, none where the story starts" too strict, and does it need anything else as data?
+
+## 6. Marks (before any run)
+
+**Probe, about 4 GPU minutes, on the 48 saved plans of #327's head arm.** No plan is written. A world with few lands gives no pair for A4 or A5, and is left out of that count.
+
+| | Mark | Pass | Else |
+|---|---|---|---|
+| A1 | Settings, on the 12 worlds that #327 labelled by hand | a setting that the label does not have: in at most 3 worlds; no right one found: 0 | stop: nothing can be cut |
+| A2 | The aim, against two readers | with one of them, 40 of 48 | the aim orders nothing |
+| A3 | The choice is the same land in all four orders | 36 of 48 | code picks by seed, no question |
+| A4 | Blind readers see the spine and two lands, the one picked and another of the four: which serves it better? | the picked one, in 65% of pairs (31 of 48), each | the same |
+| A5 | The same, against the land that the ties refuse or put last, of those with the right setting | the picked one, in 75% (36 of 48), each | the ties do no work: stop |
+
+**Then plans: 24 new worlds of all sorts by a fresh author, two spines each, 48.** From each spine act 1 is written three times: today's way twice (the noise) and with the land. So all arms share the spine, and only the land differs. Two blind readers. They read the spine **and** act 1, as the spine alone is the same by its making.
+
+| | Mark | Pass |
+|---|---|---|
+| B1 | Hangs together | at most 3 fewer than the lower of today's two |
+| B2 | Suits the world and party | the same |
+| B3 | Each event can happen at its `At` | 43 of 48 plans, each reader |
+| B4 | **The swap.** The plan with its land, and the same plan with another land of the four: code exchanges the places one for one by their use, names too, so that a name gives nothing away. Which land was it written for? | right in 36 of 48, each reader (24 by chance) |
+| B5 | What does the swap cost: nothing, only colour, or a reason in the story? | a reason in 24 of 48, each reader |
+| B6 | The one behind the trouble has a part that the story would miss | 36 of 48, each reader |
+| B7 | Rather play it than today's | 31 of 48, each reader |
+| B8 | Code's checks hold after one redraft | 48 of 48 |
+
+- **B1 or B2 fails:** stop, as #327 did. **B4 or B5 fails:** the land sits beside the story, and is not built for the story's sake. **Only B7 fails:** Ryan reads ten pairs. There is one repair, after a smoke run on seen worlds, and none after the plans.
+- **Not measured:** whether it plays better. That waits for step C.
+
+**GPU:** probe 4 minutes, smoke 4, plans about 50 (today's draft takes 27 s in eval mode; the two more of act 1 about 36 s). In all about an hour, and only the probe is asked for now.
+
+## 7. Least sure of
+
+1. **B5.** The big event keeps its words, so it may owe the land nothing but an address. If so, the next try writes it again with the land in hand, which risks B1.
+2. **A3 and A4.** In #327 the model took the first of three in 30 of 48 plans. If it cannot choose, code should.
+3. **The whole:** I guess one chance in three for all of it, and better than even for the probe.
