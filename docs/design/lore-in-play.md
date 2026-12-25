@@ -237,3 +237,16 @@ Arm A failed one mark: 7 of 40 cards misled (bar 2), most because a place that i
 | Reported | useful cards; names that found no entry or a wrong one | |
 
 **Both hold:** the 30 questions of the first run are asked with A's card, 5 GPU minutes, with the marks G1 to G3 above. **One fails:** #516 is parked.
+
+**Read (25 December): R1 fails, so #516 is parked.** 15 names from pools of 224 gone places and 125 gods.
+
+| | Bar | Reader 1 | Reader 2 |
+|---|---|---|---|
+| R1: misleads | 1 | **2** | **3** |
+| R2: tells a secret | 0 | 0 | 0 |
+| Useful | none | 13 | 13 |
+
+- **The cards that mislead:** halls that are a ruin held by monsters, told as standing; a god who has died, told as living (both readers); a demon lord told as a god of civilisation (reader 2).
+- **Why code cannot mend it.** The entry says such a thing in its running text and in no field. To find it there takes a reader, and that is the question which was just dropped.
+- One name of 15 found nothing: a kingdom whose name another entry shares.
+- **What holds:** for 55 fresh names, over both draws, no reader found a secret in a card of the open fields, and 43 cards were useful to both. The harm is old news told as today's. If #516 is ever opened again, that is the thing to solve. The 30 questions were not asked.
