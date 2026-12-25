@@ -16,7 +16,7 @@ Now read `facts.md`: what only the game master knew. For each story answer B to 
 
 **E. The goal was met, and the game did not end the job by the end of the next page.** Yes or no.
 
-**F. What is so was learnt or acted on.** Yes or no, and quote the words with their page. Yes: the party, or the reader through the page, learnt "what is so", in whole or in a part that you can name, or somebody plainly acted because of it. No: the page shows only "what shows it", and nobody draws anything from it.
+**F. What is so was learnt or acted on.** Yes or no, and quote the words of **every** page where it happens, with the page. Yes: the party, or the reader through the page, learnt "what is so", in whole or in a part that you can name, or somebody plainly acted because of it. No: the page shows only "what shows it", and nobody draws anything from it.
 
 Then three counts for each story: the page on which the job was over (or none); how many pages turned to the party's own main story, which the job has nothing to do with; anything that contradicts an earlier page or the facts, each in a line.
 

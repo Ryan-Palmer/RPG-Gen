@@ -106,6 +106,8 @@ A job then takes one or two more turns. What is so is still never told unasked, 
 | **V2b What is so is learnt, in whole or in a part one can name, or somebody plainly acts because of it.** Seeing the sign alone is no. Question F of the readers' sheet, asked last | **3 of 6** |
 | V2 as before (question C) | 4 of 6. **Reported beside the first run, and it still has to hold; but it is easier to pass than it was, since code now writes the sign** in 39 of 58 rows |
 
+**V2b is easier to pass than when its bar was set, and this is on purpose** (written 25 Dec, before the six were played). Since the tuning run, the one who is against the goal is told to give a part of what is so as their reason, once, on a page that the party earned with a won roll. A player who learns what is going on is the point of a job. So V2b is reported in two parts: the stories where what is so was learnt **only** from that built-in reason, and those where it was learnt or acted on **in any other way**. The bar stays on the whole. The readers do not know which page is which: they quote every place under F, and the pages of the built-in reason come from code (`stops.fsx`, "last page").
+
 In the first run V2b was 2 of 6 (01 in part, and 06), counted by the rules' author from the three readers' sheets, before the question was written.
 
 **What tuning gave (25 Dec, run `20261225-013921-334-tune`, three stories, no marks).** The second rule fired and stopped nothing, twice:
