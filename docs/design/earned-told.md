@@ -1,0 +1,90 @@
+# An earned secret that nobody tells (#507)
+
+25 December. A count and a plan. Nothing is built and no model was run.
+
+## The count
+
+Every eval story saved since 23 December that this build can read (13 runs could not be read), each earned secret once. 247 secrets of the plotter's own were earned with at least one turn page after them. Code can say what is in the lore; whether a page tells it needs readers. Two blind readers read 104 of them, up to five turn pages each, from the page that earned it (429 pages): all 53 from builds where people answer aloud (#379), and every fourth of the rest. They agree on 424 pages about "told" and 415 about "asks". Both are one model.
+
+| 104 earned secrets | Told by a page | Only the lore holds it | Nobody | Together |
+|---|---|---|---|---|
+| The player's line asked after it | 10 | **26** | 3 | 39 |
+| The readers differ on that | 2 | 0 | 2 | 4 |
+| Nobody asked | 10 | 50 | 1 | 61 |
+| **Together** | **22** | **76** | **6** | 104 |
+
+- **The lore takes the truth whole, whatever the page says:** in 234 of 247 secrets, counted by code. The notes ask for it ("record it with AddLore"). The storyteller is given the lore as a fact, and still leaves it out.
+- Of the 82 that no page told, 54 were hinted at or told in part, and 28 not at all.
+- No fault: the 50 and the 1 that nobody asked about. But the game counts those as known, and after three pages the truth leaves the notes.
+- Not counted here: 381 earned secrets that are an arc beat's lead. They are signs and have nothing to tell; that is #380.
+
+**Asked, and what stood in the way.** 49 pages asked while the truth was in the notes and no page had told it: 8 told it. The other 41:
+
+| | A person asked | A look, a search | Together |
+|---|---|---|---|
+| Every roll on the page lost | 5 | 8 | 13 |
+| One lost, one won | 2 | 9 | 11 |
+| Rolls won | 6 | 7 | 13 |
+| No roll | 3 | 1 | 4 |
+
+- **A lost roll** can explain at most 24 of 41. 17 had none.
+- **The reply rule** ("what the DM NOTES hold back, they never say") can explain at most 8: somebody answered aloud on those. On 3 of them no roll was lost: "I didn't see nothing!", after a won Intimidation.
+- **The word "may"** stands on all 41. On 14 neither of the others was there, so it, or the model's own choice, is all that is left.
+- 18 pages asked a person; 2 told it. By my own reading 9 of the 18 are real questions to somebody who could know, and none of the 9 told it: 2 lost every roll, 2 lost one of two, 4 won, 1 had no roll. The other 9 are lines such as "We offer a few coins for useful information".
+
+So no one cause carries it, and a change of one word would not be enough. 9 real questions is a small number: test lines seldom ask. #506's six pages say the same (1 told).
+
+## The change
+
+**A question that asks for an earned truth gets it, from the person asked, and no roll can hide it.** Looks and searches stay as they are: Ryan decided that a failed look gives nothing (#382).
+
+1. **A truth waits until a page has told it.** Today it is in the notes for three pages. It gets `ToldOn` beside `EarnedOn`. The three newest that wait are in the notes, without "record it with AddLore".
+2. **Is it asked for?** When a truth waits and code knows whom the player's words are put to (`Addressed`), one closed question before the rolls: would a full and honest answer from this person to these words tell this truth? YES or NO, two orders. Nobody asked, or no truth waiting: no question.
+3. **On YES, code takes the roll away** from that question, as it does for needless rolls. Other acts on the page keep theirs.
+4. **The notes say it plainly:** "THE PARTY ASKS FOR THIS NOW, and <name> tells it on this page: <truth>". The reply note says of that person that this is what they tell; how willingly is theirs. The rule about what they hide stays for all else.
+5. **Behind the page,** one closed question like the clue check: did the page tell it? On YES code sets `ToldOn` and writes the lore. On NO the truth waits, and the next question gets it. A lore line of the Resolver's that copies a waiting truth is left out.
+
+One field that old stories read as empty, two closed questions, no new call to write text. It touches the pages where a truth waits: about 1 in 4 today, more once truths wait longer.
+
+**#380 and #444.** #380's truths of the arc go the same way, and are worth asking for; it need not land first, but both change what the notebook holds, so they land one after the other. #444's cure makes what a person hides a notebook truth. As play is now, such a person would not tell it when it is earned either, so this comes before #444.
+
+## What it costs in unearned truths
+
+No request gets a word of an unearned truth: question 2 is asked of earned ones only. Three ways are left:
+
+- **A truth earned too lightly.** Two blind readers read the 208 clues behind the 104 secrets, each with the page that counts as giving it: 189 given, 18 half given, 1 not at all. Those 18 secrets (1 in 6) were earned with a clue that a player only half has. Today nobody hears of it; then it could be told one clue early.
+- **A person who tells more than was asked.** The guard is #444's count: 23 of about 1,200 pages told what nobody had earned, 2 in 100.
+- **A person who could not know it.** A wrong YES in step 2. Mark 1.
+
+A question that needs no roll also cannot win another clue on that page.
+
+## Marks, set before any run
+
+**Step A, the question alone.** Wording on the pages read above. Then once on a blind set: 40 lines that ask a person and 80 that do not, half of the 80 put to a person, from the 143 secrets not read yet, with new lines where the saved ones do not ask.
+**Step B, in play.** 40 saved stories, each at a page where a truth is earned and somebody is there who could know it. Two lines for each, by a writer who reads no prompt and no design: one asks for it without saying it, one says something else to the same person. One page for each line, head and new. Two blind readers who do not know the arm.
+
+| | Mark | Needed |
+|---|---|---|
+| 1 | Step A: YES on lines that ask / on lines that do not | 32 of 40 / at most 4 of 80 |
+| 2 | **Told:** the 40 asking pages, both readers | new 32, and at least 12 more than head |
+| 3 | The person asked says it aloud | 28 of 40 |
+| 4 | The other 40 pages tell it, both readers | at most head + 3 |
+| 5 | **Unearned:** any other hidden thing told, either reader, 80 pages an arm | at most head + 1 |
+| 6 | The page goes against the truth, either reader | at most head |
+| 7 | The lore holds a truth that both readers say no page told | at most 4 of 80 |
+| 8 | A roll left on a question that got YES; failed turns | 0; 0 |
+| 9 | Turn time, p50, side by side | at most 0.4 s more |
+
+**Step C,** only if B passes: `dev`, two seeds, head and new, for the ordinary gates, and #444's count on its pages: at most head + 2.
+
+| Step | GPU, about |
+|---|---|
+| A | 5 minutes |
+| B, 160 pages, side by side in eval mode | 20 minutes |
+| C | 40 minutes |
+
+If mark 1 or 2 fails, it stops there. One rewording of the note is allowed, before B only, on pages that are not in B.
+
+**Not known.** Whether players ask at all: 61 of 104 truths got no question, and this does nothing for them. Whether a truth told in answer reads as earned or as handed over: mark 2 does not ask that. Whether waiting truths crowd a long story's notes.
+
+Scripts and briefs: `spikes/earned-507/`. The pages read and the answers: `evals/runs/507-count/` of the main checkout.

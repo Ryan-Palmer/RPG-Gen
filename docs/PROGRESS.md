@@ -20,6 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
+- **#507** (25 Dec): counted. Of 104 earned secrets a page told 22; 76 stand only in the lore, 26 of them though the player asked. A plan with marks waits for a yes and 5 GPU minutes. `docs/design/earned-told.md`.
 - **#506** (25 Dec): step A failed and it stopped. Gemma keeps what road people hold back, lets the slip out (5 of 8, needed 6), but tells the earned truth on 1 of 8 last pages. Nothing built; the design question is in `docs/design/held-back.md`.
 - **#339** (25 Dec): the clocks are gone: no front moves by a count of pages, and no stall nudge comes. Nine stories an arm: pages that answer the player 85% against 79 to 80%, stuck pages 5% against 7%; the first run missed by one page and stands. **Left:** the pushes, until a turn can start at its place. `docs/design/clocks-339.md`.
 - **#484** (25 Dec): the places that the three sample worlds tell of are there from page 1, and "the customs house" is the Customs House. The first run failed mark M4 and stands; with a mark that counts the state against the page, on new lines, all pass (named place wrong 6 to 0 of 15). **Left:** #502, the page swaps one place for another. `docs/design/missing-place.md`.
@@ -38,7 +39,6 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - #449 a told gift goes to the hero it was given to (24 Dec; `docs/design/new-thing-holder.md`; mark 7 failed, Ryan accepts it). **Left:** with #379 2 of 36 gifts are lost, before it 3 (#474).
 - #329 gold only, 1 gold is the smallest, with #382's part: a failed look gives no clue (24 Dec; mark 2 failed, Ryan accepts it). **Left:** #328 step 3, #414's panels, #382's refused acts.
 - #272 side jobs from the place (`docs/design/jobs-in-play.md`). The second run of one job in play (#334) **passes every mark** (25 Dec, `20261225-043058-334-play2`), "would you play on" just: 4 of 6. No job is offered in play yet. Slow: 2 of 6 end in eight pages. **Next:** section 4 (offers, yes, pay): 11 GPU minutes, then 22 if both pass.
-- **#506** (25 Dec): what 8 road people hold back is written, with a plan and marks; step A is in the GPU queue. `docs/design/held-back.md`.
 - #442 people fight with their own things, or bare hands (24 Dec, live; `docs/design/own-things.md`). Last set: no stray club in 20; the thing is named on 8 of 20 (15 needed, failed), as only 9 fights began.
 - #436 small acts the player writes that no page tells (24 Dec, counted, nothing built; `docs/design/lost-acts.md`). A third of the lines with several acts lose one. Proposed: one closed check between the beat and the page.
 - #434 the opening's crate or boat: closed, nothing built; on today's build a player could notice something wrong in 3.5 of 39 tries, 13 before (24 Dec; `docs/design/opening-thing.md`).
