@@ -50,8 +50,6 @@ let question (world: World) (foes: Character list) (wants: string option) (page:
 /// Code's sentence for each aim on the first page of a fight: who wants what. `wanted`: the foes still standing after the
 /// round, each with the aim its kind was given.
 let told (world: World) (wanted: (CharacterId * FoeAim) list) =
-    let place = place world
-
     wanted
     |> List.groupBy (fun (foe, aim) ->
         aim, aim.IsFeed && Srd.temperament (world.Characters.TryFind foe |> Option.bind _.StatBlock) = Srd.Pack)
@@ -66,7 +64,7 @@ let told (world: World) (wanted: (CharacterId * FoeAim) list) =
         match aim with
         | FoeAim.Rob
         | FoeAim.GetAway -> $"""{names} {verb "wants" "want"} the party's money."""
-        | FoeAim.DriveOff -> $"""{names} {verb "wants" "want"} the party gone from {place}."""
+        | FoeAim.DriveOff -> $"""{names} {verb "wants" "want"} the party stopped or gone."""
         | FoeAim.Feed when isBeast -> $"""{names} {verb "hunts" "hunt"} for food."""
         | FoeAim.Feed -> $"""{names} {verb "hungers" "hunger"} for the living."""
         | FoeAim.Kill -> $"""{names} {verb "wants" "want"} the party dead.""")
@@ -83,7 +81,7 @@ let private says (place: string) (aim: FoeAim) =
         "means to take the party's money by force. The words gloat over it or say what it is for. They never ask for it or tell the party to hand it over, and make no bargain"
     | FoeAim.GetAway -> "has the purse and means to be gone with it. The words show that; they offer nothing"
     | FoeAim.DriveOff ->
-        $"wants the party gone from {place}. The words may tell the party to go, and that nobody will follow if it does"
+        $"wants the party stopped or gone from {place}. The words may tell the party to go, and that nobody will follow if it does"
     | FoeAim.Feed
     | FoeAim.Kill ->
         "wants the party dead. The words show why, as far as the party can know; they offer no way out and no mercy"

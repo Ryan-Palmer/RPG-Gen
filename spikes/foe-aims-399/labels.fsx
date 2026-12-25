@@ -1,6 +1,7 @@
 /// #399: which aims fit each foe of the sets, marked by blind readers, and code's rule scored against them (no model).
 ///   dotnet fsi spikes/foe-aims-399/labels.fsx sheet tune <folder>    -> <folder>/tune.txt for task 4 of reader.md (story text: out of the repo)
 ///   dotnet fsi spikes/foe-aims-399/labels.fsx score          -> each rule against results/labels (both readers say it fits)
+///   dotnet fsi spikes/foe-aims-399/labels.fsx given <folder>  -> task 5 sheets of the foes code decides, in two wordings of "away" (story text)
 ///   dotnet fsi spikes/foe-aims-399/labels.fsx kinds tune             -> each item's stat block, temperament and type
 #load "items.fsx"
 
@@ -78,6 +79,28 @@ let score name (rule: string -> int -> string -> string option) =
     let of' set = counted |> List.filter (fun (own, _, _) -> own = set)
     printfn "%-34s foes: %s | tune: %s | each foe once: %s" name (line (of' "foes")) (line (of' "tune")) (counted |> List.distinctBy (fun (_, who, fits) -> who, fits) |> line)
 
+/// Task 5's sheet of the foes to whom code alone gives an aim, in the first two sets, with one wording of "away".
+let givenByCode (away: string -> string -> string) =
+    [ for set in [ "tune"; "foes" ] do
+          for item in Items.load set do
+              let world, foes, pages = Items.start item
+
+              match Aims.mayWant foes.Head with
+              | [ aim ] ->
+                  let names = foes |> List.map _.Name |> List.distinct
+
+                  let told =
+                      if aim = FoeAim.DriveOff then
+                          away (Names.joinAnd names + (if names.Length = 1 then " wants" else " want")) world.Locations[world.PartyLocation].Name
+                      else
+                          AimPrompts.told world (foes |> List.map (fun foe -> foe.Id, aim))
+
+                  AimPrompts.scene world foes (AskPerson.aim world foes.Head.Id) (List.last pages).Narration, told
+              | _ -> () ]
+    |> List.mapi (fun index (scene, told) ->
+        $"===== {index + 1} =====\n{scene}\n\nWHAT AN ENEMY MAY WANT: the party's money; the party gone, kept out or stopped; to eat, or to have at the living; the party dead, wherever it goes.\n\nGIVEN: {told}\n")
+    |> String.concat "\n"
+
 match fsi.CommandLineArgs |> Array.toList |> List.tail with
 | [ "sheet"; set; folder ] ->
     Directory.CreateDirectory folder |> ignore
@@ -87,6 +110,10 @@ match fsi.CommandLineArgs |> Array.toList |> List.tail with
         let _, foes, _ = Items.start item
         let block = foes.Head.StatBlock
         printfn "%d\t%s\t%A\ttalks %b\t%s" (index + 1) item.Kind (Srd.temperament block) (Srd.talks block) (foes |> List.map _.Name |> String.concat ", ")
+| [ "given"; folder ] ->
+    for name, away in [ "gone", (fun who place -> $"{who} the party gone from {place}."); "stopped", (fun who _ -> $"{who} the party stopped or gone.") ] do
+        Directory.CreateDirectory(Path.Combine(folder, name)) |> ignore
+        File.WriteAllText(Path.Combine(folder, name, "sheet.txt"), givenByCode away)
 | [ "score" ] ->
     score "away for everybody" (fun _ _ _ -> away)
     score "Gemma, first run" (fun set index _ -> match gemma set index with "unclear" -> dead | aim -> Some aim)

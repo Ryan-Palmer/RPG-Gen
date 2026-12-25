@@ -317,7 +317,7 @@ The question is out of the branch: nothing gives a foe an aim now, and the promp
 | Beast | food, by code; breaks off when hurt, as built | "... hunts for food." |
 | Zombie, ghoul, shadow, specter, ooze | food, by code; fights on, as today | "... hungers for the living." |
 | Lives by robbing (bandit, captain, pirate, goblins) | money or away: the one question, both orders; unclear is away | "... wants the party's money." or the next |
-| Everybody else, skeletons and armour too | away, by code | "... wants the party gone from (the place)." |
+| Everybody else, skeletons and armour too | away, by code | "... wants the party stopped or gone." |
 
 "Guard" is gone from Core. A fight with no robber asks nothing.
 
@@ -342,6 +342,21 @@ The question is out of the branch: nothing gives a foe an aim now, and the promp
 - On Hard the difference for two who leave is larger: lost 50.6 before, 30.6 to 34.1 now (48.8 before, 29.1 to 34.0 in the first design).
 - 3 seeds a cell, where the first design had more, so small differences say nothing.
 
+**The sentence for "away" was tried first, with no model:** the 35 foes of the two old sets to whom code alone gives an aim, two readers for each wording, task 5 (`labels.fsx given`). They are old foes with their old blocks.
+
+| Sentence | Refused by reader 1 | By reader 2 |
+|---|---|---|
+| "... wants the party gone from (the place)." | 5 of 35 | 8 of 35 |
+| **"... wants the party stopped or gone."** | 2 | 2, the same two |
+
+The wider sentence is taken. It also says less: that is why it fits a thief who flees and a watchman who arrests alike. Mark 1 (does a reader find an aim on the page) is where that would show.
+
+**What this page should not hide:**
+
+- The creature question is put to old foes inside the eval command, and it is kinder there than in play: it leaves out the party's budget, and those of one kind in a fight get the answer of the first.
+- The page says that all robbers of a gang want the money. In Core one of them robs, and the others fight to kill, as in the first design.
+- 5 foes of the two spent sets stood in fights of the pair (`rounds-aims-four`), against what section 9 says. The new sets share no fight with the pair, the robberies or the tuning fights.
+
 **The sets, committed before any run** (`sets.fsx foes`):
 
 - For the wording: the 4 robbers of `tune.json` and 8 new ones (`robbers.json`), all marked by two blind readers. Both accept money for 9 of the 12 and away for 4 (2 have both). For 1 neither fits. The other foes of `tune.json` have no question.
@@ -352,7 +367,7 @@ The question is out of the branch: nothing gives a foe an aim now, and the promp
 
 **The run, 27 minutes of GPU, stopping at the first step that fails:**
 
-1. The question on the 12 robbers, at most three wordings; 2 minutes with the creature questions.
+1. The question on the whole of `tune` and `robbers`, at most three wordings; 2 minutes with the creature questions. **Bar: the aim fits at least 10 of the 12 robbers by the marks above** (11 is the most that can fit; "money" for all would fit 9).
 2. `aims --set foes-2`, then the readers: mark 5.
 3. The tuning fights (`rounds-aims-tune`), for the look of the page: 5 minutes.
 4. The pair (marks 1 to 4 and 6 to 8): 14 minutes.

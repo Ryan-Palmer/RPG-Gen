@@ -72,6 +72,11 @@ let tests =
                   "Rask hungers for the living. Odo wants the party dead."
                   "each"
 
+              Expect.equal
+                  (AimPrompts.told world [ rask, FoeAim.DriveOff ])
+                  "Rask wants the party stopped or gone."
+                  "a watchman too"
+
               Expect.equal (AimPrompts.told world []) "" "nobody is left"
           }
 
