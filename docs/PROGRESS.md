@@ -73,7 +73,7 @@ The board has the order (`gh project view 1 --owner Ryan-Palmer --web`). Work in
 
 | Work | Branch |
 |---|---|
-| #482 another story in the same world: way K passed its test (`docs/design/another-story.md` § 6); the app code is next | `another-story-482` |
+| #482 another story in the same world: way K passed its test (`docs/design/another-story.md` § 6) and is built (§ 7); waits for the landing. Not played live yet | `another-story-482` |
 | #335 the turning point at its place; #336 events that wait; #337 a wrong belief; #339 no clocks | `act-one-arrival-288`, `events-336`, `belief-337`, `clocks-go-339` |
 | #272, #334 side jobs | `side-jobs-272` |
 | #319 animal companions | `animals-319-74497b` |

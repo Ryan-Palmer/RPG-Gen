@@ -1,6 +1,6 @@
 # Another story in the same world (#482)
 
-24 December. **Tested: way K passed all four marks (§ 6).** Two stories begun in one world have nearly the same plot (96% of pairs, #327).
+24 December. **Tested: way K passed all four marks (§ 6) and is built (§ 7).** Two stories begun in one world have nearly the same plot (96% of pairs, #327).
 Today's plans hang together, so they stay. The question is how to make the next one another story.
 
 ## 1. What we know already
@@ -154,6 +154,8 @@ suit the world is what hurt #327's roll. The run as a whole: about one in three.
 | 4 | Names, of 24 | 2 | 1 | yes (at most 2 more) |
 
 - **A story that is an earlier one again:** 4 of K's 24, by both readers. Today's: 19 and 18 of 24.
+- **Where the repeats are:** all 6 of K's same-story pairs are in two of the 8 worlds, fen and kites. There the world's own idea wins
+  over the kind that code picked. The other six worlds have none.
 - **Suits is the weak side.** Raft 4 (a forbidden rite) needs weather magic that its world forbids; fen 4 (a debt) has ghosts that take
   things, and they cannot; ember 3 (a beast) has magic with no made thing to hold it; dusk 3 (a disputed claim) turns on a lie by fair
   folk. Each reader alone failed 3 of K's, and they agreed on two. Four against two in 24 can be chance, and it can be real.
@@ -162,3 +164,15 @@ suit the world is what hurt #327's roll. The run as a whole: about one in three.
 - **Names of an earlier story** come back in 14 of 24 plans, in both arms. K does nothing about that.
 - **Time:** 12.5 s a plan, today 12.0, beside the questions about the first story.
 - **What this does not show:** pages. The readers read plans, always with the same place and party.
+
+## 7. As built (25 December)
+
+- **The pick is an event on page 0,** `TroublePicked(trouble, earlier)`: the kind, and the kinds of the stories before it. It sets
+  `World.Trouble`, and the arc writer's request ends with the tested line. A plan that failed and is asked for after a later page has it too.
+- **Which stories are read:** `Store.told` goes back from the newest story of the world's title to the first one with a
+  `TroublePicked`, which holds all before it. Only stories newer than that are asked about, and at most the newest 3.
+- **The start wait:** about 2.5 s more for each story asked about (from step 1's times, eval mode; not measured in play), so 8 s at most. In the usual case that is once
+  in each world, at its second story. After that the pick costs nothing.
+- **A deleted story** still counts if a later story holds its kind. This differs from § 3.
+- **Nothing is added** for the first story (a test: byte for byte), for a quest from the builder, for a sequel, and in evals.
+- **Not done:** a story begun in play with the real model. The yes to the GPU was for steps 1 and 2 only.

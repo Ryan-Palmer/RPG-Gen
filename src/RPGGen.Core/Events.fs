@@ -173,6 +173,9 @@ type Event =
     /// that no later book repeats them; and the words about the last book that code wrote at the top of the page, which
     /// are never read as naming anything of this one (PlayersView).
     | SequelBegan of threat: string * earlier: string list * recall: string
+    /// On page 0 of a later story begun in a world (#482): the kind of trouble code picked for it, and the kinds the stories
+    /// told there before had, newest first, so that nobody is asked about those stories again.
+    | TroublePicked of trouble: string * earlier: string list
     // Side quests (#227, docs/design/side-quests-in-play.md). SideQuests.fs decides each before it is made.
     /// The hooks kept from the writer's draft for this place, after this page. None is an answer too: the place is not
     /// asked about again in this act.

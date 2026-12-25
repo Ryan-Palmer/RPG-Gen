@@ -267,7 +267,8 @@ let words (world: World) (event: Event) : string =
     | NightTold _ -> "an event in the night is told"
     // It may hold the spots of places that no page has shown yet (#327).
     | MapDrawn _ -> "the map is drawn further"
-    | SequelBegan _ -> "the DM settles what the new book is about"
+    | SequelBegan _
+    | TroublePicked _ -> "the DM settles what the new book is about"
     | ArcRevised _ -> "the DM looks over the arc"
     | BriefGiven brief -> $"The tale asked for: {brief.MainQuest}"
     | PeopleGiven people -> $"""Picked from the library: {people |> List.map _.Name |> String.concat ", "}"""
