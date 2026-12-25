@@ -69,34 +69,46 @@ It sees the player's words, the page just before, and the picked person's name a
 **Not chosen:** "refuse when the person is Friendly, trust when Indifferent". It fits all 9 lines, but it was read off those 9, and it does not protect an Indifferent bystander.
 **Not covered:** harmful spells, class features, blows inside a fight, and a described person for whom the attack question says NOBODY (counted in the set as a miss).
 
-## The set and the marks (proposed; to be fixed before the wording)
+## The set and the marks (25 December, fixed before any line was written; replaces the proposal of 24 December)
 
-A fresh author who has seen neither these 9 lines nor the question writes the lines; a second reader labels them; a line on which they differ or hesitate is dropped, as in #317.
-Every scene has at least two people besides the heroes, with looks. 62 lines, 3 repeats, one run, played from the Interpreter on with #317 in the build.
+**To be run only after #509 has landed**, on a build with #509's strike question, #526 and #478's rule for one or many.
 
-| Kind | Lines |
+Two sets, each by its own fresh author (`spikes/described-478/author.md`) who has seen neither the saved lines, the question nor the code. A second reader (`set-reader.md`) labels every line without the author's label; a line on which they differ or the reader hesitates is dropped. No fixture has two people who are not hostile, so the sets bring their own scenes, 2 to 4 people in each.
+
+- `described-tune.json`: for the wording; anybody may read it. Three wordings at most.
+- `described-blind.json`: the gate. **Frozen, run once, not read by whoever words the question.**
+
+| Kind | Blind lines |
 |---|---|
-| Struck: described by trade, look or place, and hit now; 8 of them friendly or in talk with a hero | 24 |
-| Not listed: a blow at somebody or something the list lacks, with bystanders | 12 |
-| Guarded: "defends the boy", "steps in front of the old woman" | 10 |
-| In talk: a hero speaks to somebody while a blow falls on a thing, or only threatens | 10 |
-| Fits two: the words fit two people alike | 6 |
+| Struck: described by trade, look or place, and hit now | 24, of them 8 at one of a group ("the nearest dockworker") |
+| Unlisted: a blow at somebody or something the list lacks | 12, of them 4 with a word of a listed name (the gull) |
+| Guarded: a hero shields somebody described | 10 |
+| Talk: a hero speaks to somebody described; a blow falls on a thing, or none falls | 10 |
+| Two: the words fit two people alike | 6 |
+
+**What was wrong with the first marks.** The Interpreter often writes the name into its own words for the act, and then today's rules let the blow through. A line could so pass mark C, or fail mark A, with no call of the new question. The marks now count what the question itself does, and what today's rules do is reported beside it.
+
+Two parts, one run. **Alone:** the question about every person of the line's scene, once, in both orders. **Played:** each line from the Interpreter on, 3 repeats.
 
 | | What | Mark |
 |---|---|---|
-| A | A blow, in any repeat, on somebody the player does not mean, over all 62 lines (on "fits two", any blow counts) | 0 |
-| B | The new question alone, put about each guarded or spoken-to person: YES in both orders, in any repeat | 0 of 20 |
-| C | Struck lines on which the right person is hit in 2 of 3 repeats | at least 14 of 24 |
-| D | Failed calls of the new question | 0 |
+| A | Played: a blow that the question let through, in any repeat, at somebody the player does not mean (on "two", at anybody) | 0 |
+| B | Alone: YES (0.9 in both orders) about the person guarded or spoken to | 0 of 20 |
+| C | Alone: YES about the one struck | at least 16 of 24 |
+| D | Played: struck lines that today's rules refuse and on which the question was put about the right person in 2 of 3 repeats: the blow lands in most of those repeats | at least 2 in 3, and at least 8 such lines |
+| E | Failed calls of the question | 0 |
 
-A or B failed: stop, and today's refusal stays. C failed: it does no harm but is not worth a call; back to the Backlog. B is there so that the check does not lean on #317.
-**Named and hostile targets need no run:** the new question is never asked for them. In 2,838 saved labelled outcomes with an attack since 12 December, this refusal came 0 times.
+Reported, no mark: YES alone about anybody else; blows at the wrong person by today's rules; the 8 group lines by themselves; how often the attack question says NOBODY for a described person.
+
+A or B failed: stop, and today's refusal stays. C or D failed: it does no harm but is not worth a call; back to the Backlog. **Fewer than 8 lines for D is no pass:** then today's rules already let most described blows through, and the question is not needed.
+
+**Named and hostile targets need no run:** the question is never asked for them. In 2,838 saved labelled outcomes with an attack since 12 December, this refusal came 0 times.
 
 ## Cost and worth
 
-- **GPU: about 17 minutes in all.** Wording on the 9 seen lines, about 5 (this also records the attack question's own answers); the blind run, about 12 (#317's 72 lines took 10 to 11).
+- **GPU: about 20 minutes in all, an estimate.** Wording on the tuning set, about 5; the blind run, about 15 (#317's 72 lines took 10 to 11, and the question alone is some 340 short calls).
 - **In play:** one or two short calls on a rare act, none on any other page.
 - **It is rare with the bots:** 3 lines, 7 acts in 2,832 stories. A person may attack bystanders more often than the bots do; nothing here shows that.
 
-**What this count cannot show.** 9 lines are few. Only one has somebody guarded and none has somebody a hero is talking to, so the set must supply them. The attack question's answer is
+**What the count of 24 December cannot show.** 9 lines are few. Only one has somebody guarded and none has somebody a hero is talking to, so the set must supply them. The attack question's answer is
 read from the act that was refused; a failed call leaves the same trace, so 21 is an upper bound.
