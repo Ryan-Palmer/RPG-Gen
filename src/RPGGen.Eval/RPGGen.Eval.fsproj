@@ -89,7 +89,9 @@
     <Compile Include="Commands\JobsCommand.fs" />
     <Compile Include="Commands\GearCommand.fs" />
     <Compile Include="HandedSet.fs" />
+    <Compile Include="PlacedSet.fs" />
     <Compile Include="Commands\HandedCommand.fs" />
+    <Compile Include="Commands\PlacedCommand.fs" />
     <Compile Include="Commands\UnclearCommand.fs" />
     <Compile Include="Commands\RulingsCommand.fs" />
     <Compile Include="Commands\EdgesCommand.fs" />

@@ -1,6 +1,6 @@
 # The player picks a thing up or puts it down, and the state does not (#455, #450)
 
-**Status (24 Dec): count and proposal. Nothing is built, no model was used, and the marks wait for approval.** Scripts and brief: `spikes/where-things-455/`.
+**Status (25 Dec): approved for B and C and built on v2 80a0ee99 (#474 is parked); A stays parked under #455. The marks below are frozen, before any run.** What changed at the build is in section 7. Scripts and briefs: `spikes/where-things-455/`.
 
 ## 1. Tried before?
 
@@ -50,7 +50,7 @@ No old prompt or schema changes. Whether a cassette page triggers it is checked 
 
 **#474:** its branch changes `Resolve.fs` and `HandedStep.fs`. Mine is a new step file with one call after the handed question, so I build on top of #474 once it is merged.
 
-## 5. Draft marks
+## 5. Marks (frozen 25 Dec, as drafted)
 
 They replace B1 to B4 of `let-go.md`, and keep each of them (marks 1, 5 and 8, and the four things "used again").
 
@@ -74,3 +74,13 @@ No run of the scripted cheats: the question makes nothing, and for the rules a t
 ## 6. Recommendation
 
 **Build it for #450 and the player's own pick-ups, after #474 is merged, and leave A parked under #455.** With bots it is rare: it would mend about 11 lines in 10,300 pages. The case rests on real players, who say "I pick it up" or "I leave it here" and then look at the character sheet. If that is not enough today, park both on this page: the harm so far is a wrong sheet, and no saved story broke.
+
+## 7. What the build changed, before any run
+
+- **A copy no longer stops the question.** The saved `lost` answers, replayed without a model, showed that in 16 of the 30 misses the Resolver makes a *copy* of the hero's thing on the ground ("Pip's Longbow", new) and leaves the original with the hero. Section 4 skipped those, so mark 5 could reach 27 of 36 at most and had failed before it ran. Now the thing is asked about, and when it does lie there the original moves and the copy goes. That gives a reach of 34 of 36. The other 2 went to a wrong person.
+- **A shield taken up again is worn again** when the hero has none on. The rules take a shield off when it leaves, but nothing put it back on, so the Armour Class would have stayed down.
+- **One order is enough for a no:** the second is asked only when the first would move the thing.
+- **Not asked** about a thing with the tag "hidden", or one whose act the page refused.
+- **A refusal by the rules** puts the whole answer back as the Resolver wrote it, and costs no repair.
+- **How often:** 6.6 of 100 pages (744 of 11,278 since 22 December, 875 things). Mark 6 asks about these 875.
+- **The recorded stories** (`compass`, `skirmish`) replay as they are: no page of theirs asks the question.

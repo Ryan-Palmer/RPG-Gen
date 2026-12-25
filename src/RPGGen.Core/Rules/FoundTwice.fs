@@ -14,7 +14,7 @@ let private words (name: string) =
 
 /// The names are the same, or one only says more of the same thing: "Rope" and "Coil of Rope", not "Silver Ring" and
 /// "Silver Plate".
-let private alike (left: string) (right: string) =
+let alike (left: string) (right: string) =
     let within fewer more = fewer |> List.forall (fun word -> List.contains word more)
 
     match words left, words right with

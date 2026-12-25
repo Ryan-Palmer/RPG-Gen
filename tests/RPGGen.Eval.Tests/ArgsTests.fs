@@ -33,6 +33,8 @@ let documented =
       "exploits --set handed --repeats 3 --label 449-turns"
       "handed --set blind --repeats 3 --label 449-blind"
       "handed --check"
+      "placed --set blind --repeats 3 --label 455-blind"
+      "placed --set blind --check"
       "exploits --set paid-again --repeats 3 --label 430-head"
       "labelled --repeats 3 --label base"
       "labelled --set confirm"

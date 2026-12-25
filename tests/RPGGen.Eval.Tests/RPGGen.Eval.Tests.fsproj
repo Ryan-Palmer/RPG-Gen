@@ -66,6 +66,7 @@
     <Compile Include="DealTalkTests.fs" />
     <Compile Include="PayerGearTests.fs" />
     <Compile Include="HandedTests.fs" />
+    <Compile Include="PlacedTests.fs" />
     <Compile Include="HandInTests.fs" />
     <Compile Include="PayTests.fs" />
     <Compile Include="SaleSetTests.fs" />

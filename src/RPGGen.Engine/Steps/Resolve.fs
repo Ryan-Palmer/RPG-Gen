@@ -390,27 +390,65 @@ let private resolvedFrom
       TurnGaps = turnGaps
       KeptSettleCalls = keptCalls }
 
+/// What code itself put in an answer, after its own questions: a refusal of it must cost no repair.
+type private Own =
+    { Handed: HandedStep.Change list
+      Placed: PlacedStep.Change option }
+
 /// `Settle.settle`, then the stat block of each new creature by its look (#406) and who was handed each new thing (#449,
-/// `dealing`). The first answer and the repair's alike. `known`: the creatures already asked about on this page.
-let private settleAll (engine: Engine) (tier: XpAward) (world: World) deals dealing actions input known undropped ct =
+/// `dealing`), and off a round page (`offRound`) where each thing is that the player picked up or put down (#455, #450). The first answer and the repair's alike. `known`: the creatures already asked about on this page.
+let private settleAll
+    (engine: Engine)
+    (tier: XpAward)
+    (world: World)
+    deals
+    offRound
+    dealing
+    actions
+    input
+    known
+    undropped
+    ct
+    =
     task {
         let! settled, dropped, moveCheck, calls = settle engine world deals actions input undropped ct
         let! settled, known, creatureCalls = CreatureStep.settle engine tier world known settled ct
         let! settled, handed, handedCalls = HandedStep.settle engine world dealing actions input settled ct
-        return settled, dropped, moveCheck, calls @ creatureCalls @ handedCalls, known, handed
+
+        let! settled, placed, placedCalls =
+            if offRound then
+                PlacedStep.settle engine world actions input settled ct
+            else
+                Threading.Tasks.Task.FromResult((settled, None, []))
+
+        let own: Own = { Handed = handed; Placed = placed }
+        return settled, dropped, moveCheck, calls @ creatureCalls @ handedCalls @ placedCalls, known, own
     }
 
-/// The answer applied to the world. What the rules refuse to hand over (#449) stands as it was written.
-let private applied (tryOut: Resolution -> Attempt) (handed: HandedStep.Change list) (raw: Resolution) =
+/// The answer applied to the world. What the rules refuse to hand over (#449) stands as it was written; when they refuse a
+/// move of code's own (#455, #450), the answer stands as it was before the moves.
+let private applied (tryOut: Resolution -> Attempt) (own: Own) (raw: Resolution) =
     let first = tryOut raw
+    let refused = first.Rejected |> List.map _.Op
 
-    match HandedStep.putBack handed (first.Rejected |> List.map _.Op) raw with
-    | None -> first
-    | Some written ->
+    let unplaced =
+        own.Placed
+        |> Option.filter (fun change -> change.Added |> List.exists (fun op -> List.contains op refused))
+
+    let before = unplaced |> Option.map _.Before |> Option.defaultValue raw
+    let handedBack = HandedStep.putBack own.Handed refused before
+
+    if unplaced.IsNone && handedBack.IsNone then
+        first
+    else
+        let written = handedBack |> Option.defaultValue before
         let again = tryOut written
 
         { again with
-            Dropped = again.Dropped @ under "handedback" (written.Ops |> List.except raw.Ops) }
+            Dropped =
+                again.Dropped
+                @ under "handedback" (written.Ops |> List.except before.Ops)
+                @ under "placedback" (unplaced |> Option.map _.Added |> Option.defaultValue []) }
 
 /// The repair pass: a second Resolver call on the rejected ops, kept only if it is no worse than the first answer.
 let private repairStage
@@ -459,6 +497,7 @@ let private repairStage
                     tier
                     mechanics.World
                     (Trade.settledSince pages)
+                    fight.IsNone
                     dealing
                     actions
                     input
@@ -467,7 +506,8 @@ let private repairStage
                     ct
                 |> Task.map (fun (settled, dropped, moveCheck, calls, _, handed) ->
                     Ok settled, under "slipdropped" dropped, moveCheck, calls, drops, handed)
-            | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], [], [])
+            | Error error ->
+                Threading.Tasks.Task.FromResult(Error error, [], None, [], [], { Handed = []; Placed = None })
 
         // A repair that fails keeps the first.
         let kept =
@@ -547,6 +587,7 @@ let resolveWith
                 tier
                 mechanics.World
                 (Trade.settledSince pages)
+                round.IsNone
                 dealing
                 actions
                 input

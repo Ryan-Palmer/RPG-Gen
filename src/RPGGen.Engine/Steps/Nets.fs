@@ -138,6 +138,9 @@ let all: Net list =
       // Who has a new thing the answer left on the ground (#449); "handedback": the rules refused it to the member.
       acts "handed" (count "handedasked") (seconds "handedcheck") (kept "handedset")
       acts "handedBack" None None (drops "handedback")
+      // Where a thing is that the player picked up or put down (#455, #450); "placedback": the rules refused the move.
+      acts "placed" (count "placedasked") (seconds "placedcheck") (kept "placedset")
+      acts "placedBack" None None (drops "placedback")
       // Coins that repeat a seller's gain (#282), and coin that repeats paid care's price (#250).
       acts "coinsTwice" None None (kept "coinsdropped")
       acts "careTwice" None None (kept "caredropped")
