@@ -10,10 +10,15 @@ let private robbers = set [ "bandit"; "bandit-captain"; "pirate"; "goblin-warrio
 /// The mindless that hunt the living. The others were made or set to watch something: skeletons, armour, guardians.
 let private hunters = set [ "zombie"; "ghoul"; "shadow"; "specter"; "gray-ooze" ]
 
+/// The beasts that eat no meat: they want to be left alone.
+let private grazers = set [ "mule"; "riding-horse"; "goat" ]
+
 /// What this foe may want, by its stat block. Only one who lives by robbing has a choice, and so a question.
 let mayWant (foe: Character) =
     if foe.StatBlock |> Option.exists robbers.Contains then
         [ FoeAim.Rob; FoeAim.DriveOff ]
+    elif foe.StatBlock |> Option.exists grazers.Contains then
+        [ FoeAim.DriveOff ]
     elif Srd.temperament foe.StatBlock = Srd.Pack || foe.StatBlock |> Option.exists hunters.Contains then
         [ FoeAim.Feed ]
     else

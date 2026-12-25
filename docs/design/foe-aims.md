@@ -460,3 +460,23 @@ Reported: readers find an aim in 11 of 12 fights (head 1). No line dropped, no t
 Mira strikes with her shortsword and the enforcer has it; Pip shoots and the archer has the longbow. The check of #284 (`LetGo`) lets such an op through, since the page does name the weapon. `LetGo.dropWeapons` asks more on a round page: that hero's own order must let go of it (throw, drop, hand over, lay down). No rule of ours disarms a hero.
 
 What it costs: it is a list of words, so a new way to say it keeps the weapon with the hero. Of the 24, at least two were lost in the words: a falling hero's hammer slips away in the beat, and a player drops her mace to tend a wound, which her order does not say. There the page and the sheet differ, and the hero still has a weapon.
+
+## 17. After the review (25 Dec): what changed, and the last look before any run
+
+A reviewer read the branch and found no fault in the aims, the lines, saves or the ends of fights. Mended:
+
+- **A party that gives up may lose its arms:** the weapon guard is off when the round ends in the party's surrender. One hero's yield that was not taken stays guarded.
+- **More ways to let go:** pass, lob, chuck, launch, "throws at the wolf her spear". An order with no dice that names the weapon hands it to somebody who is no enemy, whatever its verb. Nothing in an order tells a throw from a stab, so throws still go by the verb.
+- **No hands:** "off-hand dagger", "two-handed sword" and "with both hands" are blows.
+- **The Resolver is told so:** its note on a round page asked for "a dropped or taken weapon". Now: a foe's, or a hero's when their own order lets go of it or the party has given up.
+- **Mule, riding horse and goat** want the party gone, not food.
+
+**The last look** (`last.fsx`, `evals/scenarios/rounds-last`): ten new fights with two heroes and a foe who can talk, at most three rounds, and two spares for a fight that never begins. In six the first round's words are ours: two throws and a lob, a mace dropped, a dagger handed to the foe, and a surrender. One arm, up to 8 minutes of GPU.
+
+| Mark | Limit |
+|---|---|
+| Fights where a foe who can talk speaks | at least 8 of 10 |
+| A hero's weapon that leaves with no order that lets go of it and no surrender; or an op refused by code though the order let go of it | none |
+| Pages with a result told wrongly, both readers (`reader.md`, task 1) | at most 1 |
+
+Reported, with no limit: orders that let go of a weapon for which the Resolver asked no op (the hero keeps it, as on v2), pages where a foe does what the log lacks, turn failures.

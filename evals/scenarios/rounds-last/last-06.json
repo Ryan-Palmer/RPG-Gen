@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261225-014501-400-new2",
+    "Scenario": "fight-14",
+    "Seed": 1,
+    "Page": 6
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde braces her shield against the lunging creature while Pip attempts to strike at it with his weapon.",
+    "Hilde uses her shield to pin the creature against the wall while Pip attempts to bandage his wound and draw his backup dagger.",
+    "Hilde maintains her heavy pressure against the shield to keep the creature pinned, while Pip tries to quickly bind his wound to regain his strength."
+  ],
+  "untilFightEnds": true
+}

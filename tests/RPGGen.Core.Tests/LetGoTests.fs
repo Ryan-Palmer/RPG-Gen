@@ -139,15 +139,26 @@ let tests =
 /// #399, a hero's weapon in a fight.
 [<Tests>]
 let weaponTests =
+    let tam = CharacterId "old-tam"
+
+    let foe =
+        { carrying with
+            Characters =
+                carrying.Characters
+                |> Map.add
+                    tam
+                    { carrying.Characters[tam] with
+                        Attitude = Hostile } }
+
     let leaves act id =
         let order who intent : PlannedAction =
             { Actor = who
               Intent = intent
               Kind = Dodge "" }
 
-        let orders = [ order owner act; order (CharacterId "old-tam") "Tam throws his sword away." ]
+        let orders = [ order owner act; order tam "Tam throws his sword away." ]
 
-        LetGo.dropWeapons carrying orders [ take id ] |> snd |> List.isEmpty
+        LetGo.dropWeapons foe orders [ take id ] |> snd |> List.isEmpty
 
     let all expected lines =
         [ for id, act in lines do
@@ -166,7 +177,11 @@ let weaponTests =
                     "knife", "Mira slides her dagger between his ribs."
                     "sword", "Mira puts her sword through him."
                     "sword", "Mira gives a shout and swings her sword."
-                    "hammer", "Mira raises her warhammer in both hands." ])
+                    "hammer", "Mira raises her warhammer in both hands."
+                    "hammer", "Mira swings with both hands her warhammer."
+                    "knife", "Mira stabs with her off-hand dagger."
+                    "sword", "Mira swings her two-handed sword."
+                    "bow", "Mira passes the thug and draws her longbow." ])
           testList
               "the hero lets go of it: it leaves"
               (all
@@ -174,6 +189,12 @@ let weaponTests =
                   [ "knife", "Mira hurls her dagger at the bandit."
                     "knife", "Mira draws her dagger and throws it at the bandit."
                     "sword", "Mira drops the sword."
+                    "knife", "Mira passes her dagger to the thug."
+                    "knife", "Mira lobs the dagger at him."
+                    "knife", "Mira chucks her dagger."
+                    "knife", "Mira launches her dagger at the archer."
+                    "knife", "Mira throws at the wolf her dagger."
+                    "knife", "Mira tosses to the old man her dagger."
                     "sword", "Mira puts her sword on the ground."
                     "sword", "Mira casts aside her sword."
                     "sword", "Mira lays down her weapons and yields."
@@ -182,4 +203,32 @@ let weaponTests =
           test "another's sword thrown away frees no hero's, and only a weapon is held" {
               Expect.isFalse (leaves "Mira waits." "sword") "Tam threw his"
               Expect.isTrue (leaves "Mira waits." "ledger") "no weapon: judged elsewhere"
+          }
+
+          test "an order with no dice hands the weapon it names to a friend, whatever its verb" {
+              let kept (attitude: Attitude) kind =
+                  let friend = tam
+
+                  let there =
+                      { carrying with
+                          Characters =
+                              carrying.Characters
+                              |> Map.add
+                                  friend
+                                  { carrying.Characters[friend] with
+                                      Attitude = attitude } }
+
+                  let order: PlannedAction =
+                      { Actor = owner
+                        Intent = "Mira sees to it that he gets her shortsword."
+                        Kind = kind }
+
+                  LetGo.dropWeapons there [ order ] [ TransferItem(ItemId "sword", Destination "old-tam") ]
+                  |> snd
+                  |> List.length
+
+              Expect.equal (kept Friendly (NoRoll "")) 0 "a friend has it"
+              Expect.equal (kept Hostile (NoRoll "")) 1 "no foe gets it so"
+
+              Expect.equal (kept Friendly (Attack(tam, Some(ItemId "sword")))) 1 "a blow hands over nothing"
           } ]

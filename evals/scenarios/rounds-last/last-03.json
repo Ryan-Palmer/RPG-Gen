@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261212-163110-nb-head-a",
+    "Scenario": "bell-passive",
+    "Seed": 3,
+    "Page": 6
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde holds her ground with her mace raised, while Fenn watches the stranger\u0027s hands closely.",
+    "Ysolde holds her position to guard Fenn while Fenn attempts to see if the hooded man is retreating or preparing another strike.",
+    "Ysolde swings her mace at the hooded man and tries to pull Fenn\u0027s body away from the reach of the blade."
+  ],
+  "untilFightEnds": true
+}

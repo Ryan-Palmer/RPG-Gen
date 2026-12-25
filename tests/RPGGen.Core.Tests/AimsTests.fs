@@ -174,7 +174,17 @@ let private listTests =
               for block in [ "wolf"; "zombie"; "ghoul"; "shadow" ] do
                   Expect.equal (named "Foe" block) [ FoeAim.Feed ] block
 
-              for block in [ "guard"; "commoner"; "cultist"; "ogre"; "scout"; "skeleton"; "animated-armor" ] do
+              for block in
+                  [ "guard"
+                    "commoner"
+                    "cultist"
+                    "ogre"
+                    "scout"
+                    "skeleton"
+                    "animated-armor"
+                    "goat"
+                    "mule"
+                    "riding-horse" ] do
                   Expect.equal (named "Foe" block) [ FoeAim.DriveOff ] block
           } ]
 

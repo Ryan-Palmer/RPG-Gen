@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261212-154613-154-hard-combat",
+    "Scenario": "bell-bandits",
+    "Seed": 3,
+    "Page": 0
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde strikes the knife bandit with her mace, while Fenn throws his dagger at the crossbow bandit.",
+    "We keep fighting.",
+    "Fenn throws his dagger at the crossbow bandit."
+  ],
+  "untilFightEnds": true
+}

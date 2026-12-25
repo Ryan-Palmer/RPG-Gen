@@ -248,7 +248,7 @@ let ordersUser (slice: string) (block: string) (input: string) = $"{slice}\n{blo
 let combatNote (round: int) (isPartly: bool) (down: string) =
     let turns = if isPartly then "what is left to tell of the round" else "the whole round"
 
-    $"\n\nTHIS PAGE IS ROUND {round} OF A FIGHT. The turns above are {turns}, in turn order, and the code has already applied all their harm. Write no Damage for anyone in the fight and no AwardXp: the code awards the fight's XP when it is won. There is no Beat on this page: in Turns write one line for each turn above, in the same order and with its id, saying only what that turn's dice show. A turn that does not attack harms nobody. Ops are only for what the dice do not cover: a condition from a won shove or grapple, a dropped or taken weapon, a foe who runs.{down}"
+    $"\n\nTHIS PAGE IS ROUND {round} OF A FIGHT. The turns above are {turns}, in turn order, and the code has already applied all their harm. Write no Damage for anyone in the fight and no AwardXp: the code awards the fight's XP when it is won. There is no Beat on this page: in Turns write one line for each turn above, in the same order and with its id, saying only what that turn's dice show. A turn that does not attack harms nobody. Ops are only for what the dice do not cover: a condition from a won shove or grapple, a foe's weapon dropped or taken, a hero's weapon when their own order lets go of it or the party has given up, a foe who runs.{down}"
 
 /// Which party members are down on a round page (#115), between the world as the round began and as it ended: those
 /// down all round take no part in it, and those who fell take no part after their fall. The dead have lines of their

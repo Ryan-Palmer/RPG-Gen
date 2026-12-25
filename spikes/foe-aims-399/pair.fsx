@@ -21,10 +21,11 @@ let private storiesOfOne run =
     | Ok stories -> stories
     | Error error -> failwithf "%A" error
 
-let storiesOf (run: string) = run.Split (char 43) |> Array.toList |> List.collect storiesOfOne
+/// `none`: no run, for a sheet of one arm.
+let storiesOf (run: string) = (if run = "none" then [||] else run.Split (char 43)) |> Array.toList |> List.collect storiesOfOne
 
 let startOf =
-    [ "rounds-3"; "rounds-4"; "rounds-aims"; "rounds-aims-four"; "rounds-aims-tune"; "rounds-talk-1"; "rounds-talk-2" ]
+    [ "rounds-3"; "rounds-4"; "rounds-aims"; "rounds-aims-four"; "rounds-aims-tune"; "rounds-talk-1"; "rounds-talk-2"; "rounds-last" ]
     |> List.collect (fun set -> Runner.loadScenarios (Path.Combine(__SOURCE_DIRECTORY__, "..", "..", "evals", "scenarios", set)))
     |> List.map (fun scenario -> scenario.Name, scenario.From |> Option.map _.Page |> Option.defaultValue 0)
     |> Map.ofList

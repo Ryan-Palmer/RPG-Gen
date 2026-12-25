@@ -114,7 +114,11 @@ let attempt
     let told, taken = LetGo.dropUntold world input plan raw.Ops
     let told, handedOver = BetweenHeroes.dropUntold world input plan told
 
-    let told, held = if context.RoundPage then LetGo.dropWeapons world actions told else told, []
+    let told, held =
+        // A party that gives up may lose its arms.
+        let isGivenUp = mechanics.Events |> List.contains (FightEnded FightEnd.Surrendered)
+
+        if context.RoundPage && not isGivenUp then LetGo.dropWeapons world actions told else told, []
 
     let untold = taken @ handedOver @ held
     let unstarted, startsDropped = SideQuests.dropStarts world told
