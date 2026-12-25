@@ -89,3 +89,30 @@ The paragraph took 1.8 s at the median, 3.6 s at most. Data: `spikes/event-469/`
 - My picker's fault: the event's words named the place but happened elsewhere (9: a crate with the "Customs House seal" near the Steps).
 
 **What a next try needs:** an event that knows its place as data, not by its words; the call made only when the page does not already tell it; and a move that the page agrees with.
+
+## 7. The second design (25 December, with the coordinator; before any run of it)
+
+The clashes had one cause: the call acted on what the game believes, and the player reads the page.
+
+1. **The event's place is data:** the planned event needs a cast place that the story has bound to a place of the world.
+2. **Two closed questions first, over the finished page's words.** While the game has the party at X, after each turn page: "When this page ends, are the heroes at X?" and "Does this page already tell that E happens?" Each in both orders.
+   - There (YES at 0.9 or more in both orders) and not told: the call. Told: code records it, no call. Else: nothing, and it asks again after the next page.
+3. **It keeps waiting.** A wrong "not there" costs one page, not the event, so the question leans to no. Fights, chases and open dangers as in rule 10.
+4. **Rule 3 falls** ("only on the move turn"). A player's line that leaves the place is covered by the first question, which reads how the page ends.
+5. The call no longer brings the party in: they are there.
+
+**On paper** (`spikes/event-469/paper.tsv`: two readers answered the two questions on the probe's 30 pages and #335's 5 failures). Of 35: 9 would call, 3 would record, 23 would wait. All 7 clashes and all 5 failures: held or recorded. So on the move page itself only about 1 in 4 is told; the rest must be told on a later page at the place.
+
+**The second probe, 6 minutes of GPU.** Fresh pages from stories the first probe did not use: the game has the party at X and a waiting event needs X. The questions are asked in a drawn order until 30 calls are made.
+
+| | Mark | Bar |
+|---|---|---|
+| P1 | The added paragraph tells the event | 27 of 30, both readers |
+| P2 | It goes against the page or the player's line | at most 2, both |
+| P3 | Failed calls | 0 |
+| P4 | Names the next place given | 9 in 10, both |
+| P5 | Says what a hero thinks or decides | 0, both |
+| Q1 | "There" said when the page has them elsewhere (on the 30 called) | at most 1, both |
+| | Reported: of 20 pages held as "not there", how many the readers call there; of the "told" answers, how many are right | |
+
+A pass allows the whole stories. A fail: C waits for #435 at its root, and events bind first to arrivals by the map's button and indoor steps (there on 33 of 34).
