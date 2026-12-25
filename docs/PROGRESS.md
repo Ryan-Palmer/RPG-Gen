@@ -68,7 +68,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #298 options panel | `options-panel.md` § 10 | Ryan's five questions, after play |
 | #387 pages that end on a noise | `docs/design/page-endings.md`: two designs; the second passed seven gate marks and failed the place | The beats first (#472); then "end where the beat ends" (`efb60fad`) with something that keeps the place |
 | #383 threats only heard | `docs/design/heard-threats.md`: the question failed two of five blind marks | Count again after #472 and #339; then a different design |
-| #380 the first mystery has nothing behind it | `first-mystery.md`: arms A, C and B built on v2 (`claude/truth-380`, `-call`, `-open`), marks frozen before any run | step 1: plans only, 40 GPU minutes at most |
+| #380 the first mystery has nothing behind it | `first-mystery.md`: step 1 read blind: a call of its own for the truths (C, `claude/truth-380-call`) passes all marks, first secrets that say who and why 0 to 34 of 40 | coordinator: 10 GPU minutes for B's one rewording, then step 2 in play |
 | #435 moved, but still on the way | `on-the-way.md` § 7, `on-the-way-cause.md` | the Storyteller's line and "did they all go?" both failed; #336 tries it without a question |
 | #327 the world first: a story planned over rolled parts | `world-first.md` §§ 14 to 16 | another way to stop today's plans of one world from being nearly all one story |
 

@@ -101,6 +101,35 @@ Guess, written first: T1 passes. T2 and T5 are the ones at risk. In play the gai
 - `compass` and `skirmish` do not replay, because the requests changed. They are recorded once, for the arm that lands.
 - #469 asks for places in a call of its own now, so it and this ticket no longer meet in one request.
 
+## Step 1: results (25 December, 02:12 to 02:47, about 35 GPU minutes)
+
+All 40 starts for all four arms, no errors. Two new blind readers; numbers count what both say (T4 and T7: the mean of the two). Data: `spikes/first-mystery-380/step1/`.
+
+| Mark | head | A | C | B |
+|---|---|---|---|---|
+| T1 who or what, 34 of 40 | 2 | **19, fails** | 40 | 40 |
+| T2 why too, 28 of 40 | 0 | **16, fails** | 34 | 33 |
+| T3 whole plans | 40 | 40 | 40 | 40 |
+| T4 bad scenes, at most 3.5 of 160 | 1.5 | 0 | 2.5 | **8.5, fails** |
+| T5 alike causes, at most 4 of 40 (my own reading of the readers' words) | | passes | passes | passes |
+| T6 p50, seconds | 26.8 | 21.2 | 25.3 | 24.3 |
+| T7 clues that tell it all, at most 6 of 120 | 0 | 0 | 2 | 1 |
+| T8 secret and scene fit, at least 34 | 36 | 38 | 39 | 40 |
+| T9 hangs together, at least 11 of 20 | 13 | 16 | 13 | 14 |
+| B1 what the opening shows, 30 of 40 and 5 more than C | 0 | 7 | 16 | 39 |
+
+- **C passes every mark. A and B fail.** By the rule above, C is the arm to go on with.
+- **A:** 18 of 40 plans end with scenes that have no truth of their own, so their first secret is still the lead. The likely cause is that the model repeats the act's truth and code drops the copies; the raw replies were not kept, so this is not proved.
+- **B:** its first scene copies the opening. 26 of 40 share at least 70% of its words and 14 are the same sentence; no other arm does it once. So the scene is the opening page again, and it often holds two happenings.
+- **T9:** 20 plans is a small set, and the readers disagree on up to 4 of them in an arm, so it can show a fall like #469's (17 to 10) and nothing finer. #469's readers gave head 17 of 20 and these gave 13: compare inside one reading only. The guess that A would break the plan was wrong.
+- **T6:** start against start, C and B take 1.8 s more than head at the median. The p50 of head is higher by chance or by its place in the turn.
+
+## One rewording, of B's line (written after step 1; not run)
+
+Was: "The first beat is about what is happening as the book opens: ..." It is now told that the party has already seen that, and asked for the next thing from the same cause.
+**B2, frozen before any run:** the same 40 starts, B2 alone, about 10 GPU minutes. Its cards are mixed with C's cards from step 1 for two new readers, with sheet 3 and 4 as they are. Every mark above holds, against head's numbers from step 1 (T9: at least as many as C less 2, in the new reading). B1 is still 30 of 40 and 5 more than C. And one more, **T10: at most 2 of 40 first scenes share 70% of the opening's words** (`difflib`-style ratio over words; B had 26).
+If B2 passes, it goes to step 2; if not, C does. There is no second rewording. These are the starts that the fault was found on, so B2 is a tuning run: step 2 is the first test on stories it has not seen.
+
 ## With #444's `Hides` as one change?
 
 **One landing, yes; one measurement, no.** Both need the cassettes, so they should be recorded once. (With arm C they no longer share a request.)
