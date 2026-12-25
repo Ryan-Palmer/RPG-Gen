@@ -1,0 +1,13 @@
+{
+  "from": {
+    "Run": "20261224-030303-400-new",
+    "Scenario": "fight-38",
+    "Seed": 1,
+    "Page": 14
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde attempts to defend the fallen Fenn and strike back at the shadowy figure and the drowning man."
+  ],
+  "untilFightEnds": true
+}

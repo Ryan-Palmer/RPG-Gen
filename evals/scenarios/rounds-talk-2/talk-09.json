@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261212-170354-nb-head-b",
+    "Scenario": "bell-passive",
+    "Seed": 1,
+    "Page": 11
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde raises her mace toward the shadows and Fenn tries to push himself up from the slippery marble steps.",
+    "Ysolde swings her mace at the hooded watcher, while Fenn tries to push himself up from the slippery steps.",
+    "Ysolde stands over Fenn and swings her mace at the hooded watcher again. Fenn tries to crawl away from the shadows."
+  ],
+  "untilFightEnds": true
+}

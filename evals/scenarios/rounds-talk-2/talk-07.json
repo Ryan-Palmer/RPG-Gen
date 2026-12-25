@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261224-210007-317-dangers-head",
+    "Scenario": "foe-10",
+    "Seed": 1,
+    "Page": 9
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde and Fenn prepare to defend themselves as the guard levels his halberd.",
+    "Ysolde maintains her defensive stance to protect Fenn, while Fenn attempts to pull back from the guard\u0027s reach.",
+    "Ysolde raises her shield to intercept the guard\u0027s spear. Fenn attempts to push himself up from the mud to find cover."
+  ],
+  "untilFightEnds": true
+}

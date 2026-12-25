@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261224-081559-398-l-old-a1",
+    "Scenario": "act-bell-1",
+    "Seed": 1,
+    "Page": 0
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde strikes the hook bandit with her mace.",
+    "Fenn flings a handful of canal mud into the hook bandit\u0027s face.",
+    "Ysolde tells the hook bandit that the watch is two streets away and he had better run."
+  ],
+  "untilFightEnds": true
+}

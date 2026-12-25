@@ -1,6 +1,7 @@
 /// #399: the play test made ready for the blind readers (reader.md), what code can count, and the score of their sheets (no model).
 ///   dotnet fsi spikes/foe-aims-399/pair.fsx sheets <head run> <new run> <out folder>   the pair: marks 1 to 4, 6 and 7
 ///   dotnet fsi spikes/foe-aims-399/pair.fsx count <run>[,<run>...]                      length, seconds and lines of any runs
+///   dotnet fsi spikes/foe-aims-399/pair.fsx speed <head run> <new run>                  mark 7 on the pages that both played
 ///   dotnet fsi spikes/foe-aims-399/pair.fsx rob <new run> <out folder>                  the robberies: marks 9 and 10
 ///   dotnet fsi spikes/foe-aims-399/pair.fsx score <out folder>                          the pair's sheets
 /// The files hold stories' text: keep them out of the repo.
@@ -15,13 +16,16 @@ open RPGGen.Eval
 
 type Round = { Before: World; Page: Page; After: World }
 
-let storiesOf run =
+/// `run`: one run, or several joined by a plus.
+let private storiesOfOne run =
     match Images.readSet (Path.Combine("I:/Repos/RPGGen/evals/runs", run, "pages.jsonl")) with
     | Ok stories -> stories
     | Error error -> failwithf "%A" error
 
+let storiesOf (run: string) = run.Split (char 43) |> Array.toList |> List.collect storiesOfOne
+
 let startOf =
-    [ "rounds-3"; "rounds-4"; "rounds-aims"; "rounds-aims-four"; "rounds-aims-tune"; "rounds-rob" ]
+    [ "rounds-3"; "rounds-4"; "rounds-aims"; "rounds-aims-four"; "rounds-aims-tune"; "rounds-rob"; "rounds-talk-1"; "rounds-talk-2" ]
     |> List.collect (fun set -> Runner.loadScenarios (Path.Combine(__SOURCE_DIRECTORY__, "..", "..", "evals", "scenarios", set)))
     |> List.map (fun scenario -> scenario.Name, scenario.From |> Option.map _.Page |> Option.defaultValue 0)
     |> Map.ofList
@@ -151,6 +155,14 @@ match fsi.CommandLineArgs |> Array.toList |> List.tail with
             File.WriteAllLines(Path.Combine(out, $"{group}{reader}.tsv"), own |> List.collect (fun (_, rows, _) -> rows))
 
     File.WriteAllLines(Path.Combine(out, "key.tsv"), files |> List.map (fun (_, _, key) -> key))
+| [ "speed"; head; fresh ] ->
+    // Mark 7: the pages that both arms played, by fight and page number.
+    let seconds run =
+        fightsOf run |> List.collect (fun (scenario, seed, _, own) -> own |> List.map (fun round -> (scenario, seed, round.Page.Number), timing "total" round)) |> Map.ofList
+
+    let head, fresh = seconds head, seconds fresh
+    let gaps = [ for page in head.Keys do match fresh.TryFind page with Some time -> time - head[page] | None -> () ]
+    printfn "p50 head %.2f, new %.2f; %d pages in both, median difference %.2f s" (median (List.ofSeq head.Values)) (median (List.ofSeq fresh.Values)) gaps.Length (median gaps)
 | [ "score"; out ] ->
     let cells path = File.ReadAllLines path |> Array.map _.Split('\t') |> Array.toList
     let key = cells (Path.Combine(out, "key.tsv")) |> List.map (fun row -> row[0], (row[1], row[4])) |> Map.ofList

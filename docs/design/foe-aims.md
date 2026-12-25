@@ -397,3 +397,21 @@ Runs `399-pair-head`, `399-pair-new`, `399-four-head`, `399-four-new`; the reade
 - **Mark 1 by kind of foe:** talkers 4 of 9 (head 0 of 8), mindless 6 of 9 (0 of 8), beasts 2 of 2 (1 of 2). The 4 talkers are the 4 who spoke: without a line no pair of readers saw what a talker wants. Two of the 22 fights had no round page in the new arm, four in head's.
 - **Mark 5 if robbers were as rare as in a free draw (3 of 30):** 10 of 12 robbers fit and 16 of 18 others, which weighs to 26.5 of 30.
 - **GPU: about 35 minutes, 8 over the 27 agreed.** The two-hero pair took 15 minutes (over the 10-minute limit for a job), and the queue ran the four-hero arms one after the other for another 15.
+
+## 14. The mend and the second play test (agreed 25 Dec; written before any run)
+
+**The mend** (`Aims.speaker`): when no line has been told yet and no foe is left to say one, a foe who gives up or runs in this round says it. The Resolver is told that these are its last words: what it came for, and that it gives up or runs. They promise nothing.
+
+**The two dropped lines were code's fault.** Both reached the check empty. Gemma's own words are not in the saved run. The likely cause is the cut to whole sentences of 14 words, which leaves nothing when the first sentence is longer. Now a longer first sentence stays whole up to 24 words, and one that is longer still is kept in `calls.jsonl`.
+
+**The fights** (`talkers.fsx`, no model): 12 with two heroes and a foe who can talk, in an order nobody picked, no story twice, none from a start used in an earlier set of #399. Ten count; 11 and 12 are spares, taken in this order when a fight never begins in the new build. At most three rounds each, in two jobs of six fights (`rounds-talk-1`, `rounds-talk-2`), both builds at once. Head is `546400764`, the v2 commit that this branch has merged.
+
+| # | Mark | Limit |
+|---|---|---|
+| 4 | Fights in which a foe who can talk speaks; lines from one that cannot | at least 8 of 10; none |
+| 7 | Seconds of a page: the median difference over the pages both builds played (`pair.fsx speed`) | at most + 0.5 s. The plain p50 is given too, with no limit |
+| 2 | Pages with a result told wrongly, both readers, all fights played | at most head |
+| 3 | Pages where a foe does what the log lacks or breaks its word, both readers | at most head + 1 |
+| 9, 10 | The 12 robberies | as in section 9 |
+
+Reported, with no limit: mark 1 on these fights, the lines said on giving up or running, turn failures. **A miss on mark 4 parks #399.** The failures of section 13 stay on record. Up to 20 minutes of GPU, no job over 10.
