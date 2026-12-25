@@ -68,7 +68,7 @@ let run (name: string) (file: string) =
         let some = answered |> List.filter (fun row -> List.contains row.Kind kinds && row.Asks = asks)
         float (some |> List.filter _.Yes |> List.length) / float (max 1 some.Length)
 
-if fsi.CommandLineArgs[^0] = "blind" then
+if Array.last fsi.CommandLineArgs = "blind" then
     run "blind" fsi.CommandLineArgs[1] |> ignore
     exit 0
 
