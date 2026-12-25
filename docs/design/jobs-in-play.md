@@ -132,6 +132,30 @@ Also seen: of the two built-in reasons, one told a part of what is so and one di
 
 **One more change after that tuning and before the six:** v2 `9eb5439c` is merged in, with #491 (nobody answers in place of the one who was asked) and #489. On a page where the opponent steps in, they still answer, whoever was asked.
 
+**The six: every mark passes** (25 Dec, `20261225-043058-334-play2`, 48 pages, 578 seconds of play, two stories at a time). The first two readers agreed on every answer but one (V2b in 02), and the third decided it. Their sheets are in the run's folder. What was hidden is not written here.
+
+| Mark | Bar | First run | The six | |
+|---|---|---|---|---|
+| V1 Gets there and meets both people | 5 of 6 | 5 | **6** | pass. In 04, 05 and 06 the second person is seen and never speaks |
+| V2 What is so matters on a page | 4 of 6 | 3 | **5** (not 04) | pass, but easier than it was: code now writes the sign |
+| V2b What is so is learnt or acted on | 3 of 6 | 2 | **5** (not 04) | pass, see below |
+| V3 Ends or pays with the goal not met | 0 | 0 | **0** | pass, all three readers in every story |
+| V4 Would you play on | 4 of 6 | 3 | **4** (03, 04, 05, 06) | pass, **just**: one more no fails it. One reader calls 04 a weak yes, another 06 a narrow one |
+| V5 Failed turns, broken rules | 0 | 0 | **0** | pass |
+
+**V2b in its two parts.** Learnt only from the built-in reason: **1** (02, one line, and the one that the readers split on). In another way: **4** (01, 03, 05, 06). In 06 the built-in reason told it first, and the party then acted on it. So the bar would hold without the built-in reason alone, by one.
+
+**The two conditions of the tuning hold here too.** The opponent comes on page 2 in all six, and again on the page that the rule names, once in each. No sum was paid while a job was open. In 01 the heroes got XP on two pages for steps on the way (won rolls), which is allowed.
+
+**What this does not show.** Six stories show that it works, not how often. V4 went from 3 to 4 on other towns and other jobs, which is within chance.
+
+**Still weak, in the readers' words and the counts:**
+
+- **Slow.** Only two of the six jobs end in eight pages (04 on page 4, 05 on page 8). The two that nobody would play on (01, 02) are the same standoff page after page.
+- **The opponent changes their mind about what they want** from one page to the next (01, 04). Each of the three readers found both.
+- **A person at the place is brought in a second time** as if new (03), and an unexplained animal turns up in a closed sack (03).
+- **A thing that is let go without a word** by the one who was against it (06).
+
 **V2b is easier to pass than when its bar was set, and this is on purpose** (written 25 Dec, before the six were played). Since the tuning run, the one who is against the goal is told to give a part of what is so as their reason, once, on a page that the party earned with a won roll. A player who learns what is going on is the point of a job. So V2b is reported in two parts: the stories where what is so was learnt **only** from that built-in reason, and those where it was learnt or acted on **in any other way**. The bar stays on the whole. The readers do not know which page is which: they quote every place under F, and the pages of the built-in reason come from code (`stops.fsx`, "last page").
 
 In the first run V2b was 2 of 6 (01 in part, and 06), counted by the rules' author from the three readers' sheets, before the question was written.
