@@ -47,7 +47,18 @@ let private variants =
           "shut",
           (true,
            [ "Is the party shut in today: held where it is, so that it cannot set out on a journey even if it chooses to?"
-             "Judge the start as it is described, not what may happen later." ]) ]
+             "Judge the start as it is described, not what may happen later." ])
+          "walk",
+          (false,
+           [ "If the party simply wanted to walk away from this place right now, could they?"
+             "YES unless something physically holds them: locked or barred doors, water or a long drop all round, a vessel already under way, or guards who will not let them pass. A trouble that they might stay to solve does not hold them." ])
+          "held",
+          (true,
+           [ "Is something physically holding the party at this place right now: locked or barred doors, water or a long drop all round, a vessel already under way, or guards who will not let them pass?"
+             "A trouble that they might stay to solve does not hold them." ])
+          "out",
+          (false,
+           [ "Is there an open way out of this place that the party can take today, on foot, on a mount or by a boat that they can use?" ]) ]
 
 let private rule = "Answer the question about where a story begins."
 
