@@ -214,6 +214,30 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                                   Found = List.choose id found }
                     }
 
+            // The truths the party has earned that this page told (#507), one earned on this page too: they wait no more, and
+            // code writes them into the lore.
+            let! toldNow =
+                if last.Number = 0 || outsidePlot then
+                    Threading.Tasks.Task.FromResult []
+                else
+                    Notebook.waiting { world with Notebook = advanced }
+                    |> inOrder (fun truth ->
+                        task {
+                            let! told =
+                                ask
+                                    Notebook.yes
+                                    "toldcheck"
+                                    NotebookPrompts.toldRule
+                                    (NotebookPrompts.toldQuestion truth last.Input last.Narration)
+
+                            return if told then Some truth else None
+                        })
+                    |> Task.map (List.choose id)
+
+            let advanced = Notebook.told last.Number toldNow advanced
+            let toldLore = toldNow |> List.map LoreAdded
+            let pages = withArc toldLore pages
+
             // After the notebook moved: the aim opened, the notebook fed from the arc (§7), then the revision code calls
             // for (§8), made by the reviser and kept by Core.
             let arcAfter, advanced = if calls.Arc.IsSome then ArcStep.after pages advanced else [], advanced
@@ -306,7 +330,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                 | _ -> Threading.Tasks.Task.FromResult([], None)
 
             let pages = withArc (ways @ shops) pages
-            let arcEvents = arcBefore @ arcAfter @ revised @ nights @ dangerEvents @ ways @ shops
+            let arcEvents = arcBefore @ toldLore @ arcAfter @ revised @ nights @ dangerEvents @ ways @ shops
             let world = Evolve.ofPages pages
             let wanted = Notebook.needs (World.parked world) advanced
 

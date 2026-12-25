@@ -68,6 +68,7 @@
     <None Include="loops\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="snapshots\*.txt" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="SequelTests.fs" />
+    <Compile Include="TruthStepTests.fs" />
     <Compile Include="CharacterStoreTests.fs" />
     <Compile Include="MusicTests.fs" />
     <Compile Include="ClipsTests.fs" />

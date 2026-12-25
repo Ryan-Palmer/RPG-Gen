@@ -239,6 +239,32 @@ let askedForQuestion (truth: string) (people: string list) (page: string) (input
         "the words ask nobody anything, or a full and honest answer would be about something else"
         order
 
+/// The end of the Resolver's request when the player's words ask for a truth the party has earned.
+let askedForNote (asked: Truths.Asked option) =
+    match asked with
+    | None -> ""
+    | Some asked ->
+        let people =
+            asked.People
+            |> List.map (fun person -> $"{person.Name} [{Id.character person.Id}]")
+            |> String.concat " or "
+
+        $"\n\nTHE PARTY ASKS FOR THIS NOW: {asked.Truth}\nThe party has earned it, so {people}, whomever the words are put to, tells it on this page: all of it, plainly, in their own words, in Says and in the Beat. Nothing above holds it back. Whatever else they hide, they still keep to themselves."
+
+/// Did the page tell a truth that waited (#507)? Asked behind the page.
+let toldRule =
+    "You help run a D&D 5e storybook game. The player knows only what the pages say. A page tells a hidden truth when a reader who did not know it now does: somebody says it, or the telling states it, in any words. A hint, a sign or a part of it does not tell it."
+
+let toldQuestion (truth: string) (input: string) (narration: string) (order: string list) =
+    let page = narration.ReplaceLineEndings " "
+
+    $"Player's action: {input}\nThe page: {page}\nHidden truth: {truth}\n"
+    + yesNo
+        "Does the page tell the reader this truth?"
+        "the page itself says it plainly, in these words or others"
+        "the page does not say it, or only hints at it or gives a part"
+        order
+
 // ---------- Dangers (#286, docs/design/dangers.md): the plot step's questions about one ----------
 
 /// Was the page a warning? Asked of the page's own text, so it is about what the player read.
@@ -346,10 +372,10 @@ let notebookNote (world: World) (pages: Page list) (strikes: bool) (foundNothing
                 :: [ for _, clue in offered -> $"- {clue.Text} ({siteWords world clue.Site})" ]
 
         let earned =
-            match Notebook.recentlyEarned world pages with
+            match Notebook.waiting world with
             | [] -> []
             | truths ->
-                "THE PARTY HAS EARNED THIS (it may come out plainly now, when the action fits; record it with AddLore):"
+                "THE PARTY HAS EARNED THIS, and nobody has told them yet (it comes out plainly when they ask for it or their action uncovers it, and not otherwise):"
                 :: [ for truth in truths -> $"- {truth}" ]
 
         let wants =

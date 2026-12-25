@@ -513,7 +513,8 @@ let private playTests =
               let other =
                   { Truth = "x"
                     Clues = []
-                    EarnedOn = None }
+                    EarnedOn = None
+                    ToldOn = None }
 
               let full =
                   { start.Notebook with

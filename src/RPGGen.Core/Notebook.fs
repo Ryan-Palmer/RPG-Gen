@@ -69,8 +69,8 @@ module Notebook =
     /// within two pages of being written, 10 of them with two clues found on one page (DECISIONS 12 Dec).
     let clueRest = 1
 
-    /// Pages for which an earned truth stays in the Resolver's note.
-    let earnedShown = 3
+    /// The earned truths still to be told that the Resolver's note holds at once, the newest.
+    let waitingShown = 3
 
     /// The longest line the notebook keeps.
     let maxLine = 240
@@ -160,20 +160,18 @@ module Notebook =
                             Clue = clueIndex },
                           clue) ]
 
-    /// Truths earned that may now be told on the page after `pages` (`world`: before it), each for `earnedShown` pages.
-    /// The truth of a story's beat is told only while that story is served, and only those pages count.
-    let recentlyEarned (world: World) (pages: Page list) =
-        // Whose note each page had: the story served after the page before it.
-        let served = if world.Sides.IsEmpty then [] else Pacing.worldsOf pages |> List.map _.Serving
+    let private newest (count: int) (entries: 'entry list) = entries |> List.skip (max 0 (entries.Length - count))
 
+    /// The truths earned that no page has told yet (#507), the newest `waitingShown`, the newest last. The truth of a
+    /// story's beat waits while another story is served.
+    let waiting (world: World) =
         world.Notebook.Secrets
         |> List.filter (fun secret ->
-            match secret.EarnedOn, (if served.IsEmpty then None else World.storyOf world secret.Truth) with
-            | None, _ -> false
-            | Some earned, None -> pages.Length - earned <= earnedShown
-            | Some earned, Some story ->
-                world.Serving = story
-                && served |> List.skip earned |> List.filter ((=) story) |> List.length <= earnedShown)
+            earned secret
+            && secret.ToldOn.IsNone
+            && (world.Sides.IsEmpty || World.storyOf world secret.Truth |> Option.forall ((=) world.Serving)))
+        |> List.sortBy _.EarnedOn
+        |> newest waitingShown
         |> List.map _.Truth
 
     /// What each living non-player with the party wants.
@@ -186,8 +184,6 @@ module Notebook =
     /// Turn pages played since the scene was written.
     let sceneAge (pages: Page list) (scene: Scene) =
         pages |> List.filter (fun page -> page.Number > scene.Began && page.Round.IsNone) |> List.length
-
-    let private newest (count: int) (entries: 'entry list) = entries |> List.skip (max 0 (entries.Length - count))
 
     /// The secrets not yet earned and not parked (`World.parked`), in the notebook's order.
     let openSecrets (parked: Set<string>) (notebook: DmNotebook) =
@@ -349,6 +345,17 @@ module Notebook =
 
     // ---------- The plotter ----------
 
+    /// These truths were told on page `number` (#507): they wait no more.
+    let told (number: int) (truths: string list) (notebook: DmNotebook) =
+        { notebook with
+            Secrets =
+                notebook.Secrets
+                |> List.map (fun secret ->
+                    if secret.ToldOn.IsNone && List.contains secret.Truth truths then
+                        { secret with ToldOn = Some number }
+                    else
+                        secret) }
+
     /// What the notebook lacks.
     type Needs =
         { Scene: bool
@@ -407,7 +414,8 @@ module Notebook =
             Some
                 { Truth = truth
                   Clues = clues
-                  EarnedOn = None }
+                  EarnedOn = None
+                  ToldOn = None }
 
     /// The word for a clock that is nobody's plan.
     let nobody = "nobody"

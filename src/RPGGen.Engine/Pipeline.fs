@@ -694,6 +694,25 @@ let private writeTurn
             | _ -> joining.Actions
 
         let asked = joining.Asked
+
+        // A truth the party has earned, asked for (#507): it is told, and no roll can hide it.
+        let! truth, truthCalls =
+            match joining.Asking with
+            | JoinStep.Nobody when
+                play.IsNone
+                && fallen.IsNone
+                && not (Commands.isCommand input)
+                && not (not actions.IsEmpty && actions |> List.forall cannotAct)
+                ->
+                TruthStep.ask (askSecretOdds engine) before pages asked.Answer said ct
+            | _ -> Threading.Tasks.Task.FromResult(None, [])
+
+        let actions =
+            truth
+            |> Option.map (fun truth -> Truths.withoutRoll before truth actions)
+            |> Option.defaultValue actions
+
+        let extraCalls = extraCalls @ truthCalls
         emit (Interpreted actions)
 
         // 2. Mechanics
@@ -728,6 +747,7 @@ let private writeTurn
                     asked.Answer
                     asked.Told
                     joinAnswer
+                    truth
                     (AskPerson.dealing before asked)
                     (Encounter.tierFor header.Difficulty)
                     engine

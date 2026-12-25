@@ -101,7 +101,10 @@ let check (world: World) (seen: PlayersView.Seen) (told: string) (reply: Reply o
         /// Who the player's own people are, in the player's words (#331, #222), is no secret.
         let given = StoryArc.askedPeople world @ world.KeptPeople |> List.map (_.Role >> runs)
 
-        let own = Set.difference (runs line.Says) (Set.unionMany (runs told :: given))
+        /// Nor is a truth the party has earned (#507), though somebody's `Concept` or aim says the same.
+        let earned = world.Notebook.Secrets |> List.filter Notebook.earned |> List.map (_.Truth >> runs)
+
+        let own = Set.difference (runs line.Says) (Set.unionMany (runs told :: given @ earned))
 
         if line.Says = "" then
             Error NoWords
