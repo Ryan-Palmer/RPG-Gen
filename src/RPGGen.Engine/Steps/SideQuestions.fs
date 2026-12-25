@@ -588,6 +588,52 @@ let partyOnly (world: World) (action: PlannedAction) =
     else
         action
 
+/// The words-only question (#487, docs/design/word-as-deed.md): is an act of `WordsOnly.asks` only spoken of to a companion?
+/// The second order is asked only after a clear YES. The plan after the answers (`WordsOnly.settle`), and the calls. `put`
+/// asks one question (wordsOnlyOdds, or a fake in tests).
+let askWordsOnly
+    (put:
+        (string list -> string)
+            -> CancellationToken
+            -> Threading.Tasks.Task<(Map<string, float> option * Llm.CallRecord) list>)
+    (world: World)
+    (input: string)
+    (actions: PlannedAction list)
+    (ct: CancellationToken)
+    =
+    task {
+        let! answers =
+            actions
+            |> List.filter (WordsOnly.asks world input)
+            |> inOrder (fun action ->
+                task {
+                    let name = world.Characters[action.Actor].Name
+                    let! answers = put (QuestionPrompts.wordsOnlyQuestion input name action.Intent) ct
+                    return action, answers
+                })
+
+        let said = answers |> List.filter (snd >> List.map fst >> WordsOnly.onlySaid) |> List.map fst
+
+        return
+            WordsOnly.settle world input said actions,
+            (answers |> List.collect (snd >> List.map snd))
+            @ markers "wordsasked" answers.Length
+            @ markers "wordsonly" said.Length
+    }
+
+/// The words-only question against the engine's model.
+let wordsOnlyOdds (engine: Engine) =
+    fun question ct ->
+        askClosed
+            engine
+            "wordscheck"
+            QuestionPrompts.wordsOnlyRule
+            WordsOnly.words
+            WordsOnly.onlySaid
+            question
+            QuestionPrompts.yesNoOrders
+            ct
+
 /// The attack question (#180, docs/design/attack-questions.md) for one action: for a party member's attack
 /// (`AttackChoice.asks`), whom it is aimed at (the people and creatures here, or NOBODY) and what it is made with (the
 /// attacker's own weapons, IMPROVISED or UNARMED), as one small structured call; `AttackChoice.settle` applies the

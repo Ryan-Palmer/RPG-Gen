@@ -485,6 +485,29 @@ let noMagicQuestion (action: string) (order: string list) =
           yield oneWord order ]
     )
 
+// ---------- The words-only question (#487, docs/design/word-as-deed.md) ----------
+// Asked of an act more than talk whose part of the player's words names a companion: did the words have the hero do it, or
+// only speak of it? Asked in both orders (yesNoOrders); odds from the first word, verdict in Core (WordsOnly.onlySaid).
+
+let wordsOnlyRule =
+    "You help run a D&D 5e storybook game. A helper turned what the player wrote into an act. You say whether the player's words have the hero do that act, or only speak of it to a companion."
+
+let wordsOnlyQuestion (input: string) (actor: string) (intent: string) (order: string list) =
+    let options =
+        Map
+            [ "YES",
+              $"{actor} only says something to a companion: tells, asks, wishes, plans, jokes or refuses. The act is only talked of, or is not in the words at all"
+              "NO", $"the words have {actor} do it now, with or without speaking too, or the act is the speaking itself" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player writes: {input}"
+          yield $"The act: {actor}: {intent}"
+          yield $"Do the player's words only have {actor} speak of this, without doing it?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 // ---------- The blow question (#314, docs/design/blow-at-thing.md) ----------
 // Asked only when the attack question answered NOBODY: is the blow meant for a thing, or for somebody who is not listed?
 // Asked in both orders; odds from the first word; verdict in Core (AttackChoice.settleBlow). Worded after the sets were

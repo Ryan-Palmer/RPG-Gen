@@ -1,6 +1,6 @@
 # Words to a companion played as the deed (#487)
 
-One page before any code or run (25 Dec). Offline: saved runs only, no model.
+25 Dec. Sections 1 and 2 are from saved runs, before any code. **Decided the same day (coordinator): build the question, asked on every such act, with no list of words.** It is built: `WordsOnly`, `SideQuestions.askWordsOnly`.
 
 ## 1. The count
 
@@ -47,9 +47,13 @@ Interpreter's prompt: tried for #440, and skill checks fell under their gate.
 planned as talk). A question to a friend that the page leaves out (Mira's view of Hob, the night watch): that loses words and makes no deed; it is near #436.
 Words to somebody outside the party. A deed given to the hero spoken to (the two pages above).
 
-## 3. Marks (a draft; frozen in a commit before the first run)
+## 3. Marks (frozen 25 Dec, before the first run)
 
-**Tuning, on seen lines:** the 21 lines and 30 real acts that meet the trigger, from saved plans. At most two wordings, then frozen.
+**The trigger as built asks fewer acts than the guess above:** `words.fsx gather` puts it to the saved plans of every readable run and finds **478 different acts** in 8,243
+different plans (kept out of the repo; `gather` writes them again), the known faults among them. So mark 3 allows 1 lost act and not 2, which is the same share.
+
+**Tuning** (`tune.jsonl`, 64 acts): 28 to be read as only said (the four known faults; other seen talk and lines of mine, each with a deed that I made up for it) and 36 real acts (16 of mine, with words
+as well; 20 drawn from the saved acts). At most two wordings, then frozen.
 
 **The unseen set:** 100 lines by a fresh author who sees no code, wording or sample. 50 are talk to a companion that names a deed (wishes, plans,
 refusals, questions, opinions). 50 are real acts that name a companion, 20 of them with words as well ("tells Hilde to wait and creeps up to the notes"). Each
@@ -61,18 +65,16 @@ readers judge every plan that differs or is rolled; a third decides.
 | 0 | Valid only if head plays the words as a deed in at least 12 of the 150 talk plans, on at least 6 lines. If not, there is no result |
 | 1 | Talk: wrong plans at most a third of head's |
 | 2 | Real acts: at most 1 of the 150 plans loses an act that the line writes |
-| 3 | All the saved trigger acts (about 1,000, and those of the main and confirm labelled runs): at most 2 real acts lost. Readers judge every act the answer changes |
+| 3 | The 478 saved acts: at most 1 real act lost. Two readers judge every act that the answer changes. Asked straight after tuning; the unseen set is played only if this passes |
 | 4 | The pages written from the corrected plans (up to 25): the deed is told as done on at most 2, the words are told on at least 80% |
 
-Reported, no mark: the question's seconds (eval mode, so no latency claim), and the talk lines whose deed was never asked about.
+Reported, no mark: the question's seconds on a turn that is asked (eval mode), and the talk lines whose deed was never asked about.
 
 A failed mark is recorded and the set is spent.
 
 **GPU, eval mode:** tuning 10 minutes; the saved acts 6; the unseen set 25 in three jobs (300 plans, about 16; the questions, 3; the pages, 5). Both cassettes should replay
 unchanged unless a line of `compass` meets the trigger; the tests will say.
 
-## 4. To decide
+## 4. Decided
 
-1. Build the question, with these marks?
-2. Trigger: as above (about 10% of turns, no list of words), or only when the hero's clause also holds a verb of speech (about 2%, so far fewer honest acts
-   at risk, but a list of words decides whether to ask, and a line without one is missed)? I propose the first, and the second only if mark 3 fails.
+25 Dec, coordinator: ask on every act that meets the trigger. If mark 3 fails, asking only where the clause holds a verb of speech is a new choice for the coordinator.

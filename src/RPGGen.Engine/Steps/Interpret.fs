@@ -167,6 +167,8 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             span.Fail error
             return Error error, call, []
         | Ok(answer, guards, interpreted) ->
+            // The words-only question (#487) first: an act only spoken of is asked nothing else.
+            let! interpreted, wordsCalls = askWordsOnly (wordsOnlyOdds engine) world input interpreted ct
             // The cast question (#333), before the attack question: a cast read as an attack is no attack.
             let! interpreted, castCalls = askCasts engine view.Seen.World view.Slice input answer interpreted ct
             // The attack question (#180): whom and what with, from enums. The attack and target questions offer only
@@ -289,7 +291,7 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             return
                 Ok(final, trace),
                 call,
-                (attackCalls @ targetCalls @ objectCalls @ rollCalls @ restCalls @ dcCalls @ magicCalls)
+                (wordsCalls @ attackCalls @ targetCalls @ objectCalls @ rollCalls @ restCalls @ dcCalls @ magicCalls)
     }
 
 /// The combat Interpreter (#99, docs/combat-rounds.md §5): the player's words as one order per party member for this

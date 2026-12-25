@@ -81,6 +81,8 @@ let harmDropped, xpDropped, proneDropped = "harmdropped", "xpdropped", "pronedro
 /// The nets: the Interpreter's side first, then the Resolver's, then a fight's.
 let all: Net list =
     [ acts "attack" (countOf "attackasked" "attacker") (seconds "attacker") (count "attackchanged")
+      // An act the player's words only speak of (#487).
+      acts "wordsOnly" (count "wordsasked") (seconds "wordscheck") (count "wordsonly")
       // A cast the Interpreter missed (#333).
       acts "missedCast" (count "spellasked") (seconds "caster") (count "spellmade")
       // A blow at a thing (#314).

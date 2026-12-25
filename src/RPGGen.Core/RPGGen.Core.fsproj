@@ -92,6 +92,7 @@
     <Compile Include="Night.fs" />
     <Compile Include="Rulings.fs" />
     <Compile Include="CastChoice.fs" />
+    <Compile Include="WordsOnly.fs" />
     <Compile Include="Mundane.fs" />
     <Compile Include="Speakers.fs" />
     <Compile Include="Replies.fs" />
