@@ -424,15 +424,57 @@ let tests =
               Expect.isEmpty dropped ""
           }
 
-          test "a CompleteQuest the rules refuse leaves the Resolver's AwardXp to pay (#193)" {
+          test "a CompleteQuest the rules refuse pays no XP, nor does the Resolver's AwardXp for it (#503)" {
               let questing, _ = apply world [ StartQuest("Find the compass", "find it") ]
               let award = AwardXp("found it", Low)
               let refused = CompleteQuest(QuestId "find-the-compass", " ")
               let kept, _ = Rulings.dropXp questing questing [] [ refused; award ]
               let paid = Rulings.applyPaying (ctx []) questing questing [] kept
               Expect.equal (paid.Rejected |> List.map _.Op) [ refused ] "a blank outcome is refused"
-              Expect.isEmpty paid.XpDropped "the quest did not end: nothing pays by rule"
-              Expect.equal (xpOf paid.Events) [ miraId, 50; bramId, 50 ] "the award pays Low"
+              Expect.equal (paid.XpDropped |> List.map _.Op) [ award ] "the quest's XP is still to come"
+              Expect.isEmpty (xpOf paid.Events) "so none is paid now"
+
+              let unknown = CompleteQuest(QuestId "no-such-quest", "done")
+              let paid = Rulings.applyPaying (ctx []) questing questing [] [ unknown; award ]
+              Expect.equal (xpOf paid.Events) [ miraId, 50; bramId, 50 ] "no quest of the story: the award pays Low"
+          }
+
+          test "a quest that did not end pays no reward in that answer, and other gold stays (#503)" {
+              let questing, _ =
+                  apply
+                      world
+                      [ ChangeGold(miraId, 20)
+                        StartQuest("Find the compass", "bring it back; the pay is 10 gold for the whole party")
+                        StartQuest("Mend the boat", "mend it for 30 gold") ]
+
+              let refused = CompleteQuest(QuestId "find-the-compass", " ")
+              let gold who amount = ChangeGold(who, amount)
+
+              let page =
+                  { ctx [] with
+                      Denials = Some(Denials.ofPage questing []) }
+
+              let paid ops = Rulings.applyPaying page questing questing [] ops
+
+              let refusedOps ops = (paid ops).Rejected |> List.map _.Op |> List.except [ refused ]
+
+              let whole = [ gold miraId 10; gold bramId 10 ]
+              Expect.equal (refusedOps (refused :: whole)) whole "the whole pay to each hero"
+              let shared = [ gold miraId 4; gold bramId 6 ]
+              Expect.equal (refusedOps (shared @ [ refused ])) shared "or shared, before the ending or after it"
+
+              Expect.equal
+                  (refusedOps [ refused; gold miraId 10; gold bramId 7 ])
+                  [ gold miraId 10 ]
+                  "7 is from elsewhere"
+
+              for honest in
+                  [ [ refused; gold miraId 7 ]
+                    [ refused; gold miraId 30 ]
+                    [ refused; gold miraId -10; gold bramId 10 ]
+                    [ CompleteQuest(QuestId "find-the-compass", "found"); refused; gold miraId 10 ]
+                    whole ] do
+                  Expect.isEmpty (refusedOps honest) $"stays: {honest}"
           }
 
           test "a Fall that downs a hostile foe pays code's XP once; the Resolver's AwardXp is dropped (#168)" {
