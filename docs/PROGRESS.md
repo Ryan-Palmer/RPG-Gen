@@ -27,7 +27,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - **#393** (25 Dec): both writers read the whole last page, except on a round page, and contradict it less: 18.5 of 102 pages against 46 (6.5 against 45 in the first gate). All marks pass, in play too. #381 and #388 failed: the stock words are Gemma's own. First words come no later. `docs/design/same-pages.md`.
 - **#482** (25 Dec): a later story in the same world gets another kind of trouble, picked by code: 6 of 48 pairs are the same story against 32. A live start waits 2.7 s more. `docs/design/another-story.md`.
 - **#288, #469** acts in another shape (Ryan, 25 Dec): an act is a region, its event waits at a place, a condition may hold it back, and the players know only what the heroes know. Today act 1 ended in 0 of 6 stories. The aim in the journal is parked (`aim.md`); an added paragraph that tells the event failed two probes. **Next:** the next page's own writers tell it, as camp events do (`event-next-page.md`, 60 turns, then whole stories); then the region and the plan together (#514 fills it).
-- **#514** (25 Dec): 20 regions and 20 openings of ours (`Tables/Regions.fs`, `Openings.fs`), each region with ties to a story, and one loader that adds known worlds from the ignored `worlds/`; nothing in play reads them until #469. **#516**: play reads the region files, not the lore store (Ryan); a search by name finds the right entry but tells secrets. **Next:** what Gemma answers with no search (5 GPU minutes), then #469's reader. `docs/design/regions.md`, `lore-in-play.md`, `campaign-file.md`.
+- **#514** (25 Dec): 40 lands and 20 openings of ours (`Tables/Regions.fs`, `Openings.fs`), each land with ties to a story; one loader adds known worlds from the ignored `worlds/`; nothing in play reads them yet. **#469 step B** (`region-plan.md`): the spine as it is, a land that serves it, then act 1 written over that land. **#516** is open again (Ryan): cards of facts that cannot hold a secret, and a question about each sentence (`lore-in-play.md`). **Next:** the probe of step B and the tuning of the question, both in the GPU queue. `docs/design/regions.md`, `campaign-file.md`.
 - **#480** (24 Dec): the second walk as a new player, desktop, phone and keyboard; `tests/e2e/walk.spec.ts`. The library's form is kept over a reload, and somebody deleted in another tab can be saved as somebody new. **Left:** three matters of taste for Ryan.
 - **#440** (24 Dec): two heroes at one act roll once, with help (`Core/Rules/Helping.fs`, `docs/design/one-roll.md`). The new Interpreter sentence against acts nobody wrote does not land; Backlog.
 - **#433** (24 Dec): page 0's record tells the event the book opens with, to every later step; #386's line is gone. Mark 4 failed (92 of 96), Ryan accepts it with the corrected name check. `docs/design/story-bugs.md` § 3. **Left:** #434, the crate or boat itself.
@@ -52,21 +52,17 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #490 asking a price buys it | `ask-or-pay.md` | A design that does not ask the Resolver twice (it then makes things of its own) |
 | #384, #391, #410 who moved | `who-moved.md` § 7, 8 | pages from new player lines |
 | #412, #430 promises paid twice or by another | `promise-once.md`, `paid-again.md` | #412's small rule waits for a decision |
-| #420 told gains | `told-gains.md` | a reader that may say "somebody not listed" |
 | #444 a secret told unearned | `untold-secret.md` | #507 is in: its `Hides` field |
 | #380 the first mystery has nothing behind it | `first-mystery.md` (code on `claude/truth-380-call`): better plans, but the pages tell it hardly more often (10 of 24 stories, head 8) | #507 is in: one test with a player who asks, marks in `first-mystery-next.md` |
-| #415 nobody made | `nobody-made.md` | harm seen in play |
 | #455, #450 what a hero picks up or puts down | `picked-up-put-down.md` § 8: 4 of 16 let-go things leave the hero | finds go missing in play; then a yes/no question and a wider trigger |
 | #493, #497 somebody arrives twice; talk pages built alike | `arrives-again.md`: two forms each | #493: a way to show the last page that cannot be copied |
 | #425 a creature made twice | `made-twice.md` | none seen so far |
 | #428 a shot after a lure | `blow-at-thing.md` § 7 | seen in Ryan's own play |
-| #478 targets only described | `described-targets.md` (branch `claude/described-targets-478`) | met in Ryan's own play |
 | #371, #372 the shot line from the page | `picture-moment.md` | another design, on new pages; #372 alone perhaps |
 | #376, #377, #378 portraits | `portraits.md` | a shot line that knows who does what (#371 failed) |
 | #351 names of checks | `one-check-list.md`, `forced-names.md` | a cure that also stops the needless roll |
 | #317, #322 getting ready to strike | `ready-question.md` (code on `claude/ready-is-not-attack-317`) | lines from stand-offs like the failed ones, and a new blind set |
 | #283 breath under water | `breath.md` | count again since #277, #281 and #293 |
-| #253 people as their own agents | `npc-agents.md` § 13 | — |
 | #298 options panel | `options-panel.md` § 10 | Ryan's five questions, after play |
 | #387 pages that end on a noise | `docs/design/page-endings.md`: two designs; the second passed seven gate marks and failed the place | A design that quiets the beats (#472's did not); then "end where the beat ends" (`efb60fad`) with something that keeps the place |
 | #383 threats only heard | `docs/design/heard-threats.md`: the question failed two of five blind marks | Count again now that #339's clocks are gone (#472 changed nothing); then a different design |
@@ -79,7 +75,6 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #471 who paid at the counter | `trade-1b.md` § 11 (code on `claude/deal-payer-471`) | the page told that the sold thing is the trader’s for good, on a new set |
 | #474, #454 a gift told and never made | `never-made-gift.md` (code on `claude/never-made-474`) | such a gift lost in real play |
 | #435 moved, but still on the way | `on-the-way.md` § 7, `on-the-way-cause.md` | the Storyteller's line and "did they all go?" both failed; #336 tries it without a question |
-| #327 the world first: a story planned over rolled parts | `world-first.md` §§ 14 to 16 | another way to stop today's plans of one world from being nearly all one story |
 
 ## Next step
 
