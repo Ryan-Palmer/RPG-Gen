@@ -159,7 +159,7 @@ Section 7 was measured with every talking foe a robber, and the whole side leavi
 
 Of the line-ups that hold a robber, the fights lost go from 80.6 to 70.5% (two heroes who lose turns) and from 50.7 to 46.5% (four). **Fights are no longer too easy.** The list helps because few line-ups hold a robber. Where one does, the limit to one a fight does the work: with four heroes who lose turns, 6% are lost if each bandit may rob and 47% if one may. Being robbed no longer saves a party: most robbed fights with several foes are still lost.
 
-**Where it is not rare: a robber who fights alone.** Then the robbery ends the fight. Two fresh heroes against one bandit are robbed in 1 to 6% of fights, against one goblin 6 to 14%. But in the saved stories a hero fell, another stood and the one robber was up in **171 of 860 fights** (344 had such a foe). Those are test fights, many with hurt heroes, played by bots. A further limit, that the robber must be hurt to half first, would leave 39 of the 171. It is in character: a hurt thief grabs what is near and runs. Not built; it is the coordinator's to choose.
+**Where it is not rare: a robber who fights alone.** Then the robbery ends the fight. Two fresh heroes against one bandit are robbed in 1 to 6% of fights, against one goblin 6 to 14%. But in the saved stories a hero fell, another stood and the one robber was up in **173 of 868 fights** (349 had such a foe). Those are test fights, many with hurt heroes, played by bots. A further limit, that the robber must be hurt to half first, would leave 40 of the 173. It is in character: a hurt thief grabs what is near and runs. Not built; it is the coordinator's to choose.
 
 **Gold or a weapon** still makes no difference to the fight itself: the same figures to the last digit under this rule (`rare`, last arm). The simulator's heroes seldom rise again in the same fight, so it cannot show a hero who is healed and has nothing to strike with. That cost is real and not counted here.
 
@@ -167,7 +167,7 @@ Of the line-ups that hold a robber, the fights lost go from 80.6 to 70.5% (two h
 
 **Old outputs:** `lineups.txt`, `aims.txt`, `mix.txt` and `common.txt` were made under the rule of section 7. The same script now plays the new one.
 
-(The two counts of fights, 1,054 in section 1 and 860 here, differ in how copies of a story are left out.)
+(The two counts of fights, 1,054 in section 1 and 868 here, differ in how copies of a story are left out.)
 
 ## 9. Who gives the aim, and the play test (draft; no prompt written)
 
