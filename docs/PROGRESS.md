@@ -56,7 +56,8 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #384, #391, #410 who moved | `who-moved.md` § 7, 8 | pages from new player lines |
 | #412, #430 promises paid twice or by another | `promise-once.md`, `paid-again.md` | #412's small rule waits for a decision |
 | #420 told gains | `told-gains.md` | a reader that may say "somebody not listed" |
-| #444 a secret told unearned | `untold-secret.md` | #380 lands: then its `Hides` field |
+| #444 a secret told unearned | `untold-secret.md` | #507 lands: then its `Hides` field |
+| #380 the first mystery has nothing behind it | `first-mystery.md` (code on `claude/truth-380-call`): better plans, but the pages tell it hardly more often (10 of 24 stories, head 8) | #507 lands: then one test with a player who asks, marks in `first-mystery-next.md` |
 | #415 nobody made | `nobody-made.md` | harm seen in play |
 | #455 finds that a hero picks up | `picked-up.md` | finds go missing in play |
 | #425 a creature made twice | `made-twice.md` | none seen so far |
