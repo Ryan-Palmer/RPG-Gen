@@ -48,10 +48,18 @@ let tests =
           test "every trouble keeps to the brief: lengths, slots, no dash, an end that has its thing" {
               for trouble in troubles do
                   let short = [ trouble.Title; trouble.First.Wants; trouble.Second.Wants; trouble.Shown ]
-                  let all = trouble.Why :: trouble.Goal :: trouble.Really :: short
+                  let all = trouble.Why :: trouble.Goal :: trouble.Done :: trouble.Really :: short
 
                   for text in short do
                       Expect.isLessThanOrEqual (wordCount text) 30 text
+
+                  Expect.isLessThanOrEqual (wordCount trouble.Done) 25 trouble.Done
+
+                  Expect.isTrue
+                      (Regex.IsMatch(trouble.Done, @"^[a-z{].*[^.]$"))
+                      $"reads on after 'that': {trouble.Done}"
+                  // What others do afterwards is no part of it.
+                  Expect.isFalse (Regex.IsMatch(trouble.Done, @"\b(so that|will read|can (?!not))\b")) trouble.Done
 
                   for text in [ trouble.Why; trouble.Goal ] do
                       Expect.isLessThanOrEqual (wordCount text) 45 text
@@ -122,7 +130,9 @@ let tests =
                       (ContactPerson (made.Characters.Values |> Seq.find (fun who -> who.Name = roll.Asker)).Id)
                       "the asker"
 
-                  for text in [ hook.Title; hook.Goal; place.Why; place.Really; place.Shown ] @ List.map snd place.Wants do
+                  for text in
+                      [ hook.Title; hook.Goal; place.Why; place.Done; place.Really; place.Shown ]
+                      @ List.map snd place.Wants do
                       Expect.isFalse (text.Contains '{') text
 
                   Expect.isFalse ([ hook.Title; hook.Goal; place.Why ] |> List.exists _.Contains(place.Really)) "hidden"

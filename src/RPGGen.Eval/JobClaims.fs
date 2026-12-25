@@ -85,10 +85,12 @@ let opening (template: Page) (situation: SideQuestSet.Situation) (claim: Claim) 
                 Some
                     { At = at
                       Why = situation.Job.Goal
+                      Done = situation.Job.Goal
                       Wants = []
                       Really = ""
                       Against = person
                       Stood = true
+                      Doubted = false
                       Thing = None
                       Shown = ""
                       InView = false } }

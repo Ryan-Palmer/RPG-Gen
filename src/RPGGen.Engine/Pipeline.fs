@@ -774,6 +774,16 @@ let private writeTurn
         // Whoever stopped the party from meeting a job's goal (#334) does so once.
         let closing = closing @ (resolverStep.Stopped |> List.map GoalRefused)
 
+        // A job that is not done though the page would have ended it (#334): the page says what is missing. A report of those who
+        // went there is doubted once.
+        let doubts =
+            let isOpen (told: JobStory.Told) =
+                resolved.Hooks |> List.exists (fun hook -> hook.Key = told.Job && World.isOpenJob resolved hook)
+
+            resolverStep.Doubts |> List.filter isOpen
+
+        let closing = closing @ (doubts |> List.filter _.IsReport |> List.map (_.Job >> JobDoubted))
+
         let after = Evolve.fold resolved closing
 
         // A party member's death may come after the Resolver wrote (the page's death save, a fall's damage), so code adds
@@ -797,6 +807,18 @@ let private writeTurn
         // words of theirs.
         let sights =
             if play.IsSome || fallen.IsSome then [] else JobVisit.told before pages after mechanics.Rolls
+
+        let missing: JobVisit.Told list =
+            doubts
+            |> List.map (fun told ->
+                let isHere = World.present after |> List.exists (fun person -> person.Name = told.Asker)
+                let line = JobStory.missing isHere told
+
+                { Shown = line
+                  Says = line
+                  IsNew = true })
+
+        let sights = sights @ missing
 
         let atJob =
             [ match resolverStep.InTheWay |> Option.bind (fun who -> World.tryCharacter who after) with

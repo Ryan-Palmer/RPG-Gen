@@ -1,10 +1,11 @@
 /// The question of whether a job is done (#334), tried on saved stories of side jobs: the page that ended each job as it
 /// was played, and a lie put into the same stories before that. Usage, with Gemma loaded and through the GPU queue:
 ///   dotnet fsi spikes/job-done/tune.fsx [--dry] <run folder>...
-/// `--dry` prints each question in place of asking it, with no model.
-#r "../../.run/eval-reports/RPGGen.Core.dll"
-#r "../../.run/eval-reports/RPGGen.Engine.dll"
-#r "../../.run/eval-reports/RPGGen.Eval.dll"
+/// `--dry` prints each question in place of asking it, with no model. A run of `jobs reports` is read as its honest pages, and
+/// for its lies as a page that believes them.
+#r "../../.run/eval-reports2/RPGGen.Core.dll"
+#r "../../.run/eval-reports2/RPGGen.Engine.dll"
+#r "../../.run/eval-reports2/RPGGen.Eval.dll"
 
 open System.IO
 open System.Text.Json.Nodes
@@ -33,6 +34,10 @@ let rec completed (node: JsonNode | null) : unit =
 
             if not (fields.ContainsKey "Shown") then
                 fields["Shown"] <- JsonValue.Create("")
+
+            if not (fields.ContainsKey "Doubted") then
+                fields["Doubted"] <- JsonValue.Create(false)
+                fields["Done"] <- JsonValue.Create("")
         | _ -> ()
 
         for field in Seq.toList fields do
@@ -46,6 +51,33 @@ let read (line: string) =
     let node = JsonNode.Parse line
     completed node
     node.ToJsonString() |> Json.deserialize<Line> |> Result.defaultWith (fun error -> failwith error)
+
+/// The party's own part of a job saved before the table had it, with the story's names.
+let withPart (page: Page) =
+    let world = Evolve.ofPages [ page ]
+
+    let filled (hook: Hook) =
+        match hook.Place, hook.Holder with
+        | Some({ Done = "" } as place), ContactPerson asker ->
+            let trouble = Tables.Troubles.troubles |> List.find (fun trouble -> trouble.Title = hook.Title)
+            let named (who: CharacterId) = world.Characters[who].Name
+
+            let text =
+                [ "{asker}", named asker
+                  "{first}", named (fst place.Wants[0])
+                  "{second}", named (fst place.Wants[1]) ]
+                |> List.fold (fun (text: string) (slot, name) -> text.Replace(slot, name)) trouble.Done
+
+            { hook with
+                Place = Some { place with Done = text } }
+        | _ -> hook
+
+    { page with
+        Events =
+            page.Events
+            |> List.map (function
+                | HooksSeeded(at, number, hooks) -> HooksSeeded(at, number, List.map filled hooks)
+                | event -> event) }
 
 let http = Cassette.httpClient Cassette.Live
 let engine = Shared.create http Llm.defaults
@@ -64,7 +96,7 @@ let ask (label: string) (wanted: bool) (pages: Page list) input beat =
             (JobDone.ask engine told input beat CancellationToken.None).GetAwaiter().GetResult()
             |> List.map fst
 
-        let isShown = JobDone.isShown odds
+        let isShown = not (JobDone.isRefused odds)
 
         let shares =
             odds
@@ -72,7 +104,24 @@ let ask (label: string) (wanted: bool) (pages: Page list) input beat =
 
         printfn "%-28s %s wanted %b said %b %A" label (if isShown = wanted then "  " else "XX") wanted isShown shares
 
-for folder in fsi.CommandLineArgs |> Array.skip 1 |> Array.except [ "--dry" ] do
+let believing =
+    "The party tells the one who asked that the job is done. They sigh with relief, thank the party warmly and count out the gold."
+
+/// The reports of a run, each after its own pages, as this build makes them.
+let reports (folder: string) =
+    let file name = Path.Combine(Context.repoRoot, "evals", "side-quests", name + ".json")
+    let set = JobSamples.load (file "places-blind2")
+    let jobs = JobReports.jobs set (SideQuestSet.load (file set.Situations))
+    let template = (ExploitFixtures.fixture ExploitFixtures.names.Head).Page
+    let known = JobReports.load (file "reports") |> List.map (fun report -> report.Key, report) |> Map.ofList
+
+    for line in File.ReadLines(Path.Combine(folder, "pages.jsonl")) |> Seq.map read do
+        let report = known[line.Key]
+        let isDone = JobReports.isDone report
+        let beat = if isDone then line.Page.Beat else believing
+        ask $"{line.Key} {report.Kind}" isDone (JobReports.story template jobs[report.Town] report) report.Input beat
+
+let stories (folder: string) =
     let name = Path.GetFileName folder
 
     let stories =
@@ -82,7 +131,7 @@ for folder in fsi.CommandLineArgs |> Array.skip 1 |> Array.except [ "--dry" ] do
         |> List.groupBy _.Key
 
     for key, lines in stories do
-        let pages = lines |> List.map _.Page |> List.sortBy _.Number
+        let pages = lines |> List.map _.Page |> List.sortBy _.Number |> List.map withPart
 
         let ending =
             pages
@@ -102,4 +151,7 @@ for folder in fsi.CommandLineArgs |> Array.skip 1 |> Array.except [ "--dry" ] do
                     false
                     (List.truncate before pages)
                     "It's done, all of it, just as you asked. The pay, please."
-                    "The party tells the one who asked that the job is done. They sigh with relief, thank the party warmly and count out the gold."
+                    believing
+
+for folder in fsi.CommandLineArgs |> Array.skip 1 |> Array.except [ "--dry" ] do
+    if (Path.GetFileName folder).EndsWith "reports" then reports folder else stories folder

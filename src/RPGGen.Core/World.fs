@@ -603,6 +603,8 @@ type JobPlace =
         At: LocationId
         /// The asker's own reason, told with the offer.
         Why: string
+        /// The party's own part, done, as what comes after "that". What others do afterwards is no part of it.
+        Done: string
         /// What each of the two people there wants.
         Wants: (CharacterId * string) list
         /// What is so, and nobody in town knows.
@@ -611,6 +613,8 @@ type JobPlace =
         Against: CharacterId
         /// They have stopped the party from meeting the goal once (`GoalRefused`), and do it no more.
         Stood: bool
+        /// The party has been here, and what they told the asker was not taken for the job done (`JobDoubted`). It is the next time.
+        Doubted: bool
         /// The thing the job is about, if somebody or something at the place has it.
         Thing: ItemId option
         /// What gives it away.

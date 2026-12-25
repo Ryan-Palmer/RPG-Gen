@@ -56,7 +56,7 @@ type Denials =
         /// The open jobs whose goal this page cannot meet (#334).
         Held: JobVisit.Held list
         /// The jobs that the answer ends though nothing that happened shows them done (#334, `JobStory`).
-        Unshown: Set<QuestId>
+        Unshown: Map<QuestId, JobStory.Told>
         /// What the open jobs pay (#334, `JobAdvance`).
         Jobs: JobPayment.Terms list
     }
@@ -199,7 +199,7 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Told = None
       Outside = None
       Held = []
-      Unshown = Set.empty
+      Unshown = Map.empty
       Jobs = [] }
 
 /// The same denials, judging these ops together.
@@ -452,14 +452,13 @@ let private outsider (denials: Denials) (world: World) (op: Op) =
 /// An op's case name ("ChangeGold"), for a reason that names it.
 let opName (op: Op) = (Reflection.FSharpValue.GetUnionFields(op, typeof<Op>) |> fst).Name
 
-/// A job ended on the party's word alone (#334). The page is written anew, for it believed them.
-let private unshown (denials: Denials) (world: World) (op: Op) =
+/// A job ended though it is not done (#334). The page is written anew, for it took the party's word.
+let private unshown (denials: Denials) (op: Op) =
     match op with
-    | CompleteQuest(quest, _) when denials.Unshown.Contains quest ->
-        let title = World.tryQuest quest world |> Option.map _.Title |> Option.defaultValue "the job"
-
-        Some
-            $"nothing that happened shows '{title}' done, only what the party says: it is not done. Leave this and its pay out, and write the Beat, the Reply and the Summary anew, so that nobody takes it for done"
+    | CompleteQuest(quest, _) ->
+        denials.Unshown.TryFind quest
+        |> Option.map (fun told ->
+            $"the job is not done: it is not plain that {told.Goal}. Leave this and its pay out, and write the Beat, the Reply and the Summary anew, so that nobody takes it for done or gives thanks for it, and {told.Asker}, if they are here, asks about just that")
     | _ -> None
 
 /// The reason the rules reject `op` because the page already said no, or None. Narrow on purpose (false refusals hurt
@@ -468,5 +467,5 @@ let contradiction (denials: Denials) (world: World) (op: Op) =
     pageContradiction denials world op
     |> Option.orElse (refusedByPerson denials world op)
     |> Option.orElse (outsider denials world op)
+    |> Option.orElse (unshown denials op)
     |> Option.orElse (JobVisit.refused (holderOf world Set.empty) world denials.Held op)
-    |> Option.orElse (unshown denials world op)

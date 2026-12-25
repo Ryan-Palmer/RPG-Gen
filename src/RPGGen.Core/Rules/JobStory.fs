@@ -7,12 +7,26 @@ let private latest = 4
 
 type Told =
     {
+        Job: HookKey
+        /// The party's own part, done, as what comes after "that".
         Goal: string
+        /// The one who asked, by name.
+        Asker: string
+        /// The party has been at the job's place since it took the job.
+        HasBeen: bool
+        /// Their report has been doubted once since then.
+        IsDoubted: bool
         /// Facts and the pages' own accounts, oldest first.
         Happened: string list
         /// The next page begins at the job's place, so it shows what is done there. Anywhere else it may only be told.
         IsThere: bool
     }
+
+    /// They went, came away and report again after a doubt: it is accepted, true or not, so that nobody is stuck.
+    member told.IsTrusted = told.HasBeen && told.IsDoubted && not told.IsThere
+
+    /// Their first report since they went there: a doubt of it is the only one.
+    member told.IsReport = told.HasBeen && not told.IsThere
 
 /// Where a job's thing is, for the reader of the question.
 let private whereabouts (world: World) (item: Item) =
@@ -49,7 +63,14 @@ let since (world: World) (pages: Page list) (quest: QuestId) : Told option =
                 let where = if isThere then $"At {name}" else "Elsewhere"
                 $"{where}: {page.Summary}")
 
-        { Goal = hook.Goal
+        { Job = hook.Key
+          Goal = place.Done
+          Asker =
+            match hook.Holder with
+            | ContactPerson who -> world.Characters[who].Name
+            | ContactPlace _ -> "The one who asked"
+          HasBeen = since |> List.exists snd
+          IsDoubted = place.Doubted
           IsThere = World.isAtJob world hook
           Happened =
             [ if since |> List.exists snd then
@@ -60,3 +81,10 @@ let since (world: World) (pages: Page list) (quest: QuestId) : Told option =
               match place.Thing |> Option.bind world.Items.TryFind with
               | Some thing -> yield $"{thing.Name}: {whereabouts world thing}."
               | None -> () ] })
+
+/// What the page says when the job is not taken for done: what is missing. `isHere`: the one who asked is on the page.
+let missing (isHere: bool) (told: Told) =
+    if isHere then
+        $"{told.Asker} does not take the job for done yet. It is not plain that {told.Goal}."
+    else
+        $"The job is not done yet. It is not plain that {told.Goal}."

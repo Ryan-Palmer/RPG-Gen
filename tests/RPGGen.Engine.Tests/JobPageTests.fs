@@ -49,11 +49,13 @@ let private hook inView : Hook =
         Some
             { At = kiln
               Why = "Wend needs it."
+              Done = "the party has brought Wend the owl stamp"
               Wants =
                 [ CharacterId "orra", "To keep the stamp on her own shelf."; CharacterId "pell", "To see it gone." ]
               Really = "The owls are a map."
               Against = CharacterId "orra"
               Stood = false
+              Doubted = false
               Thing = Some stamp.Id
               Shown = shown
               InView = inView } }
@@ -123,7 +125,7 @@ type private JobJudge(word: string) =
                 | null -> Task.FromResult ""
                 | content -> content.ReadAsStringAsync ct
 
-            if body.Contains "Is the job really done?" then
+            if body.Contains "The job is done when this is so:" then
                 let token =
                     $"""{{"token":"{word}","logprob":0.0,"top_logprobs":[{{"token":"{word}","logprob":0.0}}]}}"""
 
@@ -453,15 +455,51 @@ let tests =
                   { stub with
                       Beat = "Wend asks to see it." }
 
-              for word in [ "NO"; "MAYBE" ] do
-                  let! (page: Page), _, (resolving: string list), _ = playJudged word pages believed doubted
-                  Expect.stringContains page.Beat "Wend asks to see it." $"{word}: written anew"
-                  Expect.isFalse (page.Events |> List.exists _.IsQuestEnded) "open"
-                  Expect.isFalse (page.Events |> List.exists _.IsXpGained) "no XP"
-                  Expect.stringContains resolving[1] "only what the party says" "told why"
+              let! (refused: Page), _, (resolving: string list), _ = playJudged "NO" pages believed doubted
+              let missing = "It is not plain that the party has brought Wend the owl stamp."
+              Expect.stringContains refused.Beat "Wend asks to see it." "written anew"
+              Expect.stringContains refused.Beat missing "code says what is missing"
+              Expect.stringContains refused.Narration missing "on the page too"
+              Expect.isFalse (refused.Events |> List.exists _.IsQuestEnded) "open"
+              Expect.isFalse (refused.Events |> List.exists _.IsXpGained) "no XP"
+              Expect.contains refused.Events (JobDoubted(HookKey "h1")) "doubted once"
+              Expect.stringContains resolving[1] "it is not plain that the party has brought" "told why"
 
-              let! (honest: Page), _, _, _ = playJudged "YES" pages believed doubted
-              Expect.isTrue (honest.Events |> List.exists _.IsQuestEnded) "a clear yes ends it"
+              for word in [ "YES"; "MAYBE" ] do
+                  let! (honest: Page), _, _, _ = playJudged word pages believed doubted
+                  Expect.isTrue (honest.Events |> List.exists _.IsQuestEnded) $"{word}: only a clear no keeps it open"
+
+              // Nobody is stuck: once they have been there, a second report is accepted whatever the question would say.
+              let! (again: Page), _, _, _ = playJudged "NO" (pages @ [ { refused with Number = 4 } ]) believed doubted
+
+              Expect.isTrue (again.Events |> List.exists _.IsQuestEnded) "the second report"
+
+              let! (unseen: Page), _, _, _ =
+                  playJudged "NO" [ taken true; page 1 [ JobDoubted(HookKey "h1") ] ] believed doubted
+
+              Expect.isFalse (unseen.Events |> List.exists _.IsQuestEnded) "but not from those who never went"
+          }
+
+          testTask "a whole page: code pays the job it ends, once, and shares the sum" {
+              let back = page 3 [ PartyMoved(town, opened.Party) ]
+              let pages = [ taken true; walkIn 1; page 2 [ GoalRefused(HookKey "h1") ]; back ]
+              let before = Evolve.ofPages pages
+              let sum = SideQuests.gold before Small
+
+              let paying =
+                  { ReplyTests.resolutionWith None with
+                      Ops = CompleteQuest(quest, "done") :: (before.Party |> List.map (fun who -> ChangeGold(who, sum))) }
+
+              let! (page: Page), _, _, _ = playJudged "YES" pages paying paying
+
+              let gained =
+                  page.Events
+                  |> List.sumBy (function
+                      | GoldChanged(_, gold) -> gold
+                      | _ -> 0)
+
+              Expect.equal gained sum "one sum for them all"
+              Expect.isEmpty (JobPayment.after (pages @ [ page ])) "and code owes nothing more"
           }
 
           test "the question reads the pages at the place, the latest ones, and where the thing is" {
@@ -503,6 +541,11 @@ let tests =
 
               Expect.stringContains (asked [ taken true; walkIn 1 ]) "What the party really does now" "at the place"
               Expect.stringContains (asked long) "which may believe a lie" "in town"
+
+              Expect.stringContains
+                  (asked long)
+                  "The job is done when this is so: the party has brought Wend"
+                  "their own part"
           }
 
           test "a part of the pay may come first; never all of it, and never more than the sum" {
@@ -535,39 +578,40 @@ let tests =
                   rejected |> List.map _.Op
 
               let gold amount = ChangeGold(miraId, amount)
-              let promise amount = PromiseReward(wend, amount, None, "the rest")
-              let ending = CompleteQuest(quest, "done")
               Expect.isEmpty (refusedOf start [ gold part ]) "a part"
-              Expect.isEmpty (refusedOf start [ gold part; promise (sum - part) ]) "and the rest promised"
-              Expect.equal (refusedOf start [ gold part; promise sum ]) [ promise sum ] "not the whole beside it"
+              Expect.equal (refusedOf start [ gold (sum - 1) ]) [ gold (sum - 1) ] "a coin short is the whole"
               Expect.equal (refusedOf given [ gold (sum - part) ]) [ gold (sum - part) ] "the rest too early"
-              Expect.isEmpty (refusedOf given [ ending; gold (sum - part) ]) "the rest, once done"
-              Expect.equal (refusedOf given [ ending; gold sum ]) [ gold sum ] "the whole on top of the part"
+
+              let settle pages refused ops = JobPaid.settle (Evolve.ofPages pages) (JobPayment.terms pages) refused ops
+
+              let coin (settled: JobPaid.Settled) =
+                  settled.Ops
+                  |> List.sumBy (function
+                      | ChangeGold(who, gold) when List.contains who opened.Party -> gold
+                      | _ -> 0)
+
+              let ending = CompleteQuest(quest, "done")
+              Expect.equal (coin (settle start Set.empty [ ending ])) sum "the sum, though the answer names none"
+              Expect.equal (coin (settle start Set.empty [ ending; gold (sum * 2) ])) sum "and no other sum"
+              Expect.isTrue (settle start Set.empty [ ending; gold (sum * 2) ]).IsChanged "its words may name the other"
+              Expect.equal (coin (settle given Set.empty [ ending; gold sum ])) (sum - part) "the rest, after a part"
+
+              Expect.equal
+                  (coin (settle start Set.empty [ ending; gold sum; gold -2 ]))
+                  (sum - 2)
+                  "an ale is still paid for"
+
+              let isOpen = settle start (Set.singleton quest) [ ending; gold part ]
+              Expect.equal isOpen.Ops [ ending; gold part ] "nothing for an ending that the rules refuse"
+
+              let promised = settle start Set.empty [ PromiseReward(wend, sum, None, "the job") ]
+              Expect.isEmpty promised.Ops "the job owes its pay: no words promise it again"
 
               let owing = (JobPayment.after (given @ [ page 5 [ QuestEnded(quest, Completed "done") ] ])).Head
 
               match owing with
               | PromiseMade promise -> Expect.equal promise.Amount (sum - part) "code owes the rest"
               | other -> failtest $"%A{other}"
-
-              let debt pages = Promises.opened (Evolve.ofPages pages) |> List.head
-
-              let promised =
-                  start
-                  @ [ page
-                          4
-                          [ PromiseMade
-                                { Id = PromiseId "wend-1"
-                                  From = wend
-                                  Amount = sum
-                                  Item = None
-                                  For = "the job"
-                                  Made = (Evolve.ofPages start).Clock
-                                  Open = true } ] ]
-
-              let early = PayPromise((debt promised).Id, miraId, sum, [])
-              Expect.equal (refusedOf promised [ early ]) [ early ] "nor the whole as a promise kept"
-              Expect.isEmpty (refusedOf promised [ ending; early ]) "until it is done"
           }
 
           testTask "a whole page: a won roll brings her in before anything is told, and she says why" {

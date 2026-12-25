@@ -15,6 +15,10 @@ type Terms =
         Older: Set<PromiseId>
     }
 
+/// So near the whole pay that it is the whole: a part of it, shared out in round sums, may be a coin or two short.
+let isNearlyWhole (world: World) (sum: int) (gold: int64) =
+    gold * 10L >= int64 sum * 9L || gold >= int64 (sum - world.Party.Length)
+
 /// The page speaks of this person, by any of their names.
 let private isTold (page: Page) (person: Character) =
     not (Set.isEmpty (Set.intersect (Objects.words person.Name) (Objects.words page.Beat)))

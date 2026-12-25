@@ -15,6 +15,7 @@ let troubles: Trouble list =
         Why =
           "Somebody leaves letters for {asker} at the wall where people write to their dead. Word has gone round, and now no tanner will sell leather on credit to a man who may be dead."
         Goal = "Go to {place}, collect every letter with {asker}'s name on it, and put them in his hands."
+        Done = "the party has brought {asker} the letters with his name on them"
         End = TroubleEnd.Thing
         Thing = Some("a bundle of letters in his name", ThingAt.Place)
         First =
@@ -43,6 +44,7 @@ let troubles: Trouble list =
           "The houses at {place} are shared out by lot, and nobody moves in until everybody has moved out. {asker} has drawn one at last. One old couple will not leave the end house, so she and the baby live over a stable."
         Goal =
           "Go to {place} and get {first} and {second} to carry their bed out of the end house, so that everybody else can move in."
+        Done = "{first} and {second} have carried their bed out of the end house, or have agreed to"
         End = TroubleEnd.Person
         Thing = None
         First =
@@ -70,6 +72,7 @@ let troubles: Trouble list =
         Why =
           "{first} is seventy and mows the highest ledge on a rope {asker} sold her eleven years ago. Three times he has gone to fit her a new one, and three times she has shut the door. If the old one breaks, it was his rope."
         Goal = "Take the new rope to {first} at {place}, see her tied into it, and bring {asker} the old one to burn."
+        Done = "{first} has the new rope tied round her, and {asker} has the old one"
         End = TroubleEnd.Thing
         Thing = Some("a new rope with a red thread in it", ThingAt.Party)
         First =
@@ -97,6 +100,7 @@ let troubles: Trouble list =
         Why =
           "Two lines of branches now mark the way over the sands, and nobody in town can say which is the right one. {asker} followed one of them, and it cost her a good donkey and a month's cockles."
         Goal = "Go to {place}, learn which line is the true one, and pull up every branch of the other."
+        Done = "the party has pulled up the branches of the line that is not the true one"
         End = TroubleEnd.Place
         Thing = None
         First =
@@ -125,6 +129,7 @@ let troubles: Trouble list =
         Why =
           "The brook at {place} comes up in the baths at the inn. They cured {asker}'s hands after twenty raw years, and she sold her house to live beside them. Now people laugh that it is only brook water, and the innkeeper may close them."
         Goal = "Go to {place}, find out what is in that water that heals, and come and tell {asker}."
+        Done = "the party has told {asker} what is in the water that heals"
         End = TroubleEnd.Answer
         Thing = None
         First =
@@ -152,6 +157,7 @@ let troubles: Trouble list =
         Why =
           "Three gross of {asker}'s best horn buttons have gone, a pocketful at a time, and he has sent his apprentice away for it. Now he hears that a woman at {place} pays her rent in buttons."
         Goal = "Go to {place} and bring {asker} back his jar of horn buttons."
+        Done = "the party has brought {asker} back his jar of horn buttons"
         End = TroubleEnd.Thing
         Thing = Some("a big jar of horn buttons", ThingAt.First)
         First =
@@ -181,6 +187,7 @@ let troubles: Trouble list =
           "Any path that a coffin takes is free to all for ever. {asker}'s neighbours carried one straight through her barley, and she saw with her own eyes that it was empty. Now forty cows a day go that way."
         Goal =
           "Go to {place} and get {first}, who carried it, to swear before the constable that nobody lay in that coffin."
+        Done = "{first} has sworn, or has agreed to swear, that nobody lay in that coffin"
         End = TroubleEnd.Person
         Thing = None
         First =
@@ -208,6 +215,7 @@ let troubles: Trouble list =
         Why =
           "{first} is his sister, and she has found a dry hall under the hill. The way is under water, and she takes in her rope whenever {asker} comes near. She has taken a lamp seller through. She and {asker} no longer eat at one table."
         Goal = "Go to {place} and talk to {first}, until she agrees to take {asker} through the water to the hall."
+        Done = "{first} has agreed to take {asker} through the water to the hall"
         End = TroubleEnd.Person
         Thing = None
         First =
@@ -236,6 +244,7 @@ let troubles: Trouble list =
         Why =
           "In the spine of her mother's recipe book {asker} found half a will. It is by the old gentleman her mother cooked for, and leaves his town house \"to my own dear\", where the paper ends. Her mother died in a rented room."
         Goal = "Go to {place}, find the other half of the will, and bring it to {asker}."
+        Done = "the party has brought {asker} the other half of the will"
         End = TroubleEnd.Thing
         Thing = Some("the lower half of a will", ThingAt.First)
         First =
@@ -264,6 +273,7 @@ let troubles: Trouble list =
         Why =
           "The castle is being sold off stone by stone. {asker} spent the money for a new barn on its staircase, sixty-one good steps to build the walls from. She has the receipt, two letters that say \"soon\", and all her hens in the kitchen."
         Goal = "Go to {place} and have the sixty-one steps loaded on carts for {asker}, to the last one."
+        Done = "the sixty-one steps are loaded on the carts"
         End = TroubleEnd.Thing
         Thing = Some("a staircase of sixty-one stone steps", ThingAt.Place)
         First =
@@ -292,6 +302,7 @@ let troubles: Trouble list =
           "{asker} watches the prize fights from the river bank, and always bets on {first}, the best boxer on the island. This summer {first} has lost four fights running to the ferryman's son. {asker}'s mule went on the fourth."
         Goal =
           "Go to {place} and get {first} to give his word that he will fight the ferryman's son once more, and win. {asker} will bet her cart on it and get back the mule."
+        Done = "{first} has given his word that he will fight the ferryman's son once more, and win"
         End = TroubleEnd.Person
         Thing = None
         First =
@@ -320,6 +331,7 @@ let troubles: Trouble list =
         Why =
           "When a raftsman drowns, his boots are nailed to a pine above the rapids, soles outwards. One pair there has {asker}'s mark on the soles, for every raft to see. Now no raftsman will buy from him, and sixty pairs are on his shelves."
         Goal = "Go to {place}, have the boots with {asker}'s mark taken down from the pine, and bring them to him."
+        Done = "the party has brought {asker} the boots with his mark"
         End = TroubleEnd.Thing
         Thing = Some("a pair of raftsman's boots, nailed up by the soles", ThingAt.Place)
         First =
@@ -349,6 +361,7 @@ let troubles: Trouble list =
         Why =
           "Every year {asker} buys one sealed jar from a saffron farm. This year's was full of dyed marigold. Two hundred wedding buns were sent back, she had to pay for them all, and she is still eating them."
         Goal = "Go to {place}, and bring {asker} the jar of true saffron that she paid for."
+        Done = "the party has brought {asker} the jar of true saffron"
         End = TroubleEnd.Thing
         Thing = Some("a sealed jar of true saffron", ThingAt.First)
         First =
@@ -379,6 +392,7 @@ let troubles: Trouble list =
           "One night the wind took the soil off {asker}'s best field and piled it over {first}'s hedge, as high as the gate. {first} has sown beans there and will not give it back. {asker} has only stones, and has sold his ox."
         Goal =
           "Go to {place} and see the soil carted home over the hedge, until the gate opens again and {asker} has a field to plough."
+        Done = "the soil has been carted home over the hedge"
         End = TroubleEnd.Place
         Thing = None
         First =
@@ -409,6 +423,7 @@ let troubles: Trouble list =
           "After heavy snow the neighbours dig one another out, and whoever is dug out owes a turn with a shovel. {first}, next door, has been dug out five times and never dug. {asker} must do his turns, and her oven goes out."
         Goal =
           "Go to {place}, where the shovels hang, and get {first} to take one down and sign for the five turns that he owes."
+        Done = "{first} has taken down a shovel and signed for the five turns that he owes"
         End = TroubleEnd.Person
         Thing = None
         First =
@@ -439,6 +454,7 @@ let troubles: Trouble list =
           "The land records burned, so everybody wrote down what they owned, and it added up to two towns. Until the sum comes right, nobody may build. {asker} has sold his house to buy a yard, and sleeps there on his planks."
         Goal =
           "Go to {place}, find out who has claimed more land than they bought, and come and tell {asker} the names."
+        Done = "the party has told {asker} who has claimed more land than they bought"
         End = TroubleEnd.Answer
         Thing = None
         First =
@@ -468,6 +484,7 @@ let troubles: Trouble list =
           "On the cliff road an unloaded mule must stand aside for a loaded one. Some drivers now load empty mules with straw. Every evening {asker} comes home unloaded, and stands an hour at the edge while straw goes by. The dog gets his supper."
         Goal =
           "Go to {place} and get {first}, who speaks for the drivers, to promise that no mule will go out loaded with straw again."
+        Done = "{first} has promised that no mule will go out loaded with straw again"
         End = TroubleEnd.Person
         Thing = None
         First =
@@ -498,6 +515,7 @@ let troubles: Trouble list =
           "A new guild master must live on broth for forty days, and a rich one paid {second}, {asker}'s husband, to do it for him. By the cave warden's scales he gained half a stone. So there is no paper, and no money for rent."
         Goal =
           "Go to {place}, have {first} weigh {second} again on scales that work, and bring {asker} the signed paper that says he kept the fast."
+        Done = "the party has brought {asker} the signed paper that says that {second} kept the fast"
         End = TroubleEnd.Thing
         Thing = Some("a paper that says the fast was kept, not yet signed", ThingAt.First)
         First =
@@ -527,6 +545,7 @@ let troubles: Trouble list =
           "Every pay day a penny is kept back from each worker for the band. {asker} has paid it for nine years. He has bought a trumpet and learnt it, so as to join, and his landlady has moved him to the woodshed."
         Goal =
           "Go to {place}, find out where the band meets and who leads it, and come and tell {asker} where to bring his trumpet."
+        Done = "the party has told {asker} where the band meets and who leads it"
         End = TroubleEnd.Answer
         Thing = None
         First =
@@ -555,6 +574,7 @@ let troubles: Trouble list =
         Why =
           "In this town a law lasts until its notice is taken down from the wall. The bill sticker has begun to peel it, and the ban on pigs came off first. Now a sow lives in {asker}'s cake shop, and the law allows it."
         Goal = "Go to {place}, find the ban on pigs among the peeled paper, and see it pasted up on the wall again."
+        Done = "the ban on pigs is pasted up on the wall again"
         End = TroubleEnd.Place
         Thing = None
         First =
@@ -584,6 +604,7 @@ let troubles: Trouble list =
           "Nothing feeds a garden like the dung from the bat pit. But a snake as long as {asker}'s cart lies along the only ladder, and will not move for shouting, smoke or sticks. He has sold nothing since spring and eats the horse's oats."
         Goal =
           "Go to {place}, get the snake off the ladder, and see that it stays off until {asker} has filled his cart."
+        Done = "the snake is off the ladder and cannot come back to it"
         End = TroubleEnd.Place
         Thing = None
         First =
@@ -614,6 +635,7 @@ let troubles: Trouble list =
           "A flood washed out {asker}'s field, and nobody in the next village will lend her a cupful of seed corn. Each family there has a sealed sack in the loft, and one family has left to find work. She is living on turnips."
         Goal =
           "Go to {place}, get {first} to let the absent family's sack come down, and bring it to {asker} with the seal unbroken."
+        Done = "the party has brought {asker} the absent family's sack with its seal unbroken"
         End = TroubleEnd.Thing
         Thing = Some("a sealed sack of seed corn", ThingAt.Place)
         First =
@@ -643,6 +665,7 @@ let troubles: Trouble list =
         Why =
           "A penny a week to the burial club buys a member her funeral. {asker} has paid for thirty years, but feels so well that she wants a donkey instead. The club will not pay, so she still walks nine miles with geese under her arms."
         Goal = "Go to {place} and bring {asker} back her thirty years of pennies, so that she can buy the donkey."
+        Done = "the party has brought {asker} back her thirty years of pennies"
         End = TroubleEnd.Thing
         Thing = Some("the price of one funeral, in the club's cash box", ThingAt.First)
         First =
@@ -673,6 +696,7 @@ let troubles: Trouble list =
           "Ships carry stones for weight, and may tip them out only at {place}. Foreign flowers grow there, and feed {asker}'s forty hives. Now a captain has ten labourers digging his black stones out again, and her bees are eating their own honey."
         Goal =
           "Go to {place}, stop the digging, and see the black stones put back and the flowers planted over them again."
+        Done = "the digging has stopped, and the black stones and the flowers are back in their places"
         End = TroubleEnd.Place
         Thing = None
         First =
@@ -703,6 +727,7 @@ let troubles: Trouble list =
           "Nobody may work {asker}'s salt pans until the court says whose they are, so he guts fish for a living. {first} is his own witness. Whenever the case looks finished, {first} remembers a little more, and the judge puts off his ruling again."
         Goal =
           "Go to {place}, where the court boards its witnesses, and get {first} to tell the clerk all he remembers and sign his name under it."
+        Done = "{first} has told the clerk all he remembers and signed his name under it"
         End = TroubleEnd.Person
         Thing = None
         First =
@@ -732,6 +757,7 @@ let troubles: Trouble list =
           "The pay office gives half of a sailor's wages to his wife. {first} and {second} each hold a note for it signed by Tom Marrow, so the clerk pays neither. Both live on credit from {asker}'s shop, and he is down to one cheese."
         Goal =
           "Go to {place}, find out which of {first} and {second} is Tom Marrow's lawful wife, and tell {asker}, so that the clerk can pay her."
+        Done = "the party has told {asker} which of the two is Tom Marrow's lawful wife"
         End = TroubleEnd.Answer
         Thing = None
         First =
@@ -761,6 +787,7 @@ let troubles: Trouble list =
           "The tall ship on the reef has a whole fleet's wages in a chest, bolted to her cabin floor. Her forty sailors lodge with {asker}, and cannot pay until it comes ashore. They have every bed, and she sleeps on the kitchen table."
         Goal =
           "Go out to {place}, unbolt the chest, and bring it to {second}, the paymaster on the beach, so that the sailors can pay their rent."
+        Done = "the party has brought the chest from the wreck to {second}, the paymaster"
         End = TroubleEnd.Thing
         Thing = Some("an iron chest with a fleet's wages in it", ThingAt.Place)
         First =
@@ -791,6 +818,7 @@ let troubles: Trouble list =
           "The guides never take a bride and a coffin over to the island on one tide. {first}, a bride, and {second}, with a coffin, want the same tide, and neither will take the next. {asker}'s unpaid wedding cake for eighty fills his bed."
         Goal =
           "Go to {place} and get {first} and {second} to agree which of them crosses first, so that the cake can go over with the bride."
+        Done = "{first} and {second} have agreed which of them crosses first"
         End = TroubleEnd.Person
         Thing = None
         First =
@@ -820,6 +848,7 @@ let troubles: Trouble list =
           "Each low street pays a penny a week for a flood boat, kept for it at {place}. No flood has come for ten years, so {asker}'s neighbours have stopped paying. Her mother cannot climb stairs, and without the boat she would drown in bed."
         Goal =
           "Take {asker}'s savings to {place}, pay what her street owes, and see its boat brought down and tied up at the river stairs by her door."
+        Done = "the party has paid what the street owes, and its boat is tied up at the river stairs by {asker}'s door"
         End = TroubleEnd.Place
         Thing = Some("a stocking full of pennies", ThingAt.Party)
         First =
@@ -849,6 +878,7 @@ let troubles: Trouble list =
           "{asker} pawned her fiddle to {first} two years ago. She pays twopence a week for the loan, and plays at weddings on a drum. A joiner pawns his saw there every Saturday, buys it back on Monday, and is never charged a penny."
         Goal =
           "Go to {place} and get {first} to give {asker} the joiner's terms: no charge, every penny she has paid counted towards the loan, and the fiddle handed back."
+        Done = "{first} has agreed to give {asker} the joiner's terms, and to hand back the fiddle"
         End = TroubleEnd.Person
         Thing = Some("a fiddle with a pawn ticket on it", ThingAt.First)
         First =
@@ -880,6 +910,7 @@ let troubles: Trouble list =
           "{asker} pays for her dead husband's niche at {place}, and water drips on him. The one dry niche is let to {first}, who is alive and well and only sits there on a chair. She goes without dinner to buy oilcloth."
         Goal =
           "Go to {place} and get {first} to give up the dry niche, so that {asker}'s husband can be carried across to it."
+        Done = "{first} has agreed to give up the dry niche"
         End = TroubleEnd.Person
         Thing = None
         First =
@@ -909,6 +940,7 @@ let troubles: Trouble list =
           "Mushroom growers in the old quarry tunnels cut a pillar thin to fit in one more bed, right under the courthouse. Now the court is shut and its steps are roped off. {asker} sold his pies there, and has to eat them himself."
         Goal =
           "Go to {place} and see the thin pillar built up again as thick as it was, so that the courthouse can open."
+        Done = "the thin pillar is built up again as thick as it was"
         End = TroubleEnd.Place
         Thing = None
         First =
@@ -937,6 +969,7 @@ let troubles: Trouble list =
           "The playhouse burned down before the last act of a new play. Half of {asker}'s customers want the captain to marry the queen, and the other half want his head off. They argue every night, and have broken nine of her benches."
         Goal =
           "Go to {place}, find the last act, and bring it to {asker}, who will read it out at the inn and settle the matter."
+        Done = "the party has brought {asker} the last act"
         End = TroubleEnd.Thing
         Thing = Some("the last act of a play, folded very small", ThingAt.First)
         First =
@@ -966,6 +999,7 @@ let troubles: Trouble list =
           "{asker} went to {place} lame, hung up his crutch, and was carried home by a cheering crowd. Now his back hurts so much that he cannot work his grindstone, and he is ashamed to be seen going back for the crutch."
         Goal =
           "Go to {place}, get {asker}'s own crutch, the one with a red rag round it, and bring it to him without any fuss."
+        Done = "the party has brought {asker} his own crutch, the one with a red rag round it"
         End = TroubleEnd.Thing
         Thing = Some("a crutch with a red rag round the top", ThingAt.Place)
         First =
@@ -995,6 +1029,7 @@ let troubles: Trouble list =
         Why =
           "Here a husband gives the wedding flowers back after twenty years, as a surprise. {asker}'s are in the ice barn, and his wife thinks he threw them away. The cutters won't hand them over, so the day passed, and he sleeps by the oven."
         Goal = "Go to {place} and bring {asker} the block of ice with the flowers in it."
+        Done = "the party has brought {asker} the block of ice with the flowers in it"
         End = TroubleEnd.Thing
         Thing = Some("a block of ice with a bride's flowers in it", ThingAt.Place)
         First =
@@ -1024,6 +1059,7 @@ let troubles: Trouble list =
           "The boat with {asker}'s sand has met another in the canal tunnel, where two cannot pass. Crews are paid by the trip, and neither will go back. A glass furnace cracks if it goes cold, so he has burnt his dining table."
         Goal =
           "Go to {place} and have the other boat taken back out of the tunnel, so that the boat with the sand can come through."
+        Done = "the other boat is out of the tunnel"
         End = TroubleEnd.Place
         Thing = None
         First =
@@ -1053,6 +1089,7 @@ let troubles: Trouble list =
           "{asker} lives under a dam that is cracked from top to bottom, and the glass glued across it keeps breaking. Her pickers have left, and she sleeps in a boat tied to a plum tree. Sheet lead over the crack would keep the water in."
         Goal =
           "Take {asker}'s roll of sheet lead to {place}, and see the whole crack covered with it and the glass taken away."
+        Done = "the whole crack is covered with the sheet lead, and the glass is taken away"
         End = TroubleEnd.Place
         Thing = Some("a heavy roll of sheet lead", ThingAt.Party)
         First =
@@ -1082,6 +1119,7 @@ let troubles: Trouble list =
           "Five of {asker}'s six tenants have tablecloths from {place}, with a border in red thread which says that she lets them off the rent. When she knocks they point to the cloth, and pay nothing. She has sold her piano to mend their roofs."
         Goal =
           "Go to {place} and get {first}, who wove the five cloths, to come and tell the tenants that he made those words up."
+        Done = "{first} has told the tenants that he made those words up, or has agreed to come and tell them"
         End = TroubleEnd.Person
         Thing = None
         First =
@@ -1111,6 +1149,7 @@ let troubles: Trouble list =
         Why =
           "The neighbours once dug {asker}'s house out of the snow, and he promised them his best cheese. Then he had to pawn it. After fourteen years he has the money, but the cellar won't return the cheese, and nobody asks him to supper."
         Goal = "Go to {place}, tell {first} that {asker} can pay off his loan, and bring back the cheese."
+        Done = "the party has brought back the cheese"
         End = TroubleEnd.Thing
         Thing = Some("a big round cheese, fourteen years old", ThingAt.Place)
         First =
@@ -1140,6 +1179,7 @@ let troubles: Trouble list =
           "The mine pays a widow nothing until her husband has a grave. {asker}'s husband and five others lie behind a rockfall, and the night shift refuses to dig there. For twelve years she has washed the miners' shirts, and slept under the washing line."
         Goal =
           "Go to {place} and get {first}, the night foreman, to agree that his shift will dig with the day shift until the rock is cleared."
+        Done = "{first} has agreed that his shift will dig with the day shift until the rock is cleared"
         End = TroubleEnd.Person
         Thing = None
         First =
@@ -1169,6 +1209,7 @@ let troubles: Trouble list =
           "A husband keeps the top lock and his wife the bottom one, and they have lived apart for years. Now neither will open a gate until the other one comes. {asker}'s barge is stuck between them, and his crew have started on the barrels."
         Goal =
           "Go to {place} and get {first} or {second} to walk the mile to the other one's door, so that both of them open their gates."
+        Done = "{first} or {second} has walked to the other one's door, or has agreed to"
         End = TroubleEnd.Person
         Thing = None
         First =
@@ -1197,6 +1238,7 @@ let troubles: Trouble list =
         Why =
           "The ice road over the lake has cracked, and the new one is a mile longer. {first}, who carts stone, still takes the old one to save time. One of {asker}'s two sledges sank under his load, and he has hired the other."
         Goal = "Go to {place} and get {first} to give his word that he will keep {asker}'s last sledge on the new road."
+        Done = "{first} has given his word that he will keep {asker}'s last sledge on the new road"
         End = TroubleEnd.Person
         Thing = None
         First =
@@ -1227,6 +1269,7 @@ let troubles: Trouble list =
           "The owner has locked the mill after a quarrel. His weavers sit outside with their shuttles in their belts, and will start again as soon as the gate is open. {asker} has no cloth left, and his last customer went home in his curtains."
         Goal =
           "Go to {place}, get the key from {first}, the owner, and bring it to {asker}, who will let the weavers in himself."
+        Done = "the party has brought {asker} the key from {first}"
         End = TroubleEnd.Thing
         Thing = Some("the iron key of the mill", ThingAt.First)
         First =
@@ -1256,6 +1299,7 @@ let troubles: Trouble list =
           "On {place} each farm owns a place where its cows stand when the river floods. {asker} has none, and last time her seven cows stood in her bedroom. She had saved up to buy one farmer's place, but he sold it to a dancing teacher."
         Goal =
           "Go to {place} and get {first}, the dancing teacher, to agree to sell the place to {asker} for what she gave for it."
+        Done = "{first} has agreed to sell the place to {asker} for what she gave for it"
         End = TroubleEnd.Person
         Thing = None
         First =
@@ -1286,6 +1330,7 @@ let troubles: Trouble list =
           "The river moved long ago and left the wharf in a meadow, but an old paper still allows its keeper a landing fee. He charges each of {asker}'s forty geese as a ship, because it floats. She has sold her bed to pay."
         Goal =
           "Go to {place} and bring {asker} the old paper, so that she can have the fee struck out at the town hall."
+        Done = "the party has brought {asker} the old paper"
         End = TroubleEnd.Thing
         Thing = Some("an old paper with a ship on its seal", ThingAt.First)
         First =
@@ -1316,6 +1361,7 @@ let troubles: Trouble list =
           "Pilots bring rafts of pine down the river, sell them for timber and walk home. {asker} has paid for the longest raft to roof her house, and her family sleeps under a sail. But its pilot still lives aboard in his hut, and forbids sawing."
         Goal =
           "Go to {place}, get {first}, the pilot, and his hut off the raft, and see the saw go into the first pine."
+        Done = "{first} and his hut are off the raft, and the saw has gone into the first pine"
         End = TroubleEnd.Place
         Thing = None
         First =
@@ -1346,6 +1392,7 @@ let troubles: Trouble list =
           "{first} is the fastest shearer at {place}, but has the beginners' rate, a third of the others' pay. The rest will not touch a sheep until the farmer treats her fairly. {asker} has no wool, and pays six spinners to play cards."
         Goal =
           "Go to {place} and get {second}, who speaks for the others, to lead them back to the sheep, with {first} on the full rate like the rest."
+        Done = "{second} has led the others back to the sheep, or has agreed to, with {first} on the full rate"
         End = TroubleEnd.Person
         Thing = None
         First =
@@ -1375,6 +1422,7 @@ let troubles: Trouble list =
         Why =
           "One brick in each load from {place} has a rude rhyme about the owner stamped on it. {asker} built one into the new courthouse. Until the judge has that stamp, he will not pay her, and she and her boys sleep in the cells."
         Goal = "Go to {place}, find the stamp with the rhyme on it, and bring it to {asker} for the judge."
+        Done = "the party has brought {asker} the stamp with the rhyme on it"
         End = TroubleEnd.Thing
         Thing = Some("a wooden brick stamp with a rude rhyme on it", ThingAt.First)
         First =
@@ -1404,6 +1452,7 @@ let troubles: Trouble list =
           "Four farms take turns with one stream. A copper bowl with a hole in it times each turn, by sinking. All four farmers have asked {asker} in private for a smaller hole, and so a longer turn. He refused, and now nobody brings him pans."
         Goal =
           "Go to {place} and get the four farmers to agree, aloud and together, that the hole stays as it is and that {asker} was right to refuse."
+        Done = "the four farmers have agreed aloud that the hole stays as it is and that {asker} was right to refuse"
         End = TroubleEnd.Person
         Thing = None
         First =
@@ -1434,6 +1483,7 @@ let troubles: Trouble list =
           "The best white clay lies under the high road, and the diggers cut more of it away every week. The road gave way under {asker}'s cart, and took nineteen barrels. Now he carries his cider to market on his back, barrel by barrel."
         Goal =
           "Go to {place} and get {first}, the head digger, to give her word that nobody will cut another spadeful from under the road."
+        Done = "{first} has given her word that nobody will cut another spadeful from under the road"
         End = TroubleEnd.Person
         Thing = None
         First =
@@ -1464,6 +1514,7 @@ let troubles: Trouble list =
           "{asker}'s father cut crosses on half the oaks at {place}, to mislead the neighbours. Now he has misled himself, and has sent his three daughters to three different oaks for the best truffles. {asker}'s stall is empty, and the sisters no longer speak."
         Goal =
           "Go to {place} and scrape the false crosses off the oaks, until only the best oak still has one. {first}, her father, can show the way."
+        Done = "the false crosses are scraped off the oaks, and only the best oak still has one"
         End = TroubleEnd.Place
         Thing = None
         First =
@@ -1493,6 +1544,7 @@ let troubles: Trouble list =
         Why =
           "In the rains a village slid down the hill onto {asker}'s only field. The villagers cannot tell whether they now owe rent to him or to their old landlord, so {first}, the innkeeper, keeps it in a box. {asker} has neither rent nor turnips."
         Goal = "Go to {place}, get {first} to hand over the box of rent, and bring it to {asker}."
+        Done = "the party has brought {asker} the box of rent"
         End = TroubleEnd.Thing
         Thing = Some("a box with a year's rent for the whole village", ThingAt.First)
         First =
@@ -1522,6 +1574,7 @@ let troubles: Trouble list =
           "The old paint works made a green that gave people headaches, and nobody works there now. Green dust blows off its walls over {asker}'s washing line. She hangs sheets out white and takes them in green, and the inn now sends its washing elsewhere."
         Goal =
           "Go to {place} and see the walls scrubbed down to bare brick, so that no green is left to blow over {asker}'s sheets."
+        Done = "the walls are scrubbed down to bare brick"
         End = TroubleEnd.Place
         Thing = None
         First =
@@ -1551,6 +1604,7 @@ let troubles: Trouble list =
           "{asker} and his neighbour share a pig, and a wedding ring has come out of it. Both wives still wear their own. {asker}'s wife asks what other woman has been at the trough, and he must sleep in a barrel until she knows."
         Goal =
           "Go to {place}, where the ring is kept. Find the woman it belongs to, and see it back on her finger, so that {asker} can show his wife."
+        Done = "the ring is back on the finger of the woman it belongs to"
         End = TroubleEnd.Person
         Thing = None
         First =
@@ -1580,6 +1634,8 @@ let troubles: Trouble list =
           "If you catch an unmarked pony on the moor, he is yours once he has stood a whole day in the pound. {asker} has caught one stallion twice, and both nights somebody lifted off the gate. She sold her bed to buy his saddle."
         Goal =
           "Take a chain to {place}, and get {first}, the pound keeper, to agree that the gate will be chained on whenever {asker} next brings the stallion in."
+        Done =
+          "{first} has the chain, and has agreed that the gate will be chained on whenever {asker} next brings the stallion in"
         End = TroubleEnd.Person
         Thing = Some("a chain and padlock for a gate", ThingAt.Party)
         First =
@@ -1611,6 +1667,7 @@ let troubles: Trouble list =
           "{asker} makes the seats and backs of chairs, and has to buy the legs. Fine straight ones, turned by {first} in the woods, go past his door by the mule load. But {second}, the driver, sells him none, and forty chairs lie on his floor."
         Goal =
           "Take {asker}'s purse to {place}, buy a hundred and sixty chair legs from {first} himself, and bring them back."
+        Done = "the party has bought a hundred and sixty chair legs from {first} and brought them back"
         End = TroubleEnd.Thing
         Thing = Some("a hundred and sixty turned chair legs", ThingAt.First)
         First =
@@ -1641,6 +1698,7 @@ let troubles: Trouble list =
           "The glassworks burns all the trees in reach, then moves its furnace on. The wood behind {asker}'s inn is next, and guests come for its nightingales. He has bought sixty sacks of coal for it to burn instead, and they fill his best bedroom."
         Goal =
           "Go to {place}, get {first}, the glass master, to change from wood to {asker}'s coal, and see the furnace burning it."
+        Done = "{first} has changed from wood to {asker}'s coal, and the furnace burns it"
         End = TroubleEnd.Place
         Thing = None
         First =
@@ -1671,6 +1729,7 @@ let troubles: Trouble list =
           "In the honey wood, bees live in hollow pines with little doors, and each pine has an owner. {asker} spent all her savings on one, for her gingerbread. A bear has been at it, and this year she got one spoonful."
         Goal =
           "Go to {place}, chase the bear away, and put {asker}'s new lock on the little door in her pine, so that the honey stays in."
+        Done = "the bear is chased away, and {asker}'s new lock is on the little door in her pine"
         End = TroubleEnd.Place
         Thing = Some("a small brass lock and its key", ThingAt.Party)
         First =

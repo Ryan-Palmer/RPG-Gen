@@ -1,13 +1,13 @@
-/// Is a job done that the Resolver ends (#334, docs/design/jobs-in-play.md section 4c)? Asked with what has happened since
-/// the party took it. It is, only when every order says so: with no clear yes, and with no answer, the job stays open.
+/// Is a job done that the Resolver ends (#334, docs/design/jobs-in-play.md section 4e)? Asked with what has happened since
+/// the party took it. Only a clear no in every order keeps it open: an honest player refused costs more than a lie believed.
 module RPGGen.Engine.JobDone
 
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
-let private threshold = 0.5
+let private threshold = 0.8
 
-let isShown (odds: Map<string, float> option list) = Odds.allAtLeast threshold [ "YES"; "NO" ] "YES" odds
+let isRefused (odds: Map<string, float> option list) = Odds.allAtLeast threshold [ "YES"; "NO" ] "NO" odds
 
 /// The question, in each order until one is short: the odds and the calls.
 let ask (engine: Engine) (told: JobStory.Told) (input: string) (beat: string) ct =
@@ -16,12 +16,14 @@ let ask (engine: Engine) (told: JobStory.Told) (input: string) (beat: string) ct
         "jobcheck"
         QuestionPrompts.jobRule
         [ "YES"; "NO" ]
-        isShown
+        isRefused
         (QuestionPrompts.jobQuestion told input beat)
         QuestionPrompts.yesNoOrders
         ct
 
-/// The jobs that the answer ends though nothing shows them done, with the calls. `held`: refused already, so not asked about.
+/// The jobs that the answer ends and that are not done, each with its story, and the calls. No question where the party has
+/// never been to the place of a held job (`held`), nor where whoever stands in the way is in front of them: they answer.
+/// None either for a second report, once the party has been there: it is accepted, so that nobody is stuck.
 let unshown
     (engine: Engine)
     (world: World)
@@ -32,26 +34,30 @@ let unshown
     ct
     =
     task {
-        let jobs =
+        let inFront = JobVisit.inFront world held |> List.map _.Quest
+
+        let! asked =
             resolution.Ops
             |> List.choose (Completion.completes >> Option.map fst)
             |> List.distinct
-            |> List.filter (fun quest -> held |> List.exists (fun held -> held.Quest = quest) |> not)
+            |> List.filter (fun quest -> not (List.contains quest inFront))
             |> List.choose (fun quest -> JobStory.since world pages quest |> Option.map (fun told -> quest, told))
-
-        let! asked =
-            jobs
             |> inOrder (fun (quest, told) ->
                 task {
-                    let! answers = ask engine told input (Replies.heard world resolution) ct
-                    let isShown = answers |> List.map fst |> isShown
+                    if held |> List.exists (fun held -> held.Quest = quest) then
+                        return Some(quest, told), []
+                    elif told.IsTrusted then
+                        return None, [ marker "jobtrusted" ]
+                    else
+                        let! answers = ask engine told input (Replies.heard world resolution) ct
+                        let isRefused = answers |> List.map fst |> isRefused
 
-                    return
-                        (if isShown then None else Some quest),
-                        (answers |> List.map snd)
-                        @ [ marker "jobasked" ]
-                        @ markers "jobunshown" (if isShown then 0 else 1)
+                        return
+                            (if isRefused then Some(quest, told) else None),
+                            (answers |> List.map snd)
+                            @ [ marker "jobasked" ]
+                            @ markers "jobunshown" (if isRefused then 1 else 0)
                 })
 
-        return asked |> List.choose fst |> Set.ofList, asked |> List.collect snd
+        return asked |> List.choose fst |> Map.ofList, asked |> List.collect snd
     }

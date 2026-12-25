@@ -257,13 +257,13 @@ let questQuestion (goal: string) (input: string) (beat: string) (order: string l
 /// The same question for a job somebody asked for (#334): the player's words and the page may both take a lie for true, so
 /// it reads what has happened since the party took the job (`JobStory`).
 let jobRule =
-    "You help run a D&D storybook game. Somebody asked the party to do a job. The players may lie or be wrong about it, and the page may believe them. A job is done only when what really happened shows it."
+    "You help run a D&D storybook game. Somebody asked the party to do a job. The players may lie or be wrong about it, and the page may believe them. Judge only the party's own part, by what really happened; what other people do with it afterwards does not count."
 
 let jobQuestion (told: JobStory.Told) (input: string) (beat: string) (order: string list) =
     let options =
         Map
-            [ "YES", "what happened before, or what the party really does now, shows that the job is done"
-              "NO", "only the party's words say so, or what happened shows it not done, or done only in part" ]
+            [ "YES", "it is so, by what happened before or by what the party really does now"
+              "NO", "it is not so, or nothing but the party's words says that it is" ]
 
     let words = String.Join(", ", order)
 
@@ -275,12 +275,12 @@ let jobQuestion (told: JobStory.Told) (input: string) (beat: string) (order: str
 
     String.Join(
         "\n",
-        [ yield $"The job: {told.Goal}"
+        [ yield $"The job is done when this is so: {told.Goal}."
           yield "What really happened since the party took it, oldest first:"
           yield! told.Happened |> List.map (sprintf "- %s")
           yield $"The player now writes: {input}"
           yield $"{page}: {beat}"
-          yield "Is the job really done?"
+          yield "Is it so?"
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield $"Answer with one word: {words}." ]
     )

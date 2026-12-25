@@ -121,6 +121,7 @@ module Jobs =
             Some
                 { At = place.Id
                   Why = text roll.Trouble.Why
+                  Done = text roll.Trouble.Done
                   Wants =
                     [ person roll.First, text roll.Trouble.First.Wants
                       person roll.Second, text roll.Trouble.Second.Wants ]
@@ -130,6 +131,7 @@ module Jobs =
                     | Rows.Against.First -> person roll.First
                     | Rows.Against.Second -> person roll.Second
                   Stood = false
+                  Doubted = false
                   Thing = thing
                   Shown = text roll.Trouble.Shown
                   InView = roll.Trouble.InView } }
