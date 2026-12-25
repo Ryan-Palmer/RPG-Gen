@@ -98,3 +98,18 @@ average, and none that the party left on the next page without anything done the
 
 Build the second question's words on the first half (2 minutes of GPU: only the lines with a yes are asked), commit, then the
 gate half once with both (3 minutes). The marks of section 4 stay as they are.
+
+## 9. The second question, frozen before the gate
+
+Asked only of a line that the first question sends away. One wording asked about the heroes together: it cured the door and the
+single step, and missed "Pip creeps down while Hilde holds the light" (2 of 9 again). So it is asked of **each hero by name**: do these words take Hilde
+away from here? They go when every hero has 0.7 of YES in both orders. On the first half, both questions together:
+
+| | Sent away | Today, moved |
+|---|---|---|
+| Lines that go | 20 of 34 | 8 |
+| Nobody goes | 1 of 188 | 3 |
+| One hero goes | 0 of 9 | 2 |
+
+The place is the known one with 0.7 in both orders of the first question, else a new one. Frozen: the words in `ask.fsx`, 0.9 for the first question
+(added up), 0.7 for the second, 0.7 for the place (`score.fsx both`). The gate half is asked once, by the marks of section 4.

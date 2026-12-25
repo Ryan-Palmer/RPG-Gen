@@ -2,6 +2,7 @@
 //   dotnet fsi score.fsx labels <folder>          joins read-A|B(|C)-<half>.tsv into labels.tsv beside this script (no page text)
 //   dotnet fsi score.fsx count <folder>           how many lines of each kind brought a move
 //   dotnet fsi score.fsx marks <folder> <half> <out.jsonl> [show]
+//   dotnet fsi score.fsx both <folder> <half> <first.jsonl> <all.jsonl>      the two questions together, as frozen
 #load "../refs.fsx"
 
 open System
@@ -212,4 +213,52 @@ if args[1] = "marks" then
                 if asked <> wanted then printfn "   %s %s %s %s: wanted %s, got %s" label.Id label.Group label.Kind (if label.Sure then "" else "(unsure)") wanted asked
 
     let seconds = rows |> List.map _.Seconds |> List.sort
+    printfn "seconds: p50 %.2f p95 %.2f" seconds[seconds.Length / 2] seconds[int (0.95 * float seconds.Length)]
+
+type All =
+    { Id: string
+      All: Map<string, float> option list
+      Seconds: float }
+
+if args[1] = "both" then
+    let read file = File.ReadAllLines file |> Array.toList
+    let first = read args[4] |> List.map (Json.deserialize<Row> >> Result.defaultWith failwith)
+    let all = read args[5] |> List.map (Json.deserialize<All> >> Result.defaultWith failwith) |> List.map (fun row -> row.Id, row) |> Map.ofList
+    let labels = labels.Value |> List.filter (fun row -> row.Half = args[3]) |> List.map (fun row -> row.Id, row) |> Map.ofList
+    let did = File.ReadAllText $"{folder}/did.json" |> Json.deserialize<Did list> |> Result.defaultWith failwith
+    let did = did |> List.map (fun row -> row.Id, row) |> Map.ofList
+
+    // Sent when every hero is taken away at 0.7 in both orders; to the place that has 0.7 in both orders, else to a new one.
+    let judged =
+        [ for row in first ->
+              let sent = all |> Map.tryFind row.Id |> Option.exists (fun one -> Odds.allAtLeast 0.7 [ "YES"; "NO" ] "YES" one.All)
+
+              let place =
+                  Odds.verdict 0.7 (row.Answers.Keys |> Seq.toList) row.Odds
+                  |> Option.map (fun letter -> row.Answers[letter])
+                  |> Option.filter (fun answer -> not (List.contains answer [ "HERE"; "SOME"; "NEW" ]))
+                  |> Option.map plain
+
+              labels[row.Id], (if sent then Some place else None) ]
+
+    for group in [ "quiet"; "some"; "goes"; "split" ] do
+        let rows = judged |> List.filter (fun (label, _) -> label.Group = group)
+        let sent = rows |> List.filter (snd >> Option.isSome)
+        let today = rows |> List.filter (fun (label, _) -> did[label.Id].Moved.IsSome)
+        let ids = if group = "goes" then "" else sent |> List.map (fun (label, _) -> label.Id) |> String.concat " "
+        printfn "%-5s sent away %d of %d (today moved %d) %s" group sent.Length rows.Length today.Length ids
+
+    let going = judged |> List.choose (fun (label, sent) -> if label.Group = "goes" then sent |> Option.map (fun place -> label, place) else None)
+    let known, on = going |> List.partition (fun (label, _) -> label.Kind = "KNOWN")
+    let count test rows = rows |> List.filter test |> List.length
+
+    printfn
+        "to a known place: right %d, wrong %d, as new %d; on: new %d, to a known place %d"
+        (known |> count (fun (label, place) -> place = Some label.Place))
+        (known |> count (fun (label, place) -> place.IsSome && place <> Some label.Place))
+        (known |> count (snd >> Option.isNone))
+        (on |> count (snd >> Option.isNone))
+        (on |> count (snd >> Option.isSome))
+
+    let seconds = first |> List.map (fun row -> row.Seconds + (all |> Map.tryFind row.Id |> Option.map _.Seconds |> Option.defaultValue 0.)) |> List.sort
     printfn "seconds: p50 %.2f p95 %.2f" seconds[seconds.Length / 2] seconds[int (0.95 * float seconds.Length)]

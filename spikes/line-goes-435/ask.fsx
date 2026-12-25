@@ -1,6 +1,6 @@
 // #435: where does the player's line take the party? One closed question before anything is written.
 //   bash spikes/harmless-clubs-429/build.sh <Eval bin> ../line-goes-435/ask.fsx check <set.json>       no model
-//   ... ask.fsx run <set.json> <tune|gate> <out.jsonl>       NEEDS THE GPU: only through .run/gpu.sh
+//   ... ask.fsx run <set.json> <tune|gate> <first.jsonl> <all.jsonl>       NEEDS THE GPU: only through .run/gpu.sh
 open System
 open System.IO
 open System.Threading
@@ -63,34 +63,89 @@ let question (case: Case) (order: string list) =
           yield! QuestionPrompts.optionLines options order
           yield QuestionPrompts.oneWord order ]
 
+/// The second question, asked only when the first one's answers that lead away hold `sure` in both orders.
+let allRule =
+    "You help run a D&D storybook game. You read where the heroes are and what their player writes, and say whether one of them leaves. You judge only what the player wants to do now."
+
+let allQuestion (case: Case) (hero: string) (order: string list) =
+    let others = case.Heroes |> List.except [ hero ] |> String.concat " and "
+
+    let options =
+        Map
+            [ "YES", $"{hero} goes away from {case.Here}: walks, leads, follows, is led or is carried, with {others}"
+              "NO", $"the words give {hero} something else to do, such as to keep watch, hold a light, ready a spell, search or talk, while {others} goes; or {hero} only steps closer to something, or tries a door" ]
+
+    String.concat
+        "\n"
+        [ yield $"The heroes: {hero} and {others}"
+          yield $"They are at: {case.Here}. {case.HereIs}"
+          yield $"The last page ends: …{case.Before}"
+          yield ""
+          yield $"The player writes: {case.Input}"
+          yield ""
+          yield $"Do these words take {hero} away from {case.Here}?"
+          yield! QuestionPrompts.optionLines options order
+          yield QuestionPrompts.oneWord order ]
+
+let sure = 0.9
+
+type First =
+    { Id: string
+      Answers: Map<string, string>
+      Odds: Map<string, float> option list
+      Seconds: float }
+
+/// Every order gives the answers that lead away at least `sure` together.
+let leads (first: First) =
+    Odds.sharesInEveryOrder (first.Answers.Keys |> Seq.toList) first.Odds
+    |> Option.exists (
+        List.forall (fun share ->
+            first.Answers
+            |> Seq.filter (fun pair -> pair.Value <> "HERE" && pair.Value <> "SOME")
+            |> Seq.sumBy (fun pair -> share pair.Key)
+            >= sure)
+    )
+
+let engine = lazy (Shared.create (Cassette.httpClient Cassette.Live) Llm.defaults)
+
+let ask rule words question orders =
+    (askClosed engine.Value "goescheck" rule words everyOrder question orders CancellationToken.None).Result |> List.map fst
+
+/// Lines of the half with their first answers: read from `file`, or asked now and written there.
+let firsts half (file: string) =
+    if File.Exists file then
+        File.ReadAllLines file |> Array.toList |> List.map (Json.deserialize<First> >> Result.defaultWith failwith)
+    else
+        [ for case in cases |> List.filter (fun case -> case.Half = half) do
+              let watch = Diagnostics.Stopwatch.StartNew()
+              let words = answers case |> List.map (fun (letter, _, _) -> letter)
+              let odds = ask rule words (question case) [ words; List.rev words ]
+
+              let row =
+                  { Id = case.Id
+                    Answers = answers case |> List.map (fun (letter, answer, _) -> letter, answer) |> Map.ofList
+                    Odds = odds
+                    Seconds = watch.Elapsed.TotalSeconds }
+
+              File.AppendAllText(file, Json.serialize row + "\n")
+              row ]
+
 match args[0] with
 | "check" ->
-    printfn "answer words with a problem: %A" (AnswerWords.problems letters)
-    let sizes = cases |> List.map (fun case -> (question case letters[.. (answers case).Length - 1]).Length)
-    printfn "%d cases; longest question %d characters" cases.Length (List.max sizes)
-    printfn "%s" (question (List.head cases) ((answers (List.head cases)) |> List.map (fun (letter, _, _) -> letter)))
+    printfn "answer words with a problem: %A" (AnswerWords.problems letters @ AnswerWords.problems [ "YES"; "NO" ])
+    let case = List.head cases
+    printfn "%s\n\n%s" (question case (answers case |> List.map (fun (letter, _, _) -> letter))) (allQuestion case case.Heroes.Head [ "YES"; "NO" ])
 | "run" ->
-    let mine = cases |> List.filter (fun case -> case.Half = args[2])
-    let engine = Shared.create (Cassette.httpClient Cassette.Live) Llm.defaults
     let mode = (ModelGuard.detect "where the line goes").Result
     let clock = Diagnostics.Stopwatch.StartNew()
+    let first = firsts args[2] args[3]
+    let led = first |> List.filter leads
 
-    for case in mine do
+    for one in led do
+        let case = cases |> List.find (fun case -> case.Id = one.Id)
         let watch = Diagnostics.Stopwatch.StartNew()
-        let words = answers case |> List.map (fun (letter, _, _) -> letter)
+        let odds = case.Heroes |> List.collect (fun hero -> ask allRule [ "YES"; "NO" ] (allQuestion case hero) QuestionPrompts.yesNoOrders)
+        File.AppendAllText(args[4], Json.serialize {| Id = one.Id; All = odds; Seconds = watch.Elapsed.TotalSeconds |} + "\n")
 
-        let odds =
-            (askClosed engine "goescheck" rule words everyOrder (question case) [ words; List.rev words ] CancellationToken.None)
-                .Result
-            |> List.map fst
-
-        let row =
-            {| Id = case.Id
-               Answers = answers case |> List.map (fun (letter, answer, _) -> letter, answer) |> Map.ofList
-               Odds = odds
-               Seconds = watch.Elapsed.TotalSeconds |}
-
-        File.AppendAllText(args[3], Json.serialize row + "\n")
-
-    printfn "%A: %d lines in %.0f s" mode mine.Length clock.Elapsed.TotalSeconds
+    printfn "%A: %d lines, %d lead away, %.0f s" mode first.Length led.Length clock.Elapsed.TotalSeconds
 | other -> failwith $"unknown: {other}"
