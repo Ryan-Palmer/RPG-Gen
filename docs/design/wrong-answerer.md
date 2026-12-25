@@ -72,3 +72,6 @@ A page where the person asked should have been made is #415's.
 the first version silenced people who were spoken to ("asks a few questions", "Corvus's clerk", "asks to speak with Corvus"). Those are put right and are in the tests; other wordings may
 still slip through. The wrong answerer comes back when somebody absent is asked for by a plain trade ("the keeper", "the customs officers"). Two people who share a surname may be taken
 for each other. "Tries to ask Hob" goes to the model's question like any other "to ask". No page has been played live, though the list of who may answer is shorter on about 5% of pages.
+
+**The next wording that slips through** (the coordinator, 25 Dec): do not add a word to `Addressed.fs`. Ask the model's spoken-to question by name instead, as a closed choice: "which
+of these people are the words put to, or none".
