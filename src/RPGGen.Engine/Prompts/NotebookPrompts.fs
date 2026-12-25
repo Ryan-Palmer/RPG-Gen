@@ -272,13 +272,14 @@ let private dangerLines (world: World) (pages: Page list) (strikes: bool) =
 
         if strikes then
             // The first page on which the party can have heard what somebody asks is this one (#492): doing it is an answer.
-            let ways =
+            let ways, obeyed =
                 if speaks then
-                    "they got away, won it over, or did what it asked"
+                    "they got away, won it over, or did what it asked",
+                    " Doing what they asked stops them, even if a roll failed."
                 else
-                    "they got away, or won it over"
+                    "they got away, or won it over", ""
 
-            [ $"DANGER: {foe} attacks as this page ends. First let the party's action happen, then end the beat with {foe} coming at them. No blow lands and nobody is hurt on this page: the fight is played from the next page. If what the party did truly stops {foe} ({ways}), say so instead, with the op that shows it." ]
+            [ $"DANGER: {foe} attacks as this page ends. First let the party's action happen, then end the beat with {foe} coming at them. No blow lands and nobody is hurt on this page: the fight is played from the next page. If what the party did truly stops {foe} ({ways}), say so instead, with the op that shows it.{obeyed}" ]
         else
             // Somebody who can speak says what they want (#492), so that the party can answer in words.
             let asks =

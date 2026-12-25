@@ -307,6 +307,11 @@ gate did not run. The conditions, fixed before the run: nobody who did what was 
   something, seed 1 has 6: in `guard-01` he only says that the haul is his. Round 1 had 8 of 8.
 - No failed turn, no copied note words. By `ends.fsx`, of 18: 5 fights, 9 stopped, 3 waited out, 1 without a warning.
 
+**Wording, round 3, the last** (fixed before the run). For a foe who can speak, the strike note also says "Doing what they asked stops them, even if a
+roll failed." That the Interpreter makes a roll of it at all is #509. The same 9 cases, two seeds, new arm only, on v2 without the clocks (#339).
+The gate runs only if nobody who did what was asked is struck in any of the 18 stories, and the foe asks or demands something, in mark 1's
+strict words, in at least 7 of 9 stories for each seed. If either fails, #492 is parked; there is no fourth round.
+
 **Cases.** 49 saved stories since 22 December have a person's first warning with a page after it (bandit 25, guard 20, commoner 4). Code picks 9
 of them, spread evenly, to word the line, and the other 40 are the gate, run once. Each is played on for 4 pages from the warning, new beside
 head, one seed, the bot cooperative and passive in turn.

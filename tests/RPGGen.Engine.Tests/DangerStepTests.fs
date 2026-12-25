@@ -246,6 +246,10 @@ let tests =
                   "or did what it asked"
                   "but doing what they asked stops them"
 
+              let failedRoll = "even if a roll failed"
+              Expect.stringContains (note (Some "guard") true) failedRoll "whatever the dice said"
+              Expect.isFalse ((note (Some "wolf") true).Contains failedRoll) "a wolf's strike note is as before"
+
               Expect.stringContains
                   (note (Some "wolf") true)
                   "(they got away, or won it over)"
