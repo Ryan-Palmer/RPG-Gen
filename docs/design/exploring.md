@@ -189,9 +189,11 @@ Head `4bad7d8c` against `dde0c2f9`. Two blind readers read 126 pages, shuffled a
 The readers agree well on what the page gave (kappa 0.74), on clues and won looks (0.97), less on what was undone (0.66). If either reader is enough, mark 1 is 19 against 25, so it is far from passing by that
 count too.
 
+**A count to correct:** on one of the 24 mixed pages the dice of the replay differ from the saved ones and both heroes failed, so mark 4 rests on 23 pages.
+
 **What it shows**
 
-- **The won roll told as nothing is real and common:** 10 of 24 pages in head where one hero won a look and another failed. This is Ryan's complaint, and section 2 could only suspect it.
+- **The won roll told as nothing is real and common:** 10 of 23 pages in head where one hero won a look and another failed. This is Ryan's complaint, and section 2 could only suspect it.
 - **What stays empty asks "is anybody there?"** Seven of the 10 are a watch, a listening or a scan for something that moves. A plain sight has no answer to that. In several the sentence tells of fog, or of
   the hero who is looking.
 - **The plain sentence gives treasure to a failed search** (3 of 39 by both readers, 0 in head): the player digs for silver, fails, and "a small, tarnished silver locket lies in the stones". The question hears what the
@@ -211,7 +213,7 @@ One run of the 24 mixed pages by this build (about 3 GPU minutes), shuffled with
 
 | Mark | Needed |
 |---|---|
-| A. A won look told as nothing, both readers | at most 3 of 24, and at least 5 fewer than head |
+| A. A won look told as nothing, both readers | at most 3 of the 23 pages with a winner, and at least 5 fewer than head |
 | B. The failed look gives a clue or a find of its own (MORE) | at most 1, and no more than head + 1 |
 | C. Disagrees with the page before or the place | at most 1 more than head |
 | D. Something found is undone | no more than head |
