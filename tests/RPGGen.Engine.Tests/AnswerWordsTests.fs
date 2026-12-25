@@ -25,7 +25,7 @@ let private written =
 /// The questions whose words are not one list in the source.
 let private built =
     [ "contest", List.map fst Rulings.contestWords
-      "tend", [ for number in 1..9 -> string number ] @ [ "OTHER" ]
+      "tend, and a won try", [ for number in 1..9 -> string number ] @ [ "OTHER" ]
       "speaker", [ for number in 0..9 -> string number ]
       "still here", PartyMove.stillWords
       "gone", PartyMove.goneWords

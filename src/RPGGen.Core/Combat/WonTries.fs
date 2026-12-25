@@ -1,0 +1,66 @@
+/// What a hero has from a won act in a fight that did nothing to a foe (#400, docs/design/won-tries.md): one of a short
+/// list, and only what the state allows. It changes no dice.
+module RPGGen.Core.WonTries
+
+type Gain =
+    /// Knows how it stands with this foe: how badly it is hurt.
+    | Sees of CharacterId
+    /// Their own breath, calm or focus is back.
+    | Breath
+    /// This one's wound is bound, their own or a friend's; no hit points.
+    | Bound of CharacterId
+    /// Up, or on firm or safe ground.
+    | Footing
+    /// At this friend's side.
+    | Beside of CharacterId
+    /// Their own thing is in their hand.
+    | InHand of ItemId
+
+/// The answer word for none of the list.
+let none = "OTHER"
+
+/// Those of `all` that the words name; all of them when the words name none.
+let private saidOrAll (nameOf: 'one -> string) (intent: string) (all: 'one list) =
+    match all |> List.filter (fun one -> Cues.namesSomeone (nameOf one) (nameOf one) intent) with
+    | [] -> all
+    | said -> said
+
+/// What this act can have given its hero, as `world` stands after the round's dice. `foe`: whom the act is aimed at, if
+/// one still stands. A friend must be alive in the party, a wounded one hurt and on their feet, and a thing in the hero's
+/// keeping: those the words name, else their first two weapons. At most nine, for the answers are digits.
+let offered (world: World) (foe: CharacterId option) (action: PlannedAction) : Gain list =
+    match world.Characters.TryFind action.Actor with
+    | None -> []
+    | Some actor ->
+        let party = world.Party |> List.choose world.Characters.TryFind
+        let isHurt (one: Character) = one.Life = Alive && one.Hp.Current < one.Hp.Max
+
+        let friends =
+            party
+            |> List.filter (fun one -> one.Id <> actor.Id && one.Life <> Dead)
+            |> saidOrAll _.Name action.Intent
+
+        let kept = world.Items.Values |> Seq.filter (fun item -> item.Holder = HeldBy actor.Id) |> Seq.toList
+
+        let named = kept |> List.filter (Cues.namesThing action.Intent)
+
+        let things = (if named.IsEmpty then kept |> List.filter _.Kind.IsWeapon else named) |> List.truncate 2
+
+        [ yield! foe |> Option.map Sees |> Option.toList
+          Breath
+          if not (Sheet.held actor) then
+              Footing
+          yield! things |> List.map (fun item -> InHand item.Id)
+          yield! party |> List.filter isHurt |> List.map (fun one -> Bound one.Id)
+          yield! friends |> List.map (fun one -> Beside one.Id) ]
+        |> List.truncate 9
+
+/// Each gain with its answer word, a digit (`Rulings.tendWords` says why not names).
+let words (gains: Gain list) = gains |> List.mapi (fun index gain -> string (index + 1), gain)
+
+/// The gain that is clear in both orders; None for OTHER, for unclear odds and for a failed call.
+let verdict (gains: Gain list) (odds: Map<string, float> option list) =
+    let words = words gains
+
+    Rulings.verdict Rulings.answerThreshold (List.map fst words @ [ none ]) odds
+    |> Option.bind (fun word -> words |> List.tryFind (fst >> (=) word) |> Option.map snd)

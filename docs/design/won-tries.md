@@ -55,6 +55,12 @@ If the storyteller follows the lines, 10 of head's 13 won tries, its 4 other end
 | Q1 | Answers that match the label | at least 9 in 10 |
 | Q2 | Lines labelled OTHER that get a result | at most 1 in 10 |
 
+**As built, before any run (25 Dec).** The coordinator asked for two things: a result must be true in the state, and "none of these" must be easy to say. So the answers are digits, each a result that the state allows, then OTHER (`WonTries.offered`):
+
+- A wound is offered only for someone who is hurt, a friend only while alive, a foe only if the act is aimed at one, a thing only if it is the hero's own. EASED is split in two, breath and a bound wound, because the second needs a wound.
+- The 38 tuning lines are 30 different ones (8 were in both arms). In three of them the hero has no wound to bind, so I changed my labels: once to OTHER, twice to breath or the blade in hand. Ten made-up lines were added, for no wound in the 30 could truly be bound and only 9 were OTHER. A line that asks for two things has two right answers.
+- Which of two results a line gets when it asks for both is not measured.
+
 **The pair:** 28 saved fights in no set yet, each with two tries or more in its words (all there are), 2 seeds, v2 beside the new build. I expect about 60 won tries for each arm. Two plays of one fight are not independent. Six blind readers, two for each fight; a page counts when both list it.
 
 | # | | Limit |

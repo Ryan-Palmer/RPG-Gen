@@ -357,6 +357,25 @@ let askEdges
             @ markers "edgeused" clear.Length
     }
 
+/// What a hero has from this won act (#400): the odds in each option order asked, the gain if it is clear in both, and the
+/// calls. `who`, `what`: the names. Not asked in play yet.
+let askGain (engine: Engine) (intent: string) (actor: string) (rolled: string) who what (gains: WonTries.Gain list) ct =
+    task {
+        let! answers =
+            askClosed
+                engine
+                "gaincheck"
+                QuestionPrompts.gainRule
+                (List.map fst (WonTries.words gains) @ [ WonTries.none ])
+                (WonTries.verdict gains >> Option.isSome)
+                (QuestionPrompts.gainQuestion intent actor rolled)
+                (QuestionPrompts.rulingOrders (QuestionPrompts.gainOptions actor who what gains))
+                ct
+
+        let odds = answers |> List.map fst
+        return odds, WonTries.verdict gains odds, answers |> List.map snd
+    }
+
 /// The rulings' focused questions for a page's actions (#181), asked before the dice. An answer is kept only when
 /// its odds are clear in both orders; otherwise the ruling's words decide, as before (any failure keeps the words).
 /// Returns the answers and the calls.
