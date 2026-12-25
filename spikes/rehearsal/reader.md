@@ -50,10 +50,19 @@
 > what these stories had in common that a reader of several would tire of, or nothing.
 
 
+## Two questions more
+
+- `StuckFrom`: from which page on does the story no longer get anywhere, up to its last page? Give the page number, or null when it
+  still gets somewhere at the end. `StuckBy`: what holds it. One or more of `no-move` (the heroes try to go somewhere and are not let go,
+  or are in the old place again), `no-end` (a scene that does not end), `repeated` (a page tells an earlier page again), `other`;
+  an empty list when it is not stuck. `StuckWhy`: one sentence.
+- `Standoffs`: each danger that neither comes nor goes: a foe, a machine or a threat that is there page after page and does not strike, does
+  not leave and is not beaten. For each: `What` (a few words), `From` and `To` (its first and last page). An empty list when there is none.
+
 ## How to write it down
 
 One line of JSON for each story (JSONL, UTF-8), with exactly these names; `Story` is the story's file name without `.md`:
 
-{"Story":"abcde","ReadOn":3,"Worst":"...","Best":"...","Faults":[{"Code":"vague","Spoil":2,"Count":3,"Note":"...","Pages":[{"Page":4,"Quote":"..."}]}]}
+{"Story":"abcde","ReadOn":3,"Worst":"...","Best":"...","StuckFrom":null,"StuckBy":[],"StuckWhy":"","Standoffs":[{"What":"...","From":4,"To":9}],"Faults":[{"Code":"vague","Spoil":2,"Count":3,"Note":"...","Pages":[{"Page":4,"Quote":"..."}]}]}
 
 `Spoil`, `Count` and `ReadOn` are whole numbers. A quote comes from the page's own words, the player's line, the dice or the sheet of that page.

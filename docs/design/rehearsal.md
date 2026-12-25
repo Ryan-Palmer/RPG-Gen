@@ -22,3 +22,12 @@
 - A fault in half of the stories, or a large change. Not more: a mark moves by 0.5 to 1 from story to story.
 - `bell-curious` against the old `bell-long` changes the player and the build together, so a difference there is not the build's alone. The old stories have no difficulty level.
 - **Not played here:** pictures, voices, the map's button and so journeys, the shop's Trade screen, second books, side jobs on offer (none is in play). Player and readers are models.
+
+## 3. Added before any reader started, after four of the six stories were played
+
+- The coordinator asked for two questions more (`spikes/rehearsal/reader.md`): from which page the story no longer gets anywhere and what
+  holds it, and each danger that neither comes nor goes. They come after #358's sheet, which is unchanged, and all twelve stories get them.
+- **Does the player want to leave more often here?** The heroes' place stayed the same for 24 of 25 pages or more in 4 of the first 4 stories, and
+  in 4 of 12 older ones (`stuck.fsx`). The player's lines could be the reason. Two blind labellers mark every line of the six new and the
+  twelve older stories (`288-head1`, `393-play-long-new`), shuffled, with no story or build shown: does the line have the whole party go to
+  another place, or further on? Counted: the share of such lines, and how many of them moved the party in the log.
