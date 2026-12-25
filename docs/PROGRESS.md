@@ -37,9 +37,9 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - #449 a told gift goes to the hero it was given to (24 Dec; `docs/design/new-thing-holder.md`; mark 7 failed, Ryan accepts it). **Left:** with #379 2 of 36 gifts are lost, before it 3 (#474).
 - #329 gold only, 1 gold is the smallest, with #382's part: a failed look gives no clue (24 Dec; mark 2 failed, Ryan accepts it). **Left:** #328 step 3, #414's panels, #382's refused acts.
 - #272 side jobs from the place (`docs/design/jobs-in-play.md`). The second run of one job in play (#334) **passes every mark** (25 Dec, `20261225-043058-334-play2`), "would you play on" just: 4 of 6. No job is offered in play yet. Slow: 2 of 6 end in eight pages. **Next:** section 4 (offers, yes, pay): 11 GPU minutes, then 22 if both pass.
-- **#506** (25 Dec): what 8 road people hold back is written, with a plan and marks; step A is in the GPU queue. `docs/design/held-back.md`.
+- **#506** (25 Dec): stopped at step A, nothing built: road people keep their secret, but tell the earned truth on 1 of 8 last pages. **Next:** #507, count in saved runs how often an earned secret reaches the page. `docs/design/held-back.md`.
+- **#493, #497** (25 Dec), not in play: two small cures failed their marks. **Next:** one more try each, 3 GPU minutes. `docs/design/arrives-again.md`.
 - #442 people fight with their own things, or bare hands (24 Dec, live; `docs/design/own-things.md`). Last set: no stray club in 20; the thing is named on 8 of 20 (15 needed, failed), as only 9 fights began.
-- #436 small acts the player writes that no page tells (24 Dec, counted, nothing built; `docs/design/lost-acts.md`). A third of the lines with several acts lose one. Proposed: one closed check between the beat and the page.
 - #434 the opening's crate or boat: closed, nothing built; on today's build a player could notice something wrong in 3.5 of 39 tries, 13 before (24 Dec; `docs/design/opening-thing.md`).
 - #414, #362 smaller web page, Core and Engine: parts 1 to 4 of #414 and groups 1 and 2 of #362 are live; the panels and `api.ts` wait for #319, and #362 for the branches that change `Pipeline.fs`, `Resolve.fs`, `Settle.fs` and `Combat.fs`.
 - #328 trade in real stories, step 1b and step 3 (24 Dec; `docs/design/trade-1b.md`). The plot step asks what a new person sells; the next page is told of the deals; a finished deal is not charged again; a sale in words to a shopkeeper pays what the counter pays. Marks 1 to 5 pass, mark 4 on its limit; mark 6 holds for priced things. **Next:** Ryan tries the screen; the deal's line could say plainly who paid.
@@ -71,6 +71,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #298 options panel | `options-panel.md` § 10 | Ryan's five questions, after play |
 | #387 pages that end on a noise | `docs/design/page-endings.md`: two designs; the second passed seven gate marks and failed the place | A design that quiets the beats (#472's did not); then "end where the beat ends" (`efb60fad`) with something that keeps the place |
 | #383 threats only heard | `docs/design/heard-threats.md`: the question failed two of five blind marks | Count again now that #339's clocks are gone (#472 changed nothing); then a different design |
+| #436 small acts no page tells | `lost-acts.md` § 9: the note leaves 6 of 57 against 8 | A count that head loses enough of them now (4 of 47 pages); the unseen set is unread |
 | #472 beats that end on a noise | `docs/design/beat-noise.md` § 4: shorter beats end on a noise as often | A design that is not about length, with a mark on the page's own ending; 120 unread pages wait in `gate-pages.json` |
 | #471 who paid at the counter | `trade-1b.md` § 11 (code on `claude/deal-payer-471`) | the page told that the sold thing is the trader’s for good, on a new set |
 | #474, #454 a gift told and never made | `never-made-gift.md` (code on `claude/never-made-474`) | such a gift lost in real play |
