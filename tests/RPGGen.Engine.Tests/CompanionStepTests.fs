@@ -40,8 +40,7 @@ let private world =
                   Acts = []
                   Beats = []
                   Cast = [ entry ]
-                  Closed = None
-                  Surrounds = None } }
+                  Closed = None } }
 
 /// A model that answers every one-word question with `word` by `odds`, and every JSON call with `json`; the requests
 /// are kept.

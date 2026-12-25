@@ -40,8 +40,7 @@ let world =
                   Acts = []
                   Beats = []
                   Cast = [ entry "k1" "Old Tam" "old-tam"; entry "k2" "Wolf" "wolf" ]
-                  Closed = None
-                  Surrounds = None } }
+                  Closed = None } }
 
 let genOp (current: World) : Gen<Op> =
     let anyCharacter = Gen.elements characterIds

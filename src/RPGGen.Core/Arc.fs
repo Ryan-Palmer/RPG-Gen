@@ -52,20 +52,18 @@ module ArcDraft =
 
     type TurningPoint =
         {
+            /// The cast name of the place where it happens (#469). First, so the writer picks it before the event.
+            Place: string
             What: string
             Lead: string
             /// Cast names.
             Needs: string list
         }
 
-    /// The second call, when an act begins (#469): the place its turning point waits at, and the event moved there.
-    type PlaceDraft =
+    /// The small call when an act begins (#469): what keeps people out of its turning point's place.
+    type Barrier =
         {
-            Place: string
-            /// The planned event at that place: the same event, the same people.
-            What: string
-            Lead: string
-            /// One sentence: what keeps people out of the place when the party arrives.
+            /// One sentence.
             Barrier: string
         }
 
@@ -521,6 +519,23 @@ module StoryArc =
     let private bare (name: string) =
         if name.StartsWith("the ", StringComparison.OrdinalIgnoreCase) then name.Substring 4 else name
 
+    /// What is wrong with the places of a drafted arc (#469), one line each: a turning point with none, and one that the
+    /// opening names already, which the party is to learn of on the way.
+    let placeFaults (start: string) (arc: Arc) : string list =
+        [ for beat in arc.Beats |> List.filter _.Turn do
+              match beat.Goal |> Option.bind (fun goal -> tryCast goal.Place arc) with
+              | None ->
+                  $"act {beat.Act}: Place must be the exact name of a Place in your Cast that is some way off: not {start}, not a place the party can already walk to, and no other act's."
+              | Some entry when
+                  Regex.IsMatch(
+                      arc.Opening.Situation,
+                      Cues.boundedPattern "A-Za-z0-9" (bare entry.Name),
+                      RegexOptions.IgnoreCase
+                  )
+                  ->
+                  $"the opening's Situation names {entry.Name}, act {beat.Act}'s Place: leave it out, the party learns of it later."
+              | Some _ -> () ]
+
     /// The aim beat when its "next turn" line is due on the next page (§7): opened, every needed entry bound and with
     /// the party. The only line that makes a beat happen. A beat that waits at a place (#469) asks for the party there
     /// and for nothing else.
@@ -837,6 +852,26 @@ module StoryArc =
 
                 let needs, needProblems = needsOf cast $"act {number}'s turning point" draft.TurningPoint.Needs
 
+                // A place of the cast, not where the story starts (#469). Else none: the act is told as before.
+                let goal =
+                    cast
+                    |> List.tryFind (fun entry ->
+                        entry.Kind = CastPlace
+                        && sameName entry.Name (tidy draft.TurningPoint.Place)
+                        && not (startEntry |> List.exists (fun held -> held.Key = entry.Key))
+                        // Nor one that is there already, a short walk off (#484's places of an opening).
+                        && not (
+                            world.Locations.Values
+                            |> Seq.exists (fun place -> sameName (bare place.Name) (bare entry.Name))
+                        ))
+                    |> Option.map (fun entry ->
+                        { Place = entry.Key
+                          // A road until the question about this place is answered.
+                          Reach = Reach.Road
+                          Far = false
+                          Barrier = ""
+                          Entered = None })
+
                 let turn =
                     { Key = BeatKey $"{actLetter number}1"
                       Act = number
@@ -845,7 +880,7 @@ module StoryArc =
                       Turn = true
                       Needs = needs
                       Routes = []
-                      Goal = None
+                      Goal = goal
                       Opened = None
                       Pushed = None
                       Reached = None
@@ -906,7 +941,18 @@ module StoryArc =
             @ presentProblems
             @ List.concat actProblems
 
-        let turns = acts |> List.map snd
+        // One place for each act: a later turning point at an earlier one's has none.
+        let turns =
+            acts
+            |> List.map snd
+            |> List.mapFold
+                (fun (taken: Set<CastKey>) (beat: Beat) ->
+                    match beat.Goal with
+                    | Some goal when taken.Contains goal.Place -> { beat with Goal = None }, taken
+                    | Some goal -> beat, taken.Add goal.Place
+                    | None -> beat, taken)
+                Set.empty
+            |> fst
 
         match problems with
         | [] ->
@@ -920,8 +966,7 @@ module StoryArc =
                   Acts = List.map fst acts
                   Beats = turns
                   Cast = cast
-                  Closed = None
-                  Surrounds = None }
+                  Closed = None }
         | _ -> Error problems
 
     /// The next free beat keys of an act ("a2", "a3", ...), never reused.
@@ -980,102 +1025,31 @@ module StoryArc =
         | [] -> Ok(beats, added)
         | _ -> Error problems
 
-    /// What lies round the start, from the odds in each order (#469): country when no answer came, as built.
-    let surrounds (odds: Map<string, float> option list) : Surrounds =
-        let kinds = [ "ONE", Surrounds.Rooms; "CITY", Surrounds.Town; "OPEN", Surrounds.Country ]
+    /// How people get from the start to a turning point's place, from the odds in each order (#469): a road when no
+    /// answer came.
+    let reach (odds: Map<string, float> option list) : Reach =
+        let kinds = [ "ONE", Reach.Rooms; "CITY", Reach.Town; "ROAD", Reach.Road ]
 
         match Odds.sharesInEveryOrder (List.map fst kinds) odds with
         | Some orders -> kinds |> List.maxBy (fun (word, _) -> orders |> List.sumBy (fun order -> order word)) |> snd
-        | None -> Surrounds.Country
+        | None -> Reach.Road
 
-    /// The turning point of an act moved to a place of its own (#469): the writer's place, and the event, lead and way
-    /// in there. A place named in the cast is used, else the name joins the cast. Refused: the start, a place that is
-    /// there already, another act's, and one that the opening names, which the party is to learn of on the way.
-    let ofMove
-        (world: World)
-        (page: int)
-        (arc: Arc)
-        (turn: Beat)
-        (move: ArcDraft.PlaceDraft)
-        : Result<Beat * CastEntry list, string list> =
-        // The writer copies the state's "Name [id]" form.
-        let name = tidy (Regex.Replace(move.Place, @"\s*\[[a-z0-9-]+\]", ""))
-        let same (other: string) = sameName (bare other) (bare name)
-
-        let others =
-            arc.Beats
-            |> List.filter (fun beat -> beat.Turn && beat.Key <> turn.Key)
-            |> List.choose (fun beat -> beat.Goal |> Option.bind (fun goal -> tryCast goal.Place arc))
-
-        let held = arc.Cast |> List.tryFind (fun entry -> same entry.Name)
-
-        let placeProblems =
-            if name = "" then
-                [ "Place is empty" ]
-            elif
-                world.Locations.Values |> Seq.exists (fun place -> same place.Name)
-                || held |> Option.exists (fun entry -> entry.Key = arc.Opening.Place)
-            then
-                [ $"Place must be somewhere else: the party can already go to {name}" ]
-            elif others |> List.exists (fun entry -> same entry.Name) then
-                [ $"{name} is another act's place: take another" ]
-            elif held |> Option.exists (fun entry -> entry.Kind <> CastPlace) then
-                [ $"{name} is not a place" ]
-            elif
-                Regex.IsMatch(
-                    arc.Opening.Situation,
-                    Cues.boundedPattern "A-Za-z0-9" (bare name),
-                    RegexOptions.IgnoreCase
-                )
-            then
-                [ $"the opening already names {name}: take a place it does not name" ]
-            else
-                []
-
-        let added, castProblems =
-            if held.IsSome || not placeProblems.IsEmpty then
-                [], []
-            else
-                castOf
-                    "k"
-                    world
-                    page
-                    arc.Cast
-                    [ { Name = name
-                        Role = $"where act {turn.Act}'s turning point happens"
-                        Kind = ArcDraft.Kind.Place
-                        Wants = ""
-                        Safety = ArcDraft.Safety.Dangerous
-                        Hub = ArcDraft.NotHub
-                        Pronouns = None } ]
-
-        let problems =
-            placeProblems
-            @ castProblems
-            @ lineProblems "What" maxLine move.What
-            @ beatLength "What" move.What
-            @ lineProblems "Lead" maxLine move.Lead
-            @ (if move.Barrier.Trim() = "" then [] else lineProblems "Barrier" maxLine move.Barrier)
-
-        match problems, held |> Option.orElse (List.tryHead added) with
-        | [], Some entry ->
-            let cast = arc.Cast @ added
-            let country = arc.Surrounds <> Some Surrounds.Rooms && arc.Surrounds <> Some Surrounds.Town
-
-            Ok(
-                { turn with
-                    What = words world cast move.What
-                    Lead = words world cast move.Lead
-                    Goal =
-                        Some
-                            { Place = entry.Key
-                              Far = country && far world turn.Act
-                              Barrier = words world cast move.Barrier
-                              Entered = None } },
-                added
-            )
-        | [], None -> Error [ "Place could not be taken" ]
-        | problems, _ -> Error problems
+    /// The arc with an act's turning point reached that way. Only a road can be days long.
+    let reachedBy (world: World) (act: int) (way: Reach) (arc: Arc) : Arc =
+        { arc with
+            Beats =
+                arc.Beats
+                |> List.map (fun beat ->
+                    if beat.Turn && beat.Act = act then
+                        { beat with
+                            Goal =
+                                beat.Goal
+                                |> Option.map (fun goal ->
+                                    { goal with
+                                        Reach = way
+                                        Far = way = Reach.Road && far world act }) }
+                    else
+                        beat) }
 
     /// The beats of an act with their routes from call 3: each beat keeps its first `routes` usable routes, and every
     /// beat must have that many. A route's site is a cast name or anywhere.

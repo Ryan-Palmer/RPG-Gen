@@ -47,8 +47,7 @@ let private arc: Arc =
       Acts = []
       Beats = []
       Cast = []
-      Closed = None
-      Surrounds = None }
+      Closed = None }
 
 /// A closed book whose one turn page's events are `events`, its words `narration`; `made`: what its arc made after it.
 let private closedBook (events: Event list) (narration: string) (made: Event list) =
@@ -584,7 +583,8 @@ let tests =
                     TurningPoint =
                       { What = "The well runs black."
                         Lead = "a smell"
-                        Needs = needs } }
+                        Needs = needs
+                        Place = "" } }
 
               let spine cast present : ArcDraft.Spine =
                   { Throughline = "a fever"

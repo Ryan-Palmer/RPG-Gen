@@ -63,7 +63,8 @@ let private act question front owner what needs : ArcDraft.Act =
       TurningPoint =
         { What = what
           Lead = $"the way to: {what}"
-          Needs = needs } }
+          Needs = needs
+          Place = "" } }
 
 let spine: ArcDraft.Spine =
     { Throughline = "A fence ships the drowned bell out of Cliff Foot."
@@ -927,25 +928,18 @@ let private keyTests =
 
 // ---------- A turning point's place (#469) ----------
 
-let private plainArc = Expect.wantOk (StoryArc.ofSpine world here 0 spine) "passes"
+let private placed (names: string list) =
+    { spine with
+        Acts =
+            List.map2
+                (fun (act: ArcDraft.Act) name ->
+                    { act with
+                        TurningPoint = { act.TurningPoint with Place = name } })
+                spine.Acts
+                names }
 
-/// The second call's answer for an act's turning point: the same event, at `place`.
-let private moveTo (place: string) (turn: Beat) : ArcDraft.PlaceDraft =
-    { Place = place
-      What = turn.What
-      Lead = turn.Lead
-      Barrier = "" }
-
-/// `plainArc` with its first turning point moved to the foundry.
 let private journeyArc =
-    let turn, added =
-        Expect.wantOk
-            (StoryArc.ofMove world 0 plainArc plainArc.Beats.Head (moveTo "Tallow Foundry" plainArc.Beats.Head))
-            "moved"
-
-    { plainArc with
-        Beats = turn :: plainArc.Beats.Tail
-        Cast = plainArc.Cast @ added }
+    Expect.wantOk (StoryArc.ofSpine world here 0 (placed [ "Tallow Foundry"; "Cliff Foot"; "Tallow Foundry" ])) "passes"
 
 /// The drafted arc with its act 1 open, before the foundry is made.
 let private journeyStart () = Evolve.fold world [ ArcDrafted journeyArc ]
@@ -975,89 +969,47 @@ let private journeyMade (tags: string list) =
 let private journeyTests =
     testList
         "a turning point's place"
-        [ test "the writer's move gives the turning point its place, and the way in" {
+        [ test "a cast place that is not the start, one for each act; else the act has none" {
+              let goals = journeyArc.Beats |> List.map _.Goal
               let foundry = journeyArc.Cast |> List.find (fun entry -> entry.Name = "Tallow Foundry")
 
               Expect.equal
-                  journeyArc.Beats.Head.Goal
-                  (Some
-                      { Place = foundry.Key
-                        Far = false
-                        Barrier = ""
-                        Entered = None })
-                  "goal"
+                  goals
+                  [ Some
+                        { Place = foundry.Key
+                          Reach = Reach.Road
+                          Far = false
+                          Barrier = ""
+                          Entered = None }
+                    None
+                    None ]
+                  "goals"
 
+              Expect.equal (StoryArc.placeFaults "Cliff Foot" journeyArc).Length 2 "the start and a taken place"
+
+              let named =
+                  { journeyArc with
+                      Opening =
+                          { journeyArc.Opening with
+                              Situation = "Smoke rises from the tallow foundry." } }
+
+              Expect.equal (StoryArc.placeFaults "Cliff Foot" named).Length 3 "and the opening names one"
               Expect.isFalse ((StoryArc.unused journeyArc).Contains foundry.Key) "kept in the cast"
           }
 
-          test "a new name joins the cast as a place" {
-              let turn = plainArc.Beats.Head
+          test "how people get to the place comes from the odds, a road when there are none; only a road is days long" {
+              let order = Some(Map [ "ONE", 0.8; "CITY", 0.1; "ROAD", 0.1 ])
+              Expect.equal (StoryArc.reach [ order; order; order ]) Reach.Rooms "one building"
+              Expect.equal (StoryArc.reach [ None; None; None ]) Reach.Road "no answer"
 
-              let moved, added =
-                  Expect.wantOk
-                      (StoryArc.ofMove world 0 plainArc turn (moveTo "The Salt Stair [the-salt-stair]" turn))
-                      "moved"
+              for act in 1..3 do
+                  let far (way: Reach) =
+                      (StoryArc.reachedBy world act way journeyArc).Beats
+                      |> List.choose (fun beat -> if beat.Act = act then beat.Goal else None)
+                      |> List.exists _.Far
 
-              let entry = Expect.wantSome (List.tryExactlyOne added) "one"
-              Expect.equal (entry.Name, entry.Kind) ("The Salt Stair", CastPlace) "a place"
-              Expect.equal (moved.Goal |> Option.map _.Place) (Some entry.Key) "the goal"
-          }
-
-          test "a place that is no good is refused" {
-              let turn = plainArc.Beats.Head
-
-              let refused (arc: Arc) (name: string) =
-                  Expect.isError (StoryArc.ofMove world 0 arc turn (moveTo name turn)) name
-
-              refused plainArc "Cliff Foot"
-              refused plainArc "Cliff Foot [cliff-foot]"
-              refused plainArc "the cliff foot"
-              refused plainArc "Old Tam"
-
-              refused
-                  { plainArc with
-                      Opening =
-                          { plainArc.Opening with
-                              Situation = "Smoke rises from the tallow foundry." } }
-                  "Tallow Foundry"
-
-              let second = plainArc.Beats |> List.filter _.Turn |> List.item 1
-
-              let taken =
-                  { journeyArc with
-                      Beats = journeyArc.Beats }
-
-              Expect.isError
-                  (StoryArc.ofMove world 0 taken second (moveTo "Tallow Foundry" second))
-                  "another act's place"
-          }
-
-          test "only open country puts a place days off" {
-              let turn = plainArc.Beats |> List.filter _.Turn |> List.item 2
-
-              let far (surrounds: Surrounds) =
-                  let moved, _ =
-                      Expect.wantOk
-                          (StoryArc.ofMove
-                              world
-                              0
-                              { plainArc with
-                                  Surrounds = Some surrounds }
-                              turn
-                              (moveTo "Tallow Foundry" turn))
-                          "moved"
-
-                  moved.Goal.Value.Far
-
-              Expect.isFalse (far Surrounds.Rooms) "rooms"
-              Expect.isFalse (far Surrounds.Town) "town"
-              Expect.equal (far Surrounds.Country) (StoryArc.far world turn.Act) "country"
-          }
-
-          test "the surroundings come from the odds, country when there are none" {
-              let order = Some(Map [ "ONE", 0.8; "CITY", 0.1; "OPEN", 0.1 ])
-              Expect.equal (StoryArc.surrounds [ order; order; order ]) Surrounds.Rooms "one building"
-              Expect.equal (StoryArc.surrounds [ None; None; None ]) Surrounds.Country "none"
+                  Expect.isFalse (far Reach.Rooms) "rooms"
+                  Expect.isFalse (far Reach.Town) "town"
           }
 
           test "act 1 is never days off" { Expect.isFalse (StoryArc.far world 1) "a road" }
@@ -1146,6 +1098,8 @@ let private journeyTests =
           }
 
           test "a place that is there already is no act's place" {
+              let foundry = journeyArc.Cast |> List.find (fun entry -> entry.Name = "Tallow Foundry")
+
               let there =
                   Evolve.fold
                       world
@@ -1155,11 +1109,15 @@ let private journeyTests =
                                 Name = "The Tallow Foundry"
                                 Exits = [] } ]
 
-              let turn = plainArc.Beats.Head
+              let drafted =
+                  Expect.wantOk
+                      (StoryArc.ofSpine there here 0 (placed [ "Tallow Foundry"; "Cliff Foot"; "Tallow Foundry" ]))
+                      "passes"
 
-              Expect.isError
-                  (StoryArc.ofMove there 0 plainArc turn (moveTo "Tallow Foundry" turn))
-                  "not the one next door"
+              let goals =
+                  drafted.Beats |> List.filter _.Turn |> List.map (fun beat -> beat.Goal |> Option.map _.Place)
+
+              Expect.isFalse (goals |> List.contains (Some foundry.Key)) "not the one next door"
           }
 
           test "no open way there: the turning point is told as any other" {

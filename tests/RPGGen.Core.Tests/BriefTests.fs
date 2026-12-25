@@ -33,7 +33,8 @@ let private act number : ArcDraft.Act =
       TurningPoint =
         { What = $"turn {number}"
           Lead = $"lead {number}"
-          Needs = [ "The Split Oar" ] } }
+          Needs = [ "The Split Oar" ]
+          Place = "" } }
 
 let spine: ArcDraft.Spine =
     { Throughline = "a bell is lost"

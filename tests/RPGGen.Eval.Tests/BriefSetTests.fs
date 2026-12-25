@@ -181,8 +181,7 @@ let tests =
                     Acts = []
                     Beats = []
                     Cast = []
-                    Closed = None
-                    Surrounds = None }
+                    Closed = None }
 
               let made id throughline : BriefSet.ArcOutcome =
                   { Id = id
