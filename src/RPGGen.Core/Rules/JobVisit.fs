@@ -1,0 +1,233 @@
+/// What code sees to at the place of an open job (#334, docs/design/jobs-in-play.md section 3a), read from the pages since the
+/// party took it. Somebody there stands in the way of its goal: the first page that begins at the place is theirs to
+/// answer, and so is the first after it on which the party wins a roll there or tries for the goal: that try fails. What gives the trouble away is told by code, and a failed
+/// look never hides it.
+module RPGGen.Core.JobVisit
+
+/// An open job whose goal cannot be met on the next page: `By` is against it.
+type Held =
+    { Job: HookKey
+      Quest: QuestId
+      Thing: Item option
+      By: CharacterId }
+
+/// An open job with a place, its quest, and each page since it was taken: whether the party was at the job when the page
+/// began, and when it ended.
+type private Visit =
+    { Hook: Hook
+      Place: JobPlace
+      Quest: QuestId
+      Pages: (Page * bool * bool) list }
+
+let private visits (world: World) (pages: Page list) : Visit list =
+    let jobs =
+        world.Hooks
+        |> List.choose (fun hook ->
+            match hook.Place, hook.Taken with
+            | Some place, Some(quest, taken) when World.isOpenJob world hook -> Some(hook, place, quest, taken)
+            | _ -> None)
+
+    if jobs.IsEmpty then
+        []
+    else
+        let worlds =
+            pages |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
+
+        let spans = List.zip pages (List.pairwise worlds)
+
+        jobs
+        |> List.map (fun (hook, place, quest, taken) ->
+            { Hook = hook
+              Place = place
+              Quest = quest
+              Pages =
+                spans
+                |> List.filter (fun (page, _) -> page.Number > taken)
+                |> List.map (fun (page, (before, after)) -> page, World.isAtJob before hook, World.isAtJob after hook) })
+
+/// The party has walked in on a page after they took the job, so what is in view there has been told.
+let private walkedIn (visit: Visit) = visit.Pages |> List.exists (fun (_, _, ended) -> ended)
+
+/// Whoever is against the goal has had a page to speak on: the first after the party walked in.
+let private spoke (visit: Visit) =
+    let sinceWalkingIn = visit.Pages |> List.skipWhile (fun (_, _, ended) -> not ended)
+    sinceWalkingIn.Length > 1
+
+/// Can they stand in the way: able to act, not one of the party, and at the place or with the party?
+let private canStand (world: World) (visit: Visit) =
+    let isNear (person: Character) =
+        person.Location = visit.Place.At
+        || (World.isAtJob world visit.Hook && person.Location = world.PartyLocation)
+
+    not visit.Place.Stood
+    && not (List.contains visit.Place.Against world.Party)
+    && World.tryCharacter visit.Place.Against world
+       |> Option.exists (fun person -> isNear person && Sheet.canAct person)
+
+/// The open jobs whose goal the next page cannot meet: they have not stopped the party yet, and it is either in front of
+/// them, or has never been there. Once it has been there and left, the goal can be met without them. `world`: after the
+/// last of `pages`.
+let held (world: World) (pages: Page list) : Held list =
+    visits world pages
+    |> List.filter (fun visit -> canStand world visit && (World.isAtJob world visit.Hook || not (spoke visit)))
+    |> List.map (fun visit ->
+        { Job = visit.Hook.Key
+          Quest = visit.Quest
+          Thing = visit.Place.Thing |> Option.bind world.Items.TryFind
+          By = visit.Place.Against })
+
+let private isLook =
+    function
+    | SkillCheck(Perception | Investigation) -> true
+    | _ -> false
+
+/// Did a member of the party win a roll that was no look? It may bring the goal about, and only the page's prose would
+/// say so.
+let private hasWon (world: World) (rolls: RollResult list) =
+    rolls
+    |> List.exists (function
+        | Checked(who, check, _, _, true) -> not (isLook check) && List.contains who world.Party
+        | _ -> false)
+
+/// Whoever is against a job's goal and has the page. `IsLast`: they were heard before, and after this page the party does
+/// as it likes.
+type Speaker =
+    { Job: HookKey
+      Person: CharacterId
+      IsLast: bool }
+
+/// Who answers the party on the next page, whoever they speak to: it is the first to begin at a job's place, or the party
+/// has won a roll there since. Nobody in a fight. `rolls`: the page's.
+let speaker (world: World) (pages: Page list) (rolls: RollResult list) : Speaker option =
+    if world.Combat.IsSome then
+        None
+    else
+        visits world pages
+        |> List.tryFind (fun visit ->
+            World.isAtJob world visit.Hook
+            && canStand world visit
+            && walkedIn visit
+            && (not (spoke visit) || hasWon world rolls))
+        |> Option.map (fun visit ->
+            { Job = visit.Hook.Key
+              Person = visit.Place.Against
+              IsLast = spoke visit })
+
+/// The held jobs whose people are in front of the party, so that trying for the goal now makes them stand in the way.
+let inFront (world: World) (held: Held list) =
+    held
+    |> List.filter (fun held ->
+        world.Hooks |> List.exists (fun hook -> hook.Key = held.Job && World.isAtJob world hook))
+
+/// A yes that would meet a held goal, from the one who is against it or about the job's thing: it has to wait.
+let isHeldYes (held: Held list) (answer: Asked.Answer) =
+    answer.Yes
+    && held
+       |> List.exists (fun held ->
+           held.By = answer.Ask.Person
+           || match answer.Ask.Favour, held.Thing with
+              | Asked.Favour.Thing asked, Some thing -> asked = thing.Id
+              | _ -> false)
+
+/// The held jobs whose goal `op` would meet. `takerOf`: whose hands or pack a target is.
+let stopping (takerOf: string -> CharacterId option) (world: World) (held: Held list) (op: Op) : Held list =
+    let toParty (Destination target) = takerOf target |> Option.exists (fun who -> List.contains who world.Party)
+
+    held
+    |> List.filter (fun held ->
+        match op, held.Thing with
+        | CompleteQuest(quest, _), _ -> quest = held.Quest
+        | TransferItem(item, target), Some thing -> item = thing.Id && toParty target
+        // A second one made, under a shorter name.
+        | CreateItem made, Some thing ->
+            let words = Objects.words made.Name
+
+            not words.IsEmpty && Set.isSubset words (Objects.words thing.Name) && toParty made.Destination
+        | _ -> false)
+
+/// Why the rules refuse `op` while a goal is held.
+let refused (takerOf: string -> CharacterId option) (world: World) (held: Held list) (op: Op) : string option =
+    stopping takerOf world held op
+    |> List.tryHead
+    |> Option.map (fun held ->
+        let name =
+            World.tryCharacter held.By world |> Option.map _.Name |> Option.defaultValue (Id.character held.By)
+
+        $"{name} stands in the way: the goal is not met on this page, and nobody hands over or finds what it is about; leave this out, and write the Beat, the Reply and the Summary anew, so that {name} stops them before it is done")
+
+/// The ops without the party's pay: nobody pays for a goal that somebody stopped.
+let withoutPay (world: World) (ops: Op list) =
+    ops
+    |> List.filter (function
+        | ChangeGold(who, gold) -> gold <= 0 || not (List.contains who world.Party)
+        | AwardXp _ -> false
+        | _ -> true)
+
+/// Did a member of the party look, on a page with these rolls, and was it a success?
+let private looks (world: World) (rolls: RollResult list) =
+    rolls
+    |> List.choose (function
+        | Checked(who, check, _, _, success) when isLook check && List.contains who world.Party -> Some success
+        | _ -> None)
+
+/// Have the players been told of what gives the trouble away?
+let private isKnown (world: World) (visit: Visit) =
+    if visit.Place.InView then
+        walkedIn visit
+    else
+        visit.Pages
+        |> List.exists (fun (page, began, _) -> began && looks world page.Rolls |> List.contains true)
+
+/// What is plain to see on the next page, since the players have been told of it: no failed look hides it.
+let inSight (world: World) (pages: Page list) : string list =
+    visits world pages
+    |> List.filter (fun visit -> World.isAtJob world visit.Hook && isKnown world visit)
+    |> List.map _.Place.Shown
+
+/// What code tells on a page of what gives a trouble away. `IsNew`: the players hear of it for the first time.
+type Told =
+    { Shown: string
+      Says: string
+      IsNew: bool }
+
+/// What code tells on a page: when the party walks in, or finds it by a good look, or looks again and rolls badly.
+/// `before`: the world after the last of `pages`; `after`: at the end of the page.
+let told (before: World) (pages: Page list) (after: World) (rolls: RollResult list) : Told list =
+    if before.Combat.IsSome || after.Combat.IsSome then
+        []
+    else
+        let looks = looks before rolls
+
+        visits before pages
+        |> List.choose (fun visit ->
+            let shown = visit.Place.Shown
+            let isKnown = isKnown before visit
+            let began = World.isAtJob before visit.Hook
+
+            let telling says isNew =
+                Some
+                    { Shown = shown
+                      Says = $"{says}: {shown}"
+                      IsNew = isNew }
+
+            if visit.Place.InView && not isKnown && World.isAtJob after visit.Hook then
+                telling "In plain view there" true
+            elif not visit.Place.InView && not isKnown && began && List.contains true looks then
+                telling "The look finds this" true
+            elif isKnown && began && List.contains false looks && not (List.contains true looks) then
+                telling "Still in plain view" false
+            else
+                None)
+
+/// The share of the sight's words that must be on the page: the storyteller tells it in their own.
+let private enough = 0.5
+
+/// A new sight that the storyteller left out, as code adds it to the page.
+let leftOut (narration: string) (told: Told list) : string list =
+    let onPage = Objects.words narration
+
+    told
+    |> List.filter (fun told ->
+        let words = Objects.words told.Shown
+        told.IsNew && float (Set.intersect words onPage).Count < enough * float words.Count)
+    |> List.map _.Shown

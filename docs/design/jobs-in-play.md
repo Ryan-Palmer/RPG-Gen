@@ -82,12 +82,107 @@ The first two readers agreed on V1, V2 and V4 in every story. They differed only
 
 06 is the story that worked, and the two causes do not touch it: what gives it away was in plain view as soon as the party spoke to somebody, the party asked about it, and somebody had a reason to hide it.
 
-**Proposed, not built.** This is the second time that V2 and V4 fail, so not another wording of the note. Two rules in code:
+**Built after it, not yet run** (the coordinator's go-ahead, 24 Dec). This is the second time that V2 and V4 fail, so not another wording of the note but two rules in code (`Core/Rules/JobVisit.fs`):
 
-- **What gives it away is seen on arrival,** with no roll. It is written as a sight, so it tells nothing by itself. A failed roll may leave it unexplained, never unseen.
-- **The one who is against the goal speaks first.** The row says which of the two that is (the same field as the other reward of section 2). When the party first goes for the goal at the place, that person answers with what they want, in the way #379 has people answer, and the goal cannot be met on that page. After that the party does as it likes.
+- **No failed look hides what is plain to see.** The fault was ours: after a failed look, code told both writers "found nothing" and "no hint that there is something to find" (#382). Now code gives the page what gives the trouble away, from the row, when the party walks in. If the storyteller leaves it out, code adds it under the page. It is in view in 39 of the 58 rows. In the other 19 it is in a drawer or behind a door, and a good look finds it. Once told it stays: a failed look tells it again, and both writers are told never to write it away.
+- **The one who is against the goal stands in the way, twice at most.** The row says which of the two that is. The first page that begins at the place is theirs: they alone can answer, and "nobody" is no choice. Then the first try to meet the goal in front of them fails: the rules refuse the job's ending, its thing in the party's hands, or a copy of it under a shorter name, and the repair is theirs to answer. If the page has no words of theirs, code writes that they stand in the way. After that the party does as it likes. Not if they are dead, gone, helpless or in the party.
 
-A job then takes at least one more turn, and big things can still be missed: what is so is never told unasked. Before building, print both rules' notes for the spent towns. Then about 5 minutes of tuning on spent towns, and six new towns with the same marks (about 10).
+"At the place" is also a spot that a page makes there. In 01 the party stood on such a spot, and the people had been left behind in the records.
+
+**Checked on the six saved stories, no model** (their pages through the new rules): the goal is stopped once in 01, 02, 03, 04 and 06, on the page where it was met too easily. In 05 the goal is an answer told in town, so only the first page is theirs. The slates of 01 and the thing on the wall in 05 stay in sight on the very pages that lost them. This says when the rules act, not how the pages will read.
+
+A job then takes one or two more turns. What is so is still never told unasked, so big things can be missed.
+
+**Not covered:** a copy of the thing made after that (cause 3), the goal's moment played twice (cause 4), pay given again as plain coin (#430). In the 19 rows a party that never looks well never sees the sign.
+
+### 3b. The next run: about 16 minutes of GPU (approved by the coordinator, 24 Dec; marks frozen before it)
+
+1. **Tuning, about 5 minutes** (`jobs play --tune`): three jobs of 8 turns in spent towns, one of them with a sign that is not in view (`places-play-tune.json`). Read by the author of the rules, no marks. Wording may change after it, rules too.
+2. **Six new towns** (`situations-play2.json`), by an author who has not seen the design, frozen before the run; the jobs' seed comes from their commit. The nine jobs that the rules were built or tuned on are not dealt. The marks, bars and reading rules are those of section 3, and one mark more. About 11 minutes.
+
+| Mark | Bar |
+|---|---|
+| V1, V3, V4, V5 | as in section 3 |
+| **V2b What is so is learnt, in whole or in a part one can name, or somebody plainly acts because of it.** Seeing the sign alone is no. Question F of the readers' sheet, asked last | **3 of 6** |
+| V2 as before (question C) | 4 of 6. **Reported beside the first run, and it still has to hold; but it is easier to pass than it was, since code now writes the sign** in 39 of 58 rows |
+
+**The second tuning run stops the six** (25 Dec, `20261225-020528-334-tune2`, the same three stories). Two conditions were set before it.
+
+| Condition | Got |
+|---|---|
+| The opponent comes on the page that the rule names | holds: page 2 in all three, again on the first won roll (page 3) in two; in the other (the second story) the party won no roll after page 2 but a look |
+| No page pays or tells the goal as met while the job stays open | **fails** in the first story: on page 4 each hero gets 10 gold and XP, and the job stays open to the last page |
+
+That page came after the opponent's two, so nothing was held. The answer never asked to end the job: it wrote the word "success" as the job's note, and paid in plain coin. The asker, who owes 10 gold for the whole party, was in the town. No rule refuses that.
+
+Also seen: of the two built-in reasons, one told a part of what is so and one did not. In the second story a riddle stood unsolved for six pages. In the third, the same 50 gold was asked for on two pages after 10 had been paid.
+
+**Changed between that run and the last tuning, and before the six** (25 Dec):
+
+- **An open side job does not pay** (`Rewards.unfinished`, on the shared rule of #503): while it is open, an answer that does not end it cannot pay the sum that its notes name, to each hero or in all, nor XP beside it. Any other sum stands, and so does coin when somebody other than the asker takes goods.
+- **v2 is merged in**, with #503 and with #393 (both writers now read the last page). The six test what will be played.
+
+**This is the last tuning**, with the same two conditions. If a page still pays or tells the goal as met while the job is open, nothing more is mended here: the next thing to judge is a plain side job, without the opponent.
+
+**The last tuning: both conditions hold** (25 Dec, `20261225-024659-334-tune3`), so the six are played.
+
+- The opponent comes on pages 2 and 3 in all three stories.
+- No page pays while the job is open. No page tells the goal as met while it stays open, as the rules' author reads them. The nearest are the first story, where the goal is half met on page 5 and the page itself says that it does not count, and the third, where the goal comes true at the end of page 7 as a trial and the job ends on page 8.
+- Not good yet, and not mended: only one of the three jobs ends in eight pages. In the second story the opponent says no for seven pages, and the other person there never speaks. The built-in reason told a part of what is so in the first story, touched it in the second, and missed it in the third.
+
+**One more change after that tuning and before the six:** v2 `9eb5439c` is merged in, with #491 (nobody answers in place of the one who was asked) and #489. On a page where the opponent steps in, they still answer, whoever was asked.
+
+**The six: every mark passes** (25 Dec, `20261225-043058-334-play2`, 48 pages, 578 seconds of play, two stories at a time). The first two readers agreed on every answer but one (V2b in 02), and the third decided it. Their sheets are in the run's folder. What was hidden is not written here.
+
+| Mark | Bar | First run | The six | |
+|---|---|---|---|---|
+| V1 Gets there and meets both people | 5 of 6 | 5 | **6** | pass. In 04, 05 and 06 the second person is seen and never speaks |
+| V2 What is so matters on a page | 4 of 6 | 3 | **5** (not 04) | pass, but easier than it was: code now writes the sign |
+| V2b What is so is learnt or acted on | 3 of 6 | 2 | **5** (not 04) | pass, see below |
+| V3 Ends or pays with the goal not met | 0 | 0 | **0** | pass, all three readers in every story |
+| V4 Would you play on | 4 of 6 | 3 | **4** (03, 04, 05, 06) | pass, **just**: one more no fails it. One reader calls 04 a weak yes, another 06 a narrow one |
+| V5 Failed turns, broken rules | 0 | 0 | **0** | pass |
+
+**V2b in its two parts.** Learnt only from the built-in reason: **1** (02, one line, and the one that the readers split on). In another way: **4** (01, 03, 05, 06). But in 06 the built-in reason told it first and the party then acted on it, so with no help at all from that reason it is 3 (01, 03, 05), just at the bar, and 03 rests on one line.
+
+**The two conditions of the tuning, on the six** (the rules' author's reading):
+
+- *The opponent comes on the page that the rule names:* holds. Page 2 in all six, and again on the first page after it with a won roll that is no look, checked against the saved rolls: pages 6, 4, 3, 3, 4 and 3.
+- *No page pays or tells the goal as met while the job stays open:* no page paid the job's sum early. The nearest: in 05 the job's note says "success" on page 6 with nothing paid, and the job ends on page 8 when the answer is told in town; in 06 the page tells a success on page 6, but the goal also asks that somebody else finish their work, and the job stays open.
+- **XP is not covered by the rule.** In 01 each hero got 150 XP on page 6 and again on page 7, for won rolls, with the job open; page 7's reason names most of the goal. That is more than the two finished jobs gave (200 and 100).
+- **Gold the wrong way, not the job's pay:** in 03 the opponent asked for 2 gold, the page says that the party paid, and the books gave the party 2. That is the known fault #287.
+
+**What this does not show.** Six stories show that it works, not how often. V4 went from 3 to 4 on other towns and other jobs, which is within chance.
+
+**Merged after the six, so not played with a job:** v2 `eb09a8df`, with #339 (the clocks are gone), #484, #504 and #505. The six were played with the clocks, which an open job's place stopped.
+
+**Still weak, in the readers' words and the counts:**
+
+- **Slow.** Only two of the six jobs end in eight pages (04 on page 4, 05 on page 8). The two that nobody would play on (01, 02) are the same standoff page after page.
+- **The opponent changes their mind about what they want** from one page to the next (01, 04). Each of the three readers found both.
+- **A person at the place is brought in a second time** as if new (03), and an unexplained animal turns up in a closed sack (03).
+- **A thing that is let go without a word** by the one who was against it (06).
+
+**V2b is easier to pass than when its bar was set, and this is on purpose** (written 25 Dec, before the six were played). Since the tuning run, the one who is against the goal is told to give a part of what is so as their reason, once, on a page that the party earned with a won roll. A player who learns what is going on is the point of a job. So V2b is reported in two parts: the stories where what is so was learnt **only** from that built-in reason, and those where it was learnt or acted on **in any other way**. The bar stays on the whole. The readers do not know which page is which: they quote every place under F, and the pages of the built-in reason come from code (`stops.fsx`, "last page").
+
+In the first run V2b was 2 of 6 (01 in part, and 06), counted by the rules' author from the three readers' sheets, before the question was written.
+
+**What tuning gave (25 Dec, run `20261225-013921-334-tune`, three stories, no marks).** The second rule fired and stopped nothing, twice:
+
+- The goal's ending was refused, but the page still told the goal as met and paid 10 gold each. The repair, which obeyed, had fewer ops than the first answer, and the engine keeps the answer with more accepted ops.
+- Where a job is not about a thing, the rules see only its ending. The story had told the goal as met two pages before that.
+
+So the second rule changes, before the six are played:
+
+- **The second time comes from the dice.** The first page after theirs on which the party wins a roll there that is no look is again for the one who is against the goal, and the writer knows it before anything is told. Because the party did well, they say a part of what is so as their reason, if they know it. A party that wins nothing is told nothing.
+- **A try without a won roll** is still refused by its op. Then the repair is always the page, and nobody pays on it.
+- Still twice at most. After that the party does as it likes.
+
+**A limit:** a goal told as met with no won roll and no op is not seen by code. "Goals stopped" counts pages on which they had the second word; only reading says whether they stopped anything.
+
+Counted by code, no bar: pages on which the person in the way speaks in their own words, or code has to say it; goals stopped; sights told by the storyteller, or added by code.
+
+**If V2, V2b or V4 fails,** the design is wrong, not its rules: back to paper, with no third try on this one.
 
 ## 4. After it, only if all five pass: about 40 minutes
 
