@@ -35,7 +35,7 @@ let private plainSight (seen: PlayersView.Seen) (clues: Set<string> list) =
     let place = world.Locations.TryFind here |> Option.map _.Name |> Option.toList
     place @ people @ things @ ways |> List.distinct |> String.concat "; "
 
-/// The party's failed looks: who looked, and as it was meant.
+/// The party's failed looks, as they were meant.
 let private failedLooks (before: World) (mechanics: Mechanics.Outcome) =
     mechanics.Played
     |> List.choose (fun (action, rolls) ->
@@ -43,7 +43,7 @@ let private failedLooks (before: World) (mechanics: Mechanics.Outcome) =
         | Some actor, Check _ when Sheet.canAct actor && Denials.failedLook before.Party actor.Id rolls ->
             // Told of by name: some intents leave the actor out ("looks under the boat").
             let said = action.Intent.Trim().TrimEnd '.'
-            Some(actor.Name, (if (Spellcasting.namedAt actor said).IsSome then said else $"{actor.Name}: {said}"))
+            Some(if (Spellcasting.namedAt actor said).IsSome then said else $"{actor.Name}: {said}")
         | _ -> None)
 
 /// The note, at the end of the Resolver's request and of the storyteller's. `now`: the world its reader is shown (after
@@ -57,16 +57,14 @@ let note (before: World) (now: World) (mechanics: Mechanics.Outcome) (pages: Pag
 
         let sight = plainSight (PlayersView.seen pages "" now) clues
 
-        // With something won on the page, a clue may still come of that, and the failure is not the winner's (#500).
+        // With something won on the page, a clue may still come of that.
         let noClue =
             if Denials.foundNothing before mechanics.Rolls then
                 "Give no new clue, and no hint that there is something to find."
             else
-                let who = looks |> List.map fst |> List.distinct |> String.concat " and "
+                "This look itself gives no clue, and no hint that there is something to find."
 
-                $"This look itself gives no clue, and no hint that there is something to find. Only {who} failed: tell in full what the others won."
-
-        [ yield! looks |> List.map (fun (_, look) -> $"FOUND NOTHING: {look}.")
+        [ yield! looks |> List.map (fun look -> $"FOUND NOTHING: {look}.")
           $"In plain sight here: {sight}."
           $"Tell something of what is in plain sight. {noClue}" ]
         |> String.concat "\n"

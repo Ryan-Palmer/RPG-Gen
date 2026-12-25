@@ -112,12 +112,6 @@ let notes =
               let mixedNote = OutcomePrompts.note world mixed.World mixed (NotebookPromptTests.pages 1)
 
               Expect.stringContains mixedNote "This look itself gives no clue" "the other hero may have won one"
-
-              Expect.stringContains
-                  mixedNote
-                  "Only Mira failed: tell in full what the others won."
-                  "the winner's is told (#500)"
-
               Expect.isFalse (mixedNote.Contains "Give no new clue") "no ban on the whole page"
 
               let withClues = NotebookPromptTests.withNotebook NotebookPromptTests.notebook

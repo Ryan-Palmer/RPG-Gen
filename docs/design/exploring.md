@@ -1,5 +1,8 @@
 # Exploring leads to nothing (#500)
 
+**Result, 25 December: the cause is found, and no wording mends it. Nothing here is on `v2`.** Exploring comes to nothing when the rolls fail (18 of the 24 empty lines). The new note, a plain answer asked apart (section 11) and
+one sentence for won looks (section 13) all failed their marks. What a place holds has to be known before anyone looks: #501.
+
 24 December 2026. Counted offline from saved runs; nothing is built and no GPU was used. Scripts, labels and the readers' answers: `spikes/exploring-500/`.
 
 ## 1. The cause
@@ -220,3 +223,23 @@ Both arms play the 23 mixed pages that have a winner, on v2 `80a0ee99` (with #39
 
 **The earlier gate asked for at most 1.** A is looser because this part is one sentence, on mixed pages only, and it is asked to mend most of Ryan's complaint, not all of it (agreed by the coordinator before the run). **The pages are spent: they have been read once for another build**, so this is a check and not a fresh
 test; the sentence itself was not tuned on them.
+
+## 13. The small gate: the sentence fails too (25 December, 6.1 GPU minutes)
+
+**Head first: the fault is 5 of 23 on today's v2, where it was 10 of 23 on yesterday's.** Same pages, same dice, two new readers. #393 landed between (both writers now read the last page). One play of each page cannot say
+how much of the drop is #393 and how much is chance.
+
+Head is v2 `80a0ee99`, new is `68666a0e`. The cap cut one page, which was played afterwards inside the agreed minutes, so all 23 are read in both arms.
+
+| Mark | Needed | Head | New | |
+|---|---|---|---|---|
+| A. A won look told as nothing, both readers | at most 3, and at least 5 fewer than head | **5** | **4** | **failed** |
+| B. The failed look gives away what only a won roll should, either reader | 0 | 2 | **2** | **failed** |
+| C. Disagrees with the page before or the place | at most 1 more than head | 2 | 1 | holds |
+| D. Something found is undone | no more than head | 2 | 0 | holds |
+
+- The readers agree on won looks (kappa 0.93). On mark B only the first reader saw any, in both arms; the second saw none.
+- Three pages are empty in both arms and one only in the new one. In all of them the search was won and the state held nothing for it.
+- In section 11 the won looks were mended (10 to 2) with this sentence **and** the plain answer together. The sentence alone does not do that.
+
+**The sentence comes out.** The branch's code is v2's again, letter for letter, so nothing has to be recorded. What is left is this page and `spikes/exploring-500/`.
