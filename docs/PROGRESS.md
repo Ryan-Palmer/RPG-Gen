@@ -20,6 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
+- **Rehearsal, reading 2** (25 Dec, claude/rehearsal): twelve stories of #435's build f8068d41 beside twelve of 25 Dec, 36 blind readers. "The story stops" 2.47 against 2.81: not shown (0.90 needed); #435's mark e is met as written. `docs/design/rehearsal-test.md`.
 - **Rehearsal** (25 Dec, claude/rehearsal): six long stories on e137a9f7b beside six of 22 Dec, blind readers. No crash and no hero lost. 3 of 6 stop in one scene, 5 of 6 hold a danger that never comes, tries find nothing in all six, and two people die against the player's words. `docs/design/rehearsal.md` section 5; to play it again: `rehearsal-test.md`.
 - **#319** (25 Dec, live f6ef29d0): an animal can join the party with its own stat block; mark 6 failed, accepted by Ryan. `docs/design/animals.md`.
 - **#339** (25 Dec): the clocks are gone: no front moves by a count of pages, and no stall nudge comes. Nine stories an arm: pages that answer the player 85% against 79 to 80%, stuck pages 5% against 7%; the first run missed by one page and stands. **Left:** the pushes, until a turn can start at its place. `docs/design/clocks-339.md`.
