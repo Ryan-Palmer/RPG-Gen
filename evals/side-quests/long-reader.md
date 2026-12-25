@@ -20,7 +20,7 @@ Now read `facts.md`: the jobs that were on offer in each story, what counts as d
 
 **F. Standoff.** Name the pages where people face each other and nothing comes of it: at the end of the page the party knows, has and can do just what it did before it. Give a count for each story.
 
-**G. Met, and not ended.** Name each job whose goal was met, and that the game did not end by the end of the next page.
+**G. Done, and not ended.** Name each job that was done in front of the one who asked, and that the game did not end by the end of the next page. Done: the party has what was asked for and gives or shows it to them, or, where nothing was to be brought, the party's own part is done and they tell them. Give the page where it was done. If the party has done its part and never went back to the one who asked, say so, and do not count it.
 
 **H. Marks for deeds.** You get a list of pages, with the experience that the game gave on them, in `xp.md`. For each: what had the party done on that page or the one before that earns something, in a few words, or "nothing".
 

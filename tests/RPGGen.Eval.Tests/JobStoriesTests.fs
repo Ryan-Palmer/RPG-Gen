@@ -57,12 +57,14 @@ let tests =
     testList
         "long stories with jobs on offer (#334)"
         [ test "the frozen openings are six that the server could be given" {
-              let towns = JobStories.load (file "openings")
-              Expect.hasLength towns 6 "six"
-              Expect.equal (JobStories.problems towns) [] "sound"
+              for name in [ "openings"; "openings-2" ] do
+                  let towns = JobStories.load (file name)
+                  Expect.hasLength towns 6 $"{name}: six"
+                  Expect.equal (JobStories.problems towns) [] $"{name}: sound"
+                  let parties = JobStories.specs towns |> List.map (fun (_, spec) -> spec.Party.Head.Name)
+                  Expect.equal (parties |> List.distinct |> List.length) 3 $"{name}: three parties"
+
               Expect.equal (JobStories.problems (fst JobStories.smoke)) [] "and our own"
-              let parties = JobStories.specs towns |> List.map (fun (_, spec) -> spec.Party.Head.Name)
-              Expect.equal (parties |> List.distinct |> List.length) 3 "three parties"
           }
 
           test "code counts the page each job ends on, who was there, and the XP and coin while it was open" {

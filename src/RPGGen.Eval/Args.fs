@@ -160,7 +160,7 @@ let commands =
           [ "jobs"; "stories" ]
           []
           [ "--check", Switch; set; label ]
-          "[--check | --set smoke|first|second|third [--label L]]"
+          "[--check | --set smoke|first|...|sixth [--label L]]"
       spec [ "jobs"; "compare" ] [ "<head-run>"; "<new-run>" ] [] "(jobs drafts runs: folder names)"
       spec
           [ "creatures" ]

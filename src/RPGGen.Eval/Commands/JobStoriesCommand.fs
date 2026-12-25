@@ -10,11 +10,12 @@ open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine
 
-let private towns () = JobStories.load (Path.Combine(Context.repoRoot, "evals", "side-quests", "openings.json"))
+let private towns (file: string) =
+    JobStories.load (Path.Combine(Context.repoRoot, "evals", "side-quests", $"{file}.json"))
 
-/// `jobs stories --check`: the set's own checks. No model.
+/// `jobs stories --check`: the checks of the set that is not spent. No model.
 let check () =
-    let towns = towns ()
+    let towns = towns "openings-2"
 
     match JobStories.problems towns with
     | [] ->
@@ -89,12 +90,14 @@ let private playOne (mode: ModelGuard.Mode) engine bot turns (town: JobStories.T
 
 /// `jobs stories`: writes stories.md for the readers, facts.md and xp.md for after it, pages.jsonl and counts.jsonl.
 let run (set: string) (label: string) =
-    let towns, turns = if set = "smoke" then JobStories.smoke else towns (), JobStories.turns
-
-    let stories =
-        match JobStories.pairs |> List.tryFindIndex ((=) set) with
-        | Some index -> JobStories.specs towns |> List.chunkBySize 2 |> List.item index
-        | None -> JobStories.specs towns
+    let towns, turns, stories =
+        match JobStories.pairs.TryFind set with
+        | Some(file, index) ->
+            let towns = towns file
+            towns, JobStories.turns, JobStories.specs towns |> List.chunkBySize 2 |> List.item index
+        | None ->
+            let towns, turns = JobStories.smoke
+            towns, turns, JobStories.specs towns
 
     SetRun.whenSound (JobStories.problems towns) (fun () ->
         task {

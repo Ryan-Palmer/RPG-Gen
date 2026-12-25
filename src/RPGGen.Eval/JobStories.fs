@@ -32,8 +32,16 @@ let load (path: string) : Town list =
 /// The turn pages of each story.
 let turns = 20
 
-/// The six are played two at a time, so that others have the GPU between them. The parties stay as in the whole set.
-let pairs = [ "first"; "second"; "third" ]
+/// The six of a file are played two at a time, so that others have the GPU between them. The parties stay as in the whole
+/// file. `openings` is spent.
+let pairs =
+    [ "first", ("openings", 0)
+      "second", ("openings", 1)
+      "third", ("openings", 2)
+      "fourth", ("openings-2", 0)
+      "fifth", ("openings-2", 1)
+      "sixth", ("openings-2", 2) ]
+    |> Map.ofList
 
 /// A town of our own and its turns, to try the wiring without spending the set.
 let smoke: Town list * int =

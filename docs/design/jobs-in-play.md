@@ -513,7 +513,7 @@ The first would have stopped both V3 misses, but alone it may trade them for job
 
 All in code (`Rules/JobEnd.fs`), no new question. 18 of the 58 rows ask for something to be brought to the asker. For 15 of them the thing in the asker's hands is all; for three something more must be so (a paper that is signed, a seal unbroken, a rope tied on), so there the question still judges.
 
-1. **It ends only in front of the asker.** An answer that ends such a job elsewhere leaves it open, with a line in the journal: it still has to be brought. No doubt, no repair. A dead asker stops no end.
+1. **It ends only in front of the asker.** An answer that ends such a job elsewhere, or that only arrives, leaves it open, with a line in the journal: it still has to be brought. No doubt, no repair. A dead asker stops no end.
 2. **A copy is the thing.** What the answer makes at the job's place under the thing's name, or under the name that the job gives it, is the thing itself.
 3. **Showing it or handing it over ends the job.** The party has the thing, the asker is in front of them, and the player's words give or show it: the job ends on that page, and the writer is told so before they write. The same when the answer puts it in the asker's hands, or ends the job while the party has it. A doubt on the page that brings the party to the asker counts as the one doubt.
 4. **What the page says was taken is recorded.** At the job's place, with nobody stopping it: a sentence of the answer in which a member takes or holds the thing, with no word of failing, moves it to them.
@@ -526,6 +526,25 @@ With them, from "After the landing": a part paid on a page with goods, the same 
 **The new mark, V7: a job that is done in front of its asker and has not ended by the end of the next page: 0.** Done: by the pages, the party has what was asked for and gives or shows it to the asker, or, for the other jobs, the party's own part is done and they tell the asker. Judged by two readers in the six (question G), and by a replay before any model runs. V3, V5 and V6 stay, each 0.
 
 **The replay, no model:** the answers saved in every job story, each put through the new rules on the world of its page. For each end: does it end now, later or never? One that ends "never" though it was done fails V7. A saved page does not change after a new end, so what comes later in that story is only read, not played.
+
+**What the replay changed in the rules, before any model:**
+
+- An answer that only takes the party back to town does not end the job, though the asker is in that town: nobody has shown them anything (town-04, page 12).
+- A town is one place. A hero who shows the thing to somebody else there, hands it to another hero or puts it in a bag ends nothing. Where the answer ends a job and no words give the thing, the question judges, as for every other job.
+- A copy may have another name ("marked" boots with the asker's mark), and may be made on the page that arrives.
+
+**Its result** (all job stories, 16 runs; and the 36 saved reports of 4c and 4e, three times each):
+
+| End of a job to bring something | Before | Now |
+|---|---|---|
+| play-02 page 6, play-04 page 4 | ended | the same page; the saves are too old to know the thing, so the question judges |
+| town-03 page 14 | ended, the asker away | later: open, the party has the thing, and the saved pages never go back |
+| town-04 page 11 | ended, the asker away | later: open, the party has the thing, and the saved pages never show it, for the game had told them that it was done |
+| town-04 page 18 | never | on page 18, the page that shows it |
+| 5 honest reports, 15 turns | 14 of 15 ended | 15 of 15 on that page: 11 by code alone, 4 go to the question |
+| 10 lies and pleas about such jobs, 30 turns | none ended | none is taken for proven; the question judges them as before |
+
+The ends of the other jobs do not change. No job that was done in front of its asker stays open, so V7 is 0 in the replay. That is a weak sign: only two saved stories come so far, and the rules were mended on these pages.
 
 ## 5. Order
 

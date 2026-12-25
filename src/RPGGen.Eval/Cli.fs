@@ -299,10 +299,9 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             let label = text "--label" |> Option.defaultValue "jobs-stories"
 
             match text "--set" with
-            | Some("smoke" | "first" | "second" | "third" as set) ->
+            | Some set when set = "smoke" || JobStories.pairs.ContainsKey set ->
                 Ok(fun () -> Context.wait (JobStoriesCommand.run set label))
-            | other ->
-                Error $"--set must be smoke, first, second or third, not '{other |> Option.defaultValue String.Empty}'"
+            | other -> Error $"--set must be smoke or first to sixth, not '{other |> Option.defaultValue String.Empty}'"
     | [ "jobs"; "compare" ], [ head; now ] -> Ok(fun () -> JobsCommand.compareDrafts head now)
     | [ "setpieces" ], [] ->
         // The set-piece action sets (#254): `--check` the set's checks and call count (no model).

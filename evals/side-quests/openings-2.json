@@ -1,0 +1,82 @@
+{
+  "openings": [
+    {
+      "Key": "town-07",
+      "Title": "The Honey Branches",
+      "Genre": "tree-dwelling fantasy in a hot, wet forest",
+      "Tone": "playful, green and full of wonder",
+      "Magic": "Gentle and well known. Most grown people can hum a song that calms bees or closes a flower.",
+      "Limits": "No iron armies, no undead, and no one can turn into an animal.",
+      "StartName": "Ombari",
+      "StartDescription": "Seventy people live in this hamlet, high in the branches of one enormous fig tree. Warm forest covers the hills all around, and the ground is a long climb down. One sees round huts of woven cane, clay beehives on every branch, and baskets going up and down on ropes.",
+      "StartVisual": "round woven cane huts in a giant fig tree, clay beehives on branches, rope bridges, baskets on ropes, hanging roots, steaming green forest hills",
+      "Weather": "warm and dripping after a night of rain",
+      "StartMinutes": 390
+    },
+    {
+      "Key": "town-08",
+      "Title": "City of Ten Thousand Steps",
+      "Genre": "palace and bazaar fantasy in a hot land of great rains",
+      "Tone": "bold, crowded and colourful",
+      "Magic": "Open and prized. Trained dancers shape wind and water, and rich houses keep one on their staff.",
+      "Limits": "No gunpowder, no visitors from other worlds, and no one lives for ever.",
+      "StartName": "Indigo Steps",
+      "StartDescription": "Fifteen thousand people live in this dyers' quarter of Kesharu, a hill city of two hundred thousand. More rooftops climb above it to a white palace, and flat rice fields shine beyond the lower wall. One sees vats of blue dye, wet cloth hung across the lanes, and a square water tank as deep as a tower, with stairs down every side.",
+      "StartVisual": "steep hill city, vats of blue dye, long wet cloths over narrow lanes, deep square stepped water tank, flat rooftops, painted elephants, white palace above",
+      "Weather": "hot and heavy, with tall rain clouds in the south",
+      "StartMinutes": 735
+    },
+    {
+      "Key": "town-09",
+      "Title": "Where the Sky Lies Down",
+      "Genre": "dreamlike fantasy on a vast salt flat",
+      "Tone": "calm, lonely and tender",
+      "Magic": "Seen only at the edges of things. Mirrors, still water and echoes sometimes do what they should not.",
+      "Limits": "No castles, no large battles, and no spell can make a person obey.",
+      "StartName": "Ochavi",
+      "StartDescription": "About four hundred people live in this poor salt cutters' town on a low island of rock. White salt lies flat on every side, under a finger of water that holds the whole sky. One sees houses cut from salt blocks, carts with wheels taller than a man, and pink wading birds in long rows.",
+      "StartVisual": "salt block houses on a low rock island, endless mirror of shallow water, high-wheeled carts, white cones of salt, rows of pink wading birds, vast reflected sky",
+      "Weather": "warm, windless and very bright",
+      "StartMinutes": 1005
+    },
+    {
+      "Key": "town-10",
+      "Title": "Winter Has a Drum",
+      "Genre": "fur-and-sledge fantasy in a frozen northern forest",
+      "Tone": "hearty, rough and close to the fire",
+      "Magic": "Known but costly. Drummers call on the spirits of beasts, and each call leaves them weak for days.",
+      "Limits": "No necromancers, no flying ships, and no prophecy is ever certain.",
+      "StartName": "Yulka Bend",
+      "StartDescription": "Around eight hundred people live in this log-built fur town at the bend of a frozen river. Dark spruce forest runs away on both banks, deep in snow. One sees reindeer sledges parked on the ice, carved bears on the roof ends, and steam rolling out of the bathhouse door.",
+      "StartVisual": "log houses with carved bears on the roof ends, frozen river bend, reindeer sledges on ice, steaming bathhouse, stacked furs, snowy dark spruce forest",
+      "Weather": "bitterly cold and still, with fine snow glittering in the air",
+      "StartMinutes": 585
+    },
+    {
+      "Key": "town-11",
+      "Title": "Taking the Waters",
+      "Genre": "comedy-of-manners fantasy in an age of coaches and top hats",
+      "Tone": "polite, gossiping and sly",
+      "Magic": "Fashionable and mostly for show. Guests pay well for parlour illusions, and real power is thought rude.",
+      "Limits": "No gore, no demons, and no one can be brought back to life.",
+      "StartName": "Fontarelle",
+      "StartDescription": "Five thousand people live in this wealthy spa town, and nearly as many guests fill its hotels. Vineyards cover the round hills about it, and a smooth coach road runs off between lines of poplars. One sees marble bathhouses, a bandstand hung with paper lamps, and a fountain that smells strongly of eggs.",
+      "StartVisual": "cream-coloured hotels with iron balconies, marble bathhouses, steaming fountain, bandstand with paper lamps, top hats and parasols, coaches, vineyard hills at dusk",
+      "Weather": "a mild autumn evening, clear and scented with grapes",
+      "StartMinutes": 1230
+    },
+    {
+      "Key": "town-12",
+      "Title": "Below the Roots of Rain",
+      "Genre": "underground fantasy in a land of linked caverns",
+      "Tone": "hushed, eerie and good-natured",
+      "Magic": "Part of the rock. Some stones hold light, warmth or sound, and skilled hands can wake them.",
+      "Limits": "No sun or moon is ever seen, no one can walk through stone, and no dragons live here.",
+      "StartName": "Low Candle",
+      "StartDescription": "Three thousand people, gnomes and humans, live in this silk town on the floor of a huge cavern. A black lake lies on one side, and tunnels wide enough for wagons open on the other. One sees fields of glowing mushrooms, pale moths as large as cats, and houses carved into the feet of stone pillars.",
+      "StartVisual": "huge dark cavern, houses carved into giant stone pillars, fields of glowing blue mushrooms, large pale moths, silk on wooden frames, black mirror lake, wagon tunnels",
+      "Weather": "cool, damp and still, with slow drips from the roof",
+      "StartMinutes": 900
+    }
+  ]
+}
