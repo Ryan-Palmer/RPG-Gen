@@ -37,6 +37,25 @@ I went through the 137 pages of the rehearsal with a search or a question (`spik
 
 **What second looks do today** (`natural.fsx`, my reading of the beats). In the six stories 27 looks were won by dice within two pages of a lost one, at the same place. 21 gave something about the thing looked for, 4 something else, 2 nothing. Both empty ones are among the 8 pages where one hero's look won and another's lost; of the 19 where every look won, none is empty. **Most answers were made up by the writer;** about 4 of the 21 are the clue on offer.
 
+## A clue that stands ready and is left out (the reed)
+
+Counted over 532 whole stories since 23 December (`left.fsx`). "Used" is the clue check's own answer.
+
+| Pages with a clue in the notes | Pages | No clue used |
+|---|---|---|
+| Every look won | 626 | 261 (41%) |
+| One won, one lost | 190 | 84 (44%) |
+| No look | 2,210 | 1,374 (62%) |
+
+So a won look leaves the clue out on 345 of 816 pages (42%). **But that is mostly right.** I read 40 of them (`left-labels.tsv`; one reader, not blind):
+
+- **36 gave the look something else;** 4 gave it nothing.
+- **The clue was about the look, or near it, on 6.** On 9 it is hearsay ("a merchant whispers ...") while the hero searches a wall or a desk.
+- **Of the 4 empty pages the clue would have answered 1.**
+- The reed is rare: 29 clues in 532 stories were left out of three won looks or more.
+
+**So making the page use the clue is not the next step.** It would push a wrong answer in on about 34 of 40 pages to mend about 1.
+
 ## The shape
 
 **A second look at the same place needs no roll: they take their time, and it is won.** This is an old rule of the table: who can try again, with nothing pressing, gets there in the end. (I know it from the Dungeon Master's Guide, from memory; it is not in our rules text.)
@@ -44,7 +63,7 @@ I went through the 137 pages of the rehearsal with a search or a question (`spik
 By code alone, no new question and no new wording:
 
 1. On a page every look failed. Within two pages, at the same place, the party looks again.
-2. No fight, no enemy there, no danger waiting to strike. **The log does not know every danger:** on two of the 14 pages (`greyhollow-long/1` p19, p21) the Iron Scavenger looms over them, and the log has no enemy there.
+2. No fight, no enemy there, no danger waiting to strike. Hostile alone is not enough: on two of the 14 pages (`greyhollow-long/1` p19, p21) the Iron Scavenger looms over them, and the log has it as Indifferent; `Dangers.live` is empty there too. **So also: nobody there with a stat block other than "commoner" who is not Friendly.** The Scavenger is an ogre. This takes away 3 of 157 second looks in whole stories. It cannot see a danger that was never made (a sound below, a tide): #383.
 3. Every look on that page is then won without dice (not only one: the mixed pages are the empty ones). Other rolls stand.
 4. From there all is as today for a won look: the clue on offer is in the notes, and the writers answer the look.
 5. After a page with a won look it starts afresh. So a first look always has its roll.
@@ -62,7 +81,7 @@ By code alone, no new question and no new wording:
 
 ## Marks, set now
 
-**Step 1, saved pages:** 40 second looks that were lost, drawn by code from other stories than the rehearsal's, at most two from a story. Head with the saved dice; new with every look won. 80 pages, two blind readers.
+**Step 1, saved pages:** 40 second looks that were lost, drawn by code from other stories than the rehearsal's, at most two from a story: `spikes/won-looks-500/set.tsv`, frozen 25 December, not read (36 stories; a clue ready on 29; another roll lost on 6). The worlds are the same as the rehearsal's, the plays are not. Head with the saved dice; new with every look won. 80 pages, two blind readers.
 
 | | Mark | Needed, both readers |
 |---|---|---|
