@@ -23,7 +23,7 @@ let judgePay (engine: Engine) (input: string) ct =
         return asks, (answers |> List.map snd) @ [ marker "payasked" ] @ markers "onlyasked" (if asks then 1 else 0)
     }
 
-/// Is it the promiser, by `name`, who does what the coin is for (#287)? With the calls and counts.
+/// Is this promise of coin a price that the heroes would pay to `name` (#287)? With the calls and counts.
 let judgeWho (engine: Engine) (name: string) (input: string) (beat: string) (reason: string) ct =
     task {
         let! answers =
@@ -43,16 +43,9 @@ let judgeWho (engine: Engine) (name: string) (input: string) (beat: string) (rea
             theirs, (answers |> List.map snd) @ [ marker "whoasked" ] @ markers "whodropped" (if theirs then 1 else 0)
     }
 
-/// The answer without its promises of coin for what the promiser does. One the person agreed to when asked (`Asked.grants`)
-/// stands unasked.
-let judgePromises
-    (engine: Engine)
-    (world: World)
-    (answer: Asked.Answer option)
-    (input: string)
-    (resolution: Resolution)
-    ct
-    =
+/// The answer without its promises of coin that are prices. One the person agreed to when asked (`Asked`) is asked about too:
+/// "what does the ride cost?" is read as asking for a reward.
+let judgePromises (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
     task {
         let beat = Replies.heard world resolution
 
@@ -61,13 +54,13 @@ let judgePromises
             |> inOrder (fun op ->
                 task {
                     match AskOrPay.promise op with
-                    | Some(who, reason) when not (Asked.grants answer op) ->
+                    | Some(who, reason) ->
                         let name =
                             world.Characters.TryFind who |> Option.map _.Name |> Option.defaultValue (Id.character who)
 
                         let! theirs, calls = judgeWho engine name input beat reason ct
                         return (if theirs then None else Some op), calls
-                    | _ -> return Some op, []
+                    | None -> return Some op, []
                 })
 
         return

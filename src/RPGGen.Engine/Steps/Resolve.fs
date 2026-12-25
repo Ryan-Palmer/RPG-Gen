@@ -390,23 +390,11 @@ let private resolvedFrom
       TurnGaps = turnGaps
       KeptSettleCalls = keptCalls }
 
-/// Whose work each promise of coin is for (#287), `Settle.settle`, then the stat block of each new creature by its look (#406) and who was handed each new thing (#449,
+/// Whether each promise of coin is a price (#287), `Settle.settle`, then the stat block of each new creature by its look (#406) and who was handed each new thing (#449,
 /// `dealing`). The first answer and the repair's alike. `known`: the creatures already asked about on this page.
-let private settleAll
-    (engine: Engine)
-    (tier: XpAward)
-    (world: World)
-    deals
-    dealing
-    actions
-    answer
-    input
-    known
-    undropped
-    ct
-    =
+let private settleAll (engine: Engine) (tier: XpAward) (world: World) deals dealing actions input known undropped ct =
     task {
-        let! owed, whoCalls = AskOrPayStep.judgePromises engine world answer input undropped ct
+        let! owed, whoCalls = AskOrPayStep.judgePromises engine world input undropped ct
         let! settled, dropped, moveCheck, calls = settle engine world deals actions input owed ct
         let! settled, known, creatureCalls = CreatureStep.settle engine tier world known settled ct
         let! settled, handed, handedCalls = HandedStep.settle engine world dealing actions input settled ct
@@ -435,28 +423,28 @@ let private resolveAgain (engine: Engine) world repliers told prompt ct =
         | error -> return Error error.Message, "", marker engine.Resolver.Name
     }
 
-/// Do the player's words only ask, on an answer that charges a member (#490)? `known`: what they were read as already, once
-/// for a page. Nothing is asked when nobody pays.
-let private readWords (engine: Engine) (world: World) (known: bool option) input (answer: Resolution) ct =
+/// Do the player's words only ask, on an answer that moves coin (#490)? `known`: what they were read as already, once for a
+/// page.
+let private readWords (engine: Engine) (known: bool option) input (answer: Resolution) ct =
     match known with
-    | None when AskOrPay.pays world answer.Ops ->
+    | None when AskOrPay.movesCoin answer.Ops ->
         AskOrPayStep.judgePay engine input ct |> Task.map (fun (asks, calls) -> Some asks, calls)
     | known -> Threading.Tasks.Task.FromResult(known, [])
 
-/// An answer to words that only ask: no member pays (`AskOrPay.unpaid`). Counted when it still charged one.
+/// An answer to words that only ask: no sale (`AskOrPay.unpaid`). Counted when it still held one.
 let private uncharged (world: World) (asks: bool option) (answer: Resolution) =
-    if asks = Some true && AskOrPay.pays world answer.Ops then
+    if asks = Some true && AskOrPay.sells world answer.Ops then
         { answer with
             Ops = AskOrPay.unpaid world answer.Ops },
         [ marker "chargedropped" ]
     else
         answer, []
 
-/// The first answer, or a second in its place when the words only ask and the first charged a member (#490): the page must not
+/// The first answer, or a second in its place when the words only ask and the first moved coin (#490): the page must not
 /// tell a sale nobody agreed to. Returns the answer, the request it came from, what the words were read as, and the calls.
 let private withoutSale (engine: Engine) (world: World) repliers prompt input (first: Resolution) ct =
     task {
-        let! asks, payCalls = readWords engine world None input first ct
+        let! asks, payCalls = readWords engine None input first ct
 
         if asks <> Some true then
             return first, prompt, asks, payCalls
@@ -487,7 +475,6 @@ let private repairStage
     (moveCheck: MoveCheck option)
     (creatures: Map<CreatureStep.Alike, Creatures.Creature option>)
     (dealing: bool)
-    (answer: Asked.Answer option)
     (asks: bool option)
     (emit: TurnEvent -> unit)
     ct
@@ -509,7 +496,7 @@ let private repairStage
                         if fight.IsSome then
                             Threading.Tasks.Task.FromResult(asks, [])
                         else
-                            readWords engine mechanics.World asks input undropped ct
+                            readWords engine asks input undropped ct
 
                     let undropped, charged = uncharged mechanics.World asks undropped
 
@@ -521,7 +508,6 @@ let private repairStage
                             (Trade.settledSince pages)
                             dealing
                             actions
-                            answer
                             input
                             creatures
                             undropped
@@ -630,7 +616,6 @@ let resolveWith
                 (Trade.settledSince pages)
                 dealing
                 actions
-                answer
                 input
                 Map.empty
                 undropped
@@ -674,7 +659,6 @@ let resolveWith
                     moveCheck
                     creatures
                     dealing
-                    answer
                     asks
                     emit
                     ct

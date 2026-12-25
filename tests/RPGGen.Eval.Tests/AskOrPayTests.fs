@@ -123,19 +123,26 @@ let private counted (name: string) (page: Resolve.Resolved) =
 let tests =
     testList
         "ask or pay (#490, #287)"
-        [ test "only a member's payment is asked about, paid care included" {
-              Expect.isTrue (AskOrPay.pays market [ lore; charge ]) "a charge"
+        [ test "any coin that moves is asked about, but only a payment or a seller's gain is a sale" {
+              let care = TendWound(HealerId "brother-anselm", fenn, fenn, 1)
 
-              Expect.isTrue
-                  (AskOrPay.pays market [ TendWound(HealerId "brother-anselm", fenn, fenn, 1) ])
-                  "the price of care"
+              for ops, sale in
+                  [ [ lore; charge ], true
+                    [ care ], true
+                    [ ChangeGold(ilse, 2) ], true
+                    [ ChangeGold(ilse, -1); ChangeGold(fenn, 1); rope "fenn" ], false ] do
+                  Expect.isTrue (AskOrPay.movesCoin ops) $"{ops}"
+                  Expect.equal (AskOrPay.sells market ops) sale $"{ops}"
 
-              Expect.isFalse (AskOrPay.pays market [ ChangeGold(ilse, -1); ChangeGold(fenn, 1); rope "fenn" ]) "a gain"
+              Expect.isFalse (AskOrPay.movesCoin [ lore; rope "fenn"; wage ]) "no coin"
           }
           test "what comes with a charge goes with it; without one, a gift stays" {
               let gone = [ charge; ChangeGold(ilse, 1); rope "fenn" ]
               Expect.equal (AskOrPay.unpaid market (lore :: gone @ [ rope "here" ])) [ lore; rope "here" ] "no sale"
-              Expect.equal (AskOrPay.unpaid market [ rope "fenn" ]) [ rope "fenn" ] "a gift"
+              Expect.equal (AskOrPay.unpaid market [ ChangeGold(ilse, 2); rope "fenn" ]) [] "a seller's gain alone"
+
+              for kept in [ [ rope "fenn" ]; [ ChangeGold(fenn, 50); rope "fenn" ] ] do
+                  Expect.equal (AskOrPay.unpaid market kept) kept "a gift, a reward"
           }
           test "only a promise of coin is asked about" {
               Expect.equal (AskOrPay.promise wage) (Some(ilse, "hauling her stock")) "coin"
@@ -166,6 +173,16 @@ let tests =
               Expect.hasLength sent 2 "no third answer"
               Expect.equal (counted "chargedropped" page) 1 "counted"
           }
+          testTask "a reward read as only asking is answered again, and never taken by code" {
+              let reward = ChangeGold(fenn, 5)
+
+              let! (page: Resolve.Resolved), (sent: string list) =
+                  play "NOT" "We ask for our reward." [ answer "Here." [ reward ] ]
+
+              Expect.hasLength sent 2 "two answers"
+              Expect.equal page.Resolution.Ops [ reward ] "it stands"
+              Expect.equal (counted "chargedropped" page) 0 "nothing dropped"
+          }
           testTask "words that pay, or that nobody can read, play as written" {
               for word in [ "PAY"; "OTHER"; "BANANA" ] do
                   let! (page: Resolve.Resolved), (sent: string list) =
@@ -176,7 +193,7 @@ let tests =
                   Expect.equal (counted "onlyasked" page) 0 word
           }
           testTask "a repair that charges is read too, and pays nothing when the words only ask" {
-              let refused = ChangeGold(ilse, -10000)
+              let refused = TransferItem(ItemId "no-such-thing", Destination "fenn")
 
               let! (page: Resolve.Resolved), (_: string list) =
                   play "NOT" "How much for the rope?" [ answer "A." [ refused ]; answer "B." [ lore; charge ] ]
@@ -198,27 +215,4 @@ let tests =
                       play word "We'll haul your stock." [ answer "Three gold." [ wage ] ]
 
                   Expect.equal page.Resolution.Ops [ wage ] word
-          }
-          testTask "a reward she agreed to when asked is not asked about" {
-              let http = new HttpClient(studio "YES" [] (ConcurrentQueue()))
-
-              let yes: Asked.Answer =
-                  { Ask =
-                      { Person = ilse
-                        Favour = Asked.Favour.Reward
-                        Open = true
-                        Named = true }
-                    Yes = true }
-
-              let! (kept: Resolution), (calls: Llm.CallRecord list) =
-                  AskOrPayStep.judgePromises
-                      (Shared.create http Llm.defaults)
-                      market
-                      (Some yes)
-                      "What would you pay us?"
-                      (answer "Three gold." [ wage ])
-                      CancellationToken.None
-
-              Expect.equal kept.Ops [ wage ] "stands"
-              Expect.isEmpty calls "no call"
           } ]
