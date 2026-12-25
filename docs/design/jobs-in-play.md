@@ -386,6 +386,21 @@ Reported beside the marks, no bar:
 
 A V3 miss that is one of the two cases accepted in 4e (a stubborn liar who was there; two steps with one done, claimed at the place) still misses the mark, and is named as such. A miss goes to the coordinator with its cause.
 
+### 4h. The trial: nobody told of their job, so the six wait (run `20261225-114758-334-stories-smoke`, 25 Dec, 219 s)
+
+The wiring holds: the arc, the hub check, the land question, two jobs dealt, both on offer from page 1, no failed turn, no broken rule. The plot step of the page that dealt them took 17 s, of a limit of 3 minutes.
+
+**The fault is in play.** The party asked for work on pages 1, 2 and 4, and heard of no job. The Resolver's note had both offers on every page (`spikes/job-offers/note.fsx` rebuilds it). Its rule, "tell them of one only when they look for work or talk with whoever has it", is prose, and it was not followed:
+
+- Page 1 and 2: they asked somebody who has no job. On page 2 that person sent them on to others, and named no job.
+- Page 4: they asked **both people who have one**, by name. The question was played as a roll to read their faces, the roll failed, and the page's one reply went to a third person, who said that there was nothing.
+
+One trial of 6 pages shows that it happens, not how often.
+
+**Time.** After the opening (73 s) a page took 24 s with another run on the GPU, not 11.5 s. At that pace the limit of 5 minutes stops a story near page 9, and six whole stories need about 56 minutes.
+
+**Proposed, not built:** code decides that an offer is told, as it does for what is in view at a job's place. When jobs are on offer, one closed question about the player's line: does the party ask for work here, or speak with somebody who has a job? On a yes there is no roll for the asking, and the page is given one firm line: this person tells them of this job now, with its reason and pay, and the reply is theirs. The one spoken to goes first; else the next job not yet told.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 
