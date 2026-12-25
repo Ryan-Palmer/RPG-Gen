@@ -792,6 +792,30 @@ let sequels root (id: string) : Page list =
     |> List.choose (fun header -> load root header.Id |> Result.toOption)
     |> List.choose (fun story -> List.tryHead story.Pages)
 
+/// The stories told in the world of this title (#482), for a new one there. The world's own title counts, not the story's,
+/// which a later book has its own of; a fork is the same story.
+let told root (title: string) : Sequel.Told =
+    let sameWorld (page: Page) =
+        page.Events
+        |> List.exists (fun event ->
+            match event with
+            | StoryBegan(bible, _) -> Slug.ofName bible.Title = Slug.ofName title
+            | _ -> false)
+
+    let opening (id: string) =
+        readPageLines root id
+        |> Result.toOption
+        |> Option.bind (fst >> List.tryHead)
+        |> Option.bind (Json.deserialize<Page> >> Result.toOption)
+
+    list root
+    |> List.filter _.Parent.IsNone
+    |> List.choose (fun header ->
+        opening header.Id
+        |> Option.filter sameWorld
+        |> Option.map (fun page -> page, (fun () -> load root header.Id |> Result.toOption |> Option.bind _.World.Arc)))
+    |> Sequel.told
+
 /// The title of a closed book's next one (#223): "Mill Ford, book 2", then "Mill Ford, book 3". `others`: how many were
 /// begun after it already, so that the library tells them apart: "Mill Ford, book 2, tale 2".
 let sequelTitle (others: int) (earlier: StoryHeader) =

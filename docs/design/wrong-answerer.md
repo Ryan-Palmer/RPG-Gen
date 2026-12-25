@@ -27,8 +27,9 @@ only what the words say plainly:
 |---|---|
 | The name of somebody here | only them |
 | The name, as it is written, of somebody the players know who is elsewhere, or cannot talk | nobody |
-| "The first clerk", "the next guard", and that last word is in no record here | nobody |
+| "The first clerk", "the next guard": a person's word that is in no record here ("the next question" is nobody spoken to, #504) | nobody |
 | "Him" or "the lad" where all here are known to be women, or the other way about | nobody |
+| Somebody not here, and apart from what is said to them the name of somebody here: "I tell her not to worry, then order two ales from Hob" (#504) | nobody, unless the model's question says a clear YES; then only the one named |
 | A hero's name, and nobody else's | nobody, unless the model's question says a clear YES (0.8 in both orders) |
 | Anything else: "the guard", "a clerk", "asks what it costs", "Corvus's clerk", one plain target beside an unclear one | as before: the model's question decides |
 
@@ -38,6 +39,9 @@ the players never counts.
 A page that has asked somebody already goes first: the one who said yes or no (#263), or who refused to join (#224), is the only one who may answer. Somebody who
 joins is a party member by then, so nobody answers, unless the same words name somebody else here;
 the request already tells the Resolver what came of it.
+
+**Known, and left (#504).** After an absent person the one here must be named: "two ales from the barkeep" and "then asks what the eels cost" still get no reply. To ask
+the model there would bring the first fault back: it said YES at 0.94 to such pages.
 
 **"The guard" and "a guard" stay with the model.** A first version silenced everybody when no record here had the trade. It was wrong too often: the guard meant was
 "Captain Vane" or a "Customs Official", and "a question", "a smile" and "a local" read as people to be met.

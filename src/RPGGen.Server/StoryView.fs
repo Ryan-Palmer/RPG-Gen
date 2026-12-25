@@ -837,10 +837,13 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
         Bestiary.people (portraitsOf >> List.tryLast) story.Pages
         |> List.filter (fun person -> not (unnamed.Contains person.Id))
 
+    // One who joined may have the arc's words as their look (#504).
+    let known = PlayersView.publicLooks story.Pages world
+
     let party =
         world.Party
-        |> List.choose (fun id -> World.tryCharacter id world)
-        |> List.map (memberView portraitsOf world)
+        |> List.choose (fun id -> World.tryCharacter id known)
+        |> List.map (memberView portraitsOf known)
 
     let quests =
         world.Quests.Values

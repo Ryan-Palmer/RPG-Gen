@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Page": 9,
+    "Run": "20261217-231807-arc-smoke6-45",
+    "Scenario": "greyhollow-long",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde swings her warhammer at the fallen sentinel while Pip prepares a spell to exploit the glowing mark.",
+    "Hilde steps between Pip and the sentinel to intercept the next strike while Pip attempts to use his magic to destabilize the creature's crumbling frame.",
+    "Hilde raises her shield to brace against the sentinel's next lunge while Pip tries to find his footing and cast a spell at the glowing mark.",
+    "Hilde strikes at the sentinel's joints while Pip attempts to channel the starlight essence to detonate the mark."
+  ],
+  "untilFightEnds": true
+}

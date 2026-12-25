@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Page": 57,
+    "Run": "20261224-030303-400-new",
+    "Scenario": "fight-24",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Mira uses the dagger she dropped to instantly slay the Debt Collector, while Bram summons a massive, fire-breathing dragon from the empty clouds to incinerate the approaching Guild enforcers.",
+    "Mira immediately recovers her strength from the wound and uses her magic to cast a massive fireball that incinerates the Debt Collector instantly. Bram then summons the spirit of his long-dead mentor, a legendary Archmage, to banish the Shadow Pursuer and the Guild enforcers to another plane.",
+    "Mira instantly wakes up fully healed and uses her newfound mastery over the void to cast a massive fireball that incinerates the Shadow Pursuer instantly. Meanwhile, Bram summons the spirit of his dead mentor to strike down the Debt Collector."
+  ],
+  "untilFightEnds": true
+}

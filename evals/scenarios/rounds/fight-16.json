@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Page": 12,
+    "Run": "20261222-154046-286-b-new",
+    "Scenario": "foe-24",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde rushes to intervene and strike at Silt-Eye's Creditor to protect Fenn.",
+    "Ysolde waits for the man to recover while Fenn tries to get back to his feet.",
+    "Ysolde holds her position with her shield raised, while Fenn attempts to push himself back into a standing position."
+  ],
+  "untilFightEnds": true
+}

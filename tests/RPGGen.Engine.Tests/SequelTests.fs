@@ -679,4 +679,101 @@ let tests =
 
                   Expect.equal (File.ReadAllBytes(clip "second" made.Head)) [| 0uy |] "the same voice"
                   Expect.isFalse (File.Exists(clip "second" netta)) "never made")
+          }
+          testTask "a later story in a world is asked for with a trouble nobody told there; a first one as ever (#482)" {
+              let answers (writer: ArcStep.ArcWriter) =
+                  { writer with
+                      Odds =
+                          fun _ _ question _ ->
+                              let yes = (question [ "YES"; "NO" ]).Contains Sequel.threats[0]
+                              let odds = if yes then Map [ "YES", 1.0; "NO", 0.0 ] else Map [ "YES", 0.0; "NO", 1.0 ]
+                              Task.FromResult [ Some odds; Some odds ] }
+
+              let asked begin' =
+                  task {
+                      let! outcome, (asked: (string * string) list), (_: string) = openedBy answers begin'
+                      let page: Page = Expect.wantOk outcome "opened"
+                      return page, asked |> List.find (fst >> (=) "spine") |> snd
+                  }
+
+              let today spec writer engine =
+                  Pipeline.openingWith (Some writer) engine spec ignore CancellationToken.None
+
+              let after told spec writer engine =
+                  Pipeline.openingAfterWith writer engine 0UL told spec ignore CancellationToken.None
+
+              let arc = (Evolve.ofPages book).Arc |> Option.toList
+
+              let told: Sequel.Told =
+                  { Known = [ Sequel.threats[1] ]
+                    Unknown = arc }
+
+              let! (_: Page), (now: string) = asked (today Samples.compass)
+              let! (first: Page), (firstAsked: string) = asked (after Sequel.noneTold Samples.compass)
+              Expect.equal firstAsked now "the first story's request is the same, byte for byte"
+              Expect.isNone (Evolve.ofPages [ first ]).Trouble "nothing picked"
+
+              let! (later: Page), (laterAsked: string) = asked (after told Samples.compass)
+              let picked = Sequel.pickTrouble 0UL [ Sequel.threats[0]; Sequel.threats[1] ]
+
+              Expect.equal
+                  laterAsked
+                  $"{now}\n\nThe trouble at the heart of this story is {fst picked}."
+                  "the tested words, last"
+
+              Expect.contains later.Events (TroublePicked picked) "kept for the story after it"
+
+              let world =
+                  { Evolve.ofPages [ later ] with
+                      Arc = None }
+
+              Expect.stringEnds
+                  (ArcPrompts.spineUser None world [ later ] world.Locations[world.PartyLocation])
+                  $"is {fst picked}."
+                  "a plan that failed and is asked for later has it too"
+
+              let brief: QuestBrief =
+                  { Premise = "The tides no longer go out."
+                    MainQuest = "Find the Tide Witch."
+                    People = []
+                    Places = []
+                    Scale = StoryScale.Campaign }
+
+              let asks =
+                  { Samples.compass with
+                      Brief = Some brief }
+
+              let! (_: Page), (briefNow: string) = asked (today asks)
+              let! (_: Page), (briefAsked: string) = asked (after told asks)
+              Expect.equal briefAsked briefNow "the quest builder's story is what the player asked for"
+          }
+
+          test "the stories told in a world are found by its title, a fork not counted (#482)" {
+              withStories (fun stories ->
+                  let title = (Evolve.fold Evolve.empty setupEvents).Bible.Title
+
+                  let headers =
+                      [ header "one" "Any name" None
+                        { header "fork" "Any name, another telling" None with
+                            Parent = Some { Story = "one"; Page = 0 } }
+                        header "unplanned" "Any name" None
+                        header "empty" "Any name" None ]
+
+                  for next in headers do
+                      Expect.isOk (Store.create stories next) "created"
+
+                  for id in [ "one"; "fork" ] do
+                      for page in
+                          [ book[0]
+                            { book[1] with
+                                Events = book[1].Events @ closing
+                                Arced = None } ] do
+                          Expect.isOk (Store.append stories id page) "a page"
+
+                  Expect.isOk (Store.append stories "unplanned" book[0]) "a page"
+
+                  let told = Store.told stories (title.ToUpperInvariant() + "!")
+                  Expect.isEmpty told.Known "nothing was picked"
+                  Expect.equal told.Unknown.Length 1 "one story with a plan"
+                  Expect.equal (Store.told stories "Another World") Sequel.noneTold "none there")
           } ]
