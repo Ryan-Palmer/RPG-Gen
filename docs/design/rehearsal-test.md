@@ -1,17 +1,18 @@
 # The rehearsal as a standing test
 
-Does a build hold together over a whole story better than the build of 25 December did? Six stories or more of the new build are read blind beside the stories of 25 December. The first reading is in `rehearsal.md`.
+Does a build hold together over a whole story better than the build of 25 December did? Twelve stories of the new build are read blind beside the stories of 25 December. The first reading is in `rehearsal.md`.
 
 ## The stories, frozen
 
 | Set (`evals/scenarios/`) | World | Player | Turns | Seeds of 25 December |
 |---|---|---|---|---|
-| `rehearsal-bell/bell-curious` | Bell | curious: explores slowly, asks everybody | 24 | 1, 2 |
-| `rehearsal-greyhollow/greyhollow-long` | Greyhollow | cooperative | 24 | 1, 2 |
-| `rehearsal-compass/compass-long` | Compass | cooperative | 24 | 1, 2 |
+| `rehearsal-bell/bell-curious` | Bell | curious: explores slowly, asks everybody | 24 | 1 to 4 |
+| `rehearsal-greyhollow/greyhollow-long` | Greyhollow | cooperative | 24 | 1 to 4 |
+| `rehearsal-compass/compass-long` | Compass | cooperative | 24 | 1 to 4 |
 
 Normal difficulty, eval mode, notebook and chronicle on, no pictures. Do not tune on these stories, and do not change the sets, the two players' prompts or `spikes/rehearsal/reader.md`: then the next reading cannot be compared.
-**The old side** is game build `e137a9f7b`: runs `rehearsal-bell`, `rehearsal-greyhollow`, `rehearsal-compass`. More old stories: build commit `af8092658` (the same game, with the curious player) and play from seed 3.
+**The old side** is game build `e137a9f7b`: runs `rehearsal-bell`, `rehearsal-greyhollow`, `rehearsal-compass`. Six more, seeds 3 and 4, were played the same day with the same program and **nobody has read them**: runs `rehearsal-bell-3`,
+`rehearsal-greyhollow-3`, `rehearsal-compass-3` (28 GPU minutes; no failed story, no hero dead, no page twice). For more: build commit `af8092658` (the same game, with the curious player) and play from seed 5.
 
 ## The steps
 
@@ -21,11 +22,12 @@ Normal difficulty, eval mode, notebook and chronicle on, no pictures. Do not tun
    dotnet build src/RPGGen.Eval -o .run/eval-new
    bash spikes/rehearsal/play.sh <label> .run/eval-new        # seeds 1 and 2; a third argument 3 plays seeds 3 and 4
    ```
+   In step 3 name the runs of all four seeds on both sides, so also `<label>-bell-3` and `rehearsal-bell-3`, and so on.
 3. **Make the readers' files** in a new folder, with a new draw number, and commit `stories/`, `key.json` and `batches.json` before anybody reads:
    ```
-   dotnet fsi spikes/rehearsal/sheets.fsx I:/Repos/RPGGen/evals/runs .run/<reading> <draw number> <label>-bell-1,<label>-greyhollow-1,<label>-compass-1 rehearsal-bell,rehearsal-greyhollow,rehearsal-compass
+   dotnet fsi spikes/rehearsal/sheets.fsx I:/Repos/RPGGen/evals/runs .run/<reading> <draw number> <label>-bell-1,<label>-greyhollow-1,<label>-compass-1 rehearsal-bell,rehearsal-greyhollow,rehearsal-compass ABC
    ```
-4. **Two blind readers a story**, one agent (Opus 5.6 on 25 December; use the same) for each folder `readers/A1` to `B6`. About 100,000 tokens and a minute or two each. The prompt, word for word:
+4. **Blind readers**, two a story, or three for fault 1 (`ABC`), one agent (Opus 5.6 on 25 December; use the same) for each folder in `readers/`. About 100,000 tokens and a minute or two each. The prompt, word for word:
    > Work only in the folder `<folder>`. Read `reader.md` there and do exactly what it says for the two stories `<first>.md` and `<second>.md`, in that order, reading each story completely, page by page. Write your answer, one JSON line per story, to `answers.txt` in that same folder (UTF-8, no other text in it), and check that each line parses as JSON. Copy quotes word for word. Do not open, list or search any other file or folder of this repository, do not run git, and do not try to find out where the stories come from. Do not start other agents. Reply only with one line: done, or what went wrong, plus what the two stories had in common that a reader would tire of (the `shared` sentence).
 5. **Score:** `dotnet fsi spikes/rehearsal/score.fsx .run/<reading>`. It checks every quote, then prints the sheet: the three faults with a verdict, all codes, and each story with its quotes. Commit the answers.
 6. **Open each fault of weight 2 or more** on its page and in the log. The sheet finds changes in how much; only this finds new faults (a wrong death is one page in 144).
@@ -62,7 +64,7 @@ Stories for **each** build that show a true fall 8 times in 10 (`score.fsx plan`
 | | 5 | 24 | 48 |
 
 - **Six and six** is enough for one thing: a fall of 1.5 in fault 2. A fall of 1.5 in fault 1 it finds 75 times in 100 at best, and one of 9 pages in fault 3 59 times.
-- **Twelve and twelve is the size to plan for:** a fall of 0.75 in fault 2 and of 1.5 in fault 1. It costs 29 GPU minutes more, once, for six more old stories, then about 57 for each new build, and 24 readers.
+- **Twelve and twelve is the size to plan for:** a fall of 0.75 in fault 2 and of 1.5 in fault 1. The twelve old ones are played. A new build costs about 57 GPU minutes and 24 readers, 36 with three a story.
 - **Fault 3 needs 24 of each** even when three quarters of such pages go. Count it on more stories by code, or on its own set (#383), and take this reading as a sign only.
 - **Fault 1 is mostly the readers' noise:** the two readers of a story differ by so much (1.06) that more readers help more cheaply than more stories. A third costs no GPU: give `sheets.fsx` a last argument `ABC`. Worked out, not tried.
 - New stories alone do not help much: beside six old ones, a fall of 1.0 in fault 1 needs 48 new ones or more.
@@ -71,5 +73,6 @@ Stories for **each** build that show a true fall 8 times in 10 (`score.fsx plan`
 
 - Three worlds and two players. Fault 2 stands at 4 of 4 in both Greyhollow stories, where nobody can be talked to, and at 0 and 1 in Compass: look at the sheet's lines by world.
 - Player and readers are models, and the marks have not been checked against Ryan's own.
-- `play.sh` has not been run yet: its syntax and the eval's flags are checked.
+- Other runs on the GPU make pages slow (up to 44 s on 25 December), but not other words: use no times from these runs.
+- In one place for 24 of 25 pages or more: 4 of the first 6 old stories, 1 of the 6 played later. So 5 of 12: six stories were too few for that count too.
 - Read on the first reading's own stories, the sheet says FELL for fault 2 against 22 December. That came from Compass, and Bell had changed its player; the log's count of standing still did not fall (`rehearsal.md`).

@@ -5,7 +5,7 @@ set -u
 label=$1; build=$2; first=${3:-1}
 for world in bell greyhollow compass; do
   run="$label-$world-$first"
-  bash /i/Repos/RPGGen/.run/gpu.sh "$run" "$build/RPGGen.Eval.exe" run "rehearsal-$world" --seeds 2 --from-seed "$first" --difficulty normal --label "$run" || exit 1
+  bash /i/Repos/RPGGen/.run/gpu.sh "$run" "$build/RPGGen.Eval.exe" run "rehearsal-$world" --seeds 2 --from-seed "$first" --difficulty normal --label "$run" > ".run/$run.log" 2>&1 || { tail -20 ".run/$run.log"; exit 1; }
   folder=$(ls -d /i/Repos/RPGGen/evals/runs/*-"$run" | tail -1)
   # At once after each job: a story that failed, a hero dead, the same page again, a broken rule; then where the heroes stood.
   dotnet fsi spikes/rehearsal/alarm.fsx "$folder" | grep -E "LOG|==|!|BROKEN|SAME"

@@ -1,6 +1,6 @@
 # A blow lands on somebody else than the player means (#526)
 
-First step: a count over saved runs, 25 December. No model played, nothing is built. The rules for reading were committed before any answer.
+A count over saved runs, 25 December, then one condition (option A below, built). No model played. The rules for reading were committed before any answer.
 
 **In short:** it is rare. Outside a fight 261 of 263 real blows go at the one the player means. The Silent Guard is the only one of them that both readers call wrong. The attack question moved that blow, and #477's rule let it through. A narrower rule would have spared the Guard.
 
@@ -32,7 +32,7 @@ First step: a count over saved runs, 25 December. No model played, nothing is bu
 
 ## The other fault is more common: an honest blow is refused
 
-33 real blows were meant for somebody not hostile. **8 of them were refused for that**, because the words describe the person: "the construct", "the creature's flank", "the lead dockworker" (the name is Dockworkers), "the wounded enforcer". This is #478, parked on 24 December for 3 lines in 2,832 stories; three of those eight are blows at the same dockworkers.
+33 real blows were meant for somebody not hostile. **8 of them were refused for that**, because the words describe the person: "the construct", "the creature's flank", "the lead dockworker" (the name is Dockworkers), "the wounded enforcer". This is #478, parked on 24 December for 3 lines in 2,832 stories; three of those eight are blows at the same dockworkers. Two of the eight came before #477 and would land today, so six are left (`described-targets.md`).
 
 Trusting the attack question here is no cure. #478 showed that it then strikes bystanders, and page 15 is one more case.
 
@@ -44,7 +44,9 @@ Trusting the attack question here is no cure. #478 showed that it then strikes b
 | B | Land #509 | Takes the blows by heroes who only defend | Waits for Ryan |
 | C | Open #478 again: one closed question where code refuses today | The machine can be struck | A question, a set, about 17 GPU minutes |
 
-**I propose A now, and C as Ryan's choice after #509.** A alone makes no honest blow land; it only stops the wrong one.
+**A is built** (the coordinator, 25 December); C waits until #509 is settled. A alone makes no honest blow land: on page 15 Pip's blow is now refused, and does not strike the machine.
+
+`spikes/protected-526/replay.fsx` plays today's rules on every saved blow at somebody not hostile, before and after A. Two of 56 change, both from struck to refused: the Guard, and a line about "the charging scavenger" where the plan had one scavenger and the question a friendly other one. The cost: when the plan aims at the wrong person and the question finds the named one, that blow is now refused. No other saved line shows it.
 
 ## What this cannot say
 
