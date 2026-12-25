@@ -575,23 +575,23 @@ Runs `20261225-180705-334-stories-fourth`, `20261225-182223-334-stories-fifth`, 
 | V3 ended or paid too soon | 0 | counts as shown by the rule (six taken), but says nothing: no job ended |
 | V5 failed turns, broken rules | 0 | met |
 | V6 taken without a yes | 0 | met |
-| V7 done in front of the asker, not ended | 0 | **not shown**: no job was done in front of its asker |
+| V7 done in front of the asker, not ended | 0 | **not shown**: on the pages no job was done in front of its asker (but see town-10) |
 | V8 more than two jobs dealt in a town | none | met |
 
-The two readers agree on every mark, so there was no third. Beside the marks: play on 2 of 6 (3 of 6 before); standoffs 16 and 15 of 120 pages (19 to 20 before); agreed to and missed 0; money 0 wrong; holds 0; doubts 0; somebody stood in the way 5 times. Experience with a job open: twice, 100 each; both readers find little done for either.
+The two readers agree on every mark, so there was no third. Beside the marks: play on 2 of 6 (3 of 6 before); standoffs 16 and 15 of 120 pages (19 to 20 before); agreed to and missed 0; money 0 wrong; holds 0; doubts 0; jobs that waited for a #507 truth 0. Whoever is against a job had their last word 5 times; one of these, town-10 page 5, stopped an end. Experience with a job open: twice, 100 each; both readers find little done for either.
 
 **Why the six did not end**
 
 | Job | What happened |
 |---|---|
 | town-07 | a cry in the village drew the party away on page 11, and ten pages of climbing followed |
-| town-08 | **fault:** both people of the place were there for 13 pages and no page showed them. One holds what is asked for, so the job could not be done |
+| town-08 | **fault 1:** both people of the place were there for 13 pages and no page showed them, so the job could not be done. Only people whom the players have seen may answer (`Asked.company` of `PlayersView.world`); the page that arrives has to name them, and nothing sees to it. On pages 5, 10 and 12 the rule for whoever is against the job had chosen one of them to speak, and that was dropped |
 | town-09, first | the party came to terms with somebody there, left, and never told the asker |
 | town-09, second | stuck in talk to the last page |
-| town-10 | done on page 5, and the player set off to be paid. Somebody stood in the way. **Fault:** when they gave way on page 9, the road led into the wild and not back to the asker |
+| town-10 | the party did its part on page 5 and set off to be paid. **Fault 2:** somebody stopped them on the way, and the repair kept the move into town. So on pages 5 and 6 the record had the party beside the asker, without the one who stopped them, and the page had them on the trail. On page 7 the answer moved them back. After page 9 the road led into the wild |
 | town-12 | the party had an answer on page 3 and the truth on page 10, and the player never went back |
 
-**Also found.** town-09: the writer started two quests of its own for a job just told. The goal test (`tellsGoal`, 0.4 of the goal's words) saw five of about fifteen, so mend 5 does not cover it. town-10: the job's creature went into a sack on the page, and the record left it where it was; it was an item that the page had made, not the job's own thing. town-11: neither job was told in 20 pages, for the main story took the party out of the asker's town on page 6; the player asked for work three times elsewhere.
+**Also found.** town-09: the writer started two quests of its own for a job just told. The goal test (`tellsGoal`, 0.4 of the goal's words) saw 5 of 15, so mend 5 does not cover it (**fault 3**). All stay open; a note of page 11 went to a twin, and a twin could end or pay outside the job's rules. town-10: the job's creature went into a sack on the page, and the record left it where it was; it was an item that the page had made, not the job's own thing. town-11: neither job was told in 20 pages, as 4i means it: the player did not look for work in the asker's town (pages 1 to 5), and asked for it three times elsewhere.
 
 ## 5. Order
 
