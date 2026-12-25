@@ -212,6 +212,7 @@ That is too few to prove a cause. Two orders in that request pull against each o
 
 - *Set:* `lands.json`, 20 towns by an author who saw no design, labelled by two readers, each alone. A land that only one of them sees is not asked (1). The rules' author has not read the towns.
 - *Tuning:* `lands-tune.json`, 22 spent towns with the author's own labels, once. The words may change after it, then not again.
+- *The trial* (run `20261225-062304-334-lands-tune`): L1 0 of 119; L2 20 of 21. The town without its land is a craftsmen's quarter, and the question named only a whole city. It now says "a big town or city with many streets, or a quarter of one". That is the one change; it was not tried again, and the two readers had labelled with the words before it. The other miss was the farms round a lonely inn, which got its other land.
 - *L1:* of the lands not there, over all three repeats, at most 1 in 20 gets a yes.
 - *L2:* every town that shows a land gets at least one right land on every repeat. Four of the twenty show none that both readers see; such a town gets the jobs that fit anywhere, so it counts in L1 only.
 

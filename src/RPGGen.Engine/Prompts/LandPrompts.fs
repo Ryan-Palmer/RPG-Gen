@@ -18,7 +18,7 @@ let lands =
 /// A land, as the question names it.
 let words (land: Rows.Setting) =
     match land with
-    | Rows.Setting.City -> "a big town or city, with many streets"
+    | Rows.Setting.City -> "a big town or city with many streets, or a quarter of one"
     | Rows.Setting.Coast -> "the sea: a shore, a harbour or an island"
     | Rows.Setting.Water -> "a river, a lake or a marsh"
     | Rows.Setting.Farm -> "farm land: fields, orchards or herds"
