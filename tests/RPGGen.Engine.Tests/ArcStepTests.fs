@@ -813,6 +813,43 @@ let tests =
               Expect.isFalse (named.Contains "role-of") "still no role"
           }
 
+          test "a page that brings one of the cast in with their role: the Narrator sees them, never the role (#489)" {
+              let opening = openingPage ()
+              let pages = recorded (step (plotter (fun _ -> false) (fakeWriter [ spine ])) [ opening ]) [ opening ]
+              let before = Evolve.ofPages pages
+
+              let context: Decide.Context =
+                  { Rng = Rng.seeded 1UL
+                    AttackedThisPage = Set.empty
+                    Denials = None
+                    MayStopFighting = Set.empty
+                    RoundPage = false
+                    Budget = Decide.Budget.Unchecked }
+
+              let after, events, refused =
+                  Decide.applyOps
+                      context
+                      before
+                      [ CreateCharacter
+                            { Name = "Oriel Vane"
+                              Pronouns = None
+                              Concept = "role-of-oriel"
+                              Visual = "a thin man with ringed fingers"
+                              Description = "Role of Oriel."
+                              StatBlock = None
+                              Attitude = Indifferent
+                              Place = Place "here"
+                              Carrying = [] } ]
+
+              Expect.isEmpty refused "made"
+              Expect.stringContains (Slice.stateSlice after pages) "role-of-oriel" "the Resolver's slice keeps the role"
+              let narrator = Slice.playersSlice (PlayersView.seenOn pages events "Oriel Vane waits." after) pages
+              Expect.stringContains narrator "Oriel Vane" "seen"
+
+              for words in [ "role-of-oriel"; "Role of Oriel" ] do
+                  Expect.isFalse (narrator.Contains words) $"no '{words}'"
+          }
+
           test "the Interpreter's request names nothing the arc made that no words named, and no role (#247)" {
               let fake = fakeWriter [ spine ]
               let opening = openingPage ()

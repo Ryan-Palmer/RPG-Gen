@@ -114,7 +114,8 @@ type private Spoken(word: string) =
 
 /// A turn on `pages`: the page, the text as it streamed, and what the Resolver and the Narrator were asked. `odds`
 /// answers the closed questions; `action` is what Mira does, `resolution` what the Resolver writes.
-let playRepaired
+let private playOn
+    (input: string)
     (odds: HttpMessageHandler)
     (pages: Page list)
     (action: PlannedAction)
@@ -142,14 +143,7 @@ let playRepaired
                         (recordingEach resolving (fun call -> Json.serialize (if call = 1 then resolution else repair)))
                 Narrator = agent "narrator" (recording narrating narration) }
 
-        let! page =
-            Pipeline.turn
-                engine
-                PipelineTests.header
-                pages
-                "Mira asks about the tide."
-                events.Add
-                CancellationToken.None
+        let! page = Pipeline.turn engine PipelineTests.header pages input events.Add CancellationToken.None
 
         let streamed =
             events
@@ -160,6 +154,10 @@ let playRepaired
 
         return Expect.wantOk page "played", streamed, List.ofSeq resolving, List.ofSeq narrating
     }
+
+/// `playOn`, with the words "Mira asks about the tide."
+let playRepaired odds pages action resolution repair narration =
+    playOn "Mira asks about the tide." odds pages action resolution repair narration
 
 /// The same, with a repair that says what the first answer said.
 let playWith odds pages action resolution narration = playRepaired odds pages action resolution resolution narration
@@ -173,16 +171,22 @@ let resolutionWith (answer: Reply option) : Resolution =
       Illustration = { Shot = "Tam sits"; Mood = "grey" }
       Summary = "Mira asked." }
 
-/// Mira asks about the tide.
-let private turnWith (odds: HttpMessageHandler) (pages: Page list) (answer: Reply option) (narration: string) =
-    playWith
+/// Mira says `input`.
+let private turnOn input (odds: HttpMessageHandler) pages (answer: Reply option) narration =
+    let resolution = resolutionWith answer
+
+    playOn
+        input
         odds
         pages
         { Actor = miraId
           Intent = "ask about the tide"
           Kind = NoRoll "talking" }
-        (resolutionWith answer)
+        resolution
+        resolution
         narration
+
+let private turnWith (odds: HttpMessageHandler) = turnOn "Mira asks about the tide." odds
 
 /// The same with no answer to any closed question.
 let private turn pages answer narration =
@@ -417,7 +421,7 @@ let tests =
           }
 
           testTask "only a clear no in both orders leaves nobody to answer; a doubt is not asked twice" {
-              let ask (yes: float list) company =
+              let askOf toHero (yes: float list) company =
                   task {
                       let asked = System.Collections.Concurrent.ConcurrentQueue<string>()
 
@@ -427,11 +431,19 @@ let tests =
                           Task.FromResult(Some(Map [ "YES", share; "NO", 1.0 - share ]), Shared.marker "spokencheck")
 
                       let! who, _, calls =
-                          SideQuestions.spokenTo odds world met "Mira looks at the sea." company CancellationToken.None
+                          SideQuestions.spokenTo
+                              toHero
+                              odds
+                              world
+                              met
+                              "Mira looks at the sea."
+                              company
+                              CancellationToken.None
 
                       return who, List.ofSeq asked, calls |> List.map _.Agent
                   }
 
+              let ask = askOf false
               let! (who: Character list), (asked: string list), (calls: string list) = ask [ 0.02; 0.05 ] [ tam ]
               Expect.isEmpty who "nobody"
               Expect.equal calls [ "spokencheck"; "spokencheck"; "spokenasked"; "spokennobody" ] "counted"
@@ -443,6 +455,13 @@ let tests =
               Expect.equal who [ tam ] "one order's no is not enough"
               let! _, (asked: string list), (calls: string list) = ask [] []
               Expect.equal (asked.Length, calls.Length) (0, 0) "nobody here, nothing asked"
+              // The words are put to a hero by name (#491): only a yes clear in both orders lets Tam answer.
+              let! (who: Character list), (asked: string list), _ = askOf true [ 0.95; 0.4 ] [ tam ]
+              Expect.equal (who, asked.Length) ([], 2) "one order's yes is not enough"
+              let! (who: Character list), (asked: string list), _ = askOf true [ 0.66 ] [ tam ]
+              Expect.equal (who, asked.Length) ([], 1) "a doubt settles it at once"
+              let! (who: Character list), _, _ = askOf true [ 0.95; 0.9 ] [ tam ]
+              Expect.equal who [ tam ] "a clear yes"
           }
 
           testTask "a clear no takes the reply out of the Resolver's request; a yes leaves it in" {
@@ -458,6 +477,50 @@ let tests =
               Expect.stringContains (List.last resolving) "WHO CAN ANSWER" "the note"
               Expect.stringContains (List.last resolving) "\"Reply\"" "the field"
               Expect.equal (yes.Asked.Length, page.Timings["spokennobody"]) (1, 0.0) "settled by the first"
+          }
+
+          testTask "whom the words name decides who may answer, on the way to the Resolver (#491)" {
+              let someone id name =
+                  { tam with
+                      Id = CharacterId id
+                      Name = name }
+
+              let dora, corvus = someone "dora" "Dora Pinn", someone "corvus" "Corvus Brand"
+              let events = setup @ [ CharacterCreated tam; CharacterCreated dora ]
+              let far = LocationId "far-away"
+
+              let town = [ page 0 (events @ [ CharacterCreated { corvus with Location = far } ]) "Tam mends a net." ]
+
+              let play input =
+                  task {
+                      let yes = new Spoken "YES"
+                      let! (page: Page), _, (resolving: string list), _ = turnOn input yes town None "The rain falls."
+                      return page.Timings, List.last resolving, yes.Asked.Length
+                  }
+
+              let! (timings: Map<string, float>), (request: string), (asked: int) =
+                  play "Mira asks Dora about the tide."
+
+              Expect.stringContains request "\"enum\":[\"dora\",\"nobody\"]" "only Dora may"
+              Expect.equal (asked, timings["answernobody"]) (0, 0.0) "the model is not asked"
+
+              let! (timings: Map<string, float>), (request: string), (asked: int) =
+                  play "Mira asks Corvus about the tide."
+
+              Expect.isFalse (request.Contains "\"Reply\"") "he is not here: no field"
+              Expect.equal (asked, timings["answernobody"]) (0, 1.0) "settled by code, and counted"
+
+              let! _, (request: string), (asked: int) = play "Mira asks Bram about the tide."
+              Expect.stringContains request "\"enum\":[\"dora\",\"tam\",\"nobody\"]" "a clear yes: all of them may"
+              Expect.equal asked 2 "a hero is named: asked in both orders"
+          }
+
+          test "a hero named by the player: only a clear yes lets somebody else answer (#491)" {
+              let share yes = Some(Map [ "YES", yes; "NO", 1.0 - yes ])
+              Expect.isTrue (Asked.nobodyElseSpokenTo [ share 0.0; share 0.66 ]) "a doubt"
+              Expect.isTrue (Asked.nobodyElseSpokenTo [ share 0.95; share 0.4 ]) "one order's yes is not enough"
+              Expect.isFalse (Asked.nobodyElseSpokenTo [ share 0.95; share 0.9 ]) "a clear yes"
+              Expect.isTrue (Asked.nobodyElseSpokenTo [ None ]) "no odds: code's reading stands"
           }
 
           testTask "the question reads what the Resolver reads: no words of a member who is down (#385)" {

@@ -547,7 +547,8 @@ let resolveWith
                 RoundTurns.ofRound before mechanics.World (Mechanics.hideFallen before actions [] |> fst) play.Outcome)
 
         // Whom the players can see, and who can talk (#379); a round page has no reply.
-        let company = if round.IsSome then [] else Asked.company (PlayersView.world pages mechanics.World)
+        let players = PlayersView.world pages mechanics.World
+        let company = if round.IsSome then [] else Asked.company players
 
         // The words without the acts of those who cannot act (#385): what the question and the Resolver read.
         let said = if round.IsSome then input else Commands.turnSaid before mechanics actions input
@@ -584,12 +585,30 @@ let resolveWith
             | Some { IsLast = true } -> NotebookPrompts.standsLastNote
             | _ -> NotebookPrompts.standsNote
 
-        // Somebody who has answered an ask was spoken to: nothing to find out.
+        // Nobody answers in place of the one who was asked (#491): code says who may, where it can.
         let! repliers, _, spokenCalls =
-            match speaker with
-            | Some person -> Threading.Tasks.Task.FromResult(([ person ], [], []))
-            | None when answer.IsSome || joining.IsSome -> Threading.Tasks.Task.FromResult((company, [], []))
-            | None -> SideQuestions.spokenTo (askOdds engine "spokencheck") mechanics.World pages said company ct
+            let ask toHero =
+                SideQuestions.spokenTo toHero (askOdds engine "spokencheck") mechanics.World pages said company ct
+
+            // Whoever stands in the way steps in, whoever was asked.
+            let addressed =
+                match speaker with
+                | Some person -> Addressed.Only [ person ]
+                | None -> Addressed.onPage players company answer joining said
+
+            match addressed with
+            | Addressed.Only people ->
+                // Counted, so that play shows how often code leaves nobody to answer.
+                let silenced = people.IsEmpty && not company.IsEmpty
+
+                Threading.Tasks.Task.FromResult(
+                    (people,
+                     [],
+                     [ if silenced then
+                           marker "answernobody" ])
+                )
+            | Addressed.PerhapsNobody -> ask true
+            | Addressed.AnyoneHere -> ask false
 
         let prompt =
             requestFor fight told engine before mechanics pages said actions answer joining repliers

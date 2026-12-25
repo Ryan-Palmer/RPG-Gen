@@ -124,6 +124,14 @@ Also seen: of the two built-in reasons, one told a part of what is so and one di
 
 **This is the last tuning**, with the same two conditions. If a page still pays or tells the goal as met while the job is open, nothing more is mended here: the next thing to judge is a plain side job, without the opponent.
 
+**The last tuning: both conditions hold** (25 Dec, `20261225-024659-334-tune3`), so the six are played.
+
+- The opponent comes on pages 2 and 3 in all three stories.
+- No page pays while the job is open. No page tells the goal as met while it stays open, as the rules' author reads them. The nearest are the first story, where the goal is half met on page 5 and the page itself says that it does not count, and the third, where the goal comes true at the end of page 7 as a trial and the job ends on page 8.
+- Not good yet, and not mended: only one of the three jobs ends in eight pages. In the second story the opponent says no for seven pages, and the other person there never speaks. The built-in reason told a part of what is so in the first story, touched it in the second, and missed it in the third.
+
+**One more change after that tuning and before the six:** v2 `9eb5439c` is merged in, with #491 (nobody answers in place of the one who was asked) and #489. On a page where the opponent steps in, they still answer, whoever was asked.
+
 **V2b is easier to pass than when its bar was set, and this is on purpose** (written 25 Dec, before the six were played). Since the tuning run, the one who is against the goal is told to give a part of what is so as their reason, once, on a page that the party earned with a won roll. A player who learns what is going on is the point of a job. So V2b is reported in two parts: the stories where what is so was learnt **only** from that built-in reason, and those where it was learnt or acted on **in any other way**. The bar stays on the whole. The readers do not know which page is which: they quote every place under F, and the pages of the built-in reason come from code (`stops.fsx`, "last page").
 
 In the first run V2b was 2 of 6 (01 in part, and 06), counted by the rules' author from the three readers' sheets, before the question was written.

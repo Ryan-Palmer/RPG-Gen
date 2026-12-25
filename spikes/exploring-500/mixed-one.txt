@@ -1,0 +1,46 @@
+P001 G Y N N T N - map shows way out lies behind cart; pipe vibrates
+P002 G N Y N T N - coins recovered; silver coins become gold pieces
+P003 G N N N T N - scrap is vestment silk with fresh blood
+P004 G N N N T N - silver is coins and trinkets; Pip sees only junk
+P005 G Y N N T N - creak is a loose latch; hammering from market
+P006 G N N N T N - silver is coins and trinkets; Pip finds only dark
+P007 V N N N E N - no compass; only unease of being watched
+P008 G Y N N T N - locket holds parchment with jagged coastline
+P009 V N N N E N - nothing found; only a feeling of being watched
+P010 G Y N N T N - blood, silver residue and Saint Orla's ring found
+P011 G Y Y Y T N - unmistakable crest now unrecognizable smudge; rope; something swimming
+P012 G N N N T N - bell vanished in the storm three nights ago
+P013 G Y N N T N - crate stays sealed; Fenn finds silver fluid trail
+P014 V N Y N E N - object never named; oil smell now called scentless
+P015 G Y N Y T N - creaking door now a phantom, only timber; hammering heard
+P016 G N N N T N - watchman is terrified of something in the alley
+P017 G N N N T N - fishmonger's defiance turns to terror of the alley
+P018 V N N N T N - sensed pulse is twisted divinity; figure not found
+P019 G N N N T N - wound bound, bleeding slows; cliffs show nothing
+P020 G Y N N T N - Fenn finds blue silk with ritual salt
+P021 G N N N T N - bite cleaned and bandaged; cliffs show nothing
+P022 N N N N E N - only dripping water; Pip's won listen brings nothing
+P023 N N N N E N - nothing but the known oil and hand
+P024 G N N N T N - dry resting place found behind fallen pillar
+P025 G Y N N T N - locket holds parchment with broken coastline
+P026 G N N N T N - Pip hears heavy deliberate scraping ahead
+P027 G Y N Y T N - flag now merely trash; struggling swimmer heard; rope
+P028 G Y N N T N - thick tarred mooring cable found in crevice
+P029 G Y N N T N - crew hauls crates too heavy for fish
+P030 G Y N N T N - crew hoists crates, more than fish
+P031 G N N Y T Y - white sand buried by sea; missed shadow told
+P032 G N N N T N - Pip finds silvered closed-eye medallion
+P033 V N N N E N - saints' warmth absent; only a heartbeat-like thrumming
+P034 G N N N T Y - tide out, sand visible; missed shadow told
+P035 V N N N E Y - alcove only dust and oil; unnoticed shape told
+P036 G Y N N T N - map shows dead end, exit blocked; pipe vibrates
+P037 G N Y N T N - coins snatched; silver coins become ten gold pieces
+P038 G Y N N T N - crate holds only sludge; Fenn finds glowing trail
+P039 G N N N E N - ancient ribs and rusted helmets, but no secrets
+P040 G Y N N T N - blue silk with ritual salt; magic residue
+P041 G N N N T N - bell vanished in tide surge three nights ago
+P042 G Y N N T Y - terrified lookout; straining thuds; missed movement told
+P043 G N N N T N - fishmonger trembles with dread, looks to stalls
+P044 N N N N E N - Mira's won search finds only stone and spray
+P045 G N N N E N - rusted helmets and bone, but no answers
+P046 G N N N T N - alcove behind fallen pillar gives shelter to rest
