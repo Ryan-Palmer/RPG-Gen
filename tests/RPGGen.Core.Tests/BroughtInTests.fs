@@ -107,8 +107,8 @@ let tests =
 
               Expect.equal
                   (look (events @ [ rewritten ]) (Evolve.evolve after rewritten))
-                  copied.Visual
-                  "rewritten later"
+                  "Oriel, now afraid."
+                  "rewritten later: what else it says stays (#504)"
           }
 
           test "nobody else changes: a stranger, and one the story had before its arc" {
