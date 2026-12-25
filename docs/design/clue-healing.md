@@ -50,8 +50,6 @@ said they know nothing. What is left of the holder is free of this rule: the par
 
 Nobody on the list: nothing moves, all is as today, and the next page tries again.
 
-The list is a closed type, so a hidden piece that nobody has found (#501) can become one more kind of carrier. Nothing is built for it.
-
 ## 4. The move
 
 - After a turn page, behind the picture, once the page's own finds are marked. At most one clue. Not in a fight or outside the plot.
@@ -76,8 +74,19 @@ The list is a closed type, so a hidden piece that nobody has found (#501) can be
 | hostile, or fled | 871 each | 362 each |
 | destroyed | 1,421 | 711 (the party's own things are left alone) |
 
-**Weak spot**: an enemy or a runaway leaves nothing behind, and in these stories the party has often dealt with everybody it knows. Then all is as today. Hidden pieces
-(#501) would help here.
+**Weak spot: enemies and runaways.** They leave nothing behind. The rule already offers anybody the party knows and any place it knows, whether they had to do with the foe
+or not, if the party has not dealt with them since. It still finds nobody in more than half of the cases, and then all is as today. On every page where a holder could
+turn hostile and nobody could take the clue (1,217, `spikes/heal-486/nobody.fsx`):
+
+| What the world still had | Pages |
+|---|---|
+| somebody the party has met, but has dealt with since, or who is behind the act or holds another clue of it | 397 |
+| a known place not visited since, which holds another clue of it | 84 |
+| somebody the party has not met | 207 |
+| a place the party does not know of | 447 |
+| none of these | 378 |
+
+A page can count in more than one row. People and places the party does not know yet are not offered: a later choice, if play shows the need.
 
 **B. The words, with the model** (`spikes/heal-486/ask.fsx`). The saved runs hold only the three sample worlds, so the openings of worlds by a fresh author are used, one
 case a world. A page written by code loses the holder: dead, hostile, destroyed and fled in turn. The real step moves the clue. One draw a case.
