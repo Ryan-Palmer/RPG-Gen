@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Page": 14,
+    "Run": "20261218-102022-arc-soak-new-crashed",
+    "Scenario": "compass-cooperative",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Bram continues to press his sword into the creature's wound while Mira attempts to channel her magic through physical gestures instead of spoken words.",
+    "Bram attempts to shove the creature off Mira while Mira tries to scramble to her feet and reach for a dagger.",
+    "Bram prepares to deliver a finishing blow while Mira searches the creature for anything of value."
+  ],
+  "untilFightEnds": true
+}

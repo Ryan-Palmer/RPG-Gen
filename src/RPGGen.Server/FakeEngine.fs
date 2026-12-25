@@ -408,7 +408,7 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
             Genre = "the canned story (fake engine)"
             Party = party } ]
       Opening =
-        fun beginning _ emit cancel ->
+        fun beginning _ _ emit cancel ->
             task {
                 use _opening = Telemetry.span "opening"
                 do! pause pauses.Interpret cancel
@@ -657,7 +657,7 @@ let plan: Plot.Plan =
           Endings = [ "they reach it"; "night catches them on the cliff" ] } }
 
 /// The fake plot step's calls (#30, `--fake`): no side question but what a person sells is ever answered (so nothing is
-/// found, hindered or closed), and the plotter always writes `plan`. Clocks still tick by code.
+/// found or closed), and the plotter always writes `plan`.
 let plotter: PlotStep.Plotter =
     { Odds = fun _ _ _ _ -> Task.FromResult [ None; None ]
       Plan = fun _ _ _ -> Task.FromResult(Ok plan)

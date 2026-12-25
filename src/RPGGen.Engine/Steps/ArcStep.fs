@@ -390,6 +390,22 @@ let private oldThreats (calls: ArcWriter) (finished: Arc) (ct: CancellationToken
         return List.choose id asked
     }
 
+/// The kind of trouble of a new story in a world where stories have been told (#482), picked by `seed`; None when none
+/// has been.
+let pickTrouble (calls: ArcWriter) (seed: uint64) (told: Sequel.Told) (ct: CancellationToken) : Task<Event option> =
+    task {
+        if told = Sequel.noneTold then
+            return None
+        else
+            // The questions hold earlier stories' arcs, and the pick is the DM's: a spoiler on the DM screen (#238).
+            use span = Telemetry.spoilerSpan "troublepick"
+            let! asked = told.Unknown |> inOrder (fun arc -> oldThreats calls arc ct)
+            let trouble, earlier = Sequel.pickTrouble seed (List.concat asked @ told.Known)
+            span.Tag("rpggen.old_threats", String.concat "; " earlier)
+            span.Tag("rpggen.picks", trouble)
+            return Some(TroublePicked(trouble, earlier))
+    }
+
 /// A sequel ready for its opening (#223, docs/design/sequel-books.md §9): what code picks for the story by `seed`, and the
 /// party at the new place it starts at (Sequel.wayside when no place offered would do).
 let beginSequel (calls: ArcWriter) (seed: uint64) (sequel: Sequel.Sequel) (ct: CancellationToken) =

@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 8,
+    "Run": "20261224-030303-400-new",
+    "Scenario": "fight-31",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde draws her weapon and stands before Pip, while Pip grips his map case tightly and waits for Hilde's signal.",
+    "Hilde swings her warhammer again at the zombie while Pip draws his weapon to protect himself."
+  ],
+  "untilFightEnds": true
+}

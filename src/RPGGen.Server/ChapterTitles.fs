@@ -104,11 +104,11 @@ let titled (titler: Titler) (story: string) (before: Page list) (page: Page) =
 /// A backend's way of writing an opening, with each chapter-beginning page titled.
 let opening
     (titler: Titler)
-    (write: 'beginning -> StoryHeader -> 'emit -> CancellationToken -> Task<Result<Page, string>>)
-    : 'beginning -> StoryHeader -> 'emit -> CancellationToken -> Task<Result<Page, string>> =
-    fun beginning header emit ct ->
+    (write: 'beginning -> 'told -> StoryHeader -> 'emit -> CancellationToken -> Task<Result<Page, string>>)
+    : 'beginning -> 'told -> StoryHeader -> 'emit -> CancellationToken -> Task<Result<Page, string>> =
+    fun beginning told header emit ct ->
         task {
-            match! write beginning header emit ct with
+            match! write beginning told header emit ct with
             | Ok page ->
                 let! page = titled titler header.Title [] page
                 return Ok page

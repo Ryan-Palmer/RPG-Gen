@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Page": 18,
+    "Run": "20261218-111932-arc-soak-new",
+    "Scenario": "greyhollow-chaotic",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "script": [
+    "The party is currently in a chaotic skirmish with the Rusted Scavengers amidst flying scrap and blue sparks. Hilde has just thrown a shield and Pip is chasing lightning with his tongue.",
+    "Hilde tries to use Pip's bleeding jerkin as a makeshift bandage to gag one of the scavengers, while Pip ignores his wound to try and climb up the Scavenger's metal spine to see if he can find a shiny button to eat.",
+    "Hilde ignores Pip's wound and tries to steal the scavenger's scimitar to see if it tastes like iron or lightning, while the Rusted Scavengers begin to circle around to Pip's fallen body.",
+    "Hilde ignores her wound and begins trying to use the scavengers' own metal limbs as makeshift handles to drag Pip away, while Pip suddenly wakes up and tries to blow bubbles using the spilled oil."
+  ],
+  "untilFightEnds": true
+}

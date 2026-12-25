@@ -1,0 +1,17 @@
+{
+  "from": {
+    "Page": 27,
+    "Run": "20261222-173725-286-b-new-s2",
+    "Scenario": "foe-07",
+    "Seed": 2
+  },
+  "opening": "compass",
+  "script": [
+    "Mira lunges to strike the Debt Collector's arm to prevent him from drawing his pistol, while Bram prepares to shove the trembling Shadow Pursuer aside to secure the crate.",
+    "Mira tries to grapple the Debt Collector to prevent him from firing, while Bram swings his weapon to intercept the Shadow Pursuer's lunge.",
+    "Mira ignores her wound and tries to throw the Debt Collector off balance, while Bram swings his longsword in a wide arc to keep the shadow pursuer at bay.",
+    "Mira tries to pin the Debt Collector's arms to prevent him from reaching the crate, while Bram attempts to press his wound and strike back at the man.",
+    "Bram rushes to Mira's side to shield her body while simultaneously preparing a desperate strike at the Debt Collector."
+  ],
+  "untilFightEnds": true
+}

@@ -355,16 +355,10 @@ let tests =
 
               Expect.stringEnds clueAsked "Answer with one word: YES, NO." "in the order asked"
 
-              let hinderAsked = NotebookPrompts.hinderQuestion notebook.Clocks.Head "in" "beat" [ "YES"; "NO" ]
-              Expect.stringStarts hinderAsked "Plan: clock-name. Its next step: step-two\n" "the plan and its next step"
           }
 
           test "the new instructions quote no example phrasing" {
-              for text in
-                  [ NotebookPrompts.plotter
-                    NotebookPrompts.sceneRule
-                    NotebookPrompts.clueRule
-                    NotebookPrompts.hinderRule ] do
+              for text in [ NotebookPrompts.plotter; NotebookPrompts.sceneRule; NotebookPrompts.clueRule ] do
                   Expect.isFalse (text.Contains "\"") "no quoted phrase to copy (docs/holly-lessons.md)"
                   Expect.isFalse (text.Contains "\r") "no carriage return: built with \\n in code"
           } ]

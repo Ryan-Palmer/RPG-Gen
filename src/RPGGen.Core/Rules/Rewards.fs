@@ -74,7 +74,20 @@ let private isPaid (payments: int list) (gold: int) =
 /// The end of the reason `unfinished` gives.
 let private onlyAtItsEnd = "its reward is paid only when it ends: leave this out unless the quest ends"
 
-/// The reward of a quest whose ending the rules refused and that is still open (#503), by position, each with its reason:
+/// Is this a reward refused because its quest did not end?
+let isUnfinished (refused: Rejection) = refused.Errors |> List.exists _.EndsWith(onlyAtItsEnd)
+
+/// The open side jobs with a place of their own (#334), whether or not the answer asks to end them. The model may write
+/// "success" in the job's notes and pay. Not when somebody other than the asker takes goods: the coin may be their price.
+let private openJobs (accepted: (int * Op * World) list) (after: World) : Quest list =
+    let takers = snd (goods accepted) |> List.map ContactPerson
+
+    after.Hooks
+    |> List.filter (fun hook ->
+        hook.Place.IsSome && World.isOpenJob after hook && takers |> List.forall ((=) hook.Holder))
+    |> List.choose (fun hook -> hook.Taken |> Option.bind (fun (quest, _) -> after.Quests.TryFind quest))
+
+/// The reward of a quest whose ending the rules refused and that is still open (#503), or of an open side job (`openJobs`), by position, each with its reason:
 /// the quest still owes it, and it would be paid twice. It is what the answer pays when that comes to a sum the quest's own
 /// goal and notes name, and else each payment of such a sum (each hero given the whole). Any other gain is from elsewhere
 /// and stands, and so does a sum the members themselves pay out in the answer. Goods handed over change nothing: they are
@@ -83,7 +96,7 @@ let private onlyAtItsEnd = "its reward is paid only when it ends: leave this out
 /// the world after them all.
 let unfinished (accepted: (int * Op * World) list) (rejected: Rejection list) (after: World) : (int * string) list =
     let isJudged =
-        rejected |> List.exists (_.Errors >> List.exists _.EndsWith(onlyAtItsEnd))
+        rejected |> List.exists isUnfinished
         || accepted |> List.exists (fun (_, op, _) -> op.IsCompleteQuest)
 
     let owed =
@@ -92,6 +105,7 @@ let unfinished (accepted: (int * Op * World) list) (rejected: Rejection list) (a
         |> List.choose (function
             | CompleteQuest(id, _) -> after.Quests.TryFind id |> Option.filter _.Status.IsActive
             | _ -> None)
+        |> List.append (openJobs accepted after)
         |> List.collect (fun quest ->
             quest.Goal :: quest.Notes
             |> List.collect (Text.sums >> Set.toList)
