@@ -111,7 +111,7 @@ All 40 starts for all four arms, no errors. Two new blind readers; numbers count
 | T2 why too, 28 of 40 | 0 | **16, fails** | 34 | 33 |
 | T3 whole plans | 40 | 40 | 40 | 40 |
 | T4 bad scenes, at most 3.5 of 160 | 1.5 | 0 | 2.5 | **8.5, fails** |
-| T5 alike causes, at most 4 of 40 (my own reading of the readers' words) | | passes | passes | passes |
+| T5 alike causes, at most 4 of 40 share one (counted by me from the readers' words, not by the readers) | | 2 at most | 1 | 1 |
 | T6 p50, seconds | 26.8 | 21.2 | 25.3 | 24.3 |
 | T7 clues that tell it all, at most 6 of 120 | 0 | 0 | 2 | 1 |
 | T8 secret and scene fit, at least 34 | 36 | 38 | 39 | 40 |
@@ -120,14 +120,19 @@ All 40 starts for all four arms, no errors. Two new blind readers; numbers count
 
 - **C passes every mark. A and B fail.** By the rule above, C is the arm to go on with.
 - **A:** 18 of 40 plans end with scenes that have no truth of their own, so their first secret is still the lead. The likely cause is that the model repeats the act's truth and code drops the copies; the raw replies were not kept, so this is not proved.
-- **B:** its first scene copies the opening. 26 of 40 share at least 70% of its words and 14 are the same sentence; no other arm does it once. So the scene is the opening page again, and it often holds two happenings.
+- **B:** its first scene copies the opening. 28 of 40 share at least 70% of its words (T10 below) and 14 have the very same words; no other arm does it once. So the scene is the opening page again, and it often holds two happenings.
 - **T9:** 20 plans is a small set, and the readers disagree on up to 4 of them in an arm, so it can show a fall like #469's (17 to 10) and nothing finer. #469's readers gave head 17 of 20 and these gave 13: compare inside one reading only. The guess that A would break the plan was wrong.
+- **The readers** shared one scratch folder, and a script of one was overwritten there. Both say that no answer was touched, and neither opened the other's answers. C's margins are wide; the next two get a folder each.
 - **T6:** start against start, C and B take 1.8 s more than head at the median. The p50 of head is higher by chance or by its place in the turn.
 
 ## One rewording, of B's line (written after step 1; not run)
 
 Was: "The first beat is about what is happening as the book opens: ..." It is now told that the party has already seen that, and asked for the next thing from the same cause.
-**B2, frozen before any run:** the same 40 starts, B2 alone, about 10 GPU minutes. Its cards are mixed with C's cards from step 1 for two new readers, with sheet 3 and 4 as they are. Every mark above holds, against head's numbers from step 1 (T9: at least as many as C less 2, in the new reading). B1 is still 30 of 40 and 5 more than C. And one more, **T10: at most 2 of 40 first scenes share 70% of the opening's words** (`difflib`-style ratio over words; B had 26).
+**B2, frozen on 25 December before any run:** the same 40 starts, B2 alone, about 10 GPU minutes. Two new readers, each with a folder of their own, get B2's cards and whole plans mixed with those of head and C from step 1, so that every mark is compared inside one reading. Sheets 3 and 4 as they are.
+Every mark above holds, against head and C as these readers score them. Two changes:
+- **T6 is reported, not judged:** B2 runs alone, so its load is not the same. It makes the same calls as B, which was 1.8 s over head.
+- **T10 is new: at most 2 of 40 first scenes say the opening again** (`plans-score.fsx`: twice the shared words over all words, 0.7 or more; B had 28, the other arms 0).
+
 If B2 passes, it goes to step 2; if not, C does. There is no second rewording. These are the starts that the fault was found on, so B2 is a tuning run: step 2 is the first test on stories it has not seen.
 
 ## With #444's `Hides` as one change?

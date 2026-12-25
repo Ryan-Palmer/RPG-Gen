@@ -81,6 +81,21 @@ let private cards () =
 
     printfn "%d cards of %d plans; %d whole plans" named.Length plans.Length whole.Length
 
+/// How much of the opening the first scene says again: twice the words they share, over the words of both (1 is the same).
+let private copied (plan: JsonElement) =
+    let words (from: string) =
+        Text.RegularExpressions.Regex.Matches(from.ToLowerInvariant(), @"[\w'-]+") |> Seq.map _.Value |> List.ofSeq
+
+    let opening, scene = words (text "Situation" plan), words (text "What" (firstBeat plan))
+    let counts = scene |> List.countBy id |> Map.ofList
+
+    let shared =
+        opening
+        |> List.countBy id
+        |> List.sumBy (fun (word, times) -> counts |> Map.tryFind word |> Option.defaultValue 0 |> min times)
+
+    2.0 * float shared / float (max 1 (opening.Length + scene.Length))
+
 let private median (values: float list) =
     match List.sort values with
     | [] -> nan
@@ -129,6 +144,9 @@ let private marks () =
         let hangs = whole |> List.map (fun id -> wholes |> List.filter (fun (answers: Map<string, string>) -> answers[id] = "yes") |> List.length)
         printfn "T9 hangs together: %d of %d by both, %d by one or both" (hangs |> List.filter ((=) 2) |> List.length) whole.Length (hangs |> List.filter ((<) 0) |> List.length)
         printfn "B1 what the opening shows: %s" (agreed _.GetProperty("shown").GetBoolean())
+        let copies = own |> List.filter (fun plan -> text "First" plan <> "") |> List.map copied
+        let over (least: float) = copies |> List.filter ((<=) least) |> List.length
+        printfn "T10 first scene says the opening again: %d at 0.7 or more, %d the same words" (over 0.7) (over 0.999)
         printfn "clues only a noise: %.1f" (sum "noise")
 
         // In a build with truths: another beat had the same one (StoryArc.ownTruths).
