@@ -43,25 +43,7 @@ let private foes = [ world.Characters[rask]; world.Characters[odo] ]
 let tests =
     testList
         "what a foe wants, in words (#399)"
-        [ test "the question names every foe of the kind, the place and the page, and letters the list as it is ordered" {
-              let aims = Aims.mayWant foes.Head
-              let asked = AimPrompts.question world foes (Some "the lamp oil") "The tide was out." aims
-              let turned = AimPrompts.question world foes None "The tide was out." (List.rev aims)
-
-              for words in
-                  [ "The tide was out."
-                    "- Rask: a wrecker's lookout"
-                    "- Odo: a wrecker's boy"
-                    "the lamp oil"
-                    "- A: to have the party's money"
-                    "Answer with one letter: A, B, C or D." ] do
-                  Expect.stringContains asked words words
-
-              Expect.stringContains turned "- D: to have the party's money" "the other way round"
-              Expect.isFalse (turned.Contains "What they want in the story") "nothing known"
-          }
-
-          test "code tells the aim of each group in one sentence" {
+        [ test "code tells the aim of each group in one sentence" {
               Expect.equal
                   (AimPrompts.told world [ rask, FoeAim.Rob; odo, FoeAim.Rob ])
                   "Rask and Odo want the party's money."

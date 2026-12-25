@@ -1,50 +1,11 @@
-/// What a foe wants in a fight (#399, docs/design/foe-aims.md): the closed question that gives its aim, code's own sentence
+/// What a foe wants in a fight (#399, docs/design/foe-aims.md): code's own sentence
 /// for it on the page, and the note that asks the Resolver for the one line a foe says.
 module RPGGen.Engine.AimPrompts
 
 open RPGGen.Core
 
-let rule =
-    "You help run a D&D 5e storybook game. A fight begins. You read who one kind of enemy is, where they are and what has just happened, and say what they want most out of this fight. Judge by who they are and by the page: robbers and raiders rob; soldiers, watchmen, servants and those whose home it is drive strangers off; those set to watch a place, a door or a treasure guard it, the walking dead too; hired killers, sworn enemies and things that hate the living kill."
-
-/// `place`: the name of the place of the fight.
-let private meaning (place: string) (aim: FoeAim) =
-    match aim with
-    | FoeAim.Rob
-    | FoeAim.GetAway -> "to have the party's money"
-    | FoeAim.DriveOff -> $"to have the party gone from {place}: once they leave, it is over"
-    | FoeAim.Guard ->
-        $"to keep the party from something they watch over: {place} itself, a way on, a person or a thing here"
-    | FoeAim.Feed -> "to eat"
-    | FoeAim.Kill -> "to see the party dead, wherever it goes"
-
 let private place (world: World) =
     world.Locations.TryFind world.PartyLocation |> Option.map _.Name |> Option.defaultValue "this place"
-
-/// The question with `aims` lettered from A, in this order. `foes`: everyone of the one kind; `wants`: the first's aim in the
-/// arc; `page`: the page before.
-let question (world: World) (foes: Character list) (wants: string option) (page: string) (aims: FoeAim list) =
-    let place = place world
-
-    let who =
-        foes |> List.map (fun foe -> $"- {foe.Name}: {foe.Concept}") |> List.distinct |> String.concat "\n"
-
-    let wants =
-        wants
-        |> Option.map (fun wants -> $"\nWhat they want in the story: {wants}")
-        |> Option.defaultValue ""
-
-    let ways = Commands.exits world |> List.map _.Label |> String.concat "; "
-    let ways = if ways = "" then "" else $"\nWays out of it: {ways}"
-    let letters = Creatures.letters aims.Length
-
-    let options =
-        List.map2 (fun letter aim -> $"- {letter}: {meaning place aim}") letters aims |> String.concat "\n"
-
-    let last = List.last letters
-    let listed = (letters |> List.take (letters.Length - 1) |> String.concat ", ") + $" or {last}"
-
-    $"THE PAGE BEFORE THE FIGHT:\n{page}\n\nTHE PLACE: {place}{ways}\n\nTHE ENEMY:\n{who}{wants}\n\nWhat do they want most out of this fight?\n{options}\nAnswer with one letter: {listed}."
 
 /// Code's sentence for each aim on the first page of a fight: who wants what. `wanted`: the foes still standing after the
 /// round, each with the aim its kind was given.

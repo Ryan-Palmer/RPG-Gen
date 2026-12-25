@@ -40,3 +40,16 @@ GIVEN. Does the answer fit who they are and what the page tells? More than one a
 each item: the number, a tab, the answer, a tab, a few words why.
 
 Answer with only: the number of rows done, and the three commonest faults in one line.
+
+## Task 4: every aim that fits (`tune.txt`, `foes.txt`; added after the first run)
+
+Each numbered item has the page before a fight, the place and one kind of enemy. Four aims:
+
+- **money**: they want the party's money or goods.
+- **away**: they want the party gone, kept out or stopped. Once it leaves, or gives up, it is over.
+- **food**: they want to eat, or they hunt as an animal does.
+- **dead**: they want the party dead, wherever it goes.
+
+For each aim: `yes` if it fits who they are and what the page tells, `no` if it does not. More than one can fit; none may fit
+too. If a reader of the book would say "no, that is not why they fight", it is `no`. Then `best`: the one that fits best, or
+`none`. One line for each item, tab-separated: number, money, away, food, dead, best, a few words why.

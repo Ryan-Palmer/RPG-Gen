@@ -442,28 +442,6 @@ let private rulingsStage
             return answers, calls @ edgeCalls
     }
 
-/// What the foes want (#399), chosen on the first round page of a fight that has no aims yet: every foe with its kind's aim,
-/// and the calls. `arriving`: the foes of a fight that starts on this page.
-let private aimsStage (engine: Engine) (arriving: (CharacterId * Zone) list) (before: World) (pages: Page list) ct =
-    task {
-        let foes =
-            match before.Combat with
-            | Some fight -> Edges.foes before fight
-            | None -> arriving |> List.map fst
-
-        let page = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
-
-        let! asked =
-            Aims.kinds before foes
-            |> inOrder (fun kind ->
-                task {
-                    let! aim, _, calls = askAim engine before kind (AskPerson.aim before kind.Head.Id) page ct
-                    return kind |> List.map (fun foe -> foe.Id, aim), calls
-                })
-
-        return List.collect fst asked, List.collect snd asked
-    }
-
 /// The lines that foes have said in the fight that runs (#399), from its pages: each told line is counted in their timings.
 let private linesSaid (pages: Page list) =
     let rounds = pages |> List.rev |> List.takeWhile _.Round.IsSome
@@ -497,7 +475,6 @@ let private playStage
     (before: World)
     (pages: Page list)
     (answers: RulingAnswers)
-    (wants: (CharacterId * FoeAim) list)
     (arriving: (CharacterId * Zone) list)
     (actions: PlannedAction list)
     =
@@ -506,7 +483,8 @@ let private playStage
         | Some _, Some last when last.Round.IsSome -> last.Actions
         | _ -> []
 
-    Combat.playRoundAnswered wants answers header.Difficulty header.Seed number before arriving lastRound actions
+    // Nothing gives the foes aims yet (#399, docs/design/foe-aims.md section 11).
+    Combat.playRoundAnswered [] answers header.Difficulty header.Seed number before arriving lastRound actions
 
 /// What a round's play did, as a page's mechanics. Public for the Resolver's labelled set.
 let roundMechanics (play: RoundPlay) : Mechanics.Outcome =
@@ -747,14 +725,7 @@ let private writeTurn
         let extraCalls = extraCalls @ rulingCalls
         span.Tag("rpggen.rulings", Json.serialize (Map.toList answers))
 
-        let! wants, aimCalls =
-            if fallen.IsSome then
-                Threading.Tasks.Task.FromResult([], [])
-            else
-                aimsStage engine arriving before pages ct
-
-        let extraCalls = extraCalls @ aimCalls
-        let play = playStage header number before pages answers wants arriving actions
+        let play = playStage header number before pages answers arriving actions
 
         // The person asked answers (#263), before the dice: on the model's reading of the player's words, never a
         // command's or a round's. Someone asked to join the party (#224) is asked by the words or by the command.

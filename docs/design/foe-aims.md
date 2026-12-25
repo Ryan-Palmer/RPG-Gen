@@ -246,3 +246,20 @@ The same runs also gave warnings, with nothing of head's to compare: 9 of 11 and
 2. "Feed" is offered to every creature that does not think, not to beasts alone. The simulator must say again that fights stay as hard.
 3. "Take them prisoner" is offered to those who serve a law. Core has no such aim: what it does to a fallen hero is a rule to decide.
 4. Two readers judge the tuning set first. Then a new set of 30 is drawn with no foe twice, and mark 5 stays at 26.
+
+## 11. Second design: code gives the aim (on paper; no model run)
+
+The question is out of the branch: nothing gives a foe an aim now, and the prompts of a fight are head's. The rules of section 3, the sentence and the line stay, unused until an aim is given.
+
+**Four aims, not five:** "guard" joins "drive off" (Core treats them alike). *Money, away, food, dead.*
+
+**The candidates, written before a reader marked anything:**
+
+| Foe, by stat block | Rule A | Rule B |
+|---|---|---|
+| Beasts; zombie, ghoul, shadow (they hunt, and think little or not at all) | food | food |
+| Lives by robbing (bandit, bandit captain, pirate, goblins) | money | money |
+| Other cruel ones (cultist, ogre) | dead | away |
+| Everybody else (guard, scout, commoner, skeleton, no block) | away | away |
+
+**How they are judged:** two blind readers mark, for each of the 20 tuning foes and the 30 spent ones, which of the four aims fit (`reader.md` task 4). An aim counts when both say it fits. Code gives the aim if a rule reaches 26 of the 30 (the coordinator's bar).

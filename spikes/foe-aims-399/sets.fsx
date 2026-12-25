@@ -1,7 +1,7 @@
 /// #399: the sets of the play test, cut from saved runs (no model). Prints counts only, never a story's text.
 ///   dotnet fsi spikes/foe-aims-399/sets.fsx foes   -> evals/aims/tune.json (20) and foes.json (30): kinds of foe as a fight begins
 ///   dotnet fsi spikes/foe-aims-399/sets.fsx rob    -> evals/scenarios/rounds-rob (12): a hero has fallen beside a hurt robber
-#load "../refs.fsx"
+#load "items.fsx"
 
 open System
 open System.IO
@@ -24,7 +24,7 @@ let pair =
     |> List.map (fun from -> from.Scenario, from.Seed)
     |> Set.ofList
 
-let itemOf run scenario seed page kind : AimsCommand.Item =
+let itemOf run scenario seed page kind : Items.Item =
     { Run = run
       Scenario = scenario
       Seed = seed
@@ -65,7 +65,7 @@ let write (path: string) (value: 'value) =
 // ---------- kinds of foe ----------
 
 let foes () =
-    let found: AimsCommand.Item list =
+    let found: Items.Item list =
         [ for story in stories do
               for (page, world), next in List.pairwise (List.zip story.Pages story.Worlds) |> List.map (fun (one, (next, _)) -> one, next) do
                   if next.Round = Some 1 then
