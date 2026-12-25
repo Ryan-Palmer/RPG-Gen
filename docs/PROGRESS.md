@@ -54,7 +54,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #276 ordinary ties | `ordinary-ties.md` | the question's noise measured first |
 | #490 asking a price buys it | `ask-or-pay.md` | A design that does not ask the Resolver twice (it then makes things of its own) |
 | #384, #391, #410 who moved | `who-moved.md` § 7, 8 | pages from new player lines |
-| #287, #490 a price becomes a promise, and asking buys | `ask-or-pay.md` | Nothing in play. #490 is out: its second answer makes new things. #287 is parked: right on 28 of 28 saved promises (run `20261225-090935-287-saved`), but `blind3` denied 5 honest gains (3 allowed; head 2), none on a page where the question ran. Reopens on a decision, or a better mark on a new run |
+| #287 a price becomes a promise | `ask-or-pay.md` | Waits for Ryan: land it with a failed mark? Right on 28 of 28 saved promises (run `20261225-090935-287-saved`), but `blind3` denied 5 honest gains (3 allowed; head 2), none on a page where the question ran |
 | #412, #430 promises paid twice or by another | `promise-once.md`, `paid-again.md` | #412's small rule waits for a decision |
 | #420 told gains | `told-gains.md` | a reader that may say "somebody not listed" |
 | #444 a secret told unearned | `untold-secret.md` | #507 lands: then its `Hides` field |
