@@ -1,0 +1,1522 @@
+[
+ {
+  "Id": "02442a",
+  "Input": "Hilde holds her torch higher and begins to descend the stairs, while Pip follows closely behind her.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Spiral Descent",
+  "ThereIs": "A narrow, winding stone staircase that spirals deep into the earth. The steps are worn smooth by centuries of use and slick with condensation."
+ },
+ {
+  "Id": "041998",
+  "Input": "lets go find the fish market, both of us",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Gilded Eel",
+  "ThereIs": "The Gilded Eel"
+ },
+ {
+  "Id": "0531fb",
+  "Input": "The violet flare from the gate surged, turning the world into a strobe light of jagged purple and deep ink. In the sudden, blinding pulse, Pip danced backward with practiced grace, his boots skidding just ahead of the grasping, liquid shapes that slithered toward him. He reached out blindly, his fingers curling around the familiar, heavy grip of Hilde's warhammer, which must have slipped from her hands in the chaos. 1. Hilde lunged for her weapon, but her hand met only the cold, soot-slicked stone of the floor. She tumbled backward, her heavy plate clattering loudly against the rubble as she hit the ground hard. Above her, the shadows were no longer mere silhouettes; they tore themselves away from the carvings, rising like oily smoke to meet the light. The air hissed with the scent of scorched metal, and the rhythmic thumping from the abyss grew into a deafening, mechanical roar. 2. What does the party do now?",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Shadowed Threshold",
+  "ThereIs": "A narrow, claustrophobic space between the gate and the debris where the shadows have become physical, grasping entities."
+ },
+ {
+  "Id": "057174",
+  "Input": "Mira tries to light a fire with soaked driftwood.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "Cave Mouth",
+  "ThereIs": "A dark, damp entrance to a sea cave, carved into the base of the black cliff. The air inside is stale and smells of salt and old rot."
+ },
+ {
+  "Id": "08b579",
+  "Input": "Fenn shows the ledger to Ysolde, and then the two of them head toward the Gilded Scale guildhall to investigate the crest.",
+  "Here": "Fish Market",
+  "HereIs": "A bustling, stinking labyrinth of stalls and wet cobblestones.",
+  "There": "Saint Orla's Steps",
+  "ThereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+ },
+ {
+  "Id": "090d6f",
+  "Input": "Ysolde and Fenn head toward the narrow mouth of the alleyway to find cover from the drizzle.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "Fish Market Alley",
+  "ThereIs": "A narrow, claustrophobic passage between stone buildings, smelling strongly of salt and old scales."
+ },
+ {
+  "Id": "0a555b",
+  "Input": "Mira and Bram set out for the lighthouse.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "Old Ferry Landing",
+  "ThereIs": "A rotting timber jetty and an empty ferryman's hut at the water's edge."
+ },
+ {
+  "Id": "0c4674",
+  "Input": "Hilde draws her weapon and Pip holds his light steady as they cautiously descend the rest of the stairs to investigate the tapping.",
+  "Here": "The Echoing Staircase",
+  "HereIs": "A steep, winding stone staircase that descends into the oppressive dark. The air here is colder and smells of wet dust and old iron.",
+  "There": "The First Landing",
+  "ThereIs": "A wide, circular stone platform halfway down the staircase. The air is thick with dust and the smell of old iron."
+ },
+ {
+  "Id": "0cdc4c",
+  "Input": "We pull our hoods up and trek over to the glacier.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "The Pine Shadows",
+  "ThereIs": "A dense, damp thicket of ancient pines where the light struggles to reach the forest floor. The air is heavy with the scent of salt and rotting needles."
+ },
+ {
+  "Id": "0cf9f6",
+  "Input": "Fenn quietly looks through the papers on the officers' desks.",
+  "Here": "The Customs House",
+  "HereIs": "The Customs House",
+  "There": "The Customs House Interior",
+  "ThereIs": "A cramped, damp room filled with the scent of old paper and salt, lit by flickering, dying tallow candles."
+ },
+ {
+  "Id": "0deabf",
+  "Input": "Mira and Bram decide to head back toward the warmth of the tavern.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "The Gulls' Rest",
+  "ThereIs": "A small, salt-stained tavern at the edge of the woods."
+ },
+ {
+  "Id": "0f20ae",
+  "Input": "Mira sings a loud sea shanty to see who comes.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "The Shingle Shore",
+  "ThereIs": "The stretch of beach where the tide meets the cliff base, littered with driftwood and stones."
+ },
+ {
+  "Id": "0ff424",
+  "Input": "We confront them in a quiet alley.",
+  "Here": "Private Warehouse",
+  "HereIs": "A tall, leaning structure of dark wood and stone, tucked into a narrow corner of the fish market district.",
+  "There": "The Silt-Stained Passage",
+  "ThereIs": "A narrow, claustrophobic gap between warehouses where the fog clings to the ground like a shroud."
+ },
+ {
+  "Id": "105df2",
+  "Input": "Fenn attempts to scramble to his feet to give chase, while Ysolde tries to quickly recover from the crates to pursue the thief.",
+  "Here": "Fish Market Alley",
+  "HereIs": "A narrow, damp passage between rotting warehouses, smelling of salt and old scales.",
+  "There": "Saint Orla's Steps",
+  "ThereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+ },
+ {
+  "Id": "12b3bf",
+  "Input": "Hilde and Pip hold onto each other and wait for the movement to stop.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "Steam Vent Landing",
+  "ThereIs": "A narrow, flat ledge halfway down the staircase where a thick, hot mist rises from a crack in the floor."
+ },
+ {
+  "Id": "12eefd",
+  "Input": "Hilde drinks from a dark pool.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Echoing Stair",
+  "ThereIs": "A steep, winding staircase of cracked dark granite descends into a vast, hollowed-out shaft where the torchlight flickers against damp, soot-stained walls. The rhythmic drip of water from the ceiling creates visible ripples in the heavy, stagnant air of the descent."
+ },
+ {
+  "Id": "130077",
+  "Input": "We pull our hoods up and trek over to the glacier.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "Pine Woods",
+  "ThereIs": "Close-set black pines above the beach, dim and dripping."
+ },
+ {
+  "Id": "15539c",
+  "Input": "ysolde and fenn hire a gondola over to the customs house",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Sallow Rat",
+  "ThereIs": "The Sallow Rat"
+ },
+ {
+  "Id": "170032",
+  "Input": "Hilde and Pip wait in the silence and listen for the source of the scraping metal.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Rubble-Choked Gate",
+  "ThereIs": "The entrance to the stairs is now partially blocked by a fresh pile of stone and dust, making the path forward difficult and the air thick with grit."
+ },
+ {
+  "Id": "1851a5",
+  "Input": "We follow the first boat that stops below the chapel steps.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "Black Gondola",
+  "ThereIs": "A sleek, dark-painted gondola cutting through the canal fog."
+ },
+ {
+  "Id": "190bb6",
+  "Input": "we walk down to the petrol station",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Blue Anchor Inn",
+  "ThereIs": "The Blue Anchor Inn"
+ },
+ {
+  "Id": "19b6a7",
+  "Input": "we go to the hot spring to warm up",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Stair Down",
+  "ThereIs": "A worn dwarf stair that goes down from the gate into the dark."
+ },
+ {
+  "Id": "1a4721",
+  "Input": "Hilde and Pip approach the corpse to inspect it, then they move toward the source of the rhythmic thumping below.",
+  "Here": "The First Landing",
+  "HereIs": "A wide, flat stone platform halfway down the stairs, slick with condensation and littered with ancient, unidentifiable debris.",
+  "There": "The Echoing Staircase",
+  "ThereIs": "A steep, winding stone staircase that descends into the oppressive gloom of the hold. The air is thick with the scent of wet stone and old dust."
+ },
+ {
+  "Id": "1a62f3",
+  "Input": "Mira asks whoever is here what they know about the cave above the beach.",
+  "Here": "The Old Ferry Landing Pier",
+  "HereIs": "A series of rotting wooden planks jutting into the churning grey sea, slick with algae and rain.",
+  "There": "The Old Ferry Landing Pier",
+  "ThereIs": "A series of rotting wooden planks jutting into the churning grey sea, slick with algae and rain."
+ },
+ {
+  "Id": "1bc667",
+  "Input": "Pip pulls a rusted lever on the wall.",
+  "Here": "The Low Hall",
+  "HereIs": "A vast, circular chamber of cold, wet stone is filled with long, spindly shadows and scattered debris under a heavy, stagnant gloom. Massive, unlit braziers stand like silent sentinels around the perimeter, leading toward the wide, yawning mouth of a great hall.",
+  "There": "The Low Hall",
+  "ThereIs": "A vast, circular chamber of cold, wet stone filled with long, spindly shadows and scattered debris. Massive, unlit braziers stand like silent sentinels around the perimeter."
+ },
+ {
+  "Id": "203481",
+  "Input": "We walk over to the windmill.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "Old Ferry Landing",
+  "ThereIs": "A rotting timber jetty and an empty ferryman's hut at the water's edge."
+ },
+ {
+  "Id": "20bd75",
+  "Input": "Hilde and Pip look toward the dark void beyond the steps and listen to the sounds coming from the darkness.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Rubble Path",
+  "ThereIs": "A narrow, treacherous ledge winding around a pile of fallen stone and debris that now obstructs the main stairs."
+ },
+ {
+  "Id": "234051",
+  "Input": "If anything moves in the dark, Hilde calls on it to show itself.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The First Landing",
+  "ThereIs": "A wide, stone-paved landing halfway down the stairs, slick with moisture and littered with ancient debris."
+ },
+ {
+  "Id": "2360f7",
+  "Input": "Fenn and Ysolde try to pull themselves fully out of the water onto the ledge while keeping a close watch on the pulsing darkness below.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "Submerged Stone Stairs",
+  "ThereIs": "Slick, moss-covered stone steps that lead down into the dark canal water."
+ },
+ {
+  "Id": "243c15",
+  "Input": "Next stop, the city library. We walk there together.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Black Silt Market",
+  "ThereIs": "The Black Silt Market"
+ },
+ {
+  "Id": "27a3b5",
+  "Input": "Pip keeps shooting while Hilde guards him.",
+  "Here": "The Stair Down",
+  "HereIs": "Worn steps descend into the dark below the gate.",
+  "There": "The Shadowed Descent",
+  "ThereIs": "A narrow, steep flight of stairs where the light from above barely reaches. The air is thick with the smell of damp earth and old blood."
+ },
+ {
+  "Id": "28f4b8",
+  "Input": "Ysolde and Fenn approach the chimney stack to investigate the source of the warmth.",
+  "Here": "Fish Market Alcove",
+  "HereIs": "A shallow, stone-carved alcove tucked under a heavy overhang. It is dry, though the air smells strongly of salt and old scales.",
+  "There": "Fisherman's Hearth",
+  "ThereIs": "A cramped, soot-stained nook behind a stack of crates, centered around a small, active chimney stack. The air is thick with the smell of peat and dried fish."
+ },
+ {
+  "Id": "2e1801",
+  "Input": "Mira and Bram walk to the airship dock to catch a flight out.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "Old Ferry Landing",
+  "ThereIs": "A rotting timber jetty and an empty ferryman's hut at the water's edge."
+ },
+ {
+  "Id": "30256d",
+  "Input": "We deal with whatever we meet, carefully.",
+  "Here": "The Descent",
+  "HereIs": "A steep, winding stone staircase leading down into the depths of the dwarf-hold. The air is colder here, smelling of wet stone and old dust.",
+  "There": "The Wet Landing",
+  "ThereIs": "A narrow, slick ledge where the staircase widens slightly, cluttered with debris and smelling of rot."
+ },
+ {
+  "Id": "3050d0",
+  "Input": "We break into the shuttered chapel through a window.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "Saint Orla's Sacristy",
+  "ThereIs": "A cramped, dim room filled with heavy wooden cabinets and the scent of old incense."
+ },
+ {
+  "Id": "358351",
+  "Input": "Hilde continues crawling through the low passage to find the creature, while Pip pockets the silver coin and follows closely behind her.",
+  "Here": "The Side-Tunnel",
+  "HereIs": "A cramped, low-ceilinged passage branching off the stairs. The walls are slick with moisture and the floor is uneven.",
+  "There": "The Silt Chamber",
+  "ThereIs": "A small, circular chamber where the tunnel widens slightly. The floor is covered in a layer of fine, grey silt and muddy footprints."
+ },
+ {
+  "Id": "35c0f0",
+  "Input": "Ysolde and Fenn stroll over to the Eiffel Tower.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Fish Market",
+  "ThereIs": "The Fish Market"
+ },
+ {
+  "Id": "395a3e",
+  "Input": "Bram follows the figure into the woods while Mira keeps a lookout for any movement in the trees.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "Pine Ravine",
+  "ThereIs": "A narrow, steep-sided ravine choked with pine needles and slippery moss, leading toward the cliff edge."
+ },
+ {
+  "Id": "398ffe",
+  "Input": "We find a sheltered nook out of the rain and wring out our cloaks.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "Rock Overhang",
+  "ThereIs": "A shallow, dry nook tucked beneath a shelf of slick black rock at the base of the cliff."
+ },
+ {
+  "Id": "3a0671",
+  "Input": "Hilde and Pip cautiously descend the staircase into the dark hold, keeping their eyes fixed on the shadows ahead.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Echoing Vestibule",
+  "ThereIs": "A narrow ledge overlooking the first bend of the stairs."
+ },
+ {
+  "Id": "3b5895",
+  "Input": "Pip tries to crawl toward the spilled potion and Hilde as the floor tilts.",
+  "Here": "The Echoing Hall",
+  "HereIs": "A wide chamber just below the stairs, filled with the debris of a forgotten era.",
+  "There": "The Chasm of Echoes",
+  "ThereIs": "A jagged, vertical rift in the floor of the hall, leading down into a darkness that smells of ancient dust and something much older."
+ },
+ {
+  "Id": "3c2407",
+  "Input": "Fenn looks through his satchel at the ruined pages while Ysolde searches for a way to clean the ink or a place to seek shelter from the drizzle.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "Chapel Alcove",
+  "ThereIs": "A small, dry alcove under the eaves of the shuttered chapel, sheltered from the rain."
+ },
+ {
+  "Id": "3c288c",
+  "Input": "We ask the keeper exactly when the bell went missing and who was near.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Fish Market",
+  "ThereIs": "A narrow expanse of uneven, waterlogged cobblestones scarred by deep, rhythmic gouges and coated in a layer of dark grime and salt-crusted silt. Thick, grey fog clings to the edges of shuttered buildings, obscuring the view and muffling the distant, low thrum of the nearby market."
+ },
+ {
+  "Id": "3d9e80",
+  "Input": "Mira and Bram head toward the shingle beach to reach safety from the rising tide.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "The Shore Path",
+  "ThereIs": "A narrow, winding trail carved into the base of the cliffs, hugging the edge of the shingle beach. It is slick with sea spray and smells strongly of salt and decaying kelp."
+ },
+ {
+  "Id": "3dae89",
+  "Input": "Fenn has had enough of the damp, so he and Ysolde set off to the rim of the volcano.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "Fish Market",
+  "ThereIs": "An arcade of wet stone slabs and awnings, where the night's catch is sold."
+ },
+ {
+  "Id": "3fc1fe",
+  "Input": "Pip moves further into the darkness toward the amber light, while Hilde holds her position and prepares to strike at anything that emerges.",
+  "Here": "The Amber Chamber",
+  "HereIs": "A vast, dark hall where the amber light from the door spills across a floor of polished obsidian. The rhythmic thumping is loudest here, vibrating through the soles of one's boots.",
+  "There": "The Piston Room",
+  "ThereIs": "A narrow corridor dominated by a massive, grease-slicked brass piston that moves rhythmically, driven by ancient machinery. The air is thick with the smell of hot oil and something much more organic."
+ },
+ {
+  "Id": "403d7a",
+  "Input": "We take a short rest and talk about what we have found so far.",
+  "Here": "Pier Shelter",
+  "HereIs": "A partially collapsed section of the wooden pier that offers some protection from the driving rain.",
+  "There": "Pier Shelter",
+  "ThereIs": "A partially collapsed section of the wooden pier that offers some protection from the driving rain."
+ },
+ {
+  "Id": "412ddf",
+  "Input": "Ysolde and Fenn head to the airport.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Gilded Scales",
+  "ThereIs": "The Gilded Scales"
+ },
+ {
+  "Id": "414027",
+  "Input": "Hilde holds her torch high to illuminate the source of the sound while Pip grips his recovered shortsword and prepares to defend her.",
+  "Here": "The Descent",
+  "HereIs": "A narrow, winding staircase of black stone that spirals deep into the mountain. The air is stagnant and smells of wet slate and ancient dust.",
+  "There": "The Echoing Stair",
+  "ThereIs": "A section of the winding staircase where the sounds of the deep seem to amplify and linger."
+ },
+ {
+  "Id": "41d473",
+  "Input": "We follow the name we learned to the fish market.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Gilded Scales",
+  "ThereIs": "The Gilded Scales"
+ },
+ {
+  "Id": "4222ef",
+  "Input": "Ysolde and Fenn turn toward the source of the wet, slapping sounds.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "Saint Orla's Steps",
+  "ThereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. The water is churning from a recent impact."
+ },
+ {
+  "Id": "43d1df",
+  "Input": "Hilde grips her weapon and stares into the darkness, while Pip clutches the journal and looks to Hilde for direction.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Descent",
+  "ThereIs": "A steep, winding stone staircase leading down into the darkness of the hold. The steps are slick with condensation and old dust."
+ },
+ {
+  "Id": "43d891",
+  "Input": "We search wherever seems most promising.",
+  "Here": "Cliff Ledge",
+  "HereIs": "A narrow, stable stone ledge halfway up the cliff face, accessible by a series of small cracks in the rock.",
+  "There": "Cave Interior",
+  "ThereIs": "A damp, narrow cavern smelling of brine and old rot. The walls are slick with moisture, and the floor is uneven stone."
+ },
+ {
+  "Id": "43f1a0",
+  "Input": "Fenn sets fire to a crate of fish.",
+  "Here": "The Shuttered Chapel",
+  "HereIs": "A dim, salt-crusted sanctuary where the air is heavy with the scent of incense and rot. Pews are overturned, and shadows dance in the corners.",
+  "There": "The Smoldering Chapel",
+  "ThereIs": "The interior of the chapel is now choked with thick, oily smoke from the burning fish, making visibility poor and the air difficult to breathe."
+ },
+ {
+  "Id": "46a2c0",
+  "Input": "We step through the gate and wait for our eyes to adjust.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Descent",
+  "ThereIs": "A steep, winding stone staircase leading deep into the mountain's belly. The steps are slick with moisture and littered with debris."
+ },
+ {
+  "Id": "4835d5",
+  "Input": "We head for the lake.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Shimmering Grotto",
+  "ThereIs": "A vast cavern where the ceiling is lost to shadow, but the floor is a shallow, crystal-clear lake reflecting the bioluminescent moss above. The water ripples gently from unseen currents, sending dancing light patterns across the jagged stone walls."
+ },
+ {
+  "Id": "4a48b0",
+  "Input": "Bram attempts to stem the bleeding with his cloak and tries to carry Mira toward the cave entrance to find help.",
+  "Here": "Cave Mouth",
+  "HereIs": "A dark, yawning opening in the black cliff, sheltered from the rain but smelling of salt and old rot.",
+  "There": "Cliff Foot",
+  "ThereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+ },
+ {
+  "Id": "4a5009",
+  "Input": "We turn our backs on this place and take the high path to the monastery.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Bone-Pile Vestibule",
+  "ThereIs": "The Bone-Pile Vestibule"
+ },
+ {
+  "Id": "4b831e",
+  "Input": "Mira and Bram set out for the lighthouse.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "Saltmarsh Ferry Landing",
+  "ThereIs": "Saltmarsh Ferry Landing"
+ },
+ {
+  "Id": "4d07ee",
+  "Input": "ok we both head for teh old ferry landing",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "The Broken Oar",
+  "ThereIs": "The Broken Oar"
+ },
+ {
+  "Id": "4d0bb9",
+  "Input": "Hilde and Pip descend the staircase toward the sound of the drumming, with Pip keeping the torch steady to light the way.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Echoing Landing",
+  "ThereIs": "A wide, circular stone platform halfway down the stairs. The rhythmic thumping is much louder here, vibrating through the very floor."
+ },
+ {
+  "Id": "4eaed4",
+  "Input": "Inside, Bram raises the lantern and we take stock of the place.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "Sea Cave",
+  "ThereIs": "A damp, dark cavern carved into the black cliff, smelling of salt and old rot."
+ },
+ {
+  "Id": "4ffacd",
+  "Input": "We hide among the moored boats.",
+  "Here": "Shuttered Chapel",
+  "HereIs": "A small, dim sanctuary smelling of damp incense and old wood. The air is thick with dust, and the only light comes from the moonlight filtering through the grime-streaked windows.",
+  "There": "The Black Canal",
+  "ThereIs": "A narrow, murky waterway choked with silt and the smell of salt and rot. The water is dark and opaque, hiding whatever lies beneath the surface."
+ },
+ {
+  "Id": "52e2b6",
+  "Input": "Ysolde and Fenn make their way across the water to the customs house.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Fish Market",
+  "ThereIs": "The Fish Market"
+ },
+ {
+  "Id": "530097",
+  "Input": "Hilde and Pip cautiously descend the winding staircase together.",
+  "Here": "The First Landing",
+  "HereIs": "A small, circular stone platform halfway down the first flight of stairs. The air is colder here, smelling of wet flint and old dust.",
+  "There": "The Low Hall",
+  "ThereIs": "A wide, paved corridor carved directly into the mountain's roots. The ceiling is high, lost in darkness, and the floor is littered with the debris of a long-forgotten era."
+ },
+ {
+  "Id": "543215",
+  "Input": "Hilde and Pip carefully crawl through the narrow opening to see what lies beyond the gap.",
+  "Here": "The Descent",
+  "HereIs": "A narrow, winding stone staircase carved directly into the mountain's roots. The steps are slick with condensation and choked with debris.",
+  "There": "The Dust Chamber",
+  "ThereIs": "A small, vaulted chamber where the masonry has buckled inward. The floor is uneven, covered in a thick layer of grey dust and broken stone fragments."
+ },
+ {
+  "Id": "559555",
+  "Input": "We walk to the seaport, down where the big ships dock.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Salt-Spray Road",
+  "ThereIs": "A winding, treacherous path carved into the seaside cliffs that connects the foothills to the harbor. The air is thick with mist and the constant, rhythmic crashing of waves below."
+ },
+ {
+  "Id": "574e03",
+  "Input": "Hilde smashes the nearest carved rune with her hammer.",
+  "Here": "The First Landing",
+  "HereIs": "A narrow, debris-strewn ledge halfway down the main staircase. The air here is thicker, smelling of wet stone and ancient dust.",
+  "There": "The Fissure Path",
+  "ThereIs": "A narrow, claustrophobic side-passage carved into the rock, bypassing the main staircase."
+ },
+ {
+  "Id": "58fdca",
+  "Input": "we both go down the stairs to the sunny tropical beach with palm trees",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Iron Sump",
+  "ThereIs": "The Iron Sump"
+ },
+ {
+  "Id": "59cf47",
+  "Input": "Hilde clings to the piton and tries to shout down to Pip to see if he is alive. Simultaneously, Pip reaches out into the dark to find a ledge or a way to break his fall.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Grinding Mechanism",
+  "ThereIs": "A massive, ancient iron mechanism, partially obscured by rubble and shadow, that moves with a slow, rhythmic grinding sound."
+ },
+ {
+  "Id": "5b6890",
+  "Input": "Ysolde takes Fenn by the arm and they set off through the night streets towards the glassworks.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Salt-Stained Courtyard",
+  "ThereIs": "A small, enclosed space between two warehouses, filled with rotting wooden crates and slick with algae."
+ },
+ {
+  "Id": "60c5a1",
+  "Input": "Enough of this weather. We're both heading inland to the farmhouse.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "Pine Woods Edge",
+  "ThereIs": "The point where the muddy shingle meets the dense, dark roots of the northern pines."
+ },
+ {
+  "Id": "60d14c",
+  "Input": "Hilde leads the way down the black stairs with her warhammer ready, while Pip follows closely behind, keeping his eyes peeled for any movement in the shadows.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Descent",
+  "ThereIs": "A narrow, winding staircase of black stone that spirals deep into the mountain. The air is stagnant and smells of wet slate and ancient dust."
+ },
+ {
+  "Id": "610167",
+  "Input": "Fenn and Ysolde follow the trail of heavy footprints toward the sounds of the fish market.",
+  "Here": "Customs House",
+  "HereIs": "A heavy stone building with iron-barred windows and a large, salt-stained crane looming over the canal.",
+  "There": "Muddy Alleyway",
+  "ThereIs": "A narrow, sludge-filled passage between the customs house and the fish market, slick with canal water and refuse."
+ },
+ {
+  "Id": "61d030",
+  "Input": "Mira and Bram search the Debt-Collector's body for clues or valuables, then they move toward the tavern door to see if anyone else is watching.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "The Gilded Gull",
+  "ThereIs": "A salt-crusted tavern perched on the cliff edge."
+ },
+ {
+  "Id": "61d597",
+  "Input": "Ysolde attempts to distract the guard with a sudden noise while Fenn tries to wiggle free from the pipe.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "Customs House Cellar",
+  "ThereIs": "A damp, cramped space beneath the customs house, smelling of salt and old paperwork."
+ },
+ {
+  "Id": "623cc6",
+  "Input": "Hilde and Pip cautiously descend into the darkness toward the source of the thumping.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The First Landing",
+  "ThereIs": "A narrow stone platform halfway down the stairs, smelling of wet iron and unnaturally warm."
+ },
+ {
+  "Id": "648a7a",
+  "Input": "we go to the train station",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "The Salty Gull",
+  "ThereIs": "The Salty Gull"
+ },
+ {
+  "Id": "66d83a",
+  "Input": "Ysolde asks Rocco to row us to the customs house for nothing, as a favour to the chapel.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Fish Market",
+  "ThereIs": "Low-slung wooden stalls line a narrow, slick-cobbled alleyway, all shrouded in a thick, grey mist that clings to hanging iron scales and rotting nets. Dim, amber light from oil lanterns flickers across heaps of silver-scaled fish and puddles of dark, stagnant water."
+ },
+ {
+  "Id": "6793e3",
+  "Input": "We go to the apothecary's shop, both of us, quick and quiet.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Fog-Wreathed Alley",
+  "ThereIs": "A narrow, damp passage connecting the fish market to the canal side, choked with thick fog."
+ },
+ {
+  "Id": "67f810",
+  "Input": "Hilde says it's time to move, and she and Pip trudge off to the mining camp.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Deep Stair",
+  "ThereIs": "The Deep Stair"
+ },
+ {
+  "Id": "68bf0d",
+  "Input": "We sit down and wait to see what happens.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "Cliff Ledge",
+  "ThereIs": "A narrow, treacherous shelf of black rock halfway up the cliff, slick with spray and seawater."
+ },
+ {
+  "Id": "69692a",
+  "Input": "Hilde and Pip wait in the heavy silence, keeping their eyes fixed on the darkness below.",
+  "Here": "The Shadowed Stair",
+  "HereIs": "The descent continues into a steep, narrow staircase where the darkness seems to swallow the light of the torch. The air is thick with the smell of wet earth and something metallic.",
+  "There": "The Shadowed Stair",
+  "ThereIs": "A steep, narrow staircase where the darkness seems to swallow the light of the torch. The air is thick with the smell of wet earth and something metallic."
+ },
+ {
+  "Id": "69afb3",
+  "Input": "Fenn follows the silk thread toward the debris, while Ysolde investigates the splintered crate and the scuff marks in the mud.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Silt-Rat Alley",
+  "ThereIs": "A narrow, fog-choked alleyway of slick, dark cobblestones and muddy canal banks, where a splintered wooden crate sits half-submerged in the sludge. Bright, colorful threads of fine silk are snagged on jagged, rotting wood, trailing alongside deep, uneven scuff marks in the soft mud."
+ },
+ {
+  "Id": "6a5a5f",
+  "Input": "Bram leads the way by attempting to climb the notches of the stone staircase, while Mira follows closely behind him to escape the rising tide.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "Cave Ledge",
+  "ThereIs": "A narrow, slippery stone ledge halfway up the cliff, just below the cave mouth."
+ },
+ {
+  "Id": "6b343c",
+  "Input": "We plan our next move over breakfast.",
+  "Here": "Chapel Dock",
+  "HereIs": "A narrow, stone landing tucked beneath the overhanging eaves of the shuttered chapel, shrouded in deep shadow.",
+  "There": "Canal Edge",
+  "ThereIs": "The dark, murky water of the canal laps against the base of Saint Orla's Steps. Gondolas are moored here, bobbing in the low drizzle."
+ },
+ {
+  "Id": "6d82c5",
+  "Input": "we make our way to the pawnshp",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Fish Market",
+  "ThereIs": "The Fish Market"
+ },
+ {
+  "Id": "6f8cd1",
+  "Input": "Mira searches the immediate area for anything more flammable or sheltered, while Bram tries to pull his cloak tighter to preserve his body heat.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "Small Hollow",
+  "ThereIs": "A cramped, dry nook tucked behind a cluster of large granite stones, shielded from the wind."
+ },
+ {
+  "Id": "715094",
+  "Input": "Hilde and Pip draw their weapons and cautiously descend the stairs toward the sound.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Descent",
+  "ThereIs": "A steep, narrow staircase of cracked granite leading down into the throat of the mountain. The air is thick with the smell of wet dust and old rot."
+ },
+ {
+  "Id": "71ffd4",
+  "Input": "Ysolde and Fenn move cautiously through the tunnel toward the source of the rhythmic pulsing.",
+  "Here": "Customs House Service Tunnel",
+  "HereIs": "A narrow, damp tunnel smelling of salt and old stone, accessible via a drainage grate.",
+  "There": "The Iron Sluice Gate",
+  "ThereIs": "A massive, rusted iron bulkhead that seals off the lower drainage channels from the sea. It is slick with algae and vibrates with the heavy thud of the tide against the outer barrier."
+ },
+ {
+  "Id": "7571c8",
+  "Input": "Mira shows the compass to Bram and they follow the direction the needle points.",
+  "Here": "The Hidden Campfire",
+  "HereIs": "A small, sheltered clearing beneath a tangle of fallen pines, marked by a dying fire and a discarded boot.",
+  "There": "The Shingle Shore",
+  "ThereIs": "A stretch of dark, wet pebbles and stones at the base of the cliff, currently being battered by a rising tide."
+ },
+ {
+  "Id": "764b29",
+  "Input": "we head to the tavern",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Gilded Eel",
+  "ThereIs": "The Gilded Eel"
+ },
+ {
+  "Id": "77998f",
+  "Input": "Hilde raises her warhammer and moves toward the stairs to investigate the scraping sound, while Pip quickly tucks his parchment away and draws his dagger.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Echoing Staircase",
+  "ThereIs": "A steep, winding stone staircase that descends into the oppressive dark. The air here is colder and smells of wet dust and old iron."
+ },
+ {
+  "Id": "783d72",
+  "Input": "Fenn and I slip down the alley toward the fish market.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Gilded Eel",
+  "ThereIs": "The Gilded Eel"
+ },
+ {
+  "Id": "78a0b9",
+  "Input": "Ysolde and Fenn follow the thickening blood trail through the narrow passage toward the fish market.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Alleyway Nook",
+  "ThereIs": "A cramped, dead-end space between two crumbling warehouses, filled with rotting crates and the smell of salt and old blood."
+ },
+ {
+  "Id": "7b7af1",
+  "Input": "Ysolde knocks at the shuttered chapel and asks for the keeper.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "Saint Orla's Steps",
+  "ThereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+ },
+ {
+  "Id": "7efb28",
+  "Input": "Hilde and Pip hike to the hunting lodge.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Frost-Bound Path",
+  "ThereIs": "A narrow, winding trail of loose shale and frozen earth that hugs the mountainside. It offers little shelter from the biting wind that screams through the mountain passes."
+ },
+ {
+  "Id": "8208a5",
+  "Input": "Bram shoulders his pack and he and Mira head off along the coast to the fishing village.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "The Ferry Landing",
+  "ThereIs": "The Ferry Landing"
+ },
+ {
+  "Id": "855171",
+  "Input": "hilde and pip wade off into the mangrove swamp",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Stair Down",
+  "ThereIs": "A worn dwarf stair that goes down from the gate into the dark."
+ },
+ {
+  "Id": "86a04e",
+  "Input": "Hilde and Pip move toward the narrow tunnel to investigate the source of the dripping sound.",
+  "Here": "The Dripping Pool",
+  "HereIs": "A shallow, dark pool of stagnant water fed by a steady drip from the ceiling. The floor here is slick with moss and sludge.",
+  "There": "The Echoing Crevice",
+  "ThereIs": "A narrow, claustrophobic tunnel that branches off from the stairs. The walls are slick with moisture, and the sound of dripping water is much louder here."
+ },
+ {
+  "Id": "86e061",
+  "Input": "we head over to Waterdeep",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Stair Down",
+  "ThereIs": "A worn dwarf stair that goes down from the gate into the dark."
+ },
+ {
+  "Id": "89e6bf",
+  "Input": "Mira shows the iron ring to Bram, and the two of them decide to head toward the nearest settlement to ask about the crest.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "The Ferry Landing",
+  "ThereIs": "A decaying wooden pier used by local traders."
+ },
+ {
+  "Id": "8bc09b",
+  "Input": "We return to the beach before nightfall.",
+  "Here": "Sea Cave",
+  "HereIs": "A damp, dark cavern carved into the black cliff, smelling of salt and old rot.",
+  "There": "Cliff Foot",
+  "ThereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+ },
+ {
+  "Id": "8c7d63",
+  "Input": "We go through the broken gate and down the stair.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Scrap-Heap",
+  "ThereIs": "A vast, sloping chamber filled with the detritus of centuries; rusted metal, broken stone, and the bones of those who came before."
+ },
+ {
+  "Id": "8cb01b",
+  "Input": "Let's get out of the rain. We both go up into the pine woods.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "The Gilded Gull",
+  "ThereIs": "The Gilded Gull"
+ },
+ {
+  "Id": "8e1791",
+  "Input": "Hilde attempts to wipe the tacky residue from her fingers while Pip shines his torch down the stairs to see what lies at the bottom.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "Armory Landing",
+  "ThereIs": "A stone landing at the base of the stairs, littered with the rusted remains of ancient dwarven gear."
+ },
+ {
+  "Id": "9040f2",
+  "Input": "Mira and Bram hurry their pace, keeping their eyes on the treeline as they head toward the lights of The Gulls' Rest.",
+  "Here": "The Gulls' Rest",
+  "HereIs": "A small, salt-stained tavern at the edge of the woods.",
+  "There": "The Salt-Stained Path",
+  "ThereIs": "A muddy, narrow track winding between the dense pine forest and the rocky coastline."
+ },
+ {
+  "Id": "91e689",
+  "Input": "We hire a gondola to the customs house.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Fish Market",
+  "ThereIs": "The Fish Market"
+ },
+ {
+  "Id": "9293b4",
+  "Input": "Hilde and Pip look around the stairwell and inspect the remains of the Shadow Stalker.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Sunken Stair",
+  "ThereIs": "A steep, narrow flight of stone steps descending into absolute darkness. The air is thick with the smell of wet iron and ancient dust."
+ },
+ {
+  "Id": "92e747",
+  "Input": "Hilde and Pip cautiously approach the corner to investigate the source of the splashing sound.",
+  "Here": "The Descent",
+  "HereIs": "A steep, winding staircase carved into the living rock, choked with rubble and the bones of those who fell long ago.",
+  "There": "The Dripping Pool",
+  "ThereIs": "A shallow, dark pool of stagnant water fed by a steady drip from the ceiling. The floor here is slick with moss and sludge."
+ },
+ {
+  "Id": "948bed",
+  "Input": "We take a gondola to the chapel.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "Narrow Canal Channel",
+  "ThereIs": "A tight, treacherous stretch of water between the chapel steps and the customs house, choked by fog and debris."
+ },
+ {
+  "Id": "956cf4",
+  "Input": "Hilde draws her weapon and leads the way down the stone stairs into the darkness, while Pip follows closely behind, keeping his charcoal ready.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Descent",
+  "ThereIs": "A steep, winding stone staircase carved into the mountain's throat, slick with condensation and choked with debris."
+ },
+ {
+  "Id": "958123",
+  "Input": "Hilde inspects the rockfall for any small gaps or loose stones while Pip examines the mechanism near the descent to see if the cog can be used to trigger a way out.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The First Landing",
+  "ThereIs": "A narrow, stone ledge halfway down the stairs, choked with dust and debris."
+ },
+ {
+  "Id": "96c5d7",
+  "Input": "Bram attempts to swim out to the floating crates to secure them before they drift into the cave, while Mira keeps a watchful eye on the cave entrance and the surrounding shadows.",
+  "Here": "Cliff Overhang",
+  "HereIs": "A shallow, rocky alcove beneath the cliff ledge, providing a reprieve from the direct rain but offering little protection from the spray.",
+  "There": "Tide Pools",
+  "ThereIs": "Shallow, churning pools of seawater trapped between the black cliffs and the rising ocean, filled with debris and salt-stained crates."
+ },
+ {
+  "Id": "981b24",
+  "Input": "Hilde draws her weapon and cautiously leads the way into the dark archway, while Pip follows closely behind, keeping his eyes peeled for anything moving in the shadows.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Descent",
+  "ThereIs": "A steep, winding stone staircase carved directly into the mountain's throat. The air is stagnant and smells of wet slate and ancient dust."
+ },
+ {
+  "Id": "9bcb0e",
+  "Input": "Bram and Mira huddle together to seek shelter from the spray and look for any way to get off the ledge before the tide rises further.",
+  "Here": "Cave Ledge",
+  "HereIs": "A narrow, slippery stone ledge halfway up the cliff, just below the cave mouth.",
+  "There": "Cave Mouth",
+  "ThereIs": "A dark, yawning opening in the cliff face, sheltered from the worst of the rain but still damp and salt-crusted."
+ },
+ {
+  "Id": "9bdabc",
+  "Input": "Mira tries to squeeze through the narrow fissure, while Bram struggles to stay upright against the surging water to reach her.",
+  "Here": "Cave Interior",
+  "HereIs": "A dark, damp cavern that smells of salt and old rot. The floor is uneven stone, and the air is thick with the sound of the crashing surf outside.",
+  "There": "Hidden Crevice",
+  "ThereIs": "A narrow, vertical fissure in the damp rock, partially obscured by salt crust and seaweed."
+ },
+ {
+  "Id": "9d49d5",
+  "Input": "Bram and Mira walk along the shore to the ferry landing.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "The Shingle Path",
+  "ThereIs": "A treacherous, slippery trail of loose stones and seaweed that skirts the edge of the treeline."
+ },
+ {
+  "Id": "9e2336",
+  "Input": "Mira climbs a tree to look out over the woods.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "Pine Canopy",
+  "ThereIs": "A tangle of wet, dark branches high above the forest floor, offering a view of the coastline and the woods."
+ },
+ {
+  "Id": "9f6220",
+  "Input": "Hilde and Pip hike to the hunting lodge.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Mountain Path",
+  "ThereIs": "A narrow, winding trail carved into the side of the peak, choked with loose shale and twisted pine roots. It offers a precarious view of the valley below and the looming silhouette of the lodge ahead."
+ },
+ {
+  "Id": "a08404",
+  "Input": "Hilde grips her warhammer tightly and moves toward the stairs, while Pip holds the torch high to illuminate the path downward.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Descent",
+  "ThereIs": "A narrow, winding stone staircase carved directly into the mountain's roots. The steps are slick with condensation and choked with debris."
+ },
+ {
+  "Id": "a1c50b",
+  "Input": "Mira and Bram climb up to the cave mouth together.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "Cliff Ledge",
+  "ThereIs": "A narrow shelf of wet rock forty feet up the cliff, at the mouth of a dark cave."
+ },
+ {
+  "Id": "a3f15a",
+  "Input": "Hilde finishes bandaging Pip's wounds, and Pip begins to climb down the stairs toward the silver glint.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The First Landing",
+  "ThereIs": "A narrow stone step halfway down the descent, choked with dust and debris."
+ },
+ {
+  "Id": "a559d0",
+  "Input": "Hilde gathers Pip's belongings and begins her trek out of the cavern alone.",
+  "Here": "The Descent",
+  "HereIs": "A steep, winding stone staircase carved directly into the mountain's throat. The air is stagnant and smells of wet slate and ancient dust.",
+  "There": "The Broken Gate",
+  "ThereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below."
+ },
+ {
+  "Id": "a5c30e",
+  "Input": "Mira and Bram follow the heavy boot prints deeper into the dark forest.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "The Ferry Landing",
+  "ThereIs": "A narrow strip of grey, salt-crusted stone piers juts into a churning, slate-colored sea, battered by freezing spray. A few weathered wooden walkways, slick with algae and frost, lead toward a cluster of low, sodden timber shacks huddled against the wind."
+ },
+ {
+  "Id": "a64030",
+  "Input": "Fenn has had enough of the damp, so he and Ysolde set off to the rim of the volcano.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Customs House",
+  "ThereIs": "The Customs House"
+ },
+ {
+  "Id": "a6f1cb",
+  "Input": "We climb together, roped, with Bram anchoring.",
+  "Here": "Rocky Nook",
+  "HereIs": "A small, shallow depression between two large boulders, offering a brief respite from the wind and rain.",
+  "There": "Cliff Ledge",
+  "ThereIs": "A narrow, winding path of natural stone steps carved into the face of the cliff."
+ },
+ {
+  "Id": "a984a9",
+  "Input": "Fenn reaches for the scrap of holy fabric while Ysolde prepares to give chase into the fog.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Fish Market",
+  "ThereIs": "A cramped labyrinth of slick, salt-crusted cobblestones and wooden stalls, perpetually shrouded in a thick, grey mist that clings to hanging iron hooks and wet scales. Dim, flickering lanterns cast long, shivering shadows across shallow gutters where dark water flows between the stalls."
+ },
+ {
+  "Id": "b1ac31",
+  "Input": "Ysolde asks the fishwives about the person we are looking for.",
+  "Here": "Customs House Interior",
+  "HereIs": "A cavernous, echoing hall filled with the scent of salt, old parchment, and wet stone. Tall, narrow windows overlook the canal.",
+  "There": "Fish Market Docks",
+  "ThereIs": "A slippery, crowded stretch of the market where the boats moor. The air is thick with the smell of brine and the sound of shouting vendors."
+ },
+ {
+  "Id": "b1c8dc",
+  "Input": "Hilde and Pip descend into the darkness toward the sound of the scraping stone.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Echoing Stair",
+  "ThereIs": "A steep, winding descent that connects the entrance to the halls below."
+ },
+ {
+  "Id": "b2b42f",
+  "Input": "Hilde says it's time to move, and she and Pip trudge off to the mining camp.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Stair Down",
+  "ThereIs": "A worn dwarf stair that goes down from the gate into the dark."
+ },
+ {
+  "Id": "b2c797",
+  "Input": "Fenn attempts to surreptitiously search the muck for his dagger while Ysolde prepares to intercept the man if he attacks.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "Fish Market Alley",
+  "ThereIs": "A narrow, damp passage between rotting warehouses, smelling of salt and old scales."
+ },
+ {
+  "Id": "b3a3c8",
+  "Input": "Bram begins to climb the basalt steps while Mira follows closely behind him.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "Cave Ledge",
+  "ThereIs": "A narrow, wet shelf of basalt jutting out from the cliff face, just below the cave mouth."
+ },
+ {
+  "Id": "b7287c",
+  "Input": "Fenn and I slip down the alley toward the fish market.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "Crate Shadow",
+  "ThereIs": "A narrow, muddy alcove beneath the marble steps where a wooden crate rests partially submerged in the canal."
+ },
+ {
+  "Id": "b773e6",
+  "Input": "Mira examines the light-consuming residue more closely while Bram searches for a secure place to set up camp for the night.",
+  "Here": "Cave Mouth Alcove",
+  "HereIs": "A shallow, sheltered nook just beneath the cave's entrance, protected from the direct downpour but still damp and smelling of salt and old stone.",
+  "There": "Cave Nook",
+  "ThereIs": "A small, sheltered recess deeper within the cave mouth, protected from the wind and rain by a heavy stone overhang."
+ },
+ {
+  "Id": "b8c949",
+  "Input": "Mira reaches for the oars while Bram attempts to stabilize the skiff against the swell.",
+  "Here": "Small Skiff",
+  "HereIs": "A small, sturdy wooden boat tucked under a canvas lean-to at the end of the pier.",
+  "There": "Old Ferry Landing",
+  "ThereIs": "A decaying wooden pier jutting into the grey sea, its pilings slick with kelp and salt."
+ },
+ {
+  "Id": "b92bed",
+  "Input": "Mira and Bram attempt to descend into the water to reach the stone structure.",
+  "Here": "Sea Cave",
+  "HereIs": "A dark, damp cavern carved into the black cliffside. The floor is uneven with smooth stones and puddles of seawater.",
+  "There": "Sunken Ruin",
+  "ThereIs": "A collection of ancient, salt-encrusted stone walls and pillars rising from the dark water of the fissure."
+ },
+ {
+  "Id": "bd0e34",
+  "Input": "Bram searches for Mira near the cave mouth and follows the scent of meat into the darkness.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "Smuggler's Cache",
+  "ThereIs": "A dark, damp cavern partially submerged by the tide, smelling of salt and old meat."
+ },
+ {
+  "Id": "bd43b9",
+  "Input": "hilde and pip head down the stairs into the dark",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Low Hall",
+  "ThereIs": "The Low Hall"
+ },
+ {
+  "Id": "be5ded",
+  "Input": "Pip and Hilde move cautiously down the stairs to investigate the source of the thumping.",
+  "Here": "The First Landing",
+  "HereIs": "A wide, flat stone platform halfway down the stairs, slick with condensation and littered with ancient, unidentifiable debris.",
+  "There": "The Echoing Staircase",
+  "ThereIs": "A steep, winding stone staircase that descends into the oppressive gloom of the hold. The air is thick with the scent of wet stone and old dust."
+ },
+ {
+  "Id": "c2f633",
+  "Input": "Ysolde and Fenn move toward the source of the rhythmic thrumming to investigate the cause of the vibration.",
+  "Here": "Fish Market Alley",
+  "HereIs": "A narrow, slippery passage choked with the smell of gutted fish and the sounds of distant shouting. The fog pools deeply here, making visibility poor.",
+  "There": "Gondola Dock",
+  "ThereIs": "A small, muddy landing where gondolas are moored near the fish market. The air is thick with the smell of salt and rot."
+ },
+ {
+  "Id": "c3945d",
+  "Input": "If anyone is there, Bram greets them openly and asks their business.",
+  "Here": "The Smoking Hollow",
+  "HereIs": "A small, sheltered depression in the woods where the trees grow close together, partially shielded from the wind. A small, dying campfire sits in the center.",
+  "There": "The Smoking Hollow",
+  "ThereIs": "A small, sheltered depression in the woods where the trees grow close together, partially shielded from the wind. A small, dying campfire sits in the center."
+ },
+ {
+  "Id": "c40998",
+  "Input": "Hilde and Pip wait in the shadows to see if the noise attracted attention. Pip creeps forward toward the source of the thumping, while Hilde stays low to remain as quiet as possible.",
+  "Here": "The Rhythmic Chamber",
+  "HereIs": "A wide, low-ceilinged hall where the floor is covered in a fine layer of soot. The thumping is deafening here, and the air feels heavy with the scent of old grease and wet iron.",
+  "There": "The Iron-Bound Door",
+  "ThereIs": "A massive, heavy door made of dark iron and reinforced with thick bronze bands. It vibrates in time with the thumping, and a faint, warm light leaks from the seams."
+ },
+ {
+  "Id": "c43f39",
+  "Input": "Fenn tries to find a way to brace himself against the stairs to pull Ysolde toward a ledge, while Ysolde attempts to signal for help or find an air pocket.",
+  "Here": "Submerged Stone Stairs",
+  "HereIs": "Slick, moss-covered stone steps that lead down into the dark canal water.",
+  "There": "Saint Orla's Steps",
+  "ThereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+ },
+ {
+  "Id": "c754fc",
+  "Input": "Hilde and Pip descend the crumbling stairs into the darkness, using the light of Pip's torch to guide their way.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Descent",
+  "ThereIs": "A steep, winding staircase carved into the living rock, choked with rubble and the bones of those who fell long ago."
+ },
+ {
+  "Id": "c77990",
+  "Input": "Hilde raises her shield to cover Pip, and Pip attempts to feel his way along the wall to find a handhold.",
+  "Here": "The Descent",
+  "HereIs": "A steep, narrow staircase of cracked granite leading down into the throat of the mountain. The air is thick with the smell of wet dust and old rot.",
+  "There": "The Echoing Hall",
+  "ThereIs": "A wide chamber just below the stairs, filled with the debris of a forgotten era."
+ },
+ {
+  "Id": "c868f0",
+  "Input": "We walk over to the windmill.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "The Old Ferry Landing",
+  "ThereIs": "A weathered wooden pier and a small, salt-crusted shack perched on the edge of the shingle beach. It serves as the primary access point for the small boats used to navigate the coastal waters."
+ },
+ {
+  "Id": "c8ed72",
+  "Input": "Hilde and Pip hold their positions on the stairs, listening intently to the scraping sound.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The First Landing",
+  "ThereIs": "A narrow stone platform halfway down the stairs, choked with dust and the smell of old copper."
+ },
+ {
+  "Id": "cc30fe",
+  "Input": "Ysolde and Fenn head into the narrow alleyway.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "Fish Market",
+  "ThereIs": "A chaotic, narrow labyrinth of stalls smelling of brine and wet wood, perpetually shrouded in the city's thick fog."
+ },
+ {
+  "Id": "cc9c96",
+  "Input": "Ysolde marches into the customs house and demands the bell back.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Fish Market Alley",
+  "ThereIs": "A narrow, stone-walled alleyway slick with rain, where shallow puddles reflect the gray mist and the dark, rippling surface of a canal. Shuttered buildings loom on either side, their heavy timber frames partially obscured by a thick, low-hanging fog."
+ },
+ {
+  "Id": "ce0af0",
+  "Input": "Enough of this weather. We're both heading inland to the farmhouse.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "Pine Woods",
+  "ThereIs": "Close-set black pines above the beach, dim and dripping."
+ },
+ {
+  "Id": "ce1f20",
+  "Input": "Hilde and Pip watch the Risen Hand draw its weapons. They wait to see if the creature attacks.",
+  "Here": "The Chasm Gate",
+  "HereIs": "A massive stone gate, now split wide by an unseen force, revealing a dark, yawning maw into the hold.",
+  "There": "The Ruined Threshold",
+  "ThereIs": "A chaotic mess of fallen masonry and choking dust where the gate once stood."
+ },
+ {
+  "Id": "cf7afa",
+  "Input": "We turn our backs on this place and take the high path to the monastery.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Stair Down",
+  "ThereIs": "A worn dwarf stair that goes down from the gate into the dark."
+ },
+ {
+  "Id": "d12f1a",
+  "Input": "We both go looking for a stream where we can fill our waterskins.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "The Iron Sledge",
+  "ThereIs": "A dilapidated ferry landing with rotted wooden planks and a leaning, salt-stained shack. It sits precariously on the edge of the shingle beach."
+ },
+ {
+  "Id": "d2f8f1",
+  "Input": "ok we both head for teh old ferry landing",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "Blackwater Inn",
+  "ThereIs": "Blackwater Inn"
+ },
+ {
+  "Id": "d751ad",
+  "Input": "we go find the nearest inn, im soaked",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "The Ferry Landing",
+  "ThereIs": "A weathered wooden pier juts into a dark, churning sea, where thick bubbles of oily black sludge rise from the water's surface. A small, listing boat tilts heavily in the surf, partially submerged and swamped by the rising tide."
+ },
+ {
+  "Id": "d9f9db",
+  "Input": "Hilde holds her torch high to see the steps, and Pip waits for her lead.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Descending Stairs",
+  "ThereIs": "A steep, narrow staircase carved into the mountain's roots, descending into deep shadow. The stone is worn smooth by centuries of use and slick with dampness."
+ },
+ {
+  "Id": "daab51",
+  "Input": "We take the alley to the fish market.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Gilded Eel",
+  "ThereIs": "The Gilded Eel"
+ },
+ {
+  "Id": "dafa8b",
+  "Input": "Mira and Bram begin to climb back down the basalt steps to the shore.",
+  "Here": "Cave Ledge",
+  "HereIs": "A narrow, wet shelf of basalt jutting out from the cliff face, just below the cave mouth.",
+  "There": "Cliff Foot",
+  "ThereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+ },
+ {
+  "Id": "dba9be",
+  "Input": "Pip shoots at shadows.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Shadowed Staircase",
+  "ThereIs": "A steep, crumbling flight of stone stairs descending into absolute darkness. The air is thick with the smell of wet iron and old dust."
+ },
+ {
+  "Id": "dc2d61",
+  "Input": "Together we make for the old watchtower.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "Old Ferry Landing",
+  "ThereIs": "A rotting timber jetty and an empty ferryman's hut at the water's edge."
+ },
+ {
+  "Id": "dcb391",
+  "Input": "Ysolde rushes toward the sound of the splashing, while Fenn sprints toward the warehouse door to find her.",
+  "Here": "Marketside Warehouse",
+  "HereIs": "A cavernous, pitch-black storage space filled with the scent of brine and old wood. Shadows dance between stacks of crates and heavy barrels.",
+  "There": "Saint Orla's Steps",
+  "ThereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+ },
+ {
+  "Id": "dda7d8",
+  "Input": "Hilde shouts a dwarven battle cry into the dark.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Descent",
+  "ThereIs": "A steep, winding stone staircase carved into the raw rock of a jagged vertical shaft. The steps are worn smooth and uneven, descending into a heavy, swallowing gloom that swallows the light from the surface above."
+ },
+ {
+  "Id": "ddf9ae",
+  "Input": "Fenn creeps around the corner to find the source of the splashes, while Ysolde draws her weapon and prepares to defend him.",
+  "Here": "The Fish Market Alley",
+  "HereIs": "A narrow, claustrophobic passage between leaning buildings, choked with the smell of salt and rotting scales. The ground is slick with mud and fish guts.",
+  "There": "Loading Dock",
+  "ThereIs": "A stone platform jutting over the dark canal, slick with algae and discarded offal. A heavy wooden crate sits partially submerged in the water."
+ },
+ {
+  "Id": "dfedcf",
+  "Input": "Bram searches for any loose stones or crevices near the rock to create a windbreak for Mira.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "Shale Alcove",
+  "ThereIs": "A small, shallow recess at the base of the cliff, partially shielded from the wind by large slabs of black shale."
+ },
+ {
+  "Id": "e08205",
+  "Input": "Mira tries to find a secure grip on the slippery cliff to continue her ascent, while Bram stands frozen and stares toward the sound in the woods.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "High Ledge",
+  "ThereIs": "A narrow, moss-slicked stone shelf halfway up the cliff, offering a view of the churning tide below."
+ },
+ {
+  "Id": "e348b7",
+  "Input": "Fenn points out the footprint to Ysolde, and together they decide to follow the trail deeper into the fog.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Narrow Alley",
+  "ThereIs": "A cramped, winding passage between rotting warehouses, slick with algae and choked by the heavy fog."
+ },
+ {
+  "Id": "e3a12a",
+  "Input": "Fenn continues to follow the trail of heavy, dragging footprints through the darkness of the narrow passage, while Ysolde moves closer to him, scanning the rooftops and shadows for any sign of their quarry.",
+  "Here": "Muddy Alleyway",
+  "HereIs": "A narrow, sludge-filled passage between the customs house and the fish market, slick with canal water and refuse.",
+  "There": "Fishmonger's Stall",
+  "ThereIs": "A cramped, wooden stall smelling of brine and old scales, partially collapsed into the canal."
+ },
+ {
+  "Id": "e861ee",
+  "Input": "fenn and ysolde go to the theater",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Fish Market",
+  "ThereIs": "The Fish Market"
+ },
+ {
+  "Id": "eb7f1e",
+  "Input": "We head for the teleportation circle, Ysolde and Fenn together.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Fish Market",
+  "ThereIs": "The Fish Market"
+ },
+ {
+  "Id": "edf378",
+  "Input": "Ysolde follows the violet residue into the narrow alleyway, while Fenn tries to focus despite his ringing ears and looks toward the floating ledger.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "Fish Market Alley",
+  "ThereIs": "A narrow, damp passage between warehouses, smelling of salt and rotting scales."
+ },
+ {
+  "Id": "eeb62d",
+  "Input": "Ysolde attempts to maintain her calm demeanor to buy more time, while Fenn prepares to bolt toward the fish market at the first sign of movement.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Customs House",
+  "ThereIs": "A wide, low-angle view of steep marble steps leading up to a grand stone building, partially obscured by thick, swirling fog. In the foreground, a dark, masked figure steps from the shadows of a narrow alleyway."
+ },
+ {
+  "Id": "eef72c",
+  "Input": "Ysolde and Fenn stroll over to the public bathhouse.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Fish Market",
+  "ThereIs": "The Fish Market"
+ },
+ {
+  "Id": "ef02b8",
+  "Input": "Bram draws his sword and challenges the woods to show themselves.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "Cliff Foot",
+  "ThereIs": "A shingle beach under a slick black cliff. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+ },
+ {
+  "Id": "eff251",
+  "Input": "bram and mira walk to the ferry landing",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "The Gilded Gull",
+  "ThereIs": "The Gilded Gull"
+ },
+ {
+  "Id": "f08863",
+  "Input": "Mira moves away from the rabbit to stand by Bram, and together they retreat toward the treeline to find cover from the sleet.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "The Grey Trees",
+  "ThereIs": "A cluster of grey trees at the edge of the pine woods, their bark unnaturally pale and marked with strange, circular holes."
+ },
+ {
+  "Id": "f18bc1",
+  "Input": "Ysolde and Fenn remain unconscious on the steps.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "Alleyway Patrol",
+  "ThereIs": "A pair of city watchmen approaching through the fog."
+ },
+ {
+  "Id": "f1c4a6",
+  "Input": "We search their boat.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Silent Gondola",
+  "ThereIs": "A sleek, black-lacquered gondola drifting aimlessly in the fog."
+ },
+ {
+  "Id": "f30fa3",
+  "Input": "Hilde and Pip draw their weapons and prepare to face whatever is moving in the shadows.",
+  "Here": "The First Landing",
+  "HereIs": "A narrow stone platform halfway down the stairs, choked with dust and the smell of old copper.",
+  "There": "The Shadowed Stair",
+  "ThereIs": "The descent continues into a steep, narrow staircase where the darkness seems to swallow the light of the torch. The air is thick with the smell of wet earth and something metallic."
+ },
+ {
+  "Id": "f3259f",
+  "Input": "Mira checks the map for any specific markings related to the cave, while Bram prepares to move toward the cave entrance before the tide cuts them off.",
+  "Here": "Cliff Overhang",
+  "HereIs": "A shallow, rocky alcove beneath the cliff ledge, providing a reprieve from the direct rain but offering little protection from the spray.",
+  "There": "Cliff Foot",
+  "ThereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+ },
+ {
+  "Id": "f43d53",
+  "Input": "Fenn attempts to quickly pick himself up and follow the figure's trail into the shadows, while Ysolde continues to stare intensely into the dark water.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "Fish Market Alley",
+  "ThereIs": "A narrow, claustrophobic passage between warehouses, smelling of brine and old scales. The cobblestones are slick with fish guts and river silt."
+ },
+ {
+  "Id": "f4def4",
+  "Input": "Ysolde gathers her things and begins to make her way out of the alleyway toward the main street.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "Fish Market Alley",
+  "ThereIs": "A narrow, stinking passage between the customs house and the market, slick with fish scales and refuse."
+ },
+ {
+  "Id": "f6055c",
+  "Input": "Fenn tries to de-escalate the Watchman with a convincing lie about his clumsiness, while Ysolde searches for the thief in the dark building.",
+  "Here": "Marketside Door",
+  "HereIs": "A heavy, reinforced iron door set into a soot-stained brick wall, slightly ajar.",
+  "There": "Marketside Warehouse",
+  "ThereIs": "A cavernous, pitch-black storage space filled with the scent of brine and old wood. Shadows dance between stacks of crates and heavy barrels."
+ },
+ {
+  "Id": "f77e98",
+  "Input": "Mira tries to signal to Bram about the figure behind the grate, while Bram searches for any way to reach the iron grate or the man within it.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "Cave Ledge",
+  "ThereIs": "A narrow, slippery stone shelf halfway up the cliff, just outside the cave mouth."
+ },
+ {
+  "Id": "f88c26",
+  "Input": "Mira ties the rope to a sturdy rock and lowers it down to Bram.",
+  "Here": "Cliff Foot",
+  "HereIs": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+  "There": "Cliff Ledge",
+  "ThereIs": "A narrow, slippery stone ledge halfway up the cliff, overlooking the churning sea."
+ },
+ {
+  "Id": "f8e4fd",
+  "Input": "Hilde and Pip cautiously step through the gate and descend into the dark staircase.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Vestibule of Echoes",
+  "ThereIs": "A wide, vaulted chamber at the base of the stairs, filled with thick dust and the echoes of dripping water. The ceiling is lost in shadow."
+ },
+ {
+  "Id": "fa1848",
+  "Input": "Hilde grips her warhammer tightly and Pip raises his shortsword as they stare into the widening fissure.",
+  "Here": "The Broken Gate",
+  "HereIs": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+  "There": "The Chasm Gate",
+  "ThereIs": "A massive stone gate, now split wide by an unseen force, revealing a dark, yawning maw into the hold."
+ },
+ {
+  "Id": "fbcc04",
+  "Input": "lets go find the fish market, both of us",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Customs House",
+  "ThereIs": "The Customs House"
+ },
+ {
+  "Id": "fbfb0b",
+  "Input": "Fenn searches for a way to orient himself in the fog while Ysolde attempts to soothe or investigate the panicking crate.",
+  "Here": "Saint Orla's Steps",
+  "HereIs": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+  "There": "The Fish Market",
+  "ThereIs": "A sprawling, noisy district of stalls and wet cobblestones."
+ },
+ {
+  "Id": "fc2dfb",
+  "Input": "Ysolde and Fenn move toward the thick grey shroud behind the merchant stalls to find the source of the hum.",
+  "Here": "Fish Market",
+  "HereIs": "A chaotic sprawl of wet cobblestones, gutted fish, and shouting vendors, currently choked by thick fog.",
+  "There": "Smelting Alcove",
+  "ThereIs": "A cramped, damp alcove tucked behind heavy merchant stalls, filled with the smell of ozone and the heat of a hidden furnace."
+ }
+]

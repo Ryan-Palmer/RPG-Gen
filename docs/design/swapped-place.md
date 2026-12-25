@@ -82,3 +82,24 @@ If S2, S4 or S5 fails nothing lands. If only S1 or S3 fails the coordinator deci
 **My odds:** step 1 holds, 1 in 2 (B is the soft one: the ferry landing may well lie "on the way" to a lighthouse); all of it, 1 in 3.
 
 **Limits.** The 40 lines were written to name places that are not there, so 17 of 40 is not how often it happens in play: on the bot's lines about 1 in 40 sets out for a place the story does not have (`missing-place.md` section 1). "First lost in" was found by the place's own word and then read; the reading is mine alone.
+
+## 6. Step 1, frozen before the run
+
+25 December. The coordinator's terms: the questions alone, 5 GPU minutes, **one round, no rewording**. If the harm mark fails, #502 is parked with the trace and no second question is tried. This replaces the tuning and the blind set of section 5.
+
+**The set** (`spikes/swapped-place-502/set.json`, `labels.json`, `near.json`): 190 moves that the gate would ask about, each a different line and place.
+
+- **134 fresh lines** from saved runs of the bot, one page for each line. None was in #484's sets, and none was among the lines read while this page was designed.
+- **56 from #484's two runs**, spent lines, because saved play holds few wrong moves (6 of the 134).
+
+Two readers who knew nothing of the check labelled every move from the line, the place and the page. They agree on 185 of 190 about "another place or not"; a third settled 5. **Good: 147** (46 the same place, 28 on the way, 73 that name no place). **Wrong: 43.** The model sees no page and no beat, only the line and the two places.
+
+**The question** is in `ask.fsx`: A the same place, B on the way, C no place named, D another place. **A move is sent back when D holds at least 0.90 of the odds in both orders.** Other limits are printed and decide nothing.
+
+| # | Mark | Needed |
+|---|---|---|
+| **Q1, the harm** | Good moves sent back | at most 1 in 20: **6 of the 128 fresh ones, and 7 of all 147** |
+| Q2 | Wrong moves sent back | at least 7 in 10: 31 of 43 |
+| Q3 | Near or not (40 lines of #484's second run): ordinary places called near; impossible ones called not near (NO at 0.90 in both orders) | at least 17 of 20 each |
+
+If Q1 fails, #502 is parked. If only Q2 or Q3 fails, the coordinator decides. Reported beside Q1: how many of the 74 good moves that do name a place are sent back, since those are the harder half.
