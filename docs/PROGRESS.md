@@ -56,6 +56,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #384, #391, #410 who moved | `who-moved.md` § 7, 8 | pages from new player lines |
 | #412, #430 promises paid twice or by another | `promise-once.md`, `paid-again.md` | #412's small rule waits for a decision |
 | #420 told gains | `told-gains.md` | a reader that may say "somebody not listed" |
+| #484 places the opening tells of | `missing-place.md` § 7 | built, fails mark M4: a mark that counts the state against the page, on new lines |
 | #415 nobody made | `nobody-made.md` | harm seen in play |
 | #455 finds that a hero picks up | `picked-up.md` | finds go missing in play |
 | #425 a creature made twice | `made-twice.md` | none seen so far |

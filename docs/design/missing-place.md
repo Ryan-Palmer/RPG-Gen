@@ -1,6 +1,6 @@
 # The player names a place the story does not have (#484)
 
-24 December. An offline count and a design: nothing is built, no model was asked. The marks in section 6 do not move after a run.
+24 December, measured on 25 December: **choice A is built on `claude/missing-place-484` and is not in play. It fails mark M4 (section 7).** Sections 1 to 6 were written before the run. The marks in section 6 do not move after a run.
 
 **The cause is ours.** The opening tells of places in its description and never makes them: "Across the water stands the customs house; an alley leads off toward the fish market". The state has one place, Saint Orla's Steps. The page knows the customs house and the state does not, so the Resolver can only pick from the places it is given. **Advice: make the places an opening tells of when the story begins (A), then count again.** A question on each move (B) waits for that count.
 
@@ -86,3 +86,27 @@ If M1, M4, M5 or M6 fails, nothing lands. If only M2 or M3 fails, the coordinato
 **GPU, eval mode:** 120 turns at about 12 s is 24 minutes, about 14 with both arms at once; 3 for R2. **About 17 minutes**, and the shared cassette recording when it lands. **Odds, my guess:** M1 2 in 3 (and 1 in 4 that head has too few to say), all of them 2 in 5. M3 is the weakest: with the fish market in the state, the Resolver still made a new place on 13 of 48 pages.
 
 **Limits.** Nearly all counts rest on five scripted lines and two openings. One reader marked the 1,460 lines. "Has the place" was judged by a word in the name.
+
+## 7. The run, 25 December
+
+Eval mode, 120 turns, 0 failed. Two blind readers agree on 105 of the 120 pages.
+
+| # | Head | New | |
+|---|---|---|---|
+| M1 told places: the state goes to another place | 11 of 45 | **0 of 45** (at most 1) | pass |
+| M2 page there or on the way (both readers), and the state at that place | 12 of 45 (27%) | **26 of 45 (58%)**, 31 points more (at least 20) | pass |
+| M3 a second place made | 0 | **0** (at most 4) | pass |
+| M4 places not told: the state goes to another place | 3 of 15 | **5 of 15** (at most 1, and not more than head) | **fail** |
+| M5 failed turns, broken invariants; pages repaired | 0, 0; 3 of 60 | **0, 0; 2 of 60** | pass |
+| M6 Core and Engine tests | | all | pass |
+| R1 page there, state not moved | 17 of 45 | 10 of 45 | |
+| R2 rolled worlds whose opening tells of a place that is not made | | 0 clear of 20; 2 doubtful (a forest around a gate, peaks far below) | one reader |
+
+**M4 fails and the mark does not move, so nothing lands.** Its five turns, read after the run:
+
+- **The airship dock, 2 of 3.** The new arm puts the party at the Old Ferry Landing. In both arms, all 3 pages take them there, or close to it, instead (both readers: elsewhere). In head the state stays at Cliff Foot, because it has no landing.
+- **The stairs to a tropical beach, 3 of 3.** The words are "we both go down the stairs to the sunny tropical beach", and the new arm has The Stair Down. On two pages the party goes down the stairs; on the third it stands at the top, and the page says that there is no beach. Head also moved on 2 of 3, to places those stories had below the gate.
+
+So on four of the five the state agrees with the page, and on the fifth it is a few steps ahead. On the airship lines the page swaps one place for another, in head too; the new places let the state follow it. The mark counted that as the state's fault. This is a reading after the scores and not a pass. The swap on the page is a fault of its own that choice A does not touch.
+
+**What could come next, for the coordinator.** A new mark for places not told, that counts the state against the page (the state goes where the page does not), frozen before a run on new lines that nobody has played, with more than 5 lines and both ordinary and impossible places. The code need not change. If the swap on the page itself matters, that is choice B or a ticket of its own.
