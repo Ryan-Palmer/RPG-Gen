@@ -1,0 +1,6 @@
+68 foes ran; by a way the players can see 68; the story went on at least one page 46, at least four 37
+with the party again 25 (within four pages 13); in a fight with it again 25; dead later 11
+
+258 times a hero fell while another stood and a talking foe was up
+a weapon they could take 256; gold 258 (median 5); a spare thing 247; gold or a spare thing 258; neither 0
+bandit 150 (Cowardly); goblin-warrior 35 (Cowardly); guard 24 (Disciplined); scout 13 (Disciplined); commoner 12 (Cowardly); bandit-captain 12 (Cruel); cultist 6 (Cruel); ogre 4 (Cruel); ghoul 2 (Mindless); 

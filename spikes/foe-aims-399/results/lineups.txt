@@ -1,0 +1,7 @@
+764 cells (line-up, party size, level, player), 25 seeds for each party. Largest difference of head from its own other dice: falls 0.800, deaths 0.480
+
+head, other dice: cells that rise by more than head's usual (falls 0.327, deaths 0.120): falls 6, deaths 18
+aims, nothing taken: cells that rise by more than head's usual (falls 0.327, deaths 0.120): falls 0, deaths 0
+aims, robbers take: cells that rise by more than head's usual (falls 0.327, deaths 0.120): falls 0, deaths 0
+**aims, nothing taken**: falls -0.066 a fight on average (worst +0.053), deaths -0.004 (worst +0.067); past the noise in 0
+**aims, robbers take**: falls -0.103 a fight on average (worst +0.053), deaths -0.013 (worst +0.067); past the noise in 0

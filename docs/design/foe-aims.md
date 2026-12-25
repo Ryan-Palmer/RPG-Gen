@@ -83,7 +83,7 @@ Reported, with no limit: the fights where an aim changed an order.
 
 Section 3 is in Core (`Combat/Aims.fs`, 19 tests), and nothing sets an aim yet, so play is as before. The robber spends their turn on the fallen; the thing changes hands at the round's end, if the robber is still able and the hero still lies there. A way out is always one the players can see. One part of section 3 is not built: that robbers leave when they already hold something of the party's. The log does not say whose a thing was.
 
-**The stop rule holds: no line-up is worse than the noise** (`sim.fsx lineups 25`; 764 cells of line-up, level 1, 3 and 5, two or four heroes, four kinds of player; Normal; code gives the aims by temperament). Head against its own other dice differs by up to 0.80 falls and 0.48 deaths a fight.
+**The stop rule holds: no line-up is worse than the noise.** It could hardly have failed: every rule only takes a foe's blow away. The question for you is the other one, whether fights become too easy. (`sim.fsx lineups 25`; 764 cells of line-up, level 1, 3 and 5, two or four heroes, four kinds of player; Normal; code gives the aims by temperament.) Head against its own other dice differs by up to 0.80 falls and 0.48 deaths a fight.
 
 | Against head | Falls a fight | Deaths a fight | Worst cell, falls; deaths | Cells past the noise |
 |---|---|---|---|---|
@@ -105,18 +105,18 @@ Section 3 is in Core (`Combat/Aims.fs`, 19 tests), and nothing sets an aim yet, 
 | Feed | 4, plays well | 77% | 94, 95 | 6, 5 | 1.05, 0.90 | 0.060, 0.040 | 2.2, 1.8 |
 
 - **Guard:** no gain from striking and leaving, as meant.
-- **Rob makes fights with robbers much easier.** Most fights that would have been lost end in a robbery. With four heroes who lose turns, it also ends 13 in 100 that would have been won. A hero alone is never robbed, for nobody else stands.
-- **A robbery pays full XP today**, as any foe that ran does (#136). Paid for being robbed is wrong: a robber who got away with something should pay none until beaten. Not built; it needs a yes.
-- With mixed foes and aims by temperament the effect is small: robbed in 5% of fights with two heroes who play well, 1% with four (`mix 5`, Normal).
+- **Rob makes hard fights with robbers much easier.** With two heroes who lose turns, 20 in 100 are lost and not 78. Most fights that would have been lost end in a robbery. With four heroes who lose turns, it also ends 13 in 100 that would have been won. A hero alone is never robbed, for nobody else stands.
+- **A robbery pays full XP today**, as any foe that ran does (#136), and so does a beast that leaves. Paid for being robbed is wrong: a robber who got away with something should pay none until beaten. Not built; it needs a yes.
+- **How often in play?** The two figures differ. In the simulator it is seldom: with aims by temperament and foes that spend the budget, 5% of fights with two heroes who play well, 1% with four (`mix 5`, Normal). Against one bandit or goblin, as most fights in play are, two fresh heroes of level 1 are robbed in 0 to 1% when they play well, 5 to 12% when they lose turns; against two bandits 3 and 20% (`common 100`, Normal). In the saved stories it would be far more: a hero fell while a talking foe stood in 234 of 525 fights with a talker, and in most of those the foe was a bandit, a goblin or a commoner. There the heroes are often hurt before the fight, and bots play them.
 
 **What becomes of the weapon** (`after.fsx`, all saved runs):
 
 - **It can be won back.** The robber is in the next place and holds it. The party can go there, and take it from the robber once beaten (a test).
 - **It is not always won back.** 68 foes ran in the saved stories, all by a way the players could see. 46 stories went on: the party met that foe again in 25, and it died later in 11. The players there are scripts and bots, not people.
-- **Nothing helps the players today.** The state lists who is in the next place, but not what they carry, and the page says only that the robber ran. So the page must say who took what, and which way they went. Without that the honest answer is "mostly lost".
+- **Will the players know?** The storyteller is given all three facts: who has the thing now, that they ran, and where to. Whether the page tells them is not tried, and later pages name who is in the next place, but not what they carry. A page that leaves it out makes the thing as good as lost, so the pair must count it.
 - **Until then** the hero draws another weapon, if the class kit has one. The cleric and the bard have none, and fight with bare hands or spells. A hero of level 1 alone against one common foe wins, before and after: rogue 71, 63%; ranger 81, 70%; monk 78, 73%; cleric 74, 70%; the other eight within 2 points.
 
-**The cheaper version: gold, or with none a thing that is no weapon or armour.** It fires just as often and gives the same fights. In the saved stories a hero fell 258 times while another stood and a talking foe was up. A weapon could be taken 256 times, gold 258 times (median 5 gold), a spare thing 247 times. So gold is always there, and no hero loses what they fight with.
+**The cheaper version: gold, or with none a thing that is no weapon or armour.** It fires just as often and gives the same fights. In the saved stories a hero fell 258 times while another stood and a talking foe was up. A weapon could be taken 256 times, gold 258 times (median 5 gold), a spare thing 247 times. So gold is always there, and no hero loses what they fight with. A robber takes the whole purse, whatever it was meant for; a thing that a quest needs is never taken.
 
 **My advice: gold.** It has all of the effect on the fight and none of the cost to the hero. The weapon makes the better chase.
 
@@ -129,3 +129,5 @@ Section 3 is in Core (`Combat/Aims.fs`, 19 tests), and nothing sets an aim yet, 
 | The speaker's own blow, two heroes (383 first rounds) | 17 | 4 | 13 | none |
 
 With two heroes a longer beat does not go with a longer page (-0.08 words for each word); with four it does, a little (0.26). This is a count of what goes together, not a trial. So shorter lines will not make room for the foe's words with two heroes. The storyteller has to be told to put the line inside the length it is given, and mark 6 must judge that. Code's paragraph for a line left out adds its full length, so mark 6 will count those pages too.
+
+**For whoever goes on:** `Loot` holds both versions only until Ryan has chosen; the branch should not land before that. The outputs are in `spikes/foe-aims-399/results/`. The fight study's `play.fsx` no longer ran on v2, because two foes of one kind had names too alike; its foes have new names, so the figures of #357 and #397 will not come out again to the digit. In code "a beast" is a foe with the Pack temperament.

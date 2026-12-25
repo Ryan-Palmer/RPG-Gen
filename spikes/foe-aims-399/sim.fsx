@@ -1,5 +1,5 @@
 // #399: what a foe's aim does to a fight. dotnet fsi spikes/foe-aims-399/sim.fsx <table> [seeds a cell]
-// Tables: aims, mix, lineups, disarmed. No model; the same seeds in every arm.
+// Tables: aims, mix, lineups, common, disarmed. No model; the same seeds in every arm.
 #load "../fight-study-357/play.fsx"
 
 open RPGGen.Core
@@ -158,6 +158,17 @@ match table with
 
         for (size, level, player, foes), _, falls, deaths, rounds in over |> List.sortByDescending falls do
             printfn $"- {size} heroes, level {level}, {player}, {nameOf foes}: falls {signed (falls)}, deaths {signed (deaths)}, rounds {signed (rounds)}"
+
+| "common" ->
+    // What play has most: two heroes of level 1 against one foe, or two of a kind.
+    printfn $"| Foes | Difficulty | Player | Arm | {heading} |\n{line 13}"
+
+    for foes in [ [ "bandit" ]; [ "goblin-warrior" ]; [ "bandit"; "bandit" ]; [ "wolf" ]; [ "guard" ] ] do
+        for difficulty in [ StoryDifficulty.Gentle; StoryDifficulty.Normal ] do
+            for player in [ Able; Hesitant ] do
+                for name, arm in mixes' do
+                    let fights = fightsOf (name, arm) player 2 1 difficulty (fun _ -> [ foes ]) |> List.collect snd
+                    printfn $"| {nameOf foes} | {difficulty} | {player} | {name} | {show fights} |"
 
 | "disarmed" ->
     // The next fight after a robbery: one hero of the party without the weapon that was in their hand, another one drawn if

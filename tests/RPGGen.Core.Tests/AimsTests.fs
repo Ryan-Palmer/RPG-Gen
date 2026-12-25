@@ -144,6 +144,12 @@ let private robTests =
               let played = play current [ order miraId (Dodge "waits") ]
               Expect.equal (taken played.Outcome.Events) [ inHand, banditId ] "the weapon in hand"
               Expect.equal (gone played.Outcome.Events) [ banditId; thiefId ] "both run"
+
+              Expect.equal
+                  (played.Outcome.Turns |> List.find (fst >> (=) banditId) |> snd)
+                  [ Unrolled banditId ]
+                  "the robber's turn is played, with no die"
+
               let after = played.Outcome.World
               Expect.isFalse (after.Characters[bramId].Equipped.Contains inHand) "it is no longer in the hand"
 
@@ -181,12 +187,28 @@ let private robTests =
                   purse
                   "the robber has it"
 
-              let poor = Evolve.fold current [ GoldChanged(bramId, -purse) ]
+              let poor, _ =
+                  apply
+                      (Evolve.fold current [ GoldChanged(bramId, -purse) ])
+                      [ CreateItem
+                            { Name = "Brass Whistle"
+                              Description = ""
+                              Category = ItemCategory.Gear
+                              SrdKey = None
+                              Worth = None
+                              Destination = Destination "bram"
+                              Quantity = 1 } ]
 
-              match Aims.lootOf Loot.Spare poor poor.Characters[bramId] with
-              | Some(Aims.Thing item) -> Expect.isFalse (item.Kind.IsWeapon || item.Kind.IsArmor) "no weapon, no armour"
-              | Some(Aims.Gold _) -> failtest "there is no gold left"
-              | None -> ()
+              let onlyWhistle =
+                  { poor with
+                      Items =
+                          poor.Items
+                          |> Map.filter (fun _ item ->
+                              item.Name = "Brass Whistle" || item.Kind.IsWeapon || item.Kind.IsArmor) }
+
+              match Aims.lootOf Loot.Spare onlyWhistle onlyWhistle.Characters[bramId] with
+              | Some(Aims.Thing item) -> Expect.equal item.Name "Brass Whistle" "never a weapon or armour"
+              | other -> failtestf "%A" other
           }
 
           test "strikes as before while every hero is up" {
