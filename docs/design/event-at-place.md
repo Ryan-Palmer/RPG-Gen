@@ -122,3 +122,23 @@ A pass allows the whole stories. A fail: C waits for #435 at its root, and event
 Where the aim card failed (`aim.md`), code would not need to guess. When the arrival call tells an event it names the next place, chosen by code, so code **knows** what the heroes have just been told, where, and by whom or what.
 A journal line can be made from that record ("Orla says that the smith at the ford knows more"). It is on a page already, so it gives nothing away and needs no question. A side job that somebody tells (#334) is the same kind of record.
 Not to be built before C's whole stories are read.
+
+## 9. The second probe (25 December): failed on P2
+
+90 fresh pages asked, 30 calls made, 6 recorded as told already, 54 left waiting.
+
+| | Mark | Bar | Result |
+|---|---|---|---|
+| P1 | The added paragraph tells the event | 27 of 30, both | 27: passed |
+| P2 | Goes against the page or the player's line | at most 2, both | **4: failed** (7 by either reader) |
+| P3 | Failed calls | 0 | 0: passed |
+| P4 | Names the next place given | 9 in 10, both | 24 of 24: passed |
+| P5 | Says what a hero thinks or decides | 0, both | **3: failed** (6 by either) |
+| Q1 | "There" said when the page has them elsewhere | at most 1, both | 1: passed |
+
+Reported: of 20 held pages one reader called 2 "there" and 18 unsure; of the 6 recorded as told, 4 told and 2 partly.
+The questions took 0.5 s at the median, the call 1.6 s (4.2 s at most). Data: `spikes/event-469/`.
+
+**The fault has moved.** Three of the 4 clashes tell again, as new, a person or thing that the page already had (the "told" question gave 0.09 to 0.76 on them); one moves a person who is held at a table. None is a party that was elsewhere.
+
+**So, as agreed:** no whole stories, and this call waits for #435 at its root. If events are bound later, bind them first to arrivals by the map's button and indoor steps (there on 33 of 34).
