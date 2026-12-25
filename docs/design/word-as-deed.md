@@ -108,3 +108,11 @@ corrected ones and 16 clean ones, mixed. They agree on every item, so no third w
 - **Time:** 0.15 s for a turn that is asked (median, eval mode), 0.27 s at the 95th percentile.
 
 The set is spent.
+
+**Mark 4, the pages** (`20261225-083554-487-pages`): **fails.** There were 14 corrected plans, so 14 pages and not 25; the question changed the plan again on all 14. Two blind readers agree on every page.
+
+- **The words are told on 10 of 14 pages (71%; 80% was asked).** One page gives no words at all, one names "a boast", one "a low, gravelly comment", and one tells only the
+  listener's face and a stranger's answer. On three of the four the plan held the player's whole line, and the notes already left out what was said. On the fourth (the smugglers) the plan told it in its own words.
+- **The boasted or wished deed is told as done on none.** On 2 pages, the most allowed, the readers note another: the pair walk up to the toll-keeper by themselves.
+
+So the question takes the wrong deed away, but the words do not always come in its place. That is the loss that #436 measured and could not cure with a note.
