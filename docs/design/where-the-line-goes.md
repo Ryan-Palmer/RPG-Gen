@@ -113,3 +113,21 @@ away from here? They go when every hero has 0.7 of YES in both orders. On the fi
 
 The place is the known one with 0.7 in both orders of the first question, else a new one. Frozen: the words in `ask.fsx`, 0.9 for the first question
 (added up), 0.7 for the second, 0.7 for the place (`score.fsx both`). The gate half is asked once, by the marks of section 4.
+
+## 10. The gate half: one mark missed, not built
+
+Asked once, 380 lines, 153 s (run `20261225-435-lines`). The gate half is spent.
+
+| Mark | Allowed or needed | Came out | |
+|---|---|---|---|
+| 1. Nobody goes: sent away | at most 3 of 284 | 2 | met |
+| 1. One hero goes: party sent away | at most 2 of 36 | 0 | met |
+| 2. The party goes: sent away | at least 25 of 50 | **22** | **missed** |
+| 3. Sent to a wrong known place | at most 2 | 0 | met |
+| 4. Half of the questions within | 0.6 s | 0.31 s | met |
+
+Both lines of mark 1 are ones where both readers were unsure ("Mira rushes after them, while Bram gives chase").
+
+Of the 28 that were not sent, the first question let 16 go by and the second held 12. Today moved 16 of the 50, partly
+others: today's moves and the question's together are 30. Together they also move 13 of the 284 where nobody goes, against 11
+today, and 6 of the 36 where one hero goes, as today. That sum supposes that today's moves stay as they are; no page was played.
