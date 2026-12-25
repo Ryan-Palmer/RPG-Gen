@@ -240,6 +240,21 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         else
             let label = text "--label" |> Option.defaultValue "jobs-play"
             Ok(fun () -> Context.wait (JobsCommand.play (has "--tune") label))
+    | [ "jobs"; "lands" ], [] ->
+        let label = text "--label" |> Option.defaultValue "jobs-lands"
+
+        match text "--set" |> Option.defaultValue "blind", has "--check" with
+        | "tune", true -> Ok(JobAsksCommand.landsCheck "lands-tune")
+        | "blind", true -> Ok(JobAsksCommand.landsCheck "lands")
+        | "tune", false -> Ok(fun () -> Context.wait (JobAsksCommand.lands "lands-tune" (count "--repeats" 1) label))
+        | "blind", false -> Ok(fun () -> Context.wait (JobAsksCommand.lands "lands" (count "--repeats" 3) label))
+        | other, _ -> Error $"unknown set '{other}' (use tune or blind)"
+    | [ "jobs"; "claims" ], [] ->
+        if has "--check" then
+            Ok JobAsksCommand.claimsCheck
+        else
+            let label = text "--label" |> Option.defaultValue "jobs-claims"
+            Ok(fun () -> Context.wait (JobAsksCommand.claims (count "--repeats" 3) label))
     | [ "jobs"; "compare" ], [ head; now ] -> Ok(fun () -> JobsCommand.compareDrafts head now)
     | [ "setpieces" ], [] ->
         // The set-piece action sets (#254): `--check` the set's checks and call count (no model).

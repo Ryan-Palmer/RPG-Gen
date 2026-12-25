@@ -52,6 +52,8 @@
     <Compile Include="Hunter.fs" />
     <Compile Include="JobSets.fs" />
     <Compile Include="JobSamples.fs" />
+    <Compile Include="JobLands.fs" />
+    <Compile Include="JobClaims.fs" />
     <Compile Include="GiftSet.fs" />
     <Compile Include="Quiz.fs" />
     <Compile Include="Compare.fs" />
@@ -87,6 +89,7 @@
     <Compile Include="Commands\BlowsCommand.fs" />
     <Compile Include="Commands\CastsCommand.fs" />
     <Compile Include="Commands\JobsCommand.fs" />
+    <Compile Include="Commands\JobAsksCommand.fs" />
     <Compile Include="Commands\GearCommand.fs" />
     <Compile Include="HandedSet.fs" />
     <Compile Include="Commands\HandedCommand.fs" />

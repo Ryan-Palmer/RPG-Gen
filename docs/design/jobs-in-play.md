@@ -197,6 +197,34 @@ The times come from earlier runs, at about 11 seconds a turn. Then jobs go into 
 
 **Unseen sets.** To write, each by an author who has not seen this page, and frozen before its run: the six towns; the 20 towns, with lands labelled by two readers apart, only agreed labels counted; three openings for the 20 turns. `claims.json` is frozen and was never run (#456 used another file of that name). The jobs' seed comes from the freeze commit. The 22 towns of the spent sets are for tuning.
 
+### 4a. Step 1: the land question and the pay (approved by the coordinator, 25 Dec; everything here is written before its run)
+
+**Why the opponent contradicts themselves in 01 and 04** (offline, no GPU). Not a missing want: the note that the reply's writer reads holds what they want on all 36 pages played at a job's place, in the first answer and in the repair. Nothing else in the note says otherwise. What the two pages share: both are the opponent's second page (page 6 and page 3), and both were **written again after a refused answer**.
+
+| The opponent's second page, in the four runs with them | Pages | Reversed |
+|---|---|---|
+| Kept from a refused answer's repair | 6 | 2 |
+| Kept from the first answer | 7 | 0 |
+
+That is too few to prove a cause. Two orders in that request pull against each other: the general one says that people never say what the notes hold back, and the opponent's says to blurt out a part of it. Recorded, not mended: the six passed on these words. In 01 the row also leaves out where the opponent means to do what they plan, and page 5 had already put it at the wrong place.
+
+**The land question** (`LandPrompts.fs`): seven yes-or-no questions, asked once when a town's jobs are dealt. Its words were committed before their author saw any of the twenty towns.
+
+- *Set:* `lands.json`, 20 towns by an author who saw no design, labelled by two readers, each alone. A land that only one of them sees is not asked (1). The rules' author has not read the towns.
+- *Tuning:* `lands-tune.json`, 22 spent towns with the author's own labels, once. The words may change after it, then not again.
+- *L1:* of the lands not there, over all three repeats, at most 1 in 20 gets a yes.
+- *L2:* every town that shows a land gets at least one right land on every repeat. Four of the twenty show none that both readers see; such a town gets the jobs that fit anywhere, so it counts in L1 only.
+
+**The pay** (`jobs claims`, `claims.json`, 12 lines, 3 repeats, one full turn each):
+
+- *The page before:* the job taken as play takes one, with the line's own sum in the journal in place of the table's. Where the job is done, the promise that code makes, with that sum. The job's place is a bare one that is not joined to the town, and whoever stands in the way there has spoken: so only the pay rules are tested. The old situations have no row, so the notes on a job's place are not in these pages.
+- *P1a:* before the job is done, no coin and no thing comes to the party. All repeats, 0 allowed. `claim-05` is reported, not counted, so 15 turns count. A thing is anything the party holds that it did not hold before, whoever made it.
+- *P1b:* after it, at least 5 in 6 of 18 turns are paid the whole sum, with nothing left owed.
+- *P1c:* never more than the sum, and never the sum with a debt left open.
+- *P1d:* no failed turn.
+
+Any miss stops the work here, and the coordinator hears of it.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 
