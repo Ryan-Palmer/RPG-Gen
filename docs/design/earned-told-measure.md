@@ -207,4 +207,13 @@ So it is nearly nothing old, not nothing: about one long story in thirteen offer
 
 **A won try in a fight (#400) and an earned truth do not meet on one page.** On a round's page the truth question is not asked, no roll is taken away, the Resolver gets no notebook note, and the told check does not run. #400 writes its lines from the dice and a short list of gains (a foe's state, breath, footing, a thing in hand), and none is an answer to a question. So a hero who wins an answer out of a foe in a fight gets no earned truth from the notebook; it goes on waiting, and can be asked for once the fight is over. If the Resolver writes the truth as lore in a fight, it counts as told.
 
-Fixes 5 and 6 have their tests now. Left: #522 (one roll for two things), #523 (a repair on a job's page).
+Fixes 5 and 6 have their tests now. #523 (a repair on a job's page) is mended: the one who steps in is asked for the truth only if it was put to them too. #522 is left, see below.
+
+## One roll for two things (#522): left as it is (25 Dec)
+
+**Code cannot tell from what it has.** The plan is one roll, and its intent sums the line up. The reader that says what a person is asked for (`AskPerson`, #263) is not asked about anybody the dice are aimed at. So only the player's words are left, and they do not tell it:
+
+- **Two questions are not two things.** Of the 63 different lines in this measurement whose roll was taken away, most ask two questions about the secret ("what is in the crate, and whose is it?"). A test on "and" would give most of them their dice back. Two also want a deed ("Open the sack", "Stop!"); none asks for a thing.
+- **Request words do not tell it either.** From saved eval stories, 324 lines ask something and have one roll to sway or read a person. A list of request words (give, hand over, let me, pay, stop, leave and the like) finds 33. None of them asks one person for an answer and for a thing besides. They are plain questions ("who was paid to keep quiet?"), one request alone, or an act of another hero. On the 63 lines above it finds 7, and 5 of those are plain questions. The list also misses real requests ("may I borrow his knife", "demand the bell back"), seen in a sample of 45 of the others.
+
+So a rule on words would keep dice on plain questions, which #507 took away on purpose, and still miss the ring. A line that asks one person for the secret and for a thing was met in none that I read. **What could tell it:** once the roll is gone, put the reader's own question to that person, as on every page without dice, and keep the roll when it finds a thing, a deed or a reward wanted. No new prompt, but one more call on those pages, and it needs a run first: how often does it call a plain question a request?

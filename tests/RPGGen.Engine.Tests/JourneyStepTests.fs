@@ -125,6 +125,79 @@ let private playedOn pages seed (narration: string) =
 
 let private played seed narration = playedOn (pagesWith [ road 8 ]) seed narration
 
+/// The button for the cave above the beach (#435), with these answers of the Resolver: the page, where they are after it,
+/// and what the Resolver and the side questions were asked.
+let private pressedAfter (events: Event list) toward (answers: Op list list) =
+    task {
+        let cave = LocationId "ledge-cave"
+
+        let made =
+            [ LocationCreated
+                  { world.Locations[here] with
+                      Id = cave
+                      Name = "Ledge Cave"
+                      Exits = [] }
+              ExitAdded(
+                  here,
+                  { To = cave
+                    Label = "up the rock"
+                    Tags = Set.empty }
+              )
+              ExitAdded(
+                  cave,
+                  { To = here
+                    Label = "down the rock"
+                    Tags = Set.empty }
+              ) ]
+
+        let pages = pagesWith (made @ events)
+
+        let climb: PlannedAction =
+            { Actor = world.Party.Head
+              Intent = "climbs the rock"
+              Kind = Check("slick rock", SkillCheck Athletics, Hard, Normal, None) }
+
+        let answer ops () =
+            Json.serialize
+                { Beat = "They climb."
+                  Time = Moments 6
+                  Ops = ops
+                  Reply = None
+                  Illustration = { Shot = "shot"; Mood = "mood" }
+                  Summary = "They climbed." }
+
+        let resolver = new AskPersonTests.Scripted(answers |> List.map answer)
+        let side = new JoinStepTests.Answers([])
+        let agent name client = Llm.agent client name "" 0.0f
+
+        let engine =
+            { Shared.create (new HttpClient(side)) Llm.defaults with
+                Notebook = false
+                Interpreter =
+                    agent
+                        "interpreter"
+                        (new AskPersonTests.Scripted([ fun () -> Json.serialize { Actions = [ climb ] } ]))
+                Resolver = agent "resolver" resolver
+                Narrator = agent "narrator" (new NarrationTests.StubChat([ "The cave is dry." ])) }
+
+        let! turned =
+            Pipeline.turnOrAsk
+                engine
+                header
+                pages
+                { Shared.PlayerTurn.first "We go to Ledge Cave." with
+                    Toward = if toward then Some cave else None }
+                ignore
+                CancellationToken.None
+
+        match turned with
+        | Ok(Shared.Written page) ->
+            return page, (Evolve.ofPages (pages @ [ page ])).PartyLocation = cave, resolver.Requests, side.Asked
+        | other -> return failtest $"no page: {other}"
+    }
+
+let private pressed = pressedAfter []
+
 [<Tests>]
 let tests =
     testList
@@ -520,6 +593,76 @@ let tests =
                               Toward = Some place.Id }
 
                       Expect.equal (Pipeline.journeyOf pages sent).IsOk place.MaySetOut $"{place.Name}"
+          }
+
+          testTask "the button for a place near by: the party is there, though the answer wrote no move (#435)" {
+              for ops in [ []; [ MoveParty here ] ] do
+                  let! (page: Page), isThere, (requests: string list), (asked: string list) = pressed true [ ops ]
+                  Expect.isTrue isThere "there"
+                  Expect.equal requests.Length 1 "no repair"
+                  Expect.stringContains requests.Head "goes to Ledge Cave" "the Resolver was told"
+                  Expect.isFalse (asked |> List.exists _.Contains("any member of the party still at")) "nothing to ask"
+                  Expect.equal page.Timings["pressmoved"] 1.0 "counted"
+                  Expect.stringContains page.Beat "comes to Ledge Cave" "told"
+                  Expect.stringContains page.Summary "comes to Ledge Cave" "and kept for later pages"
+
+              let! (page: Page), isThere, _, _ = pressed true [ [ MoveParty(LocationId "ledge-cave") ] ]
+              Expect.isTrue isThere "the answer's own move"
+              Expect.equal page.Timings["pressmoved"] 0.0 "is left alone"
+              Expect.equal page.Beat "They climb." "in its words"
+          }
+
+          testTask "the button's move holds when the answer is repaired; the same words typed send nobody (#435)" {
+              let bad = SetAttitude(CharacterId "nobody", Friendly)
+              let! (page: Page), isThere, (requests: string list), _ = pressed true [ [ bad ]; [] ]
+              Expect.isTrue (isThere && page.Repaired) "there, by the repair's answer too"
+              Expect.isTrue (requests |> List.forall _.Contains("goes to Ledge Cave")) "both were told"
+
+              let! _, isThere, (requests: string list), _ = pressed false [ [] ]
+              Expect.isFalse isThere "not by the words alone"
+              Expect.isFalse (requests.Head.Contains "WHERE THEY GO") "and nothing is told"
+          }
+
+          testTask "a press for a place near by casts no die, and a foe here gives the roll back (#435)" {
+              let isRolled (page: Page) = page.Rolls |> List.exists _.IsChecked
+              let! (page: Page), isThere, _, _ = pressed true [ [] ]
+              Expect.isTrue (isThere && not (isRolled page)) "they walk there"
+              let! (page: Page), _, _, _ = pressed false [ [] ]
+              Expect.isTrue (isRolled page) "the same words typed are rolled for"
+
+              let _, foe =
+                  Decide.applyOps
+                      { Rng = Rng.fixedRolls [ 4 ]
+                        AttackedThisPage = Set.empty
+                        Denials = None
+                        MayStopFighting = Set.empty
+                        RoundPage = false
+                        Budget = Decide.Budget.Unchecked }
+                      world
+                      [ CreateCharacter
+                            { Name = "Wolf"
+                              Pronouns = None
+                              Concept = "a wolf"
+                              Visual = "a grey wolf"
+                              Description = "It waits."
+                              StatBlock = Some "wolf"
+                              Attitude = Hostile
+                              Place = Place "here"
+                              Carrying = [] } ]
+                  |> fun (_, events, rejected) -> rejected, events
+
+              let! (page: Page), _, _, _ = pressedAfter foe true [ [] ]
+              Expect.isTrue (isRolled page) "a foe stands against it"
+          }
+
+          testTask "a hero who is down keeps them, and the Resolver is told why (#435)" {
+              for ops in [ []; [ MoveParty(LocationId "ledge-cave") ] ] do
+                  let! (page: Page), isThere, (requests: string list), _ =
+                      pressedAfter [ LifeChanged(List.last world.Party, Down) ] true [ ops ]
+
+                  Expect.isFalse isThere "they stay, whatever the answer moves"
+                  Expect.stringContains requests.Head "cannot walk and nobody leaves without them" "it is told why"
+                  Expect.stringContains page.Beat "They do not get to Ledge Cave" "and so is the page"
           }
 
           testTask "on a quiet journey only the Narrator writes, and it is told the journey" {

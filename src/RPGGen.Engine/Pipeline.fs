@@ -692,6 +692,11 @@ let private writeTurn
             | Some _ -> TaskResult.ok ([], marker "aftermath", [], input, None)
             | None -> interpretStage engine header before players view sent span emit ct
 
+        let actions =
+            match sent.Toward with
+            | Some toward -> PartyMove.withoutRolls pages before toward actions
+            | None -> actions
+
         let arriving = startingFoes header number before actions
         let! answers, rulingCalls = rulingsStage engine arriving before players input actions ct
         let extraCalls = extraCalls @ rulingCalls
@@ -775,6 +780,12 @@ let private writeTurn
 
         let aftermathNote = Prompts.aftermathNote mechanics.World fallen
 
+        let press =
+            if play.IsSome then
+                None
+            else
+                sent.Toward |> Option.bind (PartyMove.press pages mechanics.World mechanics.Rolls)
+
         // 3. Resolve, with one repair pass
         let! resolverStep =
             match fallen with
@@ -787,6 +798,7 @@ let private writeTurn
                     joinAnswer
                     truth
                     (AskPerson.dealing before asked)
+                    press
                     (Encounter.tierFor header.Difficulty)
                     engine
                     before
@@ -1105,7 +1117,8 @@ let private journeyPage
     }
 
 /// The journey that this turn is by itself (#348): the map's button was pressed for a place that the party may set out
-/// for, and a road leads there. Error: it may not. None: words like any others, also for a place a few steps away.
+/// for, and a road leads there. Error: it may not. None: words like any others; to a
+/// place a few steps away `PartyMove.press` takes them (#435).
 let journeyOf (pages: Page list) (sent: PlayerTurn) : Result<Road.Journey option, string> =
     match sent.Toward with
     | None -> Ok None
