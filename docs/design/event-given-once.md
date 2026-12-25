@@ -42,3 +42,7 @@ by code).
 **Counted, no mark:** for each given page that readers say did not tell the event, what later text speaks of it as
 shown (the page's beat and summary, saved; the plot step's notebook). Reported too: heroes' thoughts and acts beyond the
 line, and the beat of every given page.
+
+**Added after the 30 pages, before any was read:** only 16 of them have both an earned lead and somebody to ask, and G6
+needs 20. The walk goes on from card 143 for 8 more given pages (`run.fsx 143 22`). They count for G6 only; G1 to G5
+are read on the first 30.
