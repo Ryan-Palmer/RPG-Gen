@@ -17,3 +17,5 @@ A count and no design (coordinator, 25 December). Written before the run.
 | 5. Act ended | | `ActEnded` |
 
 For steps 1 and 2 also: how far each discovery got (its clue found, due, reached). For each story also: the turn pages outside safe places (the two pushes count only those), and whether a step was passed so late (page 22 or after) that the story ran out of pages.
+
+**Added after a try of the tally on an old run (`20261225-000235-393-play-long-new`), before any story of this count was read:** discoveries can also be due on page after page with no `BeatReached`. So the fresh reader reads the due pages of the discoveries too, not only of the key event, and the report gives for each held discovery whether a page told it. Tally: `spikes/act-end-288/count.fsx`.
