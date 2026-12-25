@@ -90,6 +90,24 @@ Failed turns, broken rules, missing plot steps: 0 in both new arms.
 - The stuck pages of the arm without the scene line were not a mark, but they are more than twice head's. A second run should
   make them one.
 
+**The second run: marks frozen on 25 December, before its builds and pages.** The first run's miss stands, and its pages are not counted
+here. The scene line is back in the prompt; only the clocks are gone. Both arms are on v2 `80a0ee99`, so both have #393. Head and clocks gone,
+the long set's three openings, seeds 2, 3 and 4, 15 pages: 9 stories and about 135 pages an arm. The same brief for two fresh readers (`reader.md`; the score and
+gap at its foot are replaced by these). An arm's jobs are counted as one.
+
+| Mark, for the arm without clocks | Bar | An equally good build fails | A worse build fails |
+|---|---|---|---|
+| Failed turns, broken rules, missing plot steps | 0 | | |
+| Yes to both, each reader | at most 8 points below head | about 6 in 100 | 15 points worse: about 91 in 100 |
+| Stuck pages | at most 10 points above head | about 4 in 100 | 20 points worse: about 96 in 100 |
+
+- **How the chances were found:** pages of one story are alike, so the story is what is counted. Between stories of one opening the readers' score
+  spreads by 11 points (12 stories of the first run) and stuck pages by 12 (78 saved long stories since 15 December). For two arms of 9 stories
+  the difference then spreads by 5.1 and 5.7 points. An equally good build fails something about 1 time in 10. The test cannot see a build that is
+  worse by less than about 8 points.
+- **All marks pass: the clocks go. Any mark fails: they stay, and #339 is parked.** No third run with these marks.
+- Reported only: scenes answered, beats reached, stalls, plot step seconds.
+
 ## 3. The pushes: not without a rule in their place
 
 - **In the code:** a beat's line is due only when everybody and everything it needs that is in the world is with the

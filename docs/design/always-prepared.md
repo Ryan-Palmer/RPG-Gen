@@ -1,6 +1,6 @@
 # Always-prepared spells (#404)
 
-**Not merged (24 Dec).** Both rounds of the model run failed, and #404 waits for #441 (a plain cast of a known spell is often not cast). The code is on branch `claude/always-prepared-404` (`c29534f8`), not in v2: where this note says what code does, it means that branch. Its two line sets, `cases.json` and `cases2.json` in `spikes/always-prepared-404/`, are spent. Only #409 is in v2.
+**Built (24 Dec, after #441).** What code does now is in "The lists", "A hero already in play" and "The build after #441", at the end. The first build failed both rounds of its model run and was not merged (`claude/always-prepared-404`, `c29534f8`); those rounds are kept below as they were. Their line sets, `cases.json` and `cases2.json`, are spent.
 
 SRD 5.2.1, "Always-Prepared Spells" (`.run/srd/srd.txt`, line 9831, not committed): a spell that you always have prepared "doesn't count against the number of spells on that list". Code counted these spells inside the number.
 
@@ -28,7 +28,7 @@ They are in `Spells.alwaysPrepared` and no longer in `Spells.picks`, so `Spellca
 
 ## A hero already in play
 
-A saved story keeps the spells its events wrote, so it loads as before. The hero gets the missing spells at the end of their next Long Rest, or with their next level, whichever comes first (`Spellcasting.prepareAnew`, `levelUp`). It is one `SpellsSet` event on that page. The Long Rest is when the SRD lets a paladin or a ranger prepare another spell. Nothing is taken away, a hero who lacks nothing gets no event, and tearing the page out takes the spells back.
+A saved story keeps the spells its events wrote, so it loads as before. The hero gets the missing spells at the end of their next Long Rest, or with their next level, whichever comes first (`Spellcasting.prepareAnew`, `levelUp`). It is one `SpellsSet` event on that page. The Long Rest is when the SRD lets a paladin or a ranger prepare another spell. Nothing is taken away, a hero who lacks nothing gets no event, and tearing the page out takes the spells back. A caster from before spells were in the game (#24) has no slots either, so a rest gives them nothing: their next level gives both.
 
 ## What the model sees
 
@@ -123,3 +123,25 @@ The dead miner is a fault of the set: that refusal is fair, so its label is wron
 ## #409
 
 Ask the DM's answer about a spell is written by code and sent to the player; no model reads it, and it is not stored. So the Revivify line needs no run.
+
+## The build after #441 (24 Dec): the rule, and few changes to reading
+
+#441 mended the reading that failed Q1 for most lines, so the rule is taken up again. Of round 2's four changes to reading, only what these spells need is kept. **No model was run on this build.**
+
+| Round 2's change | Now |
+|---|---|
+| "Entangle", "heroism" and "speak with animals" alone offer no cast | kept (`Spellcasting.everydayNames`) |
+| The missed-cast question also about a Nature or Animal Handling check, up to Medium | kept for those three names only; #441 covers "casts <spell>" with any easy check |
+| No no-magic question when the words name a spell the hero knows | kept for those three names, and only for an act that the cast question takes: "in a burst of heroism she leaps the gorge" is still asked about. For every known spell it would have dropped a check against cheating whenever a wizard who knows Sleep "sleeps until dawn" |
+| A told spell of range Self is a cast whoever the act speaks to | kept, for all 26 such spells: the answer "on somebody who is not here" is now a cast and spends a slot, and any people named are no targets |
+
+**What the change can reach, counted with no model** (`spikes/always-prepared-404/`):
+
+- `requests.fsx`: 7 of 1,933 requests of the labelled and exploit sets differ, each by one spell id (Entangle for Pip six times, Heroism for Tamsin once, in the spent `unclear-blind2`).
+- `flips.fsx`: the three later changes can act on none of those lines, nor on #441's 60, whatever act the Interpreter writes.
+- **Size:** a spell adds its id to the caster's line, and to the schema's list, only on a turn that offers spells. That is 19 to 21 characters a spell for Entangle and Heroism, prompt and schema together: about 5 to 8 tokens, estimated from the length, half of them in the prompt, and one spell more for most heroes, two for a paladin of level 5.
+- Both cassettes replay unchanged.
+
+**Other ways in.** A new hero, one who joins and one from the library all go through `Setup.pcAs`, so they have the spells from page 0; a library file holds no spells and no level. 27 of the 30 saved stories read as pages; three of their heroes are casters, all from before #24, and a rest changes none of them. The other three do not read (one lacks the field `WayThere`, two fail with an index error). #404 changes no saved type; they were not tried on a build without it.
+
+**Known misses.** "Uses his Entangle spell" was refused by the Interpreter itself 6 times in 6 ("Pip has no Entangle spell"), and #441 asks again only when the words say "casts". Not run on this build. "Aid" and "command" are everyday words too and still offer a cast; a paladin now has them one or two levels sooner.

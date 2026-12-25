@@ -99,6 +99,29 @@ let notebookText (world: World) =
 
     if lines.IsEmpty then "(empty)" else String.concat "\n" lines
 
+/// What is going on at a job's place (#334): the people and what each wants, what is so and what gives it away.
+let private jobPlaceFacts (world: World) (place: JobPlace) =
+    [ for who, wants in place.Wants do
+          if World.tryCharacter who world |> Option.exists (fun person -> person.Life <> Dead) then
+              $"- {Slice.name world who} [{Id.character who}] wants this: {wants}"
+      $"- What is so, and the party may not know yet: {place.Really}"
+      $"- What gives it away: {place.Shown}" ]
+
+/// The lines of the job places that the next page may be about, for the Resolver.
+let private jobPlaceLines (world: World) =
+    World.jobPlacesNear world
+    |> List.collect (fun place ->
+        let where =
+            if place.At = world.PartyLocation then
+                ", where the party is now:"
+            else
+                " (only for when the party is there, or with these people):"
+
+        [ yield $"GOING ON AT {World.placeName world place.At}{where}"
+          yield! jobPlaceFacts world place
+          yield
+              "The people there go after what they want, asked or not. Let the party come upon what gives it away when they look, ask or act there. Tell what is so only when they have earned it." ])
+
 /// The plotter's user turn after the last of `pages`: the state slice (the DM's view), the notebook, then what code
 /// wants written. `lastScene`: the question just answered, when the scene is being replaced.
 let plotUser (world: World) (pages: Page list) (wanted: Notebook.Needs) (lastScene: string option) =
@@ -125,6 +148,13 @@ let plotUser (world: World) (pages: Page list) (wanted: Notebook.Needs) (lastSce
           yield notebookText world
           // The story arc's direction (#211 §7): nothing without an arc.
           yield! ArcPrompts.plotLines world pages
+          for place in World.jobPlacesNear world do
+              yield ""
+
+              yield
+                  $"ALREADY PLANNED FOR {World.placeName world place.At} (build on it, never against it, and write no second secret for it):"
+
+              yield! jobPlaceFacts world place
           yield ""
           yield "WRITE NOW:"
           yield! asks ]
@@ -251,7 +281,9 @@ let notebookNote (world: World) (pages: Page list) (strikes: bool) (foundNothing
     // The story arc's lines (#211 §6, §7): none without an arc, so the request is then as before.
     let arcLines = ArcPrompts.noteLines world number
 
-    if world.Combat.IsSome || (Notebook.isEmpty notebook && arcLines.IsEmpty) then
+    let jobLines = jobPlaceLines world
+
+    if world.Combat.IsSome || (Notebook.isEmpty notebook && arcLines.IsEmpty && jobLines.IsEmpty) then
         ""
     else
         let sceneLines =
@@ -303,7 +335,16 @@ let notebookNote (world: World) (pages: Page list) (strikes: bool) (foundNothing
                 "WHAT THEY WANT:"
                 :: [ for character, wanted in agendas -> $"- {character.Name} [{Id.character character.Id}]: {wanted}" ]
 
-        match sceneLines @ pending @ dangerLines world pages strikes @ clues @ earned @ wants @ arcLines with
+        match
+            sceneLines
+            @ pending
+            @ dangerLines world pages strikes
+            @ clues
+            @ earned
+            @ wants
+            @ jobLines
+            @ arcLines
+        with
         | [] -> ""
         | lines ->
             "\n\nDM NOTES (your own plan, hidden from the players: use it to decide what happens, never quote it):\n"

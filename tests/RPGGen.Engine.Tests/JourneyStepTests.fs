@@ -238,6 +238,8 @@ let tests =
                     Journeys.weather, [ "weather" ], []
                     Journeys.weatherTurned, [ "weather" ], []
                     Journeys.skyCleared, [], []
+                    Journeys.stayed, [ "stayed" ], [ "party" ]
+                    Journeys.cameAlong, [ "along"; "party" ], []
                     Journeys.wolves, [ "who" ], [ "party" ]
                     Journeys.robbers, [ "who" ], [ "party" ]
                     Journeys.others, [ "who" ], [ "party" ] ]
@@ -622,4 +624,89 @@ let tests =
               match day with
               | [ WayMeasured way ] -> Expect.equal way.Terrain Terrain.Rough "rough"
               | _ -> ()
+          }
+
+          test "at a roadside, whoever stays is said to stay, first on the page, however it is told (#483)" {
+              let stopped, _ =
+                  drafts.Value
+                  |> fst
+                  |> List.find (fun (page, _) ->
+                      (stopIn page).Value.Kind.IsNeed && page.Events |> List.exists _.IsCharacterCreated)
+
+              let pages = pagesWith [ road 8 ] @ [ stopped ]
+              let world = Evolve.ofPages pages
+
+              let names =
+                  [ for person in world.Characters.Values do
+                        if person.Location = world.PartyLocation && not (List.contains person.Id world.Party) then
+                            person.Name.ToLowerInvariant() ]
+
+              Expect.isNonEmpty names "somebody is there"
+
+              for seed in 1UL .. 40UL do
+                  let page, note = draftWith seed pages
+                  let first = Speech.sentences page.Narration |> List.head
+
+                  for name in names do
+                      Expect.stringContains (first.ToLowerInvariant()) $"the {name}" page.Narration
+                      Expect.stringContains (page.Summary.ToLowerInvariant()) $"the {name}" "later pages know it"
+
+                  if note.IsSome then
+                      Expect.equal page.Narration first "the rest is the Narrator's"
+          }
+
+          test "in a town only somebody just named is said to stay; never a foe or somebody hidden (#483)" {
+              let told events input narration =
+                  let pages =
+                      pagesWith (road 33 :: events)
+                      @ [ { blank 1 with
+                              Input = input
+                              Narration = narration } ]
+
+                  [ for seed in 1UL .. 20UL -> (fst (draftWith seed pages)).Narration.Contains "Old Tam" ]
+                  |> List.distinct
+
+              Expect.equal (told [] "We look at the sea." "The sea is grey.") [ false ] "nobody named"
+              Expect.equal (told [] "Tam, come with us!" "He nods.") [ true ] "the players' line"
+              Expect.equal (told [] "Come with us!" "Old Tam nods.") [ true ] "the page"
+
+              Expect.equal (told [ TagSet(Character tam, "hidden") ] "Come with us!" "Old Tam nods.") [ false ] "hidden"
+          }
+
+          test "whom the party has the job of bringing comes along, and is not said to stay (#483)" {
+              let pages =
+                  pagesWith
+                      [ road 8
+                        QuestStarted
+                            { Id = QuestId "job"
+                              Title = "A Slow Walk"
+                              Goal = "Escort Old Tam to Far Ford."
+                              Notes = []
+                              Status = Active } ]
+
+              for seed in 1UL .. 40UL do
+                  let page, _ = draftWith seed pages
+                  let after = Evolve.fold (Evolve.ofPages pages) page.Events
+                  Expect.equal after.Characters[tam].Location after.PartyLocation "with them"
+                  let first = Speech.sentences page.Narration |> List.head
+                  Expect.stringContains first "Old Tam" "and the page says so"
+                  Expect.isFalse (first.Contains "stay" || first.Contains "did not" || first.Contains "without") first
+          }
+
+          testTask
+              "the Narrator's page has code's sentence above it, shown as it is kept; the prompt has none of it (#483)" {
+              let named =
+                  pagesWith [ road 8 ]
+                  @ [ { blank 1 with
+                          Input = "Old Tam, wait here."
+                          Narration = "The sea is grey." } ]
+
+              let seed = [ 1UL .. 400UL ] |> List.find (fun seed -> (draftWith seed named |> snd).IsSome)
+
+              let sentence = (fst (draftWith seed named)).Narration
+              let! (page: Page), (request: string), (shown: string) = playedOn named seed "The road ran on."
+              Expect.stringContains sentence "Old Tam" "somebody stays"
+              Expect.equal page.Narration $"{sentence}\n\nThe road ran on." "above"
+              Expect.equal shown page.Narration "what was shown is what is kept"
+              Expect.isFalse (request.Contains sentence) "code's alone"
           } ]

@@ -343,6 +343,7 @@ function about(place: MapPlace, view: StoryView, actions: MapActions, look: (id:
         ? [place.Here ? "We are here \u00b7 " : "We were here ", ...pageLinks(place.Pages, place.Here, actions)]
         : [place.State === "sight" ? "We have not been there" : "We have only heard of it"]),
     ),
+    place.FarOff ? el("p", { class: "map-far", text: `${place.FarOff[0]!.toUpperCase()}${place.FarOff.slice(1)} from here` }) : null,
     place.Description ? el("p", { class: "map-what", text: place.Description }) : null,
     place.Ways.length
       ? el("ul", { class: "map-ways", "aria-label": "Ways out" }, ...place.Ways.map((way) => el("li", {}, el("i", { text: way.Label }), " \u2192 ", button({ class: "map-page", text: way.ToName }, () => look(way.To)))))

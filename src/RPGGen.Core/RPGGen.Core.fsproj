@@ -57,7 +57,6 @@
     <Compile Include="Checks.fs" />
     <Compile Include="Spellcasting.fs" />
     <Compile Include="Jumps.fs" />
-    <Compile Include="Mundane.fs" />
     <Compile Include="ClassFeatures.fs" />
     <Compile Include="Rules/Lookup.fs" />
     <Compile Include="Rules/Harm.fs" />
@@ -69,6 +68,7 @@
     <Compile Include="Care.fs" />
     <Compile Include="Rules/Denials.fs" />
     <Compile Include="Rules/Promises.fs" />
+    <Compile Include="Rules/JobPayment.fs" />
     <Compile Include="Rules/Gifts.fs" />
     <Compile Include="Rules/FoundTwice.fs" />
     <Compile Include="Rules/TreasureCoin.fs" />
@@ -92,6 +92,7 @@
     <Compile Include="Night.fs" />
     <Compile Include="Rulings.fs" />
     <Compile Include="CastChoice.fs" />
+    <Compile Include="Mundane.fs" />
     <Compile Include="Speakers.fs" />
     <Compile Include="Replies.fs" />
     <Compile Include="Mechanics.fs" />

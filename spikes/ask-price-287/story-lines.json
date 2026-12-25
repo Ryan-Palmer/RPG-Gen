@@ -1,0 +1,12 @@
+[
+  { "id": "s-ferry", "scenario": "compass-ferry", "page": 4, "lines": 2, "kinds": ["price", "buys"] },
+  { "id": "s-wait", "scenario": "greyhollow-sutler", "page": 9, "lines": 1, "kinds": ["price"] },
+  { "id": "s-boat", "scenario": "bell-water", "page": 1, "lines": 1, "kinds": ["price"] },
+  { "id": "s-haggle", "scenario": "compass-market", "page": 3, "lines": 1, "kinds": ["price"] },
+  { "id": "s-strap", "scenario": "compass-market", "page": 4, "lines": 1, "kinds": ["price"] },
+  { "id": "s-eels", "scenario": "bell-eels", "page": 2, "lines": 1, "kinds": ["buys"] },
+  { "id": "s-oil", "scenario": "greyhollow-sutler", "page": 2, "lines": 1, "kinds": ["buys"] },
+  { "id": "s-drink", "scenario": "bell-fishmarket", "page": 5, "lines": 1, "kinds": ["buys"] },
+  { "id": "s-room", "scenario": "bell-fishmarket", "page": 10, "lines": 1, "kinds": ["buys"] },
+  { "id": "s-coin", "scenario": "compass-pines", "page": 9, "lines": 1, "kinds": ["buys"] }
+]

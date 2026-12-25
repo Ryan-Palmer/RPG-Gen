@@ -210,7 +210,7 @@ let private openingFrom
         let! narration, call =
             narrate
                 engine
-                (Prompts.openingUser (Slice.narratorsState seen []) + ArcPrompts.openingBrief world + brief)
+                (Prompts.openingUser (Slice.narratorsState false seen []) + ArcPrompts.openingBrief world + brief)
                 emit
                 ct
 
@@ -545,7 +545,7 @@ let private narrationRequest
     let facts =
         Slice.playersFacts seen before after (allEvents |> List.filter (fun event -> not event.IsRoundBegan))
 
-    let narratorSlice = Slice.narratorsState seen pages
+    let narratorSlice = Slice.narratorsState play.IsSome seen pages
     let worn = Prompts.wornPhrases (pages |> List.map _.Narration)
 
     let roundNote =
@@ -939,7 +939,14 @@ let private journeyPage
                 let request =
                     narrationRequest hidden before after pages input [] resolution (JourneyStep.told page.Events) None
 
+                // What code says of those who come along or stay (#483) is not the Narrator's to tell.
+                let above = JourneyStep.above page
+
+                if above <> "" then
+                    emit (NarrationDelta above)
+
                 narrate engine (request + note) emit ct
+                |> TaskResult.map (fun (narration, call) -> above + narration, call)
 
         let shot = page.Shot |> Option.map _.Shot |> Option.defaultValue ""
         let settingClock = Stopwatch.StartNew()

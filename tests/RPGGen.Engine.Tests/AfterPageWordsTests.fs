@@ -38,7 +38,8 @@ let private job: Hook =
       Goal = "Find the miller."
       Holder = ContactPlace world.PartyLocation
       Pay = Small
-      Taken = None }
+      Taken = None
+      Place = None }
 
 /// An opening with an arc, and a page after which all five questions are due: Mira is down, the wolf is about to attack,
 /// a beat is open, and a job, clues, a clock and a scene are in play.
