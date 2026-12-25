@@ -32,6 +32,9 @@ const title = (text: string, icon: string) =>
 
 const empty = (text: string) => el("p", { class: "panel-empty", text });
 
+/** A list or grid of cards, or the words that say there are none. */
+const cards = (tag: "ul" | "div", name: string, all: HTMLElement[], none: string) => (all.length ? el(tag, { class: name }, ...all) : empty(none));
+
 // ---------- Party ----------
 
 function hpBar(character: MemberView): HTMLElement {
@@ -103,11 +106,9 @@ function itemCard(item: ItemView): HTMLElement {
 }
 
 function inventory(character: MemberView): HTMLElement {
-  const equipped = character.Items.filter((item) => item.Equipped);
-  const carried = character.Items.filter((item) => !item.Equipped);
-  const pack = (words: string) => (carried.length ? el("ul", { class: "items" }, ...carried.map(itemCard)) : empty(words));
+  const items = (equipped: boolean, none: string) => cards("ul", "items", character.Items.filter((item) => item.Equipped === equipped).map(itemCard), none);
   if (character.Animal)
-    return el("section", { class: "inventory", "aria-label": `What ${character.Name} carries` }, el("h4", { text: "Carries" }), pack("It carries nothing."));
+    return el("section", { class: "inventory", "aria-label": `What ${character.Name} carries` }, el("h4", { text: "Carries" }), items(false, "It carries nothing."));
   return el(
     "section",
     { class: "inventory", "aria-label": `${character.Name}'s pack` },
@@ -117,9 +118,9 @@ function inventory(character: MemberView): HTMLElement {
       el("h4", { text: "Worn and wielded" }),
       el("span", { class: "purse", title: "Coin" }, svg(icons.coin, "purse-icon"), coin(character.Purse)),
     ),
-    equipped.length ? el("ul", { class: "items" }, ...equipped.map(itemCard)) : empty("Nothing in hand."),
+    items(true, "Nothing in hand."),
     el("h4", { text: "In the pack" }),
-    pack("The pack is empty."),
+    items(false, "The pack is empty."),
   );
 }
 
@@ -229,7 +230,7 @@ function party(view: StoryView, actions: PanelActions): HTMLElement[] {
   return [
     title("The Party", icons.people),
     el("p", { class: "panel-sub", text: ["As the tale stands now", view.Clock, view.Weather].filter(Boolean).join(" · ") }),
-    view.Party.length ? el("div", { class: "members" }, ...view.Party.map((character) => memberCard(character, view.Header.Id, actions))) : empty("No one has joined the tale yet."),
+    cards("div", "members", view.Party.map((character) => memberCard(character, view.Header.Id, actions)), "No one has joined the tale yet."),
   ];
 }
 
@@ -394,20 +395,19 @@ function gallery(view: StoryView, actions: PanelActions): HTMLElement[] {
     el("p", { class: "panel-sub", text: `${drawn} of ${count} ${count === 1 ? "plate" : "plates"} engraved` }),
     el("ol", { class: "gallery" }, ...view.Pages.map((page) => galleryPlate(page, view, actions))),
     el("h3", { class: "gallery-heading", text: "The party" }),
-    view.Party.length
-      ? el(
-          "ul",
-          { class: "gallery-party" },
-          ...view.Party.map((character) =>
-            el(
-              "li",
-              { class: "gallery-sitter", "data-id": character.Id },
-              portrait(character, view.Header.Id),
-              el("span", { class: "gallery-sitter-name", text: character.Name }),
-            ),
-          ),
-        )
-      : empty("No one has joined the tale yet."),
+    cards(
+      "ul",
+      "gallery-party",
+      view.Party.map((character) =>
+        el(
+          "li",
+          { class: "gallery-sitter", "data-id": character.Id },
+          portrait(character, view.Header.Id),
+          el("span", { class: "gallery-sitter-name", text: character.Name }),
+        ),
+      ),
+      "No one has joined the tale yet.",
+    ),
   ];
 }
 
@@ -430,19 +430,21 @@ const pageLink = (number: number, actions: PanelActions, text = number === 0 ? "
 function askToJoin(person: PersonView, view: StoryView, actions: PanelActions): HTMLElement | null {
   if (!person.Ask) return null;
   const barred = person.Ask.Barred;
-  const choice = (label: string, options: string[]) =>
-    el("select", { "aria-label": label, disabled: barred !== undefined }, ...options.map((option) => el("option", { value: option, text: option })));
-  const animal = person.Ask.Animal;
   // A stray may not be known for an animal yet: food is offered for anyone, and only an animal minds it.
-  const how = choice("How to ask", [...(animal ? ["Animal Handling"] : ["Persuasion", "Deception", "Intimidation"]), "Food"]);
+  const [verb, asks, ways] = person.Ask.Animal
+    ? ["Win over", "tries with", ["Animal Handling", "Food"]] as const
+    : ["Ask to join", "asks with", ["Persuasion", "Deception", "Intimidation", "Food"]] as const;
+  const choice = (label: string, options: readonly string[]) =>
+    el("select", { "aria-label": label, disabled: barred !== undefined }, ...options.map((option) => el("option", { value: option, text: option })));
+  const how = choice("How to ask", ways);
   const by = choice(
     "Who asks",
     view.Party.filter((member) => member.Life === "alive" && !member.Animal).map((member) => member.Name),
   );
-  const ask = el("button", { type: "submit", disabled: barred !== undefined, "aria-label": `${animal ? "Win over" : "Ask to join"}: ${person.Name}` }, animal ? "Win over" : "Ask to join");
+  const ask = el("button", { type: "submit", disabled: barred !== undefined, "aria-label": `${verb}: ${person.Name}` }, verb);
   // Two people of one name are told apart by id (#341).
   const who = view.People.some((other) => other.Id !== person.Id && other.Name === person.Name) ? person.Id : person.Name;
-  const form = el("form", { class: "person-ask" }, by, el("span", { text: animal ? "tries with" : "asks with" }), how, ask, barred ? el("p", { class: "person-barred", text: barred }) : null);
+  const form = el("form", { class: "person-ask" }, by, el("span", { text: asks }), how, ask, barred ? el("p", { class: "person-barred", text: barred }) : null);
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     actions.command(`/recruit ${who} with ${how.value.toLowerCase()} by ${by.value}`);
@@ -502,9 +504,7 @@ function bestiary(view: StoryView, actions: PanelActions): HTMLElement[] {
   return [
     title("The Bestiary", icons.eye),
     el("p", { class: "panel-sub", text: "Every soul and creature the party has met, as last seen" }),
-    view.People.length
-      ? el("div", { class: "people" }, ...view.People.map((person) => personCard(person, view, actions)))
-      : empty("The party has met no one yet."),
+    cards("div", "people", view.People.map((person) => personCard(person, view, actions)), "The party has met no one yet."),
   ];
 }
 
@@ -563,24 +563,24 @@ function tome(story: StoryHeader): HTMLElement {
 
 function library(stories: StoryHeader[], tales: Tale[], currentId: string | undefined, actions: PanelActions): HTMLElement[] {
   const quill = () => svg(icons.quill, "begin-icon");
-  const shelf = el(
+  const shelf = cards(
     "ul",
-    { class: "shelf" },
-    ...underParents(stories).map((story) => {
-      const parent = stories.find((other) => other.Id === story.Parent?.Story);
-      const earlier = story.Parent ? undefined : stories.find((other) => other.Id === story.Follows?.Story);
+    "shelf",
+    underParents(stories).map((story) => {
+      const beside = stories.find((other) => other.Id === besideOf(story));
       const volume = button(
         {
-          class: `volume${story.Id === currentId ? " current" : ""}${parent ? " fork" : ""}${story.Cover ? " has-cover" : ""}`,
+          class: `volume${story.Id === currentId ? " current" : ""}${beside && story.Parent ? " fork" : ""}${story.Cover ? " has-cover" : ""}`,
           "data-story": story.Id,
         },
         () => actions.openStory(story.Id),
         tome(story),
-        parent && story.Parent
-          ? el("span", { class: "volume-parent", text: `Another telling of ${parent.Title}, from page ${story.Parent.Page}` })
-          : earlier
-            ? el("span", { class: "volume-parent", text: `Goes on from ${earlier.Title}` })
-            : null,
+        beside
+          ? el("span", {
+              class: "volume-parent",
+              text: story.Parent ? `Another telling of ${beside.Title}, from page ${story.Parent.Page}` : `Goes on from ${beside.Title}`,
+            })
+          : null,
         el("span", { class: "volume-date", text: new Date(story.Created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }),
       );
       return el(
@@ -590,6 +590,7 @@ function library(stories: StoryHeader[], tales: Tale[], currentId: string | unde
         story.MayFollow ? button({ class: "plain-button volume-next", "data-next": story.Id, text: "Begin the next book" }, () => actions.sequel(story.Id)) : null,
       );
     }),
+    "The shelves are bare.",
   );
   return [
     title("The Library", icons.book),
@@ -618,7 +619,7 @@ function library(stories: StoryHeader[], tales: Tale[], currentId: string | unde
     el("h3", { class: "library-heading", text: "Your characters" }),
     el("p", { class: "library-characters" }, button({ class: "plain-button", "data-characters": "", text: "Open the character library" }, () => actions.characters())),
     el("h3", { class: "library-heading", text: "On the shelves" }),
-    stories.length ? shelf : empty("The shelves are bare."),
+    shelf,
   ];
 }
 
@@ -637,10 +638,7 @@ export function panelContent(
     case "party":
       return party(view, actions);
     case "quests":
-      return [
-        title("Quests", icons.quill),
-        view.Quests.length ? el("ul", { class: "quests" }, ...view.Quests.map(questCard)) : empty("No quest has been taken up yet."),
-      ];
+      return [title("Quests", icons.quill), cards("ul", "quests", view.Quests.map(questCard), "No quest has been taken up yet.")];
     case "places":
       return mapPanel(view, actions);
     case "journal":

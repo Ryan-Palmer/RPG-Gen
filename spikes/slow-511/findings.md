@@ -65,3 +65,11 @@ The table of the page weights each group back to its number of different lines. 
 One Engine test failed once in ten runs of the suite and I could not name it; the nine others show only the 6 that need the new recording.
 
 Limits: 40 pages, one by one. What it does to a whole story is not measured. The two wrong-hero pages are at the limit of the mark, and with 7 cases of another hero noticing, 1 in 7 may as well be 1 in 3.
+
+## The whole stories (25 December)
+
+- **Marks and set** committed before the run (`ff650c06`). Seed 511, `--difficulty normal`, eval mode; both arms ran at the same time for most of the 17 minutes.
+- **Sheets, readers, score:** `stories.fsx`, `reader-stories.md` (word for word what the readers got), `stories-score.fsx`; `pace.fsx` for the clues. Six readers, two a story, from a folder that names no build. A mark counts only when one of its quotes stands on its page.
+- **Not fully blind:** the dice of the new build say "notices what the roll missed", so a reader could guess that the stories differ. All six stories of the new build have such a line.
+- **What both builds share, by all six readers:** one rhythmic sound on every page that never arrives, finds that are never used, and nobody who speaks a word.
+- **Limits:** six pairs, one seed, 12 pages, set lines. The readers are one model family.
