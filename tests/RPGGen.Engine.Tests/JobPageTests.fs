@@ -177,6 +177,37 @@ let tests =
               Expect.isEmpty (heldOn left) "also after they have gone home"
           }
 
+          test "whoever has the page tells an earned truth only if it was put to them (#507)" {
+              let world = Evolve.ofPages [ taken true; walkIn 1 ]
+              let person id = world.Characters[CharacterId id]
+
+              let speaker =
+                  JobVisit.speaker world [ taken true; walkIn 1 ] []
+                  |> Option.map (fun speaker -> world.Characters[speaker.Person])
+
+              let tellers who =
+                  let asked: Truths.Asked =
+                      { Truth = "The owls are a map."
+                        People = who |> List.map person }
+
+                  speaker
+                  |> Option.bind (fun speaker -> Truths.whoStillTells [ speaker ] asked)
+                  |> Option.map (fun asked -> asked.People |> List.map (_.Id >> Id.character))
+
+              Expect.equal (speaker |> Option.map _.Name) (Some "Orra") "Orra steps in"
+              Expect.equal (tellers [ "pell" ]) None "Pell was asked: nobody tells it on her page"
+              Expect.equal (tellers [ "pell"; "orra" ]) (Some [ "orra" ]) "she was asked too"
+
+              let asked: Truths.Asked =
+                  { Truth = "The owls are a map."
+                    People = [ person "pell"; person "orra" ] }
+
+              Expect.equal
+                  (Truths.whoStillTells [ person "pell" ] asked |> Option.map (fun asked -> asked.People.Length))
+                  (Some 1)
+                  "off her page: those the dice left able to answer"
+          }
+
           test "a spot that a page made at the place is the place, with its people and without the one who asked" {
               let shelf = LocationId "the-shelf"
 

@@ -160,6 +160,28 @@ let tests =
               Expect.equal (Truths.withoutLore world [] [ copy ]) ([ copy ], []) "nothing waits"
           }
 
+          test "lore written in a fight stands, for no told check runs behind its page" {
+              let truth = "The ferryman sank his own boat to hide the stolen bell."
+              let here = holding [ secret truth (Some 1) None ]
+              let mechanics = Mechanics.run (Rng.seeded 1UL) here []
+
+              let resolution =
+                  { ReplyTests.resolutionWith None with
+                      Ops = [ AddLore truth ] }
+
+              let fight: Combat =
+                  { Round = 1
+                    Order = []
+                    Timers = []
+                    StartedOnPage = 1
+                    Fled = None
+                    Edges = None }
+
+              let kept fight = (Resolve.dropOwn fight mechanics resolution |> fst).Ops
+              Expect.equal (kept (Some fight)) [ AddLore truth ] "in a fight"
+              Expect.isEmpty (kept None) "on any other page it waits for a page that tells it"
+          }
+
           test "a long name that two lines share is no copy; a short truth is copied only whole" {
               let named =
                   { world with

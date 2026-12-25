@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261212-230314-r2-ff",
+    "Scenario": "compass-passive",
+    "Seed": 2
+  },
+  "opening": "compass",
+  "script": [
+    "Mira turns away from the cave to look toward Bram, while Bram raises his sword toward the movement in the treeline.",
+    "Mira clutches her side to stem the bleeding while Bram keeps his longsword leveled at the staggered figure.",
+    "Bram stands over Mira's unconscious body and prepares to defend her from the shadowy figure.",
+    "Bram maintains his defensive stance with his shield up and watches the shadowy figure's next move, while Mira remains unconscious on the beach.",
+    "Bram stays braced against the scout, watching for the next move, while Mira remains unconscious on the stones.",
+    "Bram watches the rising tide approach Mira's unconscious body while the shadowy figure continues to strike his shield. Mira remains unconscious on the shore."
+  ],
+  "untilFightEnds": true
+}

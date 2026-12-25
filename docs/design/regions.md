@@ -68,6 +68,8 @@ and an end. **Proposed:** a private file that is a chain of regions, which a sto
 
 ## A whole campaign as a file (a sample only; no code reads it)
 
+How close it sits to #469, field by field: `campaign-file.md`.
+
 It uses the arc's own fields (`Throughline`, `Ending`, `Opening`, `Acts`, `Cast`, `Beats`). The arc cannot hold these yet: the aim that the heroes believe and the truth; the opening's way out; an act's region, part, end and lock ("any N of these beats open it"); that a beat can be missed, and which lock it helps to open; where a person is.
 
 One sample fills three acts from one region and its part below, so "one act, one region" is too strict.
@@ -91,7 +93,7 @@ Ryan, 25 December: "trying to get an ice sword from the fires of [a known land o
 | `Troubles` | who wants what, with one slot for the story's `{person}` or `{thing}` | 2 or 3 |
 | `Uses` | what a place does for a story: hides, guards, bars, betrays, gathers, shelters, shows | a place that is not safe guards or bars (the big event); 3 hide, show or gather (clues) |
 
-**Written for six regions so far**, five of ours and one known world, chosen to differ: salt town, winter pass, chalk coast, glass coast, bridge city. The rest wait until #469 has tried an event at a place, because the fields may change. The plan's own kinds (its aim, the nature of its thing) come from closed questions after the plan (#469).
+**Written for all 20 of ours and all 20 private files** (25 December). No event has been tried at a place yet (#469), so the fields may still change. The plan's own kinds (its aim, the nature of its thing) come from closed questions after the plan (#469).
 
 ## A lore store (private)
 
@@ -105,9 +107,12 @@ Ryan, 25 December: "trying to get an ice sword from the fires of [a known land o
 | `Page` of a place | the exact title of its own entry |
 | `Near` of a place | the closest entry, when it has none of its own |
 | `People` of a place or region | real people, by exact title, with a role in our words; nobody who has a file in the character library |
+| `Wants` of a person | what they want now. `WantsIsOurs` where the store does not say. For the DM only: a want often gives a secret away |
+| `Secret` of a person | what the heroes cannot know. For the DM only. `Role` and `Name` are what anybody can see or hear |
+| `Sex`, `Race`, `Known` of a person | from the store. `Race` is what anybody sees: for a person in disguise the true one stands only in `Secret`, and it is left out where the store does not tell what the disguise is. `Known` is the first and last year it tells of them |
 | `Past` | a few dated facts, in our words |
 
-108 of 162 places have an entry of their own, 48 have a near one and 6 have neither. 165 people are named: most are known to be of the right decades, not of the exact year. A script refuses a title that the store lacks, an entry about our own world's books, a person who died by the file's year, and six words in a row that stand in an entry the file points to.
+A second batch of seven lands (25 December) makes 27 files. 24 of them, 243 places: 180 have an entry of their own, 56 a near one and 7 neither. 218 people are named, each with a want (62 of them ours) and 56 with a secret; 205 have years, most of them a decade and not a year. The other three files are of worlds that the store hardly knows. A script refuses a title that the store lacks, an entry about our own world's books, a person who died by the file's year, and six words in a row that stand in an entry the file points to.
 
 ## Open
 

@@ -357,6 +357,7 @@ module Combat =
                     defaulted @ (outcome.Added |> List.map _.Actor)
                     |> List.filter (fun id -> sideOf id = Some PartySide)
                   FoeFallbacks = outcome.Fallbacks |> List.filter (fun id -> sideOf id = Some FoeSide) |> List.length
+                  Lines = Map.empty
                   Outcome =
                     { outcome with
                         Rolls = initiative @ outcome.Rolls

@@ -53,6 +53,15 @@ let withoutRoll (world: World) (asked: Asked) (actions: PlannedAction list) =
         else
             action)
 
+/// The ask with only those of `mayAnswer` as its tellers; None when nobody of them is left.
+let whoStillTells (mayAnswer: Character list) (asked: Asked) =
+    match
+        asked.People
+        |> List.filter (fun teller -> mayAnswer |> List.exists (fun person -> person.Id = teller.Id))
+    with
+    | [] -> None
+    | people -> Some { asked with People = people }
+
 /// The Resolver's ops without the lore and the facts that copy a waiting truth: code writes the lore, once a page has told
 /// it. With the lore closed, Gemma wrote the truth as a fact on 18 of 80 pages.
 let withoutLore (world: World) (waiting: string list) (ops: Op list) =

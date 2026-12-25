@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 12,
+    "Run": "20261225-060727-492-tune2-new",
+    "Scenario": "guard-07",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde draws her weapon and stands over Fenn to fend off the guards, while Fenn scrambles to his feet to assist her.",
+    "Ysolde swings her mace again to create space while Fenn attempts to scramble to his feet and find a weapon."
+  ],
+  "untilFightEnds": true
+}
