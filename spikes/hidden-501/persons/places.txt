@@ -1,0 +1,135 @@
+# #501, the last paper test: the other 12 rows of ../rows.txt, each with a place of its own and its person there or near.
+# == row | the place's name on the map. TOLD: what the page says on arrival. KNOWS: what the teller knows. Then the pieces: seen | closer. PERSON: what they do and say first | what they tell when asked further.
+# Names of people and places are examples; in play code fills them.
+
+== a silver snuffbox engraved | The Three Judges
+TOLD Three flat stones stood in a row on the bank beside the road, each with a face drawn on it in chalk. An old man in good shoes was walking up and down before them, six steps each way, moving his lips.
+KNOWS He is a retired court usher. He was paid to keep quiet about a trial, and comes here to practise telling the truth aloud. He has not managed the whole of it yet.
+THING A silver snuffbox lies under a loose stone, engraved with thanks "for saying nothing". | Inside the lid a second line is engraved, much smaller: "Half now."
+WRITING Eleven sentences are scratched in the bank, one below the other. All begin "Your honour, I saw", and all are struck out. | The longest gets as far as a name before it stops: "Your honour, I saw Orlen".
+TRACKS His shoes have worn a path of six steps in the grass, over and over. | Off to one side a second pair stood still for a long time, with the toes pointing at him.
+WORK The faces on the stones are three judges, and drawn with care. | The middle face has been rubbed out and drawn again until it was right. It is a real person, with a wart beside the nose.
+LIFE There is a cushion, and a litter of papers from throat lozenges. | Somebody has written on the last paper: "Enough practice. Thornby, and ask for the clerk."
+STIR A jackdaw hops closer and says, quite clearly, "Your honour." | Given a little time it says the rest: "Not him. The brother."
+PERSON He stops, takes off his hat and asks: "Are you the public? Then please sit down. I was just about to tell the truth." | He tells it all but one thing. The wrong brother went to prison, and he was paid to say nothing. When it comes to who paid him, his voice is gone.
+
+== a list of funeral guests | The Two Cups
+TOLD A dry stone hut stood beside the road, open on one side, with two cups set out on its sill. In front of it sat a man with a stick, who was reading down a long sheet of paper and shaking his head.
+KNOWS He is a carpet layer. A dying saddler struck him off the list of mourners, and he comes to the spot where the two of them last spoke, to work out what he did.
+THING The paper is a list of guests for a funeral, and four of the names are crossed out. | Beside three of the names there is a reason in tiny writing. Beside the fourth, his own, there is only: "He knows."
+WRITING A list of guesses is pencilled on the wall of the hut: "The horse. The ladder. His sister. The soup." Three are crossed out. | "His sister" is not crossed out, and under it, pressed hard: "But who told him?"
+TRACKS The man with the stick has come here and gone back, many times. | On one of those days somebody else waited a good way off until he had gone, and then stood in the very same place.
+WORK A strip of harness leather is fixed up by the step as a handhold, sewn with a saddler's neat double stitch. | Two sets of initials are stitched on the underside, and one has been picked out again, thread by thread.
+LIFE One of the two cups is used, and the other is full of dust. | The dusty cup has a slip of paper folded in it: "Not until you say it first. Orlen."
+STIR A small old dog comes round the hut, sits down by the dusty cup and waits. | It wears a saddler's collar, and it has been fed this morning, by somebody else than him.
+PERSON He looks up and says: "You have been about the world. When you offended somebody, how did you find out what it was?" | The saddler was his friend for forty years, and died in spring. He has asked everybody but the sister, because he thinks that she would tell him.
+
+== a chipped topaz wrapped | The Shop in the Oak
+TOLD A hollow oak beside the road had been fitted out as a workshop, no bigger than a cupboard, with a shelf, a tiny vice and a pane of glass for a window. Somebody inside blew out a candle.
+KNOWS She is a jeweller's apprentice. On her first day she chipped a topaz, hid it with an apology and let a customer take the blame. She is learning to cut another to match.
+THING A chipped topaz is hidden in a hole stopped with candle wax, wrapped in an apology. | The apology has been unfolded and refolded many times, and somebody who is not the writer has corrected the spelling.
+WRITING Four hiding places are listed on the shelf, the first three crossed off. This is the fourth. | A fifth has been added in another hand: "Why not simply his pocket? Orlen."
+TRACKS Small shoes ran to the oak, and walked away again very slowly. | Beside the slow ones go a big pair, close, at the same pace, as if the two were talking.
+WORK On the shelf lie a pinch of grinding dust and a dozen chips of cheap glass, sorted by size. | Somebody is learning to cut a stone to match, and the last one is nearly right.
+LIFE There is a heel of bread, a stub of candle and an apprentice's apron, folded small. | The shop's name has been cut out of the apron, and the piece is pinned up like a target.
+STIR Something ticks softly in the oak: a pocket watch, hung on a nail and wound today. | It is engraved to a customer, "for his honest face". He is the one who was called a thief.
+PERSON A girl with a black smear on her nose looks out and says: "We are closed. There is no shop. What did you see?" | A customer is called a thief because of her. She needs one week more to cut him a new stone. He has found her here, and brings her bread, and neither of them has said why.
+
+== a pair of spectacles with one lens | The Reading Room
+TOLD A blanket hung between two birches beside the road, to make a small room, and a tidy bundle of clothes lay before it. Behind the blanket somebody was reading aloud, slowly, and stumbled at every long word.
+KNOWS She is a tenant who has paid no rent for years. A notary misread her lease through these spectacles. She took them so that he could never read it again, and now he is going blind, and she knows that he misread it on purpose.
+THING A pair of spectacles is hidden in an empty wasp nest, and one of its lenses is only window glass. | On the arm are two sets of scratches, one for each time they were stolen. The older set is not hers.
+WRITING The same line of a lease is copied out nine times on a board, with the comma in another place each time. | In eight of them she must pay. The ninth is ringed, and signed by a witness: Orlen.
+TRACKS Somebody comes here with great care, feeling the way with a cane. | The cane has tapped the wasp nest. Whoever it was found the hiding place, left it alone and went on to the blanket.
+WORK A lens is being ground on a dish of wet sand, and it is almost clear. | It is for the good eye and not the bad one. Whoever wears it will read better than ever before.
+LIFE In the bundle, under the clothes, is a purse with a label: "rent". | The purse is heavy. It has a second label inside: "Eleven years. Ask him if he knew."
+STIR The reader is an old man in black, with the paper almost at his nose. It is always the same page of the same lease. | He stops before the end, puts the paper down and says to nobody, "Well, she needs the house."
+PERSON A woman puts her head round the blanket, with a finger on her lips: "Quiet, please. He nearly has it by heart." | He is the notary, and it is her lease. He cannot find his spectacles, and she has not said that she has them. He has not said that he knows.
+
+== a gold tooth folded | The Undertaker's Shed
+TOLD A handcart stood before an open shed beside the road, and four new coffin handles hung from the roof to dry. A thin man in a black coat sat on a box and ate a pie.
+KNOWS He is an undertaker. A dead man meant his gold tooth to pay for his burial. The undertaker cannot tell the widow, because the coffin was much too light.
+THING A gold tooth lies in a tobacco tin on a beam, folded in an undertaker's bill. | On the back of the bill is a second sum, for the burial of forty pounds of sand.
+WRITING Several beginnings of a letter lie on the box beside him: "Dear madam, about your husband". None gets further than the first line. | One does: "about your husband, whom I saw on market day at Thornby".
+TRACKS The handcart came here loaded and went away light. | The man who pushed it limps. So does the man who walked beside it, on the other foot, and in better boots.
+WORK The four handles are of tin, painted to look like silver. | On the inside of the last one is a tally: burials paid, burials owed, and one marked only "came back for his hat".
+LIFE A red coat hangs at the back of the shed, with a razor in the pocket. It is much too wide for him. | It has a name sewn in it, Orlen, and a mourning band, which the owner seems to have worn for himself.
+STIR A man laughs somewhere behind the shed, and at once pretends to cough. | It comes again when anybody says a kind word about the dead.
+PERSON He gets up, wipes his mouth and says: "My deepest sympathy. Or is it only the road that you want?" | He has begun a letter to a widow nine times. How does one tell a lady that her husband's coffin was full of sand, and that he owes for it?
+
+== a hollow wooden fish with a hinge | The Fish Shed
+TOLD A shed stood open beside the road, hung from end to end with carved wooden fish. A woman in a wet apron was knocking on them, one after another, and listening.
+KNOWS She has taken on the stall of an old fishmonger, her cousin. The list of who owed him money is missing from its hiding place. She has found out that he burnt it himself, and wants to know why.
+THING One of the fish is older than the rest, and its hinge is worn. The list that was kept in it is gone. | Its ink has printed backwards on the wood. One line can still be read: "Orlen: never ask."
+WRITING Names stand on the wall in a long column, each with a sum. All the sums have been changed to nothing, one by one. | The last sum was changed in fresh chalk, and beside it is written: "I did not know about the baby."
+TRACKS Many people have come here one at a time, each with a heavy load going and none coming back. | They did not go far with it. The marks of baskets, set down and emptied, are all in one corner.
+WORK Every fish has a hinge in its belly, and opens like a box. They are all empty. | All but one, which has been nailed shut from the outside.
+LIFE An account book with its cover torn off lies among the fish scales. | The cover lies underneath. It says "What we owe him", and not the other way round.
+STIR A fat cat with a torn ear sits on the floor, and will not be moved from a certain board. | Under the board there is paper ash, and one corner that did not burn: "Take the rest to Thornby."
+PERSON She holds up a hand for silence, knocks once more and says: "Empty. Tell me, do you owe anybody money? No? Then you are the first today." | All the town owed the old man, and everybody comes to thank her, and nobody will say for what. He burnt the list himself, the night before he died.
+
+== a letter of apology addressed to a grave | The Letters on the Grave
+TOLD A small graveyard lay beside the road, with a jar full of letters at the foot of one stone. A young man with ink on his fingers stood behind the wall, and ducked.
+KNOWS He is a quarryman's son. His father's old partner leaves letters on the grave for the dead man. The son has read them, answers in his father's name, and the old man believes it.
+THING The oldest letter in the jar is an apology, addressed to the grave. | It begs pardon for a rope, and says which one of the two of them held it. It is not the one that everybody blames.
+WRITING Behind the wall somebody has practised another man's handwriting, the same three words again and again: "All is forgiven." | The last few are changed to "All is forgiven, but where is the money?"
+TRACKS An old man has knelt at the stone, and a younger one stood behind the wall and watched him. | The younger one took a step forward each time. He is two steps away by now.
+WORK A second headstone is being cut behind the wall, for the same man. | It carries two names. The second is Orlen, and the date after it has been left open.
+LIFE There is a pen, good paper and a bottle of cheap ink, thinned to make it look old. | Among the spoilt sheets is one in no disguise: "I am his boy. Please keep writing."
+STIR A mason's hammer can be heard, three taps and a rest, and it stops whenever anybody else makes a noise. | It answers if somebody taps back. Quarrymen do that when there is a man behind the stone.
+PERSON He comes up from behind the wall with a pen behind his ear and says: "I am only the gardener." | The dead man is his father, and he writes his father's answers. He meant to do it once. The old partner has begun to laugh again, and now he cannot stop.
+
+== a clock key filed to fit | The Clock on the Stump
+TOLD On a tree stump beside the road stood a clock made of odd wheels, a spoon and a fishing weight, and it was going. A man with an oil can sat next to it on a folding chair, with two beer mugs on a cloth at his feet.
+KNOWS He winds the clocks of two rival inns, and carries the innkeepers' messages without a word, by setting the clocks a little wrong. Everybody thinks that the two of them hate each other.
+THING A clock key hangs from a nail in the stump, filed to fit two clocks. | A third set of teeth has been started on the shaft, for a clock that neither of the two owns.
+WRITING Two clock faces are drawn in a notebook, side by side, page after page, and never show the same time. | Under each pair is a word. Five past and ten to means "tonight". The last pair has no word yet, only "Orlen must not see this".
+TRACKS The same neat boots have come and gone here at every hour, and never once ran. | On one day alone they ran. They came from Thornby, and they went back faster.
+WORK The clock on the stump has three hands. | The third moves only a little, and points at a spot on the ground.
+LIFE The mugs come from two different inns. They are washed, and stand apart. | Each has a wedding date scratched beneath it. It is the same date.
+STIR Two clocks strike the hour a long way off, one a little after the other. | The gap between them was longer when it was last heard. Somebody has answered.
+PERSON He looks at the clock, then at them, and says: "You are eleven minutes early. Or you are not the ones." | He winds the clocks at two inns, and has promised not to say what else he does for them. Yesterday the two clocks said something that he has no word for.
+
+== a letter of reference that praises | The Copyist's Desk
+TOLD A sloping desk stood under a lean-to beside the road, with a lamp set behind it to shine up through the paper. A man in a clean collar was writing very fast, and laid his sleeve over the page.
+KNOWS He is a clerk whom nobody will hire. His old master's letter of reference praises only his handwriting. He has come to believe that it was a warning, and is comparing the handwriting with a forged will.
+THING A letter of reference is pressed flat behind a board of the desk. It praises the handwriting, and nothing else. | The first letters of the lines, read downwards, make a sentence: "He copied it for me."
+WRITING One signature is written forty times on the sheet under his sleeve, and gets better all the way down. | The fortieth is perfect. After it comes a new name, tried only once: Orlen.
+TRACKS Somebody in thin shoes has stood behind the lean-to on tiptoe, to look at something from above. | From there one sees exactly one thing, and that is the desk.
+WORK The desk is made for tracing: the lamp shines up through two sheets at once. | A strip of paper is still pinned there, with half a name.
+LIFE Beside him are ink bottles, a spare collar and eleven letters of refusal on a spike. | The twelfth, at the bottom, is an offer, with good wages. He has written across it: "How do they know my name?"
+STIR While he talks, the scratching of a pen goes on, quick and steady, from the other side of the boards. | A sheet comes sliding out under them with one wet line on it: "Did he send you?"
+PERSON He lays down the pen and says: "Do not tell me. You want something copied." His face falls. "Everybody does, in the end." | He wants honest work, and has been refused eleven times. He has copied many papers for his master, and thinks now that one of them was a will.
+
+== a barrel bung stamped with two | The Smallest Brewery
+TOLD In a hollow beside the road a copper no bigger than a hat stood over a fire, with an old trumpet for a pipe. Nine cups stood on a plank beside it, and a young woman was smelling number seven.
+KNOWS She is a brewer's daughter. She and the son of the rival brewery have been mixing the two beers here in secret, and theirs is better than either. Now somebody else is selling it.
+THING A barrel bung floats in a full jug, stamped with the marks of two breweries. | A third mark has been stamped over the other two, very small. It belongs to neither family.
+WRITING A recipe is chalked on a barrel, in two hands, with much crossing out. | One line is in a third hand, and is the only one not crossed out: "Less honey. Orlen."
+TRACKS Barrels have been rolled here from two sides, and have met in the middle. | One more barrel was rolled away in a third direction, at a run.
+WORK The copper is well made, and the trumpet is soldered to it by somebody who knew how. | Inside the bell of the trumpet a dent has been beaten out, and a name scratched: "Property of the Thornby band. Give it back."
+LIFE The cups are numbered, with a sip left in each. | Beside number seven is written "This!" with two names, and under those: "Then who sold a cask of it at Thornby?"
+STIR Something is bubbling behind her, slowly and with great content. | A cork flies off with a bang. Somebody not far away says, "Not yet, you fool," and then nothing more.
+PERSON She holds out the cup without looking up: "Honey, or too much honey? Be quick, and be honest." | She brews here with the son of the other brewery, and neither family may know. Somebody has sold a cask of it. He says it was not him, and she has begun to count the cups.
+
+== a bag of coat buttons | The Tall Coat
+TOLD A long coat hung from a branch beside the road, finished but for one button. A woman in slippers sat under it with her back against the tree, and sorted buttons into her lap.
+KNOWS She is a tailor. She cut a button from every coat that was not paid for, and means to give them all back. But one was cut from the coat of a man who had paid, and in his pocket she found a knife.
+THING The buttons come out of a bag, and each is tied to a label with a name. | One label is written in red, "Orlen: paid", and there is a brown stain on the thread.
+WRITING Names and streets are listed on a sheet, in the order in which one would walk past them. | A line has been drawn round the last house, twice, and the words "in daylight only".
+TRACKS She came here in her slippers, in a hurry, and dropped pins all along the way. | Somebody has walked behind her since, and has picked up the pins, stuck them in a neat row and left them for her.
+WORK The coat is made for a very tall man with one shoulder higher than the other. | It is lined with pockets that no tailor is asked for, and each is the shape of something: a key, a cup, a small knife.
+LIFE A cold flat iron stands by the tree, on a purse full of other people's string. | One piece of string is not like the others. It is silk, and has a seal on it from Thornby.
+STIR Scissors open and close somewhere behind the tree, as if somebody were thinking. | When a name from the list is said aloud, they stop.
+PERSON She looks at the buttons on their coats before she looks at their faces, and says: "Eight doors I have knocked at today. Would one of you come with me to the ninth?" | The ninth man had paid, and she cut his button off by mistake. She had her hand in his pocket when she noticed. He has asked for his coat back twice, very politely.
+
+== a pearl button sewn | The Sail Tent
+TOLD A great white sail hung between two posts in the field beside the road, to make a tent, with a lamp behind it. In front of it a young woman was trying on an old pair of white shoes.
+KNOWS She is a sailmaker's granddaughter. She is hunting the seven lost buttons of a wedding dress. She has found out that they were not lost: her grandmother gave them away, one at a time, to people who then left.
+THING In the toe of one shoe was a pearl button, sewn to a scrap of sailcloth. | The scrap has a corner of a map stitched on it in white thread, on white, where only a finger can find it.
+WRITING Seven buttons are drawn on the sail, and five are filled in. There is a place name beside each. | Beside the seventh, instead of a place, is written: "She never told me. Orlen was there."
+TRACKS One person came across the field in the smart shoes of a bride, and went away barefoot. | There are three such pairs of tracks, years apart, and always the same shoes.
+WORK A dressmaker's dummy stands in the tent, made of rope and canvas, to the measure of somebody small. | It has been let out twice, at the waist only, and after that taken in again.
+LIFE A sea chest in the tent is laid out as a bed, with a clean sheet. | Somebody has embroidered the pillow: "Sleep. Nobody knows you are here." The needle is new.
+STIR The lamp behind the sail moves, although she is standing out here. | Somebody has just drawn it closer. The shadow is small, and is packing something.
+PERSON She turns a foot this way and that and asks: "Do these look like shoes for walking to a wedding, or away from one?" | They were her grandmother's. Three women have left in them, each with a pearl button to pay her way. She has just learnt that one of them was her mother.

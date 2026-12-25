@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 7,
+    "Run": "20261222-173725-286-b-new-s2",
+    "Scenario": "foe-28",
+    "Seed": 2
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde raises her warhammer and prepares to strike, while Pip reaches for his weapon and stares at the approaching shape.",
+    "Hilde continues to strike at the creature with her warhammer, while Pip maneuvers to find an opening for his shortsword."
+  ],
+  "untilFightEnds": true
+}

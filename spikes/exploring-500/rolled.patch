@@ -1,0 +1,35 @@
+diff --git a/src/RPGGen.Engine/Prompts/OutcomePrompts.fs b/src/RPGGen.Engine/Prompts/OutcomePrompts.fs
+index ff497395..5a45c25c 100644
+--- a/src/RPGGen.Engine/Prompts/OutcomePrompts.fs
++++ b/src/RPGGen.Engine/Prompts/OutcomePrompts.fs
+@@ -59,10 +59,10 @@ let private sightIn (before: World) (now: World) (pages: Page list) =
+ /// The look writer's request after a failed look (#500): what anyone standing there would see, as the plain answer to what
+ /// the player wanted to know. It is told neither the roll, which makes a writer tell of fog and riddles, nor the DM's
+ /// notes; and what the party found (#499), which stays. None on a page with no failed look.
+-let plainAsk (before: World) (mechanics: Mechanics.Outcome) (pages: Page list) (said: string) =
++let plainAsk (before: World) (mechanics: Mechanics.Outcome) (pages: Page list) (_: string) =
+     match failedLooks before mechanics with
+     | [] -> None
+-    | looks ->
++    | _ ->
+         let found =
+             pages
+             |> List.filter (fun page -> page.Summary <> "" && Denials.partyWon before page.Rolls)
+@@ -79,10 +79,13 @@ let plainAsk (before: World) (mechanics: Mechanics.Outcome) (pages: Page list) (
+           if not found.IsEmpty then
+               let lines = found |> List.map (fun line -> $"- {line}") |> String.concat "\n"
+               $"FOUND EARLIER (true, and all of it is still there as it was):\n{lines}"
+-          $"THE PLAYER WROTE: {said.Trim()}"
+-          let lines = looks |> List.map (fun (_, look) -> $"- {look}") |> String.concat "\n"
+-          $"THEY LOOK AT:\n{lines}"
+-          "WRITE NOW: Look: in one or two sentences, the plain answer to what the player wants to know, as far as anyone standing there could see it at a glance: what the thing looked at is, what it is made of, its shape, size or age, or what it was used for. Give one ordinary, definite detail that the page before does not tell. Name no person. Tell of no trace of anybody, nothing strange and nothing hidden, and do not say that anything is missing, unclear or a mystery." ]
++          let kinds =
++              [ "how it was made or formed"; "what it is or was used for"; "what has been mended or changed"; "what was left behind long ago"
++                "what grows or lives here"; "what long use has worn"; "one ordinary thing a little out of place"; "where a smell or a sound comes from" ]
++
++          let first = (pages.Length * 3) % kinds.Length
++          let second = (first + 5) % kinds.Length
++          $"WRITE NOW: Look: two short sentences, each one ordinary, definite detail of this place that anyone standing there could see at a glance. The first: {kinds[first]}. The second: {kinds[second]}. Neither is told on the page before. Name no person. Tell of no trace of anybody, nothing strange and nothing hidden, and do not say that anything is missing, unclear or a mystery." ]
+         |> String.concat "\n\n"
+         |> Some
+ 

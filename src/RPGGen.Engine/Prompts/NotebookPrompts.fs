@@ -215,22 +215,6 @@ let clueQuestion (clue: Clue) (input: string) (beat: string) (narration: string)
         "the party does not have it yet"
         order
 
-/// The hinder check: did the party set a running clock's plan back? Asked about each running clock.
-let hinderRule =
-    "You help run a D&D storybook game. A plan is set back only when what the party did plainly makes it harder or slower to carry out; talk, suspicion and intentions are not enough."
-
-let hinderQuestion (clock: ProgressClock) (input: string) (beat: string) (order: string list) =
-    let next = clock.Steps |> List.tryItem clock.Filled |> Option.defaultValue ""
-
-    pageQuestion
-        $"Plan: {clock.Name}. Its next step: {next}"
-        input
-        beat
-        "Did the party set this plan back?"
-        "what the party did plainly hinders the plan"
-        "the plan goes on as before"
-        order
-
 // ---------- Dangers (#286, docs/design/dangers.md): the plot step's questions about one ----------
 
 /// Was the page a warning? Asked of the page's own text, so it is about what the player read.

@@ -992,6 +992,9 @@ type World =
         Refusals: Map<CharacterId, Refusal>
         /// What the player asked for in the quest builder (#222). None: the story was begun without it.
         Brief: QuestBrief option
+        /// The kind of trouble code picked for a later story in the same world (#482), for the arc's writer. None: the
+        /// writer's own.
+        Trouble: string option
         /// The people given to the arc as the story began (#331).
         Given: GivenPerson list
         /// Those given to an earlier book's arc whom the party met (#343): how they talk goes on with them.
@@ -1184,16 +1187,6 @@ module World =
                 |> List.map _.Lead
 
             Set.ofList (ofMain @ ofSides)
-
-    /// The main arc's front that waits while a side quest is served: the act in play's. Its notebook clock has the
-    /// front's name.
-    let waitingFront (world: World) =
-        match world.Arc, servedSide world with
-        | Some arc, Some _ ->
-            arc.Acts
-            |> List.tryFind (fun act -> act.Began.IsSome && act.Ended.IsNone)
-            |> Option.map _.Front.Name
-        | _ -> None
 
     /// The tag of a place made by a stop (#348): a spot beside a road, not a place on the map.
     let roadside = "roadside"

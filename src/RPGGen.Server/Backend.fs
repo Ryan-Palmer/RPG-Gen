@@ -36,8 +36,9 @@ type Backend =
     {
         /// The tales a new story can begin from; the first is the default.
         Tales: Tale list
-        /// Write the opening page (page 0) of a new story, given the story's header.
-        Opening: Beginning -> StoryHeader -> Emit -> CancellationToken -> Task<Result<Page, string>>
+        /// Write the opening page (page 0) of a new story, given the stories already told in its world (#482; a next book
+        /// has its own way) and the story's header.
+        Opening: Beginning -> Sequel.Told -> StoryHeader -> Emit -> CancellationToken -> Task<Result<Page, string>>
         /// Write the next page from what the player sent, given the story so far, or ask them first (#224).
         Turn:
             StoryHeader
@@ -71,7 +72,7 @@ let tale (key: string) (spec: Setup.OpeningSpec) =
 
 /// The sample openings, in the order the library shows them (until the new-story wizard exists).
 let private samples =
-    [ "compass", Samples.compass; "bell", Samples.drownedBell; "greyhollow", Samples.greyhollow ]
+    [ "compass"; "bell"; "greyhollow" ] |> List.map (fun key -> key, Samples.ready[key])
 
 /// The real pipeline against LM Studio, its plot step's calls (#30: the DM's notebook, always on in play) and who speaks a
 /// page's quotes (#46).
@@ -84,13 +85,13 @@ let live () =
 
     { Tales = samples |> List.map (fun (key, spec) -> tale key spec)
       Opening =
-        ChapterTitles.opening titler (fun beginning header emit ct ->
+        ChapterTitles.opening titler (fun beginning told header emit ct ->
             match beginning with
-            | Written(spec, _) -> Pipeline.opening engine spec emit ct
+            | Written(spec, _) -> Pipeline.openingAfter engine header.Seed told spec emit ct
             | NextBook(sequel, _) -> Pipeline.sequel engine header.Seed sequel emit ct
             | FromTale key ->
                 match samples |> List.tryFind (fun (candidate, _) -> candidate = key) with
-                | Some(_, spec) -> Pipeline.opening engine spec emit ct
+                | Some(_, spec) -> Pipeline.openingAfter engine header.Seed told spec emit ct
                 | None -> Task.FromResult(Error $"no tale '{key}'"))
       Turn = ChapterTitles.turn titler (Pipeline.turnOrAsk engine)
       Suggest = TableCalls.suggest engine

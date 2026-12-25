@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 9,
+    "Run": "20261224-030303-400-new",
+    "Scenario": "fight-43",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde swings her warhammer at the lunging skeletal sentry to protect Pip.",
+    "Hilde continues to fight the skeletal sentry while Pip looks for an opening to strike or assist."
+  ],
+  "untilFightEnds": true
+}

@@ -1,7 +1,8 @@
 # Small acts the player writes that no page tells (#436)
 
-**The note to the Narrator is built (25 Dec, `Prompts.actsNote`), on v2 80a0ee99, where the Narrator reads the last page (#393). Its marks (section 6) are frozen. Tuning shows almost nothing for it to mend (section 9): I propose to stop.** Section 5 is the page to read. Sections 1 to 4 are the
-first count, from before #379. No GPU was used for either.
+**Parked 25 Dec, nothing built. A note to the Narrator was tried and taken out again: in tuning, 8 of 57 pages lost a small act without it and 6 with it (section 9).** The unseen set was never
+read or run. Section 5 is the page to read. Sections 1 to 4 are the
+first count, from before #379. No GPU was used for the two counts.
 
 ## 1. The question
 
@@ -174,4 +175,10 @@ The readers' brief is `questions-3.md`. A page counts for mark 1 when both reade
 - **The page loses few now.** Without the traps it is 4 of 47 pages (9%). The second count found 6 of 39 acts. The samples and units differ, so I do not claim that #393 did it.
 - **The unseen set would probably give no result.** Mark 0 needs 12 of 90 pages from head; 9% gives about 8.
 
-**Proposed: stop.** Drop the note's code and keep the counts and sets. The one more wording that section 6 allows would be chosen from 8 faults, which is choosing by chance.
+**Stopped (coordinator, 25 Dec).** The note's code is out; the counts and the sets stay. The one more wording that section 6 allows would be chosen from 8 faults, which is choosing by chance.
+
+**For whoever takes it up:** `unseen.json` and `unseen-acts.jsonl` are unread and can still be a blind set: do not open them. Head may lose too few small acts for mark 0, so count that first. `tell.fsx` needs
+the note's code, which is in commit `3f26ab5f` (`Cues.hasSeveralParts`, `Prompts.actsNote`, and its place in `Pipeline.writeTurn`). The note's words were:
+
+> The player wrote more than one act. Give each a place on the page. A small one that the beat leaves out (a gesture, a seat, a greeting, a word of thanks, care for their gear) gets a few words where it
+> belongs. If the beat leaves out an act that finds, takes, gives, heals or goes somewhere, or that needs somebody's answer, leave it out too.

@@ -53,7 +53,7 @@ let storeCanned (stories: Store.StoriesRoot) =
 /// A backend nothing should ask: a test gives it the calls it expects.
 let unused: Backend.Backend =
     { Tales = []
-      Opening = fun _ _ _ _ -> Task.FromResult(Error "not used")
+      Opening = fun _ _ _ _ _ -> Task.FromResult(Error "not used")
       Turn = fun _ _ _ _ _ -> Task.FromResult(Error "not used")
       Suggest = fun _ _ -> Task.FromResult(Error "not used")
       Builder = FakeEngine.builder (fun _ -> Task.CompletedTask)

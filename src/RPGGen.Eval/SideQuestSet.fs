@@ -188,7 +188,8 @@ let opening (situation: Situation) : Event list =
               Weather = "clear"
               StartMinutes = 10 * 60
               Brief = None
-              Given = [] }
+              Given = []
+              Nearby = [] }
         |> Result.defaultWith (fun errors -> failwithf "%s: %A" situation.Key errors)
 
     let context: Decide.Context =

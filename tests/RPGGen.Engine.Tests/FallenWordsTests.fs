@@ -1,4 +1,3 @@
-/// #436: the acts note, at the very end.
 /// #385: the same on a turn page (`Mechanics.hideUnable`, `Commands.turnSaid`), at the end of the file.
 /// #115: on a round page the Resolver and the Narrator read the party's orders (`Commands.roundSaid`), never the
 /// player's words, and nothing of a member who could not act as the round began (`Mechanics.hideFallen`). The
@@ -397,37 +396,4 @@ let aftermath =
                   (note [] (Aftermath.Kind.Robbed way) made.Taken)
                   "robbed the party and left with"
                   "some"
-          } ]
-
-[<Tests>]
-let actsNoteTests =
-    testList
-        "the acts note (#436)"
-        [ test "several parts outside quotes, each of two words or more" {
-              for words in
-                  [ "Bram sits on a rock and tips the sand out of his boots."
-                    "We make camp here. We light a small fire."
-                    "Mira ties her hair back, washes her hands."
-                    "mira nods to him then goes in" ] do
-                  Expect.isTrue (Cues.hasSeveralParts words) words
-
-              for words in
-                  [ "Mira climbs the cliff."
-                    "Bram and Mira wait."
-                    "\"Sit down, and tell me all of it,\" says Bram."
-                    "Pip counts the coins, twice."
-                    "" ] do
-                  Expect.isFalse (Cues.hasSeveralParts words) words
-          }
-
-          testTask "it ends the storyteller's request for several acts, and one act has none" {
-              let act = [ order bramId "Bram sits down" (NoRoll "resting") ]
-              let two = "Bram sits on a rock and tips the sand out of his boots."
-              let! _, (resolve: string), (narrate: string) = turnAfter compass two act
-              Expect.isNotEmpty (Prompts.actsNote two) "a note"
-              Expect.isTrue (narrate.EndsWith(Prompts.actsNote two)) "the last thing the storyteller reads"
-              Expect.isFalse (resolve.Contains(Prompts.actsNote two)) "not the Resolver"
-
-              let! _, _, (single: string) = turnAfter compass "Bram sits on a rock." act
-              Expect.isFalse (single.Contains "more than one act") "one act"
           } ]

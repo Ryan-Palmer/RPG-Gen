@@ -1,3 +1,4 @@
+// Runs only with the acts note's code (commit 3f26ab5f): the note was taken out on 25 Dec. unseen.json is unread.
 // #436: every line of a set is played once up to the beat by the code play uses, then the page is told from that beat with the
 // acts note and without it, so the two arms differ by nothing else. The pages it plays on from are in the ignored runs folder.
 //   dotnet fsi spikes/lost-acts-436/tell.fsx check <set.json>                     (the start pages load; which lines get the note)

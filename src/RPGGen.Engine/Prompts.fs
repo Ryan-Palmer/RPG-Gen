@@ -797,14 +797,6 @@ let narrateUser (slice: string) (input: string) (beat: string) (facts: string li
 
     $"{slice}\nTHE PLAYER WROTE:\n{input}\n\nWHAT HAPPENS (the beat):\n{beat}\n\nFACTS:\n{factLines}\n\nTell it.{note}"
 
-/// The acts note (#436, docs/design/lost-acts.md), the last thing in the Narrator's request when the player's words come in
-/// several parts, outside a fight: the plan has one act for each hero, so the beat leaves small ones out.
-let actsNote (input: string) =
-    if Cues.hasSeveralParts input then
-        "\n\nThe player wrote more than one act. Give each a place on the page. A small one that the beat leaves out (a gesture, a seat, a greeting, a word of thanks, care for their gear) gets a few words where it belongs. If the beat leaves out an act that finds, takes, gives, heals or goes somewhere, or that needs somebody's answer, leave it out too."
-    else
-        ""
-
 /// The line's note at the end of the Narrator's request (#379): only on a page with a reply.
 let lineNote (line: Replies.Line option) =
     match line with

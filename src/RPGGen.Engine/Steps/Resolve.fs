@@ -518,17 +518,30 @@ let resolveWith
                 RoundTurns.ofRound before mechanics.World (Mechanics.hideFallen before actions [] |> fst) play.Outcome)
 
         // Whom the players can see, and who can talk (#379); a round page has no reply.
-        let company = if round.IsSome then [] else Asked.company (PlayersView.world pages mechanics.World)
+        let players = PlayersView.world pages mechanics.World
+        let company = if round.IsSome then [] else Asked.company players
 
         // The words without the acts of those who cannot act (#385): what the question and the Resolver read.
         let said = if round.IsSome then input else Commands.turnSaid before mechanics actions input
 
-        // Somebody who has answered an ask was spoken to: nothing to find out.
+        // Nobody answers in place of the one who was asked (#491): code says who may, where it can.
         let! repliers, _, spokenCalls =
-            if answer.IsSome || joining.IsSome then
-                Threading.Tasks.Task.FromResult((company, [], []))
-            else
-                SideQuestions.spokenTo (askOdds engine "spokencheck") mechanics.World pages said company ct
+            let ask perhaps people =
+                SideQuestions.spokenTo perhaps (askOdds engine "spokencheck") mechanics.World pages said people ct
+
+            match Addressed.onPage players company answer joining said with
+            | Addressed.Only people ->
+                // Counted, so that play shows how often code leaves nobody to answer.
+                let silenced = people.IsEmpty && not company.IsEmpty
+
+                Threading.Tasks.Task.FromResult(
+                    (people,
+                     [],
+                     [ if silenced then
+                           marker "answernobody" ])
+                )
+            | Addressed.Perhaps people -> ask true people
+            | Addressed.AnyoneHere -> ask false company
 
         let prompt = requestFor fight told engine before mechanics pages said actions answer joining repliers
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining

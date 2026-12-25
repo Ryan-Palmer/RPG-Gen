@@ -33,18 +33,8 @@ let private quoted = Regex("\"[^\"]*\"|“[^”]*”", RegexOptions.CultureInvar
 /// The text with every quoted line blanked out: `Bram says "I will hold it"` is not the player speaking as I.
 let outsideQuotes (text: string) = quoted.Replace(text, " ")
 
-let private clauseEnd =
-    Regex(
-        @"[.;!?]+\s|,\s*(?:(?:and then|and|then|while)\s+)?|\s+(?:and then|then|and|while)\s+",
-        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
-    )
-
-/// Do the words outside quotes come in two or more parts, as several acts do (#436)? A rough cut: a part has two words or more.
-let hasSeveralParts (text: string) =
-    clauseEnd.Split(outsideQuotes text)
-    |> Array.filter (fun part -> Regex.Count(part, @"[\w'’-]+") >= 2)
-    |> Array.length
-    |> (<=) 2
+/// Only the quoted lines.
+let insideQuotes (text: string) = quoted.Matches text |> Seq.map _.Value |> String.concat " "
 
 /// "I, Mira, ...", "I'm Mira", "I am Mira": the one word right after the speaker introduces themself (to be tested
 /// for a name). Only the next word: "I'm helping Bram up" does not make the speaker Bram.

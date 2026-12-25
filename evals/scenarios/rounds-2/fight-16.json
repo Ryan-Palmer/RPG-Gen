@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261224-025855-400-head",
+    "Scenario": "fight-13",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde raises her mace and prepares to strike, while Fenn draws his weapon and edges closer to the pier to get a better look at the source of the sound.",
+    "Fenn clutches his injured shoulder while Ysolde scans the fog for any sign of the attacker's retreat. The party then turns their attention toward the rhythmic thumping coming from the fish market.",
+    "Ysolde swings her weapon blindly toward the sound of the attacker's breathing, while Fenn attempts to move toward the rhythm of the hammering to find its source.",
+    "Ysolde swings her mace again, aiming for the Shadowy Figure's chest, while Fenn tries to brace himself and scan the fog for an escape route."
+  ],
+  "untilFightEnds": true
+}

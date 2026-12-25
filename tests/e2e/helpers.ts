@@ -68,6 +68,61 @@ export async function still(page: Page, number?: number) {
   await expect(book(page)).toHaveAttribute("data-state", "still");
 }
 
+/** No leaf is turning, and both sides of the book show page `number`. */
+export async function settledOn(page: Page, number: number) {
+  await still(page, number);
+  for (const side of ["#right-page", "#left-page"])
+    await expect(page.locator(`${side} .page-content`)).toHaveAttribute("data-number", String(number));
+}
+
+/** Hold what the page asks of `url` until `release` is called; `asked` counts it. */
+export async function hold(page: Page, url: string) {
+  const held = { asked: 0, release: () => {} };
+  const released = new Promise<void>((resolve) => (held.release = resolve));
+  await page.route(url, async (route) => {
+    held.asked++;
+    await released;
+    await route.fallback().catch(() => undefined); // the page may have been left meanwhile
+  });
+  return held;
+}
+
+/** Open the form for a world of the reader's own. */
+export async function writeOwn(page: Page) {
+  await page.click("#new-story");
+  await page.click("[data-own]");
+  await expect(page.locator("form.wizard")).toBeVisible();
+}
+
+/** Fill in what the form's world must have. */
+export async function fillWorld(page: Page) {
+  const world = {
+    title: "The Lantern Road",
+    genre: "low fantasy on a cold coast",
+    place: "Mill Ford",
+    "place-description": "A ford by a ruined mill.",
+    "place-looks": "a river crossing by a ruined stone watermill",
+  };
+  for (const [name, words] of Object.entries(world)) await page.locator(`form.wizard [name=${name}]`).fill(words);
+}
+
+/** Somebody made up, as the character library's files hold them. */
+export const tamsin = {
+  Hero: {
+    Name: "Tamsin Reed",
+    Pronouns: "She",
+    Concept: "a ferrywoman who lost her boat in a wager",
+    Looks: "a broad woman in her fifties, grey plait, oilskin coat",
+    Class: "fighter",
+    Array: { Str: 15, Dex: 14, Con: 13, Int: 8, Wis: 10, Cha: 12 },
+    Plus2: "Strength",
+    Plus1: "Constitution",
+    Skills: ["Athletics", "Perception"],
+    Expertise: [],
+  },
+  Talk: "Calls everyone 'passenger'.",
+};
+
 /** Open an address and wait for the book to lie still. */
 export async function open(page: Page, address = `/#/${story}`, number?: number) {
   await page.goto(address);

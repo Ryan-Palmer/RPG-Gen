@@ -5,7 +5,7 @@ import type { APIRequestContext, Page as BrowserPage, Route } from "@playwright/
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { book, fork, open, pageCount, still, story, write } from "./helpers.js";
+import { book, fork, open, pageCount, settledOn, still, story, write } from "./helpers.js";
 
 const other = "cliff-climb"; // the other canned story; both are titled "The Silver Compass", so tests rename this one
 const stories = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", ".run", `e2e-stories-${process.env.RPGGEN_E2E_PORT ?? "5081"}`);
@@ -14,9 +14,12 @@ const pause = (milliseconds: number) => new Promise((resolve) => setTimeout(reso
 
 const lastPage = async (request: APIRequestContext) => (await pageCount(request)) - 1;
 
-async function settledOn(page: BrowserPage, number: number) {
-  await still(page, number);
-  await expect(page.locator("#right-page .page-content")).toHaveAttribute("data-number", String(number));
+/** Open the canned story on its latest page, and tell which that is. */
+async function openLatest(page: BrowserPage, request: APIRequestContext) {
+  const last = await lastPage(request);
+  await page.goto(`/#/${story}`);
+  await settledOn(page, last);
+  return last;
 }
 
 /** An SSE body as the server writes it: `event: <Case>` and `data: {"<Case>": payload}` per event. */
@@ -51,11 +54,9 @@ function pageErrors(page: BrowserPage): string[] {
 
 test.describe("races between turns and stories (#59)", () => {
   test("a failed turn's refresh never lands on a story opened meanwhile", async ({ page, request }) => {
-    const last = await lastPage(request);
     await renameOther(page);
     await mockTurns(page, sse([["Stage", { name: "interpreting" }], ["Failed", { error: "the scribe dropped the quill" }]]));
-    await page.goto(`/#/${story}`);
-    await settledOn(page, last);
+    const last = await openLatest(page, request);
     await write(page, "We look for the lighthouse keeper.");
     await expect(page.locator("#status")).toContainText("the scribe dropped the quill");
 
@@ -88,11 +89,9 @@ test.describe("races between turns and stories (#59)", () => {
   });
 
   test("a story asked for before a turn began does not replace the turn", async ({ page, request }) => {
-    const last = await lastPage(request);
     await renameOther(page, 1000);
     await mockTurns(page, sse([["Failed", { error: "slow failure" }]]), 4000);
-    await page.goto(`/#/${story}`);
-    await settledOn(page, last);
+    await openLatest(page, request);
     await page.evaluate((id) => (location.hash = `#/${id}`), other);
     await write(page, "We hurry down to the harbour.");
     await pause(2000); // the other story has answered; the turn has not
@@ -121,9 +120,8 @@ test("a story opened while a leaf turns is the spread left showing (#60)", async
   await page.locator("#next").click(); // the leaf is in the air for ~900 ms
   await page.evaluate((id) => (location.hash = `#/${id}`), other);
   await settledOn(page, 5); // the other story's latest page, on both sides
-  await expect(page.locator("#left-page .page-content")).toHaveAttribute("data-number", "5");
   await pause(1200);
-  await expect(page.locator("#left-page .page-content")).toHaveAttribute("data-number", "5");
+  await settledOn(page, 5);
 });
 
 test("a bad page number or a broken address does not crash paging (#61)", async ({ page, request }) => {
@@ -173,9 +171,7 @@ test.describe("stories that cannot be opened (#62)", () => {
 
 test.describe("keyboard focus (#63)", () => {
   test("focus stays on the corner through a turn, and moves to the quill at the latest page", async ({ page, request }) => {
-    const last = await lastPage(request);
-    await page.goto(`/#/${story}`);
-    await settledOn(page, last);
+    const last = await openLatest(page, request);
     await page.locator("#previous").focus();
     await page.keyboard.press("Enter");
     await settledOn(page, last - 1);
@@ -203,9 +199,7 @@ test.describe("keyboard focus (#63)", () => {
   });
 
   test("a panel takes the focus, gives it back, and the page keys rest behind it", async ({ page, request }) => {
-    const last = await lastPage(request);
-    await page.goto(`/#/${story}`);
-    await settledOn(page, last);
+    const last = await openLatest(page, request);
     const party = page.getByRole("button", { name: "Party" });
     await party.focus();
     await page.keyboard.press("Enter");
@@ -224,7 +218,6 @@ test.describe("keyboard focus (#63)", () => {
 });
 
 test("one status region speaks for a turn; the page itself is not a live region (#64)", async ({ page, request }) => {
-  const last = await lastPage(request);
   await mockTurns(
     page,
     sse([
@@ -234,8 +227,7 @@ test("one status region speaks for a turn; the page itself is not a live region 
       ["Failed", { error: "held for the test" }],
     ]),
   );
-  await page.goto(`/#/${story}`);
-  await settledOn(page, last);
+  await openLatest(page, request);
   await expect(page.locator("#right-page")).not.toHaveAttribute("aria-live", /.*/);
   await write(page, "We wait for the fog to lift.");
   await expect(page.locator("#right-page .live .narration")).toContainText("off the water");
@@ -259,10 +251,8 @@ test("the status says once that the page is written (#64)", async ({ page, reque
 
 test.describe("streams that end early (#65)", () => {
   test("a turn whose stream ends before the page is written says so and keeps the words", async ({ page, request }) => {
-    const last = await lastPage(request);
     await mockTurns(page, sse([["Stage", { name: "narrating" }], ["NarrationDelta", { text: "The fog" }]]));
-    await page.goto(`/#/${story}`);
-    await settledOn(page, last);
+    const last = await openLatest(page, request);
     const typed = "We light a lantern.";
     await write(page, typed);
     await expect(page.locator("#status")).toHaveClass(/error/);
@@ -274,7 +264,6 @@ test.describe("streams that end early (#65)", () => {
   });
 
   test("a stream that ends early after the page was stored counts the page as written", async ({ page, request }) => {
-    const last = await lastPage(request);
     const typed = "We bar the door.";
     let sent = false; // once the turn is sent, the story answers with its page stored (as if the stream broke after)
     await page.route(`**/api/stories/${story}/turns`, async (route) => {
@@ -287,8 +276,7 @@ test.describe("streams that end early (#65)", () => {
       if (sent) view.Pages.push({ ...view.Pages[view.Pages.length - 1], Number: view.Pages.length, Input: typed });
       await route.fulfill({ response, json: view });
     });
-    await page.goto(`/#/${story}`);
-    await settledOn(page, last);
+    const last = await openLatest(page, request);
     await write(page, typed);
     await expect(page.locator("#status")).toHaveText("The page is written.");
     await settledOn(page, last + 1);

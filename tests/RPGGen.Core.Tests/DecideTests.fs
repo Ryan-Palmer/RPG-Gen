@@ -665,6 +665,22 @@ let tests =
               Expect.equal (decide [ 1 ] world stay) (Ok []) "nothing to tell"
           }
 
+          test "the dead feel nothing about the party any more (#488)" {
+              let tam = CharacterId "old-tam"
+
+              let dead =
+                  { world with
+                      Characters =
+                          world.Characters.Add(
+                              tam,
+                              { world.Characters[tam] with
+                                  Life = Dead }
+                          ) }
+
+              for attitude in [ Friendly; Indifferent; Hostile ] |> List.except [ dead.Characters[tam].Attitude ] do
+                  decide [ 1 ] dead (SetAttitude(tam, attitude)) |> rejectedWith 1
+          }
+
           test "the party moves together along exits" {
               let moved, events = apply world [ MoveParty(LocationId "ledge-cave") ]
               Expect.equal moved.PartyLocation (LocationId "ledge-cave") ""

@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 0,
+    "Run": "20261223-105237-297-combat-clear",
+    "Scenario": "compass-wolves",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Bram swings his longsword at the grey wolf.",
+    "We each strike at the nearest foe.",
+    "Mira slips round behind the wolves and stabs at one with her shortsword.",
+    "Bram tries to drive them off with shouts and his shield.",
+    "Mira tends to Bram's wounds.",
+    "We fall back toward the ferry landing."
+  ],
+  "untilFightEnds": true
+}

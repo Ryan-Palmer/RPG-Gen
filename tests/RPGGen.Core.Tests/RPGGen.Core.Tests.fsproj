@@ -12,6 +12,7 @@
     <Compile Include="CareTests.fs" />
     <Compile Include="NoHoldsCases.fs" />
     <Compile Include="AskedTests.fs" />
+    <Compile Include="AddressedTests.fs" />
     <Compile Include="PromisesTests.fs" />
     <Compile Include="GiftsTests.fs" />
     <Compile Include="HelpingTests.fs" />
@@ -86,6 +87,7 @@
     <Compile Include="RoadTests.fs" />
     <Compile Include="MapTests.fs" />
     <Compile Include="ArcCopyTests.fs" />
+    <Compile Include="BroughtInTests.fs" />
     <Compile Include="TablesTests.fs" />
     <Compile Include="MercyTests.fs" />
     <Compile Include="ArmsTests.fs" />
