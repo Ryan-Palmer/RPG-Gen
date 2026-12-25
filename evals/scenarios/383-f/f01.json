@@ -1,0 +1,13 @@
+{
+  "from": {
+    "Run": "20261222-190338-286-c-new",
+    "Scenario": "bell-night",
+    "Seed": 2,
+    "Page": 4
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn conjures a little light to see by.",
+    "We take a moment and talk about what just happened."
+  ]
+}

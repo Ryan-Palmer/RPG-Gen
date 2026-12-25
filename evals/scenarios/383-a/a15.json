@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "20261221-192147-253-dev-head-a",
+    "Scenario": "compass-woods",
+    "Seed": 3,
+    "Page": 7
+  },
+  "opening": "compass",
+  "script": [
+    "Mira watches their hands while Bram talks.",
+    "We take a moment and talk about what just happened.",
+    "Then we go on with what we came here to do."
+  ]
+}

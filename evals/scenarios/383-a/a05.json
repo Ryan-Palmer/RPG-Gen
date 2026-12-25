@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "20261224-395b-seen-new",
+    "Scenario": "R14",
+    "Seed": 1,
+    "Page": 4
+  },
+  "opening": "compass",
+  "script": [
+    "Pip holds the torch steady to illuminate the area further, while Hilde steps forward to scan the shifting shadow with her warhammer ready.",
+    "We take a moment and talk about what just happened.",
+    "Then we go on with what we came here to do."
+  ]
+}

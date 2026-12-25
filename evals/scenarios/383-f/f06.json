@@ -1,0 +1,13 @@
+{
+  "from": {
+    "Run": "20261223-134950-311d-lone",
+    "Scenario": "lone-they",
+    "Seed": 2,
+    "Page": 2
+  },
+  "opening": "lone",
+  "script": [
+    "Wren calls out to see if anyone is about.",
+    "We take a moment and talk about what just happened."
+  ]
+}

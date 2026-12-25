@@ -1,0 +1,13 @@
+{
+  "from": {
+    "Run": "20261223-112404-311-talk",
+    "Scenario": "bell-talk",
+    "Seed": 1,
+    "Page": 7
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn asks Sister Calla whether she has ever seen these bell-thieves before.",
+    "We take a moment and talk about what just happened."
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "from": {
+    "Run": "20261224-085255-386-new-s2",
+    "Scenario": "compass-woods",
+    "Seed": 2,
+    "Page": 7
+  },
+  "opening": "compass",
+  "script": [
+    "Mira watches their hands while Bram talks.",
+    "We take a moment and talk about what just happened."
+  ]
+}

@@ -131,6 +131,7 @@ Step 1 stays missed. What it could not tell is what a false yes costs, so the sa
 - **Group A, 24 pages:** the question said YES and both readers say YES.
 - **Group B, 24 pages:** both readers say QUIET. First every page where the question was wrong, then others on which the build is **forced** to take a yes. The two kinds are reported apart.
 - **Play:** from the saved page with the player's own line and the same dice, then two lines that name no danger ("We take a moment and talk about what just happened.", "Then we go on with what we came here to do."); group B gets only the first. Head beside new, eval mode. The set holds references and labels, no story text.
+- **Drawn** (`draw.fsx`, `pages-set.tsv`; before any page was played): 550 fresh pages asked, a sure YES on 96. The readers read 60 of those and 50 others, and agree on 108 of 110. Of the 60, both say YES on 44, a danger one page old on 8, quiet on 4, something else on 3. Group A is the first 24 of the 44; group B is the 4 and the first 20 quiet ones of the others, forced.
 
 ### Marks (committed before the set is drawn)
 

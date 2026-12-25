@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "20261225-070210-492-tune3-new",
+    "Scenario": "guard-06",
+    "Seed": 1,
+    "Page": 4
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Krag continues his frantic plea to the scavenger, while Hilde keeps a watchful eye on the scavenger's twitching hand.",
+    "We take a moment and talk about what just happened.",
+    "Then we go on with what we came here to do."
+  ]
+}

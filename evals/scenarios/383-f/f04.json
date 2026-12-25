@@ -1,0 +1,13 @@
+{
+  "from": {
+    "Run": "20261224-222922-481-night-2",
+    "Scenario": "greyhollow-outside",
+    "Seed": 481,
+    "Page": 1
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Pip draws the wall and marks any other opening he sees.",
+    "We take a moment and talk about what just happened."
+  ]
+}

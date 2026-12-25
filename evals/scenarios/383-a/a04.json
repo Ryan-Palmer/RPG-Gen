@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "20261225-000235-393-play-long-new",
+    "Scenario": "greyhollow-long",
+    "Seed": 2,
+    "Page": 7
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde descends the first few steps of the staircase to get a better view of the noise, while Pip searches his gear for any non-magical light source like flint or a torch.",
+    "We take a moment and talk about what just happened.",
+    "Then we go on with what we came here to do."
+  ]
+}

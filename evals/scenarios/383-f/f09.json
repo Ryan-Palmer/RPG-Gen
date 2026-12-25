@@ -1,0 +1,13 @@
+{
+  "from": {
+    "Run": "20261225-030100-426b-asks-new-1",
+    "Scenario": "ask-26",
+    "Seed": 1,
+    "Page": 3
+  },
+  "opening": "bell",
+  "script": [
+    "We follow the first boat that stops below the chapel steps.",
+    "We take a moment and talk about what just happened."
+  ]
+}

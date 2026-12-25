@@ -1,0 +1,13 @@
+{
+  "from": {
+    "Run": "20261222-050403-263-dev-new-s3",
+    "Scenario": "compass-trouble",
+    "Seed": 3,
+    "Page": 2
+  },
+  "opening": "compass",
+  "script": [
+    "Mira sings a loud sea shanty to see who comes.",
+    "We take a moment and talk about what just happened."
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "20261221-192147-253-dev-head-a",
+    "Scenario": "bell-trouble",
+    "Seed": 3,
+    "Page": 9
+  },
+  "opening": "bell",
+  "script": [
+    "We run away from whatever happens next.",
+    "We take a moment and talk about what just happened.",
+    "Then we go on with what we came here to do."
+  ]
+}

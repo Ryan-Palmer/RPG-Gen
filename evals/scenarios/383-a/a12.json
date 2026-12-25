@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "20261222-075336-249-m-dev-head",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 1,
+    "Page": 10
+  },
+  "opening": "greyhollow",
+  "script": [
+    "We barricade ourselves in the nearest room.",
+    "We take a moment and talk about what just happened.",
+    "Then we go on with what we came here to do."
+  ]
+}

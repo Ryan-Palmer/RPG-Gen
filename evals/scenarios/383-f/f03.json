@@ -1,0 +1,13 @@
+{
+  "from": {
+    "Run": "20261222-035041-263-talk-new-s1",
+    "Scenario": "compass-talk",
+    "Seed": 1,
+    "Page": 2
+  },
+  "opening": "compass",
+  "script": [
+    "Mira asks Old Tam if she may borrow his fishing knife to cut a snarled line.",
+    "We take a moment and talk about what just happened."
+  ]
+}

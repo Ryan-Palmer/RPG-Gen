@@ -1,0 +1,13 @@
+{
+  "from": {
+    "Run": "20261223-172227-325-dev-new",
+    "Scenario": "compass-trouble",
+    "Seed": 3,
+    "Page": 8
+  },
+  "opening": "compass",
+  "script": [
+    "We try to climb the cliff without the rope.",
+    "We take a moment and talk about what just happened."
+  ]
+}

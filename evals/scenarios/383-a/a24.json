@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "20261224-132508-379-dev-b-head",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 1,
+    "Page": 9
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Pip shoots at shadows.",
+    "We take a moment and talk about what just happened.",
+    "Then we go on with what we came here to do."
+  ]
+}

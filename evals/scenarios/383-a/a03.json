@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "20261225-054350-380-head-s3",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 3,
+    "Page": 1
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde shouts a dwarven battle cry into the dark.",
+    "We take a moment and talk about what just happened.",
+    "Then we go on with what we came here to do."
+  ]
+}
