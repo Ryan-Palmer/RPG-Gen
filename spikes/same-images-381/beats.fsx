@@ -156,7 +156,7 @@ else
                         |> Option.bind Result.toOption
                         |> Option.filter (fun _ -> not step.SumChanged)
 
-                    let notes = OutcomePrompts.note turn.Before after mechanics turn.Previous + Prompts.lineNote turn.Previous line
+                    let notes = OutcomePrompts.note turn.Before after mechanics turn.Previous + Prompts.lineNote line
 
                     // The page as if the Resolver had written this one, so the Narrator's request is rebuilt from it.
                     step,

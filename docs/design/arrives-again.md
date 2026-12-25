@@ -132,7 +132,7 @@ Before S1 to S4: at least 22 of the 44 new pages open with this page's reply, by
 
 - **#493:** told that the foe stands in plain view, the storyteller still brings them out of the mist. Only the page itself helped, and it was copied.
 - **#497:** the wording works, and the pages lose their one shape. S1 is won almost by the rule itself, as the page before never opens with speech.
-  But on six pages the reply stands before what it answers or needs: a whistle not yet mended (`greyhollow-guide` 5), Hilde not yet at the cart (`greyhollow-sutler` 2), a talk not yet told (`bell-fishmarket` 12), a crash not yet heard (`compass-market` 10), and "it" or "the path" that nobody has named (`bell-eels` 11 or 12, `compass-ferry` 8). The readers agree on five and differ on one.
+  But on some pages the reply stands before what it answers or needs: a whistle not yet mended (`greyhollow-guide` 5), Hilde not yet at the cart (`greyhollow-sutler` 2), a talk not yet told (`bell-fishmarket` 12), a crash not yet heard (`compass-market` 10), and "it" or "the path" that nobody has named (`bell-eels` 12, `compass-ferry` 8). Each reader marked six: five the same, then `greyhollow-sutler` 2 by one and `bell-eels` 11 by the other.
 - **The question told again:** on 35 and 34 of 44 pages today, nearly always at the opening; on 29 of 44 new pages, nearly always just after the reply. Both readers count the same.
-- **A lead for #497, seen after the result:** only when the speaker also spoke on the last page. It would leave out about half of the six and not the others, so it would probably still miss S3.
+- **A lead for #497, seen after the result:** only when the speaker also spoke on the last page. It would leave out some of these pages and not the others (Hanne Royd on `compass-ferry` 8 had spoken just before), so it would probably still miss S3.
 - The code of the second forms is at `e03cb037`. `talk-2-rows.json` (44 pages) and `arrive-2-rows.json` (8) are unspent.
