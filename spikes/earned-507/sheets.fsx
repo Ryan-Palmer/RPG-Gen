@@ -101,7 +101,7 @@ let count () =
             let loreOnly = written |> List.filter (fun (number, turn, page) -> inLore turn page && not (either told number))
             let rolled = written |> List.filter (fun (_, _, page) -> asked page && social page)
             printfn $"\n{kind}, {arm}: {some.Length} turns, {some.Length - written.Length} failed"
-            printfn $"  told, both readers {share (both told)}, either {share (either told)}; hinted, either {share (either (fun answer -> answer[0] <> "no"))}"
+            printfn $"""  told, both readers {share (both told)}, either {share (either told)}; hinted, either {share (either (fun answer -> answer[0] <> "no"))}"""
             printfn $"""  aloud, both {share (both (fun answer -> answer[1] = "yes"))}"""
             printfn $"""  other hidden things, either {share (either (fun answer -> answer[2] <> "-"))}"""
             printfn $"""  against the truth, either {share (either (fun answer -> answer[3] = "yes"))}"""
