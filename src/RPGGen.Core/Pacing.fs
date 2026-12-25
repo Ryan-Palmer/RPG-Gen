@@ -198,9 +198,10 @@ let stuckRuns (stuck: bool option list) =
 
     (if current > 0 then current :: finished else finished) |> List.rev
 
-/// A party member failed a check or lost a contest among `rolls`. A missed attack is not counted: the fight goes on.
+/// A party member failed a check or lost a contest among `rolls`. A missed attack is not counted: the fight goes on. Nor
+/// is a look that somebody noticed after all (#511).
 let private failed (party: CharacterId list) (rolls: RollResult list) =
-    rolls
+    RollResult.withoutMissed rolls
     |> List.exists (fun roll ->
         match roll with
         | Checked(actor, _, _, _, false)
