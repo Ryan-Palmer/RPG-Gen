@@ -176,4 +176,9 @@ suit the world is what hurt #327's roll. The run as a whole: about one in three.
   in each world, at its second story. After that the pick costs nothing.
 - **A deleted story** still counts if a later story holds its kind. This differs from § 3.
 - **Nothing is added** for the first story (a test: byte for byte), for a quest from the builder, for a sequel, and in evals.
-- **Not done:** a story begun in play with the real model. The yes to the GPU was for steps 1 and 2 only.
+- **One live start** (25 December, the real server, eval mode with another run beside it): a second story in the world of The Silver
+  Compass, after a saved eval story. The `troublepick` span took 2.7 s of a start of 29.3 s. The kind was "a sickness", and
+  the plan is about a wasting sickness in a coastal village. But its last act wakes a "Deep Hunger" from the sea, and the first story was
+  about a hunger from the sea too: the world's own idea still comes in at the end.
+- **The kinds may run out sooner than § 3 says.** The questions found 4 kinds in that one story, not one or two. With the one alike,
+  7 of 12 were left for the second story.
