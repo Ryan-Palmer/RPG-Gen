@@ -492,7 +492,7 @@ let regions: RegionRow list =
                 Part.Here
                 [ "innkeeper"; "mule driver"; "guide" ]
                 "The inn's front door is on the roof, and guests come down by a slide with a carpet on it."
-                "The innkeeper keeps a list of who went on, and the second inn sends back a list that is one shorter."
+                "The innkeeper sends a hot brick down the tunnel to somebody every night, and it comes back with a note."
             place
                 "snow street"
                 PlaceKind.Road
@@ -919,9 +919,9 @@ let regions: RegionRow list =
           [ { Text = "A worn rope with a new knot in it."
               Foe = None
               Level = 1 }
-            { Text = "Eagles big enough to take a goat, and to try for a small person."
-              Foe = Some "griffon"
-              Level = 2 }
+            { Text = "Eagles that take lambs, and dive at anybody near the nests."
+              Foe = None
+              Level = 1 }
             { Text = "Rope cutters who ask for money from the middle of a bridge."
               Foe = Some "bandit"
               Level = 1 } ] }
@@ -1115,7 +1115,7 @@ let regions: RegionRow list =
                 "A stair goes from the beach up through the chalk, with a landing behind half of the cellars in town."
                 "Each landing has a bell, and one bell has a new clapper."
             place
-                "smugglers' chapel"
+                "chapel of thanks"
                 PlaceKind.Under
                 Terrain.Open
                 false
@@ -1149,9 +1149,9 @@ let regions: RegionRow list =
             { Text = "Townsfolk who still know the old trade and would hate to have it known."
               Foe = Some "bandit"
               Level = 1 }
-            { Text = "Harpies on the dark light, who have learned the sound of its bell."
-              Foe = Some "harpy"
-              Level = 2 } ] }
+            { Text = "False lights on foggy nights, which lead walkers and boats the same way."
+              Foe = None
+              Level = 1 } ] }
       { Id = "dry-lake-boats"
         Name = "dry lake"
         World = None
@@ -1317,7 +1317,7 @@ let regions: RegionRow list =
                 Part.Here
                 [ "fence mender" ]
                 "A dune as high as a church moves by a yard a week, and has a street of the town on its back edge."
-                "It has uncovered a door that is on nobody's deeds."
+                "It has uncovered a door, and three families have brought keys to try in it."
             place
                 "lightning field"
                 PlaceKind.Open
@@ -1457,7 +1457,7 @@ let regions: RegionRow list =
                 Part.Below
                 []
                 "The great piers are hollow, with a stair, small windows and rooms that shake when a barge bumps them."
-                "Each pier has a caretaker on the city's books, and pier six has two."
+                "The caretaker of pier six has asked for a second bed and a small coat."
             place
                 "river chamber"
                 PlaceKind.Under
@@ -2004,7 +2004,7 @@ let regions: RegionRow list =
                 Part.Here
                 [ "bursar"; "cook"; "porter" ]
                 "The poorest college has the best cook, and members of the other ten climb in over the wall at supper."
-                "It has one student more than it has beds, and the extra one pays in gold."
+                "The cook buys for a feast each week, and the feast has not been held yet."
             place
                 "lending house"
                 PlaceKind.Building
@@ -2090,9 +2090,9 @@ let regions: RegionRow list =
             { Text = "Rats in the warm tunnels, sleek and very bold."
               Foe = Some "giant-rat"
               Level = 1 }
-            { Text = "Things that were made for an examination and got out."
-              Foe = Some "animated-armor"
-              Level = 2 } ] }
+            { Text = "Stokers who are sure that every stranger was sent to put out their fire."
+              Foe = Some "commoner"
+              Level = 1 } ] }
       { Id = "slate-mountain-cartway"
         Name = "slate country"
         World = None
@@ -2121,7 +2121,7 @@ let regions: RegionRow list =
                 Part.Here
                 [ "choir master"; "tea maker" ]
                 "The hall holds four hundred singers and has walls of slate, so that a whisper goes all the way round."
-                "The choir master has one voice too many in the low part, and cannot find whose."
+                "The choir master has banned one old song, and four hundred people hum it when he leaves the hall."
             place
                 "splitting sheds"
                 PlaceKind.Building
@@ -2199,8 +2199,8 @@ let regions: RegionRow list =
             { Text = "Company men who read other people's letters."
               Foe = Some "tough"
               Level = 1 }
-            { Text = "Ghouls in the closed levels, where a fall was never dug out."
-              Foe = Some "ghoul"
+            { Text = "Bad air in the closed levels, which puts out a lamp first."
+              Foe = None
               Level = 1 } ] }
       { Id = "valley-of-the-long-bones"
         Name = "bone valley"
@@ -2230,7 +2230,7 @@ let regions: RegionRow list =
                 Part.Here
                 [ "toll child"; "bell hanger"; "honey seller" ]
                 "The road runs under ribs like the arches of a church, and each farm hangs a bell from its own."
-                "On still days one of the bells swings a little, in and out."
+                "The newest farm has no rib of its own, and has hung its bell on a neighbour's by night."
             place
                 "finger farms"
                 PlaceKind.Open

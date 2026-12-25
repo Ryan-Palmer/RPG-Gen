@@ -80,6 +80,6 @@ One sample fills three acts from one region and its part below, so "one act, one
 
 ## Limits
 
-- One model wrote all of it, from memory, and nobody has read it yet. Each folder has an `unsure.txt`.
+- One model wrote all of it and nobody has read it yet. Known worlds were checked against web pages, whose addresses are in each file; the rest is from memory, and `unsure.txt` says what.
 - The rules know no devil, demon or dark elf, so such dangers have no stat block.
 - **Nobody has tested whether a story from a region is better.**
