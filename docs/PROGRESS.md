@@ -37,8 +37,8 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - #449 a told gift goes to the hero it was given to (24 Dec; `docs/design/new-thing-holder.md`; mark 7 failed, Ryan accepts it). **Left:** with #379 2 of 36 gifts are lost, before it 3 (#474).
 - #329 gold only, 1 gold is the smallest, with #382's part: a failed look gives no clue (24 Dec; mark 2 failed, Ryan accepts it). **Left:** #328 step 3, #414's panels, #382's refused acts.
 - #272 side jobs from the place (`docs/design/jobs-in-play.md`). The second run of one job in play (#334) **passes every mark** (25 Dec, `20261225-043058-334-play2`), "would you play on" just: 4 of 6. No job is offered in play yet. Slow: 2 of 6 end in eight pages. **Next:** section 4 (offers, yes, pay): 11 GPU minutes, then 22 if both pass.
-- **#507** (25 Dec, from #506): of 104 earned secrets a page told 22; of 39 that the player asked after, 26 went into the lore only. **Next:** step A of `docs/design/earned-told.md` (5 GPU minutes), then B. #506 waits for it (`held-back.md`).
-- **#493, #497** (25 Dec), not in play: two small cures failed their marks. **Next:** one more try each, 3 GPU minutes. `docs/design/arrives-again.md`.
+- **#507** (25 Dec, from #506): of 104 earned secrets a page told 22. The cure is built (`claude/earned-told-507`); its question **failed its blind mark by one line** (33 of 42 asks, 34 needed; 0 of 78 false). **Next:** step B in play for information (the coordinator); landing is Ryan's decision. `docs/design/earned-told.md`. #506 waits for it.
+- **#287** (25 Dec): a price somebody names is no longer kept as their promise: passes on seen lines. **Next:** 30 unseen lines, 18 GPU minutes. `docs/design/ask-or-pay.md`.
 - #442 people fight with their own things, or bare hands (24 Dec, live; `docs/design/own-things.md`). Last set: no stray club in 20; the thing is named on 8 of 20 (15 needed, failed), as only 9 fights began.
 - #434 the opening's crate or boat: closed, nothing built; on today's build a player could notice something wrong in 3.5 of 39 tries, 13 before (24 Dec; `docs/design/opening-thing.md`).
 - #414, #362 smaller web page, Core and Engine: parts 1 to 4 of #414 and groups 1 and 2 of #362 are live; the panels and `api.ts` wait for #319, and #362 for the branches that change `Pipeline.fs`, `Resolve.fs`, `Settle.fs` and `Combat.fs`.
@@ -52,14 +52,15 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 |---|---|---|
 | #273 chained checks | `chained-checks.md` § 10 | #428 mended, then new marks and a new blind set |
 | #276 ordinary ties | `ordinary-ties.md` | the question's noise measured first |
-| #287, #490 asking a price makes a promise, or buys it | `price-or-offer.md` § 8 | `NamePrice` failed its tuning and is out; one check on the Resolver's answer is being designed |
+| #490 asking a price buys it | `ask-or-pay.md` | A design that does not ask the Resolver twice (it then makes things of its own) |
 | #384, #391, #410 who moved | `who-moved.md` § 7, 8 | pages from new player lines |
 | #412, #430 promises paid twice or by another | `promise-once.md`, `paid-again.md` | #412's small rule waits for a decision |
 | #420 told gains | `told-gains.md` | a reader that may say "somebody not listed" |
 | #444 a secret told unearned | `untold-secret.md` | #507 lands: then its `Hides` field |
 | #380 the first mystery has nothing behind it | `first-mystery.md` (code on `claude/truth-380-call`): better plans, but the pages tell it hardly more often (10 of 24 stories, head 8) | #507 lands: then one test with a player who asks, marks in `first-mystery-next.md` |
 | #415 nobody made | `nobody-made.md` | harm seen in play |
-| #455 finds that a hero picks up | `picked-up.md` | finds go missing in play |
+| #455, #450 what a hero picks up or puts down | `picked-up-put-down.md` § 8: 4 of 16 let-go things leave the hero | finds go missing in play; then a yes/no question and a wider trigger |
+| #493, #497 somebody arrives twice; talk pages built alike | `arrives-again.md`: two forms each | #493: a way to show the last page that cannot be copied |
 | #425 a creature made twice | `made-twice.md` | none seen so far |
 | #428 a shot after a lure | `blow-at-thing.md` § 7 | seen in Ryan's own play |
 | #478 targets only described | `described-targets.md` (branch `claude/described-targets-478`) | met in Ryan's own play |
