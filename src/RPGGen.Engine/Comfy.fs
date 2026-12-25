@@ -216,13 +216,16 @@ type Settings =
         ImageTimeout: TimeSpan
         /// After /free, how long the GPU's memory may take to come back.
         FreeTimeout: TimeSpan
+        /// What the waits for the GPU's memory read the time from (a test's own passes no real time, #512).
+        Clock: TimeProvider
     }
 
 let defaults =
     { Address = Uri "http://127.0.0.1:8188"
       Poll = TimeSpan.FromMilliseconds 100.0
       ImageTimeout = TimeSpan.FromMinutes 5.0
-      FreeTimeout = TimeSpan.FromSeconds 30.0 }
+      FreeTimeout = TimeSpan.FromSeconds 30.0
+      Clock = TimeProvider.System }
 
 type Client =
     {
