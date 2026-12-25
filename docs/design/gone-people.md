@@ -5,12 +5,14 @@
 ## 1. The count
 
 17 whole stories of the builds of 24 and 25 December, 16 to 24 turns each, all with somebody beside the party on at least 10 pages: 309 such exploration
-pages after the openings. Two blind readers (one kind of model) read every page and noted who leaves. They agree on 16 lines; one reader has 3 more, two of them marked as doubtful. All 35 quotes are on their
+pages after the openings. Two blind readers (one kind of model) read every page and noted who leaves. They agree on 16 lines; one reader has 3 more, each marked as doubtful. All 35 quotes are on their
 pages. I then read each find beside its beat and the log. (`spikes/gone-527/`: `packets.fsx`, `reader.md`, `arrivals.mjs`.)
 
 | Who leaves | People | |
 |---|---|---|
-| Passers-by and shapes in the fog whom the log never had | 9 | no harm |
+| Passers-by, animals and shapes in the fog whom the log never had | 6 | no harm |
+| A crew that the log already has away, after a fight | 1 | right |
+| Thal, swallowed by the mud on the Pine Path (`393-play-long-new`, compass 1, p18) | 1 | the other way round: the log had left him at Cliff Foot on p11 |
 | A foe driven off in a fight | 1 | the log moved it |
 | The party goes after them to another place | 1 | the log is right enough |
 | **Somebody in the log, the party stays** | **4, in 3 stories** | **the log kept all 4 on the page where they left** |
@@ -19,7 +21,7 @@ The four leave on 6 of the 309 pages, about 1 in 50. `who-moved.md` found 1 in 4
 
 | | Told gone in the beat? | The log | Afterwards on the page |
 |---|---|---|---|
-| Captain Vane, `bell-curious/2` p7, p13 | p7 no, the Narrator alone; p11 to p13 yes | moved away on p14, **back on p17** | answers questions on p18 to p22 |
+| Captain Vane, `bell-curious/2` p7, p13 | p7 no, the Narrator alone; p11 to p13 yes | moved away on p14, **back on p17** | there and answering from p18 to the end |
 | The Watchman, `end288-bell-1` p20 | no, the Narrator alone; the next beat has his steps fade | kept | there again on p21 |
 | The Shadowed Figure, the same story p5 | yes | kept for 19 more pages | never again |
 | The Goblin Lookout, `hunt-ex-gate` p7, p8 | yes | kept for 8 more pages | never again |
@@ -36,7 +38,7 @@ brings somebody to the party on 23, and this is the only one where somebody who 
 ## 2. Does the party's way work here?
 
 The party's way (#435) reads the player's line before the page, and code makes the move. **For people there is nothing to read: on none of the 6 pages do the player's words send anybody away or let them go.** They leave because a talk ends (1 person)
-or because they are afraid (3). That is decided in the beat, so the question could only come after it.
+or because they are afraid (3). The beat or the Narrator decides that, so a question could only come afterwards.
 
 ## 3. The shape, if it is wanted after all
 
