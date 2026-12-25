@@ -65,6 +65,7 @@ let documented =
       "briefs --arcs --repeats 3 --label 222-arcs"
       "sales --repeats 3 --label L"
       "blows --set blind --repeats 3 --label L"
+      "strikes --set blind --repeats 3 --label L"
       "casts --set blind --repeats 3 --label L"
       "labelled --set blows-blind --repeats 3 --label L"
       "sales --set blind --check"

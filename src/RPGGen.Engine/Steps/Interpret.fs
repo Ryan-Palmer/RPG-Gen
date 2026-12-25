@@ -169,6 +169,10 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
         | Ok(answer, guards, interpreted) ->
             // The cast question (#333), before the attack question: a cast read as an attack is no attack.
             let! interpreted, castCalls = askCasts engine view.Seen.World view.Slice input answer interpreted ct
+            // The strike question (#317): an attack with no blow in the player's words is no attack.
+            let! struck = interpreted |> inOrder (fun action -> askStrike engine view.Seen.World input action ct)
+            let interpreted = struck |> List.map fst
+            let strikeCalls = struck |> List.collect snd
             // The attack question (#180): whom and what with, from enums. The attack and target questions offer only
             // what the players can see (#247: the view's world, where what the arc made and no page named is tagged hidden,
             // as these questions skip).
@@ -180,7 +184,8 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
                 |> List.filter (fun (before, after) -> before <> after)
                 |> List.length
 
-            let attackCalls = castCalls @ (asked |> List.collect snd) @ markers "attackchanged" attackChanged
+            let attackCalls =
+                castCalls @ strikeCalls @ (asked |> List.collect snd) @ markers "attackchanged" attackChanged
             // The target question (#135), then stored DCs (Obstacles.settle), so the roll decisions below see the
             // difficulty that stands; then very easy checks need no roll (settleTrivial).
             // The smites first (#405), once each attack has its target and weapon.

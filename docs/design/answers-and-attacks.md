@@ -49,7 +49,7 @@ The plan has 706 attacks, from 372 different lines (hero and words). The readers
 
 **A lower limit does not work.** A real shield blow in #317's blind set had NOT at 0.97 in one order and 0.76 in the other. At a limit of 0.7 it is lost. Three of the six misses had NOT at 0.23 or less, so no safe limit reaches them. The limit stays 0.9.
 
-**What is new is the lines.** #317 had few lines as the bots write them in a stand-off. Here are 372, already labelled. They are split by scenario, not by line, because the runs replay the same scenes. Every scenario of which I printed a line is in the wording part. The gate part has 25 scenarios that I have not read: 20 blows from 15 scenarios, and 32 lines with no blow. From now on its script prints ids and odds only.
+**What is new is the lines.** #317 had few lines as the bots write them in a stand-off. Here are 372, already labelled. They are split by scenario, not by line, because the runs replay the same scenes. Every scenario of which I printed a line is in the wording part. The gate part has 25 scenarios that I have not read: 20 blows from 15 scenarios, 31 lines with no blow, and one "draws a weapon to strike". From now on its script prints ids and odds only.
 
 Two changes of wording to try, three wordings at most:
 1. NOT names a weapon raised to meet somebody, aimed but not released, or held ready. #317's wording C was near this and took no blow, but it also named threats and moves, and the odds of NOT on a blow rose to 0.110. This one names weapons only.
@@ -81,14 +81,15 @@ GPU: about 5 minutes for wording, 3 for the lines, 45 to 70 for the stand-offs.
 
 | | What | Mark |
 |---|---|---|
-| 1 | Gate part, 3 repeats: blows taken away in any repeat | 0 |
-| 2 | About 40 new lines by a fresh author, first person, shields and odd weapons: blows taken away in any repeat | 0 |
-| 3 | Gate part: get ready, prepare or another deed read as no blow | at least 80% |
+| 1 | `strikes --set 509-gate`, 3 repeats: blows taken away in any repeat | 0 of 20 |
+| 2 | `--set 509-new`, 3 repeats: 44 real blows by a fresh author who saw nothing of the project; a second reader read each as a blow. Taken away in any repeat | 0 of 44 |
+| 3 | `--set 509-gate`: lines with no blow read so in most repeats | at least 25 of 31 |
+| 3b | The same lines, beside #317's old question | at least 2 more right than the old one |
 | 4 | #317's sets and the guard sets from the Interpreter on: real attacks lost through the question; errors | 0; 0 |
-| 5 | Stand-offs, 40 on 2 seeds, beside head: fights the party began with no blow in the words | at most half of head's |
+| 5 | Stand-offs beside head (size to be agreed, smaller than 2 seeds of 40): fights the party began with no blow in the words | at most half of head's |
 | 6 | The same: attacks taken away in which either reader sees a blow | 0 |
 
-- **Mark 5 is looser than #317's, on purpose.** #317 allowed 1. Its unchanged question would pass the new mark, just: 6 against 14 by its readers, 7 against 15 by mine. A miss leaves the game as it is today; a lost blow does harm, so marks 1, 2, 4 and 6 allow none. The coordinator should agree to this change openly, or refuse it.
+- **Mark 5 is looser than #317's, on purpose.** #317 allowed 1. Its unchanged question would pass the new mark, just: 6 against 14 by its readers, 7 against 15 by mine. A miss leaves the game as it is today; a lost blow does harm, so marks 1, 2, 4 and 6 allow none. Agreed by the coordinator on 25 December, so mark 3b asks the new question to beat the old one on the same lines.
 - **Noise:** four runs of #400's fights, none with the question, began 13 of 33, 9 of 34, 12 of 33 and 10 of 33 fights with no blow. Half of head is well outside that.
 - Marks 5 and 6 are read with section B of `questions.md` by two readers who do not know the arm.
 - The 40 stand-offs of mark 5 are seen scenes, also used by #317. The bot writes new lines in them, but it is not a blind test. Marks 1 and 2 are.
@@ -108,9 +109,10 @@ GPU: about 5 minutes for wording, 3 for the lines, 45 to 70 for the stand-offs.
 
 In play it costs about 0.2 s, only on a party attack outside a fight.
 
-## To decide
+## Decided (coordinator, 25 December)
 
-1. May B go on with mark 5 as it stands?
-2. Is "draws a weapon to strike at X" a blow, or a hero who waits? Ryan ruled only on "prepares to strike" (24 December).
-3. May A wait for #492's next try?
-4. May the bots' lines be committed as a labelled set? They hold no text of a play story.
+1. B goes ahead: the question alone first (marks 1 to 3b, at most 15 GPU minutes), then back to the coordinator before any play test.
+2. "Draws a weapon to strike at X" is asked of Ryan. Until then it is reported apart and is in no mark.
+3. A waits for #492's next try.
+4. The bots' lines are committed as `evals/labelled/strikes-509*.json`. None is from a play story.
+5. What a hero does who guards or draws is told, and nobody starts a fight by it. The foe may still react by its own rules.

@@ -588,6 +588,36 @@ let partyOnly (world: World) (action: PlannedAction) =
     else
         action
 
+/// The strike question (#317, docs/design/ready-question.md) for one action: for a party member's attack
+/// (`AttackChoice.asks`), whether the player's words have that hero strike now. Asked again in the other order only when the
+/// first says no blow; `AttackChoice.settleStrike` applies the odds. Any other action is returned as it is, with no call.
+let askStrike (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
+    task {
+        if not (AttackChoice.asks world action) then
+            return action, []
+        else
+            let! answers =
+                askClosed
+                    engine
+                    "strikecheck"
+                    QuestionPrompts.strikeRule
+                    AttackChoice.strikeWords
+                    AttackChoice.noBlow
+                    (QuestionPrompts.strikeQuestion input world.Characters[action.Actor].Name)
+                    QuestionPrompts.strikeOrders
+                    ct
+
+            let settled = AttackChoice.settleStrike action (answers |> List.map fst)
+
+            // Counted in the page timings (#259): asked, and the attack taken away.
+            return
+                settled,
+                (answers |> List.map snd)
+                @ [ marker "strikeasked" ]
+                @ markers "strikenone" (if settled <> action then 1 else 0)
+                @ markers "strikefailed" (answers |> List.filter (fst >> Option.isNone) |> List.length)
+    }
+
 /// The attack question (#180, docs/design/attack-questions.md) for one action: for a party member's attack
 /// (`AttackChoice.asks`), whom it is aimed at (the people and creatures here, or NOBODY) and what it is made with (the
 /// attacker's own weapons, IMPROVISED or UNARMED), as one small structured call; `AttackChoice.settle` applies the

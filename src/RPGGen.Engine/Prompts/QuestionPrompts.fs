@@ -511,6 +511,32 @@ let blowQuestion (input: string) (actor: string) (intent: string) (order: string
           yield oneWord order ]
     )
 
+// ---------- The strike question (#317, docs/design/ready-question.md) ----------
+// Asked of a party member's attack outside a fight, before the attack question: does the player's text have that hero strike
+// now? Asked in both orders; odds from the first word; verdict in Core (AttackChoice.settleStrike). The Interpreter's intent
+// is not shown: it is what is in doubt. Worded after the sets were committed, without sight of the blind one.
+
+let strikeRule =
+    "You help run a D&D 5e storybook game. You say whether one hero strikes a blow now, by what the player writes."
+
+let strikeOrders = [ AttackChoice.strikeWords; List.rev AttackChoice.strikeWords ]
+
+let strikeQuestion (input: string) (hero: string) (order: string list) =
+    let options =
+        Map
+            [ AttackChoice.Strike,
+              $"{hero} strikes, shoots, throws at, lunges at or charges somebody or something now, with any weapon, a shield or bare hands"
+              AttackChoice.NoStrike,
+              $"no blow from {hero} yet. {hero} gets ready, guards, or does something else, whatever the others do" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player writes: {input}"
+          yield $"Does {hero} strike now?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 // ---------- The sale question (#274, docs/design/sale-direction.md section 7) ----------
 
 /// Asked only when an answer hands a member's own thing to someone outside the party and charges that member

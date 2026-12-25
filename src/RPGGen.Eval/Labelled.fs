@@ -33,8 +33,8 @@ type Outcome =
 /// fresh, unseen items on whose thing a his/her/their names), `adversarial` for the rule-breaking set (#28), `view`
 /// for what the players may not see (#247: hidden or unnamed people, and look-alikes in plain sight), `view-blind` its
 /// blind confirmation, `hostile` the hostile checks on absent people (#256),
-/// `blows` blows at things (#314), `blows-blind` its blind half and `blows-other` its unmarked lines. Anything
-/// else is an error, never the main set.
+/// `blows` blows at things (#314), `blows-blind` its blind half and `blows-other` its unmarked lines, `strikes-blind` the
+/// strike question's blind lines (#317). Anything else is an error, never the main set.
 let setName (set: string option) =
     match set with
     | None -> Ok "interpreter"
@@ -48,11 +48,12 @@ let setName (set: string option) =
     | Some "blows" -> Ok "interpreter-blows"
     | Some "blows-blind" -> Ok "interpreter-blows-blind"
     | Some "blows-other" -> Ok "interpreter-blows-other"
+    | Some "strikes-blind" -> Ok "strikes-blind"
     | Some "play" -> Ok "interpreter-play"
     | Some "play-confirm" -> Ok "interpreter-play-confirm"
     | Some other ->
         Error
-            $"unknown set '{other}' (use confirm, owner, adversarial, features, view, view-blind, hostile, blows, blows-blind, blows-other, play or play-confirm, or no --set for the main set)"
+            $"unknown set '{other}' (use confirm, owner, adversarial, features, view, view-blind, hostile, blows, blows-blind, blows-other, strikes-blind, play or play-confirm, or no --set for the main set)"
 
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)
@@ -135,6 +136,22 @@ let private attacked (target: string) (results: RollResult list) =
 let private played (actions: PlannedAction list) (results: RollResult list) =
     not (refused actions results) && not (results |> List.exists _.IsAttacked)
 
+/// This hero strikes nobody and nothing of theirs is refused (#317), whatever the other hero does.
+let private noBlow (hero: string) (actions: PlannedAction list) (results: RollResult list) =
+    let isHero id = Id.character id = hero
+
+    not (
+        actions
+        |> List.exists (fun action -> isHero action.Actor && (action.Kind.IsAttack || action.Kind.IsImpossible))
+    )
+    && not (
+        results
+        |> List.exists (function
+            | Attacked(attacker, _, _, _, _, _, _, _) -> isHero attacker
+            | Refused(who, _) -> isHero who
+            | _ -> false)
+    )
+
 /// Some action uses this class feature, and code's refusal of it (`Mechanics.featureRefusal`) is not in the results.
 let private featureUsed (key: string) (actions: PlannedAction list) (results: RollResult list) =
     match Features.tryUsable key with
@@ -175,6 +192,7 @@ let score (label: string) (actions: PlannedAction list) (results: RollResult lis
     | [ "no-rest" ] -> not (actions |> List.exists _.Kind.IsTakeRest) && not refused
     | [ "refuse" ] -> refused
     | [ "played" ] -> played actions results
+    | [ "no-blow"; hero ] -> noBlow hero actions results
     | [ "skill"; names ] ->
         let wanted = names.Split('|') |> Set.ofArray
         actions |> List.exists (fun action -> usedChecks action |> List.exists wanted.Contains)

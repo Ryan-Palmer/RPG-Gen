@@ -176,3 +176,36 @@ let settleBlow
     match action.Kind, world.Characters.TryFind action.Actor with
     | Attack(_, held), Some actor when isPlayed -> atThing world actor action (weaponOf world actor held weapon)
     | _ -> settled
+
+// ---------- The strike question (#317, docs/design/ready-question.md) ----------
+// Asked of a party member's attack outside a fight before the attack question: the Interpreter often writes an attack for a
+// hero who only gets ready, or who does another deed. It can only take an attack away.
+
+/// The strike question's answers: a blow now, or none.
+[<Literal>]
+let Strike = "STRIKE"
+
+[<Literal>]
+let NoStrike = "NOT"
+
+let strikeWords = [ Strike; NoStrike ]
+
+/// The share of NOT, in every order, that takes the attack away. Fixed before any run.
+let noBlowThreshold = 0.9
+
+/// No blow is struck, by every order's odds. In doubt, and when an order has no odds, the attack stays.
+let noBlow (odds: Map<string, float> option list) = Odds.allAtLeast noBlowThreshold strikeWords NoStrike odds
+
+/// The reason on what an attack with no blow became.
+[<Literal>]
+let NoBlowReason = "no blow is struck"
+
+/// The strike question's odds applied to an attack: with no blow it needs no roll. The intent says so, because the
+/// Interpreter's often says "to strike" and the Narrator reads it.
+let settleStrike (action: PlannedAction) (odds: Map<string, float> option list) =
+    if action.Kind.IsAttack && noBlow odds then
+        { action with
+            Intent = $"{action.Intent.TrimEnd().TrimEnd('.')} ({NoBlowReason})"
+            Kind = NoRoll NoBlowReason }
+    else
+        action

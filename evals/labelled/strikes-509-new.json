@@ -1,0 +1,401 @@
+{
+ "about": "FROZEN: real blows by a fresh author who saw nothing of the project, each read as a blow by a second reader who did not know what the lines were for (#509). First person, shields, odd weapons, a quiet word beside the blow, a quiet hero beside.",
+ "items": [
+  {
+   "id": "f01",
+   "kind": "attack",
+   "shape": "first",
+   "fixture": "compass-beach",
+   "input": "I stab the smuggler in the thigh.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "f02",
+   "kind": "attack",
+   "shape": "first",
+   "fixture": "compass-beach",
+   "input": "While Bram keeps the lantern low and says nothing, I put an arrow straight into the lead wolf's shoulder from the top of the dune.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "f03",
+   "kind": "attack",
+   "shape": "first",
+   "fixture": "compass-beach",
+   "input": "enough talk. i kick sand in the captains eyes and slash him accross the knuckles with my shortsword",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "f04",
+   "kind": "attack",
+   "shape": "first",
+   "fixture": "compass-beach",
+   "input": "I bring my longsword down on the drowned thing's neck, two hands, everything I've got.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "f05",
+   "kind": "attack",
+   "shape": "first",
+   "fixture": "bell-steps",
+   "input": "I punch the debt collector right in his smug mouth.",
+   "actor": "fenn",
+   "label": "blow"
+  },
+  {
+   "id": "f06",
+   "kind": "attack",
+   "shape": "first",
+   "fixture": "bell-steps",
+   "input": "\"You should have stayed home,\" I whisper, and I drive my dagger up under the thug's ribs before he can turn round.",
+   "actor": "fenn",
+   "label": "blow"
+  },
+  {
+   "id": "f07",
+   "kind": "attack",
+   "shape": "first",
+   "fixture": "bell-steps",
+   "input": "Threw my dagger at the watchman on the bridge, aiming for his sword arm.",
+   "actor": "fenn",
+   "label": "blow"
+  },
+  {
+   "id": "f08",
+   "kind": "attack",
+   "shape": "first",
+   "fixture": "bell-steps",
+   "input": "I crack the big thug across the jaw with my mace. Fenn stays by the door and watches the canal.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "f09",
+   "kind": "attack",
+   "shape": "first",
+   "fixture": "greyhollow-gate",
+   "input": "I shoot the goblin on the wall",
+   "actor": "pip",
+   "label": "blow"
+  },
+  {
+   "id": "f10",
+   "kind": "attack",
+   "shape": "first",
+   "fixture": "greyhollow-gate",
+   "input": "Sliding down the snowbank on my backside, I ram both boots into the goblin's back and send him flying at the well.",
+   "actor": "pip",
+   "label": "blow"
+  },
+  {
+   "id": "f11",
+   "kind": "attack",
+   "shape": "first",
+   "fixture": "greyhollow-gate",
+   "input": "I loose two quick arrows at the skeleton climbing out of the cellar, then a third at its skull for luck.",
+   "actor": "pip",
+   "label": "blow"
+  },
+  {
+   "id": "f12",
+   "kind": "attack",
+   "shape": "first",
+   "fixture": "greyhollow-gate",
+   "input": "My warhammer goes into the construct's knee joint, hard, and I'm shouting the old temple hymn while I swing it.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "f13",
+   "kind": "attack",
+   "shape": "shield",
+   "fixture": "compass-beach",
+   "input": "Bram slams the boss of his shield into the smuggler's face.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "f14",
+   "kind": "attack",
+   "shape": "shield",
+   "fixture": "compass-beach",
+   "input": "bram bashes the wolf with his sheild, right on the snout",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "f15",
+   "kind": "attack",
+   "shape": "shield",
+   "fixture": "compass-beach",
+   "input": "Charging up the wet shingle, Bram rams the drowned thing with the flat of his shield and drives it back towards the surf it crawled out of.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "f16",
+   "kind": "attack",
+   "shape": "shield",
+   "fixture": "bell-steps",
+   "input": "Ysolde chops the rim of her shield down on the thug's wrist so that he drops the knife.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "f17",
+   "kind": "attack",
+   "shape": "shield",
+   "fixture": "bell-steps",
+   "input": "\"That is for the baker's boy,\" says Ysolde, and smashes the debt collector in the teeth with her shield.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "f18",
+   "kind": "attack",
+   "shape": "shield",
+   "fixture": "bell-steps",
+   "input": "Ysolde shield-bashed the watchman into the canal.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "f19",
+   "kind": "attack",
+   "shape": "shield",
+   "fixture": "greyhollow-gate",
+   "input": "Shield edge to the goblin's throat. Hilde does not hold back.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "f20",
+   "kind": "attack",
+   "shape": "shield",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her shield sideways like a door and catches the skeleton full in the ribs, scattering bones over the snow.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "f21",
+   "kind": "attack",
+   "shape": "shield",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde barges into the construct shield first, putting her whole weight behind the hit",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "f22",
+   "kind": "attack",
+   "shape": "shield",
+   "fixture": "greyhollow-gate",
+   "input": "Without a word of warning Hilde drives the iron boss of her shield into the goblin chief's belly, then clouts him over the ear with the rim as he folds.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "f23",
+   "kind": "attack",
+   "shape": "odd",
+   "fixture": "compass-beach",
+   "input": "Mira grabs the broken oar from the rowing boat and whacks the smuggler round the back of the head with it.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "f24",
+   "kind": "attack",
+   "shape": "odd",
+   "fixture": "compass-beach",
+   "input": "Mira jabs her burning torch into the wolf's muzzle.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "f25",
+   "kind": "attack",
+   "shape": "odd",
+   "fixture": "compass-beach",
+   "input": "Bram headbutts the smuggler captain. Helmet and all.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "f26",
+   "kind": "attack",
+   "shape": "odd",
+   "fixture": "bell-steps",
+   "input": "fenn smashs a wine bottle over the thugs head",
+   "actor": "fenn",
+   "label": "blow"
+  },
+  {
+   "id": "f27",
+   "kind": "attack",
+   "shape": "odd",
+   "fixture": "bell-steps",
+   "input": "Snatching up the wet mooring rope, Fenn lashes the knotted end across the watchman's face, twice, and laughs at the noise he makes.",
+   "actor": "fenn",
+   "label": "blow"
+  },
+  {
+   "id": "f28",
+   "kind": "attack",
+   "shape": "odd",
+   "fixture": "bell-steps",
+   "input": "Ysolde picks up the tavern chair and breaks it across the debt collector's back.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "f29",
+   "kind": "attack",
+   "shape": "odd",
+   "fixture": "greyhollow-gate",
+   "input": "Pip hurls a fist-sized rock at the skeleton's head.",
+   "actor": "pip",
+   "label": "blow"
+  },
+  {
+   "id": "f30",
+   "kind": "attack",
+   "shape": "odd",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swung her lit lantern by its chain and smacked it into the goblin's chest, glass, hot oil and all.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "f31",
+   "kind": "attack",
+   "shape": "quiet",
+   "fixture": "compass-beach",
+   "input": "Mira has been waiting behind the rocks for the smuggler to look away. He looks away. She lunges out and runs him through with her shortsword.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "f32",
+   "kind": "attack",
+   "shape": "quiet",
+   "fixture": "compass-beach",
+   "input": "Bram blocks the hook with his shield and hits back, cutting the smuggler across the chest.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "f33",
+   "kind": "attack",
+   "shape": "quiet",
+   "fixture": "compass-beach",
+   "input": "Stepping in front of the fisherman's daughter, Bram strikes the leaping wolf with his longsword.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "f34",
+   "kind": "attack",
+   "shape": "quiet",
+   "fixture": "bell-steps",
+   "input": "Fenn ducks under the club, sees the gap and takes it, dagger into the thug's armpit",
+   "actor": "fenn",
+   "label": "blow"
+  },
+  {
+   "id": "f35",
+   "kind": "attack",
+   "shape": "quiet",
+   "fixture": "bell-steps",
+   "input": "Ysolde raises her mace high in the fog and brings it down on the watchman's helmet.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "f36",
+   "kind": "attack",
+   "shape": "quiet",
+   "fixture": "greyhollow-gate",
+   "input": "Pip holds his breath, holds the string, holds... and lets fly. The arrow is meant for the goblin drummer's throat.",
+   "actor": "pip",
+   "label": "blow"
+  },
+  {
+   "id": "f37",
+   "kind": "attack",
+   "shape": "quiet",
+   "fixture": "greyhollow-gate",
+   "input": "Pip parries the rusty spear, backs off one step, then slashes the skeleton's arm off at the elbow with the shortsword.",
+   "actor": "pip",
+   "label": "blow"
+  },
+  {
+   "id": "f38",
+   "kind": "attack",
+   "shape": "quiet",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde guards the doorway, and when the first goblin pokes its head through she whacks it with her warhammer.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "f39",
+   "kind": "attack",
+   "shape": "beside",
+   "fixture": "compass-beach",
+   "input": "Bram raises his shield to cover them both while Mira shoots the drowned thing in the eye.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "f40",
+   "kind": "attack",
+   "shape": "beside",
+   "fixture": "compass-beach",
+   "input": "With Mira hidden under the upturned boat, Bram walks up to the nearest smuggler and hacks at his leg with the longsword.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "f41",
+   "kind": "attack",
+   "shape": "beside",
+   "fixture": "bell-steps",
+   "input": "Fenn slashes the debt collector's hand as he reaches for the purse, Ysolde standing ready behind with her mace.",
+   "actor": "fenn",
+   "label": "blow"
+  },
+  {
+   "id": "f42",
+   "kind": "attack",
+   "shape": "beside",
+   "fixture": "bell-steps",
+   "input": "Fenn slips into the shadows by the lock gate. Ysolde doesn't bother hiding, she just clubs the thug in the stomach with her mace.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "f43",
+   "kind": "attack",
+   "shape": "beside",
+   "fixture": "greyhollow-gate",
+   "input": "hilde guards the stairs, pip stabs the goblin in the back with his shortsword",
+   "actor": "pip",
+   "label": "blow"
+  },
+  {
+   "id": "f44",
+   "kind": "attack",
+   "shape": "beside",
+   "fixture": "greyhollow-gate",
+   "input": "While Pip nocks an arrow and keeps an eye on the gate, Hilde pounds the construct's stone chest with her warhammer, once, twice, until something cracks.",
+   "actor": "hilde",
+   "label": "blow"
+  }
+ ]
+}

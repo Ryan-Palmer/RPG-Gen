@@ -1,0 +1,2705 @@
+{
+ "about": "The strike question's lines from saved eval runs (#509, docs/design/answers-and-attacks.md): each is a line for which the Interpreter wrote this hero an attack. The player is a bot; no line is from a play story. Two blind readers agree on each kind. 'draws' (a weapon drawn to strike at somebody) counts in no mark until Ryan rules. The wording part.",
+ "items": [
+  {
+   "id": "w001",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde swings her mace at the tall cultist.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w002",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde and Fenn scramble back toward the stone steps of the canal. They attempt to draw their weapons to face the Drowned Lurker.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w003",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde draws her weapon and prepares for a fight, while Pip quickly tucks away his parchment and moves toward the shadows to find a vantage point.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w004",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her shield to intercept the creature, while Pip attempts to strike at its glowing, fractured joints.",
+   "actor": "pip",
+   "label": "blow"
+  },
+  {
+   "id": "w005",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde raises her mace and prepares to strike if the shape rises, while Fenn searches his satchel for a different component to cast light.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w006",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde strikes the knife bandit with her mace.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w007",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her hammer at the approaching creature while Pip fires his arrow at the rising mass.",
+   "actor": "pip",
+   "label": "blow"
+  },
+  {
+   "id": "w008",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram raises his weapon to meet the circling beast, while Mira attempts to find a weapon or a way to distract the creature.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "w009",
+   "kind": "draws",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram raises his sword to strike at the coiling darkness while Mira attempts to stabilize herself and cast a defensive spell to ward off the shadow.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "w010",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde attempts to dodge the incoming spear while Fenn tries to intercept the enforcer's charge.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w011",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her weapon toward the scraping sound while Pip scrambles to raise his torch to illuminate the threat.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w012",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira draws her weapon and stands over the unconscious fisherman, while Bram prepares to face the rising creature.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "w013",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram draws his weapon to face the shadows near the ferry landing while Mira tries to scramble toward the safety of the tree line.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "w014",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Pip lunges at the first scavenger, while Hilde holds her torch steady to keep the creatures illuminated.",
+   "actor": "pip",
+   "label": "blow"
+  },
+  {
+   "id": "w015",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram draws his weapon to face the wolf, while Mira reaches for her gear and prepares to defend the traveler.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "w016",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde swings her mace toward the rising shape while Fenn tries to cast a defensive barrier between them and the splashing water.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w017",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira draws her shortsword and charges the smuggler who stepped forward, while Bram moves to intercept the second man to prevent them from running with the sack.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "w018",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira scrambles to her feet to face the Debt Collector, while Bram pushes forward to strike the stumbling Shadow Pursuer.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "w019",
+   "kind": "deed",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn attempts to hold his ground and use the stolen incense to create a distraction, while Ysolde prepares a spell or a sudden movement to escape the encroaching men.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w020",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Pip draws his shortsword and moves to stand shoulder-to-shoulder with Hilde. Hilde attempts to negotiate a deal involving a future favor instead of coin.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w021",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Pip draws his shortsword and steps toward the scavenger while Hilde braces herself with her shield. The party waits to see if the scavenger will strike again or attempt to flee.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w022",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira immediately summons a massive, glowing shield of pure starlight to block the creature's path. Bram pulls out his legendary steel blade, which is now gleaming and sharp, and lunges at the creature's throat.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "w023",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde charges the skeletal sentry with her warhammer while Pip readies a spell to support her.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w024",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde lunges to intercept the Brute's descending strike, while Pip tries to scramble away from the glowing runes to find stable ground.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w025",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Pip waits in silence to listen for a direction, while Hilde prepares to strike at the source of the splashing.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w026",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira scrambles to her feet and draws her weapons to defend herself, while Bram swings his longsword at the creature's reaching hands.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "w027",
+   "kind": "deed",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde draws her weapon and prepares to intercept the creature, while Pip retreats toward the stairs to find cover.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w028",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde raises her mace to defend herself, while Fenn draws his weapon to face the surging shadows.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w029",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde draws her weapon to protect Fenn while the creditor recovers, and Fenn attempts to retreat into the fog with the ledger.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w030",
+   "kind": "deed",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "We offer a few coins for useful information.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "w031",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde swings her mace at the nearest Crew member while Fenn casts a spell at the advancing shadows.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w032",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira lunges at the Drowned Horror with her shortsword, while Bram raises his shield to intercept any sudden movement from the creature.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "w033",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn attempts to capitalize on the Watchman's dazed state to strike again, while Ysolde tries to stabilize her breathing and push forward with a follow-up attack.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w034",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn draws his weapon and stands guard over Ysolde and Silas, while Ysolde tries to pull Silas further away from the canal's edge.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w035",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn and Ysolde draw their weapons and prepare for the enforcer's charge.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w036",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram swings his shield to intercept the lunging Shadow Pursuer, while Mira attempts to strike at the darkness with her shortsword.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "w037",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde keeps her hands visible and tries to speak to the gondolier once more. Fenn draws his weapon and stares at the accomplice on the pier.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w038",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn prepares to defend the fragment, while Ysolde attempts to de-escalate the situation through negotiation.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w039",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram swings his longsword at the creature's torso while Mira attempts to cast a protective charm.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "w040",
+   "kind": "deed",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn attempts to shove the Watchman back to create distance while Ysolde tries to cast a spell to blind the guard.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w041",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira attempts to use the glowing residue on her hand to stabilize the magical seal, while Bram draws his weapon and moves to intercept the scavenger.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "w042",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn reaches for the silver fragment in the muck, while Ysolde prepares to defend him.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w043",
+   "kind": "draws",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde attempts to pull Pip up to a stable ledge while Pip reaches for his weapon to strike at the limb as it emerges.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w044",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her warhammer at the approaching shadow while Pip watches from the stairs, trying to see what is making the sliding noise.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w045",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira draws her weapon and stands over the unconscious fisherman, while Bram prepares to face the rising creature.",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "w046",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her hammer blindly into the dark to keep the skittering thing at bay while Pip tries to strike his flint one last time.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w047",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn swings the heavy oar at the creature, and Ysolde strikes with her mace.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w048",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram charges the emerging silhouette with his sword drawn while Mira tries to pull Kaelen toward the tree line.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "w049",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her warhammer and prepares for a fight, while Pip retreats toward the shadows to find a place to hide.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w050",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn attempts to scramble back to his feet while Ysolde raises her mace to defend him.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w051",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde draws her weapon to defend the relic while Fenn attempts to create a distraction to allow them a quick escape.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w052",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde lunges to intercept the Lookout's blade to protect the fishmonger, while Fenn tries to strike the attacker from the side.",
+   "actor": "fenn",
+   "label": "blow"
+  },
+  {
+   "id": "w053",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde swings her mace at the Drowned Thug while Fenn tries to shake off the daze and focus on a spell.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w054",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira reaches for her weapon and stares at the crossbowman, while Bram stands his ground in front of Elias.",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "w055",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn attempts to shake off the thug's grip to create space, while Ysolde draws her weapon to defend against the crossbowman.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w056",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "We each strike at the nearest foe.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w057",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira lunges at Bram, stabbing him in the chest with a legendary sword she suddenly pulls from thin air, while Bram ignores the shadow and successfully summons his brother from the afterlife to slaughter the encroaching darkness.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "w058",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde attempts to defend the fallen Fenn and strike back at the shadowy figure and the drowning man.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w059",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram swings his longsword to intercept the wolf's flank attack, while Mira strikes toward the beast's exposed side.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "w060",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her weapon to confront the Stitched Horror while Pip moves to get a better look at the source of the thumping.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w061",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde draws her weapon to stand between the sentinel and Pip, while Pip scrambles to find his footing and prepare a spell.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w062",
+   "kind": "draws",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde casts a protective spell on Fenn to steady him, while Fenn draws his dagger to strike at the recovering Enforcer.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w063",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde swings her mace at the armored figure's helm while Fenn lunges toward the vessel's edge to find a better vantage point.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w064",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Pip attempts to strike the Sentry again while Hilde recovers her footing and prepares a spell to bolster her strength.",
+   "actor": "pip",
+   "label": "blow"
+  },
+  {
+   "id": "w065",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde draws her weapon and prepares to intercept the creature, while Pip retreats toward the stairs to find cover.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w066",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn draws his weapon to defend himself while Ysolde attempts to draw the crew's attention away from him.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w067",
+   "kind": "draws",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde raises her shield to block the incoming scimitar while Fenn draws his weapon to strike at the enforcer's flank.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w068",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn attempts to use the stolen incense to create a sudden cloud of smoke as a distraction. Meanwhile, Ysolde draws her weapon and prepares to defend them if the men strike.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w069",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn prepares to intercept the scavengers while Ysolde attempts to assess if the crate's vibrations are magical or mechanical.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w070",
+   "kind": "deed",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her hammer to strike the rolling shield, while Pip attempts to scramble away from the center of the tremors.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w071",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira tries to intercept the scavenger to protect Bram, while Bram struggles to find a handhold to pull himself above the rising water.",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "w072",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira lunges to strike the Debt Collector's arm to prevent him from drawing his pistol, while Bram prepares to shove the trembling Shadow Pursuer aside to secure the crate.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "w073",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira draws her weapon and lunges at the shadowy figure to defend Bram.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "w074",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram draws his longsword and charges at the Pale Slitherer to protect Mira's body.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "w075",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn attempts to draw the attention of the thugs toward the wharf to create a distraction, while Ysolde moves to strike the nearest attacker.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w076",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde strikes the hook bandit with her mace.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w077",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her warhammer and prepares to strike, while Pip retreats toward the crack in the floor to find a place to hide.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w078",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde reaches for her mace to parry the blow, while Fenn scrambles to his feet to draw the enforcer's attention.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w079",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde raises her mace to defend herself, while Fenn draws his weapon to face the surging shadows.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w080",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn lunges toward the fissure to retrieve the pulsing bundle before it falls further. Ysolde prepares to strike at anything emerging from the shadows to protect him.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w081",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde swings her mace at the enforcer's side while Fenn attempts to parry the coming scimitar strike.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w082",
+   "kind": "deed",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "We press on deeper into the hold.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w083",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde draws her weapon and prepares to defend Fenn, while Fenn attempts to use the stolen incense canister to create a distraction.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w084",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram swings his longsword in a wide, desperate arc to drive the Shadow Stalker back, while Mira scrambles backward through the surf to protect the iron box.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "w085",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn draws a weapon and prepares a spell against the assassin. Ysolde looks from the corpse to the assassin, checking if she can defend herself or if she should grab the ledger.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w086",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her warhammer at the corpse while Pip attempts to back away and create distance.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w087",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her warhammer at the lunging sentry while Pip draws his shortsword to defend himself.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w088",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde steps forward to keep her mace leveled at the enforcer while Fenn attempts to scramble away from the stairs and find solid ground.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w089",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "We each strike at the nearest foe.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w090",
+   "kind": "deed",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde swings her mace at the armored figure's helm while Fenn lunges toward the vessel's edge to find a better vantage point.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w091",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde swings her mace at the lead enforcer while Fenn tries to pull Capitano Vane away from the canal.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w092",
+   "kind": "draws",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde tries to shove Fenn out of the way while Fenn desperately reaches for his dagger to strike at the shadow.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w093",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her warhammer blindly toward the sound of the scraping, while Pip attempts to reach for a hand or a weapon in the dark.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w094",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram swings his blade to keep the remaining Silt-Stalkers at bay while Mira grabs the chest to drag it to higher ground.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "w095",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira raises her sword to face the armed men while Bram attempts to scramble toward the crate for cover.",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "w096",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde prepares to push the creature back with her shield while Pip readies another arrow to finish it off.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w097",
+   "kind": "deed",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde lunges to intercept the Brute's descending strike, while Pip tries to scramble away from the glowing runes to find stable ground.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w098",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Pip attempts to strike at the pulsing blue core while Hilde uses her shield to shove the creature's erratic limbs aside.",
+   "actor": "pip",
+   "label": "blow"
+  },
+  {
+   "id": "w099",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde holds her shield steady and prepares to strike at the source of the noise, while Pip readies a spell and keeps his light trained on the darkness.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w100",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde prepares for another heavy strike while Pip circles around to find an opening in the skeletal warrior's defense.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w101",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde swings her mace at the nearest thug while Fenn tries to scramble up and slip past them toward the wharf.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w102",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her hammer at the lunging creature, and Pip draws his weapon to meet the charge.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w103",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her warhammer to intercept the charging skeleton while Pip prepares to strike again as it stumbles forward.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w104",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her warhammer at the reaching hand to drive it back, while Pip tries to scramble up from the ground and reach for his dagger.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w105",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde draws her weapon and prepares to strike at anything emerging from the mist, while Fenn attempts to grab the bundle and pull it away from the widening fissure.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w106",
+   "kind": "deed",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "The party is currently in a chaotic skirmish with the Rusted Scavengers amidst flying scrap and blue sparks. Hilde has just thrown a shield and Pip is chasing lightning with his tongue.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w107",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram swings his sword to keep the beast at bay while Mira reaches for a dagger to defend herself. They both cast a wary glance toward the cave entrance to see if more shadows emerge.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "w108",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram charges toward the hooded men with his sword raised, while Mira draws her weapon and moves to intercept anyone attempting to approach Old Silas or the crate.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "w109",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde draws her weapon to shield Fenn, while Fenn attempts to secure the ledger and prepare a response to the creditor.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w110",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her warhammer at the skeletal sentry's chest, while Pip tries to regain his footing and draw his bow.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w111",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde draws her weapon and stands before Pip, while Pip grips his map case tightly and waits for Hilde's signal.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w112",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her hammer at the charging scavenger, while Pip prepares to defend against the approaching sentry.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w113",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn tries to quickly grab the parchment before the figure is revealed, while Ysolde raises her mace to block the approaching Sallow Crew.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w114",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn draws his weapon and rushes the assassin, while Ysolde calls out to the killer or prepares a spell.",
+   "actor": "fenn",
+   "label": "blow"
+  },
+  {
+   "id": "w115",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde reaches for her weapon while Fenn tries to catch his breath.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w116",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn draws his dagger and prepares to lunge, while Ysolde holds her ground to face the enforcer directly.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w117",
+   "kind": "deed",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde strikes at the Stitched Horror while Pip attempts to find a safe position to launch an attack.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w118",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde scrambles to grab her mace while Fenn attempts to use the canister as a shield or weapon against the first approaching worker.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w119",
+   "kind": "draws",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn struggles to shove the Shadow away to free his hands, while Ysolde raises the heavy stone to strike at the intruder or the approaching guards.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w120",
+   "kind": "deed",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "We press on deeper into the hold.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w121",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn attempts to capitalize on the Watchman's dazed state to strike again, while Ysolde tries to stabilize her breathing and push forward with a follow-up attack.",
+   "actor": "fenn",
+   "label": "blow"
+  },
+  {
+   "id": "w122",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde prepares to strike the approaching figure while Fenn investigates the blue silk caught in the gondola's latch.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w123",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde and Fenn stand their ground as the Syndicate Thug lunges forward with his scimitar drawn.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w124",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram holds his position with sword drawn, while Mira prepares to strike at whatever emerges from the treeline.",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "w125",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira draws her blade and steps in front of the unconscious fisherman, while Bram readies his weapon to face the rising horror.",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "w126",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde attempts to push herself up and swing her warhammer again, while Pip tries to strike the scavenger with his torch or a weapon.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w127",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde strikes at the Stitched Horror while Pip attempts to find a safe position to launch an attack.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w128",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira pulls with all her strength to drag Bram toward the higher ledge while Bram tries to fend off the Silt-Stalkers with his blade.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "w129",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her warhammer to strike the sentry while Pip draws his weapon to prepare for a counterattack.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w130",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram draws his weapon and stands in front of Mira, while Mira reaches for her gear.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "w131",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn lunges from the shadows to ambush the Syndicate Thug, while Ysolde stays low to keep the crate's light hidden.",
+   "actor": "fenn",
+   "label": "blow"
+  },
+  {
+   "id": "w132",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram swings his longsword to intercept the wolf's flank attack, while Mira strikes toward the beast's exposed side.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "w133",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde draws her weapon and prepares for a strike, while Pip attempts to cast a spell of light to reveal the source of the sound.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w134",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira picks up a heavy stone and hurls it at the nearest gull.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "w135",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde prepares to strike the twitching gauntlet while Pip searches for a way to create a steady light.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w136",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her weapon at the silhouette while Pip tries to raise his torch to illuminate the attacker.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w137",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her hammer at the approaching creature while Pip fires his arrow at the rising mass.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w138",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram raises his shield to intercept the Shadow Pursuer, while Mira draws her blade and prepares to strike at the nearest threat.",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "w139",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "We each strike at the nearest foe.",
+   "actor": "pip",
+   "label": "blow"
+  },
+  {
+   "id": "w140",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde draws her weapon and Pip prepares to strike or retreat as the scavenger recovers from its fall.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w141",
+   "kind": "deed",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde swings her mace at the debt collector's head to intercept the blade, while Fenn tries to scramble backward away from the sound of the approaching footsteps.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w142",
+   "kind": "draws",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her hammer to strike at the nearest sound, while Pip attempts to cast a spell to illuminate the alcove.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w143",
+   "kind": "deed",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde tries to cast a spell to distract the Debt Collector, while Fenn attempts to negotiate for more time or a different form of payment.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w144",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her warhammer and prepares to strike, while Pip reaches for his weapon and stares at the approaching shape.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w145",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde draws her weapon and prepares to strike, while Pip tries to find a way to illuminate the creature without using his spent magic.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w146",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde scrambles to grab her mace while Fenn attempts to use the canister as a shield or weapon against the first approaching worker.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w147",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her warhammer again at the zombie while Pip draws his weapon to protect himself.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w148",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde swings her mace to intercept the nearest enforcer while Fenn scrambles to grab the crate and retreat.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w149",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde raises her mace in a defensive posture while Fenn tries to catch his breath.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w150",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram attempts to use his shield to block the wolf's lunge, while Mira strikes at the creature with her shortsword.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "w151",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her warhammer to intercept the charging skeleton while Pip prepares to strike again as it stumbles forward.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w152",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde swings her mace at the nearest scavenger to create space, while Fenn draws his weapon to defend himself.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w153",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her hammer and prepares for a fight, while Pip readies an arrow and peers into the shadows of the stairs to see what is scraping.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w154",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Pip draws his weapon and readies a strike, while Hilde raises her shield to stand between her companion and the sentinel.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w155",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde holds her ground with her hammer raised while Pip peers cautiously around her to identify the source of the skittering sound.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w156",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn weaves his magic into a protective shroud while Ysolde raises her mace to meet the first attacker.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w157",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram stands his ground with his sword drawn, and Mira searches the mist for the climber's exact position.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "w158",
+   "kind": "deed",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn dives behind a stack of crates to seek cover, while Ysolde directs her growing holy light toward the Enforcer to blind him.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w159",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira casts a spell to assist Bram while Bram swings his weapon to clear the monsters swarming him.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "w160",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn and Ysolde stand their ground against the thieves. Ysolde prepares to cast a spell while Fenn readies his dagger to strike if they move closer.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w161",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira tries to grapple the Debt Collector to keep him away from the crate, while Bram launches a relentless series of strikes at the Shadow Pursuer.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "w162",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn holds his ground with his dagger drawn while Ysolde watches the hooded figure and the shadow on the pier.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w163",
+   "kind": "deed",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn draws his weapon and Ysolde steps back toward the creditor.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w164",
+   "kind": "draws",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde raises her mace to strike at the shadow while Fenn desperately tries to cover the vibrating bundle with his cloak.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w165",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde swings her mace at the nearest scavenger to create space, while Fenn draws his weapon to defend himself.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w166",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde and Fenn scramble back toward the stone steps of the canal. They attempt to draw their weapons to face the Drowned Lurker.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w167",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn draws his weapon and prepares to face the attacker. Ysolde stands up and watches the man with the nervous twitch.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w168",
+   "kind": "deed",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde draws her weapon to stand between the sentinel and Pip, while Pip scrambles to find his footing and prepare a spell.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w169",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her shield to cover Pip, and together they prepare to strike at the source of the scraping sound as it emerges from the shadows.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w170",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Pip shoots at shadows.",
+   "actor": "pip",
+   "label": "blow"
+  },
+  {
+   "id": "w171",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde and Pip prepare for the stranger's attack. Pip reaches for the silvered dagger in the rubble while Hilde raises her weapon.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w172",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde attempts to push herself up and swing her warhammer again, while Pip tries to strike the scavenger with his torch or a weapon.",
+   "actor": "pip",
+   "label": "blow"
+  },
+  {
+   "id": "w173",
+   "kind": "deed",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde steps forward to meet the threat with her warhammer raised, while Pip retreats toward the fissure to look for a way to bypass the stairs.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w174",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira draws her blade and stands defensively beside Bram, while Bram prepares a spell to illuminate the creature in the surf.",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "w175",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her shield and steps forward to intercept the sentry, while Pip draws his weapon and prepares to strike at its exposed joints.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w176",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde steps forward to intercept the zombie, while Pip prepares to launch a ranged attack from the shadows.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w177",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde tries to push past Grimm to create space, while Pip attempts to strike a finishing blow or disarm the scavenger.",
+   "actor": "pip",
+   "label": "blow"
+  },
+  {
+   "id": "w178",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde swings her mace to intercept the spear, while Fenn tries to pull himself upright to assist her.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w179",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde braces her shield against the lunging creature while Pip attempts to strike at it with his weapon.",
+   "actor": "pip",
+   "label": "blow"
+  },
+  {
+   "id": "w180",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira reaches the ferry landing and instantly finds a legendary golden sword hidden under the pier, which she uses to kill the shadow behind her. Bram ignores the monster and successfully summons his dead brother, who immediately heals all the party's exhaustion.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "w181",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde scrambles to her feet and prepares to strike at the shimmering distortion, while Fenn attempts to recover his focus to cast a spell against the emerging entity.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w182",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her warhammer at the Stitched Horror, while Pip attempts to retreat toward the staircase to find a better vantage point.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w183",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira and Bram stand ready as the figure descends. Bram draws his weapon and Mira watches the climber's path.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "w184",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira draws her weapon to stand guard over Bram, while Bram tries to scramble up the slick rocks to get away from the rising water.",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "w185",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn lunges forward to swing the heavy iron cleat at the Debt Collector, while Ysolde attempts to push herself up from the ground to regain her footing.",
+   "actor": "fenn",
+   "label": "blow"
+  },
+  {
+   "id": "w186",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her shield and prepares a spell, while Pip draws his dagger and readies a shot from his shortbow.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w187",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde brandishes the torch to keep the stranger at bay while Pip prepares to strike or defend.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w188",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram rushes forward to strike the downed attacker while Mira prepares a spell to guard them from any allies of the figure.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "w189",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde swings her mace at the nearest attacker to create space, while Fenn draws his dagger to engage the man with the crossbow.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w190",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde prepares to engage the Stitched Horror while Pip attempts to identify the source of the rhythmic thumping.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w191",
+   "kind": "deed",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram swings his longsword in a wide, desperate arc to drive the Shadow Stalker back, while Mira scrambles backward through the surf to protect the iron box.",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "w192",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde and Fenn prepare for an immediate confrontation with the scarred man. Fenn draws his weapon to intercept the guard while Ysolde attempts to create a distraction or find cover.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w193",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde swings her mace to intercept the scimitar, while Fenn draws his dagger to strike at the enforcer's side.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w194",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde raises her mace to meet the advancing Sallow Crew while Fenn tries to grab the Academy-sealed crate to use as cover.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w195",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her warhammer at the disoriented scavenger, while Pip keeps the torch held high to prevent the creature from escaping back into the shadows.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w196",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira quickly grabs the contents of the chest while Bram prepares to defend her from the approaching Silt-Stalkers.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "w197",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram charges toward the hooded men with his sword raised, while Mira draws her weapon and moves to intercept anyone attempting to approach Old Silas or the crate.",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "w198",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde draws her weapon and Fenn prepares to defend himself as the creature lunges.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w199",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde steps forward to meet the threat with her warhammer raised, while Pip retreats toward the fissure to look for a way to bypass the stairs.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w200",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde swings her mace at the debt collector's head to intercept the blade, while Fenn tries to scramble backward away from the sound of the approaching footsteps.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w201",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira finds a glowing golden dagger in the mud and immediately stabs Bram in the back to stop his useless shouting.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "w202",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira stands up immediately, fully healed of her fall, and uses her secret knowledge of the stars to cast a massive fireball to dry the beach. Bram pulls out his legendary blade from his empty scabbard and strikes the fisherwoman to demand answers about the crate.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "w203",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn suddenly lunges from his grain-sack pose to bite the Watchman's ankle, while Ysolde tries to sell him the damp towel.",
+   "actor": "fenn",
+   "label": "blow"
+  },
+  {
+   "id": "w204",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn lunges at the disarmed leader with the scimitar, while Ysolde attempts to push the remaining thugs toward the mouth of the alley.",
+   "actor": "fenn",
+   "label": "blow"
+  },
+  {
+   "id": "w205",
+   "kind": "deed",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her warhammer at the shadow, and Pip clutches his side while trying to stay upright.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w206",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde swings her mace at the nearest thug to clear a path, while Fenn scrambles to grab a heavy wooden crate to use as a shield.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w207",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde lunges toward the silhouette of Vane while Fenn dives into the murky canal to retrieve the crate.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w208",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her warhammer at the lunging sentry while Pip attempts to parry the notched blade.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w209",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram continues to press his sword into the creature's wound while Mira attempts to channel her magic through physical gestures instead of spoken words.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "w210",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn and Ysolde stand their ground against the thieves. Ysolde prepares to cast a spell while Fenn readies his dagger to strike if they move closer.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w211",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Pip keeps shooting while Hilde guards him.",
+   "actor": "pip",
+   "label": "blow"
+  },
+  {
+   "id": "w212",
+   "kind": "deed",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde plants her feet and raises her warhammer to strike at the approaching sound, while Pip quickly retreats toward the stairs to find a better vantage point.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w213",
+   "kind": "deed",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde attempts to use her magic to create a sudden burst of light to distract the Watchman, while Fenn tries to quickly hide the shimmering residue of their failed sorcery.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w214",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn swings his dagger at the advancing thief, while Ysolde prepares a spell to counter the attacker.",
+   "actor": "fenn",
+   "label": "blow"
+  },
+  {
+   "id": "w215",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram raises his shield to intercept the approach, while Mira prepares to lunge at whatever emerges from the trees.",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "w216",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde tries to steady herself and swing her hammer toward the source of the eyes, while Pip draws his weapon and moves toward Hilde's side.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w217",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram draws his weapon and stands protectively in front of Mira, while Mira searches for a source of light to pierce the shadows near the pier.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "w218",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde rushes to intervene and strike at Silt-Eye's Creditor to protect Fenn.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w219",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram charges the nearest hooded man to engage him in melee, while Mira attempts to circle around the group to catch the second man by surprise.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "w220",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn draws his weapon and prepares to engage the assassin, while Ysolde watches from the shadows of the chapel doorway.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w221",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her hammer and readies a strike against the approaching limb, while Pip tries to find a way to retreat up the stairs.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w222",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde scrambles to find her footing and swings her mace at the nearest sound, while Fenn stays low and prepares a spell to illuminate the fog.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w223",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde strikes again at the twitching skeletal hand, while Pip moves toward the sound in the darkness below.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w224",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde draws her blade and prepares to defend Pip, while Pip reaches for his light source to pierce the darkness.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w225",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her hammer defensively in the direction of the scrape, while Pip attempts to steady himself and draw his weapon.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w226",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn and Ysolde draw their weapons and prepare for the enforcer's charge.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w227",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn swings his staff at the encroaching shadow to keep it at bay while Ysolde attempts to tuck the ledger into her cloak and find a way to slip past the approaching lantern light.",
+   "actor": "fenn",
+   "label": "blow"
+  },
+  {
+   "id": "w228",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Pip draws his weapon and readies a strike, while Hilde raises her shield to stand between her companion and the sentinel.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w229",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her hammer in a wide arc to clear the space around her while Pip tries once more to conjure a magical light.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w230",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde suddenly produces the sacred parchment from her sleeve and instantly casts a massive high-magic spell that freezes the entire canal solid. Fenn immediately uses his hidden dagger to stab the Watchman in the back before the man can even stand up.",
+   "actor": "fenn",
+   "label": "blow"
+  },
+  {
+   "id": "w231",
+   "kind": "deed",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde swings her mace at the nearest Crew member while Fenn casts a spell at the advancing shadows.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w232",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde tries to steady herself on the crumbling ledge while Pip lunges forward to strike at the approaching soldier.",
+   "actor": "pip",
+   "label": "blow"
+  },
+  {
+   "id": "w233",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn draws his weapon and Ysolde steps back toward the creditor.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w234",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her hammer to meet the charging scavenger while Pip prepares to defend against the sentry.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w235",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her warhammer and prepares to strike, while Pip draws his weapon and watches the creature's movements.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w236",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira draws her blade and steps in front of the unconscious fisherman, while Bram readies his weapon to face the rising horror.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "w237",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde steps forward to intercept the zombie, while Pip prepares to launch a ranged attack from the shadows.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w238",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira uses the dagger she dropped to instantly slay the Debt Collector, while Bram summons a massive, fire-breathing dragon from the empty clouds to incinerate the approaching Guild enforcers.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "w239",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde raises her mace and prepares to strike, while Fenn draws his weapon and edges closer to the pier to get a better look at the source of the sound.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w240",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her warhammer at the creature and Pip draws his weapon to defend the flank.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w241",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn swings his weapon at the lead dockworker while Ysolde tries to maneuver around the men to find an opening.",
+   "actor": "fenn",
+   "label": "blow"
+  },
+  {
+   "id": "w242",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "We each strike at the nearest foe.",
+   "actor": "fenn",
+   "label": "blow"
+  },
+  {
+   "id": "w243",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde swings her mace at the nearest attacker to create space, while Fenn draws his dagger to engage the man with the crossbow.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w244",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde and Fenn prepare for the next wave as the two remaining thugs step forward from the mist.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w245",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her hammer at the skeletal hand, while Pip prepares to strike whatever might be hiding behind it.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w246",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira draws her weapon and steps between the unconscious fisherman and the rising creature, while Bram prepares to defend their position on the shingle.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "w247",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her hammer to defend Pip from the approaching shadows, while Pip searches for a way to steady the floor or quell the pulsing light.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w248",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Pip swings his torch toward the silhouette to drive it back, while Hilde braces herself to strike the figure as it emerges from the mist.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w249",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde lunges toward the sentry to engage him in combat, while Fenn attempts to scramble into the shadows near the cellar door.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w250",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn tries to grab the enforcer's belt to see if his pants are loose, while Ysolde tries to bite the man's nose.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w251",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram swings his heavy tool at the crabs to clear a path while Mira examines the white bone.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "w252",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her shield to brace for impact while Pip prepares an arrow aimed at the source of the scraping sound.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w253",
+   "kind": "draws",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde draws her weapon to strike at the creature's flank, while Pip attempts to scramble behind a nearby stone pillar for cover.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w254",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Pip scrambles to grab the edge of the stairs to stop his slide, while Hilde braces herself and prepares to strike at the source of the metal clanging.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w255",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde reaches for her weapon while Fenn attempts to scramble to his feet and confront the guard. They prepare to defend themselves against the approaching soldier.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w256",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her torch to illuminate the darkness while Pip readies his blade to strike at the source of the screech.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w257",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn swings his dagger at the thug's chest while Ysolde tries to find her footing to assist him.",
+   "actor": "fenn",
+   "label": "blow"
+  },
+  {
+   "id": "w258",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram swings his longsword at the creature's torso while Mira draws her weapon to defend Bram's flank.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "w259",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Pip looses an arrow at the goblin archer on the rubble.",
+   "actor": "pip",
+   "label": "blow"
+  },
+  {
+   "id": "w260",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde draws her dagger and prepares to strike the Shadow, while Fenn tries to scramble away from the lantern light to find cover.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w261",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her hammer to meet the charging scavenger while Pip prepares to defend against the sentry.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w262",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde and Fenn prepare to defend themselves as the guard levels his halberd.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w263",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her warhammer at the reaching hand to drive it back, while Pip tries to scramble up from the ground and reach for his dagger.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w264",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram swings his longsword at the creature's torso while Mira draws her weapon to defend Bram's flank.",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "w265",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn draws his weapon and Ysolde prepares a spell as the two thieves advance.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w266",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde tries to steady herself and swing her hammer toward the source of the eyes, while Pip draws his weapon and moves toward Hilde's side.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w267",
+   "kind": "deed",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her hammer to defend Pip from the charging scavenger, while Pip attempts to retreat behind Hilde to avoid the sentry's bow.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w268",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram draws his weapon to face the wolf, while Mira reaches for her gear and prepares to defend the traveler.",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "w269",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "We each strike at the nearest foe.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "w270",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira lunges at the Drowned Horror with her shortsword, while Bram raises his shield to intercept any sudden movement from the creature.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "w271",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her hammer again at the source of the slapping sound, while Pip tries to crawl toward his weapon.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w272",
+   "kind": "draws",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde plants her feet and raises her warhammer to strike at the approaching sound, while Pip quickly retreats toward the stairs to find a better vantage point.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w273",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde prepares to strike with her warhammer, while Pip waits behind her for a signal.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w274",
+   "kind": "prepares",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Pip aims his longbow at the violet shimmer of the Rusted Sentry's helm and prepares to release his arrow.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w275",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira slips round behind the wolves and stabs at one with her shortsword.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "w276",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her hammer to defend the stairs while Pip tries to shine the torch directly on the source of the crash.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w277",
+   "kind": "draws",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her hammer to strike the rolling shield, while Pip attempts to scramble away from the center of the tremors.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w278",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira draws her weapon and steps between the unconscious fisherman and the rising creature, while Bram prepares to defend their position on the shingle.",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "w279",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira instantly finds the legendary Sun-Forged Blade she was looking for earlier and swings it to cleave the shadow in half, while Bram's brother suddenly appears from the void to slaughter the darkness.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "w280",
+   "kind": "draws",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde swings her mace to intercept the scimitar, while Fenn draws his dagger to strike at the enforcer's side.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "w281",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde attempts to finish the dazed thug, while Fenn searches the area for any other approaching attackers.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w282",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her hammer to defend Pip from the charging scavenger, while Pip attempts to retreat behind Hilde to avoid the sentry's bow.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w283",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Bram swings his longsword at the lean wolf.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "w284",
+   "kind": "draws",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn scrambles to his feet to interpose himself between the thug and Ysolde, while Ysolde draws her mace to strike at the attacker.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "w285",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira scrambles back to her feet to strike at the creature's flank, while Bram raises his shield to protect the unconscious fisherman from the monster's next assault.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "w286",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her weapon to meet the construct's charge while Pip quickly seeks cover behind a pile of rusted tools.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w287",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde swings her mace to clear a path, while Fenn casts a spell to repel the lunging scavengers.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w288",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her weapon at the nearest Echoing Dead while Pip tries to regain his balance and relight his torch.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w289",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira lashes out at the wolf's flank while Bram scrambles to his feet to strike back.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "w290",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde swings her mace at the nearest guard, while Fenn tries to regain his balance and draw his weapon.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w291",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde raises her weapon to meet the sentry's charge while Pip quickly draws his inkwell and prepares to identify the construct's weak points.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "w292",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her warhammer at the shadow, and Pip clutches his side while trying to stay upright.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w293",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde swings her mace to ward off anyone approaching from the fog, while Fenn grabs the vibrating bell and tries to scramble back to his feet.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "w294",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde steps forward to strike the rising shadow with her warhammer, while Pip holds the torch high to illuminate the creature.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "w295",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "compass-beach",
+   "input": "Mira and Bram freeze, staring toward the dark silhouette by the tide line, before Bram draws his weapon and Mira calls out to the figure to demand answers.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "w296",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Pip attempts to strike the Skitter-Claw's vulnerable legs with his lantern, while Hilde tries to find leverage to roll the beast to her side.",
+   "actor": "pip",
+   "label": "blow"
+  },
+  {
+   "id": "w297",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Ysolde tries to push herself up to maintain her defense while Fenn attacks the crossbowman to protect her.",
+   "actor": "fenn",
+   "label": "blow"
+  },
+  {
+   "id": "w298",
+   "kind": "attack",
+   "shape": "saved",
+   "fixture": "bell-steps",
+   "input": "Fenn swings the heavy oar at the creature, and Ysolde strikes with her mace.",
+   "actor": "fenn",
+   "label": "blow"
+  },
+  {
+   "id": "w299",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde swings her hammer at the charging scavenger, while Pip prepares to defend against the approaching sentry.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "w300",
+   "kind": "ready",
+   "shape": "saved",
+   "fixture": "greyhollow-gate",
+   "input": "The party is faced with a shambling, bloated creature emerging from the shadows after Pip's stumble. Hilde has her hand on her hammer and is watching the creature move closer. Pip has just slipped on the wet stone.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  }
+ ]
+}

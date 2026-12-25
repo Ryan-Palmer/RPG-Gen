@@ -70,6 +70,7 @@
     <Compile Include="PayTests.fs" />
     <Compile Include="SaleSetTests.fs" />
     <Compile Include="BlowSetTests.fs" />
+    <Compile Include="StrikeSetTests.fs" />
     <Compile Include="CastSetTests.fs" />
     <Compile Include="UnclearSetTests.fs" />
     <Compile Include="ArgsTests.fs" />

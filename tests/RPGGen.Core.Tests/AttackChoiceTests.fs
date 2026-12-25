@@ -286,4 +286,21 @@ let tests =
                   (AttackChoice.settleBlow armed shot "longbow" refused [ blow 0.9; blow 0.9 ]).Kind
                   (Check(AttackChoice.ThingReason, AbilityCheck Dexterity, Easy, Normal, None))
                   "Dexterity"
+          }
+
+          test "only a clear NOT in every order takes an attack away (#317)" {
+              let ready = attack miraId "Mira raises her shortsword to strike. " wolfId (Some shortsword)
+              let odds share = Some(Map [ AttackChoice.Strike, 1.0 - share; AttackChoice.NoStrike, share ])
+              let settled = AttackChoice.settleStrike ready
+
+              Expect.equal
+                  (settled [ odds 0.95; odds 0.92 ])
+                  { ready with
+                      Intent = "Mira raises her shortsword to strike (no blow is struck)"
+                      Kind = NoRoll AttackChoice.NoBlowReason }
+                  "no blow"
+
+              Expect.equal (settled [ odds 0.95; odds 0.85 ]) ready "doubt keeps the attack"
+              Expect.equal (settled [ odds 0.95; None ]) ready "a call that failed changes nothing"
+              Expect.equal (settled []) ready "no answer changes nothing"
           } ]
