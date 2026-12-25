@@ -248,7 +248,7 @@ Not counted by the mark: `claim-11` twice brought a promise of early pay (10 and
 
 ### 4c. The mended ending, and the marks of its run (approved by the coordinator, 25 Dec; written before the run)
 
-**The land run** (`20261225-064555-334-lands`, 20 towns, 3 repeats). L1 passed: 6 wrong yeses of 342 (bar: 17). **L2 missed: 45 of 48.** One town, the same on every repeat, got no land: its mountains show only in a glacier and hot springs. In play it would get the jobs that fit anywhere, not a wrong one. `lands.json` is spent. The mark stays missed.
+**The land run** (`20261225-064555-334-lands`, 20 towns, 3 repeats). L1 passed: 6 wrong yeses of 342 (bar: 17). **L2 missed: 45 of 48.** One town, the same on every repeat, got no land: its mountains show only in a glacier and hot springs. In play it would get the jobs that fit anywhere, not a wrong one. `lands.json` is spent. The mark stays missed. The coordinator changed the rule for going on (25 Dec, after the result): step 2 runs all the same if the pay run passes, since nothing wrong reaches the player. Whether it lands with this miss is Ryan's decision.
 
 **What changed after the pay run**
 
