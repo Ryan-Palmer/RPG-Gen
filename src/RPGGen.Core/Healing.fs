@@ -30,6 +30,8 @@ type Loss =
         Clue: Clue
         /// What became of its holder, in words.
         How: string
+        /// What is left of the holder for the new clue, in one sentence.
+        Left: string
         Carriers: Carrier list
     }
 
@@ -52,6 +54,28 @@ let private fate (world: World) (site: ClueSite) : string option =
     | Anywhere _ -> None
 
 let private lost world site = (fate world site).IsSome
+
+/// Who carries a thing, or where it lies, however deep in containers.
+let private bearer (world: World) (id: ItemId) =
+    World.tryItem id world |> Option.bind (fun item -> Notebook.outermost world Set.empty item.Holder)
+
+/// The party's own thing. Its clue is left as it is: it is not about the thing, and turns up anywhere (`Notebook.reachable`).
+let private ofParty (world: World) (site: ClueSite) =
+    match site with
+    | OnThing id ->
+        match bearer world id with
+        | Some(HeldBy who) -> List.contains who world.Party
+        | _ -> false
+    | _ -> false
+
+let private left (world: World) (site: ClueSite) =
+    match site with
+    | WithPerson id when World.tryCharacter id world |> Option.exists (fun who -> who.Life = Dead) ->
+        "The dead say nothing more, but the body and what they carried can still show something."
+    | WithPerson _ -> "They tell the party nothing now."
+    | OnThing _
+    | AtPlace _
+    | Anywhere _ -> "Nobody can find or read it again."
 
 /// A holder that this world has, and that could give the clue.
 let private could (world: World) (site: ClueSite) =
@@ -93,15 +117,8 @@ let private over (world: World) (truth: string) =
     |> Option.exists (fun arc ->
         arc.Beats |> List.exists (fun beat -> beat.Lead = truth && not (StoryArc.waiting beat)))
 
-/// Who may hold the clue now. `worlds`: after each page. `lostOn`: the page that lost the holder.
-let private carriers
-    (pages: Page list)
-    (worlds: World list)
-    (world: World)
-    (secret: Secret)
-    (clue: Clue)
-    (lostOn: int)
-    =
+/// Who may hold the clue now. `worlds`: after each page. `had`: the last of them in which its holder could give it.
+let private carriers (pages: Page list) (worlds: World list) (world: World) (secret: Secret) (clue: Clue) (had: World) =
     let seen = PlayersView.seen pages "" world
 
     // The step after this page wrote the secret: what the party did on later pages counts.
@@ -117,7 +134,7 @@ let private carriers
         |> List.exists (fun (page, then') ->
             World.tryCharacter person.Id then'
             |> Option.exists (fun there -> there.Location = then'.PartyLocation)
-            && (PlayersView.named person.Name page.Input || PlayersView.named person.Name page.Beat))
+            && [ page.Input; page.Beat; page.Narration ] |> List.exists (PlayersView.named person.Name))
 
     let beenSince =
         worlds[written].PartyLocation :: (since |> List.map (fun (_, then') -> then'.PartyLocation))
@@ -146,9 +163,16 @@ let private carriers
                       { Site = AtPlace who.Location
                         Why = $"{who.Name} died here" } ]
             | _ -> []
-        | OnThing _ ->
-            [ { Site = AtPlace worlds[lostOn].PartyLocation
-                Why = $"{siteName world clue.Site} was lost here" } ]
+        | OnThing id ->
+            match bearer had id with
+            | Some(InLocation place) -> Some place
+            | Some(HeldBy who) -> World.tryCharacter who had |> Option.map _.Location
+            | Some(InContainer _)
+            | None -> None
+            |> Option.map (fun place ->
+                { Site = AtPlace place
+                  Why = $"{siteName world clue.Site} was here last" })
+            |> Option.toList
         | AtPlace _
         | Anywhere _ -> []
 
@@ -225,8 +249,10 @@ let wanted (pages: Page list) (world: World) : Loss option =
                     |> List.tryFindIndexBack (fun past -> known secret.Truth clue.Text past && could past clue.Site)
 
                 match good with
-                | Some page when page + 1 < worlds.Length && turnsSince page <= tries ->
-                    match carriers pages worlds world secret clue (page + 1) with
+                | Some page when
+                    page + 1 < worlds.Length && turnsSince page <= tries && not (ofParty worlds[page] clue.Site)
+                    ->
+                    match carriers pages worlds world secret clue worlds[page] with
                     | [] -> None
                     | choices ->
                         Some
@@ -234,6 +260,7 @@ let wanted (pages: Page list) (world: World) : Loss option =
                               Secret = secret
                               Clue = clue
                               How = how
+                              Left = left world clue.Site
                               Carriers = choices }
                 | _ -> None)
 

@@ -48,7 +48,7 @@ let healUser (world: World) (pages: Page list) (loss: Healing.Loss) =
           yield $"The secret behind it, which the party does not know: {loss.Secret.Truth}"
           yield $"The clue: {loss.Clue.Text}"
           yield
-              $"It was with {Healing.siteName world loss.Clue.Site}, who or which {loss.How}. The party has not had this clue."
+              $"It was with {Healing.siteName world loss.Clue.Site}, who or which {loss.How}. {loss.Left} The party has not had this clue."
           if not others.IsEmpty then
               yield "The other clues to the same secret:"
               yield! others
@@ -60,4 +60,4 @@ let healUser (world: World) (pages: Page list) (loss: Healing.Loss) =
           yield
               "- Holder: the id of the one who could most naturally know it, or where it could most naturally be found."
           yield
-              $"- Clue: one sentence: what the party would see, hear or be told there. It gives the party the same piece of knowledge as the old clue, in a way that fits the new holder. It does not state the secret outright. {Healing.siteName world loss.Clue.Site} does not tell or show it. It agrees with everything the pages have said." ]
+              $"- Clue: one sentence: what the party would see, hear or be told there. It gives the party the same piece of knowledge as the old clue, in a way that fits the new holder. It does not state the secret outright. It agrees with what became of {Healing.siteName world loss.Clue.Site}, and with everything else the pages have said." ]

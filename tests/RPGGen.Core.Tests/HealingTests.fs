@@ -119,11 +119,50 @@ let tests =
               Expect.isFalse (List.contains (AtPlace here) held) "but not where another of its clues waits"
           }
 
+          test "a lost thing leaves its last place; the party's own leaves its clue as it is" {
+              let chest = ItemId "chest"
+
+              let losing holder =
+                  let opening =
+                      story
+                          (holding
+                              { secret with
+                                  Clues = [ clue "a crest is burnt into the lid" (OnThing chest) ] })
+                          []
+
+                  let made =
+                      ItemCreated
+                          { (Seq.head world.Items.Values) with
+                              Id = chest
+                              Name = "Chest"
+                              Holder = holder }
+
+                  after
+                      [ { opening.Head with
+                            Events = opening.Head.Events @ [ made ] }
+                        page 1 "We wait." "" [ ItemDestroyed(chest, "burnt") ] ]
+
+              let there = sites (losing (InLocation cave))
+              Expect.contains there (AtPlace cave) "where it was, not where the party is"
+              Expect.isFalse (List.contains (AtPlace here) there) "not here"
+              Expect.isNone (losing (HeldBy world.Party.Head)) "the party's own"
+          }
+
           test "somebody the party has met can carry it, unless they have dealt with them since it was written" {
               Expect.contains (sites loss) (WithPerson wren) "Wren was only there"
 
-              for input, beat in [ "We ask Wren about the ferry.", ""; "We ask about the ferry.", "Wren shrugs." ] do
-                  let asked = after (story (holding secret) [ page 1 input beat []; page 2 "We wait." "" [ dies ] ])
+              for input, beat, told in
+                  [ "We ask Wren about the ferry.", "", ""
+                    "We ask about the ferry.", "Wren shrugs.", ""
+                    "We ask about the ferry.", "", "Wren shrugs." ] do
+                  let asked =
+                      after (
+                          story
+                              (holding secret)
+                              [ { page 1 input beat [] with
+                                    Narration = told }
+                                page 2 "We wait." "" [ dies ] ]
+                      )
 
                   Expect.isFalse (List.contains (WithPerson wren) (sites asked)) $"{input} {beat}"
 

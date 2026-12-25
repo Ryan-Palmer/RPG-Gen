@@ -96,6 +96,9 @@ type PlotStep =
 /// How long the looks of one step may take (#243): a few short calls, inside the caller's deadline (Plots.deadline).
 let private lookDeadline = TimeSpan.FromSeconds 45.0
 
+/// How long the new words of one clue may take (#486): one short call and its retry, and the plan is still to come.
+let private healDeadline = TimeSpan.FromSeconds 30.0
+
 /// The plot step after the last of `pages` (#30): the DM's notebook moved on by one page.
 /// 1. After a turn page with a notebook in play, three narrow questions about the page (the scene answered, each clue
 ///    that was on offer found, each running clock's plan hindered); YES needs both option orders (Notebook.yes), and
@@ -282,8 +285,11 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                     task {
                         let world = Evolve.fold (Evolve.ofPages pages) [ NotebookUpdated advanced ]
 
+                        use limit = CancellationTokenSource.CreateLinkedTokenSource ct
+                        limit.CancelAfter healDeadline
+
                         try
-                            return! (HealStep.step writer pages world ct).WaitAsync ct
+                            return! (HealStep.step writer pages world limit.Token).WaitAsync limit.Token
                         with error ->
                             return advanced, Some $"a clue without a holder was not moved: {error.Message}"
                     }
