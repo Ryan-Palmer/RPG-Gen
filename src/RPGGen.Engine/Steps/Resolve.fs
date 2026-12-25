@@ -793,7 +793,13 @@ let resolveWith
             | Some person when repliers <> [ person ] ->
                 request
                 + eventNote
-                + NotebookPrompts.askedForNote (truth |> Option.bind (Truths.whoStillTells [ person ]))
+                + NotebookPrompts.askedForNote (
+                    truth
+                    |> Option.bind (Truths.whoStillTells [ person ])
+                    |> Option.map (fun asked ->
+                        { asked with
+                            Truth = StoryArc.withPlace before asked.Truth })
+                )
                 + standsNote person
                 + Prompts.goingNote mechanics.World press
             | _ -> prompt

@@ -87,7 +87,13 @@ So the shape does not land. Code is on `claude/event-469`, not merged.
    the event's own words (not in the place's name or the page before). The arc's writers then read "over: no page showed
    it, so nothing may build on it". On the 30 given pages it names all 6 that a reader found untold, and 1 of the 24
    that both found told (which is then only left out of what has happened). **Chosen on those same pages**, so not proven.
+   A turning point that no page showed still ends its act (`givenTo`, as `reached`); the writers read the same words
+   beside it. **Where the mends do not meet:** a wrong yes of the check before giving marks an event reached with no
+   `BeatGiven`, so `unshown` never looks at it.
 2. **The check before giving** now asks the question written for events (`shownQuestion`, 0.9 in both orders), judged on
    unseen pages at 55 of 55 told found and 1 of 23 untold called told (`event-one-thing.md`). The old one found about 22
    of 29 and called none of 30 wrongly. So fewer repeats, at the price of about 1 event in 20 counted as happened and
-   never given (its lead is still earned). Not run on the two repeats here.
+   never given (its lead is still earned). Not run on the two repeats here (about 4 calls would tell).
+
+**From the merge of `v2`:** a pressed button (#435) takes the party away, so no event is given on that page. No test
+reaches it (no test calls the Resolver step directly).

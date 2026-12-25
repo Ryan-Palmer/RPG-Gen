@@ -186,10 +186,14 @@ let private castLines (arc: Arc) =
         let wants = entry.Wants |> Option.map (fun wants -> $" Wants: {wants}") |> Option.defaultValue ""
         $"- {entry.Name} ({kind}{pronouns}{met}): {entry.Role}{wants}")
 
-let private actLine (arc: Arc) (act: Act) =
+let private actLine (unshown: Set<BeatKey>) (arc: Arc) (act: Act) =
     let turn =
         StoryArc.turnOf act.Number arc
-        |> Option.map (fun beat -> $" Turning point: {beat.What}")
+        |> Option.map (fun beat ->
+            if unshown.Contains beat.Key then
+                $" Turning point (no page showed it, so nothing may build on it): {beat.What}"
+            else
+                $" Turning point: {beat.What}")
         |> Option.defaultValue ""
 
     let state =
@@ -220,7 +224,7 @@ let arcText (unshown: Set<BeatKey>) (arc: Arc) =
         [ yield $"THROUGHLINE: {arc.Throughline}"
           yield $"ENDING QUESTION: {arc.Ending}"
           yield "ACTS:"
-          yield! arc.Acts |> List.map (actLine arc)
+          yield! arc.Acts |> List.map (actLine unshown arc)
           yield "BEATS:"
           yield! arc.Beats |> List.map (beatLine unshown)
           yield "CAST:"
@@ -322,10 +326,12 @@ let private causeText (cause: Revision) (arc: Arc) =
 
 /// The reviser's request (§8): the trigger, the arc's future, what is already true, the story so far.
 let reviseUser (world: World) (pages: Page list) (arc: Arc) (cause: Revision) =
+    let unshown = StoryArc.unshown arc pages
+
     let fixedLines =
         [ yield!
               arc.Beats
-              |> List.filter (fun beat -> beat.Reached.IsSome && not ((StoryArc.unshown arc pages).Contains beat.Key))
+              |> List.filter (fun beat -> beat.Reached.IsSome && not (unshown.Contains beat.Key))
               |> List.map (fun beat -> $"- {beat.What}")
           yield!
               arc.Cast
@@ -343,7 +349,7 @@ let reviseUser (world: World) (pages: Page list) (arc: Arc) (cause: Revision) =
         [ yield (Slice.stateSlice world pages).TrimEnd()
           yield ""
           yield "THE STORY'S SHAPE:"
-          yield arcText (StoryArc.unshown arc pages) arc
+          yield arcText unshown arc
           yield "CAST KEYS:"
           yield! keyed
           yield ""
