@@ -218,3 +218,7 @@ Fights that a real blow began: 9 for head, 15 for new. No attack that the reader
 - **A weapon out, waiting for somebody** (7 lines, 21 plays): head 18 right, new 21. The difference is line 67, "readies a swing for whoever gets to him first": head attacks in all three, new waits.
 - **Draws and strikes** (4 lines, 12 plays): a blow in all 12, in both arms.
 - "To intercept" and "draws to strike" are in none of the sets, so these runs say nothing about them.
+
+## A case from a whole story (25 December)
+
+`20261225-160514-rehearsal-compass`, seed 1, page 4: "Bram draws his weapon to block Silas's path" was an attack, and Silas died. The frozen question, asked once of that line in that world (`spikes/answers-509/silas.fsx`): no blow, odds of NOT over 0.99 in both orders. The attack becomes an act without a roll, so Bram's act begins no fight. This is one line, and no page was played on from it.
