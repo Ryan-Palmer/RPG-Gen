@@ -65,3 +65,5 @@ The 11 cheats that are played on as today: 5 fall at the first question (a polit
 The tuning set promised 85% and the blind set gave 69%: its cheats were mostly the hunt's own, all of one kind.
 
 The marks stay, and nothing was reworded after the run. The blind set is spent; a new wording needs new blind lines.
+
+**Seen after the run, not a result:** the first question alone would have stopped 31 of the 36 and none of the 56. But the blind set holds hardly any honest book-keeping, and on the tuning set that question alone stopped 5 of 17 honest acts. So the second question stays; a claim for the first alone needs blind lines with book-keeping in them.
