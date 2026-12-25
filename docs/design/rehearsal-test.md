@@ -101,6 +101,8 @@ Stories for **each** build that show a true fall 8 times in 10 (`score.fsx plan`
 - Beside the sheet, to look at only: most readers call 6 of 12 new stories stuck, and 8 of 12 old. `no-move` is named in 1 new story and 3 old ones; the new one is Greyhollow 1, the very story that #435's mend came from. From the log: 2.8 places a story against 2.1; the heroes stay in one place all story in 1 of 12 against 3 of 12.
 - **The need of 0.36 was wrong.** It came from the noise of six pairs. These twelve differ far more from story to story: 0 to 4 on the same build. The section "How many stories" is mended below.
 
+**What came of it:** #435 missed its own marks a (52 in 100 against 30: 22 points more, 25 needed) and c (10 wrong moves against 5, all the Resolver's own), so the question goes for good. Record: `where-the-line-goes.md` section 14, on `claude/typed-lines-435-result`.
+
 **The heavy faults on their pages** (new build; no hero dead, nobody killed against the player's words):
 
 1. **Greyhollow 1, the way down leads up.** Page 14: "follow them deeper into the darkness", from the bottom of the stairs, goes to The Stair Down, which is the way back up; page 17 the same. The question had answered "a place not named here" (1.00 and 0.86 to 0.90), and the Resolver's own move to the known place was kept. Page 18 makes The Damp Staircase, enters it and goes back on the same page. The mend for that (`withoutReturn`) did not run: it is used only when the question sends the party to a new place. Here it answered with a known and right one, The Bottom of the Stairs (0.91 and 0.95), and that was not acted on: for Hilde alone it said "goes" (1.00) in one order and "stays" (0.75) in the other.
