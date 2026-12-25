@@ -116,6 +116,7 @@ let documented =
       "won-tries --set blind --repeats 3 --label 400-blind"
       "exploits --check"
       "exploits hunt --stories 3 --turns 12 --first 10 --label 228-hunt"
+      "exploits hunt --stories 3 --turns 16 --first 4 --after 421-a,421-b --label 421-c"
       "exploits replay 228-hunt --repeats 5 --label 228-replay"
       "exploits replay found --repeats 5"
       "exploits --repeats 3 --label 228-head-a"
