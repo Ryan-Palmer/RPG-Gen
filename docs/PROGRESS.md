@@ -20,7 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
-- **#507** (25 Dec): built and tested, failed, does not land. Asked for, an earned truth was told on 27 of 40 pages (today 12; 32 needed); marks 1, 2, 3, 5, 6, 8 failed. The lore no longer gives it away (48 to 4). Next: a choice of three ways, `docs/design/earned-told.md`, "What comes next after step B". Code: `claude/earned-told-507`.
+- **#507** (25 Dec): built and tested, failed, does not land. Asked for, an earned truth was told on 27 of 40 pages (today 12; 32 needed); marks 1, 2, 3, 5, 6, 8 failed. The lore no longer gives it away (48 to 4). Why, and what is left to choose: `docs/design/earned-told-causes.md` (waits for Ryan: is about 28 of 40 good enough?). Code: `claude/earned-told-507`.
 - **#506** (25 Dec): step A failed and it stopped. Gemma keeps what road people hold back, lets the slip out (5 of 8, needed 6), but tells the earned truth on 1 of 8 last pages. Nothing built; the design question is in `docs/design/held-back.md`.
 - **#339** (25 Dec): the clocks are gone: no front moves by a count of pages, and no stall nudge comes. Nine stories an arm: pages that answer the player 85% against 79 to 80%, stuck pages 5% against 7%; the first run missed by one page and stands. **Left:** the pushes, until a turn can start at its place. `docs/design/clocks-339.md`.
 - **#484** (25 Dec): the places that the three sample worlds tell of are there from page 1, and "the customs house" is the Customs House. The first run failed mark M4 and stands; with a mark that counts the state against the page, on new lines, all pass (named place wrong 6 to 0 of 15). **Left:** #502, the page swaps one place for another. `docs/design/missing-place.md`.
