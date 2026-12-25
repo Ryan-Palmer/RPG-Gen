@@ -95,8 +95,8 @@ The coordinator agreed to this page: tuning takes at most 10 GPU minutes and two
 gate 3; if gate 1 fails, healing is parked and there is no third design.
 
 - **With #380's arm C** (`claude/truth-380-call`): each beat gets a truth, who or what is behind it and why, and the notebook keeps that as the secret in place of the lead. That helps here.
-  Its request for routes adds that a clue does not state "the truth behind it", in the same line as this wording; those words stay. If C lands, tuning is done on its plans, with a truth in
-  each reading item. So tuning waits until that is known.
+  Its request for routes adds that a clue does not state "the truth behind it", in the same line as this wording; those words stay. C failed in play and waits for #507, so tuning is on today's plan; if C lands later, the wording is
+  checked on top of it then. The request for routes is the same in the test build and in today's v2.
 - **`tune.fsx`:** 30 of the 57 spent worlds. The routes of act 1 are asked again on the saved plans, with today's wording and with wording one, one held clue a world and arm. Wording two, if it is
   needed, is written from the faults that the readers find in one. The readers' briefs are `gate1-reader-a.md` and `gate1-reader-b.md`; the same ones serve gate 1.
 - **Gate 1's marks for 30 worlds:** at least 21 can be given by somebody else; at least 27 have a holder who could have it; at most 3 give the beat away, and at most 1 more than today's; at

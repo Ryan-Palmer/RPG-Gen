@@ -72,34 +72,48 @@ let rowsOf (world: World) (arc: Arc) (beats: Beat list) =
 
 let path arm = Path.Combine(out, $"{arm}.jsonl")
 
-let ask (arm: string) =
-    let system, user = wordings[arm]
-    let instructions = reword system ArcPrompts.arcWriter
+let writerOf (arm: string) =
     let http = new HttpClient(Timeout = TimeSpan.FromMinutes 5.0)
-    let engine = Shared.create http Llm.defaults
-    let writer = ArcStep.writer { engine with ArcWriter = Llm.agent (Llm.chatClient http Llm.defaults) "arcwriter" instructions 0.8f }
+    let instructions = reword (fst wordings[arm]) ArcPrompts.arcWriter
+    ArcStep.writer { Shared.create http Llm.defaults with ArcWriter = Llm.agent (Llm.chatClient http Llm.defaults) "arcwriter" instructions 0.8f }
+
+/// World by world, so that a stop leaves the arms with the same worlds, or one apart.
+let ask (arms: string list) =
+    let writers = arms |> List.map (fun arm -> arm, writerOf arm)
 
     let asked =
         [ for page, world, arc, beats in plans do
-              let prompt = reword user (ArcPrompts.routesUser None world [ page ] arc beats)
+              for arm, writer in writers do
+                  let prompt = reword (snd wordings[arm]) (ArcPrompts.routesUser None world [ page ] arc beats)
 
-              if clock.Elapsed.TotalMinutes < minutes then
-                  let sites = arc.Cast |> List.map _.Name
+                  if clock.Elapsed.TotalMinutes < minutes then
+                      let answer =
+                          if fake then
+                              Ok beats
+                          else
+                              match
+                                  (writer.Routes (beats |> List.map (_.Key >> StoryArc.beatKey)) (arc.Cast |> List.map _.Name) prompt CancellationToken.None)
+                                      .GetAwaiter()
+                                      .GetResult()
+                              with
+                              | Ok drafted -> StoryArc.withRoutes arc.Cast beats drafted |> Result.mapError (String.concat "; ")
+                              | Error error -> Error error
 
-                  let answer =
-                      if fake then
-                          Ok beats
-                      else
-                          match (writer.Routes (beats |> List.map (_.Key >> StoryArc.beatKey)) sites prompt CancellationToken.None).GetAwaiter().GetResult() with
-                          | Ok drafted -> StoryArc.withRoutes arc.Cast beats drafted |> Result.mapError (String.concat "; ")
-                          | Error error -> Error error
+                      match answer with
+                      | Ok routed -> yield! rowsOf world arc routed |> List.map (fun row -> arm, row)
+                      | Error error -> printfn "%s %s: %s" arm world.Bible.Title error ]
 
-                  match answer with
-                  | Ok routed -> yield! rowsOf world arc routed
-                  | Error error -> printfn "%s %s: %s" arm world.Bible.Title error ]
+    for arm in arms do
+        let rows = asked |> List.filter (fst >> (=) arm) |> List.map snd
+        File.WriteAllLines(path arm, rows |> List.map JsonSerializer.Serialize)
 
-    File.WriteAllLines(path arm, asked |> List.map JsonSerializer.Serialize)
-    printfn "%s: %d worlds, %d routes, %d held by a person or a thing (%.1f minutes in all)" arm (asked |> List.distinctBy _.World |> List.length) asked.Length (asked |> List.filter (fun row -> row.Kind <> "CastPlace" && row.Kind <> "anywhere") |> List.length) clock.Elapsed.TotalMinutes
+        printfn
+            "%s: %d worlds, %d routes, %d held by a person or a thing (%.1f minutes in all)"
+            arm
+            (rows |> List.distinctBy _.World |> List.length)
+            rows.Length
+            (rows |> List.filter (fun row -> row.Kind <> "CastPlace" && row.Kind <> "anywhere") |> List.length)
+            clock.Elapsed.TotalMinutes
 
 let sheet () =
     let drawn =
@@ -134,4 +148,9 @@ for arm in wordings.Keys do
     let prompt = reword user (ArcPrompts.routesUser None world [ page ] arc beats)
     if fake then printfn "%s: %s" arm (prompt.Substring(prompt.IndexOf "Each route:"))
 
-arms |> List.iter (fun arm -> if arm = "sheet" then sheet () else ask arm)
+match arms |> List.filter ((<>) "sheet") with
+| [] -> ()
+| asked -> ask asked
+
+if List.contains "sheet" arms then
+    sheet ()
