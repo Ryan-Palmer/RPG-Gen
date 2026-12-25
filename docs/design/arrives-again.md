@@ -37,6 +37,21 @@ None of the three copied pages was a first round: they were later rounds, 3 of 1
 **Changed before the run, 25 December.** Four of the 36 pages are in a run that this build cannot read (a branch's event), so 32 remain. Each is told three times on each build: 96 pages an arm, about 5 GPU minutes. A1's floor stays 8 pages: today under 8 of 96 cannot say.
 The dice of each turn are rebuilt from the page's saved rolls (`spikes/same-images-381/again.fsx`), the same for both arms.
 
+**Result, 25 December: not landed. It cures the fault and fails the copy mark.** Run `20261225-045006-493-rows`, 96 pages an arm; the readers agree on 185 of 192.
+
+| Mark | Today | New | |
+|---|---|---|---|
+| A1 arrives again (reader one, reader two) | 21, 25 | **4, 7** | passes: 5.5 of 23, a third allowed |
+| A2 copying, 20 words or more | 0 | **1** | **fails**: 0 allowed |
+| A3 the dice told wrong | 5, 5 | 7, 6 | passes: 1.5 more, 3 allowed |
+
+- The copied page begins with the last sentence of the page before, 21 words. The mark was strict because later rounds copied whole pages, and it stays as it was written.
+- The brief did not say whether a foe who is here and "lunges from the mist" arrives. Each reader set a rule of their own, the same for both arms.
+- The code is out again. The script needs it: run it at `b2070e70`.
+
+**Proposed next, not run:** say the fact and do not show the page. On such a round page the note says that the fight broke out on the last page and names who already stood there in plain view, from code. There is no page to copy from. It is a changed prompt line on the first rounds only.
+The same rows and marks; today's 96 pages are saved and need no second run. About 2 GPU minutes.
+
 ## #497: every talk page is built the same way
 
 **Offline, no GPU.** Two blind readers read 66 pairs of talk pages, each pair one after the other in a saved story, and said whether page two is built the same way as page one: the same kind of opening, the same order, the same kind of ending. They agree on 61.
@@ -71,3 +86,19 @@ No page of the `compass` and `skirmish` cassettes meets either cure, so both rep
 
 **Added before the run, 25 December, on the coordinator's word:** in both steps readers also count how often the page tells the player's question or act again, and where. It is reported and is no mark.
 On 4 of the 44 rows play adds a note that the script leaves out in every arm (somebody joins, a look that found nothing). They stay in.
+
+**Result, 25 December: not landed. The storyteller did not follow the sentence.** Run `20261225-044707-497-rows`, 44 pages an arm.
+
+| | Today | Today again | New |
+|---|---|---|---|
+| Page opens with speech | 0 | 0 | 3 |
+| of them, with this page's reply | | | **1** |
+| Where the speech starts (median share of the page) | 0.52 | 0.52 | 0.49 |
+| S2 the reply is there exactly | 44 | 44 | 44 |
+| S4 20 words or more copied | 0 | 1 (53 words) | 0 |
+
+- **The sentence stood in all 44 requests.** Two of the three pages that open with speech open with the speech of the *last* page: "these words" was read as the words on that page.
+- **S1 and S3 were not read, nor was the question told again counted.** The new arm is built as today's on 41 of 44 pages by its opening, so readers would have measured noise. Step 2 was not played.
+- **Today's build copies too:** one of 88 pages took 53 words from the page before. #393 lets the storyteller read the last page on every turn page, so this can happen in play now. No mark covers it.
+
+**Proposed next, not run:** the same rule with the speaker's name, "Begin the page with {Name}'s words." The same rows and marks, today's 88 pages reused, about 1 GPU minute. If fewer than half of the pages open with the reply, wording is not the way, and the ticket goes back to the Backlog.
