@@ -68,6 +68,8 @@ and an end. **Proposed:** a private file that is a chain of regions, which a sto
 
 ## A whole campaign as a file (a sample only; no code reads it)
 
+How close it sits to #469, field by field: `campaign-file.md`.
+
 It uses the arc's own fields (`Throughline`, `Ending`, `Opening`, `Acts`, `Cast`, `Beats`). The arc cannot hold these yet: the aim that the heroes believe and the truth; the opening's way out; an act's region, part, end and lock ("any N of these beats open it"); that a beat can be missed, and which lock it helps to open; where a person is.
 
 One sample fills three acts from one region and its part below, so "one act, one region" is too strict.

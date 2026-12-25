@@ -43,4 +43,29 @@ P5 decides. If it fails, no A/B is asked for, and the reader's reasons say wheth
 
 **First print: P2 failed.** A date stood in one card, and turning "was" into "is" by code broke the grammar. The script no longer changes tenses: one line above the cards says that they are told as past and hold now. This region is now seen, so the marks are read on the next one by the same rule, printed once.
 
+## The first step on paper: it failed, and says what to do (25 December)
+
+One region that had not been read before, printed once: 10 places, 41 cards. One blind reader, a DM who was not told how they were made.
+
+| Mark | Result |
+|---|---|
+| P1, pointers | **holds**: 40 of 40, read by me |
+| P2, time | **fails**: no card holds a date and nobody listed has a date of death; but one place card tells an old raid as if it held now |
+| P3, length | **holds**: longest 40 words, most 192 tokens and 6 cards for a place |
+| P4, belongs | **holds**: 40 of 41 by the reader |
+| P5, use | **fails by one card**: 20 of 41 "would use" (21 needed); 12 might, 7 not, 2 mislead (4 allowed) |
+
+**Where the useful cards came from** (counted after the reading, so a finding and not a mark):
+
+| Card | Would use |
+|---|---|
+| people of the region file, in our own words | 14 of 18 |
+| the past of a place, in our own words | 4 of 4 |
+| people that code picked from the store | 2 of 9 |
+| places, in the store's words | 0 of 10 |
+
+So the store is good for **writing** a region file and poor for reading in play: 18 of 22 against 2 of 19. An encyclopedia's first line says what a thing is, and a DM needs what somebody wants. The reader missed two things most: what each person wants now, and a named spot in each place.
+
+**Proposal, instead of the design above:** play never reads the store. It reads the region file only: a place's people and its past, which are already short, checked, in our own words and free of the licence. The table of look-ups, the store's cards and three of the four dangers go. What is left to add to the files is a want for each person. This has not been tried in play. One reader and one region: the gap is large, the count is small.
+
 **Least sure of.** Whether the model already knows the famous places so well that the cards change little. The A/B must ask that for a place that few people know, too.
