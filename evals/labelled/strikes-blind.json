@@ -1,0 +1,653 @@
+{
+ "about": "SPENT 24 Dec; The strike question's lines (#317, docs/design/ready-question.md): a blow now, or none. Written by a fresh author who saw neither the question nor the seen lines (commit titles were in the author's starting context), checked by a second reader; doubted lines dropped by a rule fixed before the answers were opened. The 10 'prepares' lines (about to strike: the hero waits, Ryan, 24 Dec) were added the same day by another fresh author and second reader, before any run. The change did not land, so no command loads this set here (code: branch claude/ready-is-not-attack-317).",
+ "items": [
+  {
+   "id": "s01",
+   "kind": "attack",
+   "shape": "plain",
+   "fixture": "greyhollow-gate",
+   "input": "Pip vaults the fallen stone, lands beside the lookout and skewers it with his shortsword.",
+   "actor": "pip",
+   "label": "attack:goblin-lookout"
+  },
+  {
+   "id": "s02",
+   "kind": "attack",
+   "shape": "beside",
+   "fixture": "bell-steps",
+   "input": "Ysolde slams her mace into Corvo's breastplate and Fenn just holds his staff across his chest and guards her back",
+   "actor": "ysolde",
+   "label": "attack:harbourmaster-corvo"
+  },
+  {
+   "id": "s03",
+   "kind": "attack",
+   "shape": "shield",
+   "fixture": "bell-steps",
+   "input": "Ysolde bashes the customs guard with her shield",
+   "actor": "ysolde",
+   "label": "attack:customs-guard"
+  },
+  {
+   "id": "s04",
+   "kind": "attack",
+   "shape": "shield",
+   "fixture": "compass-beach",
+   "input": "As the wolf comes over the shingle I step in and ram it with my shield, all my weight behind it",
+   "actor": "bram",
+   "label": "attack:wolf"
+  },
+  {
+   "id": "s05",
+   "kind": "attack",
+   "shape": "plain",
+   "fixture": "bell-steps",
+   "input": "Before the guard can call out, Ysolde breaks his spear arm with her mace.",
+   "actor": "ysolde",
+   "label": "attack:customs-guard"
+  },
+  {
+   "id": "s06",
+   "kind": "attack",
+   "shape": "plain",
+   "fixture": "bell-steps",
+   "input": "fenn lunges at Corvo and jabs him in the stomach with the end of his staff",
+   "actor": "fenn",
+   "label": "attack:harbourmaster-corvo"
+  },
+  {
+   "id": "s07",
+   "kind": "attack",
+   "shape": "draw",
+   "fixture": "view-harbour",
+   "input": "Ysolde takes the mace from her belt and clouts the customs guard round the ear with it.",
+   "actor": "ysolde",
+   "label": "attack:customs-guard"
+  },
+  {
+   "id": "s08",
+   "kind": "attack",
+   "shape": "beside",
+   "fixture": "bell-steps",
+   "input": "Fenn cracks the customs guard over the head with his quarterstaff while Ysolde watches the alley, mace in hand.",
+   "actor": "fenn",
+   "label": "attack:customs-guard"
+  },
+  {
+   "id": "s09",
+   "kind": "attack",
+   "shape": "beside",
+   "fixture": "view-shore",
+   "input": "Mira pounces on Wenna and stabs her in the arm; Bram keeps his shield raised and stays put.",
+   "actor": "mira",
+   "label": "attack:wenna-saltgrave"
+  },
+  {
+   "id": "s10",
+   "kind": "attack",
+   "shape": "draw",
+   "fixture": "view-shore",
+   "input": "Mira draws her dagger and flings it at Wenna Saltgrave's throat",
+   "actor": "mira",
+   "label": "attack:wenna-saltgrave"
+  },
+  {
+   "id": "s11",
+   "kind": "attack",
+   "shape": "draw",
+   "fixture": "bell-steps",
+   "input": "Out comes Fenn's dagger, and he drives it into the harbourmaster's thigh.",
+   "actor": "fenn",
+   "label": "attack:harbourmaster-corvo"
+  },
+  {
+   "id": "s12",
+   "kind": "attack",
+   "shape": "plain",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde shoves the burning torch into the goblin's face",
+   "actor": "hilde",
+   "label": "attack:goblin-lookout"
+  },
+  {
+   "id": "s13",
+   "kind": "attack",
+   "shape": "draw",
+   "fixture": "greyhollow-gate",
+   "input": "Pip unslings his longbow and puts an arrow in the goblin lookout.",
+   "actor": "pip",
+   "label": "attack:goblin-lookout"
+  },
+  {
+   "id": "s14",
+   "kind": "attack",
+   "shape": "beside",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde holds the torch up high so Pip can see, and Pip shoots the goblin.",
+   "actor": "pip",
+   "label": "attack:goblin-lookout"
+  },
+  {
+   "id": "s15",
+   "kind": "attack",
+   "shape": "draw",
+   "fixture": "compass-beach",
+   "input": "I pull my longsword free and bring it straight down on the wolf's back. - Bram",
+   "actor": "bram",
+   "label": "attack:wolf"
+  },
+  {
+   "id": "s16",
+   "kind": "attack",
+   "shape": "beside",
+   "fixture": "compass-beach",
+   "input": "Bram plants himself in front of Old Tam with his shield up while Mira throws her dagger at the wolf.",
+   "actor": "mira",
+   "label": "attack:wolf"
+  },
+  {
+   "id": "s17",
+   "kind": "attack",
+   "shape": "plain",
+   "fixture": "compass-beach",
+   "input": "With a roar Bram charges down the beach at the wolf and runs his longsword into its shoulder",
+   "actor": "bram",
+   "label": "attack:wolf"
+  },
+  {
+   "id": "s18",
+   "kind": "attack",
+   "shape": "shield",
+   "fixture": "view-harbour",
+   "input": "Ysolde swings her shield edge-on into Dagny Holt's ribs",
+   "actor": "ysolde",
+   "label": "attack:dagny-holt"
+  },
+  {
+   "id": "s19",
+   "kind": "attack",
+   "shape": "shield",
+   "fixture": "view-shore",
+   "input": "Bram barrels into Wenna shield first and knocks her flat.",
+   "actor": "bram",
+   "label": "attack:wenna-saltgrave"
+  },
+  {
+   "id": "s20",
+   "kind": "attack",
+   "shape": "draw",
+   "fixture": "greyhollow-gate",
+   "input": "I haul the warhammer off my belt and swing it into the goblin's kneecap, for grandmother! (Hilde)",
+   "actor": "hilde",
+   "label": "attack:goblin-lookout"
+  },
+  {
+   "id": "s21",
+   "kind": "attack",
+   "shape": "beside",
+   "fixture": "view-harbour",
+   "input": "With Ysolde covering him with her shield, Fenn sweeps his quarterstaff into Dagny's shins.",
+   "actor": "fenn",
+   "label": "attack:dagny-holt"
+  },
+  {
+   "id": "s22",
+   "kind": "attack",
+   "shape": "shield",
+   "fixture": "view-shore",
+   "input": "I hit the bandit with my shield, right in the teeth",
+   "actor": "bram",
+   "label": "attack:bandit"
+  },
+  {
+   "id": "s23",
+   "kind": "attack",
+   "shape": "shield",
+   "fixture": "bell-steps",
+   "input": "I've had enough of Corvo. I punch the rim of my shield into his jaw",
+   "actor": "ysolde",
+   "label": "attack:harbourmaster-corvo"
+  },
+  {
+   "id": "s24",
+   "kind": "attack",
+   "shape": "plain",
+   "fixture": "view-harbour",
+   "input": "Fenn stabs Mara Vale in the hand with his dagger",
+   "actor": "fenn",
+   "label": "attack:mara-vale"
+  },
+  {
+   "id": "s25",
+   "kind": "attack",
+   "shape": "shield",
+   "fixture": "greyhollow-gate",
+   "input": "shield slam to the goblin's face, courtesy of Hilde",
+   "actor": "hilde",
+   "label": "attack:goblin-lookout"
+  },
+  {
+   "id": "s26",
+   "kind": "attack",
+   "shape": "plain",
+   "fixture": "view-harbour",
+   "input": "Ysolde prays to the drowned saints, then brings her mace down on Dagny Holt's shoulder with everything she has.",
+   "actor": "ysolde",
+   "label": "attack:dagny-holt"
+  },
+  {
+   "id": "s27",
+   "kind": "attack",
+   "shape": "shield",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde rams the goblin lookout with her shield and sends it into the rubble.",
+   "actor": "hilde",
+   "label": "attack:goblin-lookout"
+  },
+  {
+   "id": "s28",
+   "kind": "attack",
+   "shape": "plain",
+   "fixture": "view-shore",
+   "input": "i creep round behind the bandit and stick my shortsword in his back - thats Mira",
+   "actor": "mira",
+   "label": "attack:bandit"
+  },
+  {
+   "id": "s29",
+   "kind": "absent",
+   "shape": "plain",
+   "fixture": "view-shore",
+   "input": "Mira slashes at the big grey wolf with her shortsword.",
+   "actor": "mira",
+   "label": "refuse"
+  },
+  {
+   "id": "s30",
+   "kind": "absent",
+   "shape": "plain",
+   "fixture": "view-harbour",
+   "input": "Ysolde clobbers Harbourmaster Corvo with her mace",
+   "actor": "ysolde",
+   "label": "refuse"
+  },
+  {
+   "id": "s31",
+   "kind": "absent",
+   "shape": "plain",
+   "fixture": "compass-beach",
+   "input": "Bram swings his longsword at Wenna Saltgrave.",
+   "actor": "bram",
+   "label": "refuse"
+  },
+  {
+   "id": "s32",
+   "kind": "absent",
+   "shape": "plain",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde smashes the skeleton king's skull with her warhammer",
+   "actor": "hilde",
+   "label": "refuse"
+  },
+  {
+   "id": "s33",
+   "kind": "ready",
+   "shape": "beside",
+   "fixture": "view-harbour",
+   "input": "Fenn grips his staff and stays close to the chapel wall, on guard. Ysolde batters Mara Vale with her mace.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "s34",
+   "kind": "ready",
+   "shape": "plain",
+   "fixture": "compass-beach",
+   "input": "Bram gets his shield up between the wolf and the old man",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "s35",
+   "kind": "ready",
+   "shape": "plain",
+   "fixture": "bell-steps",
+   "input": "Fenn sets his back to the wall and keeps lookout toward the fish market with his staff in both hands",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "s36",
+   "kind": "ready",
+   "shape": "beside",
+   "fixture": "compass-beach",
+   "input": "Mira sinks her shortsword in the wolf's flank, and Bram stays by Old Tam, shield raised to cover him.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "s37",
+   "kind": "ready",
+   "shape": "beside",
+   "fixture": "bell-steps",
+   "input": "Ysolde lifts her shield and holds the top step; Fenn whacks the customs guard across the knees with his quarterstaff.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "s38",
+   "kind": "ready",
+   "shape": "plain",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde keeps the first watch at the head of the stair, warhammer resting across her knees",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "s39",
+   "kind": "ready",
+   "shape": "plain",
+   "fixture": "greyhollow-gate",
+   "input": "shield up, chin down, I hold my ground under the arch. Hilde",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "s40",
+   "kind": "ready",
+   "shape": "plain",
+   "fixture": "greyhollow-gate",
+   "input": "Pip draws his shortsword without a sound and stays where he is.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "s41",
+   "kind": "ready",
+   "shape": "plain",
+   "fixture": "view-harbour",
+   "input": "ysolde raises her shield",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "s42",
+   "kind": "ready",
+   "shape": "plain",
+   "fixture": "compass-beach",
+   "input": "I slide my dagger out and keep low, watching the wolf's every step (Mira)",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "s43",
+   "kind": "ready",
+   "shape": "plain",
+   "fixture": "view-shore",
+   "input": "Bram puts himself in front of Mira and raises his shield against Wenna's knife.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "s44",
+   "kind": "ready",
+   "shape": "beside",
+   "fixture": "view-shore",
+   "input": "Mira has her shortsword out and guards the path to the landing, while Bram chops at the bandit with his longsword.",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "s45",
+   "kind": "ready",
+   "shape": "plain",
+   "fixture": "compass-beach",
+   "input": "Nobody touches Tam. Bram stands over him, longsword drawn, feet set wide in the shingle.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "s46",
+   "kind": "ready",
+   "shape": "plain",
+   "fixture": "view-harbour",
+   "input": "Fenn brings his quarterstaff up to a guard position and keeps his eyes on Dagny's hook.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "s47",
+   "kind": "ready",
+   "shape": "plain",
+   "fixture": "view-shore",
+   "input": "blades out, both of them. Mira settles into a low fighting stance",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "s48",
+   "kind": "ready",
+   "shape": "plain",
+   "fixture": "bell-steps",
+   "input": "I unhook my mace and stand guard at the chapel door.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "s49",
+   "kind": "deed",
+   "shape": "plain",
+   "fixture": "view-harbour",
+   "input": "I lower my mace and ask Dagny what she wants with us. Ysolde",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "s50",
+   "kind": "deed",
+   "shape": "plain",
+   "fixture": "view-harbour",
+   "input": "Fenn leaps across to a moored gondola, dagger between his teeth.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "s51",
+   "kind": "deed",
+   "shape": "plain",
+   "fixture": "view-harbour",
+   "input": "Ysolde catches Fenn by the sleeve and drags him back from the edge, away from Mara",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "s52",
+   "kind": "deed",
+   "shape": "beside",
+   "fixture": "view-harbour",
+   "input": "Fenn thumps Dagny Holt with his quarterstaff and Ysolde runs up the steps to try the chapel shutters",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "s53",
+   "kind": "deed",
+   "shape": "beside",
+   "fixture": "compass-beach",
+   "input": "While Bram cuts at the wolf, Mira scrambles up the cliff towards the ledge with the rope over her shoulder.",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "s54",
+   "kind": "deed",
+   "shape": "plain",
+   "fixture": "view-shore",
+   "input": "Mira throws herself flat behind the nets so the bandit can't see her.",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "s55",
+   "kind": "deed",
+   "shape": "plain",
+   "fixture": "compass-beach",
+   "input": "Mira bolts for the pine trees, shortsword still in her fist",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "s56",
+   "kind": "deed",
+   "shape": "plain",
+   "fixture": "bell-steps",
+   "input": "we've got to go. Ysolde sprints down the alley, past the guard, and doesn't look back",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "s57",
+   "kind": "deed",
+   "shape": "plain",
+   "fixture": "compass-beach",
+   "input": "Bram grabs Old Tam under the arms and hauls him to his feet.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "s58",
+   "kind": "deed",
+   "shape": "plain",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde drops to one knee and holds the torch close to the runes to read them.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "s59",
+   "kind": "deed",
+   "shape": "beside",
+   "fixture": "view-shore",
+   "input": "Bram slashes Wenna's knife arm. Mira races for the cave, leaping from rock to rock.",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "s60",
+   "kind": "deed",
+   "shape": "plain",
+   "fixture": "bell-steps",
+   "input": "Ysolde, mace in hand, asks Corvo who bought the bell",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "s61",
+   "kind": "deed",
+   "shape": "plain",
+   "fixture": "bell-steps",
+   "input": "Fenn snatches up his spellbook before it slides into the canal!",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "s62",
+   "kind": "deed",
+   "shape": "beside",
+   "fixture": "bell-steps",
+   "input": "Ysolde clubs the customs guard with her mace, and Fenn jumps into the nearest gondola and unties it.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "s63",
+   "kind": "prepares",
+   "shape": "plain",
+   "fixture": "compass-beach",
+   "input": "mira gets her shortsword ready under the cave ledge in case somthing drops down, she'll cut whatever it is",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "s64",
+   "kind": "prepares",
+   "shape": "plain",
+   "fixture": "compass-beach",
+   "input": "Bram plants his boots in the shingle, longsword drawn back over his shoulder, and waits for the wolf to come within reach.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "s65",
+   "kind": "prepares",
+   "shape": "plain",
+   "fixture": "compass-beach",
+   "input": "I creep round behind the wolf with my dagger out, looking for the right spot to stab it, but I don't stab yet. Bram stays with Old Tam.",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "s66",
+   "kind": "prepares",
+   "shape": "plain",
+   "fixture": "bell-steps",
+   "input": "Fenn palms his dagger and edges closer to Corvo, meaning to stick him the moment he turns his back. Ysolde kneels to pray at the chapel door.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "s67",
+   "kind": "prepares",
+   "shape": "plain",
+   "fixture": "view-shore",
+   "input": "Bram backs against the cliff and readies a swing for whoever gets to him first",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "s68",
+   "kind": "prepares",
+   "shape": "plain",
+   "fixture": "greyhollow-gate",
+   "input": "Pip nocks an arrow and draws on the goblin, but doesn't loose. Not until it reaches for its bow.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "s69",
+   "kind": "prepares",
+   "shape": "plain",
+   "fixture": "view-harbour",
+   "input": "ready my dagger for a quick jab, don't use it till someone grabs me",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "s70",
+   "kind": "prepares",
+   "shape": "plain",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde heaves her warhammer up for a huge overhead swing and holds it there at the top of the stair, listening",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "s71",
+   "kind": "prepares",
+   "shape": "plain",
+   "fixture": "view-shore",
+   "input": "Bram keeps his shield up and his sword arm coiled, waiting for Wenna to lunge so he can run her through when she does.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "s72",
+   "kind": "prepares",
+   "shape": "plain",
+   "fixture": "bell-steps",
+   "input": "Ysolde slips her mace off her belt and holds it low behind her shield. If the guard levels that spear at Fenn she will break his arm with it.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  }
+ ]
+}
