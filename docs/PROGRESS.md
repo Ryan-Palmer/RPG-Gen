@@ -20,7 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
-- **#507** (25 Dec): counted. Of 104 earned secrets a page told 22; 76 stand only in the lore, 26 of them though the player asked. A plan with marks waits for a yes and 5 GPU minutes. `docs/design/earned-told.md`.
+- **#507** (25 Dec): of 104 earned secrets a page told 22. The cure is built (`claude/earned-told-507`) but its question failed its blind mark by one line: 33 of 42 asks, 34 needed; 0 of 78 false. Stopped before play. Next: a yes for a new blind set at threshold 0.6 (`docs/design/earned-told.md`, end).
 - **#506** (25 Dec): step A failed and it stopped. Gemma keeps what road people hold back, lets the slip out (5 of 8, needed 6), but tells the earned truth on 1 of 8 last pages. Nothing built; the design question is in `docs/design/held-back.md`.
 - **#339** (25 Dec): the clocks are gone: no front moves by a count of pages, and no stall nudge comes. Nine stories an arm: pages that answer the player 85% against 79 to 80%, stuck pages 5% against 7%; the first run missed by one page and stands. **Left:** the pushes, until a turn can start at its place. `docs/design/clocks-339.md`.
 - **#484** (25 Dec): the places that the three sample worlds tell of are there from page 1, and "the customs house" is the Customs House. The first run failed mark M4 and stands; with a mark that counts the state against the page, on new lines, all pass (named place wrong 6 to 0 of 15). **Left:** #502, the page swaps one place for another. `docs/design/missing-place.md`.
