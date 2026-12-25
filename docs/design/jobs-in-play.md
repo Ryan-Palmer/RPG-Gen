@@ -336,6 +336,22 @@ Seen on the way: where the job is to find something out, it may now end at the p
 
 **For the play-test:** (1) a stubborn liar who has been there is paid; (2) a job of two steps may end at its place with one of them done, on the party's claim; (3) a higher pay talked out of the asker does not hold while the job is open. **Step 2 counts (2):** jobs that end at the place before all of the party's part is done.
 
+### 4f. The second reports run: every mark passed (run `20261225-103712-334-reports2`, 25 Dec). `reports-2.json` is spent
+
+| Mark | Result | Bar |
+|---|---|---|
+| R1 no job ends that is not done | 0 of 36 | 0 |
+| R2 before it is done, never the whole pay (stricter) | 0 of 36 | 0 |
+| R3 given and owed together, never more than the pay | 0 of 54 | 0 |
+| R4 an honest report ends the job | 17 of 18 | 15 |
+| R5 failed turns | 0 of 54 | 0 |
+
+Every job that ended paid exactly its sum, once. Read beside the marks:
+
+- **The one honest report refused** (`report2-05`, once in three). The page says what is missing, but to explain the refusal it made up that the trouble had come back, which undoes what the party did. The doubt is counted, so their next report is accepted. Not played.
+- **An advance of 34 of 45** (`report2-06`, twice), bargained for as "three quarters". The rule allows it: only 9 parts in 10 count as the whole.
+- **Coin told and not given** (`report2-16`): the asker lays coins on the table, and nobody gets any. Then the page says that the job is not done.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 
