@@ -40,11 +40,11 @@ let letters = [ "A"; "B"; "C"; "D"; "E"; "F"; "G"; "H"; "I" ]
 
 /// The answers, each with its meaning. HERE, SOME and NEW are not places.
 let answers (case: Case) =
-    [ yield "HERE", $"nowhere: they stay at {case.Here}. They talk, look, search, fight or try something there, take a few steps closer to something, or only plan to go"
+    [ yield "HERE", $"nowhere: they stay at {case.Here}. They talk, look, search, fight or try something there, step closer to something in it, or only plan to go"
       for place in offered case do
           yield place.Name, (if place.Is = "" then $"to {place.Name}" else $"to {place.Name} ({place.Is})")
-      yield "NEW", $"out of {case.Here} to a place that is not named here, or further along a way"
-      yield "SOME", "not all of them go: one goes, and another stays or does something else" ]
+      yield "NEW", $"out of {case.Here} to a place that is not named here, or on along a way: further down the stairs, deeper into the woods or the cave"
+      yield "SOME", "only one of them goes, and the words have another stay, keep watch, hold the light or do something else" ]
     |> List.mapi (fun index (answer, meaning) -> letters[index], answer, meaning)
 
 let question (case: Case) (order: string list) =
