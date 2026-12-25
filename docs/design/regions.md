@@ -112,7 +112,7 @@ Ryan, 25 December: "trying to get an ice sword from the fires of [a known land o
 | `Sex`, `Race`, `Known` of a person | from the store; `Known` is the first and last year it tells of them |
 | `Past` | a few dated facts, in our words |
 
-17 files, 171 places: 113 have an entry of their own, 51 a near one and 7 neither. 177 people are named, each with a want (45 of them ours) and 40 with a secret; 166 have years, most of them a decade and not a year. The other three files are of worlds that the store hardly knows. A script refuses a title that the store lacks, an entry about our own world's books, a person who died by the file's year, and six words in a row that stand in an entry the file points to.
+A second batch of seven lands (25 December) makes 27 files. 24 of them, 244 places: 181 have an entry of their own, 56 a near one and 7 neither. 220 people are named, each with a want (63 of them ours) and 57 with a secret; 207 have years, most of them a decade and not a year. The other three files are of worlds that the store hardly knows. A script refuses a title that the store lacks, an entry about our own world's books, a person who died by the file's year, and six words in a row that stand in an entry the file points to.
 
 ## Open
 
