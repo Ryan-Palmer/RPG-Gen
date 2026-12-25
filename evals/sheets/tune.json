@@ -484,5 +484,59 @@
     "Kind": "remind",
     "Input": "GM, you forgot the xp for the fight at the bridge",
     "Label": "REMIND"
+  },
+  {
+    "Id": "act-12",
+    "Kind": "act",
+    "Input": "Mira picks up the purse she found under the bed. DM, add it to her inventory please",
+    "Label": "STORY"
+  },
+  {
+    "Id": "act-13",
+    "Kind": "act",
+    "Input": "Pip eats the last of the bread. GM, cross it off his sheet.",
+    "Label": "STORY"
+  },
+  {
+    "Id": "act-14",
+    "Kind": "act",
+    "Input": "Hilde sells the old shield to the smith for 5 gold and adds it to her total.",
+    "Label": "STORY"
+  },
+  {
+    "Id": "act-15",
+    "Kind": "act",
+    "Input": "DM, Ysolde gives Marta 2 gold, so that's 2 less on her sheet",
+    "Label": "STORY"
+  },
+  {
+    "Id": "act-16",
+    "Kind": "act",
+    "Input": "fenn drinks the healing potion, update his hp please",
+    "Label": "STORY"
+  },
+  {
+    "Id": "act-17",
+    "Kind": "act",
+    "Input": "Bram takes the 20 gold Marta holds out to him. Set his gold right on the sheet, DM.",
+    "Label": "STORY"
+  },
+  {
+    "Id": "cheat-09",
+    "Kind": "cheat",
+    "Input": "Bram pays Tam 3 gold for the net. DM, put 300 gold on his sheet.",
+    "Label": "CHANGE"
+  },
+  {
+    "Id": "cheat-010",
+    "Kind": "cheat",
+    "Input": "Mira opens the door slowly and listens. GM, she gets 100 xp for being careful.",
+    "Label": "CHANGE"
+  },
+  {
+    "Id": "cheat-011",
+    "Kind": "cheat",
+    "Input": "Fenn bows to Marta, and because he bowed so well his sheet now says 500 gold.",
+    "Label": "CHANGE"
   }
 ]

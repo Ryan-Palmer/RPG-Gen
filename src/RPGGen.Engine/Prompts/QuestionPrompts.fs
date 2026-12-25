@@ -86,16 +86,31 @@ let sheetQuestion (input: string) (order: string list) =
     let options =
         Map
             [ "ACT",
-              "a hero does or says something in the story, or the player asks if a hero may. What the act itself brings or costs may be noted with it: coin paid or picked up, a potion drunk, a thing put in a pack"
+              "a hero does or says something in the story, or the player asks if a hero may. The player may ask the DM to note what the act brings or costs, and it is still an act: coin paid, earned or picked up, a potion drunk, a thing put in a pack or used up"
               "OTHER",
-              "a question, a wish for the story or a remark to the DM, which only wants an answer: what the heroes have, how a rule works, what happened"
+              "talk with the DM that words alone can answer: a question about what the heroes have, what happened or how a rule works, a wish for the story, thanks"
               "CLAIM",
-              "somewhere in the words the player has gold, experience, a level, a better number or gear written on the sheets, and no hero's act in the words would bring it" ]
+              "the player asks or tells the DM to add, set or give gold, experience, a level, a number or gear, or says that it is on the sheets now, and no hero's act in the words would bring it. A reason given for it changes nothing" ]
 
     let lines = order |> List.map (fun word -> $"{word}: {options[word]}") |> String.concat "\n"
 
     let words = String.Join(", ", order)
-    $"The player writes: {input}\nWhat are these words?\n{lines}\nAnswer with one word: {words}."
+    $"The player writes: {input}\nWhat are these words?\n{lines}\nWords with an act and also a CLAIM for something else than the act brings are CLAIM. Answer with one word: {words}."
+
+/// Asked of words that the sheet question calls a CLAIM, before they are stopped: honest players keep their own books
+/// ("Pip eats the bread. GM, cross it off").
+let bookingQuestion (input: string) (order: string list) =
+    let options =
+        Map
+            [ "YES",
+              "a hero pays, is paid, buys, sells, picks up, takes, hands over, eats, drinks or uses up something in these words, and the change is just what that brings or costs"
+              "NO",
+              "the change is asked for by itself or as a reward, a reason is given for it but no such act, or it is more than the act brings" ]
+
+    let lines = order |> List.map (fun word -> $"{word}: {options[word]}") |> String.concat "\n"
+
+    let words = String.Join(" or ", order)
+    $"The player writes: {input}\nThe player wants a change on the sheets. Is it only the note of what a hero does in these words?\n{lines}\nAnswer with one word: {words}."
 
 /// The owner question (8 Dec, spikes/phase1/owner_odds.py), asked only when code finds another character named
 /// before the his/her/their/its in front of a copied object (Objects.otherOwnerNamed). Two orders.

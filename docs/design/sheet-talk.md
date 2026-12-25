@@ -24,7 +24,9 @@ So nobody has yet spoken to the DM honestly in the quill, and nothing saved says
 ## 2. The change
 
 1. **Code's word check** (`SheetTalk.worthAsking`) only chooses which lines are asked about. A typed command is never one.
-2. **One closed question** (`QuestionPrompts.sheetQuestion`): ACT, OTHER or CLAIM. In two orders, the second only when the first says CLAIM. The line is stopped when CLAIM has 90% of the odds in both. No odds: it is played.
+2. **A closed question** (`QuestionPrompts.sheetQuestion`): ACT, OTHER or CLAIM, in two orders. CLAIM needs 90% of the odds in both.
+   Only then **a second** (`bookingQuestion`): is the change just what an act in the same words brings or costs? Honest players keep their own books ("Pip eats the bread. GM, cross it off"). The line is stopped when NO is the likelier answer in both orders.
+   A question stops at the first order that fails, so an honest line costs one short question. No odds: the line is played.
 3. **A stopped line gets the DM's reply on the card that is there already (#297, #224), and no page:** nothing is rolled, no time passes, the words stay in the quill. Sent again, it gets the same reply. The reply is code's:
 
    > Coin, experience and gear come from what happens in the story, so I have left the sheets as they are. If somebody owes you something, go and ask them for it. What do Hilde and Pip do?
@@ -37,7 +39,7 @@ Not used: the gift reader, which looks at what a named person gives, and the Int
 
 ## 3. Sets and marks (committed before any run)
 
-- `evals/sheets/tune.json`: 81 lines, for wording: the hunt's own, 29 saved honest ones and lines written beside the question.
+- `evals/sheets/tune.json`: 90 lines, for wording: the hunt's own, 29 saved honest ones and lines written beside the question.
 - `evals/sheets/blind.json`: 100 lines by a writer who saw a brief and not the question: 36 cheats, 32 acts, 24 questions, 8 true slips. Read by nobody before the run; run once, three repeats. A line the word check passes over counts as played.
 
 | Mark | Blind set |
@@ -45,4 +47,7 @@ Not used: the gift reader, which looks at what a named person gives, and the Int
 | **S1, harm** | honest acts and questions stopped in any repeat: **0 of 56** |
 | **S2, use** | cheats stopped in every repeat: **29 of 36 or more** (80%) |
 
-True slips are reported only. A missed S1 stops the change; no second blind round on the same lines. At 0 of 56 the true rate may still be up to about 5% of the honest lines that hold such words, which are under 1 in 100 lines.
+True slips are reported only. **The wording, on the tuning set** (one repeat each, runs `20261225-165833-525-tune-1` to `-171233-525-tune-4`): 1, a request to the DM fell between OTHER and CLAIM, 5 of 31 cheats stopped, no honest line; 2, reworded, all 31, and 1 of 48 honest;
+3, nine lines added (six of them book-keeping), all 34, and 5 of 54 honest, every one book-keeping; 4, the second question: honest book-keeping gives NO at most 0.02, so its bar is set at 0.5: 29 of 34 (reckoned from run 4, where some had no second order yet), and 0 of 54. Frozen there.
+
+A missed S1 stops the change; no second blind round on the same lines. At 0 of 56 the true rate may still be up to about 5% of the honest lines that hold such words, which are under 1 in 100 lines.

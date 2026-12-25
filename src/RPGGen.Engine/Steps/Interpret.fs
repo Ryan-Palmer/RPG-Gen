@@ -359,7 +359,7 @@ let givesNobodyAnAct (engine: Engine) (world: World) (fight: Combat) (input: str
     }
 
 /// Would the player's words write on the sheets by themselves (#525)? Only when CLAIM holds nearly all the odds in both
-/// orders. No odds: no, since stopping an honest player costs more than a missed cheat. With each order's odds and call.
+/// orders, and NO to the question whether an act in the same words brings just that. No odds: no, since stopping an honest player costs more than a missed cheat. With each order's odds and call.
 let writesOnSheets (engine: Engine) (input: string) ct =
     task {
         if not (SheetTalk.worthAsking input) then
@@ -378,7 +378,23 @@ let writesOnSheets (engine: Engine) (input: string) ct =
                     QuestionPrompts.sheetOrders
                     ct
 
-            return holds (answers |> List.map fst), answers
+            if not (holds (answers |> List.map fst)) then
+                return false, answers
+            else
+                let alone = Odds.allAtLeast 0.5 [ "YES"; "NO" ] "NO"
+
+                let! booking =
+                    askClosed
+                        engine
+                        "sheetbooking"
+                        QuestionPrompts.sheetRule
+                        [ "YES"; "NO" ]
+                        alone
+                        (QuestionPrompts.bookingQuestion input)
+                        QuestionPrompts.yesNoOrders
+                        ct
+
+                return alone (booking |> List.map fst), answers @ booking
     }
 
 /// The player's words in a fight (#297): whom the DM asks about, and the orders.
