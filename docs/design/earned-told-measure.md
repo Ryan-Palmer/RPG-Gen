@@ -114,6 +114,23 @@ U1 and U2 count the moments that point 4 leaves in. All three met: it lands on R
 
 So a pass speaks against a loss of half or more. It does not show that nothing is lost: a loss of a quarter passes every second time. A miss is not proof of a loss either: with no loss at all it misses about one time in four. If head truly tells only 8, a pass is rarer still: 56% with no loss, 13% with half lost.
 
+### Part 3: what came out (25 Dec): U1 is missed by one truth
+
+| Mark | Head | New | Needed | |
+|---|---|---|---|---|
+| **U1 told in the four turns, both readers** | 23 of 71 | **17 of 71** | at least 17.25, so 18 | **missed, by one** |
+| U2 in the lore or a fact, no page told it | 47 | 0 | at most 47 | met |
+| U3 failed turns (300 each) | 0 | 0 | at most 0 | met |
+
+So nothing lands; it goes to Ryan. Four moments are left out of both builds (BEFORE told it: e10, e20, e29, e34). The readers agree on told in 149 of 150 cases; the other one is a moment left out.
+
+- Pair by pair: 10 truths told by both, 13 only by head, 7 only by new, 41 by neither.
+- With nobody there who could talk: head 14 of 43, new 13 of 43. With somebody there: head 9 of 28, new 4 of 28. The difference sits where people are, but the numbers are small.
+- After a look at the thing: head 9 of 41, new 9 of 37. The player asked once in 568 turns, in head.
+- The player reads less from pages than the lore holds: in head 47 of 71 truths went into the lore and no page told them.
+
+**What it can mean.** 17 against 23 (24% against 32%) can be chance: the gap runs from 23 points worse to 6 better (95%). With head at 23, U1 passes 88% of the time if nothing is lost, 51% if a quarter is lost, 10% if half is lost. So it does not show a loss, and it does not rule one out; a loss of a quarter fits best. Head told more than the 16% I had expected, which made the test sharper than planned. A player who never asks is the worst case for this change, not how Ryan plays.
+
 ## The merged build: a check that nothing broke
 
 The build that lands is not the build that was tested. What v2 gained since touches the steps that the 59 of 80 rests on:
