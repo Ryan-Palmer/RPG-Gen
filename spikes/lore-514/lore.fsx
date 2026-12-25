@@ -43,7 +43,7 @@ let private unwantedLinks = once @"^:?(file|image|category|[a-z]{2,3}(-[a-z]+)?)
 /// A fact box, by the name of its template, and the kind of thing that has one.
 let private boxes =
     [ "person", [ "person" ]
-      "place", [ "location"; "building"; "road"; "body of water"; "mountain"; "plane"; "celestial body"; "state" ]
+      "place", [ "location"; "building"; "road"; "body of water"; "mountain"; "plane"; "celestial body"; "state"; "dungeon" ]
       "creature", [ "creature"; "ethnicity" ]
       "organization", [ "organization" ]
       "deity", [ "deity" ]
@@ -53,7 +53,7 @@ let private boxes =
       "history", [ "event"; "conflict"; "yearbox" ]
       "culture", [ "language"; "class" ]
       "book", [ "bookiu" ]
-      "published", [ "book"; "comic"; "computer game"; "organized play"; "adventurers league"; "real-world person"; "dragon magazine"; "dungeon magazine"; "polyhedron magazine"; "dragon+"; "dungeon" ] ]
+      "published", [ "book"; "comic"; "computer game"; "organized play"; "adventurers league"; "real-world person"; "dragon magazine"; "dungeon magazine"; "polyhedron magazine"; "dragon+" ] ]
     |> List.collect (fun (kind, names) -> names |> List.map (fun name -> (name, kind)))
     |> Map.ofList
 

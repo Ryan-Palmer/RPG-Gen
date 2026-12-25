@@ -27,4 +27,6 @@
 
 **First step, no GPU.** For one region file, print the cards of each place, and read them. **Marks, set now:** at least 9 of 10 places find their entry; at least 9 of 10 cards belong to that place in that year; no card is longer than 40 words. Only if that holds is it worth an A/B in play: pages with cards against pages without, by blind readers.
 
+**What the first look showed (25 December).** Matching places by name missed the first mark: 96 of 162 found an entry, and at least three of those were the wrong one. So names alone will not do. Proposal: a region file states the exact title for each place (`Page`), its year and its people, written once and checked by a script; 123 of 162 now have one, and code looks up no place by its name. The other 39 give no card from the store. The mark for places needs a new wording before the first step; the other two stand and are not tested yet.
+
 **Least sure of.** Whether the model already knows the famous places so well that the cards change little. The A/B must ask that for a place that few people know, too.

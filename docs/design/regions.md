@@ -97,6 +97,17 @@ Ryan, 25 December: "trying to get an ice sword from the fires of [a known land o
 
 `spikes/lore-514/lore.fsx` turns a wiki's own backup into files of entries, one file for each kind (people, places, creatures, gods, items, magic, organizations, history, adventures and more), and searches them: `build`, `find` with kinds and a word that the facts must hold, `show`. The backup and the files stay in the ignored `worlds/lore/`; a note there gives the credit that its licence asks for. The first one holds 61,713 entries. 98.8% of the words of the pages came through. Nothing in play reads it, and the text is not ours: a row or a file made from it is written in our own words.
 
+**The private region files were checked against it** (16 of the 20; the other four are other worlds, which it does not hold). They gained fields that the loader does not read yet and that #516 will need:
+
+| Field | What |
+|---|---|
+| `Year` | the year the file is true for; the store covers thousands of years |
+| `Page` of a place | the exact title of its entry, or of the entry that tells most about it |
+| `People` of a place or region | real people, by exact title, with a role in our words; nobody who has a file in the character library |
+| `Past` | a few dated facts, in our words |
+
+123 of 162 places have a page, and 167 people are named. The rest are invented, or the store has nothing on them. A script refuses a title that the store lacks, a person dead before the file's year, and any six words in a row that stand in the entry.
+
 ## Open
 
 1. Do the ties make a better story? Nobody has measured it.
