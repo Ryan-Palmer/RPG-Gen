@@ -269,7 +269,6 @@ let words (world: World) (event: Event) : string =
     | NightsWritten _
     | NightReady _ -> "the DM's plans for the nights change"
     | NightTold _ -> "an event in the night is told"
-    | DangerSettled settled -> $"a danger is settled: {settled.What}"
     // It may hold the spots of places that no page has shown yet (#327).
     | MapDrawn _ -> "the map is drawn further"
     | SequelBegan _ -> "the DM settles what the new book is about"

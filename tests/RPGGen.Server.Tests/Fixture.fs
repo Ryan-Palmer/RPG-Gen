@@ -107,8 +107,7 @@ let hiddenNotebook (mark: string) : DmNotebook * string list =
       Danger =
         Some
             { Foe = who
-              Stage = DangerStage.Warned 1 }
-      Settled = None },
+              Stage = DangerStage.Warned 1 } },
     [ "truth"
       "clue"
       "site"

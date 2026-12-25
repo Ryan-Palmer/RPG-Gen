@@ -79,8 +79,7 @@ let notebook: DmNotebook =
               Endings = [ "ending-good"; "ending-bad" ]
               Began = 0 }
       Pending = []
-      Danger = None
-      Settled = None }
+      Danger = None }
 
 let withNotebook (current: DmNotebook) = Evolve.fold world [ NotebookUpdated current ]
 

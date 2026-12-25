@@ -699,11 +699,6 @@ let evolve (world: World) (event: Event) : World =
         { world with
             Hooks = world.Hooks @ hooks
             Seeded = world.Seeded.Add(place, page) }
-    | DangerSettled settled ->
-        { world with
-            Notebook =
-                { world.Notebook with
-                    Settled = Some settled } }
     | GoalRefused key ->
         { world with
             Hooks =

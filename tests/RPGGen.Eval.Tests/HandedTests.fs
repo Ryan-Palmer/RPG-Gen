@@ -55,8 +55,7 @@ type private Picks(words: string) =
         }
 
 let private answer ops : Resolution =
-    { Ending = None
-      Ops = ops
+    { Ops = ops
       Reply = None
       Time = Moments 5
       Illustration = { Shot = "shot"; Mood = "mood" }

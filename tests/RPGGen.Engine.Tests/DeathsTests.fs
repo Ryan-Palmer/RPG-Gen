@@ -67,8 +67,7 @@ let private answering (reply: string) =
         member _.Dispose() = () }
 
 let private resolution ops : Resolution =
-    { Ending = None
-      Beat = "Mira's breath is shallow."
+    { Beat = "Mira's breath is shallow."
       Time = Moments 6
       Ops = ops
       Reply = None

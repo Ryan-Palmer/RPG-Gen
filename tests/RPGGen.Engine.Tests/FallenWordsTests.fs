@@ -100,8 +100,7 @@ let private turnOn (ops: Op list) (pages: Page list) (input: string) (acts: Plan
         let resolved, resolver =
             recording (
                 Json.serialize
-                    { Ending = None
-                      Beat = "The rain falls."
+                    { Beat = "The rain falls."
                       Time = Moments 6
                       Ops = ops
                       Reply = None

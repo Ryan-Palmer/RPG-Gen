@@ -844,13 +844,6 @@ let private writeTurn
         // Whoever stopped the party from meeting a job's goal (#334) does so once.
         let closing = closing @ (resolverStep.Stopped |> List.map GoalRefused)
 
-        // What became of the danger that the page settled (#383).
-        let closing =
-            closing
-            @ (answered.Ending
-               |> Option.map (WaitingDangers.settled number mechanics.World resolverStep.Events)
-               |> Option.defaultValue [])
-
         let after = Evolve.fold resolved closing
 
         // A party member's death may come after the Resolver wrote (the page's death save, a fall's damage), so code adds
@@ -940,9 +933,6 @@ let private writeTurn
                     allEvents
                     play
                  + outcomeNote
-                 + (if play.IsSome || fallen.IsSome then ""
-                    elif answered.Ending.IsSome then WaitingStep.tellNote answered.Ending
-                    else WaitingStep.keptNote before)
                  + CompanionPrompts.joinNote after joinAnswer
                  + aftermathNote
                  + Prompts.lineNote line)
@@ -1071,8 +1061,7 @@ let private journeyPage
                 TaskResult.ok (page.Narration, None)
             | Some note ->
                 let resolution =
-                    { Ending = None
-                      Beat = page.Beat
+                    { Beat = page.Beat
                       Reply = None
                       Time = Moments 1
                       Ops = []

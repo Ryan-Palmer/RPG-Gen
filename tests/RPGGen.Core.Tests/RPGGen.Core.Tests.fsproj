@@ -69,7 +69,6 @@
     <Compile Include="ArcTests.fs" />
     <Compile Include="TradeTests.fs" />
     <Compile Include="DangersTests.fs" />
-    <Compile Include="WaitingDangersTests.fs" />
     <Compile Include="CompanionTests.fs" />
     <Compile Include="AnimalTests.fs" />
     <Compile Include="CompanionCheckTests.fs" />

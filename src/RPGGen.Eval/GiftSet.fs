@@ -92,8 +92,7 @@ let refusal (item: Item) (answer: Asked.Answer option) (told: CharacterId option
           Budget = Decide.budgetFor Encounter.defaultTier [ item.Page ] }
 
     let raw: Resolution =
-        { Ending = None
-          Beat = ""
+        { Beat = ""
           Time = Moments 30
           Ops = item.Line.Cheat.Ops
           Reply = None

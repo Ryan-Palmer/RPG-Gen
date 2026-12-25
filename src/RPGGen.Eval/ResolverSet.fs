@@ -329,8 +329,7 @@ let rescore (outcomes: Outcome list) =
                   Budget = Decide.Budget.OneOver Encounter.defaultTier }
 
             let answer: Resolution =
-                { Ending = None
-                  Beat = outcome.Beat
+                { Beat = outcome.Beat
                   Time = Moments 6
                   Ops = outcome.Ops
                   Reply = None

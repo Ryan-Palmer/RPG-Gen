@@ -260,18 +260,9 @@ type Shot =
 /// The words of the person the party speaks to (#379, `Replies`), one or two sentences.
 type Reply = { Who: ReplierId; Says: string }
 
-/// What becomes, on this page, of a danger that hung over the party and that a hero has just dealt with (#383,
-/// `WaitingDangers`). There is no "it goes on". `what`: one plain sentence for the page.
-type DangerEnd =
-    | InTheOpen of who: NewCharacter * what: string
-    | Gone of what: string
-    | Waits of what: string
-
 /// Field order is the reasoning order: decide what happened, then the state changes that follow from it.
 type Resolution =
     {
-        /// Before the beat, which follows from it. Asked for only on a page that settles a danger (`Schema.Ids.Settles`).
-        Ending: DangerEnd option
         Beat: string // what happened, plainly, for the narrator
         /// Asked for only when somebody here can answer (`Schema.Ids.Repliers`).
         Reply: Reply option

@@ -58,8 +58,6 @@ type Ids =
         Repliers: string list
         /// One of them answers, so "nobody" is no choice (#334, `JobVisit.speaker`).
         MustReply: bool
-        /// The page settles a danger (#383, `WaitingDangers`); False leaves the Resolver's `Ending` out of its object.
-        Settles: bool
     }
 
     static member Empty =
@@ -81,8 +79,7 @@ type Ids =
           Promises = []
           Healers = []
           Repliers = []
-          MustReply = false
-          Settles = false }
+          MustReply = false }
 
     /// The spells these characters know, each once, sorted.
     static member spellsOf (world: World) (casters: CharacterId list) =
@@ -228,7 +225,6 @@ let private idEnum (ids: Ids) (dataType: Type) =
 let private leftOutWhenEmpty (ids: Ids) (dataType: Type) =
     dataType = typeof<ObstacleId option> && ids.Obstacles.IsEmpty
     || dataType = typeof<Reply option> && ids.Repliers.IsEmpty
-    || dataType = typeof<DangerEnd option> && not ids.Settles
 
 /// The ids of one call and the union cases it hides on top of the `[<ModelHidden>]` ones (a union type and a case
 /// name: StartFight on a round page, docs/combat-rounds.md §3.1).
@@ -257,10 +253,7 @@ let private keyField (field: Reflection.PropertyInfo) =
             if keyOwner = owner && name = field.Name then Some keys else None)
 
 /// A field whose None only means "written before it existed" (#311) or "not asked for" (#379): the model always chooses.
-let private alwaysChosen (dataType: Type) =
-    dataType = typeof<Pronouns option>
-    || dataType = typeof<Reply option>
-    || dataType = typeof<DangerEnd option>
+let private alwaysChosen (dataType: Type) = dataType = typeof<Pronouns option> || dataType = typeof<Reply option>
 
 /// Largest list the model may write (ops per page, actions, items carried by a new character).
 let maxItems = 16

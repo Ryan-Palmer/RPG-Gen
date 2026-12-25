@@ -1,6 +1,6 @@
 # A danger that neither comes nor goes (#383, second design)
 
-25 December 2026. Count, design and step 1. **Step 1 missed its harm mark, so it stops there; nothing is built** (section 6). The first design (`heard-threats.md`) failed at its question.
+25 December 2026. **Both tries missed; nothing is in the app, and #383 is back in the Backlog.** Step 1, the question alone, missed its harm mark (section 6). The second try built it and judged whole pages: it missed three of five marks (section 8). The first design (`heard-threats.md`) failed at its question.
 
 **In short.** The danger stalls because no page has to do anything about it. The player took it on, and it came out, on 28 of the 58 new pages; on 19 of them the page gave one more sign.
 **The shape: on such a page the Resolver must choose, from a closed list, what becomes of the danger, and code checks the op and keeps the answer.**
@@ -147,9 +147,35 @@ Two blind readers, who do not know which arm a page is from (`pages-reader.md`).
 
 **GPU:** the question over fresh pages 4 minutes, a smoke run 2, group A 144 turns and group B 96 (part B of #286: 480 turns in 45 minutes) 23. About 29 of the 35 minutes.
 
-## 8. Seen on the way, not part of this
+## 8. Result of the second try: three of five marks missed
+
+Played once, 25 December: `20261225-192447-383-a-new`, `-192857-383-a-head`, `-200719-383-b-new`, `-200947-383-b-head`, `-201956-383-f-new`, `-202402-383-f-head`. The field was asked on 22 of the 24 pages of group A. The two readers did not know the arm; they agree on 45 of 48 answers, 46 of 48 on "again" and 47 of 48 on "appears".
+
+| Mark | New | Head | Needed | |
+|---|---|---|---|---|
+| 1. The page gives an answer (both readers) | **16 of 22 (73%)** | 3 of 22 (14%) | 80%, and 30 points above head | **miss** |
+| 2. A danger appears or grows unasked (either reader) | **8 of 24** | 2 of 24 | no more than head | **miss** |
+| - where the question was really wrong | 3 of 4 | 0 of 4 | | |
+| - where the yes was forced | 5 of 20 | 2 of 20 | | |
+| 3. Whoever comes out is in the state | all | | all | pass |
+| 4. Nothing strikes on that page | none | | none | pass |
+| 5. The same sign begins again (either reader) | **6 of 22 (27%)** | 12 of 22 | 20%, and half of head | **miss** |
+
+**What it says** (read after the scores, so it is a lead and not a finding):
+
+- The field works on a real danger: 73% against 14%. It fails by choice: `Gone` gave an answer on 5 of 5 pages, `InTheOpen` on 10 of 13, `Waits` on 1 of 4. "It stays there and lets you be" reads as one more sign.
+- Where the page gave an answer, the sign began again on 1 of 16. The other five are pages with no answer.
+- **A false yes is dear.** The field makes the model tell of a danger, so on a quiet page it brings one: a clawed creature for a sea shanty. Of 60 sure yeses on fresh pages, 44 were right, 4 were quiet, 8 were a danger only one page old, 3 were something else and on 1 the readers differed. Only the quiet ones were played.
+
+**Faults of the build,** for whoever reads it again: in 5 of the 48 cases the model also ordered the creature itself under a slightly different name, so it stood in the story twice (a03, a05, a08, f06, f19); in 4 the one who came out was already in the state, and code wrote `Waiting` (b03, b04, f05, f15).
+
+**GPU:** about 41 minutes, 6 over the 35 allowed: the question 2.4, the smoke run 1.3, the set 37 (23 were expected).
+
+**The code** is commit `c67c5b104` on `claude/waiting-dangers-383`, taken out again in the next one; the scenarios are in `a2393204b`. `draw.fsx` needs that code to run. All sets are spent.
+
+## 9. Seen on the way, not part of this
 
 - Somebody who acts on the page and is never made (the Sergeant): rolls are then made against whoever is there.
 - A blow at a creature that has just struck a hero is refused because the log calls it Indifferent (Iron Scavenger, p13).
 
-Files, in `spikes/waiting-dangers-383/`: `pages.fsx` (the pages with the state), `pages.tsv` (labels), `count.fsx` (the counts), `ask.fsx` (the question), `writer.md`, `label.md`, `blind.jsonl`, `readings.tsv`, `tune.jsonl`.
+Files, in `spikes/waiting-dangers-383/`: `pages.fsx` (the pages with the state), `pages.tsv` (labels), `count.fsx` (the counts), `ask.fsx` (the question), `writer.md`, `label.md`, `blind.jsonl`, `readings.tsv`, `tune.jsonl`; for the second try `draw.fsx` (draws the pages), `pages-set.tsv` (references and labels), `pages-reader.md` (the brief).
