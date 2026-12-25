@@ -241,5 +241,7 @@ build has 47 pages of 48 (`ask-72`, second play); the new build has all 48. Shee
 - **Meeting #484** shows no fault in places: no double, no move, fewer nowhere places in that half. The 2 secrets against 0 there are both without a place made for them, too few to read more into.
 - **#498:** the second run's fall from 24 to 19 pages did not come again (24 and 22, against 20 of one page fewer). The sentence is no cure for it.
 
-**So the idea stops here, as agreed: the sentence does not land.** `asks3` is spent. What is left on the branch without a prompt is the one rule for the same place (`Slug.samePlace`), with its two tests. This run shows no gain from it (0 doubles in both
-builds); it takes the place of two copies of the rule and gives it to `bindIn` too. The coordinator decides whether it lands.
+**So the idea stops here: the sentence is out.** `asks3` is spent. One part lands alone, as a clean-up (the coordinator, 25 December): the one rule for two names of one place (`Slug.samePlace`), with its two tests and no prompt. **The run shows no
+gain from it** (0 doubles in both builds); the reason is one rule instead of two copies, in `Decide.placeNamed` and `StoryArc.inWorld`. `StoryArc.bindIn` uses it too, so that a "Gull Inn" made on a page is the arc's The Gull Inn.
+
+**What a next design must do otherwise:** the place must be chosen before the words, as a closed choice (one that locals know, or a new one that code then makes), and whoever writes the person's words must not see what the DM keeps to himself.
