@@ -23,6 +23,7 @@ let private arc =
                         if beat.Act = 1 then
                             Some
                                 { Place = foundry.Key
+                                  Reach = Reach.Road
                                   Far = false
                                   Barrier = ""
                                   Entered = None }
@@ -132,10 +133,7 @@ let tests =
           test "in one building or vessel the lead is close by, with no miles" {
               let aboard =
                   { before with
-                      Arc =
-                          Some
-                              { before.Arc.Value with
-                                  Surrounds = Some Surrounds.Rooms } }
+                      Arc = Some(StoryArc.reachedBy before 1 Reach.Rooms before.Arc.Value) }
 
               let made = Expect.wantOk (Leads.ofDraft aboard 0 draft) "the draft passes"
               Expect.isFalse (made |> List.exists _.IsWayMeasured) "no way measured"

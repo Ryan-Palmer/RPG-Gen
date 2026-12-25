@@ -71,74 +71,38 @@ let private knownWithParty (about: string option) (world: World) (pages: Page li
           yield "THE PARTY (never in the cast):"
           yield! partyLines world ]
 
-/// What lies round the start (#469): a closed question, about the story and not each act.
-let surroundsRule =
+/// How people get to an act's place (#469): a closed question about two places.
+let reachRule =
     "You help run a D&D storybook game. Judge only the words given, strictly by the question."
 
-let surroundsOrders =
-    [ [ "ONE"; "CITY"; "OPEN" ]; [ "CITY"; "OPEN"; "ONE" ]; [ "OPEN"; "ONE"; "CITY" ] ]
+let reachOrders = [ [ "ONE"; "CITY"; "ROAD" ]; [ "CITY"; "ROAD"; "ONE" ]; [ "ROAD"; "ONE"; "CITY" ] ]
 
-let surroundsQuestion (world: World) (start: Location) (arc: Arc) (order: string list) =
+let reachQuestion (world: World) (start: Location) (name: string) (role: string) (order: string list) =
     let options =
         Map
-            [ "ONE", "it stays inside one building or one vessel"
-              "CITY", "it goes about one town or city and its edges"
-              "OPEN", "it goes out into open country, to places a journey away" ]
+            [ "ONE", "both are inside the same building or vessel: they go from one part of it to the other"
+              "CITY", "they walk there in the same town or village"
+              "ROAD", "they take a road or a journey out of where they are" ]
 
     String.concat
         "\n"
         [ yield $"Genre: {world.Bible.Genre}"
-          yield $"It begins at {start.Name}: {start.Description}"
-          yield $"The story: {arc.Throughline}"
-          yield "What lies round the start: where does this story go?"
+          yield $"First place: {start.Name}: {start.Description}"
+          yield $"Second place: {name}: {role}"
+          yield "How do people get from the first place to the second?"
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield $"""Answer with one word: {String.Join(", ", order)}.""" ]
 
-/// The second call, when an act begins (#469): where its turning point happens, and the event moved there.
-let moveUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (turn: Beat) =
-    let nameOf (key: CastKey) = arc.Cast |> List.tryFind (fun entry -> entry.Key = key) |> Option.map _.Name
-
-    let elsewhere =
-        match arc.Surrounds with
-        | Some Surrounds.Rooms -> "another part of the same building or vessel, minutes away"
-        | Some Surrounds.Town -> "across the town, under an hour on foot"
-        | _ when StoryArc.far world turn.Act -> "several days' journey away"
-        | _ -> "half a day's road away"
-
-    let taken =
-        [ yield! world.Locations.Values |> Seq.map _.Name
-          for beat in arc.Beats do
-              match beat.Goal |> Option.bind (fun goal -> nameOf goal.Place) with
-              | Some name -> yield name
-              | None -> () ]
-        |> List.distinct
-
-    let castPlaces =
-        arc.Cast
-        |> List.filter (fun entry -> entry.Kind = CastPlace && not (List.contains entry.Name taken))
-        |> List.map _.Name
-
+/// The small call when an act begins (#469): what bars the way into its turning point's place. It moves nothing.
+let barrierUser (about: string option) (world: World) (pages: Page list) (place: string) (turn: Beat) =
     String.concat
         "\n"
         [ yield! knownWithParty about world pages
           yield ""
-          yield $"THE STORY: {arc.Throughline}"
-          yield $"ACT {turn.Act}'S KEY EVENT, AS PLANNED: {turn.What}"
-          yield $"What points the party there: {turn.Lead}"
-          match turn.Needs |> List.choose nameOf with
-          | [] -> ()
-          | needs -> yield $"""Who and what it needs: {String.Join(", ", needs)}."""
-          if not castPlaces.IsEmpty then
-              yield $"""Places of the story: {String.Join(", ", castPlaces)}."""
+          yield $"ACT {turn.Act}'S KEY EVENT, AS PLANNED, at {place}: {turn.What}"
           yield ""
-          yield "YOUR TASK: give this event a place of its own, that the party must go to."
           yield
-              $"""- Place: the name of a place {elsewhere}: one of the places of the story, or a new one. Never any of these: {String.Join(", ", taken)}."""
-          yield
-              "- What: the planned event, happening at that place: the same event and the same people, one page-sized sentence that names the place."
-          yield "- Lead: what the party can meet before they are there that points them to the place."
-          yield
-              "- Barrier: one sentence: what keeps people out of the place when the party arrives, something to talk, sneak or find a way past, never a fight that must be won." ]
+              $"YOUR TASK: Barrier: one sentence: what keeps people out of {place} when the party arrives, something to talk, sneak or find a way past, never a fight that must be won." ]
 
 /// Call 1, the spine, before the opening page (or after the first turn page of a story with no arc): the story
 /// starts at `start`, in the world as it is. `pages`: the story so far (only the opening page, or none).
@@ -158,7 +122,7 @@ let spineUser (about: string option) (world: World) (pages: Page list) (start: L
           yield
               $"- Opening: the story starts at {start.Name}. Situation: one or two sentences saying what is already happening there as the book opens, in front of the party: someone in trouble, a threat arriving, a quarrel, a theft or a discovery under way. Weather, scenery and quiet study are not a situation. Present: the cast names of the people and creatures there."
           yield
-              "- Acts: three, each building on the one before. Question: what the act is about, as a question. Front: Name (a few words), Owner (a person's or creature's cast name, or nobody for a danger that is no one's plan), Wants (one sentence), Steps (three to five, one sentence each, the outcome last), Pace (Fast, Steady or Slow). TurningPoint: What (the act's key event, one page-sized sentence: one thing that happens in one place, never what the party does, decides or chooses), Lead (what points the party there), Needs (the cast names it needs)."
+              "- Acts: three, each building on the one before. Question: what the act is about, as a question. Front: Name (a few words), Owner (a person's or creature's cast name, or nobody for a danger that is no one's plan), Wants (one sentence), Steps (three to five, one sentence each, the outcome last), Pace (Fast, Steady or Slow). TurningPoint: Place (the exact name of the Place in your Cast where it happens: a different one for each act, and never {start.Name}), What (the act's key event, which happens at that Place and names the Place in its words, one page-sized sentence: one thing that happens in one place, never what the party does, decides or chooses), Lead (what points the party there), Needs (the cast names it needs)."
           yield
               $"The last act's turning point is the event that settles the ending question: something that happens, which the party can be there for; never a choice or deed of the party.{tie} Every name in Present, Owner and Needs is the exact name of an entry in your Cast: put anyone and anything you name there in the Cast."
           yield! askedFor world ]

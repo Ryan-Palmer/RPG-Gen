@@ -47,8 +47,7 @@ let private arc: Arc =
       Acts = []
       Beats = [ beat ]
       Cast = []
-      Closed = None
-      Surrounds = None }
+      Closed = None }
 
 let private blankPage: Page =
     { Number = 0

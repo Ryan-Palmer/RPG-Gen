@@ -234,8 +234,7 @@ let tests =
                     Cast =
                       [ entry "tam" "to find his father who went into the cave"
                         entry "ysmay" "to burn the harbour books before the audit" ]
-                    Closed = None
-                    Surrounds = None }
+                    Closed = None }
 
               let secretive =
                   { world with

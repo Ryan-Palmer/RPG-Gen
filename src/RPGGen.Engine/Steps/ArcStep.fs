@@ -30,10 +30,10 @@ type ArcWriter =
         Detail: int -> string -> CancellationToken -> Task<Result<ArcDraft.Detail, string>>
         /// The beat keys and the sites (cast names) the routes may use.
         Routes: string list -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.Routes, string>>
-        /// Where an act's turning point happens, asked when the act begins (#469).
-        Move: string -> CancellationToken -> Task<Result<ArcDraft.PlaceDraft, string>>
-        /// What lies round the start (#469): the odds in each order of `ArcPrompts.surroundsOrders`.
-        Surrounds: (string list -> string) -> CancellationToken -> Task<Map<string, float> option list>
+        /// What bars the way into an act's place, asked when the act begins (#469).
+        Barrier: string -> CancellationToken -> Task<Result<ArcDraft.Barrier, string>>
+        /// How people get from the start to an act's place (#469): the odds in each order of `ArcPrompts.reachOrders`.
+        Reach: (string list -> string) -> CancellationToken -> Task<Map<string, float> option list>
         Revise: Schema.ReviseIds -> string -> CancellationToken -> Task<Result<ArcDraft.Revision, string>>
         /// An act's events in the night (#338): what each may wait for and who may come, in words.
         Nights:
@@ -81,25 +81,25 @@ let writer (engine: Engine) : ArcWriter =
       Detail = fun nodes prompt ct -> run<ArcDraft.Detail> engine "detail" (Schema.arcDetail nodes) prompt ct
       Routes =
         fun beats sites prompt ct -> run<ArcDraft.Routes> engine "routes" (Schema.arcRoutes beats sites) prompt ct
-      Move = fun prompt ct -> run<ArcDraft.PlaceDraft> engine "move" Schema.arcMove prompt ct
-      Surrounds =
+      Barrier = fun prompt ct -> run<ArcDraft.Barrier> engine "barrier" Schema.arcBarrier prompt ct
+      Reach =
         fun question ct ->
             task {
                 try
                     let! answers =
                         askClosed
                             engine
-                            "surrounds"
-                            ArcPrompts.surroundsRule
-                            [ "ONE"; "CITY"; "OPEN" ]
+                            "reach"
+                            ArcPrompts.reachRule
+                            [ "ONE"; "CITY"; "ROAD" ]
                             everyOrder
                             question
-                            ArcPrompts.surroundsOrders
+                            ArcPrompts.reachOrders
                             ct
 
                     return answers |> List.map fst
                 with _ ->
-                    return ArcPrompts.surroundsOrders |> List.map (fun _ -> None)
+                    return ArcPrompts.reachOrders |> List.map (fun _ -> None)
             }
       Revise = fun ids prompt ct -> run<ArcDraft.Revision> engine "revise" (Schema.arcRevision ids) prompt ct
       Nights =
@@ -298,34 +298,6 @@ let private detailWith
         match world.Arc |> Option.bind (fun arc -> StoryArc.tryAct number arc |> Option.map (fun act -> arc, act)) with
         | None -> return Error $"there is no act {number}"
         | Some(arc, act) ->
-            // The turning point's place, and the event moved there, before the act's other events are written (#469). A
-            // refused answer twice over: the act is told as planned, with no place of its own.
-            let! arc, place =
-                match StoryArc.turnOf number arc |> Option.filter StoryArc.waiting with
-                // A story drafted before #469 has no surroundings and stays as it was.
-                | Some turn when turn.Goal.IsNone && arc.Surrounds.IsSome ->
-                    task {
-                        let! moved =
-                            twice
-                                calls.Move
-                                (StoryArc.ofMove world page arc turn)
-                                (ArcPrompts.moveUser about world pages arc turn)
-                                ct
-
-                        match moved with
-                        | Ok(moved, place) ->
-                            return
-                                { arc with
-                                    Cast = arc.Cast @ place
-                                    Beats =
-                                        arc.Beats |> List.map (fun beat -> if beat.Key = turn.Key then moved else beat) },
-                                place
-                        | Error _ ->
-                            calls.Noted "place none"
-                            return arc, []
-                    }
-                | _ -> Task.FromResult((arc, []))
-
             let detailPrompt = ArcPrompts.detailUser about world pages arc act
             let detailCheck = StoryArc.ofDetail world page number arc
             let write = calls.Detail(StoryArc.nodesOf world)
@@ -351,7 +323,46 @@ let private detailWith
             | Error error -> return Error $"act {number}'s beats: {error}"
             | Ok(nodes, added) ->
                 let cast = arc.Cast @ added
-                let beats = nodes @ (StoryArc.turnOf number arc |> Option.filter StoryArc.waiting |> Option.toList)
+
+                // What bars the way into the turning point's place (#469). It moves nothing: with no answer the way is open.
+                let! turn =
+                    match StoryArc.turnOf number arc |> Option.filter StoryArc.waiting with
+                    | Some turn ->
+                        match
+                            turn.Goal
+                            |> Option.filter (fun goal -> goal.Barrier = "")
+                            |> Option.bind (fun goal ->
+                                StoryArc.tryCast goal.Place arc |> Option.map (fun entry -> goal, entry))
+                        with
+                        | Some(goal, entry) ->
+                            task {
+                                let check (draft: ArcDraft.Barrier) =
+                                    match draft.Barrier.Trim() with
+                                    | "" -> Error [ "Barrier is empty" ]
+                                    | line when line.Length > Notebook.maxLine ->
+                                        Error [ $"Barrier is longer than {Notebook.maxLine} characters" ]
+                                    | line -> Ok line
+
+                                match!
+                                    twice
+                                        calls.Barrier
+                                        check
+                                        (ArcPrompts.barrierUser about world pages entry.Name turn)
+                                        ct
+                                with
+                                | Ok barrier ->
+                                    return
+                                        Some
+                                            { turn with
+                                                Goal = Some { goal with Barrier = barrier } }
+                                | Error _ ->
+                                    calls.Noted "barrier none"
+                                    return Some turn
+                            }
+                        | None -> Task.FromResult(Some turn)
+                    | None -> Task.FromResult None
+
+                let beats = nodes @ Option.toList turn
                 let keys = beats |> List.map (_.Key >> StoryArc.beatKey)
                 let sites = cast |> List.map _.Name
 
@@ -369,7 +380,7 @@ let private detailWith
 
                 match routed with
                 | Error error -> return Error $"act {number}'s routes: {error}"
-                | Ok beats -> return Ok(ActDetailed(number, beats, place @ added))
+                | Ok beats -> return Ok(ActDetailed(number, beats, added))
     }
 
 let detailAct (calls: ArcWriter) = detailWith None calls
@@ -414,20 +425,55 @@ let draftWith
                         return Ok kept
                     }
 
-            // What lies round the start sets how far each act's place is (#469).
+            // A turning point with no good place, or one the opening names (#469): one more draft. The arc is kept either
+            // way, and an act with no place is told as before.
+            let! spine =
+                match spine with
+                | Ok arc when not (StoryArc.placeFaults place.Name arc).IsEmpty ->
+                    task {
+                        let faults = StoryArc.placeFaults place.Name arc
+                        calls.Noted "place fired"
+
+                        let note =
+                            "\n\nTHE PLACES OF YOUR LAST DRAFT HAD THESE FAULTS; WRITE THE WHOLE DRAFT AGAIN:\n"
+                            + String.concat "\n" (faults |> List.map (fun fault -> $"- {fault}"))
+
+                        match! twice calls.Spine spineCheck (spinePrompt + note) ct with
+                        | Ok remade when (StoryArc.placeFaults place.Name remade).Length < faults.Length ->
+                            calls.Noted "place fixed"
+                            return Ok remade
+                        | _ ->
+                            calls.Noted "place kept"
+                            return Ok arc
+                    }
+                | _ -> Task.FromResult spine
+
+            // How people get to each act's place sets how far it is (#469): one closed question about two places.
             let! spine =
                 match spine with
                 | Ok arc ->
                     task {
-                        let! odds = calls.Surrounds (ArcPrompts.surroundsQuestion world place arc) ct
+                        let turns =
+                            arc.Beats
+                            |> List.choose (fun beat ->
+                                beat.Goal
+                                |> Option.bind (fun goal -> StoryArc.tryCast goal.Place arc)
+                                |> Option.map (fun entry -> beat.Act, entry))
 
-                        if List.forall Option.isNone odds then
-                            calls.Noted "surrounds none"
+                        let! ways =
+                            turns
+                            |> inOrder (fun (act, entry) ->
+                                task {
+                                    let! odds =
+                                        calls.Reach (ArcPrompts.reachQuestion world place entry.Name entry.Role) ct
 
-                        return
-                            Ok
-                                { arc with
-                                    Surrounds = Some(StoryArc.surrounds odds) }
+                                    if List.forall Option.isNone odds then
+                                        calls.Noted "reach none"
+
+                                    return act, StoryArc.reach odds
+                                })
+
+                        return Ok((arc, ways) ||> Seq.fold (fun arc (act, way) -> StoryArc.reachedBy world act way arc))
                     }
                 | Error error -> Task.FromResult(Error error)
 
@@ -581,12 +627,12 @@ let private sited
               | LocationCreated location, Some(entry, goal) when location.Name = entry.Name ->
                   let rng = Rng.seeded (Rng.hashText $"{world.Bible.Title}|{entry.Name}")
 
-                  // Rooms: another part of the same place, no road. Town: across it, no journey.
+                  // Rooms: another part of the same place, no miles. Town: across it, no journey.
                   let miles =
-                      match world.Arc |> Option.bind _.Surrounds with
-                      | Some Surrounds.Rooms -> None
-                      | Some Surrounds.Town -> Some 1
-                      | _ -> Road.miles rng (if goal.Far then Road.Stretch.Days else Road.Stretch.Road)
+                      match goal.Reach with
+                      | Reach.Rooms -> None
+                      | Reach.Town -> Some 1
+                      | Reach.Road -> Road.miles rng (if goal.Far then Road.Stretch.Days else Road.Stretch.Road)
 
                   match miles with
                   | Some miles ->

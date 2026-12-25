@@ -47,8 +47,7 @@ let private closing: Event list =
             Acts = []
             Beats = []
             Cast = []
-            Closed = None
-            Surrounds = None }
+            Closed = None }
       BookClosed 1 ]
 
 let private book: Page list =

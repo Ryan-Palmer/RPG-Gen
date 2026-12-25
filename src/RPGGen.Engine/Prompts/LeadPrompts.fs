@@ -29,7 +29,7 @@ let leadUser (about: string option) (world: World) (pages: Page list) (destinati
     let place = destination.Entry.Name
 
     let where =
-        if Leads.indoors world then
+        if destination.Indoors then
             "in another part of the same building or vessel"
         else
             "in the same town or by the same road"

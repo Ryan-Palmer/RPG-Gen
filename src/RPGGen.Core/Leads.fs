@@ -32,9 +32,13 @@ let private maxReason = 120
 
 /// The act in play and the place its turning point waits at, until it is told.
 type Destination =
-    { Act: int
-      Entry: CastEntry
-      Far: bool }
+    {
+        Act: int
+        Entry: CastEntry
+        Far: bool
+        /// The place is another part of the building or vessel the story is in.
+        Indoors: bool
+    }
 
     /// None until the place is made.
     member destination.Place =
@@ -55,7 +59,8 @@ let destination (world: World) : Destination option =
                 |> Option.map (fun entry ->
                     { Act = act.Number
                       Entry = entry
-                      Far = goal.Far })))
+                      Far = goal.Far
+                      Indoors = (goal.Reach = Reach.Rooms) })))
     | _ -> None
 
 /// The act's place while no page has named it.
@@ -119,9 +124,6 @@ let private teller (pages: Page list) (world: World) (input: string) (lead: Lead
 
 // ---------- What the next page is asked for ----------
 
-/// The whole story lies in one building or vessel (#469).
-let indoors (world: World) = (world.Arc |> Option.bind _.Surrounds) = Some Surrounds.Rooms
-
 /// How far the act's place is from the party, in the words of the map's slip (`Road.farOff`), which tells it once a page has
 /// named the place. The slip says nothing of a short walk, or while no way that the party knows leads there.
 let private distance (pages: Page list) (world: World) (destination: Destination) =
@@ -144,7 +146,7 @@ let private distance (pages: Page list) (world: World) (destination: Destination
     match slip with
     | Some far -> far
     // Another part of one building or vessel has no miles.
-    | None when near || indoors world -> "a short walk away"
+    | None when near || destination.Indoors -> "a short walk away"
     | None when destination.Far -> "several days on foot"
     | None -> "some hours on foot"
 
@@ -355,7 +357,7 @@ let ofDraft (world: World) (page: int) (draft: LeadDraft.Lead) : Result<Event li
                 |> Option.map (fun person ->
                     made
                     // Another part of one building or vessel has no miles (#469).
-                    @ (if indoors world then
+                    @ (if destination.Indoors then
                            []
                        else
                            [ WayMeasured
