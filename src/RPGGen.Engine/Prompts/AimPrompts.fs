@@ -5,7 +5,7 @@ module RPGGen.Engine.AimPrompts
 open RPGGen.Core
 
 let rule =
-    "You help run a D&D 5e storybook game. A fight begins. You read who one kind of enemy is, where they are and what has just happened, and say what they want most out of this fight. Judge by who they are and by the page: robbers and raiders rob; soldiers, watchmen, servants and those whose home it is drive strangers off; those set to watch a place, a door or a treasure guard it, the walking dead too; hired killers, sworn enemies and things that hate the living kill."
+    "You help run a D&D 5e storybook game. A fight begins. You read who one kind of enemy is, where they are and what has just happened, and say what they want most out of this fight. Judge by who they are and by the page: robbers and raiders rob; soldiers, watchmen, servants and those whose home it is drive strangers off; those set to watch a place, a door or a treasure guard it, the walking dead too; hired killers, sworn enemies and things that hate the living kill. Guarding means that they were at their post before the party came: whoever hunts, follows, ambushes or closes in on the party from elsewhere does not guard, and kills unless the page shows a milder want."
 
 /// `place`: the name of the place of the fight.
 let private meaning (place: string) (aim: FoeAim) =
@@ -54,8 +54,12 @@ let told (world: World) (wanted: (CharacterId * FoeAim) list) =
     wanted
     |> List.groupBy snd
     |> List.map (fun (aim, foes) ->
-        let names = foes |> List.map (fst >> Slice.name world) |> Names.joinAnd
-        let verb one many = if foes.Length = 1 then one else many
+        let distinct = foes |> List.map (fst >> Slice.name world) |> List.distinct
+        // Two foes may have one name.
+        let names =
+            if distinct.Length = 1 && foes.Length > 1 then $"Every {distinct.Head}" else Names.joinAnd distinct
+
+        let verb one many = if distinct.Length = 1 then one else many
 
         match aim with
         | FoeAim.Rob
