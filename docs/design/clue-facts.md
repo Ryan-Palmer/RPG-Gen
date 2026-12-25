@@ -39,7 +39,7 @@ A clue about the holder's own person has the body and the place where they fell 
 - **It changes every story, not only those with a loss.** A fact may be told too plainly, or make dull pages. So the play check (gate 3) can stop it.
 - A fact may give the beat away. Gate 1 counts that.
 - **Enemies and runaways stay weak.** They leave nothing behind, and in more than half of the planted cases nobody else is free to have the clue. This does not mend that.
-- The saved `compass` and `skirmish` turns hold neither request, so they should need no new recording.
+- `compass` and `skirmish` hold the plan's request, so both must be recorded again, in play mode. (They hold no plotter request.)
 
 ## 4. The gates
 
