@@ -239,7 +239,7 @@ Head is v2 `80a0ee99`, new is `68666a0e`. The cap cut one page, which was played
 | D. Something found is undone | no more than head | 2 | 0 | holds |
 
 - The readers agree on won looks (kappa 0.93). On mark B only the first reader saw any, in both arms; the second saw none.
-- Three pages are empty in both arms and one only in the new one. In all of them the search was won and the state held nothing for it.
+- Three pages are empty in both arms and one only in the new one. Two that were empty in head are not in the new one.
 - In section 11 the won looks were mended (10 to 2) with this sentence **and** the plain answer together. The sentence alone does not do that.
 
 **The sentence comes out.** The branch's code is v2's again, letter for letter, so nothing has to be recorded. What is left is this page and `spikes/exploring-500/`.
