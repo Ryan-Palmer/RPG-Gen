@@ -1,5 +1,7 @@
 # The state follows the finished page (#384, #391, #410, #435, #502; blocks #469)
 
+**Parked, 25 December (section 8).** The question was asked once: the harm mark held, but it put right 5 of 37 pages (24 needed). A page seldom says where it is, so one page cannot tell. Sections 1 to 6 stand as written before the run.
+
 25 December. A count and a design for the coordinator. No model asked, nothing built. **Advice: ask the question alone, once. Nothing found kills the idea, but of the 85 pages where page and state disagree it mends 22, or 35 with a second step.**
 
 `state-place.md` (24 December) advised against this same idea. Its numbers stand, but it read only pages where the state **moved** the party. Whole stories show another fault, which it did not count: once wrong, the state stays wrong, because nothing asks again.
@@ -103,3 +105,25 @@ Of all 344 judged pages of these stories, page and state disagree on 87 (25%; 30
 
 These are section 6's shares on the larger set; section 6's own count for the first 269 (4, 14 and 5, 3, 80%) is reported beside them. **N1 must hold on all three.** Play would not ask on a fight's round (35 of the 437 pages); they count here, and the figures without them are reported.
 A page that is a step away and is moved to the readers' own place is not harm. `marks.cjs` does the counting and was tried on made-up answers only.
+
+## 8. The run (25 December): parked
+
+437 pages, 207 s, once, after Q1 of #469's second probe held (1 of 30). Data: `out.jsonl`; `marks.cjs` and `why.cjs` count it.
+
+| | Needed | All 409 | First 269 | Fresh 140 |
+|---|---|---|---|---|
+| N1, the harm | 7 of 354; 4 of 234; 2 of 120 | 5: held | 4: held | 1: held |
+| N2, put right | 24 of 37, 9 of 13 stretches | **5, in 2 stretches: failed** | 2 of 22 | 3 of 15 |
+| N3, "there" said wrongly | 5 of 67 | **10: failed** | 8 of 40 | 2 of 27 |
+| N4, "there" said rightly | 227 of 283 | **140: failed** | 95 of 184 | 45 of 99 |
+
+It would have moved the party rightly 5 times and wrongly 5 times. Both questions took 0.85 s at p95.
+
+**Why: the page does not say where it is.** Of the 283 pages where page and state agree, 19 name the state's place, and question 1 says a sure yes on all 19. On the 264 that do not name it: a sure yes on 121, a sure **no** on 56. A talk at a door, a fight, a struggle under water: nothing in them tells which place it is. The two readers knew it from the pages before.
+Question 2, with one page more, has the true place first on 14 of the 25 sure noes that it could mend, but is sure of only 5.
+**The threshold is not at fault.** Looked at afterwards: at 0.5 it puts right 9 of 37 and does 15 harms; at every step the harms are as many as the mends or more.
+
+**What this says for others**
+- #469: "there" was wrong on 1 of its 30 called pages, but here on 10 of 67 where the party was elsewhere or on the way. It is a sure yes on only half of the right pages, so an event held by it waits long.
+- #391: 23 of the 36 pages with the heroes parted get a sure "there". It does not see a parting.
+- Any later try must know what the pages before said, or have the page name its place. Asking one finished page again in other words will not do it.
