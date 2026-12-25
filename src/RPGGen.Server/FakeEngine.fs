@@ -78,6 +78,7 @@ let arc (page: int) (here: LocationId) : Arc =
           What = mark what
           Lead = mark $"the way to it: {what}"
           Truth = Some(mark $"who is behind it: {what}")
+          Knows = None
           Turn = turn
           Needs = []
           Routes = []

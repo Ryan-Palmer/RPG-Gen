@@ -101,7 +101,21 @@ module ArcDraft =
           Beats: NodeBeat list }
 
     /// Who or what is really behind a beat, and why (#380).
-    type BeatTruth = { Beat: string; Truth: string }
+    type Part =
+        | DidIt
+        | SawIt
+
+    /// The person comes before the truth, so that it is written about something they can know.
+    type BeatTruth =
+        {
+            Beat: string
+            /// The cast name of a person, or "nobody".
+            Knows: string
+            Part: Part
+            /// The cast name of the place where they are found, or "unknown".
+            At: string
+            Truth: string
+        }
 
     /// The truths behind an act's beats (field Beat is a beat key, from an enum).
     type Truths = { Beats: BeatTruth list }
@@ -808,6 +822,7 @@ module StoryArc =
                       What = words world cast draft.TurningPoint.What
                       Lead = words world cast draft.TurningPoint.Lead
                       Truth = None
+                      Knows = None
                       Turn = true
                       Needs = needs
                       Routes = []
@@ -917,6 +932,7 @@ module StoryArc =
                   What = words world cast draft.What
                   Lead = words world cast draft.Lead
                   Truth = None
+                  Knows = None
                   Turn = false
                   Needs = needs
                   Routes = []
@@ -942,20 +958,40 @@ module StoryArc =
         | [] -> Ok(beats, added)
         | _ -> Error problems
 
+    /// The one word for a place that the plan does not have.
+    let unknown = "unknown"
+
+    /// Who knows a drafted truth. A name that is no person of the cast drops the knower, one that is no place only the place.
+    let private knower (cast: CastEntry list) (draft: ArcDraft.BeatTruth) : Knower option =
+        let keyOf kind name =
+            cast |> List.tryFind (fun entry -> entry.Kind = kind && entry.Name = name) |> Option.map _.Key
+
+        keyOf CastPerson draft.Knows
+        |> Option.map (fun who ->
+            { Who = who
+              IsBehind = draft.Part.IsDidIt
+              At = keyOf CastPlace draft.At })
+
     /// The beats of an act with the truths behind them (#380), after the arc's other beats `held`. Secrets are found by
     /// their truth, so no two beats share one: a beat with none of its own keeps its lead.
     let withTruths (cast: CastEntry list) (held: Beat list) (beats: Beat list) (drafted: ArcDraft.Truths) : Beat list =
         beats
         |> List.mapFold
             (fun (taken: Set<string>) (beat: Beat) ->
-                let truth =
+                let draft =
                     drafted.Beats
                     |> List.tryFind (fun entry -> entry.Beat = beatKey beat.Key)
-                    |> Option.map (fun entry -> words Evolve.empty cast entry.Truth)
-                    |> Option.filter (fun truth ->
-                        (lineProblems "a truth" maxLine truth).IsEmpty && not (taken.Contains truth))
+                    |> Option.map (fun entry ->
+                        { entry with
+                            Truth = words Evolve.empty cast entry.Truth })
+                    |> Option.filter (fun entry ->
+                        (lineProblems "a truth" maxLine entry.Truth).IsEmpty && not (taken.Contains entry.Truth))
 
-                let own = { beat with Truth = truth }
+                let own =
+                    { beat with
+                        Truth = draft |> Option.map _.Truth
+                        Knows = draft |> Option.bind (knower cast) }
+
                 own, taken.Add(World.secretTruth own))
             (held |> List.map World.secretTruth |> Set.ofList)
         |> fst
@@ -1005,6 +1041,12 @@ module StoryArc =
         | [] -> Ok(List.map fst routed)
         | problems -> Error problems
 
+    /// The cast that a beat uses: what it needs, where its routes are, and who knows its truth and where (#380).
+    let private usedBy (beat: Beat) =
+        beat.Needs
+        @ List.choose _.Via beat.Routes
+        @ (beat.Knows |> Option.toList |> List.collect (fun knower -> knower.Who :: Option.toList knower.At))
+
     /// What is wrong with an arc, by its own rules (§5): every waiting beat of a detailed, unended act has at least
     /// `routes` routes; every need and route site is a cast key; every cast entry is used; each act from the current
     /// one on has a turning point that can still happen.
@@ -1038,7 +1080,7 @@ module StoryArc =
 
         let used =
             Set.unionMany
-                [ arc.Beats |> List.collect (fun beat -> beat.Needs @ List.choose _.Via beat.Routes) |> Set.ofList
+                [ arc.Beats |> List.collect usedBy |> Set.ofList
                   arc.Acts |> List.choose _.Front.Owner |> Set.ofList
                   Set.ofList (arc.Opening.Place :: arc.Opening.Present) ]
 
@@ -1060,7 +1102,7 @@ module StoryArc =
     let unused (arc: Arc) : Set<CastKey> =
         let used =
             Set.unionMany
-                [ arc.Beats |> List.collect (fun beat -> beat.Needs @ List.choose _.Via beat.Routes) |> Set.ofList
+                [ arc.Beats |> List.collect usedBy |> Set.ofList
                   arc.Acts |> List.choose _.Front.Owner |> Set.ofList
                   Set.ofList (arc.Opening.Place :: arc.Opening.Present) ]
 
@@ -1866,6 +1908,7 @@ module StoryArc =
                                 What = words world (arc.Cast @ added) drafted.What
                                 Lead = words world (arc.Cast @ added) drafted.Lead
                                 Truth = None
+                                Knows = None
                                 Turn = false
                                 Needs = fst needs
                                 Routes = []

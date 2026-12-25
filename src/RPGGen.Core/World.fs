@@ -429,6 +429,16 @@ type Route =
         Via: CastKey option
     }
 
+/// Who can tell the truth behind a beat (#380).
+type Knower =
+    {
+        Who: CastKey
+        /// They did it themselves; else they saw it.
+        IsBehind: bool
+        /// The place where they are found, if the plan has one.
+        At: CastKey option
+    }
+
 /// Something that happens or is learned. A situation, never a deed of the party.
 type Beat =
     {
@@ -440,6 +450,8 @@ type Beat =
         Lead: string
         /// Who or what is really behind it, and why (#380). None: a beat drafted before, or a side quest's.
         Truth: string option
+        /// Who can tell that truth. None: nobody in the plan, or a beat without one.
+        Knows: Knower option
         /// The act's turning point.
         Turn: bool
         Needs: CastKey list

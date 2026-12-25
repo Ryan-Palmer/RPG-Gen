@@ -53,12 +53,19 @@ let private field (name: string) (value: obj) =
         | other -> string other)
     |> Option.defaultValue ""
 
-let private beatOf (beat: Beat) =
+let private nameOf (cast: CastEntry list) key =
+    cast |> List.tryFind (fun entry -> entry.Key = key) |> Option.map _.Name |> Option.defaultValue "?"
+
+let private beatOf (cast: CastEntry list) (beat: Beat) =
     {| Key = StoryArc.beatKey beat.Key
        Truth = field "Truth" beat
        What = beat.What
        Lead = beat.Lead
        Turn = beat.Turn
+       Knows = beat.Knows |> Option.map (fun knower -> nameOf cast knower.Who) |> Option.defaultValue ""
+       IsBehind = beat.Knows |> Option.exists _.IsBehind
+       At = beat.Knows |> Option.bind _.At |> Option.map (nameOf cast) |> Option.defaultValue ""
+       Needs = beat.Needs |> List.map (nameOf cast)
        Clues = beat.Routes |> List.map _.Text |}
 
 let private plan (writer: ArcStep.ArcWriter) (spec: Setup.OpeningSpec) =
@@ -83,17 +90,32 @@ let private run (arm: string) (out: string) (from: int) (upTo: int) (stop: int64
         if DateTimeOffset.UtcNow.ToUnixTimeSeconds() < stop then
             let notes = Collections.Concurrent.ConcurrentQueue<string>()
 
+            let drafts = Collections.Concurrent.ConcurrentQueue<string>()
+            let made = ArcStep.writer engine
+
+            // What the model wrote for the truths, before code drops any.
             let writer =
-                { ArcStep.writer engine with
-                    Noted = notes.Enqueue }
+                { made with
+                    Noted = notes.Enqueue
+                    Truths =
+                        fun beats people places prompt ct ->
+                            task {
+                                let! answer = made.Truths beats people places prompt ct
+
+                                match answer with
+                                | Ok held -> drafts.Enqueue(Json.serialize held)
+                                | Error error -> drafts.Enqueue $"ERROR {error}"
+
+                                return answer
+                            } }
 
             let clock = Stopwatch.StartNew()
             let planned = (plan writer spec).GetAwaiter().GetResult()
             let seconds = clock.Elapsed.TotalSeconds
 
-            let error, situation, first, beats, shape =
+            let error, situation, first, beats, shape, cast, present =
                 match planned with
-                | Error problem -> problem, "", "", [], ""
+                | Error problem -> problem, "", "", [], "", [], []
                 | Ok(world, problem) ->
                     let arc = world.Arc.Value
 
@@ -106,7 +128,17 @@ let private run (arm: string) (out: string) (from: int) (upTo: int) (stop: int64
                             | truth -> truth)
                         |> Option.defaultValue ""
 
-                    problem, arc.Opening.Situation, first, arc.Beats |> List.map beatOf, ArcPrompts.arcText arc
+                    problem,
+                    arc.Opening.Situation,
+                    first,
+                    arc.Beats |> List.map (beatOf arc.Cast),
+                    ArcPrompts.arcText arc,
+                    arc.Cast
+                    |> List.map (fun entry ->
+                        {| Name = entry.Name
+                           Kind = string entry.Kind
+                           Role = entry.Role |}),
+                    arc.Opening.Present |> List.map (nameOf arc.Cast)
 
             let line =
                 {| Arm = arm
@@ -117,6 +149,9 @@ let private run (arm: string) (out: string) (from: int) (upTo: int) (stop: int64
                    First = first
                    Beats = beats
                    Shape = shape
+                   Cast = cast
+                   Present = present
+                   Drafts = List.ofSeq drafts
                    Notes = List.ofSeq notes |}
 
             File.AppendAllText(out, JsonSerializer.Serialize line + "\n")

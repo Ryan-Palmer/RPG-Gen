@@ -274,7 +274,9 @@ let truthsUser (about: string option) (world: World) (pages: Page list) (arc: Ar
           yield "WRITE NOW: the truth behind each of these beats of the story, which the players will have to find out:"
           yield! beats |> List.map (fun beat -> $"- [{StoryArc.beatKey beat.Key}] {beat.What} (lead: {beat.Lead})")
           yield
-              "Truth: one plain sentence saying who or what is really behind the beat, and why, or what brought it about. It explains what happens there and what the lead comes from. A sound, a smell or a trace is not a truth. The truths fit the story's shape and each other, and no two are the same." ]
+              "- Knows: the person of the cast who can tell this truth, because they did it or saw it happen. If the cast has a person who saw it and is not behind it, take that one. Take nobody only if the cast has no person. Part: DidIt or SawIt. At: the place of the cast where that person is found, or unknown."
+          yield
+              "- Truth: one plain sentence saying who or what is really behind the beat, and why, or what brought it about. The person under Knows did it or saw it happen. It explains what happens there and what the lead comes from. A sound, a smell or a trace is not a truth. The truths fit the story's shape and each other, and no two are the same." ]
 
 /// Call 3, routes: three for each of these beats, each sited on a cast name or anywhere.
 let routesUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (beats: Beat list) =

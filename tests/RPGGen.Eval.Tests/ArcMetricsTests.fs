@@ -40,6 +40,7 @@ let private beat key turn what (routes: Route list) : Beat =
       What = what
       Lead = $"the lead to {key} lies under the old quay"
       Truth = None
+      Knows = None
       Turn = turn
       Needs = [ CastKey "k2" ]
       Routes = routes

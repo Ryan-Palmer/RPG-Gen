@@ -646,11 +646,13 @@ let jobHooks (holders: string list) =
     |> sizeAt [ "Hooks" ] 2 SideQuests.maxOffered
     |> enumAt [ "Hooks"; "Holder" ] holders
 
-/// The truths behind an act's beats (#380): one for each of these keys.
-let arcTruths (beats: string list) =
+/// The truths behind an act's beats (#380): one for each of these keys, known by one of these people, who is at one of these places.
+let arcTruths (beats: string list) (people: string list) (places: string list) =
     forType<ArcDraft.Truths> Ids.Empty
     |> sizeAt [ "Beats" ] beats.Length beats.Length
     |> enumAt [ "Beats"; "Beat" ] beats
+    |> enumAt [ "Beats"; "Knows" ] (people @ [ StoryArc.nobody ])
+    |> enumAt [ "Beats"; "At" ] (places @ [ StoryArc.unknown ])
 
 /// Call 3, routes: each of these beats (by key) once, three routes each, every site a cast name or anywhere.
 let arcRoutes (beats: string list) (sites: string list) =

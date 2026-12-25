@@ -112,7 +112,7 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                 asked.Enqueue("detail", prompt)
                 Task.FromResult(Ok detail)
           Truths =
-            fun beats prompt _ ->
+            fun beats _ _ prompt _ ->
                 asked.Enqueue("truths", prompt)
 
                 Task.FromResult(
@@ -120,6 +120,9 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                         { Beats =
                             [ for beat in beats ->
                                   { Beat = beat
+                                    Knows = "Oriel Vane"
+                                    Part = ArcDraft.DidIt
+                                    At = "unknown"
                                     Truth = $"truth-of {beat}" } ] }
                         : ArcDraft.Truths
                     )
@@ -215,6 +218,7 @@ let private sideBeat key reached : Beat =
       What = "w"
       Lead = "l"
       Truth = None
+      Knows = None
       Turn = false
       Needs = [ CastKey "s1k1" ]
       Routes =
@@ -966,7 +970,7 @@ let tests =
 
               let writer =
                   { fake.Writer with
-                      Truths = fun _ _ _ -> Task.FromResult(Error "no answer") }
+                      Truths = fun _ _ _ _ _ -> Task.FromResult(Error "no answer") }
 
               let events, problem =
                   Expect.wantOk

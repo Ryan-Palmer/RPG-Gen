@@ -27,6 +27,7 @@ let private mainBeat key turn needs : Beat =
       What = $"what {key} is"
       Lead = $"lead {key}"
       Truth = None
+      Knows = None
       Turn = turn
       Needs = needs
       Routes = []

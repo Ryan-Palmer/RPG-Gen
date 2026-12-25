@@ -29,6 +29,7 @@ let private beat: Beat =
       What = "the ledger is found"
       Lead = "the guild sank the ferry"
       Truth = None
+      Knows = None
       Turn = false
       Needs = []
       Routes = []

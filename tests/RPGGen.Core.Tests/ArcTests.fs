@@ -438,7 +438,15 @@ let private playTests =
               let arc = arcOf start
               let act = arc.Beats |> List.filter (fun beat -> beat.Act = 1)
               let others = arc.Beats |> List.filter (fun beat -> beat.Act <> 1)
-              let truth key words : ArcDraft.BeatTruth = { Beat = key; Truth = words }
+
+              let known key who at words : ArcDraft.BeatTruth =
+                  { Beat = key
+                    Knows = who
+                    Part = ArcDraft.SawIt
+                    At = at
+                    Truth = words }
+
+              let truth key words = known key StoryArc.nobody StoryArc.unknown words
 
               let drafted: ArcDraft.Truths =
                   { Beats =
@@ -462,6 +470,68 @@ let private playTests =
               Expect.equal fed.Secrets.Head.Truth "Oriel sank the barge to hide the bell." "the notebook's secret"
               Expect.isSome (StoryArc.secretOf fed (find "a2")) "found again"
               Expect.equal (World.storyOf known fed.Secrets.Head.Truth) (Some None) "the main story's"
+          }
+
+          test
+              "a truth keeps who can tell it (#380): a person of the plan and their place; a bad name drops only itself" {
+              let arc = arcOf (arcWorld ())
+              let act = arc.Beats |> List.filter (fun beat -> beat.Act = 1)
+              let person = arc.Cast |> List.find (fun entry -> entry.Kind = CastPerson)
+              let place = arc.Cast |> List.find (fun entry -> entry.Kind = CastPlace)
+
+              let knows who part at =
+                  let drafted: ArcDraft.Truths =
+                      { Beats =
+                          [ { Beat = "a2"
+                              Knows = who
+                              Part = part
+                              At = at
+                              Truth = "Oriel sank the barge." } ] }
+
+                  let beat =
+                      StoryArc.withTruths arc.Cast [] act drafted |> List.find (fun beat -> beat.Key = BeatKey "a2")
+
+                  Expect.equal beat.Truth (Some "Oriel sank the barge.") "the truth stays"
+                  beat.Knows
+
+              Expect.equal
+                  (knows person.Name ArcDraft.SawIt place.Name)
+                  (Some
+                      { Who = person.Key
+                        IsBehind = false
+                        At = Some place.Key })
+                  "a witness and their place"
+
+              Expect.equal
+                  (knows person.Name ArcDraft.DidIt person.Name)
+                  (Some
+                      { Who = person.Key
+                        IsBehind = true
+                        At = None })
+                  "a person is no place"
+
+              Expect.isNone (knows StoryArc.nobody ArcDraft.SawIt place.Name) "nobody"
+              Expect.isNone (knows place.Name ArcDraft.SawIt place.Name) "a place knows nothing"
+
+              let extra key name =
+                  { person with
+                      Key = CastKey key
+                      Name = name
+                      Bound = None }
+
+              let held (knower: Knower option) =
+                  StoryArc.unused
+                      { arc with
+                          Cast = arc.Cast @ [ extra "c80" "Bessa Pike"; extra "c81" "Old Wen" ]
+                          Beats = arc.Beats |> List.map (fun beat -> { beat with Knows = knower }) }
+
+              let bessa =
+                  { Who = CastKey "c80"
+                    IsBehind = false
+                    At = None }
+
+              Expect.isFalse ((held (Some bessa)).Contains(CastKey "c80")) "somebody who knows is kept in the plan"
+              Expect.isTrue ((held (Some bessa)).Contains(CastKey "c81")) "others are not"
           }
 
           test "the turning point ends the act and begins the next; a node beat does not" {

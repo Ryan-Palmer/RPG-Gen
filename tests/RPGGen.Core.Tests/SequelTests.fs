@@ -696,6 +696,7 @@ let tests =
                     What = "it happens"
                     Lead = "the way there"
                     Truth = None
+                    Knows = None
                     Turn = turn
                     Needs = []
                     Routes = []
