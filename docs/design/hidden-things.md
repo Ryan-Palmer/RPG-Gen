@@ -1,6 +1,8 @@
 # What a place hides before the party comes (#501)
 
-25 December 2026. Paper and offline counts (`spikes/hidden-501/`). Nothing is built.
+25 December 2026. Paper, offline counts and one short run (`spikes/hidden-501/`). Nothing is built.
+
+**Status: step 1 failed two of its three marks on 25 December, so steps 2 to 4 did not run. Read section 8 first.** Sections 1 to 6 are the plan as approved, and its "half of all looks" is too high.
 
 **In short.** Code gives each place one hidden thing and four traces, all left by one person for one reason, from a hand-written row. When the party looks, one closed question says what *kind* of thing they look for. Code then
 decides if there is one, if it needs a roll, and which it is, and hands the writers one finished sentence. **This can answer at most half of all looks.** The rest ask about the view, the way on or the building, and stay with #500.
@@ -106,3 +108,36 @@ I read these sessions' pages; none has answered this one yet.
   49 for something else or for a thing already in sight. So the six kinds would answer about 4 looks in 10 here, and nearly always by `Stir` or by "anything".
 - **The places:** 24, one agreed look at each, drawn by code, none of #481. Most are places of the three sample worlds, which I knew when I wrote the rows.
 - **The fit question was tried on six places of #481.** It took five first rows, one of them on open water. So before the fresh places: a harder NO, a limit of 0.9 in both orders in place of 0.5, and up to six rows in place of three. **A place that gets no row counts as failed.**
+
+## 8. The result: step 1 fails (25 December)
+
+Gemma chose a row for 21 of the 24 places; the other three refused all six. The second of the two runs took 59 seconds, the six seen places included; the first was not timed. Two blind readers (`step1/answers.tsv`), both must agree, and a place with no row counts as failed.
+
+| Mark | Needed | Reader 1 | Reader 2 | Both | |
+|---|---|---|---|---|---|
+| Belongs in this place and this story | 20 of 24 | 8 | 10 | **7** | **failed** |
+| Plainly one person's | 20 | 21 | 21 | 21 | holds |
+| **The find answers the look** | 20 | 5 | 6 | **5** | **failed** |
+| *No mark:* would go and find out more, on these 21 | | 21 | 19 | 19 | |
+| *No mark:* the same, the 24 rows read alone | | 24 | 23 | 23 | |
+
+**The rows are good, and they are in the wrong place at the wrong moment.**
+
+1. **A look is mostly about what the last page showed, not about the place.** "We look through what the goblins left behind", "searches the area around the dented tin cup", "scans the darkness for the Sallow Crew". Of 10 looks labelled "anything", 2 were answered.
+   **This is my mistake:** the labels were made from the line alone, without the page before it, so section 1's "at most half" and section 7's "4 in 10" are too high.
+2. **`Stir` is no answer to "is somebody there?"** 1 of 8. The player means the danger that the page has just shown, and gets a jackdaw.
+3. **Townspeople do not fit a dungeon.** By my sorting, both readers accept 6 of 9 rows in a town or at a landing, and 1 of 12 under the ground or in the wild. "No handcart goes down worn mountain steps."
+4. **Gemma cannot judge the fit.** It gave each of these 21 at least 0.9 in both orders, after I had made the question harder. The readers agree with it on 7.
+
+**Limits.** The fresh lines are nearly all from bots, who react to the last page in the middle of a danger. #481's slow lines ask more openly, and Ryan may play like those. But step 1 was to show that a find answers a look, and it did not. Both readers are one model.
+I knew the three sample worlds when I wrote the rows, and the rows still did not fit them.
+
+**What this says about #500.** What answers a look has to come from the scene on the page: the goblins' leavings, the crate, the cup. A roll made before the party comes cannot know those. So #501 does not cure #500.
+
+## 9. What I advise
+
+- **Stop this design.** Do not add rows, mend the fit question or tune the looks. Two of its three supports are gone.
+- **Keep the 24 rows for a place of their own.** Everybody who read them wanted to know more. They failed because code dropped them on somebody else's place. Where **code makes the place**, there is nothing to fit: a roadside on a journey (#348), or a place worth finding, one way off
+  the party's path, as `set-pieces.md` section 15 and #272 both propose. The player comes across it, the page tells of it, and the six pieces with their closer looks are what is there to find. The looks are then about that place, because that is what the page has just shown.
+- **The smallest test of that,** not asked for yet: 12 of the rows as a place by the road, each with its own name and one line, written by hand. Two blind readers, no GPU: would you stop, and does each piece answer a look round *there*? Only then a run.
+- **For #499:** the rule that a find is a fact in the state is right without any of this, and can be built alone.

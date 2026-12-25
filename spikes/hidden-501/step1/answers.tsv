@@ -1,0 +1,23 @@
+# id, looked for, place, row; then BELONGS ONE ANSWER MORE (y/n) of reader 1 and of reader 2 (last block first)
+L080	WRITING	Reeve's Hall	a gold tooth folded in an undertaker's bill	nyny	nyny
+L014	TRACKS	The Ferry Landing	a list of funeral guests with four names crossed out	yyyy	yyyy
+L085	TRACKS	Cave Ledge	a silver snuffbox engraved with thanks for saying nothing	nyyy	yyyy
+L024	ANY	The Hidden Campfire	a tin toll box with two different keyholes	nyny	nyny
+L032	ANY	The Stair Down	a gold tooth folded in an undertaker's bill	nyny	nynn
+L040	ANY	The Glass Sheds	a clock key filed to fit two clocks	yyyy	yyyy
+L048	ANY	Old Ferry Landing	a tide table with one day inked out	yyny	yyny
+L061	ANY	The Deep Descent	a tin toll box with two different keyholes	nyny	nyny
+L066	ANY	The Silt-Market	a marriage contract with a clause about the stove	yyny	yyny
+L076	ANY	The Wide Passage	a gold tooth folded in an undertaker's bill	nyny	nyny
+L083	ANY	The Scavenger's Cache	a pearl button sewn to a scrap of sailcloth	nyny	nyny
+L084	ANY	The Silt-Rat Alley	a tin toll box with two different keyholes	yyny	yyny
+L092	ANY	Cave Mouth	a tin toll box with two different keyholes	nyyy	nyyn
+L003	STIR	The Narrow Alleyway	a letter of apology addressed to a grave	nyny	yyny
+L005	STIR	The Descent	a bag of coat buttons, each tied to a name	yyny	nyny
+L013	STIR	The Broken Gate	a clock key filed to fit two clocks	nyny	nyny
+L015	STIR	The Sunken Stair	a silver snuffbox engraved with thanks for saying nothing	nyyy	nyyy
+L021	STIR	Hollow Cave	a silver snuffbox engraved with thanks for saying nothing	yyny	yyyy
+L030	STIR	The Sea Cave	a list of funeral guests with four names crossed out	nyny	nyny
+L038	STIR	Saint Orla's Steps	a letter of apology addressed to a grave	yyny	yyny
+L042	STIR	The Gilded Eel	a tin toll box with two different keyholes	nyny	yyny
+# Rows alone, would go and find out more: reader 1 24 of 24, reader 2 23 (not the tide table).
