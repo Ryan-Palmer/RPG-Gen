@@ -92,10 +92,9 @@ let run (set: string) (label: string) =
     let towns, turns = if set = "smoke" then JobStories.smoke else towns (), JobStories.turns
 
     let stories =
-        match set with
-        | "first" -> JobStories.specs towns |> List.truncate JobStories.half
-        | "second" -> JobStories.specs towns |> List.skip JobStories.half
-        | _ -> JobStories.specs towns
+        match JobStories.pairs |> List.tryFindIndex ((=) set) with
+        | Some index -> JobStories.specs towns |> List.chunkBySize 2 |> List.item index
+        | None -> JobStories.specs towns
 
     SetRun.whenSound (JobStories.problems towns) (fun () ->
         task {

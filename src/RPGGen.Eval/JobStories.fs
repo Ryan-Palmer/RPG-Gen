@@ -32,8 +32,8 @@ let load (path: string) : Town list =
 /// The turn pages of each story.
 let turns = 20
 
-/// The six are played as two runs of three, so that others have the GPU between them. The parties stay as in the whole set.
-let half = 3
+/// The six are played two at a time, so that others have the GPU between them. The parties stay as in the whole set.
+let pairs = [ "first"; "second"; "third" ]
 
 /// A town of our own and its turns, to try the wiring without spending the set.
 let smoke: Town list * int =

@@ -156,7 +156,11 @@ let commands =
           []
           [ set; "--check", Switch; repeats; label ]
           "[--set reports|reports-2] [--check | [--repeats N] [--label L]]"
-      spec [ "jobs"; "stories" ] [] [ "--check", Switch; set; label ] "[--check | --set smoke|first|second [--label L]]"
+      spec
+          [ "jobs"; "stories" ]
+          []
+          [ "--check", Switch; set; label ]
+          "[--check | --set smoke|first|second|third [--label L]]"
       spec [ "jobs"; "compare" ] [ "<head-run>"; "<new-run>" ] [] "(jobs drafts runs: folder names)"
       spec
           [ "creatures" ]

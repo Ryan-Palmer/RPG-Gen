@@ -436,6 +436,13 @@ One fault in the wiring: on page 1 the Resolver also started a quest of its own 
 
 v2 is merged in (75885213). One thing meets: **a truth that the words ask for (#507) goes before a job**, and the job waits for a later page. So the trial's rule has one more exception.
 
+The coordinator said yes to the hold and to the exception, and asked for two counts in the six, reported beside the marks (written before the run):
+
+- **Holds:** each page where the party was kept at a job's place (`jobstayed`), read by hand: was it the player's own move? One wrong hold is a finding for Ryan's decision on the landing.
+- **Waits:** each page where a truth went first (`truthasked`) while a job had not been told, and the words were for its asker or asked for work. Was the job told on a later page? One that never comes counts as not told.
+
+The six run as three pairs, each its own entry of the queue.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 
