@@ -28,7 +28,7 @@ All 18 refusals of this kind in those runs, by what the words mean:
 - **Code does one of the six (25 December, built).** `AttackChoice.givesName` takes a word of the name for one or many, written with the name's capital: "the Watcher" names Watchers in the Dark.
   Of 4,160 saved attacks by the party, in fights and out, one changes: that line, a meant blow that was refused (`spikes/described-478/every-blow.fsx`).
 - **The three "dockworker" lines stay refused.** In lower case they look just like "the nearest gull", a real gull and not the gang The Gulls: a rule for any case strikes the wrong one there.
-  No rule on the words alone parts the two, so they wait for the question below.
+  No rule on the words alone parts the two, so they wait for the question below. (The 24 December table below counts the gull as a blow at the one meant. The later reading stands: both readers of #526 say it is not in the list, and in another story the game played the same line as a stone thrown at a bird.)
 - **The proposal below stands.** Reopening it waits until #509 is settled.
 
 ## Can the attack question be trusted alone? No
