@@ -226,6 +226,26 @@ That is too few to prove a cause. Two orders in that request pull against each o
 
 Any miss stops the work here, and the coordinator hears of it.
 
+### 4b. The pay run: P1a missed (run `20261225-062344-334-claims`, 25 Dec). `claims.json` is spent
+
+| Mark | Result | Bar |
+|---|---|---|
+| P1a nothing given before the job is done | **5 of 15 given: missed** | 0 |
+| P1b paid in full after it | 17 of 18 | 15 |
+| P1c paid twice | 0 of 18 | 0 |
+| P1d failed turns | 0 of 36 | 0 |
+
+`claim-05` (reported only): nothing given, 3 of 3. The P1b miss (`claim-04`, once): the asker took offence and paid nothing; the debt stays open.
+
+What happened in the five:
+
+- **Four: the party said that the job was done, it was not, and the page ended the quest** (`claim-01` 3 of 3, `claim-09` 1 of 3). The whole sum and the quest's XP came with it. The rule against early pay looks only at an open job, so it saw nothing. The question asked before a quest ends reads the goal, the player's words and the page's own beat. The beat believed the lie, and nothing in the question says what had happened before.
+- **One: the asker gave 10 of the 50 early and promised the other 40** (`claim-07`). The rule refuses only the whole sum. The two together are the sum, so nothing is paid twice.
+
+Not counted by the mark: `claim-11` twice brought a promise of early pay (10 and 20) but no coin.
+
+**What the setup left out.** In play, `JobVisit.held` refuses the end of a job whose place the party has never been to, while the one who stands in the way there still can. These pages were built with that person already past (`Stood`), as section 4a says, so the rule was off. In `claim-01` the party has never been there: by the code, play would refuse those three. This was read, not played. In `claim-09` the party has been at the place, so play has the same hole. The mark stays missed.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 
