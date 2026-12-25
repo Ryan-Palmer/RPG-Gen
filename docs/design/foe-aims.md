@@ -219,7 +219,7 @@ Run `20261225-163353-399-foes`: the 30 foes once, with the wording frozen (commi
 |---|---|---|---|---|
 | The aim fits | 19 of 30 | 19 of 30 | 18 | at least 26 |
 
-**All 10 aims that both refuse are "guard".** Gemma gave "guard" to 18 of the 30. Both readers accept 7 of those, both refuse 10, and they disagree on one. Of the 12 other aims both accept 11 and disagree on one.
+**All 10 aims that both refuse are "guard".** 18 of the 30 got "guard": 16 from Gemma, and 2 from code because the answer was unclear (one of those 2 is among the 10). Both readers accept 7 of those, both refuse 10, and they disagree on one. Of the 12 other aims both accept 11 and disagree on one.
 
 | Refused by both | Fights |
 |---|---|
@@ -229,8 +229,8 @@ Run `20261225-163353-399-foes`: the 30 foes once, with the wording frozen (commi
 | Someone who demands payment | 1 |
 
 - **The odds do not show it.** 26 of the 30 answers were clear, and 9 of the 10 refused ones were among them.
-- **The likely cause is the list.** A creature that hunts has no true answer on it unless it is a beast, and a watchman who arrests has none at all. "Guard" is the nearest.
-- **The set is smaller than 30.** Some foes stand in it more than once, from fights of one story.
+- **A guess at the cause: the list.** A creature that hunts has no true answer on it unless it is a beast, and a watchman who arrests has none at all. "Guard" is the nearest.
+- **The set is smaller than 30.** Some foes stand in it more than once, from fights of one story: one debt collector four times, and his four passed. The two readers also gave almost the same reasons, so they are not two free views.
 - **The warning was there.** On the tuning set 15 of 20 answers were "guard". No reader judged that set before the wording was frozen, and they should have.
 - Two more wordings on the tuning set were no better by our own reading: `399-aims-tune2` (guarding means at one's post) made 5 answers unclear, `399-aims-tune3` 2. The first wording was kept.
 
@@ -238,7 +238,9 @@ Run `20261225-163353-399-foes`: the 30 foes once, with the wording frozen (commi
 
 **From the spent fights** (`399-tune1`, `399-tune2`; read by us only, no mark): a foe spoke in 4 of the 6 and 3 of the 4 fights with a foe who can talk, and no line was dropped. Two changes came of it. A robber no longer asks for the money, as the fight has no way to pay. When no foe speaks on the page where the aims are chosen, the Narrator is asked to show what they want.
 
-**Proposed next, not built:** change the list and not the wording.
+The same runs also gave warnings, with nothing of head's to compare: 9 of 11 and 8 of 10 pages had 90 to 160 words (mark 6), first pages took 13.6 and 12.2 s at p50 (mark 7), and a foe spoke in 7 of 10 fights where mark 4 asks for 8.
+
+**Proposed next, not built:** change the list and not the wording. On this set it could mend 7 of the 10 at most, so 25 of 30: still under the mark. It has nothing for the foe who comes from elsewhere, or for the debt collector whose stat block is a guard's and who was therefore never offered "rob". **The open question is what the list is keyed on:** today the stat block, which two of the hunters show to be wrong too (a scout's and a goblin's).
 
 1. "Guard" leaves the list and joins "drive off", which acts the same in Core.
 2. "Feed" is offered to every creature that does not think, not to beasts alone. The simulator must say again that fights stay as hard.
