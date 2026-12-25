@@ -11,3 +11,57 @@ The two stories of the ticket are played on from their saved page 9, with the pl
 before has them on their way, when the page says that they had left or stood hidden, or when they only move or act where they already were.
 
 **What it decides.** Cured: new has at most 2 of 18 pages and old at least 6 (the mean of the readers). Old under 6: the run cannot say, and the ticket stays open. New over 2: a design follows.
+
+**Result, 25 December: much better, not cured.** Runs `20261225-030531-493-new` and `20261225-030956-493-old`, about 9 GPU minutes. Both readers marked the same pages.
+
+| Build | Somebody arrives again | Turn pages | Round pages |
+|---|---|---|---|
+| old `76b83b9a` | 8 of 18 | 7 of 17 | 1 of 1 |
+| new `80a0ee99` | **3 of 18** (the bar: 2) | 1 of 16 | 2 of 2 |
+
+- **The split by kind of page was made after the result,** so it is a lead and no proof. The one turn page: the party goes to another place and the watchman's boots come after them, in the beat too.
+- **Why a fight's first page:** since #393 a round page does not show the storyteller the last page, because 3 of 32 such pages copied it. So it does not know that the guard already stands there.
+- **How often, on saved pages (no GPU):** one blind reader read the first round page of 36 fights that began on the page before (19 to 25 December). Somebody arrives again on 7; without the three pages from the two runs above, on 4 of 33.
+
+**Proposed cure: one condition.** On the first round page of a fight that began on the page before, the storyteller reads the last page again (`Slice.narratorsState` in `Pipeline.fs`). All later rounds stay as they are.
+None of the three copied pages was a first round: they were later rounds, 3 of 19. No first round of this kind (a fight begun on the page before) was in those runs, so copying has a mark of its own.
+
+**Marks, before its run.** Those 36 pages are written again by the storyteller alone, twice on each build: 72 pages an arm, about 3 GPU minutes in eval mode. The beat and the dice are the saved ones. Two blind readers; the mean of the two counts.
+
+| Mark | Passes when |
+|---|---|
+| A1 arrives again | new at most a third of today's; today under 8 of 72: the run cannot say |
+| A2 copying | no page of the new arm has 20 words in a row or more from the page before |
+| A3 the dice told right | pages that leave out or change what a turn did: new at most 3 more than today |
+
+## #497: every talk page is built the same way
+
+**Offline, no GPU.** Two blind readers read 66 pairs of talk pages, each pair one after the other in a saved story, and said whether page two is built the same way as page one: the same kind of opening, the same order, the same kind of ending. They agree on 61.
+
+| Pairs | Same shape (mean of the readers) | Page two opens on the surroundings |
+|---|---|---|
+| without the last page: #481's stories | 16.5 of 44 (38%) | 38% |
+| without: `393-d6-head`, `493-old` | 2.5 of 6 | 1.5 of 6 |
+| with the last page: #393's play runs, `493-new` | **8.5 of 16 (53%)** | 3% |
+
+- **The last page does not cure it, and may make it worse.** It is no proof: 16 pairs from 10 stories, other scenarios, and pages that stand in two pairs. An earlier count by code said that it may help; that count only saw the openings on weather.
+- **What it did cure is the opening on weather and a smell.** The pages now open on the player's question told again instead, and that is the new fixed shape: question, gesture, speech, a look away.
+- **Why:** nothing in the request says where the spoken words go (#379's `lineNote` says only that they must be on the page). The middle and the end follow from the page's one speech, so the opening is the part that can change.
+
+**Proposed cure: code picks where the speech stands.** When this page has a reply and the page before does not open with speech but has some, `lineNote` gets one sentence more: "Begin the page with these words." The next talk page is free again.
+So two talk pages in a row cannot open the same way. No new call, no list of words, no choice for the model.
+
+**Marks, before its run.** Two steps; the second only when the first passes.
+
+1. **Rows, about 3 GPU minutes.** Page two of the 44 pairs of #481, written again by the storyteller alone: today, today once more (the noise), and new. All three read the last page.
+2. **Play, about 18 GPU minutes.** `bell-eels`, `compass-market` and `compass-ferry`, one seed, today and new.
+
+| Mark | Passes when |
+|---|---|
+| S1 same shape, rows | new at most half of the mean of the two today arms, and the two today arms differ by less than that drop |
+| S2 the words | the reply stands on the page exactly on as many pages as today, at most one fewer |
+| S3 clear | pages where a reader cannot tell who speaks, or what is answered: new at most 2 more than today |
+| S4 copying | no page with 20 words in a row or more from the page before |
+| S5 same shape, play | new at most half of today's, over all pairs of talk pages |
+
+Both cures change what the storyteller is sent, so they need one shared recording of the two cassettes. #400 rebuilds a round page's request and must know of the first.
