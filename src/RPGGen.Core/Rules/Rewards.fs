@@ -167,7 +167,7 @@ let repeated (accepted: (int * Op * World) list) : (int * string) list =
 /// that was open before the answer is kept: that of the one who took the goods or, with no goods, the only one owed by
 /// somebody here. Else one is recorded as made and kept, by whoever wrote the dropped promise (`dropped`: the ops that
 /// `repeated` took out as `paidHere`) or by the one who took the goods. Nothing when code cannot tell whose the reward is
-/// (`rewarded`) or none is paid. `after`: the world the answer leaves.
+/// (`rewarded`) or none is paid. A job's payer is its asker. `after`: the world the answer leaves.
 let kept (accepted: (Op * World) list) (dropped: Op list) (after: World) : Event list =
     let accepted = accepted |> List.mapi (fun index (op, world) -> index, op, world)
     let payments = payments accepted
@@ -184,13 +184,22 @@ let kept (accepted: (Op * World) list) (dropped: Op list) (after: World) : Event
     with
     | None -> []
     | Some(start, (quest, taker)) ->
+        // A job is paid by the one who asked for it (#334), whoever took the goods.
+        let asker =
+            start.Hooks
+            |> List.tryPick (fun hook ->
+                match hook.Holder, hook.Taken with
+                | ContactPerson who, Some(taken, _) when taken = quest.Id && hook.Place.IsSome -> Some who
+                | _ -> None)
+            |> Option.filter (inParty start >> not)
+
         let promised =
             dropped
             |> List.tryPick (function
                 | PromiseReward(who, gold, None, _) -> Some(who, gold)
                 | _ -> None)
 
-        let from = promised |> Option.map fst |> Option.orElse taker
+        let from = asker |> Option.orElse (promised |> Option.map fst) |> Option.orElse taker
         let open' = Promises.opened after
 
         let isHere who =
@@ -200,7 +209,8 @@ let kept (accepted: (Op * World) list) (dropped: Op list) (after: World) : Event
         let debts =
             Promises.opened start
             |> List.filter (fun promise ->
-                open' |> List.exists (fun left -> left.Id = promise.Id)
+                asker.IsNone
+                && open' |> List.exists (fun left -> left.Id = promise.Id)
                 && isPaid payments promise.Amount
                 && from |> Option.map (fun who -> promise.From = who) |> Option.defaultValue (isHere promise.From))
 

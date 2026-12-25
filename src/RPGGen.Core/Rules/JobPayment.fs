@@ -45,28 +45,38 @@ let onOffer (world: World) : (CharacterId * int) list =
 let private isTold (page: Page) (person: Character) =
     not (Set.isEmpty (Set.intersect (Objects.words person.Name) (Objects.words page.Beat)))
 
-/// The coin that this page brought the party from `who`, who was there and spoken of. None where the party handed them a
-/// thing: it may be the price.
+/// What the party sold `who` on this page, in gold: a job's own thing is no sale. None when a thing has no known price.
+let private soldTo (who: CharacterId) (events: Event list) (after: World) : int option =
+    let ofJobs = after.Hooks |> List.choose (_.Place >> Option.bind _.Thing)
+
+    (Some 0, events)
+    ||> List.fold (fun sum event ->
+        match sum, event with
+        | Some sum, ItemTransferred(item, taker) when taker = HeldBy who && not (List.contains item ofJobs) ->
+            after.Items.TryFind item
+            |> Option.bind (fun item ->
+                match Worth.treasure item with
+                | 0 -> Worth.toBuy item
+                | worth -> Some worth)
+            |> Option.map ((+) sum)
+        | _ -> sum)
+
+/// The coin that this page brought the party from `who`, who was there and spoken of, over the price of what the party
+/// sold them.
 let private givenOn (who: CharacterId) (older: Set<PromiseId>) (page: Page) (after: World) =
     let events = Evolve.pageEvents page
 
     let isHere = World.present after |> List.exists (fun person -> person.Id = who && isTold page person)
 
-    let hasSold =
-        events
-        |> List.exists (function
-            | ItemTransferred(_, taker) -> taker = HeldBy who
-            | _ -> false)
-
-    if not isHere || hasSold then
-        0
-    else
+    match soldTo who events after with
+    | Some price when isHere ->
         events
         |> List.sumBy (function
             | GoldChanged(member', gold) when List.contains member' after.Party -> gold
             | PromisePaid(id, gold) when older.Contains id -> -gold
             | _ -> 0)
-        |> max 0
+        |> fun coin -> max 0 (coin - price)
+    | _ -> 0
 
 let private termsOf (steps: (Page * World) list) (hook: Hook) : Terms option =
     match hook.Holder, hook.Taken with

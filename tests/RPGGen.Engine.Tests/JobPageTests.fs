@@ -814,6 +814,66 @@ let tests =
                   "the answer knows better"
           }
 
+          testTask "a whole page: who has paid a job does not pay it again on the next" {
+              let stub = ReplyTests.resolutionWith None
+
+              let back =
+                  [ taken true
+                    walkIn 1
+                    page 2 [ GoalRefused(HookKey "h1"); wayBack ]
+                    page 3 [ ItemTransferred(stamp.Id, HeldBy miraId); PartyMoved(town, opened.Party) ] ]
+
+              let sum = SideQuests.gold (Evolve.ofPages back) Small
+
+              let playSaying (input: string) pages ops =
+                  ReplyTests.playOn input (new JobJudge("NO")) pages talk { stub with Ops = ops } stub "They talk."
+
+              let! (paid: Page), _, _, _ = playSaying "Mira gives Wend the owl stamp." back []
+              let after = back @ [ { paid with Number = 4 } ]
+              let world = Evolve.ofPages after
+
+              Expect.isTrue
+                  (world.Promises |> List.exists (fun promise -> promise.From = CharacterId "wend" && not promise.Open))
+                  "Core knows who paid"
+
+              Expect.isTrue (Promises.justPaid world (CharacterId "wend") sum None) "and how much"
+
+              let coin (page: Page) =
+                  page.Events
+                  |> List.sumBy (function
+                      | GoldChanged(_, gold) -> gold
+                      | _ -> 0)
+
+              let half = ChangeGold(miraId, sum / 2)
+
+              let! (again: Page), _, _, _ =
+                  playSaying "Mira thanks Wend." after [ half; ChangeGold(CharacterId "bram", sum - sum / 2) ]
+
+              Expect.equal (coin again) 0 "the same coin again"
+
+              let! (promised: Page), _, _, _ =
+                  playSaying "Mira thanks Wend." after [ PromiseReward(CharacterId "wend", sum, None, "the stamp") ]
+
+              Expect.isFalse (promised.Events |> List.exists _.IsPromiseMade) "nor promised again"
+          }
+
+          test "a part of the pay counts on a page with goods too" {
+              let given events = (JobPayment.terms [ taken true; page 1 events ]).Head.Given
+              let part = GoldChanged(miraId, 3)
+              let toWend id = ItemTransferred(ItemId id, HeldBy(CharacterId "wend"))
+
+              let said events =
+                  { page 1 events with
+                      Beat = "Wend pays." }
+
+              let givenSaid events = (JobPayment.terms [ taken true; said events ]).Head.Given
+              Expect.equal (givenSaid [ part ]) 3 "coin alone"
+              Expect.equal (givenSaid [ toWend "stamp"; part ]) 3 "the job's own thing is no sale"
+              Expect.equal (givenSaid [ toWend "mira-rope"; part ]) 2 "a rope is a gold piece"
+              Expect.equal (givenSaid [ toWend "mira-rope"; GoldChanged(miraId, 1) ]) 0 "its price"
+              Expect.equal (given [ part ]) 0 "where the page does not speak of Wend"
+          }
+
           test "the question reads the pages at the place, the latest ones, and where the thing is" {
               let told pages = (JobStory.since (Evolve.ofPages pages) pages quest).Value.Happened
 

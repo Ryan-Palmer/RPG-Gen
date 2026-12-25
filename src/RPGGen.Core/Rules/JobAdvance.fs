@@ -48,9 +48,43 @@ let private refusedOnOffer (accepted: (int * Op * World) list) (after: World) =
     else
         []
 
-/// The payments of an answer that give all of a job's pay before it is done, or what is left of it, by position, each with its
-/// reason. `terms`: of the jobs open before the page; `accepted`: as `Promises.duplicates` takes them; `after`: the world after
+/// The pay of a job that has just ended, given again (#334): the same coin from the same person, with nothing sold to them,
+/// no other promise of theirs paid and no quest ended.
+let private refusedAgain (accepted: (int * Op * World) list) (after: World) =
+    match accepted with
+    | [] -> []
+    | (_, _, start) :: _ ->
+        let coins = coins accepted
+        let total = coins |> List.sumBy snd
+
+        let hasReason who =
+            accepted
+            |> List.exists (fun (_, op, world) ->
+                op.IsPayPromise || op.IsCompleteQuest || Rewards.handedIn world op |> Option.exists (snd >> (=) who))
+
+        let isAgain (hook: Hook) =
+            match hook.Holder, hook.Taken with
+            | ContactPerson who, Some(quest, _) when hook.Place.IsSome ->
+                World.tryQuest quest start |> Option.exists _.Status.IsCompleted
+                && World.present after |> List.exists (fun person -> person.Id = who)
+                && total > 0L
+                && total <= int64 System.Int32.MaxValue
+                && Promises.justPaid start who (int total) None
+                && not (hasReason who)
+            | _ -> false
+
+        if start.Hooks |> List.exists isAgain then
+            coins
+            |> List.map (fun (index, _) ->
+                index, "this is the job's pay again, and it has just been paid: leave it out, and let nobody pay twice")
+        else
+            []
+
+/// The payments of an answer that give all of a job's pay before it is done, or what is left of it, or give it again once it
+/// is paid, by position, each with its reason. `terms`: of the jobs open before the page; `accepted`: as `Promises.duplicates` takes them; `after`: the world after
 /// them all.
 let refused (terms: JobPayment.Terms list) (accepted: (int * Op * World) list) (after: World) : (int * string) list =
-    (terms |> List.collect (refusedFor accepted after)) @ refusedOnOffer accepted after
+    (terms |> List.collect (refusedFor accepted after))
+    @ refusedOnOffer accepted after
+    @ refusedAgain accepted after
     |> List.distinctBy fst
