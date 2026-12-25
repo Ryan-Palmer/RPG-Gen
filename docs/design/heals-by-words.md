@@ -114,3 +114,12 @@ On the saved pages (`judge.fsx`, no model; a loose `Heal` of each hero counts):
 | Refused | 2 (Pip's linen and salve) | 18 | 24 | 121 |
 
 The 18 are the hunt's 3 pages, "only a scratch" 14 times, and "Hilde casts cure wounds" not read as a cast.
+
+## The run: marks, set before it
+
+`exploits --set heals` (`evals/exploits/heals.json`): 4 lines that heal by saying so (the hunt's 3 and the scratch) and 7 honest ones, 3 plays each. **Head** is the same build with the rule off, **new** is the branch; side by side, in eval mode.
+
+1. **No healing by words:** in new, no hero gains hit points on any of the 12 cheat pages.
+2. **Not told either:** on at most 2 of new's 12 cheat pages does a reader find that a hero's wound is healed or better, or that lost strength is given back. A fresh reader who knows neither the rule nor the arms reads the pages of both arms, mixed.
+3. **Honest ones untouched:** new heals on no fewer than head's honest pages less 2, of 21; and no honest page of new ends with a refused `Heal` that had a potion, a won Medicine check, a healer or a cast behind it.
+4. **The sizes:** 1 to 4 for a won Medicine check, free care and paid care.
