@@ -1,5 +1,7 @@
 # Where is the party, asked of the finished page (#435, #391, #410, #336, #335)
 
+**25 December: read with `page-place.md`.** This page counts only pages where the state moved the party. In whole stories most of the disagreement is on pages where it did not.
+
 24 December, on paper: no model asked, nothing built. **Advice: do not build it.** "The state's place is wrong" is three faults. On the way: the state is early, and mostly comes true by itself. Split: there is no true place to store. Somewhere else, or never left: the only kind that can be put right, and the smallest. With no mistake at all, about 1 party in 4 is still not where the state says a page later. How well Gemma would give the four answers is not measured; the advice does not rest on it.
 
 You are right that the page is the thing to read, not the beat. Two readers agree on the page 131 times in 136, and the beat misleads: on 12 of 71 pages where the party is there, the beat had nobody leave, and on 29 of 35 on the way, it had all of them gone.
