@@ -92,6 +92,12 @@ module SideQuests =
         goldPerLevel pay
         * (world.Party |> List.map (fun id -> world.Characters[id].Level) |> List.fold max 1)
 
+    /// What a job pays, in the words of its offer and of the journal.
+    let payWords (world: World) (pay: JobPay) =
+        match gold world pay with
+        | 0 -> "There is no pay in it."
+        | gold -> $"The pay is {gold} gold for the whole party, when it is done."
+
     /// The job taken last whose side quest is still to be drafted, after page `page`. A job with a place of its own (#334)
     /// has none, so it hides no other. None once the draft has
     /// been asked for after `draftTries` pages, or once its quest is over.
@@ -196,11 +202,6 @@ module SideQuests =
     let take (world: World) (page: int) (hook: Hook) : Event list =
         let id = QuestId(Slug.unique (World.idTaken world) (Slug.ofName hook.Title))
 
-        let pay =
-            match gold world hook.Pay with
-            | 0 -> "There is no pay in it."
-            | gold -> $"The pay is {gold} gold for the whole party, when it is done."
-
         let asked =
             match hook.Holder with
             | ContactPerson who -> $"Asked by {world.Characters[who].Name}. "
@@ -210,7 +211,10 @@ module SideQuests =
               { Id = id
                 Title = hook.Title
                 Goal = hook.Goal
-                Notes = hook.Place |> Option.map (fun place -> $"{asked}{place.Why} {pay}") |> Option.toList
+                Notes =
+                  hook.Place
+                  |> Option.map (fun place -> $"{asked}{place.Why} {payWords world hook.Pay}")
+                  |> Option.toList
                 Status = Active }
           HookTaken(hook.Key, id, page) ]
 

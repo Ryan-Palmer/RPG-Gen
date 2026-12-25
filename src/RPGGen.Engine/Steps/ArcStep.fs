@@ -25,9 +25,9 @@ type ArcWriter =
         /// An act's events in the night (#338): what each may wait for and who may come, in words.
         Nights:
             string list -> string list -> string -> CancellationToken -> Task<Result<Night.NightDraft.Nights, string>>
-        /// Jobs for the hub the party is in, held by one of these ids. None: no place is asked whether it is a hub, and
-        /// no job is written (#272: play has none until slice 4, when this is no longer an option).
-        Hooks: (string list -> string -> CancellationToken -> Task<Result<SideDraft.Hooks, string>>) option
+        /// Which of several jobs did a page take: the words that may answer, and the question for an option order; the odds in
+        /// each order.
+        Which: string list -> (string list -> string) -> CancellationToken -> Task<Map<string, float> option list>
         /// A yes/no question on the draft (the agent's name, the rule, the question for an option order): the odds in
         /// each order (QuestionPrompts.yesNoOrders).
         Odds: string -> string -> (string list -> string) -> CancellationToken -> Task<Map<string, float> option list>
@@ -59,7 +59,28 @@ let private run<'T> (engine: Engine) (name: string) (schema: string) (prompt: st
         return result |> Result.mapError firstLine
     }
 
-/// The arc writer's calls against the model, without the jobs' (`hookWriter`).
+/// `ArcWriter.Which` against the model.
+let jobChoice (engine: Engine) (words: string list) (question: string list -> string) (ct: CancellationToken) =
+    task {
+        // A failed question has no odds, so no job is taken.
+        try
+            let! answers =
+                askClosed
+                    engine
+                    "takencheck"
+                    ArcPrompts.takenRule
+                    words
+                    everyOrder
+                    question
+                    [ words; List.rev words ]
+                    ct
+
+            return answers |> List.map fst
+        with _ ->
+            return []
+    }
+
+/// The arc writer's calls against the model.
 let writer (engine: Engine) : ArcWriter =
     { Places = fun prompt ct -> run<ArcDraft.NewPlaces> engine "places" Schema.newPlaces prompt ct
       Spine = fun prompt ct -> run<ArcDraft.Spine> engine "spine" Schema.arcSpine prompt ct
@@ -70,7 +91,7 @@ let writer (engine: Engine) : ArcWriter =
       Nights =
         fun afters people prompt ct ->
             run<Night.NightDraft.Nights> engine "nights" (Schema.nights afters people) prompt ct
-      Hooks = None
+      Which = jobChoice engine
       Odds =
         fun agent rule question ct ->
             task {
@@ -86,7 +107,7 @@ let writer (engine: Engine) : ArcWriter =
             use span = Telemetry.span "arccheck"
             span.Tag("rpggen.check", line) }
 
-/// `ArcWriter.Hooks` against the model.
+/// The model's own jobs for a hub (`jobs hooks`): play deals them from the table instead (`JobDeal`).
 let hookWriter (engine: Engine) (holders: string list) (prompt: string) (ct: CancellationToken) =
     run<SideDraft.Hooks> engine "hooks" (Schema.jobHooks holders) prompt ct
 
@@ -529,23 +550,68 @@ let seed hooks (world: World) (pages: Page list) (ct: CancellationToken) : Task<
 
     twice (hooks holders) check (ArcPrompts.hooksUser world pages) ct
 
-/// The job the party took on `page`, asked of each that was in its note (`shown`: the world before the page), in order:
-/// the first YES takes it. `world`: after the page.
-let taking (ask: string -> string -> (string list -> string) -> Task<bool>) (shown: World) (world: World) (page: Page) =
+let private holderName (world: World) (hook: Hook) =
+    match hook.Holder with
+    | ContactPerson id -> world.Characters[id].Name
+    | ContactPlace id -> world.Locations[id].Name
+
+/// Which of several jobs did the party take on `page`? None: none, or no clear answer. `read`: the page before it.
+let private which ask (shown: World) (read: string) (page: Page) (hooks: Hook list) =
+    task {
+        let words = ArcPrompts.chosenWords hooks.Length
+        let jobs = hooks |> List.map (fun hook -> hook.Title, hook.Goal, holderName shown hook)
+        let! odds = ask words (ArcPrompts.chosenQuestion jobs read page.Input page.Beat)
+
+        return
+            Odds.verdict Notebook.threshold words odds
+            |> Option.bind (fun word ->
+                List.zip (List.truncate hooks.Length words) hooks |> List.tryFind (fst >> (=) word))
+            |> Option.map snd
+    }
+
+/// The job the party took on `page`, of those that were in its note (`shown`: the world before the page): one is asked about
+/// alone, several in one question. `world`: after the page; `read`: the page before it.
+let taking
+    (ask: string -> string -> (string list -> string) -> Task<bool>)
+    (choose: string list -> (string list -> string) -> Task<Map<string, float> option list>)
+    (shown: World)
+    (world: World)
+    (read: string)
+    (page: Page)
+    =
     task {
         let! agreed =
-            SideQuests.offered shown page.Number
-            |> TaskSeq.ofList
-            |> TaskSeq.tryFindAsync (fun hook ->
-                let holder =
-                    match hook.Holder with
-                    | ContactPerson id -> shown.Characters[id].Name
-                    | ContactPlace id -> shown.Locations[id].Name
+            match SideQuests.offered shown page.Number with
+            | [] -> Task.FromResult None
+            | [ hook ] ->
+                task {
+                    let question =
+                        ArcPrompts.takenQuestion hook.Title hook.Goal (holderName shown hook) page.Input page.Beat
 
-                let question = ArcPrompts.takenQuestion hook.Title hook.Goal holder page.Input page.Beat
-                ask "takencheck" ArcPrompts.takenRule question)
+                    let! yes = ask "takencheck" ArcPrompts.takenRule question
+                    return if yes then Some hook else None
+                }
+            | hooks -> which choose shown read page hooks
 
         return agreed |> Option.map (SideQuests.take world page.Number) |> Option.defaultValue []
+    }
+
+/// The jobs of the town the party is in, from the rows that suit its land.
+let private deal ask (world: World) (page: int) =
+    task {
+        let town = world.Locations[world.PartyLocation]
+
+        let! lands =
+            LandPrompts.lands
+            |> inOrder (fun land ->
+                task {
+                    let! isThere =
+                        ask "landcheck" LandPrompts.rule (LandPrompts.question town.Name town.Description land)
+
+                    return if isThere then Some land else None
+                })
+
+        return JobDeal.dealt world page (lands |> List.choose id |> Set.ofList)
     }
 
 let private turnPage (pages: Page list) = (List.last pages).Number > 0 && not (Aftermath.outsidePlot pages)
@@ -589,17 +655,14 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                     })
 
             let! hubs =
-                match calls.Writer.Hooks with
-                | None -> Task.FromResult []
-                | Some _ ->
-                    StoryArc.unjudged world.Hubs world last.Events
-                    |> inOrder (fun place ->
-                        task {
-                            let location = world.Locations[place]
-                            let question = ArcPrompts.hubQuestion location.Name location.Description
-                            let! hub = calls.Ask "hubcheck" ArcPrompts.hubRule question
-                            return HubJudged(place, hub)
-                        })
+                StoryArc.unjudged world.Hubs world last.Events
+                |> inOrder (fun place ->
+                    task {
+                        let location = world.Locations[place]
+                        let question = ArcPrompts.hubQuestion location.Name location.Description
+                        let! hub = calls.Ask "hubcheck" ArcPrompts.hubRule question
+                        return HubJudged(place, hub)
+                    })
 
             let judged = judged @ hubs
             let world = Evolve.fold world judged
@@ -647,19 +710,19 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             let world = Evolve.fold world detailed
             let settled = SideQuests.after world last.Number
             let world = Evolve.fold world settled
-            let! taken = if turnPage then taking calls.Ask shown world last else Task.FromResult []
+
+            let! taken =
+                if turnPage then
+                    let read = pages |> List.rev |> List.tryItem 1 |> Option.map _.Narration |> Option.defaultValue ""
+
+                    taking calls.Ask (fun words question -> calls.Writer.Which words question ct) shown world read last
+                else
+                    Task.FromResult []
+
             let world = Evolve.fold world taken
 
-            let! seeded, seedProblems =
-                match calls.Writer.Hooks with
-                | Some hooks when SideQuests.toSeed world last.Number ->
-                    task {
-                        // A failed call leaves the hub unseeded: it is asked for again after the next page.
-                        match! seed hooks world pages ct with
-                        | Ok made -> return [ HooksSeeded(world.PartyLocation, last.Number, made) ], []
-                        | Error error -> return [], [ $"the jobs: {error}" ]
-                    }
-                | _ -> Task.FromResult([], [])
+            let! seeded =
+                if SideQuests.toSeed world last.Number then deal calls.Ask world last.Number else Task.FromResult []
 
             let events = drafted @ bound @ judged @ reached @ closed @ lost @ detailed @ settled @ taken @ seeded
 
@@ -684,7 +747,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 else
                     []
 
-            return events @ served, draftProblems @ detailProblems @ seedProblems
+            return events @ served, draftProblems @ detailProblems
     }
 
 /// The arc's part after the notebook moved (§7, steps 3 and 5): the aim opened when its secret was earned or the push

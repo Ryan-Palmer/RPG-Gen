@@ -444,6 +444,42 @@ let takenQuestion (title: string) (goal: string) (holder: string) (input: string
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield $"""Answer with one word: {String.Join(", ", order)}.""" ]
 
+/// The answers of the choosing question for `count` jobs: a letter for each, in the note's order, or NONE.
+let chosenWords (count: int) = ([ "A"; "B"; "C" ] |> List.truncate count) @ [ "NONE" ]
+
+/// The choosing question (#272), after a page with several jobs in its note: which one did the party take? `jobs`: title,
+/// goal and holder, in the note's order. `read`: the page the player had read when they wrote, for "the first" or "the
+/// other one".
+let chosenQuestion
+    (jobs: (string * string * string) list)
+    (read: string)
+    (input: string)
+    (told: string)
+    (order: string list)
+    =
+    let lettered = List.zip (List.truncate jobs.Length (chosenWords jobs.Length)) jobs
+
+    let options =
+        Map
+            [ yield!
+                  lettered
+                  |> List.map (fun (letter, (title, _, _)) ->
+                      letter, $"the party agreed to do \"{title}\", or began to do it")
+              yield "NONE", "it took none of them, or not yet, or the job it wanted is no longer there to do" ]
+
+    String.concat
+        "\n"
+        [ yield "Jobs on offer:"
+          for letter, (title, goal, holder) in lettered do
+              yield $"{letter}. {title} ({holder}): {goal}"
+          yield $"What the player had just read: {read}"
+          yield $"The player wrote: {input}"
+          yield $"What happened: {told}"
+          yield
+              "Which of these jobs did the party take on this page? \"The first\" or \"the last\" means the order in what the player had just read. If the party wants more than one, answer the one it begins with, or else the one the player names first."
+          yield! order |> List.map (fun word -> $"{word}: {options[word]}")
+          yield $"""Answer with one word: {String.Join(", ", order)}.""" ]
+
 /// The safe-place question (§7), once for each new place.
 let safeRule =
     "You help run a D&D storybook game. A place is safe only when people can stop there without danger: rest, talk and trade. A place with enemies, wild beasts, traps or a threat close by is not safe."
@@ -529,7 +565,8 @@ let private jobLines (world: World) (page: int) =
                   | ContactPerson id -> $"{world.Characters[id].Name} has it"
                   | ContactPlace _ -> "common talk or a notice here"
 
-              yield $"- \"{hook.Title}\" ({holder}): {hook.Goal}"
+              let why = hook.Place |> Option.map (fun place -> $" Why: {place.Why}") |> Option.defaultValue ""
+              yield $"- \"{hook.Title}\" ({holder}): {hook.Goal}{why} {SideQuests.payWords world hook.Pay}"
           yield
               "When the party agrees to one, let the page show it plainly. The game writes that quest down itself: no StartQuest for a job of this list." ]
 

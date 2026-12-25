@@ -107,6 +107,7 @@
     <Compile Include="Completion.fs" />
     <Compile Include="HandIn.fs" />
     <Compile Include="JobPaid.fs" />
+    <Compile Include="JobDeal.fs" />
     <Compile Include="Slips.fs" />
     <Compile Include="Sales.fs" />
     <Compile Include="PayerGear.fs" />

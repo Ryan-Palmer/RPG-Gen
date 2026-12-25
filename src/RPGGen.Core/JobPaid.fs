@@ -52,12 +52,7 @@ let private written (world: World) (op: Op) =
     | _ -> 0L
 
 let private settleOne (world: World) (refused: Set<QuestId>) (settled: Settled) (terms: JobPayment.Terms) : Settled =
-    // The pay is owed by the job itself, so no words promise it again.
-    let ops =
-        settled.Ops
-        |> List.filter (function
-            | PromiseReward(who, _, None, _) -> who <> terms.Asker
-            | _ -> true)
+    let ops = settled.Ops
 
     let isEnded =
         not (refused.Contains terms.Quest)
@@ -84,4 +79,16 @@ let private settleOne (world: World) (refused: Set<QuestId>) (settled: Settled) 
 /// The answer with the pay of the jobs it ends written by code. `terms`: of the jobs open before the page; `refused`: those
 /// whose ending the rules will not have.
 let settle (world: World) (terms: JobPayment.Terms list) (refused: Set<QuestId>) (ops: Op list) : Settled =
+    // The pay is owed by the job itself, on offer or open, so no words of its asker promise coin again.
+    let askers =
+        world.Hooks
+        |> List.filter (fun hook -> hook.Place.IsSome && (hook.Taken.IsNone || World.isOpenJob world hook))
+        |> List.map _.Holder
+
+    let ops =
+        ops
+        |> List.filter (function
+            | PromiseReward(who, _, None, _) -> not (List.contains (ContactPerson who) askers)
+            | _ -> true)
+
     terms |> List.fold (settleOne world refused) { Ops = ops; IsChanged = false }

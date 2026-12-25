@@ -206,8 +206,8 @@ module Notebook =
 
     // ---------- The side questions' answers ----------
 
-    /// The scene and clue questions' threshold.
-    let private threshold = 0.8
+    /// The threshold of the scene, clue and job questions.
+    let threshold = 0.8
 
     /// The scene is answered, or the clue found: YES in every order, by at least `threshold` (normalised over YES and NO,
     /// which must hold at least half the mass). Any missing odds mean no (nothing changes).

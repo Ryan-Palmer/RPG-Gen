@@ -195,7 +195,14 @@ let linesRun (lines: JobSets.Line list) (repeats: int) (label: string) =
                     | Ok page ->
                         task {
                             let! taken =
-                                ArcStep.taking ask (Evolve.ofPages [ opening ]) (Evolve.ofPages [ opening; page ]) page
+                                ArcStep.taking
+                                    ask
+                                    (fun words question ->
+                                        ArcStep.jobChoice engine words question CancellationToken.None)
+                                    (Evolve.ofPages [ opening ])
+                                    (Evolve.ofPages [ opening; page ])
+                                    opening.Narration
+                                    page
 
                             return Ok { page with Arced = Some taken }
                         }

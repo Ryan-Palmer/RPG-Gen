@@ -66,7 +66,7 @@ let private termsOf (steps: (Page * World) list) (hook: Hook) : Terms option =
               Sum = SideQuests.gold atTaking hook.Pay
               Given =
                 steps
-                |> List.filter (fun (page, after) -> page.Number > taken && World.isOpenJob after hook)
+                |> List.filter (fun (page, after) -> page.Number >= taken && World.isOpenJob after hook)
                 |> List.sumBy (fun (page, after) -> givenOn who older page after)
               Older = older })
     | _ -> None
