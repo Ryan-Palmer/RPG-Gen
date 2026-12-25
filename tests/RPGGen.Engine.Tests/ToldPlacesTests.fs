@@ -36,9 +36,9 @@ let private spineWith name : ArcDraft.Spine =
                 else
                     act) }
 
-let private arcWith name =
+let private draftOf spine =
     let world = Evolve.fold Evolve.empty (opened Samples.ready["bell"])
-    let fake = ArcStepTests.fakeWriter [ spineWith name ]
+    let fake = ArcStepTests.fakeWriter [ spine ]
 
     let events, _ =
         Expect.wantOk
@@ -46,6 +46,8 @@ let private arcWith name =
             "drafted"
 
     events
+
+let private arcWith name = draftOf (spineWith name)
 
 let private boundPlace name =
     let world = Evolve.fold Evolve.empty (opened Samples.ready["bell"] @ arcWith name)
@@ -93,6 +95,23 @@ let tests =
                       (spec.Nearby |> List.map _.Name |> List.sort)
                       "in sight"
               }
+
+          test
+              "the arc writer's hub answer is kept for a place the opening made, and nobody answers for the start (#508)" {
+              let hubs answer =
+                  let spine = spineWith "The Fish Market"
+
+                  draftOf
+                      { spine with
+                          Cast = { spine.Cast.Head with Hub = answer } :: spine.Cast.Tail }
+                  |> List.choose (fun event ->
+                      match event with
+                      | HubJudged(place, hub) -> Some(Id.location place, hub)
+                      | _ -> None)
+
+              Expect.equal (hubs ArcDraft.Hub) [ "fish-market", true ] "a hub"
+              Expect.equal (hubs ArcDraft.NotHub) [ "fish-market", false ] "not a hub"
+          }
 
           test "an arc's place of the same name is the one in the world, with or without The" {
               for name in [ "Customs House"; "The Customs House" ] do

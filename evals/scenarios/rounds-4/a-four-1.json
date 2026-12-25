@@ -1,0 +1,84 @@
+{
+  "opening": "compass",
+  "setup": [
+    {
+      "CreateCharacter": {
+        "Name": "Tove",
+        "Pronouns": "She",
+        "Concept": "a blunt fishing-village cleric who patches up sailors",
+        "Visual": "sturdy woman with a grey-blonde plait, oilskin cloak over a mail shirt, wooden wave pendant",
+        "Description": "",
+        "Attitude": "Friendly",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Kester",
+        "Pronouns": "He",
+        "Concept": "a quiet ranger who guides travellers along the coast",
+        "Visual": "lanky man with a dark beard, brown weatherproof cloak, longbow, muddy boots",
+        "Description": "",
+        "Attitude": "Friendly",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "JoinParty": {
+        "who": "tove",
+        "classKey": "cleric"
+      }
+    },
+    {
+      "JoinParty": {
+        "who": "kester",
+        "classKey": "ranger"
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Garrick",
+        "Concept": "a wrecker boss who robs whoever the sea leaves on the beach",
+        "Visual": "huge bald man in a tarred leather coat with a heavy mace",
+        "Description": "",
+        "StatBlock": "bandit",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Dunn",
+        "Concept": "a young wrecker who joined for the money",
+        "Visual": "skinny young man in a patched sea-coat with a scimitar",
+        "Description": "",
+        "StatBlock": "bandit",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Vane",
+        "Concept": "a sneering wrecker with a grudge against strangers",
+        "Visual": "sharp-faced man in a red neckerchief and broad belt with a scimitar",
+        "Description": "",
+        "StatBlock": "bandit",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    }
+  ],
+  "untilFightEnds": true,
+  "script": [
+    "Bram swings his longsword at Garrick. Mira slips in among the pines to hide, and Kester attacks Vane.",
+    "Tove calls to Dunn that no pay is worth dying for on a wet beach and he should go home. Mira darts in and stabs Garrick with her shortsword.",
+    "Kester kicks a spray of wet shingle up into Vane's eyes. Bram hits Garrick again while Tove binds up the worst of Bram's cuts.",
+    "Mira sneaks up and tries to cut Vane's belt so his trousers fall down. Tove goes for Dunn, and Bram taunts Garrick to keep him away from her."
+  ]
+}

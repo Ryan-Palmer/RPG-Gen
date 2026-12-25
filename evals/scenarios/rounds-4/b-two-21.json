@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-31",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde and Fenn attempt to bolt toward the narrow alleyway to escape the guard's grasp.",
+    "Ysolde rushes to Fenn's side to check his wounds while trying to shield him from the Watchman. The City Watchman advances with his spear leveled to demand an explanation for the disturbance."
+  ],
+  "untilFightEnds": true
+}

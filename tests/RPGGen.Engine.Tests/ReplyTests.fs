@@ -56,11 +56,12 @@ let private notebook secret agenda =
                   Secrets =
                       [ { Truth = secret
                           Clues = []
-                          EarnedOn = None } ]
+                          EarnedOn = None
+                          ToldOn = None } ]
                   Agendas = Map [ tamId, agenda ] } ]
 
 /// Answers with `text`, and keeps every request it was sent.
-let private recording (requests: ResizeArray<string>) (text: string) =
+let private recordingEach (requests: ResizeArray<string>) (answer: int -> string) =
     { new IChatClient with
         member this.GetResponseAsync(messages, options, _) =
             // The schema goes on the raw options (Llm.responseFormat).
@@ -73,14 +74,16 @@ let private recording (requests: ResizeArray<string>) (text: string) =
                 |> Option.defaultValue ""
 
             requests.Add((messages |> Seq.map _.Text |> String.concat "\n") + schema)
-            Task.FromResult(ChatResponse(ChatMessage(ChatRole.Assistant, text)))
+            Task.FromResult(ChatResponse(ChatMessage(ChatRole.Assistant, answer requests.Count)))
 
         member _.GetStreamingResponseAsync(messages, _, _) =
             requests.Add(messages |> Seq.map _.Text |> String.concat "\n")
-            (new NarrationTests.StubChat([ text ]) :> IChatClient).GetStreamingResponseAsync(messages)
+            (new NarrationTests.StubChat([ answer requests.Count ]) :> IChatClient).GetStreamingResponseAsync(messages)
 
         member _.GetService(_, _) = null
         member _.Dispose() = () }
+
+let private recording requests (text: string) = recordingEach requests (fun _ -> text)
 
 /// The odds calls: the player's words speak to somebody (`word`, for certain); every other question gets no odds.
 type private Spoken(word: string) =
@@ -111,12 +114,14 @@ type private Spoken(word: string) =
         }
 
 /// A turn on `pages`: the page, the text as it streamed, and what the Resolver and the Narrator were asked. `odds`
-/// answers the closed questions.
-let private turnOn
+/// answers the closed questions; `action` is what Mira does, `resolution` what the Resolver writes.
+let private playOn
     (input: string)
     (odds: HttpMessageHandler)
     (pages: Page list)
-    (answer: Reply option)
+    (action: PlannedAction)
+    (resolution: Resolution)
+    (repair: Resolution)
     (narration: string)
     =
     task {
@@ -124,19 +129,7 @@ let private turnOn
         let resolving, narrating = ResizeArray<string>(), ResizeArray<string>()
         let events = ResizeArray<Shared.TurnEvent>()
 
-        let resolution: Resolution =
-            { Beat = "Tam shakes his head."
-              Reply = answer
-              Time = Moments 6
-              Ops = []
-              Illustration = { Shot = "Tam sits"; Mood = "grey" }
-              Summary = "Mira asked." }
-
-        let actions =
-            { Actions =
-                [ { Actor = miraId
-                    Intent = "ask about the tide"
-                    Kind = NoRoll "talking" } ] }
+        let actions = { Actions = [ action ] }
 
         let agent name client = Llm.agent client name "" 0.0f
         let engine = Shared.create http Llm.defaults
@@ -145,7 +138,10 @@ let private turnOn
             { engine with
                 Notebook = false
                 Interpreter = agent "interpreter" (recording (ResizeArray()) (Json.serialize actions))
-                Resolver = agent "resolver" (recording resolving (Json.serialize resolution))
+                Resolver =
+                    agent
+                        "resolver"
+                        (recordingEach resolving (fun call -> Json.serialize (if call = 1 then resolution else repair)))
                 Narrator = agent "narrator" (recording narrating narration) }
 
         let! page = Pipeline.turn engine PipelineTests.header pages input events.Add CancellationToken.None
@@ -159,6 +155,37 @@ let private turnOn
 
         return Expect.wantOk page "played", streamed, List.ofSeq resolving, List.ofSeq narrating
     }
+
+/// `playOn`, with the words "Mira asks about the tide."
+let playRepaired odds pages action resolution repair narration =
+    playOn "Mira asks about the tide." odds pages action resolution repair narration
+
+/// The same, with a repair that says what the first answer said.
+let playWith odds pages action resolution narration = playRepaired odds pages action resolution resolution narration
+
+/// What the Resolver writes when Mira asks Tam.
+let resolutionWith (answer: Reply option) : Resolution =
+    { Beat = "Tam shakes his head."
+      Reply = answer
+      Time = Moments 6
+      Ops = []
+      Illustration = { Shot = "Tam sits"; Mood = "grey" }
+      Summary = "Mira asked." }
+
+/// Mira says `input`.
+let private turnOn input (odds: HttpMessageHandler) pages (answer: Reply option) narration =
+    let resolution = resolutionWith answer
+
+    playOn
+        input
+        odds
+        pages
+        { Actor = miraId
+          Intent = "ask about the tide"
+          Kind = NoRoll "talking" }
+        resolution
+        resolution
+        narration
 
 let private turnWith (odds: HttpMessageHandler) = turnOn "Mira asks about the tide." odds
 

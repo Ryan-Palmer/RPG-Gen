@@ -86,16 +86,30 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         RecruitSet.setName (text "--set")
         |> Result.map (fun set -> fun () -> Context.wait (RecruitCommand.run set repeats label))
     | [ "invite" ], [] ->
-        // Typed asks to join (#224); `--pages`: the full pages, `--people`: of real people asked by the command.
+        // Typed asks to join (#224); `--pages`: the full pages, `--people` and `--animals` (#319): of the command's asks.
         let label = text "--label" |> Option.defaultValue "invite"
 
         InviteSet.setName (text "--set")
         |> Result.bind (fun set ->
-            match has "--pages", has "--people" with
-            | true, people ->
-                Ok(fun () -> Context.wait (InviteCommand.pages (if people then None else Some set) label))
-            | false, true -> Error "--people needs --pages"
-            | false, false -> Ok(fun () -> Context.wait (InviteCommand.run set (count "--repeats" 2) label)))
+            match has "--pages", has "--people", has "--animals" with
+            | _, true, true -> Error "--people or --animals, not both"
+            | true, people, animals ->
+                Ok(fun () ->
+                    let turns =
+                        if people then InviteCommand.peoplesPages ()
+                        elif animals then InviteSet.ofAnimals.Value |> List.map fst
+                        else InviteCommand.pagesOf set
+
+                    Context.wait (InviteCommand.pages turns label))
+            | false, true, _ -> Error "--people needs --pages"
+            | false, _, true -> Error "--animals needs --pages"
+            | false, false, false -> Ok(fun () -> Context.wait (InviteCommand.run set (count "--repeats" 2) label)))
+    | [ "strays" ], [] ->
+        // Is someone made without a stat block an animal, and which (#319)?
+        let label = text "--label" |> Option.defaultValue "strays"
+
+        StraySet.setName (text "--set")
+        |> Result.map (fun set -> fun () -> Context.wait (StraysCommand.run set (count "--repeats" 2) label))
     | [ "companions" ], [] ->
         // Who joins the party or leaves it (#224).
         let repeats = count "--repeats" 2
@@ -204,6 +218,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             let label = text "--label" |> Option.defaultValue "edges"
             Ok(fun () -> Context.wait (EdgesCommand.run set (has "--check") (count "--repeats" 3) label))
         | Some other -> Error $"unknown edge set '{other}' (use blind, or no --set for the seen set)"
+    | [ "won-tries" ], [] ->
+        // What a hero has from a won act that did nothing to a foe (#400): `--check` the set's own checks (no model).
+        match text "--set" with
+        | None
+        | Some "blind" ->
+            let set = text "--set" |> Option.defaultValue "tune"
+            let label = text "--label" |> Option.defaultValue "won-tries"
+            Ok(fun () -> Context.wait (WonTriesCommand.run set (has "--check") (count "--repeats" 3) label))
+        | Some other -> Error $"unknown won-tries set '{other}' (use blind, or no --set for the tuning set)"
     // Slice 2's marks for side quests (#272): `check` asks no model.
     | [ "jobs"; "check" ], [] -> Ok JobsCommand.check
     | [ "jobs"; ("hubs" | "taken" as question) ], [] ->
@@ -239,7 +262,7 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             Ok JobsCommand.playCheck
         else
             let label = text "--label" |> Option.defaultValue "jobs-play"
-            Ok(fun () -> Context.wait (JobsCommand.play (has "--rehearse") label))
+            Ok(fun () -> Context.wait (JobsCommand.play (has "--tune") label))
     | [ "jobs"; "compare" ], [ head; now ] -> Ok(fun () -> JobsCommand.compareDrafts head now)
     | [ "setpieces" ], [] ->
         // The set-piece action sets (#254): `--check` the set's checks and call count (no model).

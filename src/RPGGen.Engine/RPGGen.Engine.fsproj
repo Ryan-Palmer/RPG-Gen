@@ -13,6 +13,7 @@
     <Compile Include="Cassette.fs" />
     <Compile Include="Prompts\Slice.fs" />
     <Compile Include="Prompts\QuestionPrompts.fs" />
+    <Compile Include="Prompts\TryLines.fs" />
     <Compile Include="Prompts\CreaturePrompts.fs" />
     <Compile Include="Prompts\HandedPrompts.fs" />
     <Compile Include="Prompts\AskedPrompts.fs" />
@@ -32,6 +33,7 @@
     <Compile Include="Pitch.fs" />
     <Compile Include="Store.fs" />
     <Compile Include="CharacterStore.fs" />
+    <Compile Include="RegionStore.fs" />
     <Compile Include="Gpu.fs" />
     <Compile Include="Comfy.fs" />
     <Compile Include="Music.fs" />
@@ -44,12 +46,14 @@
     <Compile Include="Steps\Interpret.fs" />
     <Compile Include="Steps\AskPerson.fs" />
     <Compile Include="Steps\Settle.fs" />
+    <Compile Include="Steps\PricedPromiseStep.fs" />
     <Compile Include="Steps\CreatureStep.fs" />
     <Compile Include="Steps\HandedStep.fs" />
     <Compile Include="Steps\Nets.fs" />
     <Compile Include="Steps\Resolve.fs" />
     <Compile Include="Steps\CompanionStep.fs" />
     <Compile Include="Steps\JoinStep.fs" />
+    <Compile Include="Steps\TruthStep.fs" />
     <Compile Include="Steps\TableCalls.fs" />
     <Compile Include="Steps\ArcStep.fs" />
     <Compile Include="Steps\BriefStep.fs" />

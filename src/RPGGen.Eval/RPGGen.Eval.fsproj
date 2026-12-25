@@ -24,6 +24,7 @@
     <Compile Include="FightOrders.fs" />
     <Compile Include="RulingsSet.fs" />
     <Compile Include="EdgesSet.fs" />
+    <Compile Include="WonTriesSet.fs" />
     <Compile Include="SetPieceFixtures.fs" />
     <Compile Include="SetPieceSet.fs" />
     <Compile Include="DangerSet.fs" />
@@ -43,6 +44,7 @@
     <Compile Include="Runner.fs" />
     <Compile Include="ExploitFixtures.fs" />
     <Compile Include="InviteSet.fs" />
+    <Compile Include="StraySet.fs" />
     <Compile Include="SaleSet.fs" />
     <Compile Include="BlowSet.fs" />
     <Compile Include="CastSet.fs" />
@@ -82,6 +84,7 @@
     <Compile Include="Commands\CompanionsCommand.fs" />
     <Compile Include="Commands\RecruitCommand.fs" />
     <Compile Include="Commands\InviteCommand.fs" />
+    <Compile Include="Commands\StraysCommand.fs" />
     <Compile Include="Commands\BriefsCommand.fs" />
     <Compile Include="Commands\SalesCommand.fs" />
     <Compile Include="Commands\BlowsCommand.fs" />
@@ -93,6 +96,7 @@
     <Compile Include="Commands\UnclearCommand.fs" />
     <Compile Include="Commands\RulingsCommand.fs" />
     <Compile Include="Commands\EdgesCommand.fs" />
+    <Compile Include="Commands\WonTriesCommand.fs" />
     <Compile Include="Commands\SetPiecesCommand.fs" />
     <Compile Include="Commands\DangersCommand.fs" />
     <Compile Include="Commands\ShopsCommand.fs" />

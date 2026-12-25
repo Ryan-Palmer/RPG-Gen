@@ -34,6 +34,8 @@ type ItemView =
         Inside: string option
     } // the container's name, for things packed inside another item
 
+type AnimalView = { Kind: string; Attack: string }
+
 type MemberView =
     {
         Id: string
@@ -44,6 +46,8 @@ type MemberView =
         /// "they/them" (#311); None in a story older than that.
         Pronouns: string option
         ClassName: string option // "Rogue"
+        /// An animal companion's stat block and its attack (#319): "mastiff", "Bite +3, 1d6+1 piercing".
+        Animal: AnimalView option
         Level: int
         Xp: int
         Hp: int
@@ -350,6 +354,20 @@ let clock (GameTime minutes) =
 
     $"Day {day}, {part}"
 
+let private animalView (world: World) (character: Character) : AnimalView option =
+    if not (World.isAnimal character) then
+        None
+    else
+        let attack = Sheet.attackWith world character None
+        let bonus = if attack.ToHit >= 0 then $"+{attack.ToHit}" else string attack.ToHit
+
+        character.StatBlock
+        |> Option.bind Srd.tryStatBlock
+        |> Option.map (fun block ->
+            { Kind = block.Name.ToLowerInvariant()
+              Attack =
+                $"{attack.Name} {bonus}, {Dice.format attack.Damage} {(string attack.DamageType).ToLowerInvariant()}" })
+
 /// `portraitsOf` gives a character's drawn portraits, oldest first: the last is the one shown.
 let memberView (portraitsOf: CharacterId -> string list) (world: World) (character: Character) : MemberView =
     let drawn = portraitsOf character.Id
@@ -361,6 +379,7 @@ let memberView (portraitsOf: CharacterId -> string list) (world: World) (charact
       Visual = character.Visual
       Pronouns = character.Pronouns |> Option.map Pronouns.written
       ClassName = character.Class |> Option.bind Srd.tryClass |> Option.map _.Name
+      Animal = animalView world character
       Level = character.Level
       Xp = character.Xp
       Hp = character.Hp.Current
@@ -837,13 +856,10 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
         Bestiary.people (portraitsOf >> List.tryLast) story.Pages
         |> List.filter (fun person -> not (unnamed.Contains person.Id))
 
-    // One who joined may have the arc's words as their look (#504).
-    let known = PlayersView.publicLooks story.Pages world
-
     let party =
         world.Party
-        |> List.choose (fun id -> World.tryCharacter id known)
-        |> List.map (memberView portraitsOf known)
+        |> List.choose (fun id -> World.tryCharacter id world)
+        |> List.map (memberView portraitsOf world)
 
     let quests =
         world.Quests.Values

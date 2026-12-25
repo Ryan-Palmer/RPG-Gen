@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261224-040643-406-dev-head-s1",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde smashes the nearest carved rune with her hammer.",
+    "We split up to cover more ground.",
+    "Pip tries to ride a mine cart down the tunnel.",
+    "Hilde drinks from a dark pool.",
+    "We take anything valuable we can carry.",
+    "Pip shoots at shadows."
+  ],
+  "untilFightEnds": true
+}

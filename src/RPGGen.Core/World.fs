@@ -57,7 +57,7 @@ type Character =
         HitDie: int // sides: 6, 8, 10 or 12
         HitDice: Resource
         Attacks: AttackProfile list // from a stat block; empty for PCs
-        StatBlock: string option // the SRD stat-block key an NPC was made from (fight XP, multiattack); missing = None
+        StatBlock: string option // the SRD stat-block key an NPC was made from (fight XP, multiattack), or an animal of the party's (#319); missing = None
         ArmorClass: int // derived from equipment and recomputed by code
         Conditions: Map<Condition, GameTime option> // expiry, if any
         Exhaustion: int // 0..6
@@ -250,6 +250,8 @@ type Secret =
         Clues: Clue list
         /// The page it was earned on.
         EarnedOn: int option
+        /// The page that told it to the player (#507); until then an earned truth waits.
+        ToldOn: int option
     }
 
 /// A countdown: someone's plan (or a danger) that moves on by itself, one step per segment.
@@ -609,8 +611,16 @@ type JobPlace =
         Wants: (CharacterId * string) list
         /// What is so, and nobody in town knows.
         Really: string
+        /// Which of them stands in the way of the goal until the party has heard them.
+        Against: CharacterId
+        /// They have stopped the party from meeting the goal once (`GoalRefused`), and do it no more.
+        Stood: bool
+        /// The thing the job is about, if somebody or something at the place has it.
+        Thing: ItemId option
         /// What gives it away.
         Shown: string
+        /// Anybody who walks in can see it; if not, somebody has to look.
+        InView: bool
     }
 
 /// A job someone or somewhere holds. Only words until the party takes it.
@@ -1101,13 +1111,29 @@ module World =
 
         party @ others
 
-    /// Whether every player character is dead: the story is over (#126). Down is not dead (a stable one wakes, and
+    /// The stat blocks of ordinary animals (#319, docs/design/animals.md); each is in Srd.
+    let animals =
+        set
+            [ "wolf"
+              "brown-bear"
+              "giant-rat"
+              "cat"
+              "mastiff"
+              "mule"
+              "riding-horse"
+              "raven"
+              "hawk"
+              "goat" ]
+
+    /// An animal, by its stat block alone. In the party it has no class.
+    let isAnimal (character: Character) = character.StatBlock |> Option.exists animals.Contains
+
+    /// The party without its animals: they earn no experience and have no say in what the party does.
+    let heroes (world: World) = world.Party |> List.choose world.Characters.TryFind |> List.filter (isAnimal >> not)
+
+    /// Whether every hero is dead: the story is over (#126). Down is not dead (a stable one wakes, and
     /// healing reaches the dying). A world with no party is not over.
-    let partyDead (world: World) =
-        not world.Party.IsEmpty
-        && world.Party
-           |> List.forall (fun id ->
-               world.Characters.TryFind id |> Option.exists (fun character -> character.Life = Dead))
+    let partyDead (world: World) = not world.Party.IsEmpty && heroes world |> List.forall (fun hero -> hero.Life = Dead)
 
     /// The party took this job, and its quest is not over.
     let isOpenJob (world: World) (hook: Hook) =
@@ -1115,13 +1141,29 @@ module World =
         |> Option.bind (fun (quest, _) -> tryQuest quest world)
         |> Option.exists (fun quest -> quest.Status = Active)
 
+    /// The party is at this job: at its place, or, without the one who asked, at a spot that leads off it or with one of its
+    /// people. The sands have a pickers' patch, and the page that makes it may leave the pickers behind.
+    let isAtJob (world: World) (hook: Hook) =
+        let isHere who =
+            tryCharacter who world
+            |> Option.exists (fun person ->
+                person.Location = world.PartyLocation && person.Life <> Dead && not (List.contains who world.Party))
+
+        match hook.Place, hook.Holder with
+        | Some place, _ when place.At = world.PartyLocation -> true
+        | Some place, ContactPerson asker ->
+            let leadsOff =
+                world.Locations.TryFind place.At
+                |> Option.exists (_.Exits >> List.exists (fun exit -> exit.To = world.PartyLocation))
+
+            not (isHere asker) && (leadsOff || place.Wants |> List.exists (fst >> isHere))
+        | _ -> false
+
     /// Nothing presses the party here (#211 §7, #334): the place is judged safe, or an open job is about it. No clock
     /// moves and the main story does not push.
     let isCalm (world: World) =
         world.Judged.TryFind world.PartyLocation = Some true
-        || world.Hooks
-           |> List.exists (fun hook ->
-               isOpenJob world hook && hook.Place |> Option.exists (fun place -> place.At = world.PartyLocation))
+        || world.Hooks |> List.exists (fun hook -> isOpenJob world hook && isAtJob world hook)
 
     /// The job places that the next page may be about: the party is there, or has one of its people with them; or the job
     /// is open and its place is one way from here, for the page on which they walk in.
@@ -1192,16 +1234,6 @@ module World =
                 |> List.map secretTruth
 
             Set.ofList (ofMain @ ofSides)
-
-    /// The main arc's front that waits while a side quest is served: the act in play's. Its notebook clock has the
-    /// front's name.
-    let waitingFront (world: World) =
-        match world.Arc, servedSide world with
-        | Some arc, Some _ ->
-            arc.Acts
-            |> List.tryFind (fun act -> act.Began.IsSome && act.Ended.IsNone)
-            |> Option.map _.Front.Name
-        | _ -> None
 
     /// The tag of a place made by a stop (#348): a spot beside a road, not a place on the map.
     let roadside = "roadside"

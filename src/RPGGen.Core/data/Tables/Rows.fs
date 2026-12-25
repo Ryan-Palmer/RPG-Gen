@@ -247,6 +247,12 @@ type TroubleEnd =
     /// The one who asks has an answer.
     | Answer
 
+/// Which of the two people at a trouble's place does not want the goal met.
+[<RequireQualifiedAccess>]
+type Against =
+    | First
+    | Second
+
 /// Somebody at the place of a trouble, and what they want there.
 type Side = { Who: Met; Wants: string }
 
@@ -270,11 +276,160 @@ type Trouble =
         Thing: (string * ThingAt) option
         First: Side
         Second: Side
+        /// Who stands in the way of the goal, for as long as the party has not heard them (#334).
+        Against: Against
         /// What is so. Known at the place, never in the offer.
         Really: string
         /// What one can see or find there that gives it away.
         Shown: string
+        /// Anybody who walks in can see it. False: it is in a drawer or behind a door, so somebody has to look.
+        InView: bool
         Pay: JobPay
+    }
+
+/// Where a place of a region lies: under the open sky or in the streets, or in the part below.
+[<RequireQualifiedAccess>]
+type Part =
+    | Here
+    | Below
+
+/// A place that belongs to one region (#514).
+type RegionPlace =
+    {
+        Name: string
+        Map: PlaceKind
+        Land: Terrain
+        Safe: bool
+        /// People come and go, and might have work to offer.
+        Hub: bool
+        Part: Part
+        /// Who is found there. Empty where nobody lives.
+        Trades: string list
+        See: string
+        Ask: string
+    }
+
+/// A way into the region and out of it.
+type RegionWay =
+    {
+        Text: string
+        /// The `Id` of the region it leads to, if there is a row for it.
+        To: string option
+        /// What the player sees when it cannot be used yet: "The pass lies under snow." What opens it is code's. None: open.
+        Shut: string option
+    }
+
+/// What the heroes of a story are after (#514, #469).
+[<RequireQualifiedAccess>]
+type AimKind =
+    | FindSomebody
+    | GetThing
+    | StopThing
+    | GetOut
+    | WinOver
+    /// Who did it, or what is going on.
+    | FindOut
+
+/// What a land is made of, and so what may come from it.
+[<RequireQualifiedAccess>]
+type Nature =
+    | Heat
+    | Cold
+    | Dark
+    | Sea
+    | FreshWater
+    | Dry
+    | Heights
+    | Crowds
+    | Empty
+
+/// What a place can do for a story.
+[<RequireQualifiedAccess>]
+type PlaceUse =
+    | Hides
+    | Guards
+    /// It stands in the way.
+    | Bars
+    /// Somebody there tells.
+    | Betrays
+    /// People meet there.
+    | Gathers
+    | Shelters
+    /// One sees far there, or learns something.
+    | Shows
+
+/// The region's own trouble, tied to the story by its one slot: {person} or {thing}.
+type RegionTrouble =
+    {
+        /// Without a name: "the crane man".
+        Who: string
+        /// "to have {thing} walled up before the owners hear of it"
+        Wants: string
+    }
+
+type PlaceUses = { Place: string; Does: PlaceUse list }
+
+/// How a story is tied to the region, so that the land serves it.
+type RegionTies =
+    {
+        /// The aims that it serves well.
+        Aims: AimKind list
+        Has: Nature list
+        /// What would be odd here. For code's own choice only: a campaign may have it, where somebody can tell why.
+        Never: Nature list
+        Troubles: RegionTrouble list
+        /// The places that do something for a story.
+        Uses: PlaceUses list
+    }
+
+type RegionDanger =
+    {
+        Text: string
+        /// An SRD stat block's key. None: the danger is no creature, or no block fits it.
+        Foe: string option
+        /// The party level from which it is a fair danger.
+        Level: int
+    }
+
+/// Land enough for one act (#514, docs/design/regions.md).
+type RegionRow =
+    {
+        /// Saved stories may keep it: never renamed, never used again for another row.
+        Id: string
+        Name: string
+        /// None: a row of ours, whose names are only kinds of place. Some: a known world, from the player's own files; its
+        /// names are proper names and stay as they are.
+        World: string option
+        /// What the land is like.
+        Land: string
+        Tone: string
+        Settings: Setting list
+        Needs: Need list
+        Places: RegionPlace list
+        /// What the player sees at the way to the part below, if it can be shut.
+        BelowShut: string option
+        Ways: RegionWay list
+        Dangers: RegionDanger list
+        /// None: not written yet.
+        Ties: RegionTies option
+    }
+
+/// How a book can begin (#514): a short scene in one place, with a way out that leads into a region.
+type OpeningRow =
+    {
+        /// Saved stories may keep it: never renamed, never used again for another row.
+        Id: string
+        /// Where it begins, as a kind of place: "night ferry".
+        Place: string
+        Map: PlaceKind
+        /// What goes on there as the book opens.
+        Happens: string
+        /// The way out that ends it once the party takes it: "The ferry ties up at the quay."
+        Ends: string
+        /// What points the party on. It cannot name the region, which is picked apart.
+        Leads: string
+        Settings: Setting list
+        Needs: Need list
     }
 
 /// Every name of a family.

@@ -241,24 +241,27 @@ module StoryArc =
         let words = nameWords first
         not words.IsEmpty && words = nameWords second
 
-    /// The same name but for "the": a page's "the customs house" is the Customs House (#484).
-    let private samePlace (first: string) (second: string) =
-        let words name = nameWords name |> List.filter ((<>) "the")
-        not (words first).IsEmpty && words first = words second
-
     /// Does `text` hold every word of `line`, in its order and with nothing between, whatever the capitals and marks?
     let repeats (line: string) (text: string) =
         let words = nameWords line
         not words.IsEmpty && nameWords text |> List.windowed words.Length |> List.contains words
 
-    /// `text` without the clauses that hold `line`: "Oriel, a fence, now afraid" keeps "Oriel, now afraid".
-    let private withoutLine (line: string) (text: string) =
+    /// `text` about the person of this name without the words of `line`, or without its whole clause when fewer than five
+    /// others are left: "Oriel is a fence, now afraid" keeps "now afraid", and "Now a fence with a cut on his brow" the cut.
+    let private withoutLine (name: string) (line: string) (text: string) =
         let words = nameWords line |> List.map Regex.Escape |> String.concat @"[^\p{L}\p{N}]+"
 
         Regex.Replace(
             text,
-            $@"[^,.;:!?]*(?<![\p{{L}}\p{{N}}]){words}(?![\p{{L}}\p{{N}}])[^,.;:!?]*[,.;:!?]*",
-            "",
+            $@"(?<before>[^,.;:!?]*?)(?<![\p{{L}}\p{{N}}])(?:(?:an?|the)\s+)?{words}(?![\p{{L}}\p{{N}}])(?<after>[^,.;:!?]*)(?<mark>[,.;:!?]*)",
+            (fun (clause: Match) ->
+                let part (name: string) = clause.Groups[name].Value
+                let left = part("before").TrimEnd() + " " + part("after").TrimStart()
+
+                if (nameWords left |> List.except (nameWords name)).Length >= 5 then
+                    left.TrimEnd() + part "mark"
+                else
+                    ""),
             RegexOptions.IgnoreCase
         )
 
@@ -563,7 +566,7 @@ module StoryArc =
             |> Option.map (fun character -> Character character.Id)
         | CastPlace ->
             world.Locations.Values
-            |> Seq.tryFind (fun location -> samePlace location.Name name)
+            |> Seq.tryFind (fun location -> Slug.samePlace name location.Name)
             |> Option.map (fun location -> Location location.Id)
         | CastThing ->
             world.Items.Values
@@ -690,21 +693,38 @@ module StoryArc =
         (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
         |> List.tryFind (fun entry -> Names.nameKey entry.Name = Names.nameKey name)
 
-    /// A text about the person of this name without their secret role, which a page's answer sometimes writes as how they look
-    /// (#489, #504); "" when it says nothing else. People the player asked for have no secret role.
+    /// The secret role of the person of this name (#489). None when they have none: the player asked for them, or it is one or
+    /// two words ("a guard"), which any text about them may hold (#505).
+    let private secretRole (world: World) (name: string) : string option =
+        castNamed world name
+        |> Option.map _.Role
+        |> Option.filter (fun role ->
+            (nameWords role |> List.except [ "a"; "an"; "the" ]).Length > 2
+            && (given world name).IsNone
+            && (askedLook world name).IsNone)
+
+    /// A text about the person of this name without the secret role that a page's answer sometimes writes as how they look (#489,
+    /// #505); "" when it says nothing else.
     let withoutRole (world: World) (name: string) (text: string) : string =
-        match castNamed world name with
-        | Some entry when repeats entry.Role text && (given world name).IsNone && (askedLook world name).IsNone ->
-            let left = (withoutLine entry.Role text).Trim()
+        match secretRole world name with
+        | Some role when repeats role text ->
+            let left = (withoutLine name role text).Trim()
             let news = List.except (nameWords name) (nameWords left)
             if news.IsEmpty then "" else string (System.Char.ToUpperInvariant left[0]) + left[1..]
         | _ -> text
 
-    /// How a person looks, without their secret role: by their `Visual` when the description says nothing else.
-    let publicLook (world: World) (person: Character) : string =
-        match withoutRole world person.Name person.Description with
-        | "" when person.Description <> "" -> person.Visual
-        | look -> look
+    /// Somebody just made, whose look does not say their secret role: by their `Visual` when it says nothing else. The role
+    /// is then their Concept, which only the DM's side reads.
+    let withPublicLook (world: World) (person: Character) : Character =
+        match secretRole world person.Name with
+        | Some role when repeats role person.Description ->
+            { person with
+                Description =
+                    match withoutRole world person.Name person.Description with
+                    | "" -> person.Visual
+                    | look -> look
+                Concept = if repeats role person.Concept then person.Concept else role }
+        | _ -> person
 
     /// The pronouns the arc gave whoever it cast under this name (#311).
     let castPronouns (world: World) (name: string) : Pronouns option =
@@ -1082,6 +1102,18 @@ module StoryArc =
           | Some hub when not (world.Hubs.ContainsKey place) -> HubJudged(place, hub)
           | _ -> () ]
 
+    /// The arc writer's hub answers for the places it cast that the world already had when the arc was drafted (#508): no
+    /// page makes them, so `bindIn` never meets them. Their safe answer is not taken: the plot step after page 0 asks the
+    /// safe question about each, from its description.
+    let hubsHeld (world: World) (cast: CastEntry list) : Event list =
+        cast
+        |> List.choose (fun entry ->
+            match entry.Bound, entry.Hub with
+            | Some(Location place, _), Some hub when not (world.Hubs.ContainsKey place) -> Some(place, hub)
+            | _ -> None)
+        |> List.distinctBy fst
+        |> List.map HubJudged
+
     /// The entries of `cast` that `events` bring in (§6): an unbound entry whose name has the same words as something
     /// they created, of its kind. A place of the writer's own carries its `choices`.
     let private bindIn (page: int) (world: World) (events: Event list) (cast: CastEntry list) : Event list =
@@ -1093,7 +1125,7 @@ module StoryArc =
                     |> List.tryFind (fun entry ->
                         entry.Bound.IsNone
                         && kindMatches entry.Kind entity
-                        && sameName entry.Name name
+                        && (if entry.Kind = CastPlace then Slug.samePlace else sameName) entry.Name name
                         && not (matched |> List.exists (fun (held, _) -> held.Key = entry.Key)))
                 with
                 | Some entry -> matched @ [ entry, entity ]
@@ -1161,20 +1193,12 @@ module StoryArc =
     let clockOf (notebook: DmNotebook) (front: Front) =
         notebook.Clocks |> List.tryFind (fun clock -> clock.Name = front.Name)
 
-    /// The current act's front's state, for revisions (§8): stopped (its owner died) or filled (its outcome came).
-    type FrontState =
-        | Moving
-        | Stopped
-        | Filled
-
-    let frontState (world: World) (act: Act) =
-        match clockOf world.Notebook act.Front with
-        | Some clock when clock.Filled >= clock.Steps.Length -> Filled
-        | Some clock when clock.Stopped -> Stopped
-        | _ ->
-            match world.Arc, act.Front.Owner with
-            | Some arc, Some owner when tryCast owner arc |> Option.exists (gone world) -> Stopped
-            | _ -> Moving
+    /// The act's front has stopped (§8): its owner died.
+    let private frontStopped (world: World) (act: Act) =
+        clockOf world.Notebook act.Front |> Option.exists _.Stopped
+        || (match world.Arc, act.Front.Owner with
+            | Some arc, Some owner -> tryCast owner arc |> Option.exists (gone world)
+            | _ -> false)
 
     // ---------- After a page: drift, the push, tension, callbacks ----------
 
@@ -1481,7 +1505,8 @@ module StoryArc =
                                 notebook.Secrets
                                 @ [ { Truth = World.secretTruth beat
                                       Clues = clues |> List.truncate Notebook.maxClues
-                                      EarnedOn = None } ] }
+                                      EarnedOn = None
+                                      ToldOn = None } ] }
                     | None -> notebook
                 | _ -> notebook
 
@@ -1576,6 +1601,12 @@ module StoryArc =
                 match tryCast key arc with
                 | None -> Some $"there is no cast entry {castKey key}"
                 | Some entry when entry.Bound.IsSome -> Some $"{entry.Name} has been met on a page"
+                // Nothing binds one whose name differs a little ("The Oriel"), but their role is known by the old name (#505).
+                | Some entry when
+                    world.Characters.Values
+                    |> Seq.exists (fun person -> Names.nameKey person.Name = Names.nameKey entry.Name)
+                    ->
+                    Some $"{entry.Name} has been met on a page"
                 | Some _ when tidy name = "" || tidy role = "" -> Some "a cast entry needs a name and a role"
                 | Some _ when partyMember world name -> Some $"{name} is a party member"
                 | Some _ -> None
@@ -1890,7 +1921,7 @@ module StoryArc =
                 | _ -> false))
 
     /// The revision code calls for after the last of `pages` (§8), if any: a lost beat first, then the current
-    /// front stopped or filled, then drift. At most one that is not an act break in `revisionGap` turn pages; a
+    /// front stopped, then drift. At most one that is not an act break in `revisionGap` turn pages; a
     /// trigger answered before is not asked again (a lost turning point is, until it is replaced).
     let trigger (pages: Page list) : Revision option =
         let world = Evolve.ofPages pages
@@ -1915,10 +1946,10 @@ module StoryArc =
             let front =
                 current arc
                 |> Option.bind (fun act ->
-                    match frontState world act with
-                    | Filled when not (answered pages (FrontFilled act.Number)) -> Some(FrontFilled act.Number)
-                    | Stopped when not (answered pages (FrontStopped act.Number)) -> Some(FrontStopped act.Number)
-                    | _ -> None)
+                    if frontStopped world act && not (answered pages (FrontStopped act.Number)) then
+                        Some(FrontStopped act.Number)
+                    else
+                        None)
 
             // Never in a safe place (§7: lingering there is the player's choice), nor while a side quest is served.
             let drifted =

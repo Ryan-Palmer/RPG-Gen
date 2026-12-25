@@ -58,7 +58,8 @@ let private secret: Secret =
         [ clue "fresh axe marks on the ferry's keel" (AtPlace here)
           clue "Tam's purse is heavy with new silver" (WithPerson tam)
           clue "a salvage writ dated before the wreck" (AtPlace cave) ]
-      EarnedOn = None }
+      EarnedOn = None
+      ToldOn = None }
 
 let private clock: ProgressClock =
     { Name = "Tam sells the wreck"
@@ -142,13 +143,6 @@ let tests =
               Expect.isFalse (Notebook.yes []) "no orders"
           }
 
-          test "the hinder question needs more: 0.95 in every order" {
-              Expect.isTrue (Notebook.yes [ odds 0.93 0.07; odds 0.94 0.06 ]) "enough for a scene or a clue"
-              Expect.isFalse (Notebook.hindered [ odds 0.93 0.07; odds 0.99 0.01 ]) "not for a plan set back"
-              Expect.isTrue (Notebook.hindered [ odds 0.95 0.05; odds 1.0 0.0 ]) "0.95 in both orders is"
-              Expect.isFalse (Notebook.hindered [ odds 1.0 0.0; None ]) "a missing order changes nothing"
-          }
-
           test "a clue is on offer only where its site is" {
               let rope = world.Items.Values |> Seq.find (fun item -> item.Name = "Rope")
               Expect.isTrue (Notebook.reachable world (AtPlace here)) "the party's place"
@@ -228,7 +222,8 @@ let tests =
                   { Truth = "The keeper's hoard lies under the cave floor"
                     Clues =
                       [ clue "a loose flagstone" (AtPlace cave); clue "a map scratched on the wall" (AtPlace cave) ]
-                    EarnedOn = None }
+                    EarnedOn = None
+                    ToldOn = None }
 
               let hidden = { notebook with Secrets = [ far ] }
               let pages = story hidden (quiet Notebook.strandedAfter)
@@ -353,11 +348,32 @@ let tests =
 
               Expect.equal later.Secrets[0].EarnedOn (Some 2) "earned with the second clue"
               Expect.equal later.Secrets[0].Clues[1].FoundOn (Some 1) "the first find keeps its page"
-              let toldOn number = Notebook.recentlyEarned { world with Notebook = later } (List.replicate number blank)
+              let waiting notebook = Notebook.waiting { world with Notebook = notebook }
 
-              Expect.equal (toldOn 3) [ secret.Truth ] "told on the next page"
-              Expect.equal (toldOn 5) [ secret.Truth ] "and for three pages"
-              Expect.isEmpty (toldOn 6) "then no longer"
+              Expect.equal (waiting later) [ secret.Truth ] "it waits, however long, for a page that tells it (#507)"
+              let told = Notebook.told 7 [ secret.Truth ] later
+              Expect.equal told.Secrets[0].ToldOn (Some 7) "told on page 7"
+              Expect.isEmpty (waiting told) "then no longer"
+              Expect.equal (Notebook.told 9 [ secret.Truth ] told) told "the first telling keeps its page"
+
+              let many =
+                  { later with
+                      Secrets =
+                          [ for page in 5..-1..1 ->
+                                { secret with
+                                    Truth = $"truth {page}"
+                                    EarnedOn = Some page } ] }
+
+              Expect.equal (waiting many) [ "truth 3"; "truth 4"; "truth 5" ] "the three newest"
+
+              let old lore =
+                  Notebook.waiting
+                      { world with
+                          Notebook = later
+                          Lore = lore }
+
+              Expect.isEmpty (old [ $"It is known: {secret.Truth}" ]) "a story from before #507 told it into the lore"
+              Expect.equal (old [ "The ferry runs at dawn." ]) [ secret.Truth ] "other lore tells nothing"
           }
 
           test "a note waits through a journey's page, which no Resolver writes (#348)" {
@@ -370,133 +386,32 @@ let tests =
               Expect.isEmpty (after []) "read on any other page"
           }
 
-          test "a clock waits, then ticks, and its step is the note" {
-              let first = Notebook.advance (story notebook (quiet 1)) Notebook.noAnswers
-              Expect.equal first.Clocks[0].Waited 1 "one page waited"
-              Expect.equal first.Clocks[0].Filled 0 "not yet"
-              Expect.isEmpty first.Pending "no note"
-
-              let pages = story notebook (quiet 2)
-
-              let pages = [ pages[0]; { pages[1] with Plotted = Some first }; pages[2] ]
-
-              let second = Notebook.advance pages Notebook.noAnswers
-              Expect.equal second.Clocks[0].Filled 1 "ticked after two pages"
-              Expect.equal second.Clocks[0].Waited 0 "the wait starts again"
-              Expect.equal second.Pending [ Meanwhile "Tam sends word to a buyer" ] "the step happened off-page"
-          }
-
-          test "a long rest is one page like any other (#338); a hindered clock starts its wait again" {
+          test "nothing but its owner's death moves a clock: no page, no long rest, no stall (#339)" {
               let rest =
                   { Actor = miraId
                     Intent = "The party sleeps"
                     Kind = TakeRest LongRest }
 
-              let pages = story notebook (quiet 1)
-              let rested = [ pages[0]; { pages[1] with Actions = [ rest ] } ]
-              let after = Notebook.advance rested Notebook.noAnswers
-              Expect.equal after.Clocks[0].Filled 0 "resting is never punished"
+              let resting (pages: Page list) = pages |> List.map (fun page -> { page with Actions = [ rest ] })
 
-              let waiting =
-                  { notebook with
-                      Clocks = [ { clock with Waited = 1 } ] }
-
-              let hindered =
-                  Notebook.advance
-                      (story waiting (quiet 1))
-                      { Notebook.noAnswers with
-                          Hindered = [ 0 ] }
-
-              Expect.equal hindered.Clocks[0].Filled 0 "no tick"
-              Expect.equal hindered.Clocks[0].Waited 0 "set back"
-              Expect.isEmpty hindered.Pending "no note"
+              for name, pages in
+                  [ "quiet pages", story notebook (quiet 5)
+                    "nights", resting (story notebook (quiet 5))
+                    "a stall", story notebook [ for _ in 0..8 -> [], loop ]
+                    "a stall with no clock", story { notebook with Clocks = [] } [ for _ in 0..8 -> [], loop ] ] do
+                  for count in 1 .. pages.Length do
+                      let before = (Evolve.ofPages pages).Notebook
+                      let after = Notebook.advance (List.truncate count pages) Notebook.noAnswers
+                      Expect.equal after.Clocks before.Clocks $"{name}: the clocks stand still"
+                      Expect.isEmpty after.Pending $"{name}: nothing is brought to the party"
           }
 
-          test "a clock stops when its owner dies, and a full clock is done" {
+          test "a clock stops when its owner dies" {
               let killed = story notebook [ [ LifeChanged(tam, Dead) ], fresh[0] ]
               let after = Notebook.advance killed Notebook.noAnswers
               Expect.isTrue after.Clocks[0].Stopped "stopped"
               Expect.isFalse (Notebook.running after.Clocks[0]) "not running"
               Expect.isTrue (Notebook.needs Set.empty after).Clock "the plotter is asked for another"
-
-              let nearlyDone =
-                  { notebook with
-                      Clocks = [ { clock with Filled = 2; Waited = 1 } ] }
-
-              let finished = Notebook.advance (story nearlyDone (quiet 1)) Notebook.noAnswers
-              Expect.equal finished.Pending [ Meanwhile "the wreck is stripped and gone" ] "the outcome"
-              Expect.isFalse (Notebook.running finished.Clocks[0]) "done"
-              let again = Notebook.advance (story finished (quiet 1)) Notebook.noAnswers
-              Expect.equal again.Clocks finished.Clocks "a done clock never moves"
-          }
-
-          test "two stuck pages in a row tick the fullest clock as a complication" {
-              let slow = { clock with Every = 9 }
-
-              let ahead =
-                  { clock with
-                      Name = "The tide takes the wreck"
-                      Owner = None
-                      Filled = 1
-                      Every = 9 }
-
-              let both =
-                  { notebook with
-                      Clocks = [ slow; ahead ] }
-
-              let stuck = story both [ [], loop; [], loop; [], loop ]
-              Expect.equal (Pacing.stuckRun stuck) 2 "pages 2 and 3 repeat page 1"
-              let after = Notebook.advance stuck Notebook.noAnswers
-
-              Expect.equal
-                  after.Pending
-                  [ Complication(Some "the buyer's cart arrives") ]
-                  "the fuller clock's next step"
-
-              Expect.equal after.Clocks[1].Filled 2 "it ticked"
-              Expect.equal after.Clocks[0].Filled 0 "the other only waited"
-
-              let none = { notebook with Clocks = [] }
-              let bare = Notebook.advance (story none [ [], loop; [], loop; [], loop ]) Notebook.noAnswers
-              Expect.equal bare.Pending [ Complication None ] "no clock: any complication"
-
-              let moving = Notebook.advance (story both (quiet 3)) Notebook.noAnswers
-              Expect.isEmpty moving.Pending "fresh prose is not a stall"
-          }
-
-          test "a stall is nudged once: the stuck pages after it bring no other complication (#164)" {
-              let slow = { clock with Every = 9 }
-
-              let ahead =
-                  { clock with
-                      Name = "The tide takes the wreck"
-                      Owner = None
-                      Filled = 1
-                      Every = 9 }
-
-              let both =
-                  { notebook with
-                      Clocks = [ slow; ahead ] }
-
-              for stuckPages in [ 3; 4 ] do
-                  let pages = story both [ for _ in 0..stuckPages -> [], loop ]
-                  Expect.equal (Pacing.stuckRun pages) stuckPages "the stall goes on"
-                  let after = Notebook.advance pages Notebook.noAnswers
-                  Expect.isEmpty after.Pending $"no note after {stuckPages} stuck pages"
-                  Expect.equal (after.Clocks |> List.map _.Filled) [ 0; 1 ] "no clock ticked"
-
-              let none = { notebook with Clocks = [] }
-              let bare = Notebook.advance (story none [ for _ in 0..3 -> [], loop ]) Notebook.noAnswers
-              Expect.isEmpty bare.Pending "nor a second complication from the scene"
-
-              // An unstuck page ends the stall; the next one is nudged again.
-              let second = story both [ [], loop; [], loop; [], loop; [], loop; [], fresh[0]; [], loop; [], loop ]
-              Expect.equal (Pacing.stuckRun second) 2 "a new stall, two pages long"
-
-              Expect.equal
-                  (Notebook.advance second Notebook.noAnswers).Pending
-                  [ Complication(Some "the buyer's cart arrives") ]
-                  "its own complication"
           }
 
           test "an agenda lasts only while its owner has a running clock (#164)" {
@@ -504,17 +419,6 @@ let tests =
 
               let waiting = Notebook.advance (story notebook (quiet 1)) Notebook.noAnswers
               Expect.equal waiting.Agendas wants "Tam's plan is running"
-
-              let nearlyDone =
-                  { notebook with
-                      Clocks = [ { clock with Filled = 2; Waited = 1 } ] }
-
-              let finished = Notebook.advance (story nearlyDone (quiet 1)) Notebook.noAnswers
-              Expect.isFalse (Notebook.running finished.Clocks[0]) "the plan is done"
-              Expect.isEmpty finished.Agendas "so what Tam wanted is over"
-
-              let world = Evolve.fold (Evolve.ofPages (story nearlyDone (quiet 1))) [ NotebookUpdated finished ]
-              Expect.isEmpty (Notebook.agendasHere world) "and the Resolver is no longer told it"
 
               let killed =
                   Notebook.advance (story notebook [ [ LifeChanged(tam, Dead) ], fresh[0] ]) Notebook.noAnswers
@@ -524,7 +428,7 @@ let tests =
               let twoPlans =
                   { notebook with
                       Clocks =
-                          [ { clock with Filled = 2; Waited = 1 }
+                          [ { clock with Filled = 3 }
                             { clock with
                                 Name = "Tam buys the reeve's silence"
                                 Every = 9 } ] }
@@ -547,7 +451,8 @@ let tests =
               let earnedOn page : Secret =
                   { secret with
                       Truth = $"truth {page}"
-                      EarnedOn = Some page }
+                      EarnedOn = Some page
+                      ToldOn = None }
 
               let finishedClock name : ProgressClock = { clock with Name = name; Filled = 3 }
 
@@ -610,8 +515,7 @@ let tests =
                   Notebook.advance
                       fight
                       { SceneAnswered = true
-                        Found = [ { Secret = 0; Clue = 0 } ]
-                        Hindered = [ 0 ] }
+                        Found = [ { Secret = 0; Clue = 0 } ] }
 
               Expect.equal after pending "unchanged"
           }
@@ -832,8 +736,8 @@ let tests =
               Expect.equal (Evolve.ofPages [ { pages[0] with Plotted = None } ]).Notebook DmNotebook.Empty "none"
           }
 
-          testProperty "whatever the answers, nothing is lost and no clock overruns"
-          <| fun (sceneAnswered: bool) (found: (int * int) list) (hindered: int list) (rounds: int) ->
+          testProperty "whatever the answers, nothing is lost and no clock moves"
+          <| fun (sceneAnswered: bool) (found: (int * int) list) (rounds: int) ->
               let turns = abs rounds % 6 + 1
 
               let pages =
@@ -845,14 +749,12 @@ let tests =
                       found
                       |> List.map (fun (secretIndex, clueIndex) ->
                           { Secret = secretIndex
-                            Clue = clueIndex })
-                    Hindered = hindered }
+                            Clue = clueIndex }) }
 
               let after = Notebook.advance pages answers
 
               after.Secrets.Length = notebook.Secrets.Length
               && after.Secrets[0].Truth = secret.Truth
               && after.Secrets[0].Clues.Length = secret.Clues.Length
-              && after.Clocks.Length = notebook.Clocks.Length
-              && after.Clocks |> List.forall (fun moved -> moved.Filled >= 0 && moved.Filled <= moved.Steps.Length)
-              && after.Agendas = (if Notebook.running after.Clocks[0] then notebook.Agendas else Map.empty) ]
+              && after.Clocks = notebook.Clocks
+              && after.Agendas = notebook.Agendas ]

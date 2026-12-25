@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261225-050057-426c-start",
+    "Scenario": "compass-shore",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Mira stays with Elowen and gently asks if there is a shrine or chapel nearby where she could take her to rest and pray."
+  ]
+}

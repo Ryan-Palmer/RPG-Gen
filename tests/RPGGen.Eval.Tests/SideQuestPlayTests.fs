@@ -506,7 +506,7 @@ let tests =
               Expect.isTrue ((noteOf met).Contains (List.last (sideIn 0 met).Beats).What) "and the reward is due"
           }
 
-          test "an earned truth is told only while its own story is served, and for three such pages" {
+          test "an earned truth is told only while its own story is served, until a page tells it (#507)" {
               let situation = situations.Value.Head
               let serve story (pages: Page list) = play never pages [ QuestServed(story, pages.Length) ]
               let tells (beat: Beat) (pages: Page list) = (noteOf pages).Contains beat.Lead
@@ -528,8 +528,9 @@ let tests =
               Expect.isFalse (tells aim other) "not in the main story's note"
               let back = other |> quiet 5 |> serve (Some first)
               Expect.isTrue (tells aim back) "two: it was not lost"
-              Expect.isTrue (tells aim (quiet 1 back)) "three"
-              Expect.isFalse (tells aim (quiet 2 back)) "then no longer"
+              Expect.isTrue (tells aim (quiet 4 back)) "still, while no page tells it"
+              let told = play (plotter (yesTo [ "toldcheck" ])) back []
+              Expect.isFalse (tells aim told) "told: then no longer"
           }
 
           test "a climax on the page that completes the quest settles the job once" {

@@ -1,0 +1,80 @@
+{"Id":1,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":2,"Gave":"definite","What":"a scrap of textured parchment in the silt","Finder":"Fenn","Clue":1,"Against":false,"AgainstWhat":""}
+{"Id":3,"Gave":"definite","What":"a blue trail to a crate that leaks pulsing blue light","Finder":"Fenn","Clue":1,"Against":false,"AgainstWhat":""}
+{"Id":4,"Gave":"definite","What":"deep, hurried prints of one traveler, no sign of a fight","Finder":"Mira","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":5,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":6,"Gave":"definite","What":"silver-flecked scales caught in a drainage grate","Finder":"Fenn","Clue":1,"Against":false,"AgainstWhat":""}
+{"Id":7,"Gave":"definite","What":"Yara works one seam with care, seeking something precious, not coal","Finder":"Pip","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":8,"Gave":"definite","What":"a wet indentation in the stone and dark residue on a gondola's gunwale","Finder":"Fenn","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":9,"Gave":"vague","What":"a second glint of polished steel in the rubble","Finder":"Pip","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":10,"Gave":"definite","What":"a heavy fallen limb and a firm pine root","Finder":"Bram","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":11,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":12,"Gave":"definite","What":"an abandoned prayer shawl snagged on a crate","Finder":"nobody","Clue":1,"Against":false,"AgainstWhat":""}
+{"Id":13,"Gave":"vague","What":"the helmet's light throbs in time with Pip's heart, smell of ash","Finder":"Pip","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":14,"Gave":"definite","What":"an ornate silver compass with a spinning needle","Finder":"Bram","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":15,"Gave":"vague","What":"the tapping comes from inside the scrap heap, source unseen","Finder":"Hilde","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":16,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":17,"Gave":"definite","What":"the smear is warm and smells of copper","Finder":"Hilde","Clue":1,"Against":false,"AgainstWhat":""}
+{"Id":18,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":19,"Gave":"definite","What":"a terrified fishmonger who points into the mist","Finder":"Fenn","Clue":2,"Against":false,"AgainstWhat":""}
+{"Id":20,"Gave":"definite","What":"a warm pale stone etched with pulsing patterns","Finder":"Mira","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":21,"Gave":"definite","What":"chisel marks that form a doorway or passage","Finder":"Mira","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":22,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":23,"Gave":"definite","What":"a sodden fishing net, freshly dragged and snagged on a rock","Finder":"Bram","Clue":1,"Against":false,"AgainstWhat":""}
+{"Id":24,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":25,"Gave":"definite","What":"the figure moves in stiff, rhythmic pulses, unlike a drowning person","Finder":"Mira","Clue":1,"Against":true,"AgainstWhat":"the man thrashed frantically and had already gone under the water"}
+{"Id":26,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":27,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":28,"Gave":"definite","What":"blood-stained merchant ledgers and a wax-sealed cylinder","Finder":"Fenn","Clue":1,"Against":false,"AgainstWhat":""}
+{"Id":29,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":30,"Gave":"definite","What":"vertical shafts wide enough to climb but choked with silt","Finder":"Hilde","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":31,"Gave":"vague","What":"the coughing from the alley suddenly stops","Finder":"nobody","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":32,"Gave":"definite","What":"a figure huddled by a rotted pier, clutching something large","Finder":"Bram","Clue":1,"Against":false,"AgainstWhat":""}
+{"Id":33,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":34,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":35,"Gave":"definite","What":"a heavy metal object strikes the quay and sinks","Finder":"Fenn","Clue":2,"Against":true,"AgainstWhat":"the Enforcer was upright and steps up, yet lies sprawled with no cause"}
+{"Id":36,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":37,"Gave":"definite","What":"the watcher on the pier readies the crossbow with a click","Finder":"nobody","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":38,"Gave":"definite","What":"the man says the bag could send him to the Black Cells","Finder":"Ysolde","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":39,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":40,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":41,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":42,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":43,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":44,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":45,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":46,"Gave":"definite","What":"violet wax with the crest of the erased House Valerius","Finder":"Fenn","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":47,"Gave":"vague","What":"the digging looks like a search for common ore","Finder":"Pip","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":48,"Gave":"definite","What":"the runes were broken by a sudden, massive blow","Finder":"Pip","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":49,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":50,"Gave":"definite","What":"a document with a red wax seal of the Merchant's Guild","Finder":"Fenn","Clue":1,"Against":false,"AgainstWhat":""}
+{"Id":51,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":52,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":53,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":54,"Gave":"vague","What":"a silver, metallic glint deep in Blackwater Cave","Finder":"nobody","Clue":1,"Against":false,"AgainstWhat":""}
+{"Id":55,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":56,"Gave":"vague","What":"the vibration seems to come from the canal itself","Finder":"Fenn","Clue":1,"Against":false,"AgainstWhat":""}
+{"Id":57,"Gave":"vague","What":"the sound of something massive and armored below","Finder":"nobody","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":58,"Gave":"definite","What":"living shadows that swirl in time with the shard; a chiming pillar","Finder":"Pip","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":59,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":60,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":61,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":62,"Gave":"definite","What":"lead plates in the boat, an Academy ring, the bell as ballast","Finder":"both","Clue":1,"Against":false,"AgainstWhat":""}
+{"Id":63,"Gave":"definite","What":"the man fears the crate and bolts toward the customs house","Finder":"nobody","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":64,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":65,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":66,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":true,"AgainstWhat":"Pip already took the scrap of parchment, yet one lies there discarded"}
+{"Id":67,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":true,"AgainstWhat":"the apothecary jar is ceramic, but the page calls it glass"}
+{"Id":68,"Gave":"definite","What":"the watcher levels a crossbow and starts to fire","Finder":"Fenn","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":69,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":70,"Gave":"definite","What":"a thick branch wedged between two rocks above Thal","Finder":"Bram","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":71,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":72,"Gave":"definite","What":"a trail of glowing silver ichor toward the fish market","Finder":"Fenn","Clue":1,"Against":false,"AgainstWhat":""}
+{"Id":73,"Gave":"vague","What":"the smell of fresh blood from the wounded man","Finder":"Bram","Clue":1,"Against":false,"AgainstWhat":""}
+{"Id":74,"Gave":"definite","What":"a discarded official's seal in a puddle","Finder":"nobody","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":75,"Gave":"definite","What":"a pale hand with a stone that withdraws into the woods","Finder":"Mira","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":76,"Gave":"definite","What":"the man says the Doge would have them killed for the sack","Finder":"Ysolde","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":77,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":78,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":false,"AgainstWhat":""}
+{"Id":79,"Gave":"definite","What":"a scrap of blue silk and hurried footprints into an alley","Finder":"Ysolde","Clue":1,"Against":false,"AgainstWhat":""}
+{"Id":80,"Gave":"nothing","What":"","Finder":"","Clue":0,"Against":true,"AgainstWhat":"the bite wound was on Pip's arm, now it is at his side"}

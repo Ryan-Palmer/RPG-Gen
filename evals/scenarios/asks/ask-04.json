@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261224-101204-297-combat-clear-2",
+    "Scenario": "bell-bandits",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "\"Captain Vane... please,\" Ysolde whispers. \"Is there a healer near here? Where?\""
+  ]
+}

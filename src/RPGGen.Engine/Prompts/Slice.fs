@@ -73,7 +73,7 @@ let private sheet (shows: ItemId -> bool) (world: World) (character: Character) 
         character.Class
         |> Option.bind Srd.tryClass
         |> Option.map (fun classInfo -> $"{classInfo.Name} {character.Level}")
-        |> Option.defaultValue "NPC"
+        |> Option.defaultWith (fun () -> if World.isAnimal character then "an animal: it cannot talk" else "NPC")
 
     let abilities = character.Abilities
 
@@ -601,9 +601,6 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | QuestEnded(_, Failed outcome) -> tells outcome
     | _ -> true
 
-/// The facts the Narrator is told (#239): `facts` over the events it may be told (`shownEvent`), with nobody's secret role.
+/// The facts the Narrator is told (#239): `facts` over the events it may be told (`shownEvent`).
 let playersFacts (seen: PlayersView.Seen) (before: World) (after: World) (events: Event list) =
-    events
-    |> List.filter (shownEvent seen)
-    |> List.choose (PlayersView.withoutRole seen)
-    |> facts before after
+    facts before after (events |> List.filter (shownEvent seen))

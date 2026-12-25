@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Page": 15,
+    "Run": "20261225-042228-492-tune1-head",
+    "Scenario": "guard-01",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Bram raises his shield and prepares to strike at the shadows, while Mira tries to find a way to jam the grinding gears to create a distraction.",
+    "Bram rushes to Mira's side to provide aid while the shadowy figure recovers from the sudden silence.",
+    "Mira draws her weapon and prepares to strike at the source of the shadow, while Bram scans the chamber for a defensive position or a way to protect Mira."
+  ],
+  "untilFightEnds": true
+}

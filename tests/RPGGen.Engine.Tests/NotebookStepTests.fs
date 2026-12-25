@@ -160,10 +160,10 @@ let tests =
               Expect.isEmpty moved.Pending "and the notes, now told, are gone"
           }
 
-          test "after a turn page: the scene, the clue on offer and each running clock are asked about" {
+          test "after a turn page: the scene and the clue on offer are asked about, and never a clock (#339)" {
               let model = fake (fun _ _ -> no) (Ok plan)
               let result = step model (story (Some notebook) [ "We search the beach.", "They find nothing." ])
-              Expect.equal (agents model) [ "scenecheck"; "cluecheck"; "hindercheck" ] "in this order"
+              Expect.equal (agents model) [ "scenecheck"; "cluecheck" ] "in this order"
               let asked = model.Asked |> Seq.map snd |> Seq.toList
               Expect.stringContains asked[1] "Clue: clue-on-the-beach" "the clue at the party's place"
 
@@ -177,10 +177,14 @@ let tests =
               Expect.isFalse (asked |> List.exists _.Contains("clue-in-the-mill")) "never the clue in the mill"
               Expect.stringContains asked[0] "The player wrote: We search the beach." "the player's words"
               Expect.stringContains asked[0] "What happened: They find nothing." "and the beat"
-              let after = Expect.wantSome result.Notebook "the clock waited: a change to record"
-              Expect.equal after.Clocks[0].Waited 1 "one page waited"
-              Expect.equal after.Secrets notebook.Secrets "nothing found"
-              Expect.equal after.Scene notebook.Scene "the scene is still open"
+              // Only the agenda of someone with no running clock goes (#164).
+              let tidied =
+                  { notebook with
+                      Agendas = Map [ tam, "agenda-of-tam" ] }
+
+              Expect.equal result.Notebook (Some tidied) "nothing found, the scene still open, the clock where it was"
+              let again = step model (story (Some tidied) [ "We search the beach.", "They find nothing." ])
+              Expect.isNone again.Notebook "and then nothing changes"
           }
 
           test "after a failed look the clues are still asked about: one that slips out is recorded (#382, #303)" {
@@ -206,29 +210,28 @@ let tests =
                   "recorded"
           }
 
-          test "a plan is set back only at the hinder question's own threshold" {
-              let sure share = Some(Map [ "YES", share; "NO", 1.0 - share ])
+          test "an earned truth waits until a page tells it; then code writes it into the lore (#507)" {
+              let truth = notebook.Secrets.Head.Truth
 
-              let waitedAfter share =
-                  let model = fake (fun agent _ -> if agent = "hindercheck" then sure share else no) (Ok plan)
-                  let result = step model (story (Some notebook) [ "We watch Tam.", "Tam goes about his day." ])
-                  (Expect.wantSome result.Notebook "a change").Clocks[0].Waited
+              let earned =
+                  { notebook with
+                      Secrets =
+                          [ { notebook.Secrets.Head with
+                                EarnedOn = Some 0 } ] }
 
-              Expect.equal (waitedAfter 0.9) 1 "0.9 is not enough: the clock waits on"
-              Expect.equal (waitedAfter 0.97) 0 "0.97 is: its wait starts again"
+              let after told =
+                  let model = fake (fun agent _ -> if agent = "toldcheck" && told then yes else no) (Ok plan)
+                  let result = step model (story (Some earned) [ "We ask Old Tam.", "Old Tam answers." ])
+                  Expect.isTrue (agents model |> List.contains "toldcheck") "asked"
+                  let kept = result.Notebook |> Option.defaultValue earned
+                  kept.Secrets |> List.find (fun secret -> secret.Truth = truth) |> _.ToldOn, result.Arc
 
-              let found =
-                  fake
-                      (fun agent text ->
-                          if agent = "cluecheck" && text.Contains "clue-on-the-beach" then sure 0.9 else no)
-                      (Ok plan)
-
-              let after = step found (story (Some notebook) [ "We search the sand.", "They dig up a keel." ])
-
-              Expect.equal
-                  ((Expect.wantSome after.Notebook "a change").Secrets[0].Clues |> List.map _.FoundOn)
-                  [ Some 1; None; None ]
-                  "a clue is still found at 0.9"
+              let toldOn, events = after true
+              Expect.equal toldOn (Some 1) "told on page 1"
+              Expect.contains events (LoreAdded truth) "in the lore"
+              let toldOn, events = after false
+              Expect.isNone toldOn "it waits"
+              Expect.isFalse (events |> List.contains (LoreAdded truth)) "and the lore does not hold it"
           }
 
           test "a clue the page gave is marked found; the plotter is not asked while nothing is missing" {
@@ -310,7 +313,6 @@ let tests =
               let result = step model (story (Some notebook) [ "We leave.", "They walk away for good." ])
               let after = Expect.wantSome result.Notebook "still recorded"
               Expect.isNone after.Scene "the scene is closed, with none to replace it yet"
-              Expect.equal after.Clocks[0].Waited 1 "the clock still waited"
               Expect.equal result.Problem (Some "the model said no") "the reason is reported"
               Expect.isTrue (Notebook.needs Set.empty after).Scene "so the plotter is asked again after the next page"
           }
@@ -369,7 +371,6 @@ let tests =
 
               let after = Expect.wantSome result.Notebook "still recorded"
               Expect.isNone after.Scene "the scene is closed, with none to replace it yet"
-              Expect.equal after.Clocks[0].Waited 1 "the clock still waited"
               Expect.isSome result.Problem "the deadline is reported"
           }
 
@@ -391,7 +392,6 @@ let tests =
                       .GetResult()
 
               let after = Expect.wantSome result.Notebook "still recorded"
-              Expect.equal after.Clocks[0].Waited 1 "the clock still waited"
               Expect.isSome result.Problem "the timeout is reported"
           }
 
@@ -418,7 +418,6 @@ let tests =
 
               let after = Expect.wantSome result.Notebook "still recorded"
               Expect.isNone after.Scene "the scene is closed, with none to replace it yet"
-              Expect.equal after.Clocks[0].Waited 1 "the clock still waited"
               Expect.isSome result.Problem "the deadline is reported"
           }
 

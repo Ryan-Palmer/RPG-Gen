@@ -59,6 +59,9 @@ type Scenario =
         /// "from": play on from this saved page instead of writing an opening. None in the sets that play whole
         /// stories. The runs are not committed, so such a set plays only where its runs are.
         From: SavedStart option
+        /// "untilFightEnds": play no more once a fight has ended (#400: the words that follow were for a fight). False
+        /// in the sets that play whole stories.
+        UntilFightEnds: bool
     }
 
 let loadScenarios (folder: string) =
@@ -102,7 +105,11 @@ let loadScenarios (folder: string) =
                 match Json.deserialize<SavedStart>(start.GetRawText()) with
                 | Ok start -> Some start
                 | Error error -> failwith $"{file}: from: {error}"
-            | _ -> None })
+            | _ -> None
+          UntilFightEnds =
+            match root with
+            | Prop "untilFightEnds" flag -> flag.GetBoolean()
+            | _ -> false })
     |> Array.toList
 
 /// The saved pages a scenario plays on from, the opening first; empty when it writes its own opening. The last page
@@ -365,7 +372,13 @@ let plotted (telling: Telling) (pages: Page list) =
                 return
                     List.rev (
                         { last with
-                            Plotted = step.Notebook |> Option.orElse last.Plotted
+                            // A step that changed nothing is recorded too, as the server does; one that failed and
+                            // changed nothing is not, so that `MissingPlotSteps` counts it (#339).
+                            Plotted =
+                                match step.Notebook, step.Problem with
+                                | None, None -> Some (Evolve.ofPages pages).Notebook
+                                | None, Some _ -> last.Plotted
+                                | Some notebook, _ -> Some notebook
                             Arced = (if arced.IsEmpty then last.Arced else Some arced)
                             Timings = last.Timings.Add("plot", seconds) }
                         :: earlier
@@ -522,6 +535,10 @@ let playOneFrom
             // The DM's first plan, written after the opening (#30), or the step after the saved page.
             let! opened = plotted telling pages
 
+            let over (played: Page list) =
+                scenario.UntilFightEnds
+                && played |> List.skip opened.Length |> List.exists (_.Events >> List.exists _.IsFightEnded)
+
             // One input, then the page it makes: the pages so far with that page, or one more failed turn.
             let takeTurn (progress: Progress) (index: int) =
                 task {
@@ -554,7 +571,11 @@ let playOneFrom
 
             let! story =
                 playTurns
-                    takeTurn
+                    (fun progress index ->
+                        if over progress.Pages then
+                            Threading.Tasks.Task.FromResult progress
+                        else
+                            takeTurn progress index)
                     scenario.Player.Turns
                     (fun line -> log $"  {scenario.Name} s{seed} {line}")
                     { Pages = opened

@@ -84,8 +84,9 @@ let commands =
       spec
           [ "invite" ]
           []
-          [ set; "--people", Switch; "--pages", Switch; repeats; label ]
-          "[--set blind|favours] [--pages [--people]] [--repeats N] [--label L]"
+          [ set; "--people", Switch; "--animals", Switch; "--pages", Switch; repeats; label ]
+          "[--set blind|favours|animals|animals-blind] [--pages [--people|--animals]] [--repeats N] [--label L]"
+      spec [ "strays" ] [] [ set; repeats; label ] "[--set blind|people] [--repeats N] [--label L]"
       spec [ "companions" ] [] [ set; repeats; label ] "[--set blind|blind2|play|class] [--repeats N] [--label L]"
       spec
           [ "briefs" ]
@@ -127,6 +128,11 @@ let commands =
           "[--set blind] [--words] [--repeats N] [--label L]"
       spec [ "edges" ] [] [ set; "--check", Switch; repeats; label ] "[--set blind] [--check] [--repeats N] [--label L]"
       spec
+          [ "won-tries" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set blind] [--check] [--repeats N] [--label L]"
+      spec
           [ "setpieces" ]
           []
           [ set; "--check", Switch; repeats; label ]
@@ -138,7 +144,7 @@ let commands =
       spec [ "jobs"; "agree" ] [] [ set; repeats; label ] "--set agree|agree2|smoke [--repeats N] [--label L]"
       spec [ "jobs"; "drafts" ] [] [ repeats; label ] "[--repeats N] [--label L]"
       spec [ "jobs"; "samples" ] [] [ set; label ] "[--set tune|blind|blind2] [--label L]"
-      spec [ "jobs"; "play" ] [] [ "--check", Switch; "--rehearse", Switch; label ] "[--check] [--rehearse] [--label L]"
+      spec [ "jobs"; "play" ] [] [ "--check", Switch; "--tune", Switch; label ] "[--check | --tune] [--label L]"
       spec [ "jobs"; "compare" ] [ "<head-run>"; "<new-run>" ] [] "(jobs drafts runs: folder names)"
       spec
           [ "creatures" ]

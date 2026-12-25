@@ -20,6 +20,7 @@
     <Compile Include="CassetteTests.fs" />
     <Compile Include="LineBreakTests.fs" />
     <Compile Include="AnswerWordsTests.fs" />
+    <Compile Include="WaitedClock.fs" />
     <Compile Include="ReloadRetryTests.fs" />
     <Compile Include="PipelineTests.fs" />
     <Compile Include="SkirmishTests.fs" />
@@ -54,10 +55,12 @@
     <Compile Include="CastQuestionTests.fs" />
     <Compile Include="JoinStepTests.fs" />
     <Compile Include="EdgeStepTests.fs" />
+    <Compile Include="TryLinesTests.fs" />
     <Compile Include="FallenWordsTests.fs" />
     <Compile Include="OutcomeTests.fs" />
     <Compile Include="DeathsTests.fs" />
     <Compile Include="ReplyTests.fs" />
+    <Compile Include="JobPageTests.fs" />
     <Compile Include="DangerStepTests.fs" />
     <Compile Include="ShopStepTests.fs" />
     <Compile Include="AfterPageWordsTests.fs" />
@@ -67,7 +70,9 @@
     <None Include="loops\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="snapshots\*.txt" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="SequelTests.fs" />
+    <Compile Include="TruthStepTests.fs" />
     <Compile Include="CharacterStoreTests.fs" />
+    <Compile Include="RegionStoreTests.fs" />
     <Compile Include="MusicTests.fs" />
     <Compile Include="ClipsTests.fs" />
     <Compile Include="PitchTests.fs" />

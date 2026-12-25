@@ -984,6 +984,25 @@ let turnTests =
                       (play.Fight.Order |> List.map _.Id)
                       "one turn per combatant, in initiative order"
 
+                  let events = play.Fight.Order |> List.collect (fun one -> play.Outcome.Taken[one.Id].Events)
+
+                  // Every wound of this fight is struck on somebody's turn.
+                  Expect.equal
+                      (events |> List.filter _.IsDamaged)
+                      (play.Outcome.Events |> List.filter _.IsDamaged)
+                      "each turn has its own events, in order (#400)"
+
+                  // A turn begins as the one before it ended, but for what a turn's start changes.
+                  let hurt (world: World) = world.Characters.Values |> Seq.map _.Hp.Current |> Seq.toList
+
+                  for before, next in play.Fight.Order |> List.map _.Id |> List.pairwise do
+                      let taken = play.Outcome.Taken[before]
+
+                      Expect.equal
+                          (hurt play.Outcome.Taken[next].Began)
+                          (hurt (Evolve.fold taken.Began taken.Events))
+                          "each turn's world as it began (#400)"
+
                   let round = RoundTurns.ofRound arena play.Outcome.World play.Orders play.Outcome
 
                   Expect.equal
@@ -1012,6 +1031,7 @@ let turnTests =
                     Fallbacks = []
                     Added = []
                     Turns = [ wolfId, skipped; bramId, [ Skipped(bramId, "stunned") ] ]
+                    Taken = Map.empty
                     Demanded = [] }
 
               let slain = Evolve.fold arena [ LifeChanged(wolfId, Dead) ]
@@ -1035,7 +1055,8 @@ let turnTests =
                   { Id = TurnId "mira"
                     Who = miraId
                     Orders = []
-                    Rolls = [ save ] }
+                    Rolls = [ save ]
+                    Said = None }
 
               Expect.isTrue (RoundTurns.struck turn) "the wolf's save is Mira's blow"
 
@@ -1054,23 +1075,119 @@ let turnTests =
                             { Id = TurnId(Id.character id)
                               Who = id
                               Orders = []
-                              Rolls = [] } ]
+                              Rolls = []
+                              Said = None } ]
                     End = [ Skipped(bramId, "x") ]
                     Leaving = None }
 
               let line id text = { Turn = TurnId id; Line = text }
 
-              let beat, missing, extra =
-                  RoundTurns.beat
+              let names = Map.ofList [ miraId, "Mira"; wolfId, "Grey Wolf" ]
+              let plain id = $"PLAIN {Id.turn id}"
+              let joined = RoundTurns.beat (fun id -> names[id]) plain
+
+              let beat, gaps =
+                  joined
                       round
                       [ line "wolf" "The wolf snaps."
                         line "mira" "Mira lunges."
                         line "mira" "Again."
                         line "pip" "Pip?" ]
 
-              Expect.equal beat "Mira lunges. The wolf snaps." "code's order"
-              Expect.equal missing 1 "the round's end has no line"
-              Expect.equal extra 2 "the second Mira line and Pip's are dropped"
+              Expect.equal
+                  beat
+                  "Mira lunges. The wolf snaps. PLAIN round-end."
+                  "code's order, and its plain line for the end"
+
+              Expect.equal
+                  gaps
+                  { Missing = 1
+                    Dropped = 2
+                    Doubled = 0 }
+                  "no line for the end; the second Mira line and Pip's are dropped"
+
+              // Code's own line (#400): the Resolver is not asked for that turn, and code's stands whatever it writes.
+              let coded = round |> RoundTurns.withLines (Map.ofList [ miraId, "Mira gets up." ])
+              Expect.equal (RoundTurns.ids coded) [ TurnId "wolf"; RoundTurns.endId ] "Mira's is written"
+
+              Expect.equal
+                  (joined coded [ line "mira" "Mira stumbles."; line "wolf" "The wolf snaps." ])
+                  ("Mira gets up. The wolf snaps. PLAIN round-end.",
+                   { Missing = 1
+                     Dropped = 1
+                     Doubled = 0 })
+                  "in the turns' order"
+
+              // The Resolver gives another turn code's line again, or a hero that code told: that turn gets the plain line.
+              for again in [ "Mira gets up; Mira does not attack"; "Mira strikes at it again." ] do
+                  Expect.equal
+                      (joined coded [ line "wolf" again; line "round-end" "All is still." ])
+                      ("Mira gets up. PLAIN wolf. All is still.",
+                       { Missing = 1
+                         Dropped = 1
+                         Doubled = 1 })
+                      again
+
+              Expect.equal
+                  (joined coded [ line "wolf" "Mira reels as the Grey Wolf snaps."; line "round-end" "All is still." ]
+                   |> snd)
+                  RoundTurns.Gaps.None
+                  "the wolf's own act, though it opens with her"
+
+              Expect.equal
+                  (joined round [ line "mira" "All is still."; line "wolf" "All is still."; line "round-end" "Dawn." ])
+                  ("All is still. PLAIN wolf. Dawn.",
+                   { Missing = 1
+                     Dropped = 1
+                     Doubled = 1 })
+                  "one line for two turns"
+
+              // A line that opens with another turn-taker and leaves out its own is the other's: each keeps their own.
+              Expect.equal
+                  (joined
+                      round
+                      [ line "mira" "Grey Wolf snaps at the air."
+                        line "wolf" "Grey Wolf snaps at the air."
+                        line "round-end" "Dawn." ])
+                  ("PLAIN mira. Grey Wolf snaps at the air. Dawn.",
+                   { Missing = 1
+                     Dropped = 1
+                     Doubled = 1 })
+                  "the wolf's line, written twice"
+
+              Expect.equal
+                  (joined
+                      round
+                      [ line "mira" "The wolf snaps."; line "wolf" "The wolf snaps."; line "round-end" "Dawn." ]
+                   |> fst)
+                  "PLAIN mira. The wolf snaps. Dawn."
+                  "the one that the words name keeps them"
+
+              Expect.equal
+                  (joined
+                      round
+                      [ line "mira" "Mira lunges."
+                        line "wolf" "Mira is bitten by the beast."
+                        line "round-end" "Dawn." ]
+                   |> snd)
+                  RoundTurns.Gaps.None
+                  "with no turn told by code, a line stands as written"
+
+              Expect.equal
+                  (joined coded [ line "wolf" "Mira is bitten by the wolf."; line "round-end" "Dawn." ] |> snd)
+                  RoundTurns.Gaps.None
+                  "one word of its name is enough"
+
+              let all =
+                  { round with End = [] }
+                  |> RoundTurns.withLines (Map.ofList [ miraId, "Mira gets up."; wolfId, "It waits." ])
+
+              Expect.equal (RoundTurns.ids all) [ RoundTurns.endId ] "an answer has a turn to name"
+
+              Expect.equal
+                  (joined all [ line "round-end" "Quiet." ])
+                  ("Mira gets up. It waits.", RoundTurns.Gaps.None)
+                  "code's"
           } ]
 
 let private guardTests =

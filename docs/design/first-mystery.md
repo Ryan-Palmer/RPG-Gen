@@ -1,5 +1,7 @@
 # The first mystery has nothing behind it (#380)
 
+**Where it stands (25 December): not in v2.** The plans got better (arm C passed its marks twice), but in play the pages hardly tell more (step 2). The code is on `claude/truth-380-call`; `play.fsx` and the arms need that build. C is tested once more after #507: `first-mystery-next.md`.
+
 24 December 2026. Count and design. Nothing is built and no GPU was used.
 Earlier record: only the finding in `story-reading.md` (row 7). #288 changed how clues are worded and #337 is about a wrong belief; neither gave a secret its cause.
 

@@ -138,8 +138,8 @@ let private leaks (text: string) =
     ((secrets @ notebookLines) |> List.filter text.Contains)
     @ (if text.Contains "\"Seed\"" then [ "Seed" ] else [])
 
-/// The events of what the arc makes on the canned story's world.
-let private arcMade (ops: Op list) =
+/// The events of what these ops make in this world.
+let private madeIn (world: World) (ops: Op list) =
     let context: Decide.Context =
         { Rng = Rng.seeded 7UL
           AttackedThisPage = Set.empty
@@ -148,9 +148,12 @@ let private arcMade (ops: Op list) =
           RoundPage = false
           Budget = Decide.Budget.Unchecked }
 
-    let _, made, rejected = Decide.applyOps context Fixture.story.World ops
+    let _, made, rejected = Decide.applyOps context world ops
     Expect.isEmpty rejected "made"
     made
+
+/// The events of what the arc makes on the canned story's world.
+let private arcMade = madeIn Fixture.story.World
 
 let private wennaMade concept look =
     CreateCharacter
@@ -289,8 +292,11 @@ let tests =
                       Name = "Wenna Saltgrave"
                       Role = role }
 
+              let drafted = ArcDrafted { arc with Cast = [ cast ] }
+
               let made =
-                  arcMade
+                  madeIn
+                      (Evolve.evolve Fixture.story.World drafted)
                       [ CreateCharacter
                             { Name = "Wenna Saltgrave"
                               Pronouns = None
@@ -316,11 +322,11 @@ let tests =
                       Arced = arced }
 
               let rewritten =
-                  DescriptionUpdated(EntityRef.Character wenna.Id, "A corrupt customs official, now afraid.")
+                  madeIn
+                      (Evolve.fold Fixture.story.World (drafted :: made))
+                      [ UpdateDescription(EntityRef.Character wenna.Id, "A corrupt customs official, now afraid.") ]
 
-              let met =
-                  Fixture.story.Pages
-                  @ [ page 1 [] (Some [ ArcDrafted { arc with Cast = [ cast ] } ]); page 2 (made @ [ rewritten ]) None ]
+              let met = Fixture.story.Pages @ [ page 1 [] (Some [ drafted ]); page 2 (made @ rewritten) None ]
 
               let joined =
                   CompanionJoined

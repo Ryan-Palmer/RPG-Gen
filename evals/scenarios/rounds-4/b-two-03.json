@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 1,
+    "Run": "20261225-035938-339b-head-s3",
+    "Scenario": "greyhollow-long",
+    "Seed": 3
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde tries to steady herself and swing her hammer toward the source of the eyes, while Pip draws his weapon and moves toward Hilde's side.",
+    "Pip tries to shove the creature off Hilde to create distance, while Hilde attempts to scramble to her feet and strike back at the scavenger's throat.",
+    "Hilde swings her hammer again to catch the creature's head while Pip prepares to defend her flank.",
+    "Pip attempts to stabilize Hilde's wounds with a quick bandage or healing salve while keeping his weapon ready to defend her.",
+    "Pip attempts to push the Shadow Scavenger away to protect the unconscious Hilde, while Hilde's spirit struggles to regain consciousness.",
+    "Pip draws his weapon to defend the unconscious Hilde, while Shadow Scavenger prepares to strike."
+  ],
+  "untilFightEnds": true
+}

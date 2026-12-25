@@ -237,7 +237,8 @@ let private madeFor (world: World) (owner: CharacterId) (wanted: (string * ItemK
 /// A new NPC from an SRD stat block (or a commoner), with the stat block's gear equipped, what a commoner's look says
 /// that they have (#442), and their own extras. Someone the
 /// player asked for looks as the player said (#222), someone given to the arc is who they were given as (#331), and
-/// someone the arc cast has the arc's pronouns (#311), whoever makes them: the arc, or a page's own op.
+/// someone the arc cast has the arc's pronouns (#311) and a look that does not say their secret role (#505), whoever makes
+/// them: the arc, or a page's own op.
 let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: CharacterId) =
     let statBlock =
         Srd.chosen spec.StatBlock |> Option.bind Srd.tryStatBlock |> Option.defaultValue Srd.commoner
@@ -300,7 +301,7 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
           for name in spec.Carrying do
               name, Gear, false ]
 
-    let made = CharacterCreated character :: madeFor world id wanted
+    let made = CharacterCreated(StoryArc.withPublicLook world character) :: madeFor world id wanted
     made @ Arms.settled (Evolve.fold world made) id
 
 /// The events for a condition on a living character, once its checks have passed: the AddCondition op's, and code's
@@ -504,14 +505,8 @@ let private decideCreateItem (world: World) (spec: NewItem) : Checked<Event list
 
 /// The place a CreateLocation names that is already there (#368): the same name but for case and "the". Two inns may
 /// each have a Common Room, so the name is enough only for the place it is to be joined to (the party's when it names
-/// none) or one right beside that; farther off the description must be word for word the same too. Numbers count: "Vault
-/// 2" is not "Vault".
+/// none) or one right beside that; farther off the description must be word for word the same too.
 let private placeNamed (world: World) (spec: NewLocation) (connect: LocationId option) =
-    let key (name: string) =
-        (Slug.ofName name).Split '-'
-        |> Array.filter (fun word -> word <> "the" && word <> "")
-        |> String.concat "-"
-
     let joint = connect |> Option.defaultValue world.PartyLocation
 
     let leadsTo toward (location: Location) = location.Exits |> List.exists (fun way -> way.To = toward)
@@ -524,7 +519,7 @@ let private placeNamed (world: World) (spec: NewLocation) (connect: LocationId o
 
     let named =
         world.Locations.Values
-        |> Seq.filter (fun location -> key spec.Name <> "" && key location.Name = key spec.Name)
+        |> Seq.filter (fun location -> Slug.samePlace spec.Name location.Name)
         |> Seq.toList
 
     [ (fun (location: Location) -> location.Id = joint); beside; toldTheSame ]
@@ -1001,7 +996,8 @@ let private decideEquip (world: World) (who, id) : Checked<Event list> =
 
         do!
             require
-                [ item.Holder = HeldBy character.Id, $"{character.Name} is not holding {item.Name}"
+                [ not (World.isAnimal character), $"{character.Name} is an animal, which wears and wields nothing"
+                  item.Holder = HeldBy character.Id, $"{character.Name} is not holding {item.Name}"
                   not (character.Equipped.Contains item.Id), $"{item.Name} is already equipped"
                   (match item.Kind with
                    | Weapon _
@@ -1061,6 +1057,8 @@ let private decideChangeGold (world: World) (who, gold) : Checked<Event list> =
         do!
             require
                 [ gold <> 0, "gold must not be zero"
+                  not (gold > 0 && World.isAnimal character),
+                  $"{character.Name} is an animal and keeps no coin: give it to someone who does"
                   character.Purse + gold >= 0, $"{character.Name} has only {character.Purse} gold" ]
 
         return [ GoldChanged(character.Id, gold) ]
@@ -1143,6 +1141,7 @@ let private decidePayPromise
                   $"{taker.Name} is not in the party: a promise is paid to a party member"
                   // A promiser may have joined since (#224).
                   taker.Id <> promiser.Id, $"{promiser.Name} cannot pay a promise to themselves"
+                  not (World.isAnimal taker), $"{taker.Name} is an animal: a promise is paid to a hero"
                   gold >= 0, "gold must not be negative"
                   gold > 0 || not items.IsEmpty, "a payment holds coin or items"
                   List.distinct items = items, "name each item once"
@@ -1193,6 +1192,7 @@ let private decidePayPromise
             @ [ settled ]
     }
 
+/// How somebody looks never says their secret role (#505); no event when it says nothing else.
 let private decideUpdateDescription (world: World) (target, text) : Checked<Event list> =
     validation {
         let! () = entityExists world target
@@ -1205,7 +1205,14 @@ let private decideUpdateDescription (world: World) (target, text) : Checked<Even
                    | _ -> true),
                   "a place keeps its description; mark lasting changes with SetTag (e.g. 'flooded', 'burned') or SetFact" ]
 
-        return [ DescriptionUpdated(target, text) ]
+        let text =
+            match target with
+            | Character id -> StoryArc.withoutRole world world.Characters[id].Name text
+            | _ -> text
+
+        return
+            [ if text <> "" then
+                  DescriptionUpdated(target, text) ]
     }
 
 // No events here: initiative is rolled at commit (`Combat.ambush`), against the page's final world.
@@ -1345,6 +1352,25 @@ type private Verdict =
     /// dropped, not repaired. So is a paid reward's own promise (`Rewards.paidHere`, #350).
     | Repeats of reason: string
 
+/// A new thing found where the answer has taken the party, a place it made (#519, docs/design/new-place-finds.md). That
+/// place has no id the answer could write, so the thing is often put, by id, in a place from before the page (`start`):
+/// it is decided as made "here". Not when a `later` op moves the party again: then the id says where they went.
+let private foundHere (start: World) (world: World) (later: Op list) (op: Op) =
+    let moves op =
+        match op with
+        | MoveParty _ -> true
+        | CreateLocation place -> place.PartyEntersNow
+        | _ -> false
+
+    match op with
+    | CreateItem({ Destination = Destination(PlaceIn start _) } as spec) when
+        not (start.Locations.ContainsKey world.PartyLocation || List.exists moves later)
+        ->
+        CreateItem
+            { spec with
+                Destination = Destination "here" }
+    | _ -> op
+
 /// One pass of `applyInOrder`: an op refused already is rejected again, unseen by the rules.
 /// Also returns each accepted op with its position.
 let private applyPass (ctx: Context) (world: World) (judged: (Op * Verdict) list) =
@@ -1389,7 +1415,9 @@ let private applyPass (ctx: Context) (world: World) (judged: (Op * Verdict) list
     let folder (ctx: Context, world, events, (rejections, idle), accepted) (index, (op, verdict)) =
         let decided =
             match verdict with
-            | Unjudged -> decideFrom start ctx world op
+            | Unjudged ->
+                let later = judged |> List.skip (index + 1) |> List.map fst
+                decideFrom start ctx world (foundHere start world later op)
             | Refused reasons -> Error reasons
             | Repeats reason -> Error [ reason ]
 

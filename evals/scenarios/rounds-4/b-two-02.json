@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261225-041147-339b-clocks-s4",
+    "Scenario": "bell-long",
+    "Seed": 4
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde swings her mace at the lead enforcer while Fenn tries to pull Capitano Vane away from the canal.",
+    "Fenn turns to face the enforcers while Ysolde prepares to strike again. The Silent Watchman holds their ground to intercept the next charge.",
+    "Ysolde swings her mace again at the enforcer, while Fenn attempts to parry the guard's next lunge.",
+    "Ysolde swings her mace at the enforcer's helm while Fenn attempts to flank them to catch the Watchman's next thrust."
+  ],
+  "untilFightEnds": true
+}

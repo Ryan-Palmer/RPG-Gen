@@ -320,8 +320,9 @@ let private detailWith
 let detailAct (calls: ArcWriter) = detailWith None calls
 
 /// The arc's events for a story that starts (or, with no arc yet, stands) at `start` (§6): the spine as
-/// `ArcDrafted`, then act 1 in detail. A failed spine is an error (the story goes on without an arc, and it is asked
-/// for after the next turn page); a failed detail keeps the spine (the detail is asked for after the next page).
+/// `ArcDrafted`, then act 1 in detail, then the writer's hub answers for places already here (#508). A failed spine is
+/// an error (the story goes on without an arc, and it is asked for after the next turn page); a failed detail keeps the
+/// spine (the detail is asked for after the next page).
 /// `about` as for `detailWith`.
 let draftWith
     (about: string option)
@@ -371,16 +372,18 @@ let draftWith
                     let unused = StoryArc.unused (Evolve.fold drafted [ ActDetailed(number, beats, added) ]).Arc.Value
                     let keep (entry: CastEntry) = not (unused.Contains entry.Key) || StoryArc.askedFor world entry
 
+                    let cast = arc.Cast |> List.filter keep
+                    let added = added |> List.filter keep
+
                     return
                         Ok(
-                            [ ArcDrafted
-                                  { arc with
-                                      Cast = arc.Cast |> List.filter keep }
-                              ActDetailed(number, beats, added |> List.filter keep) ],
+                            [ ArcDrafted { arc with Cast = cast }
+                              ActDetailed(number, beats, added)
+                              yield! StoryArc.hubsHeld world (cast @ added) ],
                             None
                         )
-                | Ok detailed -> return Ok([ ArcDrafted arc; detailed ], None)
-                | Error error -> return Ok([ ArcDrafted arc ], Some error)
+                | Ok detailed -> return Ok([ ArcDrafted arc; detailed; yield! StoryArc.hubsHeld world arc.Cast ], None)
+                | Error error -> return Ok([ ArcDrafted arc; yield! StoryArc.hubsHeld world arc.Cast ], Some error)
     }
 
 let draft (calls: ArcWriter) = draftWith None calls

@@ -792,3 +792,14 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - **#441** (24 Dec): a spell the player plainly casts is cast in a fight too; all marks pass on 48 unseen lines (`docs/design/plain-casts-441.md`). **Left:** #476, a spell's target also gets an order nobody gave.
 - 25 Dec: #504 a hunt over the merges of the night: four bugs mended, each with a test (823c3f65). #505 is left: clean a secret role out once, when it is written.
 - 25 Dec: #501 closed, nothing built: places with hidden things of their own (`hidden-things.md`, `road-places.md`).
+- **#492** (24 Dec): somebody already there no longer arrives again. **Left:** a guard strikes resting heroes without a word; a prompt line is wanted.
+- **#379** (24 Dec): a person you speak to answers in their own words. Marks 3, 4 and 10 failed, Ryan accepts it ("Yes, put it in"). **Left:** #474 a gift told and never made (`never-made-gift.md`) and #454, both parked. `docs/design/people-answer.md`.
+- 25 Dec: #505 a secret role is cut out of a look once, when it is written; five later cleanings deleted (9bcafe8f). `docs/design/role-once.md`.
+- **#499, #500, #501** (25 Dec), not in play: failed looks stay empty. Wording did not mend it, nor hidden things rolled beforehand (a look is about the last page), nor places of their own by the road (#501 stopped for good). Finds are kept already; a failed look at a known thing spoils it. **Next:** road people who hold one thing back. `exploring.md`, `road-places.md`, `finds-kept.md`.
+- #287 a price somebody names is not kept as their promise (25 Dec; in by Ryan's word, `blind3` failed with 5 honest gains denied, 3 allowed, none where the question ran). `ask-or-pay.md`.
+- #414 the web page's files made shorter, all five parts (25 Dec).
+- #518 a blow in a fight with a weapon the hero does not hold is struck with their own, or unarmed; somebody else's thing by name stays refused (25 Dec; code only, 27 of 30 saved orders change). `wrong-weapon.md`.
+- #511 a failed look noticed after all by a passive score (25 Dec): dropped. Twelve pairs of whole stories: far fewer empty looks, but "would play on" 2.50 against 2.58. Code on `claude/slow-exploring-511`. `slow-exploring.md`.
+- #519 a thing found in a place that the page made is stored there, not where the party came from (25 Dec). `new-place-finds.md`.
+- #507 a secret that the party has earned is told when they ask for it (25 Dec): in by Ryan's word, with marks failed. Asked for: 52 of 80 pages, before 23; a player who never asks: 17 of 71, before 23. Left: #522, #523. `earned-told-measure.md`.
+- #400 code writes the lines of tries and losses in a fight (25 Dec): in by Ryan's word, with two marks failed (won tries told wrongly 3 of 37 in the pair, 0 of 40 in the last check; good length 84%, nearly all four heroes: #521). `won-tries.md`.

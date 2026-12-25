@@ -402,6 +402,14 @@ let private playTests =
               Expect.contains bound (CastBound(keyOf "Oriel" start, Character(CharacterId "oriel"), 3)) "Oriel"
               Expect.contains bound (PlaceJudged(LocationId "the-gull-inn", true)) "the inn is safe"
 
+              let told =
+                  innEvents
+                  |> List.map (function
+                      | LocationCreated inn -> LocationCreated { inn with Name = "Gull Inn" }
+                      | other -> other)
+
+              Expect.contains (StoryArc.bind after 3 told) (PlaceJudged(LocationId "the-gull-inn", true)) "but for the"
+
               Expect.isEmpty
                   (StoryArc.bind
                       after
@@ -538,13 +546,74 @@ let private playTests =
               Expect.equal (StoryArc.feed start false start.Notebook).Secrets.Length 1 "two: added"
           }
 
+          test "a lead that is earned waits to be told only while its beat is ahead (#507)" {
+              let start = arcWorld ()
+              let fed = StoryArc.feed start false start.Notebook
+              let lead = (beat "a2" start).Lead
+
+              let earned =
+                  { start with
+                      Notebook =
+                          { fed with
+                              Secrets = fed.Secrets |> List.map (fun secret -> { secret with EarnedOn = Some 1 }) } }
+
+              let withArc change =
+                  Notebook.waiting
+                      { earned with
+                          Arc = earned.Arc |> Option.map change }
+
+              let withBeat change =
+                  withArc (fun arc ->
+                      { arc with
+                          Beats = arc.Beats |> List.map (fun beat -> if beat.Lead = lead then change beat else beat) })
+
+              Expect.equal (Notebook.waiting earned) [ lead ] "ahead"
+              Expect.isEmpty (withBeat (fun beat -> { beat with Reached = Some 3 })) "they have been there"
+              Expect.isEmpty (withBeat (fun beat -> { beat with Lost = Some 3 })) "it cannot happen"
+              Expect.isEmpty (withArc (fun arc -> { arc with Closed = Some 9 })) "the book is closed"
+          }
+
+          test
+              "a cause that is earned waits on after its beat is reached, until the beat is lost or the book is closed (#380)" {
+              let start = arcWorld ()
+              let cause = "Oriel sank the ferry to hide the stolen bell."
+              let lead = (beat "a2" start).Lead
+
+              let withArc change (world: World) =
+                  { world with
+                      Arc = world.Arc |> Option.map change }
+
+              let withBeat change =
+                  withArc (fun arc ->
+                      { arc with
+                          Beats = arc.Beats |> List.map (fun beat -> if beat.Lead = lead then change beat else beat) })
+
+              let planned = start |> withBeat (fun beat -> { beat with Truth = Some cause })
+              let fed = StoryArc.feed planned false planned.Notebook
+
+              let earned =
+                  { planned with
+                      Notebook =
+                          { fed with
+                              Secrets = fed.Secrets |> List.map (fun secret -> { secret with EarnedOn = Some 1 }) } }
+
+              let waiting change = Notebook.waiting (change earned)
+              let reached = withBeat (fun beat -> { beat with Reached = Some 3 })
+              Expect.equal (waiting id) [ cause ] "ahead"
+              Expect.equal (waiting reached) [ cause ] "they have been there, and do not know why"
+              Expect.isEmpty (waiting (withBeat (fun beat -> { beat with Lost = Some 3 }))) "it cannot happen"
+              Expect.isEmpty (waiting (withArc (fun arc -> { arc with Closed = Some 9 }))) "the book is closed"
+              Expect.isEmpty (waiting (reached >> withArc (fun arc -> { arc with Closed = Some 9 }))) "nor once reached"
+          }
+
           test "feed waits when the notebook's slots are full" {
               let start = arcWorld ()
 
               let other =
                   { Truth = "x"
                     Clues = []
-                    EarnedOn = None }
+                    EarnedOn = None
+                    ToldOn = None }
 
               let full =
                   { start.Notebook with
@@ -627,47 +696,6 @@ let private safeTests =
               Expect.isNone (StoryArc.comesHome safe) "never on a safe page"
               let back = waited StoryArc.openWait @ [ pageAt (StoryArc.openWait + 2) [ CharacterMoved(tam, here) ] ]
               Expect.isNone (StoryArc.comesHome back) "its cast is here: its line is due, no push"
-          }
-
-          test "in a safe place no notebook clock ticks, a long rest included" {
-              let clock: ProgressClock =
-                  { Name = "c"
-                    Owner = None
-                    Steps = [ "a"; "b" ]
-                    Filled = 0
-                    Every = 1
-                    Waited = 0
-                    Stopped = false }
-
-              let notebook =
-                  { DmNotebook.Empty with
-                      Clocks = [ clock ] }
-
-              let opening =
-                  { pageAt 0 setupEvents with
-                      Plotted = Some notebook }
-
-              let unsafe = Notebook.advance [ opening; pageAt 1 [] ] Notebook.noAnswers
-              Expect.equal unsafe.Clocks.Head.Filled 1 "ticks"
-              let safe = Notebook.advance [ opening; pageAt 1 [ PlaceJudged(here, true) ] ] Notebook.noAnswers
-              Expect.equal safe.Clocks.Head.Filled 0 "still"
-              Expect.isEmpty safe.Pending "no note"
-          }
-
-          test "the stuck run skips safe pages" {
-              let loop = "Grey fog clings to the wet stones and the sea mutters beyond the dunes."
-
-              let stuck number events =
-                  { pageAt number events with
-                      Narration = loop }
-
-              let pages = [ pageAt 0 setupEvents; stuck 1 []; stuck 2 [] ]
-              Expect.equal (Pacing.stuckRun pages) 1 "the first loop page is new prose"
-              let safe = pages @ [ stuck 3 [ PlaceJudged(here, true) ] ]
-              Expect.equal (Pacing.stuckRun safe) 1 "a safe page neither adds nor breaks"
-              let after = safe @ [ stuck 4 [ PlaceJudged(here, false) ] ]
-              Expect.equal (Pacing.stuckRun after) 2 "counted again"
-              Expect.equal (Pacing.stuckRun []) 0 "no pages"
           } ]
 
 let private editTests =

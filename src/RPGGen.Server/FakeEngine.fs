@@ -498,7 +498,8 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                                 |> Option.map (fun who ->
                                     { Who = who
                                       By = world.Party.Head
-                                      Skill = Persuasion }
+                                      Skill = Persuasion
+                                      Food = false }
                                     : Recruit.Ask)
 
                             match Commands.recruit players input |> Option.orElse confirmed with
@@ -658,7 +659,7 @@ let plan: Plot.Plan =
           Endings = [ "they reach it"; "night catches them on the cliff" ] } }
 
 /// The fake plot step's calls (#30, `--fake`): no side question but what a person sells is ever answered (so nothing is
-/// found, hindered or closed), and the plotter always writes `plan`. Clocks still tick by code.
+/// found or closed), and the plotter always writes `plan`.
 let plotter: PlotStep.Plotter =
     { Odds = fun _ _ _ _ -> Task.FromResult [ None; None ]
       Plan = fun _ _ _ -> Task.FromResult(Ok plan)

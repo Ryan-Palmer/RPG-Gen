@@ -173,6 +173,13 @@ independent author, run once with the wording frozen; whoever words the question
 scores as HINDER, as play uses it. Live: `run acts --seeds 3` plays six fights whose scripts try clever acts
 (`evals/scenarios/acts/`). The simulation marks: `spikes/clever-acts-398/marks.fsx` (no model).
 
+### 1b2c. Won-tries sets (#400; written 25 Dec, before any run)
+
+What a hero has from a won act in a fight that did nothing to a foe (`docs/design/won-tries.md`): SEES, BREATH, BOUND,
+FOOTING, BESIDE, HAND or OTHER, out of what the state allows (`WonTries.offered`). `evals/won-tries/tune.json`: 30 acts from
+eval fights and 10 made up. `blind.json`: 60 by a fresh writer (`spikes/won-tries-400/writer.md`), run once with the wording
+frozen; whoever words the question does not read it (spent 25 Dec). `RPGGen.Eval won-tries [--set blind] --repeats 3 --label <name>`.
+
 ### 1b2a. Set-piece sets (#254; written 21 Dec, before any question was worded)
 
 `evals/setpieces/dev.json` (the two knights, 60 items, for tuning) and `blind.json` (the choir, 64 items by an
@@ -195,7 +202,7 @@ section 10.
   lines before its run. `--set agree` is spent (H4 failed on it, 22 Dec); `--set agree2` replaces it. `--set smoke`: six lines of our own, to try the wiring on.
 - `jobs samples [--set tune|blind|blind2] [--label <name>]`: side jobs from the troubles table (`docs/design/jobs-place.md`), rolled for frozen towns. No model. Both blind sets are spent; `tune` was for wording. `offers.md` and `facts.md` in the run are the sheets for its readers.
   `--set blind` is spent (24 Dec), and one of its rows (midstream island) was changed after it. Each set names its places.
-- `jobs play [--check] [--rehearse] [--label <name>]`: one job played in each of six towns, eight turns, as the server plays (`docs/design/jobs-in-play.md` section 3). `--check` prints the deal, no model; `--rehearse` plays three turns in a spent town. `stories.md` goes to blind readers first, `facts.md` after, with `evals/side-quests/play-reader.md`.
+- `jobs play [--check | --tune] [--label <name>]`: one job played in each of six towns, eight turns, as the server plays (`docs/design/jobs-in-play.md` section 3b). `--check` prints the deal, no model; `--tune` plays three jobs in spent towns. `stories.md` goes to blind readers first, `facts.md` after, with `evals/side-quests/play-reader.md`.
 
 ### 1b2b. Sale sets (#274; written 22 Dec, before any run)
 
@@ -323,7 +330,15 @@ The label rules are in each set file; the marks and results are in `docs/design/
   is the gate (40 lines). `--set favours` is 24 ordinary favours, told, asked or pressed: none asks anybody to join.
 - `invite --pages [--set blind]` plays a full page for each ask and claim. `invite --pages --people` plays 24 pages of real
   people asked by the command, half won and half lost by their dice. Both write `reading.md`, which does not
-  say what came of the ask, for whoever reads the pages.
+  say what came of the ask, for whoever reads the pages; `reading-key.txt` has the ids (they tell it).
+
+Animals (#319, `docs/design/animals.md` section 5; written 23 Dec, before the questions were worded):
+
+- `invite --set animals --repeats 2` for wording: 20 lines in a farmyard with two strays made as commoners and a wolf; it also
+  scores whether an ask offers food. `--set animals-blind` is the gate (40 lines, spent).
+- `strays --repeats 2` for wording: is someone made without a stat block an animal, and which (15 people and animals).
+  `--set blind` is the gate (30, spent). `--set people` is the 113 people of the recruit sets, none an animal.
+- `invite --pages --animals` plays 12 pages: each animal asked by the command with food and without, won and lost.
 
 Page timings: `joincheck` and `joinclass` (seconds), `joinasked`, `joinyes`, `joinno`, `joinoutside` (words that may say so, and nobody asked).
 
@@ -852,7 +867,7 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
 - `Fired`: the net's verdict intervened (a refusal, a drop, an answer clear enough to use). `Changed`: the page came
   out otherwise because of it. For a code drop or refusal the two are the same; a question that only lets go
   (`owner`: OTHER) or replaces the words' verdict (`ruling`) has no `Changed`.
-- The Interpreter's code checks (`dropUnasked`, `dropForTheFallen`, `refuseUnknown`,
+- The Interpreter's code checks (`dropUnasked`, `dropForTheFallen`, `ownWeapon` (#518), `refuseUnknown`,
   `refuseBeyond`, `refuseAbsent`, `partyOnly`, `settleTrivial`; in older runs also `refuseLacking` and
   `refuseAbsentAfterAttack`, cut by #326) come
   from each page's `Interpreted` trace (the raw answer and each check's verdict); runs saved

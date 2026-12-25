@@ -77,15 +77,6 @@ let private arc: Arc =
           castEntry "k2" CastPerson "Netta Crane" None ]
       Closed = None }
 
-let private clock name : ProgressClock =
-    { Name = name
-      Owner = None
-      Steps = [ "one"; "two"; "three" ]
-      Filled = 0
-      Every = 2
-      Waited = 0
-      Stopped = false }
-
 let private page number events : Page =
     { Number = number
       Input = ""
@@ -655,7 +646,6 @@ let private playTests =
 
               let world = worldOf actOver
               Expect.equal (StoryArc.current world.Arc.Value |> Option.map _.Number) (Some 2) "act 2"
-              Expect.equal (World.waitingFront world) (Some "The sale") "the new act's front waits"
               Expect.isEmpty (settle actOver) "it goes on"
               Expect.equal (line world) (Some "s1b1") "its line is still due"
 
@@ -740,7 +730,8 @@ let private waitingTests =
                       [ { Text = "marks in the cave"
                           Site = AtPlace cave
                           FoundOn = None } ]
-                    EarnedOn = None }
+                    EarnedOn = None
+                    ToldOn = None }
 
               let notebook =
                   { DmNotebook.Empty with
@@ -778,23 +769,6 @@ let private waitingTests =
               let settled = story false withHandIn @ [ happened withHandIn 3 (job withHandIn) ] @ quiet 4 9
               Expect.isTrue (StoryArc.waits (worldOf settled)) "only the reward is left"
               Expect.isNone (StoryArc.comesHome settled) "so nothing is pushed"
-          }
-
-          test "the front's clock stands still; others tick" {
-              let ticked (events: Event list) =
-                  let notebook =
-                      { DmNotebook.Empty with
-                          Clocks =
-                              [ for name in [ "Oriel's shipment"; "The tide" ] do
-                                    let clock = clock name
-                                    { clock with Waited = clock.Every - 1 } ] }
-
-                  let pages = story false withHandIn @ [ page 3 (NotebookUpdated notebook :: events) ]
-
-                  (Notebook.advance pages Notebook.noAnswers).Clocks |> List.map _.Filled
-
-              Expect.equal (ticked []) [ 0; 1 ] "waits"
-              Expect.equal (ticked [ QuestServed(None, 3) ]) [ 1; 1 ] "the main story is served"
           }
 
           test "a fold of the whole life keeps the invariants; serving a job that is over breaks them" {

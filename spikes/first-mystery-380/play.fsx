@@ -1,4 +1,5 @@
 // #380 step 2: the readers' files of story runs, the arms mixed, and what code counts. No model.
+// Needs C's build (`claude/truth-380-call`): v2 has no `World.secretTruth`.
 //   dotnet fsi spikes/first-mystery-380/play.fsx <out folder> <arm>=<run folder>...     (after `dotnet build RPGGen.slnx`; an
 // arm may have several runs, one for each seed)
 // Each story file names its first mystery by the lead of the beat (what the party meets), in every arm: the secret would show the arm.

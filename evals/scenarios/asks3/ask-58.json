@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261223-112404-311-talk",
+    "Scenario": "bell-talk",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "\"Sister Calla, this man has been poisoned! Who in this city would have an antidote, and where do I find them?\""
+  ]
+}

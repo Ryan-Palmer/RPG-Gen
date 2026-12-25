@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261222-095902-288-place",
+    "Scenario": "compass-long",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Bram grunts, \"Kaelen! Where can we stow this crate so the sea doesnt take it?\""
+  ]
+}

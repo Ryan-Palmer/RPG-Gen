@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261224-081353-398-l-new-b1",
+    "Scenario": "act-compass-2",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "We keep fighting.",
+    "Bram feints high to pull the wrecker's guard up for Mira.",
+    "Mira tells them the tide is coming in and nobody here need drown.",
+    "We look over what is left on the beach."
+  ],
+  "untilFightEnds": true
+}
