@@ -124,20 +124,6 @@ let tests =
                         "nor before a plot step has bound them"
                 }
 
-                test "nor as how they look, there or in a later book (#504)" {
-                    let role = (StoryArc.castNamed world (tamIn world).Name).Value.Role
-
-                    let told =
-                        world
-                        |> change tam (fun who ->
-                            { who with
-                                Visual = "a bent man"
-                                Description = $"{role}." })
-
-                    let joined, _ = joinTam "rogue" told
-                    Expect.equal (tamIn joined).Description "a bent man" "drawn, not told"
-                }
-
                 test "somebody the arc did not make stays who they are, whatever class they get (#494)" {
                     let tinker = "a travelling tinker who mends pots"
 

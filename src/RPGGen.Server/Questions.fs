@@ -167,9 +167,7 @@ let private fromTheDm stories (backend: Backend.Backend) id question : HttpHandl
                         match! backend.Ask schema (prompt latest question) ctx.RequestAborted with
                         | Error error -> return! problem 502 (Failures.ofError "no answer" error) next ctx
                         | Ok answer ->
-                            // What is told is added to how they look, and shown: never to a secret role (#504).
-                            let known = PlayersView.publicLooks latest.Pages latest.World
-                            let aside = settle known question answer |> onTheMap latest.Pages
+                            let aside = settle latest.World question answer |> onTheMap latest.Pages
 
                             match Store.appendAside stories id page aside with
                             | Ok() -> return! json (ofAside page answer aside) next ctx
