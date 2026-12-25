@@ -90,3 +90,21 @@ doing the rounds is an act of hers. Both call it borderline. 0.12 s for an act a
 
 **Mark 4 is measured so:** `words.fsx pages` plays full turns of up to 25 corrected talk plans, drawn by a fixed seed, and the pages count on which the question changed the plan. The Interpreter runs
 again on these turns, so a few may not. Written before any unseen plan was seen.
+
+**The unseen set** (`20261225-072251-487-unseen-1`, `20261225-073815-487-unseen-2`, `20261225-075222-487-unseen-3`): **mark 1 fails by one plan.** Two blind readers read the 55 rolled talk plans, the 14
+corrected ones and 16 clean ones, mixed. They agree on every item, so no third was needed (they are the same model, so this is less proof than two people would be).
+
+| # | Result |
+|---|---|
+| 0 | Valid, on its limit: head gives the speaker the deed in 15 of 150 talk plans, on 6 lines |
+| 1 | **Fails:** 6 of those 15 are left, 5 allowed |
+| 2 | Passes: 0 of the 150 plans of real acts changed (120 had an act asked about) |
+
+- **The 6 left.** Three are never asked: "Do you reckon that beggar is really a beggar, Fenn?" has no speaker named and no verb of telling, and Ysolde reads his face. Three are asked and not caught:
+  Fenn's boast that he could outrow a gondola (2) and Pip's map (1 of 3; the other two were caught).
+- **The question never made a plan worse.** 9 of its 14 corrections are of wrong plans; the other 5 take a needless roll off a boast or a warning.
+- **The larger fault is the listener's.** In 18 talk plans, on 8 lines, the hero spoken to does something that nobody asked for: Bram scans the pines, Ysolde looks for eavesdroppers. The question reaches 4
+  of them, by the way. With these counted, 29 plans are wrong before and 20 after.
+- **Time:** 0.15 s for a turn that is asked (median, eval mode), 0.27 s at the 95th percentile.
+
+The set is spent.
