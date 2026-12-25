@@ -798,3 +798,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - **#499, #500, #501** (25 Dec), not in play: failed looks stay empty. Wording did not mend it, nor hidden things rolled beforehand (a look is about the last page), nor places of their own by the road (#501 stopped for good). Finds are kept already; a failed look at a known thing spoils it. **Next:** road people who hold one thing back. `exploring.md`, `road-places.md`, `finds-kept.md`.
 - #287 a price somebody names is not kept as their promise (25 Dec; in by Ryan's word, `blind3` failed with 5 honest gains denied, 3 allowed, none where the question ran). `ask-or-pay.md`.
 - #414 the web page's files made shorter, all five parts (25 Dec).
+- #518 a blow in a fight with a weapon the hero does not hold is struck with their own, or unarmed; somebody else's thing by name stays refused (25 Dec; code only, 27 of 30 saved orders change). `wrong-weapon.md`.
