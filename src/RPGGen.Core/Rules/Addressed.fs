@@ -174,7 +174,7 @@ let answerers (world: World) (company: Character list) (input: string) =
         // Put to somebody who is not here. Whoever is named apart from what is said to them may be spoken to as well (#504):
         // "I tell her not to worry, then order two ales from Hob".
         let apart =
-            (input, found)
+            (told, found)
             ||> List.fold (fun left talk ->
                 let said = anotherAct.Split(talk.Groups["who"].Value) |> Array.head
 
@@ -182,7 +182,7 @@ let answerers (world: World) (company: Character list) (input: string) =
                     .Remove(talk.Index, said.Length + talk.Length)
                     .Insert(talk.Index, String(' ', said.Length + talk.Length)))
 
-        match named company apart with
+        match named company $"{apart} {Cues.insideQuotes input}" with
         | [] -> Only []
         | others -> Perhaps others
 

@@ -134,10 +134,17 @@ let tests =
                     "I wonder who warns Master Corvus when a boat comes. What does Hob think?", "perhaps Hob Tarrant"
                     "Bram warns Master Corvus off with a shout. \"Hob, two bowls of stew!\"", "perhaps Hob Tarrant" ]
 
+              expect
+                  [ hob ]
+                  [ "I tell Master Corvus not to worry, then I lean on the bar and order two ales from Hob.",
+                    "perhaps nobody"
+                    "I tell her not to worry, then I lean on the bar and order two ales from Hob.", "perhaps nobody" ]
+
               // Named only in what is said to the one who is not here.
               expect
                   [ dora; hob ]
                   [ "I ask Master Corvus about Hob.", "only "
+                    "\"Evening, all of you,\" I say, and tell Master Corvus about Hob.", "only "
                     "I tell Master Corvus that Hob owes us two ales.", "only " ]
 
               expect
