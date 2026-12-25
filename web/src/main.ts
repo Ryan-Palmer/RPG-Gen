@@ -622,7 +622,6 @@ let questioned: string | undefined;
 // A page left while it is written (a reload, a phone that slept) is not written: its words wait here for the reader.
 const sentKey = "rpggen.sent";
 interface Sent { storyId: string; number: number; typed: string; toward?: string }
-const keepSent = (sent: Sent) => sessionStorage.setItem(sentKey, JSON.stringify(sent));
 /** The kept words, once they are back in the quill: sent as they are, they still set out for their place (#348). */
 let givenBack: Sent | undefined;
 
@@ -733,7 +732,7 @@ async function play(typed: string, answer?: api.Answer, toward?: string): Promis
   state.index = latest();
   const storyId = view.Header.Id;
   if (givenBack?.storyId === storyId && givenBack.number === page.Number && givenBack.typed === typed) toward ??= givenBack.toward;
-  keepSent({ storyId, number: page.Number, typed, toward });
+  keep<Sent>(sentKey, { storyId, number: page.Number, typed, toward });
   let question: { question: string; invites?: string } | undefined;
   // The server holds this turn until the last page's picture is drawn.
   const stage = state.engraving?.storyId === storyId ? "waiting" : "interpreting";
@@ -854,7 +853,7 @@ async function begin(
   asked++; // a story asked for before this one began is not opened over it
   previously.hide();
   leavePanel();
-  keepBeginning({ own });
+  keep<Beginning>(beginningKey, { own });
   const previousId = state.view?.Header.Id;
   const page = draft(0, "");
   state.view = undefined;
@@ -880,7 +879,7 @@ async function begin(
       (event) => hear(heard, live, storyId, 0, event, showBegun),
       (opened) => {
         storyId = opened.headers.get("X-Story-Id") ?? undefined;
-        keepBeginning({ id: storyId, own });
+        keep<Beginning>(beginningKey, { id: storyId, own });
         // The opening is read aloud as it is written: listen for it now.
         if (storyId) voice.show(storyId, 0, undefined);
       },
@@ -1022,18 +1021,21 @@ const beginningKey = "rpggen.beginning";
 /** Whoever was being written in the character library, kept likewise. */
 const characterKey = "rpggen.character";
 
-/** What a form held before the reload, taken once. */
-function kept<Form>(key: string): Form | undefined {
+/** Keep this over a reload. */
+const keep = <Kept>(key: string, what: Kept) => sessionStorage.setItem(key, JSON.stringify(what));
+
+/** What was kept before the reload, taken once. */
+function kept<Kept>(key: string): Kept | undefined {
   const words = sessionStorage.getItem(key);
   sessionStorage.removeItem(key);
-  return words ? (JSON.parse(words) as Form) : undefined;
+  return words ? (JSON.parse(words) as Kept) : undefined;
 }
 
 window.addEventListener("pagehide", () => {
   const keepForm = (key: string, form?: { written: () => unknown }) => {
     if (!form) return; // one kept before and not opened since stays kept
     const written = form.written();
-    if (written) sessionStorage.setItem(key, JSON.stringify(written));
+    if (written) keep(key, written);
     else sessionStorage.removeItem(key);
   };
   keepForm(worldKey, state.wizard ?? state.begun);
@@ -1043,7 +1045,6 @@ window.addEventListener("pagehide", () => {
 /** The tale whose opening is being written: its id, once the server has given it one, and whether its world is the
  *  reader's own. */
 interface Beginning { id?: string; own: boolean }
-const keepBeginning = (beginning: Beginning) => sessionStorage.setItem(beginningKey, JSON.stringify(beginning));
 
 /** Its opening is stored, or is a moment later: the server may have been at its last line as the page was left. */
 async function begunAnyway(id: string): Promise<boolean> {
@@ -1056,9 +1057,9 @@ async function begunAnyway(id: string): Promise<boolean> {
 /** Tell of a tale whose opening was left while it was written, with its world back in the form if it was the reader's
  *  own. One that was stored after all is opened instead. */
 async function tellLeftOpening(): Promise<void> {
-  const { id, own } = JSON.parse(sessionStorage.getItem(beginningKey) ?? "{}") as Partial<Beginning>;
-  if (own === undefined) return;
-  sessionStorage.removeItem(beginningKey);
+  const beginning = kept<Beginning>(beginningKey);
+  if (!beginning) return;
+  const { id, own } = beginning;
   if (id && (await begunAnyway(id))) {
     if (own) sessionStorage.removeItem(worldKey);
     await loadLibrary();

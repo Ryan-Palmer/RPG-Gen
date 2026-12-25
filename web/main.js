@@ -602,7 +602,6 @@ function onScreen(storyId, number, event) {
 let questioned;
 // A page left while it is written (a reload, a phone that slept) is not written: its words wait here for the reader.
 const sentKey = "rpggen.sent";
-const keepSent = (sent) => sessionStorage.setItem(sentKey, JSON.stringify(sent));
 /** The kept words, once they are back in the quill: sent as they are, they still set out for their place (#348). */
 let givenBack;
 input.addEventListener("input", () => sessionStorage.removeItem(sentKey)); // changed since: the old words are not wanted
@@ -707,7 +706,7 @@ async function play(typed, answer, toward) {
     const storyId = view.Header.Id;
     if (givenBack?.storyId === storyId && givenBack.number === page.Number && givenBack.typed === typed)
         toward ??= givenBack.toward;
-    keepSent({ storyId, number: page.Number, typed, toward });
+    keep(sentKey, { storyId, number: page.Number, typed, toward });
     let question;
     // The server holds this turn until the last page's picture is drawn.
     const stage = state.engraving?.storyId === storyId ? "waiting" : "interpreting";
@@ -816,7 +815,7 @@ own = false) {
     asked++; // a story asked for before this one began is not opened over it
     previously.hide();
     leavePanel();
-    keepBeginning({ own });
+    keep(beginningKey, { own });
     const previousId = state.view?.Header.Id;
     const page = draft(0, "");
     state.view = undefined;
@@ -840,7 +839,7 @@ own = false) {
     try {
         await ask((event) => hear(heard, live, storyId, 0, event, showBegun), (opened) => {
             storyId = opened.headers.get("X-Story-Id") ?? undefined;
-            keepBeginning({ id: storyId, own });
+            keep(beginningKey, { id: storyId, own });
             // The opening is read aloud as it is written: listen for it now.
             if (storyId)
                 voice.show(storyId, 0, undefined);
@@ -987,7 +986,9 @@ const worldKey = "rpggen.world";
 const beginningKey = "rpggen.beginning";
 /** Whoever was being written in the character library, kept likewise. */
 const characterKey = "rpggen.character";
-/** What a form held before the reload, taken once. */
+/** Keep this over a reload. */
+const keep = (key, what) => sessionStorage.setItem(key, JSON.stringify(what));
+/** What was kept before the reload, taken once. */
 function kept(key) {
     const words = sessionStorage.getItem(key);
     sessionStorage.removeItem(key);
@@ -999,14 +1000,13 @@ window.addEventListener("pagehide", () => {
             return; // one kept before and not opened since stays kept
         const written = form.written();
         if (written)
-            sessionStorage.setItem(key, JSON.stringify(written));
+            keep(key, written);
         else
             sessionStorage.removeItem(key);
     };
     keepForm(worldKey, state.wizard ?? state.begun);
     keepForm(characterKey, state.characters);
 });
-const keepBeginning = (beginning) => sessionStorage.setItem(beginningKey, JSON.stringify(beginning));
 /** Its opening is stored, or is a moment later: the server may have been at its last line as the page was left. */
 async function begunAnyway(id) {
     const stored = () => api.getStory(id).then((view) => view.Pages.length > 0, () => false);
@@ -1018,10 +1018,10 @@ async function begunAnyway(id) {
 /** Tell of a tale whose opening was left while it was written, with its world back in the form if it was the reader's
  *  own. One that was stored after all is opened instead. */
 async function tellLeftOpening() {
-    const { id, own } = JSON.parse(sessionStorage.getItem(beginningKey) ?? "{}");
-    if (own === undefined)
+    const beginning = kept(beginningKey);
+    if (!beginning)
         return;
-    sessionStorage.removeItem(beginningKey);
+    const { id, own } = beginning;
     if (id && (await begunAnyway(id))) {
         if (own)
             sessionStorage.removeItem(worldKey);
