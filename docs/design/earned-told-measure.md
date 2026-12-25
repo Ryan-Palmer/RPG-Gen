@@ -149,3 +149,13 @@ If the build tells as before (74%), C1 passes 97% of the time; if it fell to 60%
 Known and left: one roll for two things at once ("tell me, and give me your ring") loses its dice; a bystander may tell it when the words name nobody; a question by a hero who is down counts; the plotter reads a waiting truth as known; a truth told on a page whose plot step fails may be told twice.
 
 The same reviewer read the fixes: nothing blocks landing. Left too, all small: on a job's page whose first answer is stopped, the repair may still ask for another's truth; where somebody steps in, the roll is gone though nobody tells (the truth goes on waiting); a truth that shares a run of five words with a lore line by chance never comes out (3 doubtful of 243 earned truths in saved stories). Fixes 5 and 6 have no test of their own.
+
+### Stories from before this build, loaded with it
+
+What the first turn after loading would offer as earned (`spikes/earned-507/old-stories.fsx`, no model):
+
+- **The saved stories of the app,** as copies through the real loader: 27 of 30 load, and none offers anything. They are short (9 pages at most). The 3 others, from 7 December, do not load with v2 either.
+- **The three longest run stories** (61 pages, picked by length alone): nothing offered. They had 1, 0 and 2 earned secrets, so they prove little.
+- **All 377 run stories of 25 pages or more:** 333 offer nothing. 44 offer one line each; 16 of these were earned in the last three pages. **28 are older**, and they are 9 different lines (the runs replay the same stories). Read beside the pages: three are leads whose sign the pages have shown since (old news: the red dust, the hum, the smell of rot); four were never told plainly (new to the player, though earned long ago); two are half told.
+
+So it is nearly nothing old, not nothing: about one long story in thirteen offers one old line, once, until a page tells it.
