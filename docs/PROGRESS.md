@@ -69,7 +69,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #283 breath under water | `breath.md` | count again since #277, #281 and #293 |
 | #253 people as their own agents | `npc-agents.md` § 13 | — |
 | #298 options panel | `options-panel.md` § 10 | Ryan's five questions, after play |
-| #380 the first mystery has nothing behind it | `first-mystery.md`: a call of its own for the truths (C, `claude/truth-380-call`): first secrets that say who and why 0 to 34 of 40, all plan marks passed twice; the opening's line (B) failed and is dropped | Step 2 in play: `dev`, 3 seeds, head and C, in the GPU queue |
+| #380 the first mystery has nothing behind it | `first-mystery.md`: a call of its own for the truths (C, `claude/truth-380-call`) passed the plan marks twice, but fails in play: pages say who or what in 10 of 24 stories against 8 (6 more needed). Earned secrets go into the lore and not onto the page (#507) | Stopped, not merged. Coordinator: wait for #507 and measure again, or drop it |
 | #472 beats that end on a noise | `docs/design/beat-noise.md` § 4: shorter beats end on a noise as often | A design that is not about length, with a mark on the page's own ending; 120 unread pages wait in `gate-pages.json` |
 | #471 who paid at the counter | `trade-1b.md` § 11 (code on `claude/deal-payer-471`) | the page told that the sold thing is the trader’s for good, on a new set |
 | #474, #454 a gift told and never made | `never-made-gift.md` (code on `claude/never-made-474`) | such a gift lost in real play |
