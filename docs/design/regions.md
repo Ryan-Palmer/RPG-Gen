@@ -107,12 +107,12 @@ Ryan, 25 December: "trying to get an ice sword from the fires of [a known land o
 | `Page` of a place | the exact title of its own entry |
 | `Near` of a place | the closest entry, when it has none of its own |
 | `People` of a place or region | real people, by exact title, with a role in our words; nobody who has a file in the character library |
-| `Wants` of a person | what they want now. `WantsIsOurs` where the store does not say |
-| `Secret` of a person | what the heroes cannot know. `Role` is what anybody can see |
-| `Sex`, `Race`, `Known` of a person | from the store; `Known` is the first and last year it tells of them |
+| `Wants` of a person | what they want now. `WantsIsOurs` where the store does not say. For the DM only: a want often gives a secret away |
+| `Secret` of a person | what the heroes cannot know. For the DM only. `Role` and `Name` are what anybody can see or hear |
+| `Sex`, `Race`, `Known` of a person | from the store. `Race` is what anybody sees: for a person in disguise the true one stands only in `Secret`, and it is left out where the store does not tell what the disguise is. `Known` is the first and last year it tells of them |
 | `Past` | a few dated facts, in our words |
 
-17 files, 171 places: 113 have an entry of their own, 51 a near one and 7 neither. 177 people are named, each with a want (45 of them ours) and 40 with a secret; 166 have years, most of them a decade and not a year. The other three files are of worlds that the store hardly knows. A script refuses a title that the store lacks, an entry about our own world's books, a person who died by the file's year, and six words in a row that stand in an entry the file points to.
+A second batch of seven lands (25 December) makes 27 files. 24 of them, 243 places: 180 have an entry of their own, 56 a near one and 7 neither. 218 people are named, each with a want (62 of them ours) and 56 with a secret; 205 have years, most of them a decade and not a year. The other three files are of worlds that the store hardly knows. A script refuses a title that the store lacks, an entry about our own world's books, a person who died by the file's year, and six words in a row that stand in an entry the file points to.
 
 ## Open
 

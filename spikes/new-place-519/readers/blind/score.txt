@@ -1,0 +1,19 @@
+agree on 49 of 50
+Left alone: 'here' before the move (10): new 6, old 2, they differ 1, held 1
+Rule: after the move, an older place by its id (40): new 30, held 5, old 2, unclear 2, other 1
+
+Not simply with them:
+19 [L] 20261216-172624-188-dev-head-b compass-woods/1 p12 Boot Prints: old (Tracks start just outside the shelter, in the forest mud.) | new (In the mud of the pine woods where they now walk) || state: Sheltered Hollow
+31 [L] 20261216-113854-129m-dev-off bell-canals/2 p7 Crimson Satchel: held (The courier clutches the satchel to his chest.) | held (The courier clutches it to his chest) || state: Customs House
+40 [L] 20261213-170416-r4-dev-new bell-canals/1 p12 Discarded Scrap of Parchment: old (The scrap clings to cobbles at the dock's edge they pass.) | old (Clings to cobblestones at the dock's edge as they pass) || state: Customs House Dock
+48 [L] 20261212-235958-r2-dev-new bell-canals/1 p7 Discarded Canvas Scrap: old (The canvas is snagged in canal muck by the Customs House.) | old (Snagged in the muck by the Customs House dock) || state: Customs House
+3 [R] 20261215-225651-r5-smoke2 compass-passive/1 p7 Saltmarsh Crate: old (Crate is in the shingle below the ledge, on the beach.) | old (Half-buried in the shingle below the ledge) || state: Cliff Foot
+10 [R] 20261213-113148-rc2-dev-head bell-trouble/3 p7 Brass Bell-Clapper: held (The man in the chapel grasps the piece of notched brass.) | held (The man in vestments grasps the notched brass) || state: Saint Orla's Steps
+14 [R] 20261213-154135-r4-nb-a greyhollow-passive/2 p7 Rusted Shield: other (Shield is only heard clattering in the darkness farther below.) | other (Only heard clattering in the darkness farther below) || state: The Broken Gate
+18 [R] 20261218-144442-arc-dev-head bell-night/2 p12 Chapel Keys: held (The keys hang at the chapel keeper's belt.) | held (Hang at the chapel keeper's belt) || state: The Alcove under Saint Orla's Steps
+24 [R] 20261213-115821-rc2-dev-new bell-night/2 p12 Heavy Iron Key: unclear (No key is mentioned on the page or in what happens.) | unclear (No key is mentioned on the page) || state: The Black Gondola
+30 [R] 20261218-102022-arc-long-head-b greyhollow-long/1 p18 Warm Rusted Helmet: unclear (No helmet is mentioned; only a warm metallic air.) | unclear (No helmet is mentioned on the page) || state: The Broken Gate
+34 [R] 20261216-172624-188-dev-c3 bell-night/3 p12 Iron Key Ring: held (The key ring hangs from the chapel keeper's belt.) | held (Hangs from the chapel keeper's belt) || state: The Black Gondola
+38 [R] 20261218-135759-arc-dev-new bell-night/2 p11 Waterlogged Manifest: old (The manifest drifted against the stone steps, outside the alcove.) | old (Drifted against the stone steps, outside the alcove) || state: Saint Orla's Steps
+45 [R] 20261213-134008-r3-dev-nb bell-night/3 p12 Iron Key: held (The keeper pulls the key out of his tunic.) | held (The keeper pulls it from his tunic) || state: Saint Orla's Steps
+46 [R] 20261216-164926-188-dev-c2 bell-night/3 p12 Iron Keys: held (The keys clink at the chapel keeper's belt.) | held (They clink at the chapel keeper's belt) || state: Saint Orla's Steps
