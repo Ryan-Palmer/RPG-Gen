@@ -29,7 +29,7 @@
 
 **What the first look showed (25 December).** Matching places by name missed the first mark: 96 of 162 found an entry, and at least three of those were the wrong one. So names alone will not do. Proposal: a region file states the exact title for each place (`Page`, or `Near` for the closest entry), its year and its people, written once and checked by a script. Code then looks up no place by its name. 108 places have their own entry and 48 a near one, whose card is about the land around and not the place. The other 6 give no card from the store. **Settled: the exact titles are used.** The first mark stays written as missed.
 
-**The first step on paper, marks set before any card was printed (25 December).** One region file, picked by rule and not by its cards: the first by name, of those where every place has its own entry and has people, that is no famous city. A script makes the cards as the table above says, at most 6 for a place: the place, its people from the file, then those whose own facts put them there.
+**The first step on paper, marks set before any card was printed (25 December).** One region file, picked by rule and not by its cards: the first by name of the four where every place has its own entry. (Corrected before any card was printed: the first wording also asked for people at every place, and no file has that.) A script makes the cards as the table above says, at most 6 for a place: the place, its people from the file, then those whose own facts put them there.
 
 | Mark | Bar |
 |---|---|
