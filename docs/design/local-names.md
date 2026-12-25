@@ -1,6 +1,6 @@
 # A local names an ordinary place (#426)
 
-*24 December 2026. **It does not pass (section 6), and the next step does not either (section 9): all of it is on this branch only.** Read with `people-answer.md` (#379) and `map.md` (#340).*
+*24 December 2026. **It does not pass (section 6), and the next step does not either (section 9): the smaller change of section 10 has the last run.** Read with `people-answer.md` (#379) and `map.md` (#340).*
 
 **What happens now.** `Replies.check` drops a spoken line that names anything the players do not know. That guards the arc, and it also stops "try the inn".
 
@@ -183,3 +183,24 @@ The sentence does good without the list, and no leak was seen there. A page name
 run, for the sentence alone has not been played on pages with an unknown hub: a new unseen set, with the marks of section 8 as they are.
 
 **#498:** told and lost falls from 24 to 19 pages. Most of what people tell about a place is still not in the place, so the ticket needs its own cure.
+
+## 10. The last run: the sentence alone, together with #484 (25 December, marks written before any page)
+
+The coordinator agreed to section 9's proposal. **This is the last run of the idea.**
+
+**The build:** the sentence and `Slug.ofPlace`; `openHubs`, the list and the wider check are out, so a line that names an unknown hub is dropped as today. #484's opening places are merged in, and its `samePlace` is gone:
+`StoryArc.inWorld` uses `Slug.ofPlace` too. **Today's build** is v2 `b8218886`, with #484 and without this change, so this is the first joint run of the two.
+
+**The set `asks3`,** 24 spots by `spots-3.fsx`, one for each story, each played twice on each build (96 pages):
+
+- **New places:** stories that begin with the opening's places. No saved story had them, so `asks-start` (12 stories, the first 4 lines of `dev`, `lone` and `talk`) is played once on today's build first.
+- **Old story:** saved stories that no set has used.
+- About half and half, and at least 8 of the 24 with a hub that the players do not know: that is where the leaks were, and the sentence alone has not been played there.
+
+A fresh author writes the lines from the pages alone, as before: every fourth asks what happened near here, the rest ask for a place. `asks-plain` is played again on both builds. The brief for the readers is `reader-brief-2.md`, unchanged.
+
+**The marks are those of section 8, on all 48 pages of the new build, and must hold for both readers:** N1 at most 1 in 5 and less than half of today's share; N2 at most 1 of 48; N3 0; N4 at most 2 more than today; N5 at most 1 of 48;
+N6 at most 3 fewer than today. If N2, N3, N4 or N5 fails, nothing lands. Every count is also given for each half (`score-3.fsx`), so that a fault that comes only from meeting #484 shows. Reported without a mark: worlds that hold one place
+twice by the shared rule, counted by code.
+
+**GPU:** 50 minutes at most: about 15 for the start stories, 35 for the rest.

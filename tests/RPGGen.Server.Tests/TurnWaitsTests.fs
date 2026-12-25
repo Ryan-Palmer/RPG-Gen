@@ -59,9 +59,9 @@ let private scene (stories: Store.StoriesRoot) (fails: bool) =
     let backend =
         { canned with
             Opening =
-                fun tale header emit ct ->
+                fun tale told header emit ct ->
                     order.Enqueue "opening begins"
-                    canned.Opening tale header emit ct
+                    canned.Opening tale told header emit ct
             Turn =
                 fun header pages input emit ct ->
                     order.Enqueue $"turn {pages.Length} begins"

@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Page": 8,
+    "Run": "20261222-173735-286-b-new-s3",
+    "Scenario": "foe-35",
+    "Seed": 3
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde raises her shield and steps forward to intercept the sentry, while Pip draws his weapon and prepares to strike at its exposed joints.",
+    "Pip attempts to deliver a finishing strike to the sentry's exposed gears while Hilde uses her shield to pin the machine's erratic limbs against the floor.",
+    "Hilde, Pip, and the Clockwork Sentry are in a struggle. The sentry has just struck Hilde, leaving her winded. Pip has damaged the sentry's core and oil is spraying everywhere."
+  ],
+  "untilFightEnds": true
+}

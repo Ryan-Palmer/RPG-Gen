@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 6,
+    "Run": "20261224-395b-seen-new",
+    "Scenario": "R27",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde braces her shield against the lunging creature while Pip attempts to strike at it with his weapon.",
+    "Hilde uses her shield to pin the creature against the wall while Pip attempts to bandage his wound and draw his backup dagger.",
+    "Hilde maintains her heavy pressure against the shield to keep the creature pinned, while Pip tries to quickly bind his wound to regain his strength.",
+    "Hilde maintains her crushing hold on the Shadow Skitterer while Pip tries to stem his bleeding with whatever cloth he can find. They both turn their attention toward the source of the heavy, rhythmic skittering echoing from the deep gloom.",
+    "Pip attempts to tie a makeshift bandage around his wound with the scrap of cloth, while Hilde keeps her weight pressed against the shield to hold the pinned creature in place.",
+    "Hilde holds the creature firmly against the wall while Pip searches his pack for anything that might serve as a bandage, and the party listens to the skittering sounds coming from the stairs."
+  ],
+  "untilFightEnds": true
+}

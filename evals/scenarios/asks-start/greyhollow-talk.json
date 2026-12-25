@@ -1,0 +1,40 @@
+{
+  "opening": "greyhollow",
+  "setup": [
+    {
+      "CreateCharacter": {
+        "Name": "Gammer Wen",
+        "Concept": "a hermit herbalist who lives by the gate and knows a secret way under the hill; she distrusts dwarves and sells her cures dear",
+        "Visual": "hunched old woman in a patched shawl with herbs hanging from her belt",
+        "Description": "She sorts herbs on a flat stone by the gate.",
+        "StatBlock": "commoner",
+        "Attitude": "Indifferent",
+        "Place": "here",
+        "Carrying": [
+          "Bundle of Healing Herbs",
+          "Bone Charm"
+        ]
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Captain Holt",
+        "Concept": "a hard-bitten mercenary captain who lost men to the goblins below; he wants the hill cleared and pays for proof of goblin dead, but he keeps his map of the tunnels to himself",
+        "Visual": "scarred mercenary captain in a dented breastplate with a rolled map at his belt",
+        "Description": "He sits on the rubble, sharpening a blade.",
+        "StatBlock": "guard",
+        "Attitude": "Indifferent",
+        "Place": "here",
+        "Carrying": [
+          "Map of the Tunnels"
+        ]
+      }
+    }
+  ],
+  "script": [
+    "Hilde asks Gammer Wen whether there is another way into the hill.",
+    "Pip asks Captain Holt what happened to his men below.",
+    "Hilde asks Captain Holt to show us his map of the tunnels.",
+    "Pip offers Gammer Wen five silver for a bundle of her healing herbs."
+  ]
+}

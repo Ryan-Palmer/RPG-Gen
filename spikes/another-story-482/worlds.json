@@ -1,0 +1,234 @@
+[
+  {
+    "Id": "raft",
+    "Title": "The Town That Drifts",
+    "Genre": "seafaring life on a floating town of old ships lashed together on a warm open ocean",
+    "Tone": "salty, neighbourly and roomy, with loud suppers and very quiet night watches",
+    "Magic": "rare and tidal; a few sea-priests can calm a wave or ask a question of a whale, and only at the turn of the tide",
+    "Limits": "no land within a month's sail; no weather magic beyond a single wave; fresh water comes only from rain barrels",
+    "ArtStyle": "hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate",
+    "StartName": "Ropewalk Deck",
+    "StartDescription": "Three broad hulls lie side by side, their decks joined by planks worn smooth by bare feet. Rope makers walk backwards along the middle hull, twisting new line, while hens peck between the rain barrels. Past the last rail the sea is blue and empty all the way to the sky.",
+    "StartVisual": "three old wooden ships lashed side by side, plank walkways, long strands of new rope, rain barrels and hens, wide empty ocean beyond the rail",
+    "Weather": "bright morning sun with a light, steady trade wind",
+    "Party": [
+      {
+        "Name": "Maruk",
+        "Concept": "an old half-orc cleric of the tide who wants to hear one particular whale sing again before he retires",
+        "Visual": "stout elderly half-orc with grey-green skin, a white beard in two plaits, a sea-blue robe hitched to the knee, a string of shells and a driftwood mace",
+        "Description": "leaning over the rail with a hand cupped to his ear",
+        "Class": "cleric"
+      },
+      {
+        "Name": "Pell",
+        "Concept": "a young human ranger and lookout who owes her aunt for a small boat she sank on its first day",
+        "Visual": "wiry teenage woman with copper skin, cropped black hair, a striped sleeveless shirt, rolled canvas trousers, a short bow and a brass spyglass",
+        "Description": "sitting high on a yardarm, swinging her feet",
+        "Class": "ranger"
+      }
+    ]
+  },
+  {
+    "Id": "ledger",
+    "Title": "Seven Hills of Coin",
+    "Genre": "city adventure among the banks, rooftops, law courts and night markets of a vast trading capital",
+    "Tone": "quick, worldly and sly, with sharp talk, good food and everyone counting",
+    "Magic": "none that works; charm-sellers and fortune-tellers do a fair trade, and everybody knows it is a show",
+    "Limits": "no spells, spirits or monsters; blades longer than a forearm must be tied into the sheath; every bargain needs a witness",
+    "ArtStyle": "hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate",
+    "StartName": "Pennyweight Square",
+    "StartDescription": "Tall brick counting-houses stand on all four sides of a crowded square, each with a painted sign of its own scales. Clerks eat hot dumplings on the steps, and porters push through with chests on their shoulders. A covered stair in the north corner climbs to the rooftop walks.",
+    "StartVisual": "crowded city square between tall brick counting-houses, painted signs of scales, dumpling stalls, porters with chests, a covered stair to the rooftops",
+    "Weather": "mild grey afternoon with chimney smoke hanging low",
+    "Party": [
+      {
+        "Name": "Quillon",
+        "Concept": "a neat middle-aged gnome rogue, once a bank clerk, who wants to see the inside of the one vault he never had a key to",
+        "Visual": "small gnome man with ink-stained fingers, round spectacles, a trimmed grey moustache, a plum waistcoat, a slim dagger and a ring of odd keys",
+        "Description": "counting the windows of the nearest bank",
+        "Class": "rogue"
+      },
+      {
+        "Name": "Hestrid",
+        "Concept": "a tall human fighter and hired witness to duels who is paying off her brother's wedding feast",
+        "Visual": "tall woman of forty with dark brown skin, a shaved head, a long mustard coat over a quilted jerkin, and a sword tied into its sheath with red cord",
+        "Description": "eating a dumpling and watching everyone's hands",
+        "Class": "fighter"
+      }
+    ]
+  },
+  {
+    "Id": "goose",
+    "Title": "The Very Small Duchy of Upper Dabbling",
+    "Genre": "comic village fantasy in a tiny duchy with far too many titles, rules and geese",
+    "Tone": "silly, warm and mock-grand; people are deadly serious about ridiculous things",
+    "Magic": "plentiful but badly filed; spells mostly work, though often on the thing beside the one you meant",
+    "Limits": "nobody dies of a joke; geese outrank visitors; the whole duchy can be crossed on foot before lunch",
+    "ArtStyle": "hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate",
+    "StartName": "The Grand Gate",
+    "StartDescription": "A splendid stone gate stands alone in a meadow, with no wall on either side of it. A sentry box, a visitors' book and a brass bell wait beside the path, under a notice listing forty-one polite forms of address. A dozen white geese sit across the road in a neat row.",
+    "StartVisual": "ornate stone gate standing alone in a flowery meadow with no walls, striped sentry box, long notice board, a row of white geese across the path",
+    "Weather": "sunny and breezy, with one small cloud that keeps to itself",
+    "Party": [
+      {
+        "Name": "Ottoline",
+        "Concept": "a grand elderly halfling paladin who swore an oath so long ago that she wants to find someone who remembers the wording",
+        "Visual": "tiny round old woman with a cloud of white curls, polished plate armour with a lace collar, a teapot painted on her shield and a short sword",
+        "Description": "saluting the geese, to be on the safe side",
+        "Class": "paladin"
+      },
+      {
+        "Name": "Bartrum",
+        "Concept": "a gloomy young dragonborn wizard who owes the duchy's library for a book that he turned into a ham",
+        "Visual": "lanky bronze-scaled dragonborn in a robe too short for him, a drooping pointed hat, a satchel of loose pages and a bent wand",
+        "Description": "apologising to the gate for no clear reason",
+        "Class": "wizard"
+      }
+    ]
+  },
+  {
+    "Id": "fen",
+    "Title": "Lanterns for the Grandmothers",
+    "Genre": "ghostly folk tale in a wide reed fen of stilt houses, eel weirs and sunken roads",
+    "Tone": "gentle, misty and a little eerie, with kind manners and long memories",
+    "Magic": "quiet and of the household; the dead linger as mild ghosts who give advice, and small charms are knotted in reed",
+    "Limits": "ghosts cannot touch or lift anything; no one is brought back to life; no large spell has ever worked over the water",
+    "ArtStyle": "hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate",
+    "StartName": "Eelwife's Causeway",
+    "StartDescription": "A narrow road of split logs runs through reeds taller than a rider. Thatched houses on stilts stand to one side, each with a small lamp by the door and an empty chair set out for its ghost. Flat black punts nudge against the posts below.",
+    "StartVisual": "split-log causeway through tall reeds, thatched stilt houses with small lamps and empty chairs by the doors, flat black punts, still dark water",
+    "Weather": "cool white mist at dusk, with no wind",
+    "Party": [
+      {
+        "Name": "Aud",
+        "Concept": "a cheerful dwarf cleric who tends the lamps of the dead and wants her great-uncle's ghost to forgive her cooking",
+        "Visual": "sturdy young dwarf woman with freckles, two thick yellow plaits, a brown wool habit, tall eel-skin boots, a hooked lamp pole and a small hammer",
+        "Description": "trimming a wick and chatting to an empty chair",
+        "Class": "cleric"
+      },
+      {
+        "Name": "Corrow",
+        "Concept": "a silent elf ranger who has guided travellers for a century and still owes a dead friend one last journey",
+        "Visual": "thin old elf man with silver hair tied back, weathered pale skin, a cloak of woven reeds, a longbow and a tall punt pole",
+        "Description": "standing very still, listening to the frogs",
+        "Class": "ranger"
+      }
+    ]
+  },
+  {
+    "Id": "kites",
+    "Title": "Meadows on the Wind",
+    "Genre": "airborne exploration among drifting sky-islands reached by kite, glider and balloon",
+    "Tone": "bold, giddy and bright, with big views and bigger boasts",
+    "Magic": "wild and everywhere; the wind carries loose spells like pollen, and trained wizards catch them in nets and jars",
+    "Limits": "nobody can choose which spell the wind brings; islands never land; no one has seen what lies under the clouds",
+    "ArtStyle": "hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate",
+    "StartName": "Tetherfield",
+    "StartDescription": "A sloping green meadow ends in open air on three sides. Dozens of huge painted kites strain at iron rings in the turf, and a wicker basket hangs ready under a patched balloon. Other islands float in the distance, trailing roots and thin waterfalls.",
+    "StartVisual": "green meadow on a floating island edge, huge painted kites tied to iron rings, wicker basket under a patched balloon, distant sky-islands trailing roots and waterfalls",
+    "Weather": "strong clear wind with fast white clouds passing underneath",
+    "Party": [
+      {
+        "Name": "Yevane",
+        "Concept": "a famous retired human wizard who wants to catch the one spell that got away from her at twenty",
+        "Visual": "tall woman of seventy with deep black skin, short silver hair, flying goggles, a long orange scarf, a coat hung with glass jars and a net on a staff",
+        "Description": "holding up a wet finger and grinning",
+        "Class": "wizard"
+      },
+      {
+        "Name": "Tikka",
+        "Concept": "a boastful goblin rogue and kite racer who still owes the prize money he spent before the race",
+        "Visual": "small wiry goblin man with moss-green skin, huge ears under a leather flying cap, a red silk jacket, fingerless gloves and two throwing knives",
+        "Description": "retying a knot that was perfectly good",
+        "Class": "rogue"
+      }
+    ]
+  },
+  {
+    "Id": "chalk",
+    "Title": "White Horse Country",
+    "Genre": "grounded iron-age tale of hill forts, horse herds and clan feasts on open chalk downs",
+    "Tone": "plain, earthy and proud, with slow talk by the fire and fast riding by day",
+    "Magic": "none; people honour their ancestors and read omens in birds, but nothing uncanny ever happens",
+    "Limits": "humans only; no spells and no monsters; no coins, only barter and gifts; no writing",
+    "ArtStyle": "hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate",
+    "StartName": "Barrowdown Fold",
+    "StartDescription": "A round bank of turf and timber encloses a dozen thatched roundhouses on the crown of a bare hill. Shaggy ponies graze inside the gate, and a smith's hammer rings beside the grain pits. On the slope opposite, a running horse is cut in white chalk.",
+    "StartVisual": "hilltop fort with turf bank and timber gate, thatched roundhouses, shaggy ponies, a giant white chalk horse cut into the opposite green slope",
+    "Weather": "fresh spring wind with sun and cloud shadows racing over the grass",
+    "Party": [
+      {
+        "Name": "Dunstan",
+        "Concept": "a big, soft-spoken human fighter who won every wrestling match but one and wants a second try at it",
+        "Visual": "huge man of thirty with a red beard, a checked wool cloak pinned with bronze, bare tattooed arms, a long spear and an oval shield",
+        "Description": "scratching a pony behind the ears",
+        "Class": "fighter"
+      },
+      {
+        "Name": "Ravna",
+        "Concept": "a grey-haired human ranger and horse-tracker who owes a neighbouring clan a foal for an old kindness",
+        "Visual": "lean woman of sixty with wind-lined tan skin, a grey plait to her waist, a deerskin tunic, a hunting bow and a bridle over her shoulder",
+        "Description": "crouching to read hoofprints in the mud",
+        "Class": "ranger"
+      }
+    ]
+  },
+  {
+    "Id": "ember",
+    "Title": "The Forges of Mount Sorrel",
+    "Genre": "craft and adventure on the black slopes of a wakeful volcano, among smiths, terraces and lava-lit workshops",
+    "Tone": "hot-blooded, hearty and proud, with loud songs and strong opinions about steel",
+    "Magic": "worked by hand; runes beaten into hot metal hold one small power each, and fire-lizards help at the bellows",
+    "Limits": "no magic without a made thing to hold it; each rune does one job only; nobody commands the mountain",
+    "ArtStyle": "hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate",
+    "StartName": "Clinker Yard",
+    "StartDescription": "A paved yard of black stone opens on the mountainside, ringed by nine forges with their doors thrown wide. Fire-lizards doze on the warm chimneys, and finished blades and ploughshares hang in rows to cool. Below the yard, pepper and tomato terraces step down to a black-sand shore.",
+    "StartVisual": "black stone yard ringed by glowing open forges, small fire-lizards on the chimneys, hanging blades and ploughshares, green terraces dropping to a black-sand shore",
+    "Weather": "warm evening, red light on the smoke and a few flakes of soft ash",
+    "Party": [
+      {
+        "Name": "Gorrim",
+        "Concept": "a white-bearded dwarf fighter who has broken eleven axes and wants to make one himself that lasts",
+        "Visual": "broad old dwarf with ruddy skin, a white beard tucked into a scorched leather apron, chain mail, thick gloves and a plain unfinished axe",
+        "Description": "tapping a hanging blade and frowning at the note",
+        "Class": "fighter"
+      },
+      {
+        "Name": "Zuleth",
+        "Concept": "a young tiefling paladin sworn to the hearth-fire who owes her armour, piece by piece, to nine different smiths",
+        "Visual": "tall young woman with brick-red skin, short curled horns, black hair in a high knot, mismatched plate armour and a warhammer with a glowing rune",
+        "Description": "waving to each forge in turn",
+        "Class": "paladin"
+      }
+    ]
+  },
+  {
+    "Id": "dusk",
+    "Title": "The Evening Court",
+    "Genre": "fairy-tale travel through an autumn wood where it is always early evening and the fair folk keep court",
+    "Tone": "elegant, dreamy and faintly dangerous, with riddles, dances and exact politeness",
+    "Magic": "old and strong, and ruled by courtesy; true names, gifts and spoken promises bind everyone who uses them",
+    "Limits": "fair folk cannot tell a plain lie; no promise can be undone by force; neither noon nor midnight ever comes",
+    "ArtStyle": "hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate",
+    "StartName": "The Lintel Oaks",
+    "StartDescription": "Two old oaks lean together to make a doorway at the edge of the wood. Beyond them a path of yellow leaves runs between candles set on stumps, and faint fiddle music comes from somewhere further in. A small table by the path holds a jug, three cups and a card that says please.",
+    "StartVisual": "two old oaks leaning into a natural doorway, path of yellow leaves lined with candles on stumps, small table with jug and three cups, amber dusk light",
+    "Weather": "mild and still, with golden low light and leaves falling one at a time",
+    "Party": [
+      {
+        "Name": "Jessamy",
+        "Concept": "a charming half-elf rogue who once danced here as a child and wants to learn the end of the tune",
+        "Visual": "slender person of twenty-five with olive skin, loose chestnut hair, a green velvet coat with mended elbows, soft boots and a thin silver-hilted knife",
+        "Description": "bowing to the table before touching a cup",
+        "Class": "rogue"
+      },
+      {
+        "Name": "Holbrand",
+        "Concept": "a blunt middle-aged human paladin who promised a fairy a favour years ago and would like to be told what it is",
+        "Visual": "square-built man with pale skin, a broken nose, thinning fair hair, a dented breastplate, a brown travelling cloak and a longsword with an oak-leaf pommel",
+        "Description": "reading the card twice, lips moving",
+        "Class": "paladin"
+      }
+    ]
+  }
+]

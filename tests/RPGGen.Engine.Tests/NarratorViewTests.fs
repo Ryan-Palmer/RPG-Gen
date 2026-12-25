@@ -76,8 +76,8 @@ let tests =
               let seen = PlayersView.seen pages "" they
 
               for state, slice in
-                  [ Slice.resolversState they pages, Slice.stateSlice they pages
-                    Slice.narratorsState seen pages, Slice.playersSlice seen pages ] do
+                  [ Slice.resolversState false they pages, Slice.stateSlice they pages
+                    Slice.narratorsState false seen pages, Slice.playersSlice seen pages ] do
                   Expect.stringStarts state slice "the slice, unchanged"
                   let line = state.Substring slice.Length
                   Expect.stringStarts line "\nPRONOUNS, always: Mira" "on a line of its own, the party first"
@@ -86,15 +86,15 @@ let tests =
                   Expect.isFalse (line.IndexOfAny [| '['; ']'; '('; ')' |] >= 0) "nothing in brackets"
 
               let requests =
-                  [ Prompts.resolveUser (Slice.resolversState they pages) "Mira waits." [] "" [ "Mira waited" ]
-                    Prompts.resolveRoundUser (Slice.resolversState they pages) "Mira waits." "TURNS" []
+                  [ Prompts.resolveUser (Slice.resolversState false they pages) "Mira waits." [] "" [ "Mira waited" ]
+                    Prompts.resolveRoundUser (Slice.resolversState false they pages) "Mira waits." "TURNS" []
                     Prompts.narrateUser
-                        (Slice.narratorsState seen pages)
+                        (Slice.narratorsState false seen pages)
                         "Mira waits."
                         "Mira waits."
                         [ "Mira waited" ]
                         []
-                    Prompts.openingUser (Slice.narratorsState seen []) ]
+                    Prompts.openingUser (Slice.narratorsState false seen []) ]
 
               for request in requests do
                   Expect.stringContains request "\nPRONOUNS, always: Mira" "the request holds the line, on its own"
@@ -104,7 +104,7 @@ let tests =
               for who in they.Characters.Values do
                   if not (PlayersView.showsCharacter seen who.Id) then
                       Expect.isFalse
-                          ((Slice.narratorsState seen pages).Contains $"{who.Name}: they")
+                          ((Slice.narratorsState false seen pages).Contains $"{who.Name}: they")
                           "hidden from the Narrator"
 
               for prompt in [ Prompts.narrator; Prompts.resolver ] do
@@ -113,9 +113,60 @@ let tests =
               let older = withPronouns (fun _ -> None)
 
               Expect.equal
-                  (Slice.resolversState older pages)
+                  (Slice.resolversState false older pages)
                   (Slice.stateSlice older pages)
                   "an older log: the slice alone"
+          }
+
+          test "both writers read the last page's words, the Narrator only if they name nothing hidden (#393)" {
+              let told narration =
+                  pages
+                  @ [ { blank 1 with
+                          Narration = "An older page." }
+                      { blank 2 with Narration = narration } ]
+
+              let states narration =
+                  let pages = told narration
+
+                  Slice.resolversState false hidden pages,
+                  Slice.narratorsState false (PlayersView.seen pages "" hidden) pages
+
+              let line = "What happened on page 2, just before this one: The shield fell.\n\nMira ran.\n"
+              let resolver, narrator = states "The shield fell.\n\nMira ran.\n"
+
+              for state in [ resolver; narrator ] do
+                  Expect.stringContains state line "the whole last page"
+                  Expect.isFalse (state.Contains "An older page.") "and no page before it"
+
+              let resolver, narrator = states "By the nets, the Grey Lurker yawned."
+              Expect.stringContains resolver "the Grey Lurker yawned" "the Resolver sees everything"
+              Expect.isFalse (narrator.Contains "yawned") "a page that names someone hidden is left out"
+              Expect.isFalse (narrator.Contains "just before this one") "with its heading"
+              Expect.isFalse ((fst (states "")).Contains "just before this one") "no words, no line"
+
+              // A round page's state is the one without the last page: nothing else is lost or added.
+              let resolver, narrator = states "The shield fell."
+              let pages = told "The shield fell."
+              let line = "What happened on page 2, just before this one: The shield fell.\n"
+              Expect.equal (Slice.resolversState true hidden pages) (resolver.Replace(line, "")) "the Resolver's round"
+
+              Expect.equal
+                  (Slice.narratorsState true (PlayersView.seen pages "" hidden) pages)
+                  (narrator.Replace(line, ""))
+                  "the Narrator's round"
+
+              // Code's recall of the last book is no page of this one (#223), and names nothing of it.
+              let recall = "The Grey Lurker sank.\n\n"
+
+              let sequel =
+                  { blank 0 with
+                      Events = setupEvents @ [ SequelBegan("a sickness", [], recall) ]
+                      Narration = recall + "The tide turned." }
+
+              Expect.stringContains
+                  (Slice.narratorsState false (PlayersView.seen [ sequel ] "" hidden) [ sequel ])
+                  "just before this one: The tide turned.\n"
+                  "a sequel's first page, without the recall"
           }
 
           test "what the world hides, and a place found only by a hidden way, never reach the Narrator's slice" {
