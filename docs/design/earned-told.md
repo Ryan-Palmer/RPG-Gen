@@ -63,6 +63,7 @@ A question that needs no roll also cannot win another clue on that page.
 ## Marks, set before any run
 
 **Step A, the question alone.** Wording on the pages read above. Then once on a blind set: 40 lines that ask a person and 80 that do not, half of the 80 put to a person, from the 143 secrets not read yet, with new lines where the saved ones do not ask.
+As made, before the run: the writer found 65 usable places of 78 among the secrets not read; 40 were taken, one of each story first. The labellers agree on all 120 lines: 42 ask, 78 do not (38 of these put to nobody, from the saved stories). So mark 1 is 34 of 42 and 4 of 78. The wording is tuned on 123 other lines from the places that were read. The 40 places are step B's too.
 **Step B, in play.** 40 saved stories, each at a page where a truth is earned and somebody is there who could know it. Two lines for each, by a writer who reads no prompt and no design: one asks for it without saying it, one says something else to the same person. One page for each line, head and new. Two blind readers who do not know the arm.
 
 | | Mark | Needed |

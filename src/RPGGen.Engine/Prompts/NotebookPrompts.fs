@@ -223,6 +223,22 @@ let clueQuestion (clue: Clue) (input: string) (beat: string) (narration: string)
         "the party does not have it yet"
         order
 
+/// Do the player's words ask somebody here for a truth that the party has earned (#507, docs/design/earned-told.md)?
+/// Asked before the rolls, and only of an earned truth. `page`: the last page; `people`: who may answer.
+let askedForRule =
+    "You help run a D&D 5e storybook game. The players do not know the hidden truth. They ask for it when their words put a question to somebody there, or press somebody to talk, about the very thing that the truth explains. A greeting, an order, a trade, help or a question about something else does not ask for it. Looking, searching or listening does not ask for it."
+
+let askedForQuestion (truth: string) (people: string list) (page: string) (input: string) (order: string list) =
+    let people = String.Join(", ", people)
+    let page = page.ReplaceLineEndings " "
+
+    $"The last page: {page}\n\nPeople who can answer: {people}\nHidden truth: {truth}\nThe player writes: {input}\n"
+    + yesNo
+        "Do the player's words ask one of these people for this truth?"
+        "a full and honest answer to these words would tell this truth"
+        "the words ask nobody anything, or a full and honest answer would be about something else"
+        order
+
 // ---------- Dangers (#286, docs/design/dangers.md): the plot step's questions about one ----------
 
 /// Was the page a warning? Asked of the page's own text, so it is about what the player read.
