@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 1,
+    "Run": "20261225-050057-426c-start",
+    "Scenario": "bell-trouble",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn strolls over to Captain Vane, all innocence. \"Morning, Captain. Where does a cold elf get a hot breakfast round here?\""
+  ]
+}

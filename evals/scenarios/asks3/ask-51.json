@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 1,
+    "Run": "20261224-163859-433-open-s4",
+    "Scenario": "compass-trouble",
+    "Seed": 4
+  },
+  "opening": "compass",
+  "script": [
+    "I shout to Elias over the wind, is there any shelter near here where we can get out of this rain??"
+  ]
+}
