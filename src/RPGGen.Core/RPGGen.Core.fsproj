@@ -56,7 +56,6 @@
     <Compile Include="PlayersView.fs" />
     <Compile Include="Travel.fs" />
     <Compile Include="Sheet.fs" />
-    <Compile Include="BadWounds.fs" />
     <Compile Include="Dangers.fs" />
     <Compile Include="AttackChoice.fs" />
     <Compile Include="Checks.fs" />

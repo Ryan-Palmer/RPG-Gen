@@ -913,13 +913,6 @@ let private writeTurn
         let outcomeNote =
             if play.IsSome || fallen.IsSome then "" else OutcomePrompts.note before after mechanics pages
 
-        // A wound that a hero still carries (#528).
-        let woundNote =
-            if play.IsSome || fallen.IsSome then
-                ""
-            else
-                BadWounds.toTell pages allEvents after |> Prompts.woundNote pages after
-
         // Code's own words on what the player wrote (#389), above the storyteller's.
         let above = if fallen.IsSome then Prompts.undone + "\n\n" else ""
 
@@ -942,7 +935,6 @@ let private writeTurn
                  + outcomeNote
                  + CompanionPrompts.joinNote after joinAnswer
                  + aftermathNote
-                 + woundNote
                  + Prompts.lineNote line)
                 emit
                 ct

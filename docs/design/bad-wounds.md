@@ -1,6 +1,6 @@
 # A bad wound is never mentioned again (#528)
 
-25 December. A count and a shape; no model of ours asked, nothing built. **Advice: build it. It is one line written by code, for the Narrator alone, on few pages.**
+25 December. **Built, tried twice and dropped; no code of it is in the app.** A note from code does make the Narrator tell the wound. The first wording made the sentences all alike; the second varied them, and did harm on 5 of 40 pages (section 5). The code, its tests and the scenarios stand at commit `6e7f696e4`; the scripts of `spikes/wounds-528` that use them run there.
 
 ## 1. What the two writers are given
 
@@ -118,6 +118,24 @@ If all hold, the four stories of `wounds-2` are played, with the scoring rule ab
 **The wording, before the gate.** Try 1: "throb" went from 33 of 40 to 1 of 12, but "ragged" breath came on 10 of 12 whatever the note asked for, and the side on 5. Try 2, which goes to the gate: only the page about the breath may use it, the wound itself is not described, and without a place from the story the note asks for none. By my reading told on 11 of 12, no wound word on more than 5, no place on more than 1. "Uneven", "whistle" and "slow" are added to the count before the gate, which can only make R5 harder.
 
 > STILL HURT, from before this page: Mira, badly. Show it once, in one sentence, in how Mira walks, climbs or stands, not the breath, as somebody beside them would see or hear it, and say plainly that a wound is the cause. Do not describe the wound itself. If you name its place, it is Mira's shoulder. Tell no pain that only Mira can feel, and no thought, wish or choice of Mira's about it. Mira does everything that the beat says. The wound gets no worse and no better here.
+
+**The second gate (25 December, eval mode, `.run/528/gate-2`): missed, and #528 is dropped.** Two blind readers. Five pages were disputed; no third reader was asked, because no answer could change the result.
+
+| # | With the note | Without | Needed | |
+|---|---|---|---|---|
+| R1 told | 34 of 40 (one reader 38) | 7 | 32 | pass |
+| R2 harm | **5 of 40, 2 more disputed** | 5, 1 more disputed | at most 1 | **missed** |
+| R3 more than one sentence | **5 of 40, 1 more disputed** | - | at most 4 | **missed** |
+| R4 beat lost | 1 | 0 | at most 2 more | pass |
+| R5 one wound word | "heavy" on 11 ("throb" on 1) | "sting" on 10 | at most 12 | pass |
+| R6 one place | the side on 14 | hand and face on 2 | at most 14 | pass, nothing to spare |
+
+- **Three of the five harms are the note's own doing.** Asked for what others can see, the Narrator has the hero *do* something about the wound: she clutches her side, she keeps the pain from turning into a groan, he hides a grimace. That is the line the brief drew: what they do about it is the player's. Those three alone miss the mark.
+- **The other two are knocks** against walls while a current sweeps the hero away. The pages without the note have five harms too, all of that kind. So in number the arms are level, 5 and 5, and a mark set against the other arm, as R4 is, would have held. But they are not the same harm: without the note no hero does anything because of a wound on a page that both readers marked. The mark stands as it was written.
+- **The four stories of `wounds-2` were not played.**
+- GPU for this round: about 4 of the 25 minutes.
+
+**For whoever takes it up again.** The trade is now measured: a feeling ("throbs") is safe but always the same; something seen is varied but turns into an act. The ways that made acts are the hold and the voice; I have not counted them by way, and 40 pages in six ways are too few to tell. A new try needs new pages: these 92 are spent.
 
 ## 6. What this cannot say
 

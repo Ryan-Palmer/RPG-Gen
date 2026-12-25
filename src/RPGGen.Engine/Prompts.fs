@@ -305,19 +305,6 @@ let unableNote (before: World) (after: World) (given: CharacterId list) =
 
         $"\n\nCANNOT ACT: {names}. They do, say and use nothing on this page, not even as a try that fails. Others may tend or move them."
 
-/// Appended to the Narrator's request when `BadWounds.toTell` names a hero (#528). Never the Resolver's: it could make new harm
-/// of it. The body only: what the hero does about it is the player's.
-let woundNote (pages: Page list) (world: World) (hero: Character option) =
-    match hero with
-    | None -> ""
-    | Some hero ->
-        let place =
-            match BadWounds.place pages world hero with
-            | Some place -> $"If you name its place, it is {hero.Name}'s {place}."
-            | None -> "Name no place on the body for it."
-
-        $"\n\nSTILL HURT, from before this page: {hero.Name}, badly. Show it once, in one sentence, in {BadWounds.way pages.Length hero}, as somebody beside them would see or hear it, and say plainly that a wound is the cause. Do not describe the wound itself. {place} Tell no pain that only {hero.Name} can feel, and no thought, wish or choice of {hero.Name}'s about it. {hero.Name} does everything that the beat says. The wound gets no worse and no better here."
-
 /// What both writers read in place of the player's words on the page after the whole party falls (#389).
 let nobodyActed = "Nobody in the party could act."
 
