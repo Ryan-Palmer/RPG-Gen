@@ -67,7 +67,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #283 breath under water | `breath.md` | count again since #277, #281 and #293 |
 | #298 options panel | `options-panel.md` § 10 | Ryan's five questions, after play |
 | #387 pages that end on a noise | `docs/design/page-endings.md`: two designs; the second passed seven gate marks and failed the place | A design that quiets the beats (#472's did not); then "end where the beat ends" (`efb60fad`) with something that keeps the place |
-| #383 a danger neither comes nor goes | `docs/design/waiting-dangers.md`: counted in 11 stories; on 19 of 28 new pages where the player took it on and it came out, nothing came of it. A second design, nothing built | the coordinator's three choices, then step 1 (10 GPU minutes); the first design is `heard-threats.md` |
+| #383 a danger neither comes nor goes | `docs/design/waiting-dangers.md`: a second design; its question found 24 of 30 but was wrong on 1 of 30 quiet pages (none allowed), so it stopped before anything was built | the coordinator: park it, or a new design. Sets spent |
 | #436 small acts no page tells | `lost-acts.md` § 9: the note leaves 6 of 57 against 8 | A count that head loses enough of them now (4 of 47 pages); the unseen set is unread |
 | #426 people point to places that are nowhere | `local-names.md` § 10: 7 of 33 against 11 of 28, 4 secrets told; only the one rule for the same place landed | A design that chooses the place first, as a closed choice, by a writer who does not see what the DM hides |
 | #486 a clue whose holder is lost moves to a new one | `clue-healing.md`, `clue-facts.md` § 6 (code on `claude/heal-clues-486`) | #380's arm C lands: a beat then has a cause for a clue to tell |

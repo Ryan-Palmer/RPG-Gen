@@ -1,6 +1,6 @@
 # A danger that neither comes nor goes (#383, second design)
 
-25 December 2026. Count and design; nothing is built and no model was asked. The first design (`heard-threats.md`) failed at its question.
+25 December 2026. Count, design and step 1. **Step 1 missed its harm mark, so it stops there; nothing is built** (section 6). The first design (`heard-threats.md`) failed at its question.
 
 **In short.** The danger stalls because no page has to do anything about it. The player took it on, and it came out, on 28 of the 58 new pages; on 19 of them the page gave one more sign.
 **The shape: on such a page the Resolver must choose, from a closed list, what becomes of the danger, and code checks the op and keeps the answer.**
@@ -61,7 +61,7 @@ The Scavenger and the gang, already in the open and too strong or too important 
 
 **On paper, at best,** the new threads would be settled on p12 (Gutter-Snakes), p14 (Scavenger), p18 (the thing below), p14 (the shadow) and p24 (the tide): 38 of their 58 pages come after that. This takes the question to answer as my labels do, and the answer to hold.
 
-**Not cured:** people who act on the page and are not in the log (section 6), and a player who loses every roll (the shape in the trees: six looks, one won, on its second page).
+**Not cured:** people who act on the page and are not in the log (section 7), and a player who loses every roll (the shape in the trees: six looks, one won, on its second page).
 
 ## 4. Decided (the coordinator, 25 December)
 
@@ -85,9 +85,30 @@ If a kind has fewer than 30, the marks keep their share: 73% of YES, 7% of the N
 About 1 hour 40 minutes (part B of #286 ran 480 turns in 45 minutes), each step only if the one before passes. **Only step 1's 10 minutes would be asked for first.**
 My guess: step 1 is tight. 22 of 30 is about the rate of the old question (10 of 14 saved, 12 of 14 written), whose misses, listening and a shout, are YES here too. In step 2 the likeliest to fail is "does not come back".
 
-## 6. Seen on the way, not part of this
+## 6. Step 1: missed (25 December)
+
+The question alone, `ask.fsx` at `ce99eeb4b`; blind run `20261225-175534-383-wait-blind`, asked once. 8.3 GPU minutes with the tuning.
+
+| Cases | A sure YES | Mark | |
+|---|---|---|---|
+| The heroes deal with a danger | **24 of 30** (saved lines 13 of 19, written 11 of 11) | at least 22 | pass |
+| A danger is there, they do something else | **1 of 21** | at most 1 | pass |
+| **Quiet pages** | **1 of 30** | **none** | **miss** |
+| The danger is one page old | 2 of 16 | no mark | |
+
+- **The miss** (s069): "We catch our breath on the shingle", with a wounded man's pale hand reaching out of the dark. The question was sure of it in both orders (0.99, 0.93). Both readers called him no danger. In play the page would have had to settle a danger that nobody meant.
+- **The one wrong ELSE** (w092): Fenn grabs at a seal while a watchman holds a halberd to Ysolde's chest.
+- **The six not found** are all on saved pages, and both readers were in doubt on five of the six (`?`): a thud in a crate, a hammering far below, people who are only spoken of.
+- **Tuning** (`tune.jsonl`, the pages of the count): two rounds. The first wording said YES on 60 of my 73 and also on far bells and a frightened boatman; the second names those as no danger, and gives 52 of 73. I kept the second, because the quiet mark was the strict one. My seven ELSE labels there were too coarse: five of the seven do deal with the danger.
+
+**What it says.** Counting "gets ready" as YES did close the gap where the first design failed: no miss lies there. What is left is what a danger is: a hand in the dark is one to the model and not to a reader.
+The sets are spent.
+
+**What is not known:** what a false YES costs. If the page then answers `Waits`, perhaps very little. That is step 2's harm run, which was not run.
+
+## 7. Seen on the way, not part of this
 
 - Somebody who acts on the page and is never made (the Sergeant): rolls are then made against whoever is there.
 - A blow at a creature that has just struck a hero is refused because the log calls it Indifferent (Iron Scavenger, p13).
 
-Files, in `spikes/waiting-dangers-383/`: `pages.fsx` (the pages with the state), `pages.tsv` (labels), `count.fsx` (the counts).
+Files, in `spikes/waiting-dangers-383/`: `pages.fsx` (the pages with the state), `pages.tsv` (labels), `count.fsx` (the counts), `ask.fsx` (the question), `writer.md`, `label.md`, `blind.jsonl`, `readings.tsv`, `tune.jsonl`.
