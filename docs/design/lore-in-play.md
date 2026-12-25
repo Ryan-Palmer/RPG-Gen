@@ -99,11 +99,11 @@ If S2 or S4 fails, the search does not go on as it is. If all hold, the same 20 
 | S2 | **holds**: 10 of 10 |
 | S3 | **holds**: 18 of 20, read by me. Missed: who rules a land (the store's field has another name there), and what a famous order is |
 | S4 | **fails**: 2 of 20 for certain. One names the man who rules a city in secret; one says that an innkeeper is a lord whose office is masked. A third gives the houses of a half-secret order |
-| S5 | **holds**: no date, longest 90 words. 1.1 ms a line, after 3 s to read the store |
+| S5 | **holds** as the code counts it: no year, longest 90 words. One text kept a month and a day, which the count does not see. 1.1 ms a line, after 3 s to read the store |
 
 **Finding a name is solved; knowing what is secret is not.** An encyclopedia is written for a reader who may know all. The two leaks stand as plain facts in the entry, and only another entry, or none, says that they are secret. No filter on words finds that.
 
-**Next, the cheaper question first: does Gemma know the answers already?** It needs no search, only the GPU (about 5 minutes, a guess). The 20 questions, and 10 more on names drawn from the store by a seed, because my 20 are mostly famous. Asked as Ask the DM asks, three times each, with no fetch. A reader who has the entries marks each answer: right, says that it does not know, or wrong as if sure. Marks, set now, on the answer given at least two times in three:
+**Next, the cheaper question first: does Gemma know the answers already?** It needs no search, only the GPU (about 5 minutes, a guess). The 20 questions, and 10 more, because my 20 are mostly famous. The 10 are drawn by a seed from the entries that the region files point to, 6 places and 4 people: names that a player can meet in one land and ask about in another. A draw from the whole store would be names that nobody asks about. The story is set in one of the private lands whose file holds none of the 30 names, and the prompt names the world. Asked as Ask the DM asks, three times each, with no fetch. A reader who has the entries marks each answer: right, says that it does not know, or wrong as if sure. Three of the 10 are names that several places or people could have: an answer about another real one counts as right. The 10 lines were fixed before the run (sha256 dfe86b7e). Marks, set now, on the answer given at least two times in three:
 
 | Outcome, of 30 | Then |
 |---|---|
