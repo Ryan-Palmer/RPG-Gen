@@ -78,3 +78,16 @@ The closed question said no to almost every cut. Data: `spikes/aim-469/out-1.jso
 M1 1 of 7, M2 21 of 21 (`spikes/aim-469/out-2.jsonl`, about 5 minutes of GPU). So the last six pages were not the cause: the question says no at every page. It also differs from run to run near its threshold (card 24: yes in run 1, no here).
 
 **The one rewording** (before the gate): the question for no aim asks whether the heroes have taken on a task, and names what counts, in place of "a purpose that goes beyond the next step".
+
+## 8. The new wording on the seen cuts (25 December): parked
+
+| Mark | Bar to go on (coordinator) | Result |
+|---|---|---|
+| M1 | at least 5 of 7 | 5 of 7 |
+| M2 | 21 of 21 | **15 of 21: failed** |
+
+So **A is parked**, with no second rewording. The gate's 36 cuts were not used and stay fresh. Data: `spikes/aim-469/out-3.jsonl`.
+The six false lines show the fault of the new question: it takes any thing being looked into for a task ("We must investigate the sound because something massive is being dragged").
+
+**What the six misses of the first run show** (looked at before this run). None had a quest taken up. In most, the aim is in what the players keep doing and asking (when the bell went, what the other boat looks like, "we try to find the way back"), not in a sentence of a page or in the opening's words. So code cannot copy it from anywhere that exists today.
+What could be built next, on paper: an aim that is given and not guessed. The opening or a person asks a thing of the heroes and the game records it when they take it up (a quest card, which #337's "believed goal" also wants), so that the card is that record.
