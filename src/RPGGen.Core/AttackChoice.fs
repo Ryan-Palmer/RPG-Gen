@@ -176,3 +176,41 @@ let settleBlow
     match action.Kind, world.Characters.TryFind action.Actor with
     | Attack(_, held), Some actor when isPlayed -> atThing world actor action (weaponOf world actor held weapon)
     | _ -> settled
+
+/// A round's attack with a thing that its hero does not hold (#518, docs/design/wrong-weapon.md). The orders call picks
+/// the weapon from every item in sight, and at times takes the foe's own, or a crate for "a heavy stone". Code settles
+/// it from the order's words and what the hero holds:
+/// - the words name a weapon of the hero's own: that one (of several, the one in hand first);
+/// - the thing is another of a weapon that the hero holds (the foe's Shortsword): the hero's own;
+/// - the player's words or the order's name the thing, and somebody else holds it: as it is, and the rules refuse it;
+/// - else the blow is made with something that is no item of theirs (teeth, fists, a stone, a branch): an Unarmed
+///   Strike, as `weaponOf` has it outside a fight.
+/// Every other order, and an attack with a thing the hero holds, is returned as it is.
+let ownWeapon (world: World) (input: string) (action: PlannedAction) =
+    match action.Kind, world.Characters.TryFind action.Actor with
+    | Attack(target, Some thing), Some actor when asks world action ->
+        let item = world.Items.TryFind thing
+        let isHolder one = item |> Option.exists (fun item -> item.Holder = HeldBy one)
+
+        if isHolder actor.Id then
+            action
+        else
+            // The one in hand first: the sort keeps the order of the rest.
+            let own = offeredWeapons world actor |> List.sortBy (fun one -> not (actor.Equipped.Contains one.Id))
+            let named = own |> List.tryFind (Cues.namesThing action.Intent)
+            let alike = own |> List.tryFind (fun one -> item |> Option.exists (fun item -> item.Kind = one.Kind))
+
+            let isSomebodys =
+                item
+                |> Option.exists (fun item ->
+                    item.Holder.IsHeldBy && (Cues.namesThing action.Intent item || Cues.namesThing input item))
+
+            match named |> Option.orElse alike with
+            | Some weapon ->
+                { action with
+                    Kind = Attack(target, Some weapon.Id) }
+            | None when isSomebodys -> action
+            | None ->
+                { action with
+                    Kind = Attack(target, None) }
+    | _ -> action
