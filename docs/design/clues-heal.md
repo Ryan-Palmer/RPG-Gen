@@ -173,6 +173,24 @@ in each and then lost (dead, hostile, fled), before and after a page sent the pa
 the place, the right thing was asked for every time; after the mend, a party that went there two pages later was told the place.
 No saved story changes. Not tested: a loss later than page 0, a destroyed thing (no lead is a thing yet), a found clue.
 
+## 4c. Without #469 (25 Dec)
+
+#469's third form failed its marks, so its place (`Beat.Goal`) will not land, and what is built here cannot land as it is. **Section 5's
+run is on hold: no shared worlds are coming.** One line reads that place (`Leads.destination`); making the place before page 0 is #469's code too.
+
+v2's own plans could give the place for some stories (`spikes/lead-486/places.fsx`, 715 saved openings, act 1's turning point):
+
+| Where the plan puts it | By what the turn needs | By its needs, then its clues |
+|---|---|---|
+| away from the start | 325 (45%) | 417 (58%) |
+| at the start | 151 | 284 |
+| no place | 239 | 14 |
+
+- The other stories would have no lead, and play as today. So section 5's bars (16 and 14 of 20) could not be met: they would need new marks, over the stories with a lead.
+- **Not known: whether the turning point really happens at that place.** By hand, #469 found it in about 4 of 7 plans that name one. A lead
+  to a wrong place is worse than none.
+- First check, with no GPU: two readers judge 30 such saved plans. Built only if it holds.
+
 ## 5. The test
 
 **The set must be new.** #469's 20 worlds (`spikes/act-journey/worlds.json`) were agreed for this run, but on 24 Dec #469 read its own results on them and changed
