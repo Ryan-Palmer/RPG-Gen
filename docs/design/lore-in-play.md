@@ -20,13 +20,95 @@
 
 **Four things that can go wrong**
 
-1. **Time.** The store covers thousands of years. A campaign file must state its year. Code leaves out anybody whose facts say they died before it. Many have no dates: those are taken only if the campaign or region file names them. **Open:** each region file has its own year, 1481 to 1501, so a story that goes from one region to the next can jump years.
+1. **Time.** The store covers thousands of years. A campaign file must state its year. Code leaves out anybody whose facts say they died before it. Many have no dates: those are taken only if the campaign or region file names them. **Settled (coordinator, 25 December):** a story shows no year. The first region's `Year` sets a "now" in code, for every region after it. A card says "about 20 years ago", never a date. Somebody whose years do not reach that "now" is left out, or told as past; in doubt, left out. The player sees and chooses nothing.
 2. **Secrets.** One line can give a villain away. Every card is the DM's until a page shows it.
 3. **The story wins.** What a page has shown stands against the card, and somebody who died in the story stays dead.
 4. **Words.** The text is under a licence that asks for credit. It stays on the player's PC, in the ignored folders, and never in a test, an example or an eval file. Tests use a small made-up store.
 
 **First step, no GPU.** For one region file, print the cards of each place, and read them. **Marks, set now:** at least 9 of 10 places find their entry; at least 9 of 10 cards belong to that place in that year; no card is longer than 40 words. Only if that holds is it worth an A/B in play: pages with cards against pages without, by blind readers.
 
-**What the first look showed (25 December).** Matching places by name missed the first mark: 96 of 162 found an entry, and at least three of those were the wrong one. So names alone will not do. Proposal: a region file states the exact title for each place (`Page`, or `Near` for the closest entry), its year and its people, written once and checked by a script. Code then looks up no place by its name. 108 places have their own entry and 48 a near one, whose card is about the land around and not the place. The other 6 give no card from the store. The mark for places needs a new wording before the first step; the other two stand and are not tested yet.
+**What the first look showed (25 December).** Matching places by name missed the first mark: 96 of 162 found an entry, and at least three of those were the wrong one. So names alone will not do. Proposal: a region file states the exact title for each place (`Page`, or `Near` for the closest entry), its year and its people, written once and checked by a script. Code then looks up no place by its name. 109 places have their own entry and 47 a near one, whose card is about the land around and not the place. The other 6 give no card from the store. **Settled: the exact titles are used.** The first mark stays written as missed.
+
+**The first step on paper, marks set before any card was printed (25 December).** One region file, picked by rule and not by its cards: the first by name of the four where every place has its own entry. (Corrected before any card was printed: the first wording also asked for people at every place, and no file has that.) A script makes the cards as the table above says, at most 6 for a place: the place, its people from the file, then those whose own facts put them there.
+
+| Mark | Bar |
+|---|---|
+| P1, pointers: 40 of the 156 places with one, drawn by a seed over all region files, read by hand against the entry | 40 of 40 are the right entry |
+| P2, time: every card of the region against the file's year | none tells of somebody dead or not yet born as living; no card holds a date |
+| P3, length: code counts | no card over 40 words, no place over 6 cards or 250 tokens (4 letters a token) |
+| P4, belongs: read by hand | at least 9 of 10 cards belong to that place |
+| P5, use: a blind reader, who gets the cards as a DM and is not told how they were made, marks each card: would use, might use, would not use, would mislead me | at least half "would use"; at most 1 in 10 "mislead" |
+
+P5 decides. If it fails, no A/B is asked for, and the reader's reasons say whether cards are wrong in kind (drop the kind) or in wording.
+
+**First print: P2 failed.** A date stood in one card, and turning "was" into "is" by code broke the grammar. The script no longer changes tenses: one line above the cards says that they are told as past and hold now. This region is now seen, so the marks are read on the next one by the same rule, printed once.
+
+## The first step on paper: it failed, and says what to do (25 December)
+
+One region that had not been read before, printed once: 10 places, 41 cards. One blind reader, a DM who was not told how they were made.
+
+| Mark | Result |
+|---|---|
+| P1, pointers | **fails by one**: 39 of 40. One place pointed at the land around it, and has an entry of its own under a name unlike ours. Mended |
+| P2, time | **fails**: no card holds a date, and nobody listed has a date of death; most are known to the decade only. But one place card tells an old raid as if it held now |
+| P3, length | **holds**: longest 40 words, most 192 tokens and 6 cards for a place |
+| P4, belongs | **holds**: 40 of 41 by the reader |
+| P5, use | **fails by one card**: 20 of 41 "would use" (21 needed); 12 might, 7 not, 2 mislead (4 allowed) |
+
+**Where the useful cards came from** (counted after the reading, so a finding and not a mark):
+
+| Card | Would use |
+|---|---|
+| people of the region file, in our own words | 14 of 18 |
+| the past of a place, in our own words | 4 of 4 |
+| people that code picked from the store | 2 of 9 |
+| places, in the store's words | 0 of 10 |
+
+So the store is good for **writing** a region file and poor for reading in play: 18 of 22 against 2 of 19. An encyclopedia's first line says what a thing is, and a DM needs what somebody wants. The reader missed two things most: what each person wants now, and a named spot in each place.
+
+**Proposal, instead of the design above:** play never reads the store. It reads the region file only: a place's people and its past, which are already short and in our own words. The table of look-ups goes, and so does danger 4 (the words). The other three stay: a role can give a secret away (some name a spy), the story still wins, and time is not solved. Not tried in play. One reader and one region: the gap is large, the count is small.
+
+**The files would need three things more:** a want for each person; sex and people (the cards that did well took both from the store's facts); and the years a person is known for, without which code cannot keep the "now" of the first region, as the files run from 1481 to 1501.
+
+## Decided, and a search on the fly (25 December)
+
+Ryan: "Lands only sounds sensible, but would a wiki search tool be useful for the DM if they need it on the fly?" So **play reads the region files**, as proposed. The search is another question: there a card was pushed whether needed or not; here one is fetched only when the player's own words name something that the story does not hold.
+
+**The smallest form.** Known worlds only. Code looks for a title or another name of an entry in the player's line, whole words, the longest first. One entry at most, for that turn's page or the DM's answer. No hit, or a name shared by several entries: no change. No model call.
+
+- **Ordinary words.** Many titles are also plain words. A name whose words all stand in small letters elsewhere in the store counts only if the player wrote it with a capital, and not as the first word of a sentence.
+- **What is fetched:** the kind, a few open facts (home, people, trade, ruler, place, symbol) and the first sentences, at most 90 words in all. A sentence that speaks of a secret, a disguise or a true name is left out, and so is the fact that gives it away. Dates become "about 20 years ago" by the story's "now".
+
+**The test on paper. Marks set before the search is written.** 30 lines, written first and kept in the private folder: 20 name something real, half of them typed in small letters, three of a person with a secret; 10 are traps. The search is built on 8 other lines and run once on the 30.
+
+| Mark | Bar |
+|---|---|
+| S1, the right entry | at least 18 of 20 |
+| S2, no false hit | 10 of 10 traps fetch nothing |
+| S3, the answer to the player's question is in what is fetched, read by hand | at least 14 of 20 |
+| S4, nothing told that the heroes could not know, read by hand against the whole entry | none |
+| S5, by code: no date, at most 90 words | none over |
+
+If S2 or S4 fails, the search does not go on as it is. If all hold, the same 20 questions go to Gemma with and without the fetch (its marks are written before that run): it may know much of this already, and that decides.
+
+**Result, run once on the 30 (25 December): S4 fails, so the search stops as it is.** Script: `spikes/lore-514/ask.fsx`.
+
+| Mark | Result |
+|---|---|
+| S1 | **holds**: 20 of 20 |
+| S2 | **holds**: 10 of 10 |
+| S3 | **holds**: 18 of 20, read by me. Missed: who rules a land (the store's field has another name there), and what a famous order is |
+| S4 | **fails**: 2 of 20 for certain. One names the man who rules a city in secret; one says that an innkeeper is a lord whose office is masked. A third gives the houses of a half-secret order |
+| S5 | **holds**: no date, longest 90 words. 1.1 ms a line, after 3 s to read the store |
+
+**Finding a name is solved; knowing what is secret is not.** An encyclopedia is written for a reader who may know all. The two leaks stand as plain facts in the entry, and only another entry, or none, says that they are secret. No filter on words finds that.
+
+**Next, the cheaper question first: does Gemma know the answers already?** It needs no search, only the GPU (about 5 minutes, a guess). The 20 questions, and 10 more on names drawn from the store by a seed, because my 20 are mostly famous. Asked as Ask the DM asks, three times each, with no fetch. A reader who has the entries marks each answer: right, says that it does not know, or wrong as if sure. Marks, set now, on the answer given at least two times in three:
+
+| Outcome, of 30 | Then |
+|---|---|
+| wrong as if sure at most 3 | the search is not worth its secrets: closed |
+| wrong as if sure at least 8 | worth a second design, places, gods and peoples only, without who rules |
+| between | the numbers go to the coordinator |
 
 **Least sure of.** Whether the model already knows the famous places so well that the cards change little. The A/B must ask that for a place that few people know, too.

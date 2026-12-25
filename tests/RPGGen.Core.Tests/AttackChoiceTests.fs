@@ -287,3 +287,85 @@ let tests =
                   (Check(AttackChoice.ThingReason, AbilityCheck Dexterity, Easy, Normal, None))
                   "Dexterity"
           } ]
+
+/// Mira holds a Dagger too, the wolf a Shortsword and a Longsword of its own, and a branch lies on the ground.
+let private armed =
+    let thing (name: string) (kind: ItemKind) holder =
+        { scene.Items[shortsword] with
+            Id = ItemId(name.ToLowerInvariant().Replace(' ', '-'))
+            Name = name
+            Kind = kind
+            Holder = holder }
+
+    let added =
+        [ thing "Bone Dagger" (Weapon "dagger") (HeldBy miraId)
+          thing "Rusted Shortsword" (Weapon "shortsword") (HeldBy wolfId)
+          thing "Notched Longbow" (Weapon "longbow") (HeldBy wolfId)
+          thing "Heavy Branch" (Weapon "club") (InLocation scene.Characters[miraId].Location) ]
+
+    { scene with
+        Items = added |> List.fold (fun items item -> items.Add(item.Id, item)) scene.Items }
+
+[<Tests>]
+let ownWeaponTests =
+    let dagger, foesSword, foesBow, branch =
+        ItemId "bone-dagger", ItemId "rusted-shortsword", ItemId "notched-longbow", ItemId "heavy-branch"
+
+    let struckWith input intent weapon =
+        match (AttackChoice.ownWeapon armed input (attack miraId intent wolfId weapon)).Kind with
+        | Attack(target, weapon) ->
+            Expect.equal target wolfId "the foe stays"
+            weapon
+        | other -> failtest $"no attack: {other}"
+
+    testList
+        "a round's blow with a thing the hero does not hold (#518)"
+        [ test "a weapon of the hero's own that the words name is used" {
+              Expect.equal
+                  (struckWith "They strike." "Mira stabs the wolf with her dagger" (Some foesBow))
+                  (Some dagger)
+                  "the dagger"
+          }
+          test "the foe's weapon of a kind the hero holds becomes the hero's own" {
+              Expect.equal
+                  (struckWith "They strike." "Mira strikes at the wolf" (Some foesSword))
+                  (Some shortsword)
+                  "her own shortsword"
+          }
+          test "a thing that somebody else holds stays when the player or the order names it" {
+              for input, intent in
+                  [ "They strike.", "Mira swings the longbow at the wolf"
+                    "Mira steals the longbow and swings it.", "Mira swings it at the wolf" ] do
+                  Expect.equal (struckWith input intent (Some foesBow)) (Some foesBow) "the rules refuse it"
+          }
+          test "teeth, a stone or a branch is an Unarmed Strike, whatever item the model took for it" {
+              Expect.equal (struckWith "She bites." "Mira bites the wolf's ear" (Some foesBow)) None "teeth"
+
+              Expect.equal
+                  (struckWith "A stone!" "Mira swings a heavy stone" (Some(ItemId "crate")))
+                  None
+                  "no such item"
+
+              Expect.equal
+                  (struckWith "The branch!" "Mira swings the heavy branch" (Some branch))
+                  None
+                  "nobody's branch"
+          }
+          test "a companion's own blow in the player's line does not refuse this one" {
+              let bramsSword = armed.Items.Values |> Seq.find (fun item -> item.Name = "Longsword") |> _.Id
+              let input = "Bram swings his longsword while Mira punches the wolf."
+              Expect.equal (struckWith input "Mira punches the wolf" (Some bramsSword)) None "a punch"
+
+              Expect.equal
+                  (struckWith input "Mira swings Bram's longsword at the wolf" (Some bramsSword))
+                  (Some bramsSword)
+                  "her own order names it: refused"
+          }
+          test "an attack with a thing the hero holds, an unarmed one and a foe's are left alone" {
+              let bite = "Mira bites the wolf with her dagger by"
+              Expect.equal (struckWith "" bite (Some rope)) (Some rope) "held, no weapon"
+              Expect.equal (struckWith "" bite (Some shortsword)) (Some shortsword) "held, though the words say dagger"
+              Expect.equal (struckWith "" bite None) None "unarmed"
+              let foes = attack wolfId "The wolf strikes Mira" miraId (Some dagger)
+              Expect.equal (AttackChoice.ownWeapon armed "" foes) foes "not of the party"
+          } ]
