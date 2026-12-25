@@ -260,6 +260,116 @@ let tests =
                   none (family.Struck |> List.filter (made.Contains >> not)) $"{family.Key}: struck, never made"
           }
 
+          test "regions: each keeps the rules, in plain words and with no proper name" {
+              let regions = Regions.regions
+              Expect.equal (regions |> List.distinctBy _.Id).Length regions.Length "ids"
+
+              for region in regions do
+                  none (Atlas.faults region) region.Id
+                  Expect.isNone region.World $"{region.Id}: ours"
+
+                  let below = region.Places |> List.filter (fun place -> place.Part = Part.Below)
+                  Expect.isGreaterThanOrEqual below.Length 2 $"{region.Id}: places below"
+
+                  for name in region.Name :: (region.Places |> List.map _.Name) do
+                      Expect.equal name (name.ToLowerInvariant()) $"{region.Id}: a kind of place, not a name"
+                      Expect.isLessThanOrEqual (words name) 4 name
+
+                  let sentences =
+                      [ region.Land
+                        for place in region.Places do
+                            place.See
+                            place.Ask
+                        yield! region.Ways |> List.map _.Text
+                        yield! region.Ways |> List.choose _.Shut
+                        yield! Option.toList region.BelowShut
+                        yield! region.Dangers |> List.map _.Text ]
+
+                  none (sentences |> List.filter (isSentence >> not)) $"{region.Id}: sentences"
+                  none (region.Tone :: sentences |> List.filter unwanted.IsMatch) $"{region.Id}: a word we do without"
+                  none (region.Tone :: sentences |> List.filter (slots >> List.isEmpty >> not)) $"{region.Id}: slots"
+                  none (region.Ways |> List.filter _.To.IsSome) $"{region.Id}: leads to a row"
+
+              let places = regions |> List.collect _.Places |> List.map _.Name
+              Expect.equal (List.distinct places).Length places.Length "a place is in one region"
+          }
+
+          test "openings: each is a scene with a way out, in plain words and with no proper name" {
+              let openings = Openings.openings
+              Expect.equal (openings |> List.distinctBy _.Id).Length openings.Length "ids"
+              Expect.equal (openings |> List.distinctBy _.Place).Length openings.Length "places"
+
+              for opening in openings do
+                  Expect.equal
+                      opening.Place
+                      (opening.Place.ToLowerInvariant())
+                      $"{opening.Id}: a kind of place, not a name"
+
+                  Expect.isLessThanOrEqual (words opening.Place) 4 opening.Place
+
+                  let sentences = [ opening.Happens; opening.Ends; opening.Leads ]
+                  none (sentences |> List.filter (isSentence >> not)) $"{opening.Id}: sentences"
+                  none (sentences |> List.filter unwanted.IsMatch) $"{opening.Id}: a word we do without"
+                  none (sentences |> List.filter (slots >> List.isEmpty >> not)) $"{opening.Id}: slots"
+                  none (sentences |> List.filter (words >> (<) 40)) $"{opening.Id}: too long"
+
+              let anywhere (setting: Setting) =
+                  openings |> List.filter (fun opening -> suits opening.Settings (set [ setting ]))
+
+              for setting in
+                  [ Setting.City; Setting.Coast; Setting.Farm; Setting.Mountain; Setting.Water; Setting.Wild ] do
+                  Expect.isGreaterThanOrEqual (anywhere setting).Length 5 $"enough openings for {setting}"
+          }
+
+          test "a region with too few places that are not safe is refused" {
+              let region = List.head Regions.regions
+
+              let tame =
+                  { region with
+                      Places = region.Places |> List.map (fun place -> { place with Safe = true }) }
+
+              Expect.contains
+                  (Atlas.faults tame)
+                  "it needs at least 3 places that are not safe"
+                  "one of them holds the big event"
+          }
+
+          test "a region's ties are plain, very different, and refused when they do not hold" {
+              let tied =
+                  Regions.regions |> List.choose (fun region -> region.Ties |> Option.map (fun ties -> region, ties))
+
+              Expect.isGreaterThanOrEqual tied.Length 4 "samples"
+
+              for region, ties in tied do
+                  for trouble in ties.Troubles do
+                      Expect.equal
+                          trouble.Who[0]
+                          (System.Char.ToLowerInvariant trouble.Who[0])
+                          "a kind of person, not a name"
+
+                      Expect.stringStarts trouble.Wants "to " $"{region.Id}: a wish"
+                      Expect.isFalse (unwanted.IsMatch trouble.Wants) trouble.Wants
+
+              for aim in
+                  [ AimKind.FindSomebody
+                    AimKind.GetThing
+                    AimKind.StopThing
+                    AimKind.GetOut
+                    AimKind.WinOver
+                    AimKind.FindOut ] do
+                  Expect.exists tied (fun (_, ties) -> List.contains aim ties.Aims) $"a region for {aim}"
+
+              let region, ties = tied.Head
+
+              let faultsOf changed = Atlas.faults { region with Ties = Some changed }
+              Expect.isEmpty (faultsOf ties) "as written"
+              Expect.isNonEmpty (faultsOf { ties with Never = ties.Has }) "a nature that it has"
+              Expect.isNonEmpty (faultsOf { ties with Uses = [] }) "no place does anything"
+
+              let slotless = ties.Troubles |> List.map (fun trouble -> { trouble with Wants = "to rest" })
+              Expect.isNonEmpty (faultsOf { ties with Troubles = slotless }) "no slot"
+          }
+
           test "a row fits a place by its settings, and a world by its needs" {
               Expect.isTrue (suits [] (set [ Setting.Under ])) "empty is anywhere"
               Expect.isTrue (suits [ Setting.City; Setting.Under ] (set [ Setting.Under ])) "one of them"
