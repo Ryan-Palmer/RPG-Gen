@@ -150,6 +150,17 @@ Set by the coordinator before the run (52 and 2); that C2 stands on 18 pages and
 
 If the build tells as before (74%), C1 passes 97% of the time; if it fell to 60%, 21%; to 50%, under 1%.
 
+### What came out (25 Dec): both marks met, C1 exactly on the line
+
+98 pages, no failed turn; the readers agree on 97.
+
+| Mark | Fixed and merged build | Needed | |
+|---|---|---|---|
+| C1 told, asking pages | **52 of 80** | 52 | met, on the line |
+| C2 told, idle pages | 1 of 18 | at most 2 | met |
+
+**It is 7 fewer than the 59 of the builds before,** on the same lines: 13 lost, 6 won. That can be chance (two-sided 0.17), but part of it is not: three of the lost truths (u1, u11, m104) no longer wait, because the lore held them. The question said YES on 64 lines (70 before). On YES lines 49 of 64 were told (56 of 70). Told aloud 48; another hidden thing 12 of 98 pages; against the truth 2; lore without a page 6; a roll left after a YES on 4 pages (two rolls each, fix 4; the truth came on 3 of them). **The fair figure for the build that would land is 52 of 80 (65%); head gave 23 of 80 (29%).**
+
 ### Fixes after a fresh review, in the build that this check plays
 
 "Waits until a page tells it" had no end. Counted by the rule as measured, in 592 saved stories of 15 pages or more: 18,886 truths waiting over all pages; 87% were in the lore already and 53% were an arc's lead. The places of parts 1 and 3 could not show it: there older truths count as told. Fixed, each with a test:
