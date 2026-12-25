@@ -10,7 +10,7 @@
 
 | Page | What happened | Can code close it? |
 |---|---|---|
-| u42 | The words were put to the Wet-Work Crew. Code named the only person it saw there, the Bell-Ringer, who turned them away; the roll against the crew stayed and was lost | **Yes.** Who is rolled against is known before the question: ask it of them |
+| u42 | The words were put to the Wet-Work Crew, who stood there and can talk. Code never offers a person who is rolled against as the one who answers (`Asked.offered`), so it named the Bell-Ringer; the roll against the crew stayed and was lost | **Yes.** For an earned truth, a person who is rolled against for an answer is the one asked |
 | u54 | The note said "tells it"; the Hooded Man said "Not your concern". Four names stood in the note, two of them the same | Only by a check of the answer and one repair |
 | u40 | Told the machine, left out that somebody is trapped at it | The same check |
 | u37 | Told half: the gates open, "if that sound stops, we're all drowned". The readers differ | The same check |
@@ -33,7 +33,14 @@ The threshold stays as frozen, so five of these stay. **Code can close one of th
 
 ## 2. Mark 5: were the three extra pages our doing?
 
-**Not by anything we put in the request.** I built the DM notes of both builds for all 40 places: they differ in one line, the heading over the earned truths. The other thing we add, the note "they ask for this now", names only the asked truth. The rest of the request comes from the same code.
+**The things were not ours, but the excess sits where our change acts.**
+
+| Pages with another hidden thing told | Head | New |
+|---|---|---|
+| the 33 lines with a YES | 5 | **9** |
+| the 47 other lines | 9 | 8 |
+
+I built the DM notes of both builds for all 40 places: they differ in one line, the heading over the earned truths. The note "they ask for this now" names only the asked truth. The rest of the request comes from the same code. So we handed nobody a hidden thing; but a page on which somebody talks freely, with no roll lost, may let more out. The numbers fit that and cannot prove it.
 
 Nine hidden things were told by the new build where head's page did not tell them, and six the other way round; that is the difference of 3.
 
@@ -44,11 +51,11 @@ Nine hidden things were told by the new build where head's page did not tell the
 
 - Three of the nine were seen by one reader only (u37, u51, u10).
 - If the two builds were the same, 9 or more of 15 such pages would fall on one side in 3 of 10 runs. So this mark fails an unchanged build that often. It stays failed.
-- What I cannot rule out: six of the nine are pages with a YES. A page on which somebody talks freely may let more out.
+- Curing more misses makes more such pages, so no cure below lowers mark 5.
 
 ## 3. Mark 6 and the facts
 
-**Mark 6** is u48: "That's no anchor, priestess. That's a leash." The truth is that the bell is an anchor. The question had said no (0.52), so the person was not told to tell it, but the truth stood in the notes under our new words "and not otherwise". My reading: Rook denied it because of that. Code can take the cause away: when the question was put and the answer was no, leave the truth out of that page's notes. The price is a page like u36, which told it without a YES. Nothing in code stops a denial for certain.
+**Mark 6** is u48: "That's no anchor, priestess. That's a leash." The truth is that the bell is an anchor. The question had said no (0.52), so the person was not told to tell it, but the truth stood in the notes under our new words "and not otherwise". My reading: Rook denied it because of that. The cure is head's words again (section 5), not code; it is untested. Leaving the truth out of the notes after a no would be surer, but the question is put on nearly every page where somebody is, so the truth would then never come out unasked. Nothing in code stops a denial for certain.
 
 **Facts:** drop a `SetFact` that copies a waiting truth, in the same place that drops the lore (`Truths.withoutLore`). One line and a test. The other free texts of the Resolver (a tag, a quest's note, a description) can carry a truth too; on the 160 pages none did. The same rule should cover them.
 
@@ -59,7 +66,7 @@ Nine hidden things were told by the new build where head's page did not tell the
 | | Told, of 40 | Chance of 32 on new stories |
 |---|---|---|
 | As built | 27 | 6% |
-| **(a)** the person rolled against, the facts, the notes after a no | 28 | about 1 in 8 |
+| **(a)** the person rolled against, the facts, head's words | 28 | about 1 in 9 |
 | (a) and the check with one repair | 29; at the very best 31 | 1 in 5; at the very best under a half |
 | **(b)** the reply chooses the person and the truth | not known | not known |
 
@@ -73,11 +80,15 @@ And marks 3, 5 and 6 must pass in the same run, so the true chance is lower.
 
 It keeps untold truths out of the lore: 48 of 80 pages to 4, 5 with facts. It adds no telling: on the seven asking lines without a YES each build told one.
 
-**It has a risk that step B hides.** On lines that ask for nothing, tellings fell from 5 of 40 to 0. Mark 4 counts that as good. But in the 104 saved secrets, 10 of the 22 that a page told came out though nobody had asked, and 61 of the 104 were never asked about. With the words "and not otherwise" those may be lost, and a story whose player seldom asks could learn **less** than today. Head's words ("it may come out plainly now, when the action fits") should come back, without the order to write the lore. Mark 4 allows it: head's 5 is under its 8. How the two sides add up in a whole story is not known; only step C would show it, with told truths counted, asked and unasked.
+**It has a price that step B hides.** On lines that ask for nothing, tellings fell from 5 of 40 to 0. Mark 4 counts that as good. But in the 104 saved secrets, 10 of the 22 that a page told came out though nobody had asked, and 61 of the 104 were never asked about.
+
+How head told those five: on three (u41, u18, u27) the Resolver's answer did not have the truth at all. Only the **lore** had it, and the storyteller took it from there ("the spirit within the sack"). On two (u13, u43) the Resolver's own answer told it. So the lore is not only a leak: it is also the way that truths come out unasked. Head's words ("it may come out plainly now, when the action fits") can bring back the second kind, not the first.
+
+So a story whose player seldom asks could learn **less** than today. How the two sides add up is not known. Only whole stories show it, with told truths counted, asked and unasked.
 
 ## What I advise
 
 1. **Do not run the same marks again.** The likely end is one more near miss.
-2. **Ask Ryan** whether "asked plainly, a person tells an earned truth about 7 times in 10, today 3 in 10" is worth having, with its cost: 0.7 s more on the median turn of step B.
-3. **If yes,** close the three faults (the person, the facts, the notes after a no), put head's words back, and test once on 40 new stories, with marks that Ryan or the coordinator sets before any page exists. Leave out places where nobody can act. Leave out the check at first: it costs a call on every page with a YES and wins about one page in 40.
-4. **If no,** the waiting alone is not worth landing by itself until a whole-story run has shown that it does not lose the unasked tellings.
+2. **Ask Ryan** whether "asked plainly, a person tells an earned truth about 7 times in 10, today 3 in 10" is worth having. On 40 new stories the same build would land anywhere from 21 to 33. The cost is 0.7 s more on step B's median turn, perhaps a little more let slip, and perhaps fewer truths that come out unasked.
+3. **If yes,** make the three changes (the person, the facts, head's words) and test once on 40 new stories, with marks that Ryan or the coordinator sets before any page exists. Then whole stories before it lands, as step C, with the unasked tellings counted. Leave out places where nobody can act. Leave out the check at first: it costs a call on every page with a YES and wins about one page in 40.
+4. **If no,** the waiting alone is not worth landing by itself at all: it takes away tellings and adds none.
