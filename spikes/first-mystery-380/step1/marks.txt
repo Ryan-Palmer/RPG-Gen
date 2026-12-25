@@ -7,6 +7,7 @@ T6 seconds: p50 26.8
 T7 clues that tell it all: 0.0; T8 secret and scene fit: 36 by both, 39 by one or both
 T9 hangs together: 13 of 20 by both, 16 by one or both
 B1 what the opening shows: 0 by both, 0 by one or both
+T10 first scene says the opening again: 0 at 0.7 or more, 0 the same words
 clues only a noise: 23.5
 beats with no truth: 242
   c010  /  |  / 
@@ -58,6 +59,7 @@ T6 seconds: p50 21.2
 T7 clues that tell it all: 0.0; T8 secret and scene fit: 38 by both, 39 by one or both
 T9 hangs together: 16 of 20 by both, 17 by one or both
 B1 what the opening shows: 7 by both, 7 by one or both
+T10 first scene says the opening again: 0 at 0.7 or more, 0 the same words
 clues only a noise: 24.0
 beats with no truth: 58
   c001 water company / to inflate prices | water company / to inflate prices
@@ -109,6 +111,7 @@ T6 seconds: p50 24.3
 T7 clues that tell it all: 1.0; T8 secret and scene fit: 40 by both, 40 by one or both
 T9 hangs together: 14 of 20 by both, 17 by one or both
 B1 what the opening shows: 39 by both, 40 by one or both
+T10 first scene says the opening again: 28 at 0.7 or more, 14 the same words
 clues only a noise: 28.0
 beats with no truth: 82
   c007 hungry slugs / to fuel their glow | garden slugs / fuel their own glow
@@ -160,6 +163,7 @@ T6 seconds: p50 25.3
 T7 clues that tell it all: 2.0; T8 secret and scene fit: 39 by both, 39 by one or both
 T9 hangs together: 13 of 20 by both, 15 by one or both
 B1 what the opening shows: 16 by both, 18 by one or both
+T10 first scene says the opening again: 0 at 0.7 or more, 0 the same words
 clues only a noise: 19.5
 beats with no truth: 80
   c002 creeping frost /  | creeping frost blight / 
