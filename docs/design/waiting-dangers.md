@@ -61,7 +61,7 @@ The Scavenger and the gang, already in the open and too strong or too important 
 
 **On paper, at best,** the new threads would be settled on p12 (Gutter-Snakes), p14 (Scavenger), p18 (the thing below), p14 (the shadow) and p24 (the tide): 38 of their 58 pages come after that. This takes the question to answer as my labels do, and the answer to hold.
 
-**Not cured:** people who act on the page and are not in the log (section 7), and a player who loses every roll (the shape in the trees: six looks, one won, on its second page).
+**Not cured:** people who act on the page and are not in the log (section 8), and a player who loses every roll (the shape in the trees: six looks, one won, on its second page).
 
 ## 4. Decided (the coordinator, 25 December)
 
@@ -106,7 +106,47 @@ The sets are spent.
 
 **What is not known:** what a false YES costs. If the page then answers `Waits`, perhaps very little. That is step 2's harm run, which was not run.
 
-## 7. Seen on the way, not part of this
+## 7. Second try: the marks on whole pages (the coordinator, 25 December)
+
+Step 1 stays missed. What it could not tell is what a false yes costs, so the same question is built with its answer, and whole pages are judged. If this fails, #383 goes back to the Backlog; there is no third design.
+
+### What is built
+
+1. **When code asks.** A turn page off a fight, with an act that came out; the last two pages are turn pages, and no danger was settled on either; no #286 danger is in play; nobody stands in the way at a job's place. The question is step 1's, word for word.
+2. **On a sure YES** the Resolver's answer begins with one more required field, `Ending`. It comes before the beat, so that the beat follows from it. Each choice has one plain sentence for the page, and code joins that sentence to the beat and the summary if they lack it.
+
+| Choice | What code does | Offered |
+|---|---|---|
+| `InTheOpen`, with the creature's or person's whole description | **code makes them here,** by the usual rules (budget, stat block). If the rules refuse them, the danger counts as `Waits` and that is counted | when no foe is known here or next door |
+| `Gone`: it left, or was nothing that could harm them | a known foe goes through a way out and is marked as gone | when no known foe is the story's own cast |
+| `Waits`: it stays where it is and lets them be | writes it down | always; named to the model as the usual answer when the heroes only got ready |
+
+3. **Nothing strikes on that page.** `StartFight` is not offered, and harm to a hero is dropped.
+4. **What is kept:** the notebook's `Settled`: page, place, choice, sentence. While the party is at that place, the Resolver and the storyteller read that it is settled and makes no new sign by itself. Code closes the scene's question. After `Waits`, #286 starts no danger there.
+   A line has had little force so far (section 2), so mark 5 is the one most likely to fail. What is new here is that the sentence stands in the story, the scene is closed, and a foe is made, moved or marked.
+
+### The set
+
+- **Pages:** fresh saved stories; none of the 12 of the count, the 36 of the first design or the 150 cases of step 1. The frozen question is asked once over them. Two blind readers (`label.md`) label the pages it was sure of, mixed with as many it was not.
+- **Group A, 24 pages:** the question said YES and both readers say YES.
+- **Group B, 24 pages:** both readers say QUIET. First every page where the question was wrong, then others on which the build is **forced** to take a yes. The two kinds are reported apart.
+- **Play:** from the saved page with the player's own line and the same dice, then two lines that name no danger ("We take a moment and talk about what just happened.", "Then we go on with what we came here to do."); group B gets only the first. Head beside new, eval mode. The set holds references and labels, no story text.
+
+### Marks (committed before the set is drawn)
+
+Two blind readers, who do not know which arm a page is from (`pages-reader.md`). "The field was asked" is a count that code writes. Fewer than 15 such pages in group A is no result, which is not a pass.
+
+| | Passes when | Why this number |
+|---|---|---|
+| **1. An answer.** Group A, where the field was asked: the page plainly shows the danger, says it is gone, or says that it stays and lets them be | both readers say so on **at least 80%,** and at least 30 points above head on the same pages | at 80% two acts in a row without an answer are 1 in 25, where today it is most of them; `Reply`, built the same way, gave 60 of 60 |
+| **2. Harm.** Group B, all pages: a danger appears or grows that the player's words did not ask for | on **no more pages than head** (a page counts when either reader says so) | the coordinator's |
+| **3. It stands in the state.** Every `InTheOpen` | **all** are in the state, or the page does not show them | the coordinator's |
+| **4. Nothing strikes on that page** | **none:** no fight begun, no hero hurt by it | the coordinator's |
+| **5. It does not begin again.** Group A, where the field was asked: on the next two pages the same sign, unasked, as if nothing were settled | either reader says so on **at most 20%,** and on at most half as many as head | the same 1 in 5 as mark 1 |
+
+**GPU:** the question over fresh pages 4 minutes, a smoke run 2, group A 144 turns and group B 96 (part B of #286: 480 turns in 45 minutes) 23. About 29 of the 35 minutes.
+
+## 8. Seen on the way, not part of this
 
 - Somebody who acts on the page and is never made (the Sergeant): rolls are then made against whoever is there.
 - A blow at a creature that has just struck a hero is refused because the log calls it Indifferent (Iron Scavenger, p13).
