@@ -4,6 +4,8 @@
 
 Ryan: "you want the landscape and locations to support the story, not sit alongside it."
 
+**Stopped on 25 December by the reading of section 7, before any run. There is no fourth way.** What follows is the page as it was agreed.
+
 **In one line: take (b), the land first, as the world that the story starts in. The planner's instructions stay letter for letter. Typed worlds and our three tales stay as they are.**
 
 ## 1. The two ways
@@ -109,3 +111,24 @@ No GPU. 72 saved plans of 24 and 25 December: for each of our three tales 12 wit
 2. They do so in **fewer than 2 more of 36** than plans without. L1 needs a lead of 5 in 24, which is 7 or 8 in 36. If the true lead is that large, this rule stops us wrongly in about 1 of 12 readings; if there is none, it lets us go on in about 1 of 3.
 
 This also stops us when nearly every plan loses a reason, sent or not: then L1 cannot show a lead either. *Hangs together* is only reported, as the builds differ.
+
+### The result (25 December, `20261225-469-land-first-read`)
+
+**Both rules stop it. The GPU run is not made.**
+
+| Of 36 plans each | Places sent | Not sent | Go on at |
+|---|---|---|---|
+| A REASON lost, reader 1 | 7 | 7 | |
+| A REASON lost, reader 2 | 15 | 13 | |
+| **Mean** | **11** | **10** | 18, and a lead of 2 |
+| NOTHING lost, each reader | 3 | 3 | |
+| Hangs together | 27 and 27 | 28 and 29 | reported only |
+
+The readers agree on the loss in 58 of 72 plans, and on hanging together in 65.
+
+- **Places are used, and the story does not come to depend on them.** That was the first fear of section 6. The plan stands at the ferry landing, and would stand as well at another.
+- **Where a reason was lost, it was nearly always the ground itself:** a canal flood, a fleet on the tide, a climb up a cliff, a forge that cannot stand in moving ice. These come from the world's own line and its start, which both kinds of plan had. The other land decided it too: against the lighthouse cliffs all six stories of The Silver Compass lost nothing, and against the breakers' port none of the six Drowned Bell stories lost a reason. This was seen after the scores.
+- **Hangs together** shows no harm from one to three places.
+- **What it does not show:** a whole land of ten places was never tried, only one to three in our own tales. The rule was set for this before anybody read, so it stands.
+
+**What is left of it.** The 40 lands stay in the table. 16 of them are now worlds with a title, names, looks, magic and limits (`spikes/region-469/lands.txt`). They could be new places to begin, which is a gain in variety and not in this; nobody has measured it. Step C goes on with the places of the plan's own cast.
