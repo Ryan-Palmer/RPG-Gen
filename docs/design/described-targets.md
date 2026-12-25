@@ -86,6 +86,9 @@ Two sets, each by its own fresh author (`spikes/described-478/author.md`) who ha
 | Talk: a hero speaks to somebody described; a blow falls on a thing, or none falls | 10 |
 | Two: the words fit two people alike | 6 |
 
+**Both sets are ready (25 December).** The tuning set has 85 of 91 lines, the blind set the 62 of its table in 12 scenes. `Eval/DescribedSet.fs` loads them and checks them by code.
+Nothing else is built: the question, its wording, its command and its score wait for #509. The score is written before the wording is run. After the wording is chosen, no word of it changes for the gate.
+
 **What was wrong with the first marks.** The Interpreter often writes the name into its own words for the act, and then today's rules let the blow through. A line could so pass mark C, or fail mark A, with no call of the new question. The marks now count what the question itself does, and what today's rules do is reported beside it.
 
 Two parts, one run. **Alone:** the question about every person of the line's scene, once, in both orders. **Played:** each line from the Interpreter on, 3 repeats.

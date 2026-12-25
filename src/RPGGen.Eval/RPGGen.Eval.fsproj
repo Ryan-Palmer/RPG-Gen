@@ -48,6 +48,7 @@
     <Compile Include="SaleSet.fs" />
     <Compile Include="BlowSet.fs" />
     <Compile Include="StrikeSet.fs" />
+    <Compile Include="DescribedSet.fs" />
     <Compile Include="CastSet.fs" />
     <Compile Include="UnclearSet.fs" />
     <Compile Include="Exploits.fs" />

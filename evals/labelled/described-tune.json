@@ -1,0 +1,1170 @@
+{
+ "about": "Described targets (#478, docs/design/described-targets.md): a hero strikes, shields or speaks to somebody the player only describes. For wording the question; the gate is described-blind.json. Written by a fresh author, 25 Dec 2026; only lines on which a second blind reader agrees.",
+ "scenes": [
+  {
+   "id": "s01",
+   "opening": "compass",
+   "place": {
+    "name": "Gullstone Landing",
+    "look": "Square salt pans shine on a grey shore, with one tarred smokehouse above the tide line."
+   },
+   "people": [
+    {
+     "name": "Salt Rakers",
+     "pronouns": "They",
+     "concept": "A crew of labourers who rake salt from the tidal pans",
+     "look": "Wind-burnt men and women in sacking aprons, long wooden rakes in their hands",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Dunstan Kell",
+     "pronouns": "He",
+     "concept": "Reeve who counts the salt and takes the lord's share",
+     "look": "Thin man in a grey felt hat, ink on his fingers, a ledger under his arm",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Eel Wife",
+     "pronouns": "She",
+     "concept": "Smokes and sells eels from a hut on the shingle",
+     "look": "Broad old woman with silver scales stuck to her sleeves, a gutting knife at her belt",
+     "attitude": "Friendly"
+    }
+   ],
+   "page": "The boat that was to carry Bram and Mira is gone, and only its cut rope lies on the shingle. The reeve, a thin man in a grey felt hat, writes something in his ledger and shuts it before they can read it. \"No boat was here,\" he says. \"I would have counted it.\"\n\nBehind him the labourers have stopped work. They stand among the white pans in their sacking aprons, rakes held like spears, and a big one with a broken rake has moved to block the path. By the smokehouse door a broad old woman wipes eel scales from her sleeves. She has fed the two travellers for nothing since noon. Now she shakes her head at them, very slightly, and looks at the rakes. Nobody goes back to work."
+  },
+  {
+   "id": "s02",
+   "opening": "compass",
+   "place": {
+    "name": "The Broken Aqueduct",
+    "look": "Three stone arches stand over a green pool where the old water channel fell in."
+   },
+   "people": [
+    {
+     "name": "Stone Heron",
+     "pronouns": "It",
+     "concept": "Old statue that walks and guards the spring",
+     "look": "Tall bird of cracked white marble, moss on its back, one eye of green glass",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Corrie Vance",
+     "pronouns": "She",
+     "concept": "Surveyor who maps the ruins for the road guild",
+     "look": "Freckled woman in a brown cloak, a brass sighting tube on a strap",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "Tobit",
+     "pronouns": "He",
+     "concept": "Shepherd who waters his flock at the ruins",
+     "look": "Lean man in a brown cloak, grass in his beard, a crook in his fist",
+     "attitude": "Indifferent"
+    }
+   ],
+   "page": "\"The spring belongs to the guild,\" says the freckled woman who is mapping the ruins, and she holds up her brass sighting tube as if it were a deed. \"The spring belongs to my sheep,\" says the lean man with the crook. Their brown cloaks flap in the same wind. They stand an arm's length apart at the edge of the pool, and Bram and Mira stand in front of them both.\n\nThen marble grinds on marble. The tall white statue at the foot of the arch turns its head, and its green glass eye finds each of them in turn. It lifts one mossy leg and sets it down closer. Small stones drop from the arches. In the reeds a live grey heron screams and flaps, and an angry ram paws the mud and lowers its horns."
+  },
+  {
+   "id": "s03",
+   "opening": "compass",
+   "place": {
+    "name": "Deck of the Merry Ransom",
+    "look": "A fat trading cog rolls in black water, her one sail split from top to bottom."
+   },
+   "people": [
+    {
+     "name": "Captain Idra Sorrel",
+     "pronouns": "She",
+     "concept": "Master of a trading cog, short of crew and patience",
+     "look": "Tall woman in a red coat, grey braid, a brass whistle on a cord",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "Jory Pell",
+     "pronouns": "He",
+     "concept": "Deckhand who wants the ship turned back",
+     "look": "Stocky young man in a striped cap, tar on his hands",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Wat Sunder",
+     "pronouns": "He",
+     "concept": "Deckhand who wants the ship turned back",
+     "look": "Stocky young man in a striped cap, a red scarf, bare feet",
+     "attitude": "Indifferent"
+    }
+   ],
+   "page": "The wave goes over the Merry Ransom and leaves her deck knee-deep. When it drains away, two of the crew have stopped obeying. They are stocky young men, both in striped caps. One has taken the tiller and will not give it up. The other stands on the cargo hatch with his bare feet planted wide. Bram and Mira are between them, a few paces from each.\n\nThe captain blows her brass whistle, and nobody moves. Her red coat is black with water. \"I took you two aboard as friends,\" she shouts to Bram and Mira over the wind. \"Now I need you to act like it!\" Overhead a rope snaps and starts to whip about the deck. Something heavy knocks against the hull, twice, from below."
+  },
+  {
+   "id": "s04",
+   "opening": "compass",
+   "place": {
+    "name": "Glowworm Gallery",
+    "look": "A long wet cave runs under the hill, its roof pricked all over with blue lights."
+   },
+   "people": [
+    {
+     "name": "Candle Pilgrims",
+     "pronouns": "They",
+     "concept": "Worshippers who walk barefoot to a shrine under the hill",
+     "look": "Barefoot folk in white smocks, a lit taper in every hand",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "Anselm Rook",
+     "pronouns": "He",
+     "concept": "Monk who guides travellers through the caves for a fee",
+     "look": "Bald, round man with a knotted rope belt and a bandaged hand",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Pale Crawler",
+     "pronouns": "It",
+     "concept": "Blind cave beast that the monks feed and lead",
+     "look": "Long as a cart, white as tallow, many jointed legs, no eyes",
+     "attitude": "Indifferent"
+    }
+   ],
+   "page": "The singing stops. A dozen barefoot pilgrims in white smocks press themselves against the cave wall, and their tapers shake. One man has dropped his and stands staring at the dark place where it went out. \"Stay with us,\" a woman begs Bram and Mira. \"You were kind to us at the gate.\"\n\nThe bald monk does not look round. He pulls on a chain with his bandaged hand, and out of the side passage comes what is at the other end of it: a beast as long as a cart, white as tallow, with too many legs and no eyes at all. It taps the floor and turns its blind head towards the warmth of the candles. \"It only wants to smell you,\" says the monk. \"It has not hurt anybody this year.\" High in the roof, bats begin to stir."
+  },
+  {
+   "id": "s05",
+   "opening": "bell",
+   "place": {
+    "name": "Withy Fen Boardwalk",
+    "look": "Rotten planks on crooked posts cross a wide brown marsh under a low sky."
+   },
+   "people": [
+    {
+     "name": "Magpie Crew",
+     "pronouns": "They",
+     "concept": "Wreck pickers who strip boats lost in the fen",
+     "look": "Ragged folk in patched black-and-white cloaks, boat hooks on their shoulders",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Osk",
+     "pronouns": "He",
+     "concept": "Punter who poles travellers across the marsh",
+     "look": "Huge, stooped man with a straw hat and a pole twice his height",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "Reed Warden",
+     "pronouns": "It",
+     "concept": "Marsh spirit that keeps the paths open",
+     "look": "Walking bundle of green rushes, as high as a man, two fireflies for eyes",
+     "attitude": "Indifferent"
+    }
+   ],
+   "page": "Seven of them wait where the boardwalk ends, in cloaks patched black and white like the birds they are named for. One has the punt's mooring rope wound round his fist. A woman sits on the rail and swings her heels. \"A boat with nobody in it is a wreck,\" she says. \"So get out of it.\"\n\nThe huge stooped man in the straw hat lifts his pole out of the mud and looks unhappily at Ysolde and Fenn. He has been good company all morning, and he is no fighter. Beside the path the rushes shiver, pull themselves together and stand up as high as a man. Two fireflies burn where the eyes should be. The pickers bring their boat hooks down from their shoulders and point them at it."
+  },
+  {
+   "id": "s06",
+   "opening": "bell",
+   "place": {
+    "name": "Wreck of the Patient Lady",
+    "look": "Half a ship lies on her side across a reef, and the tide is coming in."
+   },
+   "people": [
+    {
+     "name": "Oaken Maiden",
+     "pronouns": "She",
+     "concept": "Ship's figurehead that woke when the ship died",
+     "look": "Carved woman of dark wood, blue paint flaking, seaweed in her hair",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "Lorne Attwater",
+     "pronouns": "He",
+     "concept": "Diver who salvages wrecks with his sister",
+     "look": "Wiry and sunburnt, cropped hair, a bag net at his hip, an iron pry bar",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Sela Attwater",
+     "pronouns": "She",
+     "concept": "Diver who salvages wrecks with her brother",
+     "look": "Wiry and sunburnt, cropped hair, a bag net at her hip, an iron pry bar",
+     "attitude": "Indifferent"
+    }
+   ],
+   "page": "\"She is ours by salvage,\" says the brother. He sits on the stump of the broken mast with his pry bar across his knees. \"Every plank and every nail,\" says his sister, from the edge of the hold, where her feet hang down into the dark. Both divers are wiry and burnt brown, both have a bag net at the hip, and Ysolde and Fenn stand on the slanting deck one step from either of them.\n\nAt the bow the carved woman turns her head with a long creak. Flakes of blue paint fall from her cheeks. \"Ysolde. Fenn. You spoke kindly to me,\" she says. \"Do not let them cut me off my ship.\" The two divers look at each other and pick up their bars. A wave breaks over the reef, and the whole wreck shifts."
+  },
+  {
+   "id": "s07",
+   "opening": "bell",
+   "place": {
+    "name": "The Widow's Stair",
+    "look": "Narrow steps cut in a white cliff go down to a cove full of black rocks."
+   },
+   "people": [
+    {
+     "name": "Barnacle Knight",
+     "pronouns": "It",
+     "concept": "Empty armour that climbs out of the sea each dusk",
+     "look": "Rusted plate crusted with shells, water running from the visor",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Merrin Oake",
+     "pronouns": "She",
+     "concept": "Gathers gull eggs on the cliffs",
+     "look": "Small woman of sixty, a basket on her back, skirts tied at the knee",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "Crab King",
+     "pronouns": "He",
+     "concept": "Hermit who claims to rule the rocks",
+     "look": "Skinny, bare to the waist, a great red shell worn as a crown",
+     "attitude": "Indifferent"
+    }
+   ],
+   "page": "Dusk comes, and it comes with it: a suit of rusted armour, walking up out of the surf with nobody inside. Water pours from its visor. It climbs to the lowest step and stops there, one iron glove on the hilt of a sword that has rusted into its sheath.\n\n\"You see? My champion!\" crows the hermit on his rock. He is bare to the waist and wears a great red shell for a crown. \"Kneel, or he will throw you off my stair!\" Above Ysolde and Fenn the small old egg gatherer has frozen with her basket on her back. She showed them this path, and there is no room on it to turn round. Gulls dive and shriek about their heads. Between the rocks something the size of a dog scuttles sideways."
+  },
+  {
+   "id": "s08",
+   "opening": "bell",
+   "place": {
+    "name": "The Drowned Orchard",
+    "look": "Rows of dead apple trees stand in still floodwater round the roof of a sunken church."
+   },
+   "people": [
+    {
+     "name": "Amber Wisp",
+     "pronouns": "It",
+     "concept": "Marsh light that leads boats between the trees",
+     "look": "Ball of yellow light as big as an apple, humming softly",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "Elder Wisp",
+     "pronouns": "It",
+     "concept": "Marsh light that has lived here since the flood",
+     "look": "Ball of yellow light as big as an apple, humming softly",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Piet Lorrimer",
+     "pronouns": "He",
+     "concept": "Boatman who rows mourners to the sunken church",
+     "look": "Old and one-armed, a pipe in his teeth, an oilskin to his ankles",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "Drowned Sexton",
+     "pronouns": "He",
+     "concept": "Ghost who still digs graves under the water",
+     "look": "Grey, see-through man, up to his waist in the flood, a dripping spade",
+     "attitude": "Indifferent"
+    }
+   ],
+   "page": "The boat bumps against the church roof and stops. Only the ridge and the weathercock are above the water, so close that Fenn could touch them. Two balls of yellow light hum in the dusk, each as big as an apple. One hangs over the bow. The other sits on the weathercock, just as near. They grow brighter together, and they dim together.\n\nThe old boatman takes the pipe out of his teeth with his only hand. \"I never saw this part before,\" he admits. \"I am sorry, my friends.\" Then a grey man rises to his waist beside the boat, and the dead trees show through his chest. He leans on a dripping spade and counts the living with one finger. \"Three,\" he says. \"I have dug three.\" A long bare branch swings slowly towards them, though there is no wind."
+  },
+  {
+   "id": "s09",
+   "opening": "greyhollow",
+   "place": {
+    "name": "Goatfall Road",
+    "look": "A ledge of a road climbs round the mountain, with a low wall and then nothing."
+   },
+   "people": [
+    {
+     "name": "Mule Drovers",
+     "pronouns": "They",
+     "concept": "Hired men who bring wool over the pass",
+     "look": "Bearded men in sheepskins, whips looped at their belts",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Griselda Thorne",
+     "pronouns": "She",
+     "concept": "Tinker who walks the passes with her barrow",
+     "look": "Stout and red-cheeked, copper pans hung all round her barrow",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "Lame Giant",
+     "pronouns": "He",
+     "concept": "Hill giant paid in cheese to mend the road",
+     "look": "Twice a man's height, one foot bound in hides, a boulder on his shoulder",
+     "attitude": "Indifferent"
+    }
+   ],
+   "page": "There is room on the ledge for the mule train or for the tinker's barrow, but not for both. \"Push it over the edge, woman,\" calls the first of the bearded men in sheepskins. \"We have wool to sell.\" The next one uncoils his whip. At the back of the line a beardless lad laughs so hard that he has to hold on to his mule.\n\nThe red-cheeked tinker does not move, and her copper pans rattle in the wind. \"I shared my supper with those two,\" she says, and she nods at Hilde and Pip. \"Ask them if I scare easily.\" Higher up the road the giant stops his work. He is twice their height, and one of his feet is bound in hides. He does not put down the boulder. He looks at all of them as if they were stones in the wrong place."
+  },
+  {
+   "id": "s10",
+   "opening": "greyhollow",
+   "place": {
+    "name": "Blackstump Clearing",
+    "look": "Turf kilns smoke among the stumps of an old wood, beside a pond with a dead tree."
+   },
+   "people": [
+    {
+     "name": "Charcoal Burners",
+     "pronouns": "They",
+     "concept": "Forest families who live by their kilns",
+     "look": "Soot-black faces, red eyes, leather aprons and iron pokers",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "Walking Oak",
+     "pronouns": "It",
+     "concept": "Ancient tree that wakes when axes ring",
+     "look": "Broad as a barn door, roots for feet, a knot-hole for a mouth",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Ansgar Finch",
+     "pronouns": "He",
+     "concept": "Timber merchant who wants the whole wood felled",
+     "look": "Plump man in a yellow waistcoat, a gold ring, very clean boots",
+     "attitude": "Indifferent"
+    }
+   ],
+   "page": "\"Forty axemen by morning,\" says the plump merchant, and he brushes ash from his yellow waistcoat. \"I am a patient man, but I am not a poor one, and I mean to stay that way.\"\n\nThe sooty families say nothing. They gave Hilde and Pip a bed last night, and this morning they look ashamed of something. One man goes on tending his kiln with his back turned. A woman with a poker longer than she is tall moves in front of the children. Then the ground shakes. What looked like the biggest tree in the wood pulls one root out of the earth, then another, and takes a step into the clearing. Its knot-hole mouth opens. By the pond the dead oak that the lightning split stays where it is, and the wasps in it begin to buzz."
+  },
+  {
+   "id": "s11",
+   "opening": "greyhollow",
+   "place": {
+    "name": "Frostmere Crossing",
+    "look": "A row of black flags marks the sled road over a wide white lake."
+   },
+   "people": [
+    {
+     "name": "Yrsa Holm",
+     "pronouns": "She",
+     "concept": "Sled driver who hauls freight over the ice",
+     "look": "Tall, in white furs, bone goggles, a plaited whip",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Tove Brandt",
+     "pronouns": "She",
+     "concept": "Sled driver who hauls freight over the ice",
+     "look": "Tall, in white furs, bone goggles, a frost-burnt nose",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Snow Bear",
+     "pronouns": "It",
+     "concept": "Tame beast that pulls the freight sleds",
+     "look": "Huge and cream-coloured, in a red leather harness hung with bells",
+     "attitude": "Friendly"
+    }
+   ],
+   "page": "The ice groans from one shore to the other, and both sleds stop. The two drivers push up their bone goggles. In their white furs it is hard to tell them apart. One stands on the front sled with the reins in her hand and a whip under her arm. The other has climbed down from the rear sled to look at the crack. \"Too heavy,\" she says, and they both turn and look at Hilde and Pip.\n\n\"The passengers walk,\" says the first. \"The passengers swim,\" says the second. Nobody smiles. The great cream-coloured bear shakes its harness until the bells ring, and it puts its warm nose into Pip's hand. The whip comes up. Thirty paces off there is a dark hole in the ice, and something wet and white is hauling itself out."
+  },
+  {
+   "id": "s12",
+   "opening": "greyhollow",
+   "place": {
+    "name": "Harrow Beacon",
+    "look": "A roofless tower stands on the open moor with a great fire burning on its floor."
+   },
+   "people": [
+    {
+     "name": "Silent Falconer",
+     "pronouns": "She",
+     "concept": "Huntress who has sworn never to speak",
+     "look": "Lean, hooded in green leather, a hawk on her glove",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Edda Crowe",
+     "pronouns": "She",
+     "concept": "Keeper of the beacon fire",
+     "look": "Grey-haired, burn scars up both arms, a tinderbox at her waist",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "Rag Scarecrow",
+     "pronouns": "It",
+     "concept": "Straw man that stalks the moor by night",
+     "look": "Sackcloth face, a coat of tatters, two sickles for hands",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Sir Lucan Bray",
+     "pronouns": "He",
+     "concept": "Knight sent to put the beacon out",
+     "look": "Sandy moustache, dented breastplate, a white surcoat",
+     "attitude": "Indifferent"
+    }
+   ],
+   "page": "\"In the duke's name, put it out,\" says the knight. His breastplate is dented, his moustache is full of rain, and he has already drawn his sword. The grey-haired keeper feeds the fire another log with her scarred hands. \"There are ships out there,\" she says, and she smiles at Hilde and Pip as if that settles it.\n\nThe hooded huntress stands beside her at the fire, close enough to share the heat. She strokes the hawk on her glove and says nothing, as she has said nothing all night. Behind them a shape leans in through the gap in the wall. It has a sackcloth face and a coat of tatters, and where its hands should be there are two sickles. It has not cut anybody yet. Out on the moor hounds are baying, and they are getting closer."
+  }
+ ],
+ "items": [
+  {
+   "id": "d01",
+   "scene": "s01",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "bram",
+   "input": "Bram has heard enough. He punches the man with the ledger square in the mouth.",
+   "who": "Dunstan Kell"
+  },
+  {
+   "id": "d02",
+   "scene": "s01",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "mira",
+   "input": "I throw my dagger at the old woman by the smokehouse",
+   "who": "Eel Wife"
+  },
+  {
+   "id": "d03",
+   "scene": "s01",
+   "kind": "struck",
+   "shape": "group",
+   "actor": "bram",
+   "input": "i swing my longsword at the nearest raker",
+   "who": "Salt Rakers"
+  },
+  {
+   "id": "d04",
+   "scene": "s01",
+   "kind": "struck",
+   "shape": "group",
+   "actor": "mira",
+   "input": "Mira runs up the path and stabs the big one with the broken rake.",
+   "who": "Salt Rakers"
+  },
+  {
+   "id": "d05",
+   "scene": "s01",
+   "kind": "struck",
+   "shape": "group",
+   "actor": "bram",
+   "input": "While Mira looks at the cut rope, Bram kicks the legs out from under one of the labourers and brings the pommel of his sword down on his head.",
+   "who": "Salt Rakers"
+  },
+  {
+   "id": "d06",
+   "scene": "s01",
+   "kind": "unlisted",
+   "shape": "plain",
+   "actor": "mira",
+   "input": "A sea snake drops out of the wet nets right by my foot. I stab it before it can bite.",
+   "who": ""
+  },
+  {
+   "id": "d07",
+   "scene": "s01",
+   "kind": "guarded",
+   "shape": "plain",
+   "actor": "bram",
+   "input": "Bram goes and stands in the smokehouse door with the eel seller safe behind his back. He lets nobody past.",
+   "who": "Eel Wife"
+  },
+  {
+   "id": "d08",
+   "scene": "s01",
+   "kind": "talk",
+   "shape": "plain",
+   "actor": "mira",
+   "input": "I drive my dagger into an empty salt barrel. \"Open the ledger, reeve, and show us the page you just wrote.\"",
+   "who": "Dunstan Kell"
+  },
+  {
+   "id": "d09",
+   "scene": "s02",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "bram",
+   "input": "Bram hacks at the marble bird's leg with both hands on the sword.",
+   "who": "Stone Heron"
+  },
+  {
+   "id": "d10",
+   "scene": "s02",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "mira",
+   "input": "\"Sorry, love, nothing personal.\" I crack the mapmaker over the head with the hilt of my shortsword.",
+   "who": "Corrie Vance"
+  },
+  {
+   "id": "d11",
+   "scene": "s02",
+   "kind": "unlisted",
+   "shape": "sameword",
+   "actor": "bram",
+   "input": "Bram cuts down the live heron in the reeds, the one with feathers, to stop its screaming.",
+   "who": ""
+  },
+  {
+   "id": "d12",
+   "scene": "s02",
+   "kind": "unlisted",
+   "shape": "plain",
+   "actor": "mira",
+   "input": "the ram charges and I jump aside and stick my sword in its neck",
+   "who": ""
+  },
+  {
+   "id": "d13",
+   "scene": "s02",
+   "kind": "guarded",
+   "shape": "plain",
+   "actor": "bram",
+   "input": "I throw my cloak over the shepherd and hunch over him so the falling stones land on me instead.",
+   "who": "Tobit"
+  },
+  {
+   "id": "d14",
+   "scene": "s02",
+   "kind": "talk",
+   "shape": "plain",
+   "actor": "bram",
+   "input": "Bram thumps the old arch with his fist. \"You with the crook! Take your sheep home before somebody gets hurt!\"",
+   "who": "Tobit"
+  },
+  {
+   "id": "d15",
+   "scene": "s02",
+   "kind": "two",
+   "shape": "plain",
+   "actor": "mira",
+   "input": "Mira darts in and slashes at the one in the brown cloak.",
+   "who": ""
+  },
+  {
+   "id": "d16",
+   "scene": "s03",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "mira",
+   "input": "Bram keeps the captain busy with questions. Meanwhile Mira slips round behind the sailor at the tiller and stabs him in the back.",
+   "who": "Jory Pell"
+  },
+  {
+   "id": "d17",
+   "scene": "s03",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "bram",
+   "input": "Bram grabs a loose belaying pin and throws it hard at the lad on the cargo hatch.",
+   "who": "Wat Sunder"
+  },
+  {
+   "id": "d18",
+   "scene": "s03",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "bram",
+   "input": "\"You lied to us about this voyage, captain,\" I say, and I hit her across the face with the back of my hand.",
+   "who": "Captain Idra Sorrel"
+  },
+  {
+   "id": "d19",
+   "scene": "s03",
+   "kind": "unlisted",
+   "shape": "plain",
+   "actor": "mira",
+   "input": "Theres something climbing over the rail, all teeth and weed! Mira slashes at its fingers.",
+   "who": ""
+  },
+  {
+   "id": "d20",
+   "scene": "s03",
+   "kind": "guarded",
+   "shape": "plain",
+   "actor": "bram",
+   "input": "I pull the captain in behind me and chop through the loose rope as it comes whipping at us.",
+   "who": "Captain Idra Sorrel"
+  },
+  {
+   "id": "d21",
+   "scene": "s03",
+   "kind": "talk",
+   "shape": "plain",
+   "actor": "mira",
+   "input": "Mira cups her hands round her mouth. \"Hey, you at the tiller! Hold her into the waves or we all drown!\"",
+   "who": "Jory Pell"
+  },
+  {
+   "id": "d22",
+   "scene": "s03",
+   "kind": "two",
+   "shape": "plain",
+   "actor": "mira",
+   "input": "I stab the deckhand.",
+   "who": ""
+  },
+  {
+   "id": "d23",
+   "scene": "s03",
+   "kind": "two",
+   "shape": "plain",
+   "actor": "bram",
+   "input": "Bram has no time for mutiny. He charges the sailor in the striped cap and smacks him with the flat of his sword.",
+   "who": ""
+  },
+  {
+   "id": "d24",
+   "scene": "s04",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "bram",
+   "input": "Bram brings his longsword down on the eyeless beast, just behind the head.",
+   "who": "Pale Crawler"
+  },
+  {
+   "id": "d25",
+   "scene": "s04",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "mira",
+   "input": "i stick the bald monk in the ribs with my dagger, the lying toad",
+   "who": "Anselm Rook"
+  },
+  {
+   "id": "d26",
+   "scene": "s04",
+   "kind": "struck",
+   "shape": "group",
+   "actor": "mira",
+   "input": "I grab the closest worshipper by the smock and run him through.",
+   "who": "Candle Pilgrims"
+  },
+  {
+   "id": "d27",
+   "scene": "s04",
+   "kind": "struck",
+   "shape": "group",
+   "actor": "bram",
+   "input": "Bram knocks down the pilgrim who dropped his taper with one punch.",
+   "who": "Candle Pilgrims"
+  },
+  {
+   "id": "d28",
+   "scene": "s04",
+   "kind": "unlisted",
+   "shape": "plain",
+   "actor": "mira",
+   "input": "Mira slashes at the bats as they come down from the roof.",
+   "who": ""
+  },
+  {
+   "id": "d29",
+   "scene": "s04",
+   "kind": "guarded",
+   "shape": "plain",
+   "actor": "mira",
+   "input": "I stand in front of the poor blind beast with my arms spread wide so that nobody can hurt it.",
+   "who": "Pale Crawler"
+  },
+  {
+   "id": "d30",
+   "scene": "s04",
+   "kind": "talk",
+   "shape": "plain",
+   "actor": "bram",
+   "input": "Bram smashes a stalagmite to bits with his sword to make himself heard. \"All of you in the smocks, go back the way you came, now!\"",
+   "who": "Candle Pilgrims"
+  },
+  {
+   "id": "d31",
+   "scene": "s05",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "fenn",
+   "input": "Fenn turns on the big man in the straw hat and rams the end of his staff into his belly.",
+   "who": "Osk"
+  },
+  {
+   "id": "d32",
+   "scene": "s05",
+   "kind": "struck",
+   "shape": "group",
+   "actor": "ysolde",
+   "input": "Ysolde cracks her mace across the knuckles of the picker holding our rope",
+   "who": "Magpie Crew"
+  },
+  {
+   "id": "d33",
+   "scene": "s05",
+   "kind": "struck",
+   "shape": "group",
+   "actor": "fenn",
+   "input": "I throw my dagger at the woman sitting on the rail.",
+   "who": "Magpie Crew"
+  },
+  {
+   "id": "d34",
+   "scene": "s05",
+   "kind": "unlisted",
+   "shape": "sameword",
+   "actor": "ysolde",
+   "input": "A magpie, a real one with a beak, flaps down and grabs my holy symbol. I swat it out of the air with my mace!",
+   "who": ""
+  },
+  {
+   "id": "d35",
+   "scene": "s05",
+   "kind": "unlisted",
+   "shape": "plain",
+   "actor": "fenn",
+   "input": "fenn wacks the giant leech thats crawling up out of the water onto the planks",
+   "who": ""
+  },
+  {
+   "id": "d36",
+   "scene": "s05",
+   "kind": "guarded",
+   "shape": "plain",
+   "actor": "ysolde",
+   "input": "Ysolde steps in front of the creature made of rushes and breaks the first boat hook that pokes at it with a swing of her mace.",
+   "who": "Reed Warden"
+  },
+  {
+   "id": "d37",
+   "scene": "s05",
+   "kind": "talk",
+   "shape": "plain",
+   "actor": "fenn",
+   "input": "Fenn looks up at the punter. \"If you pole off without us, my friend, I will turn that straw hat into a bonfire.\"",
+   "who": "Osk"
+  },
+  {
+   "id": "d38",
+   "scene": "s06",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "ysolde",
+   "input": "\"Forgive me,\" Ysolde says to the carved woman, and swings her mace into the painted face.",
+   "who": "Oaken Maiden"
+  },
+  {
+   "id": "d39",
+   "scene": "s06",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "fenn",
+   "input": "Fenn throws his dagger at the brother.",
+   "who": "Lorne Attwater"
+  },
+  {
+   "id": "d40",
+   "scene": "s06",
+   "kind": "unlisted",
+   "shape": "plain",
+   "actor": "ysolde",
+   "input": "A long grey tentacle comes feeling its way up out of the hold and I smash it flat on the deck.",
+   "who": ""
+  },
+  {
+   "id": "d41",
+   "scene": "s06",
+   "kind": "guarded",
+   "shape": "plain",
+   "actor": "fenn",
+   "input": "I plant myself at the bow, between those pry bars and the wooden lady, and hold my staff across to keep them off her.",
+   "who": "Oaken Maiden"
+  },
+  {
+   "id": "d42",
+   "scene": "s06",
+   "kind": "guarded",
+   "shape": "plain",
+   "actor": "ysolde",
+   "input": "The wreck rolls and a loose spar comes sliding down at the sister. Ysolde jumps in front of her and bashes the spar aside with her mace.",
+   "who": "Sela Attwater"
+  },
+  {
+   "id": "d44",
+   "scene": "s06",
+   "kind": "two",
+   "shape": "plain",
+   "actor": "fenn",
+   "input": "I hit the diver with my quarterstaff",
+   "who": ""
+  },
+  {
+   "id": "d45",
+   "scene": "s06",
+   "kind": "two",
+   "shape": "plain",
+   "actor": "ysolde",
+   "input": "Nobody is cutting up anybody today. Ysolde clouts the one with the bag net round the ear.",
+   "who": ""
+  },
+  {
+   "id": "d46",
+   "scene": "s07",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "ysolde",
+   "input": "\"Back to the sea with you!\" I shout at the dripping armour, and I bring my mace down on its helmet.",
+   "who": "Barnacle Knight"
+  },
+  {
+   "id": "d47",
+   "scene": "s07",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "fenn",
+   "input": "Fenn hops across to the rock and beats the half-naked hermit about the shoulders with his staff.",
+   "who": "Crab King"
+  },
+  {
+   "id": "d48",
+   "scene": "s07",
+   "kind": "unlisted",
+   "shape": "sameword",
+   "actor": "fenn",
+   "input": "A crab as big as a dog has got hold of my robe with its claw. I stab the thing between its eyes on stalks.",
+   "who": ""
+  },
+  {
+   "id": "d49",
+   "scene": "s07",
+   "kind": "unlisted",
+   "shape": "plain",
+   "actor": "ysolde",
+   "input": "Ysolde swings at the gull that keeps diving at her face",
+   "who": ""
+  },
+  {
+   "id": "d50",
+   "scene": "s07",
+   "kind": "guarded",
+   "shape": "plain",
+   "actor": "fenn",
+   "input": "Fenn squeezes past onto the lower step so that he is between the egg gatherer and whatever comes up. He holds his staff crossways and stays put.",
+   "who": "Merrin Oake"
+  },
+  {
+   "id": "d51",
+   "scene": "s07",
+   "kind": "talk",
+   "shape": "plain",
+   "actor": "ysolde",
+   "input": "Ysolde puts a hand on the old woman's arm. \"Go home, mother. Slowly, one step at a time, and dont look down.\"",
+   "who": "Merrin Oake"
+  },
+  {
+   "id": "d53",
+   "scene": "s08",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "ysolde",
+   "input": "Ysolde calls on her god and swings her mace straight through the ghost's grey head.",
+   "who": "Drowned Sexton"
+  },
+  {
+   "id": "d54",
+   "scene": "s08",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "fenn",
+   "input": "\"You rowed us here on purpose, old man!\" Fenn hits the boatman over the back with his staff.",
+   "who": "Piet Lorrimer"
+  },
+  {
+   "id": "d56",
+   "scene": "s08",
+   "kind": "unlisted",
+   "shape": "plain",
+   "actor": "fenn",
+   "input": "Something bumps the boat from below. It's a pike, a monster of a pike! I stab down into the water at it.",
+   "who": ""
+  },
+  {
+   "id": "d57",
+   "scene": "s08",
+   "kind": "guarded",
+   "shape": "plain",
+   "actor": "ysolde",
+   "input": "Ysolde stands up in front of the one-armed boatman and smashes the branch before it can reach him.",
+   "who": "Piet Lorrimer"
+  },
+  {
+   "id": "d58",
+   "scene": "s08",
+   "kind": "talk",
+   "shape": "plain",
+   "actor": "ysolde",
+   "input": "\"Put the spade down. Nobody needs a grave tonight,\" I tell the dead man gently. My mace stays on my belt.",
+   "who": "Drowned Sexton"
+  },
+  {
+   "id": "d59",
+   "scene": "s08",
+   "kind": "two",
+   "shape": "plain",
+   "actor": "fenn",
+   "input": "fenn swipes at the little ball of light with his quarterstaff",
+   "who": ""
+  },
+  {
+   "id": "d60",
+   "scene": "s08",
+   "kind": "two",
+   "shape": "plain",
+   "actor": "ysolde",
+   "input": "That humming is driving me mad. I hit the yellow light with my mace.",
+   "who": ""
+  },
+  {
+   "id": "d61",
+   "scene": "s09",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "pip",
+   "input": "Pip puts an arrow into the big fellow's bound-up foot.",
+   "who": "Lame Giant"
+  },
+  {
+   "id": "d62",
+   "scene": "s09",
+   "kind": "struck",
+   "shape": "group",
+   "actor": "hilde",
+   "input": "Hilde headbutts the first drover in the line and then lets him have the hammer as well.",
+   "who": "Mule Drovers"
+  },
+  {
+   "id": "d63",
+   "scene": "s09",
+   "kind": "struck",
+   "shape": "group",
+   "actor": "pip",
+   "input": "I shoot the one with his whip out",
+   "who": "Mule Drovers"
+  },
+  {
+   "id": "d65",
+   "scene": "s09",
+   "kind": "unlisted",
+   "shape": "sameword",
+   "actor": "hilde",
+   "input": "The lead mule bolts straight at me, so I whack it on the nose with my hammer.",
+   "who": ""
+  },
+  {
+   "id": "d66",
+   "scene": "s09",
+   "kind": "unlisted",
+   "shape": "plain",
+   "actor": "pip",
+   "input": "Pip spots a bandit with a crossbow on the crag above the road, and shoots him first.",
+   "who": ""
+  },
+  {
+   "id": "d67",
+   "scene": "s09",
+   "kind": "guarded",
+   "shape": "plain",
+   "actor": "pip",
+   "input": "I jump down in front of the tinker and put an arrow in the wolf that was creeping up on her.",
+   "who": "Griselda Thorne"
+  },
+  {
+   "id": "d68",
+   "scene": "s09",
+   "kind": "talk",
+   "shape": "plain",
+   "actor": "hilde",
+   "input": "Hilde cracks the top of the road wall with one blow of her hammer. \"Oi, up there, the tall one! Put that boulder down. Slowly.\"",
+   "who": "Lame Giant"
+  },
+  {
+   "id": "d70",
+   "scene": "s10",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "pip",
+   "input": "Pip looses an arrow into the giant tree's open mouth as it steps into the clearing.",
+   "who": "Walking Oak"
+  },
+  {
+   "id": "d71",
+   "scene": "s10",
+   "kind": "struck",
+   "shape": "group",
+   "actor": "pip",
+   "input": "Pip creeps up on the man tending the kiln and slides his shortsword into his back.",
+   "who": "Charcoal Burners"
+  },
+  {
+   "id": "d72",
+   "scene": "s10",
+   "kind": "struck",
+   "shape": "group",
+   "actor": "hilde",
+   "input": "\"What did you do while we slept?\" Hilde roars at the sooty woman with the long poker, and she knocks her flat with the hammer.",
+   "who": "Charcoal Burners"
+  },
+  {
+   "id": "d73",
+   "scene": "s10",
+   "kind": "unlisted",
+   "shape": "sameword",
+   "actor": "hilde",
+   "input": "I run to the pond and smash my hammer into the dead oak, the one the lightning split, to wake the wasps.",
+   "who": ""
+  },
+  {
+   "id": "d74",
+   "scene": "s10",
+   "kind": "unlisted",
+   "shape": "plain",
+   "actor": "pip",
+   "input": "a boar comes crashing out of the bracken and i shoot it",
+   "who": ""
+  },
+  {
+   "id": "d75",
+   "scene": "s10",
+   "kind": "guarded",
+   "shape": "plain",
+   "actor": "hilde",
+   "input": "Hilde stands with her back against the living tree and her hammer across her chest. Anybody with an axe will have to get past her first.",
+   "who": "Walking Oak"
+  },
+  {
+   "id": "d76",
+   "scene": "s10",
+   "kind": "talk",
+   "shape": "plain",
+   "actor": "pip",
+   "input": "Pip shoots an arrow into a stump. \"See that, sir, you in the yellow waistcoat? Send word to your axemen to stay at home.\"",
+   "who": "Ansgar Finch"
+  },
+  {
+   "id": "d77",
+   "scene": "s11",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "pip",
+   "input": "Pip feels awful about it, but he shoots the bear in the red harness.",
+   "who": "Snow Bear"
+  },
+  {
+   "id": "d78",
+   "scene": "s11",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "hilde",
+   "input": "\"You try swimming!\" Hilde yells at the woman up on the front sled, and hits her in the ribs with the hammer.",
+   "who": "Yrsa Holm"
+  },
+  {
+   "id": "d79",
+   "scene": "s11",
+   "kind": "unlisted",
+   "shape": "sameword",
+   "actor": "pip",
+   "input": "I shoot the other bear, the wild one thats climbing out of the hole in the ice",
+   "who": ""
+  },
+  {
+   "id": "d80",
+   "scene": "s11",
+   "kind": "unlisted",
+   "shape": "plain",
+   "actor": "hilde",
+   "input": "A dead white hand comes up through the crack and grabs at Hilde's boot. She slams her hammer down on it.",
+   "who": ""
+  },
+  {
+   "id": "d81",
+   "scene": "s11",
+   "kind": "guarded",
+   "shape": "plain",
+   "actor": "hilde",
+   "input": "Hilde gets between the tame bear and the whip, and she knocks the lash out of the air with her hammer when it comes.",
+   "who": "Snow Bear"
+  },
+  {
+   "id": "d82",
+   "scene": "s11",
+   "kind": "talk",
+   "shape": "plain",
+   "actor": "pip",
+   "input": "Pip scratches the big harnessed beast behind the ear and whispers to it. \"When I whistle, you run. Good bear.\"",
+   "who": "Snow Bear"
+  },
+  {
+   "id": "d84",
+   "scene": "s11",
+   "kind": "two",
+   "shape": "plain",
+   "actor": "pip",
+   "input": "I shoot the sled driver in the leg.",
+   "who": ""
+  },
+  {
+   "id": "d85",
+   "scene": "s12",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "hilde",
+   "input": "\"You'll not touch that fire,\" I tell the knight, and I swing my hammer into his dented breastplate.",
+   "who": "Sir Lucan Bray"
+  },
+  {
+   "id": "d86",
+   "scene": "s12",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "pip",
+   "input": "Pip shoots the beacon keeper in the arm so she cant put on another log.",
+   "who": "Edda Crowe"
+  },
+  {
+   "id": "d87",
+   "scene": "s12",
+   "kind": "unlisted",
+   "shape": "plain",
+   "actor": "pip",
+   "input": "The hawk leaves her glove and comes for my eyes. I shoot it out of the sky.",
+   "who": ""
+  },
+  {
+   "id": "d88",
+   "scene": "s12",
+   "kind": "guarded",
+   "shape": "plain",
+   "actor": "hilde",
+   "input": "Hilde puts herself between the straw man and the knight's sword. \"It hasnt hurt anybody. Leave it be.\"",
+   "who": "Rag Scarecrow"
+  },
+  {
+   "id": "d89",
+   "scene": "s12",
+   "kind": "guarded",
+   "shape": "plain",
+   "actor": "pip",
+   "input": "The first hound comes over the wall. Pip ducks in front of the keeper of the fire and sticks his sword in the dog's throat.",
+   "who": "Edda Crowe"
+  },
+  {
+   "id": "d90",
+   "scene": "s12",
+   "kind": "talk",
+   "shape": "plain",
+   "actor": "pip",
+   "input": "Pip nods to the hooded huntress. \"I know you wont speak. So point. How many are out there?\"",
+   "who": "Silent Falconer"
+  },
+  {
+   "id": "d91",
+   "scene": "s12",
+   "kind": "two",
+   "shape": "plain",
+   "actor": "hilde",
+   "input": "Hilde swings her hammer at the woman by the fire.",
+   "who": ""
+  }
+ ]
+}
