@@ -159,3 +159,26 @@ Told beside them: place changes in each story against its twin; lines that the l
 
 **Four stories show only a large change.** About 12 lines will count for mark 1, and one story's lines hang together: from 1 in 12 to one in two would show, from a quarter to a third would not. No page moved wrongly in 96 still allows
 one in 30. With fewer than 8 lines that go, mark 1 is not judged. If a mark is missed, the question goes and the button stays.
+
+## 12. The stories: mark 3 missed, so the question goes and the button stays
+
+Runs `20261225-175730-435-typed-bell` and `20261225-181750-435-typed-greyhollow`, build `398f58b2e` (branch `claude/typed-lines-435`), 96 pages, none failed. The twins ran on `e137a9f7b`, before the button and #523;
+the button plays no part in typed stories, but the builds differ by more than the question. The two labellers agree on all 192 lines (`stories.fsx count`; labels beside the second run). They are one model: that is not two opinions.
+
+| Mark | Needed | New | Twins | |
+|---|---|---|---|---|
+| 1. Lines that take the party away, moved | half | 5 of 10 | 1 of 12 | met, with none to spare |
+| 2. The question sent the party on a line that stays | 0 | 0 | | met |
+| 3. Any page that moved it on such a line | at most the twins' | **2 of 86** | 1 of 84 | **missed** |
+| 4. New places in 96 pages | at most 14 | 7 | 6 | met |
+
+Place changes a story: 0, 2, 4, 1; the twins 0, 0, 1, 1.
+
+- **The two wrong moves are the Resolver's own.** The question was asked on both pages and did not send them: "Fenn asks Silas … while Ysolde enters the Shuttered Chapel" (0.97 for one hero going) and "… then
+  they prepare to descend". So the mark counted a fault that the question neither makes nor mends, and 2 against 1 is well inside luck. The mark was still written that way beforehand, and it is missed.
+- **What the question surely gave is small.** It sent five lines and four of them moved. On one the answer had no move and code made it; on three the Resolver, told so, wrote it. The fifth line that moved was not sent.
+  The twins' Resolver also moved one such first line by itself.
+- **A hole in the build:** one sent line did not move. The answer entered a new corridor and then wrote a move back to where they stood; code took that for a move that lands (`PartyMove.lands` must ask where they end).
+- Not sent of the ten: three by the first question or the second ("continue their careful descent", 0.86 and 0.14), one with 0.40 for a hero who "trails closely behind", one that moved all the same.
+
+The code stays on its branch and is not merged. A next try needs new lines: these stories, the tuning half and the gate half are all read.
