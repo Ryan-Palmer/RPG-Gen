@@ -58,6 +58,7 @@
     <Compile Include="ObstaclesTests.fs" />
     <Compile Include="ConditionTests.fs" />
     <Compile Include="FoeAiTests.fs" />
+    <Compile Include="AimsTests.fs" />
     <Compile Include="EdgeTests.fs" />
     <Compile Include="WonTriesTests.fs" />
     <Compile Include="SrdKeyTests.fs" />

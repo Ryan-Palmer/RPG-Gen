@@ -126,6 +126,7 @@ let substantive (event: Event) =
     | DeathSaveRolled _
     | MercyBegan
     | HeroSpared _
+    | FoeAimed _
     | ResourceGranted _
     | SpellsSet _
     | ConcentrationStarted _

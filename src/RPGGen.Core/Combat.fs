@@ -199,6 +199,9 @@ module Combat =
         let all, defaulted = withDefaults world fight lastRound (orders @ chosen)
         let played = roundAnswered answers difficulty streamOf (lastDodgers lastRound) world all
         let saves, broke = moraleWith difficulty streamOf played.Demanded world played.World
+        let shaken = Evolve.fold played.World broke
+        // Whoever robs is gone after the morale of the rest: a robber whose nerve broke took nothing (#399).
+        let broke = broke @ Aims.robbed world shaken
         let steadied = Evolve.fold played.World broke
         let recharged = recharge difficulty streamOf steadied
 

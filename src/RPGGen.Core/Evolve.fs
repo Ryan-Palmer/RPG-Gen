@@ -27,6 +27,7 @@ let empty: World =
       Notebook = DmNotebook.Empty
       Combat = None
       Mercy = false
+      FoeAims = Map.empty
       Dcs = []
       Arc = None
       Judged = Map.empty
@@ -597,10 +598,14 @@ let evolve (world: World) (event: Event) : World =
             { world with
                 Combat = None
                 Mercy = false
+                FoeAims = Map.empty
                 Characters = world.Characters |> Map.map (fun _ -> carryRounds combat.Round) }
         | None -> world
     | MercyBegan -> { world with Mercy = true }
     | HeroSpared _ -> { world with Mercy = false }
+    | FoeAimed(who, aim) ->
+        { world with
+            FoeAims = world.FoeAims.Add(who, aim) }
     | ResourceGranted(who, name, pool) ->
         world
         |> updateCharacter who (fun character ->

@@ -304,6 +304,16 @@ let words (world: World) (event: Event) : string =
         $"{character who}'s death saves: {tally.Successes} successes, {tally.Failures} failures"
     | MercyBegan -> "Gentle: the first blow of this fight that would fell a hero will leave them at 1 HP"
     | HeroSpared who -> $"{character who} is left at 1 HP, still up: Gentle's one mercy of this fight is used"
+    | FoeAimed(who, aim) ->
+        let wants =
+            match aim with
+            | FoeAim.Rob _ -> "to rob the party"
+            | FoeAim.DriveOff -> "to drive the party off"
+            | FoeAim.Guard -> "to guard something here"
+            | FoeAim.Feed -> "to eat"
+            | FoeAim.Kill -> "to kill"
+
+        $"{character who} wants {wants}"
     | FightEnded ending -> $"the fight ends: {plain ending}"
     | ResourceGranted(who, resource, pool) -> $"{character who} gets {resource} {pool.Current}/{pool.Max}"
     | SpellsSet(who, spells) -> $"""{character who}'s spells: {String.Join(", ", spells)}"""

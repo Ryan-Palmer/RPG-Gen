@@ -130,6 +130,7 @@
     <Compile Include="Combat/Leaving.fs" />
     <Compile Include="Combat/Edges.fs" />
     <Compile Include="Combat/WonTries.fs" />
+    <Compile Include="Combat/Aims.fs" />
     <Compile Include="Combat/FoeAi.fs" />
     <Compile Include="Combat/Round.fs" />
     <Compile Include="Combat.fs" />

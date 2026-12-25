@@ -109,7 +109,8 @@ let freshBreaths (world: World) (foes: CharacterId list) =
 /// foe's own stream (`streamOf`, the instance the round then plays with) and only when there is a real choice. The
 /// foes choose in initiative order. A Pack foe follows the first of its stat block to choose this round (one draw
 /// for the pack). A foe whose breath serves (`breathNow`, by the story's difficulty) breathes and picks nobody. A foe with
-/// nobody to strike gets nothing here (`withDefaults` makes it dodge). Orders already given count toward the spread.
+/// nobody to strike gets nothing here (`withDefaults` makes it dodge). A foe's aim comes first (#399, `Aims`): one that wants
+/// the party gone holds its blow as they leave, and one robber goes for a fallen hero's things. Orders already given count toward the spread.
 let foeOrders
     (difficulty: StoryDifficulty option)
     (streamOf: CharacterId -> Rng)
@@ -118,7 +119,7 @@ let foeOrders
     (lastRound: PlannedAction list)
     (orders: PlannedAction list)
     =
-    let ordered = orders |> List.map _.Actor |> Set.ofList
+    let already = orders |> List.map _.Actor |> Set.ofList
     let name id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
 
     let struck attacker target =
@@ -140,14 +141,30 @@ let foeOrders
     let weakest = foeTarget world combat
     let downed = fallen world combat
 
-    let choosing =
+    let able =
         combat.Order
         |> List.filter (fun combatant ->
             combatant.Side = FoeSide
-            && not (ordered.Contains combatant.Id)
+            && not (already.Contains combatant.Id)
             && standing world combatant.Id
             && world.Characters.TryFind combatant.Id |> Option.exists Sheet.canAct
             && (outOfFight world combatant).IsNone)
+
+    let robbery = Aims.robberyOrder world combat
+
+    let byAim: PlannedAction list =
+        able
+        |> List.choose (fun foe ->
+            if Aims.holdsBlow world combat orders foe.Id then
+                Some
+                    { Actor = foe.Id
+                      Intent = $"{name foe.Id} lets them go"
+                      Kind = Dodge "lets the party go" }
+            else
+                robbery |> Option.filter (fun order -> order.Actor = foe.Id))
+
+    let choosing =
+        able |> List.filter (fun foe -> not (byAim |> List.exists (fun order -> order.Actor = foe.Id)))
 
     let _, _, picked =
         choosing
@@ -204,7 +221,7 @@ let foeOrders
                     picked @ [ order ])
             (given, Map.empty, [])
 
-    picked
+    byAim @ picked
 
 /// The foe in the fight with the most stat-block XP, if one has strictly more than every other (a bandit captain
 /// among bandits); None with one foe, or with a tie at the top.
@@ -284,6 +301,7 @@ let overcome (streamOf: CharacterId -> Rng) (world: World) (fight: Combat) =
 /// initiative order. Nothing once the fight has ended this round (the party fled or yielded), and nothing when no
 /// party member stands (#159: the foes have won; `close` ends it PartyFell and stabilises the dying).
 /// `moraleWith` the story's difficulty (#154): it sets the share of HP that bloodies (`Tactics.bloodiedAt`).
+/// A beast that hunts to eat (#399) leaves when it is bloodied, with no save.
 /// `demanded`: the foes a hero's won act told to give up (#398): each that is not mindless saves too when it has half its
 /// HP or fewer, or is the last left of several.
 let moraleWith
@@ -321,9 +339,17 @@ let moraleWith
                     | _ -> false
 
                 let temperament = temperamentOf world combatant.Id
+                let hunts = Aims.of' world combatant.Id = Some FoeAim.Feed
                 let current = world.Combat |> Option.defaultValue fight
 
+                let leaves =
+                    match world.Characters.TryFind combatant.Id with
+                    | Some foe when hunts && bloodied && standing world foe.Id && Sheet.canAct foe ->
+                        breaks (streamOf foe.Id) world foe combatant.Zone
+                    | _ -> []
+
                 match world.Characters.TryFind combatant.Id, combatantOf current combatant.Id with
+                | Some _, Some _ when not leaves.IsEmpty -> Evolve.fold world leaves, rolls, events @ leaves
                 | Some foe, Some now when
                     standing world foe.Id
                     && foe.Attitude = Hostile

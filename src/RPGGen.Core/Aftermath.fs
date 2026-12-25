@@ -37,9 +37,9 @@ let rec private settle (rng: Rng) (id: CharacterId) (world: World, rolls, events
         settle rng id (Evolve.fold world more, rolls @ [ roll ], events @ more)
     | _ -> world, rolls, events
 
-/// The weapons the foes would take: none that a quest, a promise, a clue or the story's cast needs, nor what a companion
-/// brought.
-let private weapons (world: World) =
+/// Whether a foe may take this thing from the party: not one that a quest, a promise, a clue or the story's cast needs, nor
+/// what a companion brought.
+let mayTake (world: World) : Item -> bool =
     let cast =
         (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
 
@@ -60,13 +60,16 @@ let private weapons (world: World) =
         || world.Characters.Values
            |> Seq.exists (fun person -> person.Brought |> Option.exists (Set.contains item.Id))
 
-    world.Items.Values
-    |> Seq.filter (fun item ->
-        item.Kind.IsWeapon
-        && not (item.Tags.Contains "destroyed" || item.Tags.Contains "hidden")
+    fun item ->
+        not (item.Tags.Contains "destroyed" || item.Tags.Contains "hidden")
         && World.keeperOf world item |> Option.exists (fun keeper -> List.contains keeper world.Party)
-        && not (needed item))
-    |> Seq.toList
+        && not (needed item)
+
+/// The weapons the foes would take.
+let private weapons (world: World) =
+    let mayTake = mayTake world
+
+    world.Items.Values |> Seq.filter (fun item -> item.Kind.IsWeapon && mayTake item) |> Seq.toList
 
 /// A way the party could follow: open, one the players know of (`shows`), and to a place in the state. One that is neither
 /// safe nor another foe's comes first.
