@@ -122,7 +122,7 @@ the shares before the readers answered. Sheet, key, answers and log: `spikes/hea
 
 Seen in the sheet after the reading, so not a finding of the test:
 
-- Many of the act plan's secrets are a sight or a sound of the scene ("a frantic scratching sound comes from a nearby rotted log"), not a thing to know. A new clue near them
+- Many of the act plan's secrets are a sight or a sound of the scene ("the rhythmic slapping of oars against the canal walls"), not a thing to know. A new clue near them
   easily says them again. Some old clues did so too: one had the secret's exact words.
 - The good ones for a dead holder mostly keep the old clue's words and only change where it is.
 - To leave the secret out of the request is the clear thing to try, but it cannot be enough alone. If it mended all 8 clues that state the secret, their other faults too,
