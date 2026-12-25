@@ -62,4 +62,6 @@ The table of the page weights each group back to its number of different lines. 
 - **Readers** (`readers/test/`): they agree on 77 of 80 on definite or not. The three definite pages of head are all among the Perception looks.
 - **How hard:** `hard.fsx`. They agree on 48 of 52. DC 10: 10 ordinary, 12 something hinders, 1 hard. DC 15: 1, 19, 4. DC 20: one look, hard.
 
+One Engine test failed once in ten runs of the suite and I could not name it; the nine others show only the 6 that need the new recording.
+
 Limits: 40 pages, one by one. What it does to a whole story is not measured. The two wrong-hero pages are at the limit of the mark, and with 7 cases of another hero noticing, 1 in 7 may as well be 1 in 3.

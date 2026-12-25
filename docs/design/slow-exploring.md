@@ -61,7 +61,13 @@ and the writers read it as a success of theirs. No prompt text and no call is ad
 
 ## 5. The test: all marks met, two of them just
 
-40 looks that had failed, taken again with the same dice (`94a6680d`, head `2d261c11`, 10 GPU minutes). Two new blind readers, counted where both agree.
+**For Ryan:**
+
+> Today half of all looks fail, and then the page finds nothing; I would like a hero who is good enough at looking to notice the thing anyway, without luck.
+> For example, Bram searches the wet sand and rolls badly, but Mira, who has sharp eyes, sees the boot print beside him: the page says that Mira found it, and Bram's bad roll still shows.
+> The price is that clues come faster, about a third more finds than now, and that an easy look almost never fails: do you want that?
+
+40 looks that had failed, taken again with the same dice (`94a6680d`, head `2d261c11`, 10 GPU minutes; pages in `evals/runs/20261225-511-slow-test`). Two new blind readers, counted where both agree.
 
 | Mark | Needed | Head | New |
 |---|---|---|---|
@@ -74,16 +80,26 @@ and the writers read it as a success of theirs. No prompt text and no call is ad
 
 - **The price is higher than section 3 says.** Where a clue was on offer, the page gave it on 17 of 26 looks (65%; I had guessed half). Over the saved pages that is about 180 more finds beside today's 560.
 - **When another hero notices, it is less sure:** 7 of the 40, 6 definite, and on one the page gave it to the hero who had looked. The other wrong page let a hero do what his own failed roll had denied him.
-- **The strict form** (Perception only, any hero there) turns 18 of the 40: 12 are definite, against 19 of the 22 with Investigation. Over all saved pages it turns 204 of 721, the wide form 394; Perception by the roller alone 154.
+- **The strict form**, from the same rolls:
+
+| | Of the 40 | Definite | Of all 721 lost pages |
+|---|---|---|---|
+| Wide (both skills, any hero there) | 40 | 31 | 394 |
+| Perception only, any hero there | 18 | 12 | 204 |
+| Perception only, by the roller (section 3) | 15 | 9 | 154 |
+
+- **A shared look can hardly fail any more.** A helper gives Advantage, which adds 5 to the roller's score, so DC 15 is met by anybody with a bonus of 0 or more.
+- **It also reaches acts that are no look,** where the Interpreter chose Perception for them (a hero calls to a drowning man, or challenges the woods).
 - **What the page says:** the hero who notices has the success, by name, and the writers read no failure. The dice under the page and the DM screen show the failed die as it fell, then who noticed.
 
-**Are the looks at DC 15 really hard? Yes.** Two other blind readers, who did not know the DC, call 1 of 26 ordinary; 23 have something that hinders (fog, dark, haste) or are hard. At DC 10 they call 10 of 25 ordinary. So a new DC is not the better cure. There were only 26 different lines to ask about, not the 50 I wanted. Weather and gloom are on nearly every page, and that is what makes looks hard.
+**Are the looks at DC 15 really hard? They are not ordinary, but mostly medium, which is what DC 15 means.** Two other blind readers, who did not know the DC, call 1 of 26 ordinary; 19 have something that hinders (fog, dark, haste), 4 are hard, and they differ on 2. At DC 10 they call 10 of 25 ordinary. So a new DC is not the better cure. The base is thin: 26 lines in place of the 50 I wanted, several of them no look at all. Mostly it is weather and gloom that hinder, and they are on nearly every page.
 
 **Traps, ambushes and hidden foes: nothing changes that the player did not ask for.**
 
 - **Looking for them** is a look like any other, so it is covered: 31 different saved lines look for a trap, a follower or someone lying in wait. A trap at DC 10 is then never missed by a hero who looks for it.
 - **A trap nobody looks for:** no trap exists in the state before it goes off. The Resolver picks the harm after the dice, so there is no DC to compare a score with.
 - **An ambush:** the party is never surprised in play. The surprise is built (#101), but no model is offered it, and a danger always warns first (#286).
+- **A foe that the party was warned of** (#286): a look that is won by a roll holds back its attack on that page. A noticed look does not: the page says that the hero sees something, and the foe still strikes. That is as it is today after a failed look. If Ryan says yes, choose one and test it.
 - **A foe who hides or sneaks** is a contest, which the rule does not touch. By the SRD the passive score belongs there. To do it, foes would have to roll to hide, which is a ticket of its own.
 
-**If Ryan says yes:** six slow stories, head against new (35 GPU minutes); the `compass` cassette recorded again (one of its looks is turned, so 8 tests fail until then); a review; the line in `rules-cuts.md`. If he says no, the branch is dropped.
+**If Ryan says yes:** six slow stories, head against new (35 GPU minutes); the `compass` cassette recorded again (one of its looks is turned, so 8 tests fail until then); a review; the line in `rules-cuts.md`; and two readers of the dice that still count a noticed look as failed: XP for a foe overcome without a fight (`Rulings.overcome`) and the plot metric (`Pacing.failedRoll`, in a commit of its own before the stories). If he says no, the branch is dropped.
