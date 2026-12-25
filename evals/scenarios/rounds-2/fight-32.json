@@ -1,0 +1,17 @@
+{
+  "from": {
+    "Page": 8,
+    "Run": "20261224-395b-seen-new",
+    "Scenario": "R14",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Pip swings his torch toward the silhouette to drive it back, while Hilde braces herself to strike the figure as it emerges from the mist.",
+    "Hilde rushes to Pip's side to pull him back to safety while Pip tries to scramble to his feet.",
+    "Hilde scrambles back to her feet and searches for her weapon, while Pip attempts to crawl toward a more stable part of the stairs.",
+    "Hilde struggles to regain her breath and desperately searches for her hammer while Pip tries to reach her side.",
+    "Hilde swings her warhammer at the approaching shadow while Pip attempts to steady himself and draw his weapon."
+  ],
+  "untilFightEnds": true
+}

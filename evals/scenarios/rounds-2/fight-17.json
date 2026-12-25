@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 15,
+    "Run": "20261224-025855-400-head",
+    "Scenario": "fight-35",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn scrambles to his feet to draw the guard's focus, while Ysolde attempts to slip into the shadows of the canal behind them.",
+    "Fenn attempts to tackle the guard's legs to halt his advance while Ysolde prepares a spell to create a sudden burst of light or fog to aid their escape."
+  ],
+  "untilFightEnds": true
+}

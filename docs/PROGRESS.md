@@ -20,6 +20,9 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
+- **#400** (25 Dec), not in play: round pages from code's own lines failed marks 1 and 2 on two pairs of 43 fights; a won or lost try is still told wrongly.
+  It told every fall, death and yield (head left out 10 of 66). `docs/design/round-pages.md` section 7. #399 waits with it.
+  **Left:** Ryan's call on a smaller form, `docs/design/round-pages-losses.md`. The code is on `round-pages-400-224423`.
 - **#476** (25 Dec), parked: a hero who is only a spell's target may still get a refused order. The closed question dropped 2 of 37 true acts (1 allowed); 60 unseen lines are left. `docs/design/stray-orders.md`.
 - **#484** (25 Dec), not in play: places the opening tells of now get made (11 wrong places to 0), but mark M4 failed; a second run on new lines follows. `docs/design/missing-place.md` section 7.
 - **#393** (25 Dec): both writers read the whole last page, except on a round page, and contradict it less: 18.5 of 102 pages against 46 (6.5 against 45 in the first gate). All marks pass, in play too. #381 and #388 failed: the stock words are Gemma's own. First words come no later. `docs/design/same-pages.md`.
@@ -87,7 +90,7 @@ The board has the order (`gh project view 1 --owner Ryan-Palmer --web`). Work in
 | #272, #334 side jobs | `side-jobs-272` |
 | #319 animal companions | `animals-319-74497b` |
 | #382, #392 refused and false acts | `refused-acts-392` |
-| #399, #400 fights on the page | `round-pages-400-224423` |
+| #400 fights on the page (failed twice), #399 | `round-pages-400-224423` |
 | In progress with no branch pushed yet | #441 |
 
 Rules that hold for every run: never judge a mark across a change of LM Studio's engine (`docs/evals.md`, #427); after a change to a prompt, schema or Core rule, `compass` and `skirmish` are recorded again once, on the merged branches.

@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 40,
+    "Run": "20261223-395-chronicle-head",
+    "Scenario": "R04",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde draws her weapon to stand between the sentinel and Pip, while Pip scrambles to find his footing and prepare a spell.",
+    "Hilde maintains her stance to keep the sentry's attention, while Pip tries to steady his breath and aim a shot at the machine's joints.",
+    "Hilde attempts to shove the sentry's maw away from Pip, while Pip tries to scramble backward to regain his footing and prepare another shot.",
+    "Hilde swings her hammer in a wide arc to create space, while Pip attempts to cast a spell to illuminate the sentry's weak points.",
+    "Hilde attempts to push Pip's body out of the sentry's reach while simultaneously swinging her warhammer at the construct's glowing core.",
+    "Hilde attempts to stand over Pip to protect him from the flickering machine. Pip's unconscious form remains unmoving as the sentry staggers from the blow to its core."
+  ],
+  "untilFightEnds": true
+}

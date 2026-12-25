@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Page": 13,
+    "Run": "20261224-025855-400-head",
+    "Scenario": "fight-03",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde swings her mace at the armored figure's helm while Fenn lunges toward the vessel's edge to find a better vantage point.",
+    "Ysolde swings her mace in a wide sweep to knock the armor off balance, while Fenn attempts to push himself up and draw his weapon.",
+    "Ysolde attempts to recover her breath and prepare for a follow-up strike, while Fenn tries to find his footing and launch an attack against the prone sentinel."
+  ],
+  "untilFightEnds": true
+}

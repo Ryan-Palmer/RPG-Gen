@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Page": 8,
+    "Run": "20261222-173725-286-b-new-s2",
+    "Scenario": "foe-33",
+    "Seed": 2
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde raises her weapon to confront the Stitched Horror while Pip moves to get a better look at the source of the thumping.",
+    "Pip attempts to scramble to his feet and draw his weapons while Hilde rushes to Pip's side to intercept the horror.",
+    "Pip lunges forward to strike at the creature's exposed joints while Hilde prepares a heavy overhead smash to crush its skull."
+  ],
+  "untilFightEnds": true
+}

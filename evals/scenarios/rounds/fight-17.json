@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 18,
+    "Run": "20261217-231807-arc-smoke6-45",
+    "Scenario": "compass-long",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Bram draws his weapon and prepares to defend the boy, while Mira approaches the cave mouth to investigate the source of the silk ribbon.",
+    "Bram tries to restrain the boy without causing further injury, while Mira attempts to calm the child and assess his condition.",
+    "Bram keeps his grip firm on the boy to ensure safety, while Mira scans the shifting shadows above the cliffs for the source of the movement.",
+    "Bram tries to pin the boy's arms to keep him from hurting himself or them, while Mira searches for a way to distract the child or calm his panic.",
+    "Bram tightens his grip to fully immobilize the boy while Mira attempts to soothe him further with gentle words.",
+    "Bram maintains his hold on the boy while Mira checks him for any injuries from the scuffle. Then, the party attempts to question the child about the notches on his club."
+  ],
+  "untilFightEnds": true
+}
