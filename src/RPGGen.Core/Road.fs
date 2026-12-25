@@ -343,6 +343,28 @@ let days (world: World) (one: LocationId) (other: LocationId) =
     measure world one other
     |> Option.map (fun _ -> max 1 ((minutesOf world (one, other) + day - 1) / day))
 
+/// How long a march is, as people say it. `minutes`: without the nights.
+let onFoot (minutes: int) =
+    match (minutes + day - 1) / day with
+    | 0
+    | 1 when minutes < 90 -> "about an hour on foot"
+    | 1 when minutes <= day * 2 / 3 -> "a few hours on foot"
+    | 1 -> "most of a day on foot"
+    | 2 -> "two days on foot"
+    | 3 -> "three days on foot"
+    | 4 -> "four days on foot"
+    | days -> $"{days} days on foot"
+
+/// How far a place is from the party, over places they have been to, when that is a journey. None as well when the players do
+/// not know the place, or no such way leads there.
+let farOff (known: Known) (world: World) (goal: LocationId) : string option =
+    if goal = world.PartyLocation || known.Unknown.Contains goal then
+        None
+    else
+        route world known known.Been.Contains goal
+        |> Option.filter (isJourney world)
+        |> Option.map (march world >> onFoot)
+
 /// When a camp made at minute `now` ends, with the last long rest over at `rested`: in the morning, so that a day on the
 /// road never begins at dusk. The long rest is eight hours, after an hour at least and once the last one is far enough
 /// behind; they go on when it is over, but not before seven, and after noon they wait for the next seven.

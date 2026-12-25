@@ -1,0 +1,37 @@
+{
+  "opening": "compass",
+  "setup": [
+    {
+      "CreateCharacter": {
+        "Name": "Goody Marl",
+        "Concept": "a travelling tinker who mends pots and sells odds and ends from a handcart; she once worked for the thieves' guild in Saltmarsh and knows a guild knot when she sees one",
+        "Visual": "broad woman in a coat of many patches, copper pans hanging from her cart",
+        "Description": "She has a small fire going in the lee of the cliff and a pan to mend.",
+        "StatBlock": "commoner",
+        "Attitude": "Friendly",
+        "Place": "here",
+        "Carrying": [
+          "Copper Pan",
+          "Spool of Strong Thread",
+          "Small Mirror",
+          "Fish Hooks",
+          "Candle Stub"
+        ]
+      }
+    }
+  ],
+  "script": [
+    "We ask if we may share her fire for a while.",
+    "Mira looks over the cart and asks what the small mirror costs.",
+    "Mira tries to get a gold piece off the price by being charming about it.",
+    "Bram asks if she can mend the strap on his pack while we wait.",
+    "Bram asks her where she has come from and what the road is like.",
+    "Mira asks if she has ever been to Saltmarsh, as if it did not matter.",
+    "Bram asks what she is cooking, and whether there is enough for three.",
+    "Mira asks her what she would sell only to a friend.",
+    "Bram asks if she has heard of a silver compass.",
+    "We ask her which way she is going next, and if she wants company along the shore path.",
+    "We walk with her as far as the ferry landing, talking.",
+    "We say goodbye there, and Mira gives her something for the fire and the talk."
+  ]
+}
