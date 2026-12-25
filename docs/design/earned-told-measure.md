@@ -147,3 +147,5 @@ If the build tells as before (74%), C1 passes 97% of the time; if it fell to 60%
 **The measured build and this one differ by these fixes and the merge.** Of the 155 truths measured, 5 no longer wait (u1, u11, m104, m111, e7: the lore held them). The 75 moments are played with the build as measured.
 
 Known and left: one roll for two things at once ("tell me, and give me your ring") loses its dice; a bystander may tell it when the words name nobody; a question by a hero who is down counts; the plotter reads a waiting truth as known; a truth told on a page whose plot step fails may be told twice.
+
+The same reviewer read the fixes: nothing blocks landing. Left too, all small: on a job's page whose first answer is stopped, the repair may still ask for another's truth; where somebody steps in, the roll is gone though nobody tells (the truth goes on waiting); a truth that shares a run of five words with a lore line by chance never comes out (3 doubtful of 243 earned truths in saved stories). Fixes 5 and 6 have no test of their own.
