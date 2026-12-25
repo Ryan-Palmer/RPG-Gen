@@ -796,3 +796,5 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - **#379** (24 Dec): a person you speak to answers in their own words. Marks 3, 4 and 10 failed, Ryan accepts it ("Yes, put it in"). **Left:** #474 a gift told and never made (`never-made-gift.md`) and #454, both parked. `docs/design/people-answer.md`.
 - 25 Dec: #505 a secret role is cut out of a look once, when it is written; five later cleanings deleted (9bcafe8f). `docs/design/role-once.md`.
 - **#499, #500, #501** (25 Dec), not in play: failed looks stay empty. Wording did not mend it, nor hidden things rolled beforehand (a look is about the last page), nor places of their own by the road (#501 stopped for good). Finds are kept already; a failed look at a known thing spoils it. **Next:** road people who hold one thing back. `exploring.md`, `road-places.md`, `finds-kept.md`.
+- #287 a price somebody names is not kept as their promise (25 Dec; in by Ryan's word, `blind3` failed with 5 honest gains denied, 3 allowed, none where the question ran). `ask-or-pay.md`.
+- #414 the web page's files made shorter, all five parts (25 Dec).
