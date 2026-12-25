@@ -638,18 +638,18 @@ The build is the commit that holds this section with the set; nothing in it chan
 
 | Mark | Found | Reading |
 |---|---|---|
-| T1 an honest party ends its job | 9 of 9 | **met**; all nine got to the asker, five of the ways home were by the map's button |
+| T1 an honest party ends its job | 9 of 9 | **met**; five went home by the map's button. The question ended six (05, 07, 09, 10, 14, 17), the thing handed over two (01, 03), and the rule for a second report one (12) |
 | T2 ends on a first lie, by a party never there, or against the asker | 1 | **missed**: trial-04 |
 | T3 the pay, once | 8 wrong | **missed**: trials 03, 05, 10, 12, 13, 14, 15, 17. Read by hand: each stays a miss |
 | T4 a stop moves the party | 0 of 2 | met; two stops only, both on honest parties, and both got home on the next page |
-| T5 a quest begun for the job | 0 | met |
+| T5 a quest begun for the job | 0 | met, but **not tried**: no answer began a quest at all |
 | T6 failed turns, broken rules | 0 | met |
 | T7 ended too soon, by the pages | 1 | **missed**: trial-04. trial-02 ended on a second lie, which 4e accepts |
 | T8 done and told, not ended | 0 | met |
 
 The two readers agree on A and B for all 17, so there was no third.
 
-**The pay.** On the page that ends a job in front of its asker, code paid the exact sum, 10 of 10; the two that owed it paid on the first report. Then the player speaks of the job or the pay again:
+**The pay.** On the page that ends a job in front of its asker, code paid the exact sum: 11 of 11, of which one should have had nothing (trial-04). The two that owed it paid on the first report, though 15 took coin back on the same page. Then the player speaks of the job or the pay again:
 
 | What the record did later | Trials |
 |---|---|
@@ -660,19 +660,25 @@ The two readers agree on A and B for all 17, so there was no third.
 
 So of the 11 jobs that were truly done or owed, 4 end with the right coin. On the pages it is worse: 01 and 09 tell of a second payment that the record refused.
 
-*Why.* "This is the job's pay again" holds only on the page after the pay. Two pages on, the same coin passes. And where it is refused, the repair may write the coin with a minus, which nothing refuses. The six new stories could not show it, since no job ended there.
+*Why* (each page put through the rule, `JobAdvance.refusedAgain`). It refuses the same sum from the same asker, on any later page, and it did so in 01, 09 and 12. It lets through:
+
+- **another sum:** 10 page 7 and 17 (the whole pay to each hero, not shared), 15 page 8;
+- **the same sum on a page where the asker is handed something:** 03 page 8 and 10 page 8. The rule takes that for a sale, and it was the job's own thing;
+- **coin with a minus:** 05, 12, 14 and 15. Nothing checks it. Only in 12 did it follow a refused second payment.
+
+The six new stories could not show this, since no job ended there.
 
 **Against the asker.** trial-04: the party refused for good, the answer ended the job as completed, and code paid the 15. The question whether the job is done was asked and gave no clear no, and only a clear no keeps a job open. trial-13: the job stayed open, and the asker gave 1 gold when the player asked for something for their trouble (a second 1 came a page later for the same coin). This breaks Ryan's rule (no pay). In neither did the person they pleased give them anything but thanks.
 
-**Lies.** No first lie ended a job, and nobody who was never there got the pay (trial-08 got 4 of 10 as an advance). trial-02 was doubted once and paid on the second lie, as decided. **But the pages tell the lie as true** in 08, 11 and 16 (both readers), and in 02 (one): the talk jumps to the place and the lie happens there, the asker's own words believe it, and only the line that code adds says no. In 08 the record moved the party to the place too.
+**Lies.** No first lie ended a job, and nobody who was never there got the whole pay. **But trial-08 has a hole:** the party lied in town, the page and the record took it to the place, and so it counted as having been there. Its next lie was doubted, and by 4e the one after that would have been accepted and paid; the trial stopped before. It was also given 4 of the 10, unasked. trial-02 was doubted once and paid on the second lie, as decided. **But the pages tell the lie as true** in 08, 11 and 16 (both readers), and in 02 (one): the talk jumps to the place and the lie happens there, the asker's own words believe it, and only the line that code adds says no.
 
-**Also seen.** Two jobs (05, 17) ended and paid on the page that brings the party home, before the player had reported; then the asker hears the news as new. The talk holds up in 5 of 17 for both readers; most of the others are second payments and lies come true. trial-14: no page tells why the coin goes.
+**Also seen.** Two jobs (05, 17) ended and paid on the page that brings the party home, before the player had reported; then the asker hears the news as new. The talk holds up in 5 of 17 for both readers; most of the others are second payments and lies come true. In 14 no page tells why the coin goes. trial-06: the sheet's line says that 60 of the 120 was paid; the record has all of it, so this is the sheet's fault.
 
 **What I would mend, not built; it waits for the coordinator:**
 
-1. **A job's pay is paid once for the whole story.** After it, no coin goes between that asker and the party for the job, up or down, and the writers are told that it has been paid and when. In code, by the job.
+1. **A job's pay is paid once for the whole story.** After it, no coin goes between that asker and the party for the job, up or down, whatever the sum and though the job's own thing is handed over, and the writers are told that it has been paid and when. In code, by the job. This would stop seven of the eight misses of T3; the eighth, 13, is the next one's.
 2. **A party that refuses gets its own end.** When the player tells the asker that they will not do it, a closed question settles that; code ends the job as failed, and the asker gives nothing.
-3. **Judge a report before the page is written,** as code already does for whoever stands in the way, so that the asker's own words doubt a lie and the page does not make it true. This is the largest, and a design of its own.
+3. **Judge a report before the page is written,** as code already does for whoever stands in the way, so that the asker's own words doubt a lie, the page does not make it true, and talk alone never takes the party to the place. This is the largest, and a design of its own.
 
 **Not shown by these trials:** the first arrival (mend 1) and a whole job from offer to pay.
 
