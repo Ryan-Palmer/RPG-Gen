@@ -66,8 +66,9 @@ If the storyteller follows the lines, 10 of head's 13 won tries, its 4 other end
 | Wording | Q1 | Q2 | What was wrong |
 |---|---|---|---|
 | 1 (`20261225-045546-400-tune1`) | 72.5% | 0 of 42 | Watching was not seen as SEES (2 of 18); two right answers shared the odds and neither reached 0.7 |
+| 2 (`20261225-062233-400-tune2`) | 90.8% | 0 of 42 | 11 of 120: a search or a scan for the foe (6), a wound the hero does not have (3), two right answers at 0.77 and 0.23 (2) |
 
-From wording 2 on the reading changes too: every order must give OTHER at most 0.3, then the likelier result counts, with a quarter or more in each order. The marks and the labels stay.
+From wording 2 on the reading changes too: every order must give OTHER at most 0.3, then the likelier result counts, with a quarter or more in each order (a tenth from wording 3). The marks and the labels stay.
 
 **The pair:** 28 saved fights in no set yet, each with two tries or more in its words (all there are), 2 seeds, v2 beside the new build. I expect about 60 won tries for each arm. Two plays of one fight are not independent. Six blind readers, two for each fight; a page counts when both list it.
 

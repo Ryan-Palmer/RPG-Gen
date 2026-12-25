@@ -60,7 +60,7 @@ let words (gains: Gain list) = gains |> List.mapi (fun index gain -> string (ind
 
 /// The gain, when every order is sure that there is one: OTHER holds at most 0.3 of the odds in each. Two gains may both be
 /// right ("grabs the sword and stands up") and share the odds, so the one whose lowest share is highest is taken, if every
-/// order gives it a quarter. None for OTHER, for unclear odds and for a failed call.
+/// order gives it a tenth. None for OTHER, for unclear odds and for a failed call.
 let verdict (gains: Gain list) (odds: Map<string, float> option list) =
     let words = words gains
 
@@ -69,7 +69,7 @@ let verdict (gains: Gain list) (odds: Map<string, float> option list) =
     |> Option.bind (fun orders ->
         words
         |> List.map (fun (word, gain) -> orders |> List.map (fun order -> order word) |> List.min, gain)
-        |> List.filter (fun (share, _) -> share >= 0.25)
+        |> List.filter (fun (share, _) -> share >= 0.1)
         |> function
             | [] -> None
             | shares -> shares |> List.maxBy fst |> snd |> Some)

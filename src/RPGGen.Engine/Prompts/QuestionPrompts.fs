@@ -167,12 +167,12 @@ let edgeQuestion (intent: string) (actor: string) (rolled: string) (foe: string)
 /// What a hero has from a won act that did nothing to a foe (#400, docs/design/won-tries.md): a digit for each gain that
 /// the state allows (`WonTries.offered`), then OTHER.
 let gainRule =
-    "You help run a D&D 5e storybook game. In a fight, a hero did something other than strike, and the dice say that it worked. You read the action and say what the hero has from it, out of a short list. Watching, searching for or sizing up an enemy counts as seeing it. Going to a friend counts as reaching the friend, whatever for. If the action gives nothing on the list, the answer is OTHER. The action may also tell what a companion does: judge only the named hero's part."
+    "You help run a D&D 5e storybook game. In a fight, a hero did something other than strike, and the dice say that it worked. You read the action and say what the hero has from it, out of a short list. Watching or sizing up an enemy, looking for where it is, and looking round for danger all count as seeing it. Going to a friend counts as reaching the friend, whatever for. If the action gives nothing on the list, the answer is OTHER. The action may also tell what a companion does: judge only the named hero's part."
 
 /// `name`: a person's or a thing's name.
 let private gainMeaning (actor: string) (who: CharacterId -> string) (what: ItemId -> string) (gain: WonTries.Gain) =
     match gain with
-    | WonTries.Sees foe -> $"{actor} watched, studied or looked out for {who foe}, and now sees it better"
+    | WonTries.Sees foe -> $"{actor} watched, studied, searched for or looked out for {who foe}, and now sees it better"
     | WonTries.Breath -> $"{actor} has breath, calm or focus back"
     | WonTries.Bound one -> $"the wound of {who one} is bound"
     | WonTries.Footing -> $"{actor} is up, or has reached firm or safe ground"
