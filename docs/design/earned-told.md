@@ -1,6 +1,6 @@
 # An earned secret that nobody tells (#507)
 
-25 December. A count and a plan. Nothing is built and no model was run.
+25 December. A count, a plan, and **step A, which failed mark 1 by one line: stopped before step B**. The change is built and tested on `claude/earned-told-507` and does not land.
 
 ## The count
 
@@ -67,6 +67,7 @@ A question that needs no roll also cannot win another clue on that page.
 **Step A, the question alone.** Wording on the pages read above. Then once on a blind set: 40 lines that ask a person and 80 that do not, half of the 80 put to a person, from the 143 secrets not read yet, with new lines where the saved ones do not ask.
 As made, before the run: the writer found 65 usable places of 78 among the secrets not read; 40 were taken, one of each story first. The labellers agree on all 120 lines: 42 ask, 78 do not (38 of these put to nobody, from the saved stories). So mark 1 in the same shares is at least 34 of 42 and at most 3 of 78 (4 would be over 5%). The two asking lines from saved stories ("We question anyone we caught", "We offer a few coins for useful information") are reported by themselves. The wording is tuned on other lines, all from the places that were read: 123 made the same way, 21 saved lines that both readers called asking, 20 that both called looking, and 75 asking lines beside another hidden truth of the same notebook. The blind set follows in the same run only when the tuning set meets this bar, fixed before it: asking 85%, saved asking lines 50%, not asking 5%, another truth 15%. The 40 places are step B's too.
 **First tuning run (25 December):** asking 35 of 39, not asking 0 of 104, another truth 9 of 66, saved asking lines only 6 of 21: under the bar, so the blind set was not asked. The lines missed name no matter ("We question anyone we caught"). Two wordings that let the question take these too gave 9 of 21, and 11 and 12 of 66 for another truth: dropped. A second question beside the first, without the truth (do the words ask somebody for whatever they know? then the newest waiting truth is told), gave asking 35 of 39, saved asking lines 14 of 21, not asking 2 of 104, but another truth 16 of 66 (24%, bar 15%): it takes a line with two questions in it for an open one. Dropped, and no fourth form is tried. **The first question alone misses the bar, on the vague lines only: recorded as missed.** The coordinator's decision before the blind set: go on with it alone, marks unchanged. So **step B's result holds for plain asks**; a vague ask gets what it gets today, and the truth waits. Step B reports by themselves the pages where the YES was for another truth than the one the line was written for.
+**The blind set, once (25 December, `evals/runs/507-step-a`): mark 1 failed.** YES on 33 of 42 lines that ask (34 needed) and on 0 of 78 that do not (at most 3). Of the 40 written lines 33, of the 2 vague ones 0. The plan's first wording, 32 of 40, was put as 34 of 42 before the run, so 33 is a fail. The smoke pages and step B were not run. Nothing is known of how the change plays.
 **Step B, in play.** 40 saved stories, each at a page where a truth is earned and somebody is there who could know it. Two lines for each, by a writer who reads no prompt and no design: one asks for it without saying it, one says something else to the same person. One page for each line, head and new. Two blind readers who do not know the arm.
 
 | | Mark | Needed |
@@ -94,3 +95,23 @@ If mark 1 or 2 fails, it stops there. One rewording of the note is allowed, befo
 **Not known.** Whether players ask at all: 61 of 104 truths got no question, and this does nothing for them. Whether a truth told in answer reads as earned or as handed over: mark 2 does not ask that. Whether waiting truths crowd a long story's notes.
 
 Scripts and briefs: `spikes/earned-507/`. The pages read and the answers: `evals/runs/507-count/` of the main checkout.
+
+## What comes next (a design, nothing run)
+
+**Where it failed.** The question tells asking from not asking well: the 182 lines that do not ask, of both sets, never got more than 0.03. The misses are near ones: 3 of the 7 written lines had 0.61 to 0.67, and the threshold is 0.8 in both orders, borrowed from the clue question. The real risk is the other one, a YES for another truth than the one meant:
+
+| Threshold, read afterwards from the saved odds | Asks, tuning | Asks, blind | Does not ask | Another truth, tuning |
+|---|---|---|---|---|
+| 0.8, as run | 35 of 39 | 33 of 40 | 0 of 182 | 9 of 66 |
+| **0.6** | 35 of 39 | 36 of 40 | 0 of 182 | 12 of 66 |
+| 0.5 | 35 of 39 | 36 of 40 | 0 of 182 | 14 of 66 |
+
+These sets are spent, so 0.6 is a guess drawn from them and proves nothing.
+
+**1. The question again, at 0.6 (advised).** One number changes, no wording. A new blind set from new places: 25 usable ones of the unread secrets are left, the rest from newer runs, 60 plain asks, 60 lines that do not ask, and, new in the blind set, 60 asks beside another truth of the same notebook, each labelled by two readers. Marks: asks 80%, not asking 5%, another truth 20%. Vague asks are counted by themselves. About 2 GPU minutes. Then step B as it stands. If it fails again, the question is dropped.
+
+**2. The part that needs no question.** A truth waits until a page tells it, and code writes the lore only then. It does not make a page tell more by itself, but the lore no longer holds what nobody told (76 of 104 today), and the truth stays on offer after three pages. It also has its own risk: waiting truths in every note may come out unasked. It could go through step B alone, with marks 4 to 8. Point 1 needs it, so it is not lost work either way.
+
+**3. The Resolver chooses (only if 1 fails).** The reply gets a closed field: which waiting truth this person tells, or none. It reads the whole page, so it may take vague asks too. But it chooses after the dice, so a lost roll would still hide the truth.
+
+`earned-shown.md` (nobody there to ask) needs the same waiting and the same kind of question, so it waits for this.
