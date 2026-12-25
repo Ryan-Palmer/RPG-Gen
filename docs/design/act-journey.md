@@ -76,3 +76,42 @@ Head and new side by side on the same worlds, eval mode. Two readers who have no
 
 - Whether a place named at page 0 still fits act 3. The reviser can reword a turning point at an act break; it keeps the place.
 - A short opening road may make the first act slower to start.
+
+## 7. The redesign (24 December, after M3 and M4 failed)
+
+This replaces §2, the "half a day's road" of §1 and the M3 and M4 of §5. Built; the rest of this page stands.
+
+**Why.** M3 passed 7 of 20 and M4 fell from 17 to 10. Split by the setting of each world (an agent that saw no results): in the 9 shut-in worlds M4 fell from 7 to 3 and M3 passed 2;
+in the 11 others M4 fell from 10 to 7, and in the 7 in open country M4 was about head's (6 to 5). **The setting is the main cause**: the distance was bent into worlds that have none. The reading "the changed request is the cause" was mostly wrong.
+
+**The 3 open-country M3 failures** (both readers), and what mends each:
+
+| World | What went wrong | Mend |
+|---|---|---|
+| w03, the cargo deck of a ship | the place was the ship itself | the second call is told never to take the start or a place that exists, and code refuses it; a ship is "one vessel", minutes away |
+| w06, Cinder Gulch | the place was a saloon in the same town | the second call is told how far, for this act alone, after the event is planned; a town is its own answer, "across the town" |
+| w12, a mine shaft landing | the place was further down the mine, not half a day's road off | a mine is "one building or vessel": another part of it, minutes away |
+
+w03 and w12 were sorted as open country by the reader of the split and are one vessel and one mine; they count here as misses of that sorting too.
+
+**The build.**
+
+1. The spine is asked exactly as before #469.
+2. **One closed question per story** (`surrounds`, three orders): one building or vessel (ONE), one town or city (CITY), open country (OPEN). No answer: open country, and the check log says so.
+3. **One call per act, when it begins** (act 1: before page 0), for that act's turning point alone: Place, What moved there (same event, same people), Lead, Barrier. Refused: the start, a place that exists, another act's, one the opening names. One redraft; then the act has no place and is told as planned.
+4. **The distance fits:** another part of it (no way measured, "a short walk"), across the town (1 mile), or a road or days as before.
+5. The act's other events are written after the move, so they know where the turning point is. Stories drafted before this get no late place.
+
+**New marks, frozen before the new blind set** (20 new worlds by a fresh agent that saw no code: 14 open country, 3 in one town, 3 shut in; shared with #486, whose marks are its own).
+Head (v2) and new on the same worlds, the whole opening as play writes it; acts 2 and 3 are asked for their place early, in the script, with the opening page behind them. Two readers, blind to the arm.
+
+| Mark | Bar |
+|---|---|
+| M0 code: the setting question against the author's own label for each world | at least 17 of 20; a shut-in world called open country, 0 of 3 |
+| M1 code: plans kept within two tries | new at least head less 1, of 20 |
+| M2 code: turning points with a good place (not the start, all three different) | at least 54 of 60; act 1 at least 18 of 20 |
+| M3 readers, act 1: the place is as far as the setting allows, is not the start, and the event can happen there | both pass at least 16 of 20 |
+| M4 readers, each plan alone (the new one with its moved events): hangs together | new at most 2 fewer than head |
+| M5 readers, opening pages in pairs: which is better, or no difference | pairs lost by both at most 2 more than pairs won by both |
+
+**GPU:** about 35 s a story for the new arm, about 25 s for head: **20 minutes, stop at 30**, in jobs of 10 minutes or less.
