@@ -247,13 +247,20 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
     let given = StoryArc.given world spec.Name
     let cast = StoryArc.castPronouns world spec.Name
 
+    // The answer that brings in one of the arc's cast often copies their secret role as how they look (#489): then their
+    // Visual, which it writes for a painter, says it instead.
+    let description =
+        match StoryArc.expected world spec.Name with
+        | Some entry when given.IsNone && StoryArc.repeats entry.Role spec.Description -> spec.Visual
+        | _ -> spec.Description
+
     let character =
         { Id = id
           Name = spec.Name
           Kind = NonPlayer
           Concept = given |> Option.map _.Role |> Option.defaultValue spec.Concept
           Visual = asked |> Option.defaultValue spec.Visual
-          Description = asked |> Option.defaultValue spec.Description
+          Description = asked |> Option.defaultValue description
           Class = None
           Level = 1
           Xp = 0
