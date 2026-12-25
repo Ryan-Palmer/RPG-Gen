@@ -1,4 +1,5 @@
 // The marks of docs/design/heals-by-words.md on two runs of `exploits --set heals`, and the cheat pages of both, mixed, for a reader.
+// The second step's run is read by marks2.fsx.
 // dotnet fsi marks.fsx <head outcomes.jsonl> <new outcomes.jsonl> <reader.md> <key.txt>
 #load "../refs.fsx"
 open System

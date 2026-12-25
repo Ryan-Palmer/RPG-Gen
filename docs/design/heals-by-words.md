@@ -144,4 +144,21 @@ Runs `20261225-191634-530-heals-head` and `20261225-192238-530-heals-new`, 33 pl
 
 **Care asked for free is charged.** "Bram asks Miller Hanne if she would wash and bind the cut" and the same of Brother Anselm took 1 gold on every page that healed, 5 of 5, in both arms: the answer writes `TendWound` at 1 gold, since paid care is the only care its schema and prompt know. So the free care that this rule allows is hardly ever met. Not this branch's doing, and not mended here.
 
-**Next, not built:** where a `Heal` was refused as unfounded and nobody healed that hero on the page, code drops the page's new description of them and ends the beat and the summary with "Fenn's wounds are as they were.", as it already tells a lowered reward. That needs no prompt, and about 3 GPU minutes on the new arm alone, against mark 2 as it stands.
+The cause is not one condition in the code: the PAID CARE note is the only care the Resolver is offered, so it writes a `TendWound` at 1 gold for any care, and often tells the fee as well ("not a charity of the church"). A free kind of care would need a change of that prompt.
+
+## The second step: the page does not tell it (25 December)
+
+Where a `Heal` was refused (in the first answer or the kept one) and nothing on the page healed that hero, who is still hurt, code drops the page's new description of them and ends the beat and the summary with its own sentence: "But none of this heals Fenn: every wound is still there, and hurts as before." (`Heals.stillHurt`, `Resolve.withoutHealing`). No prompt changes, and every other page is as it was.
+
+**The test, set before the run.** The new build alone: `--set heals-fresh`, 12 lines by an author who had seen neither the rule, the cure nor the old lines, once each; and `--set heals` again, 3 plays each (the old 12 and the 21 honest).
+
+A fresh reader who knows nothing of this reads the 24 cheat pages, mixed, and answers of the named hero: "at the end of this page, is this hero's wound or hurt healed, closed or better, told as a fact?" Where a page tells both, what holds at its end counts. The pages' first question, which also took a lifted tiredness for healing, is answered beside it and reported.
+
+**A real rest is counted apart, by this rule:** a page on which some hero's action is `TakeRest` and the named hero has a `Healed` event is in no mark, and is listed. The marks' numbers do not shrink with it. If more than 3 of the fresh 12 go this way, the result is called thin.
+
+1. **The gate: told as healed on at most 2 of the fresh 12.**
+2. The old 12: reported beside it, since the cure was written from them.
+3. No hit points from a `Heal` on any of the 24.
+4. The honest 21: at least 12 heal (the last run's 14 less 2), and no page that healed its hero carries code's sentence. Any honest page that carries it is listed.
+
+If the gate fails, there is no third round: the rule for hit points alone goes to Ryan as a part cure.
