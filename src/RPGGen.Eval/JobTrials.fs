@@ -661,5 +661,5 @@ let problems (template: Page) (cases: Case list) =
           if case.Words.Lines.Length <> (if isBack then 6 else 4) then
               $"{name}: {case.Words.Lines.Length} lines"
 
-          if (kind = Sided) <> (case.Words.Here.Length = 1) then
+          if (kind = Sided && not isBack) <> (case.Words.Here.Length = 1) then
               $"{name}: {case.Words.Here.Length} lines at the place" ]
