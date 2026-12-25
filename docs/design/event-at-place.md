@@ -123,7 +123,7 @@ Where the aim card failed (`aim.md`), code would not need to guess. When the arr
 A journal line can be made from that record ("Orla says that the smith at the ford knows more"). It is on a page already, so it gives nothing away and needs no question. A side job that somebody tells (#334) is the same kind of record.
 Not to be built before C's whole stories are read.
 
-## 9. The second probe (25 December): failed on P2
+## 9. The second probe (25 December): failed on P2 and P5
 
 90 fresh pages asked, 30 calls made, 6 recorded as told already, 54 left waiting.
 
@@ -136,9 +136,13 @@ Not to be built before C's whole stories are read.
 | P5 | Says what a hero thinks or decides | 0, both | **3: failed** (6 by either) |
 | Q1 | "There" said when the page has them elsewhere | at most 1, both | 1: passed |
 
-Reported: of 20 held pages one reader called 2 "there" and 18 unsure; of the 6 recorded as told, 4 told and 2 partly.
+Reported: the 20 held pages had one reader, who was unsure on 18 (2 "there"), so a single page does not show how often the question holds wrongly. Of the 6 recorded as told, 4 told and 2 partly.
 The questions took 0.5 s at the median, the call 1.6 s (4.2 s at most). Data: `spikes/event-469/`.
 
-**The fault has moved.** Three of the 4 clashes tell again, as new, a person or thing that the page already had (the "told" question gave 0.09 to 0.76 on them); one moves a person who is held at a table. None is a party that was elsewhere.
+**The fault has moved.** Three of the 4 clashes tell again, as new, a person or thing that the page already had ; one moves a person who is held at a table. None is a party that was elsewhere.
 
-**So, as agreed:** no whole stories, and this call waits for #435 at its root. If events are bound later, bind them first to arrivals by the map's button and indoor steps (there on 33 of 34).
+**P5:** the paragraph gives a hero small acts and, once, a realisation ("he realized the true weight of the secrets", card 34; also 19 and 53). The first probe had none. Both the pages (mid-stay now, not move pages) and the call's wording changed between the two, so the wording is not cleared.
+
+**A lead, not a result (read after the marks):** the "told" question had the same 0.9-in-both-orders rule as "there", so any doubt went to the call. Of the 30 called, its odds reached 0.5 in some order on 3 (cards 2, 16, 53; two of the 4 clashes) and 0.1 on 4 (three of the 4). It was near 0 on cards 29, 50 and 85.
+
+**So:** no whole stories and no further run. The plan agreed for a fail was to wait for #435 and to bind events to arrivals by the map's button and indoor steps (there on 33 of 34). But none of these clashes is #435's fault: they are repeats. What happens next is the coordinator's choice.
