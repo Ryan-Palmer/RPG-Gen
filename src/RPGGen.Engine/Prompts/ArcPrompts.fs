@@ -309,8 +309,8 @@ let private causeText (cause: Revision) (arc: Arc) =
         $"A beat can no longer happen as written, because someone or something it needs is dead or destroyed: [{StoryArc.beatKey key}] {what}. Let the story reach its point another way: give the beat to someone else (Recasts), reword it, or, if it was the turning point, make a node beat of its act the turning point (Turns)."
     | FrontStopped number ->
         $"The owner of act {number}'s front is dead. Someone may take the plan on (Owners), or the act goes on without a front."
-    | FrontFilled number ->
-        $"Act {number}'s front has reached its outcome. Reword the act's turning point so that it fits the situation the outcome made (Rewords)."
+    // Only in the logs of older stories: no front fills any more (#339).
+    | FrontFilled _ -> ""
     | Drift pages ->
         $"The party has gone {pages} pages without coming nearer the story. Add a route to the beat the story leans toward, sited on someone or something with the party now (Routes)."
     | ActBreak number ->

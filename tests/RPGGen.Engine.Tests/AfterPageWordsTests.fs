@@ -13,8 +13,7 @@ let private bram = CharacterId "bram"
 let private wolf = CharacterId "grey-wolf"
 
 /// Every question the plot step can ask about what the party did on a page.
-let private allSix =
-    [ "scenecheck"; "cluecheck"; "hindercheck"; "answercheck"; "beatcheck"; "takencheck" ]
+let private allFive = [ "scenecheck"; "cluecheck"; "answercheck"; "beatcheck"; "takencheck" ]
 
 let private wolfHere =
     Expect.wantOk
@@ -42,7 +41,7 @@ let private job: Hook =
       Taken = None
       Place = None }
 
-/// An opening with an arc, and a page after which all six questions are due: Mira is down, the wolf is about to attack,
+/// An opening with an arc, and a page after which all five questions are due: Mira is down, the wolf is about to attack,
 /// a beat is open, and a job, clues, a clock and a scene are in play.
 let private before =
     let arc, _ =
@@ -102,11 +101,11 @@ let private order actor intent : PlannedAction =
       Kind = NoRoll "ordinary" }
 
 /// The questions about what the party did, once each kind is known to be asked.
-let private six (asked: (string * string) list) =
-    for agent in allSix do
+let private five (asked: (string * string) list) =
+    for agent in allFive do
         Expect.exists asked (fst >> (=) agent) $"{agent} is asked"
 
-    asked |> List.filter (fun (agent, _) -> List.contains agent allSix)
+    asked |> List.filter (fun (agent, _) -> List.contains agent allFive)
 
 [<Tests>]
 let tests =
@@ -121,19 +120,19 @@ let tests =
               for agent, question in asked do
                   Expect.isFalse (question.Contains "kills the wolf") $"{agent}: no act of Mira's"
 
-              for agent, question in six asked do
+              for agent, question in five asked do
                   Expect.stringContains question "Bram bars the door" $"{agent}: Bram's act"
           }
 
           test "with everyone's act played the questions read the words as typed" {
               let input = "Bram bars the door, whistling."
 
-              for agent, question in six (askedAfter input [ order bram "Bram bars the door" ]) do
+              for agent, question in five (askedAfter input [ order bram "Bram bars the door" ]) do
                   Expect.stringContains question input agent
           }
 
           test "a command is read as the writers read it" {
-              for agent, question in six (askedAfter "/do bar the door" [ order bram "Bram bars the door" ]) do
+              for agent, question in five (askedAfter "/do bar the door" [ order bram "Bram bars the door" ]) do
                   Expect.stringContains question "Bram bars the door." agent
                   Expect.isFalse (question.Contains "/do") agent
           }

@@ -22,7 +22,7 @@ goal is met, the job is over, and the one who asked pays when the party is back.
 | What the people there say | #379: whoever the party speaks to answers in their own words, and a check keeps the DM's lines out of them | the reply is told what a job's person wants, and the check knows the job's hidden fact |
 | The end | the quest check: is the goal met? | |
 | The pay | `KeepPromise`; the table (0, 5, 15 or 40 gold for each party level) is on the old slice 4 branch | code makes the promise when the quest is completed; a sum already agreed or paid in words stands |
-| The main story's clocks | a safe place stops them | an open job's place stops them too, until #339 removes them |
+| The main story's clocks | a safe place stops them | there are none since #339 |
 
 **What goes later:** the five-part side quest and its question of which story a page serves. None of Ryan's 30 stories holds one, nor any saved run's `pages.jsonl`. About 140 lines elsewhere still name it (also #379's), so it goes in a ticket of its own after #339. Until then nothing starts one.
 

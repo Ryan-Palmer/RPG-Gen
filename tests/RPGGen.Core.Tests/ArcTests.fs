@@ -596,47 +596,6 @@ let private safeTests =
               Expect.isNone (StoryArc.comesHome safe) "never on a safe page"
               let back = waited StoryArc.openWait @ [ pageAt (StoryArc.openWait + 2) [ CharacterMoved(tam, here) ] ]
               Expect.isNone (StoryArc.comesHome back) "its cast is here: its line is due, no push"
-          }
-
-          test "in a safe place no notebook clock ticks, a long rest included" {
-              let clock: ProgressClock =
-                  { Name = "c"
-                    Owner = None
-                    Steps = [ "a"; "b" ]
-                    Filled = 0
-                    Every = 1
-                    Waited = 0
-                    Stopped = false }
-
-              let notebook =
-                  { DmNotebook.Empty with
-                      Clocks = [ clock ] }
-
-              let opening =
-                  { pageAt 0 setupEvents with
-                      Plotted = Some notebook }
-
-              let unsafe = Notebook.advance [ opening; pageAt 1 [] ] Notebook.noAnswers
-              Expect.equal unsafe.Clocks.Head.Filled 1 "ticks"
-              let safe = Notebook.advance [ opening; pageAt 1 [ PlaceJudged(here, true) ] ] Notebook.noAnswers
-              Expect.equal safe.Clocks.Head.Filled 0 "still"
-              Expect.isEmpty safe.Pending "no note"
-          }
-
-          test "the stuck run skips safe pages" {
-              let loop = "Grey fog clings to the wet stones and the sea mutters beyond the dunes."
-
-              let stuck number events =
-                  { pageAt number events with
-                      Narration = loop }
-
-              let pages = [ pageAt 0 setupEvents; stuck 1 []; stuck 2 [] ]
-              Expect.equal (Pacing.stuckRun pages) 1 "the first loop page is new prose"
-              let safe = pages @ [ stuck 3 [ PlaceJudged(here, true) ] ]
-              Expect.equal (Pacing.stuckRun safe) 1 "a safe page neither adds nor breaks"
-              let after = safe @ [ stuck 4 [ PlaceJudged(here, false) ] ]
-              Expect.equal (Pacing.stuckRun after) 2 "counted again"
-              Expect.equal (Pacing.stuckRun []) 0 "no pages"
           } ]
 
 let private editTests =

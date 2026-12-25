@@ -6,17 +6,20 @@ reads a short note made from the notebook. The plan sets pressure and direction,
 
 It follows the code-first rule (PLAN, #130; `docs/design/code-vs-model.md`).
 
+**24 Dec (#339, `clocks-339.md`): no page count and no stall moves a clock. The stall nudge, the "hindered?" question and
+the line that ended a scene after 6 pages are gone.** Sections 1 and 3 are corrected; the rest is the record of how they
+were measured.
+
 ## 1. Who does what
 
 | Part | Owner |
 |---|---|
-| When a clock ticks, which step happens, when a clock stops | Code |
+| When a clock stops (its owner dies; nothing moves one, #339) | Code |
 | Which clues the party can find on this page (the clue's site is present) | Code |
 | When a secret is earned (enough clues found) and may be told | Code |
-| When a scene has run long; when a stall needs a complication | Code |
 | What the plotter must write next (a scene, a secret, a clock) | Code |
 | Secrets, clues, agendas, clock steps, scene questions (the words) | Model: the **plotter**, one call, only when something is missing |
-| "Is the scene question answered?", "Did the page give this clue?", "Did the party hinder this plan?" | Model: narrow yes/no side questions (odds, two option orders), as the quest check does |
+| "Is the scene question answered?", "Did the page give this clue?" | Model: narrow yes/no side questions (odds, two option orders), as the quest check does |
 | How pressure shows on the page | Model: the Resolver's beat and ops, checked by `Decide` as always |
 
 The Resolver's schema does not change. The Interpreter, Narrator and every players'-view prompt (asker,
@@ -78,7 +81,6 @@ the server as in the eval runner (#164).
 1. **Side questions** about the page just written (the player's words and the beat):
    - scene answered? (one question);
    - clue found? (one per clue that was on offer on this page);
-   - plan hindered? (one per running clock).
    A change needs YES in both option orders at the threshold. Any failure changes nothing.
 2. **Code** (`Core/Notebook.fs`, pure, no dice):
    - a found clue is marked; a secret with 2 found clues is earned (only the clue that was on offer is asked
@@ -86,12 +88,7 @@ the server as in the eval runner (#164).
    - a stranded secret (not earned, and none of its unfound clues on offer for 6 turn pages in a row,
      `Notebook.strandedAfter`) has those clues moved to `Anywhere`, so one secret out of reach cannot hold back
      every later secret (#163);
-   - each running clock waits one more page; at `Every` it ticks and its step becomes a `Meanwhile` note. A
-     long rest on the page ticks every running clock (until #338: resting now moves none). A hindered clock starts its wait again. A clock whose
-     owner is dead stops. A full clock is done;
-   - a stall (2 stuck turn pages in a row, the #122 test; `Notebook.nudgeAfter`, one short of the metric's 3) ticks the fullest running clock and its step becomes a
-     `Complication` note. With no clock, the note asks for a complication from the scene. Once for each stall:
-     only the page that makes the run 2 pages long nudges; the stuck pages after it bring no other (#164);
+   - a clock whose owner is dead stops. Nothing else moves one (#339);
    - an agenda is kept only while its owner has a running clock (#164);
    - an answered scene is closed with a `SceneOver` note.
 3. **Plotter**, only when something is missing: no scene, no unearned secret, or no running clock. Code keeps
@@ -106,7 +103,7 @@ The opening page has an empty notebook, so the plotter writes the first plan aft
 **On each turn page (no fight).** Code builds the Resolver's note from the notebook (`Prompts.notebookNote`),
 appended after its request like the quest note:
 
-- the scene question and its endings; after 6 turn pages, a line to bring it to an ending;
+- the scene question and its endings;
 - the clues on offer here (site present: the party's place, a person present, a thing here or carried, in a
   container or not, or anywhere), with the rule that a clue is given only when the action earns it. One clue of a
   secret at a time (its first unfound clue within reach), and none on the page after one of its clues was found
