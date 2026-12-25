@@ -85,7 +85,7 @@ GPU: RTX 5090, 32.6 GB. Holly (`I:\Repos\Holly`) and RPGGen cannot run at the sa
     | `casts` | is this act a member casting the spell the words name (#333) | docs/design/plain-casts.md; all but the seen set spent |
     | `edges` | what a hero's won act gives in a fight (#398); `--set blind`, `--check` | docs/design/clever-acts.md; live fights: `run acts` |
     | `won-tries` | what a hero has from a won act in a fight that did nothing to a foe (#400); `--set blind`, `--check` | docs/design/won-tries.md; blind set spent |
-    | `aims` | what a kind of foe wants as a fight begins (#399): by code, and one question about robbers; `--set robbers\|foes-2`, `--check` | docs/design/foe-aims.md sections 12 to 16; judged by readers; `foes` and `foes-2` spent; taking a hero's gold is not in: branch `claude/robbing-399` |
+    | `aims` | what a kind of foe wants as a fight begins (#399): by code, and one question about robbers; `--set robbers\|foes-2`, `--check` | docs/design/foe-aims.md sections 12 to 17; judged by readers; `foes` and `foes-2` spent; taking a hero's gold is not in: branch `claude/robbing-399` |
     | `gear` | does a paying member also hand over an unnamed thing (#280) | docs/design/payer-gear.md; blind set spent |
     | `handed` | who has a new thing when the page ends (#449); `--check` | docs/design/new-thing-holder.md; blind set spent. `exploits --set handed`: its lines as full turns |
     | `invite` | does a typed line ask somebody to join the party (#224); `--set animals`: an animal, and with food or not (#319) | docs/design/companions.md, animals.md; `animals-blind` spent; `--pages [--people\|--animals]`: whole pages for a reader |

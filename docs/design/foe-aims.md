@@ -461,7 +461,7 @@ Mira strikes with her shortsword and the enforcer has it; Pip shoots and the arc
 
 What it costs: it is a list of words, so a new way to say it keeps the weapon with the hero. Of the 24, at least two were lost in the words: a falling hero's hammer slips away in the beat, and a player drops her mace to tend a wound, which her order does not say. There the page and the sheet differ, and the hero still has a weapon.
 
-## 17. After the review (25 Dec): what changed, and the last look before any run
+## 17. After the review (25 Dec): what changed, and the last look
 
 A reviewer read the branch and found no fault in the aims, the lines, saves or the ends of fights. Mended:
 
@@ -480,3 +480,18 @@ A reviewer read the branch and found no fault in the aims, the lines, saves or t
 | Pages with a result told wrongly, both readers (`reader.md`, task 1) | at most 1 |
 
 Reported, with no limit: orders that let go of a weapon for which the Resolver asked no op (the hero keeps it, as on v2), pages where a foe does what the log lacks, turn failures.
+
+### The result (run `20261225-213753-399-last`, 7.5 minutes, build of `773f5c4ca`)
+
+A fight began in all of the first ten, so the spares are not counted.
+
+| Mark | Limit | Result |
+|---|---|---|
+| A foe who can talk speaks | 8 of 10 | **10 of 10** |
+| A weapon gone against the order, or an op refused against it | none | **none** |
+| Results told wrongly, by both readers | at most 1 | **1** (`last-10`: a man who only stops fighting "turned and fled") |
+
+- **One reader alone** marked a second page (`last-03`: a shove that code refused is told as done); the other saw it and let it pass. If one reader is enough, the count is 2 and the mark fails.
+- **What the weapon mark does not show.** It was written narrower than the order for this run, which said "no weapon gone or kept against the order". One weapon op was asked in the whole run: the mace that Ysolde drops, and it went through. A thrown dagger, a lobbed dagger and a hurled warhammer got no op, so the heroes keep them on the sheet; Fenn stabs with his on the next page after the page had it fly from his hand. By the wider words those three are weapons kept against the order. The guard is not the cause, as it only refuses ops: v2 has the same gap.
+- **Not played:** the surrender (it was taken as talk before the fight, with no round) and a gift that is accepted (the foe refused the dagger). Only tests cover those.
+- A foe did a deed that the log lacks on one page, by one reader: the same flight in `last-10`. No turn failed.
