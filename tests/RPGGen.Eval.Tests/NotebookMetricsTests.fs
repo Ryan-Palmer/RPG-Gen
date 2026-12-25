@@ -29,7 +29,8 @@ let private clue found : Clue =
 let private secret (clues: Clue list) earned : Secret =
     { Truth = truth
       Clues = clues
-      EarnedOn = earned }
+      EarnedOn = earned
+      ToldOn = None }
 
 let private clock filled stopped : ProgressClock =
     { Name = "Tam sells the wreck"

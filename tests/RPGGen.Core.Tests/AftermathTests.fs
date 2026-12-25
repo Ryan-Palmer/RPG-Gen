@@ -246,7 +246,8 @@ let tests =
                       Secrets =
                           [ { Truth = "The hilt names the heir."
                               Clues = [ clue ]
-                              EarnedOn = None } ] }
+                              EarnedOn = None
+                              ToldOn = None } ] }
 
               let _, kept = settled (with' guard (named :: NotebookUpdated notebook :: stable))
               Expect.equal (holders kept).["Dawnblade"] (HeldBy bramId) "a clue is on it"

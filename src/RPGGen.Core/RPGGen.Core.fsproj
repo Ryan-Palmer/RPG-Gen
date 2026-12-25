@@ -44,6 +44,7 @@
     <Compile Include="Chapters.fs" />
     <Compile Include="Encounter.fs" />
     <Compile Include="Pacing.fs" />
+    <Compile Include="Copies.fs" />
     <Compile Include="Notebook.fs" />
     <Compile Include="Arc.fs" />
     <Compile Include="PersonLook.fs" />
@@ -101,6 +102,7 @@
     <Compile Include="Speakers.fs" />
     <Compile Include="Replies.fs" />
     <Compile Include="Mechanics.fs" />
+    <Compile Include="Truths.fs" />
     <Compile Include="Hostility.fs" />
     <Compile Include="Completion.fs" />
     <Compile Include="HandIn.fs" />

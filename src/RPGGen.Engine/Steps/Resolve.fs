@@ -356,6 +356,17 @@ let private dropFight (fight: Combat option) (mechanics: Mechanics.Outcome) (res
         { resolution with Ops = kept },
         under Nets.harmDropped harm @ under Nets.xpDropped xp @ under Nets.proneDropped prone
 
+/// The answer without what code decides: a fight's harm (`dropFight`), or, outside a fight, the lore that gives away a
+/// truth no page has told (#507). No told check runs behind a round's page, so its lore stands. Public
+/// for its test.
+let dropOwn (fight: Combat option) (mechanics: Mechanics.Outcome) (resolution: Resolution) =
+    if fight.IsSome then
+        dropFight fight mechanics resolution
+    else
+        let ops, untold = Truths.withoutLore mechanics.World (Notebook.waiting mechanics.World) resolution.Ops
+
+        { resolution with Ops = ops }, under "loredropped" untold
+
 /// The first answer's results as span tags.
 let private tagFirst (span: Telemetry.Span) (first: Attempt) (slipDropped: (string * Op) list) =
     span.Tag("rpggen.beat", first.Resolution.Beat)
@@ -477,7 +488,7 @@ let private repairStage
         let! second, repairSlipDropped, repairMoveCheck, repairSettleCalls, repairDrops, repairHanded =
             match unsettledRepair with
             | Ok(repair, _) ->
-                let undropped, drops = dropFight fight mechanics repair
+                let undropped, drops = dropOwn fight mechanics repair
 
                 settleAll
                     engine
@@ -522,12 +533,14 @@ let private repairStage
 /// note and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropResolverProne, #117)
 /// before the side questions; None on every other page, where nothing differs. `answer`: what the person asked said
 /// (#263), a fact for the request's end and for the rules. `gift`: whose gift the player's words told (#261), for the rules. `joining`: what came of an ask to join the party (#224), the
-/// same way. `dealing`: the party wants something of a person here (#449), who may hand them a thing.
+/// same way. `truth`: the earned truth the words ask for (#507), and who tells it. `dealing`: the party wants something of a
+/// person here (#449), who may hand them a thing.
 let resolveWith
     (round: RoundPlay option)
     (answer: Asked.Answer option)
     (gift: CharacterId option)
     (joining: Recruit.Answer option)
+    (truth: Truths.Asked option)
     (dealing: bool)
     (tier: XpAward)
     (engine: Engine)
@@ -591,16 +604,22 @@ let resolveWith
             | Some { IsLast = true } -> NotebookPrompts.standsLastNote
             | _ -> NotebookPrompts.standsNote
 
+        // Those who can still tell it after the dice (#507). Whoever stands in the way steps in, whoever was asked: then
+        // nobody else tells anything.
+        let truth =
+            truth
+            |> Option.bind (Truths.whoStillTells (speaker |> Option.map List.singleton |> Option.defaultValue company))
+
         // Nobody answers in place of the one who was asked (#491): code says who may, where it can.
         let! repliers, _, spokenCalls =
             let ask perhaps people =
                 SideQuestions.spokenTo perhaps (askOdds engine "spokencheck") mechanics.World pages said people ct
 
-            // Whoever stands in the way steps in, whoever was asked.
             let addressed =
-                match speaker with
-                | Some person -> Addressed.Only [ person ]
-                | None -> Addressed.onPage players company answer joining said
+                match speaker, truth with
+                | Some person, _ -> Addressed.Only [ person ]
+                | None, Some asked -> Addressed.Only asked.People
+                | None, None -> Addressed.onPage players company answer joining said
 
             match addressed with
             | Addressed.Only people ->
@@ -619,6 +638,7 @@ let resolveWith
         let prompt =
             requestFor fight told engine before mechanics pages said actions answer joining repliers
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
+            + NotebookPrompts.askedForNote truth
 
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining
 
@@ -626,7 +646,7 @@ let resolveWith
             resolve engine mechanics.World repliers speaker.IsSome told prompt ct |> Task.map withExtras
 
         span.Tag("rpggen.turngaps", $"{turnGaps.Missing} {turnGaps.Dropped} {turnGaps.Doubled}")
-        let undropped, firstDrops = dropFight fight mechanics unsettled
+        let undropped, firstDrops = dropOwn fight mechanics unsettled
 
         let dealing = dealing && round.IsNone
 
@@ -769,7 +789,23 @@ let aftermath
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
 /// worlds with forced dice.
 let resolveStep engine before mechanics pages input actions rng emit ct =
-    resolveWith None None None None false Encounter.defaultTier engine before mechanics pages input actions rng emit ct
+    resolveWith
+        None
+        None
+        None
+        None
+        None
+        false
+        Encounter.defaultTier
+        engine
+        before
+        mechanics
+        pages
+        input
+        actions
+        rng
+        emit
+        ct
 
 /// A turn page's timings: seconds per stage, and the counters of `Nets`. "movemade": 1 when the party-move question made
 /// the kept answer's move (#182). "resampled": model calls whose first reply did not parse, the repair call included;

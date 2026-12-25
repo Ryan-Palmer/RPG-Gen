@@ -210,6 +210,30 @@ let tests =
                   "recorded"
           }
 
+          test "an earned truth waits until a page tells it; then code writes it into the lore (#507)" {
+              let truth = notebook.Secrets.Head.Truth
+
+              let earned =
+                  { notebook with
+                      Secrets =
+                          [ { notebook.Secrets.Head with
+                                EarnedOn = Some 0 } ] }
+
+              let after told =
+                  let model = fake (fun agent _ -> if agent = "toldcheck" && told then yes else no) (Ok plan)
+                  let result = step model (story (Some earned) [ "We ask Old Tam.", "Old Tam answers." ])
+                  Expect.isTrue (agents model |> List.contains "toldcheck") "asked"
+                  let kept = result.Notebook |> Option.defaultValue earned
+                  kept.Secrets |> List.find (fun secret -> secret.Truth = truth) |> _.ToldOn, result.Arc
+
+              let toldOn, events = after true
+              Expect.equal toldOn (Some 1) "told on page 1"
+              Expect.contains events (LoreAdded truth) "in the lore"
+              let toldOn, events = after false
+              Expect.isNone toldOn "it waits"
+              Expect.isFalse (events |> List.contains (LoreAdded truth)) "and the lore does not hold it"
+          }
+
           test "a clue the page gave is marked found; the plotter is not asked while nothing is missing" {
               let model =
                   fake
