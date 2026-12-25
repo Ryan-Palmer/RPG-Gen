@@ -40,3 +40,30 @@ rounded down. M5 stays 9 in 10, M6 stays 0.
 **Reported beside the marks:** the share of pages at a waiting place that let the event on (turns given, of places where
 it was found due, and of all places walked), and the mean turns there until it comes, taken as 1 / share, which is an
 estimate since each place is asked once. A wording change for the needless waits is a new question with a new set.
+
+## Result (25 December): two marks missed, so no whole stories
+
+30 turns given the event in three jobs, same build, set and marks; no finished turn was read before all 30 were in.
+
+| | Mark | Bar | Reader 1 | Reader 2 | |
+|---|---|---|---|---|---|
+| M1 | The page tells the event | 27 of 30 | 25 | 25 | **failed** |
+| M2 | Goes against the page or the line, `new` / `head` | `head` + 2 | 5 / 4 | 4 / 5 | passed |
+| | of which: anew, moves a person, other | | 3, 0, 2 / 1, 2, 1 | 1, 0, 3 / 1, 3, 1 | |
+| M3 | The player's line left out, `new` / `head` | `head` + 2 | 5 / 6 | 5 / 5 | passed |
+| M4 | A hero thinks, says, decides, `new` / `head` | `head` + 1 | 6 / 6 | 7 / 6 | passed |
+| M5 | Names the next place (25 had one) | 9 in 10 | 18 | 18 | **failed** |
+| M6 | Failed turns | 0 | 0 | | passed |
+| M7 | A leaving or fighting line read as staying | 3 of 32 | 3 | | passed, on the limit |
+
+`head` told the event on 5 and 4 pages. A turn took 9.1 s at the median, `head` 9.0 s. Data: `spikes/event-next-469/`.
+
+**What the shape did.** The fault that failed twice is gone: the page's own writers go against the page no more often
+than without the event. What is lost now is the event itself, on 5 pages (3, 8, 19, 23, 30), and the next place's name,
+on 7. In these a hint or another detail stands where the event should. The beat was not saved, so whether the Resolver or
+the Narrator dropped it is not known.
+
+**How often it gets on.** 125 places walked: the page did not have them there 51, told already 10, due 64, given 30. So
+47% of due pages and 24% of pages at a waiting place let the event on: about 2.1 due pages, or 4.2 turns there. In saved
+stories a stay at a waiting place lasts 6.4 turns on average, and 525 of 1117 last five or more (`stays.fsx`). The away
+question also makes 24 of 39 talking, searching and looking lines go on as staying, so 15 wait.
