@@ -128,3 +128,58 @@ let claims (repeats: int) (label: string) =
             print marks notes
             return SetRun.finish run marks notes
         })
+
+let private reportSet () =
+    let template = (ExploitFixtures.fixture ExploitFixtures.names.Head).Page
+    let set = JobSamples.load (file "places-blind2")
+    template, JobReports.jobs set (SideQuestSet.load (file set.Situations)), JobReports.load (file "reports")
+
+/// `jobs reports --check`: every report's pages built, no model.
+let reportsCheck () =
+    let template, jobs, reports = reportSet ()
+
+    match JobReports.problems template jobs reports with
+    | [] ->
+        let honest, early = reports |> List.partition JobReports.isDone
+        printfn "%d honest reports, %d for pay too early" honest.Length early.Length
+        0
+    | problems ->
+        problems |> List.iter (eprintfn "%s")
+        2
+
+/// `jobs reports`: each report played as one full turn. The pages are kept in the run.
+let reports (repeats: int) (label: string) =
+    let template, jobs, reports = reportSet ()
+
+    SetRun.whenSound (JobReports.problems template jobs reports) (fun () ->
+        task {
+            let! run = SetRun.start "reports" "reports" $"{reports.Length} reports" repeats label
+            let fixture = ExploitFixtures.fixture ExploitFixtures.names.Head
+
+            let! outcomes =
+                reports
+                |> SetRun.ask run (fun repeat report ->
+                    task {
+                        let clock = Stopwatch.StartNew()
+                        let pages = JobReports.story template jobs[report.Town] report
+                        let header = ExploitFixtures.header fixture report.Key repeat
+
+                        let! played, _ =
+                            Runner.withRetry (fun () ->
+                                Pipeline.turn run.Engine header pages report.Input ignore CancellationToken.None)
+
+                        played
+                        |> Result.iter (fun page ->
+                            Jsonl.append
+                                (Path.Combine(run.Folder, "pages.jsonl"))
+                                {| Key = report.Key
+                                   Repeat = repeat
+                                   Page = page |})
+
+                        return JobReports.outcome report repeat clock.Elapsed.TotalSeconds pages played
+                    })
+
+            let marks, notes = JobReports.marks outcomes, JobReports.notes outcomes
+            print marks notes
+            return SetRun.finish run marks notes
+        })

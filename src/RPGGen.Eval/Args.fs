@@ -145,6 +145,7 @@ let commands =
           [ set; "--check", Switch; repeats; label ]
           "[--set tune|blind] [--check | [--repeats N] [--label L]]"
       spec [ "jobs"; "claims" ] [] [ "--check", Switch; repeats; label ] "[--check | [--repeats N] [--label L]]"
+      spec [ "jobs"; "reports" ] [] [ "--check", Switch; repeats; label ] "[--check | [--repeats N] [--label L]]"
       spec [ "jobs"; "compare" ] [ "<head-run>"; "<new-run>" ] [] "(jobs drafts runs: folder names)"
       spec
           [ "creatures" ]

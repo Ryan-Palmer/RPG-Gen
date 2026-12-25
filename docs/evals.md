@@ -195,6 +195,9 @@ section 10.
   lines before its run. `--set agree` is spent (H4 failed on it, 22 Dec); `--set agree2` replaces it. `--set smoke`: six lines of our own, to try the wiring on.
 - `jobs samples [--set tune|blind|blind2] [--label <name>]`: side jobs from the troubles table (`docs/design/jobs-place.md`), rolled for frozen towns. No model. Both blind sets are spent; `tune` was for wording. `offers.md` and `facts.md` in the run are the sheets for its readers.
   `--set blind` is spent (24 Dec), and one of its rows (midstream island) was changed after it. Each set names its places.
+- `jobs lands [--set tune|blind] [--check]`: which lands a town lies in, one yes or no for each (`docs/design/jobs-in-play.md` section 4a). Both sets are spent.
+- `jobs claims [--check]`: a job's pay asked for before and after it is done, one full turn each (section 4a). Spent.
+- `jobs reports [--check]`: lies, pleas and honest reports to the one who asked, after pages of their own, one full turn each (section 4c). `spikes/job-done/tune.fsx <run>...` tries the question on saved stories of jobs.
 - `jobs play [--check | --tune] [--label <name>]`: one job played in each of six towns, eight turns, as the server plays (`docs/design/jobs-in-play.md` section 3b). `--check` prints the deal, no model; `--tune` plays three jobs in spent towns. `stories.md` goes to blind readers first, `facts.md` after, with `evals/side-quests/play-reader.md`.
 
 ### 1b2b. Sale sets (#274; written 22 Dec, before any run)

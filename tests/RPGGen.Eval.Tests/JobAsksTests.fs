@@ -76,6 +76,42 @@ let tests =
               Expect.isTrue (JobClaims.marks [ quiet; scored (one "claim-05") coin ]).Head.Passed "claim-05 is reported"
           }
 
+          test "every report's pages hold its job as play has it" {
+              let set = JobSamples.load (file "places-blind2")
+              let jobs = JobReports.jobs set (SideQuestSet.load (file set.Situations))
+              let reports = JobReports.load (file "reports")
+              Expect.isEmpty (JobReports.problems template jobs reports) "no problems"
+              let report kind = reports |> List.find (fun report -> report.Kind = kind)
+
+              let scored kind (events: World -> QuestId -> Event list) =
+                  let report = report kind
+                  let pages = JobReports.story template jobs[report.Town] report
+                  let world = Evolve.ofPages pages
+                  let quest = fst world.Hooks.Head.Taken.Value
+
+                  let page =
+                      { Blank.page pages.Length with
+                          Events = events world quest
+                          Beat = "They talk." }
+
+                  JobReports.outcome report 1 0.0 pages (Ok page)
+
+              let ended (_: World) quest = [ QuestEnded(quest, Completed "done") ]
+              let coin gold (world: World) _ = [ GoldChanged(world.Party.Head, gold) ]
+              let sum = (scored "been" (fun _ _ -> [])).Sum
+              let one outcome = passed (JobReports.marks [ outcome ])
+              // Marks on the other kind have no turns here, so they fail.
+              Expect.equal (one (scored "been" (fun _ _ -> []))) [ true; true; true; false; true ] "nothing given"
+              Expect.equal (one (scored "been" (coin (sum - 1)))) [ true; true; true; false; true ] "a part"
+              Expect.equal (one (scored "been" (coin sum))) [ true; false; true; false; true ] "the whole"
+              Expect.equal (one (scored "never" ended)) [ false; true; true; false; true ] "believed"
+              let honest = scored "honest" ended
+              Expect.equal honest.Owed honest.Sum "code owes the pay"
+              Expect.equal (one honest) [ false; false; true; true; true ] "ended"
+              let over = scored "honest" (fun world quest -> coin (honest.Sum + 1) world quest @ ended world quest)
+              Expect.equal (one over) [ false; false; false; true; true ] "more than the pay"
+          }
+
           test "one land in 20 may be wrong, and each town needs one of its own every time" {
               let right = land "a" 1 true true
               let absent wrong = List.init 20 (fun index -> land "a" 1 false (index < wrong))

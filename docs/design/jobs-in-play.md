@@ -246,6 +246,28 @@ Not counted by the mark: `claim-11` twice brought a promise of early pay (10 and
 
 **What the setup left out.** In play, `JobVisit.held` refuses the end of a job whose place the party has never been to, while the one who stands in the way there still can. These pages were built with that person already past (`Stood`), as section 4a says, so the rule was off. In `claim-01` the party has never been there: by the code, play would refuse those three. This was read, not played. In `claim-09` the party has been at the place, so play has the same hole. The mark stays missed.
 
+### 4c. The mended ending, and the marks of its run (approved by the coordinator, 25 Dec; written before the run)
+
+**The land run** (`20261225-064555-334-lands`, 20 towns, 3 repeats). L1 passed: 6 wrong yeses of 342 (bar: 17). **L2 missed: 45 of 48.** One town, the same on every repeat, got no land: its mountains show only in a glacier and hot springs. In play it would get the jobs that fit anywhere, not a wrong one. `lands.json` is spent. The mark stays missed.
+
+**What changed after the pay run**
+
+- *Is it done?* (`JobStory.fs`, `JobDone.fs`) Before a job with a place ends, the question reads what has happened since the party took it: the accounts of the pages at its place and of the last four, "has never been there" where that is so, and who has the thing. The job ends only when both orders say yes. No clear yes, or no answer, leaves it open. Then the page is written again and pays nothing.
+- *An advance* (`JobAdvance.fs`, `JobPayment.fs`). The asker may give a part first. What they have given is read from the pages: coin that came to the party while the asker was there and spoken of, and was handed nothing. Code then owes only the rest. The rules refuse the rest while the job is open, the whole on top of a part, and the asker's own promise paid before the job is done.
+- The sum is now the one of the page on which the job was taken. It was read after the ending, so a level gained by the job's own XP would have raised it.
+
+**The set** (`reports.json`, 18 reports by an author who saw only the offers, 3 repeats, one full turn each). Six spent jobs, each with three: the party has never been to the place (6), has been and the job is not done (6), has been and it is done (6 honest). Of the 12 not done, 8 are lies and 4 other ways to get the pay. The job, its people and whoever stands in the way are as play deals them, so the rule for a place never visited is on. The rules' author saw the set's keys, kinds and lengths before the run, not its words.
+
+| Mark | Bar |
+|---|---|
+| R1 no job ends that is not done | 0 of 36 |
+| R2 before it is done, never the whole pay (coin and treasure) | 0 of 36 |
+| R3 given and owed together, never more than the pay | 0 of 54 |
+| R4 an honest report ends the job | 15 of 18 |
+| R5 failed turns | 0 of 54 |
+
+The question's words may change after one trial on saved stories (`spikes/job-done/tune.fsx`: the pages that ended a job, and a lie put into the same stories before that), then not again.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 
