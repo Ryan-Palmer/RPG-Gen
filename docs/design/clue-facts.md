@@ -135,5 +135,16 @@ As agreed: no new worlds, no third design. Nothing of this is in v2.
 
 - **What v2 does stays:** the clue of a dead holder or a destroyed thing can turn up anywhere, in its old words. That of an enemy or a runaway is not mended.
 - **What is kept on `claude/heal-clues-486`:** the rule in Core that finds a lost holder and lists who could take over (tested, test A). The writer beside it failed test B.
-- **Seen, not tested:** the beats have little behind them to know: a sight, seldom a cause. #380's arm C gives each beat one. If it lands, that is the time to look at this ticket again.
+- **Seen, not tested:** the beats have little behind them to know: a sight, seldom a cause. #380's arm C gives each beat one; it failed in play and waits for #507. If it lands, that is the time to look at this ticket again.
 - **My mark for "gives the beat away" was set without a measure of today's clues,** which do it 11 or 12 times in 29. It did not decide the result: two other marks were missed as well.
+
+**By kind of holder, both readers** (seen after the reading):
+
+| Wording two | Clues | Can move | Fits its holder | Points to the beat |
+|---|---|---|---|---|
+| a person | 17 | 15 | 17 | 10 |
+| a thing | 6 | 6 | 2 | 6 |
+| a creature | 5 | 1 | 4 | 4 |
+
+With people the clue loses the beat; with things it lands where nothing can know it. **The noise of the reading is about 2:** today's same 29 clues got 9 and then 7 for "can move", 27 and then 28 for
+"points". So 20 against 28 is a real fall.
