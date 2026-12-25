@@ -64,14 +64,14 @@ saw a find undone on 4 of the 39 pages of the big gate, and on 2 of the 23 of th
 
 The idea (`travellers-tell.md`, section 6): after a failed look, one closed question. If it was at a known thing, the writers get no FAILED line, only the stored line: "they see what they saw, nothing new". The dice still show the lost roll. Scripts, brief, readers' sheets: `spikes/known-look-499/`.
 
-**Result: I advise against building it.** It would mend 3 of the 8 cases, and 3 to 5 of the 14 finds taken back in a new sample. Nine failed looks in ten are at something new, so even a small share of wrong picks spoils as many pages as the right ones mend.
+**Result: I advise against building it.** It would clearly mend 2 of the 8 cases and perhaps a third, and 3 to 5 of the 14 finds taken back in a new sample. About nine failed looks in ten are at something new, so even a small share of wrong picks spoils as many pages as the right ones mend. How often it would pick wrongly is **not measured**.
 
-### The 8 cases
+### The 8 cases (my own reading, not blind; only foe-22 also went to the blind readers, who say the same)
 
 | Case | The failed look | Mended? |
 |---|---|---|
 | foe-23, 18 | where does the smear come from | **yes** |
-| bell-long, 18 | searches the muck for the ledger | **yes** |
+| bell-long, 18 | scrambles to the ledger and searches the muck for it | **in part:** the sketches would stay, but it is also a try to get there, which was lost |
 | foe-08, 17 | examines the flag | **yes** |
 | foe-22, 9 | **grabs** at the manifest in the water | no: "they see what they saw" would hide a lost grab, and losing the paper is a fair price |
 | foe-24, 12 | reads the ledger | **no, it would do harm.** The stored line ("heavy payments to a contact") was never told on a page. Handing it over after a lost roll gives a new clue, against #382. The page before had already called the ink smeared |
@@ -85,21 +85,22 @@ So a stored line may be used only if a page has told it. Code does not know that
 
 Since 22 December 984 different looks were lost outside fights. 160 were drawn by hash, 80 of them from runs since both writers read the last page (#393). Two blind readers each.
 
-| Of 160 lost looks | Both readers | One or both |
-|---|---|---|
-| At a known thing | 15 (9%) | 19 |
-| ... and "they see what they saw" is a fair answer | 13 | 13 |
-| The page takes back something known | 14 (9%) | 16 |
-| **... at a known thing, and the fair answer would mend it** | **3** | **3** |
+| Of 160 lost looks | Both readers |
+|---|---|
+| At a known thing | 15 (9%); 19 by either |
+| ... and "they see what they saw" is a fair answer | 13 |
+| The page takes back something known | 14 (9%); 16 by either |
+| **... at a known thing, and the fair answer would mend it** | **3** |
 
-- **The fault is mostly somewhere else.** Of the 14: tracks and traces vanish (7), a sound, a light or a moving shape stops (3), a grab loses the thing (3), a thing drops out of sight (1). In 3 of them the thing stood only on the last page and never in the state. In others the look was at something else and the page took the known thing away in passing.
-- **My brief was strict:** a look for the *source* of a known sound or light counts as new. Read loosely, two more would be mended (a clanking, a blue light): 5 of 14 at best. This also explains part of the gap to section 4, where I alone counted 15 of 40.
-- **What that is worth:** about one page in four has a lost look, so 3 to 5 in 160 is one page mended in 130 to 210.
+- **The fault is mostly somewhere else.** Of the 14: tracks and traces vanish (7), a sound, a light or a moving shape stops (3), a grab loses the thing (3), a thing drops out of sight (1). I went through every act on those 14 pages, not only the drawn look: three are lost grabs, one is an act that code had refused, and in three the thing stood only on the last page and never in the state.
+- **My brief was strict:** a look for the *source* of a known sound or light counts as new. Read loosely, two more would be mended (a clanking, a blue light): **5 of 14 at best for this shape.** If the last page's things could be offered as well, two more (both are tracks): 7 of 14. They are free text there, so they cannot be listed as they stand.
+- **This replaces two older counts.** "6 of the 8" and "15 of 40" (sections 3 and 4) asked whether the look was at the thing. This one asks whether "they see what they saw" would be a true and harmless answer. The looser share was not counted again on the 160.
+- **What that is worth:** about one page in four has a lost look, so 3 to 5 in 160 is one page mended in 130 to 210 (7 would be one in 90).
 - **Since #393** the fault stands on 5 of 80, before it on 9 of 80. That is the right way, and too few to show it.
 
 ### How often would a wrong YES hide a real failure?
 
-Both readers call 141 of the 160 looks new. On each of those a wrong YES tells of an old thing where the heroes had listened for danger, and the lost look is hidden.
+Both readers call 141 of the 160 looks new. On each of those a wrong YES tells of an old thing where the heroes had, say, listened for danger, and the lost look is hidden. This table is arithmetic, not a measurement: the last rate is borrowed from #498's question.
 
 | Wrong YES on looks at something new | Wrong pages in 160 | Right ones, if every known look is found |
 |---|---|---|
@@ -128,8 +129,10 @@ And of the 13 right ones only 3 were pages that had gone wrong.
 
 | | Mark | Needed |
 |---|---|---|
-| 5 | The page takes the known thing back, of 48 | at most 2, and at least 8 fewer than head |
+| 5 | The page takes the known thing back, of 48. Head is read first: with fewer than 9 there is nothing to mend, and it stops | at most 2 |
 | 6 | It gives a new clue after the lost look (#382), of 48 | 0 |
 | 7 | The lost look reads as a won one, of 48 | at most 1 |
+
+Mark 5 may well stop it: since #393 only 2 of the 10 known looks were taken back, so head would stand near 10.
 
 **Limits.** The readers are models and saw the answering page in the same block. 160 looks give 14 faults, so the shares are rough.
