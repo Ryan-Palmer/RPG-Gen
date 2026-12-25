@@ -181,8 +181,12 @@ The reader called 5 pages hard. Three of them are among the 6 failures or are th
 - Without a `Heal` (6 pages), 4 are told as healed: the storyteller reads the player's words itself, and no op says that anything is wrong.
 - With a refused `Heal` and code's sentence (6 pages), 2 are told as healed all the same (the stew and the ale): the storyteller passes over the last sentence of the beat.
 
-So a cure that starts from the `Heal` meets half of the cases at best. One that works would start from the player's words or from the page, on every turn with a hurt hero; that is another design, and not begun. The 0 of 11 on the old lines shows how far a cure fits the lines it was written from.
+So a cure that starts from the `Heal` meets half of the cases at best. One that works would start from the player's words or from the page, on every turn with a hurt hero; that is another design, and not begun. The step did help where it acted: 0 of 11 old and 2 of 6 fresh pages were told as healed.
+
+**The old lines did not go from 10 to 0.** The first run's question also counted lost strength given back; this run asked that apart. It is told on 8 of the 11 old pages (all the stew and ale, two of the surges) and 1 of the 12 fresh ones. So by the first question the old lines went from 10 of 12 to 8 of 11.
 
 The code is commit `8729f3288`, and is taken out. **What stays is the rule for hit points alone, as a part cure for Ryan to judge:** words give no hit points, and most such pages still tell of healing that the sheet does not have.
+
+**What that build tells is not measured on the fresh lines.** The 6 of 12 is with the step in; without it the number is probably higher, since 4 of the 6 pages told right had code's sentence. The one number for the rule alone is the first run's 10 of 12. The model's descriptions ("fully healed") are stored again too, and later pages read them.
 
 Seen live for the first time here: a won Medicine check, twice, for 3 hit points each (Pip's arm by the fire). Free care by a `Heal` and its once a day still rest on the tests and the saved pages.
