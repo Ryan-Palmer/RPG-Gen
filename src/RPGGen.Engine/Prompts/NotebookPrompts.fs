@@ -376,7 +376,7 @@ let notebookNote (world: World) (pages: Page list) (strikes: bool) (foundNothing
             | [] -> []
             | truths ->
                 "THE PARTY HAS EARNED THIS (it may come out plainly now, when the action fits):"
-                :: [ for truth in truths -> $"- {truth}" ]
+                :: [ for truth in truths -> $"- {StoryArc.withPlace world truth}" ]
 
         let wants =
             match Notebook.agendasHere world with

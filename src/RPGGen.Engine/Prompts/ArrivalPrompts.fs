@@ -1,5 +1,5 @@
-/// An event told at its place by the page's own writers (#469, docs/design/event-next-page.md): the questions over a
-/// finished page, the question over the player's words, and the Resolver's note.
+/// An event told at its place by the page's own writers (#469, docs/design/event-given-once.md): the question over a
+/// finished page, the one over the player's words, and the Resolver's note.
 module RPGGen.Engine.ArrivalPrompts
 
 open System
@@ -43,19 +43,13 @@ let awayQuestion (place: string) (input: string) =
         "they leave, set out for somewhere else, fight, flee or sleep"
         "the heroes stay where they are and do something there"
 
-/// The Resolver's note on a page that tells the event. `lead`: the place of another waiting event.
-let resolverNote (place: string) (what: string) (lead: string option) =
+/// The Resolver's note on a page that tells the event.
+let resolverNote (place: string) (what: string) =
     String.concat
         "\n"
-        [ yield "\n\nWHAT HAPPENS HERE NOW (your own plan, hidden from the players until this page tells it):"
-          yield what
-          yield
-              $"In the beat, first what the party did; then this, plainly, in front of them at {place}. Do not bring in anew a person or thing that is here already, and move nobody who is held or elsewhere. Stop there. The party answers on the next page: do not say what they think, say, do or decide about it."
-          match lead with
-          | Some other ->
-              yield
-                  $"Something said, carried or left there points on to {other}: show what it is, and name {other} in the beat."
-          | None -> () ]
+        [ "\n\nWHAT HAPPENS HERE NOW (your own plan, hidden from the players until this page tells it):"
+          what
+          $"In the beat, first what the party did; then this, plainly, in front of them at {place}. Do not bring in anew a person or thing that is here already, and move nobody who is held or elsewhere. Stop there. The party answers on the next page: do not say what they think, say, do or decide about it." ]
 
 /// The Narrator's note when a person's words and an event share a page: the words come first, then the event.
 let orderNote (line: Replies.Line option) (events: Event list) =

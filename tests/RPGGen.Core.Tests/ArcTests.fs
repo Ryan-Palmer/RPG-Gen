@@ -965,7 +965,24 @@ let private arrivalTests =
           test "it points to another waiting beat's place" {
               let world = placed ()
               let first = (StoryArc.atParty world).Value
-              Expect.equal (StoryArc.leadFrom world first) (Some "The Gull Inn") "the next place"
+              let next = (StoryArc.nextFrom world first).Value
+
+              Expect.equal
+                  (StoryArc.withPlace world next.Lead)
+                  $"{next.Lead} It points to The Gull Inn."
+                  "its lead names its place"
+
+              Expect.equal (StoryArc.withPlace world "Another truth.") "Another truth." "other truths stay"
+          }
+
+          test "an earned lead waits as a truth, whether or not a clue was found" {
+              let notebook = (placed ()).Notebook |> Notebook.earn 3 "the lead"
+              let again = notebook |> Notebook.earn 5 "the lead"
+
+              Expect.equal
+                  (again.Secrets |> List.map (fun secret -> secret.Truth, secret.EarnedOn, secret.ToldOn))
+                  [ "the lead", Some 3, None ]
+                  "once"
           }
 
           test "found due after a page, it may be told on the next one only" {
@@ -994,7 +1011,8 @@ let private arrivalTests =
                     Joining = false
                     InTheWay = false
                     SpokenTo = [ tam ]
-                    Offered = [] }
+                    Offered = []
+                    Asked = false }
 
               let waits (world: World) events actions moment = Arrival.waits world events actions 4 moment
               Expect.isFalse (waits world [] [ look ] nothing) "talk and looking"
@@ -1008,6 +1026,7 @@ let private arrivalTests =
               Expect.isTrue (waits world [ PartyMoved(here, []) ] [ look ] nothing) "leaving"
               Expect.isTrue (waits world [] [ look ] { nothing with Answered = true }) "an answer of its own"
               Expect.isTrue (waits world [] [ look ] { nothing with Joining = true }) "an ask to join"
+              Expect.isTrue (waits world [] [ look ] { nothing with Asked = true }) "a truth asked for"
               Expect.isTrue (waits world [] [ look ] { nothing with InTheWay = true }) "somebody in the way"
 
               let complicated =

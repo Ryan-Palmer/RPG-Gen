@@ -232,14 +232,17 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                                     Notebook.yes
                                     "toldcheck"
                                     NotebookPrompts.toldRule
-                                    (NotebookPrompts.toldQuestion truth last.Input last.Narration)
+                                    (NotebookPrompts.toldQuestion
+                                        (StoryArc.withPlace world truth)
+                                        last.Input
+                                        last.Narration)
 
                             return if told then Some truth else None
                         })
                     |> Task.map (List.choose id)
 
             let advanced = Notebook.told last.Number toldNow advanced
-            let toldLore = toldNow |> List.map LoreAdded
+            let toldLore = toldNow |> List.map (StoryArc.withPlace world >> LoreAdded)
             let pages = withArc toldLore pages
 
             // After the notebook moved: the aim opened, the notebook fed from the arc (§7), then the revision code calls

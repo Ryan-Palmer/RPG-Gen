@@ -551,9 +551,14 @@ let noteLines (world: World) (page: int) =
                   |> List.map (fun entry ->
                       $"IF THE ACTION ALLOWS, THE STORY MAY BRING IN (use this exact name): {entry.Name}, {entry.Role}")
               // An event told at its place on this page (#469) is this page's turn of the story.
-              match StoryArc.nextTurn world |> Option.filter (fun _ -> not (givenOn page world)) with
+              // A beat that waits at a place is given to a page there, once, and no other way (#469).
+              match
+                  StoryArc.nextTurn world
+                  |> Option.filter (fun beat -> not (givenOn page world) && not (StoryArc.waitsAtPlace world beat))
+              with
               | Some beat -> yield $"THE STORY'S NEXT TURN, if the party's action allows it here: {beat.What}"
               | None -> ()
+
               yield! jobLines world page ]
 
 let private pressureWords (pressure: StoryArc.Pressure) =

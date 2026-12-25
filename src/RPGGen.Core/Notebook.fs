@@ -367,6 +367,26 @@ module Notebook =
     // ---------- The plotter ----------
 
     /// These truths were told on page `number` (#507): they wait no more.
+    /// The party has this truth from page `number` on, whether or not a clue was found (#469: an event's lead).
+    let earn (number: int) (truth: string) (notebook: DmNotebook) =
+        let had = notebook.Secrets |> List.exists (fun secret -> secret.Truth = truth)
+
+        { notebook with
+            Secrets =
+                if had then
+                    notebook.Secrets
+                    |> List.map (fun secret ->
+                        if secret.Truth = truth && secret.EarnedOn.IsNone then
+                            { secret with EarnedOn = Some number }
+                        else
+                            secret)
+                else
+                    notebook.Secrets
+                    @ [ { Truth = truth
+                          Clues = []
+                          EarnedOn = Some number
+                          ToldOn = None } ] }
+
     let told (number: int) (truths: string list) (notebook: DmNotebook) =
         { notebook with
             Secrets =

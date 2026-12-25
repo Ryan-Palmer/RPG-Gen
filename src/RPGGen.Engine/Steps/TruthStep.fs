@@ -41,7 +41,12 @@ let ask
             truths
             |> inOrder (fun truth ->
                 task {
-                    let question = NotebookPrompts.askedForQuestion truth (people |> List.map _.Name) page said
+                    let question =
+                        NotebookPrompts.askedForQuestion
+                            (StoryArc.withPlace world truth)
+                            (people |> List.map _.Name)
+                            page
+                            said
 
                     let! answers =
                         QuestionPrompts.yesNoOrders

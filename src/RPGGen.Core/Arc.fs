@@ -1184,23 +1184,47 @@ module StoryArc =
             comingBeats arc |> List.tryFind (fun beat -> placeOf arc beat = Some world.PartyLocation)
         | _ -> None
 
-    /// The name of the place where another waiting beat of the act waits, for this one to point to: a smaller beat
-    /// before the turning point.
-    let leadFrom (world: World) (beat: Beat) : string option =
+    /// The name the arc gave a beat's place.
+    let private placeName (arc: Arc) (beat: Beat) : string option =
+        beat.Needs
+        |> List.tryPick (fun key ->
+            tryCast key arc |> Option.filter (fun entry -> entry.Kind = CastPlace) |> Option.map _.Name)
+
+    /// Another waiting beat of the act that waits at another place, for this one to point to: a smaller beat before the
+    /// turning point.
+    let nextFrom (world: World) (beat: Beat) : Beat option =
         match world.Arc with
         | None -> None
         | Some arc ->
             let here = world.Locations.TryFind world.PartyLocation |> Option.map _.Name
 
-            beatsOf beat.Act arc
+            // The act's turning point ends it: the way then leads into the next one.
+            let after =
+                current arc
+                |> Option.filter (fun act -> act.Number <> beat.Act)
+                |> Option.map (fun act -> beatsOf act.Number arc)
+                |> Option.defaultValue []
+
+            (beatsOf beat.Act arc |> List.sortBy _.Turn) @ (after |> List.sortBy _.Turn)
             |> List.filter (fun other -> other.Key <> beat.Key && waiting other)
-            |> List.sortBy _.Turn
-            |> List.tryPick (fun other ->
-                other.Needs
-                |> List.tryPick (fun key ->
-                    tryCast key arc
-                    |> Option.filter (fun entry -> entry.Kind = CastPlace && Some entry.Name <> here)
-                    |> Option.map _.Name))
+            |> List.tryFind (fun other -> placeName arc other |> Option.exists (fun name -> Some name <> here))
+
+    /// What a page that is given an event records (#469): it has happened.
+    let givenTo (arc: Arc) (page: int) (beat: Beat) : Event list = BeatGiven(beat.Key, page) :: reached arc page beat
+
+    /// A beat of the main arc that waits at a place: a page there is given it, and it happens no other way (#469).
+    let waitsAtPlace (world: World) (beat: Beat) =
+        world.Serving.IsNone && world.Arc |> Option.exists (fun arc -> (placeOf arc beat).IsSome)
+
+    /// An earned truth as the writers and the questions read it: a placed beat's lead with the name of its place, which
+    /// few leads say themselves (#469).
+    let withPlace (world: World) (truth: string) : string =
+        world.Arc
+        |> Option.bind (fun arc ->
+            arc.Beats |> List.tryFind (fun beat -> beat.Lead = truth) |> Option.bind (placeName arc))
+        |> Option.filter (fun name -> not (truth.Contains(name, System.StringComparison.OrdinalIgnoreCase)))
+        |> Option.map (fun name -> $"{truth} It points to {name}.")
+        |> Option.defaultValue truth
 
     /// The beat that the page after `page` may tell: it was found due after that page, still waits, and the party has
     /// not moved.

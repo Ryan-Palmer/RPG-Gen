@@ -550,7 +550,7 @@ let arriving
 
             // Doubt waits.
             if Odds.allAtLeast 0.8 [ "YES"; "NO" ] "NO" odds then
-                return Some(beat, ArrivalPrompts.resolverNote place beat.What (StoryArc.leadFrom before beat))
+                return Some(beat, ArrivalPrompts.resolverNote place beat.What)
             else
                 return None
         | _ -> return None
@@ -672,7 +672,8 @@ let resolveWith
                       Joining = joining.IsSome
                       InTheWay = standing.IsSome
                       SpokenTo = repliers |> List.map _.Id
-                      Offered = SideQuests.offered before pages.Length }
+                      Offered = SideQuests.offered before pages.Length
+                      Asked = truth.IsSome }
 
                 let ask question = yesNoOdds engine "awaycheck" ArrivalPrompts.rule question ct
 
@@ -680,14 +681,26 @@ let resolveWith
 
         let asBefore =
             match event with
-            | Some(beat, _) -> Evolve.fold before [ BeatGiven(beat.Key, pages.Length) ]
+            | Some(beat, _) ->
+                // One thing for this page: what the party has earned waits for another.
+                let given = Evolve.fold before [ BeatGiven(beat.Key, pages.Length) ]
+
+                { given with
+                    Notebook.Secrets =
+                        given.Notebook.Secrets
+                        |> List.filter (fun secret -> not (Notebook.earned secret) || secret.ToldOn.IsSome) }
             | None -> before
 
         let prompt =
             requestFor fight told engine asBefore mechanics pages said actions answer joining repliers
             + (event |> Option.map snd |> Option.defaultValue "")
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
-            + NotebookPrompts.askedForNote truth
+            + NotebookPrompts.askedForNote (
+                truth
+                |> Option.map (fun asked ->
+                    { asked with
+                        Truth = StoryArc.withPlace before asked.Truth })
+            )
 
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining
 
@@ -740,7 +753,10 @@ let resolveWith
             { written with
                 Events =
                     written.Events
-                    @ (event |> Option.map (fun (beat: Beat, _) -> BeatGiven(beat.Key, pages.Length)) |> Option.toList)
+                    // Given once: it has happened (#469).
+                    @ (match event, before.Arc with
+                       | Some(beat, _), Some arc -> StoryArc.givenTo arc pages.Length beat
+                       | _ -> [])
                 InTheWay = speaker |> Option.map _.Id |> Option.orElse (stopped |> List.tryHead |> Option.map _.By)
                 // Their first page is not the stop, and a repair that failed has told of none.
                 Stopped =

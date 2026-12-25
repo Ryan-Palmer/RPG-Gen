@@ -1,4 +1,4 @@
-/// When an event that waits at a place must go on waiting (#469, docs/design/event-next-page.md).
+/// When an event that waits at a place must go on waiting (#469, docs/design/event-given-once.md).
 module RPGGen.Core.Arrival
 
 /// What the resolver step knows of the page beside its actions and events.
@@ -14,6 +14,8 @@ type Moment =
         SpokenTo: CharacterId list
         /// The jobs in this page's note.
         Offered: Hook list
+        /// The words ask somebody for a truth the party has earned.
+        Asked: bool
     }
 
 /// Leaving, fighting, fleeing, danger and rest make it wait, and so does anything that needs a page of its own: an answer
@@ -35,6 +37,7 @@ let waits (world: World) (events: Event list) (actions: PlannedAction list) (num
 
     moment.Answered
     || moment.Joining
+    || moment.Asked
     || moment.InTheWay
     || world.Combat.IsSome
     || world.Notebook.Danger.IsSome

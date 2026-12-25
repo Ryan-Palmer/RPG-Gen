@@ -554,60 +554,32 @@ let taking (ask: string -> string -> (string list -> string) -> Task<bool>) (sho
 
 let private turnPage (pages: Page list) = (List.last pages).Number > 0 && not (Aftermath.outsidePlot pages)
 
-/// The event that waits where the party stands, after a turn page (#469, docs/design/event-next-page.md). A page that
-/// was given one and tells it has happened, whatever else it did. Else, when the page has the heroes at the place:
-/// told already, it has happened; not told, the next page may tell it. A beat is given to a writer twice at most.
-/// `world`: after the page.
+/// The event that waits where the party stands, after a turn page (#469, docs/design/event-given-once.md): when the page
+/// has the heroes at the place and does not tell it already, the next page may be given it. Nothing is asked of a page
+/// that was given one: it has had it. `world`: after the page.
 let arrival (calls: Calls) (world: World) (last: Page) : Task<Event list> =
     task {
-        match world.Arc with
-        | None -> return []
-        | Some arc ->
-            let told (beat: Beat) =
-                calls.Ask
+        match world.Arc, StoryArc.atParty world with
+        | Some arc, Some beat when world.Combat.IsNone && world.Notebook.Danger.IsNone ->
+            let place = world.Locations[world.PartyLocation].Name
+
+            let! there =
+                calls.Sure
                     "eventcheck"
                     ArrivalPrompts.rule
-                    (ArrivalPrompts.toldQuestion beat.What last.Input last.Narration)
+                    (ArrivalPrompts.thereQuestion place last.Input last.Narration)
 
-            let given =
-                last.Events
-                |> List.tryPick (fun event ->
-                    match event with
-                    | BeatGiven(key, _) -> StoryArc.tryBeat key arc |> Option.filter StoryArc.waiting
-                    | _ -> None)
-
-            let! toldAsGiven =
-                match given with
-                | Some beat -> told beat
-                | None -> Task.FromResult false
-
-            match given, StoryArc.atParty world with
-            | Some beat, _ when toldAsGiven -> return StoryArc.reached arc last.Number beat
-            | _, Some beat when world.Combat.IsNone && world.Notebook.Danger.IsNone ->
-                let place = world.Locations[world.PartyLocation].Name
-
-                let! there =
-                    calls.Sure
+            if not there then
+                return []
+            else
+                let! already =
+                    calls.Ask
                         "eventcheck"
                         ArrivalPrompts.rule
-                        (ArrivalPrompts.thereQuestion place last.Input last.Narration)
+                        (ArrivalPrompts.toldQuestion beat.What last.Input last.Narration)
 
-                if not there then
-                    return []
-                else
-                    // The one this page was given has just been asked.
-                    let! already =
-                        match given with
-                        | Some asked when asked.Key = beat.Key -> Task.FromResult false
-                        | _ -> told beat
-
-                    let givings = world.Tellings |> List.filter (fst >> (=) beat.Key) |> List.length
-
-                    return
-                        if already then StoryArc.reached arc last.Number beat
-                        elif givings >= 2 then []
-                        else [ BeatDue(beat.Key, last.Number) ]
-            | _ -> return []
+                return if already then StoryArc.reached arc last.Number beat else [ BeatDue(beat.Key, last.Number) ]
+        | _ -> return []
     }
 
 /// The arc's events after the last of `pages`, before the notebook moves (§7, steps 1 to 3): the arc drafted if
@@ -665,8 +637,11 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             let world = Evolve.fold world judged
 
             let! reached =
+                // A page that was given an event (#469) had that as the story's turn.
                 match shown.Arc, StoryArc.nextTurn shown with
-                | Some arc, Some beat when turnPage ->
+                | Some arc, Some beat when
+                    turnPage && not (last.Events |> List.exists _.IsBeatGiven) && not (StoryArc.waitsAtPlace shown beat)
+                    ->
                     task {
                         let! happened =
                             calls.Ask
@@ -726,7 +701,8 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                     }
                 | _ -> Task.FromResult([], [])
 
-            let events = drafted @ bound @ judged @ reached @ closed @ lost @ detailed @ settled @ taken @ seeded
+            let events =
+                drafted @ bound @ judged @ reached @ arrived @ closed @ lost @ detailed @ settled @ taken @ seeded
 
             let served =
                 if turnPage && not world.Sides.IsEmpty then
@@ -804,7 +780,20 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
                         Pending = fed.Pending @ [ Complication(Some beat.What) ] }
                 | _ -> fed
 
-            opened, pushed
+            // An event at its place that has happened on this page (#469): the party has the way to the next one, whether or
+            // not the page showed it.
+            let led =
+                Evolve.pageEvents last
+                |> List.tryPick (fun event ->
+                    match world.Arc, event with
+                    | Some arc, BeatReached(key, _) ->
+                        StoryArc.tryBeat key arc |> Option.filter (StoryArc.placeOf arc >> Option.isSome)
+                    | _ -> None)
+                |> Option.bind (StoryArc.nextFrom world)
+                |> Option.map (fun next -> Notebook.earn last.Number next.Lead pushed)
+                |> Option.defaultValue pushed
+
+            opened, led
 
 /// The words a reviser may use for this world and trigger (§8).
 let reviseIds (world: World) (cause: Revision) : Schema.ReviseIds option =
