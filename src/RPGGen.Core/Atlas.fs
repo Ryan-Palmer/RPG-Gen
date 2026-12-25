@@ -24,7 +24,6 @@ let faults (region: RegionRow) : string list =
               "a danger", danger.Text ]
 
     let ids = region.Places |> List.map (_.Name >> Slug.ofName)
-    let below = region.Places |> List.filter (fun place -> place.Part = Part.Below)
 
     [ if region.Id = "" || Slug.ofName region.Id <> region.Id then
           "its Id is small letters, digits and hyphens"
@@ -36,8 +35,9 @@ let faults (region: RegionRow) : string list =
           $"it has {region.Places.Length} places, not 8 to 14"
       if List.contains "" ids || (List.distinct ids).Length < ids.Length then
           "two of its places share a name, or one has none"
-      if below.Length < 2 || below.Length = region.Places.Length then
-          "it needs at least 2 places below, and one that is not"
+      // A land that is all under the ground needs no second below.
+      if region.Places |> List.forall (fun place -> place.Part = Part.Below) then
+          "all its places are below"
       if not (region.Places |> List.exists _.Hub) then
           "no place where people come and go"
       // The big event waits at one of them (#469).

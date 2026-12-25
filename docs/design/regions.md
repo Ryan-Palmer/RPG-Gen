@@ -20,7 +20,7 @@
 | `Name`, `World` | the name; the known world, or left out | |
 | `Land`, `Tone` | one or two sentences each | 40 words |
 | `Settings`, `Needs` | as in the other tables | at least one setting |
-| `Places` | name, map kind, open or rough, safe, hub, `Here` or `Below`, who is there, one thing to see, one to ask about | 8 to 14, at least 2 `Below`, at least 1 hub, at least 3 not safe (code puts the big event at one of them) |
+| `Places` | name, map kind, open or rough, safe, hub, `Here` or `Below`, who is there, one thing to see, one to ask about | 8 to 14, at least 1 hub, at least 2 `Below` in our own rows (a file needs none), at least 3 not safe (code puts the big event at one of them) |
 | `BelowShut` | what the player sees when the way down is shut, or left out | code decides whether it is shut, and what opens it |
 | `Ways` | how one comes in and goes out, the Id of the region there if there is one (`To`), and what the player sees when it is shut (`Shut`) | 2 to 4 |
 | `Dangers` | what, a stat block if one fits, and from which party level | 3 or 4 |
@@ -72,11 +72,18 @@ It uses the arc's own fields (`Throughline`, `Ending`, `Opening`, `Acts`, `Cast`
 
 One sample fills three acts from one region and its part below, so "one act, one region" is too strict.
 
+**Decided on 25 December, with #469:**
+
+- **A story that the game makes:** the plan comes first, and a region is chosen that fits it. So a row has troubles of its own, but no plot for a book and no fixed event.
+- **A campaign:** no plan is made. The file gives the aim, the truth, the regions in order and the events, and the model only fits the party in. After the opening both are one record, run by the same code.
+- **One turn in an act:** only the beat that ends it is marked `Turn`. Acts may share a region; each names a region and `Here` or `Below`.
+- **The aim and the truth are the DM's.** The players' card says only what the heroes know, and `Leads` names nothing that they have not heard of.
+- **Names:** code skips the naming call for places that have names. The model is not asked to leave them alone.
+
 ## Open
 
-1. Can a campaign take the place of the plan's own acts? (#469)
-2. Will anything group regions by `World`? Then a plane and a land of one setting need one spelling.
-3. Nobody reads `Dangers` yet.
+1. How a region says which stories it suits, how its trouble is tied to an aim, and what a place does for a story (proposed to #469; Ryan: "you want the landscape and locations to support the story, not sit alongside it").
+2. Nobody reads `Dangers` yet.
 
 ## Limits
 

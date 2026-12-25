@@ -268,6 +268,9 @@ let tests =
                   none (Atlas.faults region) region.Id
                   Expect.isNone region.World $"{region.Id}: ours"
 
+                  let below = region.Places |> List.filter (fun place -> place.Part = Part.Below)
+                  Expect.isGreaterThanOrEqual below.Length 2 $"{region.Id}: places below"
+
                   for name in region.Name :: (region.Places |> List.map _.Name) do
                       Expect.equal name (name.ToLowerInvariant()) $"{region.Id}: a kind of place, not a name"
                       Expect.isLessThanOrEqual (words name) 4 name
