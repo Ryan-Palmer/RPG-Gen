@@ -108,6 +108,23 @@ gap at its foot are replaced by these). An arm's jobs are counted as one.
 - **All marks pass: the clocks go. Any mark fails: they stay, and #339 is parked.** No third run with these marks.
 - Reported only: scenes answered, beats reached, stalls, plot step seconds.
 
+**Result of the second run (25 December, runs `20261225-034614-339b-head-s2`, `-035938-339b-head-s3`, `-040813-339b-head-s4`,
+`-034812-339b-clocks-s2`, `-035703-339b-clocks-s3`, `-041147-339b-clocks-s4`): all marks pass, so the clocks go.**
+
+| Mark | Head | Clocks gone | Bar |
+|---|---|---|---|
+| Failed turns, broken rules, missing plot steps | 0, 0, 2 | 0, 0, 0 | 0 |
+| Yes to both, reader one | 79.1 (91 of 115) | 85.0 (102 of 120) | 71.1 or more |
+| Yes to both, reader two | 80.0 (92 of 115) | 85.0 (102 of 120) | 72.0 or more |
+| Stuck pages | 7.0 (8 of 115) | 5.0 (6 of 120) | 17.0 or less |
+| Reported: scenes answered; beats opened, reached; stalls | 24; 7, 2; 0 | 16; 7, 2; 0 | |
+
+- 235 pages, not about 270: fights' round pages are not judged. The arms are 5 and 6 points apart in favour of no clocks, which is within chance: it shows that
+  nothing was lost by more than about 8 points, not that the pages got better.
+- Head's 2 missing plot steps are quiet steps that its eval runner does not record (section 2, commit 2).
+- Fewer scenes were answered without the clocks (16 against 24). It was not a mark, and in the first run the arms ran from 2 to 9.
+- The first run's miss stands beside this. The two runs are not pooled.
+
 ## 3. The pushes: not without a rule in their place
 
 - **In the code:** a beat's line is due only when everybody and everything it needs that is in the world is with the

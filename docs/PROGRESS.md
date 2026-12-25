@@ -20,7 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
-#339 the clocks go alone (branch `claude/clocks-alone-339`, not landed; `docs/design/clocks-339.md` section 2): built, offline marks pass. The played run (25 Dec) missed one readers' mark by one page: clocks gone 68.3 against a floor of 70.0. The run was too small for its bar. Now: a second run on v2 `80a0ee99` with new frozen marks (scene line kept; seeds 2 to 4, two arms, two blind readers): pass, and the clocks go; fail, and it is parked. The pushes stay until a turn can start at its place (Ryan).
+#339 the clocks are gone (`docs/design/clocks-339.md`; the second run passed all its marks, 25 Dec). Still open in #339: the pushes, until a turn can start at its place (Ryan: "we should go to the place where the act happens"; `act-endings.md`), then the old beats and routes.
 - **#484** (25 Dec): the places that the three sample worlds tell of are there from page 1, and "the customs house" is the Customs House. The first run failed mark M4 and stands; with a mark that counts the state against the page, on new lines, all pass (named place wrong 6 to 0 of 15). **Left:** #502, the page swaps one place for another. `docs/design/missing-place.md`.
 - **#476** (25 Dec), parked: a hero who is only a spell's target may still get a refused order. The closed question dropped 2 of 37 true acts (1 allowed); 60 unseen lines are left. `docs/design/stray-orders.md`.
 - **#393** (25 Dec): both writers read the whole last page, except on a round page, and contradict it less: 18.5 of 102 pages against 46 (6.5 against 45 in the first gate). All marks pass, in play too. #381 and #388 failed: the stock words are Gemma's own. First words come no later. `docs/design/same-pages.md`.
@@ -71,7 +71,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #253 people as their own agents | `npc-agents.md` § 13 | — |
 | #298 options panel | `options-panel.md` § 10 | Ryan's five questions, after play |
 | #387 pages that end on a noise | `docs/design/page-endings.md`: two designs; the second passed seven gate marks and failed the place | A design that quiets the beats (#472's did not); then "end where the beat ends" (`efb60fad`) with something that keeps the place |
-| #383 threats only heard | `docs/design/heard-threats.md`: the question failed two of five blind marks | Count again after #339 (#472 changed nothing); then a different design |
+| #383 threats only heard | `docs/design/heard-threats.md`: the question failed two of five blind marks | Count again now that #339's clocks are gone (#472 changed nothing); then a different design |
 | #472 beats that end on a noise | `docs/design/beat-noise.md` § 4: shorter beats end on a noise as often | A design that is not about length, with a mark on the page's own ending; 120 unread pages wait in `gate-pages.json` |
 | #471 who paid at the counter | `trade-1b.md` § 11 (code on `claude/deal-payer-471`) | the page told that the sold thing is the trader’s for good, on a new set |
 | #474, #454 a gift told and never made | `never-made-gift.md` (code on `claude/never-made-474`) | such a gift lost in real play |
