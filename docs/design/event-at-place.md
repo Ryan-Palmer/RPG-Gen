@@ -1,0 +1,56 @@
+# The big event waits at a place (#469 step C)
+
+25 December. A design and its marks, for the coordinator. Nothing is built. Read with `book-shape.md`, `player-paced.md` (#335, parked) and `region-arrival.md`.
+
+## 1. Why the act does not end today (`act-end-count.md`: 0 of 6)
+
+The act's event waits for 2 of 3 smaller events. A page is asked to tell one; often it does not (27 of 46 pages), and when it does the check may not record it. So the count never fills.
+
+## 2. The rule
+
+1. **Each planned event has a place.** The act's turning point and its three smaller events each name one (the arc already binds cast to places).
+2. **It is told on arrival by its own call, which records it.** No side question asks afterwards whether it happened. #335 wrote its event on 21 of 23 pages this way.
+3. **Only on the turn that brings them there, never later.** The call adds the last paragraph of that turn's page, and its first words bring the party in. This answers #335's failure (section 3).
+4. **The smaller events are how the way is found, not a count to be filled by asking.** The turning point's place is *not known* until any 2 of the 3 have been told. Each is told on arrival at its place, by the same call. This is the one condition of the first step.
+5. **Nothing is shown.** No mark, no line, no hint that something waits or what it needs (Ryan). The heroes hear of the places from the events and from people.
+6. **Never a dead end.** A smaller event whose person or thing is lost counts as told, by code. A turning point that is lost: code makes the next waiting event the turning point (today it is never replaced: one story of six).
+
+## 3. The party who is not there (#435)
+
+#335 failed on 5 of 24: the game had moved the party while the words still had them on the way, and on a LATER turn the player went elsewhere. The call, trusting the game's place, told the event to nobody.
+
+| Way to deal with it | What it costs | Pick |
+|---|---|---|
+| Wait one page | 1 in 4 still not there; 1 event in 11 lost (measured, #335) | no |
+| Only after a door, a stair or the map's button (there on 33 of 34) | most typed travel never fires | fallback |
+| **Tell it on the move turn itself, and write the arrival** | the player's line was the move there, so bringing them in cannot go against it | **yes, to be measured** |
+
+Not proven. A typed line that moves the party in the words but not in the game fires nothing (3 of 5 travel starts in #335): they must go there again.
+
+## 4. Marks (frozen before any run)
+
+**Probe first, about 5 minutes of GPU:** the call alone on 30 saved move pages (the 24 of #335's fresh set that are moves, and others picked by code to make 30). Two blind readers.
+
+| | Probe mark | Bar |
+|---|---|---|
+| P1 | The page brings the party in and tells the event | 9 in 10, both |
+| P2 | It goes against the page above or the player's line | at most 2 of 30, both |
+| P3 | Failed calls | 0 |
+
+**Then whole stories:** the three samples, 2 seeds, 24 turns (the count's set), about 35 minutes. The count of today is the head arm.
+
+| | Mark | Bar |
+|---|---|---|
+| S1 | Act 1 ends | at least 3 of 6 (today 0) |
+| S2 | An event is told to a party that the words have elsewhere | 0, either reader |
+| S3 | **Anything shown to the player tells what the heroes cannot know** | 0, both readers; planted lines measure the readers |
+| S4 | A lost event leaves the act with no way to end | 0 |
+| S5 | Failed turns, broken rules | 0 |
+
+Reported: at which page each event was told, how many places the bot reached, and pages that answer the player (blind reader) beside the count's runs. The bot does not remember goals, so S1 is a floor.
+
+## 5. Open, and what I need
+
+- **S1 depends on the bot going to places.** It follows the latest page. If leads are not told, the events wait for ever. That is the thing that the probe cannot show.
+- **A yes** to the probe's 5 minutes and, if it passes, to the 35.
+- The smaller events' places must be places the plan can bind today. Where one cannot be bound, code gives it the nearest hub.
