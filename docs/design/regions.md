@@ -102,11 +102,12 @@ Ryan, 25 December: "trying to get an ice sword from the fires of [a known land o
 | Field | What |
 |---|---|
 | `Year` | the year the file is true for; the store covers thousands of years |
-| `Page` of a place | the exact title of its entry, or of the entry that tells most about it |
+| `Page` of a place | the exact title of its own entry |
+| `Near` of a place | the closest entry, when it has none of its own |
 | `People` of a place or region | real people, by exact title, with a role in our words; nobody who has a file in the character library |
 | `Past` | a few dated facts, in our words |
 
-123 of 162 places have a page, and 167 people are named. The rest are invented, or the store has nothing on them. A script refuses a title that the store lacks, a person dead before the file's year, and any six words in a row that stand in the entry.
+108 of 162 places have an entry of their own, 48 have a near one and 6 have neither. 165 people are named: most are known to be of the right decades, not of the exact year. A script refuses a title that the store lacks, an entry about our own world's books, a person who died by the file's year, and six words in a row that stand in an entry the file points to.
 
 ## Open
 
