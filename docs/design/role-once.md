@@ -1,6 +1,6 @@
 # A secret role cleaned out once, when it is written (#505)
 
-Design only. 25 December 2026. Nothing here is built.
+25 December 2026. Built as designed the same day; the last section has the result.
 
 ## The fault
 
@@ -54,3 +54,13 @@ stories do, and nobody plays them on; an eval that rebuilds an old page would se
 2. No refused order and no repair that head does not have.
 3. The tests of #489 and #504 pass with the later cleanings gone. They ask what the players see, so they need no change but the ones that build an event by hand.
 4. Fewer lines than before in `src`.
+
+## Result
+
+`count.fsx` now decides every saved order about one of the cast again with the new code: 620 different orders since 7 December, 67 of which say the role.
+
+1. **Met.** 57 are cleaned. 10 still say it: 7 whose picture's look is that text, and 3 with a one-word role ("guard", "enforcer", "skeleton").
+2. **Met for these orders.** None is refused. On the DM's side no role is lost.
+3. **Met.** The tests of #489 and #504 pass with the later cleanings gone. Those that built the event by hand now give the order instead, and the companion sheet's own test went with
+   its cleaning. Both cassettes replay as they are.
+4. **Met.** `src` is 41 lines shorter.

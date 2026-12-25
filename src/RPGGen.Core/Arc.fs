@@ -684,21 +684,36 @@ module StoryArc =
         (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
         |> List.tryFind (fun entry -> Names.nameKey entry.Name = Names.nameKey name)
 
-    /// A text about the person of this name without their secret role, which a page's answer sometimes writes as how they look
-    /// (#489, #504); "" when it says nothing else. People the player asked for have no secret role.
+    /// The secret role of the person of this name (#489). None when they have none: the player asked for them, or it is one or
+    /// two words ("guard"), which any text about them may hold (#505).
+    let private secretRole (world: World) (name: string) : string option =
+        castNamed world name
+        |> Option.map _.Role
+        |> Option.filter (fun role ->
+            (nameWords role).Length > 2 && (given world name).IsNone && (askedLook world name).IsNone)
+
+    /// A text about the person of this name without the secret role that a page's answer sometimes writes as how they look (#489,
+    /// #505); "" when it says nothing else.
     let withoutRole (world: World) (name: string) (text: string) : string =
-        match castNamed world name with
-        | Some entry when repeats entry.Role text && (given world name).IsNone && (askedLook world name).IsNone ->
-            let left = (withoutLine entry.Role text).Trim()
+        match secretRole world name with
+        | Some role when repeats role text ->
+            let left = (withoutLine role text).Trim()
             let news = List.except (nameWords name) (nameWords left)
             if news.IsEmpty then "" else string (System.Char.ToUpperInvariant left[0]) + left[1..]
         | _ -> text
 
-    /// How a person looks, without their secret role: by their `Visual` when the description says nothing else.
-    let publicLook (world: World) (person: Character) : string =
-        match withoutRole world person.Name person.Description with
-        | "" when person.Description <> "" -> person.Visual
-        | look -> look
+    /// Somebody just made, whose look does not say their secret role: by their `Visual` when it says nothing else. The role
+    /// is then their Concept, which only the DM's side reads.
+    let withPublicLook (world: World) (person: Character) : Character =
+        match secretRole world person.Name with
+        | Some role when repeats role person.Description ->
+            { person with
+                Description =
+                    match withoutRole world person.Name person.Description with
+                    | "" -> person.Visual
+                    | look -> look
+                Concept = if repeats role person.Concept then person.Concept else role }
+        | _ -> person
 
     /// The pronouns the arc gave whoever it cast under this name (#311).
     let castPronouns (world: World) (name: string) : Pronouns option =

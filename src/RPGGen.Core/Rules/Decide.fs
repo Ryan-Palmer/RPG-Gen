@@ -237,7 +237,8 @@ let private madeFor (world: World) (owner: CharacterId) (wanted: (string * ItemK
 /// A new NPC from an SRD stat block (or a commoner), with the stat block's gear equipped, what a commoner's look says
 /// that they have (#442), and their own extras. Someone the
 /// player asked for looks as the player said (#222), someone given to the arc is who they were given as (#331), and
-/// someone the arc cast has the arc's pronouns (#311), whoever makes them: the arc, or a page's own op.
+/// someone the arc cast has the arc's pronouns (#311) and a look that does not say their secret role (#505), whoever makes
+/// them: the arc, or a page's own op.
 let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: CharacterId) =
     let statBlock =
         Srd.chosen spec.StatBlock |> Option.bind Srd.tryStatBlock |> Option.defaultValue Srd.commoner
@@ -300,7 +301,7 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
           for name in spec.Carrying do
               name, Gear, false ]
 
-    let made = CharacterCreated character :: madeFor world id wanted
+    let made = CharacterCreated(StoryArc.withPublicLook world character) :: madeFor world id wanted
     made @ Arms.settled (Evolve.fold world made) id
 
 /// The events for a condition on a living character, once its checks have passed: the AddCondition op's, and code's
@@ -1193,6 +1194,7 @@ let private decidePayPromise
             @ [ settled ]
     }
 
+/// How somebody looks never says their secret role (#505); no event when it says nothing else.
 let private decideUpdateDescription (world: World) (target, text) : Checked<Event list> =
     validation {
         let! () = entityExists world target
@@ -1205,7 +1207,14 @@ let private decideUpdateDescription (world: World) (target, text) : Checked<Even
                    | _ -> true),
                   "a place keeps its description; mark lasting changes with SetTag (e.g. 'flooded', 'burned') or SetFact" ]
 
-        return [ DescriptionUpdated(target, text) ]
+        let text =
+            match target with
+            | Character id -> StoryArc.withoutRole world world.Characters[id].Name text
+            | _ -> text
+
+        return
+            [ if text <> "" then
+                  DescriptionUpdated(target, text) ]
     }
 
 // No events here: initiative is rolled at commit (`Combat.ambush`), against the page's final world.
