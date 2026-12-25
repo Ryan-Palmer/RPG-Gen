@@ -1,4 +1,4 @@
-// docs/design/aim.md section 4: the closed question and, on a clear yes, the line, for each of the 36 cuts, through the
+// docs/design/aim.md section 4: the closed question and, on a clear yes, the line, page by page up to each cut, through the
 // plot step's own calls. LM Studio with Gemma. From the repository root, after dotnet build RPGGen.slnx:
 // dotnet fsi spikes/aim-469/run.fsx
 #load "../refs.fsx"
@@ -42,32 +42,38 @@ for cut in cuts do
 
     let watch = Stopwatch.StartNew()
 
-    let odds =
-        (calls.Odds "aimcheck" AimPrompts.rule (AimPrompts.question pages None) CancellationToken.None).Result
-
-    let due = Notebook.yes odds
-
-    let written =
-        if due then
-            Some((calls.Aim.Value (AimPrompts.write pages None) CancellationToken.None).Result)
+    // As play asks: after each page, until a line is kept. `asked` and `refused` count over those pages.
+    let rec upTo (number: int) (asked: int) (refused: string list) =
+        if number > cut.Page then
+            None, None, asked, refused
         else
-            None
+            let held = pages |> List.filter (fun page -> page.Number <= number)
 
-    let kept, why =
-        match written with
-        | None -> None, None
-        | Some(Error error) -> None, Some $"failed: {error}"
-        | Some(Ok line) ->
-            match HeroAim.accept (PlayersView.seen pages "" (Evolve.ofPages pages)) line with
-            | Ok line -> Some line, None
-            | Error why -> None, Some $"refused ({why}): {line}"
+            // Never after a round page, as in the plot step.
+            if (List.last held).Round.IsSome then
+                upTo (number + 1) asked refused
+            else
+                let odds =
+                    (calls.Odds "aimcheck" AimPrompts.rule (AimPrompts.question held None) CancellationToken.None).Result
+
+                if not (Notebook.yes odds) then
+                    upTo (number + 1) asked refused
+                else
+                    match (calls.Aim.Value (AimPrompts.write held None) CancellationToken.None).Result with
+                    | Error error -> upTo (number + 1) (asked + 1) (refused @ [ $"failed: {error}" ])
+                    | Ok line ->
+                        match HeroAim.accept (PlayersView.seen held "" (Evolve.ofPages held)) line with
+                        | Ok line -> Some line, Some number, asked + 1, refused
+                        | Error why -> upTo (number + 1) (asked + 1) (refused @ [ $"refused ({why}): {line}" ])
+
+    let kept, keptOn, asked, refused = upTo 0 0 []
 
     let row =
         {| Card = cut.Card
-           Odds = [ for held in odds -> held |> Option.map (fun found -> found["YES"]) |> Option.toNullable ]
-           Asked = due
            Line = Option.toObj kept
-           Why = Option.toObj why
+           Page = Option.toNullable keptOn
+           Asked = asked
+           Refused = refused
            Seconds = watch.Elapsed.TotalSeconds |}
 
     let text = JsonSerializer.Serialize row
