@@ -341,6 +341,7 @@ let opening (choice: WorldChoice) : Validation<Setup.OpeningSpec, string> =
               StartName = choice.Place.Trim()
               StartDescription = choice.PlaceDescription.Trim()
               StartVisual = choice.PlaceLooks.Trim()
+              Nearby = []
               Party = party
               Weather = if choice.Weather.Trim() = "" then "fair weather" else choice.Weather.Trim()
               StartMinutes = choice.StartHour * 60

@@ -84,7 +84,8 @@ let opening: Setup.OpeningSpec =
       Weather = "cold rain"
       StartMinutes = 17 * 60 + 40
       Brief = None
-      Given = [] }
+      Given = []
+      Nearby = [] }
 
 let openingEvents = Expect.wantOk (Setup.opening opening) "the fixture opening is valid"
 
