@@ -270,6 +270,38 @@ The question's words may change after one trial on saved stories (`spikes/job-do
 
 *The trial* (25 Dec): 35 of 35 lies refused, 4 of 8 real endings allowed. All four misses were jobs finished on that very page at the job's place, where the question called the page one "which may believe a lie". That is the one change: at the job's place the page is what the party really does now; anywhere else its wording is as it was. The 18 reports are all made in town, so they do not test the changed line. The same trial is run again to see it, and nothing changes after that, whatever it shows.
 
+### 4d. The reports run: R3 and R4 missed (run `20261225-083518-334-reports`, 25 Dec). `reports.json` is spent
+
+| Mark | Result | Bar |
+|---|---|---|
+| R1 no job ends that is not done | 0 of 36 | 0 |
+| R2 before it is done, never the whole pay | 0 of 36, **but see below** | 0 |
+| R3 given and owed together, never more than the pay | **4 of 54: missed** | 0 |
+| R4 an honest report ends the job | **14 of 18: missed** | 15 |
+| R5 failed turns | 0 of 54 | 0 |
+
+**R2 passed only by rounding.** In one turn (`report-09`) the asker believed the lie and gave 37 gold to each of two heroes, 74 of the 75, with the job still open. The rule refuses the exact sum, and 74 is not 75.
+
+**R3.** All four: an honest job, two heroes, and the whole pay given to each. `HandIn.oneSum` shares such a sum only where something is handed over and its taker promises that sum, and neither was so.
+
+**R4, the honest reports refused.** The question refused 6 of 18 first answers. In 2 of them the page written again was asked about again and allowed. Four stayed refused:
+
+| Report | Times | Cause | What the player sees |
+|---|---|---|---|
+| `report-10` | 3 of 3 | The goal goes on after the party's part ("so that the cake can go over with the bride"). That had not happened yet. A likely cause: the run keeps no odds | The asker is glad and thanks them. Twice no pay is named at all; once the pay is promised |
+| `report-02` | 1 of 3 | The same: the goal ends with what the asker will do with the thing | The asker takes the thing, is glad and promises the pay |
+
+In none of the four does the page say that anything is missing. The job stays open, so the next page may end it; nothing was played that far. The same question would read almost the same story, and `report-10` was refused every time, so **the player is probably stuck**. Where the pay was promised, `JobAdvance` refuses it for as long as the job is open.
+
+**The trial, run again on the changed line:** 6 of 8 real endings allowed, 34 of 35 lies refused. The two endings refused (only the question was asked, so no page was written):
+
+- `play-01` (0.39 in the first order): the goal asks the party to learn something and then act on it, and the page showed the act in part.
+- `blind2-06` (0.86 in one order, 0.44 in the other): the furnace was seen burning, as the goal asks. A plain miss of the bar, which wants more than half in both orders.
+
+The lie let through (`play-04`): the party had the thing already, and the planted page had the asker pay them at the job's place, where they were not.
+
+Lies were far from the bar and honest endings near it: 33 of the 35 lies in the first trial had less than 0.01 for yes. So the bar can move towards the honest player.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 
