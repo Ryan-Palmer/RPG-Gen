@@ -104,12 +104,11 @@ module Jobs =
 
         let place = world.Locations.Values |> Seq.find (fun place -> place.Name = placeName roll)
 
-        // What the party carried in is no goal to stand in the way of.
-        let thing =
-            match roll.Trouble.Thing with
-            | Some(name, (Rows.ThingAt.Place | Rows.ThingAt.First)) ->
-                world.Items.Values |> Seq.tryFind (fun item -> item.Name = name) |> Option.map _.Id
-            | _ -> None
+        let thing isAt =
+            roll.Trouble.Thing
+            |> Option.filter (snd >> isAt)
+            |> Option.bind (fun (name, _) -> world.Items.Values |> Seq.tryFind (fun item -> item.Name = name))
+            |> Option.map _.Id
 
         { Key = key
           Title = text roll.Trouble.Title
@@ -132,7 +131,9 @@ module Jobs =
                     | Rows.Against.Second -> person roll.Second
                   Stood = false
                   Doubted = false
-                  Thing = thing
+                  // What the party carries in is no goal to stand in the way of.
+                  Thing = thing (_.IsParty >> not)
+                  Carried = thing _.IsParty
                   Shown = text roll.Trouble.Shown
                   InView = roll.Trouble.InView } }
 
@@ -170,10 +171,11 @@ module Jobs =
           | None -> ()
           | Some(thing, at) ->
               let holder =
-                  match at, World.heroes world |> List.map _.Id with
-                  | Rows.ThingAt.Party, first :: _ -> Id.character first
-                  | Rows.ThingAt.First, _ -> slug roll.First
-                  | _ -> place
+                  match at with
+                  // Theirs until the party takes the job.
+                  | Rows.ThingAt.Party -> slug roll.Asker
+                  | Rows.ThingAt.First -> slug roll.First
+                  | Rows.ThingAt.Place -> place
 
               CreateItem
                   { Name = thing

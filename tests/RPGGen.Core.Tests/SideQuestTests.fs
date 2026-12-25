@@ -163,7 +163,7 @@ let private draft: SideDraft.Quest =
         { What = "Tam gives up his boat's silver."
           Needs = [] } }
 
-let private opened = Evolve.fold world [ ArcDrafted arc; HubJudged(here, true) ]
+let internal opened = Evolve.fold world [ ArcDrafted arc; HubJudged(here, true) ]
 
 let private hooks = SideQuests.ofHooks opened { Hooks = [ hookDraft "The Salt Mill" "old-tam" ] }
 

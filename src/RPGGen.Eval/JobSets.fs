@@ -209,81 +209,8 @@ let draftMark (head: DraftOutcome list) (now: DraftOutcome list) =
       Found =
         $"{passed now}/{now.Length} against {passed head}/{head.Length} (first try {first now} against {first head})" }
 
-// ---------- H3: jobs for a place ----------
-
-type HookOutcome =
-    {
-        Situation: string
-        Repeat: int
-        /// The hooks code can use (`SideQuests.ofHooks`).
-        Hooks: Hook list
-        Error: string option
-        Seconds: float
-    }
-
-let hookMark (outcomes: HookOutcome list) =
-    let usable = outcomes |> List.filter (fun outcome -> not outcome.Hooks.IsEmpty)
-
-    { Name = "H3 hook calls with a usable hook, >= 9 in 10"
-      Passed = atLeast 0.9 usable.Length outcomes.Length
-      Found = $"{usable.Length}/{outcomes.Length}" }
-
 /// The world of a situation's page 0, with its place a hub or not as the caller's events say.
 let world (situation: SideQuestSet.Situation) = Evolve.fold Evolve.empty (SideQuestSet.opening situation)
-
-let runHooks (seed: World -> Task<Result<Hook list, string>>) (repeats: int) (situations: SideQuestSet.Situation list) =
-    [ for repeat in 1..repeats do
-          for situation in situations -> repeat, situation ]
-    |> Shared.inOrder (fun (repeat, situation) ->
-        task {
-            let clock = Diagnostics.Stopwatch.StartNew()
-            let! seeded = seed (world situation)
-
-            return
-                { Situation = situation.Key
-                  Repeat = repeat
-                  Hooks = seeded |> Result.defaultValue []
-                  Error =
-                    match seeded with
-                    | Ok _ -> None
-                    | Error error -> Some error
-                  Seconds = clock.Elapsed.TotalSeconds }
-        })
-
-/// What the fresh reader of H3 is given: the hooks of each situation's first call, as one player would meet them.
-let hookSheet (situations: SideQuestSet.Situation list) (outcomes: HookOutcome list) =
-    String.concat
-        "\n"
-        [ "For each situation, read every job on offer. A situation passes when each of its jobs"
-          "(1) is work that someone at this place could really ask strangers for,"
-          "(2) is not the main story, nor a step of it, and"
-          "(3) says what is asked and when it is done."
-          "One job that fails fails the situation. Answer with one line a situation: its key, PASS or FAIL, and why."
-          for situation in situations do
-              let entity = world situation
-
-              ""
-              $"## {situation.Key}: {situation.Place.Name}"
-              situation.Place.Description
-
-              for person in situation.People do
-                  $"- {person.Name}, {person.Concept}"
-
-              $"The main story: {situation.Main.Throughline} {situation.Main.Question}"
-              "Jobs on offer:"
-
-              for outcome in outcomes do
-                  if outcome.Situation = situation.Key && outcome.Repeat = 1 then
-                      if outcome.Hooks.IsEmpty then
-                          "- (none)"
-
-                      for hook in outcome.Hooks do
-                          let holder =
-                              match hook.Holder with
-                              | ContactPerson id -> entity.Characters[id].Name
-                              | ContactPlace id -> entity.Locations[id].Name
-
-                          $"- {hook.Title} ({holder}): {hook.Goal}" ]
 
 // ---------- H4, H5: taking a job ----------
 

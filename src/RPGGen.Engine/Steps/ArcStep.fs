@@ -107,10 +107,6 @@ let writer (engine: Engine) : ArcWriter =
             use span = Telemetry.span "arccheck"
             span.Tag("rpggen.check", line) }
 
-/// The model's own jobs for a hub (`jobs hooks`): play deals them from the table instead (`JobDeal`).
-let hookWriter (engine: Engine) (holders: string list) (prompt: string) (ct: CancellationToken) =
-    run<SideDraft.Hooks> engine "hooks" (Schema.jobHooks holders) prompt ct
-
 /// A call checked by code, tried once more on a failure or a refusal (§6), the second time with code's problems.
 let twice
     (call: string -> CancellationToken -> Task<Result<'draft, string>>)
@@ -534,22 +530,6 @@ type Calls =
     { Ask: string -> string -> (string list -> string) -> Task<bool>
       Writer: ArcWriter }
 
-/// Jobs for the hub the party is in, those code can use; one retry, as for the arc's drafts.
-let seed hooks (world: World) (pages: Page list) (ct: CancellationToken) : Task<Result<Hook list, string>> =
-    let holders =
-        SideQuests.holders world
-        |> List.map (fun holder ->
-            match holder with
-            | ContactPlace id -> Id.location id
-            | ContactPerson id -> Id.character id)
-
-    let check draft =
-        match SideQuests.ofHooks world draft with
-        | [] -> Error [ "no job has a title, a goal and a holder" ]
-        | made -> Ok made
-
-    twice (hooks holders) check (ArcPrompts.hooksUser world pages) ct
-
 let private holderName (world: World) (hook: Hook) =
     match hook.Holder with
     | ContactPerson id -> world.Characters[id].Name
@@ -722,7 +702,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             let world = Evolve.fold world taken
 
             let! seeded =
-                if SideQuests.toSeed world last.Number then deal calls.Ask world last.Number else Task.FromResult []
+                if JobDeal.isWanted world last.Number then deal calls.Ask world last.Number else Task.FromResult []
 
             let events = drafted @ bound @ judged @ reached @ closed @ lost @ detailed @ settled @ taken @ seeded
 

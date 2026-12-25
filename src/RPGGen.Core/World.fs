@@ -617,6 +617,8 @@ type JobPlace =
         Doubted: bool
         /// The thing the job is about, if somebody or something at the place has it.
         Thing: ItemId option
+        /// The thing that the one who asked gives the party to carry, when it takes the job.
+        Carried: ItemId option
         /// What gives it away.
         Shown: string
         /// Anybody who walks in can see it; if not, somebody has to look.

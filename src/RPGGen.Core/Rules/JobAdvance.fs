@@ -33,7 +33,24 @@ let private refusedFor (accepted: (int * Op * World) list) (after: World) (terms
     else
         []
 
-/// The payments of an answer that give all of an open job's pay, or what is left of it, by position, each with its reason.
-/// `terms`: of the jobs open before the page; `accepted`: as `Promises.duplicates` takes them; `after`: the world after them all.
+/// The same for a job on offer, as the party says yes. Not when anybody but the asker takes goods: the coin may be their price.
+let private refusedOnOffer (accepted: (int * Op * World) list) (after: World) =
+    let coins = coins accepted
+    let total = coins |> List.sumBy snd
+    let takers = accepted |> List.choose (fun (_, op, world) -> Rewards.handedIn world op |> Option.map snd)
+
+    let isPaid (asker, sum) = takers |> List.forall ((=) asker) && JobPayment.isWholeOffer after sum total
+
+    if JobPayment.onOffer after |> List.exists isPaid then
+        coins
+        |> List.map (fun (index, _) ->
+            index, "nobody pays for a job before it is done: leave this out, or give only a small part of it now")
+    else
+        []
+
+/// The payments of an answer that give all of a job's pay before it is done, or what is left of it, by position, each with its
+/// reason. `terms`: of the jobs open before the page; `accepted`: as `Promises.duplicates` takes them; `after`: the world after
+/// them all.
 let refused (terms: JobPayment.Terms list) (accepted: (int * Op * World) list) (after: World) : (int * string) list =
-    terms |> List.collect (refusedFor accepted after) |> List.distinctBy fst
+    (terms |> List.collect (refusedFor accepted after)) @ refusedOnOffer accepted after
+    |> List.distinctBy fst

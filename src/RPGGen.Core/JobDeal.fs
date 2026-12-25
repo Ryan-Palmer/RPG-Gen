@@ -7,6 +7,20 @@ open RPGGen.Core.Tables
 /// Jobs that a town has, in one act.
 let count = 2
 
+/// The party stands in a town that wants jobs after page `page`: no place of it, an inn or a yard, was dealt any in this act,
+/// and it is not itself a job's place.
+let isWanted (world: World) (page: int) =
+    SideQuests.toSeed world page
+    && (let began = world.Arc |> Option.bind StoryArc.current |> Option.bind _.Began |> Option.defaultValue 0
+        let town = Road.townOf world world.PartyLocation
+
+        let isDealt = world.Seeded |> Map.exists (fun place seeded -> seeded >= began && town.Contains place)
+
+        let isJobPlace =
+            world.Hooks |> List.exists (_.Place >> Option.exists (fun place -> place.At = world.PartyLocation))
+
+        not isDealt && not isJobPlace)
+
 /// The same story deals the same jobs again; another story, or another town of it, deals others.
 let private rng (world: World) (page: int) =
     let story =

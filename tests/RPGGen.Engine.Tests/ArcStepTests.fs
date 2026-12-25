@@ -613,6 +613,14 @@ let tests =
                   Expect.stringContains note (SideQuests.payWords known hook.Pay) "the pay"
                   Expect.isFalse (note.Contains hook.Place.Value.Really) "never what is so"
 
+              // The trouble is there though nobody took the job.
+              let place = known.Hooks.Head.Place.Value
+
+              let there = NotebookPrompts.notebookNote { known with PartyLocation = place.At } opened false false
+
+              Expect.stringContains there "GOING ON AT" "the party may walk in unasked"
+              Expect.stringContains there place.Really "the game master's own note says what is so"
+
               let next =
                   opened
                   @ [ { blank 1 with
@@ -656,13 +664,6 @@ let tests =
               Expect.contains result.Arc (HubJudged(world.PartyLocation, false)) "not a hub"
               Expect.isFalse (agents fake |> List.contains "landcheck") "its land is not asked"
               Expect.isEmpty (result.Arc |> List.filter _.IsHooksSeeded) "nothing dealt"
-          }
-
-          test "the jobs' schema offers two or three, held by the ids given" {
-              let schema = Schema.jobHooks [ "old-tam"; "cliff-foot" ]
-              Expect.stringContains schema "\"old-tam\"" "an id"
-              Expect.stringContains schema "\"minItems\":2" "at least two"
-              Expect.stringContains schema "\"maxItems\":3" "at most three"
           }
 
           test "the turning point ends the act; the next act is detailed in the same step" {

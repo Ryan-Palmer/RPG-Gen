@@ -132,37 +132,6 @@ let takenRun (half: string) (repeats: int) (label: string) =
         return 0
     }
 
-/// `jobs hooks`: H3, the jobs the arc writer offers at each situation's place, and the sheet for its reader.
-let hooksRun (repeats: int) (label: string) =
-    task {
-        let! engine, folder, mode = start label
-
-        let seed (world: World) =
-            task {
-                do! ModelGuard.ensure (ModelGuard.live mode) "before a hook call"
-                return! ArcStep.seed (ArcStep.hookWriter engine) world [] CancellationToken.None
-            }
-
-        let! outcomes = JobSets.runHooks seed repeats (situations ())
-        outcomes |> List.iter (keep folder)
-        File.WriteAllText(Path.Combine(folder, "reader.md"), JobSets.hookSheet (situations ()) outcomes)
-        let seconds = outcomes |> List.map _.Seconds
-
-        let failed =
-            outcomes
-            |> List.choose (fun outcome ->
-                outcome.Error |> Option.map (fun error -> $"{outcome.Situation} r{outcome.Repeat}: {error}"))
-
-        report
-            folder
-            mode
-            [ JobSets.hookMark outcomes ]
-            (sprintf "one call p50 %.1f s, p95 %.1f s" (Stats.median seconds) (Stats.percentile 0.95 seconds)
-             :: failed)
-
-        return 0
-    }
-
 /// `jobs agree`: H4 and H5, every line played as one full turn on the page where its job was offered. Prints keys only,
 /// never a line's words; the pages are kept in the run, to be read once the marks are in.
 let linesRun (lines: JobSets.Line list) (repeats: int) (label: string) =

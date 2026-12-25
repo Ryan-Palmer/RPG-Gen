@@ -216,7 +216,12 @@ module SideQuests =
                   |> Option.map (fun place -> $"{asked}{place.Why} {payWords world hook.Pay}")
                   |> Option.toList
                 Status = Active }
-          HookTaken(hook.Key, id, page) ]
+          HookTaken(hook.Key, id, page)
+          // What the party is to carry, if the page has not handed it over itself.
+          match hook.Place |> Option.bind _.Carried |> Option.bind world.Items.TryFind, hook.Holder with
+          | Some item, ContactPerson asker when item.Holder = HeldBy asker ->
+              yield! world.Party |> List.truncate 1 |> List.map (fun hero -> ItemTransferred(item.Id, HeldBy hero))
+          | _ -> () ]
 
     let private holderEntry (world: World) (key: CastKey) (hook: Hook) (page: int) : CastEntry option =
         let entry kind name role entity =

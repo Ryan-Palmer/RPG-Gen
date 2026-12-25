@@ -17,13 +17,29 @@ type Terms =
 
 /// This coin is the pay of the job, whole or so near it that it is the whole: a sum shared out may be a coin or two short, and
 /// may be given whole to each hero. More than that is no pay of this job.
-let isWholePay (world: World) (terms: Terms) (gold: int64) =
-    let sum = int64 terms.Sum
-    let given = gold + int64 terms.Given
+let private isWhole (world: World) (sum: int) (before: int) (gold: int64) =
+    let sum = int64 sum
+    let given = gold + int64 before
 
     gold > 0L
     && gold <= sum * int64 world.Party.Length
     && (given * 10L >= sum * 9L || given >= sum - int64 world.Party.Length)
+
+let isWholePay (world: World) (terms: Terms) (gold: int64) = isWhole world terms.Sum terms.Given gold
+
+/// The same for the pay of a job that is only on offer.
+let isWholeOffer (world: World) (sum: int) (gold: int64) = isWhole world sum 0 gold
+
+/// What a job on offer would pay, for each whose asker is here: an answer may pay for it as the party agrees. No quest yet.
+let onOffer (world: World) : (CharacterId * int) list =
+    world.Hooks
+    |> List.choose (fun hook ->
+        match hook.Holder, hook.Taken with
+        | ContactPerson who, None when
+            hook.Place.IsSome && World.present world |> List.exists (fun person -> person.Id = who)
+            ->
+            Some(who, SideQuests.gold world hook.Pay)
+        | _ -> None)
 
 /// The page speaks of this person, by any of their names.
 let private isTold (page: Page) (person: Character) =

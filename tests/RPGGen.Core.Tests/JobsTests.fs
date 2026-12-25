@@ -102,7 +102,11 @@ let tests =
                           let item = made.Items.Values |> Seq.find (fun item -> item.Name = thing)
 
                           match holder, item.Holder with
-                          | Rows.ThingAt.Party, HeldBy who -> Expect.equal who world.Party.Head "carried"
+                          | Rows.ThingAt.Party, HeldBy who ->
+                              Expect.equal
+                                  made.Characters[who].Name
+                                  roll.Asker
+                                  "the asker's, until the party takes the job"
                           | Rows.ThingAt.First, HeldBy who ->
                               Expect.equal made.Characters[who].Name roll.First "the first person has it"
                           | Rows.ThingAt.Place, InLocation place -> Expect.equal place (at roll.First) "lying there"

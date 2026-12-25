@@ -56,6 +56,7 @@ let private hook inView : Hook =
               Against = CharacterId "orra"
               Stood = false
               Doubted = false
+              Carried = None
               Thing = Some stamp.Id
               Shown = shown
               InView = inView } }
@@ -617,6 +618,29 @@ let tests =
 
               let promised = settle start Set.empty [ PromiseReward(wend, sum, None, "the job") ]
               Expect.isEmpty promised.Ops "the job owes its pay: no words promise it again"
+
+              // The page on which the party says yes is written while the job is still on offer.
+              let world = Evolve.ofPages start
+
+              let onOffer =
+                  { world with
+                      Hooks = world.Hooks |> List.map (fun hook -> { hook with Taken = None }) }
+
+              // Nobody pays it all as the party says yes, either; a part, or the price of something sold, may be paid.
+              let context =
+                  { context start with
+                      Denials = Some(Denials.ofPage onOffer []) }
+
+              let refusedAs world ops =
+                  let _, _, rejected = Decide.applyOps context world ops
+                  rejected |> List.map _.Op
+
+              Expect.equal (refusedAs onOffer [ gold sum ]) [ gold sum ] "all of it before the job"
+              Expect.isEmpty (refusedAs onOffer [ gold part ]) "a part"
+              Expect.isEmpty (refusedAs { onOffer with Hooks = [] } [ gold sum ]) "coin where no job is on offer"
+
+              let agreed = JobPaid.settle onOffer [] Set.empty [ PromiseReward(wend, sum, None, "the job") ]
+              Expect.isEmpty agreed.Ops "nor on the page that takes it"
 
               let owing = (JobPayment.after (given @ [ page 5 [ QuestEnded(quest, Completed "done") ] ])).Head
 

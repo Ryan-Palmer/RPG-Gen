@@ -50,22 +50,6 @@ let private draft passed : JobSets.DraftOutcome =
       Problems = []
       Seconds = 0.0 }
 
-let private hooked count : JobSets.HookOutcome =
-    { Situation = "sit-01"
-      Repeat = 1
-      Hooks =
-        List.replicate
-            count
-            { Key = HookKey "h1"
-              Title = "The Lost Bell"
-              Goal = "Find it."
-              Holder = ContactPlace(LocationId "here")
-              Pay = Fair
-              Taken = None
-              Place = None }
-      Error = None
-      Seconds = 0.0 }
-
 [<Tests>]
 let tests =
     testList
@@ -99,12 +83,6 @@ let tests =
               let outcome drafted = JobSets.draftOutcome "bell" 1 Evolve.empty Map.empty [] 0.0 drafted
               Expect.isFalse (outcome (Error "the spine")).Passed "a failed spine"
               Expect.isFalse (outcome (Ok([], None))).Passed "no arc"
-          }
-
-          test "H3 needs a usable hook from 27 of 30 calls" {
-              let calls usable = List.replicate usable (hooked 2) @ List.replicate (30 - usable) (hooked 0)
-              Expect.isTrue (JobSets.hookMark (calls 27)).Passed "27"
-              Expect.isFalse (JobSets.hookMark (calls 26)).Passed "26"
           }
 
           test "a job is taken when the page starts a quest with its title, whatever the case and marks" {

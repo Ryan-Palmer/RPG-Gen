@@ -67,6 +67,22 @@ let private minutesOf (world: World) (one: LocationId, other: LocationId) =
     | Some way -> way.Miles * Srd.minutesPerMile Pace.Normal way.Terrain
     | None -> 10
 
+/// Every place that short walks alone lead to from here, and here itself: a town with its inns and yards.
+let townOf (world: World) (from: LocationId) : Set<LocationId> =
+    let next place =
+        world.Locations.TryFind place
+        |> Option.map _.Exits
+        |> Option.defaultValue []
+        |> List.map _.To
+        |> List.filter (fun other -> minutesOf world (place, other) <= shortWalkMinutes)
+
+    let rec reach (known: Set<LocationId>) (edge: LocationId list) =
+        match edge |> List.collect next |> List.distinct |> List.filter (known.Contains >> not) with
+        | [] -> known
+        | found -> reach (Set.union known (Set.ofList found)) found
+
+    reach (Set.singleton from) [ from ]
+
 /// The ways of a path that starts at `from`.
 let private steps (from: LocationId) (path: LocationId list) = List.pairwise (from :: path)
 
