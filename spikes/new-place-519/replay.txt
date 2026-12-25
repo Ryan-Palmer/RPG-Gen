@@ -1,0 +1,44 @@
+new things applied again 14628; now stored elsewhere 199: in the new place the heroes are in 161, anything else 38
+  20261208-151558-quest-rest compass-woods/1 p6 Scavenger's Dagger: InLocation (LocationId "smoky-hollow-2") -> InLocation (LocationId "smoky-hollow"); the heroes are at LocationId "smoky-hollow-2", made on this page True
+  20261208-151558-quest-rest compass-woods/1 p6 Small Campfire: InLocation (LocationId "smoky-hollow-2") -> InLocation (LocationId "smoky-hollow"); the heroes are at LocationId "smoky-hollow-2", made on this page True
+  20261212-224556-r2-nb greyhollow-passive/3 p11 Shortbow: HeldBy (CharacterId "the-shadowy-figure-3") -> HeldBy (CharacterId "the-shadowy-figure-2"); the heroes are at LocationId "the-broken-gate", made on this page False
+  20261212-224556-r2-nb greyhollow-passive/3 p11 Shortsword: HeldBy (CharacterId "the-shadowy-figure-3") -> HeldBy (CharacterId "the-shadowy-figure-2"); the heroes are at LocationId "the-broken-gate", made on this page False
+  20261212-224556-r2-nb greyhollow-passive/3 p11 rusted-shield: HeldBy (CharacterId "the-shadowy-figure-3") -> HeldBy (CharacterId "the-shadowy-figure-2"); the heroes are at LocationId "the-broken-gate", made on this page False
+  20261218-135759-arc-dev-new compass-shore/1 p2 messenger-pouch: HeldBy (CharacterId "the-messenger-3") -> HeldBy (CharacterId "the-messenger"); the heroes are at LocationId "old-ferry-landing", made on this page False
+  20261219-170151-239-head compass-shore/1 p2 elias-net: HeldBy (CharacterId "elias-2") -> HeldBy (CharacterId "elias"); the heroes are at LocationId "old-ferry-landing", made on this page False
+  20261219-204834-245-dev-head compass-shore/2 p10 kaelen-fishing-net: HeldBy (CharacterId "kaelen-2") -> HeldBy (CharacterId "kaelen"); the heroes are at LocationId "old-ferry-landing", made on this page False
+  20261219-204834-245-dev-new compass-woods/2 p7 elias-yellow-slicker: HeldBy (CharacterId "elias-2") -> HeldBy (CharacterId "elias"); the heroes are at LocationId "the-wailing-shore", made on this page False
+  20261220-112424-247-dev-head compass-shore/1 p2 elowen-satchel: HeldBy (CharacterId "elowen-2") -> HeldBy (CharacterId "elowen"); the heroes are at LocationId "the-old-ferry-landing-pier", made on this page True
+  20261220-112424-247-dev-head compass-shore/1 p4 elowen-satchel: HeldBy (CharacterId "elowen-3") -> HeldBy (CharacterId "elowen"); the heroes are at LocationId "the-old-ferry-landing-pier-2", made on this page True
+  20261220-112424-247-dev-head compass-shore/3 p2 elias-lantern: HeldBy (CharacterId "elias-thorne-2") -> HeldBy (CharacterId "elias-thorne"); the heroes are at LocationId "old-ferry-landing", made on this page False
+  20261220-153034-232-dev-head-a bell-canals/1 p9 palo-satchel: HeldBy (CharacterId "palo-2") -> HeldBy (CharacterId "palo"); the heroes are at LocationId "the-fish-market-alley", made on this page False
+  20261220-153034-232-dev-head-a compass-shore/3 p2 lantern-1: HeldBy (CharacterId "the-ferryman-2") -> HeldBy (CharacterId "the-ferryman"); the heroes are at LocationId "old-ferry-landing", made on this page False
+  20261220-163228-232-dev-head-b compass-shore/3 p4 fishing-net: HeldBy (CharacterId "old-harl-2") -> HeldBy (CharacterId "old-harl"); the heroes are at LocationId "the-old-ferry-landing", made on this page False
+  20261221-192146-253-dev-new compass-woods/3 p7 silas-crate: HeldBy (CharacterId "silas-2") -> HeldBy (CharacterId "silas"); the heroes are at LocationId "treeline-edge", made on this page False
+  20261221-192147-253-dev-head-a compass-shore/3 p1 messenger-satchel: HeldBy (CharacterId "the-messenger-2") -> HeldBy (CharacterId "the-messenger"); the heroes are at LocationId "the-ferry-landing-2", made on this page True
+  20261221-192147-253-dev-head-a compass-shore/3 p2 satchel-messenger: HeldBy (CharacterId "the-messenger-3") -> HeldBy (CharacterId "the-messenger"); the heroes are at LocationId "the-ferry-landing-2", made on this page False
+  20261221-202904-253-dev-head-b compass-shore/2 p2 elias-oilskins: HeldBy (CharacterId "elias-2") -> HeldBy (CharacterId "elias"); the heroes are at LocationId "old-ferry-landing", made on this page False
+  20261222-042540-263-dev-new-s2 compass-shore/2 p8 waxed-satchel: HeldBy (CharacterId "silas-the-smuggler-2") -> HeldBy (CharacterId "silas-the-smuggler"); the heroes are at LocationId "old-ferry-landing", made on this page False
+  20261222-050403-263-dev-new-s3 compass-shore/3 p2 crate-mysterious: HeldBy (CharacterId "silas-2") -> HeldBy (CharacterId "silas"); the heroes are at LocationId "old-ferry-landing", made on this page False
+  20261222-055251-263-time-head compass-shore/1 p2 iron-box: HeldBy (CharacterId "kaelen-2") -> HeldBy (CharacterId "kaelen"); the heroes are at LocationId "saltmarsh", made on this page False
+  20261222-060536-263-time-new compass-shore/1 p2 gutting-knife: HeldBy (CharacterId "silas-2") -> HeldBy (CharacterId "silas"); the heroes are at LocationId "old-ferry-landing", made on this page False
+  20261222-075336-249-m-dev-head compass-shore/2 p2 kael-sack: HeldBy (CharacterId "old-man-kael-2") -> HeldBy (CharacterId "old-man-kael"); the heroes are at LocationId "the-ferry-landing", made on this page False
+  20261222-075336-249-m-dev-head compass-shore/3 p2 pike-bundle: HeldBy (CharacterId "pike-2") -> HeldBy (CharacterId "pike"); the heroes are at LocationId "the-old-ferry-landing", made on this page False
+  20261222-101011-249-m-dev-new compass-shore/2 p2 the-ferry-landing-shack: HeldBy (CharacterId "old-man-elric-2") -> HeldBy (CharacterId "old-man-elric"); the heroes are at LocationId "the-ferry-landing", made on this page False
+  20261222-101011-249-m-dev-new compass-shore/2 p10 wooden-club: HeldBy (CharacterId "old-man-elric-3") -> HeldBy (CharacterId "old-man-elric"); the heroes are at LocationId "the-ferry-landing-shack", made on this page False
+  20261222-101011-249-m-dev-new greyhollow-descent/2 p7 cleaver: HeldBy (CharacterId "gravel-tooth-2") -> HeldBy (CharacterId "gravel-tooth"); the heroes are at LocationId "the-scavenger-s-cache", made on this page False
+  20261222-154754-286-b-head foe-25/1 p15 Kaelen-Crate: HeldBy (CharacterId "kaelen-2") -> HeldBy (CharacterId "kaelen"); the heroes are at LocationId "cave-mouth", made on this page True
+  20261223-095107-286-c2-head bell-canals/2 p11 the-crate: HeldBy (CharacterId "pietro-2") -> HeldBy (CharacterId "pietro"); the heroes are at LocationId "the-crate-alley", made on this page True
+  20261223-095107-286-c2-head bell-night/2 p8 notched-silver-coin: HeldBy (CharacterId "kaelen-2") -> HeldBy (CharacterId "kaelen"); the heroes are at LocationId "the-fish-market", made on this page False
+  20261223-095107-286-c2-head compass-shore/3 p2 kaelen-sack: HeldBy (CharacterId "kaelen-2") -> HeldBy (CharacterId "kaelen"); the heroes are at LocationId "old-ferry-landing", made on this page False
+  20261223-095123-286-c2-new compass-woods/2 p7 kaelen-knife: HeldBy (CharacterId "kaelen-2") -> HeldBy (CharacterId "kaelen"); the heroes are at LocationId "the-wreckage", made on this page False
+  20261223-105237-297-combat-clear bell-bandits/1 p9 pike-silver-coin: HeldBy (CharacterId "pike-2") -> HeldBy (CharacterId "pike"); the heroes are at LocationId "canal-walk", made on this page False
+  20261223-145024-281-dev-head greyhollow-descent/3 p2 Weathered Journal: InLocation (LocationId "the-iron-silt-stairs-2") -> InLocation (LocationId "the-iron-silt-stairs"); the heroes are at LocationId "the-iron-silt-stairs", made on this page False
+  20261223-150441-281-dev-new compass-shore/1 p2 oryn-lantern: HeldBy (CharacterId "oryn-2") -> HeldBy (CharacterId "oryn"); the heroes are at LocationId "the-old-ferry-landing", made on this page False
+  20261223-172227-325-dev-new bell-canals/3 p9 gondola-boat: HeldBy (CharacterId "captain-vane-2") -> HeldBy (CharacterId "captain-vane"); the heroes are at LocationId "the-fish-market", made on this page False
+  20261223-172227-325-dev-new compass-shore/2 p2 silas-dagger: HeldBy (CharacterId "silas-2") -> HeldBy (CharacterId "silas"); the heroes are at LocationId "old-ferry-landing", made on this page False
+blind set, Left alone: 'here' before the move: moved 0 of 10
+blind set, Rule: after the move, an older place by its id: moved 38 of 40
+  not moved: 11 20261213-105811-rc2-long-head greyhollow-long/2 p10 Skeletal Arm
+  not moved: 28 20261218-161907-arc-fix-smoke greyhollow-long/1 p6 Tarnished Silver
+the journal: InLocation (LocationId "the-broken-gate") -> InLocation (LocationId "guard-nook")
