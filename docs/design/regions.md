@@ -48,16 +48,22 @@ What lies **below** is a part of the region. What lies **beside** it is another 
 
 > "they describe whole adventures which we can directly use / cop as well as take as inspiration for our generated stories and maps"
 
-Nine published adventures are retold in our own words in the private `worlds/adventures.md`. Each fits the shape of #469: an opening, an aim, what is really so, one to three regions in order with a big event at a place,
+Published adventures are retold in our own words in the private `worlds/adventures.md` and `worlds/adventures-table.md`. Each fits the shape of #469: an opening, an aim, what is really so, one to three regions in order with a big event at a place,
 and an end. **Proposed:** a private file that is a chain of regions, which a story follows as it would follow regions that code picked. It needs no second way to play. Our public rows take none of its plots, names or words.
 
-What the nine share is a guide for our own rolls:
+**What ten of them have in common** (for #469; read from outlines, and in part from memory, so the counts are rough):
 
-1. The aim fits in one line on page 1, and changes once.
-2. The way to the end is learned at several places, in any order.
-3. A region has one hub, one place that is not what it seems, and a part below.
-4. The big event waits at a place that the party can name early.
-5. What the enemy wants explains several small troubles at once.
+- **The aim.** It fits in one line at the start and is small: find somebody, get out, get something back. In 8 of the 10 what they learn makes it larger or turns it round. The first aim is never a trick: doing it is still right.
+- **The opening** happens to them, in one place, and takes one scene. In half of them the way back shuts behind them, or the job is already broken when they come to it.
+- **Regions.** Three have one, one has a hub with a small place for each story, the others have three to five. The first is the smallest and safest, with one town that people come back to. The widest is the second.
+- **What leads on** is mostly a person who knows or wants something. Next come a thing that points somewhere, and an invitation. It is hardly ever only the enemy's defeat.
+- **What is shut.** The commonest lock is that nobody knows where the place is. Then come a thing to fetch, a guide who must be won over, and a danger too great for now. The players hear of the place, or see it, long before they can go in.
+- **The big event waits at a place.** Inside a region the order is free, and the pieces of the way there lie in several places. Any two or three of them are enough.
+- **How a part ends.** Something visible changes: a town is safe, a door opens, a person is free. The next region follows from it within a scene.
+- **What can be missed** is most of the middle: half of the places or more. What is missed costs help, not the story.
+- **The enemy** wants one thing that explains several small troubles, and is heard of early.
+
+**For our rolls:** one safe hub, one big place seen early and shut, three pieces of the way in at three other places with any two enough, and everything else free to miss.
 
 ## Open, for #469
 
