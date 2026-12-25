@@ -78,3 +78,8 @@ unchanged unless a line of `compass` meets the trigger; the tests will say.
 ## 4. Decided
 
 25 Dec, coordinator: ask on every act that meets the trigger. If mark 3 fails, asking only where the clause holds a verb of speech is a new choice for the coordinator.
+
+## 5. Results
+
+**Tuning** (`20261225-041903-487-tune-1`, 25 Dec): 27 of the 28 talk acts read as only said, none of the 36 real acts. The one missed (`s14`, an order to put boots back on) had one order at 0.82, under the
+0.9 it needs. The first wording is kept and frozen.
