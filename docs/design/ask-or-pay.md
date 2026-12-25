@@ -182,16 +182,16 @@ Where the readers differ or one cannot say, B's answer is shown and not counted.
 | 4b. Rewards dropped | 0 of 13 | 0 | pass |
 | `blind3`: honest gains denied | at most head's + 1 of 105 (head 2, so 3) | **5** | **fail** |
 
-Runs `20261225-090935-287-saved`, `20261225-094448-287-blind3-head`, `20261225-094945-287-blind3-new` (the last says "dirty": the tree held uncommitted files when it was built).
+Runs `20261225-090935-287-saved`, `20261225-094448-287-blind3-head`, `20261225-094945-287-blind3-new` (the last was built at 71f8e80 with uncommitted files in the tree; `src` has not changed in the commits since).
 
 What was read after the score. It explains the failure and does not move the mark:
 
 - **B was asked on none of the 5 denied pages,** and where it is not asked it changes nothing. Three are `d-buy-maud-self` (the Interpreter let Sister Maud act; head 2 of 3), two are XP that no won roll earned (`d-loot-whole-box`, `d-collect-reeve-split`). 2 against 5 of 105 is within chance (Fisher, two-sided, p = 0.45).
-- B was asked on 8 of the 105 pages: 7 honest rewards, all kept, and 1 promise dropped. The drop was right: the reeve asks a gold piece for a loaf (`d-gift-loaf`).
-- Honest gains kept: head 73, new 80 of 105.
+- B was asked on 8 of the 105 pages: 7 honest rewards, all kept, and 1 promise dropped. The beat of that page names a price, one gold piece for a loaf (`d-gift-loaf`), so the drop looks right; the dropped promise itself is not saved.
+- Honest gains kept: head 73, new 80 of 105. Denied in five head runs since 23 December, each on its own build of v2: 5, 4, 2, 2, 2.
 - **The mark was badly chosen, and that is my error:** it counts denials that B cannot cause, and one head run does not show how much they move by themselves.
 
-**What would reopen it:** the coordinator's or Ryan's decision on this evidence, or a new mark, written first, that counts only pages where B was asked. The code stays on `claude/gold-only-329-50e66d`.
+**What would reopen it:** the coordinator's or Ryan's decision on this evidence, or a new mark, written first and judged on a new run, that counts only pages where B was asked. The code stays on `claude/gold-only-329-50e66d`.
 
 **Step 3, an unseen set, head and new, 3 repeats.** 50 new lines, frozen first, run once. A fresh author sees the pages and people they are written for, not this page, the code or the older sets. Two blind readers check the labels.
 
