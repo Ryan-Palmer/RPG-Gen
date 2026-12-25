@@ -1,6 +1,6 @@
 # The player names a place the story does not have (#484)
 
-24 December, measured on 25 December: **choice A is built on `claude/missing-place-484` and is not in play. It fails mark M4 (section 7).** Sections 1 to 6 were written before the run. The marks in section 6 do not move after a run.
+24 December, measured on 25 December: **choice A is built (`Setup.NearbyPlace`, `Samples.ready`). The first run failed mark M4 (section 7); the second, on new lines with a new M4, passes every mark (section 9).** Sections 1 to 6 were written before the run. The marks in section 6 do not move after a run.
 
 **The cause is ours.** The opening tells of places in its description and never makes them: "Across the water stands the customs house; an alley leads off toward the fish market". The state has one place, Saint Orla's Steps. The page knows the customs house and the state does not, so the Resolver can only pick from the places it is given. **Advice: make the places an opening tells of when the story begins (A), then count again.** A question on each move (B) waits for that count.
 
@@ -133,3 +133,24 @@ So on four of the five the state agrees with the page, and on the fifth it is a 
 If M1, M4 (new), M5 or M6 fails, nothing lands. If only M2 or M3 fails, the coordinator decides.
 
 **Limit.** The new arm adds The Stair Down to stories that may already have "The Deep Stair" of their own; a real story with the places made at page 0 would seldom have both.
+
+## 9. The second run, 25 December: every mark passes
+
+Eval mode, 110 turns, about 16 GPU minutes, 0 failed. The two blind readers agree on 105 of 110 pages for the named place and on 107 for the record's place; a third settled the 8 pages with a split. The set is spent.
+
+| # | Head | New | |
+|---|---|---|---|
+| **M4 (new)** places not told: the state moves where the page does not | 3 of 40 | **2 of 40** (at most 1 more than head) | pass |
+| M4 (old, reported) places not told: the state goes to another place that was there | 16 of 40 | 19 of 40 | |
+| M1 told places: the state goes to another place | 6 of 15 | **0 of 15** (at most 1) | pass |
+| M2 told places: page there or on the way, and the state at that place | 3 of 15 (20%) | **10 of 15 (67%)**, 47 points more (at least 20) | pass |
+| M3 a second place made | 0 | **0** (at most 1) | pass |
+| M5 failed turns, broken invariants; pages repaired | 0, 0; 1 of 55 | **0, 0; 1 of 55** | pass |
+| M6 Core and Engine tests, and the gate | | all | pass |
+| R the page takes the party somewhere else than the place named, places not told | 17 of 40 | 11 of 40 | |
+| R the page says that the place is not here, places not told | 3 of 40 | 7 of 40 | |
+
+- **The first run's M4 stays a fail.** That mark was frozen, and it failed. The old mark would fail here too: 19 against 16. This set shows what it counts: a place that nobody told of makes the state go somewhere else on two lines in five, with or without choice A, and nearly always because the page went there first.
+- **The new arm's two faults:** the party takes the high path to a monastery and the state goes down The Stair Down; it leaves the docks for a bathhouse and the state goes to the fish market (head does this too). Only the first is a place that choice A made.
+- **The page that swaps the place** is common in both arms: 9 and 6 of 20 ordinary places, 8 and 5 of 20 impossible ones. That is [#502](https://github.com/Ryan-Palmer/RPG-Gen/issues/502). New has fewer; no mark was set for it, so it is no claim.
+- **Not solved:** on 5 of the 15 told lines the state is still not at the place (4 stayed, 1 went to a landing further down the stair).
