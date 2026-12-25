@@ -118,3 +118,24 @@ greyhollow-valley New (gjptf)
   B: play on 2; goes-nowhere 3, same-ending 3, contradiction 2, dead-end 2, puppet 2, ignored 2, overwritten 2
      worst: Something is coming up the stairs on every page and never arrives, so twelve pages of rising dread add up to nothing.
      best: Hilde's work with the plaque pays off when the grime comes away and shows the hammer and peak of the Iron-Delvers (page 8), the one piece of real history.
+
+page marks 452, of which the quote is not on its page 0
+pages of the new build with a look noticed after all: 17 of 72
+contradiction, new build: 28 page marks, 3 on such a page, 6 on the page after one
+forgotten, new build: 22 page marks, 7 on such a page, 4 on the page after one
+ignored, new build: 11 page marks, 0 on such a page, 5 on the page after one
+against-dice, new build: 2 page marks, 0 on such a page, 0 on the page after one
+dead-end, new build: 22 page marks, 1 on such a page, 4 on the page after one
+against-dice kxjrf page 8: Bram's 18 for soot, bones or a meal finds none of them and gives only the thudding again and a new sound. | The golden glow revealed only slick, dark stone, yet the rhythmic thudding returned
+against-dice rvnfs page 7: Both heroes succeed at looking round the bend, one with a 20, and the page says there is nothing and stops before telling what lies ahead. | the path offered nothing but more sodden earth and the relentless drumming of the downpour against their gear.
+ignored fmctt page 8: The hidden stairs were just found and the player takes them, but the page gathers trinkets instead and never mentions the stairs. | She gathered the remnants left behind in the rush: a tarnished silver ring, a wax-sealed vial, and a heavy leather pouch
+ignored kxjrf page 6: The heroes step into the cave, but the pages keep them out on the ledge searching the cliff. | The ledge was narrow and slick underfoot, the wet stone biting through their gear.
+ignored kxjrf page 7: The heroes step into the cave, but the pages keep them out on the ledge searching the cliff. | his boots scraping against the slick ledge as he waited for the sound to reveal its source
+ignored kkwsw page 6: Fenn listens at the barred chapel door, but the page gives him only the beating in the alley and never says whether anything stirs inside. | straining to pierce the veil of mist that swallowed the nearby alley
+ignored kkwsw page 6: Fenn listens at the barred door, but the page gives him the beating in the alley and says nothing of what is behind the door. | straining to pierce the veil of mist that swallowed the nearby alley
+ignored gjptf page 2: Pip succeeds in following the old road, but the page never says where it leads beyond the stair they already had. | He stared into the yawning maw of the descent.
+ignored kxjrf page 6: The heroes say that they step into the cave, but the page keeps them on the ledge; at the end Bram's laying out of the finds becomes a brief talk. | The ledge was narrow and slick underfoot, the wet stone biting through their gear.
+ignored kxjrf page 12: The heroes say that they step into the cave, but the page keeps them on the ledge; at the end Bram's laying out of the finds becomes a brief talk. | They spoke in low tones, piecing together the fragments of their discovery
+ignored fmctt page 3: The player asks to go in and later to take the stairs just found, and both times the heroes stay outside with no reason given. | as they stared into the deep.
+ignored fmctt page 8: The player asks to go in and later to take the stairs just found, and both times the heroes stay outside with no reason given. | Ysolde knelt upon the slick marble, her fingers brushing against the cold, wet stone. She gathered the remnants left behind in the rush
+ignored rvnfs page 8: Mira wins her roll to find a spot used to watch the sea, and the page never says whether there is one. | hunting for any place a sentry might have perched to watch the churning surf.
