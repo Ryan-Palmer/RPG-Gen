@@ -89,6 +89,10 @@ Two sets, each by its own fresh author (`spikes/described-478/author.md`) who ha
 **Both sets are ready (25 December).** The tuning set has 85 of 91 lines, the blind set the 62 of its table in 12 scenes. `Eval/DescribedSet.fs` loads them and checks them by code.
 Nothing else is built: the question, its wording, its command and its score wait for #509. The score is written before the wording is run. After the wording is chosen, no word of it changes for the gate.
 
+- **Mark D can be met:** today's rules refuse all 24 blind struck lines when the act says just what the player wrote (`spikes/described-478/reach.fsx`). The Interpreter's own rewording can lower that number.
+- **How they were made:** the authors shared a scratch folder, and the tuning author's last check ran with the other's script. That author says they did not open the blind draft. A reviewer model saw the blind text once, for its author. Whoever words the question has not. The draft with its 29 unused lines is only in the ignored `.run/described/`: do not open it.
+- **To decide before a run:** the 4 lines like the gull have no mark of their own. "Alone: YES about the one whose word it is, 0 of 4" would be one.
+
 **What was wrong with the first marks.** The Interpreter often writes the name into its own words for the act, and then today's rules let the blow through. A line could so pass mark C, or fail mark A, with no call of the new question. The marks now count what the question itself does, and what today's rules do is reported beside it.
 
 Two parts, one run. **Alone:** the question about every person of the line's scene, once, in both orders. **Played:** each line from the Interpreter on, 3 repeats.

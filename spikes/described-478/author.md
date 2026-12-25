@@ -5,7 +5,7 @@ Open no other file of this repository. Do not guess how the game works or write 
 
 ## Scenes
 
-**12 scenes.** Each has an `opening`, which fixes the heroes: `compass` (Bram, a fighter with a longsword, he; Mira, a rogue with a shortsword and dagger, she), `drownedBell` (Ysolde, a cleric with a mace, she; Fenn, a wizard with a quarterstaff and dagger, he) or `greyhollow` (Hilde, a fighter with a warhammer, she; Pip, a rogue with a shortsword and bow, he). Four scenes each.
+**12 scenes.** Each has an `opening`, which fixes the heroes: `compass` (Bram, a fighter with a longsword, he; Mira, a rogue with a shortsword and dagger, she), `bell` (Ysolde, a cleric with a mace, she; Fenn, a wizard with a quarterstaff and dagger, he) or `greyhollow` (Hilde, a fighter with a warhammer, she; Pip, a rogue with a shortsword and bow, he). Four scenes each.
 
 - `place`: a name and one sentence of what is seen there.
 - `people`: 2 to 4, none of them an open enemy. Each has a `name` as a game master would give it, `pronouns` (He, She, It or They), a `concept` (what they are, up to 12 words), a `look` (up to 20 words) and an `attitude`: `Indifferent` or `Friendly`. Mix the names: people's own names (some with a surname), names by trade or look (a "Silent Porter"), creatures and moving things. **In 5 scenes one entry stands for a group and is named for many** (such as "Rope Gang" or "Lamplighters").
