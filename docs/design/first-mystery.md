@@ -175,13 +175,17 @@ Runs `20261225-*-380-head-s1..3` and `-380-c-s1..3`, 24 stories and 288 turn pag
 
 The two readers agree on P1 in all 48 stories and on P2 in 46. First secret earned: 18 stories and 17. The start of a story: 27.3 s and 30.8 s at the median (24 starts).
 
-**Secrets told unearned (reported, no mark):** two readers, 211 page and secret pairs (`unearned.fsx`). Told and FREE: head 0, C 1 (what a found thing is, told in a rest). C has far more to give away: 71 of its 109 pairs hold something that a person would hide, against 6 or 7 of head's 102. C's pages hint at such a secret in 36 or 37 pairs. The pairs share at least two words with the secret, so one told in quite other words is missed.
+**Secrets told unearned (reported, no mark):** two readers, 211 page and secret pairs (`unearned.fsx`). Told and FREE: head 0, C 1 (what a found thing is, told in a rest). C has far more to give away: 71 of its 109 pairs hold something that a person would hide, against 6 or 7 of head's 102. C's pages hint at such a secret in 36 or 37 pairs. The pairs share at least two words with the secret, so one told in quite other words is missed. 0 against 1 is no rise, so this run does not call for #444's `Hides`. The pairs come from `unearned.fsx` and not from `people.fsx`, so the count does not compare with #444's own.
 
 **Why the gain does not reach the page:** #507. An earned secret is offered to the Resolver for three pages ("it may come out plainly now ...; record it with AddLore"). It does the second half: of the earned secrets with a page left, 24 of 25 in C (19 of 23 in head) were written into the lore. The beat of that page never held most of a C secret's words, and the page did once in 24 (counted by shared words, not by a reader). So the game counts the truth as known, and the player was never told.
 In head this hides itself: the secret is a sound or a smell, and the page has often told it already. With C there is something to tell, and it is lost at the last step.
 
+**What the readers found against what was earned:** of C's 17 stories that earned the first secret, 9 have no page that says who or what (head: 13 of 18). Of C's 10 that do, by my own reading only about 4 pages tell the truth that the plan holds (p07, p23, p28, p38). The others tell something else: in p37 the glint is an amber shard, where the plan and the lore say cave-crickets. So 10 flatters C, and there is a second fault: a page can go against a truth that the lore holds.
+
+**Limits:** both readers of a pair are one model, so their agreement is worth less than two people's. Head's 4 `SecretLeaks` hits were not read by hand; with C at 0 they cannot change P3. `Total.P50` by seed: C +0.10, +0.46 and +0.30 s. The pairs of a seed overlapped by 6 minutes only, because the queue started them apart. The six runs took 80 minutes from first to last in two slots, where 60 were asked for.
+
 **So:** C's part, the plan, passed twice; play did not pass. These marks stay failed. They cannot show what C is worth until an earned secret is told, so C should wait for #507 and then be measured again, with new marks and new runs. It is not to land on this result.
-**A caution:** #507 as planned (`earned-told.md` on `claude/earned-told-507`) tells a truth when the player asks a person for it, and not after a look or a search. `dev`'s lines seldom ask, so the same `dev` run could fail again after #507. The next test needs stories whose player asks after the first mystery.
+**A caution:** #507 as planned (`earned-told.md` on `claude/earned-told-507`) tells a truth when the player asks a person for it, and not after a look or a search. `dev`'s lines seldom ask, so the same `dev` run could fail again after #507. The next test needs stories whose player asks after the first mystery. #507 does not cure a page that goes against the lore either, though its mark 6 counts it.
 
 ## With #444's `Hides` as one change?
 
