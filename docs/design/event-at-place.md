@@ -70,3 +70,22 @@ Reported: at which page each event was told, how many places the bot reached, an
 - **S1 depends on the bot going to places.** It follows the latest page. If leads are not told, the events wait for ever. That is the thing that the probe cannot show.
 - **A yes** to the probe's 5 minutes and, if it passes, to the 35.
 - The smaller events' places must be places the plan can bind today. Where one cannot be bound, code gives it the nearest hub.
+
+## 6. The probe (25 December): failed, so no whole stories
+
+| | Probe mark | Bar | Both readers |
+|---|---|---|---|
+| P1 | Brings the party in and tells the event | 27 of 30 | **24: failed** |
+| P2 | Goes against the page or the player's line | at most 2 | **7: failed** |
+| P3 | Failed calls | 0 | 0 |
+| P4 | Names the next place given | 9 in 10 | 20 of 20 |
+| P5 | Says what a hero thinks or decides | 0 | 0 (one reader alone, 4: all small acts, such as "Mira leans closer") |
+
+The paragraph took 1.8 s at the median, 3.6 s at most. Data: `spikes/event-469/`.
+
+**What the seven clashes show** (read after the marks, so a lead and not a result):
+- The game had moved them where the page did not have them going (cards 5, 20: a boat to the customs house "glides into the Fish Market"). The call cannot mend that; it is #435 itself, on the move turn too.
+- The page had already told the event, or most of it, and the call told it again as new (8, 14).
+- My picker's fault: the event's words named the place but happened elsewhere (9: a crate with the "Customs House seal" near the Steps).
+
+**What a next try needs:** an event that knows its place as data, not by its words; the call made only when the page does not already tell it; and a move that the page agrees with.
