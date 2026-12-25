@@ -523,10 +523,7 @@ let private triesStage
             let! told, calls = tellTries engine answers round play.Outcome ct
             let events = told |> List.collect (fun (_, _, events) -> events)
 
-            let lines =
-                told
-                |> List.choose (fun (turn, line, _) -> line |> Option.map (fun line -> turn, line))
-                |> Map.ofList
+            let lines = told |> List.map (fun (turn, line, _) -> turn, line) |> Map.ofList
 
             return
                 Some { play with Lines = lines },

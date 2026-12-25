@@ -191,17 +191,14 @@ let tests =
               let steady = turn "Mira steadies her breathing" Medicine true
               let told, calls = tell "1" (roundOf [ steady ])
               let _, line, events = List.exactlyOne told
-              Expect.stringEnds line.Value "Mira has breath and a steady hand again." "the gain"
+              Expect.stringEnds line "Mira has breath and a steady hand again." "the gain"
               Expect.isEmpty events "nothing changes"
               Expect.isTrue (calls |> List.exists (fun call -> call.Agent = "wontrytold")) "counted"
 
               let told, calls = tell "OTHER" (roundOf [ steady ])
               let _, line, events = List.exactlyOne told
 
-              Expect.equal
-                  line
-                  (Some "Mira steadies her breathing, and it works.")
-                  "the act, and nothing of what it gave"
+              Expect.equal line "Mira steadies her breathing, and it works." "the act, and nothing of what it gave"
 
               Expect.isEmpty events "nothing changes"
               Expect.isFalse (calls |> List.exists (fun call -> call.Agent = "wontrytold")) "asked, not told"
@@ -285,7 +282,7 @@ let tests =
                       .Result
 
               let _, line, _ = List.exactlyOne told
-              Expect.stringContains line.Value "Wolf does not give up, but is shaken" "the answer to her demand"
+              Expect.stringContains line "Wolf does not give up, but is shaken" "the answer to her demand"
           }
 
           test "a lost try asks nothing" {

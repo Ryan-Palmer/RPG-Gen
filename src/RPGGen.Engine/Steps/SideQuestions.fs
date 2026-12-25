@@ -376,8 +376,7 @@ let askGain (engine: Engine) (intent: string) (actor: string) (rolled: string) w
         return odds, WonTries.verdict gains odds, answers |> List.map snd
     }
 
-/// The tries of a round (#400), in turn order: who took the turn, code's line for it (`Prompts.tryLine`; None: the
-/// Resolver writes it) and the events of what the try gave. The question is asked for a won try that the dice gave
+/// The tries of a round (#400), in turn order: who took the turn, code's line for it (`Prompts.tryLine`) and the events of what the try gave. The question is asked for a won try that the dice gave
 /// nothing. All of it is told as it was when the turn was over (`RoundOutcome.Taken`), whatever came after it.
 let tellTries (engine: Engine) (answers: RulingAnswers) (round: RoundTurns.Round) (outcome: RoundOutcome) ct =
     task {
@@ -405,7 +404,7 @@ let tellTries (engine: Engine) (answers: RulingAnswers) (round: RoundTurns.Round
                     match
                         TryLines.known ended (taken.Events @ refusals) (RulingAnswers.tryFind answers made.Order) made
                     with
-                    | Some result -> return (turn.Who, Some(line result), []), []
+                    | Some result -> return (turn.Who, line result, []), []
                     | None ->
                         let gains = WonTries.offered ended (WonTries.watched taken.Began made.Order) made.Order
 
@@ -430,7 +429,7 @@ let tellTries (engine: Engine) (answers: RulingAnswers) (round: RoundTurns.Round
                             gain |> Option.map (WonTries.events outcome.World turn.Who) |> Option.defaultValue []
 
                         return
-                            (turn.Who, Some said, events),
+                            (turn.Who, said, events),
                             calls @ markers "wontryasked" 1 @ markers "wontrytold" (if gain.IsSome then 1 else 0)
                 })
 
