@@ -1081,35 +1081,27 @@ async function openCharacters(): Promise<void> {
   state.characters.load();
 }
 
-function renderPanel(): void {
-  if (!state.panel) return;
-  const keep = (form: HTMLElement | undefined) => {
-    if (form && panelBody.firstChild !== form) panelBody.replaceChildren(form);
-  };
-  if (state.panel === "characters") return keep(state.characters?.root);
-  if (state.panel === "wizard") return keep(state.wizard?.root);
-  if (state.panel === "next-book") return keep(state.nextBook);
-  if (state.panel === "screen") {
-    // The story changed under the screen (another story opened, a page torn out): read the log again.
-    const current = screenState();
-    if (current && !state.writing && current.readAt !== state.view?.Pages.length) void loadScreen();
-    const scroll = panelBody.scrollTop;
-    const content = screenContent(screenState(), {
-      toggleSpoilers: () => {
-        const screen = screenState();
-        if (!screen) return;
-        screen.spoilers = !screen.spoilers;
-        renderPanel();
-        void loadScreen();
-      },
-      setOpen: (number, open) => state.screen?.open.set(number, open),
-      setRaw: (list, open) => (open ? state.screen?.raw.add(list) : state.screen?.raw.delete(list)),
-    });
-    keepFocus(panelBody, () => panelBody.replaceChildren(...content), panel);
-    panelBody.scrollTop = scroll;
-    return;
-  }
-  const content = panelContent(state.panel, state.view, state.stories, state.tales, state.index, {
+/** The DM screen as it is now. */
+function dmScreen(): HTMLElement[] {
+  // The story changed under the screen (another story opened, a page torn out): read the log again.
+  const current = screenState();
+  if (current && !state.writing && current.readAt !== state.view?.Pages.length) void loadScreen();
+  return screenContent(current, {
+    toggleSpoilers: () => {
+      const screen = screenState();
+      if (!screen) return;
+      screen.spoilers = !screen.spoilers;
+      renderPanel();
+      void loadScreen();
+    },
+    setOpen: (number, open) => state.screen?.open.set(number, open),
+    setRaw: (list, open) => (open ? state.screen?.raw.add(list) : state.screen?.raw.delete(list)),
+  });
+}
+
+/** One of the story's own panels, or the library. */
+const storyPanel = (name: Parameters<typeof panelContent>[0]) =>
+  panelContent(name, state.view, state.stories, state.tales, state.index, {
     goToPage: (number) => {
       closePanel();
       void goToNamed(number);
@@ -1136,6 +1128,17 @@ function renderPanel(): void {
     command: (typed) => send(typed),
     travel: (to, name, back) => travel(to, `We go ${back ? "back " : ""}to ${name}.`),
   });
+
+function renderPanel(): void {
+  const name = state.panel;
+  if (!name) return;
+  const showForm = (form: HTMLElement | undefined) => {
+    if (form && panelBody.firstChild !== form) panelBody.replaceChildren(form);
+  };
+  if (name === "characters") return showForm(state.characters?.root);
+  if (name === "wizard") return showForm(state.wizard?.root);
+  if (name === "next-book") return showForm(state.nextBook);
+  const content = name === "screen" ? dmScreen() : storyPanel(name);
   const scroll = panelBody.scrollTop;
   // What the reader has chosen in a card's form stays through a redraw, and the focus with it (#341).
   const choices = () => new Map([...panelBody.querySelectorAll("select")].map((select) => [`${select.closest<HTMLElement>("[data-id]")?.dataset.id} ${select.getAttribute("aria-label")}`, select]));
