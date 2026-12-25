@@ -77,8 +77,8 @@ Either missed: the shape stops here.
 | Found, of the 29 told | at least 26 | **18** |
 | Called told, of the 30 not told | at most 1 | 0 |
 
-The question never calls an untold event told, but it misses 11 told pages (4 near the threshold, with the first order
-at 0.77 or more; 3 near zero in both orders). In this shape a missed telling gives the event again, against E2 (nothing
+The question never calls an untold event told, but it misses 11 told pages (5 with one order at 0.77 or more, 3 near zero in
+both orders, 3 between). In this shape a missed telling gives the event again, against E2 (nothing
 told twice). A guess, not tested: the question was written for a hidden truth ("a hint, a sign or a part of it does not
 tell it"), and an event is something that happens, which a page tells in its own details.
 
