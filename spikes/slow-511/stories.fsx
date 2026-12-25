@@ -1,5 +1,5 @@
 // The story files for #511's blind readers, from spikes/night-reading-481/sheets.fsx. No model.
-//   dotnet fsi spikes/slow-511/stories.fsx <head run folder> <new run folder> <folder>
+//   dotnet fsi spikes/slow-511/stories.fsx <head run folder> <new run folder> <folder> [<draw number, 511>]
 // Writes <folder>/stories/<code>.md, <folder>/key.json (code -> run, scenario, seed) and <folder>/batches.json.
 #load "../refs.fsx"
 
@@ -77,7 +77,7 @@ let storyText (code: string) (story: StoryJudge.Story) =
     :: List.map2 pageText (List.truncate story.Pages.Length worlds) story.Pages
     |> String.concat "\n\n"
 
-let random = Random 511
+let random = Random(if fsi.CommandLineArgs.Length > 4 then int fsi.CommandLineArgs[4] else 511)
 
 let found =
     [ for group, run in [ Head, fsi.CommandLineArgs[1]; New, fsi.CommandLineArgs[2] ] do

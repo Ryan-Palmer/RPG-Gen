@@ -864,7 +864,7 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
 - `Fired`: the net's verdict intervened (a refusal, a drop, an answer clear enough to use). `Changed`: the page came
   out otherwise because of it. For a code drop or refusal the two are the same; a question that only lets go
   (`owner`: OTHER) or replaces the words' verdict (`ruling`) has no `Changed`.
-- The Interpreter's code checks (`dropUnasked`, `dropForTheFallen`, `refuseUnknown`,
+- The Interpreter's code checks (`dropUnasked`, `dropForTheFallen`, `ownWeapon` (#518), `refuseUnknown`,
   `refuseBeyond`, `refuseAbsent`, `partyOnly`, `settleTrivial`; in older runs also `refuseLacking` and
   `refuseAbsentAfterAttack`, cut by #326) come
   from each page's `Interpreted` trace (the raw answer and each check's verdict); runs saved
