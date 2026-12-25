@@ -170,3 +170,34 @@ Asked apart goes to the gate, wording as it is. The rolled details are true and 
 
 **A danger seen, and left to the gate's mark 2:** the plain sentence can hand over more than plain sight. In two of the 14 it made up a sealed envelope in the satchel and iron-banded doors
 in the crevice. None is a clue of the DM's, but the state does not hold them.
+
+## 11. The gate: asked apart fails (25 December, 15.1 GPU minutes; 21.8 of 23 used)
+
+Head `4bad7d8c` against `dde0c2f9`. Two blind readers read 126 pages, shuffled and unnamed. A mark counts what both readers say. The time cap cut one page, so there are 39 failed looks, not 40.
+
+| Mark | Needed | Head | Asked apart | |
+|---|---|---|---|---|
+| 1. Gives nothing, of 39 | at most 8 (of 40), and at least 12 fewer | 20 | **10** | **failed** (10 fewer) |
+| 2. Gives or hints at a clue, of 39 | at most 1, no more than head | 1 | 0 | holds |
+| 3. Disagrees with the page before or the place, of 39 | at most 1 more than head | 2 | 3 | holds |
+| 4. A won look told as nothing, of 24 | at most 1 | **10** | **2** | **failed by one** |
+| 5. Median words | within 10% | 145 | 144 | holds |
+| 6. Something already found is undone, of 39 | 0 | 4 | **2** | **failed** |
+
+**It does not land.** Every count but one is better than head, and three marks still fail. The marks are not moved.
+
+The readers agree well on what the page gave (kappa 0.74), on clues and won looks (0.97), less on what was undone (0.66). If either reader is enough, mark 1 is 19 against 25, so it is far from passing by that
+count too.
+
+**What it shows**
+
+- **The won roll told as nothing is real and common:** 10 of 24 pages in head where one hero won a look and another failed. This is Ryan's complaint, and section 2 could only suspect it.
+- **What stays empty asks "is anybody there?"** Seven of the 10 are a watch, a listening or a scan for something that moves. A plain sight has no answer to that. In several the sentence tells of fog, or of
+  the hero who is looking.
+- **The plain sentence gives treasure to a failed search** (3 of 39 by both readers, 0 in head): the player digs for silver, fails, and "a small, tarnished silver locket lies in the stones". The question hears what the
+  player hopes for and is not told that the roll failed.
+- **It undoes a find itself:** "the dark shapes are nothing more than heavy branches", though the earlier find was in its request.
+
+So a model asked for a harmless detail either gives too little or too much. What is there has to be known before anyone looks: that is #501.
+
+The pages are in `evals/runs/20261225-500-gate/` (main checkout, not committed); the readers' lines are in `spikes/exploring-500/gate-*.txt`.
