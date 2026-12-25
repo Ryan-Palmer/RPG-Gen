@@ -23,12 +23,13 @@ let ask (engine: Engine) (told: JobStory.Told) (input: string) (beat: string) ct
 
 /// The jobs that the answer ends and that are not done, each with its story, and the calls. No question where the party has
 /// never been to the place of a held job (`held`), nor where whoever stands in the way is in front of them: they answer.
-/// None either for a second report, once the party has been there: it is accepted, so that nobody is stuck.
+/// None either for a job that code knows to be done (`proven`, `JobEnd`), or for a second report, once the party has been there: it is accepted, so that nobody is stuck.
 let unshown
     (engine: Engine)
     (world: World)
     (pages: Page list)
     (held: JobVisit.Held list)
+    (proven: Set<QuestId>)
     (input: string)
     (resolution: Resolution)
     ct
@@ -40,7 +41,7 @@ let unshown
             resolution.Ops
             |> List.choose (Completion.completes >> Option.map fst)
             |> List.distinct
-            |> List.filter (fun quest -> not (List.contains quest inFront))
+            |> List.filter (fun quest -> not (List.contains quest inFront || proven.Contains quest))
             |> List.choose (fun quest -> JobStory.since world pages quest |> Option.map (fun told -> quest, told))
             |> inOrder (fun (quest, told) ->
                 task {

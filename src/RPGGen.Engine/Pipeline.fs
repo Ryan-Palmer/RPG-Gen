@@ -855,7 +855,12 @@ let private writeTurn
 
             resolverStep.Doubts |> List.filter isOpen
 
-        let closing = closing @ (doubts |> List.filter _.IsReport |> List.map (_.Job >> JobDoubted))
+        // The page may have brought the party to the asker.
+        let isReport (told: JobStory.Told) =
+            told.IsReport
+            || told.HasBeen && World.present resolved |> List.exists (fun person -> person.Name = told.Asker)
+
+        let closing = closing @ (doubts |> List.filter isReport |> List.map (_.Job >> JobDoubted))
 
         // The job this page tells, unless whoever stands in the way had the page. Code adds what the page leaves out.
         let offer = telling.Offer |> Option.filter (fun _ -> resolverStep.InTheWay.IsNone)

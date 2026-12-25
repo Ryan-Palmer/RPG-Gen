@@ -33,3 +33,9 @@ let tellingNote (offer: JobOffer.Offer) =
     let name = offer.Asker.Name
 
     $"\n\nA JOB IS TOLD: {name} [{Id.character offer.Asker.Id}] is here, has a job for the party and tells them of it on this page, whoever the party speaks to: they were asked, or they heard the party ask. The Beat tells how {name} comes to speak to the party, and what else the player's words bring about. The Reply is theirs, and this time up to four sentences: in their own voice they tell what they want done, why, and what it pays. The job: {offer.Goal} Their reason: {offer.Why} {offer.Pay} They tell it whatever the dice say; a roll only changes how warmly. The party has not agreed yet: nobody pays or hands anything over, and no StartQuest."
+
+/// The Resolver is told of a job that this page ends (`JobEnd.finish`), so that nobody doubts what they asked for.
+let handingNote (handover: JobEnd.Handover) =
+    let name = handover.Asker.Name
+
+    $"\n\nA JOB IS DONE: {name} [{Id.character handover.Asker.Id}] asked the party for this: {handover.Thing.Name}. The party has it, and the player's words give or show it. If {name} is with the party on this page, they know it for just what they asked for and take it, whatever the dice say: the Beat tells so, and {name} is glad of it or at least content. The game ends the quest, hands the thing over and pays: write no op for any of that, and name no sum. If the party does not reach {name} on this page, nothing of this happens yet."

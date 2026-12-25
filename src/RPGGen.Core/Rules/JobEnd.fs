@@ -62,6 +62,11 @@ type private Wanted =
         IsHeld: bool
     }
 
+/// What was to be brought, in the job's own words.
+let private called (asker: string) (place: JobPlace) =
+    let brought = Regex.Replace(place.Done, @"^.*\bbrought\s+", "")
+    if asker = "" then brought else brought.Replace(asker, " ")
+
 /// The things of the open jobs that the party is at.
 let private wanted (world: World) (held: Set<QuestId>) : Wanted list =
     let isInParty who = List.contains who world.Party
@@ -81,7 +86,7 @@ let private wanted (world: World) (held: Set<QuestId>) : Wanted list =
 
             Some
                 { Thing = thing
-                  Called = Regex.Replace(place.Done, @"^.*\bbrought\s+", "").Replace(asker, " ")
+                  Called = called asker place
                   IsHeld = held.Contains quest }
         | _ -> None)
 
@@ -144,3 +149,121 @@ let itself (world: World) (held: Set<QuestId>) (isAllowed: Op -> bool) (ops: Op 
                 |> Option.map (fun (_, _, thing) -> TransferItem(thing, target))
                 |> Option.orElse (Some op)
             | _ -> Some op)
+
+/// A thing that the party brings to the one who asked for it, and that is all of the job.
+type Handover =
+    { Quest: QuestId
+      Asker: Character
+      Thing: Item }
+
+let private isMember (world: World) who = List.contains who world.Party
+
+/// The open jobs that are done once their asker has the thing, each with where the thing is.
+let private bringing (world: World) : (Handover * CharacterId option) list =
+    errands world
+    |> List.choose (fun errand ->
+        match errand.Place.Fetch, errand.Place.Thing |> Option.bind world.Items.TryFind with
+        | Some JustBring, Some thing when errand.Asker.Life <> Dead && not (thing.Tags.Contains "destroyed") ->
+            Some(
+                { Quest = errand.Quest
+                  Asker = errand.Asker
+                  Thing = thing },
+                World.keeperOf world thing
+            )
+        | _ -> None)
+
+let private options = RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+
+let private giving =
+    Regex(
+        @"\b(?:show(?:s|ing)?|g[ia]v(?:e|es|ing)|hand(?:s|ed|ing)?|present(?:s|ing)?|deliver(?:s|ing)?|return(?:s|ing)?|br(?:ing|ings|inging|ought)|offer(?:s|ing)?|pass(?:es|ing)?|produc(?:e|es|ing)|put(?:s|ting)?|set(?:s|ting)?|lay(?:s|ing)?|plac(?:e|es|ing)|hold(?:s|ing)?\s+(?:out|up)|(?:tak|pull)(?:e|es|s|ing)?\s+out)\b",
+        options
+    )
+
+/// Words that may mean the opposite: then the answer says what comes of it, as on any other page.
+let private withholding =
+    Regex(
+        @"n['’]t\b|\b(?:not|never|without|instead|unless|until|only\s+if|hid(?:e|es|ing|den)?|keep(?:s|ing)?|refus\w*|withh\w*|pretend\w*|fake\w*|false|copy|forg(?:e|es|ed|ing|ery))\b",
+        options
+    )
+
+/// Do the player's words give or show this thing to its asker?
+let private isGiven (handover: Handover) (called: string) (input: string) =
+    let said = Objects.words input
+    let isNamed = Cues.namesSomeone handover.Asker.Name (Id.character handover.Asker.Id) input
+
+    let isThing = not (Set.isEmpty (Set.intersect said (nouns handover.Thing.Name + nouns called)))
+
+    giving.IsMatch input
+    && not (withholding.IsMatch input)
+    && (isThing || isNamed && Regex.IsMatch(input, @"\b(?:it|them)\b", options))
+
+let private calledIn (world: World) (quest: QuestId) =
+    errands world
+    |> List.tryFind (fun errand -> errand.Quest = quest)
+    |> Option.map (fun errand -> called errand.Asker.Name errand.Place)
+    |> Option.defaultValue ""
+
+/// The jobs whose thing the party has and gives or shows, by the player's words: done as soon as the asker is with them.
+let handing (world: World) (input: string) : Handover list =
+    bringing world
+    |> List.filter (fun (handover, keeper) ->
+        keeper |> Option.exists (isMember world) && isGiven handover (calledIn world handover.Quest) input)
+    |> List.map fst
+
+/// The answer with the end of each job whose asker has the thing, or is here while the party has it and gives or shows it, or
+/// while the answer ends the job; and those jobs, which need no question. `held`: somebody stops these.
+let finish (world: World) (held: Set<QuestId>) (input: string) (ops: Op list) : Op list * Set<QuestId> =
+    let given = handing world input |> List.map _.Quest
+
+    /// Who has the thing after the answer.
+    let endsWith (thing: Item) keeper =
+        ops
+        |> List.fold
+            (fun keeper op ->
+                match op with
+                | TransferItem(item, Destination target) when item = thing.Id ->
+                    Denials.holderOf world Set.empty target
+                | _ -> keeper)
+            keeper
+
+    let ends quest =
+        ops
+        |> List.exists (function
+            | CompleteQuest(ended, _) -> ended = quest
+            | _ -> false)
+
+    let fails quest =
+        ops
+        |> List.exists (function
+            | FailQuest(failed, _) -> failed = quest
+            | _ -> false)
+
+    let finished =
+        bringing world
+        |> List.filter (fun (handover, _) ->
+            not (held.Contains handover.Quest)
+            && not (fails handover.Quest)
+            && isMet world ops handover.Asker.Id)
+        |> List.choose (fun (handover, keeper) ->
+            let keeper = endsWith handover.Thing keeper
+
+            if keeper = Some handover.Asker.Id then
+                Some(handover, true)
+            elif
+                keeper |> Option.exists (isMember world)
+                && (ends handover.Quest || List.contains handover.Quest given)
+            then
+                Some(handover, false)
+            else
+                None)
+
+    let added =
+        finished
+        |> List.collect (fun (handover, hasIt) ->
+            [ if not hasIt then
+                  TransferItem(handover.Thing.Id, Destination(Id.character handover.Asker.Id))
+              if not (ends handover.Quest) then
+                  CompleteQuest(handover.Quest, $"{handover.Asker.Name} has {handover.Thing.Name}.") ])
+
+    ops @ added, finished |> List.map (fst >> _.Quest) |> Set.ofList

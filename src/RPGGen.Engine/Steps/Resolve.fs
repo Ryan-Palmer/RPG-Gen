@@ -478,14 +478,17 @@ let private judgedJobs
             let _, _, rejected = Decide.applyOps context now [ op ]
             rejected.IsEmpty
 
+        let ops, proven =
+            if context.Denials.IsSome then
+                raw.Ops |> JobEnd.itself now heldQuests isAllowed |> JobEnd.finish now heldQuests input
+            else
+                raw.Ops, Set.empty
+
         let raw =
             { raw with
-                Ops =
-                    raw.Ops
-                    |> (if context.Denials.IsSome then JobEnd.itself now heldQuests isAllowed else id)
-                    |> JobEnd.inFront now heldQuests }
+                Ops = JobEnd.inFront now heldQuests ops }
 
-        let! unshown, calls = JobDone.unshown engine before pages held input raw ct
+        let! unshown, calls = JobDone.unshown engine before pages held proven input raw ct
 
         let ops =
             if context.Denials.IsSome then
@@ -727,11 +730,16 @@ let resolveWith
             | Addressed.Perhaps people -> ask true people
             | Addressed.AnyoneHere -> ask false company
 
+        // The party gives or shows what a job asked for, so the job is done as soon as its asker is there (#334).
+        let handing =
+            if round.IsSome || speaker.IsSome || telling.IsSome then [] else JobEnd.handing mechanics.World said
+
         let prompt =
             requestFor fight told engine before mechanics pages said actions answer joining repliers
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
             + NotebookPrompts.askedForNote truth
             + (telling |> Option.map WorkPrompts.tellingNote |> Option.defaultValue "")
+            + (handing |> List.map WorkPrompts.handingNote |> String.concat "")
 
         let mustReply = speaker.IsSome || telling.IsSome
 
