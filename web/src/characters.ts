@@ -1,7 +1,7 @@
 // The character library (#330, docs/design/character-library.md): characters kept outside the stories, to see, make, change,
 // copy and delete. Its form is the new-story wizard's own character card; the rules are the server's.
 import { changeLibrary, characterFile, getCharacters, saveCharacter } from "./api.js";
-import type { CharacterLibrary, CreationView, LibraryCharacter } from "./api.js";
+import type { CharacterLibrary, CreationView, LibraryCharacter, PcChoice } from "./api.js";
 import { button as made, el, focusUnlessMoved, svg } from "./dom.js";
 import { icons } from "./icons.js";
 import { cameo } from "./panels.js";
@@ -11,12 +11,24 @@ export interface CharactersPage {
   root: HTMLElement;
   /** Read the library again, unless someone is being written. */
   load: () => void;
+  /** Whoever is being written, to keep over a reload; none while no form is open, or it is as it was opened. */
+  written: () => WrittenCharacter | undefined;
 }
 
-export function createCharacters(offer: CreationView, back: () => void): CharactersPage {
+/** Someone in the form: `Id` and `Name` are of the one being changed, none for somebody new. */
+export interface WrittenCharacter {
+  Id?: string;
+  Name?: string;
+  Hero: PcChoice;
+  Talk?: string;
+}
+
+/** `kept`: someone written before a reload, put back in the form. */
+export function createCharacters(offer: CreationView, back: () => void, kept?: WrittenCharacter): CharactersPage {
   const root = el("div", { class: "wizard characters" });
   const status = el("p", { class: "wizard-hint characters-status", role: "status" });
   let writing = false;
+  let written: () => WrittenCharacter | undefined = () => undefined;
 
   const heading = (text: string) => el("h2", { class: "panel-title", tabindex: "-1" }, svg(icons.people, "panel-icon"), el("span", { text }));
   /** `whom`: said after the button's words to a screen reader, where many buttons have the same ones. */
@@ -75,7 +87,7 @@ export function createCharacters(offer: CreationView, back: () => void): Charact
         el(
           "div",
           { class: "library-character-actions" },
-          button("Edit", () => showForm(one), undefined, one.Hero.Name),
+          button("Edit", () => showForm({ Id: one.Id, Name: one.Hero.Name, Hero: one.Hero, Talk: one.Talk }), undefined, one.Hero.Name),
           button("Copy", () => change(one, "copy"), undefined, one.Hero.Name),
           button("Delete", () => change(one, "delete"), undefined, one.Hero.Name),
         ),
@@ -104,15 +116,30 @@ export function createCharacters(offer: CreationView, back: () => void): Charact
         : "",
     );
 
-  const showForm = (one?: LibraryCharacter) => {
+  const showForm = (one?: WrittenCharacter, again = false) => {
     writing = true;
     status.textContent = "";
     const sheet = new CharacterCard(offer, () => undefined);
     if (one) sheet.fill(one.Hero);
     const talk = lines("talk", offer.MaxLine, "short sentences; calls everyone 'passenger'", one?.Talk);
     const refused = reasonsBox("Not yet: this character needs");
+    const title = heading(one?.Id ? `Changing ${one.Name}` : "A New Character");
+    let id = one?.Id;
+    const now = (): WrittenCharacter => ({ Id: id, Name: one?.Name, Hero: sheet.choice(), Talk: talk.value });
+    const opened = again ? "" : JSON.stringify(now());
+    written = () => (JSON.stringify(now()) === opened ? undefined : now());
+    /** Whoever is being changed was deleted meanwhile, in another tab: they can still be kept, as somebody new. */
+    const gone = async (): Promise<boolean> => {
+      if (id === undefined) return false;
+      const library = await getCharacters().catch(() => undefined);
+      if (!library || [...library.Characters.map((other) => other.Id), ...library.Unread.map((file) => file.File.replace(/\.json$/, ""))].includes(id)) return false;
+      id = undefined;
+      title.querySelector("span")!.textContent = "A New Character";
+      return true;
+    };
     const leave = (said: string) => {
       writing = false;
+      written = () => undefined;
       load(said);
     };
     const leaveIt = button("Leave it", () => leave(""), "wizard-back");
@@ -120,7 +147,8 @@ export function createCharacters(offer: CreationView, back: () => void): Charact
     const form = el(
       "form",
       { novalidate: true },
-      heading(one ? `Changing ${one.Hero.Name}` : "A New Character"),
+      title,
+      again && el("p", { class: "wizard-hint characters-status", text: "This is as you left it." }),
       el("ol", { class: "party-cards alone" }, sheet.root),
       field("How they talk", talk, "For when they turn up in a tale as somebody the party meets."),
       refused.root,
@@ -131,13 +159,14 @@ export function createCharacters(offer: CreationView, back: () => void): Charact
       event.preventDefault();
       save.disabled = leaveIt.disabled = true;
       const character = { Hero: sheet.choice(), Talk: talk.value };
-      void saveCharacter(character, one?.Id)
+      void saveCharacter(character, id)
         .catch((error: Error) => [error.message])
-        .then((reasons) => {
+        .then(async (reasons) => {
+          const lost = reasons.length > 0 && (await gone());
           save.disabled = leaveIt.disabled = false;
           if (reasons.length) {
             focusUnlessMoved(save); // which lost the focus as it was greyed out
-            return refused.show(reasons);
+            return refused.show(lost ? [`saving once more, as somebody new: ${one?.Name || "the old one"} was deleted in another tab`] : reasons);
           }
           leave(`${character.Hero.Name.trim()} is in the library.`);
         });
@@ -146,5 +175,6 @@ export function createCharacters(offer: CreationView, back: () => void): Charact
     form.querySelector<HTMLInputElement>("[name=name]")?.focus();
   };
 
-  return { root, load: () => load() };
+  if (kept) showForm(kept, true);
+  return { root, load: () => load(), written: () => written() };
 }

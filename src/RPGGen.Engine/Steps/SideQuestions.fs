@@ -30,7 +30,7 @@ let noMagicCheck
     actions
     |> inOrder (fun action ->
         task {
-            if Mundane.asked input action then
+            if Mundane.asked world input action then
                 let text = if actions.Length = 1 then input else action.Intent
                 let! answers = put rule (QuestionPrompts.noMagicQuestion text) ct
 
@@ -664,8 +664,13 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
                 let prompt = Prompts.casterUser world input action spell flipped
                 let! reply, call = tryJson<CastReply> engine.Caster "CastReply" schema prompt ct
 
+                // A spell the story tells the effect of, on the caster alone (Speak with Animals): whoever the words name,
+                // it is cast on nobody else (#404).
+                let isOnSelf = spell.Range.IsSelf && spell.Effect.IsNarrated
+
                 let targets =
                     match reply with
+                    | Ok { Answer = OnThing | OnPeople | OnAbsent } when isOnSelf -> Some []
                     | Ok { Answer = OnThing } -> Some []
                     | Ok { Answer = OnPeople; People = ids } ->
                         ids

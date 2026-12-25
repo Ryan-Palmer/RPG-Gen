@@ -1145,4 +1145,83 @@ let tests =
               Expect.equal back [ sequel.World.Locations[spot].Exits[1].To ] "by the end they know"
               let miles = next.Ways |> List.find (fun way -> way.Joins next.PartyLocation foot) |> _.Miles
               Expect.equal (Srd.travelMinutes miles Pace.Normal Terrain.Open / 1440) 6 "the seventh day"
+          }
+
+          test "somebody goes with the party only as an open quest gives it to bring them, by name (#483)" {
+              let along title goal status attitude =
+                  let quest =
+                      { Id = QuestId "job"
+                        Title = title
+                        Goal = goal
+                        Notes = []
+                        Status = status }
+
+                  let pages = story [ [ went mill ]; [ stranger "The Weaver" attitude None mill; QuestStarted quest ] ]
+
+                  Evolve.ofPages pages |> Road.takenAlong |> List.map _.Name
+
+              let open' title goal = along title goal Active Indifferent
+
+              for title, goal in
+                  [ "A Slow Walk", "Escort the weaver to Kiln."
+                    "Escort the Weaver", "She fears the road."
+                    "Home", "Bring the weaver safely to Quarry"
+                    "Home", "Walk the weaver home."
+                    "From Mill", "Take the Weaver to Kiln from Mill" ] do
+                  Expect.equal (open' title goal) [ "The Weaver" ] goal
+
+              for title, goal in
+                  [ "A Letter", "Bring the weaver the letter."
+                    "Justice", "Bring the weaver to justice."
+                    "A Favour", "Help the weaver to move the crate."
+                    "A Daughter", "Escort the weaver's daughter to Kiln."
+                    "A Potter", "Escort the potter to Kiln."
+                    "Here Already", "Escort the weaver to the Mill." ] do
+                  Expect.equal (open' title goal) [] goal
+
+              // The people of the road are called by their look ("Cheerful Weaver").
+              let called names =
+                  let job =
+                      QuestStarted
+                          { Id = QuestId "job"
+                            Title = "A Slow Walk"
+                            Goal = "Escort the weaver, who waits at Mill, to Kiln."
+                            Notes = []
+                            Status = Active }
+
+                  story [ went mill :: job :: [ for name in names -> stranger name Indifferent None mill ] ]
+                  |> Evolve.ofPages
+                  |> Road.takenAlong
+                  |> List.map _.Name
+
+              Expect.equal (called [ "Cheerful Weaver"; "Old Potter" ]) [ "Cheerful Weaver" ] "by what they are"
+              Expect.equal (called [ "Cheerful Weaver"; "Other Weaver" ]) [] "which of the two?"
+
+              let goal = "Escort the weaver to Kiln."
+              Expect.equal (along "Done" goal (Completed "there") Indifferent) [] "the job is over"
+              Expect.equal (along "Foe" goal Active Hostile) [] "a foe is not led"
+          }
+
+          test "whom the party has the job of bringing is stopped with it, and arrives with it; others stay (#483)" {
+              let job =
+                  QuestStarted
+                      { Id = QuestId "job"
+                        Title = "A Slow Walk"
+                        Goal = "Escort the weaver to Mill."
+                        Notes = []
+                        Status = Active }
+
+              let pages =
+                  story [ [ stranger "Weaver" Indifferent None foot; stranger "Potter" Friendly None foot; job ] ]
+
+              let at name (world: World) = world.Characters[CharacterId name].Location
+              let events, stopped = travel (stopAt80 1) pages mill
+              Expect.isTrue (World.isRoadside stopped stopped.PartyLocation) "stopped"
+              Expect.equal (at "weaver" stopped) stopped.PartyLocation "at the roadside too"
+              Expect.equal (at "potter" stopped) foot "he stayed"
+
+              let _, there = travel nothing (pages @ [ page 2 events ]) mill
+              Expect.equal there.PartyLocation mill "they arrive"
+              Expect.equal (at "weaver" there) mill "with her"
+              Expect.isEmpty (Road.takenAlong there) "and the walk is over"
           } ]

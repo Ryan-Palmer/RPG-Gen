@@ -660,6 +660,11 @@ let tests =
               decide [ 1 ] world (MoveCharacter(miraId, Place "ledge-cave")) |> rejectedWith 1
           }
 
+          test "somebody sent to where they already stand goes nowhere (#492)" {
+              let stay = MoveCharacter(CharacterId "old-tam", Place "here")
+              Expect.equal (decide [ 1 ] world stay) (Ok []) "nothing to tell"
+          }
+
           test "the party moves together along exits" {
               let moved, events = apply world [ MoveParty(LocationId "ledge-cave") ]
               Expect.equal moved.PartyLocation (LocationId "ledge-cave") ""

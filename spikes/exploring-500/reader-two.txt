@@ -1,0 +1,98 @@
+P001 N N Y - exit sealed, no way out found
+P002 G N N - colour in nets, crate by sea
+P003 N N N - prayer and listening reveal nothing new
+P004 G Y N - kitchen hearth, bowl and pantry found
+P005 N Y N - carvings worn smooth, nothing to read
+P006 N Y Y - fell, saw nothing from the tree
+P007 G Y N - herb-scented waterlogged crate found
+P008 G Y N - bone-like powder, men approaching
+P009 G N Y - no answer, but the Watch arrives
+P010 G Y N - small hand holding shining metal
+P011 V N N - splash heard, nothing seen clearly
+P012 N N N - never reaches the chapel keeper
+P013 G Y N - alley ends at reinforced door
+P014 G Y N - glowing sigils and Kargun's warning
+P015 G Y Y - charred cylinder and crouching goblin
+P016 G N N - transmutation residue explains the missing bell
+P017 V N N - keeper's account muddled, only fear
+P018 G N N - iron key and magic-forced lock
+P019 N N N - no answers about damage age
+P020 G N Y - broken rudder boat, someone drowning
+P021 V N N - only an oily silver streak
+P022 G Y Y - giant spiral shell in rubble
+P023 N Y N - tower hidden, nothing to show how
+P024 G Y Y - reach beach, crew hauling crate
+P025 N N N - nothing left to find
+P026 G Y N - clear spring of pure water
+P027 G N Y - silver signet ring found
+P028 G Y N - hold's vents and warning parchment
+P029 N Y N - tracks and film reveal nothing
+P030 G Y Y - fissure leads to Echo-Chamber
+P031 G Y N - crate with weeping eye sigil
+P032 V N N - clanking and tilting helm only
+P033 G Y N - hidden slit and treacherous footing
+P034 G Y N - injured man with satchel appears
+P035 G Y Y - fissure leads to alcove over descent
+P036 V N Y - alcove rest, only tapping noise
+P037 G Y Y - wide landing, cavern, shivering silt
+P038 N Y N - no tracks found
+P039 V Y Y - something hits boat, no bridge count
+P040 G Y N - drop gauged: landing near, steep path
+P041 N N Y - no door, crate plank instead
+P042 N Y N - stone offers only hollow emptiness
+P043 G Y N - silver scales caught in grate
+P044 G Y N - apothecary jar and fresh boot prints
+P045 G N Y - no trail, but path behind pillar
+P046 G N N - crate holds bundled herbs, odd film
+P047 G Y N - narrow well-trodden track found
+P048 G Y N - high water marks and coughing
+P049 N N N - papers pulped, nothing legible
+P050 N Y N - water opaque, nothing beneath
+P051 G N N - runes spark, moving thing freezes
+P052 V Y Y - reaches ledge, sees only fog
+P053 G N N - hidden compartment and calcified ribcage
+P054 V N N - ropes and murmurs, little usable
+P055 N Y N - natural rock, nothing cut
+P056 V Y N - fog hides city, only surge
+P057 G N Y - Kargun the Grin reveals himself
+P058 G N N - violet light in crate, then stops
+P059 G Y N - kin-built arch and hungry voice
+P060 G Y N - fissure into the cliff spotted
+P061 G Y N - narrow crack behind fallen pillar
+P062 G Y N - leaking leather satchel by wreck
+P063 G N Y - armed men with brass seals
+P064 G N N - Ferryman appears at dawn
+P065 V Y Y - scraping beneath rubble, unseen thing
+P066 N Y Y - slips, no way up found
+P067 G N N - brass gears and springs found
+P068 G Y Y - reach landing, smugglers with crate
+P069 G N Y - bronze shard, thief not confronted
+P070 N Y N - moors, sees only grey void
+P071 G Y N - crate sinks, customs house ahead
+P072 N N Y - Bram slips, crew alerted, nothing new
+P073 G N N - warns of increased Guard patrols
+P074 N Y N - no way or sound found
+P075 G Y N - cellar crate, magic, then guard
+P076 G N N - silver-inlaid warm compass
+P077 G Y N - metal heap weeping dark fluid
+P078 N Y N - no ships, only grey sea
+P079 G N Y - bloody captain's hat found
+P080 G N N - crate with chapel seal hoisted
+P081 G N N - drifting boat with single boot
+P082 N Y N - no outlet found, silent rock
+P083 V N Y - wounded man, only shifting gloom
+P084 G N N - crushed grass and splintered crate
+P085 N Y N - no clue to room's use
+P086 G N Y - swarm of legs at their heels
+P087 G N N - family crest locket found
+P088 G N Y - way to great gate ahead
+P089 G Y N - silver helmet, stair goes down
+P090 G Y N - bell and tentacle symbol parchment
+P091 N N N - map gives no answer
+P092 N Y N - woods end never appears
+P093 G Y N - fishmonger tells of heavy splash
+P094 V N N - lookout flees, only incense hint
+P095 V Y N - ozone smell, dark silent woods
+P096 G N N - transmutation residue on steps
+P097 G Y Y - fell, but scavenger seen watching
+P098 G Y Y - fresh passage and helmeted goblin

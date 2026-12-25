@@ -58,7 +58,7 @@ let private world =
     Setup.opening Samples.compass
     |> Result.defaultWith (failwithf "opening: %A")
     |> Evolve.fold Evolve.empty
-    |> fun world -> Evolve.fold world [ SpellsSet(bram, Set [ "cure-wounds"; "light" ]) ]
+    |> fun world -> Evolve.fold world [ SpellsSet(bram, Set [ "cure-wounds"; "light"; "speak-with-animals" ]) ]
 
 let private does intent : PlannedAction =
     { Actor = bram
@@ -100,6 +100,17 @@ let tests =
               Expect.equal kinds [ cure ] "the cast"
               Expect.equal counts (2, 1, 1) "two calls, asked once, one cast"
               Expect.notEqual bodies[0] bodies[1] "the second in the other order"
+          }
+
+          testTask "a spell on the caster alone is cast, whoever the words speak to (#404)" {
+              let talk = Cast(SpellId "speak-with-animals", [])
+
+              for replies, expected in
+                  [ [ says "OnAbsent"; yes [ "mira" ] ], talk; [ says "OnThing"; says "OnlyNamed" ], NoRoll "easy" ] do
+                  let! (kinds: ActionKind list), _, (_: string list) =
+                      ask "Bram casts speak with animals and asks the gulls." [ does "Bram asks the gulls" ] replies
+
+                  Expect.equal kinds [ expected ] $"%A{replies}"
           }
 
           testTask "either order says no, they name different people, or a call fails: the act stays" {
