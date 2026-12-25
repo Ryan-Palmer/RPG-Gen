@@ -253,6 +253,27 @@ let tests =
               Expect.isFalse (first.Events |> List.exists _.IsQuestStarted) "no quest"
           }
 
+          test
+              "in a round a hero who strikes with a sword keeps it; off a round page the page's words are enough (#399)" {
+              let tams = withTam false
+
+              let sword =
+                  tams.Items.Values
+                  |> Seq.find (fun item -> item.Name = "Shortsword" && item.Holder = HeldBy(CharacterId "mira"))
+
+              let take = TransferItem(sword.Id, Destination "old-tam")
+
+              let struck =
+                  { answer [ take ] with
+                      Beat = "Mira's shortsword finds its mark." }
+
+              let round = attempt { context () with RoundPage = true } tams false struck
+              Expect.equal round.World.Items[sword.Id].Holder sword.Holder "hers"
+              Expect.equal round.Dropped [ "untolddropped", take ] "counted"
+              Expect.equal (round.Untold |> List.map _.Op) [ take ] "and shown to the DM"
+              Expect.isEmpty (attempt (context ()) tams false struck).Untold "judged by the words alone"
+          }
+
           test "a MoveParty to where the party is is dropped: neither requested nor rejected, counted as shapedropped" {
               let here = MoveParty world.PartyLocation
               let first = attempt (context ()) world false (answer [ here; SetFact("tide", "out") ])
