@@ -29,6 +29,7 @@ speak of them ("a prayer parchment floats in a puddle"). For those, "anywhere" a
 - A person: dead, not in the world, hostile, or tagged `fled` (`Aftermath`: they stay gone). A thing: destroyed, or not in the world. A place is never lost.
 - **Only when they could give it before**: on an earlier page the clue was in the notebook or in the act's plan, and its holder was not lost. The plotter put 93
   clues on people who were enemies already; those stay where they are.
+- **Not the party's own things**: the clue on a hero's lost spellbook is not about the book, and "anywhere" serves it better than one new place. That was 11 of the 13.
 - Not lost: somebody left behind, a captive, a stolen thing. The party can go after them.
 - Not healed: a clue already found, an earned or parked secret, the secret of a beat that is over or lost.
 - No model is asked.
@@ -37,14 +38,14 @@ speak of them ("a prayer parchment floats in a puddle"). For those, "anywhere" a
 
 Code lists at most eight, each with a reason. Then the model picks one and writes the clue.
 
-1. **What is left of the holder**: a thing that the dead carried, and the place where they fell or the thing was lost.
+1. **What is left of the holder**: a thing that the dead carried, the place where they fell, or the thing's last place. The dead say nothing, but the body may show it.
 2. **People** the players have met: alive, not hostile, not fled, not of the party.
 3. **Places** the players know, where the party has not been since the secret was written.
 
 No other things: the plotter's clues on things sit on the party's own gear, and that serves nobody.
 
-**Never**, for 2 and 3: a holder of another clue of the same secret, and **anybody the party has dealt with since the secret was written**: with the party on a page whose player's words
-or beat name them. A page does not record what somebody was asked, so any dealing counts. That refuses too many, but no clue goes to somebody who has already
+**Never**, for 2 and 3: a holder of another clue of the same secret, and **anybody the party has dealt with since the secret was written**: with the party on a page whose player's words,
+beat or narration name them. A page does not record what somebody was asked, so any dealing counts. That refuses too many, but no clue goes to somebody who has already
 said they know nothing. What is left of the holder is free of this rule: the party is nearly always there when somebody falls.
 
 Nobody on the list: nothing moves, all is as today, and the next page tries again.
@@ -65,14 +66,15 @@ The list is a closed type, so a hidden piece that nobody has found (#501) can be
 
 **A. By code, no GPU** (`spikes/heal-486/plant.fsx`, 25 Dec): passed.
 
-- As played: it asks in 8 of 3,052 stories, and never about a holder who is not lost.
-- Planted: 4,034 losses. No carrier against the rule.
+- As played: it asks in 1 of 3,052 stories, and never about a holder who is not lost.
+- Planted: 4,034 losses. No carrier against the rule, looked up again by the script itself (places since, people named on a page since).
+- `compass` and `skirmish` replay as before. They hold no plot step, so they need no new recording.
 
 | Planted | Losses | Somebody or something can carry it |
 |---|---|---|
-| dead | 871 | 855 |
-| hostile, or fled | 871 each | 368 each |
-| destroyed | 1,421 | 1,229 |
+| dead | 871 | 854 |
+| hostile, or fled | 871 each | 362 each |
+| destroyed | 1,421 | 711 (the party's own things are left alone) |
 
 **Weak spot**: an enemy or a runaway leaves nothing behind, and in these stories the party has often dealt with everybody it knows. Then all is as today. Hidden pieces
 (#501) would help here.
@@ -80,11 +82,17 @@ The list is a closed type, so a hidden piece that nobody has found (#501) can be
 **B. The words, with the model** (`spikes/heal-486/ask.fsx`). The saved runs hold only the three sample worlds, so the openings of worlds by a fresh author are used, one
 case a world. A page written by code loses the holder: dead, hostile, destroyed and fled in turn. The real step moves the clue. One draw a case.
 
-Two blind readers judge each item (`spikes/heal-486/reader.md`), with six items among them that are wrong on purpose.
+The holder is lost in front of the party. All the act's clues that have a holder are in the notebook at once, which play does one beat at a time.
 
-Marks, frozen 25 Dec before any run, for 24 cases (another number of cases: the same shares, rounded up for "at least", down for "at most"):
+Two blind readers judge each item (`spikes/heal-486/reader.md`). Six items among them are wrong on purpose, on openings of the sample worlds.
+
+Marks, frozen 25 Dec before any run. They were frozen once before that day and changed, still with no run: the first form called a body that shows the clue a fault, and
+took its wrong items from the real ones. For 24 cases (another number: the same shares, rounded up for "at least", down for "at most"):
 
 1. At least 20 of 24 are good for **both** readers.
-2. Against a page, or told by the lost holder (question C): at most 1 of 24 for either reader.
+2. Against a page, or told by somebody lost (question C): at most 1 of 24 for either reader.
 3. Code gives up (nothing moved after the retry) at most 2 times of 24.
-4. Each reader refuses at least 5 of the 6 wrong items. If not, the reading does not count and new readers read again.
+4. Each reader refuses at least 5 of the 6 wrong items. If one does not, one new reader reads in their place, once; if that fails too, test B is not decided.
+
+Reported by kind as well. On saved openings two cases in three are a dead holder, and most have one carrier only. So a pass says little about enemies and runaways, or about
+whom the model picks.

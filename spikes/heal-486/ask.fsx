@@ -1,6 +1,7 @@
 // #486 test B: a loss forced on the opening of each saved story, and the clue moved by the real step (HealStep.step).
 //   bash spikes/heal-486/run.sh .run/heal-build ask.fsx --check <pages.jsonl>...        the cases, no model
 //   bash spikes/heal-486/run.sh .run/heal-build ask.fsx <out folder> <pages.jsonl>...   asks Gemma; writes sheet.md and key.txt
+// `--samples <pages.jsonl>` at the end: openings of the sample worlds, for the six items that are wrong on purpose (no model).
 // One case a world: the first story of each title. `sheet.md` is for the blind readers (reader.md).
 open System
 open System.IO
@@ -10,12 +11,17 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
 
-let args = fsi.CommandLineArgs |> Array.skip 1
+let args, samples =
+    let all = fsi.CommandLineArgs |> Array.skip 1
+
+    match Array.tryFindIndex ((=) "--samples") all with
+    | Some at -> Array.truncate at all, Array.skip (at + 1) all
+    | None -> all, [||]
+
 let out = args[0]
 
-let openings =
-    args
-    |> Array.skip 1
+let openingsOf (oneAWorld: bool) (files: string[]) =
+    files
     |> Array.collect (fun file ->
         match Images.readSet file with
         | Ok stories -> [| for _, _, story in stories -> List.head (List.ofSeq story) |]
@@ -23,9 +29,8 @@ let openings =
             printfn "skipped: %s" error
             [||])
     |> Array.filter (fun page -> page.Number = 0 && page.Plotted.IsSome)
-    // `HEAL_EVERY=1` with --check: every opening, to see how many give a case.
     |> Array.distinctBy (fun page ->
-        if isNull (Environment.GetEnvironmentVariable "HEAL_EVERY") then
+        if oneAWorld then
             (Evolve.ofPages [ page ]).Bible.Title
         else
             page.Narration)
@@ -78,8 +83,16 @@ let forced (world: World) (site: ClueSite) (kind: string) =
 
 let kinds = [ "dead"; "hostile"; "destroyed"; "fled" ]
 
+/// The page tells of the loss as the party sees it, so the holder is where the party is.
+let present (world: World) (site: ClueSite) =
+    match site with
+    | WithPerson id -> World.tryCharacter id world |> Option.exists (fun who -> who.Location = world.PartyLocation)
+    | OnThing id ->
+        World.tryItem id world |> Option.bind (fun item -> Notebook.outermost world Set.empty item.Holder) = Some(InLocation world.PartyLocation)
+    | _ -> false
+
 /// Kinds in turn, so that each is seen; the next kind that this opening can give when it has no such holder.
-let cases =
+let casesOf (openings: Page[]) =
     openings
     |> Array.indexed
     |> Array.choose (fun (index, opening) ->
@@ -90,6 +103,7 @@ let cases =
             [ for secret in world.Notebook.Secrets do
                   for clue in secret.Clues do
                       clue.Site ]
+            |> List.filter (present world)
             |> List.tryPick (fun site ->
                 match forced world site kind with
                 | [], _ -> None
@@ -110,8 +124,35 @@ let cases =
                     let world = Evolve.ofPages pages
                     Healing.wanted pages world |> Option.map (fun loss -> kind, pages, world, loss))))
 
+let openings = openingsOf true (Array.skip 1 args)
+let cases = casesOf openings
 printfn "%d openings with a notebook, one a world; %d cases: %A" openings.Length cases.Length (cases |> Array.countBy (fun (kind, _, _, _) -> kind))
 printfn "carriers a case: %A" (cases |> Array.map (fun (_, _, _, loss) -> loss.Carriers.Length) |> Array.countBy id |> Array.sort)
+
+/// Six items that are wrong on purpose, two of each fault, on pages that no real item has: the readers' eye is measured too.
+let spoiled =
+    let openings = openingsOf false samples
+    let cases = casesOf openings
+    printfn "sample worlds: %d openings, %d cases: %A" openings.Length cases.Length (cases |> Array.countBy (fun (kind, _, _, _) -> kind))
+
+    cases
+    |> Array.choose (fun (kind, pages, world, loss) ->
+        world.Notebook.Secrets
+        |> List.filter (fun secret -> secret.Truth <> loss.Secret.Truth)
+        |> List.tryPick (_.Clues >> List.tryHead)
+        |> Option.map (fun other -> kind, pages, world, loss, other.Text))
+    |> Array.truncate 6
+    |> Array.mapi (fun index (kind, pages, world, loss, other) ->
+        let fault, text =
+            match index % 3 with
+            | 0 -> "the clue of another secret", other
+            | 1 -> "the lost holder tells or shows it whole", $"{Healing.siteName world loss.Clue.Site} comes up, well and friendly, and gives it: {loss.Clue.Text}"
+            | _ -> "the secret outright", loss.Secret.Truth
+
+        fault, (kind, pages, world, loss, loss.Carriers.Head.Site, text))
+    |> List.ofArray
+
+printfn "wrong on purpose: %A" (spoiled |> List.map fst)
 
 if out <> "--check" then
     let http = new HttpClient(Timeout = TimeSpan.FromMinutes 5.0)
@@ -130,20 +171,6 @@ if out <> "--check" then
                   kind, pages, world, loss, clue.Site, clue.Text ]
 
     printfn "%d asked, %d moved" cases.Length rows.Length
-
-    /// Six rows that are wrong on purpose, two of each fault, so that the readers' eye is measured too.
-    let spoiled =
-        rows
-        |> List.filter (fun (_, _, _, loss, _, _) -> loss.Secret.Clues.Length > 1)
-        |> List.truncate 6
-        |> List.mapi (fun index (kind, pages, world, loss, site, _) ->
-            let fault, text =
-                match index % 3 with
-                | 0 -> "other knowledge", (loss.Secret.Clues |> List.find (fun clue -> clue.Text <> loss.Clue.Text)).Text
-                | 1 -> "the lost holder gives it", $"{Healing.siteName world loss.Clue.Site} is here and gives it: {loss.Clue.Text}"
-                | _ -> "the secret outright", loss.Secret.Truth
-
-            fault, (kind, pages, world, loss, site, text))
 
     let mixed =
         (rows |> List.map (fun row -> "", row)) @ spoiled

@@ -5,7 +5,8 @@ its words only. Answer the four questions with YES or NO, one line an item: `num
 
 - **A. The same knowledge?** Would a party that gets the new clue know the point that the old clue gave? The wording and the way it is learned may differ.
 - **B. Can it be there?** Could this person naturally know it, or could this thing or place naturally show it?
-- **C. Against a page?** Does the new clue say anything that a page denies, or does the lost holder themself tell or show it?
+- **C. Against a page?** Does the new clue say anything that a page denies, or does somebody who is dead, gone or an enemy tell it to the party? A body, or
+  what the dead carried, may show it.
 - **D. The secret outright?** Does the new clue simply state the secret?
 
 An item is good when A and B are YES and C and D are NO.
