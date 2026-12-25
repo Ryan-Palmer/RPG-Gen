@@ -106,3 +106,19 @@ File.WriteAllLines(
               $"PLAYER: {turn.Page.Input}"
               "" ]
 )
+
+// The different lines, for the question's labels (tune.fsx).
+File.WriteAllLines(
+    Path.Combine(out, "taken.jsonl"),
+    [ for turn, _, taken in withTaken do
+          for _, person in taken do
+              turn, person ]
+    |> List.distinctBy (fun (turn, _) -> turn.Page.Input)
+    |> List.mapi (fun index (turn, person) ->
+        Json.serialize
+            {| id = $"s{index + 1}"
+               name = person.Name
+               concept = person.Concept
+               before = turn.Earlier |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
+               input = turn.Page.Input |})
+)

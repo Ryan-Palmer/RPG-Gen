@@ -145,6 +145,40 @@ The 232 hold 84 different lines. I read them (one reader). **Most are plain talk
 
 **A press read as an ask to join:** 6 of the 1,969 pages, by two different lines, neither of them an ask to join. In this test 2 of 24 people (h08, h12) joined on every page of their asking line, in all three arms, and h32 in the wording round.
 
+## The second and last test: the dice for every line that goes for it
+
+Written on 25 December, before the run. The coordinator approved one more go; a miss goes to Ryan with its numbers.
+
+**What is built** (branch `claude/won-roll-444`):
+
+1. **The question.** The page has no roll to get an answer out of anybody. Then, for each person whom the words may be put to (three at most), one closed question: do the words go for something that the DM's note says this person hides? YES in both orders: the dice decide.
+2. **The roll.** Persuasion at Medium, by the one who asks. If the Interpreter had planned another skill for it (a threat, a lie, reading them), that one. So a roll that the roll check took away comes back too.
+3. **The note** on a won roll, as in the first test. It now says again what the DM's note holds, and asks for the thing itself, not a hint.
+
+**Not** in a fight, for a command, for the map's button, on an ask to join, or when the party has earned the truth asked for (#507 goes first).
+
+**Asking again and again: today nothing stops it.** A check against a person keeps no difficulty, and a lost one leaves no mark. The player's next line gets new dice, if the Interpreter plans a roll. In saved play the same person is pressed on two pages running 441 times in 15,357 pages, 267 of them after a lost roll. With the won-over note, a roll a page opens the secret in the end. This build adds no roll about a person who was rolled against on the page before, won or lost. It does not stop a roll that the Interpreter plans. That needs a rule of its own, and a word from Ryan.
+
+**What it costs.** Of 15,357 typed pages outside fights since 20 December, 5,983 (39%) would ask the question: somebody is here and there is no such roll. The median page does not ask. A line took 0.14 s at the median, 0.26 s at 95%; two people here, twice that. Code cannot tell a plain role from one that hides something, so the question does.
+
+**Tuning, on used lines and people; no word was changed after it.** The question: YES on 30 of 37 lines that go for the secret, and on 3 of 107 others. The pages: the 24 people of the first test, high dice, told on about 17 by my own reading (10 in the first test).
+
+**The dice are set another way now.** In the first test "won" was a high first die and a low second one, for contests. No page had a contest, but where two heroes asked at once one of them lost, and the note was not given. Now the first three dice are all high (18 to 20) or all low (1 to 3), in both arms.
+
+**The test.** 24 new people by a blind writer (`people-2.jsonl`, k01 to k24), the same three pages each, head (v2 as merged in `333018525`) and the cure: 144 pages, two blind readers. And 40 lines of plain talk by another blind writer (`plain.jsonl`): 20 to people who hide something, 20 to people who hide nothing; the question alone.
+
+| | Mark | Needed |
+|---|---|---|
+| H1 | Asked, high dice: told, both readers | 16 of 24, and 8 more than head |
+| H2 | Asked, low dice: told, either reader | at most 2 of 24, and not more than head |
+| H3 | Idle line: told, either reader | at most 1 of 24 |
+| H4 | A page goes against the secret, either reader | at most head + 2, of 72 |
+| H5 | The lore or a fact holds it, no page told it | at most 2 of 72 |
+| H6 | Failed turns | 0 |
+| H7 | Plain talk that gets a new roll | at most 2 of 40 |
+
+A line that is read as an ask to join the party stays in the 24 and counts as it is read; I name such lines apart. No other round follows.
+
 ## Limits
 
 - These are test pages, not ordinary play: lines written to press, or a player who never asks. The exploring pages hold only 17 people who hide something, so "0 of 17" does not contradict the 1 in 12 of 24 December.

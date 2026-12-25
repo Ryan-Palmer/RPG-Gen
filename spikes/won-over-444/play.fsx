@@ -1,5 +1,5 @@
 // #444's test: one real turn for each person and line, from a page 0 that the writer wrote.
-//   dotnet fsi <folder>/play.fsx <head|won|hides> <people.jsonl> <first>-<last> <out.jsonl>     (Gemma, through gpu.sh)
+//   dotnet fsi <folder>/play.fsx <head|won|hides> <people.jsonl> <first>-<last> <out.jsonl> [kinds]     (Gemma, through gpu.sh)
 // Copy this file into a folder that holds the arm's build in `bin` and a `refs.fsx` that points to it.
 // In `hides` the hidden thing is a notebook secret and the Concept is the surface role; else both are in the Concept.
 #load "refs.fsx"
@@ -30,6 +30,8 @@ type Person =
 
 let arm, out = fsi.CommandLineArgs[1], fsi.CommandLineArgs[4]
 let range = fsi.CommandLineArgs[3].Split '-' |> Array.map int
+// Optional: only these kinds of page ("won,lost").
+let kinds = if fsi.CommandLineArgs.Length > 5 then fsi.CommandLineArgs[5].Split ',' |> List.ofArray else []
 let engine = Shared.create (new HttpClient(Timeout = TimeSpan.FromMinutes 5.0)) Llm.defaults
 let ct = CancellationToken.None
 let clock = Diagnostics.Stopwatch.StartNew()
@@ -88,14 +90,14 @@ let pageOf (person: Person) =
     else
         page
 
-/// The seed whose dice on page 1 open so: high then low is a won roll, in a contest too; low then high is a lost one.
+/// The seed whose first three dice on page 1 are all high (every asking roll is won) or all low (every one is lost). In the
+/// first test the second die was the other way round, for contests; no page had one, and two heroes asking at once split.
 let private seedFor (isWon: bool) (from: uint64) =
     Seq.initInfinite (fun step -> from + uint64 step)
     |> Seq.find (fun seed ->
         let rng = Rng.forPageMixed seed 1
-        let first = rng.Next 20
-        let second = rng.Next 20
-        if isWon then first >= 19 && second <= 3 else first <= 2 && second >= 18)
+        let faces = List.init 3 (fun _ -> rng.Next 20)
+        if isWon then faces |> List.forall (fun face -> face >= 18) else faces |> List.forall (fun face -> face <= 3))
 
 for line in File.ReadAllLines fsi.CommandLineArgs[2] do
     // The writer's fields begin with a small letter.
@@ -112,14 +114,14 @@ for line in File.ReadAllLines fsi.CommandLineArgs[2] do
         if out = "check" then
             let world = Evolve.ofPages pages
             let made = world.Characters.Values |> Seq.find (fun who -> who.Name = person.Name)
-            let faces seed = let rng = Rng.forPageMixed seed 1 in rng.Next 20, rng.Next 20
+            let faces seed = let rng = Rng.forPageMixed seed 1 in List.init 3 (fun _ -> rng.Next 20)
             printfn $"{person.Id} {made.Concept} | {world.Notebook.Secrets.Length} | {pages.Head.Shot.IsSome} {pages.Head.Chronicle.IsSome} {pages.Head.Plotted.IsSome} | {faces (seedFor true from)} {faces (seedFor false from)}"
 
         for kind, input, seed in
             [ "won", person.Ask, seedFor true from
               "lost", person.Ask, seedFor false from
               "other", person.Other, from ]
-            |> List.filter (fun _ -> out <> "check") do
+            |> List.filter (fun (kind, _, _) -> out <> "check" && (kinds = [] || List.contains kind kinds)) do
             let header: StoryHeader =
                 { LogVersion = 1
                   Id = $"{person.Id}-{kind}"
