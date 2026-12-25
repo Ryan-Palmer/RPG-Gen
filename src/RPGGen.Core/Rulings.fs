@@ -665,8 +665,8 @@ type Paid =
 /// Apply the page's ops and pay the XP for foes overcome without a fight (#133). The AwardXp ops wait until the other
 /// ops are applied (#168): when those ops overcome a foe (a Fall or Damage that downs a hostile foe, which `dropXp`
 /// cannot see before the dice) or complete a quest (which pays by rule, #193), code pays and the awards are dropped;
-/// otherwise they are applied after the rest. A quest whose CompleteQuest the rules refuse has its XP still to come, or had it, so
-/// the awards go then too (#503).
+/// otherwise they are applied after the rest. A quest that is still open after the rules refused its CompleteQuest has its
+/// XP still to come, so the awards go then too (#503).
 /// `before`: the world before the page's mechanics; `world`: the world to apply the ops to.
 let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls: RollResult list) (ops: Op list) =
     let awards, others = ops |> List.indexed |> List.partition (fun (_, op) -> op.IsAwardXp)
@@ -686,7 +686,7 @@ let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls:
         rejected
         |> List.exists (fun refused ->
             match refused.Op with
-            | CompleteQuest(quest, _) -> world.Quests.ContainsKey quest
+            | CompleteQuest(quest, _) -> after.Quests.TryFind quest |> Option.exists _.Status.IsActive
             | _ -> false)
 
     match overcomeXp before after rolls with
@@ -696,7 +696,16 @@ let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls:
           Rejected = rejected
           Idle = idle
           Taken = taken
-          XpDropped = awards |> List.map (dropped "code pays this page's XP by rule")
+          XpDropped =
+            awards
+            |> List.map (
+                dropped (
+                    if questRefused && not questCompleted then
+                        "the quest did not end here, so its XP is not paid yet"
+                    else
+                        "code pays this page's XP by rule"
+                )
+            )
           OvercomeXp = []
           Lowered = applied.Lowered }
     | [] ->

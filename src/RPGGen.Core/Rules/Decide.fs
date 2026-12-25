@@ -1485,7 +1485,7 @@ let rec private settled
 
     let found =
         [ fun () -> refuse (refusedExcuses world judged applied accepted)
-          fun () -> refuse (Rewards.unfinished accepted (applied.Rejected |> List.map _.Op) applied.World)
+          fun () -> refuse (Rewards.unfinished accepted applied.Rejected applied.World)
           fun () -> onPage (fun _ -> refuse (Promises.duplicates accepted))
           fun () -> onPage (fun denials -> refuse (Gifts.unearned denials accepted (applied.Rejected |> List.map _.Op)))
           if not down then

@@ -434,6 +434,12 @@ let tests =
               Expect.equal (paid.XpDropped |> List.map _.Op) [ award ] "the quest's XP is still to come"
               Expect.isEmpty (xpOf paid.Events) "so none is paid now"
 
+              let failed, _ = apply questing [ FailQuest(QuestId "find-the-compass", "lost") ]
+              let over = CompleteQuest(QuestId "find-the-compass", "found")
+              let paid = Rulings.applyPaying (ctx []) failed failed [] [ over; award ]
+              Expect.equal (paid.Rejected |> List.map _.Op) [ over ] "it is over already"
+              Expect.equal (xpOf paid.Events) [ miraId, 50; bramId, 50 ] "a failed quest pays no XP: the award does"
+
               let unknown = CompleteQuest(QuestId "no-such-quest", "done")
               let paid = Rulings.applyPaying (ctx []) questing questing [] [ unknown; award ]
               Expect.equal (xpOf paid.Events) [ miraId, 50; bramId, 50 ] "no quest of the story: the award pays Low"
@@ -493,8 +499,14 @@ let tests =
                   [ gold miraId 10 ]
                   "7 is from elsewhere"
 
+              Expect.equal
+                  (refusedOps [ refused; gold miraId 10; gold miraId 3; gold bramId 7 ])
+                  [ gold miraId 10 ]
+                  "what is left comes to 10 by chance: judged once"
+
               for honest in
                   [ [ refused; gold miraId 7 ]
+                    [ CompleteQuest(QuestId "mend-the-boat", "mended"); gold miraId 10; refused ]
                     [ refused; gold miraId 30 ]
                     [ refused; gold miraId -10; gold bramId 10 ]
                     [ CompleteQuest(QuestId "find-the-compass", "found"); refused; gold miraId 10 ]
