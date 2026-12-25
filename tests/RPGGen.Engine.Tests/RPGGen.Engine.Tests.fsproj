@@ -57,6 +57,7 @@
     <Compile Include="EdgeStepTests.fs" />
     <Compile Include="TryLinesTests.fs" />
     <Compile Include="FallenWordsTests.fs" />
+    <Compile Include="WoundNoteTests.fs" />
     <Compile Include="OutcomeTests.fs" />
     <Compile Include="DeathsTests.fs" />
     <Compile Include="ReplyTests.fs" />

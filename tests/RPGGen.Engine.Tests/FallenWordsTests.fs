@@ -90,7 +90,7 @@ let recording (reply: string) =
 
 /// A turn page on which `input` is read as `acts` and the Resolver asks for `ops`, after `setup`: the page, the
 /// Resolver's request and the Narrator's.
-let private turnOn (ops: Op list) (pages: Page list) (input: string) (acts: PlannedAction list) emit =
+let turnOn (ops: Op list) (pages: Page list) (input: string) (acts: PlannedAction list) emit =
     task {
         // Every side question fails (no server there), which keeps its default.
         use http = new HttpClient(new Cassette.Handler(Cassette.Replay "no-such-folder"))
@@ -121,7 +121,7 @@ let private turnOn (ops: Op list) (pages: Page list) (input: string) (acts: Plan
         return Expect.wantOk page "played", Seq.exactlyOne resolved, Seq.exactlyOne narrated, read.Count
     }
 
-let private openingOf (setup: Event list) =
+let openingOf (setup: Event list) =
     { NotebookPromptTests.blank 0 with
         Events = setup
         Narration = "The rain falls." }

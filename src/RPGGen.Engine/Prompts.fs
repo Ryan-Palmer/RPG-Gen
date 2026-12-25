@@ -305,6 +305,14 @@ let unableNote (before: World) (after: World) (given: CharacterId list) =
 
         $"\n\nCANNOT ACT: {names}. They do, say and use nothing on this page, not even as a try that fails. Others may tend or move them."
 
+/// Appended to the Narrator's request when `BadWounds.toTell` names a hero (#528). Never the Resolver's: it could make new harm
+/// of it. The body only: what the hero does about it is the player's.
+let woundNote (hero: Character option) =
+    match hero with
+    | None -> ""
+    | Some hero ->
+        $"\n\nSTILL HURT, from before this page: {hero.Name}, badly. In a few words, let how {hero.Name}'s body feels or moves show it, while {hero.Name} does everything that the beat says. What {hero.Name} does about it is the player's to say. The wound gets no worse and no better here."
+
 /// What both writers read in place of the player's words on the page after the whole party falls (#389).
 let nobodyActed = "Nobody in the party could act."
 
