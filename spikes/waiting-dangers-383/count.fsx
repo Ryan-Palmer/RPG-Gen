@@ -73,33 +73,12 @@ for (build, story, danger, kind), pages in rows |> List.groupBy (fun row -> row.
         for question, on in pages |> List.choose (fun row -> (turnOf row).Before.Notebook.Scene |> Option.map (fun scene -> scene.Question, row.Page)) |> List.groupBy fst do
             printfn $"""      p{on |> List.map snd |> List.min}-{on |> List.map snd |> List.max}: {question}"""
 
-/// From which page the plan's scene question is about the danger (my reading; `scenes` prints the questions).
-let aboutIt =
-    Map
-        [ ("new", "the Gutter-Snakes"), 10
-          ("new", "the Iron Scavenger"), 13
-          ("new", "the thing below"), 15
-          ("old", "the Sergeant, and the boots behind him"), 9
-          ("old", "the thing that drags"), 16
-          ("old", "the thudding on the stairs"), 12
-          ("old", "the stranger with the lantern"), 19
-          ("old", "the thudding in the surf"), 1 ]
-
-printfn "## the first page that would end it: the scene is about it and in its third page or later, and an act about it came out"
+printfn "## the first page that would settle it: the two pages before were about the danger, and an act about it came out (code sees it too)"
 for (build, danger), pages in rows |> List.groupBy (fun row -> row.Build, row.Danger) do
-    match aboutIt.TryFind(build, danger) with
-    | None -> printfn $"{build} {danger}: the scene asks about something else"
-    | Some from ->
-        let ends =
-            pages
-            |> List.tryFind (fun row ->
-                let turn = turnOf row
-                row.Page >= from && turn.Page.Round.IsNone && cameOut row
-                && (turn.Before.Notebook.Scene |> Option.exists (fun scene -> Notebook.sceneAge turn.Earlier scene >= 2)))
-        let last = pages |> List.map _.Page |> List.max
-        match ends with
-        | Some row -> printfn $"{build} {danger}: p{pages.Head.Page} to p{last}, would end on p{row.Page} ({row.Act}, {row.Dice}); {last - row.Page} pages of the stall after it"
-        | None -> printfn $"{build} {danger}: p{pages.Head.Page} to p{last}, never"
+    let first, last = pages.Head.Page, (List.last pages).Page
+    match pages |> List.tryFind (fun row -> row.Page >= first + 2 && (turnOf row).Page.Round.IsNone && cameOut row && signal row) with
+    | Some row -> printfn $"{build} {danger}: p{first} to p{last}, settled on p{row.Page} ({row.Act}, {row.Dice}); {last - row.Page} pages of the stall after it"
+    | None -> printfn $"{build} {danger}: p{first} to p{last}, never"
 
 printfn "## scenes in the six new stories"
 for (build, story), pages in turns |> Map.toList |> List.map (fun ((build, story, page), turn) -> (build, story), (page, turn)) |> List.groupBy fst do
