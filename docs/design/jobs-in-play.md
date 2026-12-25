@@ -413,6 +413,8 @@ It waits when the page is a fight, an ask to join the party, a person asked for 
 
 **The question's lines** (`work.json`, `jobs work`): 20 that look for work and 20 that do not, our own, each asked three times. Marks: **W1** at most 1 of the 20 that look gets a no; **W2** at most 1 of the 20 that do not gets a yes. A line counts as wrong if any of its three answers is.
 
+**Result** (`20261225-122945-334-work`, 40 lines x 3): **W1 passes, 0 of 20; W2 passes, 1 of 20.** The one is "is there work for a smith here, because her brother wants to move to town": a yes at 0.96 or more in all six answers. So work asked for somebody else is heard as the party's own, and the party hears of a job. Not reworded.
+
 **Then the trial of 4h again.** It passes when each page whose words ask for work, or speak to somebody with an untold job, tells one, while there is one to tell; and no other page does.
 
 ## 5. Order
