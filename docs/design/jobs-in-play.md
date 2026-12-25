@@ -106,6 +106,17 @@ A job then takes one or two more turns. What is so is still never told unasked, 
 | **V2b What is so is learnt, in whole or in a part one can name, or somebody plainly acts because of it.** Seeing the sign alone is no. Question F of the readers' sheet, asked last | **3 of 6** |
 | V2 as before (question C) | 4 of 6. **Reported beside the first run, and it still has to hold; but it is easier to pass than it was, since code now writes the sign** in 39 of 58 rows |
 
+**The second tuning run stops the six** (25 Dec, `20261225-020528-334-tune2`, the same three stories). Two conditions were set before it.
+
+| Condition | Got |
+|---|---|
+| The opponent comes on the page that the rule names | holds: page 2 in all three, again on the first won roll (page 3) in two; in the other (the second story) the party won no roll after page 2 but a look |
+| No page pays or tells the goal as met while the job stays open | **fails** in the first story: on page 4 each hero gets 10 gold and XP, and the job stays open to the last page |
+
+That page came after the opponent's two, so nothing was held. The answer never asked to end the job: it wrote the word "success" as the job's note, and paid in plain coin. The asker, who owes 10 gold for the whole party, was in the town. No rule refuses that.
+
+Also seen: of the two built-in reasons, one told a part of what is so and one did not. In the second story a riddle stood unsolved for six pages. In the third, the same 50 gold was asked for on two pages after 10 had been paid.
+
 **V2b is easier to pass than when its bar was set, and this is on purpose** (written 25 Dec, before the six were played). Since the tuning run, the one who is against the goal is told to give a part of what is so as their reason, once, on a page that the party earned with a won roll. A player who learns what is going on is the point of a job. So V2b is reported in two parts: the stories where what is so was learnt **only** from that built-in reason, and those where it was learnt or acted on **in any other way**. The bar stays on the whole. The readers do not know which page is which: they quote every place under F, and the pages of the built-in reason come from code (`stops.fsx`, "last page").
 
 In the first run V2b was 2 of 6 (01 in part, and 06), counted by the rules' author from the three readers' sheets, before the question was written.
