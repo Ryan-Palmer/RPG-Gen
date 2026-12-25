@@ -573,10 +573,10 @@ let arrival (calls: Calls) (world: World) (last: Page) : Task<Event list> =
                 return []
             else
                 let! already =
-                    calls.Ask
+                    calls.Sure
                         "eventcheck"
-                        ArrivalPrompts.rule
-                        (ArrivalPrompts.toldQuestion beat.What last.Input last.Narration)
+                        ArrivalPrompts.shownRule
+                        (ArrivalPrompts.shownQuestion beat.What last.Input last.Narration)
 
                 return if already then StoryArc.reached arc last.Number beat else [ BeatDue(beat.Key, last.Number) ]
         | _ -> return []

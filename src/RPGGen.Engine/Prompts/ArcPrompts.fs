@@ -201,9 +201,11 @@ let private actLine (arc: Arc) (act: Act) =
     let wanting = if act.Front.Wants = "" then "" else $", wanting {act.Front.Wants}"
     $"- Act {act.Number}{state}: {act.Question} Front: {act.Front.Name}{wanting}.{turn}"
 
-let private beatLine (beat: Beat) =
+/// `unshown`: the events that are over without a page having shown them (#469).
+let private beatLine (unshown: Set<BeatKey>) (beat: Beat) =
     let state =
         match beat.Reached, beat.Lost with
+        | Some _, _ when unshown.Contains beat.Key -> " (over: no page showed it, so nothing may build on it)"
         | Some page, _ -> $" (happened on page {page})"
         | _, Some page -> $" (lost on page {page})"
         | None, None -> ""
@@ -212,7 +214,7 @@ let private beatLine (beat: Beat) =
     $"- [{StoryArc.beatKey beat.Key}] act {beat.Act}{turn}: {beat.What}{state}"
 
 /// The arc so far, for the arc writer and the reviser.
-let arcText (arc: Arc) =
+let arcText (unshown: Set<BeatKey>) (arc: Arc) =
     String.concat
         "\n"
         [ yield $"THROUGHLINE: {arc.Throughline}"
@@ -220,7 +222,7 @@ let arcText (arc: Arc) =
           yield "ACTS:"
           yield! arc.Acts |> List.map (actLine arc)
           yield "BEATS:"
-          yield! arc.Beats |> List.map beatLine
+          yield! arc.Beats |> List.map (beatLine unshown)
           yield "CAST:"
           yield! castLines arc ]
 
@@ -240,7 +242,7 @@ let detailUser (about: string option) (world: World) (pages: Page list) (arc: Ar
         [ yield! knownWithParty about world pages
           yield ""
           yield "THE STORY'S SHAPE:"
-          yield arcText arc
+          yield arcText (StoryArc.unshown arc pages) arc
           yield ""
           yield $"WRITE NOW: act {act.Number} in detail. Its question: {act.Question} Its turning point: {turn}"
           yield
@@ -255,7 +257,7 @@ let routesUser (about: string option) (world: World) (pages: Page list) (arc: Ar
         [ yield known about world pages
           yield ""
           yield "THE STORY'S SHAPE:"
-          yield arcText arc
+          yield arcText (StoryArc.unshown arc pages) arc
           yield ""
           yield "WRITE NOW: three routes for each of these beats:"
           yield! beats |> List.map (fun beat -> $"- [{StoryArc.beatKey beat.Key}] {beat.What} (lead: {beat.Lead})")
@@ -284,7 +286,7 @@ let hooksUser (world: World) (pages: Page list) =
           | Some arc ->
               yield ""
               yield "THE MAIN STORY:"
-              yield arcText arc
+              yield arcText (StoryArc.unshown arc pages) arc
           | None -> ()
           if not world.Hooks.IsEmpty then
               yield ""
@@ -321,7 +323,10 @@ let private causeText (cause: Revision) (arc: Arc) =
 /// The reviser's request (§8): the trigger, the arc's future, what is already true, the story so far.
 let reviseUser (world: World) (pages: Page list) (arc: Arc) (cause: Revision) =
     let fixedLines =
-        [ yield! arc.Beats |> List.filter _.Reached.IsSome |> List.map (fun beat -> $"- {beat.What}")
+        [ yield!
+              arc.Beats
+              |> List.filter (fun beat -> beat.Reached.IsSome && not ((StoryArc.unshown arc pages).Contains beat.Key))
+              |> List.map (fun beat -> $"- {beat.What}")
           yield!
               arc.Cast
               |> List.filter _.Bound.IsSome
@@ -338,7 +343,7 @@ let reviseUser (world: World) (pages: Page list) (arc: Arc) (cause: Revision) =
         [ yield (Slice.stateSlice world pages).TrimEnd()
           yield ""
           yield "THE STORY'S SHAPE:"
-          yield arcText arc
+          yield arcText (StoryArc.unshown arc pages) arc
           yield "CAST KEYS:"
           yield! keyed
           yield ""

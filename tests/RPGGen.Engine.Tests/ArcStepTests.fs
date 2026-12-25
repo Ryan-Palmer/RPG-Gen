@@ -237,8 +237,8 @@ let private arrived (there: bool) (told: bool) =
     let world, beat = waitingHere ()
 
     let calls: ArcStep.Calls =
-        { Ask = fun _ _ _ -> Task.FromResult told
-          Sure = fun _ _ _ -> Task.FromResult there
+        { Ask = fun _ _ _ -> failwith "both questions are asked for sure"
+          Sure = fun _ rule _ -> Task.FromResult(if rule = ArrivalPrompts.shownRule then told else there)
           Writer = (fakeWriter [ spine ]).Writer }
 
     beat.Key, run (ArcStep.arrival calls world (blank 3))
@@ -304,11 +304,24 @@ let arrivalTests =
 
               let calls: ArcStep.Calls =
                   { Ask = fun _ _ _ -> Task.FromResult false
-                    Sure = fun _ _ _ -> Task.FromResult true
+                    Sure = fun _ rule _ -> Task.FromResult(rule <> ArrivalPrompts.shownRule)
                     Writer = (fakeWriter [ spine ]).Writer }
 
               let events, _ = run (ArcStep.before calls [ opening; blank 1 ] CancellationToken.None)
               Expect.contains events (BeatDue(beat.Key, 1)) "due"
+          }
+
+          test "a given page whose beat took up nothing of the event: nothing may build on it" {
+              let opening, beat, _ = placedPages ()
+              let arc = (Evolve.ofPages [ opening ]).Arc.Value
+
+              let page (text: string) =
+                  { blank 1 with
+                      Events = StoryArc.givenTo arc 1 beat
+                      Beat = text }
+
+              Expect.equal (StoryArc.unshown arc [ opening; page "They wait." ]) (Set.ofList [ beat.Key ]) "dropped"
+              Expect.isEmpty (StoryArc.unshown arc [ opening; page beat.What ]) "taken up"
           }
 
           test "a given page: it has happened, and the party has the way to the next one" {

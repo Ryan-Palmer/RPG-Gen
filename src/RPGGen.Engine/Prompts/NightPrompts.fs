@@ -11,7 +11,7 @@ let nightsUser (world: World) (pages: Page list) (arc: Arc) (act: Act) (afters: 
         [ yield (Slice.stateSlice world pages).TrimEnd()
           yield ""
           yield "THE STORY'S SHAPE:"
-          yield ArcPrompts.arcText arc
+          yield ArcPrompts.arcText (StoryArc.unshown arc pages) arc
           yield ""
           yield
               $"WRITE NOW: one or two events for act {act.Number} that come while the party sleeps, at a camp or an inn. Each waits until the party has done something first, however long that takes, and comes because of it. The party may never have it, so nothing in the story may need it."

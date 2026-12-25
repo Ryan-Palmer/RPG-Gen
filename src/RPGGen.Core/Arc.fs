@@ -1216,6 +1216,66 @@ module StoryArc =
     let waitsAtPlace (world: World) (beat: Beat) =
         world.Serving.IsNone && world.Arc |> Option.exists (fun arc -> (placeOf arc beat).IsSome)
 
+    /// Words of three letters or more, without a plural s, and without those that any sentence has.
+    let private contentWords (text: string) : Set<string> =
+        System.Text.RegularExpressions.Regex.Matches(text.ToLowerInvariant(), "[a-z]+")
+        |> Seq.map _.Value
+        |> Seq.filter (fun word ->
+            word.Length > 2
+            && not (
+                List.contains
+                    word
+                    [ "the"
+                      "and"
+                      "its"
+                      "are"
+                      "his"
+                      "her"
+                      "their"
+                      "they"
+                      "she"
+                      "near"
+                      "into"
+                      "over"
+                      "under"
+                      "above"
+                      "below"
+                      "while"
+                      "through"
+                      "for"
+                      "that"
+                      "this"
+                      "who"
+                      "whose"
+                      "with"
+                      "from"
+                      "one"
+                      "two" ]
+            ))
+        |> Seq.map _.TrimEnd('s')
+        |> Set.ofSeq
+
+    /// Events given to a page whose beat took up nothing of them (#469): the arc's writers must not build on them as
+    /// shown. Read by words alone: of the event's words that neither the place's name nor the page before has, the beat
+    /// has less than one in five. Chosen on 30 pages that readers had judged (docs/design/event-given-once.md).
+    let unshown (arc: Arc) (pages: Page list) : Set<BeatKey> =
+        pages
+        |> List.pairwise
+        |> List.collect (fun (before, page) ->
+            page.Events
+            |> List.choose (fun event ->
+                match event with
+                | BeatGiven(key, _) ->
+                    tryBeat key arc
+                    |> Option.filter (fun beat ->
+                        let place = placeName arc beat |> Option.defaultValue ""
+                        let own = contentWords beat.What - contentWords place - contentWords before.Narration
+                        let taken = Set.intersect own (contentWords page.Beat)
+                        not own.IsEmpty && 5 * taken.Count < own.Count)
+                    |> Option.map _.Key
+                | _ -> None))
+        |> Set.ofList
+
     /// An earned truth as the writers and the questions read it: a placed beat's lead with the name of its place, which
     /// few leads say themselves (#469).
     let withPlace (world: World) (truth: string) : string =

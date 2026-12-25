@@ -80,3 +80,14 @@ build without the ready state, not `v2`. About 30 GPU minutes in all.
   may later be planned as if it had been seen. Not tried by playing on. No cure was built.
 
 So the shape does not land. Code is on `claude/event-469`, not merged.
+
+## Two mends after the result, with no run (coordinator, 25 December)
+
+1. **A dropped event is not "already true".** `StoryArc.unshown`: a given page whose beat has less than one in five of
+   the event's own words (not in the place's name or the page before). The arc's writers then read "over: no page showed
+   it, so nothing may build on it". On the 30 given pages it names all 6 that a reader found untold, and 1 of the 24
+   that both found told (which is then only left out of what has happened). **Chosen on those same pages**, so not proven.
+2. **The check before giving** now asks the question written for events (`shownQuestion`, 0.9 in both orders), judged on
+   unseen pages at 55 of 55 told found and 1 of 23 untold called told (`event-one-thing.md`). The old one found about 22
+   of 29 and called none of 30 wrongly. So fewer repeats, at the price of about 1 event in 20 counted as happened and
+   never given (its lead is still earned). Not run on the two repeats here.

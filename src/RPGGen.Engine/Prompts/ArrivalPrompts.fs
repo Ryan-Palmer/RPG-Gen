@@ -24,15 +24,22 @@ let thereQuestion (place: string) (input: string) (told: string) =
         "they are in it or right at it now"
         "they are on the way, have not set out, have left, or are somewhere else"
 
-/// Does the page tell the event already?
-let toldQuestion (what: string) (input: string) (told: string) =
+/// The rule for `shownQuestion`.
+let shownRule =
+    "You read one page of a D&D storybook and what its players wrote. You know only what they say. A planned event has happened on a page when the page shows it take place, begin, or be so, in the page's own words and details. A person or thing in it may go by another description. Only a sign that it may come is not it."
+
+/// Does the page show the event already? Judged on pages it was not chosen on: 55 of 55 that told their event, 1 of 23
+/// that did not (docs/design/event-one-thing.md).
+let shownQuestion (what: string) (input: string) (told: string) =
     asked
         [ $"The players wrote: {input}"
           $"The page:\n{told}"
           ""
-          $"Does this page already tell that this happens: {what}" ]
-        "the page tells its main point"
-        "it does not, or it only hints at it"
+          $"The planned event: {what}"
+          "Does this page show the planned event happen, or its start?"
+          "" ]
+        "the page shows it, or its start"
+        "the page does not show it: it is missing, or there is only a hint"
 
 /// Do the player's words leave the event no room? Asked of the words alone, before the page is written.
 let awayQuestion (place: string) (input: string) =
