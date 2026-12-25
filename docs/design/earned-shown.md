@@ -1,5 +1,7 @@
 # A proof: an earned truth that the party finds, with nobody there to tell it
 
+**Stopped on 25 December: the model cannot write proofs. 0 of 40, then 10 of 40 with the one rewording; 32 needed (last section). Not in v2's code.**
+
 25 December, on paper: no code, no GPU. Next try for #380 (coordinator's yes). It replaces the half page written for #507; that one was tied to #507's step B, which failed. #507 is in v2 all the same, by Ryan's word.
 
 ## Why
@@ -119,3 +121,19 @@ Changes to step S, before it is asked for:
 4. Two or three that would do were marked as nowhere ("a suit of plate armor strides upward", with no head).
 
 **The one rewording**, for set B: say things by their plain names; show who or what and what for together; a plan, a name or a past deed needs a writing; one example of a sign and a proof, from a world that is in no set; and the check asks for the heart of the truth, as the matchers' brief does. Same marks, P4 too. **My odds that it reaches 32: about 1 in 20.** It is run because it was agreed, and costs 2 minutes.
+
+## Step P, the one rewording: missed, and proofs stop here (25 December)
+
+**P1: at most 10 of 40, 32 needed.** 10 truths got a proof past the check; the other 30 count as misses whatever a reader says, so no reader was asked. P2 and P3 were not judged. P4 (`Writing`, at most 20): 9 of the 10. #380's causes: 2 of 6. 1.8 GPU minutes, 3.2 in all with the first wording and the smoke test.
+
+75 tries (`step-p/b.jsonl`): 62 refused because a reader would not know the truth, 2 stated it, 1 repeated a clue, 10 kept.
+
+**Is the check too strict?** Partly, by my own reading, not blind: about ten refused ones would do ("a scavenger sits on the ledge, dropping a tin cup into the pit to hear the bottom"). Even with all of those it is about 20 of 40.
+
+**Why it fails:**
+
+- A writing is what works, and it explains too much: a brass plate on a sentry that says how all sentries are powered. That is the cheap trick that P4 was there to stop.
+- Seen things stay signs, also when told to be plain. Of 52 things and acts that it tried, one was kept; of 23 writings, nine.
+- Many of the plotter's truths are hard to show at all ("feeding on the echoes of loud noises"). A proof made afterwards cannot mend a truth that was not made to be shown.
+
+**So:** no step S, and no look that finds a proof. v2 stays as it is: a person tells an earned truth when asked, and one that nobody can tell waits. #469 C closed the same day (its told question did not hold), so its quiet page has nothing to let out and is not built either. The writer, its check and tests are on the branch `claude/earned-shown-380` only; `write.fsx` needs that branch.
