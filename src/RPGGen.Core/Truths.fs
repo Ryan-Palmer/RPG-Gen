@@ -27,6 +27,34 @@ let pressed (world: World) (company: Character list) (actions: PlannedAction lis
 
     company |> List.filter (fun person -> List.contains person.Id targets)
 
+/// Whom the party won over on this page (#444, docs/design/hides.md): somebody pressed for an answer, every such roll
+/// against them won.
+let wonOver (world: World) (company: Character list) (actions: PlannedAction list) (rolls: RollResult list) =
+    let results (person: Character) =
+        actions
+        |> List.filter (fun action -> pressed world [ person ] [ action ] |> List.isEmpty |> not)
+        |> List.collect (fun action ->
+            rolls
+            |> List.choose (function
+                | Checked(actor, check, _, _, success) when
+                    actor = action.Actor
+                    && (match action.Kind with
+                        | Check(_, asked, _, _, _) -> asked = check
+                        | _ -> false)
+                    ->
+                    Some success
+                | Contested(actor, _, opponent, _, actorWins) when
+                    actor = action.Actor && opponent = person.Id && action.Kind.IsContest
+                    ->
+                    Some actorWins
+                | _ -> None))
+
+    company
+    |> List.filter (fun person ->
+        match results person with
+        | [] -> false
+        | results -> List.forall id results)
+
 /// The dice are not asked for what the party has earned: a check or contest to get an answer out of these people, or out
 /// of nobody named, needs no roll. Every other act keeps its own, a search on the same page too, and so does a song or a
 /// bluff put to nobody. Of two such rolls code cannot tell which is the asking (the other may be for a ring), so both

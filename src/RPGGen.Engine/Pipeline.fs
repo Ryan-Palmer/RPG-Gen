@@ -844,7 +844,10 @@ let private writeTurn
         let reply =
             let told = writing answered
 
-            Replies.check after (PlayersView.seenOn pages allEvents told after) told answered.Reply
+            let won =
+                if play.IsSome then [] else Truths.wonOver before (Asked.company players) played mechanics.Rolls
+
+            Replies.check after (PlayersView.seenOn pages allEvents told after) won told answered.Reply
             |> Option.map (
                 Result.bind (fun line -> if resolverStep.SumChanged then Error Replies.SumChanged else Ok line)
             )

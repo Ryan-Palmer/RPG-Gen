@@ -56,6 +56,34 @@ let tests =
               Expect.equal (ask world "I ask Old Tam for a net." (fun _ -> 0.1)) (None, 1) "a clear no settles it"
           }
 
+          test "whom the dice won over may tell what they hide, and nobody else (#444)" {
+              let die: D20 =
+                  { Faces = [ 12 ]
+                    Kept = 12
+                    Modifier = 0
+                    Total = 12
+                    Advantage = Normal }
+
+              let company = [ world.Characters[tam] ]
+              let press = act (check Persuasion (Some "old-tam"))
+              let rolled success = Checked(mira, SkillCheck Persuasion, 15, die, success)
+              let won actions rolls = Truths.wonOver world company actions rolls |> List.map _.Id
+              Expect.equal (won [ press ] [ rolled true ]) [ tam ] "won"
+              Expect.equal (won [ press ] [ rolled false ]) [] "lost"
+              Expect.equal (won [ press ] [ rolled true; rolled false ]) [] "one of two lost"
+              Expect.equal (won [ act (check Persuasion None) ] [ rolled true ]) [] "against nobody named"
+
+              Expect.equal
+                  (won [ act (check Stealth (Some "old-tam")) ] [ Checked(mira, SkillCheck Stealth, 15, die, true) ])
+                  []
+                  "no roll for an answer"
+
+              let note won = Prompts.replyNote won [ world.Characters[tam], None ]
+              Expect.stringContains (note company) "WON OVER ON THIS PAGE: Old Tam [old-tam]" "the exception"
+              Expect.isFalse ((note []).Contains "WON OVER") "else the rule holds"
+              Expect.stringStarts (note company) (note []) "the rest is as before"
+          }
+
           test "nothing waits, or nobody is there to answer: no question" {
               Expect.equal
                   (ask (holding [ secret "open" None None ]) "I ask Old Tam." (fun _ -> 1.0))

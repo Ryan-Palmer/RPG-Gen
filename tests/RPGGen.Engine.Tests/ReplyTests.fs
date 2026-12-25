@@ -44,7 +44,7 @@ let private reply who says : Reply = { Who = ReplierId who; Says = says }
 
 /// Tam's words as `Replies.check` lets them through, or why not.
 let private says world text =
-    Replies.check world (seen world) "" (Some(reply "tam" text)) |> Option.map (Result.map _.Says)
+    Replies.check world (seen world) [] "" (Some(reply "tam" text)) |> Option.map (Result.map _.Says)
 
 let private line text : Replies.Line = { Speaker = tam; Says = text }
 
@@ -219,8 +219,8 @@ let tests =
                   "no marks, and it ends as speech does"
 
               Expect.equal (says world " ") (Some(Error Replies.NoWords)) "no words"
-              Expect.equal (Replies.check world (seen world) "" (Some(reply Replies.nobody ""))) None "nobody"
-              Expect.equal (Replies.check world (seen world) "" None) None "not asked for"
+              Expect.equal (Replies.check world (seen world) [] "" (Some(reply Replies.nobody ""))) None "nobody"
+              Expect.equal (Replies.check world (seen world) [] "" None) None "not asked for"
 
               let secret = "the warden sank the grain ship for gold"
               let plotted = notebook secret "keep the strangers away from the old well"
@@ -289,7 +289,7 @@ let tests =
                   "his own aim"
 
               let after beat =
-                  Replies.check secretive (seen secretive) beat (Some(reply "tam" "I hid it in a lobster pot."))
+                  Replies.check secretive (seen secretive) [] beat (Some(reply "tam" "I hid it in a lobster pot."))
 
               Expect.isTrue
                   (after "Tam owns that he hid it in a lobster pot." |> Option.exists _.IsOk)
@@ -368,7 +368,7 @@ let tests =
               let told = PlayersView.seen met "Ysmay steps out." hidden
 
               Expect.isTrue
-                  (Replies.check hidden told "" (Some(reply "tam" "Ysmay did it.")) |> Option.exists _.IsError)
+                  (Replies.check hidden told [] "" (Some(reply "tam" "Ysmay did it.")) |> Option.exists _.IsError)
                   "named in the beat, and still tagged hidden"
           }
 
