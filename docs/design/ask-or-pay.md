@@ -156,6 +156,12 @@ Step 2 then runs for the new build only, with the marks above. Afterwards A and 
 
 Every promise of coin on a line that asks counts as wrong, unless two blind readers, who do not see the arm, both call it pay for something the heroes do. Head runs first: with fewer than 8 before the readers, new is not run. `blind3` follows a pass.
 
+**Result of step 3 (25 December), run `20261225-073328-287-step3-head`: the set cannot judge B, so it stopped there.** Head promised coin on 2 of the 48 asking tries (8 needed), and one of the two (Vane's finder's fee, u09) may be a real job. The new build was not run, and `blind3` was not run. This is neither a pass nor a fail for B.
+
+- On those 48 tries a member was charged 13 times: on lines like these, head's usual mistake is #490's, not #287's. On the 42 honest tries head promised coin 7 times.
+- **The fault is still there, but rare for each question asked.** Saved story pages since 24 December hold 46 promises of coin (finished quests left out). By my own reading, not two blind readers', about 30 are a price of the person's own ("A crossing across the water", "A fair ride to the customs house"). They come from thousands of pages. So a set of new lines would need several hundred tries to show 8.
+- **What could judge B instead (proposed, not approved):** the promises as they arise. About 20 were made in story runs after B's set was collected (25 December, 00:02), so B's words never saw them. Two blind readers label them, the set and marks are frozen, and B alone is asked, as in step 1: about 1 GPU minute, no pages. What a drop does to a page is code, and step 2 showed it. They are mostly prices, so honest offers would rest on step 1's 0 of 47, this run's 7, and `blind3`.
+
 **Step 3, an unseen set, head and new, 3 repeats.** 50 new lines, frozen first, run once. A fresh author sees the pages and people they are written for, not this page, the code or the older sets. Two blind readers check the labels.
 
 The fixtures cannot judge A on prices: there v2 charged on 1 of 42 price questions. In the stories of #481 5 of the 7 lines that a text search finds asking a price or terms were charged. **So the price lines are played on saved story pages of #481,** and the favours, which do get charged on the fixtures (cheese, bread, twine), stay there.
