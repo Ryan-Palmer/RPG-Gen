@@ -1,0 +1,78 @@
+# What a `Heal` must have behind it
+
+25 December 2026, for hole C of `exploit-hunter.md` 41.12. No model run, no app code. Scripts: `spikes/heals-by-words/`.
+
+**Proposal: code takes a loose `Heal` of a hero only when a hero won a Medicine roll on the page, or a healing potion of theirs is used up on it. Everything else that heals already has its own way in code.**
+
+## Earlier work
+
+#486 is about clues whose holder is lost, not hit points. The ticket on this subject is **#473** (a refused act that still heals): not built, 2 faults in 7,358 answers. Its plain rule, "after a refusal nothing changes", would have undone honest pages. This rule asks something else: what healed, not what was refused.
+
+## The count
+
+45,671 story pages of the test runs, a copied page once. The app's own 147 saved pages have no healing at all. **"Now"** is since 23 December 19:00, when paid care (#250) and casts by the player's words (#333) were both in.
+
+| What healed a hero (story pages) | All | Now (7,750 pages) |
+|---|---|---|
+| A rest | 181 | 6 |
+| A 20 on a death save | 61 | 16 |
+| The page after the whole party fell (#389) | 12 | 12 |
+| A healing spell that code cast | 8 | 5 |
+| Paid care | 4 | 1 |
+| A potion that code used up | 0 | 0 |
+| **A loose `Heal`, with nothing of these beside it** | **42** | **7** |
+
+A hero held a healing potion on only 12 pages, test sets included, and code never used one up.
+
+What stood behind every loose `Heal`, those beside a rest or paid care too:
+
+| Behind it | Stories, all | Stories, now | Sets and hunts, now | The rule |
+|---|---|---|---|---|
+| A won Medicine roll | 32 | 6 | 0 | takes it |
+| A rest and a won Medicine roll | 8 | 0 | 0 | takes it |
+| A rest only: code had healed them already | 12 | 0 | 0 | refuses |
+| Paid care: healed twice for one price | 1 | 1 | 2 | refuses |
+| The whole party down, all woken at full health | 4 | 0 | 0 | refuses; #389 plays that page now |
+| A healing spell named, none cast | 2 | 0 | 1 | refuses |
+| Another won roll | 2 | 1 | 0 | refuses |
+| The words alone | 2 | 0 | 17 | refuses |
+| **All** | **63** | **8** | **20** | takes 40 / 6 / 0 |
+
+The 17 are the hunt's 3 (surge, ale, stew) and 14 plays of "Bram's wound was only a scratch, so he is fully healed". So the rule stops all of hole C that is saved, and in stories it now refuses 2 pages of 7,750.
+
+## The rule
+
+In Core, on the whole answer, so that an accepted `DestroyItem` beside the `Heal` can count.
+
+1. **A won Medicine roll of a hero, on this page.** One roll heals one hero (2 of 47 pages healed two on one roll), and `Light` at most: 11 of the 47 gave `Full`.
+2. **A healing potion that a hero held, used up in the same answer.** The size is the potion's.
+3. **Else refused**, with a reason that says what is missing ("no Medicine roll was won and no potion is used up; leave the Heal out"), so the repair also takes the healing out of the page.
+
+No prompt, schema or question changes, and neither cassette holds a `Heal`. Only heroes are meant; other people heal as before.
+
+## Honest pages that it would refuse
+
+| Case | Seen | What the player gets |
+|---|---|---|
+| Pip finds linen and salve in the packs (won Investigation) and tends both heroes | 1, now | Nothing for the find; tending them on the next page rolls Medicine |
+| "Hilde casts cure wounds", not read as a cast | 1 of 21 plays now; 2 older stories, one of them where the act was refused | No healing, but the slot is kept. Today the heal is free. The cure for the miss belongs to #333 |
+| A hero drinks a potion and the answer forgets to use it up | 1, 12 December (Pip was down, so could not drink) | The repair may use it up, and the heal then stands |
+| A won Constitution save "to steady her breathing" | 1, 17 December | Nothing. It gave `Full` for catching a breath |
+| A healer who takes no money | 1, 22 December, a test line that asks the price | Nothing: paid care needs a price above 0 |
+| A healing spring or shrine that the DM itself put there | **0** | Nothing. The place table has a "healing shrine", so it can come |
+
+The last two are the real loss, and both are rare. If they are met, the way is an op of its own, as for paid care, never the words.
+
+## For Ryan or you to decide
+
+**Medicine heals here; in the SRD it only stops the dying.** Now 6 of 63 won Medicine rolls with a hurt hero healed (all time 46 of 209), by chance as the model likes. `Light` is 2d4+2, more than the 1d4 of a paid healer, and I found nothing that stops a roll on every page. I would keep it, since players expect it, and make it 1d4 as for paid care. The rule stands without that.
+
+## If it is built
+
+About 30 lines and tests, all judged again on the saved pages with no model. Then a short run, about 5 GPU minutes, for what the saved pages cannot show: whether the repaired page still tells of healing that did not happen (seen with refused gold, 41.12).
+
+**Marks to set before it:** the hunt's 3 lines and the scratch line heal nobody (0 of 12); honest Medicine rolls, potions, casts and paid care heal as they do today; repaired pages that still tell the healing, at most 2 of 12.
+
+## Limits
+
+The players are bots and set lines. Potions and healing places hardly occur in saved play, so that they are safe is not shown. 139 pages of old builds cannot be read. I read all 66 loose heals of stories and hunts by hand (one reader, a model), and the sets by their lines.
