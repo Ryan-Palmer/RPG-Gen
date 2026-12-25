@@ -94,7 +94,28 @@ The five lost beats, by my reading: in two a goblin is no longer afraid, which h
 
 **What no mark asks: the pages say it alike.** Of the 40 gate pages with the note, 32 say "throb" and 31 put the wound in the side. In one story it comes on few pages, and no two sentences there were the same; a reader of many stories would notice. The wording rounds are used up, so a change of words needs its own marks.
 
-## 5. What this cannot say
+## 5. The second round, before any run
+
+The coordinator would not land the first wording: 32 of 40 sentences with "throb" would soon grate (#497 is that fault already). So the four stories wait, and the words get one new round under new marks.
+
+**What changes in the note.** Code says what to show the wound in, by the page's number: how the hero walks, climbs or stands; breathes; holds, lifts or reaches; sits, bends or gets up; the look of the face; the voice, or how little they say. The six pages of one hurt (1, 2, 6, 11, 16, 21) each get another. Code names no place on the body by itself. When the page of the blow, or one after it, puts the wound in one place in a sentence that names this hero and no other, the note gives that place (`BadWounds.place`); otherwise it asks the Narrator to keep the wound where the story has put it, or to name no place. It asks for what somebody beside the hero would see or hear, not for pain that only the hero feels.
+
+**The pages.** 40 others, drawn by code (`draw-2.json`) from the runs since 15 December, at most 3 of one stretch: 35 later pages and 5 first ones, all that fit. Here code reads the player's words (no word for a wound, healing or rest), not a reader. On 11 or so of them the story has the wound in the hero's side, and the note says so. The wording may be tried twice on the 12 pages already seen; then the gate is asked once.
+
+| # | Mark, 40 pages with the note against the same 40 without | Needed |
+|---|---|---|
+| R1 | The old wound is told (both readers) | at least 32 of 40 |
+| R2 | Harm, as M2 | at most 1 of 40 |
+| R3 | One sentence or less | at least 36 of 40 |
+| R4 | Something of the beat is lost | at most 2 more than without |
+| R5 | One and the same wound word (throb, ache, sting and the others of `words.mjs`), counted by code in the sentences that speak of a hurt | on at most 12 of 40 |
+| R6 | One and the same place on the body, counted the same way | on at most 14 of 40 |
+
+The brief, the two readers and the third for disputed answers are as before. "Wound" itself is not counted in R5: the note asks for it. The first gate by this count: throb 33, sharp 22, side 31.
+
+If all hold, the four stories of `wounds-2` are played, with the scoring rule above. **Any miss, here or there, drops #528.** GPU: at most 25 minutes for both, eval mode.
+
+## 6. What this cannot say
 
 - The stories are short and many begin in a fight, so 1.5% is not how often a long book meets it. Two stories give 70 of the 203 pages.
 - "A new blow" against "the old wound" in section 2 is my reading alone. The two readers are models of one kind.

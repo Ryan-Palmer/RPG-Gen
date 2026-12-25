@@ -97,6 +97,37 @@ let tests =
               Expect.equal (toTell quiet [ LifeChanged(miraId, Down) ]) None "Mira falls, and Bram is on his third"
           }
 
+          test "each page of one hurt shows it in something else" {
+              let world = Evolve.ofPages (story 1 0)
+              let mira = world.Characters[miraId]
+              let ways = [ for page in [ 1; 2; 6; 11; 16; 21 ] -> BadWounds.way (page + 1) mira ]
+              Expect.equal (List.distinct ways).Length 6 "six ways"
+              Expect.all ways _.Contains("Mira") "each names her"
+          }
+
+          test "the wound is where the page of the blow, or a later one, has put it" {
+              let telling narration later =
+                  let pages =
+                      [ opening
+                        { page true 1 [ hurtTo miraId 1 ] with
+                            Narration = narration }
+                        { page false 2 [] with
+                            Narration = later } ]
+
+                  let world = Evolve.ofPages pages
+                  BadWounds.place pages world world.Characters[miraId]
+
+              Expect.equal
+                  (telling "The wolf tore at Mira's left shoulder. She fell." "")
+                  (Some "left shoulder")
+                  "the blow"
+
+              Expect.equal (telling "Mira fell." "Blood ran down Mira's thigh.") (Some "thigh") "a later page"
+              Expect.isNone (telling "The wolf bit Mira while Bram held his arm." "") "another hero in the sentence"
+              Expect.isNone (telling "Mira bled from her arm and her thigh." "") "two places"
+              Expect.isNone (telling "Mira put her shoulder to the door." "") "no wound"
+          }
+
           testTask "the Narrator reads it, last; the Resolver does not" {
               let! _, (resolve: string), (narrate: string) = requests [] (story 1 0)
               Expect.stringContains narrate (note + "Mira, badly.") "the Narrator"

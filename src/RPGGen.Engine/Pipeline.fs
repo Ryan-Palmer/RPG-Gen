@@ -918,7 +918,7 @@ let private writeTurn
             if play.IsSome || fallen.IsSome then
                 ""
             else
-                BadWounds.toTell pages allEvents after |> Prompts.woundNote
+                BadWounds.toTell pages allEvents after |> Prompts.woundNote pages after
 
         // Code's own words on what the player wrote (#389), above the storyteller's.
         let above = if fallen.IsSome then Prompts.undone + "\n\n" else ""

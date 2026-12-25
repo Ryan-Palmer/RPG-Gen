@@ -1,8 +1,9 @@
 // #528: saved pages with a badly hurt hero, each told again by the Narrator from its own beat, with the note and without.
 //   dotnet fsi spikes/wounds-528/retell.fsx draw                     (no model: writes draw.json from the readers' first answers)
+//   dotnet fsi spikes/wounds-528/retell.fsx draw-2                   (no model: writes draw-2.json; asks <set> shows each note's way and place)
 //   dotnet fsi spikes/wounds-528/retell.fsx stories                  (no model: writes evals/scenarios/wounds; stories-2: the next four)
 //   dotnet fsi spikes/wounds-528/retell.fsx dry <tune|gate>          (no model: every page rebuilt, one request shown)
-//   dotnet fsi spikes/wounds-528/retell.fsx play <tune|gate> <name>  (through the GPU queue; pages to .run/528/<name>)
+//   dotnet fsi spikes/wounds-528/retell.fsx play <tune|gate|gate-2> <name>  (through the GPU queue; pages to .run/528/<name>)
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/FSharp.Control.TaskSeq.dll"
 #load "../same-images-381/common.fsx"
 
@@ -20,6 +21,7 @@ open Common
 let runs = "I:/Repos/RPGGen/evals/runs"
 let work = Path.GetFullPath(Path.Combine(__SOURCE_DIRECTORY__, "../../.run/528"))
 let drawFile = Path.Combine(__SOURCE_DIRECTORY__, "draw.json")
+let secondFile = Path.Combine(__SOURCE_DIRECTORY__, "draw-2.json")
 
 type Item =
     { Set: string
@@ -145,6 +147,112 @@ let draw () =
     for group, some in drawn |> List.countBy (fun item -> item.Set, item.Kind) do
         printfn "%A %d" group some
 
+// ---------- the second draw: 40 other pages ----------
+
+/// The first draw used up most of the pages that readers had seen, so code reads the player's words here, over more runs.
+let raised =
+    Text.RegularExpressions.Regex(
+        @"\b(wound|hurt|injur|bleed|blood|pain|heal|cure|tend|bandag|bind|potion|rest|sleep|recover|medicine|stabili[sz]|first aid|limp)",
+        Text.RegularExpressions.RegexOptions.IgnoreCase
+    )
+
+let secondDraw () =
+    let used = File.ReadAllText drawFile |> Json.deserialize<Item list> |> orFail
+    let usedInputs = used |> List.map (fun item -> (turn item).Page.Input) |> Set.ofList
+
+    let names =
+        Directory.GetDirectories runs
+        |> Array.map Path.GetFileName
+        |> Array.filter (fun run ->
+            run.CompareTo "20261215" > 0 && not (run.Contains "528") && File.Exists $"{runs}/{run}/pages.jsonl")
+
+    let saved (line: string) =
+        try
+            let root = (JsonDocument.Parse line).RootElement
+
+            Json.deserialize<Page>((root.GetProperty "Page").GetRawText())
+            |> Result.toOption
+            |> Option.map (fun page -> key root, page)
+        with _ ->
+            None
+
+    let ofStory run (name, rows) =
+        let pages =
+            rows
+            |> List.map snd
+            |> List.sortBy (fun (page: Page) -> page.Number)
+            |> List.indexed
+            |> List.takeWhile (fun (index, page) -> page.Number = index)
+            |> List.map snd
+
+        let worlds =
+            pages |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty |> List.tail
+
+        let step (since: Map<string, int>) (page: Page, world: World) =
+            let off = page.Round.IsNone && page.Number > 0
+
+            let bad =
+                world.Party
+                |> List.map (fun who -> world.Characters[who])
+                |> List.filter (fun hero -> Sheet.canAct hero && hero.Hp.Current * 4 <= hero.Hp.Max)
+
+            let next =
+                bad
+                |> List.map (fun hero ->
+                    hero.Name, (since.TryFind hero.Name |> Option.defaultValue 0) + (if off then 1 else 0))
+                |> Map.ofList
+
+            let found =
+                [ if off && not (raised.IsMatch page.Input) && not (usedInputs.Contains page.Input) then
+                      for hero in bad ->
+                          page.Input,
+                          { Set = "gate-2"
+                            Kind = (if next[hero.Name] = 1 then "first" else "later")
+                            Run = run
+                            Story = name
+                            Number = page.Number
+                            Hero = hero.Name } ]
+
+            found, next
+
+        List.zip pages worlds |> List.mapFold step Map.empty |> fst |> List.concat
+
+    let pool =
+        names
+        |> Array.toList
+        |> List.collect (fun run ->
+            File.ReadLines $"{runs}/{run}/pages.jsonl"
+            |> Seq.filter _.Contains("\"Page\":{")
+            |> Seq.choose saved
+            |> Seq.toList
+            |> List.groupBy fst
+            |> List.collect (ofStory run))
+        // Each page of a story once, however many arms and replays hold it.
+        |> List.distinctBy fst
+        |> List.map snd
+        |> List.filter stands
+        |> List.toArray
+
+    Random(5282).Shuffle pool
+    printfn "%d fit" pool.Length
+
+    let atMost count kind =
+        pool
+        |> Array.toList
+        |> List.filter (fun item -> item.Kind = kind)
+        |> List.groupBy (fun item -> item.Run, item.Story, item.Hero)
+        |> List.collect (snd >> List.truncate count)
+        |> List.sortBy (fun item -> Array.IndexOf(pool, item))
+
+    let later, first = atMost 3 "later", atMost 1 "first"
+    printfn "later %d, first %d" later.Length first.Length
+    let first = List.truncate 10 first
+    let drawn = List.truncate (40 - first.Length) later @ first
+    File.WriteAllLines(secondFile, [ "["; drawn |> List.map (Json.serialize >> (+) "  ") |> String.concat ",\n"; "]" ])
+
+    for kind, count in drawn |> List.countBy _.Kind do
+        printfn "%s %d from %d stories" kind count (drawn |> List.filter (fun item -> item.Kind = kind) |> List.distinctBy (fun item -> item.Run, item.Story) |> List.length)
+
 // ---------- the four stories played on (M6) ----------
 
 /// Four saved stories, each from the page after which a hero is badly hurt and no fight goes on, as scenarios of `run`.
@@ -220,7 +328,7 @@ let request (told: bool) (item: Item) (turn: Turn) =
 
     Prompts.narrateUser parts.Slice parts.Said parts.Beat parts.Facts parts.Worn
     + parts.Unable
-    + (if told then heroOf item turn.After |> Some |> Prompts.woundNote else "")
+    + (if told then heroOf item turn.After |> Some |> Prompts.woundNote turn.Previous turn.After else "")
 
 /// As `Pipeline.narrate`: a text at the cap or an empty one is no page.
 let tell (agent: Llm.Agent) (words: string) =
@@ -242,11 +350,17 @@ let tell (agent: Llm.Agent) (words: string) =
     }
 
 let chosen set =
-    File.ReadAllText drawFile
-    |> Json.deserialize<Item list>
-    |> orFail
+    [ drawFile; secondFile ]
+    |> List.filter File.Exists
+    |> List.collect (File.ReadAllText >> Json.deserialize<Item list> >> orFail)
     |> List.filter (fun item -> item.Set = set)
     |> List.map (fun item -> item, turn item)
+
+/// The notes' places and ways, for a look before any run.
+let asks set =
+    for item, turn in chosen set do
+        let hero = heroOf item turn.After
+        printfn "%s %d %s: %A, %s" item.Run item.Number item.Hero (BadWounds.place turn.Previous turn.After hero) (BadWounds.way turn.Number hero)
 
 let play set name =
     let out = Path.Combine(work, name) |> Directory.CreateDirectory |> _.FullName
@@ -293,6 +407,8 @@ let play set name =
 
 match fsi.CommandLineArgs |> Array.toList |> List.tail with
 | [ "draw" ] -> draw ()
+| [ "draw-2" ] -> secondDraw ()
+| [ "asks"; set ] -> asks set
 | [ "stories" ] -> stories "wounds" 0
 | [ "stories-2" ] -> stories "wounds-2" 4
 | [ "dry"; set ] ->
