@@ -12,9 +12,9 @@ Ryan: "you want the landscape and locations to support the story, not sit alongs
 |---|---|---|
 | How | the plan as today; then the call that writes act 1 also writes 8 to 14 places, with two of our lands as patterns | code draws a land and an opening place in it. They become the world: its name, the start, and the other places near it. Then the plan as today |
 | New for the model | a longer answer, with all that a map needs in closed fields | nothing. It reads about ten more lines |
-| Start, before page 0 | today's plan is 12.7 s (measured). #327's call for 7 places took 4.2 s more; this one writes more, so 6 to 9 s (a guess) | no call more, under 0.5 s of reading (a guess) |
+| Start, before page 0 | today's plan call is 12.7 s (measured, eval mode; the whole start is longer). #327's call for 7 places took 4.2 s more; this one writes more, so 6 to 9 s (a guess) | no call more, **if the names are written by hand** (section 3), and under 0.5 s of reading (a guess). With a naming call: about 4 s, as in #327 |
 | #327's worlds, typed worlds and the three tales | each gets a land, made from its own words | **unchanged: they go as today** |
-| Likeness | today's: in #327's last run 96% of the pairs in one world were the same story. And the model recites its examples (`holly-lessons.md`), so our two patterns would come back | another land, another world. The same land twice is the weak case. #482's pick of the trouble works there as it is, since it goes by the world's title: 6 same pairs of 48, against 32 |
+| Likeness | today's: in #327's last run 96% of the pairs in one world were the same story. And the model recites its examples (`holly-lessons.md`), so our two patterns would come back | another land, another world. The same land twice is the weak case. #482's pick of the trouble works there as it is, since it goes by the world's title and a land's title never changes: 6 same pairs of 48, against 32 |
 | Map (#365) | the model must give kind, land, safety and hub for each place, before page 0 | the row has them. Code still lays the ways, the miles and the spots (`world-first.md`, section 14), so act 1's map is whole at page 0 |
 | Acts 2 and 3 | natural: each act's own call makes its land | **the weak side,** section 4 |
 
@@ -40,8 +40,8 @@ My hint from the last probe, that lands work where a story hangs on the ground, 
 ## 3. How (b) works
 
 1. **The draw,** by code: a land not told in the player's saved stories; when all are told, the oldest. No question to a model.
-2. **The world.** The land and its town get names from a sound family, by code. Title: the land's name. Genre: its kind. Tone: its own. Magic, limits and the drawing style: our three tales' kind of line, one fixed set for all lands. Written once by hand.
-3. **The start** is a safe hub of the land, with what one sees there. The other places stand near it (`Nearby`), each with its name and what one sees. Places beyond the next ones get a hidden way, so that the planner knows them and the players do not. What one can ask there, the dangers and the secret side stay with code.
+2. **The world, written by hand once for each land:** a title and proper names that never change, magic, limits, and for each place how it looks and the way there. The rows have none of this today, only kinds of place ("salt town"), and we have no table of place names. Genre and tone come from the row, the drawing style from our tales. Magic and limits are each land's own: one line for all 40 could make all the stories alike.
+3. **The start** is a safe hub of the land, with what one sees there. The other places stand near it (`Nearby`), each with its name and what one sees. The 20 openings are not used in this version: they lead *to* a land. **To build:** a hidden way to the places beyond the next ones, so that the planner knows them and the players do not. Today every such place is open from page 1. What one can ask there, the dangers and the secret side stay with code.
 4. **The trouble is the plan's.** The land's own `Troubles` are *not* shown to the planner: #327's second trouble was named and never used. They serve for jobs in play (#272).
 5. **Then as today:** plan, act 1, clues. Act 1's smaller events get their `At` from the land's places (step C).
 6. **Who gets it:** a new way to begin, "a land of ours". In the form it can fill the world as "Surprise me" does, and the player changes what they like. So **somebody who types a world can take a land by hand,** and the player does the matching that no question could do. Region files of known worlds come in by the same door (#515).
@@ -50,7 +50,7 @@ Way (a) waits. It is worth a page of its own only if (b) passes and typed worlds
 
 ## 4. Acts 2 and 3
 
-The plan is written with one land in view, and Ryan wants a map for each act. Drawing a second land for an act whose turning point is already written is matching again. So: **the first version keeps the whole book in one land.** Act 3, or a part of it, can go `Below`, which each of our lands has and which can have its own sheet. A second land comes later, when an act ends, if its turning point is written again over that land. That is a test of its own and is not promised here.
+The plan is written with one land in view, and Ryan wants a map for each act. Drawing a second land for an act whose turning point is already written is matching again. So: **the first version keeps the whole book in one land.** Acts may share a region (decided 25 December, `regions.md`), and an act can go `Below`, which each of our lands has. **This puts off Ryan's "one map per act", so it is theirs to accept.** A second land comes later, when an act ends, if its turning point is written again over that land. That is a test of its own and is not promised here.
 
 ## 5. Marks (before any run)
 
@@ -73,13 +73,16 @@ So all arms suit the land, and only the places differ. 24 plans in each arm. Two
 | L4 | Act 1's turning point names one of the land's other places, in its words or its needs (by code) | 14 of 24 (our tales with places sent: 73 of 109) |
 | L5 | The second story in a land is the first one again | at most 3 of 12, each reader |
 | L6 | Rather play it than T's | 16 of 24, each reader |
+| L7 | Stories of *different* lands that are the same story: the 12 first stories of an arm, 66 pairs, names masked | at most 3 more than the higher of T and T', each reader |
 
 - **Only reported: "does this land serve this aim?"** Nearly every plan born in a land would get a YES, in all arms, so it cannot tell them apart.
-- **L1, L2 or L3 fails: stop, with no fourth way.** The lands then serve as places to begin and as material for jobs. **L4 fails:** code gives the event its place, as `region-plan.md` has it. **L5 fails:** a land is told once only. **Only L6 fails:** Ryan reads ten pairs.
-- **First, without the GPU:** two blind readers on 12 saved plans of each tale with places sent and 12 without, 72 in all, for L2's question. If those with places hang together in 4 or more fewer of 36, for each reader, stop there.
+- **L1, L2 or L3 fails: stop, with no fourth way.** The lands then serve as places to begin and as material for jobs. **L4 fails:** code gives the event its place, as `region-plan.md` has it. **L5 fails:** a land is told once only. **L7 fails:** stop too. **Only L6 fails:** Ryan reads ten pairs.
+- **How sure is L2?** If L is as good as T it passes in 95 to 98% of runs; if 10 points of 100 worse, 65%; if 25 points worse, as #327's roll was, 12 to 16%.
+- **Also reported:** people in the cast, L against T. The plan's cast holds 8, and #327's rolled people pushed the places out; here places could push out people.
+- **Can be read now, without the GPU, reported only:** L2's question on 36 saved plans of our tales with places sent and 36 without. The builds differ, so it can warn but not decide.
 - **One repair** after a smoke run on four other lands, for plain faults only. None after the run.
 
-**GPU:** smoke 2 minutes; the run about 21 (72 plans at 12.7 s, and 4.6 s each for act 1). It needs a yes.
+**GPU:** smoke 2 minutes; the run about 21 (72 plans at 12.7 s, and 4.6 s each for act 1). It needs a yes. **By hand before it:** names, looks, magic and limits for 16 lands.
 
 ## 6. Least sure of
 
