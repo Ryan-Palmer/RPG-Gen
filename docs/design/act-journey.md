@@ -125,3 +125,16 @@ The 4 seen stories and 17 of the 20 used worlds (the last 3 did not fit the time
 - **Not always moved:** in 2 acts the sentence still happens somewhere else (`w06` act 1, "collapses in The Saloon, claiming he saw ... at Hollow Pass"; `w09` act 3 names a spire while the place is a pass). Readers judge this in M3.
 - **The setting question is not good enough:** 10 of 17 on the used worlds by the sorter's labels, and 8 of 17 with `w03` (a ship) and `w12` (a mine) counted as shut in, where 4 shut-in worlds were called open country and 2 a town.
   The seen four: 3 of 4. **M0 would fail.** The wording asks where the story goes, with the plan's throughline, and a plan written by the v2 request often does go out. Two other wordings are in `spikes/act-journey/surrounds.fsx`, not run.
+
+## 9. The third form, and where it stops (25 December)
+
+One field (`Place`, first) in the plan's request; how people get there is one closed question per place; the way in is asked when the act begins. The second call of §7 is gone. All 24 used stories, v2's plans of the same stories mixed in unmarked, two fresh readers, both must pass:
+
+| Mark | Result | Bar |
+|---|---|---|
+| M3, act 1: as far as the setting allows, not the start, the event can happen there, the distance fits | 17 of 24 | at least 17: **holds** |
+| M4, the plan hangs together | 13 of 24; v2 17 of 24 | within 2 of v2: **fails** |
+
+**No blind set, and no fourth form** (coordinator). The smallest thing that holds, not built: v2's request unchanged; where the planned turning point of act 1 already names a place of the cast away from the start, arriving there opens it; elsewhere, today's way.
+It changes no plan, so M4 holds by construction. In v2's 24 plans, code would find such a name in act 1's sentence in 7 (acts 2 and 3: 9 and 10); read by hand, only about 4 of the 7 happen at that place.
+The form's code is on this branch (`claude/act-journey-469`), unmerged.
