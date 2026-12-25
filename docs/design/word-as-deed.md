@@ -118,4 +118,10 @@ planned talk by itself, so they do not count. Two blind readers agree on every p
 - **A fault of the script, found after the run:** `Corrected` in `written.jsonl` is true on all 14, since a page's timings hold every counter, 0 included. The 12 are those whose saved plan has the
   question's own words ("only says this"). The script now reads the count.
 
-So the question takes the wrong deed away, but the words do not always come in its place. That is the loss that #436 measured and could not cure with a note.
+**The readers' briefs were written after the plans and pages had been seen**, and each adds a sentence that `questions.md` does not have:
+
+- Plans: "Saying the words is not a deed, even when dice are rolled for it." Mark 1 does not hang on it: with every rolled plan counted as wrong, 41 of 55 are left.
+- Pages: "The gist is what was said, so a reader who sees only the page would know it." **Mark 4 does hang on it.** By `questions.md` alone ("any wording counts; the gist is enough") the pages that name
+  "a boast" and "a low, gravelly comment" could pass as told, which gives up to 11 of 12 and a pass. So mark 4 fails by the stricter reading only, and is not judged again.
+
+The failure that decides is mark 1.

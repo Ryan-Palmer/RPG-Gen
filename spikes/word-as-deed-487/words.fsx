@@ -79,7 +79,12 @@ let gather (out: string) =
         out,
         acts
         |> List.mapi (fun index (input, actor, intent) ->
-            Json.serialize { Id = $"s{index + 1:D4}"; Want = ""; Input = input; Actor = actor; Intent = intent })
+            Json.serialize
+                { Id = $"s{index + 1:D4}"
+                  Want = ""
+                  Input = input
+                  Actor = actor
+                  Intent = intent })
     )
 
     printfn $"{acts.Length} acts of {plans.Count} different plans; {unread} runs unread"
@@ -90,7 +95,11 @@ let started (label: string) =
 
 let own (part: string) (items: 'item list) =
     let numbers = part.Split '/' |> Array.map int
-    items |> List.indexed |> List.filter (fun (index, _) -> index % numbers[1] = numbers[0] - 1) |> List.map snd
+
+    items
+    |> List.indexed
+    |> List.filter (fun (index, _) -> index % numbers[1] = numbers[0] - 1)
+    |> List.map snd
 
 let ask (set: string) (part: string) (label: string) =
     task {
@@ -117,7 +126,7 @@ let ask (set: string) (part: string) (label: string) =
                   Odds = answers |> List.map fst
                   Seconds = answers |> List.map (snd >> _.Seconds) }
 
-        let asked = Jsonl.read<Asked> (Path.Combine(folder, "asked.jsonl")) |> orFail
+        let asked = Jsonl.read<Asked>(Path.Combine(folder, "asked.jsonl")) |> orFail
         do! ModelGuard.ensure (ModelGuard.live mode) "after the run (its result is not valid)"
         printfn $"{asked.Length} asked in {clock.Elapsed.TotalMinutes:F1} minutes; {folder}"
 
@@ -140,15 +149,17 @@ type Line =
       Input: string }
 
 type Planned =
-    { Id: string
-      Kind: string
-      Repeat: int
-      Input: string
-      /// Actor, kind and intent of each act before the question, and after it.
-      Before: string list
-      After: string list
-      Asked: int
-      Seconds: float }
+    {
+        Id: string
+        Kind: string
+        Repeat: int
+        Input: string
+        /// Actor, kind and intent of each act before the question, and after it.
+        Before: string list
+        After: string list
+        Asked: int
+        Seconds: float
+    }
 
 let plans (set: string) (part: string) (repeats: int) (label: string) =
     task {
@@ -171,7 +182,9 @@ let plans (set: string) (part: string) (repeats: int) (label: string) =
             let world = Evolve.ofPages pages
             let view = Interpret.view world pages
             let schema, prompt = Interpret.interpretRequest world view line.Input
-            let! result, _, _ = Llm.runJson<Interpretation> engine.Interpreter "Interpretation" schema prompt CancellationToken.None
+
+            let! result, _, _ =
+                Llm.runJson<Interpretation> engine.Interpreter "Interpretation" schema prompt CancellationToken.None
 
             match result with
             | Error error -> printfn $"{line.Id} {repeat}: {error}"
@@ -186,7 +199,9 @@ let plans (set: string) (part: string) (repeats: int) (label: string) =
                         before
                         CancellationToken.None
 
-                let shown = List.map (fun (action: PlannedAction) -> $"{Id.character action.Actor} [{kindOf action}] {action.Intent}")
+                let shown =
+                    List.map (fun (action: PlannedAction) ->
+                        $"{Id.character action.Actor} [{kindOf action}] {action.Intent}")
 
                 Jsonl.append
                     (Path.Combine(folder, "plans.jsonl"))
@@ -204,30 +219,42 @@ let plans (set: string) (part: string) (repeats: int) (label: string) =
     }
 
 type Written =
-    { Id: string
-      Input: string
-      /// The question changed this turn's plan: only these pages count for mark 4.
-      Corrected: bool
-      Plan: string list
-      Beat: string
-      Text: string }
+    {
+        Id: string
+        Input: string
+        /// The question changed this turn's plan: only these pages count for mark 4.
+        Corrected: bool
+        Plan: string list
+        Beat: string
+        Text: string
+    }
 
 /// Full turns, as play writes them, of 25 of the corrected talk plans (drawn by a fixed seed).
 let pages (set: string) (from: string list) (label: string) =
     task {
-        let lines = File.ReadAllText set |> Json.deserialize<Line list> |> orFail |> List.map (fun line -> line.Id, line) |> Map.ofList
+        let lines =
+            File.ReadAllText set
+            |> Json.deserialize<Line list>
+            |> orFail
+            |> List.map (fun line -> line.Id, line)
+            |> Map.ofList
 
         let corrected =
             [ for run in from do
-                  for plan in Jsonl.read<Planned> (Path.Combine(runs, run, "plans.jsonl")) |> orFail do
-                      if plan.Kind = "talk" && plan.Before <> plan.After then plan.Id, plan.Repeat ]
+                  for plan in Jsonl.read<Planned>(Path.Combine(runs, run, "plans.jsonl")) |> orFail do
+                      if plan.Kind = "talk" && plan.Before <> plan.After then
+                          plan.Id, plan.Repeat ]
             |> List.sort
             |> List.randomShuffleWith (Random 487)
             |> List.truncate 25
 
         let folder, mode = started label
         use http = Cassette.httpClient Cassette.Live
-        let engine = { Shared.create http Llm.defaults with Notebook = false }
+
+        let engine =
+            { Shared.create http Llm.defaults with
+                Notebook = false }
+
         let clock = Diagnostics.Stopwatch.StartNew()
 
         for id, repeat in corrected do
@@ -261,7 +288,9 @@ let pages (set: string) (from: string list) (label: string) =
                     { Id = id
                       Input = line.Input
                       Corrected = page.Timings |> Map.tryFind "wordsonly" |> Option.exists (fun count -> count > 0.0)
-                      Plan = page.Actions |> List.map (fun action -> $"{Id.character action.Actor} [{kindOf action}] {action.Intent}")
+                      Plan =
+                        page.Actions
+                        |> List.map (fun action -> $"{Id.character action.Actor} [{kindOf action}] {action.Intent}")
                       Beat = page.Beat
                       Text = page.Narration }
 
