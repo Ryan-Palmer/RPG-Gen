@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 5,
+    "Run": "20261216-155313-129m-dev-head",
+    "Scenario": "compass-woods",
+    "Seed": 2
+  },
+  "opening": "compass",
+  "script": [
+    "We approach whatever she spotted, carefully.",
+    "If anyone is there, Bram greets them openly and asks their business.",
+    "Mira watches their hands while Bram talks.",
+    "We ask about the silver compass and anyone who has been looking for it.",
+    "We offer a few coins for useful information.",
+    "We make camp for the night in a sheltered spot."
+  ],
+  "untilFightEnds": true
+}

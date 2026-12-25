@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 10,
+    "Run": "20261212-192721-nb-dev-new",
+    "Scenario": "bell-canals",
+    "Seed": 2
+  },
+  "opening": "bell",
+  "script": [
+    "We confront them in a quiet alley.",
+    "We take what we learned back to the chapel."
+  ],
+  "untilFightEnds": true
+}

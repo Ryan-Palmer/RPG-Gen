@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261212-171832-nb-ff",
+    "Scenario": "bell-passive",
+    "Seed": 3
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde and Fenn react to the creature's sudden attack.",
+    "Ysolde and Fenn watch the Drowned Rat struggle in the canal.",
+    "Ysolde raises her mace to guard her legs, while Fenn prepares to swing his staff at the creature's head.",
+    "Ysolde holds her mace ready as the creature retreats, and Fenn watches the bubbling water to see if it will resurface.",
+    "Ysolde tries to help Fenn and scans the water for the creature's return.",
+    "Ysolde tries to scramble back to her feet and reach for Fenn, while Fenn tries to push himself up from the ground."
+  ],
+  "untilFightEnds": true
+}
