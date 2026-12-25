@@ -219,6 +219,8 @@ let tests =
               for intent, told in
                   [ "press her weight on the door", "Mira manages to press her weight on the door. X."
                     "swing from the chandelier", "Mira manages to swing from the chandelier. X."
+                    "she hides", "Mira hides, and it works. X."
+                    "Mira's eyes scan the reeds", "Mira's eyes scan the reeds, and it works. X."
                     "draw Mira's dagger", "Mira manages to draw Mira's dagger. X." ] do
                   Expect.equal (won intent) told "a bare act"
           }
@@ -243,6 +245,40 @@ let tests =
                       Rolls = Unrolled mira :: one.Rolls }
 
               Expect.equal (tell "1" (roundOf [ both ])) ([], []) "the Resolver's"
+          }
+
+          test "a foe who is told to give up and refuses: the hero's line says so" {
+              let won = turn "Mira shouts at the wolf to back off" Intimidation true
+
+              let edge kind =
+                  EdgeWon
+                      { On = wolf
+                        Kind = kind
+                        By = mira
+                        EndsAfterRound = 4 }
+
+              let outcome: RoundOutcome =
+                  { World = world
+                    Rolls = []
+                    Events = [ edge EdgeKind.Unbalanced; edge EdgeKind.Steeled ]
+                    Fallbacks = []
+                    Added = []
+                    Turns = []
+                    Taken =
+                      Map.ofList
+                          [ mira,
+                            { Began = world
+                              Events = [ edge EdgeKind.Unbalanced ] } ]
+                    Demanded = [ wolf ] }
+
+              let engine = Shared.create (new HttpClient(new Always("1"))) Llm.defaults
+
+              let told, _ =
+                  (SideQuestions.tellTries engine RulingAnswers.none (roundOf [ won ]) outcome CancellationToken.None)
+                      .Result
+
+              let _, line, _ = List.exactlyOne told
+              Expect.stringContains line.Value "Wolf does not give up, but is shaken" "the answer to her demand"
           }
 
           test "a lost try asks nothing" {

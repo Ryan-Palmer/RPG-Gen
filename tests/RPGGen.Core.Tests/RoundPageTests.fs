@@ -1147,6 +1147,24 @@ let turnTests =
                   "the wolf's line, written twice"
 
               Expect.equal
+                  (joined
+                      round
+                      [ line "mira" "The wolf snaps."; line "wolf" "The wolf snaps."; line "round-end" "Dawn." ]
+                   |> fst)
+                  "PLAIN mira. The wolf snaps. Dawn."
+                  "the one that the words name keeps them"
+
+              Expect.equal
+                  (joined
+                      round
+                      [ line "mira" "Mira lunges."
+                        line "wolf" "Mira is bitten by the beast."
+                        line "round-end" "Dawn." ]
+                   |> snd)
+                  RoundTurns.Gaps.None
+                  "with no turn told by code, a line stands as written"
+
+              Expect.equal
                   (joined coded [ line "wolf" "Mira is bitten by the wolf."; line "round-end" "Dawn." ] |> snd)
                   RoundTurns.Gaps.None
                   "one word of its name is enough"

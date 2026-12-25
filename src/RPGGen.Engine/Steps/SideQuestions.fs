@@ -381,6 +381,13 @@ let askGain (engine: Engine) (intent: string) (actor: string) (rolled: string) w
 /// nothing. All of it is told as it was when the turn was over (`RoundOutcome.Taken`), whatever came after it.
 let tellTries (engine: Engine) (answers: RulingAnswers) (round: RoundTurns.Round) (outcome: RoundOutcome) ct =
     task {
+        // Whether a foe gives up when told to is settled after every turn, and belongs to the turn that told it to.
+        let refusals =
+            outcome.Events
+            |> List.filter (function
+                | EdgeWon edge -> edge.Kind = EdgeKind.Steeled
+                | _ -> false)
+
         let! told =
             round.Turns
             |> List.filter Prompts.tellsTurn
@@ -395,7 +402,9 @@ let tellTries (engine: Engine) (answers: RulingAnswers) (round: RoundTurns.Round
                 task {
                     let line = Prompts.tryLine ended turn made
 
-                    match TryLines.known ended taken.Events (RulingAnswers.tryFind answers made.Order) made with
+                    match
+                        TryLines.known ended (taken.Events @ refusals) (RulingAnswers.tryFind answers made.Order) made
+                    with
                     | Some result -> return (turn.Who, Some(line result), []), []
                     | None ->
                         let gains = WonTries.offered ended (WonTries.watched taken.Began made.Order) made.Order

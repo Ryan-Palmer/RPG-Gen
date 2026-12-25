@@ -564,7 +564,14 @@ let plainTurn (world: World) (round: RoundTurns.Round) (id: TurnId) =
         | Some turn ->
             match turn.Rolls |> List.choose (act world true (Some turn)) with
             | [] when world.Characters[turn.Who].Life = Down -> [ $"{Slice.name world turn.Who} lies unconscious" ]
-            | [] when turn.Rolls |> List.exists _.IsDeathSave -> [ $"{Slice.name world turn.Who} is awake again" ]
+            | [] when
+                turn.Rolls
+                |> List.exists (function
+                    | DeathSave(_, d20, _) -> d20.Kept = 20
+                    | _ -> false)
+                ->
+                [ $"{Slice.name world turn.Who} is awake again" ]
+            | [] when turn.Rolls |> List.exists _.IsDeathSave -> [ $"{Slice.name world turn.Who} lies unconscious" ]
             | acts -> acts
 
     String.Join(". ", acts)

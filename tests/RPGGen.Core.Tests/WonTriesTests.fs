@@ -169,6 +169,19 @@ let tests =
 
               Expect.equal (watched (began Alive) (act "Mira studies the ogre")) (Some(CharacterId "ogre")) "named"
               Expect.isNone (watched (began Dead) (act "Mira studies the ogre")) "dead already"
+
+              let captain =
+                  let began = began Dead
+
+                  { began with
+                      Characters =
+                          began.Characters.Change(
+                              CharacterId "ogre",
+                              Option.map (fun one -> { one with Name = "Bandit Captain" })
+                          ) }
+
+              Expect.isNone (watched captain (act "Mira studies the bandit captain")) "not the bandit in his place"
+              Expect.equal (watched captain (act "Mira studies the bandit")) (Some(CharacterId "bandit")) "the bandit"
               Expect.equal (watched (began Dead) (act "Mira looks about")) (Some(CharacterId "bandit")) "none named"
           }
 

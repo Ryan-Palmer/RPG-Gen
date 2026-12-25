@@ -165,6 +165,8 @@ No reader found a fault on these pages: the storyteller also gets the dice. The 
 - A turn with an act without dice is not asked about, so it cannot change the weapon in hand without a line.
 - A foe who turned Hostile and yielded in the same round is told to give up.
 - Broken things, armour and shields are not offered as "in hand".
-- A line that tells another open turn is dropped as well, not only one that code told.
+- Of two turns with the same words, the one that the words name keeps them. On a page where code told no turn, a line stands as written, as on v2.
+
+The same reviewer checked the mends: eight held, two held in part, and one was new (a foe's refusal to give up had left the hero's line). All six leftovers are mended too.
 
 **A check for harm, not a second try at the marks** (written before the run). The new arm alone on the spent `rounds-3`: seed 2 first, which had five of the seven bad pages, then seed 1 if at least half of the 15 GPU minutes are left. Code counts dropped and doubled lines, words, `LengthOk` and time. Two readers judge the won tries only, by the same brief. Mark 1 stays failed whatever comes.

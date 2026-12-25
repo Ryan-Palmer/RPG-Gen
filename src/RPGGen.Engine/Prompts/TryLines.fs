@@ -56,7 +56,7 @@ let private sentence (words: string) =
 let private isBare (intent: string) =
     Regex.IsMatch(
         intent,
-        @"^(?:focus|swing|bring|cling|fling|sling|string|sing|wring|apply|rely|rally|reply|feed|heed|speed|shed|[a-z]+(?<!(?<!s)s|ly|ing|ed))\s"
+        @"^(?:focus|swing|bring|cling|fling|sling|string|sing|wring|apply|rely|rally|reply|feed|heed|speed|shed|(?!(?:to|he|she|they|the)\b)[a-z]+(?<!(?<!s)s|ly|ing|ed))\s"
     )
 
 /// What the order says, with its actor named and no full stop. A bare act keeps its "to": "to draw the bow".
@@ -65,14 +65,17 @@ let private tried (actor: string) (order: PlannedAction) =
     let intent =
         Regex.Replace(
             order.Intent.Trim().TrimEnd('.'),
-            "^(?:he|she|they) (?=[a-z]+s )",
+            "^(?:he|she|they) (?=[a-z]+s\\b)",
             actor + " ",
             RegexOptions.IgnoreCase
         )
 
     // "draw Mira's dagger" does not say who draws it.
     let namesActor =
-        Cues.namesSomeone actor (Id.character order.Actor) (intent.Replace($"{actor}'s", "").Replace($"{actor}’s", ""))
+        Cues.namesSomeone
+            actor
+            (Id.character order.Actor)
+            (Regex.Replace(intent, $"(?<!^){Regex.Escape actor}['’]s", ""))
 
     if intent = "" || namesActor then intent
     elif isBare intent then $"to {intent}"

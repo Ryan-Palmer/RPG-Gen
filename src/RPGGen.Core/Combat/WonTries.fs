@@ -25,24 +25,28 @@ let private saidOrAll (nameOf: 'one -> string) (intent: string) (all: 'one list)
     | [] -> all
     | said -> said
 
-/// The foe that a hero watches: whom the act is aimed at as the turn began (`Edges.aimedAt`), unless its words name only
-/// foes of the fight who no longer stood. None when nobody stood.
+/// The foe that a hero watches as the turn began: the one that the act's words say the most of (`Edges.aimedAt`), None
+/// when that one stood no more, or the first of those standing when the words name none.
 let watched (began: World) (action: PlannedAction) =
     began.Combat
     |> Option.bind (fun fight ->
         let standing = Edges.foes began fight
 
-        let named =
-            fight.Order
-            |> List.filter (fun one -> one.Side = FoeSide)
-            |> List.choose (fun one -> began.Characters.TryFind one.Id)
-            |> List.filter (fun foe -> Cues.namesSomeone foe.Name (Id.character foe.Id) action.Intent)
-            |> List.map _.Id
+        let all =
+            standing
+            @ (fight.Order |> List.filter (fun one -> one.Side = FoeSide) |> List.map _.Id)
+            @ Option.defaultValue [] fight.Fled
+            |> List.distinct
 
-        if named.IsEmpty || named |> List.exists (fun foe -> List.contains foe standing) then
-            Edges.aimedAt began standing action
+        let isNamed =
+            all
+            |> List.choose began.Characters.TryFind
+            |> List.exists (fun foe -> Cues.namesSomeone foe.Name (Id.character foe.Id) action.Intent)
+
+        if isNamed then
+            Edges.aimedAt began all action |> Option.filter (fun foe -> List.contains foe standing)
         else
-            None)
+            Edges.aimedAt began standing action)
 
 /// What this act can have given its hero, as `world` stands when the turn is over. `foe`: whom the act is aimed at, if
 /// one still stands. A friend must be alive in the party, a wounded one hurt and on their feet, and a thing whole and in the

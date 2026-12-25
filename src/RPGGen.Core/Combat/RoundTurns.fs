@@ -143,11 +143,14 @@ type Gaps =
           Dropped = 0
           Doubled = 0 }
 
-/// Whether a line written for `id` tells another turn (#400): it holds code's own line, or it opens with the name of
-/// another turn-taker and does not name the one whose turn it is.
+/// Whether a line names this turn's taker.
+let private namesTaker (nameOf: CharacterId -> string) (line: string) (turn: Told) =
+    Cues.namesSomeone (nameOf turn.Who) (Id.character turn.Who) line
+
+/// Whether a line written for `id` tells another turn (#400): it holds code's own line, or it opens with a hero whose
+/// turn code told and does not name the one whose turn it is.
 let private tellsAnother (nameOf: CharacterId -> string) (round: Round) id (line: string) =
     let others = round.Turns |> List.filter (fun turn -> turn.Id <> id)
-    let names (turn: Told) = Cues.namesSomeone (nameOf turn.Who) (Id.character turn.Who) line
 
     let opens (turn: Told) =
         let name = nameOf turn.Who
@@ -163,7 +166,9 @@ let private tellsAnother (nameOf: CharacterId -> string) (round: Round) id (line
     let isAnothers =
         round.Turns
         |> List.tryFind (fun turn -> turn.Id = id)
-        |> Option.exists (fun own -> not (names own) && others |> List.exists opens)
+        |> Option.exists (fun own ->
+            not (namesTaker nameOf line own)
+            && others |> List.exists (fun other -> other.Said.IsSome && opens other))
 
     isCopy || isAnothers
 
@@ -182,15 +187,19 @@ let beat (nameOf: CharacterId -> string) (plain: TurnId -> string) (round: Round
         told
         |> List.partition (fun (id, line) -> List.contains id left && tellsAnother nameOf round id line)
 
-    // Of two turns with the same words, the first keeps them.
-    let again, own =
-        own
-        |> List.indexed
-        |> List.partition (fun (index, (id, line)) ->
-            List.contains id left
-            && own |> List.truncate index |> List.exists (fun (other, before) -> other <> id && before = line))
+    // Of turns with the same words, the one that they name keeps them, else the first.
+    let keeper line =
+        let same = own |> List.filter (fun (_, other) -> other = line) |> List.map fst
 
-    let written id = own |> List.tryPick (fun (_, (turn, line)) -> if turn = id then Some line else None)
+        round.Turns
+        |> List.filter (fun turn -> List.contains turn.Id same)
+        |> List.tryFind (namesTaker nameOf line)
+        |> Option.map _.Id
+        |> Option.defaultValue same.Head
+
+    let again, own = own |> List.partition (fun (id, line) -> List.contains id left && keeper line <> id)
+
+    let written id = own |> List.tryPick (fun (turn, line) -> if turn = id then Some line else None)
 
     let sentence (line: string) = if line = "" || ".!?”\"’'".Contains(line[line.Length - 1]) then line else line + "."
 
