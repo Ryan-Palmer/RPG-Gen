@@ -105,6 +105,11 @@ let private talk: PlannedAction =
       Intent = "Mira asks Pell for the stamp"
       Kind = NoRoll "talking" }
 
+let private plead: PlannedAction =
+    { Actor = miraId
+      Intent = "Mira pleads with Pell for the stamp"
+      Kind = Check("it is hers", SkillCheck Persuasion, Hard, Normal, None) }
+
 let private play pages action (edit: Resolution -> Resolution) =
     ReplyTests.playWith
         (new Cassette.Handler(Cassette.Replay "no-such-folder"))
@@ -146,16 +151,27 @@ let tests =
         [ test "whoever is against the goal has the first page that begins there, and no other" {
               let atHome = [ taken true ]
               let arrived = atHome @ [ walkIn 1 ]
-              let speaker pages = JobVisit.speaker (Evolve.ofPages pages) pages |> Option.map _.Name
+
+              let speakerOn face action pages =
+                  let world = Evolve.ofPages pages
+                  let rolls = (Mechanics.run (Rng.fixedRolls [ face ]) world [ action ]).Rolls
+
+                  JobVisit.speaker world pages rolls
+                  |> Option.map (fun speaker -> Id.character speaker.Person, speaker.IsLast)
+
+              let speaker = speakerOn 1 plead
               Expect.equal (speaker atHome) None "not from afar"
-              Expect.equal (speaker arrived) (Some "Orra") "once they are in"
+              Expect.equal (speaker arrived) (Some("orra", false)) "once they are in"
               let heard = arrived @ [ page 2 [] ]
               Expect.equal (speaker heard) None "once"
+              Expect.equal (speakerOn 20 plead heard) (Some("orra", true)) "and again when the party wins a roll"
+              Expect.equal (speakerOn 20 look heard) None "a good look is no try"
               Expect.equal (heldOn atHome) [ CharacterId "orra" ] "held from the start"
               Expect.equal (heldOn arrived) [ CharacterId "orra" ] "and while she has the page"
               Expect.equal (heldOn heard) [ CharacterId "orra" ] "she still stops the first try in front of her"
               let stopped = heard @ [ page 3 [ GoalRefused(HookKey "h1") ] ]
               Expect.isEmpty (heldOn stopped) "then the party does as it likes"
+              Expect.equal (speakerOn 20 plead stopped) None "and hears no more from her"
 
               let left = arrived @ [ page 2 [ PartyMoved(town, opened.Party) ]; page 3 [] ]
               Expect.isEmpty (heldOn left) "also after they have gone home"
@@ -345,4 +361,48 @@ let tests =
               Expect.contains played.Events (GoalRefused(HookKey "h1")) "kept"
               let! (next: Page), _, _, _ = play (pages @ [ { played with Number = 3 } ]) talk ending
               Expect.isTrue (next.Events |> List.exists _.IsQuestEnded) "the next try goes through"
+              // The run of 25 Dec: the first answer had more ops than the repair, so it was kept, and it paid.
+              let paying (resolution: Resolution) =
+                  { ending resolution with
+                      Ops = [ CompleteQuest(quest, "done"); ChangeGold(miraId, 10); AwardXp("done", XpAward.Moderate) ] }
+
+              let stub = ReplyTests.resolutionWith None
+
+              let! (unpaid: Page), _, _, _ =
+                  ReplyTests.playRepaired
+                      (new Cassette.Handler(Cassette.Replay "no-such-folder"))
+                      pages
+                      talk
+                      (paying stub)
+                      { stub with
+                          Beat = "Orra shuts the cupboard."
+                          Ops = [ ChangeGold(miraId, 10) ] }
+                      "Mira looks round the kiln."
+
+              Expect.stringContains unpaid.Beat "Orra shuts the cupboard." "the repair is the page"
+              Expect.isFalse (unpaid.Events |> List.exists _.IsGoldChanged) "no gold for a goal not met"
+              Expect.isFalse (unpaid.Events |> List.exists _.IsXpGained) "and no XP"
+          }
+
+          testTask "a whole page: a won roll brings her in before anything is told, and she says why" {
+              let pages = [ taken true; walkIn 1; page 2 []; page 3 [] ]
+
+              let! (played: Page), _, (resolving: string list), _ =
+                  ReplyTests.playWith
+                      (new Cassette.Handler(Cassette.Replay "no-such-folder"))
+                      pages
+                      { plead with
+                          Kind = Check("it is hers", SkillCheck Persuasion, Easy, Advantage, None) }
+                      (ReplyTests.resolutionWith None)
+                      "Mira looks round the kiln."
+
+              let won =
+                  played.Rolls
+                  |> List.exists (function
+                      | Checked(_, _, _, _, success) -> success
+                      | _ -> false)
+
+              Expect.isTrue won "won, with the story's own dice"
+              Expect.stringContains resolving.Head "a part of what is so" "in the first request"
+              Expect.contains played.Events (GoalRefused(HookKey "h1")) "and that was the last"
           } ]

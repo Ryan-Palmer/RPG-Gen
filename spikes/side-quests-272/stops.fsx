@@ -30,8 +30,9 @@ File.ReadAllLines(Path.Combine(fsi.CommandLineArgs[1], "pages.jsonl"))
         let after = Evolve.fold world (Evolve.pageEvents page)
         let sights = JobVisit.told world before after page.Rolls
 
-        [ match JobVisit.speaker world before with
-          | Some person -> $"{person.Name}'s page"
+        [ match JobVisit.speaker world before page.Rolls with
+          | Some speaker when speaker.IsLast -> $"{Id.character speaker.Person}'s last page"
+          | Some speaker -> $"{Id.character speaker.Person}'s first page"
           | None -> ()
           if page.Beat.Contains "stands in the party's way, and will not have it." then
               "code says that they stand in the way"

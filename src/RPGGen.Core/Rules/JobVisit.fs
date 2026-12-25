@@ -1,6 +1,6 @@
 /// What code sees to at the place of an open job (#334, docs/design/jobs-in-play.md section 3a), read from the pages since the
 /// party took it. Somebody there stands in the way of its goal: the first page that begins at the place is theirs to
-/// answer, and the first try to meet the goal in front of them fails. What gives the trouble away is told by code, and a failed
+/// answer, and so is the first after it on which the party wins a roll there or tries for the goal: that try fails. What gives the trouble away is told by code, and a failed
 /// look never hides it.
 module RPGGen.Core.JobVisit
 
@@ -76,16 +76,42 @@ let held (world: World) (pages: Page list) : Held list =
           Thing = visit.Place.Thing |> Option.bind world.Items.TryFind
           By = visit.Place.Against })
 
-/// Who answers the party on the next page, whoever they speak to: it is the first to begin at a job's place, and they are
-/// against the goal. Nobody in a fight.
-let speaker (world: World) (pages: Page list) : Character option =
+let private isLook =
+    function
+    | SkillCheck(Perception | Investigation) -> true
+    | _ -> false
+
+/// Did a member of the party win a roll that was no look? It may bring the goal about, and only the page's prose would
+/// say so.
+let private hasWon (world: World) (rolls: RollResult list) =
+    rolls
+    |> List.exists (function
+        | Checked(who, check, _, _, true) -> not (isLook check) && List.contains who world.Party
+        | _ -> false)
+
+/// Whoever is against a job's goal and has the page. `IsLast`: they were heard before, and after this page the party does
+/// as it likes.
+type Speaker =
+    { Job: HookKey
+      Person: CharacterId
+      IsLast: bool }
+
+/// Who answers the party on the next page, whoever they speak to: it is the first to begin at a job's place, or the party
+/// has won a roll there since. Nobody in a fight. `rolls`: the page's.
+let speaker (world: World) (pages: Page list) (rolls: RollResult list) : Speaker option =
     if world.Combat.IsSome then
         None
     else
         visits world pages
         |> List.tryFind (fun visit ->
-            World.isAtJob world visit.Hook && canStand world visit && walkedIn visit && not (spoke visit))
-        |> Option.bind (fun visit -> World.tryCharacter visit.Place.Against world)
+            World.isAtJob world visit.Hook
+            && canStand world visit
+            && walkedIn visit
+            && (not (spoke visit) || hasWon world rolls))
+        |> Option.map (fun visit ->
+            { Job = visit.Hook.Key
+              Person = visit.Place.Against
+              IsLast = spoke visit })
 
 /// The held jobs whose people are in front of the party, so that trying for the goal now makes them stand in the way.
 let inFront (world: World) (held: Held list) =
@@ -127,12 +153,15 @@ let refused (takerOf: string -> CharacterId option) (world: World) (held: Held l
         let name =
             World.tryCharacter held.By world |> Option.map _.Name |> Option.defaultValue (Id.character held.By)
 
-        $"{name} stands in the way: the goal is not met on this page, and nobody hands over or finds what it is about; leave this out, and tell how {name} stops them")
+        $"{name} stands in the way: the goal is not met on this page, and nobody hands over or finds what it is about; leave this out, and write the Beat, the Reply and the Summary anew, so that {name} stops them before it is done")
 
-let private isLook =
-    function
-    | SkillCheck(Perception | Investigation) -> true
-    | _ -> false
+/// The ops without the party's pay: nobody pays for a goal that somebody stopped.
+let withoutPay (world: World) (ops: Op list) =
+    ops
+    |> List.filter (function
+        | ChangeGold(who, gold) -> gold <= 0 || not (List.contains who world.Party)
+        | AwardXp _ -> false
+        | _ -> true)
 
 /// Did a member of the party look, on a page with these rolls, and was it a success?
 let private looks (world: World) (rolls: RollResult list) =

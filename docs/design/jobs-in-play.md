@@ -108,6 +108,19 @@ A job then takes one or two more turns. What is so is still never told unasked, 
 
 In the first run V2b was 2 of 6 (01 in part, and 06), counted by the rules' author from the three readers' sheets, before the question was written.
 
+**What tuning gave (25 Dec, run `20261225-013921-334-tune`, three stories, no marks).** The second rule fired and stopped nothing, twice:
+
+- The goal's ending was refused, but the page still told the goal as met and paid 10 gold each. The repair, which obeyed, had fewer ops than the first answer, and the engine keeps the answer with more accepted ops.
+- Where a job is not about a thing, the rules see only its ending. The story had told the goal as met two pages before that.
+
+So the second rule changes, before the six are played:
+
+- **The second time comes from the dice.** The first page after theirs on which the party wins a roll there that is no look is again for the one who is against the goal, and the writer knows it before anything is told. Because the party did well, they say a part of what is so as their reason, if they know it. A party that wins nothing is told nothing.
+- **A try without a won roll** is still refused by its op. Then the repair is always the page, and nobody pays on it.
+- Still twice at most. After that the party does as it likes.
+
+**A limit:** a goal told as met with no won roll and no op is not seen by code. "Goals stopped" counts pages on which they had the second word; only reading says whether they stopped anything.
+
 Counted by code, no bar: pages on which the person in the way speaks in their own words, or code has to say it; goals stopped; sights told by the storyteller, or added by code.
 
 **If V2, V2b or V4 fails,** the design is wrong, not its rules: back to paper, with no third try on this one.
