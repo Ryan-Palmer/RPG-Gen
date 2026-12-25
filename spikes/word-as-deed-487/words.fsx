@@ -260,7 +260,7 @@ let pages (set: string) (from: string list) (label: string) =
                     (Path.Combine(folder, "written.jsonl"))
                     { Id = id
                       Input = line.Input
-                      Corrected = page.Timings.ContainsKey "wordsonly"
+                      Corrected = page.Timings |> Map.tryFind "wordsonly" |> Option.exists (fun count -> count > 0.0)
                       Plan = page.Actions |> List.map (fun action -> $"{Id.character action.Actor} [{kindOf action}] {action.Intent}")
                       Beat = page.Beat
                       Text = page.Narration }

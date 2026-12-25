@@ -109,10 +109,13 @@ corrected ones and 16 clean ones, mixed. They agree on every item, so no third w
 
 The set is spent.
 
-**Mark 4, the pages** (`20261225-083554-487-pages`): **fails.** There were 14 corrected plans, so 14 pages and not 25; the question changed the plan again on all 14. Two blind readers agree on every page.
+**Mark 4, the pages** (`20261225-083554-487-pages`): **fails.** The 14 corrected plans were played again as full turns. On 12 the question changed the plan again; on 2 (the smugglers) the Interpreter
+planned talk by itself, so they do not count. Two blind readers agree on every page.
 
-- **The words are told on 10 of 14 pages (71%; 80% was asked).** One page gives no words at all, one names "a boast", one "a low, gravelly comment", and one tells only the
-  listener's face and a stranger's answer. On three of the four the plan held the player's whole line, and the notes already left out what was said. On the fourth (the smugglers) the plan told it in its own words.
+- **The words are told on 9 of 12 pages (75%; 80% was asked).** One page gives no words at all, one names "a boast", one "a low, gravelly comment". On all three the plan held the player's whole line, and
+  the notes had already left out what was said.
 - **The boasted or wished deed is told as done on none.** On 2 pages, the most allowed, the readers note another: the pair walk up to the toll-keeper by themselves.
+- **A fault of the script, found after the run:** `Corrected` in `written.jsonl` is true on all 14, since a page's timings hold every counter, 0 included. The 12 are those whose saved plan has the
+  question's own words ("only says this"). The script now reads the count.
 
 So the question takes the wrong deed away, but the words do not always come in its place. That is the loss that #436 measured and could not cure with a note.
