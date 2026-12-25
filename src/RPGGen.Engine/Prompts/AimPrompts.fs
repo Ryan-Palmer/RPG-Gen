@@ -33,10 +33,10 @@ let question (pages: Page list) (held: string option) (order: string list) =
     let asked, options =
         match held with
         | None ->
-            "Do the heroes now have something that they mean to do?",
+            "Have the heroes taken on a task, or a question that they want answered?",
             Map
-                [ "YES", "they have taken up a purpose that goes beyond the next step"
-                  "NO", "they are only looking, talking, or reacting to what is in front of them" ]
+                [ "YES", "somebody asked a thing of them, or they set out to find, get, save or stop something"
+                  "NO", "nothing was asked of them, and they have set out after nothing" ]
         | Some line ->
             $"Until now the heroes meant this: \"{line}\" Has what happened changed what they mean to do?",
             Map

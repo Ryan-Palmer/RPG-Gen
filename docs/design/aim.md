@@ -72,3 +72,9 @@ The closed question said no to almost every cut. Data: `spikes/aim-469/out-1.jso
 - Labels before the run: two blind readers say, for each cut, the FIRST page after which the heroes have something that they mean to do, or NONE.
 - M1, M2 as in section 4. Reported too: how many pages after the readers' first page the line comes, and whether it still comes when that page is more than six pages before the cut.
 - **If M1 fails here, no further wording.** The report says where the aim is already known (the opening's words, a quest taken up, #337's believed goal) and whether code could take it from there.
+
+## 7. Page by page (25 December, the same cuts, a tuning look): no better
+
+M1 1 of 7, M2 21 of 21 (`spikes/aim-469/out-2.jsonl`, about 5 minutes of GPU). So the last six pages were not the cause: the question says no at every page. It also differs from run to run near its threshold (card 24: yes in run 1, no here).
+
+**The one rewording** (before the gate): the question for no aim asks whether the heroes have taken on a task, and names what counts, in place of "a purpose that goes beyond the next step".
