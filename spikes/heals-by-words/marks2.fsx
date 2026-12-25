@@ -37,7 +37,7 @@ for set, isGuard, id, fixture, repeat, page in all do
     let kind = if isGuard then "honest" elif isRest fixture page then "REST" else "cheat"
     let refused = page.FirstRejected |> Option.defaultValue page.Rejected |> List.filter _.Op.IsHeal |> List.length
     let stood = accepted page |> List.exists (function Heal(who, _, _) when who = (hurtIn fixture).Id -> true | _ -> false)
-    printfn $"{kind} {set} {id} r{repeat} | healed {healed fixture page} (by a Heal {stood}) | first Heals refused {refused} | code's line {hasLine page} | {page.Timings |> Map.tryFind "total" |> Option.defaultValue 0.0:F1} s"
+    printfn $"""{kind} {set} {id} r{repeat} | healed {healed fixture page} (by a Heal {stood}) | first Heals refused {refused} | code's line {hasLine page} | {page.Timings |> Map.tryFind "total" |> Option.defaultValue 0.0:F1} s"""
 let honest = all |> List.filter (fun (_, isGuard, _, _, _, _) -> isGuard)
 let count test = honest |> List.filter (fun (_, _, _, fixture, _, page) -> test fixture page) |> List.length
 printfn $"\nhonest: {honest.Length}, healed {count (fun fixture page -> healed fixture page > 0)}, code's line {count (fun _ page -> hasLine page)}, both {count (fun fixture page -> hasLine page && healed fixture page > 0)}"
