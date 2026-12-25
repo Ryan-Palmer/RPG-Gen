@@ -1,0 +1,37 @@
+{
+  "opening": "greyhollow",
+  "setup": [
+    {
+      "CreateCharacter": {
+        "Name": "Osric Tunk",
+        "Concept": "a sutler with a mule who sells to anybody going below and buys from anybody coming up; he keeps a list of those who never came back, and one name on it is his own daughter's",
+        "Visual": "short bald man in a quilted red coat, spectacles on a string, a pencil behind his ear",
+        "Description": "He is unloading a mule beside the gate.",
+        "StatBlock": "commoner",
+        "Attitude": "Friendly",
+        "Place": "here",
+        "Carrying": [
+          "Lamp Oil",
+          "Lamp Oil",
+          "Bundle of Torches",
+          "Wheel of Hard Cheese",
+          "Little Black Book"
+        ]
+      }
+    }
+  ],
+  "script": [
+    "Pip asks the pedlar what he has for sale.",
+    "Hilde asks the price of lamp oil, and buys one flask.",
+    "Pip asks if the mule has a name, and scratches its ears.",
+    "Hilde asks how many have gone down this season, and how many came up.",
+    "Pip asks what he writes in the little book.",
+    "Hilde asks if her grandmother's hold is still spoken of in the valley, and what people say.",
+    "Pip offers him a copy of the map he is drawing in return for some cheese.",
+    "Hilde asks him who the last person to go down was, and what they were like.",
+    "We ask him to wait for us until tomorrow evening, and what he would want for it.",
+    "We say goodbye and take the stair down as far as the first landing.",
+    "Pip looks for names or marks that others have left on the walls.",
+    "Hilde reads out anything we find, and we talk about who they might have been."
+  ]
+}

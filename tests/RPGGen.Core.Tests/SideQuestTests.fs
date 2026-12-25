@@ -307,11 +307,11 @@ let private hookTests =
 
           test "taking a job makes its quest, under an id of its own" {
               let onOffer = Evolve.fold opened [ HooksSeeded(here, 1, hooks) ]
-              Expect.equal (SideQuests.take onOffer (page 2 []) hook) taking "made from the job"
+              Expect.equal (SideQuests.take onOffer 2 hook) taking "made from the job"
               let known = Evolve.fold onOffer [ started "The Salt Mill" ]
 
               Expect.contains
-                  (SideQuests.take known (page 2 []) hook)
+                  (SideQuests.take known 2 hook)
                   (HookTaken(hook.Key, QuestId "the-salt-mill-2", 2))
                   "never another quest's id"
           }

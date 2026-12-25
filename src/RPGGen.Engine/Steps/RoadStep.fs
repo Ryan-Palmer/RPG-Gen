@@ -41,6 +41,8 @@ let land (ask: Ask) (way: NewWay) =
 let measureNew (ask: Ask) (pages: Page list) : Task<Event list> =
     match List.rev pages with
     | [] -> Task.FromResult []
+    // The next book's page 0 holds the last one's ways (#223), each asked about on the page that made it.
+    | [ first ] when first.Events |> List.exists _.IsSecretsCarried -> Task.FromResult []
     | last :: earlier ->
         let before = Evolve.ofPages (List.rev earlier)
         let world = Evolve.ofPages pages
@@ -48,7 +50,7 @@ let measureNew (ask: Ask) (pages: Page list) : Task<Event list> =
 
         let described place =
             let location = world.Locations[place]
-            location.Name, location.Description
+            World.placeName world place, location.Description
 
         Road.newWays before world
         |> TaskSeq.ofList

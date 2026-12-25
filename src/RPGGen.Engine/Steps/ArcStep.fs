@@ -526,7 +526,7 @@ let taking (ask: string -> string -> (string list -> string) -> Task<bool>) (sho
                 let question = ArcPrompts.takenQuestion hook.Title hook.Goal holder page.Input page.Beat
                 ask "takencheck" ArcPrompts.takenRule question)
 
-        return agreed |> Option.map (SideQuests.take world page) |> Option.defaultValue []
+        return agreed |> Option.map (SideQuests.take world page.Number) |> Option.defaultValue []
     }
 
 let private turnPage (pages: Page list) = (List.last pages).Number > 0 && not (Aftermath.outsidePlot pages)

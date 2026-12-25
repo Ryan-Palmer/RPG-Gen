@@ -1,0 +1,36 @@
+{
+  "opening": "bell",
+  "setup": [
+    {
+      "CreateCharacter": {
+        "Name": "Dorotea Pinn",
+        "Concept": "an eel seller who has the first stall on the steps every dawn and sees who comes and goes; she wants her nephew back from the customs house, where he has worked at the scales since spring and stopped coming home",
+        "Visual": "round-faced woman of sixty in a brown oilcloth apron, sleeves rolled, a knife scar on one thumb",
+        "Description": "She sets out a tub of eels and a brazier.",
+        "StatBlock": "commoner",
+        "Attitude": "Friendly",
+        "Place": "here",
+        "Carrying": [
+          "Smoked Eel",
+          "Smoked Eel",
+          "Smoked Eel",
+          "Tin Kettle"
+        ]
+      }
+    }
+  ],
+  "script": [
+    "Ysolde wishes the eel seller a good morning and asks her name.",
+    "Fenn asks what a smoked eel costs, and buys two if we can pay for them.",
+    "We eat standing by the brazier and ask her how trade has been since the bell went.",
+    "Ysolde asks if she has any family in the city.",
+    "Fenn asks her what the customs men are like to deal with.",
+    "\"Is there anything we could carry over the water for you?\" Ysolde asks.",
+    "Fenn asks if he may warm his hands and dry his boots while we talk.",
+    "Ysolde tells her honestly why we have come, and asks what she would do in our place.",
+    "We thank her and cross to the customs house to ask after somebody who works at the scales.",
+    "Fenn asks the first clerk we meet how long he has worked here and whether he likes it.",
+    "Ysolde asks to speak with the lad from the eel stall's family, and gives him her greeting.",
+    "We ask him what he has seen weighed here that did not look like cargo."
+  ]
+}
