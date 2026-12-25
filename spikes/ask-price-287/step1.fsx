@@ -1,6 +1,6 @@
 /// #490, #287: step 1 of docs/design/ask-or-pay.md: the two questions alone, on saved lines and answers. Needs Gemma (eval
 /// mode, the GPU queue and the coordinator's yes); `--check` needs no model.
-///   dotnet fsi spikes/ask-price-287/step1.fsx <promises.tsv> <charges.tsv> <label | --check>
+///   dotnet fsi spikes/ask-price-287/step1.fsx <promises.tsv> <charges.tsv> <label | --check> [who]   (who: the second question only)
 /// step1-set.tsv holds labels and where each line was saved, no page text. The two files are written by promises.fsx (since
 /// 20261212) and hold page text: never commit them.
 #load "../refs.fsx"
@@ -38,6 +38,7 @@ let cases =
                 Who(nameOf promise[3], promise[7], promise[15], promise[6])
 
         { Id = row[1]; Label = row[2]; Asked = asked })
+    |> List.filter (fun case -> fsi.CommandLineArgs.Length < 5 || case.Asked.IsWho)
 
 printfn "%A" (cases |> List.countBy _.Label)
 
@@ -100,7 +101,7 @@ match fsi.CommandLineArgs[3] with
             let! outcomes = SetRun.ask run (fun _ case -> ask run.Engine case) cases
             let judged label = outcomes |> List.filter (fun outcome -> outcome.Label = label) |> List.partition _.Judged
 
-            for name, label, least, most in marks do
+            for name, label, least, most in marks |> List.filter (fun (_, label, _, _) -> cases |> List.exists (fun case -> case.Label = label)) do
                 let yes, no = judged label
                 let passed = yes.Length >= least && yes.Length <= most
                 printfn "%s %s: %d of %d %s judged" (if passed then "GO  " else "STOP") name yes.Length (yes.Length + no.Length) label

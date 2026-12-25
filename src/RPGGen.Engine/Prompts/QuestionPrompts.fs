@@ -642,22 +642,22 @@ let payQuestion (input: string) (order: string list) =
 let askingNote =
     "\n\nTHE PARTY ONLY ASKS: no member of the party pays on this page. If the person wants coin, they name the price and wait for an answer: the thing stays with them and the work is not done. They may also give it freely."
 
-/// Asked of a promise of coin to the party: who does what it is for?
-let whoRule =
-    "You help run a D&D storybook game. You read what happened and say who does the work, or gives the thing, that a payment is for."
+/// Asked of a promise of coin to the party: is it a price the party would pay?
+let whoRule = "You help run a D&D storybook game. You read what happened and say who would pay whom."
 
 /// `beat`: with the person's own words.
 let whoQuestion (name: string) (input: string) (beat: string) (reason: string) (order: string list) =
     let options =
         Map
             [ "YES",
-              $"{name} or their people do it, tell it, give it or sell it, so the heroes would be the ones to pay"
-              "NO", $"the heroes do it, bring it, find it or sell it, so {name} would pay them for it" ]
+              $"it is a price, a fee, a fare or a wage that {name} wants from the heroes, for something {name} or their people would do, tell, lend or sell"
+              "NO",
+              $"{name} would pay the heroes: a reward, a wage, a share, help with their costs, or a price for something the heroes do, bring, find or sell. Also NO when the words do not say" ]
 
     [ $"The player wrote for the heroes: {input}"
       $"What happened: {beat}"
       $"A payment was noted down, for: {reason}"
-      $"Is it {name} who does, gives or sells this?"
+      "Would the heroes be the ones to pay this?"
       yield! optionLines options order
       oneWord order ]
     |> String.concat "\n"
