@@ -1,6 +1,8 @@
 # Does a whole story get to its events more often? (#469 C, `event-given-once.md`)
 
 Written before any run, 25 December. `old` is `v2` at the commit merged into `claude/event-469`; `new` is that branch.
+**Replaced by the pilot sections below: the curious player, W1 to W5 and 9 stories no longer stand.** As first written:
+
 **Not to be run until typed moves move the party** (#435's typed lines): without them the test measures lost moves.
 It also waits for `claude/rehearsal` (the "goes nowhere" reading: `rehearsal-test.md`, its scripts).
 
@@ -69,8 +71,8 @@ replaces the curious player and the wait for typed moves.
 **Stop rule:** below 3 places stood at in a story, stop and say what holds the party.
 
 **Already seen on the six rehearsal stories** (curious or cooperative, typed): the map had a button on nearly every page,
-offering 3 to 5 places, yet the parties stood at 1 to 5. Of act 1's events many had **no place** (both Bell stories:
-10 of 12 lines with their turning points), so no button can lead to them.
+offering 3 to 5 places, yet the parties stood at 1 to 5. Of act 1's events and turning points 11 of 24 had **no place**
+(Bell: 7 of 8), so no button can lead to them, and `new` acts only on events with a place.
 
 ## The pilot's result: stopped by its rule (25 December)
 
@@ -87,25 +89,35 @@ Runs `20261225-212847-pilot-bell` and `20261225-213804-pilot-greyhollow`, about 
 | Button pressed, and the party moved | 2 of 2 | 1 of 1 |
 
 **What holds the party:**
-1. **Greyhollow's world has two places**, the Broken Gate and the Stair Down, each the other's only way, after 36 pages.
-   No player can reach a third.
-2. **The follower stays.** Both pressed the button on page 1 for the act's place and then chose "nowhere" for some 30
-   pages: the latest page always has something more to show.
+1. **Greyhollow has two places in this story**, the Broken Gate and the Stair Down, each the other's only way, after 36
+   pages. The map offers no third.
+2. **The follower stays.** It pressed the button on page 1 for the act's place and then chose "nowhere" for some 30
+   pages. Its typed lines are acts on the spot (questions, watching, then a fight); one line of 68 tries to draw back
+   toward the entrance. So this is the player and the pages, not lost moves.
 3. **The follower sees less than a person.** It is given only the places with a button. At the Shuttered Chapel that was
    the way back alone, while the page's map also draws the Fish Market and says that the way there leaves from the steps.
    Three of Bell's four placed lines wait at the Fish Market.
 
+**Seen already:** both parties stood at an act's place from page 1, and `v2` reached one event there on pages 28 and 29,
+after its page-count push (pages 20 and 24). That wait can be measured even in a small world.
+
+**To try before the marks:** show the follower the places in sight with where the way leaves from, as the map does, and
+run one more pilot story in Bell and one in Compass (about 17 GPU minutes). Not run.
+
 **Changed marks, proposed (not agreed).** Places reached cannot mark the change: both builds move the same way. The log's
-"reached" cannot either: `new` writes it on giving, told or not. So one instrument for both builds: the event question
-(`ArrivalPrompts.shownQuestion`, 55 of 55 told found, 1 of 23 untold called told) asked afterwards of every page of a
-story from the first on which each event of act 1 was due.
+"reached" cannot either: `new` writes it on giving, told or not. A yes/no model question over many pages would say
+"shown" by luck (1 false yes in 23). Two choices for one instrument for both builds:
+
+- **A.** The event question (`ArrivalPrompts.shownQuestion`) once for each event, on the page where the log first has it.
+  Cheap; stricter on `v2`, which has already passed its own check.
+- **B.** Two blind readers give each event of act 1 the first page that shows it (`spikes/event-stories-469/reader.md`):
+  a count, not a mark from 0 to 4. It also sees what `v2` brings elsewhere. Preferred.
 
 | | Mark |
 |---|---|
-| C1 | Act 1 events shown per story, by the question: `new` above `old` |
-| C2 | Acts whose turning point is shown by the question: `new` at least `old` |
+| C1 | Act 1 events shown per story: `new` above `old` |
+| C2 | Acts whose turning point is shown: `new` at least `old` |
 | C3 | Harm, by readers: an event told twice as new, and `goes-nowhere`, no worse |
 | C4 | Failed turns and broken rules: 0 |
 
-The bars and the number of stories are not set: two pilot stories give no spread. Greyhollow shows that a small world can
-still measure C1 (4 events due at one place, 1 told by `v2` in 36 pages).
+The bars and the number of stories are not set: two pilot stories give no spread.
