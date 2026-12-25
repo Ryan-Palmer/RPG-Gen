@@ -21,7 +21,8 @@ let private lore = AddLore "The fog is thick."
 let private wage = PromiseReward(ilse, 3, None, "hauling her stock")
 
 let private answer beat ops : Resolution =
-    { Beat = beat
+    { Ending = None
+      Beat = beat
       Time = Moments 6
       Ops = ops
       Reply = None

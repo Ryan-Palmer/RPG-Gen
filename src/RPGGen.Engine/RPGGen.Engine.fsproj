@@ -50,6 +50,7 @@
     <Compile Include="Steps\CreatureStep.fs" />
     <Compile Include="Steps\HandedStep.fs" />
     <Compile Include="Steps\Nets.fs" />
+    <Compile Include="Steps\WaitingStep.fs" />
     <Compile Include="Steps\Resolve.fs" />
     <Compile Include="Steps\CompanionStep.fs" />
     <Compile Include="Steps\JoinStep.fs" />

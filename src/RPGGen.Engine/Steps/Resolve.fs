@@ -13,12 +13,14 @@ open RPGGen.Engine.Settle
 
 /// One Resolver answer. On a round page (`told`, #210) the answer is one line per turn told, and code joins them into
 /// the beat (`RoundTurns.beat`); what was wrong with its lines comes back beside it, nothing off a round page.
-/// `repliers` (#379): who may answer the party; `mustReply`: one of them does.
+/// `repliers` (#379): who may answer the party; `mustReply`: one of them does. `ending` (#383): the page settles a danger, and
+/// these choices are not offered.
 let private resolve
     (engine: Engine)
     (world: World)
     (repliers: Character list)
     (mustReply: bool)
+    (ending: string list option)
     (told: RoundTurns.Round option)
     (prompt: string)
     ct
@@ -29,11 +31,19 @@ let private resolve
             let ids =
                 { Schema.Ids.ofWorld world with
                     Repliers = repliers |> List.map (_.Id >> Id.character)
-                    MustReply = mustReply }
+                    MustReply = mustReply
+                    Settles = ending.IsSome }
 
-            let schema = Schema.forType<Resolution> ids
+            let withheld = ending |> Option.defaultValue [] |> List.map (fun name -> typeof<DangerEnd>, name)
+
+            let schema = Schema.forTypeHiding<Resolution> withheld ids
             let! result, raw, call = Llm.runJson<Resolution> engine.Resolver "Resolution" schema prompt ct
-            return result |> Result.map (fun resolution -> resolution, RoundTurns.Gaps.None), raw, call
+
+            return
+                result
+                |> Result.map (fun resolution -> WaitingDangers.carriedOut world resolution, RoundTurns.Gaps.None),
+                raw,
+                call
         | Some round ->
             let schema = Schema.roundResolution world round
             let! result, raw, call = Llm.runJson<RoundResolution> engine.Resolver "Resolution" schema prompt ct
@@ -41,7 +51,8 @@ let private resolve
             let joined (answer: RoundResolution) =
                 let beat, gaps = RoundTurns.beat (Slice.name world) (Prompts.plainTurn world round) round answer.Turns
 
-                { Beat = beat
+                { Ending = None
+                  Beat = beat
                   Reply = None
                   Time = Moments 6
                   Ops = answer.Ops
@@ -460,6 +471,7 @@ let private repairStage
     (mechanics: Mechanics.Outcome)
     (repliers: Character list)
     (mustReply: bool)
+    (ending: string list option)
     (pages: Page list)
     (actions: PlannedAction list)
     (input: string)
@@ -489,6 +501,7 @@ let private repairStage
                             mechanics.World
                             repliers
                             mustReply
+                            ending
                             told
                             (Prompts.repairUser prompt first.Rejected)
                             ct
@@ -650,6 +663,20 @@ let resolveWith
             | Addressed.Perhaps people -> ask true people
             | Addressed.AnyoneHere -> ask false company
 
+        // Whether the page settles a danger (#383); whoever stands in the way at a job's place has the page to themselves.
+        let! settles, waitingCalls =
+            if round.IsSome || standing.IsSome then
+                Threading.Tasks.Task.FromResult(false, [])
+            else
+                WaitingStep.settles engine pages mechanics.World said actions mechanics.Rolls ct
+
+        let ending = if settles then Some(WaitingDangers.withheld mechanics.World) else None
+
+        let settling =
+            match ending with
+            | Some withheld -> WaitingStep.settleNote withheld
+            | None -> if round.IsSome then "" else WaitingStep.keptNote mechanics.World
+
         let request = requestFor fight told engine before mechanics pages said actions answer joining repliers
 
         let prompt =
@@ -657,11 +684,12 @@ let resolveWith
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
             + NotebookPrompts.askedForNote truth
             + Prompts.goingNote mechanics.World press
+            + settling
 
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining
 
         let! (unsettled, turnGaps), _, resolveCall =
-            resolve engine mechanics.World repliers speaker.IsSome told prompt ct |> Task.map withExtras
+            resolve engine mechanics.World repliers speaker.IsSome ending told prompt ct |> Task.map withExtras
 
         span.Tag("rpggen.turngaps", $"{turnGaps.Missing} {turnGaps.Dropped} {turnGaps.Doubled}")
         let undropped, firstDrops = dropOwn fight mechanics unsettled
@@ -692,7 +720,7 @@ let resolveWith
                 { firstRaw with
                     Ops = JobVisit.withoutPay mechanics.World firstRaw.Ops }
 
-        let settleCalls = spokenCalls @ settleCalls
+        let settleCalls = spokenCalls @ waitingCalls @ settleCalls
         let slipDropped = under "slipdropped" slipDropped
         // A dropped op does not call for a repair.
         let first = applied (attempt context before mechanics pages input) handed firstRaw
@@ -721,6 +749,7 @@ let resolveWith
                 + NotebookPrompts.askedForNote (truth |> Option.bind (Truths.whoStillTells [ person ]))
                 + standsNote person
                 + Prompts.goingNote mechanics.World press
+                + settling
             | _ -> prompt
 
         if first.Rejected.IsEmpty then
@@ -745,6 +774,7 @@ let resolveWith
                     mechanics
                     (speaker |> Option.map List.singleton |> Option.defaultValue repliers)
                     speaker.IsSome
+                    ending
                     pages
                     actions
                     input
@@ -798,7 +828,7 @@ let aftermath
             + note
 
         let! (raw, turnGaps), _, resolveCall =
-            resolve engine mechanics.World [] false None prompt ct |> Task.map withExtras
+            resolve engine mechanics.World [] false None None prompt ct |> Task.map withExtras
 
         let first =
             { Resolution = { raw with Ops = [] }

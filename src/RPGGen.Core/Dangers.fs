@@ -100,7 +100,13 @@ let mayBegin (pages: Page list) (world: World) =
         | Some _, _ -> false
         | None, _ -> true
 
+    // One that waits lets the party be while they stay there (#383).
+    let letsThemBe =
+        world.Notebook.Settled
+        |> Option.exists (fun settled -> settled.How = SettledHow.Waiting && settled.Place = world.PartyLocation)
+
     rested
+    && not letsThemBe
     && world.Combat.IsNone
     && not (StoryArc.isSafe world)
     && not (StoryArc.closing world)

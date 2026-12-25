@@ -62,7 +62,8 @@ let private lawful (world: World) (actor: Character) (intent: string) (target: C
 
 /// The refusal for an attack aimed at nobody here. It says no attack is made: a bare reason was once told as done
 /// (`Mechanics.featureRefusal`, #119).
-let nobodyReason (intent: string) = $"no attack is made: nobody here is its target ({intent})"
+let nobodyHere = "nobody here is its target"
+let nobodyReason (intent: string) = $"no attack is made: {nobodyHere} ({intent})"
 
 /// The weapon answer as the attack's weapon. A held weapon offered is used; UNARMED is none. IMPROVISED keeps the
 /// Interpreter's item when the actor holds it and it is not a weapon (`Sheet.attackWith` improvises with it: 1d4, no

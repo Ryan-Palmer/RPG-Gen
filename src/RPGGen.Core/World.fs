@@ -304,6 +304,26 @@ type DangerStage =
 type Danger =
     { Foe: CharacterId; Stage: DangerStage }
 
+/// What became of a danger the heroes dealt with (#383, WaitingDangers.fs).
+[<RequireQualifiedAccess>]
+type SettledHow =
+    /// It stands in the open: somebody was made at the party's place.
+    | Shown
+    /// It went for good, or was nothing that could harm them.
+    | Left
+    /// It stays where it is and lets them be.
+    | Waiting
+
+type SettledDanger =
+    {
+        /// The page that settled it.
+        On: int
+        Place: LocationId
+        How: SettledHow
+        /// One plain sentence, as the page told it.
+        What: string
+    }
+
 type DmNotebook =
     {
         Secrets: Secret list
@@ -314,6 +334,8 @@ type DmNotebook =
         Pending: DmNote list
         /// Missing = None (notebooks written before #286).
         Danger: Danger option
+        /// The last danger that a page settled (#383). Missing = None.
+        Settled: SettledDanger option
     }
 
     static member Empty =
@@ -322,7 +344,8 @@ type DmNotebook =
           Clocks = []
           Scene = None
           Pending = []
-          Danger = None }
+          Danger = None
+          Settled = None }
 
 /// How fast a clock moves: turn pages per step (Notebook.pagesPerStep). Shared by the plotter's clocks and the arc's
 /// fronts (#211), so it sits here, before both.

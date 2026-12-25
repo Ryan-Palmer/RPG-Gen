@@ -350,7 +350,11 @@ module Notebook =
 
             let scene, over =
                 match marked.Scene with
-                | Some scene when answers.SceneAnswered -> None, [ SceneOver scene.Question ]
+                // A page that settles a danger closes the scene too (#383): its question was what the danger would do.
+                | Some scene when
+                    answers.SceneAnswered || marked.Settled |> Option.exists (fun settled -> settled.On = page.Number)
+                    ->
+                    None, [ SceneOver scene.Question ]
                 | scene -> scene, []
 
             let planning (owner: CharacterId) =

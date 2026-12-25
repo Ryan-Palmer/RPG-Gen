@@ -161,6 +161,7 @@ let substantive (event: Event) =
     | HooksSeeded _
     | HookTaken _
     | GoalRefused _
+    | DangerSettled _
     | SideQuestDrafted _
     | QuestServed _
     | SideQuestReturning _

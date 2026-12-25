@@ -334,7 +334,8 @@ let tests =
                       use http = new HttpClient(new SaleTests.Says("BANANA"))
 
                       let resolution =
-                          { Ops = ops
+                          { Ending = None
+                            Ops = ops
                             Time = Moments 30
                             Reply = None
                             Illustration = { Shot = "shot"; Mood = "mood" }

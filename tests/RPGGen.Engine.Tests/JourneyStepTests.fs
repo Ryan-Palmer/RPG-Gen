@@ -159,7 +159,8 @@ let private pressedAfter (events: Event list) toward (answers: Op list list) =
 
         let answer ops () =
             Json.serialize
-                { Beat = "They climb."
+                { Ending = None
+                  Beat = "They climb."
                   Time = Moments 6
                   Ops = ops
                   Reply = None
