@@ -1,5 +1,5 @@
 // #400: the pair made ready for the blind readers (reader.md), what code can count, and the score of their sheets (no model).
-//   dotnet fsi spikes/won-tries-400/pair.fsx sheets <head run> <new run> <out folder>
+//   dotnet fsi spikes/won-tries-400/pair.fsx sheets <head run, or - for none> <new run> <out folder>
 //   dotnet fsi spikes/won-tries-400/pair.fsx score <out folder>
 // Files and sheets are split in three groups, A to C, each read by two. They hold stories' text: keep them out of the repo.
 #load "../refs.fsx"
@@ -14,14 +14,19 @@ open RPGGen.Eval
 type Round = { Before: World; Page: Page; After: World }
 
 let storiesOf arm run =
+    if run = "-" then
+        []
+    else
+
     match Images.readSet (Path.Combine("I:/Repos/RPGGen/evals/runs", run, "pages.jsonl")) with
     | Ok stories -> stories |> List.map (fun (scenario, seed, pages) -> arm, scenario, seed, pages)
     | Error error -> failwithf "%A" error
 
 /// The rounds that the run played: those after the saved pages, by the scenario's own start.
 let startOf =
-    Runner.loadScenarios (Path.Combine(Context.repoRoot, "evals", "scenarios", "rounds-3"))
-    |> List.map (fun scenario -> scenario.Name, scenario.From.Value.Page)
+    [ "rounds-3"; "rounds-4" ]
+    |> List.collect (fun set -> Runner.loadScenarios (Path.Combine(Context.repoRoot, "evals", "scenarios", set)))
+    |> List.map (fun scenario -> scenario.Name, scenario.From |> Option.map _.Page |> Option.defaultValue 0)
     |> Map.ofList
 
 let rounds scenario (pages: Page list) =
@@ -169,6 +174,7 @@ match fsi.CommandLineArgs |> Array.toList |> List.tail with
         printfn $"{arm}: {own.Length} stories, {played.Length} round pages, tries won {made |> List.filter _.IsWon |> List.length} lost {made |> List.filter (_.IsWon >> not) |> List.length}, losses {played |> List.collect losses |> List.length}"
         printfn "   median words %.0f; seconds p50 %.2f" (played |> List.map (fun round -> float (words round.Page.Narration)) |> median) (played |> List.map (timing "total") |> median)
         printfn "   question asked %.0f, answered %.0f; lines missing %.0f, extra %.0f" (sum "wontryasked") (sum "wontrytold") (sum "turnmissing") (sum "turnextra")
+        printfn "   lines doubled %.0f; pages with a line missing or doubled %d" (sum "turndoubled") (played |> List.filter (fun round -> timing "turnmissing" round + timing "turndoubled" round > 0.0) |> List.length)
 
     // The list of nine: a won try whose words name a friend that was cut off its end.
     let cut =
@@ -245,5 +251,10 @@ match fsi.CommandLineArgs |> Array.toList |> List.tail with
         count "losses" (fun row -> row[2] = "loss")
         count "pages" (fun row -> row[2] = "page")
         count "alike" (fun row -> row[2] = "alike")
+
+        // A party of four is untold until now: its own count.
+        let four = cells (Path.Combine(out, "key.tsv")) |> List.filter (fun row -> row[2].StartsWith "a-four") |> List.map Array.head |> Set.ofList
+        count "won, four" (fun row -> four.Contains row[0] && row[2] = "try" && row[4].StartsWith "WON")
+        count "pages, four" (fun row -> four.Contains row[0] && row[2] = "page")
         printfn $"{arm, -5} fights {own |> List.map (fun (row, _) -> row[0]) |> List.distinct |> List.length}"
 | _ -> printfn "usage: pair.fsx sheets <head run> <new run> <out folder> | score <out folder>"

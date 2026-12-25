@@ -186,3 +186,18 @@ The same reviewer checked the mends: eight held, two held in part, and one was n
 - **Won tries:** the share is no better than in the pair, and both are above 1 in 15. The miss of mark 1 looks real, not one unlucky try. Both are still far under head's 11 of 42.
 - **Where they go wrong:** two of the four had code's line and the page went against it or left it out (Fenn reached cover, then was cut down; Bram watched the tide). The other two had no clear answer from the question, and the Resolver wrote them: one as failed ("finds only the wet shingle"), one with no result. In both runs together: 3 of 50 with code's line, 4 of 16 left to the Resolver.
 - **So the next thing to mend** is a won try that the question leaves open: code could write "Mira manages to find a safe place to rest" with no result after it, and the Resolver could not turn it into a failure. Not built. It needs new fights to be judged.
+
+## A won try is always told by code (25 Dec, after the check)
+
+- **The mend.** Where the question gives no clear answer, code now writes the plain line that the hero manages it ("Mira manages to find a safe place to rest."), and nothing about what it gave. The Resolver writes no hero's try any more, only turns with an act without dice beside them.
+- **The bad lengths of the check** (5 of 68 round pages): all were 161 to 165 words, against a limit of 160. Three of them are one fight, `fight-02`, whose pages were also too long on v2 and in the pair. v2 had 8 of 144 (94.4% good), the pair's new build 3 of 132 (97.7%). So nothing ran away, but the pages sit close to the limit, and the mark below watches it.
+
+**The last check, its marks frozen before the run** (coordinator, 25 Dec: no further mend after this one). New build alone, one seed, set `rounds-4`: 24 saved fights that no #400 run or reader used, newest first and one play of each, plus five new fights for a party of **four**, with the words written by an agent that knew nothing of the faults. At most 20 GPU minutes; the script stops the run at 19, inside a seed too, and the pages of the stories that ended count. The four-hero fights are played first. I expect about 85 round pages and 40 won tries. Two blind readers judge every row (`reader.md`); a fault counts when both see it.
+
+1. **Won tries told wrongly or left out: at most 1 in 15**, the same bar as in the pair. At 40 won tries that is 2; at 45 it is 3. (By luck a true rate of 5% would still fail about one time in three at 40.)
+2. **Good length (90 to 160 words) on at least 95% of the round pages**: at 85 pages at most 4 outside.
+3. **No turn left out by the writer and none told twice**: `turnmissing` and `turndoubled` are 0 on every page.
+4. **Pages with a wrong or missing result: at most 1 in 12** (v2 had 1 in 8, the pair's new build 1 in 30).
+5. No failed turn.
+
+Told but not marked: the same counts for parties of four alone, lost tries, losses, pages that read alike. Speed is not marked, because no v2 runs beside it.
