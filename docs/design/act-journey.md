@@ -214,3 +214,5 @@ One closed question on the world and its start, before the plan: two answers, th
 | free worlds found | at least 24 of every 30 |
 
 **GPU:** about 3 minutes, normal queue. Worlds used here are spent for the later test; the 20 unseen stay unread. A fail parks #469.
+
+Fixed before any model call: the labels and draw are in `spikes/act-journey/shut/`. The model sees what the labellers saw (no premise or quest). YES or NO is the word with the higher odds, with no threshold; a split or a missing answer counts as shut in. Three wordings in `shut.fsx`, one of them asked the other way round ("is the party shut in?"), are tried on the 20 only; the best is run once on the 40. Worlds the labellers differ on shrink the 20 and the 40 and are not replaced. Misses allowed: the shut-in count divided by 10, rounded down. Free worlds to find: 80% of them, rounded up. A top-up takes the reserve in seed order until there are 10 shut-in ones; if it runs out, I say so.
