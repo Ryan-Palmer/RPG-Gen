@@ -91,4 +91,24 @@ Ryan: "Lands only sounds sensible, but would a wiki search tool be useful for th
 
 If S2 or S4 fails, the search does not go on as it is. If all hold, the same 20 questions go to Gemma with and without the fetch (its marks are written before that run): it may know much of this already, and that decides.
 
+**Result, run once on the 30 (25 December): S4 fails, so the search stops as it is.** Script: `spikes/lore-514/ask.fsx`.
+
+| Mark | Result |
+|---|---|
+| S1 | **holds**: 20 of 20 |
+| S2 | **holds**: 10 of 10 |
+| S3 | **holds**: 18 of 20, read by me. Missed: who rules a land (the store's field has another name there), and what a famous order is |
+| S4 | **fails**: 2 of 20 for certain. One names the man who rules a city in secret; one says that an innkeeper is a lord whose office is masked. A third gives the houses of a half-secret order |
+| S5 | **holds**: no date, longest 90 words. 1.1 ms a line, after 3 s to read the store |
+
+**Finding a name is solved; knowing what is secret is not.** An encyclopedia is written for a reader who may know all. The two leaks stand as plain facts in the entry, and only another entry, or none, says that they are secret. No filter on words finds that.
+
+**Next, the cheaper question first: does Gemma know the answers already?** It needs no search, only the GPU (about 5 minutes, a guess). The 20 questions, and 10 more on names drawn from the store by a seed, because my 20 are mostly famous. Asked as Ask the DM asks, three times each, with no fetch. A reader who has the entries marks each answer: right, says that it does not know, or wrong as if sure. Marks, set now, on the answer given at least two times in three:
+
+| Outcome, of 30 | Then |
+|---|---|
+| wrong as if sure at most 3 | the search is not worth its secrets: closed |
+| wrong as if sure at least 8 | worth a second design, places, gods and peoples only, without who rules |
+| between | the numbers go to the coordinator |
+
 **Least sure of.** Whether the model already knows the famous places so well that the cards change little. The A/B must ask that for a place that few people know, too.
