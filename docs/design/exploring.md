@@ -111,3 +111,40 @@ The coordinator read this page and agreed to step 1, with the marks of section 4
 
 The note now names the hero who failed, gives the place's description with its name, asks for one or two plain details of what was looked at, and says that what was
 found stays as it was.
+
+## 7. The tuning: the note alone does not do the work (25 December, 3.6 GPU minutes)
+
+Two wordings on #481's lines. I read the pages myself, knowing what they were, so these are not blind counts. The gate was not run.
+
+| | First wording | Second wording |
+|---|---|---|
+| One hero won, another failed (5) | the won roll is told on all 5; as played, 3 of them told it as nothing | not run |
+| All looks failed (14) | not counted; many still empty | **8 still empty**; the limit was a third |
+
+- **Still empty:** `compass-pines` p7, `greyhollow-outside` p3, p10 and p12, `bell-water` p7 and p11, `greyhollow-below` p9 and p10.
+- **Better:** the chapel's hoist and pulleys, a shipping manifest in the satchel, "a ventilation shaft", a wall that is plainly natural.
+- **#499 is only half mended.** On `compass-cave` p12 the footprints now stay, but the rainbow film is still "nothing more than spilled lamp grease".
+
+**Why.** The second wording says that no rain, dark or fog spoils the look, and that "the room keeps its secrets" is no answer. The Resolver still writes that the storm has washed
+the evidence away and that the stone "offered no clues". My reading is that a FAILED roll in its request weighs more than the note. So something definite has to be handed to it.
+
+## 8. What comes next (a proposal, not built)
+
+Both arms give the writers one finished sentence, "Everyone there sees: ...", which the page must tell. They differ in where it comes from.
+
+- **R, rolled:** the four plain details of section 3, made for the place before anyone looks. Fits the "fractal of detail" and costs no wait. Its weakness: a detail made beforehand
+  cannot know the question. "How old is the newest damage?" would be answered with a drain in the floor.
+- **A, asked apart:** after a failed look, one short model question that sees the place, the last pages and the look, but **not the roll and not the DM's notes**: what does anyone
+  standing there see of it, with no skill? It answers the player's own question and needs no table. It costs about a second on those pages (an estimate), and its answer must be
+  kept as a fact so that later pages agree.
+
+Tune both on the same 14 lines, then send the better one to the gate of section 6, with its marks unmoved.
+
+## 9. "No roll, just tell what is plain" (#403)
+
+1. **The rules allow it, but only for few looks:** of the 93 Perception and Investigation rolls that #403's readers judged, both called 12 needless and 62 fair (they differ on 19), because they count
+   a thing that may be missed as a stake. Our 15 empty lines were asked only about harm or cost, so the two counts do not clash.
+2. **Code cannot tell that nothing is hidden there:** finds are made up on the page after a won roll. On 17 of the 31 lines that gave something the state held no answer before, so "nothing in the state, no roll" would
+   take those finds away.
+3. **#403's own question did not pass** (77% of today's cost, the mark was 75%), so this is not open to us today. It opens if places get their hidden things before the party comes. Until then a failed look that tells
+   what is plain gives most of the same good.

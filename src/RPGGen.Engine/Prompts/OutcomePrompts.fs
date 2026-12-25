@@ -72,7 +72,8 @@ let note (before: World) (now: World) (mechanics: Mechanics.Outcome) (pages: Pag
 
         [ yield! looks |> List.map (fun (_, look) -> $"THE LOOK FAILED: {look}.")
           $"In plain sight here: {sight}."
-          "A failed look still shows what needs no skill. Answer it with one or two plain, definite things that anyone standing there would see in what was looked at: what it is, what it is made of, its shape or size, what it is used for, what stands beside it. They must fit the state and the pages before. Never write that there is nothing to see."
-          $"What was found on earlier pages stays exactly as it was: this look adds nothing to it and takes nothing away. {noClue}" ]
+          "The failure is only that nothing hidden comes to light. The look itself goes well: no dark, fog, rain or clumsy hand spoils it, and nothing is unclear."
+          "So give the plain answer to what the player wanted to know, as far as anyone standing there could see it, with one or two definite things about what was looked at: what it is, what it is made of, its shape or size, what it was used for. They must fit the state and the pages before. \"A store room once: iron hooks in the beam, a drain in the floor\" is an answer. \"The room keeps its secrets\" is not."
+          $"What was found on earlier pages is still there, as it was: nothing washes it away, blurs it or turns it into something common. {noClue}" ]
         |> String.concat "\n"
         |> sprintf "\n\nWHAT CAME OF IT (true, whatever the player's words say):\n%s"
