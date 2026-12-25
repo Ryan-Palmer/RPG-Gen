@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 1,
+    "Run": "20261224-165317-433-open-s8",
+    "Scenario": "compass-woods",
+    "Seed": 8
+  },
+  "opening": "compass",
+  "script": [
+    "Mira moves quietly through the trees after him."
+  ]
+}

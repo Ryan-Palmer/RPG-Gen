@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261224-085255-386-new-s2",
+    "Scenario": "bell-night",
+    "Seed": 2
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde prays for guidance while we wait."
+  ]
+}

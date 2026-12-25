@@ -1,0 +1,105 @@
+# Exploring slowly leads to nothing (#511)
+
+25 December 2026. Sections 1 to 4 were written before anything was built. **The test has been run and passes: section 5.** Built on the branch `claude/slow-exploring-511`, not landed: Ryan decides. All figures, their base and their limits: `spikes/slow-511/findings.md`.
+
+## 1. Where it is lost
+
+3,432 saved pages since 23 December on which the player searches, looks, follows a way or comes to a new place. Two blind readers read 225 different lines and both call 123 exploring; two others read what was there and what came of the finds. **Of 100 exploring lines:**
+
+| | Every roll failed | A roll won, or none needed | Together |
+|---|---|---|---|
+| Nothing was there, and the page gives nothing definite | 15 | 5 | **20** |
+| It was there: the roll hid it, or the page is vague | 8 | 6 | **14** |
+| Found, and nothing new comes of it in 4 or 5 pages | | | **19** (12 to 26) |
+| – the player went back to it | | | 5 |
+| – the player never went back | | | 14 |
+| Comes to something | | | about 39 |
+| The readers differ | | | 8 |
+
+- **The largest cause is the failed roll: 24 of the 34 lines with an empty page.** Whether something was there hardly matters: a won look makes its own answer (18 of 36 had nothing written down).
+- **New: looks fail half the time.** 2,565 were rolled, 51% won. More than half are set at DC 15, which our heroes (+2 or +3) win 40% of the time. On 34% of the pages with a look, nobody won.
+- **"Nothing ever came of it" is mostly the player walking on:** 13 of the 18 such finds were never gone back to. Where the player did go back, 23 of 28 led to something new. Ryan's rule is that what one walks past may be missed, so I count only the 5 as a fault. If you see it otherwise, tell me.
+- New places are not where it goes wrong: 11 of 17 give something definite.
+
+## 2. Taken already, so not proposed
+
+- **Words for a failed or won look** (#500): the note, the plain answer and the winner's sentence all failed. **Things rolled beforehand** (#501): stopped for good, also with a person there. **Storing finds** (#499): nine in ten are stored.
+- **Places, lost clue holders, earned truths** (#484, #486, #507) have their own designs. #507 was read at `ffceb53a`; I could not find `68c5009d`.
+- **I drew up a second cure and dropped it:** a secret of its own for a find that no clue belongs to. It could start on only 5 of the 18 dead finds, and mostly on finds the player had left behind.
+
+## 3. The cure: what sharp eyes see
+
+**A rule we left out.** The SRD gives everybody a Passive Perception: 10 and their bonus, 5 less at Disadvantage (`rules-cuts.md` lists it as a cut). **When a look outside a fight fails, code compares its DC with the passive score of every hero there who can act. If one reaches it, that hero notices it,**
+and the writers read it as a success of theirs. No prompt text and no call is added.
+
+- **What it gives:** about half of the lost pages are won (394 of 721; 164 of 378 different lines). Of 100 exploring lines, those lost to the dice go from 24 to about 15. DC 10 is then always met, and DC 15 by a hero with +5.
+- **What it does not give:** the other 15 stay empty. And a won look at an empty place makes up a find, two in three of which belong to no clue, so row 3 may grow a little.
+
+**Ryan has to decide this,** because it gives back much of what he withheld:
+
+1. **Clues.** "A failed look gives no clue" (#382) stays word for word, but fewer looks fail. On 274 of the 394 pages (70%) a clue was on offer. A won look finds the clue on offer about half the time, so roughly 145 more finds beside today's 560.
+2. **House rules.** The SRD means the score for what one notices *without* looking, and only for Perception. We would use it as the least a look gives, for Investigation too, and by anybody there. The strict form (Perception, the one who rolled) turns 154 pages in place of 394.
+3. **Gentle** already lowers each DC by 5. There hardly any look would fail. Nearly all counted runs have no level, which rolls as Normal does.
+
+## 4. The test, with marks set now
+
+40 saved lost looks that the rule turns, not read by anybody yet, one for each line; head and new with the same dice; two new blind readers, both must agree.
+
+| Mark | Needed |
+|---|---|
+| Gives something definite | 30 of 40, and 15 more than head |
+| The page gives the find to the wrong hero | at most 2 |
+| Goes against an earlier page | at most 1 more than head |
+| Looks that the rule does not turn | the same request as head, letter for letter |
+| Reported: clues found; finds with no clue | |
+
+- **10 GPU minutes** (80 pages at 7 s, as measured in #500). A cassette is recorded again only if one of its looks is turned.
+- **It will probably pass:** won looks give something definite on 31 of 35 pages, lost ones on 7 of 33. The test is there to catch harm. If a mark fails, it ends there.
+- **What Ryan would feel** needs whole stories: six slow ones, head against new, about 35 minutes more. Only a large change would show. I would ask for it after a pass.
+
+**After that, with no GPU:** are the looks at DC 15 really hard? Readers can say. If many are ordinary searches, code could set the DC of a look, and that is the next lever for the 15 lines that stay empty.
+
+## 5. The test: all marks met, two of them just
+
+**For Ryan:**
+
+> Today half of all looks fail, and then the page finds nothing; I would like a hero who is good enough at looking to notice the thing anyway, without luck.
+> For example, Bram searches the wet sand and rolls badly, but Mira, who has sharp eyes, sees the boot print beside him: the page says that Mira found it, and Bram's bad roll still shows.
+> The price is that clues come faster, about a third more finds than now, and that an easy look almost never fails: do you want that?
+
+40 looks that had failed, taken again with the same dice (`94a6680d`, head `2d261c11`, 10 GPU minutes; pages in `evals/runs/20261225-511-slow-test`). Two new blind readers, counted where both agree.
+
+| Mark | Needed | Head | New |
+|---|---|---|---|
+| Gives something definite | 30 of 40, and 15 more than head | 3 | **31** |
+| The find goes to the wrong hero | at most 2 | | **2** |
+| Goes against an earlier page | at most 1 more than head | 3 | 1 |
+| Looks that the rule does not turn | the same request | | 2,582 of 2,582 the same |
+| Reported: a clue given | | 0 | 17 |
+| Reported: a definite find with no clue | | 3 | 16 |
+
+- **The price is higher than section 3 says.** Where a clue was on offer, the page gave it on 17 of 26 looks (65%; I had guessed half). Over the saved pages that is about 180 more finds beside today's 560.
+- **When another hero notices, it is less sure:** 7 of the 40, 6 definite, and on one the page gave it to the hero who had looked. The other wrong page let a hero do what his own failed roll had denied him.
+- **The strict form**, from the same rolls:
+
+| | Of the 40 | Definite | Of all 721 lost pages |
+|---|---|---|---|
+| Wide (both skills, any hero there) | 40 | 31 | 394 |
+| Perception only, any hero there | 18 | 12 | 204 |
+| Perception only, by the roller (section 3) | 15 | 9 | 154 |
+
+- **A shared look can hardly fail any more.** A helper gives Advantage, which adds 5 to the roller's score, so DC 15 is met by anybody with a bonus of 0 or more.
+- **It also reaches acts that are no look,** where the Interpreter chose Perception for them (a hero calls to a drowning man, or challenges the woods).
+- **What the page says:** the hero who notices has the success, by name, and the writers read no failure. The dice under the page and the DM screen show the failed die as it fell, then who noticed.
+
+**Are the looks at DC 15 really hard? They are not ordinary, but mostly medium, which is what DC 15 means.** Two other blind readers, who did not know the DC, call 1 of 26 ordinary; 19 have something that hinders (fog, dark, haste), 4 are hard, and they differ on 2. At DC 10 they call 10 of 25 ordinary. So a new DC is not the better cure. The base is thin: 26 lines in place of the 50 I wanted, several of them no look at all. Mostly it is weather and gloom that hinder, and they are on nearly every page.
+
+**Traps, ambushes and hidden foes: nothing changes that the player did not ask for.**
+
+- **Looking for them** is a look like any other, so it is covered: 31 different saved lines look for a trap, a follower or someone lying in wait. A trap at DC 10 is then never missed by a hero who looks for it.
+- **A trap nobody looks for:** no trap exists in the state before it goes off. The Resolver picks the harm after the dice, so there is no DC to compare a score with.
+- **An ambush:** the party is never surprised in play. The surprise is built (#101), but no model is offered it, and a danger always warns first (#286).
+- **A foe that the party was warned of** (#286): a look that is won by a roll holds back its attack on that page. A noticed look does not: the page says that the hero sees something, and the foe still strikes. That is as it is today after a failed look. If Ryan says yes, choose one and test it.
+- **A foe who hides or sneaks** is a contest, which the rule does not touch. By the SRD the passive score belongs there. To do it, foes would have to roll to hide, which is a ticket of its own.
+
+**If Ryan says yes:** six slow stories, head against new (35 GPU minutes); the `compass` cassette recorded again (one of its looks is turned, so 8 tests fail until then); a review; the line in `rules-cuts.md`; and two readers of the dice that still count a noticed look as failed: XP for a foe overcome without a fight (`Rulings.overcome`) and the plot metric (`Pacing.failedRoll`, in a commit of its own before the stories). If he says no, the branch is dropped.

@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 1,
+    "Run": "20261224-112603-379-blind2-new",
+    "Scenario": "bell-answers2-b",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn crouches by the water and asks Zita who round here buys and sells salts like these, and where they keep shop"
+  ]
+}

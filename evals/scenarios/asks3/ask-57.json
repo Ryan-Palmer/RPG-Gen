@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261222-044621-263-talk-new-s3",
+    "Scenario": "greyhollow-talk",
+    "Seed": 3
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Pip asks Captain Holt if there's a safe spot to camp for the night around here, out of this wind."
+  ]
+}

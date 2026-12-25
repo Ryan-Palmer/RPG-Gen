@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 5,
+    "Run": "20261223-172227-325-dev-new",
+    "Scenario": "compass-woods",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Mira shouts down to Kaelen, \"You're bleeding! Is there a healer or a herbalist anywhere near these woods?\""
+  ]
+}

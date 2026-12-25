@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261224-131412-379-dev-a-new",
+    "Scenario": "bell-canals",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde asks the customs officers about any heavy cargo shipped that night."
+  ]
+}
