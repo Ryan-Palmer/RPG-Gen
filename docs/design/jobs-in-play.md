@@ -149,6 +149,8 @@ Also seen: of the two built-in reasons, one told a part of what is so and one di
 
 **What this does not show.** Six stories show that it works, not how often. V4 went from 3 to 4 on other towns and other jobs, which is within chance.
 
+**Merged after the six, so not played with a job:** v2 `eb09a8df`, with #339 (the clocks are gone), #484, #504 and #505. The six were played with the clocks, which an open job's place stopped.
+
 **Still weak, in the readers' words and the counts:**
 
 - **Slow.** Only two of the six jobs end in eight pages (04 on page 4, 05 on page 8). The two that nobody would play on (01, 02) are the same standoff page after page.
