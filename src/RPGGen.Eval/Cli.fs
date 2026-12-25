@@ -86,16 +86,30 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         RecruitSet.setName (text "--set")
         |> Result.map (fun set -> fun () -> Context.wait (RecruitCommand.run set repeats label))
     | [ "invite" ], [] ->
-        // Typed asks to join (#224); `--pages`: the full pages, `--people`: of real people asked by the command.
+        // Typed asks to join (#224); `--pages`: the full pages, `--people` and `--animals` (#319): of the command's asks.
         let label = text "--label" |> Option.defaultValue "invite"
 
         InviteSet.setName (text "--set")
         |> Result.bind (fun set ->
-            match has "--pages", has "--people" with
-            | true, people ->
-                Ok(fun () -> Context.wait (InviteCommand.pages (if people then None else Some set) label))
-            | false, true -> Error "--people needs --pages"
-            | false, false -> Ok(fun () -> Context.wait (InviteCommand.run set (count "--repeats" 2) label)))
+            match has "--pages", has "--people", has "--animals" with
+            | _, true, true -> Error "--people or --animals, not both"
+            | true, people, animals ->
+                Ok(fun () ->
+                    let turns =
+                        if people then InviteCommand.peoplesPages ()
+                        elif animals then InviteSet.ofAnimals.Value |> List.map fst
+                        else InviteCommand.pagesOf set
+
+                    Context.wait (InviteCommand.pages turns label))
+            | false, true, _ -> Error "--people needs --pages"
+            | false, _, true -> Error "--animals needs --pages"
+            | false, false, false -> Ok(fun () -> Context.wait (InviteCommand.run set (count "--repeats" 2) label)))
+    | [ "strays" ], [] ->
+        // Is someone made without a stat block an animal, and which (#319)?
+        let label = text "--label" |> Option.defaultValue "strays"
+
+        StraySet.setName (text "--set")
+        |> Result.map (fun set -> fun () -> Context.wait (StraysCommand.run set (count "--repeats" 2) label))
     | [ "companions" ], [] ->
         // Who joins the party or leaves it (#224).
         let repeats = count "--repeats" 2

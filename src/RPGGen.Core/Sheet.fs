@@ -194,6 +194,9 @@ let rageDamage (character: Character) (ability: Ability) =
 /// The attack line a character uses with a weapon item (or unarmed / their stat block when None). A Monk's Martial
 /// Arts and a raging Barbarian's Rage Damage are in the numbers (#27).
 let attackWith (world: World) (character: Character) (weapon: ItemId option) : AttackProfile =
+    // An animal of the party's bites, whatever it carries (#319).
+    let weapon = if character.Kind = PlayerCharacter && World.isAnimal character then None else weapon
+
     let strength = modifier character Strength
     let monk = martialArts world character
     let martialDie = Dice.d 1 (Features.martialArtsDie character.Level)

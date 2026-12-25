@@ -91,10 +91,9 @@ let private temper (tempers: Temperament list) (foe: Character) = List.contains 
 /// Whether this foe takes prisoners, or robs the fallen and holds them where there is no way to leave by.
 let takesPrisoners = temper [ Disciplined; Cruel; Cowardly ]
 
-/// Whether an aftermath comes next: no fight is on, and every living member is Down.
+/// Whether an aftermath comes next: no fight is on, and every living hero is Down. An animal still up cannot help them (#319).
 let owed (world: World) =
-    let living =
-        world.Party |> List.choose world.Characters.TryFind |> List.filter (fun hero -> hero.Life <> Dead)
+    let living = World.heroes world |> List.filter (fun hero -> hero.Life <> Dead)
 
     world.Combat.IsNone && not living.IsEmpty && living |> List.forall (fun hero -> hero.Life = Down)
 
@@ -109,8 +108,7 @@ let outsidePlot (pages: Page list) =
 /// What became of a party with nobody standing, no fight on: every living member is Down. `before`: the state as the page
 /// begins; `shows`: whether the players know of a way out. None on every other page.
 let after (shows: Exit -> bool) (storySeed: uint64) (page: int) (before: World) : Aftermath option =
-    let members (world: World) = world.Party |> List.choose world.Characters.TryFind
-    let living world = members world |> List.filter (fun hero -> hero.Life <> Dead)
+    let living world = World.heroes world |> List.filter (fun hero -> hero.Life <> Dead)
 
     if not (owed before) then
         None
@@ -149,7 +147,7 @@ let after (shows: Exit -> bool) (storySeed: uint64) (page: int) (before: World) 
         let handed =
             [ for foe in Option.toList taker do
                   for item in taken do
-                      for hero in members settled do
+                      for hero in World.heroes settled do
                           if hero.Equipped.Contains item.Id then
                               Unequipped(hero.Id, item.Id)
 

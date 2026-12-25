@@ -134,6 +134,8 @@ let all: Net list =
       acts "slip" (count "slipasked") (seconds "slipcheck") (kept "slipchanged")
       // #274, #280.
       acts "sale" (count "saleasked") (seconds "salecheck") (kept "saleturned")
+      // A promise of coin for what the promiser does (#287).
+      acts "who" (count "whoasked") (seconds "whocheck") (kept "whodropped")
       // A finished deal charged again (#328).
       acts "dealTalk" (count "dealasked") (seconds "dealcheck") (kept "dealdropped")
       acts "payerGear" (count "gearasked") (seconds "gearcheck") (kept "geardropped")

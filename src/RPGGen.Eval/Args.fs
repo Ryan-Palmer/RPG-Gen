@@ -84,8 +84,9 @@ let commands =
       spec
           [ "invite" ]
           []
-          [ set; "--people", Switch; "--pages", Switch; repeats; label ]
-          "[--set blind|favours] [--pages [--people]] [--repeats N] [--label L]"
+          [ set; "--people", Switch; "--animals", Switch; "--pages", Switch; repeats; label ]
+          "[--set blind|favours|animals|animals-blind] [--pages [--people|--animals]] [--repeats N] [--label L]"
+      spec [ "strays" ] [] [ set; repeats; label ] "[--set blind|people] [--repeats N] [--label L]"
       spec [ "companions" ] [] [ set; repeats; label ] "[--set blind|blind2|play|class] [--repeats N] [--label L]"
       spec
           [ "briefs" ]

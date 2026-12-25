@@ -32,6 +32,7 @@
     <Compile Include="Pitch.fs" />
     <Compile Include="Store.fs" />
     <Compile Include="CharacterStore.fs" />
+    <Compile Include="RegionStore.fs" />
     <Compile Include="Gpu.fs" />
     <Compile Include="Comfy.fs" />
     <Compile Include="Music.fs" />
@@ -44,6 +45,7 @@
     <Compile Include="Steps\Interpret.fs" />
     <Compile Include="Steps\AskPerson.fs" />
     <Compile Include="Steps\Settle.fs" />
+    <Compile Include="Steps\PricedPromiseStep.fs" />
     <Compile Include="Steps\CreatureStep.fs" />
     <Compile Include="Steps\HandedStep.fs" />
     <Compile Include="Steps\Nets.fs" />

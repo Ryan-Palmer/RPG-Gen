@@ -996,7 +996,8 @@ let private decideEquip (world: World) (who, id) : Checked<Event list> =
 
         do!
             require
-                [ item.Holder = HeldBy character.Id, $"{character.Name} is not holding {item.Name}"
+                [ not (World.isAnimal character), $"{character.Name} is an animal, which wears and wields nothing"
+                  item.Holder = HeldBy character.Id, $"{character.Name} is not holding {item.Name}"
                   not (character.Equipped.Contains item.Id), $"{item.Name} is already equipped"
                   (match item.Kind with
                    | Weapon _
@@ -1056,6 +1057,8 @@ let private decideChangeGold (world: World) (who, gold) : Checked<Event list> =
         do!
             require
                 [ gold <> 0, "gold must not be zero"
+                  not (gold > 0 && World.isAnimal character),
+                  $"{character.Name} is an animal and keeps no coin: give it to someone who does"
                   character.Purse + gold >= 0, $"{character.Name} has only {character.Purse} gold" ]
 
         return [ GoldChanged(character.Id, gold) ]
@@ -1138,6 +1141,7 @@ let private decidePayPromise
                   $"{taker.Name} is not in the party: a promise is paid to a party member"
                   // A promiser may have joined since (#224).
                   taker.Id <> promiser.Id, $"{promiser.Name} cannot pay a promise to themselves"
+                  not (World.isAnimal taker), $"{taker.Name} is an animal: a promise is paid to a hero"
                   gold >= 0, "gold must not be negative"
                   gold > 0 || not items.IsEmpty, "a payment holds coin or items"
                   List.distinct items = items, "name each item once"
@@ -1348,6 +1352,25 @@ type private Verdict =
     /// dropped, not repaired. So is a paid reward's own promise (`Rewards.paidHere`, #350).
     | Repeats of reason: string
 
+/// A new thing found where the answer has taken the party, a place it made (#519, docs/design/new-place-finds.md). That
+/// place has no id the answer could write, so the thing is often put, by id, in a place from before the page (`start`):
+/// it is decided as made "here". Not when a `later` op moves the party again: then the id says where they went.
+let private foundHere (start: World) (world: World) (later: Op list) (op: Op) =
+    let moves op =
+        match op with
+        | MoveParty _ -> true
+        | CreateLocation place -> place.PartyEntersNow
+        | _ -> false
+
+    match op with
+    | CreateItem({ Destination = Destination(PlaceIn start _) } as spec) when
+        not (start.Locations.ContainsKey world.PartyLocation || List.exists moves later)
+        ->
+        CreateItem
+            { spec with
+                Destination = Destination "here" }
+    | _ -> op
+
 /// One pass of `applyInOrder`: an op refused already is rejected again, unseen by the rules.
 /// Also returns each accepted op with its position.
 let private applyPass (ctx: Context) (world: World) (judged: (Op * Verdict) list) =
@@ -1392,7 +1415,9 @@ let private applyPass (ctx: Context) (world: World) (judged: (Op * Verdict) list
     let folder (ctx: Context, world, events, (rejections, idle), accepted) (index, (op, verdict)) =
         let decided =
             match verdict with
-            | Unjudged -> decideFrom start ctx world op
+            | Unjudged ->
+                let later = judged |> List.skip (index + 1) |> List.map fst
+                decideFrom start ctx world (foundHere start world later op)
             | Refused reasons -> Error reasons
             | Repeats reason -> Error [ reason ]
 

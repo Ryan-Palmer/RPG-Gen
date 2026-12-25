@@ -399,14 +399,16 @@ let private resolvedFrom
       InTheWay = None
       Stopped = [] }
 
-/// `Settle.settle`, then the stat block of each new creature by its look (#406) and who was handed each new thing (#449,
-/// `dealing`). The first answer and the repair's alike. `known`: the creatures already asked about on this page.
+/// Whether each promise of coin is a price (#287), `Settle.settle`, then the stat block of each new creature by its look
+/// (#406) and who was handed each new thing (#449, `dealing`). The first answer and the repair's alike. `known`: the
+/// creatures already asked about on this page.
 let private settleAll (engine: Engine) (tier: XpAward) (world: World) deals dealing actions input known undropped ct =
     task {
-        let! settled, dropped, moveCheck, calls = settle engine world deals actions input undropped ct
+        let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
+        let! settled, dropped, moveCheck, calls = settle engine world deals actions input owed ct
         let! settled, known, creatureCalls = CreatureStep.settle engine tier world known settled ct
         let! settled, handed, handedCalls = HandedStep.settle engine world dealing actions input settled ct
-        return settled, dropped, moveCheck, calls @ creatureCalls @ handedCalls, known, handed
+        return settled, dropped, moveCheck, whoCalls @ calls @ creatureCalls @ handedCalls, known, handed
     }
 
 /// The answer applied to the world. What the rules refuse to hand over (#449) stands as it was written.
@@ -548,7 +550,8 @@ let resolveWith
 
         // Whom the players can see, and who can talk (#379); a round page has no reply.
         let players = PlayersView.world pages mechanics.World
-        let company = if round.IsSome then [] else Asked.company players
+
+        let company = if round.IsSome then [] else Asked.company players |> Recruit.mayReply joining
 
         // The words without the acts of those who cannot act (#385): what the question and the Resolver read.
         let said = if round.IsSome then input else Commands.turnSaid before mechanics actions input

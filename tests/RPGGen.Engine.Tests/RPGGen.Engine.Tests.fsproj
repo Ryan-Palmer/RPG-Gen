@@ -20,6 +20,7 @@
     <Compile Include="CassetteTests.fs" />
     <Compile Include="LineBreakTests.fs" />
     <Compile Include="AnswerWordsTests.fs" />
+    <Compile Include="WaitedClock.fs" />
     <Compile Include="ReloadRetryTests.fs" />
     <Compile Include="PipelineTests.fs" />
     <Compile Include="SkirmishTests.fs" />
@@ -70,6 +71,7 @@
     <None Include="snapshots\*.txt" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="SequelTests.fs" />
     <Compile Include="CharacterStoreTests.fs" />
+    <Compile Include="RegionStoreTests.fs" />
     <Compile Include="MusicTests.fs" />
     <Compile Include="ClipsTests.fs" />
     <Compile Include="PitchTests.fs" />
