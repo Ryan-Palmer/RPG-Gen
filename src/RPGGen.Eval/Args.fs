@@ -135,7 +135,6 @@ let commands =
       spec [ "jobs"; "check" ] [] [] ""
       spec [ "jobs"; "hubs" ] [] [ set; repeats; label ] "[--set tune|confirm] [--repeats N] [--label L]"
       spec [ "jobs"; "taken" ] [] [ set; repeats; label ] "[--set tune|confirm] [--repeats N] [--label L]"
-      spec [ "jobs"; "hooks" ] [] [ repeats; label ] "[--repeats N] [--label L]"
       spec [ "jobs"; "agree" ] [] [ set; repeats; label ] "--set agree|agree2|smoke [--repeats N] [--label L]"
       spec [ "jobs"; "drafts" ] [] [ repeats; label ] "[--repeats N] [--label L]"
       spec [ "jobs"; "samples" ] [] [ set; label ] "[--set tune|blind|blind2] [--label L]"
@@ -151,6 +150,7 @@ let commands =
           []
           [ set; "--check", Switch; repeats; label ]
           "[--set reports|reports-2] [--check | [--repeats N] [--label L]]"
+      spec [ "jobs"; "stories" ] [] [ "--check", Switch; "--smoke", Switch; label ] "[--check | [--smoke] [--label L]]"
       spec [ "jobs"; "compare" ] [ "<head-run>"; "<new-run>" ] [] "(jobs drafts runs: folder names)"
       spec
           [ "creatures" ]

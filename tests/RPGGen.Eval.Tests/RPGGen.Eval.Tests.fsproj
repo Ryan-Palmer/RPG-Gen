@@ -104,6 +104,7 @@
     <Compile Include="JobSetsTests.fs" />
     <Compile Include="JobSamplesTests.fs" />
     <Compile Include="JobPlayTests.fs" />
+    <Compile Include="JobStoriesTests.fs" />
     <Compile Include="JobAsksTests.fs" />
     <Compile Include="JourneySetTests.fs" />
     <Compile Include="Main.fs" />

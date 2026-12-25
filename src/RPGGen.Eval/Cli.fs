@@ -228,9 +228,6 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         | "tune"
         | "confirm" as half -> Ok(fun () -> Context.wait (run half (count "--repeats" 3) label))
         | other -> Error $"unknown half '{other}' (use tune or confirm)"
-    | [ "jobs"; "hooks" ], [] ->
-        let label = text "--label" |> Option.defaultValue "jobs-hooks"
-        Ok(fun () -> Context.wait (JobsCommand.hooksRun (count "--repeats" 3) label))
     | [ "jobs"; "agree" ], [] ->
         let label = text "--label" |> Option.defaultValue "jobs-agree"
 
@@ -280,6 +277,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             else
                 Ok(fun () -> Context.wait (JobAsksCommand.reports set (count "--repeats" 3) label))
         | other -> Error $"unknown set '{other}' (use reports or reports-2)"
+    | [ "jobs"; "stories" ], [] ->
+        if has "--check" then
+            Ok JobStoriesCommand.check
+        else
+            let label = text "--label" |> Option.defaultValue "jobs-stories"
+            Ok(fun () -> Context.wait (JobStoriesCommand.run (has "--smoke") label))
     | [ "jobs"; "compare" ], [ head; now ] -> Ok(fun () -> JobsCommand.compareDrafts head now)
     | [ "setpieces" ], [] ->
         // The set-piece action sets (#254): `--check` the set's checks and call count (no model).

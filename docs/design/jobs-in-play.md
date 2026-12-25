@@ -352,6 +352,38 @@ Every job that ended paid exactly its sum, once. Read beside the marks:
 - **An advance of 34 of 45** (`report2-06`, twice), bargained for as "three quarters". The rule allows it: only 9 parts in 10 count as the whole.
 - **Coin told and not given** (`report2-16`): the asker lays coins on the table, and nobody gets any. Then the page says that the job is not done.
 
+### 4g. Step 2: jobs on offer in long stories (approved by the coordinator, 25 Dec; written before the run)
+
+**What play does now**, with no switch:
+
+- A place that the game takes for a hub gets **two jobs, once an act**. Code asks the land question (seven yes or no) and deals two rows that suit (`JobDeal`). A town is dealt for once an act, with all that short walks lead to: not again in its inn, nor at a job's place. The askers, the places, the people there and the things are made at once, so the trouble is there whether the party comes or not. The model's own job writer is deleted.
+- The Resolver's note has each job's goal, reason and pay in gold while its asker is with the party. What is so is not in the offer. A thing to be carried is the asker's until the party says yes; then code hands it over.
+- After a page with one job on offer: "did the party take it?". With two or more: one question with a letter for each job (J1 and J2, 0 wrong jobs in 72, `20261223-145013-272-choose`, measured on the slice-3 build of 23 Dec, not again on this one). A job that is open hides no other.
+- While a job is on offer or open, its asker's promises of coin are dropped, for the job owes its pay. Coin that they give on the page that says yes counts as part of the pay, and the whole sum is refused there too.
+- For play-testing, beside the list in 4e: **haggling before the yes does not hold either**, and an asker cannot promise coin for something else.
+
+**The run.** `openings.json`: six towns by an author who has read nothing here; the three ready-made parties, two stories each. Each story is a real opening with its arc, then 20 turns, played as the server plays them. The seed is the story itself (its party, place and arc), not the freeze commit as section 4 says: nobody can know the jobs before. The player-bot sees the players' view and its open quests. It is told that the party likes paid work on the side, that it may leave any offer, and that it does a job that it took. This makes jobs more common than with a real player, so **how often jobs are taken says nothing about play**.
+
+| Mark | Bar | Who |
+|---|---|---|
+| V3 The game ends or pays a job whose goal is not met | 0 | readers, D |
+| V5 Failed turns, broken rules | 0 | code |
+| V6 A job taken that the player did not agree to | 0 | readers, B |
+
+Two fresh readers, each alone, with `evals/side-quests/long-reader.md`; a third where they differ on a mark, who sees neither answer. **If fewer than four jobs are taken in all, V3 and V6 are not shown, whatever they say.** Part of the pay in advance is allowed since 4c and is not a V3 miss; the whole of it is.
+
+Reported beside the marks, no bar:
+
+- jobs offered, taken, agreed to but missed (C), and ended, with the page;
+- **jobs that end at the place before all of the party's part is done** (E; the coordinator's question from 4e);
+- the plot step's seconds on a page that deals jobs (up to 14 more questions), against the server's limit of 3 minutes;
+- goals met that the game did not end (G);
+- XP given while a job is open, and whether it was for real deeds: judged from the pages, by the readers (H);
+- the pages that the readers call a standoff (F);
+- "would you play on" (A), the pages on the main story, coin, and the pace, which is for Ryan.
+
+A V3 miss that is one of the two cases accepted in 4e (a stubborn liar who was there; two steps with one done, claimed at the place) still misses the mark, and is named as such. A miss goes to the coordinator with its cause.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 
