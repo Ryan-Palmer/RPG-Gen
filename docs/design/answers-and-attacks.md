@@ -17,10 +17,11 @@ The plan has 706 attacks, from 372 different lines (hero and words). The readers
 | All | 381 | **134 (35%)** | 231 | 16 |
 | Stand-off runs (#317, #492) | 79 | 46 (58%) | 30 | 3 |
 | Runs picked for fights (#297, #398, #400) | 251 | 72 (29%) | 170 | 9 |
-| Other runs | 49 | 16 (33%) | 29 | 4 |
+| Other runs (mostly #393 and #339) | 49 | 16 (33%) | 29 | 4 |
 | Play stories | 2 | 0 | 2 | 0 |
 
 - All 381 were begun by the party's act: the page was played as round 1. None was a danger's own strike.
+- **87 of the 134 had no danger waiting.** The fault is not only near a danger.
 - In 60 of the 134 a hero was hurt on that page.
 - Lines with no blow: 110 get ready or guard, 66 prepare to strike, 27 do another deed, 6 where the readers name different kinds.
 - "Draws a weapon to strike at X" is the hardest kind: 14 lines, 19 fights. Both readers say no blow yet. If it counts as a blow, the count is 115 of 381 (30%).
@@ -48,13 +49,13 @@ The plan has 706 attacks, from 372 different lines (hero and words). The readers
 
 **A lower limit does not work.** A real shield blow in #317's blind set had NOT at 0.97 in one order and 0.76 in the other. At a limit of 0.7 it is lost. Three of the six misses had NOT at 0.23 or less, so no safe limit reaches them. The limit stays 0.9.
 
-**What is new is the lines.** #317 had few lines as the bots write them in a stand-off. Here are 372, already labelled. They are split by a hash of the words into a half for wording and a half for the gate. The first half has 77 blows and 101 with no blow, the gate half 74 and 102 (the rest are in doubt). From now on nobody opens the gate half; its script prints ids and odds only. I have already seen about 33 lines with no blow, from both halves, so the wording must come from a session that has not, or those lines leave the gate half.
+**What is new is the lines.** #317 had few lines as the bots write them in a stand-off. Here are 372, already labelled. They are split by scenario, not by line, because the runs replay the same scenes. Every scenario of which I printed a line is in the wording part. The gate part has 25 scenarios that I have not read: 20 blows from 15 scenarios, and 32 lines with no blow. From now on its script prints ids and odds only.
 
 Two changes of wording to try, three wordings at most:
-1. NOT names a weapon raised to meet somebody, aimed but not released, or held ready.
+1. NOT names a weapon raised to meet somebody, aimed but not released, or held ready. #317's wording C was near this and took no blow, but it also named threats and moves, and the odds of NOT on a blow rose to 0.110. This one names weapons only.
 2. The question says that "I" in the player's words is the hero.
 
-A wording goes on only if it keeps every blow of the first half, of #317's sets, and of about 10 new first-person and shield blows.
+A wording goes on only if it keeps every blow of the wording part, of #317's sets, and of about 10 new first-person and shield blows.
 
 ## Cure for A: later, with #492
 
@@ -66,20 +67,31 @@ So the cure has two parts:
 
 A lie, a bargain, and a line that mixes an answer with a lie or with hiding keep their roll. They are the harm side of its set.
 
-**I propose not to build A now.** Alone on v2 it touches almost nothing in ordinary play. It is what #492 needs, so it should be the first step of #492's next try.
+**I propose not to build A now.** It touches almost nothing in ordinary play, and can only be measured where a foe asks for something. Those scenes are #492's, so A is the first step of #492's next try, on that branch.
+
+| Marks for A, when it is built | Mark |
+|---|---|
+| 40 new lines, both readers: a lie, a bargain or a mixed line that loses its roll, in any repeat | 0 of 20 |
+| The same: obeying or a plain answer that keeps its roll | at most 5 of 20 |
+| #492's stand-offs, beside its branch without A: a plain answer that is struck | 0 (3 of 11 before) |
+
+GPU: about 5 minutes for wording, 3 for the lines, 45 to 70 for the stand-offs.
 
 ## Marks for B (fixed before any run)
 
 | | What | Mark |
 |---|---|---|
-| 1 | Gate half, 3 repeats: blows taken away in any repeat | 0 |
+| 1 | Gate part, 3 repeats: blows taken away in any repeat | 0 |
 | 2 | About 40 new lines by a fresh author, first person, shields and odd weapons: blows taken away in any repeat | 0 |
-| 3 | Gate half: get ready, prepare or another deed read as no blow | at least 80% |
+| 3 | Gate part: get ready, prepare or another deed read as no blow | at least 80% |
 | 4 | #317's sets and the guard sets from the Interpreter on: real attacks lost through the question; errors | 0; 0 |
 | 5 | Stand-offs, 40 on 2 seeds, beside head: fights the party began with no blow in the words | at most half of head's |
 | 6 | The same: attacks taken away in which either reader sees a blow | 0 |
 
-- **Mark 5 is looser than #317's, on purpose.** #317 allowed 1 and got 6 against 14. A miss leaves the game as it is today; a lost blow does harm, so marks 1, 2, 4 and 6 allow none. With #317's own wording the new mark would be close. The coordinator should agree to this change openly, or refuse it.
+- **Mark 5 is looser than #317's, on purpose.** #317 allowed 1. Its unchanged question would pass the new mark, just: 6 against 14 by its readers, 7 against 15 by mine. A miss leaves the game as it is today; a lost blow does harm, so marks 1, 2, 4 and 6 allow none. The coordinator should agree to this change openly, or refuse it.
+- **Noise:** four runs of #400's fights, none with the question, began 13 of 33, 9 of 34, 12 of 33 and 10 of 33 fights with no blow. Half of head is well outside that.
+- Marks 5 and 6 are read with section B of `questions.md` by two readers who do not know the arm.
+- The 40 stand-offs of mark 5 are seen scenes, also used by #317. The bot writes new lines in them, but it is not a blind test. Marks 1 and 2 are.
 - "Draws a weapon to strike at X" is reported apart, and counts neither way until it is ruled on.
 - The first failed mark stops the work.
 
@@ -87,7 +99,7 @@ A lie, a bargain, and a line that mixes an answer with a lie or with hiding keep
 
 | Part | Minutes |
 |---|---|
-| Three wordings on the first half and #317's sets | about 10 |
+| Three wordings on the wording part and #317's sets | about 10 |
 | Marks 1 to 3 | about 5 |
 | Mark 4, head beside new | about 30 |
 | Marks 5 and 6, head beside new, 2 seeds | 80 to 140 |
