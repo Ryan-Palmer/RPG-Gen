@@ -93,6 +93,10 @@ Ryan, 25 December: "trying to get an ice sword from the fires of [a known land o
 
 **Written for six regions so far**, five of ours and one known world, chosen to differ: salt town, winter pass, chalk coast, glass coast, bridge city. The rest wait until #469 has tried an event at a place, because the fields may change. The plan's own kinds (its aim, the nature of its thing) come from closed questions after the plan (#469).
 
+## A lore store (private)
+
+`spikes/lore-514/lore.fsx` turns a wiki's own backup into files of entries, one file for each kind (people, places, creatures, gods, items, magic, organizations, history, adventures and more), and searches them: `build`, `find` with kinds and a word that the facts must hold, `show`. The backup and the files stay in the ignored `worlds/lore/`; a note there gives the credit that its licence asks for. The first one holds 61,713 entries. 98.8% of the words of the pages came through. Nothing in play reads it, and the text is not ours: a row or a file made from it is written in our own words.
+
 ## Open
 
 1. Do the ties make a better story? Nobody has measured it.
