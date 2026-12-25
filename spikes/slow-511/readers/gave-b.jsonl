@@ -1,0 +1,225 @@
+{"Id":1,"Act":"look","Gave":"definite","What":"a dented tin cup by the stairs","Next":false}
+{"Id":2,"Act":"way","Gave":"vague","What":"blue mist smelling of ozone and stagnant incense","Next":false}
+{"Id":3,"Act":"other","Gave":"definite","What":"the scribe drags the cleric toward a dark alley","Next":true}
+{"Id":4,"Act":"other","Gave":"vague","What":"the silt stops pulsing, an uneasy hush","Next":false}
+{"Id":5,"Act":"look","Gave":"definite","What":"a smooth, unnaturally white piece of bone","Next":true}
+{"Id":6,"Act":"look","Gave":"nothing","What":"","Next":false}
+{"Id":7,"Act":"way","Gave":"definite","What":"runes pulse violet and an armoured figure forms","Next":true}
+{"Id":8,"Act":"look","Gave":"definite","What":"hurried boot tracks toward the old ferry landing","Next":true}
+{"Id":9,"Act":"other","Gave":"definite","What":"the crate splits, indigo light and glowing runes","Next":true}
+{"Id":10,"Act":"look","Gave":"nothing","What":"","Next":false}
+{"Id":11,"Act":"other","Gave":"definite","What":"a red wax seal of the Saltmarsh thieves' guild","Next":true}
+{"Id":12,"Act":"look","Gave":"nothing","What":"","Next":false}
+{"Id":13,"Act":"way","Gave":"vague","What":"boots on shingle coming closer from the beach","Next":false}
+{"Id":14,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":15,"Act":"other","Gave":"definite","What":"Old Hobb mutters of a hunger in the water","Next":true}
+{"Id":16,"Act":"way","Gave":"nothing","What":"","Next":false}
+{"Id":17,"Act":"look","Gave":"definite","What":"a rusted shield gouged from the inside","Next":true}
+{"Id":18,"Act":"other","Gave":"definite","What":"a silver mountain-shaped locket with the family crest","Next":true}
+{"Id":19,"Act":"other","Gave":"definite","What":"a humming, shining ancient blade","Next":true}
+{"Id":20,"Act":"way","Gave":"definite","What":"a sodden shipping log snagged on a mooring","Next":true}
+{"Id":21,"Act":"look","Gave":"vague","What":"a wet thudding from behind dark stones","Next":true}
+{"Id":22,"Act":"look","Gave":"vague","What":"a glint of silver metal in the canal mud","Next":true}
+{"Id":23,"Act":"way","Gave":"definite","What":"a splinter of sanctified silver in a mooring","Next":true}
+{"Id":24,"Act":"look","Gave":"definite","What":"the oil is lubricant for ship's pulleys","Next":true}
+{"Id":25,"Act":"other","Gave":"definite","What":"a man was seen scrubbing blood from a gondola","Next":true}
+{"Id":26,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":27,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":28,"Act":"way","Gave":"definite","What":"a hooded thief slips away behind a cluster of stalls","Next":true}
+{"Id":29,"Act":"look","Gave":"nothing","What":"","Next":false}
+{"Id":30,"Act":"look","Gave":"vague","What":"a hollow ring suggesting a void beneath the floor","Next":true}
+{"Id":31,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":32,"Act":"look","Gave":"vague","What":"a strangely smooth, solid surface under the water","Next":true}
+{"Id":33,"Act":"way","Gave":"definite","What":"a steep ascent up to the mountain's mouth","Next":true}
+{"Id":34,"Act":"other","Gave":"vague","What":"the man's silent terror of the sea","Next":false}
+{"Id":35,"Act":"way","Gave":"definite","What":"the thumping comes from a cellar below, striking timber","Next":true}
+{"Id":36,"Act":"other","Gave":"definite","What":"a second watcher with a crossbow behind the crates","Next":true}
+{"Id":37,"Act":"look","Gave":"definite","What":"a tarnished silver coin; the doll makes the ground thrum","Next":true}
+{"Id":38,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":39,"Act":"other","Gave":"definite","What":"the silk ribbon; the boy taps out a tally mark","Next":true}
+{"Id":40,"Act":"look","Gave":"definite","What":"a heavy leather bundle snagged on rocks","Next":true}
+{"Id":41,"Act":"look","Gave":"vague","What":"a pale pulsing light under the silt, then gone","Next":true}
+{"Id":42,"Act":"way","Gave":"definite","What":"a dented shield with a faint protective rune","Next":true}
+{"Id":43,"Act":"way","Gave":"definite","What":"a small trembling hand holding polished metal","Next":true}
+{"Id":44,"Act":"look","Gave":"definite","What":"the Blackwater Crew marching to the ferry landing","Next":true}
+{"Id":45,"Act":"other","Gave":"vague","What":"pebbles dancing in time with the thrumming","Next":false}
+{"Id":46,"Act":"look","Gave":"definite","What":"handholds up to the cave; footprints into the surf","Next":true}
+{"Id":47,"Act":"other","Gave":"definite","What":"the gondolier has a scarred lip and serves the Syndicate","Next":true}
+{"Id":48,"Act":"look","Gave":"definite","What":"the Brute's tube pulses in time with the crate","Next":true}
+{"Id":49,"Act":"look","Gave":"nothing","What":"","Next":false}
+{"Id":50,"Act":"look","Gave":"nothing","What":"","Next":false}
+{"Id":51,"Act":"look","Gave":"vague","What":"copper-scented sludge and something hungry scraping unseen","Next":false}
+{"Id":52,"Act":"look","Gave":"nothing","What":"","Next":false}
+{"Id":53,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":54,"Act":"look","Gave":"definite","What":"a torn crimson silk scarf with dried bloodstains","Next":true}
+{"Id":55,"Act":"way","Gave":"nothing","What":"","Next":false}
+{"Id":56,"Act":"look","Gave":"definite","What":"a tin cup in a puddle, shivering from an impact","Next":true}
+{"Id":57,"Act":"way","Gave":"definite","What":"frightened Captain Vane's gondola with a transmutation residue","Next":true}
+{"Id":58,"Act":"way","Gave":"nothing","What":"","Next":false}
+{"Id":59,"Act":"way","Gave":"definite","What":"Tilerstown, a steep town all of slate","Next":true}
+{"Id":60,"Act":"look","Gave":"definite","What":"the residue is a ritual anchor tethering something sacred","Next":true}
+{"Id":61,"Act":"way","Gave":"vague","What":"a heavy sliding noise and a crack of wood","Next":false}
+{"Id":62,"Act":"look","Gave":"definite","What":"cheap lamp oil used to slide the bell free","Next":true}
+{"Id":63,"Act":"other","Gave":"vague","What":"a thudding like something massive walking","Next":false}
+{"Id":64,"Act":"other","Gave":"vague","What":"a strange low humming under the stone","Next":false}
+{"Id":65,"Act":"way","Gave":"definite","What":"a waterlogged crate smelling of medicinal herbs","Next":true}
+{"Id":66,"Act":"other","Gave":"definite","What":"a skeletal warrior in rusted dwarf-mail","Next":false}
+{"Id":67,"Act":"way","Gave":"definite","What":"arrival at The Ropewalk, a long narrow building","Next":true}
+{"Id":68,"Act":"other","Gave":"definite","What":"the man says they are coming back for the rest","Next":true}
+{"Id":69,"Act":"look","Gave":"definite","What":"a transmutation ritual, coated men, a Doge's Guard seal","Next":true}
+{"Id":70,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":71,"Act":"other","Gave":"vague","What":"a single light sweeping over the water","Next":false}
+{"Id":72,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":73,"Act":"way","Gave":"nothing","What":"","Next":false}
+{"Id":74,"Act":"look","Gave":"vague","What":"a glowing white streak at the edge of the surf","Next":true}
+{"Id":75,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":76,"Act":"other","Gave":"definite","What":"a transmutation spell made the bell weightless","Next":true}
+{"Id":77,"Act":"look","Gave":"vague","What":"a desperate screeching from the wet stones","Next":true}
+{"Id":78,"Act":"other","Gave":"definite","What":"the fishmonger saw shadows carrying silver toward the docks","Next":true}
+{"Id":79,"Act":"look","Gave":"nothing","What":"","Next":false}
+{"Id":80,"Act":"look","Gave":"definite","What":"a manifest naming a shipment from the outer docks","Next":true}
+{"Id":81,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":82,"Act":"way","Gave":"definite","What":"watching eyes; the only way is back as they came","Next":true}
+{"Id":83,"Act":"other","Gave":"vague","What":"a thud and metal dragging closer from below","Next":false}
+{"Id":84,"Act":"look","Gave":"definite","What":"a glowing trail leading into an alley between sheds","Next":true}
+{"Id":85,"Act":"other","Gave":"definite","What":"a silent stranger readying a heavy club","Next":true}
+{"Id":86,"Act":"way","Gave":"vague","What":"the sound of something heavy dragged through sludge","Next":true}
+{"Id":87,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":88,"Act":"look","Gave":"nothing","What":"","Next":false}
+{"Id":89,"Act":"other","Gave":"definite","What":"wax-sealed envelopes hidden under the tinker's sheet","Next":true}
+{"Id":90,"Act":"other","Gave":"vague","What":"a surge from a hidden chamber tilts the floor","Next":false}
+{"Id":91,"Act":"look","Gave":"definite","What":"a note telling of an iron barrier at the bottom","Next":true}
+{"Id":92,"Act":"other","Gave":"definite","What":"Calla flees, something metal sinks, Silas Vane appears","Next":true}
+{"Id":93,"Act":"other","Gave":"definite","What":"a scrap of brine-soaked canvas in a crevice","Next":true}
+{"Id":94,"Act":"look","Gave":"definite","What":"a manifest: unmarked shipment to a warehouse near the market","Next":true}
+{"Id":95,"Act":"way","Gave":"definite","What":"a fresh-air passage and a goblin in a dwarf helmet","Next":true}
+{"Id":96,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":97,"Act":"other","Gave":"definite","What":"the chapel key and Sister Calla's vow of help","Next":true}
+{"Id":98,"Act":"way","Gave":"definite","What":"a pulsing shard of amber stone in the wall","Next":true}
+{"Id":99,"Act":"other","Gave":"vague","What":"a rhythmic humming from the depths","Next":false}
+{"Id":100,"Act":"other","Gave":"definite","What":"a fearful old man with a club; a hatch ajar","Next":true}
+{"Id":101,"Act":"other","Gave":"definite","What":"collectors will pursue until the bell tolls again","Next":true}
+{"Id":102,"Act":"look","Gave":"vague","What":"a hooded shadow slipping into the alley","Next":true}
+{"Id":103,"Act":"way","Gave":"definite","What":"a rusted iron chain running into a crevice","Next":true}
+{"Id":104,"Act":"way","Gave":"vague","What":"a violent crack of stone from far below","Next":false}
+{"Id":105,"Act":"other","Gave":"vague","What":"a faint sobbing from the empty armour","Next":false}
+{"Id":106,"Act":"way","Gave":"definite","What":"a cracked lantern still smouldering with azure light","Next":true}
+{"Id":107,"Act":"way","Gave":"definite","What":"the chapel inside; vibrations come from the Customs House","Next":true}
+{"Id":108,"Act":"way","Gave":"definite","What":"Silas fighting to hold a shuddering crate shut","Next":false}
+{"Id":109,"Act":"way","Gave":"definite","What":"heavy paw prints from the trees to the sea","Next":true}
+{"Id":110,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":111,"Act":"look","Gave":"vague","What":"the Watch's steps match the canal's heartbeat","Next":false}
+{"Id":112,"Act":"way","Gave":"definite","What":"they reach the high ledge of Pine Ridge","Next":true}
+{"Id":113,"Act":"look","Gave":"nothing","What":"","Next":false}
+{"Id":114,"Act":"way","Gave":"definite","What":"a glowing liquid trail and men in dark coats","Next":true}
+{"Id":115,"Act":"look","Gave":"nothing","What":"","Next":false}
+{"Id":116,"Act":"look","Gave":"definite","What":"a sodden book sealed with a weeping eye","Next":true}
+{"Id":117,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":118,"Act":"other","Gave":"definite","What":"he hauls cargo for a debt; glances at the alley","Next":true}
+{"Id":119,"Act":"look","Gave":"definite","What":"the runes are failing bindings holding something in","Next":true}
+{"Id":120,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":121,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":122,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":123,"Act":"look","Gave":"definite","What":"the sea is being sucked into the cave mouth","Next":true}
+{"Id":124,"Act":"other","Gave":"definite","What":"a curved silver knife near the mechanism","Next":true}
+{"Id":125,"Act":"look","Gave":"definite","What":"bony white fingers curl over the steps above","Next":true}
+{"Id":126,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":127,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":128,"Act":"way","Gave":"vague","What":"a pale light flickering somewhere below","Next":true}
+{"Id":129,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":130,"Act":"look","Gave":"nothing","What":"","Next":false}
+{"Id":131,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":132,"Act":"look","Gave":"definite","What":"two voices speak of a tide that would not turn","Next":true}
+{"Id":133,"Act":"look","Gave":"definite","What":"a Customs Enforcer halts them over a theft investigation","Next":true}
+{"Id":134,"Act":"look","Gave":"definite","What":"he fears the dark liquid leaking from the iron box","Next":true}
+{"Id":135,"Act":"look","Gave":"nothing","What":"","Next":false}
+{"Id":136,"Act":"look","Gave":"definite","What":"a waterlogged wooden corner wedged between rocks","Next":true}
+{"Id":137,"Act":"look","Gave":"vague","What":"a smell of sour wine in the empty boat","Next":false}
+{"Id":138,"Act":"look","Gave":"definite","What":"a length of sturdy hempen rope","Next":true}
+{"Id":139,"Act":"look","Gave":"nothing","What":"","Next":false}
+{"Id":140,"Act":"look","Gave":"definite","What":"a splintered crate leaking fine white sand","Next":true}
+{"Id":141,"Act":"look","Gave":"vague","What":"a smell of cheap tallow and stale smoke below","Next":true}
+{"Id":142,"Act":"look","Gave":"definite","What":"a scrap of bright fabric on a jagged rock","Next":true}
+{"Id":143,"Act":"other","Gave":"definite","What":"a manifest whose lead ingots weigh far too little","Next":true}
+{"Id":144,"Act":"other","Gave":"vague","What":"the lever snaps; a clicking answers from above","Next":false}
+{"Id":145,"Act":"other","Gave":"definite","What":"the landlady gives them a room and stew","Next":true}
+{"Id":146,"Act":"other","Gave":"definite","What":"Hanne's message: his sister waits by the hearth","Next":true}
+{"Id":147,"Act":"other","Gave":"definite","What":"a massive slick creature reaching for a club","Next":true}
+{"Id":148,"Act":"way","Gave":"definite","What":"canal light swells each time the Collector strikes his crate","Next":true}
+{"Id":149,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":150,"Act":"other","Gave":"vague","What":"a purposeful trail of lavender and sage scent","Next":true}
+{"Id":151,"Act":"way","Gave":"nothing","What":"","Next":false}
+{"Id":152,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":153,"Act":"look","Gave":"definite","What":"the innkeeper's fingers twitch toward an iron key","Next":true}
+{"Id":154,"Act":"other","Gave":"definite","What":"a blood streak toward an alley; a crewman's warning","Next":true}
+{"Id":155,"Act":"other","Gave":"vague","What":"a massive thud from below the stair","Next":false}
+{"Id":156,"Act":"other","Gave":"definite","What":"clean water in the mossy cleft behind Wen's hut","Next":true}
+{"Id":157,"Act":"way","Gave":"definite","What":"a terrified Mud-Dredger hauling a sodden crate","Next":true}
+{"Id":158,"Act":"other","Gave":"vague","What":"something below is pulling back on the chain","Next":false}
+{"Id":159,"Act":"look","Gave":"vague","What":"thudding from the cave like something walking","Next":false}
+{"Id":160,"Act":"other","Gave":"definite","What":"a third man with a longbow by the trees","Next":true}
+{"Id":161,"Act":"way","Gave":"definite","What":"Kaelen flees, falls and leaves a bloody handprint","Next":true}
+{"Id":162,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":163,"Act":"other","Gave":"vague","What":"something jagged scraping up the stairs","Next":false}
+{"Id":164,"Act":"other","Gave":"vague","What":"the metallic clinking grows louder and closer","Next":false}
+{"Id":165,"Act":"other","Gave":"definite","What":"a dropped silver ring with a weeping eye","Next":true}
+{"Id":166,"Act":"other","Gave":"definite","What":"a blue-striped rowing boat, gone north toward the Teeth","Next":true}
+{"Id":167,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":168,"Act":"way","Gave":"nothing","What":"","Next":false}
+{"Id":169,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":170,"Act":"look","Gave":"definite","What":"frantic figures on the bank arguing with the crate","Next":true}
+{"Id":171,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":172,"Act":"look","Gave":"nothing","What":"","Next":false}
+{"Id":173,"Act":"look","Gave":"definite","What":"a natural stone staircase up to the ledge","Next":true}
+{"Id":174,"Act":"look","Gave":"definite","What":"the sea is drawn into the cave; a pulse inside","Next":false}
+{"Id":175,"Act":"look","Gave":"nothing","What":"","Next":false}
+{"Id":176,"Act":"way","Gave":"nothing","What":"","Next":false}
+{"Id":177,"Act":"other","Gave":"definite","What":"the thudding is under the old warehouse by the market","Next":true}
+{"Id":178,"Act":"way","Gave":"definite","What":"the thieves carried something with a living heart's rhythm","Next":true}
+{"Id":179,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":180,"Act":"other","Gave":"definite","What":"they are thrown into a small hollow with air","Next":true}
+{"Id":181,"Act":"look","Gave":"definite","What":"wounded Kaelen with an iron-bound box, chased by something","Next":true}
+{"Id":182,"Act":"other","Gave":"definite","What":"pale many-limbed creatures coming down the stairs","Next":true}
+{"Id":183,"Act":"look","Gave":"definite","What":"a small silver-bound bell; voices fumbling sacred litanies","Next":true}
+{"Id":184,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":185,"Act":"way","Gave":"definite","What":"arrival at the Glass Sheds, furnaces lit","Next":true}
+{"Id":186,"Act":"look","Gave":"definite","What":"a syrupy, sweet-smelling stain on the landing","Next":true}
+{"Id":187,"Act":"look","Gave":"nothing","What":"","Next":false}
+{"Id":188,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":189,"Act":"other","Gave":"vague","What":"something massive shifting beneath the water","Next":false}
+{"Id":190,"Act":"other","Gave":"definite","What":"the runes flare and oily darkness pours up","Next":false}
+{"Id":191,"Act":"way","Gave":"nothing","What":"","Next":false}
+{"Id":192,"Act":"look","Gave":"nothing","What":"","Next":false}
+{"Id":193,"Act":"other","Gave":"vague","What":"the deacon nervously guards something heavy that clinks","Next":true}
+{"Id":194,"Act":"look","Gave":"definite","What":"a heavy, salt-crusted iron locket","Next":true}
+{"Id":195,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":196,"Act":"way","Gave":"nothing","What":"","Next":false}
+{"Id":197,"Act":"other","Gave":"definite","What":"the ritual focus secured; the ledger lost","Next":true}
+{"Id":198,"Act":"way","Gave":"nothing","What":"","Next":false}
+{"Id":199,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":200,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":201,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":202,"Act":"way","Gave":"definite","What":"Wren reaches the ledge below the cave mouth","Next":true}
+{"Id":203,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":204,"Act":"other","Gave":"definite","What":"the figures in the trees come down to attack","Next":true}
+{"Id":205,"Act":"way","Gave":"definite","What":"a narrow ledge path around the main descent","Next":true}
+{"Id":206,"Act":"other","Gave":"vague","What":"skittering and a metal stride coming closer","Next":false}
+{"Id":207,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":208,"Act":"way","Gave":"definite","What":"a rusted helmet falls from above; the first landing","Next":true}
+{"Id":209,"Act":"way","Gave":"definite","What":"a bloated grey hand half-buried in the muck","Next":true}
+{"Id":210,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":211,"Act":"look","Gave":"vague","What":"a distant lantern glow that vanishes","Next":false}
+{"Id":212,"Act":"way","Gave":"definite","What":"a waterlogged ledger; knocking from inside the hull","Next":true}
+{"Id":213,"Act":"look","Gave":"nothing","What":"","Next":false}
+{"Id":214,"Act":"other","Gave":"vague","What":"something massive dragging itself onto the landing above","Next":false}
+{"Id":215,"Act":"look","Gave":"vague","What":"a flash of silver in a tide pool","Next":true}
+{"Id":216,"Act":"way","Gave":"definite","What":"a hooded gondolier takes them to the Customs House","Next":true}
+{"Id":217,"Act":"way","Gave":"vague","What":"another twig snaps deeper in the thicket","Next":false}
+{"Id":218,"Act":"look","Gave":"definite","What":"a recent path and a wheezing shape behind a pine","Next":true}
+{"Id":219,"Act":"look","Gave":"definite","What":"the bandit fells Bram; more rush from the trees","Next":true}
+{"Id":220,"Act":"look","Gave":"nothing","What":"","Next":false}
+{"Id":221,"Act":"other","Gave":"vague","What":"retreating footsteps and low laughter in the fog","Next":false}
+{"Id":222,"Act":"other","Gave":"nothing","What":"","Next":false}
+{"Id":223,"Act":"look","Gave":"definite","What":"a Merchant's Guild crest on the silk; a dropped paper","Next":true}
+{"Id":224,"Act":"way","Gave":"definite","What":"an iron helmet crushed by some massive weight","Next":true}
+{"Id":225,"Act":"other","Gave":"nothing","What":"","Next":false}

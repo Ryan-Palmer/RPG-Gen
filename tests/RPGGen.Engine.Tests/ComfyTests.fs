@@ -47,24 +47,25 @@ type FakeComfy(respond: Seen -> Seen list -> int * byte array) =
 
 let utf8 (text: string) = Encoding.UTF8.GetBytes text
 
-/// Polls fast. An image and the memory's return have long enough on the busiest machine, and /free is sent again only
-/// after a second (#361). Where one of them never comes, use `hasty`.
+/// Polls fast. An image has long enough on the busiest machine (#361). Where one never comes, use `hasty`.
 let quick =
     { defaults with
         Poll = TimeSpan.FromMilliseconds 5.0
         ImageTimeout = TimeSpan.FromSeconds 30.0
         FreeTimeout = TimeSpan.FromSeconds 30.0 }
 
-let clientOf (fake: FakeComfy) = client (new HttpClient(fake)) quick
+/// Its waits for the GPU's memory are on a clock of its own, and take no real time (#512).
+let clientOf (fake: FakeComfy) = client (new HttpClient(fake)) { quick with Clock = WaitedClock() }
 
-/// `clientOf` for a ComfyUI that never finishes an image or never gives the memory back (or a GPU nobody can read): the
-/// waits are over in seconds, and still long enough for what does come.
+/// `clientOf` for a ComfyUI that never finishes an image: the wait is over in seconds, and still long enough for the
+/// images that do come.
 let hasty (fake: FakeComfy) =
-    { clientOf fake with
+    let comfy = clientOf fake
+
+    { comfy with
         Settings =
-            { quick with
-                ImageTimeout = TimeSpan.FromSeconds 3.0
-                FreeTimeout = TimeSpan.FromSeconds 3.0 } }
+            { comfy.Settings with
+                ImageTimeout = TimeSpan.FromSeconds 3.0 } }
 
 /// `clientOf` with a wait for the image that is soon over.
 let private impatient (fake: FakeComfy) =
@@ -382,6 +383,7 @@ let tests =
 
               let! settled =
                   Gpu.waitUntilAtMost
+                      (WaitedClock())
                       read
                       19500
                       (TimeSpan.FromMilliseconds 1.0)
@@ -397,6 +399,7 @@ let tests =
 
               let! settled =
                   Gpu.waitUntilAtMost
+                      (WaitedClock())
                       high
                       19500
                       (TimeSpan.FromMilliseconds 5.0)
@@ -424,6 +427,7 @@ let tests =
 
               let! settled =
                   Gpu.waitUntilAtMost
+                      (WaitedClock())
                       read
                       19500
                       (TimeSpan.FromMilliseconds 5.0)
@@ -441,6 +445,7 @@ let tests =
 
               let! settled =
                   Gpu.waitUntilAtMost
+                      (WaitedClock())
                       broken
                       19500
                       (TimeSpan.FromMilliseconds 5.0)

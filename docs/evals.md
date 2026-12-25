@@ -323,7 +323,15 @@ The label rules are in each set file; the marks and results are in `docs/design/
   is the gate (40 lines). `--set favours` is 24 ordinary favours, told, asked or pressed: none asks anybody to join.
 - `invite --pages [--set blind]` plays a full page for each ask and claim. `invite --pages --people` plays 24 pages of real
   people asked by the command, half won and half lost by their dice. Both write `reading.md`, which does not
-  say what came of the ask, for whoever reads the pages.
+  say what came of the ask, for whoever reads the pages; `reading-key.txt` has the ids (they tell it).
+
+Animals (#319, `docs/design/animals.md` section 5; written 23 Dec, before the questions were worded):
+
+- `invite --set animals --repeats 2` for wording: 20 lines in a farmyard with two strays made as commoners and a wolf; it also
+  scores whether an ask offers food. `--set animals-blind` is the gate (40 lines, spent).
+- `strays --repeats 2` for wording: is someone made without a stat block an animal, and which (15 people and animals).
+  `--set blind` is the gate (30, spent). `--set people` is the 113 people of the recruit sets, none an animal.
+- `invite --pages --animals` plays 12 pages: each animal asked by the command with food and without, won and lost.
 
 Page timings: `joincheck` and `joinclass` (seconds), `joinasked`, `joinyes`, `joinno`, `joinoutside` (words that may say so, and nobody asked).
 

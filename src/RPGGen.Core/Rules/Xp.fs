@@ -27,10 +27,9 @@ let gain (character: Character) (amount: int) =
           yield! Spellcasting.levelUp character newLevel
           yield! ClassFeatures.levelUp character newLevel ]
 
-/// `amount` XP for every living party member, and any level-ups it brings.
+/// `amount` XP for every living hero, and any level-ups it brings (an animal has no levels, #319).
 let private grantXp (world: World) (amount: int) =
-    world.Party
-    |> List.choose world.Characters.TryFind
+    World.heroes world
     |> List.filter (fun character -> character.Life <> Dead)
     |> List.collect (fun character -> gain character amount)
 
@@ -47,13 +46,9 @@ let foeXp (world: World) (foe: CharacterId) =
     |> Option.defaultValue 0
 
 /// What each living party member earns for a fight (SRD 5.2.1): the stat-block XP of every foe defeated (Dead, Down,
-/// Yielded or Fled), shared among the party members who are not Dead, rounded down.
+/// Yielded or Fled), shared among the heroes who are not Dead, rounded down.
 let fightXpEach (world: World) (defeated: CharacterId list) =
-    let sharers =
-        world.Party
-        |> List.choose world.Characters.TryFind
-        |> List.filter (fun character -> character.Life <> Dead)
-        |> List.length
+    let sharers = World.heroes world |> List.filter (fun character -> character.Life <> Dead) |> List.length
 
     if sharers = 0 then 0 else (defeated |> List.distinct |> List.sumBy (foeXp world)) / sharers
 

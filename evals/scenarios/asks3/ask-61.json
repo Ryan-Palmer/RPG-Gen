@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261225-050057-426c-start",
+    "Scenario": "compass-shore",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "\"We'll leave you be, I promise. Just tell us, is there a village near, or a house with a fire going?\""
+  ]
+}

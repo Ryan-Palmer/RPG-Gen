@@ -105,6 +105,9 @@ function itemCard(item: ItemView): HTMLElement {
 function inventory(character: MemberView): HTMLElement {
   const equipped = character.Items.filter((item) => item.Equipped);
   const carried = character.Items.filter((item) => !item.Equipped);
+  const pack = (words: string) => (carried.length ? el("ul", { class: "items" }, ...carried.map(itemCard)) : empty(words));
+  if (character.Animal)
+    return el("section", { class: "inventory", "aria-label": `What ${character.Name} carries` }, el("h4", { text: "Carries" }), pack("It carries nothing."));
   return el(
     "section",
     { class: "inventory", "aria-label": `${character.Name}'s pack` },
@@ -116,7 +119,7 @@ function inventory(character: MemberView): HTMLElement {
     ),
     equipped.length ? el("ul", { class: "items" }, ...equipped.map(itemCard)) : empty("Nothing in hand."),
     el("h4", { text: "In the pack" }),
-    carried.length ? el("ul", { class: "items" }, ...carried.map(itemCard)) : empty("The pack is empty."),
+    pack("The pack is empty."),
   );
 }
 
@@ -174,7 +177,10 @@ function keepButton(character: MemberView, actions: PanelActions): HTMLElement |
 }
 
 function memberCard(character: MemberView, storyId: string, actions: PanelActions): HTMLElement {
-  const classLine = [character.ClassName, character.ClassName ? `level ${character.Level}` : "", character.Pronouns].filter(Boolean).join(", ");
+  const animal = character.Animal;
+  const classLine = animal
+    ? `Animal companion (${animal.Kind})`
+    : [character.ClassName, character.ClassName ? `level ${character.Level}` : "", character.Pronouns].filter(Boolean).join(", ");
   return el(
     "article",
     { class: `member life-${character.Life}`, "data-id": character.Id },
@@ -187,8 +193,8 @@ function memberCard(character: MemberView, storyId: string, actions: PanelAction
         { class: "member-names" },
         el("h3", { class: "member-name", text: character.Name }),
         classLine ? el("p", { class: "member-class", text: classLine }) : null,
-        character.Joined ? el("p", { class: "member-joined", text: `Companion, joined ${character.Joined}` }) : null,
-        el("p", { class: "member-concept", text: character.Concept }),
+        character.Joined ? el("p", { class: "member-joined", text: `${animal ? "Joined" : "Companion, joined"} ${character.Joined}` }) : null,
+        el("p", { class: "member-concept", text: animal ? animal.Attack : character.Concept }),
         el("p", { class: "member-description", text: character.Description }),
       ),
       el(
@@ -426,18 +432,20 @@ function askToJoin(person: PersonView, view: StoryView, actions: PanelActions): 
   const barred = person.Ask.Barred;
   const choice = (label: string, options: string[]) =>
     el("select", { "aria-label": label, disabled: barred !== undefined }, ...options.map((option) => el("option", { value: option, text: option })));
-  const skill = choice("How to ask", ["Persuasion", "Deception", "Intimidation"]);
+  const animal = person.Ask.Animal;
+  // A stray may not be known for an animal yet: food is offered for anyone, and only an animal minds it.
+  const how = choice("How to ask", [...(animal ? ["Animal Handling"] : ["Persuasion", "Deception", "Intimidation"]), "Food"]);
   const by = choice(
     "Who asks",
-    view.Party.filter((member) => member.Life === "alive").map((member) => member.Name),
+    view.Party.filter((member) => member.Life === "alive" && !member.Animal).map((member) => member.Name),
   );
-  const ask = el("button", { type: "submit", disabled: barred !== undefined, "aria-label": `Ask to join: ${person.Name}` }, "Ask to join");
+  const ask = el("button", { type: "submit", disabled: barred !== undefined, "aria-label": `${animal ? "Win over" : "Ask to join"}: ${person.Name}` }, animal ? "Win over" : "Ask to join");
   // Two people of one name are told apart by id (#341).
   const who = view.People.some((other) => other.Id !== person.Id && other.Name === person.Name) ? person.Id : person.Name;
-  const form = el("form", { class: "person-ask" }, by, el("span", { text: "asks with" }), skill, ask, barred ? el("p", { class: "person-barred", text: barred }) : null);
+  const form = el("form", { class: "person-ask" }, by, el("span", { text: animal ? "tries with" : "asks with" }), how, ask, barred ? el("p", { class: "person-barred", text: barred }) : null);
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    actions.command(`/recruit ${who} with ${skill.value.toLowerCase()} by ${by.value}`);
+    actions.command(`/recruit ${who} with ${how.value.toLowerCase()} by ${by.value}`);
   });
   return form;
 }

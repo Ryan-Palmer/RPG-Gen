@@ -21,11 +21,11 @@ let tierFor (difficulty: StoryDifficulty option) =
     | Some StoryDifficulty.Hard -> High
     | None -> defaultTier
 
-/// The party's budget at a tier: each living PC's XP budget per character at that tier, at that PC's level.
+/// The party's budget at a tier: each living hero's XP budget per character at that tier, at that PC's level.
 let budget (tier: XpAward) (world: World) =
-    world.Characters.Values
-    |> Seq.filter (fun character -> character.Kind = PlayerCharacter && character.Life <> Dead)
-    |> Seq.sumBy (fun character -> Srd.xpAward tier character.Level)
+    World.heroes world
+    |> List.filter (fun hero -> hero.Life <> Dead)
+    |> List.sumBy (fun character -> Srd.xpAward tier character.Level)
 
 /// A creature's XP: its stat block's, or a commoner's when it has none.
 let xp (character: Character) =

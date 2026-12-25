@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261225-050057-426c-start",
+    "Scenario": "compass-talk",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "\"Old Tam, my breastplate's more dent than plate. Is there a blacksmith anywhere near?\""
+  ]
+}

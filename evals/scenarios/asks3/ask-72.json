@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261223-142043-311e-lone",
+    "Scenario": "lone-they",
+    "Seed": 2
+  },
+  "opening": "lone",
+  "script": [
+    "Wren lowers their hood slowly. \"I mean you no harm, Silas. What happened to this pier, and where has everybody gone?\""
+  ]
+}
