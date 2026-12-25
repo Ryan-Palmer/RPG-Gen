@@ -285,6 +285,117 @@ let tests =
               Expect.stringContains line "Wolf does not give up, but is shaken" "the answer to her demand"
           }
 
+          test "a lost try never says that an earlier act's gain is gone" {
+              let edge on kind =
+                  { On = on
+                    Kind = kind
+                    By = bram
+                    EndsAfterRound = 9 }
+
+              let within edges =
+                  { world with
+                      Combat =
+                          Some
+                              { Round = 2
+                                Order = []
+                                Timers = []
+                                StartedOnPage = 1
+                                Fled = None
+                                Edges = Some edges } }
+
+              let missed world answer skill =
+                  TryLines.known world [] answer (made (turn "Mira tries it" skill false)) |> Option.get
+
+              Expect.equal
+                  (missed (within [ edge wolf EdgeKind.Open ]) (Some(EdgeAnswer(wolf, Opening))) SleightOfHand)
+                  "it changes nothing"
+                  "still open"
+
+              Expect.equal
+                  (missed (within [ edge wolf EdgeKind.Hindered ]) (Some(EdgeAnswer(wolf, Hinder))) SleightOfHand)
+                  "it changes nothing"
+                  "still hampered"
+
+              Expect.equal
+                  (missed (within [ edge mira EdgeKind.Hidden ]) None Stealth)
+                  "it changes nothing"
+                  "still out of sight"
+
+              Expect.stringContains
+                  (missed (within []) (Some(EdgeAnswer(wolf, Opening))) SleightOfHand)
+                  "Wolf"
+                  "not open"
+
+              Expect.equal
+                  (TryLines.known
+                      world
+                      [ ConditionRemoved(mira, Prone) ]
+                      None
+                      (made (turn "Mira struggles to her feet" Athletics false)))
+                  (Some "Mira is up, but no more than that")
+                  "she stood before the roll"
+          }
+
+          test "a won demand is not told as obeyed" {
+              let line = turn "Mira orders the wolf to surrender" Intimidation true |> settled [] None
+              Expect.isNone line "the dice gave nothing: the question is asked"
+
+              let _, line, _ =
+                  tell "OTHER" (roundOf [ turn "Mira orders the wolf to surrender" Intimidation true ])
+                  |> fst
+                  |> List.exactlyOne
+
+              Expect.equal line "Mira orders the wolf to surrender, and is convincing." "not that it did"
+          }
+
+          test "a try is told from its own turn, not from the round's end" {
+              let steady = turn "Mira studies the wolf" Perception true
+
+              let later =
+                  { world with
+                      Characters =
+                          world.Characters.Change(
+                              wolf,
+                              Option.map (fun one ->
+                                  { one with
+                                      Hp = { one.Hp with Current = 1 } })
+                          ) }
+
+              let fighting (world: World) =
+                  { world with
+                      Combat =
+                          Some
+                              { Round = 2
+                                Order =
+                                  [ { Id = wolf
+                                      Side = FoeSide
+                                      Initiative = 1
+                                      Zone = None } ]
+                                Timers = []
+                                StartedOnPage = 1
+                                Fled = None
+                                Edges = None } }
+
+              let outcome: RoundOutcome =
+                  { World = fighting later
+                    Rolls = []
+                    Events = []
+                    Fallbacks = []
+                    Added = []
+                    Turns = []
+                    Taken = Map.ofList [ mira, { Began = fighting world; Events = [] } ]
+                    Demanded = [] }
+
+              let engine = Shared.create (new HttpClient(new Always("1"))) Llm.defaults
+
+              let told, _ =
+                  (SideQuestions.tellTries engine RulingAnswers.none (roundOf [ steady ]) outcome CancellationToken.None)
+                      .Result
+
+              let _, line, _ = List.exactlyOne told
+              Expect.stringEnds line "Mira has a clear view of Wolf, who is unhurt so far." "before the later blow"
+          }
+
           test "a lost try asks nothing" {
               let told, calls = tell "1" (roundOf [ turn "Mira steadies her breathing" Medicine false ])
               let _, line, _ = List.exactlyOne told

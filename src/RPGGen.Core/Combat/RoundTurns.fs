@@ -153,10 +153,10 @@ let private tellsAnother (nameOf: CharacterId -> string) (round: Round) id (line
     let others = round.Turns |> List.filter (fun turn -> turn.Id <> id)
 
     let opens (turn: Told) =
-        let name = nameOf turn.Who
+        let first = (nameOf turn.Who).Split(' ')[0]
 
-        line.StartsWith(name, StringComparison.OrdinalIgnoreCase)
-        && not (line.Length > name.Length && Char.IsLetterOrDigit line[name.Length])
+        line.StartsWith(first, StringComparison.OrdinalIgnoreCase)
+        && not (line.Length > first.Length && Char.IsLetterOrDigit line[first.Length])
 
     let isCopy =
         others
@@ -189,7 +189,7 @@ let beat (nameOf: CharacterId -> string) (plain: TurnId -> string) (round: Round
 
     // Of turns with the same words, the one that they name keeps them, else the first.
     let keeper line =
-        let same = own |> List.filter (fun (_, other) -> other = line) |> List.map fst
+        let same = own |> List.filter (fun (id, other) -> other = line && List.contains id left) |> List.map fst
 
         round.Turns
         |> List.filter (fun turn -> List.contains turn.Id same)

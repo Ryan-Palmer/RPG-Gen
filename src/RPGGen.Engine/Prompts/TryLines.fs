@@ -56,7 +56,7 @@ let private sentence (words: string) =
 let private isBare (intent: string) =
     Regex.IsMatch(
         intent,
-        @"^(?:focus|swing|bring|cling|fling|sling|string|sing|wring|apply|rely|rally|reply|feed|heed|speed|shed|(?!(?:to|he|she|they|the)\b)[a-z]+(?<!(?<!s)s|ly|ing|ed))\s"
+        @"^(?:focus|swing|bring|cling|fling|sling|string|sing|wring|apply|rely|rally|reply|feed|heed|speed|shed|(?!(?:to|he|she|they|the)\b)[a-z]+(?<!(?<!s)s|ly|ing|ed))(?:\s|$)"
     )
 
 /// What the order says, with its actor named and no full stop. A bare act keeps its "to": "to draw the bow".
@@ -79,6 +79,8 @@ let private tried (actor: string) (order: PlannedAction) =
 
     if intent = "" || namesActor then intent
     elif isBare intent then $"to {intent}"
+    // "watching the wolf's movements"
+    elif Regex.IsMatch(intent, @"^[a-z]+ing\b") then $"{actor} is {intent}"
     elif Char.IsLower intent[0] then $"{actor} {intent}"
     else $"{actor}: {intent}"
 
@@ -106,7 +108,14 @@ let private achieved (actor: string) (order: PlannedAction) =
         |> replace $@"{actorDoes} {trying} to (?!(?:the|a|an|his|her|their|its)\b)" "$1$2 manages to "
         |> replace "^to (?:(?:try|attempt|struggle|strain|strive|seek|fight) to )?" $"{actor} manages to "
 
-    words, words <> said
+    words, words <> said || Regex.IsMatch(words, @"\b(?:manages to|succeeds)\b")
+
+/// Whether a try was one of words: a demand, a plea or a lie. The act then tells what somebody else is to do ("orders the
+/// wolf to surrender"), so "and succeeds" would say that they did.
+let private isTalk (made: Try) =
+    match made.Rolled with
+    | SkillCheck(Intimidation | Persuasion | Deception) -> true
+    | _ -> false
 
 /// How a foe stands, as somebody who watches it can tell.
 let private health (foe: Character) =
@@ -131,6 +140,13 @@ let gained (world: World) (actor: CharacterId) (gain: WonTries.Gain) =
     | WonTries.Beside friend -> $"{hero} and {name friend} are side by side now"
     | WonTries.InHand thing -> $"{hero} has the {world.Items[thing] |> Cues.ownName |> _.Trim()} in hand"
 
+/// Whether this edge is on this one now, whoever won it.
+let private hasEdge (world: World) (who: CharacterId) kind =
+    world.Combat
+    |> Option.bind _.Edges
+    |> Option.defaultValue []
+    |> List.exists (fun edge -> edge.On = who && edge.Kind = kind)
+
 /// What a won try did by its turn's own events: an edge, a hold, a knock-down, a hero freed or out of danger. None when
 /// the dice gave nothing, and the question is asked.
 let private byTheDice (world: World) (events: Event list) (made: Try) =
@@ -142,6 +158,7 @@ let private byTheDice (world: World) (events: Event list) (made: Try) =
         |> List.exists (function
             | EdgeWon { On = on; Kind = EdgeKind.Steeled } -> on = foe
             | _ -> false)
+        || hasEdge world foe EdgeKind.Steeled
 
     events
     |> List.choose (function
@@ -174,8 +191,9 @@ let private oneOf (world: World) (ways: string list) (words: string) =
     ways[(words.Length + round) % ways.Length]
 
 /// What did not come about when the try was lost. `answer`: what it aimed at, by the questions asked before the dice. A
-/// foe who has fallen or stopped fighting by then is not said to fight on: the skill tells it.
-let private missed (world: World) (answer: RulingAnswer option) (made: Try) =
+/// foe who has fallen or stopped fighting by then is not said to fight on: the skill tells it. Nor is what an earlier act
+/// won said to be gone: a foe left open before is still open. `events`: the turn's own.
+let private missed (world: World) (events: Event list) (answer: RulingAnswer option) (made: Try) =
     let name = Slice.name world
     let hero = name made.Order.Actor
     let oneOf ways = oneOf world ways made.Order.Intent
@@ -190,8 +208,28 @@ let private missed (world: World) (answer: RulingAnswer option) (made: Try) =
             | EdgeAnswer(foe, _) -> fights foe
             | _ -> true)
 
-    match answer, made.Against |> Option.filter fights, made.Rolled with
+    let against = made.Against |> Option.filter fights
+
+    let has condition id =
+        world.Characters.TryFind id |> Option.exists (fun one -> one.Conditions.ContainsKey condition)
+
+    let isSoAlready =
+        match answer, against with
+        | Some(EdgeAnswer(foe, Opening)), _ -> hasEdge world foe EdgeKind.Open
+        | Some(EdgeAnswer(foe, Hinder)), _ -> hasEdge world foe EdgeKind.Hindered
+        | Some(ContestAnswer Grapple), Some foe -> has Grappled foe || has Restrained foe
+        | Some(ContestAnswer ShoveDown), Some foe -> has Prone foe
+        | _ -> made.Rolled = SkillCheck Stealth && hasEdge world made.Order.Actor EdgeKind.Hidden
+
+    let hasStoodUp =
+        events
+        |> List.exists (function
+            | ConditionRemoved(who, Prone) -> who = made.Order.Actor
+            | _ -> false)
+
+    match answer, against, made.Rolled with
     | _ when world.Characters.TryFind made.Order.Actor |> Option.exists Sheet.held -> $"{hero} is still held"
+    | _ when isSoAlready -> "it changes nothing"
     | Some(EdgeAnswer(foe, Opening)), _, _ ->
         oneOf
             [ $"{name foe} is not fooled, and keeps up its guard"
@@ -220,6 +258,7 @@ let private missed (world: World) (answer: RulingAnswer option) (made: Try) =
               $"it leaves {hero} none the wiser" ]
     | _, _, SkillCheck Medicine ->
         oneOf [ "it does no good"; "the hurt is no better for it"; $"{hero}'s hands cannot do it in time" ]
+    | _, _, SkillCheck(Athletics | Acrobatics) when hasStoodUp -> $"{hero} is up, but no more than that"
     | _, _, SkillCheck(Athletics | Acrobatics) ->
         oneOf
             [ $"{hero} is no better placed than before"
@@ -230,7 +269,7 @@ let private missed (world: World) (answer: RulingAnswer option) (made: Try) =
 /// What code can say of a try before the question: its result, or that the question is to be asked (None). `world` and
 /// `events`: as the turn ended, and its own.
 let known (world: World) (events: Event list) (answer: RulingAnswer option) (made: Try) =
-    if made.IsWon then byTheDice world events made else Some(missed world answer made)
+    if made.IsWon then byTheDice world events made else Some(missed world events answer made)
 
 /// The turn's line: the try with `result` (empty when nothing is known of what it gave), then whatever else the turn's dice did (`others`, in the storyteller's words).
 /// A lost try's result comes first: an act told as a fact, with "and fails" after it, was told as done.
@@ -239,7 +278,13 @@ let line (world: World) (made: Try) (result: string) (others: string list) =
     let oneOf ways = oneOf world ways made.Order.Intent
 
     let told =
-        if made.IsWon then
+        if made.Order.Intent.Trim().TrimEnd('.') = "" then
+            [ (if made.IsWon then $"{hero} manages it" else $"{hero} does not manage it"); result ]
+        elif made.IsWon && isTalk made then
+            let words = tried hero made.Order
+            let words = if words.StartsWith "to " then $"{hero} tries {words}" else words
+            [ words + ", and is convincing"; result ]
+        elif made.IsWon then
             let words, isPlain = achieved hero made.Order
 
             [ if isPlain then words else words + oneOf [ ", and succeeds"; ", and it works" ]

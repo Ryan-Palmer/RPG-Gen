@@ -504,7 +504,7 @@ let private mechanicsStage
     mechanics, rollText
 
 /// Code's own lines for the round's tries (#400): what the dice gave or did not give, and for a won try that they gave
-/// nothing, the answer of one closed question. With no clear answer the Resolver writes the turn's line, as before. A
+/// nothing, the answer of one closed question. With no clear answer the line says only that the hero manages it. A
 /// weapon taken in hand is ready from now on.
 let private triesStage
     (engine: Engine)

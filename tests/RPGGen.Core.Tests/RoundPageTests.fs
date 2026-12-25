@@ -986,13 +986,22 @@ let turnTests =
 
                   let events = play.Fight.Order |> List.collect (fun one -> play.Outcome.Taken[one.Id].Events)
 
+                  // Every wound of this fight is struck on somebody's turn.
                   Expect.equal
+                      (events |> List.filter _.IsDamaged)
                       (play.Outcome.Events |> List.filter _.IsDamaged)
-                      (events
-                       |> List.filter _.IsDamaged
-                       |> fun turns ->
-                           turns @ (play.Outcome.Events |> List.filter _.IsDamaged |> List.skip turns.Length))
                       "each turn has its own events, in order (#400)"
+
+                  // A turn begins as the one before it ended, but for what a turn's start changes.
+                  let hurt (world: World) = world.Characters.Values |> Seq.map _.Hp.Current |> Seq.toList
+
+                  for before, next in play.Fight.Order |> List.map _.Id |> List.pairwise do
+                      let taken = play.Outcome.Taken[before]
+
+                      Expect.equal
+                          (hurt play.Outcome.Taken[next].Began)
+                          (hurt (Evolve.fold taken.Began taken.Events))
+                          "each turn's world as it began (#400)"
 
                   let round = RoundTurns.ofRound arena play.Outcome.World play.Orders play.Outcome
 

@@ -192,6 +192,12 @@ The same reviewer checked the mends: eight held, two held in part, and one was n
 - **The mend.** Where the question gives no clear answer, code now writes the plain line that the hero manages it ("Mira manages to find a safe place to rest."), and nothing about what it gave. The Resolver writes no hero's try any more, only turns with an act without dice beside them.
 - **The bad lengths of the check** (5 of 68 round pages): all were 161 to 165 words, against a limit of 160. Three of them are one fight, `fight-02`, whose pages were also too long on v2 and in the pair. v2 had 8 of 144 (94.4% good), the pair's new build 3 of 132 (97.7%). So nothing ran away, but the pages sit close to the limit, and the mark below watches it.
 
+**A second fresh reviewer read the last mends and this one**, and found two grave faults in code's own lines, both mended before the run:
+
+- A lost try could deny what an earlier act had won: a foe left open was "not fooled, and keeps up its guard". The line now says "it changes nothing" when the foe is already open, hampered, held or down, or the hero already hidden.
+- A won demand was told as obeyed ("Mira orders the wolf to surrender, and succeeds"). A try of words now ends with "and is convincing", then what the dice gave. "Tries to" stays there: the act holds what somebody else is to do.
+- Also: a hero who stood up before a lost roll is told as up; a foe that held its nerve in an earlier round is told so again; a line that opens with a hero's first name counts as theirs; the tests now fail if a try is told from the round's end.
+
 **The last check, its marks frozen before the run** (coordinator, 25 Dec: no further mend after this one). New build alone, one seed, set `rounds-4`: 24 saved fights that no #400 run or reader used, newest first and one play of each, plus five new fights for a party of **four**, with the words written by an agent that knew nothing of the faults. At most 20 GPU minutes; the script stops the run at 19, inside a seed too, and the pages of the stories that ended count. The four-hero fights are played first. I expect about 85 round pages and 40 won tries. Two blind readers judge every row (`reader.md`); a fault counts when both see it.
 
 1. **Won tries told wrongly or left out: at most 1 in 15**, the same bar as in the pair. At 40 won tries that is 2; at 45 it is 3. (By luck a true rate of 5% would still fail about one time in three at 40.)
