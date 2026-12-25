@@ -70,4 +70,25 @@ So the store is good for **writing** a region file and poor for reading in play:
 
 **The files would need three things more:** a want for each person; sex and people (the cards that did well took both from the store's facts); and the years a person is known for, without which code cannot keep the "now" of the first region, as the files run from 1481 to 1501.
 
+## Decided, and a search on the fly (25 December)
+
+Ryan: "Lands only sounds sensible, but would a wiki search tool be useful for the DM if they need it on the fly?" So **play reads the region files**, as proposed. The search is another question: there a card was pushed whether needed or not; here one is fetched only when the player's own words name something that the story does not hold.
+
+**The smallest form.** Known worlds only. Code looks for a title or another name of an entry in the player's line, whole words, the longest first. One entry at most, for that turn's page or the DM's answer. No hit, or a name shared by several entries: no change. No model call.
+
+- **Ordinary words.** Many titles are also plain words. A name whose words all stand in small letters elsewhere in the store counts only if the player wrote it with a capital, and not as the first word of a sentence.
+- **What is fetched:** the kind, a few open facts (home, people, trade, ruler, place, symbol) and the first sentences, at most 90 words in all. A sentence that speaks of a secret, a disguise or a true name is left out, and so is the fact that gives it away. Dates become "about 20 years ago" by the story's "now".
+
+**The test on paper. Marks set before the search is written.** 30 lines, written first and kept in the private folder: 20 name something real, half of them typed in small letters, three of a person with a secret; 10 are traps. The search is built on 8 other lines and run once on the 30.
+
+| Mark | Bar |
+|---|---|
+| S1, the right entry | at least 18 of 20 |
+| S2, no false hit | 10 of 10 traps fetch nothing |
+| S3, the answer to the player's question is in what is fetched, read by hand | at least 14 of 20 |
+| S4, nothing told that the heroes could not know, read by hand against the whole entry | none |
+| S5, by code: no date, at most 90 words | none over |
+
+If S2 or S4 fails, the search does not go on as it is. If all hold, the same 20 questions go to Gemma with and without the fetch (its marks are written before that run): it may know much of this already, and that decides.
+
 **Least sure of.** Whether the model already knows the famous places so well that the cards change little. The A/B must ask that for a place that few people know, too.

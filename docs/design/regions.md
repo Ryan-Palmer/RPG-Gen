@@ -107,9 +107,12 @@ Ryan, 25 December: "trying to get an ice sword from the fires of [a known land o
 | `Page` of a place | the exact title of its own entry |
 | `Near` of a place | the closest entry, when it has none of its own |
 | `People` of a place or region | real people, by exact title, with a role in our words; nobody who has a file in the character library |
+| `Wants` of a person | what they want now. `WantsIsOurs` where the store does not say |
+| `Secret` of a person | what the heroes cannot know. `Role` is what anybody can see |
+| `Sex`, `Race`, `Known` of a person | from the store; `Known` is the first and last year it tells of them |
 | `Past` | a few dated facts, in our words |
 
-109 of 162 places have an entry of their own, 47 have a near one and 6 have neither. 165 people are named: most are known to be of the right decades, not of the exact year. A script refuses a title that the store lacks, an entry about our own world's books, a person who died by the file's year, and six words in a row that stand in an entry the file points to.
+17 files, 171 places: 113 have an entry of their own, 51 a near one and 7 neither. 177 people are named, each with a want (45 of them ours) and 40 with a secret; 166 have years, most of them a decade and not a year. The other three files are of worlds that the store hardly knows. A script refuses a title that the store lacks, an entry about our own world's books, a person who died by the file's year, and six words in a row that stand in an entry the file points to.
 
 ## Open
 
