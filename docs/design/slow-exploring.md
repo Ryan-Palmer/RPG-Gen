@@ -127,7 +127,7 @@ Ryan has not answered yet. The stories are played now, so that the choice can be
 
 ## 7. The result: two of the five marks fail
 
-Head `20261225-092909-511-stories-head` (v2 at `19f79b0a`) against new `20261225-092648-511-stories-new`: 72 played pages each, no failed turn. Notes and scores: `spikes/slow-511/readers/stories`.
+Head `20261225-092909-511-stories-head` (v2 at `19f79b0a`) against new `20261225-092648-511-stories-new`: 72 played pages each, no failed turn. Notes and scores: `spikes/slow-511/readers/whole` (`stories.fsx` makes the story files again; they are not committed).
 
 | Mark (mean of six scripts, two readers) | Head | New | Difference (90%) | |
 |---|---|---|---|---|
