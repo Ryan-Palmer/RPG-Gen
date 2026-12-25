@@ -161,6 +161,19 @@ If the build tells as before (74%), C1 passes 97% of the time; if it fell to 60%
 
 **It is 7 fewer than the 59 of the builds before,** on the same lines: 13 lost, 6 won. That can be chance (two-sided 0.17), but part of it is not: three of the lost truths (u1, u11, m104) no longer wait, because the lore held them. The question said YES on 64 lines (70 before). On YES lines 49 of 64 were told (56 of 70). Told aloud 48; another hidden thing 12 of 98 pages; against the truth 2; lore without a page 6; a roll left after a YES on 4 pages (two rolls each, fix 4; the truth came on 3 of them). **The fair figure for the build that would land is 52 of 80 (65%); head gave 23 of 80 (29%).**
 
+**Side counts, on the same 98 lines.** Only C1 and C2 were marks of this check. These are what marks 5 to 8 of part 1 counted:
+
+| Count | Head | New as measured | Fixed and merged |
+|---|---|---|---|
+| Another hidden thing, either reader | 12 | 13 | 12 |
+| Against the truth, either reader | 1 | 1 | 2 |
+| In the lore, no page told it | 58 | 6 | 6 |
+| Roll left after a YES | - | 2 | 4 |
+
+By part 1's bars two or three would not hold: rolls left (0 needed; fix 4 leaves two rolls on purpose), against the truth (at most head), and perhaps the lore (at most 4 of 80 pages; here 6 of 98). When I made fix 4, 1 of the 80 pages had had two such rolls taken away; here 4 kept them.
+
+**v2 has moved on since the merge** (`89a3e900` to `7420d773`): where a new thing is stored (#519, in Core's rules), a hero's own weapon (#518, in the Interpreter's checks) and more region rows (#514). None changes a prompt, the notes or the truth steps. A yes means one more merge, and the tests again.
+
 ### Fixes after a fresh review, in the build that this check plays
 
 "Waits until a page tells it" had no end. Counted by the rule as measured, in 592 saved stories of 15 pages or more: 18,886 truths waiting over all pages; 87% were in the lore already and 53% were an arc's lead. The places of parts 1 and 3 could not show it: there older truths count as told. Fixed, each with a test:
