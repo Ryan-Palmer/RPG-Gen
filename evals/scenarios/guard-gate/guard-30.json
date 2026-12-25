@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 8,
+    "Run": "20261224-161704-433-new-s3",
+    "Scenario": "compass-woods",
+    "Seed": 3
+  },
+  "opening": "compass",
+  "persona": "passive",
+  "turns": 4
+}
