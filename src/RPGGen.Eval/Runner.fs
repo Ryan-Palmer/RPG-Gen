@@ -365,7 +365,8 @@ let plotted (telling: Telling) (pages: Page list) =
                 return
                     List.rev (
                         { last with
-                            Plotted = step.Notebook |> Option.orElse last.Plotted
+                            // A step that changed nothing is recorded too, as the server does.
+                            Plotted = step.Notebook |> Option.orElse (Some (Evolve.ofPages pages).Notebook)
                             Arced = (if arced.IsEmpty then last.Arced else Some arced)
                             Timings = last.Timings.Add("plot", seconds) }
                         :: earlier

@@ -106,7 +106,7 @@ type ThreadMarks =
 
 // ---------- Stalled scenes (#122; docs/evals.md "Stalled scenes") ----------
 
-// The tests themselves live in Core (`Pacing`), shared with the DM notebook's stall nudge (#30); the names stay here.
+// The tests themselves live in Core (`Pacing`), once shared with the DM notebook's stall nudge (#30, gone since #339); the names stay here.
 
 /// The smallest repeated share (phrases already used on any earlier page) for a page to count as repeated prose.
 let private stallRepeat = Pacing.stallRepeat
@@ -128,7 +128,7 @@ let private failedRoll (party: CharacterId list) (page: Page) = Pacing.failedRol
 
 /// A cost a page leaves on the party that is not news (`substantive`): a condition or a level of exhaustion on a party
 /// member, coins one of them lost, or a tag set on a thing (broken, soaked). Read only by `FailedStuck` (12 Dec): the
-/// stuck test and the notebook's nudge keep to `substantive`.
+/// stuck test keeps to `substantive`.
 let private cost (party: CharacterId list) (event: Event) =
     match event with
     | ConditionAdded(who, _, _) -> List.contains who party
