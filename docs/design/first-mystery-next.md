@@ -3,6 +3,10 @@
 25 December. Marks only: nothing is run or built. `first-mystery.md` has the design (arm C) and why its play test failed.
 **It runs only when #507 has passed its own step B and is in v2, and after a new yes for the GPU.** Arms: `head` is v2 then; `C` is `claude/truth-380-call` with that v2 merged in.
 
+**25 December, the entry condition.** #507 failed its step B and went into v2 all the same, by Ryan's word ("Yes, put it in"). The coordinator lets this test go on from there. Every mark below stays as it is.
+
+**25 December, before any GPU: this test as written would very probably fail. See "The count" at the end.** The next build of C is `claude/truth-380-next` (v2 `43e95cf2` merged in). In it an earned cause goes on waiting after its beat is reached, since the player still does not know it, and stops when the beat is lost or the book is closed; a lead stops as before.
+
 ## What stands in the way, counted in the saved runs (no model, `places.fsx`)
 
 17 of C's 24 stories earned the first secret, and **in only 6 of the 17 was anybody else there on that page** (head: 10 of 18). #507 lets a person tell what they are asked; a look or a search it leaves as it is. So one question on the page of the earning cannot reach most stories. The player gets three turns, and may use one to go and find somebody.
@@ -69,3 +73,34 @@ A story of C counts for N1 when all agree: both answers of step 1, each SAME for
 Clashing pages (11.5 against 19.5) and beats reached (7 against 3) spoke for C in step 2, with no mark that asks for a gain. To count them again, head must play seeds 4 to 6 too: 33 minutes more, not asked for.
 Turn pages took about 11 s each in step 2, the plot step included. #507's `play.fsx` plays one turn from a saved story and can be used for the rounds.
 Guess, written first: N1 fails or just passes. A truth such as "cracked during a tectonic shift" is one that nobody there can know.
+
+## The count (25 December, no model, `askable.fsx`)
+
+Each saved story of step 2, cut after the page that earned its first secret, in the new build.
+
+| | C, 17 stories | head, 18 |
+|---|---|---|
+| Loads, and the secret is still offered | 17 | 18 |
+| Somebody is there | 6 | 10 |
+
+Who could tell C's cause (my own reading of the plan, the people and the pages; one reader, not blind):
+
+| | Stories |
+|---|---|
+| Somebody there who did it or saw it | 4 |
+| Not there, but elsewhere in the story, and the pages show them at it | 4 |
+| Elsewhere, and it is doubtful that they know (the chapel's keeper; the fisherman who lost his nets) | 2 |
+| Only in the plan: no page has brought them in | 3 |
+| Nobody, not even in the plan (cave-crickets, a tectonic shift, a relic's hum, a scavenger with no name) | 4 |
+
+- **8 of 17 stories have a person who could tell it (47%), 10 with the doubtful ones (59%). N1 needs 60%.** So C misses even if everybody who can tell does, unless people tell what they cannot know. #507's one question brought the truth out on 65% of pages where such a person was there.
+- **Odds that N1 passes, written before any run: about 1 in 20.** A guess: some 35% told of 34 stories, 45% at best, where 21 are needed.
+
+## A smaller change to C first (proposal, nothing built)
+
+**The one call that writes the truths also picks who knows each: `Knows`, a closed choice from the plan's people.** The truth is then something that this person did or saw. The plan's own requests stay as they are.
+- In play, once the truth is earned, the Resolver's note says who knows it and where they are. If no page has brought them in, it asks for them to turn up. #507 then lets them tell it when asked.
+- It should end the last row (causes that nobody saw) and reach the row above it.
+- If the person dies or is lost, #486's way of moving a clue is the cure, not this.
+- Odds of N1 with it: about even. Not better, for the player must still go to them, and #507 tells 65% at one ask.
+- **Cost:** the saved stories of C no longer count, since C has changed. First the plans alone, on the 40 starts of step 1 (about 10 GPU minutes): do the truths keep T1, T2 and T7, and did the person named do or see it? Only then about five `dev` runs, for 24 or more stories that earn it (55 to 70 minutes), and the 15 minutes of asking.
