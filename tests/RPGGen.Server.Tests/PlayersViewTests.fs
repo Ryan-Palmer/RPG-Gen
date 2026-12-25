@@ -278,6 +278,101 @@ let tests =
               Expect.isFalse (json.Contains "corrupt customs") "never the role"
           }
 
+          testTask
+              "a role that a page wrote as somebody's look is on no page of the book, nor on the sheet of one who joined (#504)" {
+              let role = "a corrupt customs official"
+              let look = "a thin woman in a grey oilskin"
+              let last = List.last Fixture.story.Pages
+
+              let cast =
+                  { arc.Cast.Head with
+                      Name = "Wenna Saltgrave"
+                      Role = role }
+
+              let made =
+                  arcMade
+                      [ CreateCharacter
+                            { Name = "Wenna Saltgrave"
+                              Pronouns = None
+                              Concept = role
+                              Visual = look
+                              Description = "A corrupt customs official."
+                              StatBlock = None
+                              Attitude = Indifferent
+                              Place = Place "here"
+                              Carrying = [] } ]
+
+              let wenna =
+                  made
+                  |> List.pick (function
+                      | CharacterCreated character -> Some character
+                      | _ -> None)
+
+              let page number events arced =
+                  { last with
+                      Number = last.Number + number
+                      Narration = "Wenna Saltgrave looks up."
+                      Events = events
+                      Arced = arced }
+
+              let rewritten =
+                  DescriptionUpdated(EntityRef.Character wenna.Id, "A corrupt customs official, now afraid.")
+
+              let met =
+                  Fixture.story.Pages
+                  @ [ page 1 [] (Some [ ArcDrafted { arc with Cast = [ cast ] } ]); page 2 (made @ [ rewritten ]) None ]
+
+              let joined =
+                  CompanionJoined
+                      { wenna with
+                          Kind = PlayerCharacter
+                          Concept = "someone who joined the party"
+                          Joined = Some Fixture.story.World.Clock }
+
+              for pages, look, shown in
+                  [ met,
+                    "Now afraid.",
+                    (fun (view: StoryView.StoryView) -> view.People |> List.map (fun one -> one.Name, one.Description))
+                    met @ [ page 3 [ joined ] None ],
+                    look,
+                    (fun view -> view.Party |> List.map (fun one -> one.Name, one.Description)) ] do
+                  let view = StoryView.ofStory { Fixture.story with Pages = pages }
+                  Expect.contains (shown view) ("Wenna Saltgrave", look) "how she looks, without the role"
+                  let json = (RPGGen.Engine.Json.serialize view).ToLowerInvariant()
+                  Expect.isFalse (json.Contains "corrupt customs") "never the role"
+
+              // What the DM tells at the table is added to how she looks, and the next question reads it.
+              use folder = new Fixture.Stories()
+              let id = $"role-{Guid.NewGuid():N}"
+              Fixture.store folder.Root { Fixture.story.Header with Id = id } met
+
+              let told = [ Ask.Describe(EntityRef.Character wenna.Id, "She wears a brass ring.") ]
+
+              let backend: Backend.Backend =
+                  { Fixture.unused with
+                      Ask =
+                          fun _ _ _ ->
+                              Task.FromResult(
+                                  Ok(
+                                      Schema.Told
+                                          { Answer = "A brass ring."
+                                            NewFacts = told }
+                                  )
+                              ) }
+
+              let! (status: int), _ =
+                  Http.send
+                      (Questions.ask folder.Root backend (Pictures.none ()) id)
+                      "POST"
+                      """{"Question":"What does she wear?"}"""
+
+              Expect.equal status 200 "answered"
+              let after = Expect.wantOk (Store.load folder.Root id) "stored"
+              let prompt = (Questions.prompt after "And her hair?").ToLowerInvariant()
+              Expect.stringContains prompt "brass ring" "the detail is told"
+              Expect.isFalse (prompt.Contains "corrupt customs") "the role is not"
+          }
+
           testTask "the quill, the asker and the book offer nothing the arc made before a page names it (#238)" {
               let made = arcMade [ wennaMade "a smuggler" "a smuggler"; foundryMade; sealMade ]
               let names = [ "Wenna"; "Saltgrave"; "Tallow"; "Brass Seal"; "smuggler"; "guild's seal" ]

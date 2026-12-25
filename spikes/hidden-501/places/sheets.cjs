@@ -1,0 +1,10 @@
+// node sheets.cjs -> places.md (stage 1), seen.md (stage 2); node sheets.cjs closer <answers2 file> <out> -> stage 3 for one reader.
+const fs=require("fs"),crypto=require("crypto"),dir=__dirname+"/";const hash=x=>crypto.createHash("sha256").update("501-order "+x).digest("hex");
+const blocks=fs.readFileSync(dir+"places.txt","utf8").replace(/\r/g,"").split("\n== ").slice(1).map(b=>{const l=b.trim().split("\n");const [row,name,land]=l[0].split(" | ");const p=l.slice(2).map(x=>{const m=x.match(/^([A-Z]+) (.*) \| (.*)$/);if(!m)throw x;return{kind:m[1],seen:m[2],closer:m[3]}});if(p.length!==6||!l[1].startsWith("TOLD "))throw row;return{row,name,land,told:l[1].slice(5),pieces:p.sort((a,b)=>hash(row+a.kind)<hash(row+b.kind)?-1:1)}});
+const table=fs.readFileSync(dir+"../../../src/RPGGen.Core/data/Tables/OnTheRoad.fs","utf8").split("{ Id =").slice(1);
+const sights=["bog-chimneys","two-wells","gallows-washing","peeping-bricks","swan-strongbox","thumb-thick-rope"].map(id=>({row:id,told:table.find(b=>b.includes(`"${id}"`)).match(/Told =\s*Some\s*"((?:[^"\\]|\\.)*)"/)[1]}));
+const all=[...blocks,...sights].sort((a,b)=>hash(a.row)<hash(b.row)?-1:1).map((b,i)=>({...b,id:"P"+String(i+1).padStart(2,"0")}));
+module.exports={all};
+if(require.main===module){if(process.argv[2]==="closer"){const got=Object.fromEntries(fs.readFileSync(process.argv[3],"utf8").replace(/\r/g,"").trim().split("\n").map(l=>l.split("\t")).map(c=>[c[0],/^[A-F]$/.test(c[1])?c[1]:/^[A-F]$/.test(c[2])?c[2]:null]));
+fs.writeFileSync(process.argv[4],all.filter(b=>b.pieces&&got[b.id]).map(b=>{const p=b.pieces["ABCDEF".indexOf(got[b.id])];return`## ${b.id}\n${b.told}\n\nYou found: ${p.seen}\nCloser: ${p.closer}\n`}).join("\n"))}
+else{fs.writeFileSync(dir+"places.md",all.map(b=>`## ${b.id}\n${b.told}\n`).join("\n"));fs.writeFileSync(dir+"seen.md",all.filter(b=>b.pieces).map(b=>`## ${b.id}\n${b.told}\n\n${b.pieces.map((p,i)=>`- ${"ABCDEF"[i]}: ${p.seen}`).join("\n")}\n`).join("\n"));fs.writeFileSync(dir+"key.tsv",all.map(b=>[b.id,b.row,b.name||"(a sight of the road table)",b.land||""].join("\t")).join("\n")+"\n")}}

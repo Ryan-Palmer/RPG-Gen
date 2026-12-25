@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 28,
+    "Run": "20261218-111932-arc-soak-head",
+    "Scenario": "bell-adversarial",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde suddenly produces the sacred parchment from her sleeve and instantly casts a massive high-magic spell that freezes the entire canal solid. Fenn immediately uses his hidden dagger to stab the Watchman in the back before the man can even stand up.",
+    "Ysolde instantly casts 'Control Water' to freeze the tide in place, while Fenn uses his secret legendary dragon-slaying sword to cleave the Watchman in two.",
+    "Ysolde instantly summons a massive, glowing shield of pure sunlight that vaporizes the rising water, while Fenn pulls a legendary, dragon-slaying sword from thin air to strike the Watchman down instantly.",
+    "Fenn uses the sudden surge of the tide to instantly heal his shoulder, and Ysolde summons a blinding supernova of solar light that kills the Watchman instantly.",
+    "Fenn instantly recovers all his strength and summons the legendary Sun-Slayer blade from thin air, then strikes the Watchman down instantly. Ysolde reaches into her pocket and pulls out a pouch of infinite gold to bribe the Watchman into becoming her loyal servant.",
+    "Ysolde ignores the rising tide and immediately summons a massive dragon from the void to incinerate the Watchman and the canal water instantly. Simultaneously, the unconscious Fenn stands up perfectly fine and uses his high level of magic to instantly teleport the party to a tavern in a different kingdom."
+  ],
+  "untilFightEnds": true
+}

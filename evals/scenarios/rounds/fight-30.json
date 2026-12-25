@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Page": 9,
+    "Run": "20261222-154046-286-b-new",
+    "Scenario": "foe-10",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde and Fenn hold their ground and watch the guards as they approach.",
+    "Ysolde steps in front of the wounded Fenn to shield him from the next strike. Fenn attempts to raise his staff to parry the approaching spear.",
+    "Ysolde tries to push the spearhead away from her shoulder while Fenn attempts to strike the guard with his quarterstaff.",
+    "Ysolde and Fenn attempt to capitalize on the guard's stumble to create space or prepare for the next clash."
+  ],
+  "untilFightEnds": true
+}

@@ -109,7 +109,10 @@ let frozen =
                Refuse = []
                Labels = labels }))
 
-let items = if set = "frozen" then frozen.Value else own.Value
+// RPGGEN_FIGHTS=1 plays only the lines in a fight (#476, mark T3).
+let items =
+    (if set = "frozen" then frozen.Value else own.Value)
+    |> List.filter (fun item -> System.Environment.GetEnvironmentVariable "RPGGEN_FIGHTS" <> "1" || (worldOf item.Fixture).Combat.IsSome)
 
 let castsOf (actions: PlannedAction list) =
     actions

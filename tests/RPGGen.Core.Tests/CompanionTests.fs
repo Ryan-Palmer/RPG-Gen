@@ -106,9 +106,49 @@ let tests =
 
                     let joined, _ = joinTam "rogue" secret
                     let left, _ = leaveTam Friendly joined
-                    Expect.equal (tamIn joined).Concept "a rogue who joined the party" "the class says it"
+                    Expect.equal (tamIn joined).Concept "someone who joined the party" "neither the role nor the class"
                     Expect.equal (tamIn left).Concept (tamIn joined).Concept "still"
                     Expect.equal joined.Arc secret.Arc "the arc keeps the role"
+
+                    let unbound =
+                        secret
+                        |> arcOf (fun arc ->
+                            { arc with
+                                Cast = arc.Cast |> List.map (fun entry -> { entry with Bound = None }) })
+
+                    let joined, _ = joinTam "rogue" unbound
+
+                    Expect.equal
+                        (tamIn joined).Concept
+                        "someone who joined the party"
+                        "nor before a plot step has bound them"
+                }
+
+                test "nor as how they look, there or in a later book (#504)" {
+                    let role = (StoryArc.castNamed world (tamIn world).Name).Value.Role
+
+                    let told =
+                        world
+                        |> change tam (fun who ->
+                            { who with
+                                Visual = "a bent man"
+                                Description = $"{role}." })
+
+                    let joined, _ = joinTam "rogue" told
+                    Expect.equal (tamIn joined).Description "a bent man" "drawn, not told"
+                }
+
+                test "somebody the arc did not make stays who they are, whatever class they get (#494)" {
+                    let tinker = "a travelling tinker who mends pots"
+
+                    let known =
+                        world
+                        |> arcOf (fun arc -> { arc with Cast = [] })
+                        |> change tam (fun who -> { who with Concept = tinker })
+
+                    let joined, _ = joinTam "bard" known
+                    Expect.equal (tamIn joined).Class (Some "bard") "a bard to the rules"
+                    Expect.equal (tamIn joined).Concept tinker "a tinker to everybody else"
                 }
 
                 test "wounds, conditions, name and looks come along" {

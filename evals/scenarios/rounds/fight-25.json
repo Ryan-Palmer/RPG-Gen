@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 8,
+    "Run": "20261222-154754-286-b-head",
+    "Scenario": "foe-17",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Bram draws his weapon to face the wolf, while Mira reaches for her gear and prepares to defend the traveler.",
+    "Bram swings his sword to keep the beast at bay while Mira reaches for a dagger to defend herself. They both cast a wary glance toward the cave entrance to see if more shadows emerge."
+  ],
+  "untilFightEnds": true
+}

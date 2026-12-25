@@ -6,7 +6,7 @@ import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { open, shot, viewOf } from "./helpers.js";
+import { fillWorld, open, shot, tamsin, viewOf, writeOwn } from "./helpers.js";
 
 const run = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", ".run");
 const port = process.env.RPGGEN_E2E_PORT ?? "5081";
@@ -26,22 +26,6 @@ interface Member {
   Abilities: { Key: string; Score: number }[];
   Skills: { Name: string; Bonus: number; Expertise: boolean }[];
 }
-
-const tamsin = {
-  Hero: {
-    Name: "Tamsin Reed",
-    Pronouns: "She",
-    Concept: "a ferrywoman who lost her boat in a wager",
-    Looks: "a broad woman in her fifties, grey plait, oilskin coat",
-    Class: "fighter",
-    Array: { Str: 15, Dex: 14, Con: 13, Int: 8, Wis: 10, Cha: 12 },
-    Plus2: "Strength",
-    Plus1: "Constitution",
-    Skills: ["Athletics", "Perception"],
-    Expertise: [],
-  },
-  Talk: "Calls everyone 'passenger'.",
-};
 
 /** A whole picture, 32 x 24. */
 const face = Buffer.from(
@@ -218,14 +202,9 @@ test("a hero kept from a story begins another tale with the same sheet, look and
   const shown = someone(page, "mira").locator("img");
   await expect.poll(() => shown.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(32);
 
-  await page.getByRole("button", { name: "New story" }).click();
-  await page.locator("[data-own]").click();
+  await writeOwn(page);
+  await fillWorld(page);
   const form = page.locator("form.wizard");
-  await form.locator("[name=title]").fill("The Lantern Road");
-  await form.locator("[name=genre]").fill("low fantasy on a cold coast");
-  await form.locator("[name=place]").fill("Mill Ford");
-  await form.locator("[name=place-description]").fill("A ford by a ruined mill.");
-  await form.locator("[name=place-looks]").fill("a river crossing by a ruined stone watermill");
   await form.getByRole("button", { name: "Bring one from the library" }).click();
   await shot(page, "characters-bring");
   await form.locator(".library-picks button").filter({ hasText: "Bess" }).click();

@@ -92,7 +92,11 @@ let spineUser (about: string option) (world: World) (pages: Page list) (start: L
               "- Acts: three, each building on the one before. Question: what the act is about, as a question. Front: Name (a few words), Owner (a person's or creature's cast name, or nobody for a danger that is no one's plan), Wants (one sentence), Steps (three to five, one sentence each, the outcome last), Pace (Fast, Steady or Slow). TurningPoint: What (the act's key event, one page-sized sentence: one thing that happens in one place, never what the party does, decides or chooses), Lead (what points the party there), Needs (the cast names it needs)."
           yield
               $"The last act's turning point is the event that settles the ending question: something that happens, which the party can be there for; never a choice or deed of the party.{tie} Every name in Present, Owner and Needs is the exact name of an entry in your Cast: put anyone and anything you name there in the Cast."
-          yield! askedFor world ]
+          yield! askedFor world
+          // Last, in the words that were tested (#482, docs/design/another-story.md).
+          for trouble in Option.toList world.Trouble do
+              yield ""
+              yield $"The trouble at the heart of this story is {trouble}." ]
 
 // ---------- A sequel's opening (#223, docs/design/sequel-books.md §9) ----------
 // The arc writer is told what the world is like, who the party are and what code picked, and nothing of the earlier book.

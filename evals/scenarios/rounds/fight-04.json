@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Page": 7,
+    "Run": "20261222-173735-286-b-new-s3",
+    "Scenario": "foe-30",
+    "Seed": 3
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde raises her hammer to meet the charging scavenger while Pip prepares to defend against the sentry.",
+    "Hilde swings her warhammer at the Rusted Sentry while Pip attempts to scramble back to his feet.",
+    "Hilde continues her assault on the Rusted Sentry, and Pip tries to stand up and defend himself.",
+    "Hilde tries to strike the Rusted Sentry again while Pip remains unconscious."
+  ],
+  "untilFightEnds": true
+}

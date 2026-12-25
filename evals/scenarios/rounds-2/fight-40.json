@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 0,
+    "Run": "20261224-010236-400-tune1",
+    "Scenario": "fight-01",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Bram swings his longsword at the grey wolf.",
+    "We each strike at the nearest foe."
+  ],
+  "untilFightEnds": true
+}

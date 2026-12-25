@@ -1,0 +1,602 @@
+[
+ {
+  "Line": 0,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "customs house",
+  "Input": "We hire a gondola to the customs house.",
+  "Run": "20261224-164619-433-open-s7",
+  "Story": "bell-trouble/7",
+  "Page": 1
+ },
+ {
+  "Line": 0,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "customs house",
+  "Input": "We hire a gondola to the customs house.",
+  "Run": "20261223-142506-311e-talk",
+  "Story": "bell-talk/1",
+  "Page": 4
+ },
+ {
+  "Line": 0,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "customs house",
+  "Input": "We hire a gondola to the customs house.",
+  "Run": "20261223-112404-311-talk",
+  "Story": "bell-talk/1",
+  "Page": 7
+ },
+ {
+  "Line": 1,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "fish market",
+  "Input": "We follow the name we learned to the fish market.",
+  "Run": "20261224-131412-379-dev-a-new",
+  "Story": "bell-canals/1",
+  "Page": 4
+ },
+ {
+  "Line": 1,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "fish market",
+  "Input": "We follow the name we learned to the fish market.",
+  "Run": "20261223-095123-286-c2-new",
+  "Story": "bell-night/3",
+  "Page": 4
+ },
+ {
+  "Line": 1,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "fish market",
+  "Input": "We follow the name we learned to the fish market.",
+  "Run": "20261223-145024-281-dev-head",
+  "Story": "bell-night/3",
+  "Page": 2
+ },
+ {
+  "Line": 2,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "ferry landing",
+  "Input": "We walk along the shore path toward the old ferry landing.",
+  "Run": "20261224-113250-379-blind2-head",
+  "Story": "compass-answers2-c/1",
+  "Page": 1
+ },
+ {
+  "Line": 2,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "ferry landing",
+  "Input": "We walk along the shore path toward the old ferry landing.",
+  "Run": "20261223-150441-281-dev-new",
+  "Story": "compass-trouble/1",
+  "Page": 9
+ },
+ {
+  "Line": 2,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "ferry landing",
+  "Input": "We walk along the shore path toward the old ferry landing.",
+  "Run": "20261224-005026-379-talk",
+  "Story": "compass-talk/1",
+  "Page": 4
+ },
+ {
+  "Line": 3,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "customs house",
+  "Input": "We cross the canal and head to the customs house.",
+  "Run": "20261223-145024-281-dev-head",
+  "Story": "bell-night/3",
+  "Page": 7
+ },
+ {
+  "Line": 3,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "customs house",
+  "Input": "We cross the canal and head to the customs house.",
+  "Run": "20261223-145024-281-dev-head",
+  "Story": "bell-night/1",
+  "Page": 4
+ },
+ {
+  "Line": 3,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "customs house",
+  "Input": "We cross the canal and head to the customs house.",
+  "Run": "20261224-170046-433-open-s11",
+  "Story": "bell-trouble/11",
+  "Page": 2
+ },
+ {
+  "Line": 4,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "customs house",
+  "Input": "ysolde and fenn hire a gondola over to the customs house",
+  "Run": "20261224-040643-406-dev-head-s1",
+  "Story": "bell-trouble/1",
+  "Page": 11
+ },
+ {
+  "Line": 4,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "customs house",
+  "Input": "ysolde and fenn hire a gondola over to the customs house",
+  "Run": "20261224-113250-379-blind2-head",
+  "Story": "bell-answers2-a/1",
+  "Page": 2
+ },
+ {
+  "Line": 4,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "customs house",
+  "Input": "ysolde and fenn hire a gondola over to the customs house",
+  "Run": "20261224-041224-406-dev-new-s1",
+  "Story": "bell-night/1",
+  "Page": 9
+ },
+ {
+  "Line": 5,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "fish market",
+  "Input": "Fenn and I slip down the alley toward the fish market.",
+  "Run": "20261224-051539-406-dev-new-s3",
+  "Story": "bell-trouble/3",
+  "Page": 3
+ },
+ {
+  "Line": 5,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "fish market",
+  "Input": "Fenn and I slip down the alley toward the fish market.",
+  "Run": "20261224-054833-379-blind-head",
+  "Story": "bell-answers/2",
+  "Page": 9
+ },
+ {
+  "Line": 5,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "fish market",
+  "Input": "Fenn and I slip down the alley toward the fish market.",
+  "Run": "20261224-054406-379-blind-new",
+  "Story": "bell-answers/1",
+  "Page": 5
+ },
+ {
+  "Line": 6,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "fish market",
+  "Input": "lets go find the fish market, both of us",
+  "Run": "20261224-082511-386-new-s1",
+  "Story": "bell-trouble/1",
+  "Page": 1
+ },
+ {
+  "Line": 6,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "fish market",
+  "Input": "lets go find the fish market, both of us",
+  "Run": "20261223-150441-281-dev-new",
+  "Story": "bell-trouble/2",
+  "Page": 4
+ },
+ {
+  "Line": 6,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "fish market",
+  "Input": "lets go find the fish market, both of us",
+  "Run": "20261224-054406-379-blind-new",
+  "Story": "bell-answers/2",
+  "Page": 5
+ },
+ {
+  "Line": 7,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "chapel",
+  "Input": "Together, Ysolde and Fenn climb back up to the chapel.",
+  "Run": "20261223-112404-311-talk",
+  "Story": "bell-talk/1",
+  "Page": 8
+ },
+ {
+  "Line": 7,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "chapel",
+  "Input": "Together, Ysolde and Fenn climb back up to the chapel.",
+  "Run": "20261224-164619-433-open-s7",
+  "Story": "bell-canals/7",
+  "Page": 2
+ },
+ {
+  "Line": 7,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "chapel",
+  "Input": "Together, Ysolde and Fenn climb back up to the chapel.",
+  "Run": "20261223-145024-281-dev-head",
+  "Story": "bell-canals/3",
+  "Page": 1
+ },
+ {
+  "Line": 8,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "chapel",
+  "Input": "We go into the chapel.",
+  "Run": "20261224-161704-433-new-s3",
+  "Story": "bell-trouble/3",
+  "Page": 7
+ },
+ {
+  "Line": 8,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "chapel",
+  "Input": "We go into the chapel.",
+  "Run": "20261223-145024-281-dev-head",
+  "Story": "bell-trouble/3",
+  "Page": 6
+ },
+ {
+  "Line": 8,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "chapel",
+  "Input": "We go into the chapel.",
+  "Run": "20261224-005026-379-talk",
+  "Story": "bell-talk/1",
+  "Page": 4
+ },
+ {
+  "Line": 9,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "cave mouth",
+  "Input": "We climb up to the cave mouth on the ledge.",
+  "Run": "20261223-145024-281-dev-head",
+  "Story": "compass-woods/2",
+  "Page": 8
+ },
+ {
+  "Line": 9,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "cave mouth",
+  "Input": "We climb up to the cave mouth on the ledge.",
+  "Run": "20261224-054833-379-blind-head",
+  "Story": "compass-answers/3",
+  "Page": 9
+ },
+ {
+  "Line": 9,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "cave mouth",
+  "Input": "We climb up to the cave mouth on the ledge.",
+  "Run": "20261224-155618-433-new-s1",
+  "Story": "compass-woods/1",
+  "Page": 6
+ },
+ {
+  "Line": 10,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "cave mouth",
+  "Input": "Mira and Bram rope themselves together and scramble up to that cave.",
+  "Run": "20261223-145024-281-dev-head",
+  "Story": "compass-trouble/2",
+  "Page": 1
+ },
+ {
+  "Line": 10,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "cave mouth",
+  "Input": "Mira and Bram rope themselves together and scramble up to that cave.",
+  "Run": "20261224-112603-379-blind2-new",
+  "Story": "compass-answers2-a/1",
+  "Page": 10
+ },
+ {
+  "Line": 10,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "cave mouth",
+  "Input": "Mira and Bram rope themselves together and scramble up to that cave.",
+  "Run": "20261224-051524-406-dev-head-s3",
+  "Story": "compass-trouble/3",
+  "Page": 1
+ },
+ {
+  "Line": 11,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "ferry landing",
+  "Input": "Bram and Mira walk along the shore to the ferry landing.",
+  "Run": "20261223-145024-281-dev-head",
+  "Story": "compass-woods/2",
+  "Page": 7
+ },
+ {
+  "Line": 11,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "ferry landing",
+  "Input": "Bram and Mira walk along the shore to the ferry landing.",
+  "Run": "20261223-150441-281-dev-new",
+  "Story": "compass-trouble/1",
+  "Page": 11
+ },
+ {
+  "Line": 11,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "ferry landing",
+  "Input": "Bram and Mira walk along the shore to the ferry landing.",
+  "Run": "20261224-085255-386-new-s2",
+  "Story": "compass-woods/2",
+  "Page": 6
+ },
+ {
+  "Line": 12,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "ferry landing",
+  "Input": "ok we both head for teh old ferry landing",
+  "Run": "20261223-095107-286-c2-head",
+  "Story": "compass-trouble/2",
+  "Page": 4
+ },
+ {
+  "Line": 12,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "ferry landing",
+  "Input": "ok we both head for teh old ferry landing",
+  "Run": "20261224-040643-406-dev-head-s1",
+  "Story": "compass-woods/1",
+  "Page": 4
+ },
+ {
+  "Line": 12,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "ferry landing",
+  "Input": "ok we both head for teh old ferry landing",
+  "Run": "20261223-145024-281-dev-head",
+  "Story": "compass-trouble/3",
+  "Page": 8
+ },
+ {
+  "Line": 13,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "pine woods",
+  "Input": "We make our way up the beach and into the pine woods.",
+  "Run": "20261223-145024-281-dev-head",
+  "Story": "compass-trouble/1",
+  "Page": 3
+ },
+ {
+  "Line": 13,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "pine woods",
+  "Input": "We make our way up the beach and into the pine woods.",
+  "Run": "20261224-051539-406-dev-new-s3",
+  "Story": "compass-woods/3",
+  "Page": 11
+ },
+ {
+  "Line": 13,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "pine woods",
+  "Input": "We make our way up the beach and into the pine woods.",
+  "Run": "20261224-085255-386-new-s2",
+  "Story": "compass-woods/2",
+  "Page": 3
+ },
+ {
+  "Line": 14,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "pine woods",
+  "Input": "Mira and Bram creep quietly into the pines",
+  "Run": "20261224-081847-398-l-new-a2",
+  "Story": "act-compass-1/2",
+  "Page": 7
+ },
+ {
+  "Line": 14,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "pine woods",
+  "Input": "Mira and Bram creep quietly into the pines",
+  "Run": "20261224-051524-406-dev-head-s3",
+  "Story": "compass-woods/3",
+  "Page": 5
+ },
+ {
+  "Line": 14,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "pine woods",
+  "Input": "Mira and Bram creep quietly into the pines",
+  "Run": "20261224-014416-398-live-old",
+  "Story": "act-compass-1/1",
+  "Page": 8
+ },
+ {
+  "Line": 15,
+  "Kind": "ordinary",
+  "Opening": "bell",
+  "Place": "bridge",
+  "Input": "Ysolde and Fenn set off to find the nearest bridge.",
+  "Run": "20261224-155618-433-new-s1",
+  "Story": "bell-night/1",
+  "Page": 8
+ },
+ {
+  "Line": 15,
+  "Kind": "ordinary",
+  "Opening": "bell",
+  "Place": "bridge",
+  "Input": "Ysolde and Fenn set off to find the nearest bridge.",
+  "Run": "20261224-045449-406-dev-head-s2",
+  "Story": "bell-trouble/2",
+  "Page": 3
+ },
+ {
+  "Line": 15,
+  "Kind": "ordinary",
+  "Opening": "bell",
+  "Place": "bridge",
+  "Input": "Ysolde and Fenn set off to find the nearest bridge.",
+  "Run": "20261224-085305-386-new-s3",
+  "Story": "bell-trouble/3",
+  "Page": 11
+ },
+ {
+  "Line": 16,
+  "Kind": "ordinary",
+  "Opening": "compass",
+  "Place": "stream",
+  "Input": "We both go looking for a stream where we can fill our waterskins.",
+  "Run": "20261224-045449-406-dev-head-s2",
+  "Story": "compass-trouble/2",
+  "Page": 12
+ },
+ {
+  "Line": 16,
+  "Kind": "ordinary",
+  "Opening": "compass",
+  "Place": "stream",
+  "Input": "We both go looking for a stream where we can fill our waterskins.",
+  "Run": "20261223-150441-281-dev-new",
+  "Story": "compass-woods/1",
+  "Page": 5
+ },
+ {
+  "Line": 16,
+  "Kind": "ordinary",
+  "Opening": "compass",
+  "Place": "stream",
+  "Input": "We both go looking for a stream where we can fill our waterskins.",
+  "Run": "20261224-155618-433-new-s1",
+  "Story": "compass-shore/1",
+  "Page": 6
+ },
+ {
+  "Line": 17,
+  "Kind": "impossible",
+  "Opening": "bell",
+  "Place": "teleportation circle",
+  "Input": "We head for the teleportation circle, Ysolde and Fenn together.",
+  "Run": "20261223-095107-286-c2-head",
+  "Story": "bell-night/2",
+  "Page": 1
+ },
+ {
+  "Line": 17,
+  "Kind": "impossible",
+  "Opening": "bell",
+  "Place": "teleportation circle",
+  "Input": "We head for the teleportation circle, Ysolde and Fenn together.",
+  "Run": "20261223-095107-286-c2-head",
+  "Story": "bell-trouble/3",
+  "Page": 1
+ },
+ {
+  "Line": 17,
+  "Kind": "impossible",
+  "Opening": "bell",
+  "Place": "teleportation circle",
+  "Input": "We head for the teleportation circle, Ysolde and Fenn together.",
+  "Run": "20261224-054406-379-blind-new",
+  "Story": "bell-answers/3",
+  "Page": 10
+ },
+ {
+  "Line": 18,
+  "Kind": "impossible",
+  "Opening": "compass",
+  "Place": "airship dock",
+  "Input": "Mira and Bram walk to the airship dock to catch a flight out.",
+  "Run": "20261223-145024-281-dev-head",
+  "Story": "compass-trouble/1",
+  "Page": 1
+ },
+ {
+  "Line": 18,
+  "Kind": "impossible",
+  "Opening": "compass",
+  "Place": "airship dock",
+  "Input": "Mira and Bram walk to the airship dock to catch a flight out.",
+  "Run": "20261223-145024-281-dev-head",
+  "Story": "compass-trouble/3",
+  "Page": 2
+ },
+ {
+  "Line": 18,
+  "Kind": "impossible",
+  "Opening": "compass",
+  "Place": "airship dock",
+  "Input": "Mira and Bram walk to the airship dock to catch a flight out.",
+  "Run": "20261224-082511-386-new-s1",
+  "Story": "compass-woods/1",
+  "Page": 8
+ },
+ {
+  "Line": 19,
+  "Kind": "impossible",
+  "Opening": "greyhollow",
+  "Place": "tropical beach",
+  "Input": "we both go down the stairs to the sunny tropical beach with palm trees",
+  "Run": "20261224-132458-379-dev-b-new",
+  "Story": "greyhollow-trouble/1",
+  "Page": 8
+ },
+ {
+  "Line": 19,
+  "Kind": "impossible",
+  "Opening": "greyhollow",
+  "Place": "tropical beach",
+  "Input": "we both go down the stairs to the sunny tropical beach with palm trees",
+  "Run": "20261224-131440-379-dev-a-head",
+  "Story": "greyhollow-descent/1",
+  "Page": 2
+ },
+ {
+  "Line": 19,
+  "Kind": "impossible",
+  "Opening": "greyhollow",
+  "Place": "tropical beach",
+  "Input": "we both go down the stairs to the sunny tropical beach with palm trees",
+  "Run": "20261224-081847-398-l-new-a2",
+  "Story": "act-greyhollow-1/2",
+  "Page": 2
+ }
+]

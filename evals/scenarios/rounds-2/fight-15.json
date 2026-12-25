@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 8,
+    "Run": "20261224-025855-400-head",
+    "Scenario": "fight-36",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Mira scrambles to her feet and draws her weapons to defend herself, while Bram swings his longsword at the creature's reaching hands.",
+    "Bram pushes himself back to his feet to strike again, while Mira circles around the creature to find an opening."
+  ],
+  "untilFightEnds": true
+}

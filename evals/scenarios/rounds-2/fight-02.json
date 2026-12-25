@@ -1,0 +1,17 @@
+{
+  "from": {
+    "Page": 10,
+    "Run": "20261223-395-chronicle-head",
+    "Scenario": "R18",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde swings her warhammer at the disoriented scavenger, while Pip keeps the torch held high to prevent the creature from escaping back into the shadows.",
+    "Hilde swings her hammer in a defensive circle around Pip while Pip attempts to press his wound and reach for a backup dagger.",
+    "Hilde tries to stabilize Pip and protect him from further harm while the Shadowy Scavenger recovers from the blow.",
+    "Hilde draws her weapon to defend the unconscious Pip while Pip attempts to regain consciousness.",
+    "Hilde attempts to swing her warhammer at the Shadowy Scavenger to keep it away from Pip, while Pip tries to regain consciousness."
+  ],
+  "untilFightEnds": true
+}
