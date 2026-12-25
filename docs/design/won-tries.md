@@ -114,7 +114,7 @@ Fights with a wrong page are reported beside the old 1 in 10. If 1, 2 or 3 fails
 
 ### The pair, 25 Dec: seven marks of eight pass, mark 1 misses by one try
 
-Runs `20261225-084311-400-head3` and `20261225-084720-400-new3` (new build `caaa40f7`), about 30 GPU minutes. 130 round pages on head, 118 on the new build. Six blind readers; both must list a fault for it to count.
+Runs `20261225-084311-400-head3` and `20261225-084720-400-new3` (new build `caaa40f7`), about 30 GPU minutes. Head is `809188a5`: v2 as merged, with the unused question and the runner that stops with the fight. 130 round pages on head, 118 on the new build. 38 of head's 42 stories and 36 of the new build's had a round page. Six blind readers; both must list a fault for it to count.
 
 | # | Head | New | Limit | |
 |---|---|---|---|---|
@@ -132,13 +132,22 @@ Fights with a wrong page: 4 of 36 against 14 of 38 (the old aim was 1 in 10). By
 **The three won tries:**
 
 - One had code's line, and the page went against it: the line gave Ysolde a clear view of the foe, and the page let her watch to no use. That is the only one of code's 64 lines told wrongly or left out.
-- Two had no line from code, because the question answered OTHER or was unsure. "Watches the limb to find a weakness" got sight 1.00 in one order, and OTHER 0.46 in the other. "Searches the rubble for valuables" got OTHER, rightly; the Resolver then wrote that she finds nothing.
+- Two had no line from code, because the question answered OTHER or was unsure. "Watches the limb to find a weakness" got sight 1.00 in one order, and OTHER 0.46 in the other; then the Resolver wrote only "Perception check: success", and the page never says what he saw. "Searches the rubble for valuables" got OTHER, rightly; the Resolver then wrote that she finds nothing.
 
 Tries left to the Resolver: 2 of 11 told wrongly. The fourth wrong page is a refused order (Hilde may not drink from the pool) told as done; head has the same one.
 
+**A fault of the new build that no mark counts: the Resolver slips over the turns it is not asked for.** Head has none of these.
+
+- On 4 of 118 pages a turn it was asked for has no line, and one it wrote was dropped (fight-02 s2 p34 and p39, fight-06 s2 p2, fight-15 s2 p8).
+- On 3 more it copied code's line of a hero under another turn, so the beat says it twice (fight-02 s2 p38, fight-04 s1 p18, fight-11 s1 p20).
+
+No reader found a fault on these pages: the storyteller also gets the dice. The likely cause is that the prompt still shows the written turns in the list. This is the first thing to mend.
+
 **What the pair does not show:**
+
+- `rounds-3` is spent, and `sets.fsx` finds no other unused fight. A mended build needs new fights.
 
 - Parties of four: every party here had two heroes, and no won try had more than nine offers. Whether the right friend falls off the list is not tested.
 - The pages after the fight, and #443's.
 
-**Seen, not mended:** the offers come from the state after the round, so a foe killed later in the same round is not on the list. Three watchers got OTHER so (fights 14 and 17); their pages were told rightly.
+**Seen, not mended:** a refused order is told as done, in both arms (fight-21). And the offers come from the state after the round, so a foe killed later in the same round is not on the list. Three watchers got OTHER so (fights 14 and 17); their pages were told rightly.
