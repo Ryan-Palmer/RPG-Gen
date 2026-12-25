@@ -1,0 +1,58 @@
+# Regions and openings to begin a story from (#514)
+
+25 December 2026. **A proposal with samples.** Nothing in play reads it, and no model was asked anything. #469 (an act as a region) is its reader and has not agreed the shape yet.
+
+## Two sources, one shape
+
+| | Ours | Known worlds |
+|---|---|---|
+| Where | `Core/data/Tables/Regions.fs` | `worlds/<name>.json` in the main checkout, beside `stories/`. Git ignores it |
+| Names | only kinds of place ("salt town"), for the naming call to name | proper names, which stay as they are (`World` is filled in) |
+| Published | yes | never: no name in the repo, issues, tests or eval files, and no story, picture or run made with them (`world-first.md`, section 8) |
+
+`RegionStore.all <folder>` gives our rows and then the files. Without the folder it gives ours alone. A file that does not read, breaks a rule or has an Id already taken is reported with the reason and left alone. Nothing is ever written.
+
+## A region
+
+| Field | What | Rule |
+|---|---|---|
+| `Id` | saved stories may keep it | small letters and hyphens, never renamed |
+| `Name`, `World` | the name; the known world, or left out | |
+| `Land`, `Tone` | one or two sentences each | 40 words |
+| `Settings`, `Needs` | as in the other tables | at least one setting |
+| `Places` | name, map kind, open or rough, safe, hub, `Here` or `Below`, who is there, one thing to see, one to ask about | 8 to 14, at least 2 `Below`, at least 1 hub |
+| `Ways` | how one comes in and goes out, and the Id of the region there if there is one (`To`) | 2 to 4 |
+| `Dangers` | what, a stat block if one fits, and from which party level | 3 or 4 |
+
+What lies **below** is a part of the region. What lies **beside** it is another region, reached by a way. `Atlas.faults` checks a file and our rows by the same rules.
+
+**Sample of ours: salt town** (10 places, 4 of them below). *A white flat plain of dried ponds round one crowded town, which has dug salt from under its own streets for so long that the houses lean.*
+
+- **Plumb line square.** A weight on a long wire hangs from the town hall roof, over a brass ring in the paving that it no longer meets. *The surveyor chalks where the weight points each week, and somebody has been moving the chalk back.*
+- **Old galleries** (below). Pillars of salt as thick as cottages hold up the roof. *Six pillars have been shaved thin, neatly and from the back, and salt that good fetches double.*
+- **A danger:** white crabs as big as handcarts round the brine lake, drawn to any light.
+
+## An opening (not built: it waits for #469's answer)
+
+| Field | What |
+|---|---|
+| `Id`, `Settings`, `Needs` | as above |
+| `Place`, `Map` | where the book opens |
+| `Happens` | what goes on there |
+| `Ends` | what is so when the intro is over |
+| `Leads` | what points the party to a region. It cannot name the region, because that is picked apart |
+
+**Sample.** *A night ferry.* **Happens:** the passengers wake to find the crew gone and the ropes neatly coiled. **Ends:** the ferry has run aground, and everybody is ashore. **Leads:** the captain's chart has one landing ringed, and it is the nearest one.
+
+## Open, for #469
+
+1. Does each region hold its own places (so built), or point at rows of `Places`?
+2. Is a filled-in `World` enough to tell the naming call to leave the names alone?
+3. Are miles, joins between places, or a mark on the places that could hold the big event needed?
+4. Do `Ends` and `Leads` give the intro what it lacks?
+
+## Limits
+
+- One model wrote all of it, from memory, and nobody has read it yet. Each folder has an `unsure.txt`.
+- The rules know no devil, demon or dark elf, so such dangers have no stat block.
+- **Nobody has tested whether a story from a region is better.**

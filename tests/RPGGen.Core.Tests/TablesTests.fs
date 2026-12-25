@@ -260,6 +260,35 @@ let tests =
                   none (family.Struck |> List.filter (made.Contains >> not)) $"{family.Key}: struck, never made"
           }
 
+          test "regions: each keeps the rules, in plain words and with no proper name" {
+              let regions = Regions.regions
+              Expect.equal (regions |> List.distinctBy _.Id).Length regions.Length "ids"
+
+              for region in regions do
+                  none (Atlas.faults region) region.Id
+                  Expect.isNone region.World $"{region.Id}: ours"
+
+                  for name in region.Name :: (region.Places |> List.map _.Name) do
+                      Expect.equal name (name.ToLowerInvariant()) $"{region.Id}: a kind of place, not a name"
+                      Expect.isLessThanOrEqual (words name) 4 name
+
+                  let sentences =
+                      [ region.Land
+                        for place in region.Places do
+                            place.See
+                            place.Ask
+                        yield! region.Ways |> List.map _.Text
+                        yield! region.Dangers |> List.map _.Text ]
+
+                  none (sentences |> List.filter (isSentence >> not)) $"{region.Id}: sentences"
+                  none (region.Tone :: sentences |> List.filter unwanted.IsMatch) $"{region.Id}: a word we do without"
+                  none (region.Tone :: sentences |> List.filter (slots >> List.isEmpty >> not)) $"{region.Id}: slots"
+                  none (region.Ways |> List.filter _.To.IsSome) $"{region.Id}: leads to a row"
+
+              let places = regions |> List.collect _.Places |> List.map _.Name
+              Expect.equal (List.distinct places).Length places.Length "a place is in one region"
+          }
+
           test "a row fits a place by its settings, and a world by its needs" {
               Expect.isTrue (suits [] (set [ Setting.Under ])) "empty is anywhere"
               Expect.isTrue (suits [ Setting.City; Setting.Under ] (set [ Setting.Under ])) "one of them"

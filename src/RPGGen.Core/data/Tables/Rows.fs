@@ -287,6 +287,64 @@ type Trouble =
         Pay: JobPay
     }
 
+/// Where a place of a region lies: under the open sky or in the streets, or in the part below.
+[<RequireQualifiedAccess>]
+type Part =
+    | Here
+    | Below
+
+/// A place that belongs to one region (#514).
+type RegionPlace =
+    {
+        Name: string
+        Map: PlaceKind
+        Land: Terrain
+        Safe: bool
+        /// People come and go, and might have work to offer.
+        Hub: bool
+        Part: Part
+        /// Who is found there. Empty where nobody lives.
+        Trades: string list
+        See: string
+        Ask: string
+    }
+
+/// A way into the region and out of it.
+type RegionWay =
+    {
+        Text: string
+        /// The `Id` of the region it leads to, if there is a row for it.
+        To: string option
+    }
+
+type RegionDanger =
+    {
+        Text: string
+        /// An SRD stat block's key. None: the danger is no creature, or no block fits it.
+        Foe: string option
+        /// The party level from which it is a fair danger.
+        Level: int
+    }
+
+/// Land enough for one act (#514, docs/design/regions.md).
+type RegionRow =
+    {
+        /// Saved stories may keep it: never renamed, never used again for another row.
+        Id: string
+        Name: string
+        /// None: a row of ours, whose names are only kinds of place. Some: a known world, from the player's own files; its
+        /// names are proper names and stay as they are.
+        World: string option
+        /// What the land is like.
+        Land: string
+        Tone: string
+        Settings: Setting list
+        Needs: Need list
+        Places: RegionPlace list
+        Ways: RegionWay list
+        Dangers: RegionDanger list
+    }
+
 /// Every name of a family.
 let names (family: NameFamily) : string list =
     let struck = Set.ofList family.Struck
