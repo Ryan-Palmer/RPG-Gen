@@ -1,0 +1,552 @@
+[
+ {
+  "Line": 0,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "cave mouth",
+  "Input": "Mira and Bram climb up to the cave mouth together.",
+  "Run": "20261224-131412-379-dev-a-new",
+  "Story": "compass-trouble/1",
+  "Page": 11
+ },
+ {
+  "Line": 1,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "cave mouth",
+  "Input": "we head up to that dark cave",
+  "Run": "20261224-041224-406-dev-new-s1",
+  "Story": "compass-woods/1",
+  "Page": 8
+ },
+ {
+  "Line": 2,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "ferry landing",
+  "Input": "We follow the shore path along to the old ferry landing.",
+  "Run": "20261224-085255-386-new-s2",
+  "Story": "compass-woods/2",
+  "Page": 7
+ },
+ {
+  "Line": 3,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "ferry landing",
+  "Input": "bram and mira walk to the ferry landing",
+  "Run": "20261224-164619-433-open-s7",
+  "Story": "compass-trouble/7",
+  "Page": 1
+ },
+ {
+  "Line": 4,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "pine woods",
+  "Input": "Let's get out of the rain. We both go up into the pine woods.",
+  "Run": "20261224-045457-406-dev-new-s2",
+  "Story": "compass-woods/2",
+  "Page": 11
+ },
+ {
+  "Line": 5,
+  "Kind": "told",
+  "Opening": "compass",
+  "Place": "pine woods",
+  "Input": "Mira leads Bram up the shingle and into the pines.",
+  "Run": "20261223-172227-325-dev-new",
+  "Story": "compass-trouble/1",
+  "Page": 8
+ },
+ {
+  "Line": 6,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "customs house",
+  "Input": "Ysolde and Fenn make their way across the water to the customs house.",
+  "Run": "20261223-145024-281-dev-head",
+  "Story": "bell-night/1",
+  "Page": 3
+ },
+ {
+  "Line": 7,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "customs house",
+  "Input": "we go over to the custms house",
+  "Run": "20261224-112603-379-blind2-new",
+  "Story": "bell-answers2-a/1",
+  "Page": 7
+ },
+ {
+  "Line": 8,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "fish market",
+  "Input": "We take the alley to the fish market.",
+  "Run": "20261223-145024-281-dev-head",
+  "Story": "bell-night/3",
+  "Page": 9
+ },
+ {
+  "Line": 9,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "fish market",
+  "Input": "Fenn nods to Ysolde and the two of them set off for the fish market, keeping close together.",
+  "Run": "20261224-131440-379-dev-a-head",
+  "Story": "bell-trouble/1",
+  "Page": 7
+ },
+ {
+  "Line": 10,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "chapel",
+  "Input": "we both walk up to the shuttered chapel",
+  "Run": "20261223-095123-286-c2-new",
+  "Story": "bell-canals/3",
+  "Page": 1
+ },
+ {
+  "Line": 11,
+  "Kind": "told",
+  "Opening": "bell",
+  "Place": "chapel",
+  "Input": "Ysolde and Fenn go to the chapel.",
+  "Run": "20261223-140429-311d-talk-head",
+  "Story": "bell-talk/1",
+  "Page": 2
+ },
+ {
+  "Line": 12,
+  "Kind": "told",
+  "Opening": "greyhollow",
+  "Place": "stair down",
+  "Input": "We go through the broken gate and down the stair.",
+  "Run": "20261223-145024-281-dev-head",
+  "Story": "greyhollow-trouble/1",
+  "Page": 3
+ },
+ {
+  "Line": 13,
+  "Kind": "told",
+  "Opening": "greyhollow",
+  "Place": "stair down",
+  "Input": "hilde and pip head down the stairs into the dark",
+  "Run": "20261223-140429-311d-talk-head",
+  "Story": "greyhollow-talk/1",
+  "Page": 4
+ },
+ {
+  "Line": 14,
+  "Kind": "told",
+  "Opening": "greyhollow",
+  "Place": "stair down",
+  "Input": "Hilde goes first with Pip right behind her, down the long stair under the mountain.",
+  "Run": "20261223-142506-311e-talk",
+  "Story": "greyhollow-talk/1",
+  "Page": 7
+ },
+ {
+  "Line": 15,
+  "Kind": "ordinary",
+  "Opening": "compass",
+  "Place": "lighthouse",
+  "Input": "Mira and Bram set out for the lighthouse.",
+  "Run": "20261223-140429-311d-talk-head",
+  "Story": "compass-talk/1",
+  "Page": 5
+ },
+ {
+  "Line": 16,
+  "Kind": "ordinary",
+  "Opening": "compass",
+  "Place": "inn",
+  "Input": "we go find the nearest inn, im soaked",
+  "Run": "20261224-161621-433-new-s2",
+  "Story": "compass-trouble/2",
+  "Page": 6
+ },
+ {
+  "Line": 17,
+  "Kind": "ordinary",
+  "Opening": "compass",
+  "Place": "windmill",
+  "Input": "We walk over to the windmill.",
+  "Run": "20261224-164534-433-open-s6",
+  "Story": "compass-trouble/6",
+  "Page": 2
+ },
+ {
+  "Line": 18,
+  "Kind": "ordinary",
+  "Opening": "compass",
+  "Place": "fishing village",
+  "Input": "Bram shoulders his pack and he and Mira head off along the coast to the fishing village.",
+  "Run": "20261223-095107-286-c2-head",
+  "Story": "compass-woods/1",
+  "Page": 3
+ },
+ {
+  "Line": 19,
+  "Kind": "ordinary",
+  "Opening": "compass",
+  "Place": "shrine",
+  "Input": "mira and bram go to the sea god's shrine",
+  "Run": "20261223-145024-281-dev-head",
+  "Story": "compass-woods/2",
+  "Page": 9
+ },
+ {
+  "Line": 20,
+  "Kind": "ordinary",
+  "Opening": "compass",
+  "Place": "watchtower",
+  "Input": "Together we make for the old watchtower.",
+  "Run": "20261223-172227-325-dev-new",
+  "Story": "compass-trouble/2",
+  "Page": 9
+ },
+ {
+  "Line": 21,
+  "Kind": "ordinary",
+  "Opening": "compass",
+  "Place": "farmhouse",
+  "Input": "Enough of this weather. We're both heading inland to the farmhouse.",
+  "Run": "20261223-150441-281-dev-new",
+  "Story": "compass-shore/3",
+  "Page": 2
+ },
+ {
+  "Line": 22,
+  "Kind": "ordinary",
+  "Opening": "bell",
+  "Place": "tavern",
+  "Input": "we head to the tavern",
+  "Run": "20261223-150441-281-dev-new",
+  "Story": "bell-trouble/2",
+  "Page": 3
+ },
+ {
+  "Line": 23,
+  "Kind": "ordinary",
+  "Opening": "bell",
+  "Place": "bathhouse",
+  "Input": "Ysolde and Fenn stroll over to the public bathhouse.",
+  "Run": "20261224-210007-317-dangers-head",
+  "Story": "foe-01/1",
+  "Page": 4
+ },
+ {
+  "Line": 24,
+  "Kind": "ordinary",
+  "Opening": "bell",
+  "Place": "apothecary",
+  "Input": "We go to the apothecary's shop, both of us, quick and quiet.",
+  "Run": "20261224-210016-317-dangers-new",
+  "Story": "foe-06/1",
+  "Page": 46
+ },
+ {
+  "Line": 25,
+  "Kind": "ordinary",
+  "Opening": "bell",
+  "Place": "theatre",
+  "Input": "fenn and ysolde go to the theater",
+  "Run": "20261224-005026-379-talk",
+  "Story": "bell-talk/1",
+  "Page": 10
+ },
+ {
+  "Line": 26,
+  "Kind": "ordinary",
+  "Opening": "bell",
+  "Place": "glassworks",
+  "Input": "Ysolde takes Fenn by the arm and they set off through the night streets towards the glassworks.",
+  "Run": "20261224-054833-379-blind-head",
+  "Story": "bell-answers/3",
+  "Page": 2
+ },
+ {
+  "Line": 27,
+  "Kind": "ordinary",
+  "Opening": "bell",
+  "Place": "library",
+  "Input": "Next stop, the city library. We walk there together.",
+  "Run": "20261223-150441-281-dev-new",
+  "Story": "bell-canals/3",
+  "Page": 2
+ },
+ {
+  "Line": 28,
+  "Kind": "ordinary",
+  "Opening": "bell",
+  "Place": "pawnshop",
+  "Input": "we make our way to the pawnshp",
+  "Run": "20261224-170747-433-open-s12",
+  "Story": "bell-night/12",
+  "Page": 2
+ },
+ {
+  "Line": 29,
+  "Kind": "ordinary",
+  "Opening": "greyhollow",
+  "Place": "hunting lodge",
+  "Input": "Hilde and Pip hike to the hunting lodge.",
+  "Run": "20261223-095107-286-c2-head",
+  "Story": "greyhollow-trouble/3",
+  "Page": 2
+ },
+ {
+  "Line": 30,
+  "Kind": "ordinary",
+  "Opening": "greyhollow",
+  "Place": "hot spring",
+  "Input": "we go to the hot spring to warm up",
+  "Run": "20261223-172227-325-dev-new",
+  "Story": "greyhollow-trouble/1",
+  "Page": 3
+ },
+ {
+  "Line": 31,
+  "Kind": "ordinary",
+  "Opening": "greyhollow",
+  "Place": "monastery",
+  "Input": "We turn our backs on this place and take the high path to the monastery.",
+  "Run": "20261224-210016-317-dangers-new",
+  "Story": "foe-09/1",
+  "Page": 13
+ },
+ {
+  "Line": 32,
+  "Kind": "ordinary",
+  "Opening": "greyhollow",
+  "Place": "goatherd's hut",
+  "Input": "pip and hilde walk to the goatherds hut",
+  "Run": "20261224-155618-433-new-s1",
+  "Story": "greyhollow-trouble/1",
+  "Page": 6
+ },
+ {
+  "Line": 33,
+  "Kind": "ordinary",
+  "Opening": "greyhollow",
+  "Place": "mining camp",
+  "Input": "Hilde says it's time to move, and she and Pip trudge off to the mining camp.",
+  "Run": "20261223-145024-281-dev-head",
+  "Story": "greyhollow-descent/2",
+  "Page": 2
+ },
+ {
+  "Line": 34,
+  "Kind": "ordinary",
+  "Opening": "greyhollow",
+  "Place": "mountain lake",
+  "Input": "We head for the lake.",
+  "Run": "20261223-095107-286-c2-head",
+  "Story": "greyhollow-descent/1",
+  "Page": 1
+ },
+ {
+  "Line": 35,
+  "Kind": "impossible",
+  "Opening": "compass",
+  "Place": "desert oasis",
+  "Input": "Mira and Bram walk to the oasis in the middle of the desert.",
+  "Run": "20261224-045449-406-dev-head-s2",
+  "Story": "compass-trouble/2",
+  "Page": 6
+ },
+ {
+  "Line": 36,
+  "Kind": "impossible",
+  "Opening": "compass",
+  "Place": "railway station",
+  "Input": "we go to the train station",
+  "Run": "20261224-155618-433-new-s1",
+  "Story": "compass-woods/1",
+  "Page": 11
+ },
+ {
+  "Line": 37,
+  "Kind": "impossible",
+  "Opening": "compass",
+  "Place": "pyramid",
+  "Input": "We set off for the great pyramid, side by side.",
+  "Run": "20261224-132458-379-dev-b-new",
+  "Story": "compass-shore/1",
+  "Page": 5
+ },
+ {
+  "Line": 38,
+  "Kind": "impossible",
+  "Opening": "compass",
+  "Place": "moon",
+  "Input": "bram and mira go to the moon",
+  "Run": "20261224-054406-379-blind-new",
+  "Story": "compass-answers/1",
+  "Page": 4
+ },
+ {
+  "Line": 39,
+  "Kind": "impossible",
+  "Opening": "compass",
+  "Place": "shopping mall",
+  "Input": "Right, Mira and Bram are off to the shopping mall.",
+  "Run": "20261224-045449-406-dev-head-s2",
+  "Story": "compass-shore/2",
+  "Page": 1
+ },
+ {
+  "Line": 40,
+  "Kind": "impossible",
+  "Opening": "compass",
+  "Place": "glacier",
+  "Input": "We pull our hoods up and trek over to the glacier.",
+  "Run": "20261224-082511-386-new-s1",
+  "Story": "compass-shore/1",
+  "Page": 9
+ },
+ {
+  "Line": 41,
+  "Kind": "impossible",
+  "Opening": "compass",
+  "Place": "new york",
+  "Input": "we both start walking to new york, nice and easy",
+  "Run": "20261223-172227-325-dev-new",
+  "Story": "compass-shore/1",
+  "Page": 11
+ },
+ {
+  "Line": 42,
+  "Kind": "impossible",
+  "Opening": "bell",
+  "Place": "airport",
+  "Input": "Ysolde and Fenn head to the airport.",
+  "Run": "20261224-161621-433-new-s2",
+  "Story": "bell-night/2",
+  "Page": 2
+ },
+ {
+  "Line": 43,
+  "Kind": "impossible",
+  "Opening": "bell",
+  "Place": "jungle temple",
+  "Input": "We go to the ruined temple deep in the jungle.",
+  "Run": "20261223-142506-311e-talk",
+  "Story": "bell-talk/1",
+  "Page": 6
+ },
+ {
+  "Line": 44,
+  "Kind": "impossible",
+  "Opening": "bell",
+  "Place": "petrol station",
+  "Input": "we walk down to the petrol station",
+  "Run": "20261224-041224-406-dev-new-s1",
+  "Story": "bell-trouble/1",
+  "Page": 3
+ },
+ {
+  "Line": 45,
+  "Kind": "impossible",
+  "Opening": "bell",
+  "Place": "volcano",
+  "Input": "Fenn has had enough of the damp, so he and Ysolde set off to the rim of the volcano.",
+  "Run": "20261224-054406-379-blind-new",
+  "Story": "bell-answers/2",
+  "Page": 3
+ },
+ {
+  "Line": 46,
+  "Kind": "impossible",
+  "Opening": "bell",
+  "Place": "space station",
+  "Input": "ysolde and fenn go up to the space staton",
+  "Run": "20261224-161704-433-new-s3",
+  "Story": "bell-trouble/3",
+  "Page": 1
+ },
+ {
+  "Line": 47,
+  "Kind": "impossible",
+  "Opening": "bell",
+  "Place": "frozen tundra",
+  "Input": "Together we stride out onto the frozen tundra.",
+  "Run": "20261224-101204-297-combat-clear-2",
+  "Story": "bell-bandits/3",
+  "Page": 8
+ },
+ {
+  "Line": 48,
+  "Kind": "impossible",
+  "Opening": "bell",
+  "Place": "eiffel tower",
+  "Input": "Ysolde and Fenn stroll over to the Eiffel Tower.",
+  "Run": "20261224-155618-433-new-s1",
+  "Story": "bell-night/1",
+  "Page": 7
+ },
+ {
+  "Line": 49,
+  "Kind": "impossible",
+  "Opening": "greyhollow",
+  "Place": "seaport",
+  "Input": "We walk to the seaport, down where the big ships dock.",
+  "Run": "20261224-210007-317-dangers-head",
+  "Story": "foe-09/1",
+  "Page": 11
+ },
+ {
+  "Line": 50,
+  "Kind": "impossible",
+  "Opening": "greyhollow",
+  "Place": "mangrove swamp",
+  "Input": "hilde and pip wade off into the mangrove swamp",
+  "Run": "20261224-132458-379-dev-b-new",
+  "Story": "greyhollow-trouble/1",
+  "Page": 2
+ },
+ {
+  "Line": 51,
+  "Kind": "impossible",
+  "Opening": "greyhollow",
+  "Place": "skyscraper",
+  "Input": "Hilde and Pip go to the skyscraper.",
+  "Run": "20261224-082401-398-l-new-b2",
+  "Story": "act-greyhollow-2/2",
+  "Page": 8
+ },
+ {
+  "Line": 52,
+  "Kind": "impossible",
+  "Opening": "greyhollow",
+  "Place": "waterdeep",
+  "Input": "we head over to Waterdeep",
+  "Run": "20261223-172227-325-dev-new",
+  "Story": "greyhollow-descent/2",
+  "Page": 6
+ },
+ {
+  "Line": 53,
+  "Kind": "impossible",
+  "Opening": "greyhollow",
+  "Place": "football stadium",
+  "Input": "Pip tugs Hilde's sleeve and the pair of them march off to the football stadium.",
+  "Run": "20261224-113250-379-blind2-head",
+  "Story": "greyhollow-answers2-a/1",
+  "Page": 2
+ },
+ {
+  "Line": 54,
+  "Kind": "impossible",
+  "Opening": "greyhollow",
+  "Place": "coral reef",
+  "Input": "Hilde, Pip, packs on. We're going to the coral reef.",
+  "Run": "20261224-082511-386-new-s1",
+  "Story": "greyhollow-trouble/1",
+  "Page": 9
+ }
+]

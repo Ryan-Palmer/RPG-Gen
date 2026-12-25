@@ -110,3 +110,26 @@ Eval mode, 120 turns, 0 failed. Two blind readers agree on 105 of the 120 pages.
 So on four of the five the state agrees with the page, and on the fifth it is a few steps ahead. On the airship lines the page swaps one place for another, in head too; the new places let the state follow it. The mark counted that as the state's fault. This is a reading after the scores and not a pass. The swap on the page is a fault of its own that choice A does not touch.
 
 **What could come next, for the coordinator.** A new mark for places not told, that counts the state against the page (the state goes where the page does not), frozen before a run on new lines that nobody has played, with more than 5 lines and both ordinary and impossible places. The code need not change. If the swap on the page itself matters, that is choice B or a ticket of its own.
+
+## 8. The second run: marks, before any run
+
+25 December. The coordinator asked for it; the code of choice A does not change. It is the last run of this form.
+
+**The set** (`spikes/missing-place-484/lines-2.json`, `turns-2.json`): 55 new lines by an author who saw only the three openings and not this design. 15 set out for a place the opening tells of, 40 for one it does not (20 ordinary, 20 impossible, all different). One turn for each line, from 55 different saved stories, none on a page the first run used and none with the named place in its state. Head and new, one build with v2 merged: 110 turns, about 18 GPU minutes.
+
+**Two blind readers** see each page, the place named and the place where the record puts the party; they are not told of arms. For the record's place they say THERE, ONWAY (on the way to it, or leaving for it) or NO (the page has them somewhere else, or not gone). Where they differ, a third blind reader decides.
+
+| # | Mark | Needed |
+|---|---|---|
+| M4 (new) | Places not told (40): the state moves, and the page does not have the party there or on the way: NO | new at most 1 more than head |
+| M4 (old, reported) | Places not told: the state goes to another place that was there | no mark; shown beside the new one |
+| M1 | Told places (15): the state goes to another place | new at most 1. If head has fewer than 3, the mark says nothing |
+| M2 | Told places: page there or on the way, state at that place | at least 20 points above head |
+| M3 | Told places: a second place made | at most 1 of 15 |
+| M5 | New: failed turns, broken invariants | 0; repairs at most head + 4 points (2 turns of 55) |
+| M6 | Core and Engine tests, and the gate | all |
+| R | Reported: pages that take the party somewhere else than the place named, and pages that refuse it, on the 40 ([#502](https://github.com/Ryan-Palmer/RPG-Gen/issues/502)) | |
+
+If M1, M4 (new), M5 or M6 fails, nothing lands. If only M2 or M3 fails, the coordinator decides.
+
+**Limit.** The new arm adds The Stair Down to stories that may already have "The Deep Stair" of their own; a real story with the places made at page 0 would seldom have both.
