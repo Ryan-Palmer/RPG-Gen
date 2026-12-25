@@ -625,7 +625,9 @@ let tests =
               let! (again: Page), _, _, _ = playJudged "YES" (there @ [ { won with Number = 3 } ]) ending ending
               Expect.isFalse (again.Events |> List.exists _.IsQuestNoted) "told once"
 
-              let ends pages ops = JobEnd.inFront (Evolve.ofPages pages) Set.empty ops |> List.exists _.IsCompleteQuest
+              let ends pages ops =
+                  JobEnd.inFront (Evolve.ofPages pages) Set.empty Set.empty ops |> List.exists _.IsCompleteQuest
+
               let ending = CompleteQuest(quest, "done")
               Expect.isFalse (ends there [ ending ]) "away"
               Expect.isTrue (ends there [ ending; MoveParty town ]) "the answer takes them to Wend"
@@ -729,6 +731,19 @@ let tests =
               Expect.isFalse (without.Events |> List.exists _.IsQuestEnded) "not what the party never got"
               let! (away: Page), _, _, _ = playSaying "Mira shows Pell the owl stamp." has []
               Expect.isFalse (away.Events |> List.exists _.IsQuestEnded) "nor away from Wend"
+
+              // Everybody in a town is at one place.
+              let pell = page 5 [ CharacterMoved(CharacterId "pell", town) ]
+              let! (other: Page), _, _, _ = playSaying "Mira shows Pell the owl stamp." (back @ [ pell ]) []
+              Expect.isFalse (other.Events |> List.exists _.IsQuestEnded) "nor shown to somebody else in town"
+
+              let! (heads: Page), _, _, _ =
+                  playSaying
+                      "Mira runs back to town to look for work."
+                      has
+                      [ MoveParty town; CompleteQuest(quest, "success") ]
+
+              Expect.isFalse (heads.Events |> List.exists _.IsQuestEnded) "on the way there nobody has shown it yet"
           }
 
           testTask "a whole page: a doubt on the page that brings them back counts" {

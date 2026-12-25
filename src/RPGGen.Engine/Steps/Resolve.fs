@@ -484,13 +484,13 @@ let private judgedJobs
                 raw.Ops
                 |> JobEnd.itself now heldQuests isAllowed
                 |> JobEnd.recorded now heldQuests isAllowed rolls $"{raw.Beat} {raw.Summary}"
-                |> JobEnd.finish now heldQuests input
+                |> JobEnd.finish now heldQuests input raw.Beat
             else
                 raw.Ops, Set.empty
 
         let raw =
             { raw with
-                Ops = JobEnd.inFront now heldQuests ops }
+                Ops = JobEnd.inFront now heldQuests proven ops }
 
         let! unshown, calls = JobDone.unshown engine before pages held proven input raw ct
 

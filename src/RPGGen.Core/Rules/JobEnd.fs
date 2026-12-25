@@ -29,15 +29,23 @@ let isMet (world: World) (ops: Op list) (who: CharacterId) =
     || World.tryCharacter who world
        |> Option.exists (fun person -> ops |> List.contains (MoveParty person.Location))
 
-/// An answer that ends such a job with the asker away leaves it open: the journal says what is still to do. The end
-/// that somebody stops (`held`) is refused as it is, and a dead asker stops none, or the job could never end.
-let inFront (world: World) (held: Set<QuestId>) (ops: Op list) : Op list =
+/// An answer that ends such a job with the asker away, or on the way to them with the thing not given yet, leaves it open:
+/// the journal says what is still to do. The end that somebody stops (`held`) is refused as it is, and a dead asker stops
+/// none, or the job could never end. `proven`: from `finish`.
+let inFront (world: World) (held: Set<QuestId>) (proven: Set<QuestId>) (ops: Op list) : Op list =
+    let isCarried (errand: Errand) =
+        errand.Place.Fetch = Some JustBring
+        && errand.Place.Thing
+           |> Option.bind world.Items.TryFind
+           |> Option.bind (World.keeperOf world)
+           |> Option.exists (fun who -> List.contains who world.Party)
+
     let errands =
         errands world
         |> List.filter (fun errand ->
-            not (held.Contains errand.Quest)
+            not (held.Contains errand.Quest || proven.Contains errand.Quest)
             && errand.Asker.Life <> Dead
-            && not (isMet world ops errand.Asker.Id))
+            && (isCarried errand || not (isMet world ops errand.Asker.Id)))
 
     let isKnown quest note = World.tryQuest quest world |> Option.exists (fun quest -> List.contains note quest.Notes)
 
@@ -187,16 +195,24 @@ let private withholding =
         options
     )
 
-/// Do the player's words give or show this thing to its asker?
-let private isGiven (handover: Handover) (called: string) (input: string) =
-    let said = Objects.words input
-    let isNamed = Cues.namesSomeone handover.Asker.Name (Id.character handover.Asker.Id) input
+/// Do these words give or show this thing to its asker? Not when they name somebody else and not the asker: a town is one
+/// place, and its bookbinder may see the will too.
+let private isGiven (world: World) (handover: Handover) (called: string) (text: string) =
+    let said = Objects.words text
+    let isNamed (person: Character) = Cues.namesSomeone person.Name (Id.character person.Id) text
 
     let isThing = not (Set.isEmpty (Set.intersect said (nouns handover.Thing.Name + nouns called)))
 
-    giving.IsMatch input
-    && not (withholding.IsMatch input)
-    && (isThing || isNamed && Regex.IsMatch(input, @"\b(?:it|them)\b", options))
+    let isAsker = isNamed handover.Asker
+
+    let isOther =
+        world.Characters.Values
+        |> Seq.exists (fun person -> person.Id <> handover.Asker.Id && not (isMember world person.Id) && isNamed person)
+
+    giving.IsMatch text
+    && not (withholding.IsMatch text)
+    && (isAsker || isThing && not isOther)
+    && (isThing || Regex.IsMatch(text, @"\b(?:it|them)\b", options))
 
 let private calledIn (world: World) (quest: QuestId) =
     errands world
@@ -208,13 +224,20 @@ let private calledIn (world: World) (quest: QuestId) =
 let handing (world: World) (input: string) : Handover list =
     bringing world
     |> List.filter (fun (handover, keeper) ->
-        keeper |> Option.exists (isMember world) && isGiven handover (calledIn world handover.Quest) input)
+        keeper |> Option.exists (isMember world)
+        && isGiven world handover (calledIn world handover.Quest) input)
     |> List.map fst
 
-/// The answer with the end of each job whose asker has the thing, or is here while the party has it and gives or shows it, or
-/// while the answer ends the job; and those jobs, which need no question. `held`: somebody stops these.
-let finish (world: World) (held: Set<QuestId>) (input: string) (ops: Op list) : Op list * Set<QuestId> =
+/// The answer with the end of each job whose asker has the thing, or is here while the party has it and gives or shows it;
+/// and those jobs, which need no question. An answer that ends the job is right too if the asker was here before it, or its
+/// own words (`told`) give the thing: on the way back to town nobody has shown it yet. `held`: somebody stops these.
+let finish (world: World) (held: Set<QuestId>) (input: string) (told: string) (ops: Op list) : Op list * Set<QuestId> =
     let given = handing world input |> List.map _.Quest
+    let sentences = Regex.Split(told, @"(?<=[.!?])\s+")
+
+    let isEndedRightly (handover: Handover) =
+        isMet world [] handover.Asker.Id
+        || sentences |> Array.exists (isGiven world handover (calledIn world handover.Quest))
 
     /// Who has the thing after the answer.
     let endsWith (thing: Item) keeper =
@@ -252,7 +275,7 @@ let finish (world: World) (held: Set<QuestId>) (input: string) (ops: Op list) : 
                 Some(handover, true)
             elif
                 keeper |> Option.exists (isMember world)
-                && (ends handover.Quest || List.contains handover.Quest given)
+                && (List.contains handover.Quest given || ends handover.Quest && isEndedRightly handover)
             then
                 Some(handover, false)
             else
@@ -326,8 +349,8 @@ let private taker (world: World) (nouns: Set<string>) (text: string) : Character
     |> Option.filter (fun person -> isMember world person.Id)
     |> Option.map _.Id
 
-/// The page says that a member has the job's thing now, and no op moved it: it is handed to them (334-stories-second ran off with a stamp
-/// that its keeper still had). Not where somebody stops it, nor for a member whose try failed, nor where the rules refuse it.
+/// The page says that a member has the job's thing now, and no op moved it: it is handed to them (334-stories-second ran
+/// off with a stamp that its keeper still had). Not where somebody stops it, nor for a member whose try failed, nor where the rules refuse it.
 let recorded
     (world: World)
     (held: Set<QuestId>)
