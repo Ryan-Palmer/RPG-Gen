@@ -113,7 +113,7 @@ gate 3; if gate 1 fails, healing is parked and there is no third design.
 | Gives the beat away: at most 2 for either reader, and 1 more than today | 11 and 12 | 9 and 8 | not reached |
 | Points to the beat, both: at most 1 fewer than today | 27 | 26 | reached |
 
-Its faults: the clue shows its own holder in the act ("rushing through the tangle of ropes"), or it is the beat itself, seen from close by. **Wording two**, the last one, asks for what happened
+Its faults: the clue shows its own holder in the act, or it is the beat itself, seen from close by. **Wording two**, the last one, asks for what happened
 **before** the beat and helped to bring it about, in the past tense, about somebody or something other than the holder. Same worlds, same marks. Today's 29 clues are read again beside it by
 two new readers, so that both arms are compared inside one reading.
 
@@ -127,8 +127,8 @@ two new readers, so that both arms are compared inside one reading.
 | Gives the beat away: at most 2 for either reader, and 1 more than today | 12 and 12 | 4 and 3 | not reached |
 | Points to the beat, both: at most 1 fewer than today | 28 | 20 | not reached |
 
-**The reason: a clue can move, or it can point, but the request does not get both from Gemma.** A clue that is free of its holder also loses the beat ("A traveler's prayer for warmth went unanswered"), or
-lands on a thing that cannot know it (a hat, a crust of salt). Clues with no fault on any of the four questions, both readers: today 4 or 5 of 29, one 8 of 29, two 10 of 28. Better than today, and
+**The reason: a clue can move, or it can point, but the request does not get both from Gemma.** A clue that is free of its holder also loses the beat, or
+lands on a thing that cannot know it. Clues with no fault on any of the four questions, both readers: today 4 or 5 of 29, one 8 of 29, two 10 of 28. Better than today, and
 still about one in three.
 
 As agreed: no new worlds, no third design. Nothing of this is in v2.
