@@ -263,3 +263,40 @@ The question is out of the branch: nothing gives a foe an aim now, and the promp
 | Everybody else (guard, scout, commoner, skeleton, no block) | away | away |
 
 **How they are judged:** two blind readers mark, for each of the 20 tuning foes and the 30 spent ones, which of the four aims fit (`reader.md` task 4). An aim counts when both say it fits. Code gives the aim if a rule reaches 26 of the 30 (the coordinator's bar).
+
+**Result (25 Dec, no model): code alone does not reach the bar.** `labels.fsx score`; the marks are in `spikes/foe-aims-399/results/labels`. "Fits" means that both readers say so.
+
+| Who gives the aim | 30 spent foes: fit | Wrong | No aim | 20 tuning foes: fit | Wrong | No aim |
+|---|---|---|---|---|---|---|
+| "Away" for everybody | 15 | 15 | 0 | 15 | 5 | 0 |
+| Gemma's answers of the first run | 20 | 10 | 0 | 18 | 2 | 0 |
+| Rule A | 22 | 8 | 0 | 15 | 5 | 0 |
+| **Rule B** | **23** | 7 | 0 | 17 | 3 | 0 |
+| B, and Gemma is asked about robbers only | 25 | 5 | 0 | 18 | 2 | 0 |
+| B, with no aim where the block does not tell | 19 | 4 | 7 | 13 | 2 | 5 |
+| **Both changes** | **21** | **2** | 7 | 14 | 1 | 5 |
+
+- Rules A and B were written before the marks. **The last three rows were made after we saw them**, so they are what to test, not proof. In them Gemma's old answers are used, from the longer list; "guard" counts as "away", and an unclear answer too.
+- **What rule B gets wrong on the 30:** two bandits who are hired muscle and guard something, one zombie, and four foes whose stat block is not what they are (two hunters with a scout's block, an insect with a goblin's, a debt collector with a guard's).
+- The new marks are kinder than the first readers' in places, as a foe may have several aims that fit. The first row shows what is won by chance. Each foe counted once gives the same order: B 30 of 40, both changes 25 of 28.
+
+**Proposed: both changes.**
+
+| Foe | Aim |
+|---|---|
+| Beast | food, by code (as built and simulated) |
+| Lives by robbing | money or away: **the one question**, two answers, both orders; unclear is *away* |
+| Zombie, ghoul, shadow; scout | none: they fight as today, and the page says nothing of an aim |
+| Everybody else | away, by code |
+
+- **Nobody gets "dead" any more.** A foe with no aim already fights to kill in Core.
+- **"Food" stays with beasts.** For the walking dead both readers took "food" in 5 of 7 and "dead" in 5 of 7, and Core makes a foe with "food" leave when it is hurt, which a zombie never does. So the simulator needs no new rule. It is still run once with these aims (CPU), as more foes now let the party go.
+- **The cost:** one question of two calls (about 0.25 s) in fights with robbers, none in the others.
+- **The sentence on the page** then has three forms: money, gone, food.
+
+**The test, if agreed:**
+
+1. The new question is worded on the tuning set, which now has marks: 4 of its 20 foes are robbers, so 8 more robbers are drawn for the wording and marked first.
+2. A new set of 30 foes *who get an aim*, no foe twice, none seen before; 208 foes of other names are left in saved runs, 103 of them in runs since 24 Dec, whose creatures have the blocks of #406. At most 15 robbers.
+3. Mark 5 as it stands: both readers say it fits in at least 26 of 30. Beside it, with no limit: how many foes of the same fights get no aim.
+4. Then the pair and the robberies, marks 1 to 4 and 6 to 10 unchanged. GPU: question 1 minute, tuning fights 6, pair 14, robberies 6.
