@@ -1,0 +1,112 @@
+# #501, the paper test: 12 rows of ../rows.txt, each given a place of its own. The rows were drawn by a hash with a fixed word, before any place was written.
+# == row | the place's name on the map | what the place needs of the land, or -
+# TOLD what the page says on arrival (past tense, no hero, no word that it matters). Then the pieces, as in rows.txt, set in this place: seen | closer.
+# Names of people and places are examples; in play code fills them.
+
+== a fish club notched | The Upturned Boat | -
+TOLD A low hut without a window stood in the heather beside the road. Next to it a boat hung upside down between two posts, newly tarred, with no water anywhere in sight.
+THING A club for killing fish lies in the fork of two roof beams, with a notch for every big salmon. | Five of the notches are cut from the other side, by somebody left-handed. The rest are not.
+WRITING Five dates are written on the inside of the door, with a weight of fish beside each. Another hand has added the weather. | It rained too hard to fish on every one of them. "Then where did he sleep?" stands at the bottom.
+TRACKS Five men came to the hut together so often that the ground has kept their path. | There is a sixth path that only comes, and never goes.
+WORK The boat is sound, and dry as a cupboard. It has hung here for years, and somebody tars it every spring. | A name has been tarred over. In the right light it can be read: Orlen.
+LIFE Inside the hut are five hooks for five hats, a pack of cards and a bottle put away half full. | A sixth hand of cards is dealt, face down, and nobody has played it or moved it in twenty years.
+STIR A line hung with spoons and bones is stretched low across the doorway, and gives a soft clatter. | It is not there to catch anybody. It is a doorbell, and somebody has just begun to come.
+
+== a tin toll box with two | The Old Toll House | -
+TOLD An old toll house stood where the road had once had a gate, and ivy held its shutters closed. Two narrow paths led up to it from opposite sides, and both were freshly trodden.
+THING A tin toll box with two different keyholes stands in a niche beside the door, like a saint. | One keyhole is bright from use and the other is rusted. When the box is tipped, something that is not money slides across the bottom.
+WRITING A game of noughts and crosses is chalked on the wall, half played, in two colours. | There are sixty finished games below it. Nobody has ever won, and one square of this one is still wet.
+TRACKS The same shoes came here twice a day, by the two different paths. | They are not the same. They are one pair, shared out: each woman wears one new shoe and one old.
+WORK Behind the house is a wooden gate no wider than a door, with a proper latch, where nobody needs a gate. | The latch can only be lifted from both sides at once.
+LIFE Two shawls lie at opposite ends of the doorstep, each folded in its own fashion. | Each has a mended corner, and each mend was made in the other one's style.
+STIR A small bell rings once, from a string that runs away out of sight. | It is a toll bell. Somebody at the other end of the string is waiting for the answer, which would be two.
+
+== a tide table with one day inked out | The Hut on the Creek | the sea, or a river with a tide
+TOLD Below the road a small hut stood on legs over a tidal creek, with a tall notched post beside it in the mud. A bell rang somewhere out on the water, though there was hardly a wave.
+THING A tide table is rolled up inside a bottle on the hut's shelf, with one day blotted out in ink. | Held against the light the figure shows through the ink. It is right. The table was never wrong about that day.
+WRITING A single number is written on the planks of the wall again and again, in every size. | In the smallest writing of all it is not a number but an answer: "He never asked me. He asked Orlen."
+TRACKS Somebody has stood in the mud by the post many times, always in the same two hollows, facing the water. | Behind those stands a boy's pair, growing larger from year to year. The last are a man's.
+WORK The post is cut with a notch for every hand's breadth, to measure how high the water comes. | One notch is far above all the rest, and has a date beside it that is in no table.
+LIFE A tin box in the hut holds ink, a blotter and two hundred clean pages ruled for tides. | The first forty are filled in, for years that have not come yet. One day in them is already inked out.
+STIR The bell is on a buoy, a long way out. It rings three, stops, and rings three again. | Three and three was a question, once. The pilots at Thornby used to answer it.
+
+== a book of pigs' ear marks | The Sty with a Window | -
+TOLD Behind a broken wall beside the road stood a pigsty, the only new building among the stones of an old farm. It had a glass window with a curtain, and a painted sign over the door.
+THING A parish book of pigs' ear marks lies in a sack under the straw, and two of its pages are glued together. | The two pages have been steamed apart and put together again. Between them is a list of children, each with a mark of its own.
+WRITING Rows of small ears are drawn on the wall, each notched in another way. | One is not a pig's. It is a person's ear, with a nick at the top, and "Orlen?" beside it.
+TRACKS A man and a pig have been all over the old farm together, and the pig led. | They dug in one place only. Whatever was there was square, and somebody else had taken it first.
+WORK The sty is built for one pig, with great care, and its bolt shuts from the inside. | The sign has a name and a year, as one has it over a family's house. The year is long before there was any sty.
+LIFE A kettle, a sponge and a pot of glue stand together on a warm stone by the door. | The glue has a lid with a ring of red wax round it, pressed with the seal of the parish.
+STIR A very clean pig trots out and sits down like a dog. | It has a fresh notch in its ear, in no pattern that a farmer would know, and it seems to be expecting somebody.
+
+== a marriage contract with a clause | The Tin Shed | -
+TOLD A shed of patched tin leaned against the bank beside the road, and no smoke came from its crooked chimney. In front of the door the earth had been trodden smooth, in a ring.
+THING A marriage contract is rolled up inside a length of stovepipe. Clause seven is about who gets the stove. | Clause eight is covered by a pasted strip, and the paste is still soft at one corner.
+WRITING Somebody has worked out on the wall how many times a stove is lit in thirty years. | Below the sum is another, in other writing: how many times somebody was asked to dance.
+TRACKS One pair of clogs and one pair of dancing shoes have gone round and round in the ring together. | The clogs came alone on the other days, and practised the same steps by themselves.
+WORK In the shed is a small tin stove, made with great care. It is as high as a knee and has never been lit. | On the door, where a maker puts a name, he has punched a question: "Now will you tell me about Orlen?"
+LIFE Two stools stand in the shed by a pot of cold tea, with a lamp turned down low. | One stool is worn. The other still has the shop's ticket on it, and the shop is at Thornby.
+STIR From somewhere near comes a dance tune, whistled badly, always stopping at the same bar. | The next bar is scratched on a tin plate here, with the words: "Learn this one and I will answer."
+
+== a house key on a carved wooden duck | The Bench at the Turning | -
+TOLD A bench with a little roof stood where a grassy track left the road. A clean white shirt hung on a peg above the seat, brushed and ready to put on.
+THING A house key, tied to a carved wooden duck, is pushed far back on the ledge under the roof. | A tag is tied under the duck's tail, in an older hand than the carving: "This no longer fits. Knock."
+WRITING Four dates are scratched in the seat in a row, a year apart, each with one word: "Raining." "Tired." "Sunday." "Coward." | There is room left for a fifth, and the scratches for its first number are fresh.
+TRACKS Boots come from the road as far as the bench, stand about, and go back the way they came. | The last time a smaller, slower pair came down the track from the other side. The two missed one another by a day at most.
+WORK Six whittled wooden ducks stand in a line under the bench, each a little better than the one before. | The sixth has "Mother" cut under it. The first five each have a different name, and one of them is Orlen.
+LIFE The shirt has been worn once or twice at most. There is a paper in the pocket. | It is a speech of nine lines, and beside line four another hand has written: "She will laugh at this one."
+STIR A tame duck waddles down the track and looks behind everybody for somebody who is not there. | A ribbon on its leg says "Thornby", and a corner of a note is still caught under the knot.
+
+== a silver medal for the safest mine | The Quiet Mine | hills
+TOLD The mouth of an old mine opened in the hillside above the road, and grass had covered the cart track to it. Outside the mouth a ring of turf was trodden bare.
+THING A silver medal hangs from the first prop by a bootlace: "For the safest mine in the county". | On the back, where the maker's mark should be, somebody has begun to cut names. There are five so far, and room for more.
+WRITING A page of a work book is copied out on a board, with the word "holiday" underlined every time. | Beside one "holiday" is a question mark, and "Orlen was seen at Thornby afterwards".
+TRACKS A dozen women or so have stood in the ring, each with a lamp set down beside her. | One of them wore a man's boots, far too big for her. She stood in the middle.
+WORK A little way in, a small door has been set in the rock, propped as miners prop, strong enough to hold up a hill. | It is locked, and the lock is on the inside.
+LIFE Just inside hang a dozen tin mugs, each with a name, and the big pot below them is still warm. | Two of the mugs hang upside down, and one of those two has been drunk from today.
+STIR There is a tapping, very faint, from deep in the mine: five, and a rest. | It is the count that miners use for the number of men still alive.
+
+== a bundle of pilgrim badges | The Seven Small Shrines | -
+TOLD Seven little shrines of pebbles, shells and bent nails stood in a circle beside the road. A path had been worn all the way round them, and a packed bag leaned on a stone.
+THING A bundle of pilgrim badges is stuffed with straw into an old boot, tied together in the order of the towns on the road. | One town is there twice, and one of those two badges is real.
+WRITING The draft of a letter lies under a pebble: "Today I saw the great bridge." The word "great" has been changed four times. | The answer is pinned beside it: "I was born beside that bridge. It is small. Do go on. Orlen."
+TRACKS Somebody has walked round and round the shrines for miles, always with a pack on. | Every so often there is a rest. A second pair of feet sat there too, and one crutch.
+WORK Six of the shrines have candle ends in them, and one has none. | The seventh has a bill in it, unpaid, from Thornby.
+LIFE The bag stands ready, with a blanket rolled, boots greased and a stick beside it. | Grass has grown through the straps, and yet the bread in the pocket is fresh.
+STIR Behind the hedge somebody is telling a story aloud, of a mountain pass in snow, and does it very well. | Another voice asks, "And then?" It is an old woman's, and very weak, and she has plainly been carried here.
+
+== a snapped ladder rung | The Barn without a Roof | -
+TOLD A barn stood beside the road with its rafters bare, and the straw for its roof lay rotting along the wall. Inside it a new ladder went up to the top beam, with one rung missing.
+THING An old ladder rung, snapped in two, is wrapped in a shirt on the top beam. A date is cut in it. | The break is rough on one side only. On the other it is as smooth as a table, and somebody has rubbed soot over it.
+WRITING The days of one week are written on the wall, each with a name beside it. | "Thursday" is written over another word. Under it one can still make out "Friday", and Orlen.
+TRACKS One man walked to the barn evenly and another limped beside him. | On the way back the limp is on the other man.
+WORK The ladder is made with great care, and every rung is tied as well as pegged. | There are eleven rungs and a gap for the twelfth, with a paper pinned in it: "Not until I have asked him."
+LIFE Two pipes lie on a bench in the corner, beside a draughts board with a game left standing. | The game has stood for years, by the dust. Only one piece is clean, and it has just been moved.
+STIR Somebody is climbing, on the far side of the wall, rung after rung, on a ladder that creaks. | It is always the same seven steps, and then a silence, as if to find out how it sounded.
+
+== a court summons folded | The Thumbnail Roof | -
+TOLD A cottage beside the road had lost its roof, all but one corner. There somebody had laid new slates no bigger than a thumbnail, as neat as fish scales, over a space the size of a table.
+THING A court summons, folded into a toy boat, floats in the rain barrel at the door. | Unfolded, it calls for a roofer to say what he saw from a roof. Beside his name is pencilled: "Not me. Another one."
+WRITING Under "Things I have seen from roofs" there is a list of thirty lines on the wall. | Number twelve is underlined twice: "Orlen, burying a clock."
+TRACKS A big pair of boots and a very small pair came to the cottage together, and the small ones jumped every puddle. | Going home there are only the big ones, and they sink deeper. The small ones were carried, and dropped a paper boat on the way.
+WORK The little roof covers a hole in the floor of the loft, and nothing else. | One slate is hung on a hinge so that it can be lifted, and it has been.
+LIFE A child's wooden stool and a man's upturned bucket stand facing one another across a crate. | On the crate are the crumbs of a tea party, and a third place, laid with care, for "the other Daddy with our name".
+STIR Paper boats come blowing past, one after another, from behind the cottage. | Each is folded from a different court paper, and all of them are from the same case.
+
+== a silver baby cup | The Shelter with a Cradle | -
+TOLD A small stone shelter for travellers stood beside the road, with an old cradle hung from its beam. Flour had been sprinkled over the whole floor, as evenly as the first snow.
+THING A silver baby cup lies in a hollow of the wall lined with moss, engraved with a surname. | Beside the surname a first name has been scratched with a pin, and crossed out again.
+WRITING Twenty-six short strokes are cut in the wall in a row, all by one hand. | Somebody else has begun a second row in chalk beside it: "I am twenty-six. Who are you?"
+TRACKS There are prints in the flour. Somebody in soft shoes came in, stopped, set something down and left by the other side. | They walked on the tips of their toes. It was a dancer, or somebody in great pain.
+WORK The cradle has been mended so often that hardly any of the first wood is left. | The newest piece still smells of the saw, though the dust in the cradle says that no child has lain in it for years.
+LIFE A blanket, a loaf and a lamp are set out in the corner, as if to sit up all night and wait. | Beside them is a note in case somebody falls asleep: "Wake me. I am not angry. Dessa."
+STIR Somebody is humming a cradle song, so quietly that it is hard to say from where. | It breaks off at one word and begins again. The word is a name: Orlen.
+
+== a prison blanket embroidered | The Bird Table | -
+TOLD A bird table stood in a clearing beside the road, made from the iron bars of a small window. Crumbs lay on it, and the grass around was trodden down in an exact square.
+THING A grey blanket with a prison's number is folded small under a flat stone. Birds are embroidered all over it. | No two birds are alike, and all but one of them face the same way. That one has a coin in its beak.
+WRITING A row of birds is scratched on the stone, with a letter of the alphabet beside each. | Eleven letters are filled in. They are enough to spell one name: Orlen.
+TRACKS Somebody has walked in the square again and again, four steps to a side, though there is room for far more. | One side has been stepped over at last, a single time, and then the square goes on as before.
+WORK The bars are set in a neat frame, with a little rail for the birds to stand on. | One bar is filed through. The cut is old, and it was made from the outside.
+LIFE A needle stuck in a cork, thread in nine colours and a tin plate lie in the grass by a log. | The thread is wrapped in a receipt with a gaoler's name, and on its back: "The tenth colour is at Thornby."
+STIR Small birds come down in dozens as soon as anybody stands still. | They come to a whistle too. Whoever taught them that has just whistled, not very far away.
