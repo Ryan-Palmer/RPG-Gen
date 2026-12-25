@@ -312,17 +312,29 @@ let conditionAdded (world: World) (character: Character) (condition: Condition) 
 // ---------- decide one op ----------
 
 /// The arc's own person whom `spec` makes again (#356): a named, living non-player bound to the cast of the arc or of a
-/// side quest, by the same name.
+/// side quest, or one of a side job's people (#334: its asker, and who is at its place), by the same name.
 let castNamesake (world: World) (spec: NewCharacter) : Character option =
     let cast =
         (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
 
-    if Names.isNamedPerson spec.Name then
+    let bound =
         cast
         |> List.choose (fun entry ->
             match entry.Bound with
-            | Some(EntityRef.Character id, _) -> world.Characters.TryFind id
+            | Some(EntityRef.Character id, _) -> Some id
             | _ -> None)
+
+    let ofJobs =
+        [ for hook in world.Hooks do
+              match hook.Holder with
+              | ContactPerson asker -> asker
+              | ContactPlace _ -> ()
+
+              yield! hook.Place |> Option.map (_.Wants >> List.map fst) |> Option.defaultValue [] ]
+
+    if Names.isNamedPerson spec.Name then
+        bound @ ofJobs
+        |> List.choose world.Characters.TryFind
         |> List.tryFind (fun person ->
             person.Kind = NonPlayer
             && person.Life <> Dead

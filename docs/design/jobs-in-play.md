@@ -421,6 +421,11 @@ It waits when the page is a fight, an ask to join the party, a person asked for 
 
 One fault in the wiring: on page 1 the Resolver also started a quest of its own for the job, under another title, though its note says not to. The party would have held the job before it agreed, and twice after. `SideQuests.dropStarts` knew a job by its title only; now also by its goal (at least 0.4 of the goal's words; this one had 0.64). How often that drops an honest quest is not measured. The trial runs once more before the six.
 
+**Third trial** (`20261225-135728-334-stories-smoke-3`): the pass rule holds again, on one telling (page 1, nothing added by code), and no quest was started beside it. The party took the job on page 2, and the page put it at the job's place. After that the job did not play:
+
+- **Page 3 led the party off the place again.** The player was still climbing there, and the answer made two new ledges beside it and moved the party to one. The two people of the job stayed behind, so the note no longer had them as present. **Not mended: a fault in how the job plays, and it goes to the coordinator before the six.**
+- **Page 4 made one of them a second time**, on the other ledge. The second one knew nothing of the job and sat there without a word to the end. Mended: `Decide.castNamesake` (#356) brings the arc's own people instead of a copy; it now knows a job's people too (its asker, and who is at its place).
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 

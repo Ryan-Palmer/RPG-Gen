@@ -56,6 +56,39 @@ let tests =
                   "their look, sheet and attitude are their own"
           }
 
+          test "nor is one of a side job's people made twice: its asker, or who is at its place (334-stories-smoke-3)" {
+              let someone = CharacterId "somebody-else"
+
+              let job holder there : Hook =
+                  { Key = HookKey "h1"
+                    Title = "The Rope"
+                    Goal = "Take the rope up."
+                    Holder = ContactPerson holder
+                    Pay = Small
+                    Taken = None
+                    Place =
+                      Some
+                          { At = here
+                            Why = ""
+                            Done = ""
+                            Wants = [ there, "no visitors" ]
+                            Really = ""
+                            Against = there
+                            Stood = false
+                            Doubted = false
+                            Told = false
+                            Carried = None
+                            Thing = None
+                            Shown = ""
+                            InView = false } }
+
+              let away = Evolve.evolve world (PartyMoved(cave, world.Party))
+
+              for hook in [ job tam someone; job someone tam ] do
+                  let _, events = apply (Evolve.evolve away (HooksSeeded(here, 1, [ hook ]))) [ CreateCharacter spec ]
+                  Expect.equal events [ CharacterMoved(tam, cave) ] "they come themselves"
+          }
+
           test "names compare as Names.nameKey does" {
               let _, events = apply parted [ CreateCharacter { spec with Name = "the old Tam 2" } ]
               Expect.equal events [ CharacterMoved(tam, cave) ] "the same person"
