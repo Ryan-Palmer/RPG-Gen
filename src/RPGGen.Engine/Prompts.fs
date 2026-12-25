@@ -313,10 +313,10 @@ let woundNote (pages: Page list) (world: World) (hero: Character option) =
     | Some hero ->
         let place =
             match BadWounds.place pages world hero with
-            | Some place -> $"The wound is in {hero.Name}'s {place}."
-            | None -> "Keep the wound where the story has put it; where it has not, name no place on the body."
+            | Some place -> $"If you name its place, it is {hero.Name}'s {place}."
+            | None -> "Name no place on the body for it."
 
-        $"\n\nSTILL HURT, from before this page: {hero.Name}, badly. Show it once, in one sentence, in {BadWounds.way pages.Length hero}, as somebody beside them would see or hear it, and say plainly that a wound is the cause. {place} Tell no pain that only {hero.Name} can feel, and no thought, wish or choice of {hero.Name}'s about it. {hero.Name} does everything that the beat says. The wound gets no worse and no better here."
+        $"\n\nSTILL HURT, from before this page: {hero.Name}, badly. Show it once, in one sentence, in {BadWounds.way pages.Length hero}, as somebody beside them would see or hear it, and say plainly that a wound is the cause. Do not describe the wound itself. {place} Tell no pain that only {hero.Name} can feel, and no thought, wish or choice of {hero.Name}'s about it. {hero.Name} does everything that the beat says. The wound gets no worse and no better here."
 
 /// What both writers read in place of the player's words on the page after the whole party falls (#389).
 let nobodyActed = "Nobody in the party could act."

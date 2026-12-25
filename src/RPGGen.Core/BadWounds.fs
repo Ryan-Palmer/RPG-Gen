@@ -38,12 +38,12 @@ let toTell (pages: Page list) (events: Event list) (after: World) : Character op
 
 /// What the page shows the wound in. Six, so that the pages of one hurt (1, 2, 6, 11, 16 and 21) each have another.
 let private ways =
-    [ "how {0} walks, climbs or stands"
+    [ "how {0} walks, climbs or stands, not the breath"
       "how {0} breathes"
-      "how {0} holds, lifts or reaches for something"
-      "how {0} sits, bends or gets up"
-      "the colour or the look of {0}'s face"
-      "{0}'s voice, or how little {0} says" ]
+      "how {0} holds, lifts or reaches for something, not the breath"
+      "how {0} sits, bends or gets up, not the breath"
+      "the colour or the look of {0}'s face, not the breath"
+      "{0}'s voice, or how little {0} says, not the breath" ]
 
 let way (page: int) (hero: Character) = System.String.Format(ways[page % ways.Length], hero.Name)
 

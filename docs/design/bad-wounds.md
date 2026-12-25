@@ -115,6 +115,10 @@ The brief, the two readers and the third for disputed answers are as before. "Wo
 
 If all hold, the four stories of `wounds-2` are played, with the scoring rule above. **Any miss, here or there, drops #528.** GPU: at most 25 minutes for both, eval mode.
 
+**The wording, before the gate.** Try 1: "throb" went from 33 of 40 to 1 of 12, but "ragged" breath came on 10 of 12 whatever the note asked for, and the side on 5. Try 2, which goes to the gate: only the page about the breath may use it, the wound itself is not described, and without a place from the story the note asks for none. By my reading told on 11 of 12, no wound word on more than 5, no place on more than 1. "Uneven", "whistle" and "slow" are added to the count before the gate, which can only make R5 harder.
+
+> STILL HURT, from before this page: Mira, badly. Show it once, in one sentence, in how Mira walks, climbs or stands, not the breath, as somebody beside them would see or hear it, and say plainly that a wound is the cause. Do not describe the wound itself. If you name its place, it is Mira's shoulder. Tell no pain that only Mira can feel, and no thought, wish or choice of Mira's about it. Mira does everything that the beat says. The wound gets no worse and no better here.
+
 ## 6. What this cannot say
 
 - The stories are short and many begin in a fight, so 1.5% is not how often a long book meets it. Two stories give 70 of the 203 pages.
