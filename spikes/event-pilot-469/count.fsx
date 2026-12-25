@@ -13,6 +13,14 @@ let offered (pages: Page list) =
     (Chart.ofPages pages (Evolve.ofPages pages)).Places
     |> List.filter (fun place -> place.MaySetOut && not place.Here)
 
+/// The place that a beat waits at: the first place among its needs that is bound (spelled out so that it builds on v2).
+let placeOf (arc: Arc) (beat: Beat) : LocationId option =
+    beat.Needs
+    |> List.tryPick (fun key ->
+        match StoryArc.tryCast key arc |> Option.bind _.Bound with
+        | Some(EntityRef.Location place, _) -> Some place
+        | _ -> None)
+
 for run in fsi.CommandLineArgs |> Array.skip 1 do
     match Images.readSet (Path.Combine(run, "pages.jsonl")) with
     | Error error -> failwithf "%A" error
@@ -43,7 +51,7 @@ for run in fsi.CommandLineArgs |> Array.skip 1 do
                                   beat.Act = 1
                                   && beat.Reached.IsNone
                                   && beat.Lost.IsNone
-                                  && StoryArc.placeOf arc beat = Some world.PartyLocation
+                                  && placeOf arc beat = Some world.PartyLocation
                               then
                                   yield beat.Key, world.PartyLocation ]
                 |> List.distinct
@@ -64,7 +72,7 @@ for run in fsi.CommandLineArgs |> Array.skip 1 do
             for beat in arc.Beats |> List.filter (fun beat -> beat.Act = 1) do
                 let turn = if beat.Turn then "turning point" else "event"
 
-                match StoryArc.placeOf arc beat with
+                match placeOf arc beat with
                 | None -> printfn $"    {turn}: no place"
                 | Some id ->
                     let exists = last.Locations.ContainsKey id
