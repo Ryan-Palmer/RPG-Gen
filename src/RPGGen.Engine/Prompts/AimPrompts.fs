@@ -5,7 +5,7 @@ module RPGGen.Engine.AimPrompts
 open RPGGen.Core
 
 let rule =
-    "You help run a D&D 5e storybook game. A fight begins. You read who one kind of enemy is, where they are and what has just happened, and say what they want most out of this fight. Judge by who they are and by the page: robbers, raiders and collectors of debts rob; soldiers, watchmen, servants and those whose home it is drive strangers off; those set to watch a place, a door or a treasure guard it, the walking dead too; hired killers, sworn enemies and things that hate the living kill. Whoever comes after the party from elsewhere (hunts, follows, climbs down, closes in) has no post here and does not guard."
+    "You help run a D&D 5e storybook game. A fight begins. You read who one kind of enemy is, where they are and what has just happened, and say what they want most out of this fight. Judge by who they are and by the page: robbers and raiders rob; soldiers, watchmen, servants and those whose home it is drive strangers off; those set to watch a place, a door or a treasure guard it, the walking dead too; hired killers, sworn enemies and things that hate the living kill."
 
 /// `place`: the name of the place of the fight.
 let private meaning (place: string) (aim: FoeAim) =
@@ -14,7 +14,7 @@ let private meaning (place: string) (aim: FoeAim) =
     | FoeAim.GetAway -> "to have the party's money"
     | FoeAim.DriveOff -> $"to have the party gone from {place}: once they leave, it is over"
     | FoeAim.Guard ->
-        $"to keep the party from what they were set to watch before it came: {place} itself, a way on, a person or a thing here"
+        $"to keep the party from something they watch over: {place} itself, a way on, a person or a thing here"
     | FoeAim.Feed -> "to eat"
     | FoeAim.Kill -> "to see the party dead, wherever it goes"
 
