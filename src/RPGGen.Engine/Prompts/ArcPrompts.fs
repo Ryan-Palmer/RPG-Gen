@@ -260,6 +260,26 @@ let routesUser (about: string option) (world: World) (pages: Page list) (arc: Ar
           yield
               "Each route: Text, one sentence saying what the party could see, hear, find or be told that points toward the beat without stating it; Via, the cast name where the clue is, or anywhere for a rumour, a letter or a sign that can reach the party wherever they are. Put the three routes of a beat in different places, at least one of them anywhere or where the party already is." ]
 
+/// The call that tells an event as the party comes to its place (#469 step C, docs/design/event-at-place.md): the last
+/// paragraph of that turn's page. `slice`: the Narrator's state after the page; `next`: the place this event leads on to.
+let arrivalUser (slice: string) (page: string) (place: string) (what: string) (next: string option) =
+    String.concat
+        "\n"
+        [ yield slice
+          yield ""
+          yield $"THE PAGE SO FAR:\n{page}"
+          yield ""
+          yield $"This happens now, at {place}, in front of the party: {what}"
+          yield
+              $"Write the next paragraph of the page: two to four sentences. Its first sentence brings the party into {place}, from wherever the text above leaves them. Then show it happening."
+          match next with
+          | Some other ->
+              yield
+                  $"Something said, carried or left there points on to {other}: show what it is, and name {other} in the paragraph."
+          | None -> ()
+          yield
+              "Do not repeat the text above. Do not say what a hero thinks or decides; you may say what they feel. Stop before they answer." ]
+
 /// Jobs for the hub the party is in (#272, docs/design/side-quests-in-play.md section 5). Words only, until the party
 /// takes one.
 let hooksUser (world: World) (pages: Page list) =

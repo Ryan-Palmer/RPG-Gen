@@ -38,7 +38,7 @@ Not proven. A typed line that moves the party in the words but not in the game f
 
 ## 4. Marks (frozen before any run)
 
-**Probe first, about 5 minutes of GPU:** the call alone on 30 saved move pages (the 24 of #335's fresh set that are moves, and others picked by code to make 30). Two blind readers.
+**Probe first, about 5 minutes of GPU:** the call alone on 30 saved move pages picked by code (`spikes/event-469/pick.fsx`): each with a planned event whose words name the place the party came to, so the two cannot clash by themselves. Two blind readers. (Picked anew, not from #335's set, whose pages came before the move.)
 
 | | Probe mark | Bar |
 |---|---|---|
