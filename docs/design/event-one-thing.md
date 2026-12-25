@@ -56,3 +56,16 @@ v2 53c99d45 is merged into `claude/event-469` (250d84d8): no conflict, 3566 test
 and mine sit side by side in the Resolver's request, so both could be on one page today: the event must also wait when a
 truth is asked for (one field of `Arrival.Moment`). New code after a yes: that, the note without its lead, the old
 line off for placed beats, the lead as a truth, the quiet page's line, and their tests.
+
+## Step 1: the told question on pages already read (bar written before the run)
+
+`spikes/event-next-469/told.fsx` asks `toldQuestion` of both arms' 60 pages, with the event's sentence as the truth and
+the player's line, counted as #507 counts (YES at least 0.8 in both orders). The answer key is what both readers said:
+29 pages told the event, 30 did not, and 1 where they differ is left out.
+
+| | Bar |
+|---|---|
+| Found, of the 29 told | at least 26 |
+| Called told, of the 30 not told (the worse fault: the event is then lost for good) | at most 1 |
+
+Either missed: the shape stops here.
