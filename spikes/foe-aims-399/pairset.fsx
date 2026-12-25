@@ -46,7 +46,7 @@ let rows =
           match startOf scenario with
           | None -> printfn "%s: no start of a fight found" scenario.Name
           | Some(foes, world) ->
-              let start = foes |> List.map (fun foe -> foe, FoeAim.Rob Loot.Spare) |> Aims.given world |> Evolve.fold world
+              let start = foes |> List.map (fun foe -> foe, FoeAim.Rob) |> Aims.given world |> Evolve.fold world
               let robber = start.FoeAims |> Map.exists (fun _ aim -> aim.IsRob)
               let robbed player = [ for seed in 1..seeds -> play player None start (uint64 seed) ] |> percent _.Robbed
               let blocks = foes |> List.map (fun foe -> world.Characters[foe].StatBlock |> Option.defaultValue "none") |> String.concat ", "

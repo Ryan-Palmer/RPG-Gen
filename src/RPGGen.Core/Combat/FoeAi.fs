@@ -161,7 +161,9 @@ let foeOrders
                       Intent = $"{name foe.Id} lets them go"
                       Kind = Dodge "lets the party go" }
             else
-                robbery |> Option.filter (fun order -> order.Actor = foe.Id))
+                robbery
+                |> Option.filter (fun order -> order.Actor = foe.Id)
+                |> Option.orElse (Aims.runOrder world combat foe.Id))
 
     let choosing =
         able |> List.filter (fun foe -> not (byAim |> List.exists (fun order -> order.Actor = foe.Id)))
@@ -254,7 +256,10 @@ let private wayOut (world: World) (foe: Character) =
 /// The events of a foe whose nerve is gone: it runs, yields, or fights on (none).
 let private breaks (rng: Rng) (world: World) (foe: Character) (zone: Zone option) =
     match Tactics.broken rng (temperamentOf world foe.Id) (zone = Some Close) (wayOut world foe) with
-    | Flees toward -> [ CombatantLeft(foe.Id, LeftHow.Fled); CharacterMoved(foe.Id, toward) ]
+    | Flees toward ->
+        // With a hero's gold on it, it is a robber who got away (#399).
+        let how = if world.Stolen.ContainsKey foe.Id then LeftHow.Robbed else LeftHow.Fled
+        [ CombatantLeft(foe.Id, how); CharacterMoved(foe.Id, toward) ]
     | Yields -> [ AttitudeChanged(foe.Id, Indifferent) ]
     | FightsOn -> []
 

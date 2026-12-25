@@ -186,7 +186,7 @@ module Combat =
                           DeathSaveRolled(character.Id, DeathSaves.stable)
                   yield! Clock.endFight world FightEnd.PartyFell
                   yield! Xp.endOfFight world fight ]
-            | Some other -> Clock.endFight world other @ Xp.endOfFight world fight
+            | Some other -> Aims.returned world @ Clock.endFight world other @ Xp.endOfFight world fight
             | None -> endRound world
 
     // ---------- a won fight ends (#401, docs/design/clever-acts.md section 3) ----------
@@ -200,8 +200,8 @@ module Combat =
         let played = roundAnswered answers difficulty streamOf (lastDodgers lastRound) world all
         let saves, broke = moraleWith difficulty streamOf played.Demanded world played.World
         let shaken = Evolve.fold played.World broke
-        // Whoever robs is gone after the morale of the rest: a robber whose nerve broke took nothing (#399).
-        let broke = broke @ Aims.robbed world shaken
+        // A robbery is settled after the morale: a robber whose nerve broke took nothing (#399).
+        let broke = broke @ Aims.settled world shaken
         let steadied = Evolve.fold played.World broke
         let recharged = recharge difficulty streamOf steadied
 

@@ -748,18 +748,13 @@ type Edge =
       By: CharacterId
       EndsAfterRound: int }
 
-/// What a robber takes from a fallen hero in mid-fight (#399, docs/design/foe-aims.md). Both are here until Ryan has chosen.
-[<RequireQualifiedAccess>]
-type Loot =
-    /// A weapon, the one in hand first.
-    | Weapon
-    /// Their gold, or with none a thing that is no weapon or armour.
-    | Spare
-
 /// What a foe wants in a fight (#399). Set by a `FoeAimed` event; a foe without one fights as if to kill.
 [<RequireQualifiedAccess>]
 type FoeAim =
-    | Rob of Loot
+    /// To take a fallen hero's gold and run.
+    | Rob
+    /// To be gone with the gold it has taken. Never chosen: it follows from `PurseTaken`.
+    | GetAway
     | DriveOff
     | Guard
     | Feed
@@ -999,6 +994,8 @@ type World =
         Mercy: bool
         /// What each foe of the fight wants (#399). Empty outside a fight.
         FoeAims: Map<CharacterId, FoeAim>
+        /// Each robber who has a hero's gold, whose it was and how much (#399), until they are beaten.
+        Stolen: Map<CharacterId, CharacterId * int>
         /// The DCs set so far (#135): at most one for an obstacle and a kind of check.
         Dcs: SetDc list
         /// The story arc (#211). None: no arc yet, and every log written before it.

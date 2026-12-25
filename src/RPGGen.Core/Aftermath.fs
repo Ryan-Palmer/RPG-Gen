@@ -39,7 +39,7 @@ let rec private settle (rng: Rng) (id: CharacterId) (world: World, rolls, events
 
 /// Whether a foe may take this thing from the party: not one that a quest, a promise, a clue or the story's cast needs, nor
 /// what a companion brought.
-let mayTake (world: World) : Item -> bool =
+let private mayTake (world: World) : Item -> bool =
     let cast =
         (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
 

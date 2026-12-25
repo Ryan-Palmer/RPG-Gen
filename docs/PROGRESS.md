@@ -90,7 +90,7 @@ The board has the order (`gh project view 1 --owner Ryan-Palmer --web`). Work in
 | #319 animal companions | `animals-319-74497b` |
 | #382, #392 refused and false acts | `refused-acts-392` |
 | #399, #400 fights on the page | `round-pages-400-224423` |
-| #399 foes want something: the rules are in Core and simulated, nothing sets an aim yet; one robber a fight; waits for Ryan: weapon or gold (`foe-aims.md` sections 7 to 9) | `foe-aims-399` |
+| #399 foes want something: the rules are in Core and simulated, nothing sets an aim yet; robbers take gold only (Ryan); the play test waits for the coordinator (`foe-aims.md` sections 8 and 9) | `foe-aims-399` |
 | In progress with no branch pushed yet | #441 |
 
 Rules that hold for every run: never judge a mark across a change of LM Studio's engine (`docs/evals.md`, #427); after a change to a prompt, schema or Core rule, `compass` and `skirmish` are recorded again once, on the merged branches.

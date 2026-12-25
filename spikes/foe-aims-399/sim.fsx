@@ -1,5 +1,5 @@
 // #399: what a foe's aim does to a fight. dotnet fsi spikes/foe-aims-399/sim.fsx <table> [seeds a cell]
-// Tables: aims, mix, lineups, common, rare, disarmed. No model; the same seeds in every arm.
+// Tables: aims, mix, lineups, common, rare. No model; the same seeds in every arm.
 #load "../fight-study-357/play.fsx"
 
 open RPGGen.Core
@@ -42,9 +42,7 @@ let mixes' =
     [ "head", head
       "head, other dice", head
       "aims, nothing taken", aimed (byTemper None)
-      // Gold or a spare thing gives the same fights to the last blow (table aims), so it is not played again.
-      "aims, robbers take", aimed (byTemper (Some(FoeAim.Rob Loot.Weapon)))
-      "aims, one robber", given (byTemper (Some(FoeAim.Rob Loot.Spare))) ]
+      "aims, one robber", given (byTemper (Some FoeAim.Rob)) ]
 
 let people aim (foe: Character) = if talks foe then Some aim else None
 let beasts (foe: Character) = if Srd.temperament foe.StatBlock = Srd.Pack then Some FoeAim.Feed else None
@@ -101,8 +99,7 @@ match table with
     let isPerson key = (Srd.tryStatBlock key).Value.Talks
     let arms =
         [ "guard or drive off", (fun _ -> true), aimed (fun _ -> Some FoeAim.Guard), [ Careful; Runner; Parting ]
-          "rob: a weapon", isPerson, aimed (people (FoeAim.Rob Loot.Weapon)), [ Able; Hesitant ]
-          "rob: gold or a spare thing", isPerson, aimed (people (FoeAim.Rob Loot.Spare)), [ Able; Hesitant ]
+          "rob", isPerson, aimed (people FoeAim.Rob), [ Able; Hesitant ]
           "feed", isPack, aimed beasts, [ Able; Hesitant ] ]
 
     printfn $"| Aim | Heroes | Player | Arm | {heading} |\n{line 13}"
@@ -169,31 +166,29 @@ match table with
 
 | "rare" ->
     // Who may rob: every foe that talks, those who live by it, or one of those. The same fights as in table aims (rob), but the
-    // robber leaves alone. The older rule, where the whole side left, is in results/aims.txt with the same seeds.
+    // robber leaves alone, the turn after. The older rules are in results/ with the same seeds: aims.txt (the whole side leaves)
+    // and rare-same-turn.txt (one leaves, in the turn that they take).
     let isPerson key = (Srd.tryStatBlock key).Value.Talks
-    let livesByIt (foe: Character) = Aims.mayWant Loot.Spare foe |> List.exists _.IsRob
-    let rob = FoeAim.Rob Loot.Spare
+    let livesByIt (foe: Character) = Aims.mayWant foe |> List.exists _.IsRob
 
-    let oneOf loot (world: World) =
+    let oneOf (world: World) =
         Encounter.foesAt world world.PartyLocation
-        |> List.map (fun foe -> foe.Id, FoeAim.Rob loot)
+        |> List.map (fun foe -> foe.Id, FoeAim.Rob)
         |> Aims.given world
         |> Evolve.fold world
 
     let arms =
         [ "head", head
           "head, other dice", head
-          "every foe that talks", aimed (people rob)
-          "those who live by it", aimed (fun foe -> if livesByIt foe then Some rob else None)
-          "one of those", oneOf Loot.Spare
-          "one of those, a weapon", oneOf Loot.Weapon ]
+          "every foe that talks", aimed (people FoeAim.Rob)
+          "those who live by it", aimed (fun foe -> if livesByIt foe then Some FoeAim.Rob else None)
+          "one of those", oneOf ]
 
-    let robbed test = percent (fun (fight: Fight) -> fight.Robbed && test fight)
-    printfn $"| Fights | Heroes | Player | Who may rob | Won %% | Lost %% | Robbed %% | Robbed and lost %% | Falls | Deaths | Rounds |\n{line 11}"
+    printfn $"| Fights | Heroes | Player | Who may rob | Won %% | Lost %% | Gold taken %% | Got away %% | Got away and lost %% | Falls | Deaths | Rounds |\n{line 12}"
 
     let row title size player label fights =
         printfn
-            $"| {title} | {size} | {player} | {label} | {percent won fights:F1} | {percent lost fights:F1} | {robbed (fun _ -> true) fights:F1} | {robbed lost fights:F1} | {average _.Downs fights:F2} | {average _.Deaths fights:F3} | {average _.Rounds fights:F1} |"
+            $"| {title} | {size} | {player} | {label} | {percent won fights:F1} | {percent lost fights:F1} | {percent _.Robbed fights:F1} | {percent _.GotAway fights:F1} | {percent (fun fight -> fight.GotAway && lost fight) fights:F1} | {average _.Downs fights:F2} | {average _.Deaths fights:F3} | {average _.Rounds fights:F1} |"
 
     for size in [ 2; 4 ] do
         for player in [ Able; Hesitant ] do
@@ -222,30 +217,4 @@ match table with
                     let fights = fightsOf (name, arm) player 2 1 difficulty (fun _ -> [ foes ]) |> List.collect snd
                     printfn $"| {nameOf foes} | {difficulty} | {player} | {name} | {show fights} |"
 
-| "disarmed" ->
-    // The next fight after a robbery: one hero of the party without the weapon that was in their hand, another one drawn if
-    // they carry one.
-    let disarm (world: World) (hero: CharacterId) =
-        match Aims.lootOf Loot.Weapon world world.Characters[hero] with
-        | Some(Aims.Thing item) ->
-            let without = Evolve.fold world [ Unequipped(hero, item.Id); ItemDestroyed(item.Id, "taken") ]
-
-            match World.itemsHeldBy hero without |> List.tryFind (fun held -> held.Kind.IsWeapon && held.Id <> item.Id && not (held.Tags.Contains "destroyed")) with
-            | Some other -> Some(item.Name, other.Name, (if without.Characters[hero].Equipped.Contains other.Id then without else Evolve.fold without [ Equipped(hero, other.Id) ]))
-            | None -> Some(item.Name, "bare hands", without)
-        | _ -> None
-
-    printfn "| Class | Takes | Fights on with | Won alone, armed %% | Won alone, after %% |\n%s" (line 5)
-
-    for level in [ 1 ] do
-        for key in allClasses do
-            let world = party level 1.0 [ key ]
-            let hero = world.Party.Head
-
-            match disarm world hero with
-            | None -> printfn $"| {key} | nothing | | | |"
-            | Some(taken, next, without) ->
-                let foes = [ [ "bandit" ]; [ "wolf" ]; [ "skeleton" ]; [ "zombie" ] ]
-                let won' start = foes |> List.map (fun foes -> Able, StoryDifficulty.Normal, withFoes foes start, 0UL) |> run |> List.concat |> percent won
-                printfn $"| {key} | {taken} | {next} | {won' world:F0} | {won' without:F0} |"
 | other -> failwith $"no table {other}"

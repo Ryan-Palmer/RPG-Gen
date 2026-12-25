@@ -255,8 +255,9 @@ type Fight =
       Lost: int
       HeroTurns: int
       Fallen: string list
-      /// #399: a robber took something; rounds in which a foe let the party go; beasts that left to live.
+      /// #399: a robber took the gold; got away with it; rounds in which a foe let the party go; beasts that left to live.
       Robbed: bool
+      GotAway: bool
       LetGo: int
       Hunted: int }
 
@@ -333,8 +334,12 @@ let playFrom (ambushed: bool) player (difficulty: StoryDifficulty option) (start
                   Robbed =
                     soFar.Robbed
                     || events |> List.exists (function
-                        | ItemTransferred(_, HeldBy who) -> List.contains who foeIds
-                        | GoldChanged(who, gold) -> gold > 0 && List.contains who foeIds
+                        | PurseTaken _ -> true
+                        | _ -> false)
+                  GotAway =
+                    soFar.GotAway
+                    || events |> List.exists (function
+                        | CombatantLeft(_, LeftHow.Robbed) -> true
                         | _ -> false)
                   LetGo =
                     soFar.LetGo
@@ -349,7 +354,7 @@ let playFrom (ambushed: bool) player (difficulty: StoryDifficulty option) (start
 
     go begun [] 1
         { End = None; Rounds = 0; Downs = 0; Deaths = 0; Blank = 0; FromFull = false; WorstRound = 0.0; Left = 1.0; Broke = 0
-          Felled = 0; Refused = 0; Lost = 0; HeroTurns = 0; Fallen = []; Robbed = false; LetGo = 0; Hunted = 0 }
+          Felled = 0; Refused = 0; Lost = 0; HeroTurns = 0; Fallen = []; Robbed = false; GotAway = false; LetGo = 0; Hunted = 0 }
 
 let play player difficulty start seed = playFrom false player difficulty start seed
 

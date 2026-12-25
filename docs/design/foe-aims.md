@@ -1,6 +1,6 @@
 # Foes in a fight want something, and say so (#399)
 
-25 Dec. Sections 1 to 6 are the design, written before any code. **Section 7 has the results without a model, section 8 the rule that keeps robbing rare, section 9 who gives the aim and the marks of the play test.** Where they differ from sections 1 to 6, the later one holds. The rules of section 3 are in Core, and nothing sets an aim in play yet. Read against v2 at 43e95cf2. It replaces section 3 of `round-pages.md` (e48ce8ac). Counts are from the saved runs: 1,054 fights, 3,626 round pages (`spikes/foe-aims-399/count.fsx`, no model).
+25 Dec. Sections 1 to 6 are the design, written before any code. **Section 7 has the first results without a model, section 8 the robbing rule as it stands, section 9 who gives the aim and the marks of the play test.** Where they differ from sections 1 to 6, the later one holds. The rules of section 3 are in Core, and nothing sets an aim in play yet. Read against v2 at 43e95cf2. It replaces section 3 of `round-pages.md` (e48ce8ac). Counts are from the saved runs: 1,054 fights, 3,626 round pages (`spikes/foe-aims-399/count.fsx`, no model).
 
 ## 1. What still holds of the old design
 
@@ -34,7 +34,7 @@ The question sees who the foe is, the page before, and its want in the arc. Few 
 | **Kill** | As today | | |
 
 - **"Drags off" is left out.** No rule moves a fallen hero away from the party, and the party never splits.
-- **For Ryan to decide: may a robber take a weapon in mid-fight?** I said yes here; after the simulator I advise gold (section 7). The robber then leaves instead of felling the next hero, and the thing can be won back, for the robber is in the next place with it. The simulator will tell whether it saves heroes. Without it the rob rule will rarely fire.
+- **May a robber take a weapon in mid-fight? No: "Their gold" (Ryan, section 8).** I had said yes here. The robber then leaves instead of felling the next hero, and the thing can be won back, for the robber is in the next place with it. The simulator will tell whether it saves heroes. Without it the rob rule will rarely fire.
 
 ## 4. The line
 
@@ -118,7 +118,7 @@ Section 3 is in Core (`Combat/Aims.fs`, 19 tests), and nothing sets an aim yet, 
 
 **The cheaper version: gold, or with none a thing that is no weapon or armour.** It fires just as often and gives the same fights. In the saved stories a hero fell 258 times while another stood and a talking foe was up. A weapon could be taken 256 times, gold 258 times (median 5 gold), a spare thing 247 times. So gold is always there, and no hero loses what they fight with. A robber takes the whole purse, whatever it was meant for; a thing that a quest needs is never taken.
 
-**My advice: gold.** It has all of the effect on the fight and none of the cost to the hero. The weapon makes the better chase.
+**My advice was gold, and Ryan chose it (section 8).** It has all of the effect on the fight and none of the cost to the hero. The weapon makes the better chase.
 
 **Section 5's exchange does not pay** (`words.fsx`; 3,643 round pages with two heroes, 19 with four):
 
@@ -130,74 +130,70 @@ Section 3 is in Core (`Combat/Aims.fs`, 19 tests), and nothing sets an aim yet, 
 
 With two heroes a longer beat does not go with a longer page (-0.08 words for each word); with four it does, a little (0.26). This is a count of what goes together, not a trial. So shorter lines will not make room for the foe's words with two heroes. The storyteller has to be told to put the line inside the length it is given, and mark 6 must judge that. Code's paragraph for a line left out adds its full length, so mark 6 will count those pages too.
 
-**For whoever goes on:** `Loot` holds both versions only until Ryan has chosen; the branch should not land before that. The outputs are in `spikes/foe-aims-399/results/`. The fight study's `play.fsx` no longer ran on v2, because two foes of one kind had names too alike; its foes have new names, so the figures of #357 and #397 will not come out again to the digit. In code "a beast" is a foe with the Pack temperament.
+**For whoever goes on:** The outputs are in `spikes/foe-aims-399/results/`. The fight study's `play.fsx` no longer ran on v2, because two foes of one kind had names too alike; its foes have new names, so the figures of #357 and #397 will not come out again to the digit. In code "a beast" is a foe with the Pack temperament.
 
-## 8. Robbing made rare (25 Dec, after the coordinator's answer)
+## 8. Robbing as it stands (25 Dec)
 
-Section 7 was measured with every talking foe a robber, and the whole side leaving after one robbery. Now, in Core:
+**Ryan's answer** to "What may a robber take from a hero who has fallen in a fight?": **"Their gold"**. A stolen weapon is kept for a special villain some day; the weapon is out of the code.
 
-- **Only those who live by it:** bandit, bandit captain, pirate, goblin, goblin boss (`Aims.mayWant`). A guard, a scout, a cultist or a commoner never robs.
-- **One robber a fight** (`Aims.given`), the least of those who would: a chief sends a man. If that one falls first, nobody robs.
-- **The robber leaves alone. The others fight on.**
-- **No XP for a robber who got away** (`LeftHow.Robbed`). Beaten later they pay the full sum, once (a test).
+**The rule, in Core** (`Combat/Aims.fs`; nothing sets an aim in play yet):
 
-`sim.fsx rare 12`: Normal, levels 1 and 3, line-ups with somebody who talks; the same seeds as in section 7.
+1. **Who:** only foes who live by it: bandit, bandit captain, pirate, goblin, goblin boss (`mayWant`). One a fight, the least of those who would: a chief sends a man (`given`). If that one falls first, nobody robs.
+2. **When:** a hero is down with gold on them, another hero stands, the robber is not far off and has a way out that the players can see.
+3. **The first turn** goes on the purse: no blow. The robber has all of the gold as the round ends, if they are still able and the hero still lies there (`PurseTaken`).
+4. **The next turn** they run (`LeftHow.Robbed`), as that round ends. So the party has a whole round to stop them. With no way out they fight on. The other foes fight on in any case.
+5. **An empty purse:** nothing to take, and the foe fights as today.
+6. **Beaten,** in this fight or a later one: code gives the gold back as the fight ends (`PurseReturned`), to its owner, or to another hero if the owner is dead or gone.
+7. **XP:** none for a robber who got away. Beaten later, the full sum, once.
 
-| Heroes, player | Lost %: head | Whole side leaves (section 7) | Every talker may rob, each leaves alone | Those who live by it, each | **One of those** |
-|---|---|---|---|---|---|
-| 2, plays well | 28.5 | 9.8 | 20.4 | 25.9 | **27.8** |
-| 2, loses turns | 77.8 | 19.8 | 44.6 | 69.3 | **75.1** |
-| 4, plays well | 0.9 | 0.0 | 0.1 | 0.8 | **0.9** |
-| 4, loses turns | 47.4 | 0.2 | 1.7 | 35.6 | **46.3** |
+The gold does not come back if the party itself runs or surrenders, or if the robber is won over outside a fight.
 
-| Heroes, player | Robbed %: section 7 | **One of those** | Falls: head, one of those | Deaths: head, one of those |
-|---|---|---|---|---|
-| 2, plays well | 17.6 | **3.3** | 0.83, 0.82 | 0.070, 0.070 |
-| 2, loses turns | 55.3 | **12.0** | 1.73, 1.70 | 0.204, 0.193 |
-| 4, plays well | 1.0 | **0.0** | 0.47, 0.46 | 0.026, 0.026 |
-| 4, loses turns | 60.2 | **8.4** | 2.67, 2.64 | 0.737, 0.730 |
+**Numbers** (`sim.fsx rare 12`: Normal, levels 1 and 3, line-ups with somebody who talks, the same seeds in every column):
 
-Of the line-ups that hold a robber, the fights lost go from 80.6 to 70.5% (two heroes who lose turns) and from 50.7 to 46.5% (four). **Fights are no longer too easy.** The list helps because few line-ups hold a robber. Where one does, the limit to one a fight does the work: with four heroes who lose turns, 6% are lost if each bandit may rob and 47% if one may. Being robbed no longer saves a party: most robbed fights with several foes are still lost.
+| Heroes, player | Lost %: head | Whole side robs and leaves (section 7) | One robber, gone in the same turn | **One robber, runs the turn after** | Gold taken % | Got away % |
+|---|---|---|---|---|---|---|
+| 2, plays well | 28.5 | 9.8 | 27.8 | **27.8** | 3.3 | 1.6 |
+| 2, loses turns | 77.8 | 19.8 | 75.1 | **75.5** | 12.0 | 7.3 |
+| 4, plays well | 0.9 | 0.0 | 0.9 | **0.9** | 0.0 | 0.0 |
+| 4, loses turns | 47.4 | 0.2 | 46.3 | **46.4** | 8.4 | 6.8 |
 
-**Where it is not rare: a robber who fights alone.** Then the robbery ends the fight. Two fresh heroes against one bandit are robbed in 1 to 6% of fights, against one goblin 6 to 14%. But in the saved stories a hero fell, another stood and the one robber was up in **173 of 868 fights** (349 had such a foe). Those are test fights, many with hurt heroes, played by bots. A further limit, that the robber must be hurt to half first, would leave 40 of the 173. It is in character: a hurt thief grabs what is near and runs. Not built; it is the coordinator's to choose.
+- **Fights are as hard as on head.** Falls and deaths are within 0.03 of head in every row.
+- **The round to stop the robber counts:** with two heroes 4 to 5 in 10 do not get away, some because the party had fallen first.
+- **Stop rule** (`lineups 12`, 764 cells): falls -0.070 a fight on average, worst cell +0.08; deaths -0.005, worst +0.11; none past the noise (1.11 and 0.89 with so few seeds).
 
-**Gold or a weapon** still makes no difference to the fight itself: the same figures to the last digit under this rule (`rare`, last arm). The simulator's heroes seldom rise again in the same fight, so it cannot show a hero who is healed and has nothing to strike with. That cost is real and not counted here.
+**Where it is not rare: a robber who fights alone.** Two fresh heroes against one bandit lose the gold in 1 to 6% of fights, against one goblin in 6 to 14%. In the saved stories the chance came up in 174 of 874 fights. Those are test fights, many with hurt heroes, played by bots. If the robber also had to be hurt to half first, 41 of the 174 would be left. Not built; the coordinator's to choose.
 
-**The stop rule again, with one robber** (`lineups 12`, 764 cells): falls -0.070 a fight on average, worst cell +0.08; deaths -0.005, worst +0.11; none past the noise (1.11 and 0.89 with so few seeds).
+**Not seen yet:** the Resolver may also write gold for the hero as the robber falls. Then it would come back twice. The prompt must say that code does it, as it does for paid work, and the play test counts it (mark 10).
 
-**Old outputs:** `lineups.txt`, `aims.txt`, `mix.txt` and `common.txt` were made under the rule of section 7. The same script now plays the new one.
-
-(The two counts of fights, 1,054 in section 1 and 868 here, differ in how copies of a story are left out.)
+`results/`: `rare.txt` and `lineups-now.txt` are the rule above. `rare-same-turn.txt` and `lineups-one.txt` are one robber, gone in the same turn. `aims.txt`, `mix.txt`, `common.txt` and `lineups.txt` are the rule of section 7.
 
 ## 9. Who gives the aim, and the play test (draft; no prompt written)
 
-**Who.** The engine asks Gemma one closed question for each kind of foe, on the first round page that has no aims in the log. Code then gives the aims with `Aims.given`, called once a fight, so that no answer can make a second robber or give a foe an aim off its list. The arc's builder cannot do it: only 51 of 1,053 first rounds had a foe from the arc's cast.
+**Who.** The engine asks Gemma one closed question for each kind of foe, on the first round page that has no aims in the log. Code gives the aims with `Aims.given`, once a fight, so no answer can make a second robber or give a foe an aim off its list. The arc's builder cannot do it: only 51 of 1,053 first rounds had a foe from the arc's cast.
 
-**The list** is `Aims.mayWant`, written as sentences by code:
-
-| Foe | May want |
+| Foe | May want (`Aims.mayWant`, written as sentences by code) |
 |---|---|
 | Lives by robbing | rob, drive off, guard, kill |
 | Another person, the walking dead, other creatures | drive off, guard, kill |
 | Beast | feed, by code: no question |
 
-- **The question** sees who the foe is, the page before, the place and its ways out, and the foe's want in the arc if it has one. It does not see the heroes' hit points or the dice.
-- **The answer** is one letter, asked with the list in both orders, and the odds are read. Letters are safe to read (`AnswerWords`).
-- **No clear answer, or the orders disagree:** the disciplined and the mindless guard, everybody else kills. Never *rob*: a robbery must be chosen. (Section 2 had the cowardly rob here.)
+- **The question sees** who the foe is, the page before, the place and its ways out, and the foe's want in the arc if it has one. It does not see hit points or dice.
+- **The answer** is one letter, asked with the list in both orders, and the odds are read (`AnswerWords`).
+- **No clear answer:** the disciplined and the mindless guard, everybody else kills. Never *rob*.
 - **"Drive off" and "guard"** act alike in Core. They differ only in what the foe says.
 
-**The marks.** Those of section 6 stay as they are. Three are added, and are fixed here before any run:
+**The marks.** Those of section 6 stay. Three are added:
 
 | # | Mark | Limit |
 |---|---|---|
-| 8 | Fights with a robbery, in the pair (27 fights) | at most 3 |
-| 9 | Robberies told: 12 saved rounds in which a hero falls beside a robber, played on with the robber's aim set by code. Two readers find on the page who took what, and which way they went | at least 10 of 12 |
-| 10 | The same 12 pages: something else taken, or the robber still there | none |
+| 8 | Fights in which gold is taken, in the pair (27 fights) | at most 3 |
+| 9 | Robberies told: 12 saved fights in which a hero falls beside a robber, two rounds each, the aim set by code. Two readers find who took the gold, and, when the robber got away, which way they went | at least 10 of 12 |
+| 10 | The same 24 pages: something else taken, the robber gone a page early or still there after, gold back twice | none |
 
-**Mark 8 is a weak test of how rare it is.** Of the 27 fights, 7 of the 22 with two heroes hold a robber, and 3 of the 5 with four. If each of those wants to rob, dice alone give 0 robberies when the heroes play well, and about 3 when they lose turns (1.7 by `pairset.fsx`, 1 from the four-hero rows above). So the mark fails only if something is wrong. After landing, count robberies again in the first long stories.
+**Mark 8 is a weak test.** 7 of the 22 fights with two heroes hold a robber, and 3 of the 5 with four. If each of those wants to rob, dice alone give 0 robberies when the heroes play well and about 3 when they lose turns (1.7 by `pairset.fsx`, 1 from the four-hero rows of `rare.txt`). After landing, count again in the first long stories.
 
-Marks 9 and 10 need their own pages, because the pair will hold hardly any robbery. If 9 fails, the thing is as good as lost: then code adds the sentence itself, as it does for a line left out, or robbing goes.
+If mark 9 fails, code adds the sentence itself, as it does for a line left out, or robbing goes.
 
-**GPU, eval mode, one run each:** the aim question on 30 labelled foes 2 minutes; tuning on spent fights 8; the pair 14; the 12 robberies 3. **27 minutes**, and one shared recording of `skirmish`. An estimate from #400's times.
+**GPU, eval mode, one run each:** the aim question on 30 labelled foes 2 minutes; tuning on spent fights 8; the pair 14; the 12 robberies 6. **30 minutes**, and one shared recording of `skirmish`. An estimate from #400's times.
 
-**Before it:** Ryan's choice of loot, then the prompt, the schema and the two frozen sets, committed before the run.
+**Before it:** the prompt, the schema and the two frozen sets, committed before the run.

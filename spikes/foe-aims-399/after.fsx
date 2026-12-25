@@ -74,9 +74,7 @@ type Fell =
       /// That robber is hurt to half, or alone.
       Pressed: bool
       Hurt: bool
-      Weapon: bool
-      Gold: int
-      Spare: bool }
+      Gold: int }
 
 let fell =
     [ for pages in stories do
@@ -89,17 +87,14 @@ let fell =
                   let robber =
                       fight.Order
                       |> List.filter (fun one -> one.Side = FoeSide)
-                      |> List.map (fun one -> one.Id, FoeAim.Rob Loot.Spare)
+                      |> List.map (fun one -> one.Id, FoeAim.Rob)
                       |> Aims.given after
                       |> List.tryPick (function
-                          | FoeAimed(foe, FoeAim.Rob _) -> Some foe
+                          | FoeAimed(foe, FoeAim.Rob) -> Some foe
                           | _ -> None)
 
                   for hero in World.heroes after do
                       if hero.Life = Down && before.Characters[hero.Id].Life = Alive && not foes.IsEmpty then
-                          let has loot (world: World) = Aims.lootOf loot world world.Characters[hero.Id]
-                          let penniless = Evolve.fold after [ GoldChanged(hero.Id, -hero.Purse) ]
-
                           { FellKey = keyOf page + string hero.Id
                             Fight = fightKey pages fight
                             Block = foes.Head.StatBlock |> Option.defaultValue ""
@@ -110,16 +105,14 @@ let fell =
                                   let robber = after.Characters[one]
                                   robber.Hp.Current * 2 <= robber.Hp.Max || (CombatOrders.standingOn after fight FoeSide).Length = 1)
                             Hurt = robber |> Option.exists (fun one -> after.Characters[one].Hp.Current * 2 <= after.Characters[one].Hp.Max)
-                            Weapon = (has Loot.Weapon after).IsSome
-                            Gold = hero.Purse
-                            Spare = (has Loot.Spare penniless).IsSome }
+                            Gold = hero.Purse }
               | _ -> () ]
     |> List.distinctBy _.FellKey
 
 let having test = fell |> List.filter test |> List.length
 let gold = fell |> List.map _.Gold |> List.filter ((<) 0) |> List.sort
 printfn "\n%d times a hero fell while another stood and a talking foe was up" fell.Length
-printfn "a weapon they could take %d; gold %d (median %d); a spare thing %d; gold or a spare thing %d; neither %d" (having _.Weapon) gold.Length gold[gold.Length / 2] (having _.Spare) (having (fun one -> one.Gold > 0 || one.Spare)) (having (fun one -> one.Gold = 0 && not one.Spare))
+printfn "gold %d (median %d)" gold.Length gold[gold.Length / 2]
 fell |> List.countBy _.Block |> List.sortByDescending snd |> List.iter (fun (block, times) -> printf "%s %d (%A); " block times (Srd.temperament (Some block)))
 printfn ""
 
@@ -131,7 +124,7 @@ let fights =
               match after.Combat with
               | Some fight ->
                   let foes = fight.Order |> List.filter (fun one -> one.Side = FoeSide) |> List.map (fun one -> after.Characters[one.Id])
-                  fightKey pages fight, foes |> List.exists (fun foe -> Aims.mayWant Loot.Spare foe |> List.exists _.IsRob), keyOf (List.last pages)
+                  fightKey pages fight, foes |> List.exists (fun foe -> Aims.mayWant foe |> List.exists _.IsRob), keyOf (List.last pages)
               | None -> () ]
     |> List.groupBy (fun (key, _, _) -> key)
     |> List.map (fun (key, rows) -> key, rows |> List.exists (fun (_, robber, _) -> robber), rows |> List.head |> fun (_, _, story) -> story)

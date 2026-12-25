@@ -490,7 +490,11 @@ let facts (before: World) (after: World) (events: Event list) =
           | CombatantJoined combatant -> $"{characterName combatant.Id} joins the fight"
           | CombatantLeft(who, LeftHow.Fled) -> $"{characterName who} flees the fight"
           | CombatantLeft(who, LeftHow.Yielded) -> $"{characterName who} yields"
-          | CombatantLeft(who, LeftHow.Robbed) -> $"{characterName who} runs from the fight with what they took"
+          | CombatantLeft(who, LeftHow.Robbed) -> $"{characterName who} runs from the fight with the gold"
+          | PurseTaken(robber, hero, gold) ->
+              $"{characterName robber} takes {Gold.words gold} from {characterName hero}, who has fallen"
+          | PurseReturned(robber, hero, gold) ->
+              $"{characterName hero} has {Gold.words gold} back, which {characterName robber} had taken"
           | ZoneChanged(who, zone) -> $"{characterName who} is now {Zone.words zone}"
           | EdgeWon edge ->
               match edge.Kind with
@@ -594,6 +598,8 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | ResourceGranted(who, _, _) -> person who
     | CombatantJoined combatant -> person combatant.Id
     | EdgeWon edge -> person edge.On && person edge.By
+    | PurseTaken(robber, hero, _)
+    | PurseReturned(robber, hero, _) -> person robber && person hero
     | FactSet(key, value) -> tells $"{key} {value}"
     | LoreAdded text -> tells text
     | QuestStarted quest -> tells $"{quest.Title}. {quest.Goal}"

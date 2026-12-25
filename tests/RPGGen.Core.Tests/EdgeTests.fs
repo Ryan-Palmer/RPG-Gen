@@ -451,7 +451,7 @@ let wonActs =
               Expect.equal (saves (Evolve.fold two [ CombatantLeft(banditId, LeftHow.Fled) ])) 1 "the other fled"
               Expect.equal (saves (Evolve.fold two [ AttitudeChanged(banditId, Indifferent) ])) 1 "the other yielded"
 
-              let aimed = Evolve.fold two (Aims.given two [ thugId, FoeAim.Kill; banditId, FoeAim.Rob Loot.Spare ])
+              let aimed = Evolve.fold two (Aims.given two [ thugId, FoeAim.Kill; banditId, FoeAim.Rob ])
 
               Expect.equal
                   (saves (Evolve.fold aimed [ CombatantLeft(banditId, LeftHow.Robbed) ]))

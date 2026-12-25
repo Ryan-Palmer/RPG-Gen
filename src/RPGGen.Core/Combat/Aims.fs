@@ -7,13 +7,13 @@ open RPGGen.Core.CombatOrders
 /// The creatures who live by robbing: nobody else is offered that aim.
 let private robbers = set [ "bandit"; "bandit-captain"; "pirate"; "goblin-warrior"; "goblin-boss" ]
 
-/// What this foe may want, by what it is: the closed list its aim is chosen from. `loot`: what robbers take.
-let mayWant (loot: Loot) (foe: Character) =
+/// What this foe may want, by what it is: the closed list its aim is chosen from.
+let mayWant (foe: Character) =
     if Srd.temperament foe.StatBlock = Srd.Pack then
         [ FoeAim.Feed ]
     else
         [ if foe.StatBlock |> Option.exists robbers.Contains then
-              FoeAim.Rob loot
+              FoeAim.Rob
           FoeAim.DriveOff
           FoeAim.Guard
           FoeAim.Kill ]
@@ -24,12 +24,9 @@ let given (world: World) (wanted: (CharacterId * FoeAim) list) =
     let allowed =
         wanted
         |> List.map (fun (foe, aim) ->
-            let loot =
-                match aim with
-                | FoeAim.Rob loot -> loot
-                | _ -> Loot.Spare
-
-            foe, (if mayWant loot world.Characters[foe] |> List.contains aim then aim else FoeAim.Kill))
+            // One who still has a hero's gold from an earlier fight has what they came for.
+            let sated = aim = FoeAim.Rob && world.Stolen.ContainsKey foe
+            foe, (if not sated && mayWant world.Characters[foe] |> List.contains aim then aim else FoeAim.Kill))
 
     let robber =
         match allowed |> List.filter (snd >> _.IsRob) |> List.map fst with
@@ -58,11 +55,6 @@ let holdsBlow (world: World) (fight: Combat) (orders: PlannedAction list) (foe: 
 
 // ---------- rob ----------
 
-/// What a robber takes in one go.
-type Taken =
-    | Thing of Item
-    | Gold of int
-
 /// The way out a robber takes: one the players can see, so that the party can go after them.
 let private wayOut (world: World) (foe: Character) =
     if Sheet.held foe then
@@ -72,36 +64,19 @@ let private wayOut (world: World) (foe: Character) =
         |> List.tryFind (fun exit -> not (exit.Tags.Contains "locked"))
         |> Option.map _.To
 
-/// What this fallen hero has that a robber would take, by what robbers take.
-let lootOf (loot: Loot) (world: World) (hero: Character) =
-    let held = World.itemsHeldBy hero.Id world |> List.filter (Aftermath.mayTake world)
-
-    match loot with
-    | Loot.Weapon ->
-        held
-        |> List.filter _.Kind.IsWeapon
-        |> List.sortBy (fun item -> not (hero.Equipped.Contains item.Id))
-        |> List.tryHead
-        |> Option.map Thing
-    | Loot.Spare when hero.Purse > 0 -> Some(Gold hero.Purse)
-    | Loot.Spare ->
-        held
-        |> List.filter (fun item -> (item.Kind.IsGear || item.Kind.IsTreasure) && not (hero.Equipped.Contains item.Id))
-        |> List.sortBy (fun item -> not item.Kind.IsTreasure)
-        |> List.tryHead
-        |> Option.map Thing
-
-/// Whether this foe is a robber who can still go: up, hostile, able, and with a way out.
-let private robs (world: World) (fight: Combat) (foe: CharacterId) =
-    match of' world foe, world.Characters.TryFind foe with
-    | Some(FoeAim.Rob loot), Some robber when
-        standingOn world fight FoeSide |> List.exists (fun one -> one.Id = foe) && Sheet.canAct robber
+/// Whether this foe, with this aim, can still go: up, hostile, able, and with a way out.
+let private canGo aim (world: World) (fight: Combat) (foe: CharacterId) =
+    match world.Characters.TryFind foe with
+    | Some robber when
+        of' world foe = Some aim
+        && standingOn world fight FoeSide |> List.exists (fun one -> one.Id = foe)
+        && Sheet.canAct robber
         ->
-        wayOut world robber |> Option.map (fun way -> loot, way)
+        wayOut world robber
     | _ -> None
 
-/// The one robber who goes for a fallen hero this round, that hero, and what they would take. Somebody else must be up:
-/// when all have fallen, what the foes do is `Aftermath`'s.
+/// The one robber who goes for a fallen hero this round, that hero, and the gold they have. Somebody else must be up: when
+/// all have fallen, what the foes do is `Aftermath`'s. None for an empty purse: the foe fights on.
 let robbery (world: World) (fight: Combat) =
     if (standingOn world fight PartySide).IsEmpty then
         None
@@ -109,54 +84,66 @@ let robbery (world: World) (fight: Combat) =
         let robber =
             standingOn world fight FoeSide
             |> List.filter (fun foe -> foe.Zone <> Some Far)
-            |> List.tryPick (fun foe -> robs world fight foe.Id |> Option.map (fun (loot, _) -> foe.Id, loot))
+            |> List.tryFind (fun foe -> (canGo FoeAim.Rob world fight foe.Id).IsSome)
 
-        robber
-        |> Option.bind (fun (robber, loot) ->
+        let fallen =
             World.heroes world
-            |> List.filter (fun hero -> hero.Life = Down && hero.Location = world.PartyLocation)
-            |> List.tryPick (fun hero -> lootOf loot world hero |> Option.map (fun taken -> robber, hero.Id, taken)))
+            |> List.tryFind (fun hero -> hero.Life = Down && hero.Location = world.PartyLocation && hero.Purse > 0)
+
+        Option.map2 (fun (robber: Combatant) (hero: Character) -> robber.Id, hero.Id, hero.Purse) robber fallen
 
 /// The order of the robber who goes for the fallen: their turn, instead of a blow.
 let robberyOrder (world: World) (fight: Combat) : PlannedAction option =
     robbery world fight
-    |> Option.map (fun (robber, hero, taken) ->
-        let what =
-            match taken with
-            | Thing item -> $"the {item.Name}"
-            | Gold _ -> "the gold"
-
+    |> Option.map (fun (robber, hero, _) ->
         let name id = world.Characters[id].Name
 
         { Actor = robber
-          Intent = $"{name robber} takes {what} from the fallen {name hero}"
-          Kind = NoRoll "takes what they came for" })
+          Intent = $"{name robber} takes the gold of the fallen {name hero}"
+          Kind = NoRoll "takes the gold" })
 
-/// The end of a round that began as `before` and stands as `after`: the robber has the thing, if they are still able to take
-/// it and the hero still lies there, and leaves with it. The others fight on.
-let robbed (before: World) (after: World) =
-    match before.Combat |> Option.bind (robbery before), after.Combat with
-    | Some(robber, hero, taken), Some fight ->
-        let lies = after.Characters[hero].Life <> Alive
+/// The order of a robber who has the gold: the turn after, they run. With no way out they fight on.
+let runOrder (world: World) (fight: Combat) (foe: CharacterId) : PlannedAction option =
+    canGo FoeAim.GetAway world fight foe
+    |> Option.map (fun _ ->
+        { Actor = foe
+          Intent = $"{world.Characters[foe].Name} runs with the gold"
+          Kind = NoRoll "runs with the gold" })
 
-        let still =
-            match taken with
-            | Thing item -> after.Items.TryFind item.Id |> Option.exists (fun now -> now.Holder = HeldBy hero)
-            | Gold gold -> after.Characters[hero].Purse >= gold
+/// The end of a round that began as `before` and stands as `after`. A robber who went for the fallen has the gold, if they
+/// can still go and the hero still lies there with it. One who had it as the round began, and can still go, is away: so the
+/// party has had a whole round to stop them.
+let settled (before: World) (after: World) =
+    match before.Combat, after.Combat with
+    | Some was, Some fight ->
+        [ match robbery before was with
+          | Some(robber, hero, gold) when
+              (canGo FoeAim.Rob after fight robber).IsSome
+              && after.Characters[hero].Life <> Alive
+              && after.Characters[hero].Purse >= gold
+              ->
+              PurseTaken(robber, hero, gold)
+          | _ -> ()
 
-        match robs after fight robber with
-        | Some(_, way) when lies && still ->
-            [ match taken with
-              | Thing item ->
-                  if after.Characters[hero].Equipped.Contains item.Id then
-                      Unequipped(hero, item.Id)
-
-                  ItemTransferred(item.Id, HeldBy robber)
-              | Gold gold ->
-                  GoldChanged(hero, -gold)
-                  GoldChanged(robber, gold)
-
-              CombatantLeft(robber, LeftHow.Robbed)
-              CharacterMoved(robber, way) ]
-        | _ -> []
+          for foe in standingOn before was FoeSide do
+              match canGo FoeAim.GetAway before was foe.Id, canGo FoeAim.GetAway after fight foe.Id with
+              | Some _, Some way ->
+                  CombatantLeft(foe.Id, LeftHow.Robbed)
+                  CharacterMoved(foe.Id, way)
+              | _ -> () ]
     | _ -> []
+
+/// The gold that the party has back as a fight ends: from each robber who is here and beaten, to its owner, or to another
+/// hero when the owner is dead or gone. `world`: a party member still stands.
+let returned (world: World) =
+    let heroes = World.heroes world |> List.filter (fun hero -> hero.Life <> Dead)
+
+    [ for KeyValue(robber, (owner, gold)) in world.Stolen do
+          match world.Characters.TryFind robber with
+          | Some foe when foe.Location = world.PartyLocation && (foe.Life <> Alive || foe.Attitude <> Hostile) ->
+              let hero = heroes |> List.tryFind (fun hero -> hero.Id = owner) |> Option.orElse (List.tryHead heroes)
+
+              match hero with
+              | Some hero when min gold foe.Purse > 0 -> PurseReturned(robber, hero.Id, min gold foe.Purse)
+              | _ -> ()
+          | _ -> () ]
