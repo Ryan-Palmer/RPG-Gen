@@ -400,7 +400,8 @@ let private resolvedFrom
       Stopped = [] }
 
 /// Whether each promise of coin is a price (#287), `Settle.settle`, then the stat block of each new creature by its look
-/// (#406) and who was handed each new thing (#449, `dealing`). The first answer and the repair's alike. `known`: the creatures already asked about on this page.
+/// (#406) and who was handed each new thing (#449, `dealing`). The first answer and the repair's alike. `known`: the
+/// creatures already asked about on this page.
 let private settleAll (engine: Engine) (tier: XpAward) (world: World) deals dealing actions input known undropped ct =
     task {
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct

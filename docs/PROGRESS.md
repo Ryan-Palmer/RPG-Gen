@@ -38,7 +38,6 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - #329 gold only, 1 gold is the smallest, with #382's part: a failed look gives no clue (24 Dec; mark 2 failed, Ryan accepts it). **Left:** #328 step 3, #414's panels, #382's refused acts.
 - #272 side jobs from the place (`docs/design/jobs-in-play.md`). One job in play (#334) passed every mark on 25 Dec; no job is offered in play yet. The pay run missed two marks: 4 of 18 honest reports refused, 4 paid too much; the land mark was missed too (45 of 48). **Next:** three mends, 18 new reports, then six stories (22 minutes); landing with the land mark is Ryan's decision.
 - **#507** (25 Dec): built, tested, failed; does not land. Asked for, an earned truth was told on 27 of 40 pages (today 12; 32 needed); six marks failed. **Next:** three fixes, 40 new places and whole stories as a measurement, then **Ryan decides**. Code: `claude/earned-told-507`; `docs/design/earned-told-causes.md`. #506 waits for it.
-- **#287** (25 Dec): a price somebody names is no longer kept as their promise: passes on seen lines. **Next:** 30 unseen lines, 18 GPU minutes. `docs/design/ask-or-pay.md`.
 - #442 people fight with their own things, or bare hands (24 Dec, live; `docs/design/own-things.md`). Last set: no stray club in 20; the thing is named on 8 of 20 (15 needed, failed), as only 9 fights began.
 - #434 the opening's crate or boat: closed, nothing built; on today's build a player could notice something wrong in 3.5 of 39 tries, 13 before (24 Dec; `docs/design/opening-thing.md`).
 - #414, #362 smaller web page, Core and Engine: parts 1 to 4 of #414 and groups 1 and 2 of #362 are live; the panels and `api.ts` wait for #319, and #362 for the branches that change `Pipeline.fs`, `Resolve.fs`, `Settle.fs` and `Combat.fs`.
@@ -54,7 +53,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #276 ordinary ties | `ordinary-ties.md` | the question's noise measured first |
 | #490 asking a price buys it | `ask-or-pay.md` | A design that does not ask the Resolver twice (it then makes things of its own) |
 | #384, #391, #410 who moved | `who-moved.md` § 7, 8 | pages from new player lines |
-| #287 a price becomes a promise | `ask-or-pay.md` | Waits for Ryan: land it with a failed mark? Right on 28 of 28 saved promises (run `20261225-090935-287-saved`), but `blind3` denied 5 honest gains (3 allowed; head 2), none on a page where the question ran |
+| #287 a price becomes a promise | `ask-or-pay.md` | In v2 by Ryan's word ("Yes, put it in"), with a failed mark: `blind3` denied 5 honest gains (3 allowed; head 2), none on a page where the question ran. Right on 28 of 28 saved promises (run `20261225-090935-287-saved`). **Left:** the gate, then close |
 | #412, #430 promises paid twice or by another | `promise-once.md`, `paid-again.md` | #412's small rule waits for a decision |
 | #420 told gains | `told-gains.md` | a reader that may say "somebody not listed" |
 | #444 a secret told unearned | `untold-secret.md` | #507 lands: then its `Hides` field |

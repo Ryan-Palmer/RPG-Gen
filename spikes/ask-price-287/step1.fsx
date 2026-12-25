@@ -3,7 +3,7 @@
 ///   dotnet fsi spikes/ask-price-287/step1.fsx <promises.tsv> <label | --check>
 /// step1-set.tsv holds labels and where each line was saved, no page text. The file is written by promises.fsx (since
 /// 20261212) and holds page text: never commit it.
-/// Runs only on the branch claude/gold-only-329-50e66d: it asks with PricedPromise and QuestionPrompts.whoRule, which v2 does not have.
+/// It asks as play does, with PricedPromise and QuestionPrompts.whoRule: in v2 since 25 December by Ryan's word, though `blind3` failed.
 #load "../refs.fsx"
 
 open System.Globalization

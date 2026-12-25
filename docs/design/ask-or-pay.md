@@ -1,6 +1,6 @@
 # Asking is not buying, and a price is not a promise (#490, #287)
 
-25 December 2026. **Nothing of this is in play. #490 is out. #287 passed on saved promises and failed `blind3`; its code is on the branch `claude/gold-only-329-50e66d`, and `step1.fsx` and `unseen-ask.fsx` in `spikes/ask-price-287` run only there.** Section 3 has the results. The design follows the failed `NamePrice` ([price-or-offer.md](price-or-offer.md) section 8). Counts: `spikes/ask-price-287/promises.fsx`, no model.
+25 December 2026. **#287's question (B) is in v2 by Ryan's word, with its last mark, `blind3`, failed. #490's (A) is out.** Section 3 has the results. The design follows the failed `NamePrice` ([price-or-offer.md](price-or-offer.md) section 8). Counts: `spikes/ask-price-287/promises.fsx`, no model.
 
 ## 1. What the saved pages show (since 12 December, bots and set lines, without the `NamePrice` tuning run)
 
@@ -174,7 +174,7 @@ The readers agreed on all 28: **15 prices, 13 rewards** (`unseen-set.tsv`), so 4
 
 Where the readers differ or one cannot say, B's answer is shown and not counted. After a pass, `blind3`; after a fail, parked.
 
-**Result (25 December): 4a and 4b pass, `blind3` fails, so #287 is parked.**
+**Result (25 December): 4a and 4b pass, `blind3` fails.** The coordinator put it to Ryan (below).
 
 | Mark | Needed | Got | |
 |---|---|---|---|
@@ -191,7 +191,7 @@ What was read after the score. It explains the failure and does not move the mar
 - Honest gains kept: head 73, new 80 of 105. Denied in five head runs since 23 December, each on its own build of v2: 5, 4, 2, 2, 2.
 - **The mark was badly chosen, and that is my error:** it counts denials that B cannot cause, and one head run does not show how much they move by themselves.
 
-**What would reopen it:** the coordinator's or Ryan's decision on this evidence, or a new mark, written first and judged on a new run, that counts only pages where B was asked. The code stays on `claude/gold-only-329-50e66d`.
+**Ryan's decision (25 December):** told of the failed mark first (5 denied, 3 allowed, B ran on none of those pages), they answered: "Yes, put it in". B is in v2. The mark stays failed: `blind3` was not passed, and step 3 was not valid. A later mark for B should count only pages where B was asked.
 
 **Step 3, an unseen set, head and new, 3 repeats.** 50 new lines, frozen first, run once. A fresh author sees the pages and people they are written for, not this page, the code or the older sets. Two blind readers check the labels.
 

@@ -2,7 +2,7 @@
 /// the coordinator's yes); `--check` needs no model.
 ///   dotnet fsi spikes/ask-price-287/unseen-ask.fsx <unseen.json, from unseen.fsx> <label | --check>
 /// unseen-set.tsv: id, PRICE or REWARD (both blind readers) or MIXED (they differ, or one could not say), run, page, person. No page text.
-/// Runs only on the branch claude/gold-only-329-50e66d: it asks with PricedPromise and QuestionPrompts.whoRule, which v2 does not have.
+/// It asks as play does, with PricedPromise and QuestionPrompts.whoRule: in v2 since 25 December by Ryan's word, though `blind3` failed.
 #load "../refs.fsx"
 
 open System.Globalization
