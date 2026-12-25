@@ -1,6 +1,7 @@
-// The story files for the rehearsal's blind readers, from spikes/night-reading-481/sheets.fsx. No model.
-// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/rehearsal/sheets.fsx <runs folder> <folder> <draw number> <world>...
-// Writes <folder>/stories/<code>.md, <folder>/key.json (code -> run, scenario, seed) and <folder>/batches.json.
+// The story files for the rehearsal's blind readers (docs/design/rehearsal-test.md). No model.
+//   dotnet fsi spikes/rehearsal/sheets.fsx <runs folder> <folder> <draw number> <new run>[,<new run>...] <old run>[,<old run>...]
+// A run is the end of its folder's name. Writes <folder>/stories/<code>.md, <folder>/key.json (code -> run, scenario, seed), <folder>/batches.json,
+// and for each reader a folder of their own, <folder>/readers/<letter><batch>/, with the brief and their two stories.
 #load "../refs.fsx"
 
 open System
@@ -12,7 +13,7 @@ open RPGGen.Eval
 
 let runs = fsi.CommandLineArgs[1]
 let folder = fsi.CommandLineArgs[2]
-let worlds = fsi.CommandLineArgs |> Array.skip 4 |> Array.toList
+let suffixes (index: int) = fsi.CommandLineArgs[index].Split ',' |> Array.toList
 
 type Group =
     | New
@@ -26,12 +27,7 @@ type Source =
       Seed: int
       Pages: int }
 
-let ofWorlds (story: StoryJudge.Story) = worlds |> List.exists (fun world -> story.Scenario.StartsWith world)
-
-let chosen =
-    [ for world in worlds do
-          $"-rehearsal-{world}", New, ofWorlds
-      "-288-head1", Old, ofWorlds ]
+let chosen = [ for run in suffixes 4 -> run, New ] @ [ for run in suffixes 5 -> run, Old ]
 
 let runFolder (suffix: string) = Directory.GetDirectories runs |> Array.filter _.EndsWith(suffix) |> Array.exactlyOne
 
@@ -91,13 +87,13 @@ let storyText (code: string) (story: StoryJudge.Story) =
 let random = Random(int fsi.CommandLineArgs[3])
 
 let found =
-    [ for suffix, group, wanted in chosen do
+    [ for suffix, group in chosen do
           let run = runFolder suffix
 
           match StoryJudge.readStories run with
           | Error error -> failwith error
           | Ok stories ->
-              for story in stories |> List.filter wanted do
+              for story in stories do
                   group, Path.GetFileName run, story ]
 
 let letters = "bcdfghjkmnpqrstvwxz"
@@ -142,7 +138,16 @@ let batches (reader: string) =
            Stories = stories |})
 
 File.WriteAllText(Path.Combine(folder, "key.json"), Json.serialize (sources |> List.map fst))
-File.WriteAllText(Path.Combine(folder, "batches.json"), Json.serialize (batches "A" @ batches "B"))
+let drawn = batches "A" @ batches "B"
+File.WriteAllText(Path.Combine(folder, "batches.json"), Json.serialize drawn)
 
 for group, ofGroup in sources |> List.map fst |> List.groupBy _.Group do
     printfn $"{group}: {ofGroup.Length} stories, {ofGroup |> List.sumBy _.Pages} pages"
+
+for batch in drawn do
+    let own = Path.Combine(folder, "readers", $"{batch.Reader}{batch.Batch}")
+    Directory.CreateDirectory own |> ignore
+    File.Copy(Path.Combine(__SOURCE_DIRECTORY__, "reader.md"), Path.Combine(own, "reader.md"), true)
+    for code in batch.Stories do File.Copy(Path.Combine(folder, "stories", code + ".md"), Path.Combine(own, code + ".md"), true)
+    let names = String.concat " " batch.Stories
+    printfn $"{batch.Reader}{batch.Batch}: {names}"
