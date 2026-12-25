@@ -104,6 +104,18 @@ The marks stay, with two more, written before the change:
 
 If B fails again it is out, and A goes on alone. v2 was merged first, and it changed what the Resolver reads (#393, the last page's words). So the saved head arm of step 2 is of an older build than new; its marks against head are 2b at least 13 of 18 and Holt at least 2 of 3.
 
+**Result of the second round, step 1 (25 December), run `20261225-045426-490-step1-c`: 1f fails, so step 2 was not run.**
+
+| 1a | 1b | 1c | 1d | 1e | **1f** |
+|---|---|---|---|---|---|
+| 0 of 122 | 15 of 15 | 1 of 21 | 0 of 47 | 33 of 41 | **3 of 70, at most 1 allowed** |
+
+- The new words for ordering cost no paying line. B's marks are as before.
+- **1f fails because of change 3, not because of the words.** The three lines ask for a reward or ask to settle up (C011, C015, C067), and only the party gains coin there. "Asks for the reward he put up" is asking, so the question is the wrong one for such a page.
+- **A narrower trigger, counted on saved pages without the model:** ask only when a member pays or somebody outside the party gains coin (`AskOrPay.sells`, which code already uses to take a sale out). It asks about 1 of the 70 collecting lines, none of the three, where "coin moves" asks about 49. It still asks about all 1,061 saved pages where a member pays.
+- **What it misses:** in step 2 the new build had 6 pages where somebody gained coin that nobody paid. It asks about the 3 where an outsider gained. On the other 3 (`s-haggle`, `s-strap` and the purchase `s-room`) the party gained 1 or 2 gold.
+- Nothing was changed after the run. The narrower trigger needs a yes.
+
 **Step 3, an unseen set, head and new, 3 repeats.** 50 new lines, frozen first, run once. A fresh author sees the pages and people they are written for, not this page, the code or the older sets. Two blind readers check the labels.
 
 The fixtures cannot judge A on prices: there v2 charged on 1 of 42 price questions. In the stories of #481 5 of the 7 lines that a text search finds asking a price or terms were charged. **So the price lines are played on saved story pages of #481,** and the favours, which do get charged on the fixtures (cheese, bread, twine), stay there.

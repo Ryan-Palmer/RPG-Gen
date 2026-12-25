@@ -54,7 +54,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #276 ordinary ties | `ordinary-ties.md` | the question's noise measured first |
 | #287, #490 asking a price makes a promise, or buys it | `price-or-offer.md` § 8 | `NamePrice` failed its tuning and is out; one check on the Resolver's answer is being designed |
 | #384, #391, #410 who moved | `who-moved.md` § 7, 8 | pages from new player lines |
-| #287, #490 a price becomes a promise, and asking buys | `ask-or-pay.md` | both questions passed step 1. Step 2: #490's passed; #287's failed, not asked on Rocco's pages because of an exemption. The next step waits for a yes |
+| #287, #490 a price becomes a promise, and asking buys | `ask-or-pay.md` | second round: step 1 stopped on 1f, 3 of 70 lines that collect a reward read as only asking. A narrower trigger for #490 waits for a yes; then step 2 |
 | #412, #430 promises paid twice or by another | `promise-once.md`, `paid-again.md` | #412's small rule waits for a decision |
 | #420 told gains | `told-gains.md` | a reader that may say "somebody not listed" |
 | #444 a secret told unearned | `untold-secret.md` | #380 lands: then its `Hides` field |
