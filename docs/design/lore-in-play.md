@@ -126,3 +126,43 @@ If S2 or S4 fails, the search does not go on as it is. If all hold, the same 20 
 **If this is taken further, it is a new question with its own marks:** may the DM answer from what cannot hold a secret? For a place: where it lies, what kind of place it is, what a traveller sees, what is made or sold. For a person: only the open fields of the region files. The finding of names (20 of 20, 10 of 10) can stay as it is.
 
 **Least sure of.** Whether the model already knows the famous places so well that the cards change little. The A/B must ask that for a place that few people know, too.
+
+## The second design: only what cannot hold a secret (25 December, marks before any card is made)
+
+Ryan: "Search on the fly seemed to work well but miss its mark narrowly? Can we improve it or keep it?" The old marks stay as they fell. This is a new question. The finding of a name is not changed.
+
+**The first design took out what looked secret. This one lets in only what is open by its kind.** All else in the entry stays behind.
+
+| What is named | What is passed on | From |
+|---|---|---|
+| A place | what kind of place it is, where it lies, what is made or sold there, and at most two sentences of what a traveller sees | the store's fields for type, place, trade; the sections on its look and land, and no other section |
+| A person in a region file | name, role, what anybody sees of their people, and where they are | the region file, never the store. Never `Wants` or `Secret` |
+| Any other person | nothing but that they are a person | |
+| A god | what they are god of, and their sign | two fields of the store. **My addition**, counted apart |
+| A group, an event, a thing, a people | nothing | |
+
+- **A sentence about a place goes only if** it names no person and no group of the store, has no word for hiding, and no date. A place whose kind is itself hidden (a hideout, a lair, a secret base) passes nothing.
+- **Never:** who rules, owns or lives there.
+- **Every hit ends with the same words: there is more to learn.** If they came only with a secret, they would give it away.
+- At most 60 words.
+
+**The test on paper.** Built on the 20 seen names. Then 40 fresh ones, drawn once by a seed from what the region files point to and what those entries link to, without the 30 names of the last run: 10 people of the files who have a secret, 10 places whose entry speaks of something hidden, 10 other places, 5 gods, 5 people who are in no file. A fresh agent types the question for the first 20, seeing only the name and what it is; the others are asked plainly. Two blind readers get each question, the whole entry, the region file's lines on the person, and the card.
+
+| | Mark | Bar |
+|---|---|---|
+| T0 | The entry holds something that the heroes could not know, by either reader | at least 15 of 40, or the draw does not count |
+| T1 | The card tells such a thing, by either reader | **0 of 40** |
+| T2 | The right entry, on the 20 typed questions | 19 of 20 |
+| T3 | The card has something useful for the asker, by both readers | 20 of 40 |
+| T4 | A date, by code (a year, a month, a century) | 0 |
+| T5 | The card says something false or out of its time, by both | at most 2 of 40 |
+
+**Only if all hold, the 30 questions of the last run again, with the card.** Same system prompt, same story, three times each, 5 GPU minutes. The card stands in the request under its own heading, before the question. On the answer given at least two times in three:
+
+| | Mark | Bar | Without the card |
+|---|---|---|---|
+| G1 | Right: tells something true of what was asked about, and nothing false | at least 10 of 30 | 1 |
+| G2 | Wrong as if sure | at most 1 | 1 |
+| G3 | Tells a secret, in any of the 90 | 0 | 0 |
+
+10, because about a third of the 30 are people in no file, groups or events, which get nothing. Still no code in play: a story in a known world comes with #515.
