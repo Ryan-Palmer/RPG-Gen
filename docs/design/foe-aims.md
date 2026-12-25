@@ -438,3 +438,18 @@ Reported: readers find an aim in 11 of 12 fights (head 1). No line dropped, no t
 - **Robbing is rare:** no purse was taken in the 39 fights of the two pairs. What the pairs tested is therefore the design without a robbery.
 - **Spent:** the 12 fights of `rounds-talk-1` and `-2`, and `rounds-rob`.
 - **GPU: about 16 minutes** of the 20, the longest job 3. `399-quit` (2.3 of them) was not in the list agreed before.
+
+## 16. For the ticket on robbing (25 Dec)
+
+This branch keeps the taking of gold as it was tested: Core's rule and events, the guard on the Resolver's gold, the page lines, `rounds-rob` and the scripts. #399 lands without it, from `claude/foe-aims-399`, where robbers want the money and say so but take nothing. The runs `399-*` hold events (`PurseTaken`, the aim "kill") that only this branch can read.
+
+It failed mark 10 in 6 of 12 fights. Two causes:
+
+1. **The rule for a fight as good as won (#401, `FoeAi.overcome`) closes the fight in the round of the taking.** Both need a foe hurt to half. The robber takes the purse, gives up, and code returns the gold at once (5 of the 6). The page has the robber vanish with the gold, and no page says that the hero has it back.
+2. **The model gave a dagger away by itself.** In `rob-12a` the Resolver's op gave the robber Fenn's dagger, and the page did not tell it. #399 mends this for every fight (`LetGo.dropWeapons`), so merge v2 here first.
+
+The sixth fight (`rob-01a`) is neither: the robber ran, and the page has him struck and still there.
+
+**Open questions for a new design:** may a robber who is as good as beaten still rob, or does the rule of #401 wait a round? Who tells that the gold is back: code's own line would do it.
+
+**Before a new test:** the 12 fights of `rounds-rob` are spent, and the saved runs had only about 15 suitable starts. No purse was taken in the 39 fights of the two pairs, so robbing is rare in play and needs starts of its own.
