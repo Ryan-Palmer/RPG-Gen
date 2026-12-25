@@ -53,4 +53,6 @@
 | Lost | 2 | Saint Orla's Chapel Interior and The Fish Market: the page tells them inside, the log leaves them on the steps |
 | In a third place | 0 | |
 
-I sorted the ten by reading their pages; one reader. The sorting of the eight is generous: three are the reader's choice (Mist-Choked Stairs, Sheltered Alcove, The Fissure).
+I alone sorted the ten, by reading their pages. Three of the eight could be argued: Mist-Choked Stairs, Sheltered Alcove, The Fissure.
+
+A press often calls for a roll. In 10 of the 24 the going itself was rolled for: the 3 that won got there, the 7 that lost did not. In the 14 with no roll for the going, 11 got there.
