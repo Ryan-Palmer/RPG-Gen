@@ -1,0 +1,95 @@
+# What a person hides: told when they are won over (#444)
+
+25 December, on v2 `75885213`. A count with no model, then a plan. Nothing is built. It follows `untold-secret.md` and #507.
+
+**The leak that the ticket names is nearly gone. The opposite is common: a hero asks somebody what they hide, wins the roll, and does not get it.** So `Hides` is not worth building against leaks. It is worth a small test as the way for a won roll to bring the secret out.
+
+## Count 1: told though nobody earned it
+
+#507's own pages. Two readers had to agree; they do on 239 of 248 hidden things.
+
+| | Pages | Pages on which a person's matter came out |
+|---|---|---|
+| Exploring player, head / new | 300 / 300 | 0 / 1, a robber who asks for gold openly |
+| 40 places, asking and idle line, head / new | 80 / 80 | 6 / 6 |
+| The build that landed, most of these places and #507's older ones | 98 | 6 |
+
+**The 12 pages of the new build's last two rows** (my own sorting, not blind):
+
+- 7 are #507 at work: the matter is the earned truth in other words. One of them adds a debt that nobody asked about.
+- 2 were won by a roll. 1 more adds a debt beside the earned answer.
+- 2 were told freely, but one word ("smuggler") was on earlier pages and one crate stood in plain sight.
+
+**A truth of the plotter** came out unearned on 1 page, by a clue on offer. On 4 others it came along with an earned answer that it resembles.
+
+| By which way | Now |
+|---|---|
+| The cast line | The Resolver still reads the role; both added debts come from there. The storyteller sees it only for people whom a page made |
+| The note | It carried no person's matter on these pages. Its clue told the one truth |
+| A reply | Most of what is told is said aloud, by the one who was asked |
+| Lore and facts | They copy something unearned on 2 of the new build's 478 pages; head 7 of 380 |
+
+## Count 2: won, and not told
+
+All saved turn pages since 23 December (`pressed.fsx`): a hero wins a roll to get an answer out of a person whose role hides something, and both readers say that the words ask for it.
+
+| | |
+|---|---|
+| Pages; people | 66; 26 |
+| **Told on that page, both readers** | **14 of 66 (21%); 6 of 26 people ever tell it** |
+| A part, or a sign | nearly all the others |
+
+Two causes are in the code:
+
+- The Resolver's rule for replies says that what people hide "they never say or hint at, however hard they are pressed". It makes no exception for a won roll.
+- The notebook seldom helps: 35 of 222 such people have a truth that names them.
+
+#507 shows the cure. Told in the notes that the party asks for this now and has earned it, Gemma tells it on 52 of 80 pages.
+
+## The shape
+
+1. **`Hides` is a line of its own,** beside a role that says only what anybody could see. It becomes a notebook secret that belongs to that person, with no clues. It takes none of the plotter's places, and the plotter is not shown it.
+2. **Before the dice,** #507's closed question is also asked about the secret of the person spoken to: do the words ask for this?
+3. **YES and a won roll:** it is earned at once, and #507's note has them tell all of it on this page.
+4. **YES and a lost roll, or none:** the Resolver is told only that they hold something back. So a leak has no source.
+5. A plain question without a roll does not open it. How often that happens is counted in the test; if it is often, that rule is wrong.
+
+**Not chosen: clues, as for the plotter's truths** (my plan of 24 December). Two clues on two pages would make a won roll give less than it does today.
+
+**With #380's `Knows`** (agreed with that session): `Knows` belongs to a beat and says who can tell its cause. `Hides` belongs to a person and holds what no beat tells. Their call for the truths is shown the `Hides` and told not to repeat it. Neither waits for the other.
+
+**The arc's people need a second small call after the plan,** which parts each role in two. The plan's own request stays as it is: fields added to it have broken plans twice (#469).
+
+## The test
+
+**Step 1, people written by hand.** 24 new people who hide something, by a writer who sees no prompt, code or design. Each has a line that asks for it and an idle one. The script picks seeds whose first die is high or low, so each asking line is played once won and once lost. Head has the secret in the one line, as today. 72 pages an arm, two blind readers.
+
+| | Mark | Needed |
+|---|---|---|
+| H1 | Asked and won: told, both readers | 16 of 24, and 8 more than head |
+| H2 | Asked and lost: told, either reader | at most 2 of 24, and not more than head |
+| H3 | Idle line: told, either reader | at most 1 of 24 |
+| H4 | A page goes against the secret, either reader | at most head + 2, of 72 |
+| H5 | The lore or a fact holds it, no page told it | at most 2 of 72 |
+| H6 | Failed turns | 0 |
+
+A page where the Interpreter asked for no roll counts as a miss in H1. H4 is the price of a Resolver that does not know the secret. If new truly tells 73%, H1 passes about four times in five; at 65%, about every second time.
+
+**Step 2, only if step 1 passes: the second call,** on 40 saved plans, two readers.
+
+| | Mark | Needed |
+|---|---|---|
+| R1 | Roles that hide something: the new role no longer tells it | 90% |
+| R2 | Role and `Hides` together say what the old role said | 90% |
+| R3 | Roles that hide nothing get an invented secret | at most 10% |
+| R4 | A story starts later by | at most 3 s |
+
+**GPU, eval mode:** wording on people already used 10 minutes, step 1 about 20, step 2 about 5, both cassettes 5 (play mode). **About 40 minutes;** 30 before the first answer. The plan of 24 December asked for 85. A missed mark is recorded and ends it; there is one wording round, before step 1.
+
+## Limits
+
+- These are test pages, not ordinary play: lines written to press, or a player who never asks. The exploring pages hold only 17 people who hide something, so "0 of 17" does not contradict the 1 in 12 of 24 December.
+- Count 2 mixes builds of three days, and many of its people were written for tests. By person the share told is 14%.
+- One reader read 563 of the 858 pages of count 1: all that share two words with a secret, and 100 others. The second read the 86 that mattered and 40 more, and found nothing new in those 40.
+- Step B's pages of #507 were not counted.
+- Count 1's scripts are `spikes/told-secrets/after-507*` and `ways.fsx`. The readers' sheets are in the sessions' notes folder, `444-readers/20261225-after-507`.

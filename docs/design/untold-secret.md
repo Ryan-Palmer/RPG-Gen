@@ -1,5 +1,7 @@
 # What a person hides, told though nobody earned it (#444)
 
+**25 December: counted again after #507, and the cure below is replaced. See `hides.md`.**
+
 24 Dec. An offline count; nothing is built and no model was run. It happens to **about 1 in 12 people of the arc who have something to hide**, on about 2 pages in 100 where such a person stands. It is mild: nearly always the page
 just calls them "the smuggler" or "the lookout". No spoken reply did it. **Advice: do not run this for its own sake; put it in when the arc writer's request is next opened.**
 

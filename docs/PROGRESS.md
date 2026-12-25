@@ -52,7 +52,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #490 asking a price buys it | `ask-or-pay.md` | A design that does not ask the Resolver twice (it then makes things of its own) |
 | #384, #391, #410 who moved | `who-moved.md` § 7, 8 | pages from new player lines |
 | #412, #430 promises paid twice or by another | `promise-once.md`, `paid-again.md` | #412's small rule waits for a decision |
-| #444 a secret told unearned | `untold-secret.md` | #507 is in: its `Hides` field |
+| #444 a person won over tells what they hide | `hides.md`: leaks are nearly gone after #507, but 14 of 66 won rolls bring the secret out | A yes to about 40 GPU minutes |
 | #380 the first mystery has nothing behind it | `first-mystery.md` (code on `claude/truth-380-call`): better plans, but the pages tell it hardly more often (10 of 24 stories, head 8) | #507 is in: one test with a player who asks, marks in `first-mystery-next.md` |
 | #455, #450 what a hero picks up or puts down | `picked-up-put-down.md` § 8: 4 of 16 let-go things leave the hero | finds go missing in play; then a yes/no question and a wider trigger |
 | #493, #497 somebody arrives twice; talk pages built alike | `arrives-again.md`: two forms each | #493: a way to show the last page that cannot be copied |
