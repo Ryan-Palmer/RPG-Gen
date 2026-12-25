@@ -48,6 +48,8 @@ So no one cause carries it, and a change of one word would not be enough. 9 real
 
 One field that old stories read as empty, two closed questions, no new call to write text. It touches the pages where a truth waits: about 1 in 4 today, more once truths wait longer.
 
+**Nobody there to ask:** 169 of 270 truths were earned like that. The second path is `earned-shown.md`; it waits for step B.
+
 **#380 and #444.** #380's truths of the arc go the same way, and are worth asking for; it need not land first, but both change what the notebook holds, so they land one after the other. #444's cure makes what a person hides a notebook truth. As play is now, such a person would not tell it when it is earned either, so this comes before #444.
 
 ## What it costs in unearned truths
@@ -64,6 +66,7 @@ A question that needs no roll also cannot win another clue on that page.
 
 **Step A, the question alone.** Wording on the pages read above. Then once on a blind set: 40 lines that ask a person and 80 that do not, half of the 80 put to a person, from the 143 secrets not read yet, with new lines where the saved ones do not ask.
 As made, before the run: the writer found 65 usable places of 78 among the secrets not read; 40 were taken, one of each story first. The labellers agree on all 120 lines: 42 ask, 78 do not (38 of these put to nobody, from the saved stories). So mark 1 in the same shares is at least 34 of 42 and at most 3 of 78 (4 would be over 5%). The two asking lines from saved stories ("We question anyone we caught", "We offer a few coins for useful information") are reported by themselves. The wording is tuned on other lines, all from the places that were read: 123 made the same way, 21 saved lines that both readers called asking, 20 that both called looking, and 75 asking lines beside another hidden truth of the same notebook. The blind set follows in the same run only when the tuning set meets this bar, fixed before it: asking 85%, saved asking lines 50%, not asking 5%, another truth 15%. The 40 places are step B's too.
+**First tuning run (25 December):** asking 35 of 39, not asking 0 of 104, another truth 9 of 66, saved asking lines only 6 of 21: under the bar, so the blind set was not asked. The lines missed name no matter ("We question anyone we caught"). Two wordings that let the question take these too gave 9 of 21, and 11 and 12 of 66 for another truth: dropped. Last form: the first question as it was, and a second one without the truth, whether the words ask somebody for whatever they know; on YES the newest waiting truth is told. The bar has not moved.
 **Step B, in play.** 40 saved stories, each at a page where a truth is earned and somebody is there who could know it. Two lines for each, by a writer who reads no prompt and no design: one asks for it without saying it, one says something else to the same person. One page for each line, head and new. Two blind readers who do not know the arm.
 
 | | Mark | Needed |

@@ -239,6 +239,22 @@ let askedForQuestion (truth: string) (people: string list) (page: string) (input
         "the words ask nobody anything, or a full and honest answer would be about something else"
         order
 
+/// Do the words ask somebody for whatever they know, with no matter named ("explain yourselves")? No truth is in this one:
+/// asked once, when a truth waits and the words ask for none by its matter.
+let asksOpenlyRule =
+    "You help run a D&D 5e storybook game. You say whether the player's words ask somebody there for whatever they know. They do when the words question somebody, press somebody to explain themselves or to tell the truth, or offer something for information, and do not name one matter. A question about one matter, a greeting, an order, a trade, an offer of help, a threat that asks for nothing, and looking or searching are not that."
+
+let asksOpenlyQuestion (people: string list) (page: string) (input: string) (order: string list) =
+    let people = String.Join(", ", people)
+    let page = page.ReplaceLineEndings " "
+
+    $"The last page: {page}\n\nPeople who can answer: {people}\nThe player writes: {input}\n"
+    + yesNo
+        "Do the player's words ask one of these people for whatever they know?"
+        "they question somebody or ask for information in general, so anything this person knows would answer them"
+        "they ask about one particular matter, or ask nobody for information"
+        order
+
 /// The end of the Resolver's request when the player's words ask for a truth the party has earned.
 let askedForNote (asked: Truths.Asked option) =
     match asked with
