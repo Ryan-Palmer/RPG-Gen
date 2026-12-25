@@ -253,7 +253,7 @@ let private requestFor
     (joining: Recruit.Answer option)
     (repliers: Character list)
     =
-    let resolverSlice = Slice.resolversState mechanics.World pages
+    let resolverSlice = Slice.resolversState fight.IsSome mechanics.World pages
 
     let shownActions, shownRolls =
         match fight with
@@ -718,7 +718,7 @@ let aftermath
 
         let prompt =
             Prompts.resolveUser
-                (Slice.resolversState mechanics.World pages)
+                (Slice.resolversState false mechanics.World pages)
                 input
                 []
                 (Slice.rolls mechanics.World mechanics.Rolls)

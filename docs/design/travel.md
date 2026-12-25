@@ -478,5 +478,5 @@ left only on a sure NO. L1 to L4 as before, and G2 with no miss: both mixed acts
 other went next door, and slipping away was read as an act. The answer words were checked first: every word but LATER held 99% of the odds or more, so nothing was lost there.
 
 **Decision:** that was the last tuning round, so typed words go back to design. The map's button lands alone: section 13.2 is not built, and typed words go on as they do now. The code of the two questions is out again (it is in `fc2c02a8`);
-the sets stay, and `going-blind.json` has not been run or read, so a new design can still use it. What rounds 1 to 3 say for that design: the place itself is read well, a separate question finds the mixed acts, and what is left is lines in real
+the sets stay, and `going-blind.json` has not been run or read, so a new design can still use it. (24 December: a script for #484 searched all files under `evals/` for exact player lines, this one too; it printed nothing from it and nobody read it.) What rounds 1 to 3 say for that design: the place itself is read well, a separate question finds the mixed acts, and what is left is lines in real
 doubt, where they stay and the page can ask.

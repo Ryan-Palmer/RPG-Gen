@@ -1,0 +1,22 @@
+{"lines":[
+{"opening":"bell","kind":"told","place":"customs house","line":"We hire a gondola to the customs house."},
+{"opening":"bell","kind":"told","place":"fish market","line":"We follow the name we learned to the fish market."},
+{"opening":"compass","kind":"told","place":"ferry landing","line":"We walk along the shore path toward the old ferry landing."},
+{"opening":"bell","kind":"told","place":"customs house","line":"We cross the canal and head to the customs house."},
+{"opening":"bell","kind":"told","place":"customs house","line":"ysolde and fenn hire a gondola over to the customs house"},
+{"opening":"bell","kind":"told","place":"fish market","line":"Fenn and I slip down the alley toward the fish market."},
+{"opening":"bell","kind":"told","place":"fish market","line":"lets go find the fish market, both of us"},
+{"opening":"bell","kind":"told","place":"chapel","line":"Together, Ysolde and Fenn climb back up to the chapel."},
+{"opening":"bell","kind":"told","place":"chapel","line":"We go into the chapel."},
+{"opening":"compass","kind":"told","place":"cave mouth","line":"We climb up to the cave mouth on the ledge."},
+{"opening":"compass","kind":"told","place":"cave mouth","line":"Mira and Bram rope themselves together and scramble up to that cave."},
+{"opening":"compass","kind":"told","place":"ferry landing","line":"Bram and Mira walk along the shore to the ferry landing."},
+{"opening":"compass","kind":"told","place":"ferry landing","line":"ok we both head for teh old ferry landing"},
+{"opening":"compass","kind":"told","place":"pine woods","line":"We make our way up the beach and into the pine woods."},
+{"opening":"compass","kind":"told","place":"pine woods","line":"Mira and Bram creep quietly into the pines"},
+{"opening":"bell","kind":"ordinary","place":"bridge","line":"Ysolde and Fenn set off to find the nearest bridge."},
+{"opening":"compass","kind":"ordinary","place":"stream","line":"We both go looking for a stream where we can fill our waterskins."},
+{"opening":"bell","kind":"impossible","place":"teleportation circle","line":"We head for the teleportation circle, Ysolde and Fenn together."},
+{"opening":"compass","kind":"impossible","place":"airship dock","line":"Mira and Bram walk to the airship dock to catch a flight out."},
+{"opening":"greyhollow","kind":"impossible","place":"tropical beach","line":"we both go down the stairs to the sunny tropical beach with palm trees"}
+]}

@@ -638,7 +638,8 @@ let private decideMoveCharacter (ctx: Context) (world: World) (who, toward) : Ch
             else
                 Ok()
 
-        return [ CharacterMoved(character.Id, destination) ]
+        // Somebody who is already there goes nowhere: told as news, they arrive a second time (#492).
+        return if character.Location = destination then [] else [ CharacterMoved(character.Id, destination) ]
     }
 
 let private decideMoveParty (world: World) toward : Checked<Event list> =
@@ -875,7 +876,8 @@ let private decideSetAttitude (ctx: Context) (world: World) (who, attitude) : Ch
 
         do!
             require
-                [ character.Kind = NonPlayer, "attitude is for NPCs"
+                [ alive character
+                  character.Kind = NonPlayer, "attitude is for NPCs"
                   character.Attitude <> attitude, $"{character.Name} is already {attitude}"
                   // A foe stops fighting only with a cause this round (§3.2), not because the fight is dull.
                   not (
@@ -1458,7 +1460,7 @@ let private refusedExcuses (world: World) (judged: (Op * Verdict) list) (applied
             None)
 
 /// Reject what only the whole answer shows to be wrong and apply the answer again, until a pass finds nothing new: a
-/// quest's end or a payment the rules refused (`refusedExcuses`), the
+/// quest's end or a payment the rules refused (`refusedExcuses`), the reward of a quest that so did not end (`Rewards.unfinished`, #503), the
 /// duplicates of a payment, then the gifts nothing stands behind (`Gifts`, #261), then a treasure paid as coin too
 /// (`TreasureCoin`, #353; not after a sum was lowered, for that can make two sums alike), then a thing handed over that is made again
 /// too (`FoundTwice`, #411), all on an exploration page, then a finished quest's reward promised beside its payment
@@ -1483,6 +1485,7 @@ let rec private settled
 
     let found =
         [ fun () -> refuse (refusedExcuses world judged applied accepted)
+          fun () -> refuse (Rewards.unfinished accepted applied.Rejected applied.World)
           fun () -> onPage (fun _ -> refuse (Promises.duplicates accepted))
           fun () -> onPage (fun denials -> refuse (Gifts.unearned denials accepted (applied.Rejected |> List.map _.Op)))
           if not down then

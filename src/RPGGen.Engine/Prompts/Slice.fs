@@ -319,12 +319,26 @@ let private pronounLine (shown: Character -> bool) (world: World) =
     | [] -> ""
     | lines -> "\nPRONOUNS, always: " + String.concat " " lines + "\n"
 
-/// The Resolver's state: the slice, then its people's pronouns.
-let resolversState (world: World) (pages: Page list) = stateSlice world pages + pronounLine (fun _ -> true) world
+/// The last page's words (#393), after its one line in the story so far, so what they told stays true. A page that names
+/// what `tells` refuses is left out whole.
+let private lastPage (tells: string -> bool) (pages: Page list) =
+    match List.tryLast pages |> Option.map (fun page -> page.Number, PlayersView.ownWords page) with
+    | Some(number, words) when not (String.IsNullOrWhiteSpace words) && tells words ->
+        $"What happened on page {number}, just before this one: {words.Trim()}\n"
+    | _ -> ""
 
-/// The Narrator's: the players' slice, then the pronouns of the people it shows.
-let narratorsState (seen: PlayersView.Seen) (pages: Page list) =
+/// The Resolver's state: the slice, the last page, then its people's pronouns. A fight's round page (`round`) goes without
+/// the last page: shown it, the Narrator wrote 3 of 32 round pages out again almost whole (#393).
+let resolversState (round: bool) (world: World) (pages: Page list) =
+    stateSlice world pages
+    + (if round then "" else lastPage (fun _ -> true) pages)
+    + pronounLine (fun _ -> true) world
+
+/// The Narrator's: the players' slice, the last page unless it names what the players may not know (never on a round
+/// page), then the pronouns of the people it shows.
+let narratorsState (round: bool) (seen: PlayersView.Seen) (pages: Page list) =
     playersSlice seen pages
+    + (if round then "" else lastPage (PlayersView.namesHidden seen >> not) pages)
     + pronounLine (fun character -> PlayersView.showsCharacter seen character.Id) seen.World
 
 let name (world: World) id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
