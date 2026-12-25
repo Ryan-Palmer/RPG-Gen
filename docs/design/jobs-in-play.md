@@ -448,6 +448,12 @@ The six run as three pairs, each its own entry of the queue.
 - **The hold was not needed on any page**, so it is still untried in play.
 - **Page 4 read a plea ("to win his trust") as asking him to join the party** (#224's question), and he refused that. The page still answers the player. Not a fault of the job; noted only.
 
+**After the landing** (found by reading the code, not run; the build is frozen while the six play):
+
+- **An asker who has paid is forgotten.** `JobPaid` pays in plain coin, and `Rewards.kept` records a payer only from goods or a dropped promise. So after a job that ends with no goods handed over, `Promises.justPaid` (#332) cannot refuse the same reward promised again on the next page. Cure (from #430's session): in `Rewards.kept`, else take the payer from the job whose quest has just ended. Test: that second promise is refused.
+- **A part of the pay is missed** when the party hands the asker a thing on the same page (`JobPayment.givenOn` counts 0, for the coin may be its price). The whole sum is then paid at the end.
+- Coin again on a page after the job has ended stays open (#430: not being built).
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 
