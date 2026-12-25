@@ -58,6 +58,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #420 told gains | `told-gains.md` | a reader that may say "somebody not listed" |
 | #444 a secret told unearned | `untold-secret.md` | #507 lands: then its `Hides` field |
 | #380 the first mystery has nothing behind it | `first-mystery.md` (code on `claude/truth-380-call`): better plans, but the pages tell it hardly more often (10 of 24 stories, head 8) | #507 lands: then one test with a player who asks, marks in `first-mystery-next.md` |
+| #517 a refused act told as done in a fight | `refused-told.md`: 8 of 414 fight pages, nearly all harmless | the coordinator chooses: nothing, or one of its two cures |
 | #415 nobody made | `nobody-made.md` | harm seen in play |
 | #455, #450 what a hero picks up or puts down | `picked-up-put-down.md` § 8: 4 of 16 let-go things leave the hero | finds go missing in play; then a yes/no question and a wider trigger |
 | #493, #497 somebody arrives twice; talk pages built alike | `arrives-again.md`: two forms each | #493: a way to show the last page that cannot be copied |

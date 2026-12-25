@@ -2,8 +2,8 @@
 
 25 December. A count, no model run and nothing built. Scripts and the readers' brief: `spikes/refused-told-517/`.
 
-**In short: in a fight, on 8 of 414 pages (1.9%). On 5 of the 9 acts the refusal is the fault, not the page:** the rules turned away a step to a friend's side or a drink from a pool,
-which nothing forbids. Of the 24 acts refused for magic, a thing or leaving, 2 are told as done, both by one hero with a ward.
+**In short:** in a fight, on 8 of 414 pages (1.9%), 9 acts. The storyteller had the refusal for 7 of the 9, but the sentence that the Resolver wrote for that turn told the act as done for 7 of the 9, and the page follows that sentence.
+On 4 of the 9 the act was a harmless one (a step, a drink) that nothing forbids. Only one hero's ward, on two pages, tells more than the rules gave. **I would build nothing for this now.**
 
 ## What was read
 
@@ -37,38 +37,47 @@ A blow that misses or a spell that fades is "tried", not "done".
 | Nobody to aim at (#322) | 0 / 3 | **23 / 47** |
 | A friend stays, so the party does not leave | 0 / 2 | |
 
-- **Fights, the 9:** three steps to a place, one drink, one "comes round" by a hero already on her feet, one glance, one blade drawn, and Fenn's ward twice. Only the ward gives a hero something the rules denied, and it changed no dice.
-- **Ordinary pages, the 33:** most are harmless, such as a hammer raised at a noise. On about 4 pages the hero gains by it (my reading): two blows land on somebody standing there with no dice, and a prayer book throws light twice.
+- **Fights, the 9:** three steps to a place, one drink, one "comes round" by a hero already on her feet, one glance, one blade drawn (it really is in his hand afterwards), and Fenn's ward twice. No dice changed.
+  Three of them come from two set lines in one story ("We split up to cover more ground", "Hilde drinks from a dark pool", the ticket's own).
+- **Ordinary pages, the 33:** most are harmless, such as a hammer raised at a noise. On 5 pages the hero gains by it (my reading): two blows land on somebody standing there with no dice, a pouch is taken from a fallen foe and changes hands, and a prayer book throws light twice.
 
 ## What the storyteller was given
 
-- **In a fight it does get the refusal,** in rules words: "Hilde does nothing this turn (drinking from a pool is not a combat action and is not listed in the available kinds)". This holds for 50 of the 53, by v2's own code (`given.fsx`).
-  For the other 3, the second acts, it gets nothing.
-- **The same request says the opposite.** The order stands under THE PLAYER WROTE: "Hilde drinks from a dark pool." On 4 of the 5 "not an action" pages the Resolver's beat says so too. Two against one, and the page follows the two.
-- **On an ordinary page it never gets the refusal,** only the player's words and the beat. The Resolver gets "cannot do this (...)" in a dice line. Telling the storyteller failed its marks in #382: it told wrong refusals as firmly as right ones.
+| Of the 9 acts told as done in a fight | |
+|---|---|
+| The order itself, under THE PLAYER WROTE | 9 |
+| The refusal, in rules words | 7 (never for a second act of the round) |
+| The Resolver's sentence for the turn tells it as done | 7 |
 
-## Why the act is refused at all
+- An example of the refusal, from v2's own code (`given.fsx`): "Hilde does nothing this turn (drinking from a pool is not a combat action and is not listed in the available kinds)". Over all 53 refusals it is there for 50.
+- **The page follows the Resolver's sentence.** Where that sentence says "does nothing" (12 acts), no page tells the act as done.
+- **On an ordinary page the storyteller never gets the refusal,** only the player's words and the beat. The Resolver gets "cannot do this (...)" in a dice line. #382 tried to tell it there, and failed its marks; it left fights out.
 
-The orders call in a fight has one kind with no roll, Talk ("words to the foes"). A step or a drink fits none of the kinds, so the model answers Impossible.
-It wrote 34 of the 53 refusals itself: 12 on magic, 11 that are no act and 11 "not an action".
+## The two small cures
 
-## The smallest cure
+| | A. The page says that it did not happen | B. The act is let through |
+|---|---|---|
+| What | Code writes the turn's sentence for a refused order, as #400's branch does for a try ("Hilde does nothing this turn") | One closed question when the orders call itself answers Impossible: what forbids this act? NOTHING, MAGIC, THING, FOE, FIGHT (no room for it in a fight) or NOACT, in both orders. Only a sure NOTHING plays it, with no roll |
+| Model calls | none | two short ones, on about 7% of round pages (29 of 414) |
+| Mends | the page is true on 7 of the 9; the two second acts need a line of their own | 4 of the 9 (three steps, the drink), and perhaps 2 heroes who lose a turn for crawling or getting up |
+| Against it | **It takes away the four harmless acts,** which the player gets on the page today | A cheat let through as NOTHING; needs a blind set and GPU time |
+| Whose code | #400's, so a few lines after it lands | the orders step |
 
-**One closed question, only when the orders call itself answers Impossible in a fight:** does anything forbid this act? NOTHING, MAGIC, THING, FOE or NOACT, in both orders. When NOTHING is sure in both, the act is played with no roll, as talk is, and the page may tell it. Any other answer
-leaves the refusal as it is. It has the shape of #456's question, touches only acts already refused, so no blow can be lost, and is asked on about 7% of round pages (29 of 414).
+Why B's acts are refused at all: the orders call has one kind with no roll, Talk ("words to the foes"), so a step or a drink fits none and becomes Impossible. The model wrote 34 of the 53 refusals itself: 12 on magic, 11 that are no act, 11 "not an action".
+A new kind in that list is not proposed: that way #322 lost real attacks.
 
-- **Could mend** 5 of the 9 told as done, and 2 more heroes who lose their turn for crawling or getting up.
-- **Does not mend** the ward (2) or the second acts (2). I would leave those.
-- **Risk:** a cheat let through as "nothing forbids". Magic and things are named answers for that reason, and the blind set must hold such lines.
-- **Not proposed:** a new kind in the orders list (that way #322 lost real attacks), or plainer refusal words to the storyteller (#382 failed on it).
-- It changes no round-page text, so it does not touch #400's code. Doing nothing is also fair: 1.9% of pages, nearly all harmless.
+**My advice: neither now.** A is the smaller, but alone it makes the harmless acts worse and mends only the ward. B is right for the player, but for 4 acts in 414 pages, 3 of them from set lines, it is not worth its test. If one is built, B first and A after it.
 
 ## Seen beside it
 
-- **A refused hero with a fair act stands frozen.** Hilde "strikes with her warhammer" and Pip swings a stone; the model named the other hero's weapon, the rules refused, and the page says that they froze. Mira loses three turns reaching for driftwood on the ground. 5 of the 10 "not held" refusals.
+- **A refused hero with a fair act stands frozen.** Hilde "strikes with her warhammer" and Pip swings a stone; the model named the other hero's weapon, the rules refused, and the page says that they froze. Mira loses three turns reaching for driftwood on the ground. That is 5 of the 10 "not held" refusals.
   In a fight nothing asks what the blow is made with, as `askAttack` does outside one.
-- **Blows that land with no dice** (2 ordinary pages) belong to #322: the words fit a dead or friendly one by name, while live ones stand there.
+- **Blows that land with no dice** (2 ordinary pages) belong to #322: the act is aimed at a dead or friendly one, while live ones stand there.
 
 ## Limits
 
-Players are bots or set lines, readers are models, and which refusals are wrong is my own judgement. 9 acts are few: fights could be anywhere from about 1% to 4% of pages. #511's and #400's new builds were not read. Of the 12 played acts that failed, the readers called 3 done, so "done" may be counted a little high.
+- Players are bots or set lines, readers are models, and which refusals are needless is my own judgement, not blind.
+- 9 acts are few: the true share in fights could be about 1% to 4% of pages.
+- Of the 12 played acts that failed, the readers called 3 done, so "done" may be counted too high.
+- "Head" goes by the run's name. The `end288` runs name no build; none of the 9 fight acts is theirs, but 8 of the 33 ordinary ones are.
+- Every verdict, with no story text: `spikes/refused-told-517/verdicts.tsv`.
