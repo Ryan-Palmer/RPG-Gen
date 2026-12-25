@@ -7,7 +7,8 @@ open RPGGen.Core
 open RPGGen.Engine.Shared
 
 /// The waiting truth the words ask for, the surest first when there are more, and who may tell it; and the calls. No
-/// question when nothing waits or nobody can answer. Whoever `actions` roll against for an answer is the one asked. `odds` asks one question (`askSecretOdds`, or a fake in tests).
+/// question when nothing waits or nobody can answer. Whoever `actions` roll against for an answer is the one asked.
+/// `odds` asks one question (`askSecretOdds`, or a fake in tests).
 let ask
     (odds:
         string

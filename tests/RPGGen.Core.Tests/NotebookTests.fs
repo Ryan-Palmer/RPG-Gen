@@ -365,6 +365,15 @@ let tests =
                                     EarnedOn = Some page } ] }
 
               Expect.equal (waiting many) [ "truth 3"; "truth 4"; "truth 5" ] "the three newest"
+
+              let old lore =
+                  Notebook.waiting
+                      { world with
+                          Notebook = later
+                          Lore = lore }
+
+              Expect.isEmpty (old [ $"It is known: {secret.Truth}" ]) "a story from before #507 told it into the lore"
+              Expect.equal (old [ "The ferry runs at dawn." ]) [ secret.Truth ] "other lore tells nothing"
           }
 
           test "a note waits through a journey's page, which no Resolver writes (#348)" {

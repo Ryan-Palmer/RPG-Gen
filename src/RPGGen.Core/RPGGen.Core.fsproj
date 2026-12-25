@@ -44,6 +44,7 @@
     <Compile Include="Chapters.fs" />
     <Compile Include="Encounter.fs" />
     <Compile Include="Pacing.fs" />
+    <Compile Include="Copies.fs" />
     <Compile Include="Notebook.fs" />
     <Compile Include="Arc.fs" />
     <Compile Include="PersonLook.fs" />

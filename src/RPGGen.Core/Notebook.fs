@@ -162,14 +162,35 @@ module Notebook =
 
     let private newest (count: int) (entries: 'entry list) = entries |> List.skip (max 0 (entries.Length - count))
 
+    /// The leads that point nowhere any more: their beat was reached or lost, or their book is closed.
+    let private spentLeads (world: World) =
+        let isClosed = world.Arc |> Option.exists _.Closed.IsSome
+        let ofArc = world.Arc |> Option.map _.Beats |> Option.defaultValue []
+
+        [ for beat in ofArc do
+              if isClosed || beat.Reached.IsSome || beat.Lost.IsSome then
+                  beat.Lead
+          for beat in world.Sides |> List.collect _.Beats do
+              if beat.Reached.IsSome || beat.Lost.IsSome then
+                  beat.Lead ]
+        |> Set.ofList
+
     /// The truths earned that no page has told yet (#507), the newest `waitingShown`, the newest last. The truth of a
-    /// story's beat waits while another story is served.
+    /// story's beat waits while another story is served, and no longer than its beat is ahead. What the lore holds was told:
+    /// stories from before #507 have no `ToldOn`.
     let waiting (world: World) =
+        let spent = spentLeads world
+
+        let isInLore (truth: string) =
+            not world.Lore.IsEmpty && world.Lore |> List.exists (Copies.givesAway world truth)
+
         world.Notebook.Secrets
         |> List.filter (fun secret ->
             earned secret
             && secret.ToldOn.IsNone
-            && (world.Sides.IsEmpty || World.storyOf world secret.Truth |> Option.forall ((=) world.Serving)))
+            && not (spent.Contains secret.Truth)
+            && (world.Sides.IsEmpty || World.storyOf world secret.Truth |> Option.forall ((=) world.Serving))
+            && not (isInLore secret.Truth))
         |> List.sortBy _.EarnedOn
         |> newest waitingShown
         |> List.map _.Truth

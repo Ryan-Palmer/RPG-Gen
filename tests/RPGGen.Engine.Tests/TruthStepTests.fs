@@ -82,17 +82,22 @@ let tests =
               let teller = world.Characters[tam]
               let asked: Truths.Asked = { Truth = "waits"; People = [ teller ] }
 
-              let kept =
+              let isTaken kinds = kinds |> List.map act |> Truths.withoutRoll world asked |> List.map _.Kind.IsNoRoll
+
+              let others = [ check Perception None; check Persuasion (Some "someone-else") ]
+
+              for asking in
                   [ check Persuasion None
                     check Intimidation (Some "old-tam")
-                    Contest(SkillCheck Insight, tam, SkillCheck Deception)
-                    check Perception None
-                    check Persuasion (Some "someone-else") ]
-                  |> List.map act
-                  |> Truths.withoutRoll world asked
-                  |> List.map _.Kind.IsNoRoll
+                    Contest(SkillCheck Insight, tam, SkillCheck Deception) ] do
+                  Expect.equal (isTaken (asking :: others)) [ true; false; false ] "only the asking"
 
-              Expect.equal kept [ true; true; true; false; false ] "the first three are the asking"
+              Expect.equal (isTaken [ check Performance None ]) [ false ] "a song for the crowd asks nothing"
+
+              Expect.equal
+                  (isTaken [ check Persuasion (Some "old-tam"); check Persuasion (Some "old-tam") ])
+                  [ false; false ]
+                  "one may be for his ring: both are rolled"
           }
 
           test "whoever is rolled against for an answer is the one asked, though the words name another" {
@@ -142,7 +147,7 @@ let tests =
               let other = SetFact("ferry-times", "Dawn and dusk.")
 
               Expect.equal
-                  (Truths.withoutLore [ truth ] [ copy; byKey; other ])
+                  (Truths.withoutLore world [ truth ] [ copy; byKey; other ])
                   ([ other ], [ copy; byKey ])
                   "the copies go"
           }
@@ -151,6 +156,26 @@ let tests =
               let truth = "The ferryman sank his own boat to hide the stolen bell."
               let copy = AddLore "It is said the ferryman sank his own boat one night."
               let other = AddLore "The ferry runs at dawn and at dusk."
-              Expect.equal (Truths.withoutLore [ truth ] [ copy; other ]) ([ other ], [ copy ]) "the copy goes"
-              Expect.equal (Truths.withoutLore [] [ copy ]) ([ copy ], []) "nothing waits"
+              Expect.equal (Truths.withoutLore world [ truth ] [ copy; other ]) ([ other ], [ copy ]) "the copy goes"
+              Expect.equal (Truths.withoutLore world [] [ copy ]) ([ copy ], []) "nothing waits"
+          }
+
+          test "a long name that two lines share is no copy; a short truth is copied only whole" {
+              let named =
+                  { world with
+                      Characters =
+                          world.Characters
+                          |> Map.map (fun who person ->
+                              if who = tam then
+                                  { person with
+                                      Name = "Tam of the Old Drowned Mill" }
+                              else
+                                  person) }
+
+              let gives = Copies.givesAway named "The bell was hidden by Tam of the Old Drowned Mill last winter."
+              Expect.isFalse (gives "The camp of Tam of the Old Drowned Mill is dry.") "only the name"
+              Expect.isTrue (gives "They say the bell was hidden by Tam of the Old Drowned Mill.") "the truth"
+              let short = Copies.givesAway named "The mayor lies."
+              Expect.isFalse (short "The mayor of the town lies ill.") "the same words, another thing"
+              Expect.isTrue (short "Everybody knows the mayor lies.") "whole"
           } ]

@@ -133,3 +133,17 @@ Set by the coordinator before the run (52 and 2); that C2 stands on 18 pages and
 
 If the build tells as before (74%), C1 passes 97% of the time; if it fell to 60%, 21%; to 50%, under 1%.
 
+### Fixes after a fresh review, in the build that this check plays
+
+"Waits until a page tells it" had no end. Counted by the rule as measured, in 592 saved stories of 15 pages or more: 18,886 truths waiting over all pages; 87% were in the lore already and 53% were an arc's lead. The places of parts 1 and 3 could not show it: there older truths count as told. Fixed, each with a test:
+
+1. What the lore holds counts as told, so a story saved before this change does not tell its old news again.
+2. An arc's lead waits only while its beat is ahead. With 1 and 2: 2,123 waiting instead of 18,886.
+3. A shared name is no copy, and a truth under five words is copied only whole.
+4. Two rolls to get an answer on one page both stay: one may be for something else (1 of the 80 asking pages had two). A song or a bluff put to nobody stays too.
+5. Whoever steps in for a job is not told to tell another's truth; nobody whom the dice put out tells it.
+6. A fight's lore stands, as no told check runs there.
+
+**The measured build and this one differ by these fixes and the merge.** Of the 155 truths measured, 5 no longer wait (u1, u11, m104, m111, e7: the lore held them). The 75 moments are played with the build as measured.
+
+Known and left: one roll for two things at once ("tell me, and give me your ring") loses its dice; a bystander may tell it when the words name nobody; a question by a hero who is down counts; the plotter reads a waiting truth as known; a truth told on a page whose plot step fails may be told twice.

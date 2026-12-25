@@ -354,12 +354,15 @@ let private dropFight (fight: Combat option) (mechanics: Mechanics.Outcome) (res
         { resolution with Ops = kept },
         under Nets.harmDropped harm @ under Nets.xpDropped xp @ under Nets.proneDropped prone
 
-/// The answer without what code decides: a fight's harm (`dropFight`), and the lore that gives away a truth no page has
-/// told (#507).
+/// The answer without what code decides: a fight's harm (`dropFight`), or, outside a fight, the lore that gives away a
+/// truth no page has told (#507). No told check runs behind a round's page, so its lore stands.
 let private dropOwn (fight: Combat option) (mechanics: Mechanics.Outcome) (resolution: Resolution) =
-    let kept, drops = dropFight fight mechanics resolution
-    let ops, untold = Truths.withoutLore (Notebook.waiting mechanics.World) kept.Ops
-    { kept with Ops = ops }, drops @ under "loredropped" untold
+    if fight.IsSome then
+        dropFight fight mechanics resolution
+    else
+        let ops, untold = Truths.withoutLore mechanics.World (Notebook.waiting mechanics.World) resolution.Ops
+
+        { resolution with Ops = ops }, under "loredropped" untold
 
 /// The first answer's results as span tags.
 let private tagFirst (span: Telemetry.Span) (first: Attempt) (slipDropped: (string * Op) list) =
@@ -597,12 +600,24 @@ let resolveWith
             | Some { IsLast = true } -> NotebookPrompts.standsLastNote
             | _ -> NotebookPrompts.standsNote
 
+        // Those who can still tell it after the dice (#507). Whoever stands in the way steps in, whoever was asked: then
+        // nobody else tells anything.
+        let truth =
+            truth
+            |> Option.map (fun asked ->
+                let here = speaker |> Option.map List.singleton |> Option.defaultValue company
+
+                { asked with
+                    People =
+                        asked.People
+                        |> List.filter (fun teller -> here |> List.exists (fun person -> person.Id = teller.Id)) })
+            |> Option.filter (_.People.IsEmpty >> not)
+
         // Nobody answers in place of the one who was asked (#491): code says who may, where it can.
         let! repliers, _, spokenCalls =
             let ask perhaps people =
                 SideQuestions.spokenTo perhaps (askOdds engine "spokencheck") mechanics.World pages said people ct
 
-            // Whoever stands in the way steps in, whoever was asked.
             let addressed =
                 match speaker, truth with
                 | Some person, _ -> Addressed.Only [ person ]
