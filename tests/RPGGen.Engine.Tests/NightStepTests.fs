@@ -190,6 +190,36 @@ let tests =
               Expect.isFalse ((request "Pell is at the fire.").Contains "the role of Pell") "not their role"
               Expect.isFalse ((request "A stranger is at the fire.").Contains "Pell") "nor their name before that"
           }
+          test "the step after a page that left its event out makes it ready again (#437)" {
+              let night =
+                  { Key = NightKey "n1"
+                    Kind = Sign
+                    After = Met(CastKey "k2")
+                    Moment = InTheNight
+                    What = secret
+                    Ready = Some 1
+                    Told = None }
+
+              let start =
+                  [ pages[0]
+                    { pages[1] with
+                        Events = [ NightsWritten(1, [ night ]) ] } ]
+
+              let after narration =
+                  let events = Night.rest (Rng.fixedRolls [ 5; 5 ]) (Evolve.ofPages start) LongRest
+
+                  let pages =
+                      start
+                      @ [ { blank 2 with
+                              Events = events
+                              Narration = narration } ]
+
+                  (NightStep.step (fst (writer [])) pages CancellationToken.None).GetAwaiter().GetResult() |> fst
+
+              Expect.equal (after "They sleep.\n\nMorning comes.") [ NightReady(NightKey "n1", 2) ] "left out"
+              Expect.isEmpty (after $"They sleep.\n\nIn the dark {secret}.") "told"
+          }
+
           test "a server stopped between the night's page and the morning goes on from the same night" {
               let root =
                   Store.StoriesRoot(

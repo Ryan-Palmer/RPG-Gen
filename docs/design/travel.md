@@ -413,6 +413,25 @@ Three of the four are among the seven threats, one among the eight quiet journey
 
 **Code tells every threat** (the coordinator's decision, 24 December; A4 stays failed). Same-day threats have a page by code, as those after a night had: that the foes are a danger, that they are some way off, and that nothing has happened yet. Wolves, robbers and foes of the story's own (left at a roadside, shown by their own look) have three forms each (since #461: eight, eight and six, in `Tables/Journeys.fs`), taken in turn over the threats alone, so no two in a row are alike (test). The seam is a colon for every place's look, with a small first letter unless it is a name. The Narrator tells only quiet walks of one day and a change of weather on the first day.
 
+**Who goes with the party (#483, 24 December, no model).** The map's button moved only the party, and the page did not say who stayed. Now:
+
+| Who | Goes? | How code knows | What the page says |
+|---|---|---|---|
+| A companion | yes | is of the party | is named with the heroes |
+| Somebody the party has the job of bringing | yes, to each stop and to the end | here, not a foe, and an open quest says to escort, bring, take, walk, guide or lead them, by name (`Road.takenAlong`). It is over when the party is at the place the quest leads to | they came along |
+| Anybody else at a roadside | no | neither of these | they stayed |
+| Anybody else at another place | no | the same | they stayed, only if the last page or the players' lines since they came name them: a town is full of people |
+
+The sentence is code's and the first on the page (`Journeys.stayed`, `cameAlong`), also above a page of the Narrator's, whose prompt is the same as before. A foe, or somebody the players cannot see, is not mentioned.
+
+*Why no other mark.* In 1,491 saved stories (`spikes/along-483/count.fsx`), of 695 people outside the party who were there when it moved, 5 moved with it; the three of them that were read were running away. So "they moved together" proves nothing. None of 80 different quests names somebody to bring (`quests.fsx`), so the job is rare today. "We will walk you to the ford" is not enough: only the page knows if they said yes, and a wrong guess drags a stranger along. Then they stay, and the page says so.
+
+A quest may call a person by the last word of their name ("the weaver" for the Cheerful Weaver), if nobody else here has it. Told again by this build (`retold.fsx`), 9 of the 36 journeys of `20261224-143024-451-roads` begin with the sentence.
+
+*Not checked:* the Narrator is not told who stayed, so its own text could still walk them along. Reading that needs a run.
+
+*Not covered:* an ordinary page that moves the party (typed words, or a way too short for a journey) still leaves such a person to the Resolver.
+
 **Journeys read close together (#461, 24 December, no model).** The wording now lives in `data/Tables/Journeys.fs`, not in `JourneyStep`: lists of whole sentences, picked in turn, each true whatever the state is. The road table has 92 more rows that a page can tell (87 before, 179 now).
 
 *The reading.* Twelve pages that code tells, in a row, from one story played on by the map's button (`spikes/journeys-461/chain.fsx`, brief `reader.md` beside it): two stories, two fresh blind readers each. The same seeds each time, so the same kinds of page in the same order. Scores from 1 (one page again and again) to 10 (each its own):

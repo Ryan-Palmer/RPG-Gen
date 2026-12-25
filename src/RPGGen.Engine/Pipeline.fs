@@ -939,7 +939,14 @@ let private journeyPage
                 let request =
                     narrationRequest hidden before after pages input [] resolution (JourneyStep.told page.Events) None
 
+                // What code says of those who come along or stay (#483) is not the Narrator's to tell.
+                let above = JourneyStep.above page
+
+                if above <> "" then
+                    emit (NarrationDelta above)
+
                 narrate engine (request + note) emit ct
+                |> TaskResult.map (fun (narration, call) -> above + narration, call)
 
         let shot = page.Shot |> Option.map _.Shot |> Option.defaultValue ""
         let settingClock = Stopwatch.StartNew()
