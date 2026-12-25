@@ -19,7 +19,14 @@ let private http = new HttpClient(Timeout = TimeSpan.FromMinutes 5.0)
 let private calls = PlotStep.plotter (Shared.create http Llm.defaults)
 
 let private cuts =
-    [ for file in [ "set.tsv"; "set-later.tsv" ] do
+    [ // With `gate` after the script's name, the gate's cuts (section 6).
+      let files =
+          if Array.contains "gate" (Environment.GetCommandLineArgs()) then
+              [ "set-gate.tsv" ]
+          else
+              [ "set.tsv"; "set-later.tsv" ]
+
+      for file in files do
           for line in File.ReadAllLines(Path.Combine(here, file)) do
               match line.Split '\t' with
               | [| card; run; scenario; seed; page |] -> {| Card = int card; Run = run; Scenario = scenario; Seed = seed; Page = int page |}
