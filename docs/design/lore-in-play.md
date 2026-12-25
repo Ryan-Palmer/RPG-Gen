@@ -27,7 +27,7 @@
 
 **First step, no GPU.** For one region file, print the cards of each place, and read them. **Marks, set now:** at least 9 of 10 places find their entry; at least 9 of 10 cards belong to that place in that year; no card is longer than 40 words. Only if that holds is it worth an A/B in play: pages with cards against pages without, by blind readers.
 
-**What the first look showed (25 December).** Matching places by name missed the first mark: 96 of 162 found an entry, and at least three of those were the wrong one. So names alone will not do. Proposal: a region file states the exact title for each place (`Page`, or `Near` for the closest entry), its year and its people, written once and checked by a script. Code then looks up no place by its name. 108 places have their own entry and 48 a near one, whose card is about the land around and not the place. The other 6 give no card from the store. **Settled: the exact titles are used.** The first mark stays written as missed.
+**What the first look showed (25 December).** Matching places by name missed the first mark: 96 of 162 found an entry, and at least three of those were the wrong one. So names alone will not do. Proposal: a region file states the exact title for each place (`Page`, or `Near` for the closest entry), its year and its people, written once and checked by a script. Code then looks up no place by its name. 109 places have their own entry and 47 a near one, whose card is about the land around and not the place. The other 6 give no card from the store. **Settled: the exact titles are used.** The first mark stays written as missed.
 
 **The first step on paper, marks set before any card was printed (25 December).** One region file, picked by rule and not by its cards: the first by name of the four where every place has its own entry. (Corrected before any card was printed: the first wording also asked for people at every place, and no file has that.) A script makes the cards as the table above says, at most 6 for a place: the place, its people from the file, then those whose own facts put them there.
 
@@ -49,8 +49,8 @@ One region that had not been read before, printed once: 10 places, 41 cards. One
 
 | Mark | Result |
 |---|---|
-| P1, pointers | **holds**: 40 of 40, read by me |
-| P2, time | **fails**: no card holds a date and nobody listed has a date of death; but one place card tells an old raid as if it held now |
+| P1, pointers | **fails by one**: 39 of 40. One place pointed at the land around it, and has an entry of its own under a name unlike ours. Mended |
+| P2, time | **fails**: no card holds a date, and nobody listed has a date of death; most are known to the decade only. But one place card tells an old raid as if it held now |
 | P3, length | **holds**: longest 40 words, most 192 tokens and 6 cards for a place |
 | P4, belongs | **holds**: 40 of 41 by the reader |
 | P5, use | **fails by one card**: 20 of 41 "would use" (21 needed); 12 might, 7 not, 2 mislead (4 allowed) |
@@ -66,6 +66,8 @@ One region that had not been read before, printed once: 10 places, 41 cards. One
 
 So the store is good for **writing** a region file and poor for reading in play: 18 of 22 against 2 of 19. An encyclopedia's first line says what a thing is, and a DM needs what somebody wants. The reader missed two things most: what each person wants now, and a named spot in each place.
 
-**Proposal, instead of the design above:** play never reads the store. It reads the region file only: a place's people and its past, which are already short, checked, in our own words and free of the licence. The table of look-ups, the store's cards and three of the four dangers go. What is left to add to the files is a want for each person. This has not been tried in play. One reader and one region: the gap is large, the count is small.
+**Proposal, instead of the design above:** play never reads the store. It reads the region file only: a place's people and its past, which are already short and in our own words. The table of look-ups goes, and so does danger 4 (the words). The other three stay: a role can give a secret away (some name a spy), the story still wins, and time is not solved. Not tried in play. One reader and one region: the gap is large, the count is small.
+
+**The files would need three things more:** a want for each person; sex and people (the cards that did well took both from the store's facts); and the years a person is known for, without which code cannot keep the "now" of the first region, as the files run from 1481 to 1501.
 
 **Least sure of.** Whether the model already knows the famous places so well that the cards change little. The A/B must ask that for a place that few people know, too.

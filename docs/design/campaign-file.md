@@ -37,7 +37,7 @@
 
 2. **The aim must change and the file has one.** A belief for each act would do: the job; then "somebody took the man who hired us"; then "the mine must not go to the one behind it". They would be what code offers when the heroes have learned it, and #469's own call may word it. A campaign file should give the truth for each act, and leave the wording to that call.
 
-3. **The size.** 19 in the cast and 9 beats in act 2. The arc that the game makes has at most eight in its cast and 2 to 5 smaller beats in an act, by the length the player asked for, and both go into prompts. A campaign would need code to show a step only the act's own cast and the beats near the party. That is work, and nobody has measured it.
+3. **The size.** 19 in the cast and 9 beats in act 2. The arc that the game makes has 2 to 5 smaller beats in an act, by the length the player asked for, and both go into prompts. A campaign would need code to show a step only the act's own cast and the beats near the party. That is work, and nobody has measured it.
 
 ## What I would do
 

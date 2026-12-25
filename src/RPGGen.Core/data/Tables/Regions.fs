@@ -846,7 +846,7 @@ let regions: RegionRow list =
         Ties =
           Some
               { Aims = [ AimKind.WinOver; AimKind.FindOut; AimKind.GetThing ]
-                Has = [ Nature.Dark ]
+                Has = [ Nature.Dark; Nature.FreshWater ]
                 Never = [ Nature.Sea; Nature.Cold; Nature.Heat; Nature.Empty ]
                 Troubles =
                   [ { Who = "the judge"
@@ -995,7 +995,7 @@ let regions: RegionRow list =
           Some
               { Aims = [ AimKind.GetThing; AimKind.FindSomebody; AimKind.FindOut ]
                 Has = [ Nature.FreshWater; Nature.Dark; Nature.Empty ]
-                Never = [ Nature.Heat; Nature.Heights; Nature.Dry ]
+                Never = [ Nature.Heat; Nature.Dry ]
                 Troubles =
                   [ { Who = "the keeper of the pegs"
                       Wants = "to know who has a right to {thing}, which the peat gave back twice" }
@@ -1565,7 +1565,7 @@ let regions: RegionRow list =
           Some
               { Aims = [ AimKind.GetThing; AimKind.FindOut; AimKind.WinOver ]
                 Has = [ Nature.Dry; Nature.Heat; Nature.Dark; Nature.Empty ]
-                Never = [ Nature.Cold; Nature.Heights ]
+                Never = [ Nature.Cold ]
                 Troubles =
                   [ { Who = "the harbour master"
                       Wants = "to be believed about the night when {person} came in by a lake with no water" }
@@ -2155,7 +2155,7 @@ let regions: RegionRow list =
           Some
               { Aims = [ AimKind.StopThing; AimKind.WinOver; AimKind.GetOut ]
                 Has = [ Nature.Dry; Nature.Empty; Nature.Dark ]
-                Never = [ Nature.Sea; Nature.Heights; Nature.Crowds ]
+                Never = [ Nature.Sea; Nature.Crowds ]
                 Troubles =
                   [ { Who = "the water steward"
                       Wants = "to learn who gave {person} a key to the drain" }
@@ -2308,7 +2308,7 @@ let regions: RegionRow list =
                   [ { Who = "the rag sorter"
                       Wants = "to give {person} the letter that was begun three times" }
                     { Who = "the guards of the coin mill"
-                      Wants = "to arrest somebody for {thing} before the week is out" }
+                      Wants = "to arrest somebody, anybody, for {thing}" }
                     { Who = "the old people of the top pool"
                       Wants = "to have {person} look at the heat before the pool goes cold" } ]
                 Uses =
@@ -2456,7 +2456,7 @@ let regions: RegionRow list =
           Some
               { Aims = [ AimKind.StopThing; AimKind.GetThing; AimKind.FindOut ]
                 Has = [ Nature.FreshWater; Nature.Dark ]
-                Never = [ Nature.Heat; Nature.Heights; Nature.Dry ]
+                Never = [ Nature.Heat; Nature.Dry ]
                 Troubles =
                   [ { Who = "the keeper of the dam"
                       Wants = "to find out what {person} wants with the third wheel" }
