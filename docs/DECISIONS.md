@@ -48,7 +48,7 @@ Dated one-line entries: what was decided, why, and the evidence (eval run id or 
 
 **Story, pacing and the DM's plan**
 - Quests and arc #211, #226, keys in its words #288. The opening's event #386 → #433. Notebook and fail forward #30, #163, #164, #201. Clues earned #288, clues the page tells #303.
-- Quest builder #222. Side quests #227 → #272. Sequels #223. Roll a world #42, tables #364, the plan over rolled parts #327 (not built). Another story in the same world #482. Nights #338, #438. Options panel #298, quill suggestions #43.
+- Quest builder #222. Side quests #227 → #272. Sequels #223. Roll a world #42, tables #364, the plan over rolled parts #327 (not built). Another story in the same world #482. Known worlds and their lore #514, #516. Nights #338, #438. Options panel #298, quill suggestions #43.
 - Ties between people #266, #276 (not built).
 
 **People**
