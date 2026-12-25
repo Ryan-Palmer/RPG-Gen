@@ -12,25 +12,6 @@ open RPGGen.Engine
 
 let private settings = Llm.defaults
 
-/// A clock that moves only when it is waited on, and then at once: a busy PC takes no time from the limit (#512).
-type private WaitedClock() =
-    inherit TimeProvider()
-    let mutable now = 0L // a test fake's state, in ticks
-
-    override _.TimestampFrequency = TimeSpan.TicksPerSecond
-    override _.GetTimestamp() = now
-
-    override _.CreateTimer(callback, state, due, _) =
-        now <- now + due.Ticks
-        callback.Invoke state
-
-        { new ITimer with
-            member _.Change(_, _) = true
-          interface IDisposable with
-              member _.Dispose() = ()
-          interface IAsyncDisposable with
-              member _.DisposeAsync() = ValueTask.CompletedTask }
-
 /// Asks every second for half a minute, on a clock of its own.
 let private quick () =
     { Llm.Limit = TimeSpan.FromSeconds 30.0
