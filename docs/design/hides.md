@@ -207,6 +207,10 @@ A line that is read as an ask to join the party stays in the 24 and counts as it
 
 **Still open: asking again and again** (above). With the note, a player who asks on every page gets the secret in the end, as the Interpreter's own rolls are not held back. That is a rule for Ryan to choose.
 
+**Not tested: people of the story's arc.** The note and the question read what the DM's note says of the person, and for somebody the arc made that is their secret role. In saved play since 20 December 196 of 725 won rolls to get an answer were against such a person. So one won roll can now open an arc person's own secret. What the notebook holds back is still kept off the page by the check on their words. The 24 people were all made for the test, none by an arc.
+
+**One change after the run** (tests pass, no page of the test had the case): when a repair gives the answer to somebody who steps in, the note no longer tells the person won over to talk as well (#523).
+
 ## Limits
 
 - These are test pages, not ordinary play: lines written to press, or a player who never asks. The exploring pages hold only 17 people who hide something, so "0 of 17" does not contradict the 1 in 12 of 24 December.

@@ -137,8 +137,6 @@ let goesFor
                 spokenTo world players company answer actions said
                 |> List.filter (fun person -> Truths.pressed world [ person ] lastActions |> List.isEmpty)
                 |> List.truncate mostAsked
-                // The players' view of them has no secret role.
-                |> List.choose (fun person -> world.Characters.TryFind person.Id)
 
             if people.IsEmpty then
                 return None, []
