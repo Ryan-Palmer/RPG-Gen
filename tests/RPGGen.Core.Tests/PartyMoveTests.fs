@@ -241,4 +241,78 @@ let tests =
 
               let known, _ = apply world [ (PartyMove.newPlace { sketch with Name = "Ledge Cave" }).Value ]
               Expect.equal known.PartyLocation cave "the cave there is, never a second one (#368)"
+          }
+
+          test "the button for a place near by takes them there, unless something stops them (#435)" {
+              let page number events : Page =
+                  { NotebookTests.blank with
+                      Number = number
+                      Events = events }
+
+              let after events = [ page 0 (setupEvents @ events) ]
+
+              let goes events rolls toward =
+                  let pages = after events
+                  PartyMove.goes pages (Evolve.ofPages pages) rolls toward
+
+              let rolled who isWon =
+                  let die =
+                      { Faces = [ 10 ]
+                        Kept = 10
+                        Modifier = 0
+                        Total = 10
+                        Advantage = Normal }
+
+                  Checked(who, SkillCheck Athletics, 12, die, isWon)
+
+              let road =
+                  WayMeasured
+                      { One = beach
+                        Other = cave
+                        Miles = 8
+                        Terrain = Terrain.Open }
+
+              Expect.isTrue (goes [] [] cave) "nothing stops them"
+              Expect.isTrue (goes [] [ rolled mira true; rolled (CharacterId "wolf") false ] cave) "no hero lost a roll"
+              Expect.isTrue (goes [ LifeChanged(mira, Dead) ] [] cave) "the dead hold nobody back"
+
+              Expect.isTrue
+                  (goes [ AttitudeChanged(CharacterId "wolf", Hostile) ] [] cave)
+                  "a foe here has not attacked"
+
+              Expect.isFalse (goes [] [ rolled mira false ] cave) "a lost roll"
+              Expect.isFalse (goes [ LifeChanged(mira, Down) ] [] cave) "a member down"
+              Expect.isFalse (goes [ ConditionAdded(mira, Unconscious, None) ] [] cave) "one who cannot act"
+              Expect.isFalse (goes [ ConditionAdded(mira, Grappled, None) ] [] cave) "one held"
+              Expect.isFalse (goes [] [] beach) "they are there"
+              Expect.isFalse (goes [] [] (LocationId "nowhere")) "no such place"
+              Expect.isFalse (goes [ road ] [] cave) "a road is a journey"
+
+              Expect.isFalse
+                  (goes [ road; AttitudeChanged(CharacterId "wolf", Hostile) ] [] cave)
+                  "a road that a foe bars is no few steps"
+          }
+
+          test "code makes the button's move where the answer left it out, and the rules never refuse it (#435)" {
+              let goTo = PartyMove.goTo world cave
+              let fact = SetFact("tide", "rising")
+              Expect.isNone (goTo [ fact; MoveParty cave ]) "the answer's own"
+              Expect.isNone (goTo [ MoveCharacter(mira, Place "ledge-cave") ]) "and by a member's name"
+              Expect.isNone (goTo [ StartFight([ CharacterId "wolf" ], false, "It leaps.") ]) "a fight that begins"
+              Expect.equal (goTo []) (Some [ MoveParty cave ]) "nothing written"
+              Expect.equal (goTo [ MoveParty beach; fact ]) (Some [ MoveParty cave; fact ]) "a move to where they were"
+
+              Expect.equal
+                  (goTo [ fact; seen "Old Ferry" true; fact ])
+                  (Some [ fact; MoveParty cave; seen "Old Ferry" false; fact ])
+                  "elsewhere: the place is made, and they are not in it"
+
+              for ops in
+                  [ []
+                    [ MoveParty beach ]
+                    [ seen "Old Ferry" true ]
+                    [ seen "Ledge Cave" true ]
+                    [ MoveParty cave; MoveParty beach ] ] do
+                  let after, _ = apply world (goTo ops |> Option.defaultValue ops)
+                  Expect.equal after.PartyLocation cave $"{ops}"
           } ]

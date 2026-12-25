@@ -139,6 +139,51 @@ let choose (question: Question) (hasLeft: bool) (whereOdds: Map<string, float> o
     elif question.Created.IsEmpty then GoNew
     else where question whereOdds |> Option.defaultValue Stay
 
+/// Whether the party goes where the map's button sends it (#435), a place near by: the Resolver is told so, and code makes the
+/// move if the answer does not. Not when a member is down or held, foes hold them prisoner, a danger strikes on this page, or
+/// a hero lost a roll: the button's words say nothing but the going, so the way asked for it. `now`: after the dice.
+let goes (pages: Page list) (now: World) (rolls: RollResult list) (toward: LocationId) =
+    let isStuck (member': Character) = member'.Life <> Dead && (not (Sheet.canAct member') || Sheet.held member')
+
+    let isLost =
+        function
+        | Checked(who, _, _, _, isWon)
+        | Contested(who, _, _, _, isWon) -> not isWon && List.contains who now.Party
+        | _ -> false
+
+    Road.isNear pages now toward
+    && not (now.Party |> List.choose now.Characters.TryFind |> List.exists isStuck)
+    && (Road.captors pages).IsEmpty
+    && not (Dangers.strikes pages now rolls)
+    && not (List.exists isLost rolls)
+
+/// The answer's ops with that move made; None when they end there already, or a fight begins. The answer's other moves go,
+/// so that the way there is the one that leads from here and the rules never refuse it.
+let goTo (world: World) (toward: LocationId) (ops: Op list) =
+    let enters =
+        function
+        | CreateLocation place -> place.PartyEntersNow
+        | _ -> false
+
+    let isMove (op: Op) = op.IsMoveParty || isMemberMove world op || enters op
+    let shaped, _, _ = Mechanics.shapeMoves world ops
+    let last = shaped |> List.tryFindBack (fun (op: Op) -> op.IsMoveParty || enters op)
+
+    if last = Some(MoveParty toward) || ops |> List.exists _.IsStartFight then
+        None
+    else
+        let first = ops |> List.tryFindIndex isMove |> Option.defaultValue ops.Length
+
+        ops
+        |> List.choose (function
+            | CreateLocation place -> Some(CreateLocation { place with PartyEntersNow = false })
+            | op when isMove op -> None
+            | op -> Some op)
+        |> fun kept ->
+            let before = List.truncate first ops |> List.filter (isMove >> not) |> List.length
+            let here, there = List.splitAt before kept
+            Some(here @ [ MoveParty toward ] @ there)
+
 /// The sketch as a CreateLocation that enters, joined to the party's place; None when Decide would refuse it (a
 /// blank name or visual, or a name that gives no id), so a code-made place never causes a repair.
 let newPlace (sketch: Sketch) =

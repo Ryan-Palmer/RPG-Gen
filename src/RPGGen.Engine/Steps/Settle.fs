@@ -301,11 +301,26 @@ let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (
 /// The party-move check (Core/PartyMove.fs, #182): when the answer shows a move that does not land, ask whether the
 /// party has left and where it is; code makes the move. Returns the answer (changed only when the party moves), the
 /// check as asked (None when not asked) and the calls. Any failure changes nothing.
-let private settleMove (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
+/// `going`: where the map's button sends them (#435). Then nothing is asked: code makes the move, and says it in the words
+/// that the page and later pages are told from.
+let private settleMove (engine: Engine) (world: World) going (input: string) (resolution: Resolution) ct =
     task {
-        match PartyMove.question world resolution.Ops with
-        | None -> return resolution, None, []
-        | Some question ->
+        match going, PartyMove.question world resolution.Ops with
+        | Some toward, _ ->
+            match PartyMove.goTo world toward resolution.Ops with
+            | None -> return resolution, None, []
+            | Some ops ->
+                let arrived = $"The party comes to {World.placeName world toward}."
+
+                return
+                    { resolution with
+                        Ops = ops
+                        Beat = $"{resolution.Beat} {arrived}"
+                        Summary = $"{resolution.Summary} {arrived}" },
+                    None,
+                    markers "pressmoved" 1
+        | None, None -> return resolution, None, []
+        | None, Some question ->
             let here = world.Locations.TryFind question.Here
             let hereName = here |> Option.map _.Name |> Option.defaultValue (Id.location question.Here)
             let! choice, check, calls = askMove engine hereName input resolution.Beat question ct
@@ -335,6 +350,7 @@ let settle
     (engine: Engine)
     (world: World)
     (deals: (CharacterId * string) list)
+    (going: LocationId option)
     (actions: PlannedAction list)
     (input: string)
     (resolution: Resolution)
@@ -370,7 +386,7 @@ let settle
         let! afterSales, _, saleCalls = judgeSale engine world input afterGear ct
 
         let! afterMove, moveCheck, moveCalls =
-            settleMove engine world input { resolution with Ops = afterSales } ct
+            settleMove engine world going input { resolution with Ops = afterSales } ct
 
         // The beat and the summary were written of the whole sum for each (#350).
         let settled =

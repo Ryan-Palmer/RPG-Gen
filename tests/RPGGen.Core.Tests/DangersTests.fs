@@ -83,6 +83,12 @@ let tests =
               let now = Evolve.ofPages unanswered
               Expect.isTrue (Dangers.strikes unanswered now []) "the page being written ends with the attack"
 
+              Expect.isTrue
+                  (PartyMove.goes warned (Evolve.ofPages warned) [] cave)
+                  "the button leads away from a warning (#435)"
+
+              Expect.isFalse (PartyMove.goes unanswered now [] cave) "and not from the attack"
+
               let began, _ = Combat.ambush 7UL 3 now (Dangers.attack now [])
 
               match began with
