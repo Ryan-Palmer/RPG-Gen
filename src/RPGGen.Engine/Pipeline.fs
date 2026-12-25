@@ -697,8 +697,11 @@ let private writeTurn
 
         // Somebody here tells the party of a job (#334): decided before the dice, since asking for work needs none.
         let! telling =
+            // Nobody tells a job to those who cannot act.
+            let isSilent = not actions.IsEmpty && actions |> List.forall cannotAct
+
             match joining.Asking with
-            | JoinStep.Nobody when play.IsNone && fallen.IsNone && not (actions |> List.forall cannotAct) ->
+            | JoinStep.Nobody when play.IsNone && fallen.IsNone && not isSilent ->
                 JobTelling.find engine before pages said actions asked.Answer ct
             | _ -> Threading.Tasks.Task.FromResult JobTelling.nothing
 

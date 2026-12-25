@@ -609,9 +609,11 @@ let tests =
 
               let told =
                   { blank 1 with
+                      Narration = "what-they-read"
                       Events = known.Hooks |> List.map (_.Key >> JobTold) }
 
-              let note = NotebookPrompts.notebookNote (Evolve.ofPages (opened @ [ told ])) opened false false
+              let read = opened @ [ told ]
+              let note = NotebookPrompts.notebookNote (Evolve.ofPages read) opened false false
 
               for hook in known.Hooks do
                   Expect.isFalse (untold.Contains hook.Goal) "nobody has told it yet"
@@ -628,9 +630,15 @@ let tests =
               Expect.stringContains there "GOING ON AT" "the party may walk in unasked"
               Expect.stringContains there place.Really "the game master's own note says what is so"
 
+              choosing.Enqueue "B"
+              let hearing = step (plotter (fun _ -> true) fake) read
+              Expect.isFalse (hearing.Arc |> List.exists _.IsHookTaken) "not on the page that tells it"
+              Expect.equal (choosing.Count, count "takencheck") (1, 0) "nor is it asked"
+              choosing.Clear()
+
               let next =
-                  opened
-                  @ [ { told with
+                  read
+                  @ [ { blank 2 with
                           Input = "words-of-the-player" } ]
 
               let refused = step (plotter (fun _ -> false) fake) next
@@ -645,7 +653,7 @@ let tests =
                    |> List.choose (function
                        | HookTaken(key, _, page) -> Some(key, page)
                        | _ -> None))
-                  [ second.Key, 1 ]
+                  [ second.Key, 2 ]
                   "the second, and no other"
 
               Expect.equal (taking.Arc |> List.filter _.IsQuestStarted |> List.length) 1 "its quest made from it"
@@ -653,14 +661,18 @@ let tests =
 
               let asked = fake.Asked |> Seq.filter (fst >> (=) "which") |> Seq.map snd |> Seq.last
               Expect.stringContains asked "words-of-the-player" "what the player wrote"
-              Expect.stringContains asked opened.Head.Narration "what they had read"
+              Expect.stringContains asked "what-they-read" "what they had read"
 
               // The other job stays on offer, asked about alone now.
-              let after = opened @ [ { next[1] with Arced = Some taking.Arc } ]
+              let after =
+                  read
+                  @ [ { List.last next with
+                          Arced = Some taking.Arc } ]
+
               let note = NotebookPrompts.notebookNote (Evolve.ofPages after) after false false
               Expect.stringContains note $"\"{known.Hooks[0].Title}\"" "the other is still on offer"
               Expect.isFalse (note.Contains $"- \"{second.Title}\"") "the job taken is not"
-              let both = step (plotter (fun agent -> agent = "takencheck") fake) (after @ [ blank 2 ])
+              let both = step (plotter (fun agent -> agent = "takencheck") fake) (after @ [ blank 3 ])
               Expect.contains (both.Arc |> List.map _.IsHookTaken) true "a second job beside the first"
               Expect.equal (count "landcheck") LandPrompts.lands.Length "no town is dealt for twice in an act"
           }

@@ -561,12 +561,8 @@ let taking
     =
     task {
         let! agreed =
-            // One that nobody had told by the page's end is not agreed to.
-            let isTold (hook: Hook) =
-                world.Hooks
-                |> List.exists (fun known -> known.Key = hook.Key && known.Place |> Option.forall _.Told)
-
-            match SideQuests.offered shown page.Number |> List.filter isTold with
+            // Told on an earlier page: nobody agrees to what they have not read yet.
+            match SideQuests.known shown page.Number with
             | [] -> Task.FromResult None
             | [ hook ] ->
                 task {
