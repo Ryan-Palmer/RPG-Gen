@@ -156,3 +156,32 @@ The coordinator lets the small play test go on. Mark 2b stays failed and goes to
 - **Marks 5 and 6** as above. Two blind readers judge every party attack in the plan of both arms, and every attack that the question took away, by section B of `questions.md`, in one mixed list with no arm shown. Ryan's ruling is told to them ("draws X to strike" is PREPARES). A fight has no blow when both readers say so for every hero whose attack began it.
 - **Does the party lose by having waited?** Reported, not a mark. Code finds, in both arms, each page whose line has a hero who only readied (both readers: no blow) and a fight that begins there or on the next two pages. Two groups: the party's false attack began it, or the foe's side did. For each: was the party surprised, did a foe act before the heroes, party hit points lost by the end of the first round, heroes down by the end of the fight.
 - The scenes are seen, the players are bots, and one seed is small. The groups for the last count will be smaller still, so it can only show a large harm.
+
+## The play test, read (25 December)
+
+Runs `20261225-123016-509-play-head` and `-123110-509-play-new`: 40 stand-offs and 637 pages in each. The two blind readers gave the same answer on all 63 lines. They are the same model with the same brief, so that shows a clear list, not two independent opinions.
+
+| Mark | Needed | Head | New |
+|---|---|---|---|
+| 5. Fights the party began with no blow in the words | at most half of head's | 13 of 23, and 1 in doubt | **0 of 15, pass** |
+| 6. Attacks taken away where a reader sees a blow | 0 | - | **0 of 17, pass** |
+
+Fights that a real blow began: 9 for head, 15 for new. No false attack was left in new's play.
+
+**Does the party lose by having waited?** Not shown, and not ruled out.
+
+| After a line where the heroes only readied | Head: 15 (the attack stands) | New: 14 (they wait) |
+|---|---|---|
+| A fight begins there or in the next two pages | 14: the false attack 13, a later party act 1 | 9: a later party act 8, the foes' side 1 |
+| No fight in that time | 1 | 5 |
+| A foe is first in the order | 5 of 14 | 1 of 9 |
+| The party is surprised | 0 | 0 |
+| Hit points lost by the end of round 1, for each fight | 2.1 | 5.1 |
+| Hit points lost on that page and the next two, for each wait | 3.1 | 3.9 |
+| Heroes down in those fights | 6 | 3 |
+
+- The fights after a wait cost more in round 1 (0, 0, 0, 0, 7, 8, 9, 9, 13), but a third of the waits led to no fight soon. For each wait the two arms are near each other.
+- Added after the run was read: the same page of the same stand-off is a wait in both arms five times. Those stories lose 18 hit points from there to the end in both arms.
+- The whole run: the party loses 165 hit points in head and 222 in new. Chance alone gives a gap this large about one time in four (two-sided p 0.23, paired by story). A hero goes down in 9 stories in each.
+- The foes' side began 2 fights in head and 7 in new. Only 1 of the 7 came after an attack was taken away, so the question does not explain the other 6.
+- Bots play and the scenes are seen. One seed can show only a large harm.

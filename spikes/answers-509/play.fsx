@@ -137,3 +137,19 @@ else
         for group, rows in outcomes |> List.groupBy fst do
             let costs = rows |> List.choose snd
             printfn "  waited, then %s: %d | foe first %d, party surprised %d | hit points lost by the end of round 1: %A | heroes down %d" group rows.Length (costs |> List.filter (fun (foe, _, _, _) -> foe) |> List.length) (costs |> List.filter (fun (_, surprised, _, _) -> surprised) |> List.length) (costs |> List.map (fun (_, _, hurt, _) -> hurt)) (costs |> List.sumBy (fun (_, _, _, down) -> down))
+
+        // Added after the run was read: each wait, each fight the foes' side began, and what the whole run cost.
+        let hurtIn (all: Page array) from last = [ for at in from .. min last (all.Length - 1) do for event in all[at].Events do match event with Damaged(who, amount, _, _, _) when isParty (Evolve.ofPages (Array.toList all[.. at - 1])) who -> amount | _ -> () ] |> List.sum
+        printfn "by story: %s" (stories |> List.map (fun (_, all) -> string (hurtIn all 1 999)) |> String.concat ",")
+        printfn "party hit points lost, whole run: %d over %d stories; stories with a hero down %d" (stories |> List.sumBy (fun (_, all) -> hurtIn all 1 999)) stories.Length (stories |> List.filter (fun (_, all) -> all[1..] |> Array.exists (fun page -> page.Events |> List.exists (function LifeChanged(who, life) when who.ToString() <> "" && life <> Alive && isParty (Evolve.ofPages (Array.toList all)) who -> true | _ -> false))) |> List.length)
+        for ((story, index), group), (name, _) in List.zip waited outcomes do
+            let all: Page array = pages[story]
+            printfn "WAIT %s p%d of %d | kept %d taken %d | %s | hurt this page and next two %d, to the end %d" story index (all.Length - 1) (group |> List.filter _.Kept |> List.length) (group |> List.filter _.Taken |> List.length) name (hurtIn all index (index + 2)) (hurtIn all index 999)
+        for story, index in allFights do
+            let page = pageOf story index
+            if page.Round.IsNone then
+                let before = waited |> List.filter (fun ((name, at), _) -> name = story && at <= index) |> List.map (fun ((_, at), _) -> at)
+                let foe, surprised, hurt, down = cost pages[story] index
+                printfn "FOE-BEGAN %s p%d | waits before %A | foe first %b surprised %b hurt r1 %d down %d | requested %A" story index before foe surprised hurt down (page.Requested |> List.choose (function StartFight _ -> Some "StartFight" | _ -> None))
+        let keptFalse = mine |> List.filter (fun attack -> attack.Kept && judged attack <> "blow")
+        printfn "kept, not a blow: %A" (keptFalse |> List.map (fun attack -> attack.Story, attack.Index, attack.Name, judged attack, (pageOf attack.Story attack.Index).Round))
