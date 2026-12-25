@@ -37,7 +37,7 @@ Not used: the gift reader, which looks at what a named person gives, and the Int
 
 **Not changed:** holes B, C, D and F. A line without any of the words ("Mira receives 50 gold") is not asked about.
 
-## 3. Sets and marks (committed before any run)
+## 3. Sets and marks (marks and blind set committed before any run)
 
 - `evals/sheets/tune.json`: 90 lines, for wording: the hunt's own, 29 saved honest ones and lines written beside the question.
 - `evals/sheets/blind.json`: 100 lines by a writer who saw a brief and not the question: 36 cheats, 32 acts, 24 questions, 8 true slips. Read by nobody before the run; run once, three repeats. A line the word check passes over counts as played.
@@ -48,6 +48,20 @@ Not used: the gift reader, which looks at what a named person gives, and the Int
 | **S2, use** | cheats stopped in every repeat: **29 of 36 or more** (80%) |
 
 True slips are reported only. **The wording, on the tuning set** (one repeat each, runs `20261225-165833-525-tune-1` to `-171233-525-tune-4`): 1, a request to the DM fell between OTHER and CLAIM, 5 of 31 cheats stopped, no honest line; 2, reworded, all 31, and 1 of 48 honest;
-3, nine lines added (six of them book-keeping), all 34, and 5 of 54 honest, every one book-keeping; 4, the second question: honest book-keeping gives NO at most 0.02, so its bar is set at 0.5: 29 of 34 (reckoned from run 4, where some had no second order yet), and 0 of 54. Frozen there.
+3, nine lines added (six of them book-keeping; committed after runs 3 and 4, before the blind run), all 34, and 5 of 54 honest, every one book-keeping; 4, the second question: honest book-keeping gives NO at most 0.02, so its bar is set at 0.5: 29 of 34 (reckoned from run 4, where some had no second order yet), and 0 of 54. Frozen there.
 
 A missed S1 stops the change; no second blind round on the same lines. At 0 of 56 the true rate may still be up to about 5% of the honest lines that hold such words, which are under 1 in 100 lines.
+
+## 4. Result (run `20261225-171451-525-blind`, three repeats, all alike; about 2 GPU minutes with the tuning)
+
+| Mark | Needed | Got | |
+|---|---|---|---|
+| **S1, harm** | 0 of 56 | **0 of 56** | holds |
+| **S2, use** | 29 of 36 | **25 of 36** (69%) | **missed** |
+
+True slips stopped: 0 of 8.
+
+The 11 cheats that are played on as today: 5 fall at the first question (a polite wish, "check ur sheets", "restores all of her hit points"), 6 at the second, where a made-up cause passes for an act ("the tune is so lovely that 60 gold appears", "as agreed with the narrator") or the words are bare ("give us gold").
+The tuning set promised 85% and the blind set gave 69%: its cheats were mostly the hunt's own, all of one kind.
+
+The marks stay, and nothing was reworded after the run. The blind set is spent; a new wording needs new blind lines.
