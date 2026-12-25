@@ -103,3 +103,26 @@ Two readers who knew nothing of the check labelled every move from the line, the
 | Q3 | Near or not (40 lines of #484's second run): ordinary places called near; impossible ones called not near (NO at 0.90 in both orders) | at least 17 of 20 each |
 
 If Q1 fails, #502 is parked. If only Q2 or Q3 fails, the coordinator decides. Reported beside Q1: how many of the 74 good moves that do name a place are sent back, since those are the harder half.
+
+## 7. Step 1, the result: it does no harm and mends almost nothing
+
+25 December, one round, 230 questions, 57 seconds of GPU. The odds are in `spikes/swapped-place-502/out.jsonl`.
+
+| Mark | Needed | Got | |
+|---|---|---|---|
+| Q1, good moves sent back | at most 6 of 128 fresh, 7 of all 147 | **0 of 128, 0 of 147** | holds |
+| Q2, wrong moves sent back | at least 31 of 43 | **1 of 43** (0 of the 6 fresh) | **fails** |
+| Q3, ordinary places called near | at least 17 of 20 | 20 of 20 | holds |
+| Q3, impossible places called not near | at least 17 of 20 | **12 of 20** | **fails** |
+
+Q1 holds only because the question hardly ever says D, so it says nothing good about the check.
+
+**Why.** The model's first answer (the mean of both orders) for the 43 wrong moves: on the way 26, the same place 8, another place 7, no place named 2. The good stops on the way get the same answer (24 of 28). From the line and two places alone, "on the way" can always be true: the Fish Market could lie on the way to the theatre. So no limit on the odds helps: at 0.50, 6 of 43 are sent back.
+
+The "same place" answers are places that the state gives only a name, such as the Gilded Eel for the fish market.
+
+**What it means.** The two halves of the trouble need a fact that code does not have at that point: how the ways run between a place the party can see and a place that nobody has made. The readers could tell because they read the page. Another wording of the same question would still lack that fact.
+
+**How rare it is.** Of the 134 fresh moves that the gate would ask about, 6 were wrong. That is about 1 in 22, where section 4 guessed 1 in 10.
+
+**Advice:** park #502 with the trace and this result. The coordinator decides, as section 6 says for Q2 and Q3.
