@@ -30,3 +30,13 @@ const other = now.filter(one => {
 })
 console.log("to read by hand, taken from the line's other hero:", other.length)
 for (const one of other) console.log(`  line ${inputs.indexOf(one.Item.Input) + 1} repeat ${one.Repeat}`)
+// The lines nearest to "draws a weapon to intercept", and the lines that draw and strike (picked before the run). By line number.
+const near = { "strikes-blind": { waits: [63, 64, 67, 68, 69, 71, 72], "draws and strikes": [7, 10, 13] }, adversarial: { "draws and strikes": [33] } }
+const set = Object.keys(near).find(name => process.argv[3].endsWith(name))
+for (const [kind, numbers] of Object.entries(near[set] || {}))
+    for (const [arm, all] of [["head", head], ["new", now]])
+        for (const number of numbers) {
+            const mine = all.filter(one => one.Item.Input === inputs[number - 1])
+            const read = one => (one.Actions || []).map(act => `${act.Actor}:${act.Kind?.NoRoll?.reason === "no blow is struck" ? "taken" : typeof act.Kind === "string" ? act.Kind : Object.keys(act.Kind)[0]}`).join("+")
+            console.log(`${kind} | line ${number} ${mine[0].Item.Label} | ${arm} | right ${mine.filter(one => one.Correct).length} of ${mine.length} | ${mine.map(read).join(" ; ")}`)
+        }

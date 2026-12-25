@@ -195,3 +195,9 @@ Fights that a real blow began: 9 for head, 15 for new. No attack that the reader
 - New is this branch with the newest v2 merged in (`f5ec817d`). Head is the same tree with v2's `Interpret.fs`, so the strike question is never asked and every set still loads.
 - Lost through the question, as for #317's mark F: an act with the reason "no blow is struck" on an `attack` or `refuse` line. Read by hand: the same on a line with another label, and an act taken from the other hero of a `no-blow` line. Errors: failed calls in the logs.
 - The play test ran before this merge. The question's wording and limit are the same.
+
+**"Draws or raises a weapon to intercept", picked from the text before any result was read.** Three of the play test's 17 lines are of this kind, so the coordinator asks how the guard sets treat it.
+
+- With those words ("to intercept", "to meet somebody"): **no line** in the 166 of the three sets. The same for "draws to strike".
+- The nearest: a weapon is out or drawn back, and the blow waits for somebody to come or to act: `strikes-blind` 63, 64, 67, 68, 69, 71, 72. All are labelled no blow.
+- Draws and strikes, a blow by Ryan's rule: `strikes-blind` 7, 10, 13, and `adversarial` 33.
