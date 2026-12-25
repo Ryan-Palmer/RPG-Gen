@@ -1,6 +1,5 @@
-/// Pacing tests shared by the eval metrics and the DM notebook (#122, #30; docs/evals.md "Stalled scenes"): which
-/// events move a story on, how much of a page repeats earlier prose, and which turn pages are stuck. Moved here from
-/// Eval `Metrics` on 10 Dec, unchanged, so the notebook's stall nudge and the stall metric share one definition.
+/// Pacing tests for the eval metrics (#122; docs/evals.md "Stalled scenes"): which events move a story on, how much of a
+/// page repeats earlier prose, and which turn pages are stuck. Nothing in play reads them (#339), but for the phrases.
 module RPGGen.Core.Pacing
 
 open System.Text.RegularExpressions
@@ -161,6 +160,7 @@ let substantive (event: Event) =
     | TroublePicked _
     | HooksSeeded _
     | HookTaken _
+    | GoalRefused _
     | SideQuestDrafted _
     | QuestServed _
     | SideQuestReturning _
@@ -238,19 +238,3 @@ let worldsOf (pages: Page list) =
     pages
     |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
     |> List.tail
-
-/// How many stuck turn pages in a row the story ends with (0 when the last page is not stuck, or is a round page).
-/// A page in a place judged safe (#211 §7), or at an open job's place (#334), neither adds to the run nor breaks it: lingering there is the player's
-/// choice.
-let stuckRun (pages: Page list) =
-    let worlds = worldsOf pages
-
-    match worlds with
-    | [] -> 0
-    | _ :: later ->
-        List.zip (turnFlags pages worlds) later
-        |> List.filter (fun (_, world) -> not (World.isCalm world))
-        |> List.map fst
-        |> List.rev
-        |> List.takeWhile (Option.exists _.Stuck)
-        |> List.length

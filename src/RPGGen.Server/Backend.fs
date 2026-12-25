@@ -72,7 +72,7 @@ let tale (key: string) (spec: Setup.OpeningSpec) =
 
 /// The sample openings, in the order the library shows them (until the new-story wizard exists).
 let private samples =
-    [ "compass", Samples.compass; "bell", Samples.drownedBell; "greyhollow", Samples.greyhollow ]
+    [ "compass"; "bell"; "greyhollow" ] |> List.map (fun key -> key, Samples.ready[key])
 
 /// The real pipeline against LM Studio, its plot step's calls (#30: the DM's notebook, always on in play) and who speaks a
 /// page's quotes (#46).
