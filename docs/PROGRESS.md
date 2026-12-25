@@ -53,7 +53,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #384, #391, #410 who moved | `who-moved.md` § 7, 8; `page-place.md` § 8 | page and state disagree on 85 of 281 pages; asked of one page, 5 of 37 put right. A next try carries what earlier pages said, or has the page name its place |
 | #412, #430 promises paid twice or by another | `promise-once.md`, `paid-again.md` | #412's small rule waits for a decision |
 | #444 a secret told unearned | `hides.md` (claude/hides-444) | the leak is nearly gone with #507; the test of `Hides` is about won rolls: only 14 of 66 bring out what was asked for |
-| #380 the first mystery has nothing behind it | `first-mystery-next.md` (code on `claude/truth-380-next`): the plan has good causes, but in 14 of 40 nobody in it could tell them; stopped before play | A new yes for `earned-shown.md`: a truth the party finds with nobody there |
+| #380 the first mystery has nothing behind it | `first-mystery-next.md` (code on `claude/truth-380-next`): the plan has good causes, but in 14 of 40 nobody in it could tell them. `earned-shown.md` (code on `claude/earned-shown-380`): the model cannot write a proof to be found instead, 10 of 40 | Truths that are made to be told or shown from the start: a new idea on paper first |
 | #455, #450 what a hero picks up or puts down | `picked-up-put-down.md` § 8: 4 of 16 let-go things leave the hero | finds go missing in play; then a yes/no question and a wider trigger |
 | #493, #497 somebody arrives twice; talk pages built alike | `arrives-again.md`: two forms each | #493: a way to show the last page that cannot be copied |
 | #425 a creature made twice | `made-twice.md` | none seen so far |
