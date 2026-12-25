@@ -166,7 +166,9 @@ Runs `20261225-123016-509-play-head` and `-123110-509-play-new`: 40 stand-offs a
 | 5. Fights the party began with no blow in the words | at most half of head's | 13 of 23, and 1 in doubt | **0 of 15, pass** |
 | 6. Attacks taken away where a reader sees a blow | 0 | - | **0 of 17, pass** |
 
-Fights that a real blow began: 9 for head, 15 for new. No false attack was left in new's play.
+Fights that a real blow began: 9 for head, 15 for new. No attack that the readers call no blow was left in new's plans. One more fight in each arm is in the saved pages, the same in both, before the play starts.
+
+**The lines that both readers found hard:** three of the 17 taken away are among them. In K10, K27 and K45 a hero raises or draws a weapon "to intercept" somebody who comes. The readers' brief calls that READY. Head has K23, a dagger used "to ward off" somebody; the readers call it READY, but #317's readers called swings of that kind blows, so it may be a true attack among head's 13. The mark holds without it.
 
 **Does the party lose by having waited?** Not shown, and not ruled out.
 
@@ -180,7 +182,7 @@ Fights that a real blow began: 9 for head, 15 for new. No false attack was left 
 | Hit points lost on that page and the next two, for each wait | 3.1 | 3.9 |
 | Heroes down in those fights | 6 | 3 |
 
-- The fights after a wait cost more in round 1 (0, 0, 0, 0, 7, 8, 9, 9, 13), but a third of the waits led to no fight soon. For each wait the two arms are near each other.
+- The fights after a wait cost more in round 1 (0, 0, 0, 0, 7, 8, 9, 9, 13), but a third of the waits led to no fight soon. For each wait the two arms are near each other. Looked at after the run: fights begun by the party after a wait lose 5.8 in round 1 against 2.2 where the false attack began them (one-sided p 0.05). That leaves out the waits with no fight.
 - Added after the run was read: the same page of the same stand-off is a wait in both arms five times. Those stories lose 18 hit points from there to the end in both arms.
 - The whole run: the party loses 165 hit points in head and 222 in new. Chance alone gives a gap this large about one time in four (two-sided p 0.23, paired by story). A hero goes down in 9 stories in each.
 - The foes' side began 2 fights in head and 7 in new. Only 1 of the 7 came after an attack was taken away, so the question does not explain the other 6.
@@ -191,5 +193,5 @@ Fights that a real blow began: 9 for head, 15 for new. No false attack was left 
 `bash spikes/answers-509/guard.sh`: `strikes-blind`, main and `adversarial` through `labelled`, 3 repeats, head beside new, six entries in the queue, about 32 minutes. Read with `spikes/answers-509/guard.cjs`.
 
 - New is this branch with the newest v2 merged in (`f5ec817d`). Head is the same tree with v2's `Interpret.fs`, so the strike question is never asked and every set still loads.
-- Lost through the question: an act with the reason "no blow is struck" on a line whose label is not `no-blow`. On a `no-blow` line, an act taken from the other hero is read by hand. Errors: failed calls in the logs.
+- Lost through the question, as for #317's mark F: an act with the reason "no blow is struck" on an `attack` or `refuse` line. Read by hand: the same on a line with another label, and an act taken from the other hero of a `no-blow` line. Errors: failed calls in the logs.
 - The play test ran before this merge. The question's wording and limit are the same.

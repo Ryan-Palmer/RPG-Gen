@@ -17,9 +17,12 @@ for (const [arm, all] of [["head", head], ["new", now]]) {
     console.log(arm, all.length, "outcomes, no answer:", all.filter(one => !one.Actions).length)
     console.table(kinds)
 }
-const lost = now.filter(one => taken(one) && !one.Item.Label.startsWith("no-blow"))
-console.log("mark 4, taken away on a line that is not a no-blow line:", lost.length)
-for (const one of lost) console.log(`  line ${inputs.indexOf(one.Item.Input) + 1} repeat ${one.Repeat} ${one.Item.Label} right: ${one.Correct}`)
+const isBlow = one => /^(attack|refuse)/.test(one.Item.Label)
+const lost = now.filter(one => taken(one) && isBlow(one))
+console.log("mark 4, taken away on an attack or refuse line:", lost.length)
+const rest = now.filter(one => taken(one) && !isBlow(one) && !one.Item.Label.startsWith("no-blow"))
+console.log("to read by hand, taken away on a line with another label:", rest.length)
+for (const one of [...lost, ...rest]) console.log(`  line ${inputs.indexOf(one.Item.Input) + 1} repeat ${one.Repeat} ${one.Item.Label} right: ${one.Correct}`)
 // A no-blow line names one hero: an act taken from the other hero of the line has to be read by hand.
 const other = now.filter(one => {
     const [kind, hero] = one.Item.Label.split(":")

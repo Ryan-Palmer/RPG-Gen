@@ -153,3 +153,12 @@ else
                 printfn "FOE-BEGAN %s p%d | waits before %A | foe first %b surprised %b hurt r1 %d down %d | requested %A" story index before foe surprised hurt down (page.Requested |> List.choose (function StartFight _ -> Some "StartFight" | _ -> None))
         let keptFalse = mine |> List.filter (fun attack -> attack.Kept && judged attack <> "blow")
         printfn "kept, not a blow: %A" (keptFalse |> List.map (fun attack -> attack.Story, attack.Index, attack.Name, judged attack, (pageOf attack.Story attack.Index).Round))
+
+        for attack in taken do
+            printfn "TAKEN %s %s p%d %s" ids[attack.Name, attack.Input] attack.Story attack.Index first[ids[attack.Name, attack.Input]]
+
+        // Fights on a round page that no kept attack of the plan began.
+        for story, index in allFights do
+            if (pageOf story index).Round.IsSome && not (began |> List.exists (fun (key, _) -> key = (story, index))) then
+                let page = pageOf story index
+                printfn "UNREAD %s p%d | %s | plan %A | played %A" story index page.Input (page.Interpreted |> Option.map _.Answer) page.Actions
