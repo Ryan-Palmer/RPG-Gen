@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 6,
+    "Run": "20261224-155618-433-new-s1",
+    "Scenario": "bell-night",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "persona": "cooperative",
+  "turns": 4
+}

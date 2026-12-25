@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 48,
+    "Run": "20261224-210016-317-dangers-new",
+    "Scenario": "foe-06",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "persona": "passive",
+  "turns": 4
+}

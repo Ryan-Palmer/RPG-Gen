@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 11,
+    "Run": "20261224-040643-406-dev-head-s1",
+    "Scenario": "compass-shore",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "persona": "passive",
+  "turns": 4
+}

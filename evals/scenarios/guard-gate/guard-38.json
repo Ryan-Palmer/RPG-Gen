@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261225-002617-393-play-dev-new",
+    "Scenario": "bell-trouble",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "persona": "passive",
+  "turns": 4
+}
