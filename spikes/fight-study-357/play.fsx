@@ -69,6 +69,9 @@ let party (level: int) (health: float) (classes: string list) =
                 if one.Level <> level || one.Hp.Current <> one.Hp.Max then failwithf "%A is not level %d at full health" id level
                 { one with Hp = { one.Hp with Current = max 1 (int (float one.Hp.Max * health)) } }) }
 
+/// Names with nothing in common: "bandit 0" and "bandit 1" would be the same bandit to `Decide`.
+let private foeNames = [ "Ash"; "Birch"; "Cedar"; "Dogwood"; "Elder"; "Fir"; "Gorse"; "Hazel" ]
+
 /// The party's place with these foes in it, Hostile.
 let withFoes (foes: string list) (world: World) =
     let context: Decide.Context =
@@ -77,7 +80,7 @@ let withFoes (foes: string list) (world: World) =
 
     let create index block =
         CreateCharacter
-            { Name = $"{block} {index}"; Pronouns = Some Pronouns.It; Concept = block; Visual = block; Description = block
+            { Name = foeNames[index]; Pronouns = Some Pronouns.It; Concept = block; Visual = block; Description = block
               StatBlock = Some block; Attitude = Hostile; Place = Place "here"; Carrying = [] }
 
     // Three at a time: a page may not create more.

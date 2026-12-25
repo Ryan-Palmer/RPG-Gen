@@ -154,6 +154,22 @@ let private robTests =
               Expect.equal (Invariants.check current after) [] "the invariants"
           }
 
+          test "keeps the weapon with them in the next place: the party can go there and take it back" {
+              let current = robbers Loot.Weapon (fallen bramId)
+              let played = play current [ order miraId (Dodge "waits") ]
+              let stolen, robber = taken played.Outcome.Events |> List.exactlyOne
+              let over = Evolve.fold played.Outcome.World (Combat.close played.Outcome.World)
+              Expect.isNone over.Combat "the fight is over"
+
+              let caught =
+                  Evolve.fold
+                      over
+                      [ PartyMoved(over.Characters[robber].Location, over.Party); LifeChanged(robber, Dead) ]
+
+              let after, _ = apply caught [ TransferItem(stolen, Destination "mira") ]
+              Expect.equal after.Items[stolen].Holder (HeldBy miraId) "it is theirs again"
+          }
+
           test "that takes no weapon takes the gold first, then a thing that is no weapon or armour" {
               let current = robbers Loot.Spare (fallen bramId @ [ GoldChanged(bramId, 7) ])
               let purse = current.Characters[bramId].Purse

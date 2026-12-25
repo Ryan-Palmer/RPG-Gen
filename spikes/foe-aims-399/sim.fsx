@@ -35,8 +35,8 @@ let mixes' =
     [ "head", head
       "head, other dice", head
       "aims, nothing taken", aimed (byTemper None)
-      "aims, a weapon taken", aimed (byTemper (Some(FoeAim.Rob Loot.Weapon)))
-      "aims, gold or a spare thing", aimed (byTemper (Some(FoeAim.Rob Loot.Spare))) ]
+      // Gold or a spare thing gives the same fights to the last blow (table aims), so it is not played again.
+      "aims, robbers take", aimed (byTemper (Some(FoeAim.Rob Loot.Weapon))) ]
 
 let people aim (foe: Character) = if talks foe then Some aim else None
 let beasts (foe: Character) = if Srd.temperament foe.StatBlock = Srd.Pack then Some FoeAim.Feed else None
@@ -80,9 +80,9 @@ let temperOf key = Srd.temperament (Some key)
 let has test (line: string list) = line |> List.exists test
 
 let show (fights: Fight list) =
-    $"{percent won fights:F1} | {percent fled fights:F1} | {percent lost fights:F1} | {average _.Downs fights:F2} | {average _.Deaths fights:F3} | {average _.Rounds fights:F1} | {percent _.Robbed fights:F1} | {percent (fun fight -> fight.LetGo > 0) fights:F1} | {percent (fun fight -> fight.Hunted > 0) fights:F1}"
+    $"{percent (fun fight -> won fight && not fight.Robbed) fights:F1} | {percent fled fights:F1} | {percent lost fights:F1} | {average _.Downs fights:F2} | {average _.Deaths fights:F3} | {average _.Rounds fights:F1} | {percent _.Robbed fights:F1} | {percent (fun fight -> fight.LetGo > 0) fights:F1} | {percent (fun fight -> fight.Hunted > 0) fights:F1}"
 
-let heading = "Won % | Left % | Lost % | Falls a fight | Deaths a fight | Rounds | Robbed % | Let go % | Beast left %"
+let heading = "Won, not robbed % | Left % | Lost % | Falls a fight | Deaths a fight | Rounds | Robbed % | Let go % | Beast left %"
 let signed (value: float) = value.ToString "+0.000;-0.000"
 let line count = "|" + String.replicate count "---|"
 
@@ -139,7 +139,16 @@ match table with
     let deaths (_, _, _, value: float, _) = value
     let noiseOf pick = cells |> List.filter (fun (_, arm, _, _, _) -> arm = "head, other dice") |> List.map (pick >> abs) |> List.max
     let noiseFalls, noiseDeaths = noiseOf falls, noiseOf deaths
-    printfn $"{cells.Length / 4} cells (line-up, party size, level, player), {seeds} seeds for each party. Largest difference of head from its own other dice: falls {noiseFalls:F3}, deaths {noiseDeaths:F3}\n"
+    printfn $"{cells.Length / 3} cells (line-up, party size, level, player), {seeds} seeds for each party. Largest difference of head from its own other dice: falls {noiseFalls:F3}, deaths {noiseDeaths:F3}\n"
+
+    // The largest of hundreds hides much, so also: how many cells rise by more than all but one in twenty of head's own.
+    let usual pick =
+        cells |> List.filter (fun (_, arm, _, _, _) -> arm = "head, other dice") |> List.map (pick >> abs) |> List.sort |> fun sorted -> sorted[sorted.Length * 95 / 100]
+
+    let rises name pick = cells |> List.filter (fun cell -> (let (_, arm, _, _, _) = cell in arm = name) && pick cell > usual pick) |> List.length
+
+    for name, _ in mixes'.Tail do
+        printfn $"{name}: cells that rise by more than head's usual (falls {usual falls:F3}, deaths {usual deaths:F3}): falls {rises name falls}, deaths {rises name deaths}"
 
     for name, _ in mixes' |> List.skip 2 do
         let own = cells |> List.filter (fun (_, arm, _, _, _) -> arm = name)
@@ -163,7 +172,7 @@ match table with
             | None -> Some(item.Name, "bare hands", without)
         | _ -> None
 
-    printfn "| Class | Takes | Fights on with | Won alone, armed % | Won alone, after % |\n%s" (line 5)
+    printfn "| Class | Takes | Fights on with | Won alone, armed %% | Won alone, after %% |\n%s" (line 5)
 
     for level in [ 1 ] do
         for key in allClasses do
