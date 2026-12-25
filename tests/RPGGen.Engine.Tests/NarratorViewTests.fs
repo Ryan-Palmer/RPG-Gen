@@ -127,7 +127,9 @@ let tests =
 
               let states narration =
                   let pages = told narration
-                  Slice.resolversState false hidden pages, Slice.narratorsState false (PlayersView.seen pages "" hidden) pages
+
+                  Slice.resolversState false hidden pages,
+                  Slice.narratorsState false (PlayersView.seen pages "" hidden) pages
 
               let line = "What happened on page 2, just before this one: The shield fell.\n\nMira ran.\n"
               let resolver, narrator = states "The shield fell.\n\nMira ran.\n"
