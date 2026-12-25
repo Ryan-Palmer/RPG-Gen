@@ -10,7 +10,7 @@ The words are Gemma's own voice; another model or a trained one may change that.
 
 **Result for #393 (24 December): the gate passes** all six marks (section 5, "The gate of #393"). Shown the whole last page, both writers contradict it on 6.5 of 102 fresh rows, against 45 today. Run again on the code merged with #379 and #382 it passes all seven marks, with 18.5 against 46.
 
-**Next step:** #393 in play (D5, P1 to P3 and the `combat-clear` set; section 5), then the cassettes and D6 in play mode.
+**Next step:** in play every mark passes, but 3 of 222 pages were the last page almost whole, all round pages. The coordinator decides between leaving round pages out and a guard (section 5, "In play"); then the cassettes and D6 in play mode.
 
 ## 1. In short
 
@@ -304,6 +304,24 @@ All pages of the new arm's three runs count together. If more than 1 in 200 are 
 
 **D5 is a noisy mark.** The same three saved runs, all without #393, give 7.7, -3.9 and 0.0 points. The mark stays at 5 all the same; if it fails, the coordinator decides, with these three beside it.
 Round pages are reported, new beside head, and are no mark: 3 fights are too few.
+
+**Result in play, 25 December: every mark passes, but pages are copied almost whole too often.** Runs `20261225-000235-393-play-long-new`, `20261225-001144-393-play-combat-new`, `20261225-001921-393-play-combat-head` and
+`20261225-002617-393-play-dev-new` (one seed; `bell-canals`, `bell-trouble`, `compass-trouble`, `greyhollow-descent`).
+
+| Mark | Result | |
+|---|---|---|
+| D5 no loop | 51.5 on pages 1 to 8, 48.4 from 9 on: 3.0 points down | passes |
+| P1 nothing breaks | no failed turn, broken invariant or stuck fight in the four runs | passes |
+| P2 the orders | 3 of 244 first orders rejected (1.2%) on turn pages; 4 of 250 with the round pages | passes |
+| P3 no copying | 2 of 144 pages (1%) | passes |
+| Copied almost whole | **3 of 222 pages (1 in 74): 169, 62 and 57 words, each from the page's first word** | **over 1 in 200** |
+
+- **All three are round pages,** and the gate had no round page. With #393 3 of 32 round pages have 20 words in a row or more from the page before; without it 0 of 1,808 saved round pages (the most is 17). In two of the three the same kind of act or blow comes again.
+- **On turn pages it is rare:** 0 of 190 in play and 1 of 221 in the second gate. Without #393 the most on 21,626 saved turn pages is 20 words, so a run of more than 20 is a clear sign.
+- **Round pages otherwise,** 1 seed: three fights won and one lost in both builds. Too few to say more.
+
+**Proposed: a round page does not show the storyteller the last page.** Its request is then head's again, but for the beat, and the gate's result stays as it is, for its rows are turn pages. The other way is a guard on the stream: hold the text back
+while it follows the last page, and at 21 words in a row stop and ask again without the last page. That also catches the rare turn page, but it holds text back, asks the model twice and has to deal with a copy that starts in the middle of a page. The coordinator decides.
 
 D5 and D6 come after, in play. The rows of the gate are turn pages, so round pages are first seen in play too (the `combat` set).
 
