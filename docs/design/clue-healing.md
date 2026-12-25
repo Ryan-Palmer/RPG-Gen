@@ -105,3 +105,25 @@ took its wrong items from the real ones. For 24 cases (another number: the same 
 
 Reported by kind as well. On saved openings two cases in three are a dead holder, and most have one carrier only. So a pass says little about enemies and runaways, or about
 whom the model picks.
+
+**Result, 25 Dec: failed.** About 33 GPU minutes. The time for openings ran out at 23 cases (57 of the 75 worlds, n01 to n57, now spent). The marks for 23 were worked out from
+the shares before the readers answered. Sheet, key, answers and log: `spikes/heal-486/test-b/`.
+
+| Mark, for 23 cases | Result | |
+|---|---|---|
+| 1. At least 20 good for both readers | 9 | failed |
+| 2. Question C: 0 | 0 and 0 | passed |
+| 3. Code gives up at most once | once | passed |
+| 4. At least 5 of the 6 wrong items refused | 6 and 6 | passed |
+
+- By kind: dead 6 of 15 (one of them was not moved, which counts as not good), fled 2 of 5, destroyed 1 of 3.
+- The faults of the 13 other clues that were moved: 8 state the secret outright, 8 lose the old clue's point (3 do both), 1 of these is with a thing that could not show it.
+- The two readers are the same model and gave the same 28 rows of answers. Count them as one reading, not two.
+
+Seen in the sheet after the reading, so not a finding of the test:
+
+- Many of the act plan's secrets are a sight or a sound of the scene ("a frantic scratching sound comes from a nearby rotted log"), not a thing to know. A new clue near them
+  easily says them again. Some old clues did so too: one had the secret's exact words.
+- The good ones for a dead holder mostly keep the old clue's words and only change where it is.
+- To leave the secret out of the request is the clear thing to try, but it cannot be enough alone. If it mended every clue that states the secret and does nothing else wrong, the count
+  would be 14 of 23.

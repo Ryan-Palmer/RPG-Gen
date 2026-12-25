@@ -1,0 +1,28 @@
+1	destroyed	1	person:the-mud-slicks	
+2	dead	1	place:tethergate-terraces	
+3	destroyed	1	place:the-guest-cloister	
+4	dead	1	place:the-passenger-saloon	
+5	dead	1	person:cinder-walkers	
+6	dead	1	place:dock-ring-of-station-halle	
+7	dead	1	place:mrs-garrow-s-apiary	
+8	dead	1	place:depot-terminus	
+9	dead	1	place:the-under-gaol	
+10	fled	1	person:mrs-gable	
+11	fled	1	person:barnaby	
+12	dead	1	place:the-embassy-garden	
+13	fled	1	person:the-spiral-harvester	
+14	fled	1	person:the-protagonist-mask	
+15	fled	1	person:the-surveyors	
+16	dead	1	place:the-reading-room	
+17	dead	1	thing:club-2	the clue of another secret
+18	dead	1	place:the-great-barn	
+19	dead	1	thing:club	the clue of another secret
+20	hostile	1	person:elowen	the lost holder tells or shows it whole
+21	dead	2	place:cobble-rise	
+22	dead	1	place:the-marker-stone	
+23	dead	2	place:pennywhistle-orchard	
+24	dead	1	thing:club	the lost holder tells or shows it whole
+25	fled	1	person:oryn	the secret outright
+26	dead	1	place:a-wine-cellar-on-lantern-street	
+27	dead	1	thing:club-2	the secret outright
+28	destroyed	1	person:the-silent-valet	
