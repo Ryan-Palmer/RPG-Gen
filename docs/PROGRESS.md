@@ -20,7 +20,6 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
-- **#507** (25 Dec): built and tested, failed, does not land. Asked for, an earned truth was told on 27 of 40 pages (today 12; 32 needed); marks 1, 2, 3, 5, 6, 8 failed. The lore no longer gives it away (48 to 4). Why, and what is left to choose: `docs/design/earned-told-causes.md` (waits for Ryan: is about 28 of 40 good enough?). Code: `claude/earned-told-507`.
 - **#506** (25 Dec): step A failed and it stopped. Gemma keeps what road people hold back, lets the slip out (5 of 8, needed 6), but tells the earned truth on 1 of 8 last pages. Nothing built; the design question is in `docs/design/held-back.md`.
 - **#319** (25 Dec, live f6ef29d0): an animal can join the party with its own stat block; mark 6 failed, accepted by Ryan. `docs/design/animals.md`.
 - **#339** (25 Dec): the clocks are gone: no front moves by a count of pages, and no stall nudge comes. Nine stories an arm: pages that answer the player 85% against 79 to 80%, stuck pages 5% against 7%; the first run missed by one page and stands. **Left:** the pushes, until a turn can start at its place. `docs/design/clocks-339.md`.
@@ -39,7 +38,6 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - #449 a told gift goes to the hero it was given to (24 Dec; `docs/design/new-thing-holder.md`; mark 7 failed, Ryan accepts it). **Left:** with #379 2 of 36 gifts are lost, before it 3 (#474).
 - #329 gold only, 1 gold is the smallest, with #382's part: a failed look gives no clue (24 Dec; mark 2 failed, Ryan accepts it). **Left:** #328 step 3, #414's panels, #382's refused acts.
 - #272 side jobs from the place (`docs/design/jobs-in-play.md`). One job in play (#334) passed every mark on 25 Dec; no job is offered in play yet. The pay run missed two marks: 4 of 18 honest reports refused, 4 paid too much; the land mark was missed too (45 of 48). **Next:** three mends, 18 new reports, then six stories (22 minutes); landing with the land mark is Ryan's decision.
-- **#507** (25 Dec): built, tested, failed; does not land. Asked for, an earned truth was told on 27 of 40 pages (today 12; 32 needed); six marks failed. **Next:** three fixes, 40 new places and whole stories as a measurement, then **Ryan decides**. Code: `claude/earned-told-507`; `docs/design/earned-told-causes.md`. #506 waits for it.
 - #442 people fight with their own things, or bare hands (24 Dec, live; `docs/design/own-things.md`). Last set: no stray club in 20; the thing is named on 8 of 20 (15 needed, failed), as only 9 fights began.
 - #434 the opening's crate or boat: closed, nothing built; on today's build a player could notice something wrong in 3.5 of 39 tries, 13 before (24 Dec; `docs/design/opening-thing.md`).
 - #362 smaller Core and Engine: groups 1 and 2 are live; it waits for the branches that change `Pipeline.fs`, `Resolve.fs`, `Settle.fs` and `Combat.fs`.
@@ -57,8 +55,8 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #384, #391, #410 who moved | `who-moved.md` § 7, 8 | pages from new player lines |
 | #412, #430 promises paid twice or by another | `promise-once.md`, `paid-again.md` | #412's small rule waits for a decision |
 | #420 told gains | `told-gains.md` | a reader that may say "somebody not listed" |
-| #444 a secret told unearned | `untold-secret.md` | #507 lands: then its `Hides` field |
-| #380 the first mystery has nothing behind it | `first-mystery.md` (code on `claude/truth-380-call`): better plans, but the pages tell it hardly more often (10 of 24 stories, head 8) | #507 lands: then one test with a player who asks, marks in `first-mystery-next.md` |
+| #444 a secret told unearned | `untold-secret.md` | #507 is in (25 Dec): now its `Hides` field |
+| #380 the first mystery has nothing behind it | `first-mystery.md` (code on `claude/truth-380-call`): better plans, but the pages tell it hardly more often (10 of 24 stories, head 8) | #507 is in (25 Dec): now one test with a player who asks, marks in `first-mystery-next.md` |
 | #415 nobody made | `nobody-made.md` | harm seen in play |
 | #455, #450 what a hero picks up or puts down | `picked-up-put-down.md` § 8: 4 of 16 let-go things leave the hero | finds go missing in play; then a yes/no question and a wider trigger |
 | #493, #497 somebody arrives twice; talk pages built alike | `arrives-again.md`: two forms each | #493: a way to show the last page that cannot be copied |

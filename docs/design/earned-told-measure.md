@@ -200,3 +200,11 @@ What the first turn after loading would offer as earned (`spikes/earned-507/old-
 - **All 377 run stories of 25 pages or more:** 333 offer nothing. 44 offer one line each; 16 of these were earned in the last three pages. **28 are older**, and they are 9 different lines (the runs replay the same stories). Read beside the pages: three are leads whose sign the pages have shown since (old news: the red dust, the hum, the smell of rot); four were never told plainly (new to the player, though earned long ago); two are half told.
 
 So it is nearly nothing old, not nothing: about one long story in thirteen offers one old line, once, until a page tells it.
+
+## In v2, by Ryan's word (25 Dec)
+
+"Yes, put it in", with every failed mark standing: step A's blind set (33 of 42), step B's marks, U1. Merged with v2 `9db84ce8` (#400, #518, #519); that build was not played.
+
+**A won try in a fight (#400) and an earned truth do not meet on one page.** On a round's page the truth question is not asked, no roll is taken away, the Resolver gets no notebook note, and the told check does not run. #400 writes its lines from the dice and a short list of gains (a foe's state, breath, footing, a thing in hand), and none is an answer to a question. So a hero who wins an answer out of a foe in a fight gets no earned truth from the notebook; it goes on waiting, and can be asked for once the fight is over. If the Resolver writes the truth as lore in a fight, it counts as told.
+
+Fixes 5 and 6 have their tests now. Left: #522 (one roll for two things), #523 (a repair on a job's page).
