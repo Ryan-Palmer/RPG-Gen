@@ -91,7 +91,7 @@ Ryan, 25 December: "trying to get an ice sword from the fires of [a known land o
 | `Troubles` | who wants what, with one slot for the story's `{person}` or `{thing}` | 2 or 3 |
 | `Uses` | what a place does for a story: hides, guards, bars, betrays, gathers, shelters, shows | a place that is not safe guards or bars (the big event); 3 hide, show or gather (clues) |
 
-**Written for six regions so far**, five of ours and one known world, chosen to differ: salt town, winter pass, chalk coast, glass coast, bridge city. The rest wait until #469 has tried an event at a place, because the fields may change. The plan's own kinds (its aim, the nature of its thing) come from closed questions after the plan (#469).
+**Written for all 20 of ours and all 20 private files** (25 December). No event has been tried at a place yet (#469), so the fields may still change. The plan's own kinds (its aim, the nature of its thing) come from closed questions after the plan (#469).
 
 ## A lore store (private)
 
