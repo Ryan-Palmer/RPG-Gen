@@ -327,15 +327,18 @@ let private lastPage (tells: string -> bool) (pages: Page list) =
         $"What happened on page {number}, just before this one: {words.Trim()}\n"
     | _ -> ""
 
-/// The Resolver's state: the slice, the last page, then its people's pronouns.
-let resolversState (world: World) (pages: Page list) =
-    stateSlice world pages + lastPage (fun _ -> true) pages + pronounLine (fun _ -> true) world
+/// The Resolver's state: the slice, the last page, then its people's pronouns. A fight's round page (`round`) goes without
+/// the last page: shown it, the Narrator wrote 3 of 32 round pages out again almost whole (#393).
+let resolversState (round: bool) (world: World) (pages: Page list) =
+    stateSlice world pages
+    + (if round then "" else lastPage (fun _ -> true) pages)
+    + pronounLine (fun _ -> true) world
 
-/// The Narrator's: the players' slice, the last page unless it names what the players may not know, then the pronouns of
-/// the people it shows.
-let narratorsState (seen: PlayersView.Seen) (pages: Page list) =
+/// The Narrator's: the players' slice, the last page unless it names what the players may not know (never on a round
+/// page), then the pronouns of the people it shows.
+let narratorsState (round: bool) (seen: PlayersView.Seen) (pages: Page list) =
     playersSlice seen pages
-    + lastPage (PlayersView.namesHidden seen >> not) pages
+    + (if round then "" else lastPage (PlayersView.namesHidden seen >> not) pages)
     + pronounLine (fun character -> PlayersView.showsCharacter seen character.Id) seen.World
 
 let name (world: World) id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)

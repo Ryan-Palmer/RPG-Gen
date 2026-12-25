@@ -10,7 +10,7 @@ The words are Gemma's own voice; another model or a trained one may change that.
 
 **Result for #393 (24 December): the gate passes** all six marks (section 5, "The gate of #393"). Shown the whole last page, both writers contradict it on 6.5 of 102 fresh rows, against 45 today. Run again on the code merged with #379 and #382 it passes all seven marks, with 18.5 against 46.
 
-**Next step:** in play every mark passes, but 3 of 222 pages were the last page almost whole, all round pages. The coordinator decides between leaving round pages out and a guard (section 5, "In play"); then the cassettes and D6 in play mode.
+**Next step:** in play every mark passes, but 3 of 222 pages were the last page almost whole, all round pages. Round pages now go without the last page (section 5, "In play"). What is left: the cassettes and D6 in play mode.
 
 ## 1. In short
 
@@ -321,7 +321,11 @@ Round pages are reported, new beside head, and are no mark: 3 fights are too few
 - **Round pages otherwise,** 1 seed: three fights won and one lost in both builds. Too few to say more.
 
 **Proposed: a round page does not show the storyteller the last page.** Its request is then head's again, but for the beat, and the gate's result stays as it is, for its rows are turn pages. The other way is a guard on the stream: hold the text back
-while it follows the last page, and at 21 words in a row stop and ask again without the last page. That also catches the rare turn page, but it holds text back, asks the model twice and has to deal with a copy that starts in the middle of a page. The coordinator decides.
+while it follows the last page, and at 21 words in a row stop and ask again without the last page. That also catches the rare turn page, but it holds text back, asks the model twice and has to deal with a copy that starts in the middle of a page.
+
+**Decided and built, 25 December: the first.** On a round page neither the Resolver nor the storyteller reads the last page, and there is no guard. A round page is any page code plays as a round, so also the one where the party's own attack opens the fight. The page on which the story opens a fight,
+and the first page after one, are turn pages and keep it. **Checked without a model:** the 432 pages of six saved runs were played again through v2 `2bd17ce2` and this branch, each with three kinds of made-up answers (`spikes/simplify-362/run.sh`). On 383 of 383 turns
+played as a round every request is byte for byte v2's; on the 913 others the requests differ, as they should. The rare copy on a turn page is a thing to watch in play.
 
 D5 and D6 come after, in play. The rows of the gate are turn pages, so round pages are first seen in play too (the `combat` set).
 
