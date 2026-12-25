@@ -1,0 +1,66 @@
+DRAWN: can be here 13 of 24; about the person 8; denies 5
+  13 slow stories: 6, 6, 2; the 11 others: 7, 2, 3
+  the two readers agree on 'here' in 22; at least one says yes in 15
+  by setting: town 4/4, ruined gate 0/5, quay 5/5, cave mouth 0/2, shore 3/5, wood 0/2, village 1/1
+  by hour: at dawn 7/7, in daylight 2/8, at dusk 3/8, at night 1/1
+PICKED: can be here 21 of 24; about the person 15; denies 3
+  13 slow stories: 11, 10, 1; the 11 others: 10, 5, 2
+  the two readers agree on 'here' in 24; at least one says yes in 21
+  by setting: town 4/4, ruined gate 5/5, quay 5/5, cave mouth 0/2, shore 4/5, wood 2/2, village 1/1
+  by hour: at dawn 7/7, in daylight 7/8, at dusk 6/8, at night 1/1
+reader 1: here yes 17 of 24; person 10, on 2
+reader 2: here yes 16 of 24; person 13, on 1
+reader 3: here yes 19 of 24; person 14, on 1
+reader 4: here yes 18 of 24; person 20, on 0
+2 drawn early-release at The Broken Gate (ruined gate, in daylight, a thin, cold wind off the peaks)
+    here no: there is no crossroads at a ruined mountain gate; denies no
+    here no: there is no crossroads at a ruined gate in the mountains; denies no
+3 drawn hangwoman-walks at The Broken Gate (ruined gate, in daylight, a thin, cold wind off the peaks)
+    here yes: -; denies no
+    here no: a district hangwoman has no work or judge at a mountain ruin; denies no
+4 drawn inherited-door at The Broken Gate (ruined gate, in daylight, a thin, cold wind off the peaks)
+    here no: nobody carries a door to a dead mountain ruin to find a buyer; denies no
+    here no: a house door for sale at a ruined mountain gate; denies no
+5 drawn stout-laundress at The Broken Gate (ruined gate, in daylight, a thin, cold wind off the peaks)
+    here no: a laundress, a post and a bailiff's notice at a dead ruin on a mountain; denies no
+    here no: a laundress reading notices at a ruined mountain gate; denies no
+7 drawn bun-for-letter at Cliff Ledge (cave mouth, at dusk, cold rain off the sea)
+    here no: a letter carrier cannot sit on her bag on a tiny ledge halfway up a cliff; denies yes "the ledge offered nothing", "a mere lip of stone"
+    here no: nobody sits telling letter news on a sheer cliff in the rain; denies no
+7 picked second-hermit at Cliff Ledge (cave mouth, at dusk, cold rain off the sea)
+    here no: a narrow lip halfway up a sea cliff, where nobody strolls up to chat, and no valley; denies no
+    here no: nobody can stop for a chat on a tiny lip of rock where Mira clings; denies no
+11 drawn guests-of-honour at The Broken Gate (ruined gate, in daylight, a thin, cold wind off the peaks)
+    here yes: -; denies no
+    here no: a ferry family's messenger at a ruin high in the mountains; denies no
+13 drawn early-release at Cliff Ledge (cave mouth, at dusk, cold rain off the sea)
+    here no: there is no crossroads on a cliff ledge; denies yes "leaving them alone on the narrow shelf"
+    here no: a crossroads cannot be on a narrow cliff ledge; denies yes "leaving them alone on the narrow shelf"
+13 picked second-hermit at Cliff Ledge (cave mouth, at dusk, cold rain off the sea)
+    here no: a narrow cliff shelf over the sea in a storm, with no valley to look across; denies yes "leaving them alone on the narrow shelf"
+    here no: a shy hermit does not stroll onto a narrow cliff shelf in driving rain; denies no
+15 drawn inherited-door at The Hidden Campfire (wood, at dusk, cold rain off the sea)
+    here no: a man selling a door would not come through a dark wood to a hidden camp; denies yes "leaving them alone with the dead and the rain"
+    here no: nobody hawks a front door in a wild forest at dusk in the rain; denies no
+16 drawn stout-laundress at Cliff Foot (shore, at dusk, cold rain off the sea)
+    here no: nobody posts or reads a notice on an empty wolf beach in a storm; denies no
+    here no: a laundress reading a notice on a wild beach under the cliffs; denies no
+19 drawn blue-door at Cobbler's Rest (village, at dusk, a thin, cold wind off the peaks)
+    here yes: -; denies yes "They were alone in the gloom"
+    here yes: -; denies yes "They were alone in the gloom"
+19 picked hanging-snow at Cobbler's Rest (village, at dusk, a thin, cold wind off the peaks)
+    here yes: -; denies yes "They were alone in the gloom"
+    here yes: -; denies yes "They were alone in the gloom"
+20 drawn wedding-pie at The Shallow Inlet (shore, in daylight, thick fog and a low drizzle)
+    here no: the heroes are deep under water, so nobody can stand there with a pie; denies no
+    here no: a cook cannot stand offering pie deep under a canal; denies yes "the two drifted deeper into the gloom"
+20 picked half-a-ship at The Shallow Inlet (shore, in daylight, thick fog and a low drizzle)
+    here no: the heroes are deep under water, nobody can come by and tell them news; denies no
+    here no: nobody can tell them news while they drift deep in the canal; denies yes "Separated and disoriented, the two drifted deeper into the gloom"
+23 drawn bought-sins at The Shadowed Thicket (wood, at dusk, cold rain off the sea)
+    here no: no road in a tangled thicket, and a monster is coming at us; denies no
+    here no: a man calmly asking about a list as a huge beast closes in off any road; denies no
+fits: drawn True, slow True: about the person 5 of 6; not on [1]
+fits: drawn True, slow False: about the person 2 of 7; not on [14; 17; 18; ... ]
+fits: drawn False, slow True: about the person 9 of 11; not on [1; 8]
+fits: drawn False, slow False: about the person 5 of 10; not on [14; 17; 18; ... ]
