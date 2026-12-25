@@ -64,7 +64,10 @@ A person's `Secret` never goes into their cast line, as the storyteller may see 
 ## 5. With step C
 
 C needs a place for each event as data, and that is `At`. When an event is told, how, and what a lead says are C's alone. The land is opened and the detail written before page 0, as the detail is now.
-**Asked of step C's session, not answered yet:** is one `At` for each event what it needs, is "each place used once, none where the story starts" too strict, and does it need anything else as data?
+**Agreed with step C's session (25 December):** one `At` for each event, the big event keeps its words, no place used twice and none where the story starts, and all of it ready before page 0. It asks two things of the data:
+
+- **`At` is a place of the cast that a page can name,** bound to a place of the world as soon as the land is there, and read before `Needs`. In saved first acts only 2,489 of 4,079 smaller events name a place at all (its count).
+- **The event happens at that place,** and does not only speak of it. Mark B3 reads for this. For the smaller events the request says so. The big event keeps its words, so if they tell of another place, that place is its `At` (added to the land if it must be), and no other is chosen.
 
 ## 6. Marks (before any run)
 
@@ -84,7 +87,7 @@ C needs a place for each event as data, and that is `At`. When an event is told,
 |---|---|---|
 | B1 | Hangs together | at most 3 fewer than the lower of today's two |
 | B2 | Suits the world and party | the same |
-| B3 | Each event can happen at its `At` | 43 of 48 plans, each reader |
+| B3 | Each event happens at its `At`, by its own words, and does not only name it | 43 of 48 plans, each reader |
 | B4 | **The swap.** The plan with its land, and the same plan with another land of the four: code exchanges the places one for one by their use, names too, so that a name gives nothing away. Which land was it written for? | right in 36 of 48, each reader (24 by chance) |
 | B5 | What does the swap cost: nothing, only colour, or a reason in the story? | a reason in 24 of 48, each reader |
 | B6 | The one behind the trouble has a part that the story would miss | 36 of 48, each reader |
