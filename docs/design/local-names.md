@@ -188,10 +188,10 @@ run, for the sentence alone has not been played on pages with an unknown hub: a 
 
 The coordinator agreed to section 9's proposal. **This is the last run of the idea.**
 
-**The build:** the sentence and `Slug.ofPlace`; `openHubs`, the list and the wider check are out, so a line that names an unknown hub is dropped as today. #484's opening places are merged in, and its `samePlace` is gone:
-`StoryArc.inWorld` uses `Slug.ofPlace` too. **Today's build** is v2 `b8218886`, with #484 and without this change, so this is the first joint run of the two.
+**The build:** the sentence and one rule for two names of one place (`Slug.samePlace`); `openHubs`, the list and the wider check are out, so a line that names an unknown hub is dropped as today. #484's opening places are merged in, and its `samePlace` is gone:
+`StoryArc.inWorld` uses the rule too, and so does `StoryArc.bindIn`, so that a "Gull Inn" that a person tells of is the arc's The Gull Inn. **Today's build** is v2 `b8218886`, with #484 and without this change, so this is the first joint run of the two.
 
-**The set `asks3`,** 24 spots by `spots-3.fsx`, one for each story, each played twice on each build (96 pages):
+**The set `asks3`,** 24 spots by `spots-3.fsx`, each played twice on each build (96 pages):
 
 - **New places:** stories that begin with the opening's places. No saved story had them, so `asks-start` (12 stories, the first 4 lines of `dev`, `lone` and `talk`) is played once on today's build first.
 - **Old story:** saved stories that no set has used.
@@ -204,3 +204,9 @@ N6 at most 3 fewer than today. If N2, N3, N4 or N5 fails, nothing lands. Every c
 twice by the shared rule, counted by code.
 
 **GPU:** 50 minutes at most: about 15 for the start stories, 35 for the rest.
+
+**After the start stories, before any line** (run `20261225-050057-426c-start`, 46 of 48 pages in its 15 minutes): 7 or 8 of the 12 have somebody who can answer, so they give two spots each, 12 in all. None of them has a hub that the
+players do not know: the arc writer now uses the opening's own places, so a story starts with 0.1 arc places on the map beside the opening's, where it had about 1. So all 8 spots with an unknown hub are in the old half, 12 stories.
+
+**Found on the way, for #484, not mended here:** when an arc place is tied to one of the opening's places, the writer's answer "a hub" does not reach the world (`choices` is asked only for a place that a page makes). In the start
+story `bell-night` the Fish Market and the Customs House are hubs for the writer and `World.Hubs` is empty, until the question is asked when the party comes there.

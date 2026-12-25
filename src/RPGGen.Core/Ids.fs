@@ -126,8 +126,12 @@ module Slug =
 
         String(chars).Split('-', StringSplitOptions.RemoveEmptyEntries) |> String.concat "-"
 
-    /// What two names of one place share: "the customs house" is the Customs House. Numbers count: "Vault 2" is not "Vault".
+    /// What two names of one place share.
     let ofPlace (name: string) = (ofName name).Split '-' |> Array.filter ((<>) "the") |> String.concat "-"
+
+    /// The one rule for two names of one place: "the customs house" is the Customs House. Numbers count: "Vault 2" is not
+    /// "Vault".
+    let samePlace (first: string) (second: string) = ofPlace first <> "" && ofPlace first = ofPlace second
 
     /// A valid id: non-empty, at most 40 chars, [a-z0-9] runs joined by single hyphens.
     /// The longest id allowed.

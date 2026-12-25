@@ -44,11 +44,10 @@ let candidates =
                                 let seen = PlayersView.seen now "" world
                                 let hubs = seen.Unknown |> Set.filter (isOpen world seen) |> Set.map (fun place -> world.Locations[place].Name)
                                 (List.last now).Number, hubs ]
-                    // One spot a story: the first by the hash, of the pages with a hub if it has any.
+                    // One spot a story, two from a new one: the first by the hash, of the pages with a hub if it has any.
                     let withHub = spots |> List.filter (snd >> Set.isEmpty >> not)
-                    match (if withHub.IsEmpty then spots else withHub) |> List.sortBy (fun (page, _) -> order $"{run}{scenario}{seed}{page}") with
-                    | (page, hubs) :: _ -> run, scenario, seed, page, hubs, opening
-                    | [] -> () ]
+                    for page, hubs in (if withHub.IsEmpty then spots else withHub) |> List.sortBy (fun (page, _) -> order $"{run}{scenario}{seed}{page}") |> List.truncate (if run = startRun then 2 else 1) do
+                        run, scenario, seed, page, hubs, opening ]
     |> List.sortBy (fun (run, scenario, seed, page, _, _) -> order $"{run} {scenario} {seed} {page}")
 let picked isNew wanted count =
     candidates
@@ -58,16 +57,16 @@ let picked isNew wanted count =
         if chosen.Length < count
            && (isNew
                || (same (fun (_, other, _, _, _, _) -> other = scenario) < 2
-                   && same (fun (_, _, _, _, _, other) -> other = opening) < 3
-                   && same (fun (_, _, _, _, other, _) -> not (Set.intersect other hubs).IsEmpty) < 2)) then chosen @ [ spot ] else chosen) []
-/// Each story gives one spot, so the new half has 12 at most, with every hub that it has.
-let fresh = picked true true 12 @ picked true false 12
+                   && same (fun (_, _, _, _, _, other) -> other = opening) < 5
+                   && same (fun (_, _, _, _, other, _) -> not (Set.intersect other hubs).IsEmpty) < 3)) then chosen @ [ spot ] else chosen) []
+/// No start story has a hub that the players do not know (the arc writer used the opening's places), so the old half holds them.
+let fresh = picked true true 12 @ picked true false 12 |> List.truncate 12
 let freshHubs = fresh |> List.filter (fun (_, _, _, _, hubs, _) -> not hubs.IsEmpty) |> List.length
 let oldCount = 24 - fresh.Length
 let oldHubs = max (oldCount / 2) (8 - freshHubs)
 let asks = fresh @ picked false true oldHubs @ picked false false (oldCount - oldHubs)
 printfn "%d candidate stories; new %d (%d with a hub), old %d" candidates.Length fresh.Length freshHubs (asks.Length - fresh.Length)
-let shuffled = asks |> List.sortBy (fun (run, scenario, seed, _, _, _) -> order $"again {run} {scenario} {seed}")
+let shuffled = asks |> List.sortBy (fun (run, scenario, seed, page, _, _) -> order $"again {run} {scenario} {seed} {page}")
 let packet = StringBuilder()
 for index, (run, scenario, seed, page, hubs, opening) in List.indexed shuffled do
     let key = $"ask-{index + 49}"
@@ -77,5 +76,5 @@ for index, (run, scenario, seed, page, hubs, opening) in List.indexed shuffled d
     let heroes = world.Party |> List.map (fun id -> world.Characters[id].Name) |> String.concat ", "
     let people = speakers (PlayersView.world pages world) |> List.map _.Name |> String.concat ", "
     packet.Append($"## {key}\nHeroes: {heroes}\nPeople here who can answer: {people}\n\nThe page before:\n\n").Append((List.last pages).Narration).Append("\n\n") |> ignore
-    File.WriteAllText($".run/asks426c/{key}.start.json", Json.serialize {| Run = run; Scenario = scenario; Seed = seed; Page = page; Opening = opening |})
-File.WriteAllText(".run/asks426c/packet.md", packet.ToString())
+    File.WriteAllText($".run/asks426d/{key}.start.json", Json.serialize {| Run = run; Scenario = scenario; Seed = seed; Page = page; Opening = opening |})
+File.WriteAllText(".run/asks426d/packet.md", packet.ToString())

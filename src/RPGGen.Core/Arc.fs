@@ -552,7 +552,7 @@ module StoryArc =
             |> Option.map (fun character -> Character character.Id)
         | CastPlace ->
             world.Locations.Values
-            |> Seq.tryFind (fun location -> Slug.ofPlace name <> "" && Slug.ofPlace location.Name = Slug.ofPlace name)
+            |> Seq.tryFind (fun location -> Slug.samePlace name location.Name)
             |> Option.map (fun location -> Location location.Id)
         | CastThing ->
             world.Items.Values
@@ -1062,7 +1062,7 @@ module StoryArc =
                     |> List.tryFind (fun entry ->
                         entry.Bound.IsNone
                         && kindMatches entry.Kind entity
-                        && sameName entry.Name name
+                        && (if entry.Kind = CastPlace then Slug.samePlace else sameName) entry.Name name
                         && not (matched |> List.exists (fun (held, _) -> held.Key = entry.Key)))
                 with
                 | Some entry -> matched @ [ entry, entity ]

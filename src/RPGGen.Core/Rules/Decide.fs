@@ -518,8 +518,7 @@ let private placeNamed (world: World) (spec: NewLocation) (connect: LocationId o
 
     let named =
         world.Locations.Values
-        |> Seq.filter (fun location ->
-            Slug.ofPlace spec.Name <> "" && Slug.ofPlace location.Name = Slug.ofPlace spec.Name)
+        |> Seq.filter (fun location -> Slug.samePlace spec.Name location.Name)
         |> Seq.toList
 
     [ (fun (location: Location) -> location.Id = joint); beside; toldTheSame ]

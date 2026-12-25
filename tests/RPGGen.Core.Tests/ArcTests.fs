@@ -402,6 +402,14 @@ let private playTests =
               Expect.contains bound (CastBound(keyOf "Oriel" start, Character(CharacterId "oriel"), 3)) "Oriel"
               Expect.contains bound (PlaceJudged(LocationId "the-gull-inn", true)) "the inn is safe"
 
+              let told =
+                  innEvents
+                  |> List.map (function
+                      | LocationCreated inn -> LocationCreated { inn with Name = "Gull Inn" }
+                      | other -> other)
+
+              Expect.contains (StoryArc.bind after 3 told) (PlaceJudged(LocationId "the-gull-inn", true)) "but for the"
+
               Expect.isEmpty
                   (StoryArc.bind
                       after
