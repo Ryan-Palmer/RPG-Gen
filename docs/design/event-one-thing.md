@@ -83,3 +83,22 @@ told twice). A guess, not tested: the question was written for a hidden truth ("
 tell it"), and an event is something that happens, which a page tells in its own details.
 
 Not done: the question to #380, the code, E and L. Data: `spikes/event-next-469/told.jsonl`.
+
+## Step 1 again: a question written for an event (bar written before the run)
+
+The coordinator gave one more try. **Chosen on the 59 pages already seen** (`tune.fsx`, `tune.jsonl`): of three
+wordings, "Does this page show the planned event happen, or its start?" (`shows`), YES at 0.9 in both orders: 28 of 29
+told found, but **2 of 30 untold called told**, over the bar already. The wording the build has (`toldQuestion` of
+`ArrivalPrompts`) found too few at any limit that guards.
+
+**Judged once** (`judge.fsx`) on the labelled pages of the first two probes (`spikes/event-469/`), which the wording
+was not chosen on: 55 pages that two readers found told, 23 that they found untold. A page is a saved page alone, or
+with the paragraph those probes added; "part" and split answers are left out. A told paragraph was written only to tell
+the event, so these pages are easier than play.
+
+| | Bar |
+|---|---|
+| Found, of the 55 told | at least 50 |
+| Called told, of the 23 not told (1 in 30, in whole pages) | 0 |
+
+Either missed: the road is closed.
