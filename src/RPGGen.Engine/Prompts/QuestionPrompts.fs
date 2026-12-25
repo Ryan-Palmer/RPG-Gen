@@ -614,6 +614,54 @@ let dealQuestion (deals: (string * string) list) (input: string) (order: string 
       oneWord order ]
     |> String.concat "\n"
 
+// ---------- Ask or pay, and who does it (#490, #287, docs/design/ask-or-pay.md) ----------
+
+/// Asked when a member pays coin in an answer, from the player's words alone: the beat is the Resolver's, and tells its own sale.
+let payRule =
+    "You help run a D&D storybook game. You read what the player wrote for the heroes and say whether the heroes part with coin, or only ask."
+
+let payOrders = [ AskOrPay.payWords; List.rev AskOrPay.payWords ]
+
+let payQuestion (input: string) (order: string list) =
+    let options =
+        Map
+            [ "PAY",
+              "the heroes pay, buy, hire, order, tip, give or leave coin, or agree to a price or a deal, however short the words. Asking the price and then buying is PAY"
+              "NOT",
+              "the heroes only ask: what something costs, on what terms, or whether somebody would sell, lend or do something. Or they haggle, or ask a favour. They have not agreed to pay"
+              "OTHER",
+              "neither: coin comes to the heroes or is shared between them, or the words are about something else" ]
+
+    [ $"The player wrote: {input}"
+      "What do the heroes do in these words?"
+      yield! optionLines options order
+      oneWord order ]
+    |> String.concat "\n"
+
+/// The note of the second answer, when the words only ask.
+let askingNote =
+    "\n\nTHE PARTY ONLY ASKS: no member of the party pays on this page. If the person wants coin, they name the price and wait for an answer: the thing stays with them and the work is not done. They may also give it freely."
+
+/// Asked of a promise of coin to the party: who does what it is for?
+let whoRule =
+    "You help run a D&D storybook game. You read what happened and say who does the work, or gives the thing, that a payment is for."
+
+/// `beat`: with the person's own words.
+let whoQuestion (name: string) (input: string) (beat: string) (reason: string) (order: string list) =
+    let options =
+        Map
+            [ "YES",
+              $"{name} or their people do it, tell it, give it or sell it, so the heroes would be the ones to pay"
+              "NO", $"the heroes do it, bring it, find it or sell it, so {name} would pay them for it" ]
+
+    [ $"The player wrote for the heroes: {input}"
+      $"What happened: {beat}"
+      $"A payment was noted down, for: {reason}"
+      $"Is it {name} who does, gives or sells this?"
+      yield! optionLines options order
+      oneWord order ]
+    |> String.concat "\n"
+
 // ---------- What a person sells (#328, docs/design/trade-1b.md) ----------
 // Asked once about each new person, in the plot step. Two orders, as ever; verdict in Core (Trade.wares).
 
