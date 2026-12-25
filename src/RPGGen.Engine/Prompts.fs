@@ -318,13 +318,7 @@ let goingNote (world: World) (press: PartyMove.Press option) =
     match press with
     | None -> ""
     | Some(PartyMove.Kept(toward, stuck)) ->
-        let why =
-            stuck
-            |> List.map (fun member' ->
-                if Sheet.canAct member' then $"{member'.Name} is held fast" else $"{member'.Name} cannot walk")
-            |> String.concat " and "
-
-        $"\n\nWHERE THEY GO (settled): the party wants to go to {World.placeName world toward} and stays here on this page, because {why} and is not left behind. Tell in the beat that this is what keeps them. No MoveParty."
+        $"\n\nWHERE THEY GO (settled): the party wants to go to {World.placeName world toward} and stays here on this page, because {PartyMove.why stuck} and nobody leaves without them. Tell in the beat that this is what keeps them. No MoveParty."
     | Some(PartyMove.Goes toward) ->
         let name = World.placeName world toward
 

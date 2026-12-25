@@ -200,14 +200,29 @@ let press (pages: Page list) (now: World) (rolls: RollResult list) (toward: Loca
     else
         Some(Goes toward)
 
+/// What keeps the party, in words.
+let why (stuck: Character list) =
+    stuck
+    |> List.map (fun member' ->
+        if Sheet.canAct member' then $"{member'.Name} is held fast" else $"{member'.Name} cannot walk")
+    |> String.concat " and "
+
+let private enters (op: Op) =
+    match op with
+    | CreateLocation place -> place.PartyEntersNow
+    | _ -> false
+
+/// The answer's ops with no move of the party: a place that they entered is only made.
+let stay (world: World) (ops: Op list) =
+    ops
+    |> List.choose (function
+        | CreateLocation place -> Some(CreateLocation { place with PartyEntersNow = false })
+        | op when op.IsMoveParty || isMemberMove world op -> None
+        | op -> Some op)
+
 /// The answer's ops with that move made; None when they end there already, or a fight begins. The answer's other moves go,
 /// so that the way there is the one that leads from here and the rules never refuse it.
 let goTo (world: World) (toward: LocationId) (ops: Op list) =
-    let enters =
-        function
-        | CreateLocation place -> place.PartyEntersNow
-        | _ -> false
-
     let isMove (op: Op) = op.IsMoveParty || isMemberMove world op || enters op
     let shaped, _, _ = Mechanics.shapeMoves world ops
     let last = shaped |> List.tryFindBack (fun (op: Op) -> op.IsMoveParty || enters op)
@@ -217,15 +232,8 @@ let goTo (world: World) (toward: LocationId) (ops: Op list) =
     else
         let first = ops |> List.tryFindIndex isMove |> Option.defaultValue ops.Length
 
-        ops
-        |> List.choose (function
-            | CreateLocation place -> Some(CreateLocation { place with PartyEntersNow = false })
-            | op when isMove op -> None
-            | op -> Some op)
-        |> fun kept ->
-            let before = List.truncate first ops |> List.filter (isMove >> not) |> List.length
-            let here, there = List.splitAt before kept
-            Some(here @ [ MoveParty toward ] @ there)
+        let here, there = List.splitAt first ops
+        Some(here @ [ MoveParty toward ] @ stay world there)
 
 /// The sketch as a CreateLocation that enters, joined to the party's place; None when Decide would refuse it (a
 /// blank name or visual, or a name that gives no id), so a code-made place never causes a repair.

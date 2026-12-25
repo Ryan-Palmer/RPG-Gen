@@ -301,12 +301,23 @@ let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (
 /// The party-move check (Core/PartyMove.fs, #182): when the answer shows a move that does not land, ask whether the
 /// party has left and where it is; code makes the move. Returns the answer (changed only when the party moves), the
 /// check as asked (None when not asked) and the calls. Any failure changes nothing.
-/// `going`: where the map's button sends them (#435). Then nothing is asked: code makes the move, and says it in the words
+/// `press`: what the map's button comes to (#435). Then nothing is asked: code makes the move, or keeps them there, and says it in the words
 /// that the page and later pages are told from.
-let private settleMove (engine: Engine) (world: World) going (input: string) (resolution: Resolution) ct =
+let private settleMove (engine: Engine) (world: World) press (input: string) (resolution: Resolution) ct =
     task {
-        match going, PartyMove.question world resolution.Ops with
-        | Some toward, _ ->
+        match press, PartyMove.question world resolution.Ops with
+        | Some(PartyMove.Kept(toward, stuck)), _ ->
+            let kept =
+                $"They do not get to {World.placeName world toward}: {PartyMove.why stuck}, and nobody leaves without them."
+
+            return
+                { resolution with
+                    Ops = PartyMove.stay world resolution.Ops
+                    Beat = $"{resolution.Beat} {kept}"
+                    Summary = $"{resolution.Summary} {kept}" },
+                None,
+                []
+        | Some(PartyMove.Goes toward), _ ->
             match PartyMove.goTo world toward resolution.Ops with
             | None -> return resolution, None, []
             | Some ops ->
@@ -350,7 +361,7 @@ let settle
     (engine: Engine)
     (world: World)
     (deals: (CharacterId * string) list)
-    (going: LocationId option)
+    (press: PartyMove.Press option)
     (actions: PlannedAction list)
     (input: string)
     (resolution: Resolution)
@@ -386,7 +397,7 @@ let settle
         let! afterSales, _, saleCalls = judgeSale engine world input afterGear ct
 
         let! afterMove, moveCheck, moveCalls =
-            settleMove engine world going input { resolution with Ops = afterSales } ct
+            settleMove engine world press input { resolution with Ops = afterSales } ct
 
         // The beat and the summary were written of the whole sum for each (#350).
         let settled =

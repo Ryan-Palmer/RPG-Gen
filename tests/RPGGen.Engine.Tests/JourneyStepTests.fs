@@ -656,11 +656,13 @@ let tests =
           }
 
           testTask "a hero who is down keeps them, and the Resolver is told why (#435)" {
-              let! _, isThere, (requests: string list), _ =
-                  pressedAfter [ LifeChanged(List.last world.Party, Down) ] true [ [] ]
+              for ops in [ []; [ MoveParty(LocationId "ledge-cave") ] ] do
+                  let! (page: Page), isThere, (requests: string list), _ =
+                      pressedAfter [ LifeChanged(List.last world.Party, Down) ] true [ ops ]
 
-              Expect.isFalse isThere "they stay"
-              Expect.stringContains requests.Head "cannot walk and is not left behind" "and it says why"
+                  Expect.isFalse isThere "they stay, whatever the answer moves"
+                  Expect.stringContains requests.Head "cannot walk and nobody leaves without them" "it is told why"
+                  Expect.stringContains page.Beat "They do not get to Ledge Cave" "and so is the page"
           }
 
           testTask "on a quiet journey only the Narrator writes, and it is told the journey" {

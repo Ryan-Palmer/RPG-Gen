@@ -421,7 +421,7 @@ let private settleAll
     (world: World)
     deals
     dealing
-    going
+    press
     actions
     input
     known
@@ -430,7 +430,7 @@ let private settleAll
     =
     task {
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
-        let! settled, dropped, moveCheck, calls = settle engine world deals going actions input owed ct
+        let! settled, dropped, moveCheck, calls = settle engine world deals press actions input owed ct
         let! settled, known, creatureCalls = CreatureStep.settle engine tier world known settled ct
         let! settled, handed, handedCalls = HandedStep.settle engine world dealing actions input settled ct
         return settled, dropped, moveCheck, whoCalls @ calls @ creatureCalls @ handedCalls, known, handed
@@ -470,7 +470,7 @@ let private repairStage
     (moveCheck: MoveCheck option)
     (creatures: Map<CreatureStep.Alike, Creatures.Creature option>)
     (dealing: bool)
-    (going: LocationId option)
+    (press: PartyMove.Press option)
     (isStopped: bool)
     (emit: TurnEvent -> unit)
     ct
@@ -509,7 +509,7 @@ let private repairStage
                     mechanics.World
                     (Trade.settledSince pages)
                     dealing
-                    going
+                    press
                     actions
                     input
                     creatures
@@ -572,11 +572,6 @@ let resolveWith
         emit (Stage "resolving")
         use span = Telemetry.span "resolve"
         let fight = round |> Option.map _.Fight
-
-        let going =
-            match press with
-            | Some(PartyMove.Goes toward) -> Some toward
-            | _ -> None
 
         let told =
             round
@@ -678,7 +673,7 @@ let resolveWith
                 mechanics.World
                 (Trade.settledSince pages)
                 dealing
-                going
+                press
                 actions
                 input
                 Map.empty
@@ -751,7 +746,7 @@ let resolveWith
                     moveCheck
                     creatures
                     dealing
-                    going
+                    press
                     (not stopped.IsEmpty)
                     emit
                     ct
