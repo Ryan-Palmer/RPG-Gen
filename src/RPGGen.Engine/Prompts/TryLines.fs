@@ -14,6 +14,8 @@ type Try =
         /// Whom it was rolled against.
         Against: CharacterId option
         IsWon: bool
+        /// It told a foe to give up, by what it won: the check may be of any skill.
+        IsDemand: bool
     }
 
 /// The try of this turn, if it is a hero's own check or contest; a saving throw is none.
@@ -39,7 +41,8 @@ let ofTurn (world: World) (turn: RoundTurns.Told) =
             { Order = order
               Rolled = kind
               Against = against
-              IsWon = isWon }
+              IsWon = isWon
+              IsDemand = false }
     | _ -> None
 
 /// A sentence: a capital first, and a full stop unless it has its own end.
@@ -114,8 +117,9 @@ let private achieved (actor: string) (order: PlannedAction) =
 /// wolf to surrender"), so "and succeeds" would say that they did.
 let private isTalk (made: Try) =
     match made.Rolled with
-    | SkillCheck(Intimidation | Persuasion | Deception) -> true
-    | _ -> false
+    | SkillCheck(Intimidation | Persuasion | Deception)
+    | AbilityCheck Charisma -> true
+    | _ -> made.IsDemand
 
 /// How a foe stands, as somebody who watches it can tell.
 let private health (foe: Character) =
@@ -282,7 +286,7 @@ let line (world: World) (made: Try) (result: string) (others: string list) =
             [ (if made.IsWon then $"{hero} manages it" else $"{hero} does not manage it"); result ]
         elif made.IsWon && isTalk made then
             let words = tried hero made.Order
-            let words = if words.StartsWith "to " then $"{hero} tries {words}" else words
+            let words = Regex.Replace(words, "^to (?:(?:try|attempt|seek) to )?", $"{hero} tries to ")
             [ words + ", and is convincing"; result ]
         elif made.IsWon then
             let words, isPlain = achieved hero made.Order

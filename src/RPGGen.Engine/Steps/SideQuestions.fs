@@ -396,6 +396,14 @@ let tellTries (engine: Engine) (answers: RulingAnswers) (round: RoundTurns.Round
                     let! taken = outcome.Taken.TryFind turn.Who
                     let ended = Evolve.fold taken.Began taken.Events
                     let! made = TryLines.ofTurn ended turn
+
+                    let isDemand =
+                        taken.Events
+                        |> List.exists (function
+                            | EdgeWon edge -> edge.By = turn.Who && edge.Kind = EdgeKind.Unbalanced
+                            | _ -> false)
+
+                    let made = { made with IsDemand = isDemand }
                     return turn, taken, ended, made
                 })
             |> inOrder (fun (turn, taken, ended, made) ->

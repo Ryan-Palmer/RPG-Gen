@@ -283,6 +283,7 @@ let tests =
 
               let _, line, _ = List.exactlyOne told
               Expect.stringContains line "Wolf does not give up, but is shaken" "the answer to her demand"
+              Expect.stringContains line "and is convincing" "not that it obeyed"
           }
 
           test "a lost try never says that an earlier act's gain is gone" {
@@ -346,6 +347,20 @@ let tests =
                   |> List.exactlyOne
 
               Expect.equal line "Mira orders the wolf to surrender, and is convincing." "not that it did"
+
+              let bare = turn "attempt to talk the wolf down" Persuasion true
+
+              Expect.equal
+                  (Prompts.tryLine world bare (made bare) "")
+                  "Mira tries to talk the wolf down, and is convincing."
+                  "one word for trying"
+
+              let prayer = turn "Mira commands the wolf to yield" Religion true
+
+              Expect.equal
+                  (Prompts.tryLine world prayer { made prayer with IsDemand = true } "")
+                  "Mira commands the wolf to yield, and is convincing."
+                  "a demand by another skill"
           }
 
           test "a try is told from its own turn, not from the round's end" {
