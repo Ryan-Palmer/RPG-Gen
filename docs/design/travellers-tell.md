@@ -129,7 +129,7 @@ Marks, draw, picks and briefs were committed before any reader started (`8aa37ae
 
 **Would a small table for such places mend it?** The fit, probably: people of the country (a mountain guide, a quarryman, a swineherd) fitted the gate 5 of 5, and those rows exist, so it takes a mark on each row and not new writing. But code would also have to know the kind of the place, and code will not pick as well as the picker did. It would not mend the ledge or mark 3.
 
-**Looked at afterwards, a hint and no mark:** on the 13 slow stories' pages, both readers wrote to the person wherever that person fitted: 6 of 6 drawn, 10 of 11 picked. On the 11 pages of other runs something else was going on (a chase, a sinking satchel), and there it was 2 of 7 and 5 of 10. So a slow player does want somebody who fits.
+**Looked at afterwards, a hint and no mark:** on the 13 slow stories' pages, both readers mostly wrote to the person where that person fitted: 5 of 6 drawn, 9 of 11 picked. On the 11 pages of other runs something else was going on (a chase, a sinking satchel), and there it was 2 of 7 and 5 of 10. So a slow player seems to want somebody who fits.
 
 **Limits.** 13 different slow stories have such a page, so 11 came from other runs. The gate is one place five times. The readers are models, and readers 1 and 2 had half of the drawn cases, readers 3 and 4 the other half. The slow pages are now spent.
 

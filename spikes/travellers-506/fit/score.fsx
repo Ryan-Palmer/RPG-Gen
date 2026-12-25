@@ -82,3 +82,10 @@ for (key, isDrawn, person, two) as case in cases do
         let name = if isDrawn then "drawn" else "picked"
         printfn $"{key.Item} {name} {person} at {key.Place} ({key.Setting}, {key.Hour}, {key.Weather})"
         for answer in two do printfn $"    here {answer.Here}: {answer.Because}; denies {answer.Denies}"
+
+// Looked at after the marks: where the person fits, is the line about them?
+for isDrawn in [ true; false ] do
+    for isSlow in [ true; false ] do
+        let mine = cases |> List.filter (fun (_, drawn, _, _ as case) -> drawn = isDrawn && slow case = isSlow && fits case)
+        let missed = mine |> List.filter (holds >> not) |> List.map (fun (key, _, _, _) -> key.Item)
+        printfn $"fits: drawn {isDrawn}, slow {isSlow}: about the person {count holds mine} of {mine.Length}; not on {missed}"
