@@ -53,6 +53,8 @@ So a won Persuasion roll on a price wins a better price or a willing seller, not
 | 1d. Coin promises for what the heroes do, the 3 badly written ones with them | **0 of 47** judged YES |
 | 1e. Coin promises for what the person does | at least 30 of 41 judged YES |
 
+The cases are frozen in `spikes/ask-price-287/step1-set.tsv` (labels and where each line was saved, no page text); `step1.fsx` asks them. The 3 badly written jobs are R104 (the wolf on Tam's beach), R108 (Ulla pays for the high road to be guarded) and R121 (Corvo's bell); the readers saw only the reason and wrote PERSON.
+
 **Step 2, real story pages (seen), head and new, 3 repeats:** the 10 of `story-lines.json` (one has two lines), Rocco's ride and Holt's goblin ears.
 
 | | Passes when |
