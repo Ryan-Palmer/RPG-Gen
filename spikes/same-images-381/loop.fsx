@@ -64,8 +64,16 @@ for run in List.ofArray fsi.CommandLineArgs |> List.tail do
 
     let copies =
         turns
-        |> List.collect snd
-        |> List.map (fun turn -> longestRun (List.last turn.Previous).Narration turn.Page.Narration)
+        |> List.collect (fun (code, turns) ->
+            turns
+            |> List.map (fun turn -> code, turn, longestRun (List.last turn.Previous).Narration turn.Page.Narration))
 
-    let long = copies |> List.filter (fun run -> run >= 8) |> List.length
-    printfn $"P3: {long} of {copies.Length} pages have 8 words in a row from the page before ({percent long copies.Length}); most {List.max copies}"
+    let atLeast words = copies |> List.filter (fun (_, _, run) -> run >= words)
+    let long = (atLeast 8).Length
+    printfn $"P3: {long} of {copies.Length} pages have 8 words in a row from the page before ({percent long copies.Length}); most {copies |> List.map (fun (_, _, run) -> run) |> List.max}"
+
+    let whole = atLeast 40
+    printfn $"Copied almost whole (40 words in a row or more): {whole.Length} of {copies.Length}"
+
+    for code, turn, run in whole do
+        printfn $"  {code} page {turn.Number}, {run} words. The player: {turn.Page.Input} Before that: {(List.last turn.Previous).Input}"

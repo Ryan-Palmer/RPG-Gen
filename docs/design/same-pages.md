@@ -299,6 +299,9 @@ four scenarios of the dev set, 1 seed, new. Figures by `spikes/same-images-381/l
 | P3 no copying | long set: at most 5% of pages with 8 words in a row from the page before (three saved long runs of 22 December: 5, 3 and 5 of 144) |
 | D6 speed | first words at most 0.2 s later at the median. Only play mode can show it, so it waits for the slot of the cassettes |
 
+**Added before any of these runs started, on the coordinator's word: pages copied almost whole.** A page counts when 40 words in a row or more are the last page's (the second gate had one page with 95; the most in its heads is 14).
+All pages of the new arm's three runs count together. If more than 1 in 200 are such copies, #393 needs a rule in code that finds a long copied run, before it lands. `loop.fsx` counts them and prints what the player wrote on both pages.
+
 **D5 is a noisy mark.** The same three saved runs, all without #393, give 7.7, -3.9 and 0.0 points. The mark stays at 5 all the same; if it fails, the coordinator decides, with these three beside it.
 Round pages are reported, new beside head, and are no mark: 3 fights are too few.
 
