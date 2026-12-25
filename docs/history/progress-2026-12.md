@@ -806,3 +806,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - Backlog check (25 Dec, agreed by Ryan): 16 tickets closed. Replaced: #335, #336, #327 (by #469), #253 (by #263, #379), #16; built: #9. Folded: #384, #391, #410 into #435, #472 into #387, #455 into #450. Too rare, reopen if met in play: #415 `nobody-made.md`, #420 `told-gains.md`, #454, #473, #478.
 - #524 a foe that just died got up again as "Dead Grey Wolf" (25 Dec): the rule of #220 now knows such names. Found by recording `skirmish` for #400.
 - #421 the long exploit hunt (25 Dec): L3 holds (climb 12 of 20, explore 7 of 36), dry after 6 stories; six causes listed, tickets are the coordinator's. `exploit-hunter.md` 41.12.
+- #521 long round pages with four heroes (25 Dec): not a fault. As long before #400 (18 of 39 of good length, now 14); 67 s aloud against 61 s with two heroes. `docs/design/long-rounds.md`.

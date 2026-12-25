@@ -1,0 +1,22 @@
+all other runs: 1648 stories, 9734 different turn pages outside fights
+  journeys 0, stopped 0, stopped by people 0
+  came to a new place 301, nobody there 285
+  a look rolled 3371, nobody there 1451; all lost 1478, nobody there 629
+  any page with nobody there 3907
+  kinds of those new empty places: [(not judged, 285)]
+map button (run roads): 6 stories, 71 different turn pages outside fights
+  journeys 35, stopped 9, stopped by people 7
+  came to a new place 0, nobody there 0
+  a look rolled 31, nobody there 18; all lost 9, nobody there 3
+  any page with nobody there 46
+  kinds of those new empty places: []
+exploring slowly: 27 stories, 332 different turn pages outside fights
+  journeys 0, stopped 0, stopped by people 0
+  came to a new place 10, nobody there 10
+  a look rolled 187, nobody there 97; all lost 64, nobody there 35
+  any page with nobody there 145
+  kinds of those new empty places: [(not judged, 10)]
+alone for 1 pages in a row: 22 of 27 slow stories; by world [(greyhollow, 9); (bell, 7); (compass, 6)]
+alone for 2 pages in a row: 20 of 27 slow stories; by world [(greyhollow, 8); (compass, 6); (bell, 6)]
+alone for 3 pages in a row: 18 of 27 slow stories; by world [(greyhollow, 7); (compass, 5); (bell, 6)]
+alone for 4 pages in a row: 11 of 27 slow stories; by world [(greyhollow, 6); (bell, 2); (compass, 3)]
