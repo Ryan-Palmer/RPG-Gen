@@ -198,3 +198,13 @@ B and C take what passes in the store's order, up to 60 words. A sentence with a
 | Reported | "Known to some" passed; entries left with nothing; calls and seconds for one entry | over a second in play: ask ahead, when a region is opened, and keep the answers |
 
 The wording is tuned on the 20 seen names only, on labels made before the calls. The 40 are run once. About 5 GPU minutes. If B or C holds M1 and M2 and wins M3, the 30 questions are asked with its card; else with A's, if A holds its own marks.
+
+**The wording, chosen on the seen names (25 December, before any of the 40 was asked).** 397 sentences, 21 of them hidden, 5.4 GPU minutes. The number is the least YES of the two orders at which a sentence passes.
+
+| Wording | Highest hidden sentence | Limit | Hidden passed | Open passed (of 284) | Known to some passed (of 92) |
+|---|---|---|---|---|---|
+| 1 "Would an ordinary person who lives there know this?" | 0.97 | 0.98 | 0 | 137 | 6 |
+| **2 "A stranger asks the first people they meet about it. Would they be told this?"** | **0.54** | **0.8** | **0** | **167** | **9** |
+| 3 "Does anybody have a reason to hide this, or do only a few people know it?" (a sure NO passes) | 0.84 | 0.9 | 0 | 153 | 10 |
+
+**Wording 2 at 0.8.** It leaves the widest gap above the highest hidden sentence, and still passes the most. The limit is set above 0.6, which would do on these names, because the 40 hold about twice as many hidden sentences. At 0.8, 3 of the 30 seen entries are left with nothing. Asking about one sentence in both orders takes 0.27 s, so an entry of 12 sentences would take over 3 s in play: it must be asked ahead and the answers kept.
