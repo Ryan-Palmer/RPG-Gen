@@ -20,7 +20,6 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
-#339 the clocks are gone (`docs/design/clocks-339.md`; the second run passed all its marks, 25 Dec). Still open in #339: the pushes, until a turn can start at its place (Ryan: "we should go to the place where the act happens"; `act-endings.md`), then the old beats and routes. Watch when Ryan plays: are scenes' questions still answered (16 against head's 24 in the run; not a mark)?
 - **#339** (25 Dec): the clocks are gone: no front moves by a count of pages, and no stall nudge comes. Nine stories an arm: pages that answer the player 85% against 79 to 80%, stuck pages 5% against 7%; the first run missed by one page and stands. **Left:** the pushes, until a turn can start at its place. `docs/design/clocks-339.md`.
 - **#484** (25 Dec): the places that the three sample worlds tell of are there from page 1, and "the customs house" is the Customs House. The first run failed mark M4 and stands; with a mark that counts the state against the page, on new lines, all pass (named place wrong 6 to 0 of 15). **Left:** #502, the page swaps one place for another. `docs/design/missing-place.md`.
 - **#476** (25 Dec), parked: a hero who is only a spell's target may still get a refused order. The closed question dropped 2 of 37 true acts (1 allowed); 60 unseen lines are left. `docs/design/stray-orders.md`.
