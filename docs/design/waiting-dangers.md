@@ -51,7 +51,7 @@ The five cases of the rehearsal, and the six old stories beside it (22 December,
 | `Gone` | it left, or was only the tide and a loose plank | for somebody in the log, a move away |
 | `Waits` | it stays where it is and lets them be. **A plain good answer, and the usual one when the heroes only got ready** | nothing: code writes it down |
 
-4. **Code keeps the sentence** as something the party knows, and ends the scene if it was about this. After `Gone` and `Waits` the danger is left out of the requests until the player's own words name it: told once as waiting, then left behind. A new scene that names it is dropped, as #201 does with a question asked twice.
+4. **Code keeps the sentence,** with its kind and its place, as something the party knows (#500 would read it before the dice), and ends the scene if it was about this. After `Gone` and `Waits` the danger is left out of the requests until the player's own words name it: told once as waiting, then left behind. A new scene that names it is dropped, as #201 does with a question asked twice.
 
 The Scavenger and the gang, already in the open and too strong or too important to strike, get `Gone` or `Waits`. A required field works where a line does not: #379's `Reply` gave 60 of 60 pages with an answer, head 8.
 
@@ -73,6 +73,7 @@ The Scavenger and the gang, already in the open and too strong or too important 
 
 Fresh material only: none of these 12 stories, none of the 36 of the first design. One page each from fresh saved stories, 90 with the player's own line and 60 with a line by a fresh writer (`writer.md`). Two blind readers label all 150 (`label.md`); a case counts only where both agree. The set is the first 30 of each kind in the files' order, and it is committed before any run. Pages where the danger is only one page old are asked and reported; no mark rests on them.
 If a kind has fewer than 30, the marks keep their share: 73% of YES, 7% of the NO with a danger, none of the quiet.
+**The set** (`blind.jsonl`, 97 cases; `readings.tsv`): the readers agree on 143 of 150. 30 YES, 30 quiet, 21 where the heroes do something else, 16 with a danger one page old. So the marks of step 1 are: a sure YES on **at least 22 of 30, at most 1 of 21, and none of the 30 quiet ones**.
 
 | Step | Passes when | GPU |
 |---|---|---|
