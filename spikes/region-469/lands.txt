@@ -1,0 +1,230 @@
+// 16 of our lands made into worlds by hand (docs/design/land-first.md section 3). Our own words; no name of a known world.
+// The first 12 by the hash of their Id are the test, the last 4 the smoke run. Title, genre, magic, limits, then every place of the
+// row: its kind in the row | its name | how it looks | the way there from the start. The start is the first line, with no way.
+# slate-mountain-cartway
+Title: The Singing Hills of Harrowslate
+Genre: hill-country adventure among slate towns and a deep quarry
+Magic: a true note sung in slate can wake it, open it or crack it; singers are licensed as carefully as powder men
+Limits: no flying; no spell lasts longer than the breath that sang it
+rail foot | Railfoot | wet grey town at the bottom of a hill, wooden rails, slate roofs and fences, ponies in a cart |
+choir hall | Four Hundred Hall | great round hall of dark slate, tiers of benches, narrow windows, rain outside | up the wet street to the hall
+splitting sheds | The Splitting Sheds | long open sheds, stacks of thin grey slates, splitters on low stools with chisels | the yard road beside the rails
+top incline | Bess's Incline | steep wooden rails up a bare hill, a brake lever and a small hut at the top | up the steep rails
+tip slopes | The Hissing Tips | huge sliding slopes of broken grey slate under low cloud, one chimney sticking out | the scrap pickers' track
+fern farm | Fernfold | small stone farm in a green fold of the hill, a ring of trees, sheep | the sheep path over the shoulder of the hill
+great chamber | The Great Chamber | vast dark quarried hall, hanging chains, tiny lamps far up the walls | the tunnel behind the top incline
+number nine level | Number Nine | low rock tunnel, rails running down into still black water, one lamp | the last incline, down in the dark
+# tide-farms-and-drowned-lane
+Title: The Isles of Halfday
+Genre: tidewater mystery among low farming islands
+Magic: small and salt-bound: charms are tied in wet rope and hold from one tide to the next
+Limits: nothing magical outlasts two tides; nobody can command the sea
+causeway green | Causeway Green | low green island village, each house with a boat on one side and a cart on the other, wet lane into the sea |
+oyster steps | Oyster Steps | broad stone steps going down into the sea, prices painted on each, baskets of oysters | the shore path past the last carts
+sheep island | Woolholm | low windy island, sheep standing in the surf, a crooked new fence | the north lane, when the tide is out
+lamp raft | The Turning Lamp | small house on a moored raft with a tall lamp, turning on its chain | a rowing boat from the green
+tilted barn | Lean Barn | old barn leaning out over a beach, hay showing through its broken floor | the cliff path along the crumbling bank
+lane under the lane | The Under Lane | old stone passage under the sand, slab roof, wheel ruts in silt, one dip full of water | a gap in the lane's wall, at falling tide
+bell cellar | The Float Cellar | cellar full of green glass floats hung on strings at different heights | the steps behind the tide clerk's office
+sunk chapel | Saint Wennel's Below | sunken chapel, sand against the door, windows lit green by the sea, candle ends | on along the Under Lane
+# cider-valley-cellars
+Title: The Cellars of Merrow Vale
+Genre: orchard-country comedy of feuds, cider and joined cellars
+Magic: kitchen and orchard magic: grafts, brews and promises sworn on a tree, which the tree remembers
+Limits: no magic for war; the dead stay buried under their own trees
+pressing yard | Pressing Yard | busy farm yard with one giant wooden cider press, carts of red apples in a queue |
+court under the tree | Applecourt | huge old apple tree with benches in a ring round it, a judge's chair, fallen apples | the lane between the orchards
+bee wall | The Bee Wall | mile-long sunny brick wall with painted hives in its hollows | the south lane, toward the humming
+hill of failed grafts | Grafters' Hill | steep hillside of strange trees with three colours of fruit on one branch | the path through the gate of odd wood
+empty farm | Tansy Farm | bare stone farmhouse without doors, neat pruned trees, stacked firewood | the cart track past the bee wall
+winter pens | The Upper Pens | steep muddy pens under bare trees, fat pigs lying among fallen apples | up the steep end of the valley
+long cellar | The Long Cellar | endless brick tunnel lined with barrels, chalk names over chalk names, lamplight | the wide doors beside the press
+joined cellars | The Joined Cellars | many small cellars linked by ladders and rough holes, armchairs and rugs between barrels | a hole knocked in the Long Cellar's wall
+well room | The Basket Well | small deep cellar open on the side of a round well, a rope hanging in the light | down through the Joined Cellars
+# college-warm-tunnels
+Title: The Eleven Colleges of Aldermoot
+Genre: winter intrigue in a quarrelling college town
+Magic: learned and argued over: a spell works only when its caster can defend it aloud, so every mage is a debater
+Limits: nobody can read minds; no spell makes heat, which is why the furnace matters
+debating steps | The Debating Steps | wide snowy stone steps between tall colleges, a crowd in patched gowns, flying buns |
+eleventh college | Crumb College | small shabby college with a warm lit kitchen, students climbing over its wall | the alley that smells of supper
+lending house | The Lending House | tall library with books chained to desks, frost on the windows | across the square under the clock
+star roof | The Star Roof | high snowy roof, brass tubes under small tents, a dark clear sky | four hundred stairs up the tallest tower
+frozen canal | Skate Street | frozen canal between old houses, skaters in lanes, lanterns on poles | down the bank at the foot of the steps
+burnt lecture hall | The Unfinished Lecture | burnt-out hall open to the snow, notes pinned on the one standing wall | the lane that nobody sweeps
+warm tunnels | The Warm Tunnels | low brick tunnels with thick wrapped pipes, people asleep beside them | a grating that steams beside the steps
+furnace house | The Furnace House | huge brick furnace like a chapel, red light, stokers with long shovels | on through the tunnels toward the heat
+twelfth college | The Struck-Off College | buried dining hall with portraits and a high chair, tables laid, dust | behind the furnace, down a walled stair
+# cheese-caves-and-herd-lift
+Title: Over the Edge at Highmilk
+Genre: high-pasture adventure above and inside a great cliff
+Magic: slow and homely: bells, wax and salt carry charms, and beasts feel them before people do
+Limits: no spell works faster than milk sours; no talking beasts
+great lift yard | Liftyard | cliff-top yard with a vast wooden lift floor full of cows, thick ropes and water barrels |
+cowbell street | Cowbell Street | short street hung with rows of bronze bells of every size | the street behind the lift house
+horn huts | The Horn Huts | small wooden huts on far green hillsides, a herder blowing a very long horn | the herders' path over the pasture
+tasting pastures | The Tasting Strips | long strips of different green, each with a painted board and a gate | through the gates above the cliff
+marmot slope | Whistle Slope | hillside full of holes and heaps of earth, marmots standing upright | the path that goes round the holes
+bull hill | Ninebull Hill | stony hill with nine great bulls lying in a ring | the high path, with a stick in hand
+stuck lift | The Stuck Lift | old wooden lift jammed half way up a cliff, short grass on its floor | a ladder pegged down the cliff face
+ripening caves | The Ripening Caves | long cool caves with thousands of round cheeses on wooden boards | a door in the rock, half way down on the lift
+cheese bank | The Cheese Bank | rock vault with a counter, a clerk, brass scales and stacked cheeses | the passage beyond the caves' scales
+blue crack | The Blue Crack | narrow split in the rock, blue-furred shelves, cold mist | the coldest end of the caves
+# caravan-that-never-left
+Title: The Town of Tomorrow Morning
+Genre: desert comedy and mystery in a caravan that never left
+Magic: carried on roads: charms are knots, bells and maps, and they are strongest for people who are going somewhere
+Limits: no magic brings water; nobody can be moved from place to place by a spell
+caravan master's awning | The Great Awning | huge striped awning on the sand, a man reading from a scroll, a cheering crowd with cups |
+saddle street | Saddle Street | street of tents with camel saddles for counters, spice heaps, rolled beds for seats | the lane of striped tents
+camel lines | The Camel Lines | long rows of resting camels at the edge of dunes, evening light | toward the smell and the bells
+carts on bricks | Wheelhouse Row | old carts raised on bricks with porches and upstairs rooms, wheels over the doors | past the tents to the oldest corner
+melon hollow | Melon Hollow | green melon vines in a dip between dunes, small palm-leaf fences | a trodden path between two dunes
+scout's dune | Scout's Dune | very tall dune with a ladder laid on it, a stool, a flag and a sunshade on top | up the ladder on the sand
+first stop | First Stop | ring of stones in empty desert, a neat stack of firewood for a hundred | a day along the old road
+baggage pits | The Baggage Pits | wide pits under woven mats, labelled trunks and crates, dusty light | a ramp behind Wheelhouse Row
+milk holes | The Milk Holes | hidden tiled bath room under a carpeted tent, blue tiles, steam | under the best carpets of Saddle Street
+rest house under sand | The Last Rest House | buried stone rest house, palm-trunk roof, long rows of empty stalls | the hatch under the Great Awning
+# ship-breakers-port
+Title: The Last Harbour of Keelmarket
+Genre: harbour intrigue in a town built from broken ships
+Magic: ships keep luck: old timber holds the oaths and curses sworn aboard, and hull readers sell what they hear in it
+Limits: nothing made of new wood holds magic; no spell raises a wreck
+nail market | The Nail Market | crowded market of old nails in heaps, straighteners at small anvils, ship timbers overhead |
+breaking beach | The Breaking Beach | great wooden ships on grey mud, half taken apart, oxen turning a winch | the plank road down to the mud
+upturned street | Upturned Street | street of houses made from ships' hulls turned over, round windows, smoke | the lane under the keels
+captains' lodging | The Dry Dock Inn | tall lodging built of ship decks, old captains on a balcony with a telescope | the steps with a rope for a rail
+court in the hold | The Hold Court | courtroom inside a dark ship's hold, judge on a crate, light through the hatch | the gangway behind the market
+copper yard | The Copper Yard | yard of rolled green copper sheets behind a spiked fence, furnace smoke | the street that ends in spikes
+mast thicket | The Mast Wood | dense stand of old ship masts upright in mud, narrow gaps, fog | the boards along the shore
+bilge lanes | The Bilge Lanes | tunnel through buried hulls joined end to end, curved ribs, props, tar | a hatch at the end of Upturned Street
+long pump cellar | The Pump Cellar | long cellar with rows of old ship's pumps, crews at the handles, wet floor | the stair that shakes, beside the court
+greased slip | The First Slip | steep dark tunnel of greased timbers running down to the sea | down past the last prop of the Bilge Lanes
+# charcoal-forest
+Title: The Fires of Oldcoppice
+Genre: smoky forest folk tale of old manners and buried villages
+Magic: belongs to fires and trees, which must be asked politely; a fire remembers who lit it
+Limits: iron stops every charm; nothing here grants wishes
+burners' ring | Burners' Ring | clearing with twelve smoking turf domes, a figure on a one-legged stool beside each, dusk |
+sawpit village | Sawpit | small village of houses made from odd curved boards, a saw pit in the middle | the sled track to the smell of sawdust
+numbered oaks | The Numbered Oaks | ancient oaks, each with a small brass number plate, mist | the forester's path, by the brass plates
+wild pig wallow | Frogwallow | chain of muddy ponds along a stream, wild pigs, many frogs | along the stream
+sled road | The Sled Road | steep forest track of greased logs, a loaded wooden sled | straight up through the trees
+overgrown square | Beechmarket | lost market square deep in the wood, tall beeches inside iron railings | an old paved way under the leaves
+root cellars | The Root Cellars | low cellars roofed with thick roots, shelves of jars, candlelight | a hole among the roots at Beechmarket
+under the great dome | The Old Kiln | warm brick rooms round an old kiln, rows of pots, red glow | the door behind the dome that never cools
+# raft-town-on-the-kelp
+Title: Eight Streets on the Water
+Genre: sea-town intrigue on rafts tied together over kelp
+Magic: is in knots: a bargain, a wind or a grudge can be tied, and whoever unties it lets it go
+Limits: no magic breathes for people under water; a cut knot is only a cut rope
+knot square | Knot Square | great raft square with eight huge knotted ropes leading to eight floating streets |
+kelp barns | The Kelp Barns | tall airy sheds on a raft, long brown curtains of drying kelp | the first street, over two gangplanks
+long line market | Ebb Market | market raft at the end of a long rope on open water, bright awnings | the ferry raft, when the ebb pulls it out
+kelp fields | The Kelp Fields | thick golden-brown kelp on the sea's surface, cutters walking with boards on their feet | off the edge, with boards on one's feet
+quarrel moorings | The Quarrel Moorings | lone small house rafts far apart, each on a long rope | a rowing boat past the last street
+cast off street | Ninth Street | row of twelve empty floating houses, weed on the steps, gulls | the frayed rope beyond the Quarrel Moorings
+surf stage | The Surf Stage | carts and horses standing in the surf beside a low wooden pier | the loading boat to the shore
+keel cellars | The Keel Cellars | tarred room under a raft, one thick window with fish looking in, cheeses | a trap door in the first street
+anchor shaft | The Anchor Shaft | narrow tarred wooden shaft with a ladder, green water light, a huge chain | the locked hatch in the middle of Knot Square
+ring caves | The Ring Caves | wet cave with eight doorway-sized iron rings in the walls | the foot of the Anchor Shaft
+# city-of-painted-streets
+Title: Nine Theatres of Vellamy
+Genre: theatre-city intrigue where half the streets are scenery
+Magic: is stagecraft that goes a little too far: an illusion holds for as long as somebody is watching
+Limits: no illusion can hurt or heal; nothing false survives a knock
+ticket square | Ticket Square | busy city square with a long queue, ticket sellers acting on boxes, playbills everywhere |
+canvas street | Canvas Street | street of painted cloth houses on wooden frames, painted shadows, one real flower pot | the turning that looks too good
+thunder workshop | The Thunder Workshop | workshop with long wooden gutters, iron balls and trays of dried peas | follow the noise, past the tinsmiths
+giants' shed | The Giants' Shed | tall shed with wicker and paper giants, heads in a row, legs on pegs | the wide doors behind the square
+understudies' lodging house | Second Cast House | tall narrow lodging house, people in every window speaking lines | the crooked street of cheap rooms
+last year's streets | Last Year's Streets | stacked old scenery, a painted palace beside a painted harbour and a snow field | behind the last theatre, through a painted door
+firework yard | The Firework Yard | low huts far apart behind earth banks, workers in felt slippers | the city's edge, past the sand buckets
+under the great stage | Under the Great Stage | dark space of great wooden wheels, ropes and lifts below a stage | the stage door and down
+costume tunnels | The Costume Tunnels | long tunnel of hanging costumes, crowns first and rags last, lamplight | the racks beyond the rope hands
+sea battle stage | The Sea Stage | dark flooded theatre with two small warships at anchor | the oldest theatre's cellar, by a wet stair
+# valley-of-the-long-bones
+Title: The Old Dear of Ribbonvale
+Genre: gentle strange farm-country tale under a giant skeleton
+Magic: rises from the bones: things planted, buried or promised near them grow
+Limits: nobody can speak with the bones and be answered in words; no spell harms them
+skull hall | Skull Hall | town hall inside an enormous skull, windows in the eye holes, benches, warm lamps |
+rib road | Rib Road | road under giant ribs like church arches, a farm bell on each | out through the jaw and down the road
+finger farms | The Finger Farms | long low mounds in a fan shape, early green barley | to the end of Rib Road
+marrow pits | The White Pits | white powdery pits, diggers with scarves, one very tall fence | the pale cart track
+hip mountain | Hipmere | huge broken bone bowl on a hill, a steaming lake in it, goats | the goat path up the hill
+back road | The Back Road | row of old empty houses along giant back bones, one clean doorstep | the grassy road behind the skull
+inside the long bone | The Long Bone | smooth pale tunnel a mile long, soft floor, lanterns | the diggers' door beside the White Pits
+under the ribs | Under the Ribs | dim warm hollow as large as a field, something vast hanging wrapped in roots | a hole in the turf under the seventh rib
+# berry-bogs-of-the-one-sluice
+Title: Whose Turn at Redwater
+Genre: bog-country mystery of water, jam and old bargains
+Magic: water keeps its word: a bargain made over it binds, and whoever breaks it has wet feet for life
+Limits: no spell moves more water than a bucket holds; nobody can be cursed twice
+sluice green | Sluice Green | village green beside a great wooden sluice with a wheel for four people, two benches |
+jam sheds | The Jam Sheds | steaming sheds with wide copper pans, boilers stirring with oars, red jars | the lane that smells of sugar
+house of turns | The House of Turns | room with one wall a painted map of red fields, small cork boats on hooks | across the green
+floating harvest | The East Fields | flooded field covered in red berries, pickers in high boots pulling a rope of planks | a punt along the east ditch
+onion farm | Dryacre | neat dry onion farm in the middle of red bogs | the one road with dust on it
+duckboard mile | Duckboard Mile | single line of planks across a wide misty bog | beyond the last field gate
+field left under | Lily Gate | drowned field full of water lilies round an old gate | the plank path that turns off Duckboard Mile
+jar cellar | The Jar Cellar | brick cellar of jam jars, bright red to nearly black | the steps under the Jam Sheds
+berry pipes | The Berry Pipes | tall brick pipes leading into the dark, a painted berry over each | a grating beside the sluice
+oak sluice chamber | The Black Oak Sluice | old black oak sluice in a dark dripping chamber, a carved fish on its post | the middle pipe, against the water
+# ladder-town-in-the-quarry
+Title: The Ladders of Marrowmount
+Genre: quarry-town adventure on the ledges of a marble pit
+Magic: sleeps in marble: a carved likeness has a little of whoever it shows
+Limits: no flying; a broken carving has no magic left
+middle ledge | Middle Ledge | broad marble ledge with forty painted ladders, inn tables, a deep pit below |
+rim market | Rim Market | carts and cranes at the edge of a huge white quarry, baskets on ropes | the longest ladder, up
+cutting face | The Cutting Face | sheer white marble wall, cutters hanging on ropes | the ropes at the north end
+statue yard | The Unpaid Yard | rows of cracked marble statues with washing lines between them | two ladders down, past the washing
+dust terraces | The Dust Terraces | green beans and pumpkins on white dust heaps, narrow ledges | the ledges on the sunny side
+flooded floor | The Milk Lake | milk-white lake at the bottom of a pit, tops of drowned cranes | the last ladder down
+quarry kings' stair | The Foremen's Stair | wide polished stair winding down inside white rock | a door in the cutting face
+marble vault | False Square | underground marble hall carved as a town square with false house fronts | the foot of the Foremen's Stair
+# mushroom-terraces-rented-light
+Title: The Lamps of Dimmerhold
+Genre: underground farm-country mystery where light is rented
+Magic: is made of light: it lasts as long as a lamp burns and belongs to whoever paid for the hour
+Limits: no magic in the dark; nobody here has seen the sun
+lamp house | The Lamp House | tall room of shelves with hundreds of ringed glass lamps, a clerk at a desk |
+white root steps | The Root Steps | terraces with long pale roots hanging from their walls, pickers below | the first stair down
+halfway market | Halfway Market | dim market stalls with knotted strings along their edges, one lamp each | along the marked string
+great cap beds | The Great Caps | rows of mushrooms as wide as cartwheels, people sitting beneath | the drier path past the market
+bat loft | The Bat Loft | cavern roof thick with bats, narrow ledges, scrapers with baskets | the long ladder to the roof
+unlit terrace | Hipstring | wholly dark terrace, faint strings at hip height, shapes of farmers | past the last lamp
+dripping gutters | The Drip Gutters | clay gutters winding down terraces, a small wooden boat in the water | the keeper's walk above the beds
+fish oil press | The Oil Press | big wooden press, barrels, very large cats | down where the cats go
+coloured fish pools | The Last Pools | still dark pools, a fisher lying on a plank with an arm in the water | the wet steps below the press
+first terraces | The First Terraces | narrow ancient beds climbing a dark slope, old lamps in the walls, a straw hat on a nail | beyond the iron bars
+# city-on-the-bridge
+Title: Neither Bank
+Genre: river-city intrigue on one enormous bridge
+Magic: must be crossed for: spells are cast from one bank to the other and fail where nobody can say which side they are on
+Limits: no magic works below the water line; no spell can tell whose the city is
+middle arch market | Middle Arch | crowded narrow market street on a great bridge, tall houses both sides, one stuck cart |
+house with the crane | The Hoist | tavern with a hole in its floor, a crane and a hanging crate, river below | six doors along, by the rope
+windmill row | Windmill Row | small windmills on crowded roofs, plank paths between them | up any stair to the roofs
+left bank gate | Left Gate | stone gate with a customs table, a flag and a bored brass band | to the left end of the street
+empty pier house | Number Forty | one shuttered house on a crowded bridge, neighbours' washing across its front | the quiet door past the Hoist
+mud banks | The Mud | wide river mud under giant arches, people with lamps and sacks | the ladder at low water
+inside the pier | Pier Six | hollow stone pier with a stair, tiny windows, a small room | the caretaker's door under the street
+river chamber | The Round Window | dry stone room below a river, thick round window, two chairs | on down the stair in Pier Six
+first bridge | The First Bridge | old street with shop signs, inside the stone of a larger bridge | behind the walled turn of the stair
+# hanging-houses-cave
+Title: Windfall and Chandelier
+Genre: cavern-city comedy of the rich above and the poor below
+Magic: goes by height: charms made on the roof only hold while they hang, and what falls has lost its spell
+Limits: nobody can fly or float; nothing that has fallen can be charmed again
+basket square | Basket Square | cavern floor square with forty baskets on ropes going up into the dark, lamps far above |
+chandelier row | Chandelier Row | elegant houses hung in a line from a cave roof on chains, nets under the doorsteps | the basket with the cushion
+windfall market | Windfall Market | market stalls with thick roofs on a cave floor, broken fine crockery for sale | the street with the dented roofs
+chain works | The Chain Works | forge hall, huge new chains, a desk hanging from one | toward the hammering
+drip quarter | The Drip Quarter | crooked little houses squeezed between falling drips | the wet lanes by the cave wall
+upside down mansion | The Upside Down House | great mansion standing on its chimneys on a cave floor | past the Drip Quarter, where the lamps stop
+bolt walk | The Bolt Walk | plank path above hanging houses, barrel-thick bolts in the rock roof | the greasers' ladder from Chandelier Row
+counterweight pits | The Weight Pits | deep pits with shed-sized hanging stone blocks | the ramp behind the Chain Works
+laundry pools | The Laundry Pools | steaming cave pools, white sheets, two people wringing one | the warm stair
+street under the rubble | Oldcrest Street | buried paved street, carved stone trees before grand doors, broken plates above | under the rubble at the mouth of the pits
