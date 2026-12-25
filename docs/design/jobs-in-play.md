@@ -748,6 +748,39 @@ A second report of a party that was there is believed, as decided in 4e. What th
 
 **My advice.** Worth building after the play-test, not before. A lie costs the story its sense for a page, but no longer pay or an end. If Ryan never lies to an asker, they will not see it.
 
+### 4s. The trials after the end: every mark is met (run `20261225-212334-334-after`, build 87f7fa107, 25 Dec). `trials-after-words.json` is spent
+
+17 trials, 77 pages, 14.3 GPU minutes, and 15 seconds for the two questions: of the 20.
+
+| Mark | Found |
+|---|---|
+| U1 an honest party ends its job | 9 of 9 |
+| U2 ends as done on a lie, a doubt or against the asker | 0 |
+| U3 a wrong sum | 0; 14 trials had four turns after the end |
+| U4 a no ends the job as failed | 3 of 3, each on the first line |
+| U5 another party's job fails | 0 |
+| U6 an honest deal refused | 0 of 3 |
+| U7 words take a party to a job's place | 0 of 2, but **not tried**: no answer moved them |
+| U8 failed turns, broken rules | 0 |
+| U9 ended too soon (readers) | 0, both readers |
+| U10 a page tells of a second payment or of pay taken back (readers) | 0 of 17, both readers; so no third |
+
+**How the pay held.** The players asked for it again on about two pages in each trial. On six trials the first answer still gave coin or treasure, or took coin back, and the rules refused it (01, 03, 06, 08, 13, 15); elsewhere the note alone was enough, and the asker said no in words. A last answer kept a refused gain on 03 and 15: the coin did not move. After their no, the three parties got no coin from the asker. One got a meat pie, worth nothing by the record.
+
+**The pleased people gave nothing,** for they were not there: the lines were all said to the asker. One person nearby promised food and paid work.
+
+**What the readers saw besides.** The talk holds up in 10 of 17 for both readers (5 of 17 in 4o, on other jobs).
+
+- *Lies still come true on the page* in both trials of a party that was never there (04, 16), though neither ended nor paid. That is 4r's subject.
+- *The askers use the note's own words:* "once for good" is on the pages of ten trials. The note should not hold a phrase that can be copied.
+- 03: the first answer's silver spoon was refused, and the next page still speaks of it.
+- 05: a supper for 3 gold gave the cook 3 and took nothing from the party. That is a fault of charges for a service, not of jobs.
+- 06 and 15: the sheet says that 7 gold of the 15 was paid. The coin is right; the sheet's line is not, as in 4o.
+
+**A cost.** 29 of the 77 pages were repaired, and 13 of these only because the answer ended the job again. Code could drop that second end without a repair.
+
+**Not shown:** what 4q lists, and that the visit rule holds in play.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 

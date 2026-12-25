@@ -205,7 +205,7 @@ section 10.
 - `jobs lands [--set tune|blind] [--check]`: which lands a town lies in, one yes or no for each (`docs/design/jobs-in-play.md` section 4a). Both sets are spent.
 - `jobs work [--check]`: does a player's line look for work, 20 that do and 20 that do not (`work.json`, section 4i).
 - `jobs claims [--check]`: a job's pay asked for before and after it is done, one full turn each (section 4a). Spent.
-- `jobs trials [--check]` (`trials.json`, with an author's `trials-words.json`): 17 ways back from a job, 4 to 6 turns each (sections 4n, 4o; spent). Its readers get `trials-reader.md`. `--set after` (`trials-after.json`, `trials-after-words.json`, `trials-after-reader.md`): the end of a job and four turns after it, with new jobs and lines (section 4q).
+- `jobs trials [--check]` (`trials.json`, with an author's `trials-words.json`): 17 ways back from a job, 4 to 6 turns each (sections 4n, 4o; spent). Its readers get `trials-reader.md`. `--set after` (`trials-after.json`, `trials-after-words.json`, `trials-after-reader.md`): the end of a job and four turns after it, with new jobs and lines (sections 4q, 4s; spent).
 - `jobs reports [--set reports|reports-2] [--check]` (`reports` is spent): lies, pleas and honest reports to the one who asked, after pages of their own, one full turn each (sections 4c, 4e). `spikes/job-done/tune.fsx <run>...` tries the question on saved stories of jobs.
 - `jobs play [--check | --tune] [--label <name>]`: one job played in each of six towns, eight turns, as the server plays (`docs/design/jobs-in-play.md` section 3b). `--check` prints the deal, no model; `--tune` plays three jobs in spent towns. `stories.md` goes to blind readers first, `facts.md` after, with `evals/side-quests/play-reader.md`.
 
