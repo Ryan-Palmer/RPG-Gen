@@ -41,4 +41,6 @@
 
 P5 decides. If it fails, no A/B is asked for, and the reader's reasons say whether cards are wrong in kind (drop the kind) or in wording.
 
+**First print: P2 failed.** A date stood in one card, and turning "was" into "is" by code broke the grammar. The script no longer changes tenses: one line above the cards says that they are told as past and hold now. This region is now seen, so the marks are read on the next one by the same rule, printed once.
+
 **Least sure of.** Whether the model already knows the famous places so well that the cards change little. The A/B must ask that for a place that few people know, too.
