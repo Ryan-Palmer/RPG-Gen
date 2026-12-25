@@ -126,6 +126,8 @@ Scripts and briefs: `spikes/earned-507/`. The pages read and the answers: `evals
 
 ## What comes next after step B (a design, nothing run)
 
+**Newer: `earned-told-causes.md`**, the cause of each miss, and the answer to the three ways below: the waiting alone is no longer advised by itself, because it may lose the truths that come out unasked.
+
 By the rule above there is no third way in for this change as built. Whatever comes next is a new ticket's work, with new places, new marks and a yes.
 
 **1. The waiting without the question (advised).** A truth waits until a page tells it, and only then code writes the lore. This part did its work: 48 to 4. It must also stop facts that copy a waiting truth (above). It takes no roll away and hands nothing to a person, so the causes of marks 3 and 8 are not in it. It does not make pages tell more, and must not be sold as that. Not known: whether the drop from 5 to 0 on idle lines is a loss (head's tellings that nobody asked for were still tellings), and what it does after three pages, which B could not show. A small test of its own: the same kind of places, five pages on, told and lore counted.
