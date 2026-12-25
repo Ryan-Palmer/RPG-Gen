@@ -139,14 +139,19 @@ let tests =
 /// #399, a hero's weapon in a fight.
 [<Tests>]
 let weaponTests =
-    let leaves input act id =
-        LetGo.dropWeapons carrying input [ owner, act; CharacterId "old-tam", "Tam throws his sword away." ] [ take id ]
-        |> snd
-        |> List.isEmpty
+    let leaves act id =
+        let order who intent : PlannedAction =
+            { Actor = who
+              Intent = intent
+              Kind = Dodge "" }
+
+        let orders = [ order owner act; order (CharacterId "old-tam") "Tam throws his sword away." ]
+
+        LetGo.dropWeapons carrying orders [ take id ] |> snd |> List.isEmpty
 
     let all expected lines =
         [ for id, act in lines do
-              test $"{id}: {act}" { Expect.equal (leaves "They fight on." act id) expected "" } ]
+              test $"{id}: {act}" { Expect.equal (leaves act id) expected "" } ]
 
     testList
         "LetGo in a fight (#399)"
@@ -158,6 +163,8 @@ let weaponTests =
                     "bow", "Mira fires a longbow arrow at the archer."
                     "knife", "Mira throws herself at the thug with her dagger."
                     "knife", "Mira's breath is shallow; a hand reaches for the gold on her belt."
+                    "knife", "Mira slides her dagger between his ribs."
+                    "sword", "Mira puts her sword through him."
                     "sword", "Mira gives a shout and swings her sword."
                     "hammer", "Mira raises her warhammer in both hands." ])
           testList
@@ -167,10 +174,12 @@ let weaponTests =
                   [ "knife", "Mira hurls her dagger at the bandit."
                     "knife", "Mira draws her dagger and throws it at the bandit."
                     "sword", "Mira drops the sword."
+                    "sword", "Mira puts her sword on the ground."
+                    "sword", "Mira casts aside her sword."
                     "sword", "Mira lays down her weapons and yields."
                     "bow", "Mira hands Tam her longbow." ])
 
-          test "the player's own words count, and only a weapon is held" {
-              Expect.isTrue (leaves "I give him my sword." "Mira waits." "sword") "the player says so"
-              Expect.isTrue (leaves "They fight on." "Mira waits." "ledger") "no weapon: judged elsewhere"
+          test "another's sword thrown away frees no hero's, and only a weapon is held" {
+              Expect.isFalse (leaves "Mira waits." "sword") "Tam threw his"
+              Expect.isTrue (leaves "Mira waits." "ledger") "no weapon: judged elsewhere"
           } ]

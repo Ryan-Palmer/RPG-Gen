@@ -134,12 +134,13 @@ let dropUntold (world: World) (input: string) (texts: string list) (ops: Op list
     ops |> List.filter (untold >> Option.isNone), ops |> List.choose untold
 
 /// Somebody lets go of what the words after it name, up to the next preposition: "hurls his dagger at the thug", never "throws
-/// herself at him with her dagger".
+/// herself at him with her dagger". To put or slide a thing is so only when it goes down or away: "puts her sword through him" is a blow.
 let private letsGoOf =
     Regex(
         @"\b(?:throw(?:s|ing)?|threw|hurl\w*|toss\w*|fling\w*|flung|drop\w*|giv(?:es?|ing)|gave|hand(?:s|ed|ing)?|offer\w*|surrender\w*|yield\w*|discard\w*|leav(?:es?|ing)"
-        + @"|lay(?:s|ing)?|laid|put(?:s|ting)?|set(?:s|ting)?|slid(?:es?|ing)?|let(?:s|ting)? go of|cast(?:s|ing)? (?:down|aside|away))"
-        + @"((?: (?!(?:with|at|and|then|to|in|into|for|against|from|by|on|onto|as|while|using)\b)[\w'’-]+){1,6})",
+        + @"|let(?:s|ting)? go of|cast(?:s|ing)? (?=down|aside|away)"
+        + @"|(?:lay(?:s|ing)?|laid|put(?:s|ting)?|set(?:s|ting)?|slid(?:es?|ing)?)(?=(?: [\w'’-]+){0,3} (?:down|aside|away|across|on|onto)\b))"
+        + @"((?:(?: |(?<= ))(?!(?:with|at|and|then|to|in|into|for|against|from|by|on|onto|across|through|as|while|using)\b)[\w'’-]+){1,6})",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
@@ -152,14 +153,14 @@ let private letsGo (item: Item) (text: string) =
 
 /// In a fight a hero's weapon leaves them only by their own act (#399): no rule disarms a hero, and the Resolver gives the foe
 /// the sword that has just struck it. The ops that take one from a hero who does not let go of it, each with its reason, and
-/// the others. `acts`: what each did on the page.
-let dropWeapons (world: World) (input: string) (acts: (CharacterId * string) list) (ops: Op list) =
+/// the others. `orders`: those of the round, where a hero's own words are.
+let dropWeapons (world: World) (orders: PlannedAction list) (ops: Op list) =
     let refused op =
         match op, taken world op with
         | TransferItem _, Some(owner, item) when item.Kind.IsWeapon ->
-            let own = acts |> List.filter (fst >> (=) owner.Id) |> List.map snd
+            let own = orders |> List.filter (fun order -> order.Actor = owner.Id) |> List.map _.Intent
 
-            if input :: own |> List.exists (letsGo item) then
+            if own |> List.exists (letsGo item) then
                 None
             else
                 Some

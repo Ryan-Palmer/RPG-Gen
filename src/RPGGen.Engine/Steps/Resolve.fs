@@ -98,11 +98,13 @@ let private under (name: string) (ops: Op list) = ops |> List.map (fun op -> nam
 /// When a finished quest's reward was brought down (#312, PageLimit.lowered), the beat is followed by the sum that was paid,
 /// and code writes the summary, so no later page reads the larger one.
 /// `before`: the world before the page's mechanics; `pages`: the story before the page (an agreed price, #324).
+/// `actions`: the page's; on a round page every order played, where `mechanics.Played` is empty.
 let attempt
     (context: Decide.Context)
     (before: World)
     (mechanics: Mechanics.Outcome)
     (pages: Page list)
+    (actions: PlannedAction list)
     (input: string)
     (raw: Resolution)
     =
@@ -112,12 +114,7 @@ let attempt
     let told, taken = LetGo.dropUntold world input plan raw.Ops
     let told, handedOver = BetweenHeroes.dropUntold world input plan told
 
-    let told, held =
-        if context.RoundPage then
-            let acts = mechanics.Played |> List.map (fun (action, _) -> action.Actor, action.Intent)
-            LetGo.dropWeapons world input acts told
-        else
-            told, []
+    let told, held = if context.RoundPage then LetGo.dropWeapons world actions told else told, []
 
     let untold = taken @ handedOver @ held
     let unstarted, startsDropped = SideQuests.dropStarts world told
@@ -565,7 +562,7 @@ let private repairStage
         let kept =
             match second with
             | Ok repair ->
-                let tryOut = applied (attempt context before mechanics pages input) repairHanded
+                let tryOut = applied (attempt context before mechanics pages actions input) repairHanded
 
                 if isStopped then
                     tryOut
@@ -745,7 +742,8 @@ let resolveWith
         let settleCalls = spokenCalls @ settleCalls
         let slipDropped = under "slipdropped" slipDropped
         // A dropped op does not call for a repair.
-        let first = applied (attempt context before mechanics pages input) handed firstRaw
+        let first = applied (attempt context before mechanics pages actions input) handed firstRaw
+
         tagFirst span first slipDropped
 
         // A try for a job's goal in front of whoever is against it: they stop it, so the repair is theirs to answer.

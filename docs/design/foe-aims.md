@@ -444,16 +444,19 @@ Reported: readers find an aim in 11 of 12 fights (head 1). No line dropped, no t
 **Decided by the coordinator:** robbing failed its mark, so it waits for a ticket of its own. Its code, set (`rounds-rob`) and scripts are on the branch `claude/robbing-399`.
 
 - **Out:** the order for the purse, the run after it, the gold given back, the two events and the guard on the Resolver's gold, and with them the aims "kill" and "to get away" and the rule of one robber a fight, which nothing else used.
-- **In:** robbers still want the money and say so. In the fight they strike like a foe with no aim. The other rules stay: who wants the party gone holds its blow when the party only leaves, and a beast that is hurt breaks off. The question and every sentence on the page read as they were tested.
+- **In:** robbers still want the money and say so. In the fight they strike like a foe with no aim. The other rules stay: who wants the party gone holds its blow when the party only leaves, and a beast that is hurt breaks off. The question and the sentences are the same words as in the tests.
+- **More than a removal:** before, one robber of a gang had the aim "money" and the others "kill". Now the whole gang has "money", as its sentence on the page always said. So a chief's line gloats over the money, where in the tests it wanted the party dead. A foe who joins a fight later has no aim, and says no line.
 - **Not played since:** the pair fights had no purse taken, so their pages are this design. No fight was run on the final build.
 
 **The simulator again** (`sim.fsx mix 3`, the same seeds, `results/mix-landed.txt`): head's rows are the same to the digit, and those with aims differ from section 12 by at most 0.3 points of fights lost. So its table holds, and so does this: **on Hard two heroes who leave in time lose 30.6 to 34.4% of fights, 50.6% before.**
 
-**A hero's weapon in a fight.** Could the model's op take one on v2 before this? Yes. In 3,165 different saved round pages, 23 weapons left a hero for a foe or the ground:
+**A hero's weapon in a fight.** Could the model's op take one on v2 before this? Yes. In 3,939 different saved round pages, 36 weapons left a hero for a foe or the ground (`weapons.fsx`; 367 runs read, 48 could not be, most of them from other branches):
 
-| What the hero did | Weapons | Now |
+| What the hero's own order was | Weapons | Now |
 |---|---|---|
-| Threw it ("hurls his dagger at the crossbow bandit") | 7 | leaves, as before |
-| Struck with it, or did something else | 16, on 13 pages | stays |
+| To throw it ("hurls his dagger at the crossbow bandit"); nearly all are one opening played many times | 12 | leaves, as before |
+| To strike with it, or something else | 24, on 21 pages | stays |
 
-Mira strikes with her shortsword and the enforcer has it; Pip shoots and the archer has the longbow. The check of #284 (`LetGo`) lets such an op through, since the page does name the weapon. `LetGo.dropWeapons` now asks more on a round page: the player's words or that hero's own act must let go of it (throw, drop, hand over, lay down). No rule of ours disarms a hero, so nothing true is lost. It is a list of words, so a new way to say it would keep the weapon with the hero. When the page tells that a falling hero's hammer slips away, the sheet still has it.
+Mira strikes with her shortsword and the enforcer has it; Pip shoots and the archer has the longbow. The check of #284 (`LetGo`) lets such an op through, since the page does name the weapon. `LetGo.dropWeapons` asks more on a round page: that hero's own order must let go of it (throw, drop, hand over, lay down). No rule of ours disarms a hero.
+
+What it costs: it is a list of words, so a new way to say it keeps the weapon with the hero. Of the 24, at least two were lost in the words: a falling hero's hammer slips away in the beat, and a player drops her mace to tend a wound, which her order does not say. There the page and the sheet differ, and the hero still has a weapon.
