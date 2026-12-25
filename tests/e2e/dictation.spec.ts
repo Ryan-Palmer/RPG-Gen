@@ -258,6 +258,7 @@ test("clicking Speak starts, and clicking again stops", async ({ page, request }
   await openNew(page, request);
   await speak(page).click();
   await expect(speak(page)).toHaveAttribute("data-state", "recording");
+  await expect(page.locator("#status")).toHaveText("Speak now; click again when you have finished."); // nothing is held (#480)
   await talk(page);
   await speak(page).click();
   await expect(quill(page)).toHaveValue(heard);

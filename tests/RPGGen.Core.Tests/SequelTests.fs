@@ -727,7 +727,8 @@ let tests =
                     Goal = "Bring Pell home."
                     Holder = ContactPerson tam
                     Pay = Fair
-                    Taken = None }
+                    Taken = None
+                    Place = None }
 
               let taken =
                   [ QuestStarted

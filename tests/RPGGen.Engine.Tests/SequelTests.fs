@@ -334,8 +334,8 @@ let tests =
                         Clock = false }
 
                   for reader, request in
-                      [ "Resolver", Slice.resolversState world pages
-                        "Narrator", Slice.narratorsState (PlayersView.seen pages "" world) pages
+                      [ "Resolver", Slice.resolversState false world pages
+                        "Narrator", Slice.narratorsState false (PlayersView.seen pages "" world) pages
                         "plotter", NotebookPrompts.plotUser world pages wanted None
                         "chronicler", TablePrompts.chronicleUser "Mill Ford" [] pages ] do
                       Expect.stringContains request event $"{name}: the {reader}"

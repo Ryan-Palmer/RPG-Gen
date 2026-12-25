@@ -61,12 +61,16 @@ function keepButton(character, actions) {
     if (!character.ClassName)
         return null;
     const words = "Keep in the character library";
+    // Not `disabled`, which would drop the keyboard's place (#480).
+    const rest = (resting) => keep.setAttribute("aria-disabled", String(resting));
     const keep = button({ class: "plain-button quiet member-keep", text: words, "aria-label": `${words}: ${character.Name}` }, () => {
-        keep.disabled = true;
+        if (keep.getAttribute("aria-disabled") === "true")
+            return;
+        rest(true);
         void actions.keep(character.Id).then(() => {
             keep.textContent = "Kept in the character library";
             keep.removeAttribute("aria-label");
-        }, () => (keep.disabled = false));
+        }, () => rest(false));
     });
     return keep;
 }

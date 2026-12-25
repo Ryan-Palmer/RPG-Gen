@@ -274,6 +274,52 @@ let tests =
 
               Expect.equal (coreRound []) [ "Mira", "kept on guard"; "Bram", "kept on guard" ] "nothing to repeat"
 
+              // An attack cantrip is repeated like a blow (#423), with an attack roll of the caster's or a save of the foe's.
+              let start =
+                  let world = Evolve.ofPages before
+                  let caster = world.Characters[mira]
+                  let known = Set [ "fire-bolt"; "sacred-flame" ]
+
+                  { world with
+                      Characters =
+                          world.Characters.Add(
+                              mira,
+                              { caster with
+                                  Class = Some "cleric"
+                                  Spells = Some known }
+                          ) }
+
+              for spell in Set.toList start.Characters[mira].Spells.Value do
+                  let last =
+                      { Actor = mira
+                        Intent = "Mira casts at the wolf"
+                        Kind = Cast(SpellId spell, [ CharacterId "scarred-wolf" ]) }
+
+                  let play =
+                      Combat.playRoundWith None 3UL 2 start [] [ last ] []
+                      |> Option.defaultWith (fun () -> failwith "no fight to play")
+
+                  let round =
+                      { page 1 with
+                          Number = 2
+                          Actions = play.Orders
+                          Rolls = play.Outcome.Rolls
+                          Defaulted = Some play.Defaulted
+                          Events = play.Outcome.Events }
+
+                  let shown (page: Page) =
+                      (StoryView.pageDice (Evolve.fold start page.Events) start page).Order
+                      |> Option.defaultValue []
+                      |> List.tryPick (fun combatant -> if combatant.Name = "Mira" then combatant.Defaulted else None)
+
+                  Expect.equal (shown round) (Some "pressed the attack") $"{spell}: {play.Outcome.Rolls}"
+
+                  let fell =
+                      { round with
+                          Rolls = Skipped(mira, "down") :: (round.Rolls |> List.filter (_.IsAttacked >> not)) }
+
+                  Expect.isNone (shown fell) $"{spell}: a lost turn has no mark"
+
               let lost =
                   { page 1 with
                       Rolls =

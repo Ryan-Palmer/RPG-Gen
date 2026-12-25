@@ -362,6 +362,54 @@ let tests =
                     Expect.equal (find "mill" chart).State Chart.InSight "the road's end is"
                 }
 
+                test "a slip says how far a journey is, once a page has named the place (#469)" {
+                    let measured one other miles =
+                        WayMeasured
+                            { One = LocationId one
+                              Other = LocationId other
+                              Miles = miles
+                              Terrain = Terrain.Open }
+
+                    let far id pages = (find id (chartOf pages)).FarOff
+
+                    let road =
+                        pages
+                        @ [ page
+                                2
+                                "Rain."
+                                [ measured "inn" "mill" 6; measured "mill" "farm" 6; measured "ford" "inn" 2 ] ]
+
+                    Expect.isNone (far "mill" road) "in sight, but no page has named it"
+                    Expect.isNone (far "farm" road) "named, but no way they know leads there"
+                    Expect.isNone (far "ford" road) "two miles are a walk and no journey"
+                    Expect.isNone (far "inn" road) "they are there"
+
+                    let named = road @ [ page 3 "The carter comes from Nettle Mill." [] ]
+                    Expect.equal (far "mill" named) (Some "a few hours on foot") "named"
+
+                    let back = named @ [ page 4 "The ford again." [ PartyMoved(LocationId "ford", [ mira ]) ] ]
+                    Expect.equal (far "mill" back) (Some "a few hours on foot") "from where they are, by the inn"
+                    Expect.isFalse (find "mill" (chartOf back)).MaySetOut "though the button waits at the inn"
+
+                    let unmeasured = pages @ [ page 2 "The carter comes from Nettle Mill." [] ]
+                    Expect.isNone (far "mill" unmeasured) "nobody has measured the way"
+                }
+
+                test "how long a march is, in words (#469)" {
+                    [ 40, "about an hour"
+                      80, "about an hour"
+                      90, "a few hours"
+                      320, "a few hours"
+                      321, "most of a day"
+                      480, "most of a day"
+                      481, "two days"
+                      1440, "three days"
+                      1760, "four days"
+                      2401, "6 days" ]
+                    |> List.iter (fun (minutes, words) ->
+                        Expect.equal (Road.onFoot minutes) $"{words} on foot" $"{minutes} minutes")
+                }
+
                 test "each region has sheets of its own, and a leaf tells what the party leaves (#365)" {
                     let quest id title =
                         QuestStarted
@@ -649,6 +697,50 @@ let tests =
                     Expect.equal (barred pages "farm") (Error Travel.NotNextToHere) "heard of only"
                     Expect.equal (barred pages "crypt") (Error Travel.NotNextToHere) "a hidden way is no way"
                     Expect.equal (barred onward "farm") (Error Travel.NotNextToHere) "next to the mill, not to the fort"
+                }
+
+                test
+                    "a place found from a roadside is in reach once they have gone on: the map shows no roadside (#479)" {
+                    let stop =
+                        match location "stop" "Roadside" [ "inn", []; "hut", [] ] with
+                        | LocationCreated place ->
+                            LocationCreated
+                                { place with
+                                    Tags = Set.singleton World.roadside }
+                        | other -> other
+
+                    let way toward =
+                        { To = LocationId toward
+                          Label = "a track"
+                          Tags = Set.empty }
+
+                    let gone =
+                        pages
+                        @ [ page
+                                2
+                                "A track leads to a hut."
+                                [ location "hut" "Hut" [ "stop", [] ]
+                                  stop
+                                  ExitAdded(LocationId "inn", way "stop")
+                                  PartyMoved(LocationId "stop", [ mira ]) ]
+                            page 3 "Back." [ PartyMoved(LocationId "inn", [ mira ]) ] ]
+
+                    Expect.equal (barred gone "hut") (Ok()) "past the roadside"
+
+                    let cut =
+                        RoadStopped
+                            { Kind = RoadKind.Need
+                              Place = LocationId "stop"
+                              From = LocationId "inn"
+                              Next = LocationId "hut"
+                              Goal = LocationId "hut"
+                              Row = None
+                              At = GameTime 0 }
+
+                    Expect.equal
+                        (barred (gone @ [ page 4 "" [ PartyMoved(LocationId "ford", [ mira ]); cut ] ]) "hut")
+                        (Error Travel.NotNextToHere)
+                        "the end of the road itself: only from its other end, as ever"
                 }
 
                 test "a hidden way stays hidden when the party went the long way round" {

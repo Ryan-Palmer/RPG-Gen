@@ -197,6 +197,22 @@ let tests =
                     "Mira lay still. \"She was dead before I came,\" said Bram."
                     "Nobody saw. Bram was dead." ] do
                   Expect.isFalse (Deaths.isPlain text mira) text
+
+              let bandit = "Mira lunged. He was dead before he hit the ground."
+
+              Expect.isFalse
+                  (Deaths.isPlain
+                      bandit
+                      { mira with
+                          Pronouns = Some Pronouns.She })
+                  "not hers (#479)"
+
+              Expect.isTrue
+                  (Deaths.isPlain
+                      bandit
+                      { mira with
+                          Pronouns = Some Pronouns.He })
+                  "his"
           }
 
           test "two deaths in a story are not told in the same words, nor any of the first six (#296)" {

@@ -192,7 +192,7 @@ type Event =
     // Events in the night (#338, docs/design/night-events.md). Night.fs decides each before it is made.
     /// Those written for this act, once; none is an answer too.
     | NightsWritten of act: int * nights: NightEvent list
-    /// The party has done what it waits for: a long rest may tell it.
+    /// The party has done what it waits for: a long rest may tell it. Again after `NightTold` when the page left it out (#437).
     | NightReady of night: NightKey * page: int
     /// Told on this page, by the long rest that ends (or would) at `morning`.
     | NightTold of night: NightKey * morning: GameTime

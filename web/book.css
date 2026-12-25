@@ -1565,7 +1565,7 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
   box-shadow: 0 10px 22px rgba(40, 22, 8, 0.38), 0 2px 4px rgba(40, 22, 8, 0.25);
 }
 .map-slip-name { margin: 0 1em; font: 400 1.35em/1.15 var(--display); }
-.map-when { margin: 0.1em 0 0; font-size: 0.92em; font-style: italic; color: var(--faded); }
+.map-when, .map-far { margin: 0.1em 0 0; font-size: 0.92em; font-style: italic; color: var(--faded); }
 .map-page { padding: 0; border: 0; background: none; font: inherit; color: var(--woad); text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer; }
 .map-what { margin: 0.5em 0 0; line-height: 1.35; text-wrap: pretty; }
 .map-ways { list-style: none; margin: 0.5em 0 0; padding: 0; font-size: 0.94em; color: var(--ink-soft); }

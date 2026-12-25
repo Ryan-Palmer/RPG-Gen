@@ -356,6 +356,8 @@ let private kindWord (kind: ActionKind) =
     // A Talk order is stored as an act with no roll (`Orders.toAction`); so is a very easy check (`settleTrivial`).
     | NoRoll _ -> "talk"
     | Impossible _
+    // Never in a fight (`Helping.joined`).
+    | Help _
     | TakeRest _ -> "impossible"
 
 let private checkWord (check: CheckKind) =

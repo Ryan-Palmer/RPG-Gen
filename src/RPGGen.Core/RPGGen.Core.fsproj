@@ -57,17 +57,18 @@
     <Compile Include="Checks.fs" />
     <Compile Include="Spellcasting.fs" />
     <Compile Include="Jumps.fs" />
-    <Compile Include="Mundane.fs" />
     <Compile Include="ClassFeatures.fs" />
     <Compile Include="Rules/Lookup.fs" />
     <Compile Include="Rules/Harm.fs" />
     <Compile Include="Rules/Clock.fs" />
+    <Compile Include="Rules/Helping.fs" />
     <Compile Include="Rules/Xp.fs" />
     <Compile Include="Rules/Rest.fs" />
     <Compile Include="Rules/Asked.fs" />
     <Compile Include="Care.fs" />
     <Compile Include="Rules/Denials.fs" />
     <Compile Include="Rules/Promises.fs" />
+    <Compile Include="Rules/JobPayment.fs" />
     <Compile Include="Rules/Gifts.fs" />
     <Compile Include="Rules/FoundTwice.fs" />
     <Compile Include="Rules/TreasureCoin.fs" />
@@ -76,6 +77,7 @@
     <Compile Include="Creation.fs" />
     <Compile Include="Rules/Companions.fs" />
     <Compile Include="Rules/Recruit.fs" />
+    <Compile Include="Rules/Addressed.fs" />
     <Compile Include="Rules/PageLimit.fs" />
     <Compile Include="Rules/Rewards.fs" />
     <Compile Include="Rules/Decide.fs" />
@@ -91,6 +93,7 @@
     <Compile Include="Night.fs" />
     <Compile Include="Rulings.fs" />
     <Compile Include="CastChoice.fs" />
+    <Compile Include="Mundane.fs" />
     <Compile Include="Speakers.fs" />
     <Compile Include="Replies.fs" />
     <Compile Include="Mechanics.fs" />

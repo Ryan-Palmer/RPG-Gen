@@ -240,17 +240,16 @@ let worldsOf (pages: Page list) =
     |> List.tail
 
 /// How many stuck turn pages in a row the story ends with (0 when the last page is not stuck, or is a round page).
-/// A page in a place judged safe (#211 §7) neither adds to the run nor breaks it: lingering there is the player's
+/// A page in a place judged safe (#211 §7), or at an open job's place (#334), neither adds to the run nor breaks it: lingering there is the player's
 /// choice.
 let stuckRun (pages: Page list) =
     let worlds = worldsOf pages
-    let safe (world: World) = world.Judged.TryFind world.PartyLocation = Some true
 
     match worlds with
     | [] -> 0
     | _ :: later ->
         List.zip (turnFlags pages worlds) later
-        |> List.filter (fun (_, world) -> not (safe world))
+        |> List.filter (fun (_, world) -> not (World.isCalm world))
         |> List.map fst
         |> List.rev
         |> List.takeWhile (Option.exists _.Stuck)

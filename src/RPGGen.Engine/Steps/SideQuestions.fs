@@ -30,7 +30,7 @@ let noMagicCheck
     actions
     |> inOrder (fun action ->
         task {
-            if Mundane.asked input action then
+            if Mundane.asked world input action then
                 let text = if actions.Length = 1 then input else action.Intent
                 let! answers = put rule (QuestionPrompts.noMagicQuestion text) ct
 
@@ -664,8 +664,13 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
                 let prompt = Prompts.casterUser world input action spell flipped
                 let! reply, call = tryJson<CastReply> engine.Caster "CastReply" schema prompt ct
 
+                // A spell the story tells the effect of, on the caster alone (Speak with Animals): whoever the words name,
+                // it is cast on nobody else (#404).
+                let isOnSelf = spell.Range.IsSelf && spell.Effect.IsNarrated
+
                 let targets =
                     match reply with
+                    | Ok { Answer = OnThing | OnPeople | OnAbsent } when isOnSelf -> Some []
                     | Ok { Answer = OnThing } -> Some []
                     | Ok { Answer = OnPeople; People = ids } ->
                         ids
@@ -693,21 +698,28 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
 
 /// The casts the Interpreter missed (#333), for each member and spell of `CastChoice.missedCasts`: every act of theirs that
 /// could be the cast is asked about, and the act becomes a `Cast` when it alone says yes and `CastChoice.settle` has no
-/// doubt. `story` is the slice the named-target check reads. Returns the actions and the calls.
+/// doubt. `story` is the slice the named-target check reads, `answer` the Interpreter's own acts: a refusal that code's
+/// checks wrote stands, and only the Interpreter's is asked about (#441). Returns the actions and the calls.
 let askCasts
     engine
     (world: World)
     (story: string)
     (input: string)
+    (answer: PlannedAction list)
     (actions: PlannedAction list)
     (ct: CancellationToken)
     =
+    let isOpen (action: PlannedAction) =
+        not action.Kind.IsImpossible
+        || answer |> List.exists (fun given -> given.Actor = action.Actor && given.Kind = action.Kind)
+
     let ask (current: PlannedAction list, calls) (actor, spell) =
         task {
             let! answers =
                 current
                 |> List.indexed
-                |> List.filter (fun (_, action) -> action.Actor = actor && CastChoice.canBeCast world spell action)
+                |> List.filter (fun (_, action) ->
+                    action.Actor = actor && isOpen action && CastChoice.canBeCast world input spell action)
                 |> inOrder (fun (index, action) ->
                     task {
                         let! targets, asked = askCast engine world input action spell ct
@@ -725,12 +737,16 @@ let askCasts
             return next, calls @ (answers |> List.collect snd) @ made
         }
 
-    CastChoice.missedCasts world input actions |> TaskSeq.ofList |> TaskSeq.foldAsync ask (actions, [])
+    CastChoice.missedCasts world input (List.filter isOpen actions)
+    |> TaskSeq.ofList
+    |> TaskSeq.foldAsync ask (actions, [])
 
 /// Who of `company` may answer the player's words (#379): all of them, or nobody when the words clearly speak to none of
-/// them. Any doubt lets them answer: a person spoken to who stays silent is the worse fault. `odds` asks one question
+/// them. Any doubt lets them answer: a person spoken to who stays silent is the worse fault. `toHero`: the words name a
+/// hero as the one spoken to, so only a clear yes does (#491). `odds` asks one question
 /// (`askOdds`, or a fake in tests). The odds in each order asked, and the calls with their markers.
 let spokenTo
+    (toHero: bool)
     (odds:
         string
             -> string
@@ -752,13 +768,18 @@ let spokenTo
 
             let question = AskedPrompts.spokenToQuestion page input party (company |> List.map _.Name)
 
+            let holds, silences =
+                if toHero then
+                    (Asked.verdict >> (=) (Some true)), Asked.nobodyElseSpokenTo
+                else
+                    Asked.nobodySpokenTo, Asked.nobodySpokenTo
+
             let! answers =
                 QuestionPrompts.yesNoOrders
-                |> untilShort Asked.nobodySpokenTo (fun order ->
-                    odds AskedPrompts.spokenToRule (question order) Asked.words ct)
+                |> untilShort holds (fun order -> odds AskedPrompts.spokenToRule (question order) Asked.words ct)
 
             let answered = answers |> List.map fst
-            let nobody = Asked.nobodySpokenTo answered
+            let nobody = silences answered
 
             return
                 (if nobody then [] else company),
