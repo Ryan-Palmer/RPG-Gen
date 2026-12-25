@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261222-190338-286-c-new",
+    "Scenario": "compass-trouble",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Mira sings a loud sea shanty to see who comes."
+  ]
+}

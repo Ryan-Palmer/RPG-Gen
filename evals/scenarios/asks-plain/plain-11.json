@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 1,
+    "Run": "20261224-170747-433-open-s12",
+    "Scenario": "compass-shore",
+    "Seed": 12
+  },
+  "opening": "compass",
+  "script": [
+    "Mira calls out to see if anyone is about."
+  ]
+}

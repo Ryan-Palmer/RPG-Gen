@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261223-232222-323-talk",
+    "Scenario": "bell-talk",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "I turn to Rocco and ask whether he knows of a healer nearby who could see to Sister Calla."
+  ]
+}

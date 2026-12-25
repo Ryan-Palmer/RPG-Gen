@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 5,
+    "Run": "20261222-041818-263-talk-new-s2",
+    "Scenario": "bell-talk",
+    "Seed": 2
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn asks Rocco, \"Know anyone who'd buy a few odds and ends off me, quietly? Where would I find them?\""
+  ]
+}

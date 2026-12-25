@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261224-045457-406-dev-new-s2",
+    "Scenario": "compass-shore",
+    "Seed": 2
+  },
+  "opening": "compass",
+  "script": [
+    "Mira asks the scavenger what happened in that cave, and if anyone who went up there ever came back"
+  ]
+}
