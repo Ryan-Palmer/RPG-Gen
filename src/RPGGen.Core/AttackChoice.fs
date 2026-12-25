@@ -81,15 +81,23 @@ let private weaponOf (world: World) (actor: Character) (asked: ItemId option) (a
         | Some item -> Some item.Id
         | None -> asked
 
+/// A word of a name as it is, for many and for one: "Guard" and "Guards", "Watchers" and "Watcher" (#478). "Boss" is one already.
+let private oneOrMany (word: string) =
+    [ word
+      word + "s"
+      if word.EndsWith 's' && not (word.EndsWith "ss") then
+          word[.. word.Length - 2] ]
+
 /// Do the player's own words give this person's name (#477): the whole name in any case ("kaelen"), or one of its identifying
-/// words written as the name writes it ("Tam" for Old Tam)? Stricter than `Cues.namesSomeone`: "the boy" does not name
-/// Lost Boy, whom "defends the boy" would otherwise have struck.
+/// words written as the name writes it ("Tam" for Old Tam), for one or many ("the Watcher" for Watchers in the Dark, #478)?
+/// Stricter than `Cues.namesSomeone`: "the boy" does not name Lost Boy, whom "defends the boy" would otherwise have
+/// struck, nor "the nearest gull" the gang called The Gulls.
 let private givesName (input: string) (target: Character) =
     let inWords options (words: string) = Regex.IsMatch(input, Cues.boundedPattern "A-Za-z0-9" words, options)
     let whole = Regex.Replace(target.Name, @"^(the|an?)\s+", "", RegexOptions.IgnoreCase)
 
     inWords RegexOptions.IgnoreCase whole
-    || Cues.namingWords target.Name |> List.exists (inWords RegexOptions.None)
+    || Cues.namingWords target.Name |> List.collect oneOrMany |> List.exists (inWords RegexOptions.None)
 
 /// The answer applied to one action (`asks` must hold; any other action is returned as it is).
 /// - A target offered: the attack is on them, unless code would refuse them (a companion, or someone not hostile and
