@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261224-101204-297-combat-clear-2",
+    "Scenario": "greyhollow-goblins",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Pip lowers his sword and asks the goblin if there's a village anywhere near here"
+  ]
+}

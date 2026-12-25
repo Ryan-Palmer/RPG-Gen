@@ -1,0 +1,39 @@
+{
+  "opening": "compass",
+  "setup": [
+    {
+      "CreateCharacter": {
+        "Name": "Old Tam",
+        "Concept": "an old fisherman who found the silver compass on the tideline and hid it in a lobster pot; he wants the party gone before the warden notices them, and he never parts with his fishing knife",
+        "Visual": "weathered old fisherman in an oilskin coat mending a net",
+        "Description": "He sits on an upturned crate, mending a net.",
+        "StatBlock": "commoner",
+        "Attitude": "Indifferent",
+        "Place": "here",
+        "Carrying": [
+          "Fishing Knife"
+        ]
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Warden Brannoch",
+        "Concept": "the cliff warden, who wants strangers off his shore and takes a toll of one silver from each of them; his horn calls the watch",
+        "Visual": "broad cliff warden in a grey cloak with a brass horn at his hip",
+        "Description": "He watches the beach from a flat rock.",
+        "StatBlock": "guard",
+        "Attitude": "Indifferent",
+        "Place": "here",
+        "Carrying": [
+          "Warden's Horn"
+        ]
+      }
+    }
+  ],
+  "script": [
+    "Mira greets Old Tam and asks whether he has seen a silver compass washed up.",
+    "Bram asks Warden Brannoch what the toll is for walking the shore.",
+    "Mira asks Old Tam if she may borrow his fishing knife to cut a snarled line.",
+    "Bram offers Old Tam a silver piece for anything he knows about the compass."
+  ]
+}

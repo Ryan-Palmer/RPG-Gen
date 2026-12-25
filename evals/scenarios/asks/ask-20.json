@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261224-164000-433-open-s5",
+    "Scenario": "compass-shore",
+    "Seed": 5
+  },
+  "opening": "compass",
+  "script": [
+    "Mira yells to the scavenger, where's the nearest market? we need rope and dry blankets"
+  ]
+}

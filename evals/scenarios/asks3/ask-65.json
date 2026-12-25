@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261225-050057-426c-start",
+    "Scenario": "bell-talk",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "\"Deal, maybe. First tell me where a person goes in this city to get papers forged, no questions asked.\" Fenn winks at Rocco."
+  ]
+}

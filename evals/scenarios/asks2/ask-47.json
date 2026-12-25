@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 7,
+    "Run": "20261224-054406-379-blind-new",
+    "Scenario": "greyhollow-answers",
+    "Seed": 2
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Pip asks Lady Perrine if she knows where we can get a couple of decent shovels, and maybe a blacksmith to look at these old helmets"
+  ]
+}

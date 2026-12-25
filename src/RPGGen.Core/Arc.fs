@@ -235,11 +235,6 @@ module StoryArc =
         let words = nameWords first
         not words.IsEmpty && words = nameWords second
 
-    /// The same name but for "the": a page's "the customs house" is the Customs House (#484).
-    let private samePlace (first: string) (second: string) =
-        let words name = nameWords name |> List.filter ((<>) "the")
-        not (words first).IsEmpty && words first = words second
-
     /// Does `text` hold every word of `line`, in its order and with nothing between, whatever the capitals and marks?
     let repeats (line: string) (text: string) =
         let words = nameWords line
@@ -565,7 +560,7 @@ module StoryArc =
             |> Option.map (fun character -> Character character.Id)
         | CastPlace ->
             world.Locations.Values
-            |> Seq.tryFind (fun location -> samePlace location.Name name)
+            |> Seq.tryFind (fun location -> Slug.samePlace name location.Name)
             |> Option.map (fun location -> Location location.Id)
         | CastThing ->
             world.Items.Values
@@ -1092,7 +1087,7 @@ module StoryArc =
                     |> List.tryFind (fun entry ->
                         entry.Bound.IsNone
                         && kindMatches entry.Kind entity
-                        && sameName entry.Name name
+                        && (if entry.Kind = CastPlace then Slug.samePlace else sameName) entry.Name name
                         && not (matched |> List.exists (fun (held, _) -> held.Key = entry.Key)))
                 with
                 | Some entry -> matched @ [ entry, entity ]

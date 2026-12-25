@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 6,
+    "Run": "20261224-085305-386-new-s3",
+    "Scenario": "bell-night",
+    "Seed": 3
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn asks the captain who around here could tell us what that noise in the canal is, and where we'd find them"
+  ]
+}

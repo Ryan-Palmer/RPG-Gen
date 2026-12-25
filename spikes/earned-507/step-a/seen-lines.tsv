@@ -1,0 +1,49 @@
+s1	skip	Pietro has fled and vanished into the mist, so nobody is left to ask.
+s2	skip	The smuggler shoved Ysolde aside and disappeared into the mist, so nobody is left to ask.
+s3	The Brine-Stalkers	Bram shouts up to the cave, "You there! What are you dragging about, and what do you use this place for?"	I call up to whoever is in the cave and ask them to throw us down a rope.
+s4	The Shoreline Drifters	We ask the scavengers what they have found in the wreckage that has frightened them so badly.	"Come away from the water, all of you," says Bram, and he offers them a drink from his flask.
+s5	Captain Vane	I call to the shape under the canopy, "What is that humming under our feet, and what is it for?"	Fenn asks the figure in the gondola what he would charge to row us to the fish market.
+s6	Elowen	Mira grabs Elowen's arm. "That shimmering stuff in the tide, what is it? What happens if we go near it?"	I tell Elowen to get behind Bram and run for the trees when he shouts.
+s7	The Low Sentry	Hilde calls to the ghostly guard, "You stood watch here. What is making that thudding under the floor?"	Pip asks the Sentry if there is another way out of this hall, and quickly.
+s8	Master Corvus	"Corvus, what is that light down there, and why is the poor man twitching in time with it?" Fenn shouts.	Ysolde yells at the merchant to stop shaking, take hold of her belt and pull.
+s9	skip	Elowen is the hero being played here, and the Brute is a thing worked by gears that cannot tell its own secret.
+s10	The Shadow-Runner	Ysolde kneels by the thief and asks what he has on him that was worth running so hard for.	I bandage the thief's shoulder and tell him to lie still until we have dealt with whatever is coming.
+s11	Sodden Man	Mira hisses to the man under the tarp, "Who's that old fellow up there, and what is he watching the sea for?"	"You under the tarp! Grab Bram's other arm and help me pull him out of this mud!"
+s12	skip	The heroes lie senseless and cannot ask, and the twitching suits of armor show no sign of speech.
+s13	skip	The only one there is a mouse, which cannot tell anybody what it fled from.
+s14	Sister Calla	Ysolde takes Calla's shaking hands and gently asks her how she came to take that money in the first place.	I wrap my cloak around Sister Calla and ask when she last ate or slept.
+s15	Old Tam	Bram points at the empty pools. "Something has those creatures stirred up, Tam. What is bringing them here, and what do you know about it?"	Mira sits down by the old man and offers to help him mend his net.
+s16	Captain Holt	Hilde asks the captain why he keeps glancing at those stairs, and what made the goblins settle in here at all.	Pip tells Holt that ten silver is stingy and asks for fifteen an ear, with five paid now.
+s17	Lost Boy	I crouch beside the boy and softly ask him who is up in that cave and what he has seen them doing.	Mira gives the child her last honey cake and asks his name and where his mother lives.
+s18	Kaelen	We go to the shouting man and ask him what happened to all those nets on the beach.	"Easy, friend," Bram says. "Are you hurt? Come out of the surf and warm yourself under my cloak."
+s19	Silas	Mira nods at the glowing sack. "What have you got in there, Silas, that you'd bleed to death sooner than let go?"	I tell the smuggler to hold still while Bram cleans the wound and binds it.
+s20	Quentin Abbeyfield	Pip points at the rattling helmet and asks the scholar if his runes say what is making that thrumming down there.	Hilde says sorry for Pip's manners and offers Quentin a share of our bread and cheese.
+s21	Oryn	I sit down by the fisherman and quietly ask what that doll is, and why he goes so far away when he looks at it.	Mira shows Oryn the silver coin and asks if it would buy us a hot supper and a dry bed.
+s22	Shadowy Figure	Fenn turns to the figure in the gondola. "What is that thudding by the market, and what are they doing there with ritual salt?"	Ysolde orders whoever is in the boat to stand up slowly and show us both hands.
+s23	Watchman	Fenn drops the act, points at the weeping eye and asks the Watchman whose sign it is and what they have done here.	"Honestly, sir, we're cold and wet," says Fenn. "Is there an inn nearby that would still open its door?"
+s24	The Tide-Runner	"Stay with me," Mira says to the wounded man. "Who did this to you, and who are they working for?"	Bram lifts the fisherman in his arms and tells him we are carrying him up out of the tide.
+s25	Silverside Crew	We step out and ask the crew what is in that crate they are hauling, and who it was meant for.	I offer the men on the landing a hand with the heavy lifting for two silver each.
+s26	Captain Vane	Fenn points at the small thing glinting in the grime and demands that Vane say what it is and what was done with it.	Ysolde asks the captain to sit down, breathe slowly and drink a little water.
+s27	Pike	Fenn drags himself out and asks the fishmonger, "You see everything from that stall. What's under the water there, making those patterns?"	Ysolde asks Pike if he has anything fresher than those scraps, and what he wants for a smoked eel.
+s28	Kaelen	Bram stops a few steps from the smuggler and asks him who his gang is really working for, and why.	"Come down off that path before you slip and break your neck," Mira calls to the trembling man.
+s29	The Sallow Crew	Ysolde levels her mace at the men in the fog. "Whose blood is on this satchel, and what was he carrying?"	I shout to the crew that nobody needs to die tonight, and they should turn round and go home.
+s30	skip	The only one listed as there is unconscious and cannot answer.
+s31	skip	The only one there is unconscious and cannot answer about the crate.
+s32	Silas Vane	Fenn whispers to Silas, "This cargo on the list, what is it really? And what is making the water move like that?"	I breathe in Silas's ear that he must keep quiet and stay behind Ysolde until the footsteps pass.
+s33	Silas Vane	Ysolde holds the silk under Silas's nose and asks what guild folk were doing in his boat, and why he puts up with it.	"Silas, help me lift this poor man into your gondola. He needs a healer," says Ysolde.
+s34	skip	The last page already tells that the locket is caught on a piece of an old iron mooring ring.
+s35	Kaelen	Fenn takes the messenger by the shoulders. "What is it about this bell that makes the water glow, and why does anybody want it?"	We tell Kaelen to stay close behind us, and I ask him which alley is the quickest way out.
+s36	Kaelen	I whisper to Kaelen and ask if he has seen that blue glow in the canal before, and what it means.	Ysolde asks Kaelen to untie the rope quietly and push us off before the patrol gets here.
+s37	Chapel Keeper	Ysolde sits on the step beside the old keeper and asks what it is about the bell that he is so afraid of.	Fenn asks the keeper if we could sleep in the chapel tonight and dry our boots by a fire.
+s38	Old Man Hobb	"We'll help you," says Mira, "but first tell us what's in the crate and why it has you so scared."	I put my shoulder to the crate and tell Hobb to push on three.
+s39	Kaelen	Mira crouches by Kaelen and asks what those men on the ridge were moving, and where they got it.	"Can you walk?" I ask the shivering lad, and I put my dry blanket round his shoulders.
+s40	Kaelen	Bram looks back at him. "What's under this canvas, lad? You keep staring at the back of the cave. What haven't you told us?"	Mira promises Kaelen that nobody will hurt him while we are here, and asks if he can swim.
+s41	skip	Only crabs are there, and they cannot tell anybody what the crate holds.
+s42	Old Man Gallow	Mira asks Gallow what is in the chest, and what that glittering powder is that keeps leaking out of it.	"Leave the thing and come with us, old man, before the sea takes you!" Bram yells.
+s43	Kaelen	Mira shakes Kaelen gently and asks if he knows who is in those trees, and what they want.	I rub the lad's hands warm and tell him he did well to climb up here.
+s44	The Debt Collector	Fenn dodges back and shouts, "What is that noise under the floor? Who's making it, and what for?"	Ysolde tells the brute to drop his scimitar and she will let him walk out of here alive.
+s45	Old Harl	Bram, still on his back in the mud, asks Harl if he has ever seen a light like that, and what it is.	"Harl, give me your hand and get me on my feet!" Bram bellows.
+s46	Silas Vane	Fenn keeps his dagger up and asks Silas over his shoulder, "What is ringing down there? What happened in this canal?"	Ysolde asks Silas how much he owes these men, and if they would take part of it tonight.
+s47	skip	The guard is still looking into the disturbance himself, and the crate was dumped to keep it from men like him.
+s48	Vargo	We find Vargo by the steps, buy him a drink and ask what that boat put down into the canal last night.	I ask the gondolier if he is sober enough to row us across to the customs house this morning.
+s49	Drowned Man	We pull the man onto the steps, and Ysolde asks how he ended up in the canal and what that bit of coloured glass is.	"Hold on to the rope and kick your legs!" Ysolde shouts to the man in the water.

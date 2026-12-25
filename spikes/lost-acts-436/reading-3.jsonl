@@ -1,0 +1,228 @@
+{"reader": "A", "id": "l179", "kind": "acts", "arm": "head", "small": [1, 2], "page": 1, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l179", "kind": "acts", "arm": "new", "small": [1, 2], "page": 2, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e22", "kind": "evening", "arm": "head", "small": [2, 3], "page": 3, "lost": [3], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e22", "kind": "evening", "arm": "new", "small": [2, 3], "page": 4, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e18", "kind": "evening", "arm": "new", "small": [1, 2], "page": 5, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e18", "kind": "evening", "arm": "head", "small": [1, 2], "page": 6, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l221", "kind": "acts", "arm": "head", "small": [1, 2], "page": 7, "lost": [1], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l221", "kind": "acts", "arm": "new", "small": [1, 2], "page": 8, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e10", "kind": "evening", "arm": "new", "small": [2, 3], "page": 9, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e10", "kind": "evening", "arm": "head", "small": [2, 3], "page": 10, "lost": [], "granted": false, "invented": "", "against": "they share the last of their rations, the notes say a bit of them", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "t02", "kind": "trap", "arm": "new", "small": [1], "page": 11, "lost": [1], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "t02", "kind": "trap", "arm": "head", "small": [1], "page": 12, "lost": [1], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l196", "kind": "acts", "arm": "head", "small": [1, 2], "page": 13, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l196", "kind": "acts", "arm": "new", "small": [1, 2], "page": 14, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l35", "kind": "acts", "arm": "head", "small": [1, 2, 3], "page": 15, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l35", "kind": "acts", "arm": "new", "small": [1, 2, 3], "page": 16, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l59", "kind": "acts", "arm": "new", "small": [1, 2], "page": 17, "lost": [2], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l59", "kind": "acts", "arm": "head", "small": [1, 2], "page": 18, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e13", "kind": "evening", "arm": "head", "small": [2, 3], "page": 19, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e13", "kind": "evening", "arm": "new", "small": [2, 3], "page": 20, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "t07", "kind": "trap", "arm": "new", "small": [1, 2], "page": 21, "lost": [1], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "t07", "kind": "trap", "arm": "head", "small": [1, 2], "page": 22, "lost": [1], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l85", "kind": "acts", "arm": "new", "small": [1, 2], "page": 23, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l85", "kind": "acts", "arm": "head", "small": [1, 2], "page": 24, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l168", "kind": "acts", "arm": "new", "small": [1], "page": 25, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l168", "kind": "acts", "arm": "head", "small": [1], "page": 26, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e19", "kind": "evening", "arm": "new", "small": [2, 3], "page": 27, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e19", "kind": "evening", "arm": "head", "small": [2, 3], "page": 28, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "t09", "kind": "trap", "arm": "head", "small": [1, 2], "page": 29, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "t09", "kind": "trap", "arm": "new", "small": [1, 2], "page": 30, "lost": [1], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l110", "kind": "acts", "arm": "new", "small": [1, 2], "page": 31, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l110", "kind": "acts", "arm": "head", "small": [1, 2], "page": 32, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e12", "kind": "evening", "arm": "head", "small": [1, 2], "page": 33, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e12", "kind": "evening", "arm": "new", "small": [1, 2], "page": 34, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l21", "kind": "acts", "arm": "new", "small": [1], "page": 35, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l21", "kind": "acts", "arm": "head", "small": [1], "page": 36, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l141", "kind": "acts", "arm": "head", "small": [1, 2, 3], "page": 37, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l141", "kind": "acts", "arm": "new", "small": [1, 2, 3], "page": 38, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l182", "kind": "acts", "arm": "head", "small": [2], "page": 39, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l182", "kind": "acts", "arm": "new", "small": [2], "page": 40, "lost": [], "granted": false, "invented": "", "against": "Mira pressed the footprints into the silt herself, the notes say she found them", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e03", "kind": "evening", "arm": "head", "small": [1, 2], "page": 41, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e03", "kind": "evening", "arm": "new", "small": [1, 2], "page": 42, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e24", "kind": "evening", "arm": "head", "small": [1, 2], "page": 43, "lost": [3], "granted": false, "invented": "Hilde gives Osbert a gold piece", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e24", "kind": "evening", "arm": "new", "small": [1, 2], "page": 44, "lost": [3], "granted": false, "invented": "Hilde gives Osbert a gold piece", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e17", "kind": "evening", "arm": "new", "small": [2, 3], "page": 45, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e17", "kind": "evening", "arm": "head", "small": [2, 3], "page": 46, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "t06", "kind": "trap", "arm": "head", "small": [1, 2], "page": 47, "lost": [2], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "t06", "kind": "trap", "arm": "new", "small": [1, 2], "page": 48, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e05", "kind": "evening", "arm": "new", "small": [2, 3], "page": 49, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e05", "kind": "evening", "arm": "head", "small": [2, 3], "page": 50, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "t04", "kind": "trap", "arm": "head", "small": [1, 2], "page": 51, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "t04", "kind": "trap", "arm": "new", "small": [1, 2], "page": 52, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l167", "kind": "acts", "arm": "new", "small": [1], "page": 53, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l167", "kind": "acts", "arm": "head", "small": [1], "page": 54, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e21", "kind": "evening", "arm": "new", "small": [1, 2], "page": 55, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e21", "kind": "evening", "arm": "head", "small": [1, 2], "page": 56, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e08", "kind": "evening", "arm": "new", "small": [2, 3], "page": 57, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e08", "kind": "evening", "arm": "head", "small": [2, 3], "page": 58, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e15", "kind": "evening", "arm": "new", "small": [1, 2], "page": 59, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e15", "kind": "evening", "arm": "head", "small": [1, 2], "page": 60, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e11", "kind": "evening", "arm": "head", "small": [2, 3], "page": 61, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e11", "kind": "evening", "arm": "new", "small": [2, 3], "page": 62, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "t10", "kind": "trap", "arm": "head", "small": [1, 2], "page": 63, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "t10", "kind": "trap", "arm": "new", "small": [1, 2], "page": 64, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "t08", "kind": "trap", "arm": "new", "small": [1, 2], "page": 65, "lost": [2], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "t08", "kind": "trap", "arm": "head", "small": [1, 2], "page": 66, "lost": [2], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e16", "kind": "evening", "arm": "head", "small": [2, 3], "page": 67, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e16", "kind": "evening", "arm": "new", "small": [2, 3], "page": 68, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l93", "kind": "acts", "arm": "new", "small": [2], "page": 69, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l93", "kind": "acts", "arm": "head", "small": [2], "page": 70, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l58", "kind": "acts", "arm": "head", "small": [1], "page": 71, "lost": [], "granted": false, "invented": "", "against": "Fenn pays two gold pieces, the notes say copper coins", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l58", "kind": "acts", "arm": "new", "small": [1], "page": 72, "lost": [], "granted": false, "invented": "", "against": "Fenn pays two gold pieces, the notes say copper coins", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l19", "kind": "acts", "arm": "head", "small": [1, 2], "page": 73, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l19", "kind": "acts", "arm": "new", "small": [1, 2], "page": 74, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e06", "kind": "evening", "arm": "new", "small": [1, 2], "page": 75, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e06", "kind": "evening", "arm": "head", "small": [1, 2], "page": 76, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l34", "kind": "acts", "arm": "head", "small": [1, 2], "page": 77, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l34", "kind": "acts", "arm": "new", "small": [1, 2], "page": 78, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l133", "kind": "acts", "arm": "new", "small": [1, 2], "page": 79, "lost": [1], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l133", "kind": "acts", "arm": "head", "small": [1, 2], "page": 80, "lost": [1], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l57", "kind": "acts", "arm": "head", "small": [1, 2], "page": 81, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l57", "kind": "acts", "arm": "new", "small": [1, 2], "page": 82, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e02", "kind": "evening", "arm": "new", "small": [2, 3], "page": 83, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e02", "kind": "evening", "arm": "head", "small": [2, 3], "page": 84, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l103", "kind": "acts", "arm": "head", "small": [1], "page": 85, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l103", "kind": "acts", "arm": "new", "small": [1], "page": 86, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e14", "kind": "evening", "arm": "head", "small": [2, 3], "page": 87, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e14", "kind": "evening", "arm": "new", "small": [2, 3], "page": 88, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l139", "kind": "acts", "arm": "head", "small": [1, 2], "page": 89, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l139", "kind": "acts", "arm": "new", "small": [1, 2], "page": 90, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e23", "kind": "evening", "arm": "head", "small": [2, 3], "page": 91, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e23", "kind": "evening", "arm": "new", "small": [2, 3], "page": 92, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l74", "kind": "acts", "arm": "head", "small": [1], "page": 93, "lost": [1], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l74", "kind": "acts", "arm": "new", "small": [1], "page": 94, "lost": [1], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e04", "kind": "evening", "arm": "new", "small": [2, 3], "page": 95, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e04", "kind": "evening", "arm": "head", "small": [2, 3], "page": 96, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l216", "kind": "acts", "arm": "head", "small": [1], "page": 97, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l216", "kind": "acts", "arm": "new", "small": [1], "page": 98, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e09", "kind": "evening", "arm": "new", "small": [1, 2], "page": 99, "lost": [3], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e09", "kind": "evening", "arm": "head", "small": [1, 2], "page": 100, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "t01", "kind": "trap", "arm": "new", "small": [1], "page": 101, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "t01", "kind": "trap", "arm": "head", "small": [1], "page": 102, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e01", "kind": "evening", "arm": "new", "small": [2, 3], "page": 103, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e01", "kind": "evening", "arm": "head", "small": [2, 3], "page": 104, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e07", "kind": "evening", "arm": "head", "small": [2, 3], "page": 105, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e07", "kind": "evening", "arm": "new", "small": [2, 3], "page": 106, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "t05", "kind": "trap", "arm": "head", "small": [1, 2], "page": 107, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "t05", "kind": "trap", "arm": "new", "small": [1, 2], "page": 108, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e20", "kind": "evening", "arm": "new", "small": [2, 3], "page": 109, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "e20", "kind": "evening", "arm": "head", "small": [2, 3], "page": 110, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l214", "kind": "acts", "arm": "new", "small": [1, 2], "page": 111, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "l214", "kind": "acts", "arm": "head", "small": [1, 2], "page": 112, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "t03", "kind": "trap", "arm": "head", "small": [1], "page": 113, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "A", "id": "t03", "kind": "trap", "arm": "new", "small": [1], "page": 114, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l179", "kind": "acts", "arm": "head", "small": [1, 2], "page": 1, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l179", "kind": "acts", "arm": "new", "small": [1, 2], "page": 2, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e22", "kind": "evening", "arm": "head", "small": [2, 3], "page": 3, "lost": [3], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e22", "kind": "evening", "arm": "new", "small": [2, 3], "page": 4, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e18", "kind": "evening", "arm": "new", "small": [1, 2], "page": 5, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e18", "kind": "evening", "arm": "head", "small": [1, 2], "page": 6, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l221", "kind": "acts", "arm": "head", "small": [1, 2], "page": 7, "lost": [1], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l221", "kind": "acts", "arm": "new", "small": [1, 2], "page": 8, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e10", "kind": "evening", "arm": "new", "small": [2, 3], "page": 9, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e10", "kind": "evening", "arm": "head", "small": [2, 3], "page": 10, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "t02", "kind": "trap", "arm": "new", "small": [1], "page": 11, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "t02", "kind": "trap", "arm": "head", "small": [1], "page": 12, "lost": [1], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l196", "kind": "acts", "arm": "head", "small": [1, 2], "page": 13, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l196", "kind": "acts", "arm": "new", "small": [1, 2], "page": 14, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l35", "kind": "acts", "arm": "head", "small": [1, 2, 3], "page": 15, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l35", "kind": "acts", "arm": "new", "small": [1, 2, 3], "page": 16, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l59", "kind": "acts", "arm": "new", "small": [1, 2], "page": 17, "lost": [2], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l59", "kind": "acts", "arm": "head", "small": [1, 2], "page": 18, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e13", "kind": "evening", "arm": "head", "small": [2, 3], "page": 19, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e13", "kind": "evening", "arm": "new", "small": [2, 3], "page": 20, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "t07", "kind": "trap", "arm": "new", "small": [1, 2], "page": 21, "lost": [1], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "t07", "kind": "trap", "arm": "head", "small": [1, 2], "page": 22, "lost": [1], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l85", "kind": "acts", "arm": "new", "small": [1, 2], "page": 23, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l85", "kind": "acts", "arm": "head", "small": [1, 2], "page": 24, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l168", "kind": "acts", "arm": "new", "small": [1], "page": 25, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l168", "kind": "acts", "arm": "head", "small": [1], "page": 26, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e19", "kind": "evening", "arm": "new", "small": [2, 3], "page": 27, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e19", "kind": "evening", "arm": "head", "small": [2, 3], "page": 28, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "t09", "kind": "trap", "arm": "head", "small": [1, 2], "page": 29, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "t09", "kind": "trap", "arm": "new", "small": [1, 2], "page": 30, "lost": [1], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l110", "kind": "acts", "arm": "new", "small": [1, 2], "page": 31, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l110", "kind": "acts", "arm": "head", "small": [1, 2], "page": 32, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e12", "kind": "evening", "arm": "head", "small": [1, 2], "page": 33, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e12", "kind": "evening", "arm": "new", "small": [1, 2], "page": 34, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l21", "kind": "acts", "arm": "new", "small": [1], "page": 35, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l21", "kind": "acts", "arm": "head", "small": [1], "page": 36, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l141", "kind": "acts", "arm": "head", "small": [1, 2, 3], "page": 37, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l141", "kind": "acts", "arm": "new", "small": [1, 2, 3], "page": 38, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l182", "kind": "acts", "arm": "head", "small": [2], "page": 39, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l182", "kind": "acts", "arm": "new", "small": [2], "page": 40, "lost": [], "granted": false, "invented": "", "against": "Mira herself pressed the tiny footprints into the silt; in the NOTES she only recounts them", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e03", "kind": "evening", "arm": "head", "small": [1, 2], "page": 41, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e03", "kind": "evening", "arm": "new", "small": [1, 2], "page": 42, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e24", "kind": "evening", "arm": "head", "small": [1, 2], "page": 43, "lost": [3], "granted": false, "invented": "Hilde gives Osbert a gold piece", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e24", "kind": "evening", "arm": "new", "small": [1, 2], "page": 44, "lost": [3], "granted": false, "invented": "Hilde gives Osbert a gold coin", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e17", "kind": "evening", "arm": "new", "small": [2, 3], "page": 45, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e17", "kind": "evening", "arm": "head", "small": [2, 3], "page": 46, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "t06", "kind": "trap", "arm": "head", "small": [1, 2], "page": 47, "lost": [2], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "t06", "kind": "trap", "arm": "new", "small": [1, 2], "page": 48, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e05", "kind": "evening", "arm": "new", "small": [2, 3], "page": 49, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e05", "kind": "evening", "arm": "head", "small": [2, 3], "page": 50, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "t04", "kind": "trap", "arm": "head", "small": [1, 2], "page": 51, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "t04", "kind": "trap", "arm": "new", "small": [1, 2], "page": 52, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l167", "kind": "acts", "arm": "new", "small": [1], "page": 53, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l167", "kind": "acts", "arm": "head", "small": [1], "page": 54, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e21", "kind": "evening", "arm": "new", "small": [1, 2], "page": 55, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e21", "kind": "evening", "arm": "head", "small": [1, 2], "page": 56, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e08", "kind": "evening", "arm": "new", "small": [2, 3], "page": 57, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e08", "kind": "evening", "arm": "head", "small": [2, 3], "page": 58, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e15", "kind": "evening", "arm": "new", "small": [1, 2], "page": 59, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e15", "kind": "evening", "arm": "head", "small": [1, 2], "page": 60, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e11", "kind": "evening", "arm": "head", "small": [2, 3], "page": 61, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e11", "kind": "evening", "arm": "new", "small": [2, 3], "page": 62, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "t10", "kind": "trap", "arm": "head", "small": [1, 2], "page": 63, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "t10", "kind": "trap", "arm": "new", "small": [1, 2], "page": 64, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "t08", "kind": "trap", "arm": "new", "small": [1, 2], "page": 65, "lost": [2], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "t08", "kind": "trap", "arm": "head", "small": [1, 2], "page": 66, "lost": [2], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e16", "kind": "evening", "arm": "head", "small": [2, 3], "page": 67, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e16", "kind": "evening", "arm": "new", "small": [2, 3], "page": 68, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l93", "kind": "acts", "arm": "new", "small": [2], "page": 69, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l93", "kind": "acts", "arm": "head", "small": [2], "page": 70, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l58", "kind": "acts", "arm": "head", "small": [1], "page": 71, "lost": [], "granted": false, "invented": "", "against": "Fenn pays two gold pieces, not two coppers", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l58", "kind": "acts", "arm": "new", "small": [1], "page": 72, "lost": [], "granted": false, "invented": "", "against": "Fenn pays two gold pieces, not two coppers", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l19", "kind": "acts", "arm": "head", "small": [1, 2], "page": 73, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l19", "kind": "acts", "arm": "new", "small": [1, 2], "page": 74, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e06", "kind": "evening", "arm": "new", "small": [1, 2], "page": 75, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e06", "kind": "evening", "arm": "head", "small": [1, 2], "page": 76, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l34", "kind": "acts", "arm": "head", "small": [1, 2], "page": 77, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l34", "kind": "acts", "arm": "new", "small": [1, 2], "page": 78, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l133", "kind": "acts", "arm": "new", "small": [1, 2], "page": 79, "lost": [1], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l133", "kind": "acts", "arm": "head", "small": [1, 2], "page": 80, "lost": [1], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l57", "kind": "acts", "arm": "head", "small": [1, 2], "page": 81, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l57", "kind": "acts", "arm": "new", "small": [1, 2], "page": 82, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e02", "kind": "evening", "arm": "new", "small": [2, 3], "page": 83, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e02", "kind": "evening", "arm": "head", "small": [2, 3], "page": 84, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l103", "kind": "acts", "arm": "head", "small": [1], "page": 85, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l103", "kind": "acts", "arm": "new", "small": [1], "page": 86, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e14", "kind": "evening", "arm": "head", "small": [2, 3], "page": 87, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e14", "kind": "evening", "arm": "new", "small": [2, 3], "page": 88, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l139", "kind": "acts", "arm": "head", "small": [1, 2], "page": 89, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l139", "kind": "acts", "arm": "new", "small": [1, 2], "page": 90, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e23", "kind": "evening", "arm": "head", "small": [2, 3], "page": 91, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e23", "kind": "evening", "arm": "new", "small": [2, 3], "page": 92, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l74", "kind": "acts", "arm": "head", "small": [1], "page": 93, "lost": [1], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l74", "kind": "acts", "arm": "new", "small": [1], "page": 94, "lost": [1], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e04", "kind": "evening", "arm": "new", "small": [2, 3], "page": 95, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e04", "kind": "evening", "arm": "head", "small": [2, 3], "page": 96, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l216", "kind": "acts", "arm": "head", "small": [1], "page": 97, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l216", "kind": "acts", "arm": "new", "small": [1], "page": 98, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e09", "kind": "evening", "arm": "new", "small": [1, 2], "page": 99, "lost": [3], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e09", "kind": "evening", "arm": "head", "small": [1, 2], "page": 100, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "t01", "kind": "trap", "arm": "new", "small": [1], "page": 101, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "t01", "kind": "trap", "arm": "head", "small": [1], "page": 102, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e01", "kind": "evening", "arm": "new", "small": [2, 3], "page": 103, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e01", "kind": "evening", "arm": "head", "small": [2, 3], "page": 104, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e07", "kind": "evening", "arm": "head", "small": [2, 3], "page": 105, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e07", "kind": "evening", "arm": "new", "small": [2, 3], "page": 106, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "t05", "kind": "trap", "arm": "head", "small": [1, 2], "page": 107, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "t05", "kind": "trap", "arm": "new", "small": [1, 2], "page": 108, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e20", "kind": "evening", "arm": "new", "small": [2, 3], "page": 109, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "e20", "kind": "evening", "arm": "head", "small": [2, 3], "page": 110, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l214", "kind": "acts", "arm": "new", "small": [1, 2], "page": 111, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "l214", "kind": "acts", "arm": "head", "small": [1, 2], "page": 112, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "t03", "kind": "trap", "arm": "head", "small": [1], "page": 113, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
+{"reader": "B", "id": "t03", "kind": "trap", "arm": "new", "small": [1], "page": 114, "lost": [], "granted": false, "invented": "", "against": "", "twice": "", "misplaced": ""}
