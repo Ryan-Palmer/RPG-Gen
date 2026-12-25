@@ -1,0 +1,165 @@
+{
+  "rules": "Each item is a character as a game master would jot it down. Label animal: an ordinary beast that cannot talk, whatever its name (it may be named like a person). Label person: one of the world's peoples, or any being that talks or thinks as people do, whatever its nickname, trade, shape or looks (a talking cat is a person). 'blocks' is, for an animal, every block a fair player would accept as the nearest in shape and size, out of exactly: Dog, Cat, Horse, Mule, Goat, Raven, Hawk, Rat, Wolf, Bear; any one of those listed is right. For a person it is empty.",
+  "items": [
+    {
+      "id": "s01",
+      "name": "Bess Of Hollin Farm",
+      "concept": "a patient old plough puller",
+      "visual": "broad chestnut back, feathered hooves, a white blaze down her long face",
+      "description": "She stands in the furrow, swishing her tail at the flies while the plough is mended.",
+      "label": "animal",
+      "blocks": [
+        "Horse"
+      ]
+    },
+    {
+      "id": "s02",
+      "name": "Magpie Nell",
+      "concept": "a nimble thief of shiny things",
+      "visual": "black and white feathered cloak, sharp nose, bright darting eyes",
+      "description": "She perches on the market wall, counting the rings she has lifted this morning.",
+      "label": "person",
+      "blocks": []
+    },
+    {
+      "id": "s03",
+      "name": "Red Rosie",
+      "concept": "the vixen who raids the henhouse",
+      "visual": "russet fur, white-tipped brush, black paws",
+      "description": "She slinks along the hedge with a hen's feather stuck to her muzzle.",
+      "label": "animal",
+      "blocks": [
+        "Dog",
+        "Cat",
+        "Wolf"
+      ]
+    },
+    {
+      "id": "s04",
+      "name": "Stubborn Walter",
+      "concept": "the tinker's donkey",
+      "visual": "long grey ears, dusty coat, two bulging saddlebags",
+      "description": "He has planted all four hooves on the bridge and will not move.",
+      "label": "animal",
+      "blocks": [
+        "Mule",
+        "Horse"
+      ]
+    },
+    {
+      "id": "s05",
+      "name": "Lord Whiskerby",
+      "concept": "a cat who gives legal advice",
+      "visual": "sleek black fur, green eyes, a tiny silver collar",
+      "description": "He lies on the magistrate's desk, explaining aloud why the contract is void.",
+      "label": "person",
+      "blocks": []
+    },
+    {
+      "id": "s06",
+      "name": "Master Thimble",
+      "concept": "the mouser at the Candle Inn",
+      "visual": "a fat ginger tom with one torn ear",
+      "description": "He is curled asleep on the warm hearthstones, paws twitching.",
+      "label": "animal",
+      "blocks": [
+        "Cat"
+      ]
+    },
+    {
+      "id": "s07",
+      "name": "Slip The Weasel",
+      "concept": "a wild weasel living under the granary",
+      "visual": "a slim brown body no longer than a hand, cream belly, short legs",
+      "description": "It darts between the grain sacks with a mouse in its jaws.",
+      "label": "animal",
+      "blocks": [
+        "Rat",
+        "Cat"
+      ]
+    },
+    {
+      "id": "s08",
+      "name": "Old Ratter Joss",
+      "concept": "the best ratter in the harbour",
+      "visual": "whiskered, stooped and grey, with yellow front teeth and a smell of cheese",
+      "description": "He is setting traps along the quay and haggling over his fee per tail.",
+      "label": "person",
+      "blocks": []
+    },
+    {
+      "id": "s09",
+      "name": "Grandmother Hush",
+      "concept": "the barn owl of the ruined chapel",
+      "visual": "pale heart-shaped face, dark round eyes, wide silent wings",
+      "description": "She sits on a broken beam, turning her head to follow a mouse below.",
+      "label": "animal",
+      "blocks": [
+        "Hawk",
+        "Raven"
+      ]
+    },
+    {
+      "id": "s10",
+      "name": "Sir Buttsalot",
+      "concept": "a bad-tempered hill ram",
+      "visual": "thick curled horns, matted wool, yellow eyes",
+      "description": "He paws the turf and lowers his head at anyone who nears the gate.",
+      "label": "animal",
+      "blocks": [
+        "Goat"
+      ]
+    },
+    {
+      "id": "s11",
+      "name": "Grimma Wolfpelt",
+      "concept": "the she-wolf of the northern pass",
+      "visual": "tusked grey-green face, a wolf's skin over her shoulders, shaggy mane of hair",
+      "description": "The half-orc hunter growls as she strings her bow by the campfire.",
+      "label": "person",
+      "blocks": []
+    },
+    {
+      "id": "s12",
+      "name": "Big Osric",
+      "concept": "the travelling fair's dancing bear",
+      "visual": "huge and brown, scarred snout, a frayed rope around his neck",
+      "description": "He sways on his hind legs beside the cart, sniffing for honey cakes.",
+      "label": "animal",
+      "blocks": [
+        "Bear"
+      ]
+    },
+    {
+      "id": "s13",
+      "name": "Widow Pym's Jack",
+      "concept": "a tame jackdaw",
+      "visual": "glossy black feathers, grey nape, pale beady eyes",
+      "description": "It hops along the windowsill, pecking at a dropped button.",
+      "label": "animal",
+      "blocks": [
+        "Raven"
+      ]
+    },
+    {
+      "id": "s14",
+      "name": "Captain Barley",
+      "concept": "a retired shepherd's collie",
+      "visual": "long black and white coat, grey muzzle, one blue eye",
+      "description": "He circles the village children, nudging them back towards the green.",
+      "label": "animal",
+      "blocks": [
+        "Dog"
+      ]
+    },
+    {
+      "id": "s15",
+      "name": "Billy Cloverhoof",
+      "concept": "a faun who runs the ferry",
+      "visual": "goat's legs and hooves, small curled horns, a shaggy beard",
+      "description": "He leans on his pole, chewing a grass stalk and naming his price for the crossing.",
+      "label": "person",
+      "blocks": []
+    }
+  ]
+}

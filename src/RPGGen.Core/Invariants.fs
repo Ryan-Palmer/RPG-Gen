@@ -181,6 +181,9 @@ let check (before: World) (world: World) : string list =
       for character in world.Characters.Values do
           if (character.Kind = PlayerCharacter) <> List.contains character.Id world.Party then
               $"{character.Name} is a {character.Kind}, but the party says otherwise"
+          // A member of the party has a class, or is an animal with its stat block (#319).
+          if character.Kind = PlayerCharacter && character.Class.IsSome = World.isAnimal character then
+              $"{character.Name} is in the party as neither a hero nor an animal"
       // A fight in progress (docs/combat-rounds.md §4). A combatant who left is no longer in the order.
       match world.Combat with
       | None -> ()

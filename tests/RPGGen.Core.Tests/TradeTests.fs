@@ -106,6 +106,30 @@ let private offers =
                   "the ledger"
           }
 
+          test "an animal carries what is bought, but the talker is paid, and it does no talking (#319)" {
+              let wolf = CharacterId "wolf"
+
+              let joined, _ = Fixture.apply Fixture.world [ JoinParty(wolf, "wolf"); Fixture.npc "Hesper Pell" None ]
+
+              let packed = Evolve.fold joined [ ShopSet(hesper, shop); make mira "Garnet" (Treasure 10) 1 ]
+
+              let talker = Expect.wantSome (Trade.talker packed) "a hero talks"
+              Expect.isFalse (World.isAnimal talker) "not the wolf"
+
+              let _, _, after =
+                  taken
+                      []
+                      packed
+                      hesper
+                      { empty with
+                          Receiver = wolf
+                          Sold = Map [ ItemId "garnet", 1 ]
+                          Coin = -10 }
+
+              Expect.equal after.Characters[wolf].Purse 0 "no purse"
+              Expect.equal (gold after talker.Id) (gold packed talker.Id + 10) "the talker's"
+          }
+
           test "a new ranger's arrows are sold as their lot of 20; a few arrows are not" {
               let arrows (world: World) =
                   Trade.pack world world.Characters[mira] |> List.find (fun good -> good.Item.Name = "Arrows")

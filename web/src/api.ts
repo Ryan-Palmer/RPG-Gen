@@ -81,6 +81,7 @@ export interface MemberView {
   Visual: string;
   Pronouns?: string; // "they/them" (#311); absent in an older story
   ClassName?: string;
+  Animal?: { Kind: string; Attack: string }; // an animal companion (#319)
   Level: number;
   Xp: number;
   Hp: number;
@@ -306,8 +307,8 @@ export interface PersonView {
   LastSeenAt: string;
   Notes: PersonNote[];
   Portrait?: string;
-  /** Someone here the party can talk to: they may be asked to join it (#224); Barred: why not now. */
-  Ask?: { Barred?: string };
+  /** Someone here the party can talk to: they may be asked to join it (#224); Barred: why not now; Animal: won over, not asked (#319). */
+  Ask?: { Barred?: string; Animal: boolean };
   /** The party can trade with them now (#328). */
   Trades: boolean;
 }

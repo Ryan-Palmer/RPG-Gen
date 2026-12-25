@@ -180,6 +180,38 @@ let tests =
               Expect.isEmpty (rejected (refused mira) [ shared ]) "Mira's act was refused, not her half"
           }
 
+          test "an animal of the party's is paid nothing: the heroes get it all (#319)" {
+              let rex = CharacterId "rex"
+
+              // The animal stands first in the party, where a payment with no shares would go.
+              let kennel =
+                  let world = hall.Value
+
+                  { world with
+                      Party = rex :: world.Party
+                      Characters =
+                          world.Characters.Add(
+                              rex,
+                              { world.Characters[bram] with
+                                  Id = rex
+                                  Name = "Rex"
+                                  Class = None
+                                  StatBlock = Some "mastiff" }
+                          ) }
+
+              let heroes = kennel.Party |> List.filter ((<>) rex)
+              let paid inFull shares = Payments.fill kennel [ KeepPromise(reeve, inFull, shares) ]
+              Expect.equal (paid true [ to' rex 50 ]) [ pays (heroes.Head, 50) ] "all of it for the dog"
+              Expect.equal (paid true []) [ pays (heroes.Head, 50) ] "nobody named"
+
+              Expect.equal (paid true [ to' bram 25; to' rex 25 ]) [ pays (bram, 50) ] "the dog's share goes to Bram"
+
+              Expect.equal (paid false [ to' bram 10; to' rex 5 ]) [ pays (bram, 15) ] "in part too"
+
+              Expect.equal (paid false [ to' rex 5 ]) [ pays (heroes.Head, 5) ] "in part, all for the dog"
+              Expect.isEmpty (apply kennel [ KeepPromise(reeve, true, [ to' rex 50 ]) ]).Rejected "Core takes it"
+          }
+
           test "a promiser who has joined the party takes no share, and their own payment is not a payout (#324)" {
               let joined =
                   { hall.Value with
