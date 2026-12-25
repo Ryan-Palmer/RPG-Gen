@@ -135,6 +135,11 @@ module Jobs =
                   // What the party carries in is no goal to stand in the way of.
                   Thing = thing (_.IsParty >> not)
                   Carried = thing _.IsParty
+                  Fetch =
+                    match roll.Trouble.End with
+                    | Rows.TroubleEnd.Brought -> Some JustBring
+                    | Rows.TroubleEnd.BroughtSo -> Some BringMore
+                    | _ -> None
                   Shown = text roll.Trouble.Shown
                   InView = roll.Trouble.InView } }
 

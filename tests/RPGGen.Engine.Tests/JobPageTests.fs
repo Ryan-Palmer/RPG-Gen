@@ -58,6 +58,7 @@ let private hook inView : Hook =
               Doubted = false
               Told = true
               Carried = None
+              Fetch = Some JustBring
               Thing = Some stamp.Id
               Shown = shown
               InView = inView } }
@@ -510,7 +511,9 @@ let tests =
               let! (next: Page), _, _, _ =
                   playJudged "YES" (pages @ [ { played with Number = 3 } ]) (ending stub) (ending stub)
 
-              Expect.isTrue (next.Events |> List.exists _.IsQuestEnded) "the next try goes through"
+              Expect.isTrue
+                  (next.Events |> List.exists _.IsQuestNoted)
+                  "the next try is not stopped: it only has to be brought to Wend"
               // The run of 25 Dec: the first answer had more ops than the repair, so it was kept, and it paid.
               let paying (resolution: Resolution) =
                   { ending resolution with
@@ -594,6 +597,35 @@ let tests =
 
               Expect.equal gained sum "one sum for them all"
               Expect.isEmpty (JobPayment.after (pages @ [ page ])) "and code owes nothing more"
+          }
+
+          testTask "a whole page: what is to be brought to Wend ends only in front of them (334-stories-second)" {
+              let there = [ taken true; walkIn 1; page 2 [ GoalRefused(HookKey "h1") ] ]
+              let stub = ReplyTests.resolutionWith None
+
+              let ending =
+                  { stub with
+                      Ops = [ TransferItem(stamp.Id, Destination "mira"); CompleteQuest(quest, "success") ] }
+
+              let! (won: Page), _, (resolving: string list), _ = playJudged "YES" there ending ending
+              Expect.hasLength resolving 1 "nothing to repair"
+              Expect.isFalse (won.Events |> List.exists _.IsQuestEnded) "Wend is in town"
+              Expect.isFalse (won.Events |> List.exists _.IsXpGained) "no XP yet"
+              Expect.contains won.Events (QuestNoted(quest, "It still has to be brought to Wend.")) "the journal"
+              Expect.isEmpty (JobPayment.after (there @ [ won ])) "and nothing is owed yet"
+
+              let! (again: Page), _, _, _ = playJudged "YES" (there @ [ { won with Number = 3 } ]) ending ending
+              Expect.isFalse (again.Events |> List.exists _.IsQuestNoted) "told once"
+
+              let ends pages ops = JobEnd.inFront (Evolve.ofPages pages) Set.empty ops |> List.exists _.IsCompleteQuest
+              let ending = CompleteQuest(quest, "done")
+              Expect.isFalse (ends there [ ending ]) "away"
+              Expect.isTrue (ends there [ ending; MoveParty town ]) "the answer takes them to Wend"
+              Expect.isTrue (ends [ taken true ] [ ending ]) "Wend is here"
+
+              let dead = there @ [ page 3 [ LifeChanged(CharacterId "wend", Dead) ] ]
+
+              Expect.isTrue (ends dead [ ending ]) "nobody waits for the dead"
           }
 
           test "the question reads the pages at the place, the latest ones, and where the thing is" {

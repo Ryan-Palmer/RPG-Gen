@@ -16,7 +16,7 @@ let troubles: Trouble list =
           "Somebody leaves letters for {asker} at the wall where people write to their dead. Word has gone round, and now no tanner will sell leather on credit to a man who may be dead."
         Goal = "Go to {place}, collect every letter with {asker}'s name on it, and put them in his hands."
         Done = "the party has brought {asker} the letters with his name on them"
-        End = TroubleEnd.Thing
+        End = TroubleEnd.Brought
         Thing = Some("a bundle of letters in his name", ThingAt.Place)
         First =
           { Who =
@@ -73,7 +73,7 @@ let troubles: Trouble list =
           "{first} is seventy and mows the highest ledge on a rope {asker} sold her eleven years ago. Three times he has gone to fit her a new one, and three times she has shut the door. If the old one breaks, it was his rope."
         Goal = "Take the new rope to {first} at {place}, see her tied into it, and bring {asker} the old one to burn."
         Done = "{first} has the new rope tied round her, and the party has brought {asker} the old one"
-        End = TroubleEnd.Thing
+        End = TroubleEnd.BroughtSo
         Thing = Some("a new rope with a red thread in it", ThingAt.Party)
         First =
           { Who =
@@ -158,7 +158,7 @@ let troubles: Trouble list =
           "Three gross of {asker}'s best horn buttons have gone, a pocketful at a time, and he has sent his apprentice away for it. Now he hears that a woman at {place} pays her rent in buttons."
         Goal = "Go to {place} and bring {asker} back his jar of horn buttons."
         Done = "the party has brought {asker} back his jar of horn buttons"
-        End = TroubleEnd.Thing
+        End = TroubleEnd.Brought
         Thing = Some("a big jar of horn buttons", ThingAt.First)
         First =
           { Who =
@@ -245,7 +245,7 @@ let troubles: Trouble list =
           "In the spine of her mother's recipe book {asker} found half a will. It is by the old gentleman her mother cooked for, and leaves his town house \"to my own dear\", where the paper ends. Her mother died in a rented room."
         Goal = "Go to {place}, find the other half of the will, and bring it to {asker}."
         Done = "the party has brought {asker} the other half of the will"
-        End = TroubleEnd.Thing
+        End = TroubleEnd.Brought
         Thing = Some("the lower half of a will", ThingAt.First)
         First =
           { Who =
@@ -332,7 +332,7 @@ let troubles: Trouble list =
           "When a raftsman drowns, his boots are nailed to a pine above the rapids, soles outwards. One pair there has {asker}'s mark on the soles, for every raft to see. Now no raftsman will buy from him, and sixty pairs are on his shelves."
         Goal = "Go to {place}, have the boots with {asker}'s mark taken down from the pine, and bring them to him."
         Done = "the party has brought {asker} the boots with his mark"
-        End = TroubleEnd.Thing
+        End = TroubleEnd.Brought
         Thing = Some("a pair of raftsman's boots, nailed up by the soles", ThingAt.Place)
         First =
           { Who =
@@ -362,7 +362,7 @@ let troubles: Trouble list =
           "Every year {asker} buys one sealed jar from a saffron farm. This year's was full of dyed marigold. Two hundred wedding buns were sent back, she had to pay for them all, and she is still eating them."
         Goal = "Go to {place}, and bring {asker} the jar of true saffron that she paid for."
         Done = "the party has brought {asker} the jar of true saffron"
-        End = TroubleEnd.Thing
+        End = TroubleEnd.Brought
         Thing = Some("a sealed jar of true saffron", ThingAt.First)
         First =
           { Who =
@@ -516,7 +516,7 @@ let troubles: Trouble list =
         Goal =
           "Go to {place}, have {first} weigh {second} again on scales that work, and bring {asker} the signed paper that says he kept the fast."
         Done = "the party has brought {asker} the signed paper that says that {second} kept the fast"
-        End = TroubleEnd.Thing
+        End = TroubleEnd.BroughtSo
         Thing = Some("a paper that says the fast was kept, not yet signed", ThingAt.First)
         First =
           { Who =
@@ -636,7 +636,7 @@ let troubles: Trouble list =
         Goal =
           "Go to {place}, get {first} to let the absent family's sack come down, and bring it to {asker} with the seal unbroken."
         Done = "the party has brought {asker} the absent family's sack with its seal unbroken"
-        End = TroubleEnd.Thing
+        End = TroubleEnd.BroughtSo
         Thing = Some("a sealed sack of seed corn", ThingAt.Place)
         First =
           { Who =
@@ -666,7 +666,7 @@ let troubles: Trouble list =
           "A penny a week to the burial club buys a member her funeral. {asker} has paid for thirty years, but feels so well that she wants a donkey instead. The club will not pay, so she still walks nine miles with geese under her arms."
         Goal = "Go to {place} and bring {asker} back her thirty years of pennies, so that she can buy the donkey."
         Done = "the party has brought {asker} back her thirty years of pennies"
-        End = TroubleEnd.Thing
+        End = TroubleEnd.Brought
         Thing = Some("the price of one funeral, in the club's cash box", ThingAt.First)
         First =
           { Who =
@@ -970,7 +970,7 @@ let troubles: Trouble list =
         Goal =
           "Go to {place}, find the last act, and bring it to {asker}, who will read it out at the inn and settle the matter."
         Done = "the party has brought {asker} the last act"
-        End = TroubleEnd.Thing
+        End = TroubleEnd.Brought
         Thing = Some("the last act of a play, folded very small", ThingAt.First)
         First =
           { Who =
@@ -1000,7 +1000,7 @@ let troubles: Trouble list =
         Goal =
           "Go to {place}, get {asker}'s own crutch, the one with a red rag round it, and bring it to him without any fuss."
         Done = "the party has brought {asker} his own crutch, the one with a red rag round it"
-        End = TroubleEnd.Thing
+        End = TroubleEnd.Brought
         Thing = Some("a crutch with a red rag round the top", ThingAt.Place)
         First =
           { Who =
@@ -1030,7 +1030,7 @@ let troubles: Trouble list =
           "Here a husband gives the wedding flowers back after twenty years, as a surprise. {asker}'s are in the ice barn, and his wife thinks he threw them away. The cutters won't hand them over, so the day passed, and he sleeps by the oven."
         Goal = "Go to {place} and bring {asker} the block of ice with the flowers in it."
         Done = "the party has brought {asker} the block of ice with the flowers in it"
-        End = TroubleEnd.Thing
+        End = TroubleEnd.Brought
         Thing = Some("a block of ice with a bride's flowers in it", ThingAt.Place)
         First =
           { Who =
@@ -1150,7 +1150,7 @@ let troubles: Trouble list =
           "The neighbours once dug {asker}'s house out of the snow, and he promised them his best cheese. Then he had to pawn it. After fourteen years he has the money, but the cellar won't return the cheese, and nobody asks him to supper."
         Goal = "Go to {place}, tell {first} that {asker} can pay off his loan, and bring back the cheese."
         Done = "the party has brought back the cheese"
-        End = TroubleEnd.Thing
+        End = TroubleEnd.Brought
         Thing = Some("a big round cheese, fourteen years old", ThingAt.Place)
         First =
           { Who =
@@ -1270,7 +1270,7 @@ let troubles: Trouble list =
         Goal =
           "Go to {place}, get the key from {first}, the owner, and bring it to {asker}, who will let the weavers in himself."
         Done = "the party has brought {asker} the key from {first}"
-        End = TroubleEnd.Thing
+        End = TroubleEnd.Brought
         Thing = Some("the iron key of the mill", ThingAt.First)
         First =
           { Who =
@@ -1331,7 +1331,7 @@ let troubles: Trouble list =
         Goal =
           "Go to {place} and bring {asker} the old paper, so that she can have the fee struck out at the town hall."
         Done = "the party has brought {asker} the old paper"
-        End = TroubleEnd.Thing
+        End = TroubleEnd.Brought
         Thing = Some("an old paper with a ship on its seal", ThingAt.First)
         First =
           { Who =
@@ -1423,7 +1423,7 @@ let troubles: Trouble list =
           "One brick in each load from {place} has a rude rhyme about the owner stamped on it. {asker} built one into the new courthouse. Until the judge has that stamp, he will not pay her, and she and her boys sleep in the cells."
         Goal = "Go to {place}, find the stamp with the rhyme on it, and bring it to {asker} for the judge."
         Done = "the party has brought {asker} the stamp with the rhyme on it"
-        End = TroubleEnd.Thing
+        End = TroubleEnd.Brought
         Thing = Some("a wooden brick stamp with a rude rhyme on it", ThingAt.First)
         First =
           { Who =
@@ -1545,7 +1545,7 @@ let troubles: Trouble list =
           "In the rains a village slid down the hill onto {asker}'s only field. The villagers cannot tell whether they now owe rent to him or to their old landlord, so {first}, the innkeeper, keeps it in a box. {asker} has neither rent nor turnips."
         Goal = "Go to {place}, get {first} to hand over the box of rent, and bring it to {asker}."
         Done = "the party has brought {asker} the box of rent"
-        End = TroubleEnd.Thing
+        End = TroubleEnd.Brought
         Thing = Some("a box with a year's rent for the whole village", ThingAt.First)
         First =
           { Who =
@@ -1668,7 +1668,7 @@ let troubles: Trouble list =
         Goal =
           "Take {asker}'s purse to {place}, buy a hundred and sixty chair legs from {first} himself, and bring them back."
         Done = "the party has bought a hundred and sixty chair legs from {first} and brought them back"
-        End = TroubleEnd.Thing
+        End = TroubleEnd.Brought
         Thing = Some("a hundred and sixty turned chair legs", ThingAt.First)
         First =
           { Who =

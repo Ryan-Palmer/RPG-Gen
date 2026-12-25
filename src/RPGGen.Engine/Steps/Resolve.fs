@@ -472,6 +472,12 @@ let private judgedJobs
     =
     task {
         let held = context.Denials |> Option.map _.Held |> Option.defaultValue []
+        let heldQuests = held |> List.map _.Quest |> Set.ofList
+
+        let raw =
+            { raw with
+                Ops = JobEnd.inFront now heldQuests raw.Ops }
+
         let! unshown, calls = JobDone.unshown engine before pages held input raw ct
 
         let ops =
@@ -480,7 +486,7 @@ let private judgedJobs
             else
                 raw.Ops |> List.filter (Completion.completes >> Option.exists (fst >> unshown.ContainsKey) >> not)
 
-        let refused = Set.ofSeq unshown.Keys + (held |> List.map _.Quest |> Set.ofList)
+        let refused = Set.ofSeq unshown.Keys + heldQuests
 
         let paid = JobPaid.settle now (JobPayment.terms pages) refused ops
 

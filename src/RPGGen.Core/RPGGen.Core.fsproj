@@ -72,6 +72,7 @@
     <Compile Include="Rules/JobVisit.fs" />
     <Compile Include="Rules/JobStory.fs" />
     <Compile Include="Rules/JobPayment.fs" />
+    <Compile Include="Rules/JobEnd.fs" />
     <Compile Include="Care.fs" />
     <Compile Include="Rules/Denials.fs" />
     <Compile Include="Rules/Promises.fs" />

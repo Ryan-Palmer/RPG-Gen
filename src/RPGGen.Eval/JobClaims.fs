@@ -93,6 +93,7 @@ let opening (template: Page) (situation: SideQuestSet.Situation) (claim: Claim) 
                       Doubted = false
                       Told = true
                       Carried = None
+                      Fetch = None
                       Thing = None
                       Shown = ""
                       InView = false } }

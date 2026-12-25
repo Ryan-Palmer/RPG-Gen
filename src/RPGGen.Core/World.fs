@@ -598,6 +598,13 @@ type JobPay =
     | Fair
     | Rich
 
+/// The party's part of a job is to bring something to the one who asked (#334).
+type JobFetch =
+    /// Once they have the thing, the job is done.
+    | JustBring
+    /// Something more must be so.
+    | BringMore
+
 /// What is going on at the place of a job that code rolled (#334, docs/design/jobs-in-play.md), in words of its own: the
 /// table of troubles may change, a story may not. Hidden from the players but for `Why`.
 type JobPlace =
@@ -623,6 +630,8 @@ type JobPlace =
         Thing: ItemId option
         /// The thing that the one who asked gives the party to carry, when it takes the job.
         Carried: ItemId option
+        /// None: the job is done at its place, or by what the asker is told.
+        Fetch: JobFetch option
         /// What gives it away.
         Shown: string
         /// Anybody who walks in can see it; if not, somebody has to look.

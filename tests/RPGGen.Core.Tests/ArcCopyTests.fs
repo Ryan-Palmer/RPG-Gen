@@ -78,6 +78,7 @@ let tests =
                             Doubted = false
                             Told = false
                             Carried = None
+                            Fetch = None
                             Thing = None
                             Shown = ""
                             InView = false } }

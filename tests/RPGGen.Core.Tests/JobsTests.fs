@@ -75,8 +75,13 @@ let tests =
                       for slot in Regex.Matches(text, @"\{[^}]*\}?") do
                           Expect.contains [ "{asker}"; "{first}"; "{second}"; "{place}" ] slot.Value text
 
-                  if trouble.End = Rows.TroubleEnd.Thing then
+                  if trouble.End.IsThing || trouble.End.IsBrought then
                       Expect.isSome trouble.Thing trouble.Place
+
+                  // Such a job ends only in front of the asker (#334), so its row must say that something is brought to them.
+                  let isBrought = trouble.End.IsBrought || trouble.End.IsBroughtSo
+                  let says = trouble.Done.Contains "brought" && not (trouble.Done.Contains "to {second}")
+                  Expect.equal isBrought says trouble.Place
           }
 
           test "at most one trouble in three ends with an answer" {

@@ -67,6 +67,7 @@ let private hook key who title goal : Hook =
               Doubted = false
               Told = false
               Carried = None
+              Fetch = None
               Thing = None
               Shown = ""
               InView = true } }

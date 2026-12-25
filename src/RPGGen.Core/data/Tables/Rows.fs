@@ -240,6 +240,10 @@ type ThingAt =
 type TroubleEnd =
     /// A thing is in somebody's hands.
     | Thing
+    /// The thing is in the hands of the one who asks, and that is all.
+    | Brought
+    /// The same, and something more is so: it is signed, or its seal is unbroken.
+    | BroughtSo
     /// Somebody agrees, comes along or lets go.
     | Person
     /// Something at the place is changed.
