@@ -655,6 +655,9 @@ let nights (afters: string list) (people: string list) =
     |> enumAt [ "Nights"; "After" ] afters
     |> enumAt [ "Nights"; "Who" ] (people @ [ StoryArc.nobody ])
 
+/// A clue for a new holder (#486): one of these ids.
+let healedClue (holders: string list) = forType<Healing.HealDraft.Clue> Ids.Empty |> enumAt [ "Holder" ] holders
+
 /// The words a reviser's fields may hold (§8), built by code from the arc and the world.
 type ReviseIds =
     {

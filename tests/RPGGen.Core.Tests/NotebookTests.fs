@@ -50,7 +50,8 @@ let private loop = "Grey fog clings to the wet stones and the sea mutters beyond
 let private clue text site : Clue =
     { Text = text
       Site = site
-      FoundOn = None }
+      FoundOn = None
+      Was = None }
 
 let private secret: Secret =
     { Truth = "Old Tam sank the ferry himself for the salvage"

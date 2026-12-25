@@ -85,7 +85,8 @@ let private fake (sayYes: string -> bool) =
           Arc = None
           Looks = None
           Shops = None
-          Ways = None } }
+          Ways = None
+          Heal = None } }
 
 let private agents (model: Fake) =
     model.Asked

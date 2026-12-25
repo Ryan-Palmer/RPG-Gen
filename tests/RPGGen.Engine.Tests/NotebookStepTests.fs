@@ -59,7 +59,8 @@ let private fake (answer: string -> string -> Map<string, float> option) (planne
           Arc = None
           Looks = None
           Shops = None
-          Ways = None } }
+          Ways = None
+          Heal = None } }
 
 let private step (model: Fake) (story: Page list) =
     (PlotStep.plotStep model.Calls story CancellationToken.None).GetAwaiter().GetResult()
@@ -455,7 +456,8 @@ let tests =
                     Arc = None
                     Looks = None
                     Shops = None
-                    Ways = None }
+                    Ways = None
+                    Heal = None }
 
               let quiet =
                   (PlotStep.plotStep throwing (story (Some notebook) [ "We wait.", "Nothing." ]) CancellationToken.None)
@@ -470,6 +472,90 @@ let tests =
 
               Expect.isNone opening.Notebook "nothing to record"
               Expect.equal opening.Problem (Some "transport: connection refused") "the reason"
+          }
+
+          test "a clue whose holder is lost is written for a new one (#486), and only then is it asked" {
+              let asked = ConcurrentQueue<string list * string>()
+
+              let healing (answers: string list) =
+                  let model = fake (fun _ _ -> no) (Ok plan)
+                  asked.Clear()
+
+                  { model with
+                      Calls =
+                          { model.Calls with
+                              Heal =
+                                  Some(fun holders prompt _ ->
+                                      let answer = answers[min asked.Count (answers.Length - 1)]
+                                      asked.Enqueue(holders, prompt)
+
+                                      Task.FromResult(
+                                          Ok({ Holder = holders.Head; Clue = answer }: Healing.HealDraft.Clue)
+                                      )) } }
+
+              let pages events =
+                  match story (Some notebook) [ "We wait.", "A wave breaks." ] with
+                  | [ opening; page ] ->
+                      [ { opening with
+                            Plotted =
+                                Some
+                                    { notebook with
+                                        // The beach has a clue of the same secret: it is free here.
+                                        Secrets =
+                                            [ { notebook.Secrets.Head with
+                                                  Clues = notebook.Secrets.Head.Clues.Tail } ] } }
+                        { page with Events = events } ]
+                  | other -> other
+
+              let clueOf (result: PlotStep.PlotStep) =
+                  (Expect.wantSome result.Notebook "a notebook").Secrets.Head.Clues |> List.last
+
+              let dead = [ LifeChanged(tam, Dead) ]
+
+              let whole = step (healing [ "new-words" ]) (pages [])
+              Expect.isEmpty asked "nobody is lost: no call"
+              Expect.isNone whole.Problem "no problem"
+
+              let healed = step (healing [ "new-words" ]) (pages dead)
+              Expect.equal asked.Count 1 "one call"
+              Expect.equal (clueOf healed).Text "new-words" "the new words"
+              Expect.equal (clueOf healed).Was (Some "clue-tam-carries") "in place of the old"
+              let holders, prompt = Seq.head asked
+              Expect.equal (clueOf healed |> _.Site |> Healing.siteId) holders.Head "the new holder"
+              Expect.isFalse (List.contains "person:old-tam" holders) "never the dead"
+
+              for words in [ "hidden-truth-of-the-ferry"; "clue-tam-carries"; "is dead"; "clue-in-the-mill" ] do
+                  Expect.stringContains prompt words "what the writer needs"
+
+              let retried = step (healing [ "clue-tam-carries"; "new-words" ]) (pages dead)
+              Expect.equal asked.Count 2 "the old words are refused once"
+              Expect.stringContains (asked |> Seq.last |> snd) "PROBLEMS" "and it is told why"
+              Expect.equal (clueOf retried).Text "new-words" "then it moves"
+
+              let refused = step (healing [ "clue-tam-carries" ]) (pages dead)
+              Expect.stringContains (Expect.wantSome refused.Problem "a line for the log") "not moved" "refused twice"
+
+              match pages dead with
+              | [ opening; page ] ->
+                  step (healing [ "new-words" ]) [ opening; { page with Round = Some 1 } ] |> ignore
+                  Expect.isEmpty asked "not after a fight's round"
+              | _ -> ()
+
+              let throwing =
+                  { (healing []).Calls with
+                      Heal = Some(fun _ _ _ -> failwith "connection refused") }
+
+              let broken = (PlotStep.plotStep throwing (pages dead) CancellationToken.None).GetAwaiter().GetResult()
+
+              Expect.stringContains
+                  (Expect.wantSome broken.Problem "a line for the log")
+                  "connection refused"
+                  "a fault costs only the move"
+          }
+
+          test "a healed clue's schema offers the holders it was given" {
+              let holders = (parse (Schema.healedClue [ "person:wren"; "place:mill" ])).ToJsonString()
+              Expect.stringContains holders "[\"person:wren\",\"place:mill\"]" "a closed choice"
           }
 
           test "after a round page nothing is asked and nothing moves" {

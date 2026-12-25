@@ -24,6 +24,7 @@
     <Compile Include="Prompts\LookPrompts.fs" />
     <Compile Include="Prompts\RoadPrompts.fs" />
     <Compile Include="Prompts\NotebookPrompts.fs" />
+    <Compile Include="Prompts\HealPrompts.fs" />
     <Compile Include="Prompts\OutcomePrompts.fs" />
     <Compile Include="Prompts\TablePrompts.fs" />
     <Compile Include="Prompts.fs" />
@@ -57,6 +58,7 @@
     <Compile Include="Steps\DangerStep.fs" />
     <Compile Include="Steps\ShopStep.fs" />
     <Compile Include="Steps\NightStep.fs" />
+    <Compile Include="Steps\HealStep.fs" />
     <Compile Include="Steps\PlotStep.fs" />
     <Compile Include="Pipeline.fs" />
     <Compile Include="Samples.fs" />

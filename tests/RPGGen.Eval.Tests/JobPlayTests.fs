@@ -60,7 +60,8 @@ let private plotter: PlotStep.Plotter =
               Noted = ignore }
       Looks = None
       Shops = None
-      Ways = None }
+      Ways = None
+      Heal = None }
 
 let private plotted (pages: Page list) (next: Page) =
     let step =

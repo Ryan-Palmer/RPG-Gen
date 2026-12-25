@@ -738,7 +738,8 @@ let private waitingTests =
                     Clues =
                       [ { Text = "marks in the cave"
                           Site = AtPlace cave
-                          FoundOn = None } ]
+                          FoundOn = None
+                          Was = None } ]
                     EarnedOn = None }
 
               let notebook =

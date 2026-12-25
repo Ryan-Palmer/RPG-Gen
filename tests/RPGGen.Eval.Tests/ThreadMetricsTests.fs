@@ -20,7 +20,8 @@ let private secret truth (found: int list) earned : Secret =
         [ for number in found ->
               { Text = "a clue"
                 Site = Anywhere "a rumour"
-                FoundOn = Some number } ]
+                FoundOn = Some number
+                Was = None } ]
       EarnedOn = earned }
 
 let private clock name filled stopped : ProgressClock =

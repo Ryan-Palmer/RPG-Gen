@@ -489,6 +489,25 @@ let private playTests =
               Expect.equal pushed.Secrets.Head.Clues.Length 3 "every route, anywhere"
           }
 
+          test "feed: a clue that moved to a new holder (#486) stands for its route, which does not come back" {
+              let start = arcWorld ()
+              let fed = StoryArc.feed start false start.Notebook
+              let first = fed.Secrets.Head.Clues.Head
+
+              let moved =
+                  { fed with
+                      Secrets =
+                          [ { fed.Secrets.Head with
+                                Clues =
+                                    { first with
+                                        Text = "other words"
+                                        Was = Some first.Text }
+                                    :: fed.Secrets.Head.Clues.Tail } ] }
+
+              let after = Evolve.fold start [ NotebookUpdated moved ]
+              Expect.equal (StoryArc.feed after false after.Notebook).Secrets moved.Secrets "as it was moved"
+          }
+
           test "feed adds the aim's secret only once it has enough clues on offer to be earned" {
               let start = arcWorld ()
               let arc = arcOf start

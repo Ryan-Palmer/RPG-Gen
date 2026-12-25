@@ -1356,7 +1356,8 @@ module StoryArc =
         |> Option.map (fun site ->
             { Text = route.Text
               Site = site
-              FoundOn = None })
+              FoundOn = None
+              Was = None })
 
     /// The notebook with the arc's parts in it, after a page (§7): the aim beat as a secret (its truth the lead, its
     /// clues the routes whose site is bound or anywhere; a route bound later joins it), and the current act's front as
@@ -1377,7 +1378,8 @@ module StoryArc =
                             |> List.map (fun route ->
                                 { Text = route.Text
                                   Site = Anywhere ""
-                                  FoundOn = None })
+                                  FoundOn = None
+                                  Was = None })
                         else
                             clues
 
@@ -1391,7 +1393,12 @@ module StoryArc =
 
                         let added =
                             clues
-                            |> List.filter (fun clue -> not (kept |> List.exists (fun held -> held.Text = clue.Text)))
+                            // A clue that moved to a new holder (#486) stands for the route it was made from.
+                            |> List.filter (fun clue ->
+                                not (
+                                    kept
+                                    |> List.exists (fun held -> held.Text = clue.Text || held.Was = Some clue.Text)
+                                ))
 
                         let updated =
                             { secret with

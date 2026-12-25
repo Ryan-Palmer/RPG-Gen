@@ -239,7 +239,8 @@ let tests =
               let clue =
                   { Text = "runes on the hilt"
                     Site = OnThing(ItemId "dawnblade")
-                    FoundOn = None }
+                    FoundOn = None
+                    Was = None }
 
               let notebook =
                   { world.Notebook with

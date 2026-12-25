@@ -469,7 +469,8 @@ module Notebook =
                     Some
                         { Text = text
                           Site = site
-                          FoundOn = None })
+                          FoundOn = None
+                          Was = None })
             |> List.truncate maxClues
 
         match tidy draft.Truth with

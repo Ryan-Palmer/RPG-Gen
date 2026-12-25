@@ -53,7 +53,8 @@ let allFall (world: World) =
 let clue text site : Clue =
     { Text = text
       Site = site
-      FoundOn = None }
+      FoundOn = None
+      Was = None }
 
 let notebook: DmNotebook =
     { Secrets =

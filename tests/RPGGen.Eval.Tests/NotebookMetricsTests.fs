@@ -24,7 +24,8 @@ let private truth = "Old Tam sank the ferry himself for the salvage money"
 let private clue found : Clue =
     { Text = "fresh axe marks on the keel"
       Site = Anywhere "on the shore"
-      FoundOn = found }
+      FoundOn = found
+      Was = None }
 
 let private secret (clues: Clue list) earned : Secret =
     { Truth = truth

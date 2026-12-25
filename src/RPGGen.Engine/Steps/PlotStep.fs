@@ -35,6 +35,8 @@ type Plotter =
         Shops: ShopStep.Ask option
         /// The questions about the ways a page made (#348, RoadStep). None: they stay short walks (fakes, older tests).
         Ways: (CancellationToken -> RoadStep.Ask) option
+        /// A clue whose holder is lost, written for a new one (#486). None: no clue moves (fakes, older tests).
+        Heal: HealStep.Writer option
     }
 
 /// The plot step's calls against the model. Never part of a turn: none is queued in `engine.Calls`.
@@ -62,6 +64,16 @@ let plotter (engine: Engine) : Plotter =
             task {
                 let! odds, _ = askSecretOdds engine agent rule question words ct
                 return odds
+            })
+      Heal =
+        Some(fun holders prompt ct ->
+            task {
+                use span = Telemetry.span "plot"
+
+                let! result, _, _ =
+                    Llm.runJson<Healing.HealDraft.Clue> engine.Plotter "heal" (Schema.healedClue holders) prompt ct
+
+                return result |> Result.mapError firstLine
             }) }
 
 /// What the plot step did after a page.
@@ -91,6 +103,7 @@ let private lookDeadline = TimeSpan.FromSeconds 45.0
 /// 2. Code moves the notebook (Notebook.advance): no model, no dice.
 ///    Then the danger on its way to the party moves (#286, DangerStep): at most two questions.
 ///    Then what the new people here sell is asked (#328, ShopStep).
+///    Before those, a clue whose holder is lost is written for a new one (#486, HealStep): asked only then.
 /// 3. If something is now missing (Notebook.needs: on the opening page, everything), the plotter writes it and code
 ///    keeps what it asked for (Notebook.merge), but never a scene that asks again a question the story has closed
 ///    (#201, Notebook.closedQuestions). A plotter that fails costs nothing but its words: the notebook as code moved
@@ -262,6 +275,20 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let pages = withArc revised pages
 
+            // A clue whose holder is lost goes to a new one (#486), once the page's own finds are marked. A fault leaves it.
+            let! advanced, healProblem =
+                match calls.Heal with
+                | Some writer when last.Number > 0 && not outsidePlot ->
+                    task {
+                        let world = Evolve.fold (Evolve.ofPages pages) [ NotebookUpdated advanced ]
+
+                        try
+                            return! (HealStep.step writer pages world ct).WaitAsync ct
+                        with error ->
+                            return advanced, Some $"a clue without a holder was not moved: {error.Message}"
+                    }
+                | _ -> Threading.Tasks.Task.FromResult(advanced, None)
+
             // The events in the night (#338): written once for each act, and marked ready by what the party has done.
             let! nights, nightProblem =
                 match calls.Arc with
@@ -385,7 +412,9 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let problems =
                 arcProblems
-                @ List.choose id [ reviseProblem; nightProblem; dangerProblem; wayProblem; shopProblem; problem ]
+                @ List.choose
+                    id
+                    [ reviseProblem; healProblem; nightProblem; dangerProblem; wayProblem; shopProblem; problem ]
 
             // The looks (#243), last: after the plan, so they never take its time, with their own deadline inside the
             // caller's, and never after a round page (a fight's pages name no one new to the arc). Kept apart from the

@@ -90,6 +90,7 @@
     <Compile Include="Rules/UseFeature.fs" />
     <Compile Include="CastMade.fs" />
     <Compile Include="Night.fs" />
+    <Compile Include="Healing.fs" />
     <Compile Include="Rulings.fs" />
     <Compile Include="CastChoice.fs" />
     <Compile Include="Mundane.fs" />

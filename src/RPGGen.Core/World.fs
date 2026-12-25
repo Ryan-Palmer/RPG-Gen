@@ -240,6 +240,8 @@ type Clue =
         Site: ClueSite
         /// The page it was found on.
         FoundOn: int option
+        /// The words it had when it was written, when it has moved to a new holder since (#486, `Healing`).
+        Was: string option
     }
 
 /// A truth the players do not know yet, with two or three clues to it. Earned once enough clues are found
