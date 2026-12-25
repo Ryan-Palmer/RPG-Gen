@@ -893,4 +893,102 @@ let private keyTests =
           } ]
 
 [<Tests>]
-let tests = testList "story arc" [ spineTests; playTests; safeTests; editTests; keyTests ]
+/// Act 1 with the party at Cliff Foot: the foundry is bound there and the inn elsewhere. The first two smaller beats
+/// wait at the foundry and at the inn; the turning point needs the foundry.
+let private placed () =
+    let world = arcWorld ()
+    let foundry, inn = keyOf "Tallow Foundry" world, keyOf "The Gull Inn" world
+
+    let world =
+        Evolve.fold
+            world
+            [ CastBound(foundry, EntityRef.Location here, 0)
+              CastBound(inn, EntityRef.Location(LocationId "gull-inn"), 0) ]
+
+    let needing (key: BeatKey) (beat: Beat) =
+        if key = BeatKey "a1" then { beat with Needs = [ foundry ] }
+        elif key = BeatKey "a2" then { beat with Needs = [ inn ] }
+        else beat
+
+    let arc = arcOf world
+
+    { world with
+        Arc =
+            Some
+                { arc with
+                    Beats = arc.Beats |> List.map (fun beat -> needing beat.Key beat) } }
+
+let private arrivalTests =
+    testList
+        "an event told at its place"
+        [ test "the waiting beat where the party stands, and none where nothing waits" {
+              let world = placed ()
+              Expect.equal (StoryArc.atParty world |> Option.map _.Key) (Some(BeatKey "a1")) "at the foundry"
+              let reached = Evolve.fold world [ BeatReached(BeatKey "a1", 2) ]
+              Expect.isNone (StoryArc.atParty reached) "told: nothing left here while the turning point waits"
+          }
+
+          test "the turning point comes only when two smaller events have happened" {
+              let one = Evolve.fold (placed ()) [ BeatReached(BeatKey "a1", 2) ]
+              let two = Evolve.fold one [ BeatReached(BeatKey "a2", 3) ]
+              Expect.isTrue (StoryArc.atParty two |> Option.exists _.Turn) "the turning point"
+          }
+
+          test "it points to another waiting beat's place" {
+              let world = placed ()
+              let first = (StoryArc.atParty world).Value
+              Expect.equal (StoryArc.leadFrom world first) (Some "The Gull Inn") "the next place"
+          }
+
+          test "found due after a page, it may be told on the next one only" {
+              let world = Evolve.fold (placed ()) [ BeatDue(BeatKey "a1", 3) ]
+              Expect.isSome (StoryArc.dueOn world 3) "the next page"
+              Expect.isNone (StoryArc.dueOn world 4) "a page later it is asked again"
+              Expect.isNone (StoryArc.dueOn (Evolve.fold world [ BeatGiven(BeatKey "a1", 4) ]) 3) "given"
+          }
+
+          test "a lost smaller event counts as over for the turning point" {
+              let one = Evolve.fold (placed ()) [ BeatReached(BeatKey "a1", 2) ]
+              let two = Evolve.fold one [ BeatGone(BeatKey "a2", 3) ]
+              Expect.isTrue (StoryArc.atParty two |> Option.exists _.Turn) "the turning point"
+          }
+
+          test "nothing bigger is going on: the event follows talk and the party's own acts" {
+              let world = placed ()
+
+              let look =
+                  { Actor = tam
+                    Intent = "look"
+                    Kind = NoRoll "looking" }
+
+              let nothing: Arrival.Moment =
+                  { Answered = false
+                    Joining = false
+                    InTheWay = false
+                    SpokenTo = [ tam ]
+                    Offered = [] }
+
+              let waits (world: World) events actions moment = Arrival.waits world events actions 4 moment
+              Expect.isFalse (waits world [] [ look ] nothing) "talk and looking"
+
+              let rest = { look with Kind = TakeRest ShortRest }
+              let attack = { look with Kind = Attack(tam, None) }
+              let fled = { look with Kind = Flee here }
+              Expect.isTrue (waits world [] [ rest ] nothing) "a rest"
+              Expect.isTrue (waits world [] [ attack ] nothing) "an attack"
+              Expect.isTrue (waits world [] [ fled ] nothing) "flight"
+              Expect.isTrue (waits world [ PartyMoved(here, []) ] [ look ] nothing) "leaving"
+              Expect.isTrue (waits world [] [ look ] { nothing with Answered = true }) "an answer of its own"
+              Expect.isTrue (waits world [] [ look ] { nothing with Joining = true }) "an ask to join"
+              Expect.isTrue (waits world [] [ look ] { nothing with InTheWay = true }) "somebody in the way"
+
+              let complicated =
+                  { world with
+                      Notebook =
+                          { world.Notebook with
+                              Pending = [ Complication None ] } }
+
+              Expect.isTrue (waits complicated [] [ look ] nothing) "a complication due"
+          } ]
+
+let tests = testList "story arc" [ spineTests; playTests; safeTests; editTests; keyTests; arrivalTests ]

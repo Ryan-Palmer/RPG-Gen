@@ -155,6 +155,8 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                 calls.Arc
                 |> Option.map (fun writer ->
                     { Ask = fun agent rule question -> ask Notebook.yes agent rule question
+                      Sure =
+                        fun agent rule question -> ask (Odds.allAtLeast 0.9 [ "YES"; "NO" ] "YES") agent rule question
                       Writer = writer })
 
             let! arcBefore, arcProblems =

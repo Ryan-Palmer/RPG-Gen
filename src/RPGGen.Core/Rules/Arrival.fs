@@ -1,0 +1,45 @@
+/// When an event that waits at a place must go on waiting (#469, docs/design/event-next-page.md).
+module RPGGen.Core.Arrival
+
+/// What the resolver step knows of the page beside its actions and events.
+type Moment =
+    {
+        /// Somebody was asked for something, and answers on this page.
+        Answered: bool
+        /// Somebody is asked to join the party.
+        Joining: bool
+        /// Somebody stands in the party's way at a job's place.
+        InTheWay: bool
+        /// Who may answer what the party says.
+        SpokenTo: CharacterId list
+        /// The jobs in this page's note.
+        Offered: Hook list
+    }
+
+/// Leaving, fighting, fleeing, danger and rest make it wait, and so does anything that needs a page of its own: an answer
+/// to what was asked, an ask to join, somebody in the way, a job's holder spoken to, a truth just earned, a complication
+/// due. Talk and the party's own acts do not: they are answered first. `world`: after the page's dice; `number`: the
+/// page's.
+let waits (world: World) (events: Event list) (actions: PlannedAction list) (number: int) (moment: Moment) : bool =
+    let departs (action: PlannedAction) =
+        match action.Kind with
+        | TakeRest _
+        | Attack _
+        | Flee _ -> true
+        | _ -> false
+
+    let holderSpokenTo (hook: Hook) =
+        match hook.Holder with
+        | ContactPerson id -> List.contains id moment.SpokenTo
+        | ContactPlace _ -> false
+
+    moment.Answered
+    || moment.Joining
+    || moment.InTheWay
+    || world.Combat.IsSome
+    || world.Notebook.Danger.IsSome
+    || world.Notebook.Pending |> List.exists _.IsComplication
+    || world.Notebook.Secrets |> List.exists (fun secret -> secret.EarnedOn = Some(number - 1))
+    || events |> List.exists _.IsPartyMoved
+    || actions |> List.exists departs
+    || moment.Offered |> List.exists holderSpokenTo

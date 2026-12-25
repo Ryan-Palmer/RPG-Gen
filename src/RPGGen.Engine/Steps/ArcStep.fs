@@ -510,8 +510,12 @@ let siteRoutes (world: World) (page: int) : Event list =
 /// What the arc's part of the plot step asks the model: the side questions (an agent name, a rule and the question
 /// for an option order, answered YES or not by the notebook's rule) and the arc writer.
 type Calls =
-    { Ask: string -> string -> (string list -> string) -> Task<bool>
-      Writer: ArcWriter }
+    {
+        Ask: string -> string -> (string list -> string) -> Task<bool>
+        /// The same, answered YES only when the model is sure (#469: "are the heroes there?").
+        Sure: string -> string -> (string list -> string) -> Task<bool>
+        Writer: ArcWriter
+    }
 
 /// Jobs for the hub the party is in, those code can use; one retry, as for the arc's drafts.
 let seed hooks (world: World) (pages: Page list) (ct: CancellationToken) : Task<Result<Hook list, string>> =
@@ -549,6 +553,62 @@ let taking (ask: string -> string -> (string list -> string) -> Task<bool>) (sho
     }
 
 let private turnPage (pages: Page list) = (List.last pages).Number > 0 && not (Aftermath.outsidePlot pages)
+
+/// The event that waits where the party stands, after a turn page (#469, docs/design/event-next-page.md). A page that
+/// was given one and tells it has happened, whatever else it did. Else, when the page has the heroes at the place:
+/// told already, it has happened; not told, the next page may tell it. A beat is given to a writer twice at most.
+/// `world`: after the page.
+let arrival (calls: Calls) (world: World) (last: Page) : Task<Event list> =
+    task {
+        match world.Arc with
+        | None -> return []
+        | Some arc ->
+            let told (beat: Beat) =
+                calls.Ask
+                    "eventcheck"
+                    ArrivalPrompts.rule
+                    (ArrivalPrompts.toldQuestion beat.What last.Input last.Narration)
+
+            let given =
+                last.Events
+                |> List.tryPick (fun event ->
+                    match event with
+                    | BeatGiven(key, _) -> StoryArc.tryBeat key arc |> Option.filter StoryArc.waiting
+                    | _ -> None)
+
+            let! toldAsGiven =
+                match given with
+                | Some beat -> told beat
+                | None -> Task.FromResult false
+
+            match given, StoryArc.atParty world with
+            | Some beat, _ when toldAsGiven -> return StoryArc.reached arc last.Number beat
+            | _, Some beat when world.Combat.IsNone && world.Notebook.Danger.IsNone ->
+                let place = world.Locations[world.PartyLocation].Name
+
+                let! there =
+                    calls.Sure
+                        "eventcheck"
+                        ArrivalPrompts.rule
+                        (ArrivalPrompts.thereQuestion place last.Input last.Narration)
+
+                if not there then
+                    return []
+                else
+                    // The one this page was given has just been asked.
+                    let! already =
+                        match given with
+                        | Some asked when asked.Key = beat.Key -> Task.FromResult false
+                        | _ -> told beat
+
+                    let givings = world.Tellings |> List.filter (fst >> (=) beat.Key) |> List.length
+
+                    return
+                        if already then StoryArc.reached arc last.Number beat
+                        elif givings >= 2 then []
+                        else [ BeatDue(beat.Key, last.Number) ]
+            | _ -> return []
+    }
 
 /// The arc's events after the last of `pages`, before the notebook moves (§7, steps 1 to 3): the arc drafted if
 /// there is none yet (after a turn page), cast bound, places judged, the beat question, the act's end, the book closed,
@@ -624,10 +684,15 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
 
             let world = Evolve.fold world reached
 
+            let! arrived = if turnPage then arrival calls world last else Task.FromResult []
+
+            let world = Evolve.fold world arrived
+
             let closed = if turnPage && StoryArc.closing shown then [ BookClosed last.Number ] else []
 
             let world = Evolve.fold world closed
             let lost = StoryArc.lost world |> List.map (fun beat -> BeatGone(beat.Key, last.Number))
+
             let world = Evolve.fold world lost
 
             let! detailed, detailProblems =

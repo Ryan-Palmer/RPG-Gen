@@ -515,6 +515,34 @@ let private repairStage
         return kept, repairCall, repairSlipDropped, repairSettleCalls, repairMoveCheck, moveMade, drops
     }
 
+/// The event that waits here (#469), when this page may tell it: found due after the last page, nothing bigger going on
+/// (`Arrival.waits`), and the players' words leave it room. With the note for the Resolver. `ask`: the odds of one
+/// closed question, in each order.
+let arriving
+    (ask: (string list -> string) -> Threading.Tasks.Task<Map<string, float> option list>)
+    (before: World)
+    (mechanics: Mechanics.Outcome)
+    (pages: Page list)
+    (said: string)
+    (actions: PlannedAction list)
+    (moment: Arrival.Moment)
+    =
+    task {
+        let number = pages.Length
+
+        match StoryArc.dueOn before (number - 1) with
+        | Some beat when not (Arrival.waits mechanics.World mechanics.Events actions number moment) ->
+            let place = before.Locations[before.PartyLocation].Name
+            let! odds = ask (ArrivalPrompts.awayQuestion place said)
+
+            // Doubt waits.
+            if Odds.allAtLeast 0.8 [ "YES"; "NO" ] "NO" odds then
+                return Some(beat, ArrivalPrompts.resolverNote place beat.What (StoryArc.leadFrom before beat))
+            else
+                return None
+        | _ -> return None
+    }
+
 /// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops. `round`: the
 /// round a round page plays (#99), which tells the turns (#210: one line each, joined into the beat), adds the combat
 /// note and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropResolverProne, #117)
@@ -613,8 +641,29 @@ let resolveWith
             | Addressed.Perhaps people -> ask true people
             | Addressed.AnyoneHere -> ask false company
 
+        let! event =
+            if round.IsSome then
+                Threading.Tasks.Task.FromResult None
+            else
+                let moment: Arrival.Moment =
+                    { Answered = answer.IsSome
+                      Joining = joining.IsSome
+                      InTheWay = standing.IsSome
+                      SpokenTo = repliers |> List.map _.Id
+                      Offered = SideQuests.offered before pages.Length }
+
+                let ask question = yesNoOdds engine "awaycheck" ArrivalPrompts.rule question ct
+
+                arriving ask before mechanics pages said actions moment
+
+        let asBefore =
+            match event with
+            | Some(beat, _) -> Evolve.fold before [ BeatGiven(beat.Key, pages.Length) ]
+            | None -> before
+
         let prompt =
-            requestFor fight told engine before mechanics pages said actions answer joining repliers
+            requestFor fight told engine asBefore mechanics pages said actions answer joining repliers
+            + (event |> Option.map snd |> Option.defaultValue "")
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
 
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining
@@ -662,7 +711,13 @@ let resolveWith
         let speaker = speaker |> Option.orElse (stopped |> List.tryHead |> Option.bind (_.By >> person))
 
         let resolved kept repairCall slips calls checks drops gaps keptCalls =
-            { resolvedFrom firstRaw first resolveCall kept repairCall slips calls checks drops gaps keptCalls with
+            let written =
+                resolvedFrom firstRaw first resolveCall kept repairCall slips calls checks drops gaps keptCalls
+
+            { written with
+                Events =
+                    written.Events
+                    @ (event |> Option.map (fun (beat: Beat, _) -> BeatGiven(beat.Key, pages.Length)) |> Option.toList)
                 InTheWay = speaker |> Option.map _.Id |> Option.orElse (stopped |> List.tryHead |> Option.map _.By)
                 // Their first page is not the stop, and a repair that failed has told of none.
                 Stopped =

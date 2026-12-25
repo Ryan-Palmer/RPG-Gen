@@ -1019,6 +1019,10 @@ type World =
         Serving: SideKey option
         /// The events in the night written for each act, by its number (#338); an empty list is an answer too.
         Nights: Map<int, NightEvent list>
+        /// The beat that may be told on the page after the one named (#469).
+        Due: (BeatKey * int) option
+        /// Each time a beat was given to a page's writer to tell (#469), the newest first.
+        Tellings: (BeatKey * int) list
         /// Factions by id (#226).
         Factions: Map<FactionId, Faction>
         /// The web of links (#226), oldest first, one record for each link ever made or told of.

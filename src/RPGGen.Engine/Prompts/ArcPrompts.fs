@@ -533,6 +533,8 @@ let private jobLines (world: World) (page: int) =
           yield
               "When the party agrees to one, let the page show it plainly. The game writes that quest down itself: no StartQuest for a job of this list." ]
 
+let private givenOn (page: int) (world: World) = world.Tellings |> List.tryHead |> Option.exists (snd >> (=) page)
+
 /// The arc's lines in the Resolver's note on a turn page (`world`: before the page, `page`: its number): the cast the story may bring in,
 /// the story's next turn when its cast is here, and the closing page. Never the throughline, the ending's later acts
 /// or an unearned beat; the closing line asks the page to answer the ending question.
@@ -548,7 +550,8 @@ let noteLines (world: World) (page: int) =
                   StoryArc.due world
                   |> List.map (fun entry ->
                       $"IF THE ACTION ALLOWS, THE STORY MAY BRING IN (use this exact name): {entry.Name}, {entry.Role}")
-              match StoryArc.nextTurn world with
+              // An event told at its place on this page (#469) is this page's turn of the story.
+              match StoryArc.nextTurn world |> Option.filter (fun _ -> not (givenOn page world)) with
               | Some beat -> yield $"THE STORY'S NEXT TURN, if the party's action allows it here: {beat.What}"
               | None -> ()
               yield! jobLines world page ]

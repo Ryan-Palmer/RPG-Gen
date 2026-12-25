@@ -214,6 +214,101 @@ let private sideBeat key reached : Beat =
 
 let private agents (fake: Fake) = fake.Asked |> Seq.map fst |> Seq.filter ((<>) "arccheck") |> Seq.toList
 
+/// The opening's world with the party at a place that the first smaller beat waits at.
+let private waitingHere () =
+    let world = Evolve.ofPages [ openingPage () ]
+    let arc = world.Arc.Value
+    let beat = arc.Beats |> List.find (fun beat -> not beat.Turn)
+    let place = arc.Cast |> List.find (fun entry -> entry.Kind = CastPlace)
+    let bound = Evolve.fold world [ CastBound(place.Key, EntityRef.Location world.PartyLocation, 0) ]
+
+    { bound with
+        Arc =
+            Some
+                { bound.Arc.Value with
+                    Beats =
+                        bound.Arc.Value.Beats
+                        |> List.map (fun other ->
+                            if other.Key = beat.Key then { other with Needs = [ place.Key ] } else other) } },
+    beat
+
+/// `arrival` after page 3 with these answers to "there?" and "told?".
+let private arrived (there: bool) (told: bool) (events: Event list) =
+    let world, beat = waitingHere ()
+
+    let calls: ArcStep.Calls =
+        { Ask = fun _ _ _ -> Task.FromResult told
+          Sure = fun _ _ _ -> Task.FromResult there
+          Writer = (fakeWriter [ spine ]).Writer }
+
+    beat.Key, run (ArcStep.arrival calls world { blank 3 with Events = events })
+
+[<Tests>]
+let arrivalTests =
+    testList
+        "an event told at its place"
+        [ test "the page has them there and does not tell it: the next page may" {
+              let key, events = arrived true false []
+              Expect.equal events [ BeatDue(key, 3) ] "due"
+          }
+
+          test "the page tells it already: it has happened" {
+              let key, events = arrived true true []
+              Expect.contains events (BeatReached(key, 3)) "reached"
+          }
+
+          test "the page does not have them there: nothing" {
+              let _, events = arrived false false []
+              Expect.isEmpty events "waits"
+          }
+
+          test "a given page that tells it has happened, wherever the page ends" {
+              let _, beat = waitingHere ()
+              let key, events = arrived false true [ BeatGiven(beat.Key, 3) ]
+              Expect.contains events (BeatReached(key, 3)) "reached"
+          }
+
+          test "a due page that the words leave room on gets the note; leaving words do not" {
+              let world, beat = waitingHere ()
+              let due = Evolve.fold world [ BeatDue(beat.Key, 0) ]
+
+              let outcome: Mechanics.Outcome =
+                  { World = due
+                    Events = []
+                    Rolls = []
+                    Attacked = Set.empty
+                    Rested = false
+                    Played = [] }
+
+              let nothing: Arrival.Moment =
+                  { Answered = false
+                    Joining = false
+                    InTheWay = false
+                    SpokenTo = []
+                    Offered = [] }
+
+              let ask (share: float) _ =
+                  let odds = Some(Map [ "YES", share; "NO", 1.0 - share ])
+                  Task.FromResult [ odds; odds ]
+
+              let arriving share =
+                  run (Resolve.arriving (ask share) due outcome [ openingPage () ] "We look around." [] nothing)
+
+              match arriving 0.0 with
+              | Some(given, note) ->
+                  Expect.equal given.Key beat.Key "the beat"
+                  Expect.stringContains note beat.What "in the note"
+              | None -> failtest "expected the note"
+
+              Expect.isNone (arriving 0.5) "doubt waits"
+          }
+
+          test "given to a page that left it out: due again" {
+              let _, beat = waitingHere ()
+              let key, events = arrived true false [ BeatGiven(beat.Key, 3) ]
+              Expect.equal events [ BeatDue(key, 3) ] "again"
+          } ]
+
 [<Tests>]
 let tests =
     testList

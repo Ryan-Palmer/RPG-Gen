@@ -85,6 +85,7 @@
     <Compile Include="Rules/PageLimit.fs" />
     <Compile Include="Rules/Rewards.fs" />
     <Compile Include="Rules/Decide.fs" />
+    <Compile Include="Rules/Arrival.fs" />
     <Compile Include="Creatures.fs" />
     <Compile Include="Rules/Handed.fs" />
     <Compile Include="Rules/Trade.fs" />

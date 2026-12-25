@@ -1152,6 +1152,63 @@ module StoryArc =
               | Some next -> yield ActBegan(next.Number, page)
               | None -> () ]
 
+    // ---------- An event told at its place (#469) ----------
+
+    /// The place of the world that a beat waits at: the first cast place among its needs that is bound.
+    let placeOf (arc: Arc) (beat: Beat) : LocationId option =
+        beat.Needs
+        |> List.tryPick (fun key ->
+            match tryCast key arc |> Option.bind _.Bound with
+            | Some(EntityRef.Location place, _) -> Some place
+            | _ -> None)
+
+    /// The current act's waiting beats in the order they may come: the smaller ones, then the turning point, which
+    /// waits until two of the smaller ones have happened, or until fewer than two are left to happen.
+    let private comingBeats (arc: Arc) : Beat list =
+        match current arc with
+        | None -> []
+        | Some act ->
+            let beats = beatsOf act.Number arc
+            let smaller = beats |> List.filter (fun beat -> not beat.Turn)
+            let waitingSmaller = smaller |> List.filter waiting
+            // A lost one counts as told: it can happen no more.
+            let over = smaller.Length - waitingSmaller.Length
+            let turns = beats |> List.filter (fun beat -> beat.Turn && waiting beat)
+
+            if over >= 2 || waitingSmaller.IsEmpty then waitingSmaller @ turns else waitingSmaller
+
+    /// The beat that waits where the party stands. None while a side story is served, or once the book is closed.
+    let atParty (world: World) : Beat option =
+        match world.Arc with
+        | Some arc when arc.Closed.IsNone && world.Serving.IsNone && not (closing world) ->
+            comingBeats arc |> List.tryFind (fun beat -> placeOf arc beat = Some world.PartyLocation)
+        | _ -> None
+
+    /// The name of the place where another waiting beat of the act waits, for this one to point to: a smaller beat
+    /// before the turning point.
+    let leadFrom (world: World) (beat: Beat) : string option =
+        match world.Arc with
+        | None -> None
+        | Some arc ->
+            let here = world.Locations.TryFind world.PartyLocation |> Option.map _.Name
+
+            beatsOf beat.Act arc
+            |> List.filter (fun other -> other.Key <> beat.Key && waiting other)
+            |> List.sortBy _.Turn
+            |> List.tryPick (fun other ->
+                other.Needs
+                |> List.tryPick (fun key ->
+                    tryCast key arc
+                    |> Option.filter (fun entry -> entry.Kind = CastPlace && Some entry.Name <> here)
+                    |> Option.map _.Name))
+
+    /// The beat that the page after `page` may tell: it was found due after that page, still waits, and the party has
+    /// not moved.
+    let dueOn (world: World) (page: int) : Beat option =
+        match world.Due, atParty world with
+        | Some(key, found), Some beat when found = page && beat.Key = key -> Some beat
+        | _ -> None
+
     /// Waiting beats of unended acts that lean on a cast entry who is dead or destroyed (§8, beat lost).
     let lost (world: World) : Beat list =
         match world.Arc with

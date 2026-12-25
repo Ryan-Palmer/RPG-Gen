@@ -854,7 +854,8 @@ let private writeTurn
                  + outcomeNote
                  + CompanionPrompts.joinNote after joinAnswer
                  + aftermathNote
-                 + Prompts.lineNote line)
+                 + Prompts.lineNote line
+                 + ArrivalPrompts.orderNote line allEvents)
                 emit
                 ct
             |> TaskResult.map (fun (narration, call) -> above + narration, call)
