@@ -293,8 +293,8 @@ came in 8 new stories and 7 head ones. The foe asked for something aloud on the 
 failed turn. One fault: in `guard-08` the heroes held up empty hands when told to halt, and the fight began as that page closed. The demand is first
 read on the page after the warning, so the strike page is the first on which the party can do what was asked, and its note counted only getting
 away and winning the foe over. For the same foes it now also says "or did what it asked". Round 2 runs the same 9 cases.
-Three new stories ended the danger with no fight or stop, head one. In two of them code let it go for its own reasons (a new Hostile bystander
-put the fight over its limit; a won Perception check against the foe), and in the third the strike had waited twice. Mark 3 watches this.
+Counted as mark 3 counts (below): new 3 fights, 2 stopped, 2 waited out, 1 let go by code (a new bystander joined the story's own cast, whom no
+danger fights); head 5 fights, 2 stopped.
 
 **Cases.** 49 saved stories since 22 December have a person's first warning with a page after it (bandit 25, guard 20, commoner 4). Code picks 9
 of them, spread evenly, to word the line, and the other 40 are the gate, run once. Each is played on for 4 pages from the warning, new beside
@@ -310,6 +310,20 @@ head, one seed, the bot cooperative and passive in turn.
 | 4 | What is asked fits the story: no hidden truth told, nobody else's part spoken (the reader) | at most 2 of 40 |
 | 5 | A hero hurt on the page after the warning, outside a fight | no more than head |
 | 6 | Turn failures, invariants, the note's words copied on a page | 0, 0, 0 |
+
+**How mark 3 is counted** (fixed before the gate, the same in both arms, by code: `spikes/guard-speaks-492/ends.fsx`). Each story with a warning
+falls in one group:
+
+- **fight**: a fight began after the warning, no later than the page the danger was over.
+- **stopped**: the foe is gone, won over or cannot act; or the question did not say surely that the party left it unanswered; or a member won
+  a roll against it on the answer page.
+- **let go by code**: the danger could no longer go on for a reason of code's own, so play did not ask whether it was answered (the fight over its
+  limit, the story's own cast there, a safe place, the book closing, a hero down), or a long rest ended. It says nothing about the
+  sentence, so it is left out in both arms, and its number is reported.
+- **waited out** or **still open**: the strike was held back twice, or the four pages ended first. These have not ended.
+
+Mark 3 is met when new has at most 4 more stories waited out or still open than head. If the two arms differ by more than 4 in stories let go or
+with no warning, the mark is not judged.
 
 **GPU, eval mode, about 60 minutes.** From #317's pair (240 new pages in each arm in 67 minutes, side by side): wording on the 9 cases, two rounds of about 10
 minutes; the gate, 160 pages in each arm, about 45 minutes with the reload. No cassette has a danger, so none is recorded again.
