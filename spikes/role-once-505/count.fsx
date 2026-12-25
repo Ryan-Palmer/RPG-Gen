@@ -63,6 +63,11 @@ for name, role, text, look, visual, _ in still do
     let picture = if look = Some visual then "the picture's look" else "short role"
     printfn $"still, {picture}: [{name}] {look.Value} (role: {role})"
 
+printfn "\nchanged to something else than the picture's look:"
+
+for name, _, text, look, visual, _ in changed do
+    if look <> Some visual then printfn $"[{name}] {text}\n   -> {look}"
+
 printfn "\nchanged though the text does not say the role:"
 for name, role, text, look, _, _ in changed do
     if not (StoryArc.repeats role text) then printfn $"[{name}] {text}\n   -> {look}"

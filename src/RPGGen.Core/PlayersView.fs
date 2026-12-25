@@ -76,6 +76,7 @@ let private broughtIn (pages: Page list) (events: Event list) : EntityRef list =
         | ArcDrafted arc -> named arc.Cast cast, people
         | ActDetailed(_, _, added) -> named added cast, people
         | ArcEdited(AddCast entry, _) -> named [ entry ] cast, people
+        | ArcEdited(ReplaceCast(_, name, _, _), _) -> cast.Add(Names.nameKey name), people
         | SideQuestDrafted side -> named side.Cast cast, people
         | CharacterCreated person when
             not isOpening && person.Kind = NonPlayer && cast.Contains(Names.nameKey person.Name)

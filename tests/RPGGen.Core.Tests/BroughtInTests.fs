@@ -109,6 +109,16 @@ let tests =
               let later, _ = rewrite $"Oriel, {role}, now afraid."
               Expect.equal (oriel later).Description "Oriel, now afraid." "what else the page says stays (#504)"
 
+              let later, _ = rewrite $"Now {role} with a crossbow bolt in his shoulder."
+
+              Expect.equal
+                  (oriel later).Description
+                  "Now with a crossbow bolt in his shoulder."
+                  "also in the same clause (#505)"
+
+              let later, _ = rewrite $"A group of {role}, now visibly nearer."
+              Expect.equal (oriel later).Description "Now visibly nearer." "no scraps"
+
               let later, events = rewrite $"Oriel is {role}."
               Expect.isEmpty events "nothing new is said, and nothing refused"
               Expect.equal (oriel later).Description own "so the look stays"
@@ -116,7 +126,7 @@ let tests =
 
           test "a role of one or two words is no secret, and takes no news with it (#505)" {
               let plain (entry: CastEntry) =
-                  if entry.Name = "Oriel" then { entry with Role = "harbour guard" } else entry
+                  if entry.Name = "Oriel" then { entry with Role = "a harbour guard" } else entry
 
               let arc = withArc.Arc.Value
 
@@ -125,7 +135,7 @@ let tests =
                       { arc with
                           Cast = arc.Cast |> List.map plain }
 
-              let look = "The harbour guard's spear is levelled at the party."
+              let look = "A harbour guard's spear is levelled at the party."
 
               let after, events =
                   apply (Evolve.evolve world drafted) [ CreateCharacter { copied with Description = look } ]
@@ -137,6 +147,30 @@ let tests =
               let players = (PlayersView.seenOn [ opening ] events "" after).World
               Expect.equal after.Characters[oriel].Description look "whole"
               Expect.equal players.Characters[oriel].Description look "to the players too"
+          }
+
+          test "a cast entry that gets another name hides that one's role too, and none is renamed once met (#505)" {
+              let key = (StoryArc.castNamed withArc "Oriel").Value.Key
+              let nun = "the nun who sold the drowned bell"
+              let renamed = ArcEdited(ReplaceCast(key, "Sister Maud", nun, None), Drift 1)
+
+              let after, events =
+                  apply (Evolve.evolve withArc renamed) [ CreateCharacter { copied with Name = "Sister Maud" } ]
+
+              let pages =
+                  [ { opening with
+                        Arced = Some [ arcDrafted; renamed ] } ]
+
+              let maud = EntityRef.Character(CharacterId "sister-maud")
+              Expect.isTrue ((PlayersView.seenOn pages events "" after).ArcMade.Contains maud) "her Concept is hidden"
+
+              // "The Oriel" is never bound to the entry.
+              let met, _ = brought { copied with Name = "The Oriel" }
+
+              let problem world = StoryArc.refusal world (Drift 1) (ReplaceCast(key, "Sister Maud", nun, None))
+
+              Expect.isNone (problem withArc) "not met yet"
+              Expect.isSome (problem met) "met by nearly that name"
           }
 
           test "nobody else changes: a stranger, and one the story had before its arc" {

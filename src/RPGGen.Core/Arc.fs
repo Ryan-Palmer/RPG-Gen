@@ -245,14 +245,22 @@ module StoryArc =
         let words = nameWords line
         not words.IsEmpty && nameWords text |> List.windowed words.Length |> List.contains words
 
-    /// `text` without the clauses that hold `line`: "Oriel, a fence, now afraid" keeps "Oriel, now afraid".
-    let private withoutLine (line: string) (text: string) =
+    /// `text` about the person of this name without the words of `line`, or without its whole clause when fewer than five
+    /// others are left: "Oriel is a fence, now afraid" keeps "now afraid", and "Now a fence with a cut on his brow" the cut.
+    let private withoutLine (name: string) (line: string) (text: string) =
         let words = nameWords line |> List.map Regex.Escape |> String.concat @"[^\p{L}\p{N}]+"
 
         Regex.Replace(
             text,
-            $@"[^,.;:!?]*(?<![\p{{L}}\p{{N}}]){words}(?![\p{{L}}\p{{N}}])[^,.;:!?]*[,.;:!?]*",
-            "",
+            $@"(?<before>[^,.;:!?]*?)(?<![\p{{L}}\p{{N}}])(?:(?:an?|the)\s+)?{words}(?![\p{{L}}\p{{N}}])(?<after>[^,.;:!?]*)(?<mark>[,.;:!?]*)",
+            (fun (clause: Match) ->
+                let part (name: string) = clause.Groups[name].Value
+                let left = part("before").TrimEnd() + " " + part("after").TrimStart()
+
+                if (nameWords left |> List.except (nameWords name)).Length >= 5 then
+                    left.TrimEnd() + part "mark"
+                else
+                    ""),
             RegexOptions.IgnoreCase
         )
 
@@ -685,19 +693,21 @@ module StoryArc =
         |> List.tryFind (fun entry -> Names.nameKey entry.Name = Names.nameKey name)
 
     /// The secret role of the person of this name (#489). None when they have none: the player asked for them, or it is one or
-    /// two words ("guard"), which any text about them may hold (#505).
+    /// two words ("a guard"), which any text about them may hold (#505).
     let private secretRole (world: World) (name: string) : string option =
         castNamed world name
         |> Option.map _.Role
         |> Option.filter (fun role ->
-            (nameWords role).Length > 2 && (given world name).IsNone && (askedLook world name).IsNone)
+            (nameWords role |> List.except [ "a"; "an"; "the" ]).Length > 2
+            && (given world name).IsNone
+            && (askedLook world name).IsNone)
 
     /// A text about the person of this name without the secret role that a page's answer sometimes writes as how they look (#489,
     /// #505); "" when it says nothing else.
     let withoutRole (world: World) (name: string) (text: string) : string =
         match secretRole world name with
         | Some role when repeats role text ->
-            let left = (withoutLine role text).Trim()
+            let left = (withoutLine name role text).Trim()
             let news = List.except (nameWords name) (nameWords left)
             if news.IsEmpty then "" else string (System.Char.ToUpperInvariant left[0]) + left[1..]
         | _ -> text
@@ -1565,6 +1575,12 @@ module StoryArc =
                 match tryCast key arc with
                 | None -> Some $"there is no cast entry {castKey key}"
                 | Some entry when entry.Bound.IsSome -> Some $"{entry.Name} has been met on a page"
+                // Nothing binds one whose name differs a little ("The Oriel"), but their role is known by the old name (#505).
+                | Some entry when
+                    world.Characters.Values
+                    |> Seq.exists (fun person -> Names.nameKey person.Name = Names.nameKey entry.Name)
+                    ->
+                    Some $"{entry.Name} has been met on a page"
                 | Some _ when tidy name = "" || tidy role = "" -> Some "a cast entry needs a name and a role"
                 | Some _ when partyMember world name -> Some $"{name} is a party member"
                 | Some _ -> None
