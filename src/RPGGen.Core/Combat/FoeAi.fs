@@ -348,7 +348,8 @@ let moraleWith
                     | _ -> false
 
                 let temperament = temperamentOf world combatant.Id
-                let hunts = Aims.of' world combatant.Id = Some FoeAim.Feed
+                // A beast breaks off when it is hurt; the mindless never do.
+                let hunts = temperament = Srd.Pack && Aims.of' world combatant.Id = Some FoeAim.Feed
                 let current = world.Combat |> Option.defaultValue fight
 
                 let leaves =

@@ -27,22 +27,18 @@ let private given (aimOf: Character -> FoeAim option) (world: World) =
     |> Aims.given world
     |> Evolve.fold world
 
-/// The aims as code would pick them with no story to go by: beasts eat, the cowardly rob, the disciplined and the mindless
-/// guard a place, the cruel kill.
-let private byTemper robs (foe: Character) =
-    match Srd.temperament foe.StatBlock with
-    | Srd.Pack -> Some FoeAim.Feed
-    | Srd.Cowardly -> robs
-    | Srd.Disciplined
-    | Srd.Mindless -> Some FoeAim.Guard
-    | Srd.Cruel -> Some FoeAim.Kill
+/// The aims as play gives them (section 11): by code, and for robbers the one answer or the other.
+let private byCode robs (foe: Character) =
+    match Aims.mayWant foe with
+    | [ only ] -> Some only
+    | _ -> Some robs
 
 let head: World -> World = id
 let mixes' =
     [ "head", head
       "head, other dice", head
-      "aims, nothing taken", aimed (byTemper None)
-      "aims, one robber", given (byTemper (Some FoeAim.Rob)) ]
+      "robbers want them gone", given (byCode FoeAim.DriveOff)
+      "robbers want money", given (byCode FoeAim.Rob) ]
 
 let people aim (foe: Character) = if talks foe then Some aim else None
 let beasts (foe: Character) = if Srd.temperament foe.StatBlock = Srd.Pack then Some FoeAim.Feed else None
@@ -98,7 +94,7 @@ match table with
     let isPack key = temperOf key = Srd.Pack
     let isPerson key = (Srd.tryStatBlock key).Value.Talks
     let arms =
-        [ "guard or drive off", (fun _ -> true), aimed (fun _ -> Some FoeAim.Guard), [ Careful; Runner; Parting ]
+        [ "drive off", (fun _ -> true), aimed (fun _ -> Some FoeAim.DriveOff), [ Careful; Runner; Parting ]
           "rob", isPerson, aimed (people FoeAim.Rob), [ Able; Hesitant ]
           "feed", isPack, aimed beasts, [ Able; Hesitant ] ]
 

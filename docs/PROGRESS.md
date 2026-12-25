@@ -92,7 +92,7 @@ The board has the order (`gh project view 1 --owner Ryan-Palmer --web`). Work in
 | #319 animal companions | `animals-319-74497b` |
 | #382, #392 refused and false acts | `refused-acts-392` |
 | #399, #400 fights on the page | `round-pages-400-224423` |
-| #399 foes want something: the question that failed mark 5 is out, and nothing gives an aim now. Code alone fits 23 of 30 (26 needed); proposed: code for most, one question for robbers, no aim where the block does not tell. Waits for the coordinator (`foe-aims.md` section 11) | `foe-aims-399` |
+| #399 foes want something: second design built (code gives the aims, one question for robbers); new sets committed, nothing run; waits for the coordinator's yes. Fails mark 5 again: parked (`foe-aims.md` section 12) | `foe-aims-399` |
 | In progress with no branch pushed yet | #441 |
 
 Rules that hold for every run: never judge a mark across a change of LM Studio's engine (`docs/evals.md`, #427); after a change to a prompt, schema or Core rule, `compass` and `skirmish` are recorded again once, on the merged branches.

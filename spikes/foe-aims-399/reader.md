@@ -53,3 +53,10 @@ Each numbered item has the page before a fight, the place and one kind of enemy.
 For each aim: `yes` if it fits who they are and what the page tells, `no` if it does not. More than one can fit; none may fit
 too. If a reader of the book would say "no, that is not why they fight", it is `no`. Then `best`: the one that fits best, or
 `none`. One line for each item, tab-separated: number, money, away, food, dead, best, a few words why.
+
+## Task 5: the aim given (`sheet.txt` of the second set)
+
+Each numbered item has the page before a fight, the place, one kind of enemy, what an enemy may want (the same list for all),
+and the aim GIVEN. Does the aim given fit who they are and what the page tells? More than one can fit. If a reader of the book
+would say "no, that is not why they fight", it is `not`. One line for each item: the number, a tab, `fits` or `not`, a tab, a
+few words why.

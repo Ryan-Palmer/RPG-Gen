@@ -75,33 +75,32 @@ let private play current orders =
 let private leaving = [ order miraId (Flee way); order bramId (Flee way) ]
 
 let private guardTests =
+    let current = fight [ "Bandit", "bandit" ] [ banditId, FoeAim.DriveOff ] []
+
     testList
         "a foe that wants them gone"
-        [ for aim in [ FoeAim.Guard; FoeAim.DriveOff ] do
-              let current = fight [ "Bandit", "bandit" ] [ banditId, aim ] []
+        [ test "holds its blow when the party only leaves" {
+              let _, kind = foeOrders current leaving |> List.exactlyOne
+              Expect.isTrue kind.IsDodge "no blow"
+              let played = play current leaving
 
-              test $"{aim}: holds its blow when the party only leaves" {
-                  let _, kind = foeOrders current leaving |> List.exactlyOne
-                  Expect.isTrue kind.IsDodge "no blow"
-                  let played = play current leaving
+              Expect.isFalse
+                  (played.Outcome.Rolls |> List.exists _.IsAttacked)
+                  "nobody is struck at, on its turn or as they go"
 
-                  Expect.isFalse
-                      (played.Outcome.Rolls |> List.exists _.IsAttacked)
-                      "nobody is struck at, on its turn or as they go"
+              Expect.equal played.Outcome.World.PartyLocation way "and they are gone"
+          }
 
-                  Expect.equal played.Outcome.World.PartyLocation way "and they are gone"
-              }
+          test "strikes when a hero strikes and the party leaves" {
+              let orders = [ order miraId (Flee way); order bramId (Attack(banditId, None)) ]
+              let _, kind = foeOrders current orders |> List.exactlyOne
+              Expect.isTrue kind.IsAttack "a blow for a blow"
+          }
 
-              test $"{aim}: strikes when a hero strikes and the party leaves" {
-                  let orders = [ order miraId (Flee way); order bramId (Attack(banditId, None)) ]
-                  let _, kind = foeOrders current orders |> List.exactlyOne
-                  Expect.isTrue kind.IsAttack "a blow for a blow"
-              }
-
-              test $"{aim}: strikes when nobody leaves" {
-                  let _, kind = foeOrders current [ order miraId (Dodge "waits") ] |> List.exactlyOne
-                  Expect.isTrue kind.IsAttack "the fight goes on"
-              }
+          test "strikes when nobody leaves" {
+              let _, kind = foeOrders current [ order miraId (Dodge "waits") ] |> List.exactlyOne
+              Expect.isTrue kind.IsAttack "the fight goes on"
+          }
 
           test "one that means to kill strikes as they leave" {
               let current = fight [ "Bandit", "bandit" ] [ banditId, FoeAim.Kill ] []
@@ -323,6 +322,18 @@ let private beastTests =
               Expect.isEmpty events "it holds"
           }
 
+          test "the mindless hunger too, and fight on however badly hurt" {
+              let zombie = CharacterId "zombie"
+              let before = fight [ "Zombie", "zombie" ] [ zombie, FoeAim.Feed ] []
+              let hp = before.Characters[zombie].Hp
+
+              let after =
+                  Evolve.fold before [ Damaged(zombie, hp.Max - 1, Slashing, "a blade", { hp with Current = 1 }) ]
+
+              let _, events = FoeAi.moraleWith None (fun _ -> Rng.fixedRolls [ 1 ]) [] before after
+              Expect.isEmpty events "no beast's fear"
+          }
+
           test "unhurt it fights on" {
               let before = fight [ "Wolf", "wolf" ] [ wolfId, FoeAim.Feed ] []
               let _, events = FoeAi.moraleWith None (fun _ -> Rng.fixedRolls [ 1 ]) [] before before
@@ -360,7 +371,13 @@ let private listTests =
                   "the captain fights on, and a guard is no robber"
           }
 
-          test "a beast only eats" { Expect.equal (named "Grey" "wolf") [ FoeAim.Feed ] "no choice" } ]
+          test "code chooses for everybody but robbers" {
+              for block in [ "wolf"; "zombie"; "ghoul"; "shadow" ] do
+                  Expect.equal (named "Foe" block) [ FoeAim.Feed ] block
+
+              for block in [ "guard"; "commoner"; "cultist"; "ogre"; "scout"; "skeleton"; "animated-armor" ] do
+                  Expect.equal (named "Foe" block) [ FoeAim.DriveOff ] block
+          } ]
 
 [<Tests>]
 let tests =
@@ -371,8 +388,8 @@ let tests =
           beastTests
           listTests
           test "an aim ends with the fight" {
-              let current = fight [ "Bandit", "bandit" ] [ banditId, FoeAim.Guard ] []
-              Expect.equal (Aims.of' current banditId) (Some FoeAim.Guard) "kept"
+              let current = fight [ "Bandit", "bandit" ] [ banditId, FoeAim.DriveOff ] []
+              Expect.equal (Aims.of' current banditId) (Some FoeAim.DriveOff) "kept"
               Expect.isEmpty (Evolve.fold current [ FightEnded FightEnd.Won ]).FoeAims "gone"
           } ]
 
@@ -387,7 +404,30 @@ let choiceTests =
 
     testList
         "who wants what, and who says so (#399)"
-        [ test "a round played with aims has them in its events, before anybody acts" {
+        [ test "the aim that both orders put first is taken; an unclear answer never robs" {
+              /// One order of the question: the list as asked, and the odds of its letters.
+              let order aims odds = aims, Some(Map.ofList (List.zip (Creatures.letters (List.length aims)) odds))
+              let aims = Aims.mayWant (foe "Bandit" "bandit")
+              let turned = List.rev aims
+              Expect.equal (Aims.chosen [ order aims [ 0.9; 0.1 ]; order turned [ 0.1; 0.9 ] ]) FoeAim.Rob "both"
+              Expect.equal (Aims.chosen [ order aims [ 0.9; 0.1 ]; order turned [ 0.9; 0.1 ] ]) FoeAim.DriveOff "split"
+              Expect.equal (Aims.chosen [ aims, None; turned, None ]) FoeAim.DriveOff "a failed call"
+          }
+
+          test "each kind is asked about once, and nobody once the fight has aims" {
+              let current = fight [ "Bandit", "bandit"; "Thief", "bandit"; "Guard", "guard" ] [] []
+              let foes = [ banditId; thiefId; CharacterId "guard" ]
+
+              Expect.equal
+                  (Aims.kinds current foes |> List.map (List.map _.Id))
+                  [ [ banditId; thiefId ]; [ CharacterId "guard" ] ]
+                  "two kinds"
+
+              let aimed = Evolve.fold current [ FoeAimed(banditId, FoeAim.Kill) ]
+              Expect.isEmpty (Aims.kinds aimed foes) "chosen already"
+          }
+
+          test "a round played with aims has them in its events, before anybody acts" {
               let current = fight [ "Bandit", "bandit"; "Thief", "bandit" ] [] []
               let wants = [ banditId, FoeAim.Rob; thiefId, FoeAim.Rob ]
 
@@ -405,7 +445,9 @@ let choiceTests =
               let current =
                   fight
                       [ "Bandit", "bandit"; "Captain", "bandit-captain"; "Zombie", "zombie" ]
-                      [ banditId, FoeAim.Rob; CharacterId "captain", FoeAim.Kill; CharacterId "zombie", FoeAim.Guard ]
+                      [ banditId, FoeAim.Rob
+                        CharacterId "captain", FoeAim.Kill
+                        CharacterId "zombie", FoeAim.DriveOff ]
                       []
 
               Expect.equal (speaker 0 [] [] current) (Some(CharacterId "captain")) "the chief"
@@ -417,7 +459,7 @@ let choiceTests =
 
           test "nobody speaks who cannot talk, or in a fight without aims" {
               Expect.isNone
-                  (speaker 0 [] [] (fight [ "Zombie", "zombie" ] [ CharacterId "zombie", FoeAim.Guard ] []))
+                  (speaker 0 [] [] (fight [ "Zombie", "zombie" ] [ CharacterId "zombie", FoeAim.DriveOff ] []))
                   "a zombie"
 
               Expect.isNone (speaker 0 [] [] (fight [ "Bandit", "bandit" ] [] [])) "no aims"
@@ -431,7 +473,7 @@ let choiceTests =
               Expect.equal (speaker 1 [] taken robbed) (Some banditId) "the robber, not the chief"
               Expect.isNone (speaker 2 [] taken robbed) "two lines are enough"
 
-              let guarded = fight [ "Bandit", "bandit" ] [ banditId, FoeAim.Guard ] []
+              let guarded = fight [ "Bandit", "bandit" ] [ banditId, FoeAim.DriveOff ] []
 
               Expect.equal
                   (speaker 1 leaving [ PartyMoved(way, [ miraId; bramId ]) ] guarded)

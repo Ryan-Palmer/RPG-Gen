@@ -7,16 +7,41 @@ open RPGGen.Core.CombatOrders
 /// The creatures who live by robbing: nobody else is offered that aim.
 let private robbers = set [ "bandit"; "bandit-captain"; "pirate"; "goblin-warrior"; "goblin-boss" ]
 
-/// What this foe may want, by what it is: the closed list its aim is chosen from.
+/// The mindless that hunt the living. The others were made or set to watch something: skeletons, armour, guardians.
+let private hunters = set [ "zombie"; "ghoul"; "shadow"; "specter"; "gray-ooze" ]
+
+/// What this foe may want, by its stat block. Only one who lives by robbing has a choice, and so a question.
 let mayWant (foe: Character) =
-    if Srd.temperament foe.StatBlock = Srd.Pack then
+    if foe.StatBlock |> Option.exists robbers.Contains then
+        [ FoeAim.Rob; FoeAim.DriveOff ]
+    elif Srd.temperament foe.StatBlock = Srd.Pack || foe.StatBlock |> Option.exists hunters.Contains then
         [ FoeAim.Feed ]
     else
-        [ if foe.StatBlock |> Option.exists robbers.Contains then
-              FoeAim.Rob
-          FoeAim.DriveOff
-          FoeAim.Guard
-          FoeAim.Kill ]
+        [ FoeAim.DriveOff ]
+
+/// The foes who need an aim, one list for each kind (stat block): `foes` are those of the fight, arriving or here. None once
+/// the fight has aims, so they are chosen once.
+let kinds (world: World) (foes: CharacterId list) : Character list list =
+    if world.FoeAims.IsEmpty then
+        foes
+        |> List.choose world.Characters.TryFind
+        |> List.filter (fun foe -> foe.Life = Alive)
+        |> List.groupBy _.StatBlock
+        |> List.map snd
+    else
+        []
+
+/// The aim by the question's odds, each order's list with its odds: the one that every order puts first. An unclear answer
+/// never robs.
+let chosen (orders: (FoeAim list * Map<string, float> option) list) : FoeAim =
+    let firsts =
+        orders
+        |> List.map (fun order -> Creatures.shares [ order ] |> Option.map (List.maxBy snd >> fst))
+        |> List.distinct
+
+    match firsts with
+    | [ Some aim ] -> aim
+    | _ -> FoeAim.DriveOff
 
 /// The events that give foes the aims chosen for them. A foe never gets one that is not on its list, and one foe a fight
 /// robs, the least of those who would: a chief sends a man, and fights on. Whoever is left out means to kill.
@@ -37,7 +62,7 @@ let given (world: World) (wanted: (CharacterId * FoeAim) list) =
 
 let of' (world: World) (foe: CharacterId) = world.FoeAims.TryFind foe
 
-// ---------- guard, drive off ----------
+// ---------- drive off ----------
 
 /// Whether an order does more than leave: a hero's own act, or a feature that strikes.
 let private isAct (order: PlannedAction) =
@@ -49,8 +74,7 @@ let holdsBlow (world: World) (fight: Combat) (orders: PlannedAction list) (foe: 
     let own = orders |> List.filter (fun order -> List.contains order.Actor world.Party)
 
     match of' world foe with
-    | Some FoeAim.DriveOff
-    | Some FoeAim.Guard -> (fleeing world fight orders).IsOk && not (List.exists isAct own)
+    | Some FoeAim.DriveOff -> (fleeing world fight orders).IsOk && not (List.exists isAct own)
     | _ -> false
 
 // ---------- the one who speaks ----------

@@ -227,6 +227,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             let label = text "--label" |> Option.defaultValue "won-tries"
             Ok(fun () -> Context.wait (WonTriesCommand.run set (has "--check") (count "--repeats" 3) label))
         | Some other -> Error $"unknown won-tries set '{other}' (use blind, or no --set for the tuning set)"
+    | [ "aims" ], [] ->
+        // What a kind of foe wants as a fight begins (#399): `--check` finds every item (no model).
+        let set = text "--set" |> Option.defaultValue "tune"
+
+        if List.contains set [ "tune"; "robbers"; "foes-2" ] then
+            let label = text "--label" |> Option.defaultValue "aims"
+            Ok(fun () -> Context.wait (AimsCommand.run set (has "--check") (count "--repeats" 1) label))
+        else
+            Error $"unknown aims set '{set}' (use robbers or foes-2, or no --set for the tuning set)"
     // Slice 2's marks for side quests (#272): `check` asks no model.
     | [ "jobs"; "check" ], [] -> Ok JobsCommand.check
     | [ "jobs"; ("hubs" | "taken" as question) ], [] ->

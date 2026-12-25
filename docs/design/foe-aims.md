@@ -307,3 +307,53 @@ The question is out of the branch: nothing gives a foe an aim now, and the promp
 3. Mark 5 as it stands: both readers, of two different models as this time, say it fits in at least 26 of 30.
 4. The simulator once with these aims (CPU), as more foes now let the party go.
 5. Then the pair and the robberies, marks 1 to 4 and 6 to 10 unchanged. GPU: question 1 minute, tuning fights 6, pair 14, robberies 6.
+
+## 12. The second design, built; the test before any run (25 Dec)
+
+**Decided by the coordinator:** the mindless that hunt get "food" as a sentence only, so every foe has an aim. Mark 5 stays: 26 of 30. If it fails again, #399 is parked: no third list.
+
+| Foe | Aim | Sentence on the page |
+|---|---|---|
+| Beast | food, by code; breaks off when hurt, as built | "... hunts for food." |
+| Zombie, ghoul, shadow, specter, ooze | food, by code; fights on, as today | "... hungers for the living." |
+| Lives by robbing (bandit, captain, pirate, goblins) | money or away: the one question, both orders; unclear is away | "... wants the party's money." or the next |
+| Everybody else, skeletons and armour too | away, by code | "... wants the party gone from (the place)." |
+
+"Guard" is gone from Core. A fight with no robber asks nothing.
+
+**Does #406 mend the wrong stat blocks? Mostly, for creatures; not at all for people.** `created.fsx` lists the 40 different foes made on pages where the creature question was asked (29 runs, since 23 Dec), read by us:
+
+- The kind we lost on is right now: all 4 clear many-legged ones have a rat's, a centipede's or a spider's block, and none a goblin's. (A fifth, made of metal, has the animated armour's.)
+- Still wrong for an aim: 3 of 40. Two pale thin shapes have a goblin's block, and an empty suit of armour a zombie's.
+- A person never gets a creature's question, so a debt collector with a guard's block can still happen.
+
+**The simulator, by code's aims** (`sim.fsx mix 3`, `results/mix-code.txt`; Normal, levels 1, 3 and 5; "money" is every robber answered so):
+
+| Heroes, player | Lost, head | Head, other dice | Aims, robbers want them gone | Aims, robbers want money |
+|---|---|---|---|---|
+| Two, play well | 45.0 | 40.1 | 41.2 | 41.0 |
+| Two, lose turns | 89.9 | 95.9 | 88.4 | 88.0 |
+| Two, leave in time | 20.5 | 19.6 | 13.5 | 15.1 |
+| Four, play well | 4.7 | 2.8 | 4.7 | 4.7 |
+| Four, lose turns | 59.8 | 67.0 | 55.9 | 55.7 |
+| Four, leave in time | 0.8 | 0.3 | 0.7 | 0.7 |
+
+- Who fights on has it as hard as before, within the dice. **Who leaves gets away more often**, as more foes let the party go: two heroes who leave are let go in 32 to 40 of 100 fights (24 in the first design). That is the rule of section 3 doing its work.
+- On Hard the difference for two who leave is larger: lost 50.6 before, 30.6 to 34.1 now (48.8 before, 29.1 to 34.0 in the first design).
+- 3 seeds a cell, where the first design had more, so small differences say nothing.
+
+**The sets, committed before any run** (`sets.fsx foes`):
+
+- For the wording: the 4 robbers of `tune.json` and 8 new ones (`robbers.json`), all marked by two blind readers. Both accept money for 9 of the 12 and away for 4 (2 have both). For 1 neither fits. The other foes of `tune.json` have no question.
+- For the mark: `foes-2.json`, 30 foes, one from each start of a fight, none of the starts and names used before. The order is a hash's. **12 robbers and 18 others**: in the runs since 24 Dec 38% of the starts have a robber. A free draw had 3, which would hardly test the question.
+- Only 27 such foes, for both sets, come from pages since #406. So a foe from an older page is asked play's own creature question at the start of the run, and gets the block a story would give it today (`AimsCommand.asToday`). The aim follows from that block.
+
+**Mark 5:** two blind readers of two models, `reader.md` task 5. An aim counts when both say it fits. At least 26 of 30. The set is run once, with the question frozen.
+
+**The run, 27 minutes of GPU, stopping at the first step that fails:**
+
+1. The question on the 12 robbers, at most three wordings; 2 minutes with the creature questions.
+2. `aims --set foes-2`, then the readers: mark 5.
+3. The tuning fights (`rounds-aims-tune`), for the look of the page: 5 minutes.
+4. The pair (marks 1 to 4 and 6 to 8): 14 minutes.
+5. The 12 robberies (marks 9 and 10): 6 minutes.

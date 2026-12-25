@@ -1,4 +1,4 @@
-/// #399: the sets of foes (evals/aims/*.json) and the saved fights they point at. Loaded by the other scripts.
+/// #399: the sets of foes (evals/aims/*.json; kept as `AimsCommand` has them) and the saved fights they point at. Loaded by the other scripts.
 #load "../refs.fsx"
 
 open System.IO

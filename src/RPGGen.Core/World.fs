@@ -755,8 +755,9 @@ type FoeAim =
     | Rob
     /// To be gone with the gold it has taken. Never chosen: it follows from `PurseTaken`.
     | GetAway
+    /// To have the party gone, kept out or stopped.
     | DriveOff
-    | Guard
+    /// To eat, or to have at the living.
     | Feed
     | Kill
 

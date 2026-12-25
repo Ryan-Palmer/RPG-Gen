@@ -1,5 +1,5 @@
 /// #399: the sets of the play test, cut from saved runs (no model). Prints counts only, never a story's text.
-///   dotnet fsi spikes/foe-aims-399/sets.fsx foes   -> evals/aims/tune.json (20) and foes.json (30): kinds of foe as a fight begins
+///   dotnet fsi spikes/foe-aims-399/sets.fsx foes   -> evals/aims/robbers.json (8) and foes-2.json (30): kinds of foe as a fight begins
 ///   dotnet fsi spikes/foe-aims-399/sets.fsx rob    -> evals/scenarios/rounds-rob (12): a hero has fallen beside a hurt robber
 #load "items.fsx"
 
@@ -14,7 +14,7 @@ let runs = "I:/Repos/RPGGen/evals/runs"
 let root = Path.Combine(__SOURCE_DIRECTORY__, "..", "..")
 
 /// Runs before this one only, so that the script gives the same sets again.
-let until = "20261225-120000"
+let until = "20261225-160000"
 
 /// Where the pair's fights were cut: no set here uses them again.
 let pair =
@@ -62,38 +62,65 @@ let write (path: string) (value: 'value) =
     Directory.CreateDirectory(Path.GetDirectoryName path |> string) |> ignore
     File.WriteAllText(path, JsonSerializer.Serialize(value, JsonSerializerOptions(Json.options, WriteIndented = true)) + "\n")
 
-// ---------- kinds of foe ----------
+// ---------- foes ----------
 
+/// The second sets. The first ones (tune.json, foes.json) were drawn by this script as it was at 7344e197d.
+/// One kind of foe from each start of a fight, no start and no name used before, in an order nobody picked (a hash). A foe
+/// from before #406 gets the block that play would give it today when it is asked about (`AimsCommand.asToday`).
 let foes () =
-    let found: Items.Item list =
+    let first = Items.load "tune" @ Items.load "foes"
+    let starts = first |> List.map (fun item -> let _, foes, pages = Items.start item in (List.last pages).Narration, foes |> List.map _.Name)
+    let usedStarts, usedNames = starts |> List.map fst |> Set.ofList, starts |> List.collect snd |> Set.ofList
+
+    let hash (text: string) =
+        Security.Cryptography.SHA256.HashData(Text.Encoding.UTF8.GetBytes("399-2 " + text)) |> Convert.ToHexString
+
+    let found =
         [ for story in stories do
               for (page, world), next in List.pairwise (List.zip story.Pages story.Worlds) |> List.map (fun (one, (next, _)) -> one, next) do
-                  if next.Round = Some 1 then
+                  if next.Round = Some 1 && not (usedStarts.Contains page.Narration) then
                       let fight = world.Combat |> Option.orElse (next.Events |> List.tryPick (function FightBegan fight -> Some fight | _ -> None))
 
-                      for foe in fight |> Option.map _.Order |> Option.defaultValue [] do
-                          match world.Characters.TryFind foe.Id with
-                          | Some character when foe.Side = FoeSide && (Aims.mayWant character).Length > 1 ->
-                              itemOf story.Run story.Scenario story.Seed page.Number (Option.defaultValue "none" character.StatBlock)
-                          | _ -> () ]
+                      let kinds =
+                          fight
+                          |> Option.map _.Order
+                          |> Option.defaultValue []
+                          |> List.filter (fun one -> one.Side = FoeSide)
+                          |> List.choose (fun one -> world.Characters.TryFind one.Id)
+                          |> List.groupBy _.StatBlock
+                          |> List.filter (fun (_, own) -> own |> List.forall (fun foe -> not (usedNames.Contains foe.Name)))
 
-    // One fight a story and kind, whatever run replayed it, then the kinds in turn, so that no kind fills the set.
-    let ranked =
-        found
-        |> List.distinctBy (fun item -> item.Scenario, item.Seed, item.Kind)
-        |> List.groupBy _.Kind
-        |> List.collect (fun (_, own) -> own |> List.distinctBy _.Scenario |> List.indexed)
-        |> List.sortBy (fun (rank, item) -> rank, item.Kind)
-        |> List.map snd
+                      for block, own in kinds do
+                          let item = itemOf story.Run story.Scenario story.Seed page.Number (Option.defaultValue "none" block)
+                          page.Narration, own |> List.map _.Name, (Aims.mayWant own.Head).Length > 1, item ]
+        |> List.sortBy (fun (start, names, _, _) -> hash (start + String.concat "," names))
 
-    printfn "%d found; kinds %A" ranked.Length (ranked |> List.countBy _.Kind)
-    let half = ranked |> List.truncate 50 |> List.indexed
-    // Two of five for the wording, three for the mark.
-    let tune = half |> List.filter (fun (index, _) -> index % 5 < 2) |> List.map snd
-    let blind = half |> List.filter (fun (index, _) -> index % 5 >= 2) |> List.map snd
-    write (Path.Combine(root, "evals", "aims", "tune.json")) tune
-    write (Path.Combine(root, "evals", "aims", "foes.json")) blind
-    printfn "tune %d, foes %d" tune.Length blind.Length
+    /// Each in turn, unless its start or one of its names is in already.
+    let picked most (pool: (string * string list * bool * Items.Item) list) kept =
+        pool
+        |> List.fold
+            (fun kept (start, names, robs, item) ->
+                let isKnown = kept |> List.exists (fun (other, others, _, _) -> other = start || others |> List.exists (fun name -> List.contains name names))
+                if isKnown || not (most robs kept) then kept else kept @ [ start, names, robs, item ])
+            kept
+
+    let robbers = picked (fun robs kept -> robs && kept.Length < 8) found []
+
+    let blind =
+        picked
+            (fun robs kept ->
+                // As in play: 138 of 361 starts since 24 Dec have a robber (`fresh.fsx`).
+                let own = kept |> List.skip robbers.Length |> List.filter (fun (_, _, other, _) -> other = robs)
+                own.Length < (if robs then 12 else 18))
+            found
+            robbers
+        |> List.skip robbers.Length
+
+    let items = List.map (fun (_, _, _, item) -> item)
+    printfn "%d kinds at %d starts" found.Length (found |> List.distinctBy (fun (start, _, _, _) -> start) |> List.length)
+    printfn "robbers %d; foes-2 %d, robbers %d, kinds %A" robbers.Length blind.Length (blind |> List.filter (fun (_, _, robs, _) -> robs) |> List.length) (items blind |> List.countBy _.Kind)
+    write (Path.Combine(root, "evals", "aims", "robbers.json")) (items robbers)
+    write (Path.Combine(root, "evals", "aims", "foes-2.json")) (items blind)
 
 // ---------- robberies ----------
 

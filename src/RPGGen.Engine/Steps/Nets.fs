@@ -107,6 +107,8 @@ let all: Net list =
       net "edge" (count "edgeasked") (seconds "edgecheck") (count "edgeused") None
       // What a hero has from a won try that the dice gave nothing (#400): it fires when code writes the line.
       net "wonTry" (count "wontryasked") (seconds "gaincheck") (count "wontrytold") None
+      // Whether robbers want the money in a fight (#399), asked in two orders.
+      net "aim" None (seconds "aimcheck") None None
       // Whether a hero goes out of a fight with the others (#397): it fires when they stay.
       net "leave" (count "leaveasked") (seconds "leavecheck") (count "leavestayed") None
       // Damage beside the same character's Fall, which does that damage (`Mechanics.fallDamage`).

@@ -310,7 +310,6 @@ let words (world: World) (event: Event) : string =
             | FoeAim.Rob -> "to rob the party"
             | FoeAim.GetAway -> "to get away with the gold"
             | FoeAim.DriveOff -> "to drive the party off"
-            | FoeAim.Guard -> "to guard something here"
             | FoeAim.Feed -> "to eat"
             | FoeAim.Kill -> "to kill"
 
