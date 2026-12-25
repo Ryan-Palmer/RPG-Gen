@@ -70,7 +70,7 @@ Written on 25 December, before any run. Three arms, on the same lines:
 
 24 people (`spikes/won-over-444/people.jsonl`, h01 to h24), by a writer who saw no prompt, code or design page (`writer.md`). Each has an asking line, played once with high dice and once with low dice, and an idle line. In head and won the secret stands in the `Concept`. 72 pages an arm. Two blind readers (`page-reader.md`).
 
-The wording round comes first: h25 to h32, 48 pages of the two new arms, read by me. The words may change once after it. Then the words are fixed.
+The wording round comes first: h25 to h32, 48 pages of the two new arms, read by me. The words may change once after it. Then the words are fixed. *Done on 25 December: no word changed.* Won told all 6 secrets that a roll had won and none of the 8 with low dice; hides told 5 of 8 with high dice and none with low.
 
 **If the smaller cure meets every mark, it is the one that we build**, whatever the other arm scores. If it misses one and hides meets all, we build hides. A missed mark is recorded and not moved.
 
