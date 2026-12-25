@@ -44,13 +44,19 @@ My hint from the last probe, that lands work where a story hangs on the ground, 
 3. **The start** is a safe hub of the land, with what one sees there. The other places stand near it (`Nearby`), each with its name and what one sees. The 20 openings are not used in this version: they lead *to* a land. **To build:** a hidden way to the places beyond the next ones, so that the planner knows them and the players do not. Today every such place is open from page 1. What one can ask there, the dangers and the secret side stay with code.
 4. **The trouble is the plan's.** The land's own `Troubles` are *not* shown to the planner: #327's second trouble was named and never used. They serve for jobs in play (#272).
 5. **Then as today:** plan, act 1, clues. Act 1's smaller events get their `At` from the land's places (step C).
-6. **Who gets it:** a new way to begin, "a land of ours". In the form it can fill the world as "Surprise me" does, and the player changes what they like. So **somebody who types a world can take a land by hand,** and the player does the matching that no question could do. Region files of known worlds come in by the same door (#515).
+6. **Who gets it:** a new story that nobody typed a world for. The player does not choose a land and the new-story form offers none: the land is found by playing. How such a story is begun is still to settle, as today's stories begin from a tale or a typed world.
 
 Way (a) waits. It is worth a page of its own only if (b) passes and typed worlds without a land are then missed.
 
 ## 4. Acts 2 and 3
 
-The plan is written with one land in view, and Ryan wants a map for each act. Drawing a second land for an act whose turning point is already written is matching again. So: **the first version keeps the whole book in one land.** Acts may share a region (decided 25 December, `regions.md`), and an act can go `Below`, which each of our lands has. **This puts off Ryan's "one map per act", so it is theirs to accept.** A second land comes later, when an act ends, if its turning point is written again over that land. That is a test of its own and is not promised here.
+The plan is written with one land in view, and Ryan wants a map for each act. Drawing a second land for an act whose turning point is already written is matching again. So: **the first version keeps the whole book in one land.** Acts may share a region (decided 25 December, `regions.md`), and an act can go `Below`, which each of our lands has. **This puts off Ryan's "one map per act", so it is theirs to accept.** 
+
+**What a second land for act 2 would need,** if act 2 is planned only when act 1 ends. Its land can then come first too, and nothing is matched:
+
+1. **The first plan writes less:** the aim, the ending question and act 1. Acts 2 and 3 are not written, so no turning point stands in a land that is not there yet. This changes the planner's request, which broke plans before (#327, `book-shape.md`), so it needs a test of its own.
+2. **When act 1 ends, code draws the next land** and puts its places into the world, joined by the long road of #365. The planner then writes act 2 with what happened, what is still open, and this land in view. That is one call behind a page, as the next act's detail is today.
+3. **A thread that crosses:** the aim, the one behind it, and one lead out of act 1 to the new land. Code writes the lead last, when it knows the land, so it can name it.
 
 ## 5. Marks (before any run)
 
@@ -89,3 +95,17 @@ So all arms suit the land, and only the places differ. 24 plans in each arm. Two
 1. **L1.** A turning point can stand at the brine lake and still be a story that fits any lake. Then the land is used and yet beside the story, and asking for more is what broke #327.
 2. **L2,** for the reason in section 2. For all the marks together I guess one chance in three.
 3. **Ten places in every later request.** The Resolver's list of known places has them all on every turn. What that costs in time and in wrong places is not measured.
+
+## 7. The reading before the run (written before anybody read)
+
+No GPU. 72 saved plans of 24 and 25 December: for each of our three tales 12 with places sent and 12 without, drawn by a hash of the plan's first sentence. A plan with a quest brief is out. Two blind readers get all 72 in one mixed list, with no word of two kinds.
+
+- **They see:** the world's line and its start, the plan, its places, and another land of ours. Each tale has four other lands of its own setting, and the 12 plans of each kind meet the same ones.
+- **They answer:** does the story hang together, YES or NO; and what would it lose in the other land, NOTHING, COLOUR or A REASON, with the reason in a few words.
+
+**What stops (b), by the mean of the two readers.** Either is enough:
+
+1. Plans with places sent lose A REASON in **fewer than 18 of 36**. L1 needs two in three.
+2. They do so in **fewer than 2 more of 36** than plans without. L1 needs a lead of 5 in 24, which is 7 or 8 in 36. If the true lead is that large, this rule stops us wrongly in about 1 of 12 readings; if there is none, it lets us go on in about 1 of 3.
+
+This also stops us when nearly every plan loses a reason, sent or not: then L1 cannot show a lead either. *Hangs together* is only reported, as the builds differ.
