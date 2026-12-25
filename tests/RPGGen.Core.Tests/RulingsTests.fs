@@ -458,6 +458,31 @@ let tests =
 
               let refusedOps ops = (paid ops).Rejected |> List.map _.Op |> List.except [ refused ]
 
+              // As a job writes it: the sum stands in a note, and each hero is given the whole, with XP besides (#334's page).
+              let job, _ =
+                  apply
+                      world
+                      [ StartQuest("Fetch the clerk", "get his name on the paper")
+                        UpdateQuest(
+                            QuestId "fetch-the-clerk",
+                            "The pay is 10 gold for the whole party, when it is done."
+                        ) ]
+
+              let jobPage =
+                  Rulings.applyPaying
+                      { page with
+                          Denials = Some(Denials.ofPage job []) }
+                      job
+                      job
+                      []
+                      [ CompleteQuest(QuestId "fetch-the-clerk", " ")
+                        gold miraId 10
+                        gold bramId 10
+                        AwardXp("they won the clerk over", Moderate) ]
+
+              Expect.isEmpty jobPage.Events "nothing is paid, and the job still owes it"
+              Expect.hasLength jobPage.XpDropped 1 "nor is XP"
+
               let whole = [ gold miraId 10; gold bramId 10 ]
               Expect.equal (refusedOps (refused :: whole)) whole "the whole pay to each hero"
               let shared = [ gold miraId 4; gold bramId 6 ]

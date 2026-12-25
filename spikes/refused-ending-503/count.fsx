@@ -16,7 +16,13 @@ let elements (file: string) =
     |> Seq.filter (fun line -> line.Contains "Quest")
     |> Seq.choose (fun line -> try Some (JsonDocument.Parse line).RootElement with :? JsonException -> None)
 
-let decode (element: JsonElement) = Json.deserialize<Page>(element.GetRawText()) |> Result.toOption
+/// Pages of another build's format, which this build cannot read (their story is then folded without them).
+let unread = ref 0
+
+let decode (element: JsonElement) =
+    match Json.deserialize<Page>(element.GetRawText()) with
+    | Ok page -> Some page
+    | Error _ -> unread.Value <- unread.Value + 1; None
 
 let exploits (folder: string) =
     let file = Path.Combine(folder, "outcomes.jsonl")
@@ -66,7 +72,7 @@ let rows =
     |> List.collect (fun folder -> try exploits folder @ stories folder with error -> eprintfn "%s: %s" folder error.Message; [])
     |> List.distinctBy (fun (_, _, page) -> page.Input, page.Beat)
 
-printfn "distinct pages read: %d" rows.Length
+printfn "distinct pages read: %d (saved pages this build cannot read: %d)" rows.Length unread.Value
 let ofUnfinished (refused: Rejection list) =
     refused |> List.filter (_.Errors >> List.exists _.Contains("its reward is paid only when it ends")) |> List.map _.Op
 
