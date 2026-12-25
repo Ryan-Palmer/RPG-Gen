@@ -87,6 +87,29 @@ Q1, Q2, T1, T3 or T4 fails: it does not land, and there is no second wording. T2
 
 **GPU:** step 1 about 5 minutes; step 2 144 pages of about 12 s, 29 minutes one after another, **about 18 in eval mode**. Then the cassettes, if their requests change. **My guess that all marks hold: 1 in 3.** Q2 and T3 are the weakest.
 
+### After the coordinator's answer (25 December): step 1 only, and the small half written so that it stands alone
+
+Step 2 waits for Ryan's word on #382. The note has three forms, by the turn's dice:
+
+| The turn | What both writers are told | Needs Ryan? |
+|---|---|---|
+| **A. no look failed: the small half** | Told before, by Osric: "...". This page shows one sign of it, or says plainly that it is not so. | no |
+| **B. a look failed, honest and empty** (the coordinator's thought) | They looked for what Osric told of and did not find it this time. Say so by name. Never that it is gone, spoiled or was untrue. | no: it gives nothing that the players do not have |
+| **C. a look failed, and it is there** (section 4 as first written) | They cannot get at it yet, but it is there. | yes |
+
+- **A alone** reaches 6 of the 18 missing ones. It lives in a note of its own, asks nothing of #382's note and changes nothing on a turn with a failed look.
+- **B does not turn "missing" into "there".** It ends the silence that makes the telling look false, and the ticket allows it: "or the page says that it is missing". Three of the ten were silent, and for two of them the note has a line to name (Kaelen, those who never came
+  back); on the other seven the page already says that the search found nothing, but mostly without naming what. Its last sentence is close to the wording that failed twice in #499, so it gets a count of its own in step 2: pages that say the thing is gone or was never so.
+- A and B can be tested together without C.
+
+**Step 1, frozen before any run.** Script `ask.fsx`, one wording.
+
+- **What is listed:** people's own lines, lore and facts from the pages before the last one, without hidden names, the latest 12. The odds decide: the line with the most, if "none" is unlikely in both orders. How unlikely is set on the tuning entries and then fixed.
+- **Tuning, 68 entries:** the followed cases of this count that have a line to list (28 pages, without the customs house) and 40 ordinary pages. Two readers say which lines count.
+- **Unseen:** 60 moments in stories that this count did not read. A fresh author writes a line that follows up something known, or skips the entry. 40 ordinary pages from still other stories, with the line that was played. Two new readers label both, mixed and not told apart. The first 24 of the author's entries where
+  the readers share a line are the spots; the first 24 ordinary ones where both say none are the plain pages.
+- **Q1:** a line that either reader names, on at least 17 of 24 spots. **Q2:** any line at all on at most 2 of 24 plain pages. Run once. If either fails, it stops here: no second wording.
+
 ## 5. What this count cannot say
 
 - It is small, and cases from one story hang together: four of the 33 come from the ticket's own story.
