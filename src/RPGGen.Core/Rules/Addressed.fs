@@ -198,6 +198,9 @@ let onPage
     =
     let only who = Only(company |> List.filter (fun person -> person.Id = who))
 
+    // An animal that was asked along answers nothing (#319): the words are read as any others.
+    let joining = joining |> Option.filter (_.Animal >> not)
+
     match joining, asked with
     | Some { Reply = Recruit.Joins }, _ ->
         match answerers world company input with

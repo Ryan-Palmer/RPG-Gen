@@ -548,7 +548,8 @@ let resolveWith
 
         // Whom the players can see, and who can talk (#379); a round page has no reply.
         let players = PlayersView.world pages mechanics.World
-        let company = if round.IsSome then [] else Asked.company players
+
+        let company = if round.IsSome then [] else Asked.company players |> Recruit.mayReply joining
 
         // The words without the acts of those who cannot act (#385): what the question and the Resolver read.
         let said = if round.IsSome then input else Commands.turnSaid before mechanics actions input

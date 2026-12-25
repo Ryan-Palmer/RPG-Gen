@@ -152,7 +152,7 @@ let judgeSale (engine: Engine) (world: World) (input: string) (ops: Op list) ct 
             |> Option.orElse (Pay.asked world input ops)
 
         match found with
-        | None -> return ops, None, repeated
+        | None -> return Sales.toHeroes world ops, None, repeated
         | Some(sale, settled) ->
             let! answers =
                 askClosed
@@ -170,7 +170,7 @@ let judgeSale (engine: Engine) (world: World) (input: string) (ops: Op list) ct 
 
             // Counted in the page timings: asked, and turned.
             return
-                (if sold then settled else ops),
+                Sales.toHeroes world (if sold then settled else ops),
                 Some odds,
                 (answers |> List.map snd) @ [ marker "saleasked" ] @ markers "saleturned" (if sold then 1 else 0)
     }

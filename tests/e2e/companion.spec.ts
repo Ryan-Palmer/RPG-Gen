@@ -145,6 +145,54 @@ test("typed words that ask someone to join: the DM asks first, and the reader as
   await expect(members).toHaveCount(3);
 });
 
+test("an animal is won over with food, and its card is an animal's (#319)", async ({ page, request }) => {
+  const response = await request.post("/api/stories", { data: { Tale: "canned" } });
+  await response.body();
+  await page.goto(`/#/${response.headers()["x-story-id"]}`);
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
+  const panel = page.locator("#panel");
+  const ribbon = (name: string) => page.getByRole("button", { name });
+  const written = async (number: number) => {
+    await expect(page.locator("#book")).toHaveAttribute("data-page", String(number), { timeout: 20_000 });
+    await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
+  };
+
+  // A stray the DM made as a person: nobody has said it is an animal yet, so the ways to ask a person are offered too.
+  await turn(page, "Biscuit arrives, sniffing at the packs", 1);
+  await ribbon("Bestiary").click();
+  const biscuit = panel.locator(".person", { hasText: "Biscuit" });
+  await expect(biscuit.getByLabel("How to ask").locator("option")).toHaveText(["Persuasion", "Deception", "Intimidation", "Food"]);
+  await biscuit.getByLabel("How to ask").selectOption("Food");
+  await biscuit.getByRole("button", { name: "Ask to join" }).click();
+  await written(2);
+  await ribbon("Party").click();
+  const card = panel.locator(".member", { hasText: "Biscuit" });
+  await expect(card.locator(".member-class")).toHaveText("Animal companion (mastiff)");
+  await expect(card.locator(".member-concept")).toHaveText("Bite +3, 1d6+1 piercing");
+  await expect(card.locator(".purse")).toHaveCount(0);
+  await expect(card).toContainText("It carries nothing."); // the club it was made with is gone
+  await card.scrollIntoViewIfNeeded();
+  if (takeScreens) await page.screenshot({ path: path.join(screens, "party-animal.png") });
+  await page.keyboard.press("Escape");
+
+  // A wolf is known for one: it is won over, never by the dog, and without food not at all here.
+  await turn(page, "The Grey Wolf arrives at the edge of the light", 3);
+  await ribbon("Bestiary").click();
+  const wolf = panel.locator(".person", { hasText: "Grey Wolf" });
+  await expect(wolf.getByLabel("How to ask").locator("option")).toHaveText(["Animal Handling", "Food"]);
+  await expect(wolf.getByLabel("Who asks").locator("option")).toHaveText(["Mira", "Bram"]);
+  if (takeScreens) await page.screenshot({ path: path.join(screens, "bestiary-animal.png") });
+  await wolf.getByRole("button", { name: "Win over" }).click();
+  await written(4);
+  await ribbon("Bestiary").click();
+  await expect(wolf.locator(".person-barred")).toContainText("Grey Wolf will not join now");
+  await page.keyboard.press("Escape");
+
+  await turn(page, "Biscuit parts from us at the headland", 5);
+  await ribbon("Party").click();
+  await expect(panel.locator(".member")).toHaveCount(2);
+});
+
 test("asking from the Bestiary keeps the quill's words, the reader's choices and the right one of two of a name (#341)", async ({ page, request }) => {
   const id = await fork(request, 0);
   // A second Wren stands beside the first.

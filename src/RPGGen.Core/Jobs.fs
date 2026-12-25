@@ -168,7 +168,7 @@ module Jobs =
           | None -> ()
           | Some(thing, at) ->
               let holder =
-                  match at, world.Party with
+                  match at, World.heroes world |> List.map _.Id with
                   | Rows.ThingAt.Party, first :: _ -> Id.character first
                   | Rows.ThingAt.First, _ -> slug roll.First
                   | _ -> place
