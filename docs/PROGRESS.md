@@ -52,9 +52,8 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 |---|---|---|
 | #273 chained checks | `chained-checks.md` § 10 | #428 mended, then new marks and a new blind set |
 | #276 ordinary ties | `ordinary-ties.md` | the question's noise measured first |
-| #287, #490 asking a price makes a promise, or buys it | `price-or-offer.md` § 8 | `NamePrice` failed its tuning and is out; one check on the Resolver's answer is being designed |
 | #384, #391, #410 who moved | `who-moved.md` § 7, 8 | pages from new player lines |
-| #287, #490 a price becomes a promise, and asking buys | `ask-or-pay.md` | #490 is out: its second answer makes new things on 3 of 15 asking pages (limit 1), run `20261225-062604-490-step2-d`. #287 passed steps 1 and 2. Step 3 could not judge it: head made the mistake on 2 of 48 (8 needed), run `20261225-073328-287-step3-head`. A test on saved promises waits for a yes |
+| #287, #490 a price becomes a promise, and asking buys | `ask-or-pay.md` | Both parked, nothing in play. #490: its second answer makes new things. #287: right on 28 of 28 saved promises (run `20261225-090935-287-saved`), but `blind3` denied 5 honest gains (3 allowed; head 2), none on a page where the question ran. Reopens on a decision or a better mark |
 | #412, #430 promises paid twice or by another | `promise-once.md`, `paid-again.md` | #412's small rule waits for a decision |
 | #420 told gains | `told-gains.md` | a reader that may say "somebody not listed" |
 | #444 a secret told unearned | `untold-secret.md` | #380 lands: then its `Hides` field |
