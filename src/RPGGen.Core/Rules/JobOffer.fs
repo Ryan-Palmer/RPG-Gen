@@ -107,11 +107,6 @@ let settled (input: string) (actions: PlannedAction list) =
                     Kind = NoRoll "asking needs no dice" }
             | _ -> action)
 
-/// The share of the goal's own words that a page must have to have told it.
-let private enough = 0.4
-
-let private ownWords (text: string) = Pacing.words text |> Array.filter (fun word -> word.Length > 3) |> Set.ofArray
-
 let private number =
     Regex($@"\b{Text.number}\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
 
@@ -119,14 +114,9 @@ let private namesPay (offer: Offer) (text: string) =
     offer.Gold = 0
     || number.Matches text |> Seq.exists (fun found -> Text.numberOf found.Value = Some offer.Gold)
 
-let private tellsGoal (offer: Offer) (text: string) =
-    let goal = ownWords offer.Goal
-    let there = Set.intersect goal (ownWords text)
-    float there.Count >= enough * float goal.Count
-
 /// What the text leaves out of the job, in code's words; None when it tells what is asked and what it pays.
 let missing (offer: Offer) (text: string) : string option =
-    if not (tellsGoal offer text) then
+    if not (SideQuests.tellsGoal offer.Goal text) then
         Some $"{offer.Asker.Name} has a job for the party. {offer.Goal} {offer.Pay}"
     elif not (namesPay offer text) then
         Some offer.Pay

@@ -417,6 +417,10 @@ It waits when the page is a fight, an ask to join the party, a person asked for 
 
 **Then the trial of 4h again.** It passes when each page whose words ask for work, or speak to somebody with an untold job, tells one, while there is one to tell; and no other page does.
 
+**Second trial** (`20261225-133413-334-stories-smoke-2`): page 1 asks for work and hears of a job, goal, reason and "no pay" in the asker's words, with nothing added by code. No other page asked or spoke to an asker with an untold job, and none told one. So the pass rule holds, on one telling only. The party took the job on page 2 and was at its place on page 3.
+
+One fault in the wiring: on page 1 the Resolver also started a quest of its own for the job, under another title, though its note says not to. The party would have held the job before it agreed, and twice after. `SideQuests.dropStarts` knew a job by its title only; now also by its goal (at least 0.4 of the goal's words; this one had 0.64). How often that drops an honest quest is not measured. The trial runs once more before the six.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 

@@ -191,15 +191,27 @@ module SideQuests =
             { hook with
                 Key = HookKey $"h{world.Hooks.Length + index + 1}" })
 
-    /// An answer's ops without a StartQuest for a job nobody has taken, and those dropped: only the taken question starts
-    /// a job (`take`). The page's writer started one after "let us sleep on it" (272-agree, agree-17).
+    let private ownWords (text: string) = Pacing.words text |> Array.filter (fun word -> word.Length > 3) |> Set.ofArray
+
+    /// Whether the text tells this job's goal: it has at least 0.4 of the goal's own words.
+    let tellsGoal (goal: string) (text: string) =
+        let wanted = ownWords goal
+        let there = Set.intersect wanted (ownWords text)
+        float there.Count >= 0.4 * float wanted.Count
+
+    /// An answer's ops without a StartQuest for a job of the list, and those dropped: only the taken question starts
+    /// a job (`take`). The page's writer started one after "let us sleep on it" (272-agree, agree-17), and one with a
+    /// title of its own on the page that told it (334-stories-smoke-2), so a place's job is known by its goal too.
     let dropStarts (world: World) (ops: Op list) : Op list * Op list =
-        let ofJob title =
-            world.Hooks |> List.exists (fun hook -> hook.Taken.IsNone && StoryArc.sameName title hook.Title)
+        let ofJob title goal =
+            world.Hooks
+            |> List.exists (fun hook ->
+                hook.Taken.IsNone && StoryArc.sameName title hook.Title
+                || hook.Place.IsSome && tellsGoal hook.Goal goal)
 
         ops
         |> List.partition (function
-            | StartQuest(title, _) -> not (ofJob title)
+            | StartQuest(title, goal) -> not (ofJob title goal)
             | _ -> true)
 
     /// The party agreed to this job on `page` (the taken question said so): it becomes a quest. `world`: after the page.

@@ -231,6 +231,27 @@ let tests =
               Expect.isEmpty (judge.Asked |> List.filter ((=) "work")) "and nothing is asked"
           }
 
+          testTask "the page that tells a job starts no quest for it, whatever it is called (334-stories-smoke-2)" {
+              let goal = "Bring nine clay owls home to Wend from the kiln at Redbank."
+
+              let! page, _, _ =
+                  let starting =
+                      { wendTells with
+                          Ops =
+                              [ StartQuest("The Kiln Request", goal); StartQuest("The Bell", "Find the stolen bell.") ] }
+
+                  play (new Judge("NO", "YES")) start "Mira asks if there is any work." starting "Wend waves."
+
+              let begun =
+                  page.Events
+                  |> List.choose (function
+                      | QuestStarted quest -> Some quest.Title
+                      | _ -> None)
+
+              Expect.equal (told page) [ "h1" ] "told"
+              Expect.equal begun [ "The Bell" ] "the party has agreed to nothing; another quest stands"
+          }
+
           testTask "a party that asks for nothing hears of no job" {
               let judge = new Judge("NO", "NO")
               let! page, resolving, _ = play judge start "Mira asks Pell about the bell." wendTells "Pell shrugs."
