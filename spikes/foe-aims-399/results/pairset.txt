@@ -1,0 +1,23 @@
+| fight-01 | 2 | zombie | 0 | 0 |
+| fight-02 | 2 | wolf | 0 | 0 |
+| fight-03 | 2 | zombie | 0 | 0 |
+| fight-04 | 2 | zombie | 0 | 0 |
+| fight-05 | 2 | bandit | 0 | 40 |
+| fight-06 | 2 | zombie | 0 | 0 |
+| fight-07 | 2 | bandit | 2 | 2 |
+| fight-08 | 2 | zombie | 0 | 0 |
+| fight-09 | 2 | commoner | 0 | 0 |
+| fight-10 | 2 | bandit | 0 | 30 |
+| fight-11 | 2 | zombie | 0 | 0 |
+| fight-12 | 2 | bandit | 0 | 18 |
+| fight-13 | 2 | skeleton | 0 | 0 |
+| fight-14 | 2 | zombie | 0 | 0 |
+| fight-15 | 2 | commoner, commoner | 0 | 0 |
+| fight-16 | 2 | wolf | 0 | 0 |
+| fight-17 | 2 | bandit | 0 | 57 |
+| fight-18 | 2 | bandit | 0 | 0 |
+| fight-19 | 2 | commoner | 0 | 0 |
+| fight-20 | 2 | zombie | 0 | 0 |
+| fight-21 | 2 | zombie | 0 | 0 |
+| fight-22 | 2 | bandit | 0 | 23 |
+22 fights, 7 with a robber; robberies to expect: 0.0 when the heroes play well, 1.7 when they lose turns

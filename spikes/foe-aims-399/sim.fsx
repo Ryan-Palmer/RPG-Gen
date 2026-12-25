@@ -174,9 +174,9 @@ match table with
     let livesByIt (foe: Character) = Aims.mayWant Loot.Spare foe |> List.exists _.IsRob
     let rob = FoeAim.Rob Loot.Spare
 
-    let oneOf (world: World) =
+    let oneOf loot (world: World) =
         Encounter.foesAt world world.PartyLocation
-        |> List.map (fun foe -> foe.Id, rob)
+        |> List.map (fun foe -> foe.Id, FoeAim.Rob loot)
         |> Aims.given world
         |> Evolve.fold world
 
@@ -185,7 +185,8 @@ match table with
           "head, other dice", head
           "every foe that talks", aimed (people rob)
           "those who live by it", aimed (fun foe -> if livesByIt foe then Some rob else None)
-          "one of those", oneOf ]
+          "one of those", oneOf Loot.Spare
+          "one of those, a weapon", oneOf Loot.Weapon ]
 
     let robbed test = percent (fun (fight: Fight) -> fight.Robbed && test fight)
     printfn $"| Fights | Heroes | Player | Who may rob | Won %% | Lost %% | Robbed %% | Robbed and lost %% | Falls | Deaths | Rounds |\n{line 11}"

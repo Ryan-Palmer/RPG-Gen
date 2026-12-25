@@ -450,6 +450,14 @@ let wonActs =
               Expect.equal (saves slain) 1 "the other fell"
               Expect.equal (saves (Evolve.fold two [ CombatantLeft(banditId, LeftHow.Fled) ])) 1 "the other fled"
               Expect.equal (saves (Evolve.fold two [ AttitudeChanged(banditId, Indifferent) ])) 1 "the other yielded"
+
+              let aimed = Evolve.fold two (Aims.given two [ thugId, FoeAim.Kill; banditId, FoeAim.Rob Loot.Spare ])
+
+              Expect.equal
+                  (saves (Evolve.fold aimed [ CombatantLeft(banditId, LeftHow.Robbed) ]))
+                  1
+                  "the other ran with loot"
+
               Expect.equal (saves (arena |> fighting [ foe thugId Close ])) 0 "it was always alone"
           }
 

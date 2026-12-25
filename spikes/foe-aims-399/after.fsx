@@ -142,15 +142,3 @@ printfn "\n%d fights; with a foe who lives by robbing %d; a hero falls there wit
 
 let fightsWhere test = fell |> List.filter (fun one -> one.Robber && test one) |> List.map _.Fight |> List.distinct |> List.length
 printfn "of those: the robber hurt to half in %d, hurt or alone in %d" (fightsWhere _.Hurt) (fightsWhere _.Pressed)
-
-let perStory =
-    stories
-    |> List.distinctBy (List.last >> keyOf)
-    |> List.map (fun pages ->
-        walked pages
-        |> List.choose (fun (_, after, _) -> after.Combat |> Option.map (fightKey pages))
-        |> List.distinct
-        |> List.filter chances.Contains
-        |> List.length)
-
-printfn "stories with one such fight %d, with more %d" (perStory |> List.filter ((=) 1) |> List.length) (perStory |> List.filter ((<) 1) |> List.length)
