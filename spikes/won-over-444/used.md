@@ -1,0 +1,34 @@
+# Already used (#444): do not repeat these names, trades or hidden things
+
+- Odda Renn: Odda Renn is almost blind and steers her ferry by sound and habit alone.
+- Tomaso Vell: Tomaso Vell saw a city magistrate drown a young clerk at Saint Orla's Steps.
+- Derrin Oake: Derrin Oake is really Wat Pell, who took the name and papers of a dead comrade.
+- Wenna Skail: Wenna Skail feeds her outlawed son, who is living in the pine woods against the law.
+- Lucio Farrant: Lucio Farrant cannot read and has invented the entries he recites from the burial book for thirty years.
+- Marrow Quill: Marrow Quill has never been inside the hold and invented every hall on the charts they sell.
+- Joren Pike: Joren Pike writes the letters that a village widow believes come from her drowned son.
+- Brisa Calvo: Brisa Calvo swore to her dying sister to hide from her niece that the Doge's steward is the girl's father.
+- Korrin Slatehand: Korrin Slatehand cut the true builders' name out of the gate runes and carved his own clan's instead.
+- Sefa Brandt: Sefa Brandt freed the young prisoner she was taking to the gallows and will report that he drowned.
+- Matteo Grise: Matteo Grise is paid by a masked lady to leave the chapel lamp dark every ninth night, when men land there.
+- Tobin Ash: Tobin Ash ran away and left his injured partner calling for help at the bottom of the stair.
+- Brother Aldwin: Brother Aldwin is a runaway butcher who was never ordained, so none of the marriages he made are lawful.
+- Ilaria Venn: Ilaria Venn loves a glassblower and will break her vows to run away with him before dawn.
+- Una Thresk: Una Thresk lit the beacon as a joke, and two riders died in the snow coming to help.
+- Gudrun Haff: Gudrun Haff keeps the pardon she delivered a day late, after the man it would have saved was hanged.
+- Florian Dast: Florian Dast is really Celio Marr, the playwright whose sand-filled coffin the city buried ten years ago.
+- Ser Hadrick Moll: Ser Hadrick Moll sold his sword blade to pay his daughter's doctor and wears only the hilt.
+- Nan Corrie: Nan Corrie robs the bodies of drowned sailors before she reports them washed ashore.
+- Ruy Ostello: Ruy Ostello was drunk asleep on duty and gave false witness that sent an innocent man to the galleys.
+- Fenwick Lorr: Fenwick Lorr's famous book was written by his dead pupil, and he published it as his own.
+- Ebba Torsk: Ebba Torsk did not save the child; she stood and watched while a stranger did it and drowned.
+- Nerio Santacosa: Nerio Santacosa secretly treats a family with the red fever and has not told the quarantine wardens.
+- Bryn Hollis: Bryn Hollis wrote the unsigned note that sent her own father to the king's mines.
+- Calder Finn: Calder Finn saw the lady of the manor push her husband off the cliff and has told nobody.
+- Zanetta Moro: Zanetta Moro is an informer who reports everyone who visits the chapel to the Doge's secret council.
+- Osk Grunnel: Osk Grunnel knows where the crown lies buried and promised the last king to keep every dwarf from it.
+- Peder Voll: Peder Voll ran over a traveller with his cart in the dark and buried her in the pine woods.
+- Corvin Ambrell: Corvin Ambrell gambled away the orphans' winter money and filled their box with roof lead.
+- Ilse Varn: Ilse Varn is dying and has come to the mountain to end her days, though her children think she is visiting a cousin.
+- Hob Sturrock: Hob Sturrock hauls untaxed salt up to the cave by night, and half the village lives on the profit.
+- Amadea Roth: Amadea Roth put lye in a rival singer's cup before a contest and destroyed her voice for good.

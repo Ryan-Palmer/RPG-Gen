@@ -127,7 +127,23 @@ Head on the same kind of page (a won roll against the person): 1 of 16.
 
 **A second fault on the way.** The line to h08, which only asks for her secret, was read as an ask to join the party: she joined, and the secret stayed hidden.
 
-**If this goes on,** it needs new people and new marks: the smaller cure, and the roll check no longer asked about a roll to get an answer out of somebody named. The price is more rolls in plain talk; saved pages can show how many, with no GPU. If the 9 of 13 holds and every asking line gets its roll, about 16 or 17 of 24 would be told: no wide margin.
+**If this goes on,** it needs new people and new marks: the smaller cure, and the roll check no longer asked about a roll to get an answer out of somebody named. The price is more rolls in plain talk; saved pages can show how many, with no GPU. If the 9 of 13 holds and every asking line gets its roll, about 16 or 17 of 24 would be told: no wide margin. (Lower after the count below.)
+
+## The rolls that are taken away: a count on saved pages
+
+25 December, no model: `spikes/won-over-444/rolls-count.fsx`, 11,619 turn pages outside fights since 20 December (a page once). Whom a roll was against is read from names in the words; who hides something, by words in the role. Both are rough.
+
+| | Pages |
+|---|---|
+| A roll to get an answer out of somebody here was planned | 1,969 |
+| The roll check took it away | 232 (2% of all pages) |
+| of these, against somebody who hides something | 87 |
+
+The 232 hold 84 different lines. I read them (one reader). **Most are plain talk, against hiders too:** the price of a ride, the way to an inn, a greeting, thanks. A few go for what somebody hides. So a rule for every named person would put dice, and a failure, on ordinary questions. The roll should stay only where the line goes for what this person hides. The notebook does not say who hides something: the role does. So this takes one closed question, asked only when a roll to get an answer is about to go (1 page in 50).
+
+**The forecast is lower than I wrote above.** Of the 8 pages without a roll, 5 lost it to the check. On 3 the Interpreter planned none. With the 5 back and 9 of 13 told: about 13 or 14 of 24, not 16.
+
+**A press read as an ask to join:** 6 of the 1,969 pages, by two different lines, neither of them an ask to join. In this test 2 of 24 people (h08, h12) joined on every page of their asking line, in all three arms, and h32 in the wording round.
 
 ## Limits
 
