@@ -10,7 +10,7 @@ open RPGGen.Eval
 let private file name = Path.Combine(Context.repoRoot, "evals", "side-quests", name + ".json")
 
 let private sets =
-    [ for name in [ "places-tune"; "places-blind"; "places-blind2" ] do
+    [ for name in [ "places-tune"; "places-blind"; "places-blind2"; "places-play" ] do
           if File.Exists(file name) then
               let set = JobSamples.load (file name)
               set, JobSamples.rolls set (SideQuestSet.load (file set.Situations)) ]
@@ -33,6 +33,9 @@ let tests =
           test "every town gets at most its jobs, at places that suit its land" {
               for set, towns in sets do
                   for town, (_, jobs) in List.zip set.Towns towns do
+                      if town.Places.IsEmpty then
+                          Expect.hasLength jobs set.Jobs "any place will do"
+
                       Expect.isLessThanOrEqual jobs.Length set.Jobs town.Situation
 
                       for job in jobs do
@@ -46,15 +49,11 @@ let tests =
                           let page = JobSamples.opening template situation roll
                           let world = Evolve.ofPages [ page ]
                           let hidden = Jobs.filled roll roll.Trouble.Really
-                          Expect.hasLength (Map.toList world.Notebook.Agendas) 2 "two people there"
+                          let place = world.Hooks.Head.Place.Value
+                          Expect.equal place.Really hidden "what is so"
 
-                          for KeyValue(who, line) in world.Notebook.Agendas do
-                              Expect.stringContains line hidden "what is so"
-
-                              Expect.notEqual
-                                  world.Characters[who].Location
-                                  world.PartyLocation
-                                  "known only at the place"
+                          for who, _ in place.Wants do
+                              Expect.equal world.Characters[who].Location place.At "the two are at the place"
 
                           Expect.equal world.Quests.Count 1 "the job is taken"
                           Expect.isFalse (page.Narration.Contains hidden) "not on the page"

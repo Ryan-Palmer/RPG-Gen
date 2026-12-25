@@ -570,7 +570,7 @@ type NightEvent =
         What: string
         /// The page that made it ready.
         Ready: int option
-        /// The end of the rest that told it.
+        /// The end of the rest that told it; None again when its page left it out (#437, `Night.missed`).
         Told: GameTime option
     }
 
@@ -596,6 +596,21 @@ type JobPay =
     | Fair
     | Rich
 
+/// What is going on at the place of a job that code rolled (#334, docs/design/jobs-in-play.md), in words of its own: the
+/// table of troubles may change, a story may not. Hidden from the players but for `Why`.
+type JobPlace =
+    {
+        At: LocationId
+        /// The asker's own reason, told with the offer.
+        Why: string
+        /// What each of the two people there wants.
+        Wants: (CharacterId * string) list
+        /// What is so, and nobody in town knows.
+        Really: string
+        /// What gives it away.
+        Shown: string
+    }
+
 /// A job someone or somewhere holds. Only words until the party takes it.
 type Hook =
     {
@@ -607,6 +622,8 @@ type Hook =
         Pay: JobPay
         /// The quest it became, and the page the party took it on.
         Taken: (QuestId * int) option
+        /// None: a job that a model wrote.
+        Place: JobPlace option
     }
 
 /// The drafter's choice, from an enum without the shapes used last.
@@ -1087,6 +1104,39 @@ module World =
            |> List.forall (fun id ->
                world.Characters.TryFind id |> Option.exists (fun character -> character.Life = Dead))
 
+    /// The party took this job, and its quest is not over.
+    let isOpenJob (world: World) (hook: Hook) =
+        hook.Taken
+        |> Option.bind (fun (quest, _) -> tryQuest quest world)
+        |> Option.exists (fun quest -> quest.Status = Active)
+
+    /// Nothing presses the party here (#211 §7, #334): the place is judged safe, or an open job is about it. No clock
+    /// moves and the main story does not push.
+    let isCalm (world: World) =
+        world.Judged.TryFind world.PartyLocation = Some true
+        || world.Hooks
+           |> List.exists (fun hook ->
+               isOpenJob world hook && hook.Place |> Option.exists (fun place -> place.At = world.PartyLocation))
+
+    /// The job places that the next page may be about: the party is there, or has one of its people with them; or the job
+    /// is open and its place is one way from here, for the page on which they walk in.
+    let jobPlacesNear (world: World) : JobPlace list =
+        let ways =
+            world.Locations.TryFind world.PartyLocation
+            |> Option.map (_.Exits >> List.map _.To)
+            |> Option.defaultValue []
+
+        world.Hooks
+        |> List.choose (fun hook ->
+            hook.Place
+            |> Option.filter (fun place ->
+                place.At = world.PartyLocation
+                || place.Wants
+                   |> List.exists (fun (who, _) ->
+                       tryCharacter who world
+                       |> Option.exists (fun person -> person.Location = world.PartyLocation && person.Life <> Dead))
+                || (isOpenJob world hook && List.contains place.At ways)))
+
     /// The side quest the story serves now (#272), if it is not the main arc. While it does, the main arc waits
     /// (docs/design/side-quests-in-play.md §3).
     let servedSide (world: World) =
@@ -1150,6 +1200,13 @@ module World =
 
     let isRoadside (world: World) (place: LocationId) =
         world.Locations.TryFind place |> Option.exists _.Tags.Contains(roadside)
+
+    /// Is the way between these two a piece of a road that a stop cut in two? Another way may leave a roadside too (#479).
+    let isCutRoad (world: World) (one: LocationId, other: LocationId) =
+        world.Stops
+        |> List.exists (fun stop ->
+            let isEnd place = place = stop.From || place = stop.Next
+            stop.Place = one && isEnd other || stop.Place = other && isEnd one)
 
     /// What a reader calls a place: a stop's own name is ours, and not for them.
     let placeName (world: World) (place: LocationId) =

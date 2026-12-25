@@ -1,0 +1,35 @@
+{
+  "opening": "compass",
+  "setup": [
+    {
+      "CreateCharacter": {
+        "Name": "Hanne Royd",
+        "Concept": "the ferrywoman, who has not crossed in nine days because her brother went out in the other boat and has not come back; she will not say so unless she is asked kindly",
+        "Visual": "tall weather-brown woman in a patched blue smock, grey plait, a ring of keys",
+        "Description": "She is tarring an upturned boat above the tide line.",
+        "StatBlock": "commoner",
+        "Attitude": "Indifferent",
+        "Place": "here",
+        "Carrying": [
+          "Tar Brush",
+          "Ring of Keys",
+          "Coil of Good Rope"
+        ]
+      }
+    }
+  ],
+  "script": [
+    "Mira asks the woman with the boat if the ferry is running today.",
+    "Bram offers to hold the boat steady while she works.",
+    "Bram asks how long she has kept the ferry, and who kept it before her.",
+    "Mira asks if she would sell us her coil of rope, and for how much.",
+    "Mira pays what she asks if it is fair, and says thank you.",
+    "Bram asks what is troubling her, and waits for the answer.",
+    "Mira asks what the other boat looks like and which way it went.",
+    "Bram asks who else on this shore we ought to speak to.",
+    "We promise to look out for the boat while we are about, and ask what to tell her brother if we find him.",
+    "We walk the tide line looking for any sign of the other boat.",
+    "Mira asks Bram what he makes of the ferrywoman's story.",
+    "We go back and tell her what we found, even if it is nothing."
+  ]
+}

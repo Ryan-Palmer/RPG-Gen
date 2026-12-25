@@ -193,11 +193,13 @@ let private called (name: string) =
         Visual = $"the look of {name}" }
 
 /// Store this page and take its last steps, with `plotter`.
-let private storedWith voice plotter stories header page =
+let private storedTelling emit voice plotter stories header page =
     let engraver = Pictures.none () |> Pictures.withPlotter plotter |> Pictures.withVoice voice
 
     engraver,
-    Pictures.pageThenPicture engraver stories header before (writer (Ok page)) ignore ignore CancellationToken.None
+    Pictures.pageThenPicture engraver stories header before (writer (Ok page)) ignore emit CancellationToken.None
+
+let private storedWith voice = storedTelling ignore voice
 
 let private noPlot: Plots.Plotter = fun _ _ -> Task.FromResult()
 
@@ -711,13 +713,19 @@ let tests =
                           let order = ConcurrentQueue<string>()
                           let voice = Voice.start (recording order) nobody stories ignore
                           let plotter: Plots.Plotter = fun _ _ -> task { order.Enqueue "plot" }
-                          let _, turn = storedWith voice plotter stories header page
+
+                          let tell (event: Shared.TurnEvent) =
+                              match event with
+                              | Shared.Stage stage -> order.Enqueue stage
+                              | _ -> ()
+
+                          let _, turn = storedTelling tell voice plotter stories header page
                           let! _ = turn
 
                           Expect.equal
                               (order |> Seq.skipWhile ((<>) "plot") |> List.ofSeq)
-                              [ "plot"; "design: A man, the look of Anna"; "design: A man, the look of Bert" ]
-                              "after the plot step, one at a time, and nobody else"
+                              [ "plot"; "noted"; "design: A man, the look of Anna"; "design: A man, the look of Bert" ]
+                              "after the plot step, whose news the page hears first (#479), one at a time, and nobody else"
 
                           order.Clear()
                           let stored = Expect.wantOk (Store.load stories header.Id) "loads"

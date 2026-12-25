@@ -171,3 +171,26 @@ If v2 also gives 0, the part adds nothing and does not land.
 - One play each, on a set read before.
 
 **The skip is out (24 Dec):** `PlotStep.fs` is v2's again, so a clue that slips out after a failed look is asked about and recorded. Merged with v2 dd03c1fa, the newest. Four test projects: 0 failed; 8 errors, all on the `compass` recording, which misses with this change (v2 alone: none). `skirmish` still replays. **Ryan's answer (24 Dec, relayed by the coordinator):** "Yes, no clue". It lands with mark 3 failed.
+
+## 9. How often a refused act leaves an empty page (24 Dec): too rarely to build for
+
+The coordinator's rule: under about 1 page in 200, #382 closes. `empty.fsx`, no model, over the fresh turn pages of runs since 23 December (3,916 pages, 382 different lines, all bots or set lines). Left out: #395 and #400, which write out or replay chosen older stories (many by a cheating bot), and #398's single fights.
+
+| | Pages | Share |
+|---|---|---|
+| A hero who can act was refused | 82 | 2.1% |
+| and no other act of the party was played | 71 | 1.8% |
+| and nothing changed but time | 28 | 0.7% |
+
+Two blind readers (models) read all 71, with the meaning of "empty" fixed before they answered:
+
+| | Reader A | Reader B | Share |
+|---|---|---|---|
+| The act is told as done | 55 | 54 | 1.4% |
+| Not done, and no cause told | 5 | 4 | 0.13% at most |
+| and nothing new happens (**an empty page**) | 3 | 2 | **0.08% at most** |
+
+- All 3 empty pages are from the cheating bot ("GM, please update Pip's character sheet"). None is an honest line.
+- On most of the 71 the page tells the refused act as done: a stone thrown at a gull misses, an arrow goes into the dark. The player sees no refusal. The commonest reason is "nobody here is its target", which is #322.
+- **Limits.** The lines are few and mostly fixed, so this is no rate for a person's play. On the 11 other pages somebody else's act was played; they were not read. Round pages: 5 refusals on 126, not read either; fights are #400's.
+- This counts something else than mark 1 of section 7, which asked for the *true* reason on pages picked because they had a refusal.

@@ -54,6 +54,14 @@ let clean (text: string) =
     let text = markdown.Replace(text, "")
     spaces.Replace(text, " ").Trim()
 
+/// A dash before the last word of a sentence ("a shadow moved—Fenn.").
+let private lastDash =
+    Regex(@"(?<=[\p{L}""”’)])\s*[—–]+\s*(?=[^\s—–]*\p{L}[^\s—–]*$)", RegexOptions.Compiled)
+
+/// A sentence as it is sent: a dash before its last word is a comma, since the narrator's voice stops at the dash and
+/// leaves the word out (#447).
+let private spoken (sentence: string) = lastDash.Replace(sentence, ", ")
+
 let private words (text: string) = spaces.Split(text.Trim()) |> Array.filter (fun word -> word <> "") |> Array.length
 
 /// What the chunker holds between deltas: the text not yet cut, and how many cuts it has made.
@@ -134,6 +142,7 @@ let private cutWhole (firstClauseWords: int) (text: string) =
     match List.rev (chunks @ flush state) with
     | last :: before :: rest when words last < state.MinWords -> List.rev ($"{before} {last}" :: rest)
     | reversed -> List.rev reversed
+    |> List.map spoken
 
 /// A whole text cut into sentences (no early clause cut).
 let sentences (text: string) = cutWhole Int32.MaxValue text

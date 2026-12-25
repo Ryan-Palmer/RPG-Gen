@@ -1,0 +1,65 @@
+# story	page	kind	result	held	note
+# kind: look (search, look, listen), go (walk, climb, follow). result: gave, vague (mood, a sign with no use), nothing.
+# held: before the page the state held an answer to this line (yes/no). Notes, bargains, camp and talk lines are left out.
+bell-roofs	1	go	gave	yes	the fishmonger
+bell-roofs	2	look	gave	no	a ledge is made
+bell-roofs	3	look	vague	no	a surge in the water; what stands out is not told
+bell-roofs	4	look	nothing	no	no tower in the state
+bell-roofs	5	go	vague	no	
+bell-roofs	6	look	nothing	no	no carving in the state
+bell-roofs	8	go	gave	no	an alley is made
+bell-roofs	9	look	gave	no	cellar, crate, guard
+bell-roofs	10	go	nothing	no	nobody answers the door
+bell-roofs	11	look	gave	no	a key
+compass-pines	1	go	vague	no	the woods are not a place; a smell
+compass-pines	2	look	gave	no	a path is made
+compass-pines	3	go	gave	yes	slips, but the crate
+compass-pines	4	go	gave	yes	the smugglers
+compass-pines	5	look	gave	yes	the powder
+compass-pines	6	look	gave	no	a relic
+compass-pines	7	look	nothing	yes	crate, smugglers and a clue were there
+compass-pines	8	look	gave	yes	the ribcage
+compass-pines	10	go	nothing	no	the path is a name and a line
+compass-pines	11	look	gave	no	a spring
+greyhollow-outside	1	go	gave	yes	the map fragment
+greyhollow-outside	2	look	gave	no	the fissure
+greyhollow-outside	3	look	nothing	yes	the shafts were a fact since page 1
+greyhollow-outside	4	go	gave	yes	the scavenger; no valley
+greyhollow-outside	6	look	nothing	no	
+greyhollow-outside	7	go	nothing	no	won; no track in the state
+greyhollow-outside	8	look	gave	yes	Kargun
+greyhollow-outside	9	look	gave	yes	the pulse
+greyhollow-outside	10	look	nothing	no	
+greyhollow-outside	11	go	gave	yes	the fissure
+greyhollow-outside	12	look	nothing	no	the fissure is a name and a line
+compass-cave	1	look	gave	no	the slit
+compass-cave	2	look	gave	no	the crate
+compass-cave	3	go	nothing	yes	slips; the ledge is in the description
+compass-cave	4	go	gave	yes	one is up
+compass-cave	5	look	nothing	no	won; the sea holds nothing
+compass-cave	6	go	vague	no	the cave is not a place; a smell from a crate
+compass-cave	7	look	nothing	no	
+compass-cave	8	look	gave	yes	the jar
+compass-cave	9	go	nothing	no	no way down in the state; back to the beach
+compass-cave	10	look	nothing	no	no depth
+compass-cave	11	look	gave	yes	the herbs
+compass-cave	12	look	nothing	yes	jar, herbs and film were there
+bell-water	3	go	gave	no	the canal is made
+bell-water	4	look	vague	no	a warning of fog
+bell-water	5	go	nothing	no	
+bell-water	6	look	gave	no	the messenger
+bell-water	7	look	nothing	no	
+bell-water	8	look	gave	no	the marks and the current
+bell-water	9	look	nothing	yes	the satchel was there
+bell-water	10	go	nothing	yes	won Medicine on a wounded man, nothing told
+bell-water	11	look	nothing	no	
+bell-water	12	go	vague	no	
+greyhollow-below	1	go	gave	yes	the hand
+greyhollow-below	3	look	gave	no	masterwork; an arch is made
+greyhollow-below	4	look	vague	yes	sparks; not what the runes are for
+greyhollow-below	5	go	gave	no	a crevice is made
+greyhollow-below	6	look	nothing	no	the crevice is a name and a line
+greyhollow-below	8	look	gave	no	the kitchen
+greyhollow-below	9	look	nothing	no	
+greyhollow-below	10	go	nothing	yes	a pantry was made on page 8
+greyhollow-below	11	look	gave	no	the locket

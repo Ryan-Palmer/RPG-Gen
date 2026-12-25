@@ -659,6 +659,13 @@ let fights =
               let truly = cast rhea "Rhea strikes true" "true-strike" [ ogre ]
               Expect.equal (repeated start truly).Kind truly.Kind "True Strike costs nothing: the same again"
 
+              // A cast names no weapon, and the words of the first one are gone (#479).
+              for weapon in [ "Longbow"; "Shortsword" ] do
+                  let named = cast rhea $"Rhea strikes true with the {weapon}" "true-strike" [ ogre ]
+                  Expect.stringContains (repeated start named).Intent weapon "with the same weapon"
+
+              Expect.equal (repeated start truly).Intent "Rhea keeps attacking Ogre" "none was named: code picks again"
+
               let dead = Evolve.fold start [ LifeChanged(ogre, Dead) ]
               Expect.isTrue (repeated dead smite).Kind.IsDodge "no blow at the dead"
           }
