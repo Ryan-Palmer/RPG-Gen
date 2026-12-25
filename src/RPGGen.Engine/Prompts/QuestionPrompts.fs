@@ -185,10 +185,10 @@ let targetRule =
 
 let targetOptions (hero: string) =
     [ "ACT",
-      $"the words have {hero} do something this round, by name, as \"they\" or as one of a group: strike, move, guard, cast, try anything at all"
+      $"the words have {hero} do something this round, by name, by class (\"the monk\"), as \"they\" or as one of a group, or call to {hero} with an order (\"{hero}, now!\"): strike, move, guard, cast, try anything at all"
       "ONLY", $"{hero} is only the one the spell or the help is for, and the words give {hero} nothing to do" ]
 
-/// `party`: every hero's name, so that "we" and "the other two" can be read.
+/// `party`: every hero's name, with their class, so that "we", "the other two" and "the monk" can be read.
 let targetQuestion (input: string) (party: string list) (hero: string) (order: (string * string) list) =
     let lines, words = rulingLines order
     $"The party is {Names.joinAnd party}.\nThe player writes: {input}\nDo these words give {hero} something to do this round?\n{lines}\nAnswer with one word: {words}."

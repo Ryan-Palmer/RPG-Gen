@@ -741,6 +741,14 @@ let askCasts
 let isOnlyTarget (engine: Engine) (world: World) (input: string) (hero: CharacterId) ct =
     task {
         let name = world.Characters[hero].Name
+
+        let party =
+            world.Party
+            |> List.map (fun id ->
+                match world.Characters[id].Class with
+                | Some kind -> $"{world.Characters[id].Name} ({(string kind).ToLowerInvariant()})"
+                | None -> world.Characters[id].Name)
+
         let words = [ "ACT"; "ONLY" ]
         let holds = Odds.allAtLeast 0.9 words "ONLY"
 
@@ -751,7 +759,7 @@ let isOnlyTarget (engine: Engine) (world: World) (input: string) (hero: Characte
                 QuestionPrompts.targetRule
                 words
                 holds
-                (QuestionPrompts.targetQuestion input (world.Party |> List.map (Slice.name world)) name)
+                (QuestionPrompts.targetQuestion input party name)
                 (QuestionPrompts.rulingOrders (QuestionPrompts.targetOptions name))
                 ct
 
