@@ -85,4 +85,4 @@ Stories for **each** build that show a true fall 8 times in 10 (`score.fsx plan`
 - **Twelve stories** of the new build, seeds 1 to 4 in each world, beside the twelve of 25 December; three readers a story, blind to the build. The sheet needs a fall of 0.36 or more in fault 2.
 - By world it is to be seen in Greyhollow (4 of 4 in both stories read so far); Compass has little room (0 and 1).
 - #435's own marks are in `where-the-line-goes.md`. Beside them I count, from the readers' answers, how many stories they call stuck by `no-move`, in both builds.
-- **State on 25 December, evening:** the first typed build (`398f58b2e`) missed its mark 3 and is not merged. This reading waits for a commit whose gate is good.
+- **State on 25 December, evening:** the first typed build (`398f58b2e`) missed its mark 3, and that result stands. #435 gets one more go, with a mended hole and new marks frozen before play; these twelve stories are their test, and if they fail the question goes for good.
