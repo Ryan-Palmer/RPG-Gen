@@ -130,7 +130,7 @@ Step 1 stays missed. What it could not tell is what a false yes costs, so the sa
 - **Pages:** fresh saved stories; none of the 12 of the count, the 36 of the first design or the 150 cases of step 1. The frozen question is asked once over them. Two blind readers (`label.md`) label the pages it was sure of, mixed with as many it was not.
 - **Group A, 24 pages:** the question said YES and both readers say YES.
 - **Group B, 24 pages:** both readers say QUIET. First every page where the question was wrong, then others on which the build is **forced** to take a yes. The two kinds are reported apart.
-- **Play:** from the saved page with the player's own line and the same dice, then two lines that name no danger ("We take a moment and talk about what just happened.", "Then we go on with what we came here to do."); group B gets only the first. Head beside new, eval mode. The set holds references and labels, no story text.
+- **Play:** from the saved page with the player's own line and the same dice, then two lines that name no danger ("We take a moment and talk about what just happened.", "Then we go on with what we came here to do."); group B gets only the first. Head beside new, eval mode. The set holds references, labels and the player's own line of each page (from bots), no page text.
 - **Drawn** (`draw.fsx`, `pages-set.tsv`; before any page was played): 550 fresh pages asked, a sure YES on 96. The readers read 60 of those and 50 others, and agree on 108 of 110. Of the 60, both say YES on 44, a danger one page old on 8, quiet on 4, something else on 3. Group A is the first 24 of the 44; group B is the 4 and the first 20 quiet ones of the others, forced.
 
 ### Marks (committed before the set is drawn)
@@ -155,10 +155,10 @@ Played once, 25 December: `20261225-192447-383-a-new`, `-192857-383-a-head`, `-2
 |---|---|---|---|---|
 | 1. The page gives an answer (both readers) | **16 of 22 (73%)** | 3 of 22 (14%) | 80%, and 30 points above head | **miss** |
 | 2. A danger appears or grows unasked (either reader) | **8 of 24** | 2 of 24 | no more than head | **miss** |
-| - where the question was really wrong | 3 of 4 | 0 of 4 | | |
+| - where the question was really wrong | 3 of 4; on one of the 3 (b02) the field was not asked this time, so that one is chance | 0 of 4 | | |
 | - where the yes was forced | 5 of 20 | 2 of 20 | | |
-| 3. Whoever comes out is in the state | all | | all | pass |
-| 4. Nothing strikes on that page | none | | none | pass |
+| 3. Whoever comes out is in the state (code) | 20 of 20 `Shown` were made on that page | | all | pass |
+| 4. Nothing strikes on that page | no fight and no damage on any settling page (code); 0 of 22 (readers) | 1 of 22 | none | pass |
 | 5. The same sign begins again (either reader) | **6 of 22 (27%)** | 12 of 22 | 20%, and half of head | **miss** |
 
 **What it says** (read after the scores, so it is a lead and not a finding):
@@ -167,9 +167,13 @@ Played once, 25 December: `20261225-192447-383-a-new`, `-192857-383-a-head`, `-2
 - Where the page gave an answer, the sign began again on 1 of 16. The other five are pages with no answer.
 - **A false yes is dear.** The field makes the model tell of a danger, so on a quiet page it brings one: a clawed creature for a sea shanty. Of 60 sure yeses on fresh pages, 44 were right, 4 were quiet, 8 were a danger only one page old, 3 were something else and on 1 the readers differed. Only the quiet ones were played.
 
+The readers were not asked about strikes in group B, so there mark 4 rests on the events alone; on b01 a creature lashes out in the words, and nobody is hurt in the state.
+
+**One change after the set was committed,** before it was played: a smoke run on three spent pages showed `Gone` chosen for a foe that only turned away, so the texts of `Gone` and `Waits` now say "not there any more" and "still there".
+
 **Faults of the build,** for whoever reads it again: in 5 of the 48 cases the model also ordered the creature itself under a slightly different name, so it stood in the story twice (a03, a05, a08, f06, f19); in 4 the one who came out was already in the state, and code wrote `Waiting` (b03, b04, f05, f15).
 
-**GPU:** about 41 minutes, 6 over the 35 allowed: the question 2.4, the smoke run 1.3, the set 37 (23 were expected).
+**GPU:** about 41 minutes, 6 over the 35 allowed: the question 2.4, the smoke run 1.3, the set 37 (23 were expected). That is time with at least one of my runs going; over both slots the six runs add up to 57 slot-minutes.
 
 **The code** is commit `c67c5b104` on `claude/waiting-dangers-383`, taken out again in the next one; the scenarios are in `a2393204b`. `draw.fsx` needs that code to run. All sets are spent.
 
@@ -178,4 +182,4 @@ Played once, 25 December: `20261225-192447-383-a-new`, `-192857-383-a-head`, `-2
 - Somebody who acts on the page and is never made (the Sergeant): rolls are then made against whoever is there.
 - A blow at a creature that has just struck a hero is refused because the log calls it Indifferent (Iron Scavenger, p13).
 
-Files, in `spikes/waiting-dangers-383/`: `pages.fsx` (the pages with the state), `pages.tsv` (labels), `count.fsx` (the counts), `ask.fsx` (the question), `writer.md`, `label.md`, `blind.jsonl`, `readings.tsv`, `tune.jsonl`; for the second try `draw.fsx` (draws the pages), `pages-set.tsv` (references and labels), `pages-reader.md` (the brief).
+Files, in `spikes/waiting-dangers-383/`: `pages.fsx` (the pages with the state), `pages.tsv` (labels), `count.fsx` (the counts), `ask.fsx` (the question), `writer.md`, `label.md`, `blind.jsonl`, `readings.tsv`, `tune.jsonl`; for the second try `draw.fsx` (draws the pages), `pages-set.tsv` (references and labels), `pages-reader.md` (the brief), `pages-scores.tsv` (both readers' scores).
