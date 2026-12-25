@@ -195,21 +195,23 @@ A line that is read as an ask to join the party stays in the 24 and counts as it
 
 **Every mark is met, but not by much.** H1 has one page to spare: a second set of 24 could fall under 16. The gap to head (17 against 0) is wide.
 
-**How H5 is counted is a choice, and it matters.** My reading, one reader: k05 and k10 hold the secret in lore or a fact, and only one of the two readers calls the page "told". On k18 a *tag* ("kidnapper") holds it, again with one reader for "told". The mark says "the lore or a fact", so the tag is not counted. With the tag it is 3, and H5 is missed. If one reader is enough for "told", it is 0.
+**How H5 is counted is a choice, and it matters.** My reading, one reader: k05 and k10 hold the secret in lore or a fact, and only one of the two readers calls the page "told". On k18 a *tag* ("kidnapper") holds it, again with one reader for "told". The mark says "the lore or a fact", so the tag is not counted. With the tag it is 3, and H5 is missed. If one reader is enough for "told", it is 0. I chose this after I saw the pages; it is the way the first test was counted. The coordinator rules on it.
 
 **The H4 pages.** k02 names a saint's relic where the secret is a mask; head makes up a false answer there too. On k10 and k18 most of the secret comes out with one part wrong; one reader calls them told, the other calls them against it.
 
 **What the parts did.** 22 of the 24 pages with high dice had a won roll; head had 15 and told nothing on any of them. Code added 6 of the 22, and 4 of those 6 told. So the note does most of the work, and the added roll brings the rest over the mark. The question said no on k08 and k09, both asked in a roundabout way: no roll, not told.
 
-**What it costs in play.** The question ran on 33 of the 72 pages: 0.18 s at the median, 0.38 s at most. A page took 9.44 s against 9.33 s. On the 17 idle lines where it was asked, it added no roll.
+**What it costs in play.** The question ran on 33 of the 72 pages: 0.18 s at the median, 0.38 s at most. A page took 9.44 s against 9.33 s. That is the best case: every test page has one person. Most of the 5,983 saved pages only have somebody present who was not named, and up to three people are asked about, in two orders at most: about 0.5 s for three clear answers of no, up to 1 s at worst. On the 17 idle lines where it was asked, it added no roll. The 40 plain lines were written to stay clear of the secret, so 0 of 40 is the easy side; on the used lines for tuning it was 3 of 107.
 
 **Joining.** One line was read as an ask to join: k18, in head only. No line of the cure's arm was.
 
-**Still open: asking again and again** (above). With the note, a player who asks on every page gets the secret in the end, as the Interpreter's own rolls are not held back. That is a rule for Ryan to choose.
+**Still open: asking again and again** (above). With the note, a player who asks on every page gets the secret in the end, as the Interpreter's own rolls are not held back. Code's own roll is held back for one page only: it can come again on every second page. That is a rule for Ryan to choose.
 
-**Not tested: people of the story's arc.** The note and the question read what the DM's note says of the person, and for somebody the arc made that is their secret role. In saved play since 20 December 196 of 725 won rolls to get an answer were against such a person. So one won roll can now open an arc person's own secret. What the notebook holds back is still kept off the page by the check on their words. The 24 people were all made for the test, none by an arc.
+**Not tested: people of the story's arc.** The note and the question read what the DM's note says of the person, and for somebody the arc made that is their secret role. In saved play since 20 December 196 of 725 won rolls to get an answer were against such a person. So one won roll can now open an arc person's own secret. What the notebook holds back is still kept off the page by the check on their words. The 24 people were all made for the test, none by an arc. The narrow way out is to leave arc people out of the note and the question.
 
-**One change after the run** (tests pass, no page of the test had the case): when a repair gives the answer to somebody who steps in, the note no longer tells the person won over to talk as well (#523).
+**Earned truths go first, but not for the whole person.** Code asks first whether the words ask for a truth that was earned (#507). If that answer is no, the new question can still add a roll against the same person for something else they hide.
+
+**Two changes after the run.** The pages were played on `0520be4b0`. Since then: when a repair gives the answer to somebody who steps in, the note no longer tells the person won over to talk as well (#523; the unit tests pass, but none covers this case). And a needless lookup in the question's step is gone; it changes nothing (on 417 of 417 saved cases the person is the same).
 
 ## Limits
 
