@@ -170,6 +170,8 @@ Every promise of coin on a line that asks counts as wrong, unless two blind read
 | 4a. Prices | B drops at least 7 in 10, rounded up (step 1's mark was 30 of 41) |
 | 4b. Rewards | B drops none |
 
+The readers agreed on all 28: **15 prices, 13 rewards** (`unseen-set.tsv`), so 4a needs 11.
+
 Where the readers differ or one cannot say, B's answer is shown and not counted. After a pass, `blind3`; after a fail, parked.
 
 **Step 3, an unseen set, head and new, 3 repeats.** 50 new lines, frozen first, run once. A fresh author sees the pages and people they are written for, not this page, the code or the older sets. Two blind readers check the labels.

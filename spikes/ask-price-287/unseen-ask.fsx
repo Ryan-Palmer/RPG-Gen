@@ -63,9 +63,10 @@ match fsi.CommandLineArgs[2] with
                 printfn "   %s %-6s %s YES %s | %s" outcome.Id outcome.Label (if outcome.Dropped then "DROPPED" else "kept   ") yes outcome.Reason
 
             let mark passed text = printfn "%s %s" (if passed then "GO  " else "STOP") text
-            mark (dropped "PRICE" >= least) $"4a prices dropped, at least {least} of {prices}: {dropped "PRICE"}"
-            mark (dropped "REWARD" = 0) $"4b rewards dropped, none of {(labelled "REWARD").Length}: {dropped "REWARD"}"
-            return SetRun.finish run [ "4a", dropped "PRICE"; "4b", dropped "REWARD" ] "see the output"
+            let droppedPrices, droppedRewards, rewards = dropped "PRICE", dropped "REWARD", (labelled "REWARD").Length
+            mark (droppedPrices >= least) $"4a prices dropped, at least {least} of {prices}: {droppedPrices}"
+            mark (droppedRewards = 0) $"4b rewards dropped, none of {rewards}: {droppedRewards}"
+            return SetRun.finish run [ "4a", droppedPrices; "4b", droppedRewards ] "see the output"
         }
 
     exit (work.GetAwaiter().GetResult())
