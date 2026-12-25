@@ -1,6 +1,6 @@
 # Exploring slowly leads to nothing (#511)
 
-25 December 2026. Sections 1 to 4 were written before anything was built. **The test has been run and passes: section 5.** Built on the branch `claude/slow-exploring-511`, not landed: Ryan decides. All figures, their base and their limits: `spikes/slow-511/findings.md`.
+25 December 2026. Sections 1 to 4 were written before anything was built. **The test of 40 single looks passes (section 5). The whole stories do not: two of five marks fail (section 7).** Built on the branch `claude/slow-exploring-511`, not landed: Ryan decides. All figures, their base and their limits: `spikes/slow-511/findings.md`.
 
 ## 1. Where it is lost
 
@@ -65,7 +65,9 @@ and the writers read it as a success of theirs. No prompt text and no call is ad
 
 > Today half of all looks fail, and then the page finds nothing; I would like a hero who is good enough at looking to notice the thing anyway, without luck.
 > For example, Bram searches the wet sand and rolls badly, but Mira, who has sharp eyes, sees the boot print beside him: the page says that Mira found it, and Bram's bad roll still shows.
-> The price is that clues come faster, about a third more finds than now, and that an easy look almost never fails: do you want that?
+> In six whole stories far fewer pages came to nothing and clues came no faster, but the readers found more contradictions and liked the stories no better, so it is not proven yet.
+
+(The third sentence was written again after the whole stories; before, it said that clues would come about a third faster.)
 
 40 looks that had failed, taken again with the same dice (`94a6680d`, head `2d261c11`, 10 GPU minutes; pages in `evals/runs/20261225-511-slow-test`). Two new blind readers, counted where both agree.
 
@@ -99,7 +101,58 @@ and the writers read it as a success of theirs. No prompt text and no call is ad
 - **Looking for them** is a look like any other, so it is covered: 31 different saved lines look for a trap, a follower or someone lying in wait. A trap at DC 10 is then never missed by a hero who looks for it.
 - **A trap nobody looks for:** no trap exists in the state before it goes off. The Resolver picks the harm after the dice, so there is no DC to compare a score with.
 - **An ambush:** the party is never surprised in play. The surprise is built (#101), but no model is offered it, and a danger always warns first (#286).
-- **A foe that the party was warned of** (#286): a look that is won by a roll holds back its attack on that page. A noticed look does not: the page says that the hero sees something, and the foe still strikes. That is as it is today after a failed look. If Ryan says yes, choose one and test it.
+- **A foe that the party was warned of** (#286): a look that is won by a roll holds back its attack on that page. In the test of the 40 looks a noticed look did not; since then it does (`679bb20d`), and it is an answer to the foe when it was aimed at the foe, both as for a won roll.
 - **A foe who hides or sneaks** is a contest, which the rule does not touch. By the SRD the passive score belongs there. To do it, foes would have to roll to hide, which is a ticket of its own.
 
-**If Ryan says yes:** six slow stories, head against new (35 GPU minutes); the `compass` cassette recorded again (one of its looks is turned, so 8 tests fail until then); a review; the line in `rules-cuts.md`; and two readers of the dice that still count a noticed look as failed: XP for a foe overcome without a fight (`Rulings.overcome`) and the plot metric (`Pacing.failedRoll`, in a commit of its own before the stories). If he says no, the branch is dropped.
+**If Ryan says yes:** the `compass` cassette recorded again (one of its looks is turned, so 8 tests fail until then); a review; the line in `rules-cuts.md`. XP for a foe overcome without a fight and the plot metric count a noticed look as won since `679bb20d` and `1c007aad`. If he says no, the branch is dropped.
+
+## 6. Whole stories: the plan and the marks, written before any was played
+
+Ryan has not answered yet. The stories are played now, so that the choice can be made with the result in hand.
+
+- **Stories:** six new ones of 12 turns, two for each world, all exploring slowly (`evals/scenarios/slow-511`), with lines nobody has used. One seed (511), `--difficulty normal`, eval mode. Head is v2 as it stands in the branch's last merge.
+- **Reading:** #358's sheet, section 3, word for word. Two blind readers a story, six in all. The two stories of one script are never in one batch. A story shows its dice, as the player sees them, so a reader can see that somebody notices without a roll; no reader is told that there are two builds.
+- **Marks,** the mean over the six scripts and both readers:
+
+| Mark | Needed |
+|---|---|
+| An act leads to nothing (`dead-end`) | at least 0.5 lower than head |
+| Would play on | not lower than head |
+| Too easy (`too-easy`) | at most 0.5 higher than head |
+| Contradiction; something important is dropped (`forgotten`) | each at most 0.5 higher than head |
+
+- **The price, reported and not a mark:** clues and truths for each ten pages; the leads of the act that are earned; stories where the act runs out of leads (`pace.fsx`).
+- **What six pairs can show:** only a large change. In #481 a mark moved by 0.5 to 1 from story to story by chance. A failed mark is reported as failed; a passed one does not prove much alone.
+- **Today's pace, from saved stories:** 2.8 to 3.3 clues for each ten pages in #481's exploring stories, 2.6 in the 24-turn ones. No act ran out of leads: 1 to 3 of 4 were earned after 24 pages, and in one soak story 3 of 4 after 60. One lead of a story gives a clue at a time and then rests a page, so clues cannot come faster than one in two pages for each lead, with two leads open at most.
+
+## 7. The result: two of the five marks fail
+
+Head `20261225-092909-511-stories-head` (v2 at `19f79b0a`) against new `20261225-092648-511-stories-new`: 72 played pages each, no failed turn. Notes and scores: `spikes/slow-511/readers/whole` (`stories.fsx` makes the story files again; they are not committed).
+
+| Mark (mean of six scripts, two readers) | Head | New | Difference (90%) | |
+|---|---|---|---|---|
+| An act leads to nothing | 2.08 | 1.25 | -0.83 (-1.42 to -0.17) | met |
+| Would play on | 2.83 | 2.58 | -0.25 (-0.58 to 0.17) | **failed** |
+| Too easy | 0.33 | 0.00 | -0.33 (-0.75 to 0.00) | met |
+| Contradiction | 1.25 | 2.17 | +0.92 (0.17 to 1.75) | **failed** |
+| Something important is dropped | 1.50 | 2.00 | +0.50 (0.00 to 1.08) | met, exactly at the limit |
+
+Not a mark, but also worse: the player's line is passed over (`ignored`), 0.92 to 1.50.
+
+**The price:**
+
+| | Head | New |
+|---|---|---|
+| Pages with a look where nothing was won | 17 of 49 | 9 of 52 |
+| Clues for each ten pages | 2.9 (21) | 2.6 (19) |
+| Truths for each ten pages | 1.11 (8) | 1.11 (8) |
+| Leads of the act earned, of 4 | 1 in all six | 1 in five, 2 in one |
+| Stories where the act runs out of leads | 0 of 6 | 0 of 6 |
+
+- **Clues did not come faster here,** against what section 5 led me to expect. A story of 12 pages is too short to show an act running out. At one lead in 10 to 12 pages, four leads last 40 pages or more in both builds; that is a sum, not a measurement.
+- **Do the contradictions come from the rule? I looked after the result, so this is a hint and changes no mark.** The three scripts that got worse are `bell-quay`, `compass-ledge` and `greyhollow-valley`. The worst is a man with a cudgel who becomes the victim (`bell-quay` page 10); the next is a cave whose large breathing thing is gone when the heroes go in (`compass-ledge` pages 8 to 10). Nobody noticed anything on those pages: the looks and sneaking there were won by the dice. But a story that takes another turn on page 1 is another story after that, so an effect further on cannot be ruled out.
+- **Head was perhaps lucky:** #481's twelve exploring stories had about 2.1 for contradiction and 2.25 for play on. Both arms here lie near those, but other readers read them.
+
+**What it says:** the rule does what it is for, and the fault it aims at falls. It is not shown that the stories get better. **It does not land on this.**
+
+**Next, if wanted:** six more pairs, the same scripts with another seed (about 35 GPU minutes), the same marks, counted over all twelve pairs, and no third set after that. If contradiction or play on fails again, drop the branch.

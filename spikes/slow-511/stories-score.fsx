@@ -1,0 +1,68 @@
+// #511: the whole stories against the marks of docs/design/slow-exploring.md section 6. No model.
+//   dotnet fsi spikes/slow-511/stories-score.fsx <folder of stories.fsx, with out/A1.jsonl ... B3.jsonl>
+#load "../refs.fsx"
+
+open System
+open System.IO
+open System.Text.RegularExpressions
+open RPGGen.Engine
+open RPGGen.Eval
+
+type Mark = { Page: int; Quote: string }
+type Fault = { Code: string; Spoil: int; Count: int; Note: string; Pages: Mark list }
+type Reading = { Story: string; ReadOn: float; Worst: string; Best: string; Faults: Fault list }
+type Source = { Code: string; Group: string; Scenario: string }
+
+let folder = fsi.CommandLineArgs[1]
+let orFail result = Result.defaultWith failwith result
+let key = File.ReadAllText(Path.Combine(folder, "key.json")) |> Json.deserialize<Source list> |> orFail
+let words (text: string) = Regex.Replace(text.ToLowerInvariant().Replace("’", "'"), "[^a-z0-9]+", " ").Trim()
+
+let shown =
+    Map.ofList
+        [ for source in key do
+              let parts = Regex.Split(File.ReadAllText(Path.Combine(folder, "stories", source.Code + ".md")), @"^## Page (\d+)\s*$", RegexOptions.Multiline)
+              for index in 1..2 .. parts.Length - 2 do
+                  (source.Code, int parts[index]), words parts[index + 1] ]
+
+/// A mark counts only when its quote stands on its page.
+let isThere story (mark: Mark) =
+    match Map.tryFind (story, mark.Page) shown with
+    | Some page -> mark.Quote.Split([| "..."; "…" |], StringSplitOptions.None) |> Array.map words |> Array.filter ((<>) "") |> Array.forall page.Contains
+    | None -> false
+
+let readings =
+    Map.ofList
+        [ for file in Directory.GetFiles(Path.Combine(folder, "out"), "*.jsonl") do
+              for reading in Jsonl.read<Reading> file |> orFail do
+                  let kept = reading.Faults |> List.filter (fun fault -> fault.Pages |> List.exists (isThere reading.Story))
+                  ((Path.GetFileName file).Substring(0, 1), reading.Story), { reading with Faults = kept } ]
+
+let spoil reader story code =
+    readings[reader, story].Faults |> List.tryFind (fun fault -> fault.Code = code) |> Option.map (_.Spoil >> float) |> Option.defaultValue 0.0
+
+let both value = (value "A" + value "B") / 2.0
+let scripts = key |> List.map _.Scenario |> List.distinct |> List.sort
+let codeOf group script = (key |> List.find (fun source -> source.Group = group && source.Scenario = script)).Code
+let rng = Random 511
+
+let line name (value: string -> string -> float) =
+    let head, now = [ "Head"; "New" ] |> List.map (fun group -> scripts |> List.map (fun script -> both (fun reader -> value reader (codeOf group script)))) |> function [ one; two ] -> one, two | _ -> failwith "arms"
+    let gaps = List.map2 (fun head now -> now - head) head now
+    let draws = [ for _ in 1..2000 -> List.init gaps.Length (fun _ -> gaps[rng.Next gaps.Length]) |> List.average ] |> List.sort
+    let each = gaps |> List.map (fun gap -> gap.ToString "+0.0;-0.0;0") |> String.concat " "
+    printfn $"| {name} | {List.average head:F2} | {List.average now:F2} | {List.average gaps:F2} ({draws[100]:F2} to {draws[1899]:F2}) | {each} |"
+
+let order = String.concat ", " scripts
+printfn $"scripts in order: {order}"
+printfn "| | Head | New | New minus head (90%%) | Script by script |"
+line "would play on" (fun reader story -> readings[reader, story].ReadOn)
+let codes = readings.Values |> Seq.collect _.Faults |> Seq.map _.Code |> Seq.distinct |> Seq.sort |> Seq.toList
+for code in codes do line code (fun reader story -> spoil reader story code)
+
+for source in key |> List.sortBy (fun source -> source.Scenario, source.Group) do
+    printfn $"\n{source.Scenario} {source.Group} ({source.Code})"
+    for reader in [ "A"; "B" ] do
+        let reading = readings[reader, source.Code]
+        let faults = reading.Faults |> List.map (fun fault -> $"{fault.Code} {fault.Spoil}") |> String.concat ", "
+        printfn $"  {reader}: play on {reading.ReadOn}; {faults}\n     worst: {reading.Worst}\n     best: {reading.Best}"
