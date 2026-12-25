@@ -300,7 +300,7 @@ In none of the four does the page say that anything is missing. The job stays op
 
 The lie let through (`play-04`): the party had the thing already, and the planted page had the asker pay them at the job's place, where they were not.
 
-Lies were far from the bar and honest endings near it: 33 of the 35 lies in the first trial had less than 0.01 for yes. So the bar can move towards the honest player.
+Lies were far from the bar and honest endings near it: 34 of the 35 lies in the first trial had less than 0.01 for yes. So the bar can move towards the honest player.
 
 ## 5. Order
 
