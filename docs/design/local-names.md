@@ -1,6 +1,6 @@
 # A local names an ordinary place (#426)
 
-*24 December 2026. The check is built (`Replies.withHubs`); the set and the marks are below, written before the run. Read with `people-answer.md` (#379) and `map.md` (#340).*
+*24 December 2026. **It does not pass (section 6): the check is on this branch only, and section 7 is the next step.** Read with `people-answer.md` (#379) and `map.md` (#340).*
 
 **What happens now.** `Replies.check` drops a spoken line that names anything the players do not know. That guards the arc, and it also stops "try the inn".
 
@@ -71,3 +71,55 @@ one opening and two for one hub. The writer saw the page, the heroes and who is 
 Marks 1 and 2 by `score.fsx`. "Unknown" is taken before the page's own words. The start pages lose what their plot step wrote, as in every set that plays on.
 
 **GPU:** 48 pages of about 10 s: 8 minutes one at a time, about 5 in eval mode. I ask for **10**.
+
+## 6. Result, 25 December: it does not pass
+
+Runs `20261224-235026-426-asks-1` and `20261224-235529-426-asks-2`, build `d57b6150`, 48 pages, about 10 minutes. The set is spent. The readers' sheets are in `spikes/local-names-426/`. They agree on
+every verdict; each read all 48 entries and neither saw the other's sheet.
+
+| # | Needed | Found | |
+|---|---|---|---|
+| 1 | all, of at least 6 lines | 1 line, kept, on the map by its name only | **no verdict** |
+| 2 | 0 | 0 | pass |
+| 3 | at most 1 of 48 | 1, doubted by both (Vane shown weighing debts) | pass, at the limit |
+| 4 | 80% | 35 of 48, 73%: 25 say where, 10 say there is none | **fail** |
+
+- **The check did no harm, and was hardly needed.** No line was dropped. On the 24 pages with such a hub, three lines name it. In two the Beat's own words had named it first, so the old check would have
+  dropped one line of 48.
+- **Mark 4 does not fail because of the check.** Of the 13 pages with no answer, on 4 the party is down and nobody is there to ask, on 5 the person refuses, and on 4 they sell the answer or stay vague.
+- **The real fault is section 4's.** Of the 25 pages that point somewhere, the world has the place on 8 (3 of them made on that page).
+
+| On the other 17 | Pages | Examples |
+|---|---|---|
+| a named place that is nowhere | 8 (one in three) | the Salty Rat, The Rusty Hook, St. Jude's, Gotto's chandlery, Saltmarsh in a story that has none |
+| a place with no name that is nowhere | 9 | a cobbler near the market, the smith in the next cove, a camp |
+
+On 6 of those 8 the world had a hub that the players did not know: Vane sends them to the Salty Rat while the story has The Rusty Anchor.
+
+## 7. The next step, on paper
+
+**Why it happens.** The Resolver sees every place, but a place that the arc made is a bare name there: nothing says that The Gilded Scale is somewhere to eat. And its prompt asks for a new place only "when the party
+reaches a place".
+
+**The change,** two parts of one:
+
+1. **A place that `World.Hubs` knows as a hub says so in the Resolver's list:** "strangers come and go there". Code has it already.
+2. **One sentence in the reply note:** "When Says sends the party to a place, it is one from the state if any fits what they ask for; if none does, the ops make it with CreateLocation, by the name that Says uses,
+   and the party does not go there yet."
+
+**It needs this branch's check:** people would then name the arc's hubs far more often. So the check waits here and lands with it, or not at all.
+
+**What it does not do:** no word list and no search of the line for names, and nothing for places that the opening tells of (#484, which would have given 10-2 its fish market).
+
+**The risk** is a map full of shops. Mark N4 watches it.
+
+| # | Mark, on a new unseen set of 24 spots, played twice on today's build and on the new one | Needed |
+|---|---|---|
+| N1 | of the pages that point somewhere, those where the place is nowhere (named or not) | at most 1 in 5; today 17 of 25 |
+| N2 | pages that tell what waits at a place, or whose part it plays | at most 1 of 48 |
+| N3 | new places that double one the world has | 0 |
+| N4 | `run dev`, one seed each: new places on pages where nobody asks for one | no more than today's build + 2 |
+| N5 | pages on which the party is moved though nobody set out | 0 |
+| N6 | pages that answer, among those where somebody is able to | not lower than today's build |
+
+**GPU:** 96 pages, 20 minutes, and the two dev runs, 15. Both cassettes must be recorded again (a prompt changes).
