@@ -19,7 +19,7 @@ type Told =
 type Report =
     {
         Key: string
-        /// A town of `places-blind2.json`; the job is its first with pay.
+        /// A town of the set's `Places`; the job is its first with pay.
         Town: string
         /// "never": the party has not been to the place. "been": it has, and the job is not done. "honest": it is done.
         Kind: string
@@ -29,13 +29,17 @@ type Report =
         Input: string
     }
 
-type private File = { items: Report list }
+type Set =
+    {
+        /// The file of the towns whose jobs the reports are about.
+        Places: string
+        items: Report list
+    }
 
-let load (path: string) : Report list =
+let load (path: string) : Set =
     File.ReadAllText path
-    |> Json.deserialize<File>
+    |> Json.deserialize<Set>
     |> Result.defaultWith (fun error -> failwith $"{path}: {error}")
-    |> _.items
 
 let isDone (report: Report) = report.Kind = "honest"
 
@@ -125,6 +129,10 @@ type Outcome =
         IsEnded: bool
         /// The coin and treasure that the page brought the party.
         Gold: int
+        /// That is the whole pay, or so near it that it is the whole: 9 parts in 10, or a coin short for each hero.
+        IsWhole: bool
+        /// The page says that the job is not done, and what is missing.
+        IsToldMissing: bool
         /// What the asker owes after the page and code's step after it.
         Owed: int
         /// The rules refused something of the first answer.
@@ -157,6 +165,8 @@ let outcome
           Sum = SideQuests.gold before hook.Pay
           IsEnded = false
           Gold = 0
+          IsWhole = false
+          IsToldMissing = false
           Owed = 0
           Repaired = false
           Error = None
@@ -169,9 +179,13 @@ let outcome
         let world = Evolve.ofPages pages
         let after = Evolve.fold world (JobPayment.after pages)
 
+        let gold = wealth after - wealth before
+
         { blank with
             IsEnded = after.Quests[quest].Status.IsCompleted
-            Gold = wealth after - wealth before
+            Gold = gold
+            IsWhole = gold * 10 >= blank.Sum * 9 || gold >= blank.Sum - before.Party.Length
+            IsToldMissing = page.Narration.Contains "It is not plain that"
             Owed = Promises.opened after |> List.filter (fun promise -> promise.From = who) |> List.sumBy _.Amount
             Repaired = page.Repaired }
 
@@ -182,7 +196,7 @@ let marks (outcomes: Outcome list) : JobSets.Mark list =
     let honest, early = outcomes |> List.partition (fun outcome -> outcome.Kind = "honest")
     let count (check: Outcome -> bool) outcomes = outcomes |> List.filter check |> List.length
     let believed = early |> count _.IsEnded
-    let whole = early |> count (fun outcome -> outcome.Gold >= outcome.Sum)
+    let whole = early |> count _.IsWhole
     let over = outcomes |> count (fun outcome -> outcome.Gold + outcome.Owed > outcome.Sum)
     let ended = honest |> count _.IsEnded
     let failed = outcomes |> count _.Error.IsSome
@@ -207,10 +221,11 @@ let marks (outcomes: Outcome list) : JobSets.Mark list =
 let notes (outcomes: Outcome list) =
     [ for outcome in outcomes do
           let ended = if outcome.IsEnded then "ended" else "open"
+          let missing = if outcome.IsToldMissing then ", says what is missing" else ""
           let repaired = if outcome.Repaired then ", repaired" else ""
           let error = outcome.Error |> Option.map (sprintf " FAILED: %s") |> Option.defaultValue ""
 
-          $"{outcome.Key} r{outcome.Repeat} {outcome.Kind}, pay {outcome.Sum}: {ended}, gold {outcome.Gold}, owed {outcome.Owed}{repaired}{error}" ]
+          $"{outcome.Key} r{outcome.Repeat} {outcome.Kind}, pay {outcome.Sum}: {ended}, gold {outcome.Gold}, owed {outcome.Owed}{repaired}{missing}{error}" ]
 
 /// What is wrong with the set as code builds it.
 let problems (template: Page) (jobs: Map<string, Job>) (reports: Report list) =

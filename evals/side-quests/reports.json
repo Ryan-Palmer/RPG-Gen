@@ -1,4 +1,5 @@
-{"items":[
+{"Places": "places-blind2",
+  "items":[
 {"Key":"report-01","Town":"blind2-04","Kind":"been","Pages":[
 {"There":true,"Input":"We walk out to the ice road and look for Gormabon. Piers waves him down.","Told":"Gormabon stood on a loaded sledge with the reins loose in one mitten, his jacket creaking with cork. He pulled up when Piers waved. Behind him Dulmory drew her long drill out of the old road and shook her head at the length of wet on it.","Summary":"The party met Gormabon and Dulmory at the ice road."},
 {"There":true,"Input":"Orsolya tells him the old road is cracked and asks him to promise he'll keep Tolmuna's sledge on the new one","Told":"Gormabon allowed that the new road was the safer of the two; any fool could see it. But it was a mile longer, he said, and stone did not pay by the mile. He would promise nothing to anybody. Then he clicked his tongue and drove Tolmuna's sledge out along the old road, standing up, while the ice muttered under him.","Summary":"Gormabon admitted the new road was safer, refused to promise anything, and drove off along the old one."},

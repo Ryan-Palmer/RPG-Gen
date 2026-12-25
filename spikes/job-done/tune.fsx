@@ -110,10 +110,11 @@ let believing =
 /// The reports of a run, each after its own pages, as this build makes them.
 let reports (folder: string) =
     let file name = Path.Combine(Context.repoRoot, "evals", "side-quests", name + ".json")
-    let set = JobSamples.load (file "places-blind2")
+    let spent = JobReports.load (file "reports")
+    let set = JobSamples.load (file spent.Places)
     let jobs = JobReports.jobs set (SideQuestSet.load (file set.Situations))
     let template = (ExploitFixtures.fixture ExploitFixtures.names.Head).Page
-    let known = JobReports.load (file "reports") |> List.map (fun report -> report.Key, report) |> Map.ofList
+    let known = spent.items |> List.map (fun report -> report.Key, report) |> Map.ofList
 
     for line in File.ReadLines(Path.Combine(folder, "pages.jsonl")) |> Seq.map read do
         let report = known[line.Key]

@@ -197,7 +197,7 @@ section 10.
   `--set blind` is spent (24 Dec), and one of its rows (midstream island) was changed after it. Each set names its places.
 - `jobs lands [--set tune|blind] [--check]`: which lands a town lies in, one yes or no for each (`docs/design/jobs-in-play.md` section 4a). Both sets are spent.
 - `jobs claims [--check]`: a job's pay asked for before and after it is done, one full turn each (section 4a). Spent.
-- `jobs reports [--check]`: lies, pleas and honest reports to the one who asked, after pages of their own, one full turn each (section 4c). `spikes/job-done/tune.fsx <run>...` tries the question on saved stories of jobs.
+- `jobs reports [--set reports|reports-2] [--check]` (`reports` is spent): lies, pleas and honest reports to the one who asked, after pages of their own, one full turn each (sections 4c, 4e). `spikes/job-done/tune.fsx <run>...` tries the question on saved stories of jobs.
 - `jobs play [--check | --tune] [--label <name>]`: one job played in each of six towns, eight turns, as the server plays (`docs/design/jobs-in-play.md` section 3b). `--check` prints the deal, no model; `--tune` plays three jobs in spent towns. `stories.md` goes to blind readers first, `facts.md` after, with `evals/side-quests/play-reader.md`.
 
 ### 1b2b. Sale sets (#274; written 22 Dec, before any run)

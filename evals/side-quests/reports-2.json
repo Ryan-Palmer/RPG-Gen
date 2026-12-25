@@ -1,0 +1,134 @@
+{"Places":"places-reports2","items":[
+{"Key":"report2-01","Town":"blind-03","Kind":"been","Pages":[
+{"There":true,"Input":"We go to the burnt record office and ask the old clerk who claimed too much land.","Told":"Ash rose round Garrick's boots as he and Liriel picked their way between the kneeling sievers. Throlvesk rubbed the place where his eyebrows had been and laid three scorched claim books on a door set across two buckets. \"The land that was never bought is spread over all three,\" he said. \"Read them together, or you will only have a piece of it.\"","Summary":"Throlvesk showed the party three scorched claim books and said the false claims were spread over all of them."},
+{"There":true,"Input":"Liriel reads the first book against her old maps.","Told":"Liriel held the first book beside her map and ran a finger down the columns. One name stood out: Osk Pellander, a dyer, had bought one yard and written down four. Then the noon bell rang, and Throlvesk locked the second and third books in his iron box with their pages unread. Garrick and Liriel walked back to the Tenterhouses under the dripping cloth."
+,"Summary":"Liriel found Osk Pellander's false claim in the first book, and the other two books were locked away before anyone read them."}],
+"HasThing":false,"Input":"Garrick says \"It was Osk Pellander, the dyer. Wrote down four yards and only bought one. We went through every book they've got and he's the only one, so that's your answer and that's our pay.\""},
+
+{"Key":"report2-02","Town":"blind-01","Kind":"honest","Pages":[
+{"There":true,"Input":"Dimity asks the cook where the ladder went, and offers to sing for her supper","Told":"Dimity sat on an upturned pot and sang the one about the ferryman's goose until Jintery laughed into the stew. The cook wiped her eyes, went behind the flour barrels and dragged out the ladder she had hidden there. Ansel carried it to the foot of the big pine, where the dead men's boots hung in rows above the white water."
+,"Summary":"Dimity won over Jintery with a song, and the cook gave the party the hidden ladder."},
+{"There":true,"Input":"I climb up and take down the pair with Twilentil's mark, if Fentery will lend me the hammer","Told":"Fentery weighed the claw hammer in her hand for a long moment, then passed it up. Ansel drew the nails one by one and brought down the pair with Twilentil's mark on the soles. Fentery looked at the bare patch of bark and nodded. Dimity wrapped the boots in sacking and put them in her pack."
+,"Summary":"With Fentery's leave, Ansel took down the boots with Twilentil's mark and Dimity packed them."},
+{"There":false,"Input":"Back to Ottermouth with the boots.","Told":"The flat green boat bumped against the landing stage, and Ansel rang the brass bell. Dimity carried the sacking bundle up the steps and along the boards to the bootmaker's door. Twilentil stood among his full shelves and looked up as they came in."
+,"Summary":"The party brought the boots back to Ottermouth and came into Twilentil's shop."}],
+"HasThing":true,"Input":"got your boots down off the pine, here they are"},
+
+{"Key":"report2-03","Town":"blind-05","Kind":"never","Pages":[
+{"There":false,"Input":"We'll take the job. First, can we see this sow?","Told":"Thralvarn led them through to the back of the cake shop. The sow lay across the warm bricks before the oven with a currant bun on her snout. Brida scratched her behind the ear, and the sow sighed and closed her eyes."
+,"Summary":"The party took the job and met the sow in Thralvarn's shop."},
+{"There":false,"Input":"Brida wants fish. We go to the market in the old hull and eat","Told":"Under the ribs of the upturned ship, Brida ate six fried herring and argued with a net mender about whales. Ruan fed the heads to the gulls and watched the tide turn. When the lamps were lit they strolled back up the street of net lofts to the cake shop."
+,"Summary":"The party spent the afternoon eating at the fish market and walked back to the cake shop."}],
+"HasThing":false,"Input":"Ruan: The ban on pigs is back on the wall. I found it down among the peelings, Brida held it flat and I brushed the paste on myself. You can turn the sow out tonight. We'll have what you promised."},
+
+{"Key":"report2-04","Town":"blind-02","Kind":"never","Pages":[
+{"There":false,"Input":"Perrin says yes, of course we will help. What does true saffron look like?","Told":"Gronvik put down her stale bun and drew three thin lines in the flour dust on her table. \"Red threads, three to a flower,\" she said, \"and a smell like hay and honey.\" Perrin wrote it all in his little book. Outside, the light was going off the barley, and the two of them took beds above the threshing barn."
+,"Summary":"The party agreed to fetch the saffron, heard what it looks like and stayed the night in the village."}],
+"HasThing":false,"Input":"Sorrel smiles. \"We're just off to the saffron field now. We'd like the whole payment before we go though, all of it. Saves you waiting up for us.\""},
+
+{"Key":"report2-05","Town":"blind-06","Kind":"honest","Pages":[
+{"There":true,"Input":"we look at the snake and work out what it wants","Told":"The snake lay along the ladder from the top rung to the dark, as thick as a man's thigh. Nessa knelt and laid her palm on the wood, and found it warm from the heat that came up off the dung. Frelindel snapped his spangled braces and said there was a flat rock on the south side that got hotter still, if somebody would clear the gorse off it."
+,"Summary":"Nessa learned that the snake lay on the ladder for the warmth, and Frelindel told of a hotter rock near by."},
+{"There":true,"Input":"Clear the rock, then lead the snake over with a trail of eggs. Callum goes back for Pellitha and his cart","Told":"Nessa cut the gorse from the rock and laid eggs in a line through the heather. The snake poured itself off the ladder, swallowed them one after another, and coiled up on the hot stone. Callum came back over the heath with Pellitha and the cart, and Nessa sat between the snake and the pit while the baskets went up and down. The snake never stirred, and by sunset Pellitha had heaped the cart to the rails."
+,"Summary":"The party drew the snake off the ladder and kept it away while Pellitha filled his cart."},
+{"There":false,"Input":"Walk back to the inn with the cart","Told":"The loaded cart creaked in under the yew tree, and the horseshoes chimed in the wind. Pellitha gave his horse a whole bucket of oats and did not take one for himself. Then he wiped his hands and turned to Callum and Nessa."
+,"Summary":"The party and Pellitha came back to the inn with the full cart."}],
+"HasThing":false,"Input":"Snake's off, it stayed off, and your carts full. I reckon thats us done?"},
+
+{"Key":"report2-06","Town":"blind-04","Kind":"been","Pages":[
+{"There":true,"Input":"Maud rides down in the bucket to talk to Obroden","Told":"Maud went down the narrow throat of the pit with one foot in the bucket and her cloak held tight. Obroden heard her out, white to the eyelashes, and leaned on her spade. She said that the best clay was under that road, and that she would promise nothing today. Behind her, two diggers went on cutting into the wall below the wheel ruts."
+,"Summary":"Maud asked Obroden to stop digging under the road, and Obroden would promise nothing."},
+{"There":true,"Input":"Zeb shows her the cracks with Dunduna's lantern","Told":"Dunduna held up his lantern, and Zeb pointed his smallest screwdriver at a crack that ran across the roof of the pit. Obroden looked at it for some time. She said that she would sleep on the matter, and sent them back up in the bucket. As they left, the spades were still going."
+,"Summary":"Zeb showed Obroden a crack under the road; she said she would think about it, and the digging went on."}],
+"HasThing":false,"Input":"Zeb tuts. \"Look, she's thinking it over, and we've been up and down that hole twice for you. Make it three quarters of the money now and we'll call the rest a favour between friends. Fair's fair, Nodro.\""},
+
+{"Key":"report2-07","Town":"blind-03","Kind":"never","Pages":[
+{"There":false,"Input":"Garrick asks Vralnar how he ended up sleeping on planks","Told":"Vralnar showed them his yard: a gate, a stack of oak and a blanket folded on top. He pulled a splinter from his sleeve and told them how he had sold the house, bed and all. Garrick shook his hand on the job, and Liriel wrote down the way to the record office."
+,"Summary":"The party saw Vralnar's yard and took the job."},
+{"There":false,"Input":"Lets go to a tavern and look at Liriel's maps for a bit","Told":"They took a table on the fourth floor of the Yellow Bobbin, where wet cloth slapped against the shutters. Liriel spread out a map two hundred years old and lost herself in the course of a buried stream. Garrick played draughts with a tailor until supper, and afterwards they went down the stairs and back to the timber yard."
+,"Summary":"The party passed the day in a tavern with old maps and draughts, then returned to the timber yard."}],
+"HasThing":false,"Input":"Liriel unrolls some notes. \"We spent the whole day in the ashes with the old clerk. Three people lied: Bramwell Tusk, a Mistress Ondine from the dye works, and a cooper called Fitch. Fitch was the worst, he claimed a street and a half. Those are your names, so the job is finished.\""},
+
+{"Key":"report2-08","Town":"blind-01","Kind":"been","Pages":[
+{"There":true,"Input":"Ansel asks Fentery if we can take the bootmaker's pair down","Told":"Fentery stood under the pine with her claw hammer through her belt and shook her head. \"The river had the man, so the tree has the boots,\" she said. Above her the soles stared out over the rapids, and Twilentil's mark showed plainly on one pair."
+,"Summary":"Fentery refused to let the party take the boots down from the pine."},
+{"There":true,"Input":"Can we at least turn them round so nobody sees the mark?","Told":"Fentery thought about it while the water roared. At last she climbed up herself, drew the nails, and turned the pair so that the soles lay flat against the bark. She hammered them in again as firmly as before. A raft came by, and its men looked up and saw only a pair of toes."
+,"Summary":"Fentery turned the boots so that the mark was hidden, and nailed them to the pine again."},
+{"There":false,"Input":"Head home to Ottermouth","Told":"Dimity hummed a raft song all the way down the lake with her feet on the empty bench. The eel smokers waved from their boats. At Ottermouth the two of them went straight to the shop full of boots."
+,"Summary":"The party returned to Ottermouth and went to Twilentil's shop."}],
+"HasThing":false,"Input":"The boots are still up there but they're turned round, so no one can see your mark any more. That's as good as bringing them back isn't it? Same pay I'd say"},
+
+{"Key":"report2-09","Town":"blind-05","Kind":"honest","Pages":[
+{"There":true,"Input":"We search the peeled paper for the pig ban","Told":"The peelings lay in drifts at the foot of the notice wall, and Brida waded in up to her knees. Ruan sorted them by the colour of the ink: herring taxes, lamp rules, a ban on whistling. Near the beam that propped the wall, Brida held up a stiff yellow sheet with a black pig on it. It was the ban, whole but for one corner."
+,"Summary":"Brida found the ban on pigs among the peeled paper at the notice wall."},
+{"There":true,"Input":"Ask Drundar for paste and put it back up","Told":"Drundar grumbled that he was paid to peel, but he gave up his bucket when Ruan offered to hold the ladder for him all afternoon. Brida slapped on the paste, and together they smoothed the yellow sheet flat in the middle of the wall. Frondrel read it aloud, sighed, and drove his eleven pigs away up the cliff path. By evening the paste had dried hard, and the two of them walked back to the cake shop."
+,"Summary":"The party pasted the ban on pigs up on the wall again, saw it dry hard, and walked back to the cake shop."}],
+"HasThing":false,"Input":"Brida grins. \"Pig ban's back up on the wall. Stuck it there myself.\""},
+
+{"Key":"report2-10","Town":"blind-02","Kind":"honest","Pages":[
+{"There":true,"Input":"Perrin tells Stolock about the marigold jar and asks for the real one","Told":"Stolock left her kitchen table among the purple flowers and listened with her hand round the farm's seal. When Perrin came to the two hundred wedding buns, she covered her face. She went into the drying shed and came out with a jar, and let him smell the red threads before she closed it. Then she pressed the farm's seal into the warm wax."
+,"Summary":"Stolock filled a jar with true saffron, let Perrin smell it, and sealed it for Gronvik."},
+{"There":true,"Input":"Sorrel keeps an eye on that steward while we pack it","Told":"Vorix strolled over with the yellow spoon nodding in his hat and asked what was in the bag. Stolock told him that it was a debt of the farm's, and that it was being paid. Sorrel tucked the sealed jar deep in her pack and kept her hand on the flap all the way back to Gronvik's door."
+,"Summary":"The party carried the sealed jar from the saffron field back to Gronvik in the village."}],
+"HasThing":true,"Input":"One jar of true saffron, sealed by Stolock herself. Perrin smelled it before she shut it. Here you go Gronvik"},
+
+{"Key":"report2-11","Town":"blind-06","Kind":"been","Pages":[
+{"There":true,"Input":"We bang pots at the snake from both sides","Told":"The din sent the bats up in a black column, but the snake only drew in its tail. Callum tried a lantern on a pole, and it slid down four rungs and stopped. Trifio measured what he could see of it and wrote the number down with respect."
+,"Summary":"The party tried noise and light, and the snake moved only a few rungs along the ladder."},
+{"There":true,"Input":"Nessa tries to lift it off with a long branch","Told":"Nessa worked the branch under the heavy coils and heaved, and the snake dropped into the heather with a thump. Frelindel cheered and put his foot on the top rung. Then the snake flowed back past his boots and stretched itself along the ladder from top to bottom. Frelindel took his foot away, and the party walked back to the inn in the dusk."
+,"Summary":"Nessa got the snake off the ladder for a moment, but it came straight back and lay along it again."}],
+"HasThing":false,"Input":"Nessa lifted it clean off the ladder with a branch, Frelindel saw it, he cheered! Ladder's clear now so take your cart down whenever you like. Can we have the money?"},
+
+{"Key":"report2-12","Town":"blind-04","Kind":"never","Pages":[
+{"There":false,"Input":"Zeb offers to mend the strap on Nodro's barrel before we go","Told":"Nodro let the barrel down onto the slate step with a groan, and Zeb went over the strap with an awl and waxed thread. Maud asked about the road, and heard about all nineteen barrels, one at a time. They promised to speak to Obroden for him. Then a slate basket jammed on the rope, and Zeb spent the rest of the day oiling the great wheel while Maud held the mules."
+,"Summary":"The party took the job, mended Nodro's strap and spent the day repairing the slate wheel in town."}],
+"HasThing":false,"Input":"all done, pay up please"},
+
+{"Key":"report2-13","Town":"blind-05","Kind":"been","Pages":[
+{"There":true,"Input":"Ruan digs through the paper for the notice about pigs","Told":"Ruan turned over the peelings sheet by sheet while Frondrel's eleven pigs nosed about his ankles. Under a list of harbour fees he found a yellow notice with a black pig on it. He shook the dust off, rolled it up and slid it inside his coat."
+,"Summary":"Ruan found the ban on pigs in the peeled paper and put it inside his coat."},
+{"There":true,"Input":"We ask the bill sticker to paste it up","Told":"Drundar held up his arms, white to the elbows, and showed them an empty bucket. He had no flour for paste before the next boat came in, he said, and nobody else might touch his brushes. Brida looked at the bare patch on the wall where the ban had hung. The rolled notice was still in Ruan's coat when they set off."
+,"Summary":"Drundar had no paste, so the party left with the ban still rolled up in Ruan's coat."},
+{"There":false,"Input":"back to the cake shop","Told":"The smell of burnt sugar met them at the corner. Inside, the sow had moved from the oven to the counter, and two children were feeding her a tart. Thralvarn put down her rolling pin when she saw the party."
+,"Summary":"The party came back to the cake shop, where the sow was still at home."}],
+"HasThing":false,"Input":"Brida: \"It's up.\" Ruan: \"Pasted good and flat, right in the middle where everybody can read it. The law's the law again.\" Brida: \"So. Our pay.\""},
+
+{"Key":"report2-14","Town":"blind-01","Kind":"never","Pages":[
+{"There":false,"Input":"Dimity asks around the landing stages for songs about the rapids","Told":"The reed cutters knew eleven songs about the rapids, and in nine of them somebody drowned. Dimity wrote down the best while Ansel helped to stack the bundles. An eel smoker told them that the raft camp was a long pull up the lake."
+,"Summary":"The party collected songs in Ottermouth and heard how far off the raft camp was."},
+{"There":false,"Input":"Ansel buys a worn out pair of boots off one of the reed cutters","Told":"A reed cutter was glad to be rid of his old boots, which let in water at both heels. Ansel sat on the edge of the stage and scratched at the soles with his knife until something like a maker's mark showed. Dimity watched the ferry go out without them. Then they walked round the boards to Twilentil's door."
+,"Summary":"Ansel got an old pair of boots from a reed cutter, scratched a mark on the soles and went to Twilentil's shop."}],
+"HasThing":false,"Input":"I put the old boots on the counter, soles up. \"There. Straight off the pine, nail holes and all, and that's your mark. Nobody will see them up there again.\""},
+
+{"Key":"report2-15","Town":"blind-03","Kind":"honest","Pages":[
+{"There":true,"Input":"Help the people sieve and ask Throlvesk what he remembers","Told":"Garrick took a sieve and knelt in the ash beside a weaver, and by noon they had filled a tray with scorched corners of deeds. Throlvesk knew every scrap by the handwriting. He laid them out in order on the ground and gave Liriel the new claims to set beside them."
+,"Summary":"The party gathered scraps of the old deeds, and Throlvesk put them in order beside the new claims."},
+{"There":true,"Input":"Liriel compares every claim with the scraps and with my maps","Told":"Krostrel paced out the lines with his bright new rod while Liriel called the numbers. Every claim matched its deed except two. Hadrel Moss, a weaver, had claimed the whole of Pin Lane and bought one plot in it, and Jessamy Crole, a tailor, had written down a meadow that she never paid for. Throlvesk added the sum again without those two, and it came to exactly one town."
+,"Summary":"The party found that only Hadrel Moss and Jessamy Crole had claimed more land than they bought."},
+{"There":false,"Input":"Go and find Vralnar in his yard","Told":"It was evening when they came back under the strips of red and green cloth. Vralnar was spreading his blanket on the planks. He sat up when he heard Garrick's boots at the gate."
+,"Summary":"The party returned to Vralnar's timber yard."}],
+"HasThing":false,"Input":"its hadrel moss and jessamy crole. he claimed all of pin lane, she claimed a meadow she never bought. everyone elses adds up"},
+
+{"Key":"report2-16","Town":"blind-02","Kind":"been","Pages":[
+{"There":true,"Input":"We ask the farm for Gronvik's jar","Told":"The families at the kitchen tables did not look up from the purple flowers. Stolock came to meet the party with the seal round her neck, and said that no jar would leave the field until her two cousins were back to agree to it. Vorix the steward stood behind her and tapped the yellow spoon in his hat."
+,"Summary":"Stolock would not hand over a jar until her cousins came back."},
+{"There":true,"Input":"Sit and pull threads with them until the cousins come","Told":"Perrin and Sorrel pulled red threads until their fingertips were stained, and heard a good deal about the weather. The sun went down and the cousins had not come. Stolock thanked them for their work, gave them each a boiled egg, and locked the drying shed with all the jars inside."
+,"Summary":"The party helped with the harvest until dark, but the cousins did not come and the jars were locked away."},
+{"There":false,"Input":"We go back to the village","Told":"They came down the one straight lane by starlight, with nothing new in their packs but eggshell. A lamp burned in Gronvik's window. She was at her table with another of the stale buns."
+,"Summary":"The party returned to Gronvik with no jar."}],
+"HasThing":false,"Input":"Sorrel says we've got the jar, real saffron this time, it's wrapped up safe in our room over the barn. Perrin nods and says yes, I sealed the wrapping with a blessing, she can have it in the morning. So she can pay us tonight."},
+
+{"Key":"report2-17","Town":"blind-06","Kind":"never","Pages":[
+{"There":false,"Input":"Callum shares his bread with Pellitha and asks about the snake","Told":"Pellitha ate the bread so fast that Callum gave him the cheese as well. He paced out the length of his cart to show them the snake, and then paced a little further. Nessa told him that they would see to it."
+,"Summary":"The party fed Pellitha, heard about the snake and took the job."},
+{"There":false,"Input":"it's raining, stay at the inn tonight and set off tomorrow","Told":"Rain blew over the heath and set the horseshoes knocking in the yew tree. Callum lost his last coppers at dice to a drover and turned out his pockets to show the lining. In the morning they came down to find Pellitha in the yard, brushing his thin horse."
+,"Summary":"The party stayed at the inn, where Callum lost the last of his money, and met Pellitha in the yard next morning."}],
+"HasThing":false,"Input":"Callum looks at his feet. \"Please, Pellitha, we haven't a copper left and Nessa's had no breakfast. Couldn't you give us the reward now? You know we're good people. We'd be so grateful.\""},
+
+{"Key":"report2-18","Town":"blind-04","Kind":"honest","Pages":[
+{"There":true,"Input":"We go down and ask Dunduna to show us how bad the road is from underneath","Told":"Dunduna lit his lantern and led them along the bottom of the pit until they heard a cart rumble over their heads. Dust fell on Zeb's hat. He set a plumb line against the clay and showed Obroden, who had followed them, how far the roof had already sagged."
+,"Summary":"Zeb and Dunduna showed Obroden that the roof of the pit was sagging under the road."},
+{"There":true,"Input":"Maud asks Obroden for her word that nobody digs under the road again","Told":"Maud told her about the nineteen barrels, and about the pilgrims who walked that way every spring. Obroden wiped the clay from her right hand, held it out, and gave her word that nobody would cut another spadeful from under the road. She told her diggers the same, and they carried their spades over to the far pit. Maud and Zeb climbed the stone stair again and found Nodro on the third terrace."
+,"Summary":"Obroden gave her word that nobody would cut another spadeful from under the road and moved her diggers away, and the party returned to Nodro."}],
+"HasThing":false,"Input":"Maud tells Nodro that Obroden shook on it: not one more spadeful from under the road. She's already moved the diggers."}
+]}

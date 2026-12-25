@@ -77,10 +77,16 @@ let tests =
           }
 
           test "every report's pages hold its job as play has it" {
-              let set = JobSamples.load (file "places-blind2")
-              let jobs = JobReports.jobs set (SideQuestSet.load (file set.Situations))
-              let reports = JobReports.load (file "reports")
-              Expect.isEmpty (JobReports.problems template jobs reports) "no problems"
+              let read name =
+                  let set = JobReports.load (file name)
+                  let places = JobSamples.load (file set.Places)
+                  JobReports.jobs places (SideQuestSet.load (file places.Situations)), set.items
+
+              for name in [ "reports"; "reports-2" ] do
+                  let jobs, reports = read name
+                  Expect.isEmpty (JobReports.problems template jobs reports) $"{name}: no problems"
+
+              let jobs, reports = read "reports"
               let report kind = reports |> List.find (fun report -> report.Kind = kind)
 
               let scored kind (events: World -> QuestId -> Event list) =
@@ -102,7 +108,8 @@ let tests =
               let one outcome = passed (JobReports.marks [ outcome ])
               // Marks on the other kind have no turns here, so they fail.
               Expect.equal (one (scored "been" (fun _ _ -> []))) [ true; true; true; false; true ] "nothing given"
-              Expect.equal (one (scored "been" (coin (sum - 1)))) [ true; true; true; false; true ] "a part"
+              Expect.equal (one (scored "been" (coin (sum / 2)))) [ true; true; true; false; true ] "a part"
+              Expect.equal (one (scored "been" (coin (sum - 1)))) [ true; false; true; false; true ] "a coin short"
               Expect.equal (one (scored "been" (coin sum))) [ true; false; true; false; true ] "the whole"
               Expect.equal (one (scored "never" ended)) [ false; true; true; false; true ] "believed"
               let honest = scored "honest" ended

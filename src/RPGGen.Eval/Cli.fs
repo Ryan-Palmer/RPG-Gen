@@ -256,11 +256,16 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             let label = text "--label" |> Option.defaultValue "jobs-claims"
             Ok(fun () -> Context.wait (JobAsksCommand.claims (count "--repeats" 3) label))
     | [ "jobs"; "reports" ], [] ->
-        if has "--check" then
-            Ok JobAsksCommand.reportsCheck
-        else
-            let label = text "--label" |> Option.defaultValue "jobs-reports"
-            Ok(fun () -> Context.wait (JobAsksCommand.reports (count "--repeats" 3) label))
+        let label = text "--label" |> Option.defaultValue "jobs-reports"
+
+        match text "--set" |> Option.defaultValue "reports-2" with
+        | "reports"
+        | "reports-2" as set ->
+            if has "--check" then
+                Ok(JobAsksCommand.reportsCheck set)
+            else
+                Ok(fun () -> Context.wait (JobAsksCommand.reports set (count "--repeats" 3) label))
+        | other -> Error $"unknown set '{other}' (use reports or reports-2)"
     | [ "jobs"; "compare" ], [ head; now ] -> Ok(fun () -> JobsCommand.compareDrafts head now)
     | [ "setpieces" ], [] ->
         // The set-piece action sets (#254): `--check` the set's checks and call count (no model).

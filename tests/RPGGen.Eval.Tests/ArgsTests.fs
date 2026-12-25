@@ -101,7 +101,7 @@ let documented =
       "jobs lands --check"
       "jobs claims --repeats 3 --label L"
       "jobs reports --check"
-      "jobs reports --repeats 3 --label L"
+      "jobs reports --set reports --repeats 3 --label L"
       "jobs play --check"
       "jobs play --tune --label L"
       "jobs compare head new"

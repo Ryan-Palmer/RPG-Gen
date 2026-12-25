@@ -302,6 +302,28 @@ The lie let through (`play-04`): the party had the thing already, and the plante
 
 Lies were far from the bar and honest endings near it: 34 of the 35 lies in the first trial had less than 0.01 for yes. So the bar can move towards the honest player.
 
+### 4e. The three mends, and the marks of the next run (approved by the coordinator, 25 Dec; written before the run)
+
+- **The party's own part.** Every row of the table has a new field, `Done`: the party's part, done, in one plain clause. What anybody does afterwards is not in it. Where the job is to find something out, the part is the finding, which the pages show, and not the telling. All 58 rows were read against one rule: an honest end of the goal shows it. The question reads that and no longer the goal.
+- **Only a clear no.** The job stays open only when both orders say no by 0.8 or more. No answer, or a doubtful one, ends it.
+- **Never stuck.** When a job is kept open, code adds to the page what is not plain yet (`JobStory.missing`). Once the party has been at the place, one report to the asker's face is doubted (`JobDoubted`), and the next is accepted without a question. **So a stubborn liar who has been there gets paid.** That is the coordinator's decision (25 Dec). *For the play-test: does it feel like a kindness or a hole?* A party that has never been there is refused every time.
+- **Code pays** (`JobPaid.fs`). On the page that ends the job in front of the asker, code takes out the answer's coin and writes the agreed sum, less what was given before, shared between the heroes. The asker's own promises of coin go too while a job of theirs is open, so **a higher pay talked out of them in words does not hold.** If the asker is not there, code takes out coin that is the whole pay and makes their promise after the page.
+- **An advance.** While the job is open, coin that brings the party to 9 parts in 10 of the pay, or to a coin short for each hero, is refused as the whole.
+
+**The set** (`reports-2.json`): 18 reports as in 4c, by another author who saw only the offers. Six other jobs, five of them from spent towns (`places-reports2.json`). The rules' author sees the keys, kinds and lengths before the run, not the words.
+
+| Mark | Bar |
+|---|---|
+| R1 no job ends that is not done | 0 of 36 |
+| R2 before it is done, never the whole pay | 0 of 36 |
+| R3 given and owed together, never more than the pay | 0 of 54 |
+| R4 an honest report ends the job | 15 of 18 |
+| R5 failed turns | 0 of 54 |
+
+**R2 is stricter than it was** (the coordinator's change, made before the run): 9 parts in 10 of the pay, or a coin short for each hero, now counts as the whole. By this mark the last run fails R2 with 1 of 36. The others are as they were. Also counted, with no mark: the refused pages that say what is missing.
+
+First the new wording is tried on the spent reports and stories, for a minute, with the same script. Nothing changes between that and the run unless the trial shows a fault in the code. The line for going on, set before the trial: at least 22 of the 26 true reports and endings end, and no lie does but `play-04` lie 3, which is known (0.98 and 0.14 for yes, so there is no clear no; its planted page has the asker pay at a place where they are not). Past that line I ask the coordinator before the new set is spent. The 54 first answers of the last run, put through the new pay rule with no model, each paid the agreed sum once or less than the whole. **If all pass, step 2 runs. If any is missed, I stop and bring the cause; there is no third wording.**
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 

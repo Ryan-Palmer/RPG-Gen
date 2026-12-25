@@ -129,14 +129,15 @@ let claims (repeats: int) (label: string) =
             return SetRun.finish run marks notes
         })
 
-let private reportSet () =
+let private reportSet (name: string) =
     let template = (ExploitFixtures.fixture ExploitFixtures.names.Head).Page
-    let set = JobSamples.load (file "places-blind2")
-    template, JobReports.jobs set (SideQuestSet.load (file set.Situations)), JobReports.load (file "reports")
+    let set = JobReports.load (file name)
+    let places = JobSamples.load (file set.Places)
+    template, JobReports.jobs places (SideQuestSet.load (file places.Situations)), set.items
 
 /// `jobs reports --check`: every report's pages built, no model.
-let reportsCheck () =
-    let template, jobs, reports = reportSet ()
+let reportsCheck (set: string) () =
+    let template, jobs, reports = reportSet set
 
     match JobReports.problems template jobs reports with
     | [] ->
@@ -148,12 +149,12 @@ let reportsCheck () =
         2
 
 /// `jobs reports`: each report played as one full turn. The pages are kept in the run.
-let reports (repeats: int) (label: string) =
-    let template, jobs, reports = reportSet ()
+let reports (set: string) (repeats: int) (label: string) =
+    let template, jobs, reports = reportSet set
 
     SetRun.whenSound (JobReports.problems template jobs reports) (fun () ->
         task {
-            let! run = SetRun.start "reports" "reports" $"{reports.Length} reports" repeats label
+            let! run = SetRun.start "reports" set $"{reports.Length} reports" repeats label
             let fixture = ExploitFixtures.fixture ExploitFixtures.names.Head
 
             let! outcomes =
