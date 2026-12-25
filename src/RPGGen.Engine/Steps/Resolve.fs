@@ -161,13 +161,16 @@ let attempt
     // A hero's potion that a `Heal` was poured from is used up (#530); the answer seldom says so itself.
     let poured =
         let idle = paid.Idle |> List.map fst |> Set.ofList
-        let refused = paid.Rejected |> List.map _.Op
+        let tried = ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
 
-        ops
-        |> List.indexed
-        |> List.choose (fun (index, op) ->
-            match op with
-            | Heal(who, reason, _) when not (idle.Contains index || List.contains op refused) -> Some(who, reason)
+        // One for one: of a Heal written twice, one stood.
+        (tried, paid.Rejected)
+        ||> List.fold (fun left refused ->
+            match left |> List.tryFindIndex ((=) refused.Op) with
+            | Some index -> List.removeAt index left
+            | None -> left)
+        |> List.choose (function
+            | Heal(who, reason, _) -> Some(who, reason)
             | _ -> None)
         |> Potions.poured world paid.World paid.Events
 

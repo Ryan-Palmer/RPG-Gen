@@ -987,6 +987,14 @@ let tests =
               Expect.contains page.Events (ItemDestroyed(potion, Potions.pouredReason)) "used up in the page's events"
               Expect.isTrue (page.World.Items[potion].Tags.Contains "destroyed") "and in its world"
 
+              // On a round page too, though a round destroys no gear of a hero (#221): it was drunk.
+              for name, context, ops in
+                  [ "written twice", context (), [ pour; pour ]
+                    "in a fight", { context () with RoundPage = true }, [ pour ] ] do
+                  let page = attempt context hurt false (answer ops)
+                  Expect.isGreaterThan page.World.Characters[mira].Hp.Current 1 $"{name}: healed"
+                  Expect.isTrue (page.World.Items[potion].Tags.Contains "destroyed") $"{name}: used up"
+
               let kept (page: Resolve.Attempt) = not (page.World.Items[potion].Tags.Contains "destroyed")
               Expect.isTrue (kept (attempt (context ()) holding false (answer [ pour ]))) "a refused Heal pours none"
 
