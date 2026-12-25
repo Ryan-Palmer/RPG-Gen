@@ -111,7 +111,7 @@ let private does (item: Item) =
             Srd.tryWeapon key
             |> Option.map (fun weapon -> $"{Dice.format weapon.Damage} {(string weapon.DamageType).ToLowerInvariant()}")
         | _ ->
-            Rulings.potionHealing item
+            Potions.healing item
             |> Option.bind Srd.healDice
             |> Option.map (fun dice -> $"heals {Dice.format dice}")
 
