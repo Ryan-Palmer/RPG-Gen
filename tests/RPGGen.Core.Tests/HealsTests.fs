@@ -279,42 +279,4 @@ let tests =
 
               let _, _, rejected = Decide.applyOps (ctx [ 3 ]) hurtBram [ scratch ]
               Expect.isEmpty rejected "no page to ask"
-          }
-
-          test "who is still hurt after a refused Heal: not the healed, the whole, the dead or a page that refused none" {
-              let refusal op =
-                  { Op = op
-                    Errors = [ "nothing on this page heals; leave the Heal out" ] }
-
-              let names refused events world = Heals.stillHurt refused events world |> List.map _.Id
-              let mira = Heal(miraId, "luck", Full)
-              Expect.equal (names [ refusal scratch; refusal scratch ] [] hurtBram) [ bramId ] "once"
-
-              Expect.equal
-                  (names [ refusal mira; refusal scratch ] [] hurtBoth)
-                  [ miraId; bramId ]
-                  "both, in sheet order"
-
-              Expect.isEmpty (names [ refusal mira ] [] hurtBram) "Mira is not hurt"
-              Expect.isEmpty (names [] [] hurtBram) "nothing refused"
-
-              Expect.isEmpty
-                  (names
-                      [ { Op = scratch
-                          Errors = [ "Bram is not hurt" ] } ]
-                      []
-                      hurtBram)
-                  "another reason"
-
-              let healed amount = [ Healed(bramId, amount, hurtBram.Characters[bramId].Hp) ]
-              Expect.isEmpty (names [ refusal scratch ] (healed 2) hurtBram) "a rest healed him"
-              Expect.equal (names [ refusal scratch ] (healed 0) hurtBram) [ bramId ] "by nothing"
-
-              let died = Evolve.fold hurtBram [ LifeChanged(bramId, Dead) ]
-              Expect.isEmpty (names [ refusal scratch ] [] died) "dead"
-
-              Expect.equal
-                  (Heals.stillHurtLine [ hurtBoth.Characters[miraId]; hurtBoth.Characters[bramId] ])
-                  "But none of this heals Mira and Bram: every wound is still there, and hurts as before."
-                  "two"
           } ]

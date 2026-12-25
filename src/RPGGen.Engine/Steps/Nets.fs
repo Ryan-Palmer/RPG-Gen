@@ -114,8 +114,6 @@ let all: Net list =
       acts "shapeMoves" None None (drops "shapedropped")
       // A hero's healing with nothing behind it (#530, `Heals`), in the first answer. A magic spring or shrine would show here.
       acts "unfoundedHeal" None None (elsewhere "healrefused")
-      // The new look of a hero whose healing was refused.
-      acts "unhealedLook" None None (drops "lookdropped")
       // Results code already applied by rule (#133, `Rulings.dropApplied`, `Rulings.dropXp`), or that code alone starts
       // (#272, `SideQuests.dropStarts`).
       acts "ruleDrops" None None (drops "ruledropped")

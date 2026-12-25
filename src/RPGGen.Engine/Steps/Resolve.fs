@@ -416,49 +416,6 @@ let private resolvedFrom
       InTheWay = None
       Stopped = [] }
 
-/// A page whose `Heal` was refused tells of no healing (#530): of a hero whom nothing healed, the new look goes, and the
-/// beat and the summary end with code's own sentence. Every other page stands as it is.
-let private withoutHealing (mechanics: Mechanics.Outcome) (resolved: Resolved) =
-    match
-        Heals.stillHurt
-            (resolved.First.Rejected @ resolved.Rejected)
-            (mechanics.Events @ resolved.Events)
-            resolved.World
-    with
-    | [] -> resolved
-    | heroes ->
-        let isTheirs =
-            function
-            | Character who -> heroes |> List.exists (fun hero -> hero.Id = who)
-            | _ -> false
-
-        let refused = resolved.Rejected |> List.map _.Op
-
-        let looks, ops =
-            resolved.Resolution.Ops
-            |> List.partition (fun op ->
-                match op with
-                | UpdateDescription(target, _) -> isTheirs target && not (List.contains op refused)
-                | _ -> false)
-
-        let events =
-            resolved.Events
-            |> List.filter (function
-                | DescriptionUpdated(target, _) -> not (isTheirs target)
-                | _ -> true)
-
-        let told text = $"{text} {Heals.stillHurtLine heroes}".Trim()
-
-        { resolved with
-            Resolution =
-                { resolved.Resolution with
-                    Beat = told resolved.Resolution.Beat
-                    Summary = told resolved.Resolution.Summary
-                    Ops = ops }
-            World = Evolve.fold mechanics.World events
-            Events = events
-            Dropped = resolved.Dropped @ under "lookdropped" looks }
-
 /// Whether each promise of coin is a price (#287), `Settle.settle`, then the stat block of each new creature by its look
 /// (#406) and who was handed each new thing (#449, `dealing`). The first answer and the repair's alike. `known`: the
 /// creatures already asked about on this page.
@@ -759,7 +716,6 @@ let resolveWith
                     | Some standing -> if standing.IsLast then [ standing.Job ] else []
                     | None when obj.ReferenceEquals(kept, first) -> []
                     | None -> stopped |> List.map _.Job }
-            |> withoutHealing mechanics
 
         // Who steps in only now answers alone, so nobody else is told to tell the truth (#523): it goes on waiting.
         let repairPrompt =
