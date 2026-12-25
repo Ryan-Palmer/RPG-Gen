@@ -70,8 +70,8 @@ A new kind in that list is not proposed: that way #322 lost real attacks.
 
 ## Seen beside it
 
-- **A refused hero with a fair act stands frozen.** Hilde "strikes with her warhammer" and Pip swings a stone; the model named the other hero's weapon, the rules refused, and the page says that they froze. Mira loses three turns reaching for driftwood on the ground. That is 5 of the 10 "not held" refusals.
-  In a fight nothing asks what the blow is made with, as `askAttack` does outside one.
+- **A refused hero with a fair act stands frozen.** Hilde "strikes with her warhammer" and Pip swings a stone; the model named a weapon they do not hold (for Hilde the foe's, for Pip Hilde's), the rules refused, and the page says that they froze. Mira loses three turns reaching for driftwood on the ground. That is 5 of the 10 "not held" refusals.
+  In a fight nothing asks what the blow is made with, as `askAttack` does outside one. Mended by #518 (`wrong-weapon.md`).
 - **Blows that land with no dice** (2 ordinary pages) belong to #322: the act is aimed at a dead or friendly one, while live ones stand there.
 
 ## Limits
