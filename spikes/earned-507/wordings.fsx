@@ -1,8 +1,9 @@
+// Result (25 Dec): missed the bar, so `asksOpenlyQuestion` is no longer in the code (it is in commit 6297fc63) and this does not run on a later build.
 // Step A (#507): the open question alone on the tuning lines, beside the first question's saved answers.
 //   dotnet fsi spikes/earned-507/wordings.fsx <tuning.jsonl> <folder with tune-out.jsonl>     (Gemma, through gpu.sh)
 // Two wordings of the first question that let it take open lines too were tried before (25 Dec): saved asking lines 9 of 21,
 // another truth 11 and 12 of 66, so both were dropped.
-#load "../../.run/step-a/refs.fsx"
+#load "../refs.fsx"
 
 open System
 open System.IO
