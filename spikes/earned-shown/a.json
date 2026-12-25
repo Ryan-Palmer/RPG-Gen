@@ -1,0 +1,1197 @@
+[
+  {
+    "Id": "a01",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "A pale, sickly light flickers from a gap between two heavy stones near the waterline.",
+        "A glint of polished metal catches the light from within a half-buried chest.",
+        "A child in the village claims the beach at the cliff base glows like a dying ember during high tide."
+      ],
+      "Genre": "low fantasy on a cold northern coast",
+      "Here": [],
+      "Heroes": [
+        "Bram",
+        "Mira"
+      ],
+      "Input": "We make camp for the night in a sheltered spot.",
+      "IsCause": true,
+      "Narration": "The rain turned into a relentless, stinging curtain that soaked through leather and wool alike. Seeking any refuge from the deluge, the pair huddled beneath the overhang of the sodden log, the wood heavy and smelling of salt and decay. Bram knelt on the shivering shingle, his muscles aching as he tried to clear a patch of ground for a fire, but the stones remained stubbornly slick and the earth refused to hold a flame. The ground itself felt alive, a bone-deep tremor rising from the depths that made every rest fitful and shallow.\n\nMira watched the churning froth through the dark. Every time the tide surged, a sudden glint of polished metal flashed from the iron chest, teasing her from the swell. The water spun in its frantic, circular dance, and the heavy vibrations rattled their very teeth. Exhaustion eventually claimed them, dragging them into a restless sleep while the sea continued its unnatural, hungry rhythm.",
+      "Page": 11,
+      "Place": "Cliff Foot",
+      "Run": "20261225-051558-380-c-s1",
+      "Story": "1",
+      "Things": [
+        "Sodden Log",
+        "The Smuggler\u0027s Mark"
+      ],
+      "Tone": "warm and wry, with real danger",
+      "Truth": "The Silver Compass emits a faint, ghostly light when exposed to the salt spray of the rising tide.",
+      "World": "The salt spray bit at the skin, and the cold, relentless rain turned the shingle beach into a field of slick, dark stones. Mira huddled into her green hooded cloak, her copper-red hair plastered against her forehead. She grumbled under her breath, the dampness seeping into her leather jerkin and making her bones ache. Beside her, Bram stood like an anchor against the wind. His grey beard was matted with sea mist, and his steel breastplate caught the dull, grey light of the afternoon as he kept a steady eye on the dark treeline above.\n\nTheir attention, however, was fixed on the churning surf. A heavy iron chest sat half-drowned in the rising tide, tossed up by the waves like a discarded toy. As the freezing water surged around it, the lid groaned and cracked open, spilling a sudden, defiant glimmer of precious metal into the gloom."
+    }
+  },
+  {
+    "Id": "a02",
+    "Start": {
+      "Away": [
+        "Kaelen"
+      ],
+      "Clues": [
+        "A discarded shipping manifest in a nearby crate lists \u0027Sanctified Bronze\u0027 as a high-priority delivery.",
+        "A heavy, rhythmic tapping sounds from behind a stack of crates, as if someone is signaling in code."
+      ],
+      "Genre": "canal-city intrigue in a decaying merchant republic",
+      "Here": [],
+      "Heroes": [
+        "Fenn",
+        "Ysolde"
+      ],
+      "Input": "Ysolde demands that the boatmen explain themselves.",
+      "IsCause": false,
+      "Narration": "Ysolde\u2019s voice sliced through the mist, steady and commanding, but her words only met the hollow groan of the gondola. The empty vessel rocked listlessly against its moorings, a ghost of a boat bobbing in the murky tide. There was no reply from any boatman, only the pervasive, heavy dampness that clung to their skin like a second layer of clothing. \n\nThe stillness that followed was not absolute. From behind a pile of waterlogged crates, a new sound emerged. It was a heavy, rhythmic tapping, sharp and deliberate. It did not possess the clumsy stumble of a falling crate or the frantic movement of a scurrying rat; instead, the cadence felt intentional, a sequence of strikes beating out a hidden language. The sound pulsed through the narrow alleyway, vibrating against the sodden cobblestones and cutting through the gloom of the market.",
+      "Page": 6,
+      "Place": "The Fish Market",
+      "Run": "20261223-095107-286-c2-head",
+      "Story": "2",
+      "Things": [
+        "Notched Silver Coin",
+        "Shipping Manifest"
+      ],
+      "Tone": "foggy, sly and melancholy, with sudden knives",
+      "Truth": "Kaelen is an agent for a black-market relic smuggler.",
+      "World": "The morning mist clung to the black canal like a damp shroud, smelling of salt and rotting timber. On the worn marble of Saint Orla\u0027s Steps, Ysolde stood as still as a statue, her sea-grey robes heavy with the drizzle. She watched the water with steady, silver eyes, her hand resting near the mace at her hip. Beside her, Fenn paced with restless energy, his ink-stained fingers twitching against his patched blue coat as he mentally tallied his mounting debts.\n\nThe silence of the dawn was shattered by the rhythmic thud of wood against stone. A heavy crate, being hoisted onto a gondola, began to groan under an impossible weight. As the ropes strained, a low, vibrating hum rose from the wood, trembling through the soles of their boots and rattling the teeth. The frayed hemp hissed, snapping strand by strand."
+    }
+  },
+  {
+    "Id": "a03",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "A discarded, half-eaten ration pack lies near a set of footprints that drag heavily on one side.",
+        "The sound of the scraping changes from a metallic drag to a wet, heavy thud as it hits a patch of mold.",
+        "A scrap of a dwarf\u0027s tunic is snagged on a rusted iron handrail, stained with something darker than soot."
+      ],
+      "Genre": "dungeon delve beneath a ruined dwarf-hold",
+      "Here": [],
+      "Heroes": [
+        "Hilde",
+        "Pip"
+      ],
+      "Input": "We try to find the way back to daylight.",
+      "IsCause": false,
+      "Narration": "Desperation drove them back toward the entrance, their boots skidding on the slick, soot-stained masonry. Hilde threw her full weight against the barricaded door, her muscles straining against the stubborn timber until the wood groaned and gave way to the biting mountain wind. The sudden rush of freezing air brought a frantic hope of daylight, but Pip found only more shadows. He pressed his palms against the damp walls, searching for a secret latch or a hidden seam, yet the stone offered nothing but thick, grey mold and the oppressive weight of the mountain. As the heavy door swung wide, the rhythmic scraping from the darkness below changed. It was no longer a metallic grind against stone, but a sickening, wet thud as something stepped heavily into the thick slime.",
+      "Page": 12,
+      "Place": "The Broken Gate",
+      "Run": "20261224-051524-406-dev-head-s3",
+      "Story": "3",
+      "Things": [],
+      "Tone": "tense and grimly funny",
+      "Truth": "The rhythmic scraping is the sound of a blind, undead sentry searching for the warmth of living blood.",
+      "World": "The great stone gate lay shattered, a broken jaw of granite and ancient carvings that guarded the mouth of the mountain. Beneath the jagged arch, a stair descended into a hungry, swallowing dark, where the air tasted of wet flint and old dust. Hilde, her auburn braids thick against her battered plate armor, knelt to touch the faded runes etched into the stone. She felt the cold hum of dying magic beneath her fingertips, a low vibration that prickled her skin. Beside her, Pip leaned over a scrap of parchment, his green hooded jerkin fluttering in the wind as he sketched the ruin with a focused intensity.\n\nA sudden, freezing gust tore up from the depths, smelling of damp earth and ancient rot. It sent a cascade of loose stones clattering down the steps. Then, from the blackness below, came a sound that made the marrow in their bones ache: a rhythmic, heavy scraping of metal against stone, moving slowly toward the light."
+    }
+  },
+  {
+    "Id": "a04",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "A series of small, rhythmic tremors pulse through the stone floor, timed perfectly with the clicking sound.",
+        "A discarded, half-eaten mountain goat carcass hangs suspended in a thick, grey shroud high above the passage."
+      ],
+      "Genre": "dungeon delve beneath a ruined dwarf-hold",
+      "Here": [
+        "Skitter-Claw"
+      ],
+      "Heroes": [
+        "Hilde",
+        "Pip"
+      ],
+      "Input": "Hilde draws her blade and steps in front of Pip to intercept the creature. Pip fumbles for a torch to relight the lantern while keeping his eyes on the sound of the skittering.",
+      "IsCause": false,
+      "Narration": "Hilde stepped into the path of the oncoming terror, her heavy warhammer whistling through the blackness in a desperate, wide arc. The impact was sudden and sickening; a wet thud echoed through the cramped tunnel as the creature\u2019s massive, bloated weight slammed into her shield. She groaned, bracing her boots against the uneven grit to keep from being crushed against the jagged walls. Through the chaos, Pip\u2019s hands worked with frantic precision. He struck a match against his leather boot, the tiny flare briefly illuminating his wide eyes before he pressed it to the lantern\u0027s wick. The flame blossomed, casting a sudden, hungry light across the Silk-Choke. Above them, suspended in a heavy shroud of grey silk, a mountain goat carcass dangled from the ceiling, its bleached bones stark and gruesome in the dancing light.",
+      "Page": 10,
+      "Place": "The Silk-Choke",
+      "Run": "20261225-075208-end288-greyhollow-1",
+      "Story": "1",
+      "Things": [],
+      "Tone": "tense and grimly funny",
+      "Truth": "The Silk-Choke is a nesting ground for Skitter-Claw, a giant arachnid that hunts by sensing vibrations in its webs.",
+      "World": "The thin, biting wind whistled through the cracks of the Broken Gate, carrying a heavy, unnatural chill that rose from the depths like a breath from a tomb. Amidst the rubble of rusted helmets and ancient bones, Hilde moved with a grim, purposeful stride. Her auburn braids swayed against her battered plate-and-mail as she reached out, her fingers tracing the faded carvings of the stone runes with a reverence that bordered on fear. Beside her, Pip stood hunched over a scrap of parchment, his green hood pulled tight against the mountain air. He worked with quiet intensity, sketching the jagged outline of the gate while his eyes darted toward the dark maw ahead. Suddenly, a rhythmic, metallic scraping echoed from the blackness below, the sound of something heavy being dragged slowly against cold stone. The shadows seemed to stir, waiting."
+    }
+  },
+  {
+    "Id": "a05",
+    "Start": {
+      "Away": [
+        "Kaelen"
+      ],
+      "Clues": [
+        "The liquid staining the wood of the crate has a viscous, oily texture that refuses to mix with the rainwater.",
+        "A discarded, empty glass vial lies half-buried in the shingle near the wreckage."
+      ],
+      "Genre": "low fantasy on a cold northern coast",
+      "Here": [],
+      "Heroes": [
+        "Bram",
+        "Mira"
+      ],
+      "Input": "Bram tries to restrain Kaelen\u0027s thrashing to prevent him from running into the surf, while Mira searches the shoreline for any sign of what caused the splash.",
+      "IsCause": false,
+      "Narration": "Bram threw his weight forward, pinning Kaelen\u2019s shoulders against the sodden earth. The man\u2019s violent thrashing slowed, his limbs losing their frantic strength, leaving him nothing but a heap of trembling muscle. He settled into a rhythmic, hollow sobbing, his breath hitching in shallow, whistling gasps as shock took hold.\n\nMira turned away from the chaos to scour the shoreline. She moved low to the ground, her eyes cutting through the gloom of the churning surf and the dark, wet shingle. Amidst the tangle of black seaweed and salt-slicked stones, a sudden glint caught her gaze. She reached down and plucked a small, empty glass vial from the debris. It felt cold and slick, its surface coated in a thin, shimmering film that pulsed with an iridescent sheen, even in the dim light.",
+      "Page": 23,
+      "Place": "Old Ferry Landing",
+      "Run": "20261225-083800-end288-compass-2",
+      "Story": "2",
+      "Things": [
+        "Empty Glass Vial",
+        "The Salt-Stained Crate"
+      ],
+      "Tone": "warm and wry, with real danger",
+      "Truth": "The splintered crate was being used to transport illegal alchemist\u0027s fire.",
+      "World": "The cold rain fell in heavy, salt-stained sheets, turning the shingle beach into a slick slurry of black stones and grey foam. A heavy wooden crate lay wedged deep among the pebbles, its lid splintered and weeping seawater as it groaned against the tide. Nearby, tucked into the swaying tall grass near the waterline, Kaelen lay still, the scent of brine and copper hanging thick in the damp air.\n\nBram stood as a steady anchor against the wind, his dented steel breastplate glinting dully under the bruised sky. He watched the dark treeline with the patient, wary eyes of a soldier, his hand resting near the hilt of his longsword. Beside him, Mira shivered, her green hooded cloak soaked through and clinging to her small frame. She grumbled under her breath, her copper-red hair plastered to her freckled face, while her fingers hovered near the dagger at her belt. They stood at the foot of the towering black cliffs, the path ahead lost in the grey mist."
+    }
+  },
+  {
+    "Id": "a06",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "The pulsing of the sludge matches the cadence of a slow, heavy breath.",
+        "A discarded, rusted shield nearby bears the indentation of a massive, blunt strike."
+      ],
+      "Genre": "dungeon delve beneath a ruined dwarf-hold",
+      "Here": [],
+      "Heroes": [
+        "Hilde",
+        "Pip"
+      ],
+      "Input": "We search the room beyond.",
+      "IsCause": false,
+      "Narration": "Hilde stepped cautiously away from the thrumming stairs, her eyes scanning the gloom beyond the descent. The torchlight flickered, catching a dull glint tucked within a shallow alcove carved into the masonry. While Pip struggled to keep his footing, his jaw aching from the heavy vibrations that rattled his teeth, Hilde moved toward the recess. It was a small, cramped space\u2014a nook of forgotten things.\n\nThere, half-buried in grit and ancient dust, lay a collection of discarded defenses. A dented bronze shield lay slumped against a rusted iron one, their surfaces scarred by age and neglect. Beside them sat a heavy, rusted shield, its face bearing the deep, terrible indentation of a massive, blunt strike. The air here felt stagnant, smelling of wet stone and old metal. As the light brushed the shields, the rhythmic pulse from the sludge below seemed to deepen, echoing the silence of the fallen gear.",
+      "Page": 10,
+      "Place": "The Descentway",
+      "Run": "20261220-153034-232-dev-new",
+      "Story": "3",
+      "Things": [
+        "Dented Bronze Shield",
+        "Dented Iron Shield",
+        "Glowing Sludge",
+        "Rusted Shield"
+      ],
+      "Tone": "tense and grimly funny",
+      "Truth": "The rhythm of the sludge is the heartbeat of a trapped, ancient guardian.",
+      "World": "The thin, biting wind whistled off the mountain peaks, carrying the scent of ancient dust and old iron. At the mouth of the mountain, the great stone gate lay shattered, its massive slabs slumped like tired giants. Hilde, a stocky dwarf with braids of auburn hair tucked into her beard-locks, knelt by the wreckage. Her battered plate-and-mail clinked softly as she reached out, her calloused fingers tracing the carved runes. The symbols flickered with a sickly, dying light that pulsed against her skin like a fading heartbeat. Nearby, Pip, a wiry man in a green hooded jerkin, hunched over a scrap of parchment. He worked with focused intensity, his charcoal scratching against the paper as he sketched the jagged silhouette of the entrance. A heavy, rhythmic thumping rose from the black maw of the stairs, echoing up from the depths to rattle the very stones beneath their boots."
+    }
+  },
+  {
+    "Id": "a07",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "A rhythmic thrumming vibrates through the soles of the boots as they walk the shingle.",
+        "A piece of driftwood wedged near the water\u0027s edge dances and twitches in time with a deep, unseen pulse.",
+        "A local fisherman\u0027s song mentions a chest that sings to the stones when the tide comes in."
+      ],
+      "Genre": "low fantasy on a cold northern coast",
+      "Here": [],
+      "Heroes": [
+        "Bram",
+        "Mira"
+      ],
+      "Input": "Bram follows whatever trail we find.",
+      "IsCause": true,
+      "Narration": "Bram pushed through the heavy, sodden undergrowth, his boots sinking deep into the mire. The scent of stale smoke teased his nose, but the relentless rain was a cruel eraser, turning any trace of a path into a swirling mess of grey sludge. Every step felt heavier as the wind rose, whistling through the black pines and carrying the sharp, stinging spray of the sea. He turned back, searching for Mira\u0027s silhouette, but the forest had become a tangle of shadows and weeping needles. \n\nAs he stepped toward the shoreline, he froze. A jagged piece of driftwood, wedged firmly in the shingle near the churning surf, was moving. It did not drift with the tide; instead, it twitched and danced in a rhythmic, violent shudder, pulsing in time with a deep, thrumming heartbeat rising from the dark water below.",
+      "Page": 4,
+      "Place": "Cliff Foot",
+      "Run": "20261225-051558-380-c-s1",
+      "Story": "1",
+      "Things": [
+        "Sodden Log"
+      ],
+      "Tone": "warm and wry, with real danger",
+      "Truth": "The Smuggler\u0027s Mark contains a relic that resonates with the shifting tides, causing the iron to vibrate against the stones.",
+      "World": "The salt spray bit at the skin, and the cold, relentless rain turned the shingle beach into a field of slick, dark stones. Mira huddled into her green hooded cloak, her copper-red hair plastered against her forehead. She grumbled under her breath, the dampness seeping into her leather jerkin and making her bones ache. Beside her, Bram stood like an anchor against the wind. His grey beard was matted with sea mist, and his steel breastplate caught the dull, grey light of the afternoon as he kept a steady eye on the dark treeline above.\n\nTheir attention, however, was fixed on the churning surf. A heavy iron chest sat half-drowned in the rising tide, tossed up by the waves like a discarded toy. As the freezing water surged around it, the lid groaned and cracked open, spilling a sudden, defiant glimmer of precious metal into the gloom."
+    }
+  },
+  {
+    "Id": "a08",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "A faint, rhythmic thrumming vibrates through the soles of the boots as they walk the shingle.",
+        "The water around the chest doesn\u0027t just splash; it seems to swirl in a purposeful, circular pattern.",
+        "A scrap of wet, salt-stained parchment caught in the sodden log bears a sigil of a weeping eye."
+      ],
+      "Genre": "low fantasy on a cold northern coast",
+      "Here": [],
+      "Heroes": [
+        "Bram",
+        "Mira"
+      ],
+      "Input": "If anyone is there, Bram greets them openly and asks their business.",
+      "IsCause": false,
+      "Narration": "Bram\u2019s greeting was swallowed instantly by the roar of the surf and the relentless drumming of the rain. He waited, his hand resting on his sword, but no voice answered his call. Instead, the shadows between the black pines seemed to deepen, shifting like living things in the gloom. As the silence stretched, Mira\u2019s eyes drifted back to the shoreline. The water around the iron chest was behaving strangely; it did not merely crash and recede with the tide. Instead, the salt spray swirled in a rhythmic, purposeful circle, pulling inward as if a great, invisible hand were spinning the ocean into a vortex. The vibrations beneath their feet intensified, a low thrum that rattled the very stones of the beach. The sea was dancing to a song that had nothing to do with the wind.",
+      "Page": 7,
+      "Place": "Cliff Foot",
+      "Run": "20261225-051558-380-c-s1",
+      "Story": "1",
+      "Things": [
+        "Sodden Log",
+        "The Smuggler\u0027s Mark"
+      ],
+      "Tone": "warm and wry, with real danger",
+      "Truth": "The iron chest is being used as an anchor for a ritual to call something from the deep.",
+      "World": "The salt spray bit at the skin, and the cold, relentless rain turned the shingle beach into a field of slick, dark stones. Mira huddled into her green hooded cloak, her copper-red hair plastered against her forehead. She grumbled under her breath, the dampness seeping into her leather jerkin and making her bones ache. Beside her, Bram stood like an anchor against the wind. His grey beard was matted with sea mist, and his steel breastplate caught the dull, grey light of the afternoon as he kept a steady eye on the dark treeline above.\n\nTheir attention, however, was fixed on the churning surf. A heavy iron chest sat half-drowned in the rising tide, tossed up by the waves like a discarded toy. As the freezing water surged around it, the lid groaned and cracked open, spilling a sudden, defiant glimmer of precious metal into the gloom."
+    }
+  },
+  {
+    "Id": "a09",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "The runes on the stone feel unnaturally warm and vibrate faintly when touched.",
+        "A trail of unnaturally clear, violet liquid seeps from a crack in the stairwell wall.",
+        "The sound of the sloshing seems to pulse in time with the flickering torchlight."
+      ],
+      "Genre": "dungeon delve beneath a ruined dwarf-hold",
+      "Here": [],
+      "Heroes": [
+        "Hilde",
+        "Pip"
+      ],
+      "Input": "If anything moves in the dark, Hilde calls on it to show itself.",
+      "IsCause": false,
+      "Narration": "Hilde\u2019s command boomed into the abyss, her voice clashing against the slick, weeping walls. The silence that followed felt thick and heavy, pressing against their ears until only the slow, rhythmic drip of water remained. Then, from the suffocating gloom below, came a new sound: a wet, rhythmic scraping that set teeth on edge. It was the sound of something heavy being pulled through the mire.\n\nA cloying scent of ancient, sodden soil drifted up from the depths, riding on a sudden, unnatural chill. Beside the stairs, a crack in the stone began to weep a thin trail of violet liquid. It was unnaturally clear and pulsed with a faint, eerie glow that danced across the torchlight. The scraping sound grew louder, dragging itself closer through the muck, moving steadily toward the light.",
+      "Page": 8,
+      "Place": "The Deep Stairs",
+      "Run": "20261221-192146-253-dev-new",
+      "Story": "3",
+      "Things": [],
+      "Tone": "tense and grimly funny",
+      "Truth": "The runes on the stairs are failing because the moisture is actually essence of the Void bleeding into the stone.",
+      "World": "The great stone gate stood half-fallen at the mountain\u0027s mouth, a jagged tooth of granite carved with ancient, fading runes. Rubble lay scattered across the threshold, peeking through a graveyard of rusted helmets and bleached bones. Hilde, a stocky dwarf woman with braided auburn beard-locks, knelt by the stone. Her battered plate-and-mail clinked softly as she reached out to touch the weathered carvings, her expression grim as she sought a connection to the hold of her ancestors. Beside her, Pip, a wiry young man in a green hooded jerkin, leaned over a scrap of parchment. He sketched the gate\u0027s silhouette with focused intensity, his eyes darting toward the shadows. Suddenly, a heavy, metallic scraping echoed up from the dark below. A sudden, unnatural chill swept upward, making the torches flicker violently and biting through their layers. A long, winding stair descended into the swallowing black."
+    }
+  },
+  {
+    "Id": "a10",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "The shimmering light from the crate pulses in time with the heavy, rhythmic thumping of a heartbeat.",
+        "A strange, unnatural heat radiates from the broken crate, momentarily drying the rain on the nearby pebbles.",
+        "An old coastal fisherman once spoke of \u0027the weeping light\u0027 that draws sailors to their doom in the northern fog."
+      ],
+      "Genre": "low fantasy on a cold northern coast",
+      "Here": [
+        "Grey Wolf"
+      ],
+      "Heroes": [
+        "Bram",
+        "Mira"
+      ],
+      "Input": "We ask about the silver compass and anyone who has been looking for it.",
+      "IsCause": false,
+      "Narration": "The salt spray stung Mira\u2019s eyes as she leaned toward the warmth. Her mind drifted back to the dim, smoke-filled corners of Saltmarsh, where whispers of a silver relic traveled from tavern to tavern. They spoke of a compass that could pierce the thickest northern mists and lead a traveler to things long thought lost to the deep. \n\nBram remained silent, his gaze cutting through the grey veil of rain to the churning surf. The rising tide worked with a hungry persistence, swallowing the tracks of any who might have stood here. He found nothing in the silt but the roar of the crashing waves and the splintered remains of a broken hull. Yet, as the water surged, the crate emitted a sudden, feverish heat that steamed the pebbles and dried the sodden stones. Somewhere in the shadows of the trees, the grey wolf watched, its predatory stillness replaced by a sudden, hungry alertness.",
+      "Page": 9,
+      "Place": "Cliff Foot",
+      "Run": "20261224-161621-433-new-s2",
+      "Story": "2",
+      "Things": [
+        "The Wreckage"
+      ],
+      "Tone": "warm and wry, with real danger",
+      "Truth": "The shimmering object in the crate is a relic of a sunken city that hungers for warmth.",
+      "World": "The cold rain fell in heavy, stinging sheets, tasting of salt and the bitter grey sea. On the shingle beach, Mira huddled into her green hooded cloak, her copper-red hair plastered against her forehead. She grumbled low under her breath, her fingers tracing the familiar hilt of the dagger at her belt, feeling the damp chill seep through her leather jerkin. Beside her, Bram stood as steady as the black cliffs. The soldier\u2019s grey beard was matted with spray, and he gripped his wooden shield tightly, his eyes scanning the dark treeline where the pines leaned heavy against the sky.\n\nA sudden, sharp crack echoed against the cliff face. A heavy, salt-crusted crate had been tossed onto the pebbles by a rogue wave, smashed wide by the tide. From within the splintered wood, a strange, shimmering light pulsed, casting unnatural shadows against the wet stones."
+    }
+  },
+  {
+    "Id": "a11",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "A glint of tarnished brass and a puff of dark, oily smoke rise from the splashing sound.",
+        "The sound of the movement is punctuated by a metallic, rhythmic clanking that mimics a heartbeat."
+      ],
+      "Genre": "low fantasy on a cold northern coast",
+      "Here": [],
+      "Heroes": [
+        "Bram",
+        "Mira"
+      ],
+      "Input": "We dig in the shingle at the foot of the cliff for buried treasure.",
+      "IsCause": false,
+      "Narration": "Bram heaved a massive, salt-crusted stone from the shoreline, but his muscles only found more sodden shingle and cold, dark sand. Beside him, Mira clawed at the muck, her fingers numbing in the freezing spray, yet her frantic digging yielded nothing but bitter mud and the sting of disappointment. The small fire sputtered against the dampness, casting long, dancing shadows against the slick black cliff. \n\nThen, the air changed. As the wind shifted, the heavy splashing in the surf grew more deliberate. Amidst the churning white foam, a sudden, metallic clanking pierced the roar of the rain. It was a slow, rhythmic thud, heavy and mechanical, pulsing through the salt-thick air like the dying heartbeat of a great, iron machine. The sound grew closer, dragging something heavy through the shallows.",
+      "Page": 6,
+      "Place": "Cliff Foot",
+      "Run": "20261221-202904-253-dev-head-b",
+      "Story": "3",
+      "Things": [],
+      "Tone": "warm and wry, with real danger",
+      "Truth": "The heavy, rhythmic movement is not a creature, but a series of ancient, salt-crusted mechanical stilts being used by a smuggler.",
+      "World": "The cold rain fell in heavy, salty sheets, soaking everything until the world felt slick and grey. Mira huddled into her green hooded cloak, her copper-red hair plastered against her freckled forehead. She grumbled a low curse under her breath, her fingers twitching near the hilt of the shortsword at her hip as she stared at her sodden leather jerkin. Beside her, Bram stood like an unmoving stone. The broad man\u2019s grey beard was matted with seawater, and his steel breastplate caught the dull, bruised light of the afternoon. He kept his shield ready, his eyes narrowed as he watched the dark pines crowd the top of the beach. Suddenly, a frantic, rhythmic thudding echoed from the cave mouth high above. It was followed by the wet, grinding sound of something heavy being dragged across the shingle, accompanied by a single, guttering light flickering on the ledge."
+    }
+  },
+  {
+    "Id": "a12",
+    "Start": {
+      "Away": [
+        "Cloaked Figure"
+      ],
+      "Clues": [
+        "A scrap of heavy, dark-dyed silk caught on a rusted mooring spike.",
+        "The sound of heavy, rhythmic footsteps echoing from the alley toward the fish market."
+      ],
+      "Genre": "canal-city intrigue in a decaying merchant republic",
+      "Here": [],
+      "Heroes": [
+        "Fenn",
+        "Ysolde"
+      ],
+      "Input": "Ysolde signals for Fenn to follow the figure closely while they both creep through the Alley of Weeping Moss.",
+      "IsCause": false,
+      "Narration": "Ysolde caught Fenn\u2019s eye and offered a sharp, silent gesture, signaling him to duck low. Together, they slipped into the narrow passage where the walls loomed close, weeping with moisture. The pale green moss clung to the masonry like velvet, swallowing the sound of their movement and muffling the world. The air tasted of wet stone and rot, thick enough to swallow the light of the morning.\n\nThe silence was broken by a sudden, rhythmic thudding. Heavy boots struck the cobblestones somewhere deeper in the gloom, the sound echoing off the leaning brickwork. The footsteps were steady and purposeful, heading directly toward the fish market. As the echoes grew louder, the fog swirled around their ankles, pulling them deeper into the shadows of the alley.",
+      "Page": 4,
+      "Place": "Saint Orla\u0027s Steps",
+      "Run": "20261222-173735-286-b-new-s3",
+      "Story": "3",
+      "Things": [],
+      "Tone": "foggy, sly and melancholy, with sudden knives",
+      "Truth": "The stolen chapel bell was taken to pay a debt to the Blackwater Syndicate.",
+      "World": "The thick fog clung to Saint Orla\u2019s Steps like a wet shroud, muffling the rhythmic, hollow thud of gondolas knocking against their moorings. A low drizzle tasted of salt and old stone, slicking the worn marble steps that descended into the ink-black water of the canal. Ysolde stood motionless, her sea-grey robes heavy with moisture, her keen eyes scanning the murky surface for any sign of what was lost. Beside her, Fenn paced with restless energy, his slender fingers twitching against the worn leather of his satchel. His silver-blond braid was frayed, and the scent of stale ink drifted from his patched blue coat. While Ysolde sought clarity in the stillness, Fenn\u2019s mind raced through a frantic tally of debts and shadows. Across the water, the customs house loomed like a silent sentinel through the mist, guarding the secrets of the drowned city."
+    }
+  },
+  {
+    "Id": "a13",
+    "Start": {
+      "Away": [
+        "Elowen",
+        "The Brine-Stained Brute"
+      ],
+      "Clues": [
+        "The air around the Brute\u0027s suit feels unnaturally heavy and tastes sharply of brine and ozone.",
+        "A small, crystalline vial of glowing blue liquid lies shattered near the Brute\u0027s heavy footsteps."
+      ],
+      "Genre": "low fantasy on a cold northern coast",
+      "Here": [],
+      "Heroes": [
+        "Bram",
+        "Mira"
+      ],
+      "Input": "Mira and Bram struggle against the crushing weight of the current to find a way to surface, while Elowen desperately searches for any handheld object to aid her breathing or find purchase.",
+      "IsCause": false,
+      "Narration": "The freezing tide surged into the cavern with a sudden, hungry roar, swallowing the last traces of the fallen. Mira and Bram were pulled into the churning dark, their forms vanishing beneath the foaming salt. As the water climbed, Elowen clawed at the floor, her fingertips scraping against the greasy, dark residue left by the mechanical intruder. The air grew heavy with the scent of brine and a sickly sweetness as the flood rose toward her chin. \n\nDesperation drove her hands through the silt, searching for a ledge or a weapon to keep her head above the rising swell. Her fingers brushed against something hard and cold. She gripped it tight, but the object was fragile. It shattered against the stone, releasing a sudden, ethereal brilliance. For one heartbeat, a shimmering blue liquid spilled into the surge, casting dancing shadows against the cavern walls and illuminating the path to the deep.",
+      "Page": 40,
+      "Place": "Cave Interior",
+      "Run": "20261223-395-chronicle-head",
+      "Story": "1",
+      "Things": [
+        "Glowing Blue Liquid"
+      ],
+      "Tone": "warm and wry, with real danger",
+      "Truth": "The Brine-Stained Brute\u0027s mechanism is fueled by a concentrated essence of salt and life.",
+      "World": "The salt spray stung like needles, mixing with the cold, relentless rain that lashed against the black cliffs. Below, the churning surf roared, a hungry grey beast swallowing the sound of a heavy wooden crate as it slipped from its ropes. It hit the water with a massive splash, disappearing instantly into the foam. Elowen, her face weathered by brine and desperation, waved her arms frantically toward the high, slick ledge, her cries lost to the wind. From the shadow of the pine woods, several men watched with cold, hungry eyes, their stillness more threatening than the storm.\n\nMira stood soaked to the skin, her green cloak clinging to her small frame as she grumbled at the relentless damp. Beside her, Bram remained a steady, silent pillar of steel, his eyes fixed on the treeline where the shadows moved. Both knew the cost of being late."
+    }
+  },
+  {
+    "Id": "a14",
+    "Start": {
+      "Away": [
+        "Oryn",
+        "Silt-Skulkers"
+      ],
+      "Clues": [
+        "The sound of a man\u0027s frantic cursing and the wet slapping of heavy hemp against wood carries over the roar of the surf.",
+        "A thick, rainbow-slicked residue coats the timber pilings of the jetty, smelling of old death.",
+        "A man is shouting at the waves near the jetty, waving a handful of ruined hemp."
+      ],
+      "Genre": "low fantasy on a cold northern coast",
+      "Here": [],
+      "Heroes": [
+        "Bram",
+        "Mira"
+      ],
+      "Input": "Bram follows her up.",
+      "IsCause": true,
+      "Narration": "Bram gripped the hempen rope, his gloved hands tightening against the wet fibers. He moved with a soldier\u2019s practiced discipline, driving his boots into the jagged notches Mira had scouted. Each movement was heavy and deliberate, his breath blooming in thick, pale clouds that vanished into the freezing rain. As his boots finally struck the solid stone of the ledge, he stood tall, his dented breastplate slick with spray. \n\nThe two stood side by side on the narrow shelf, peering down through the grey veil of the storm. Far below, the silhouette of the ferry landing looked small and fragile against the black, churning sea. Oryn was a frantic shape amidst the wreckage, waving a length of ruined rope toward them. The dark, oily sludge surged with an unnatural hunger, swallowing the jetty inch by inch, far faster than the natural swell of the ocean should allow.",
+      "Page": 7,
+      "Place": "Cliff Ledge",
+      "Run": "20261225-055918-380-c-s3",
+      "Story": "3",
+      "Things": [],
+      "Tone": "warm and wry, with real danger",
+      "Truth": "The Oily Sludge is a byproduct of The Brine-Witch\u0027s influence leaking into the shallows, choking the local life.",
+      "World": "The cold rain fell in relentless, stinging needles, turning the shingle beach into a slick, treacherous mosaic of black stone. Mira stood soaked to the skin, her green hooded cloak clinging heavily to her small frame, while she grumbled low under her breath about the miserable dampness. Beside her, Bram remained a steady, silent presence; the old soldier watched the dark treeline with practiced eyes, his dented steel breastplate gleaming dully in the fading light.\n\nThe peace of the shore was shattered by a frantic splashing and the sound of heavy, uneven footsteps. A messenger from Saltmarsh stumbled along the shore path, his face pale and eyes wide with terror. He struggled to haul a heavy, slime-covered crate toward the old ferry landing, his boots slipping on the wet stones. A dark, foul-smelling liquid leaked from the wood, pooling in the crevices of the beach and trailing behind him like a shadow."
+    }
+  },
+  {
+    "Id": "a15",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "A series of wet, dark streaks on the shingle suggests something heavy was dragged toward the cliff.",
+        "The unmistakable stench of fermented fish guts drifts from the shadow of the cave mouth.",
+        "A discarded, empty barrel bobbing in the surf has a notched mark used by local fishermen."
+      ],
+      "Genre": "low fantasy on a cold northern coast",
+      "Here": [
+        "Thistle"
+      ],
+      "Heroes": [
+        "Bram",
+        "Mira"
+      ],
+      "Input": "Mira sings a loud sea shanty to see who comes.",
+      "IsCause": true,
+      "Narration": "Mira\u2019s voice rings out, a bawdy shanty about a whale and a wench that cuts through the rhythmic crashing of the waves. The lyrics dance against the obsidian stone, her melody echoing loudly off the sheer cliffside. For a moment, the song holds the grey sky captive, but the only answer is the hollow drip of rain and the lonely, distant cry of a gull. As the final, triumphant note fades into the mist, a new sound arrives: a heavy, wet silence. Then, a sudden gust of wind carries a foul, cloying stench down from the heights. The air turns thick and sour, smelling unmistakably of fermented fish guts drifting from the dark mouth above. The scent clings to the back of the throat, signaling that whatever was dragged up there is not alone.",
+      "Page": 3,
+      "Place": "Cliff Foot",
+      "Run": "20261225-051558-380-c-s1",
+      "Story": "1",
+      "Things": [
+        "The Wrecked Skiff"
+      ],
+      "Tone": "warm and wry, with real danger",
+      "Truth": "Thistle is using the cave at Cliff Ledge to hide the stolen fish barrels before the tide rises too high.",
+      "World": "The cold rain fell in heavy, stinging needles, turning the shingle beach into a slurry of grey pebbles and salt spray. Beneath the towering, slick black cliffs, the *Gilded Eel* lay broken and tilted, its belly breached by the rocks. The rhythmic groan of splintering timber competed with the relentless churn of the rising tide, as crates and tangled cargo spilled into the churning surf.\n\nMira stood soaked to the skin, her green hooded cloak clinging heavily to her small frame. She grumbled under her breath, her copper-red hair plastered against her freckled cheeks as she watched the wreckage. Beside her, Bram remained a steady, silent presence. The tall man stood with his feet planted wide, his dented steel breastplate gleaming dully in the fading light. He kept a patient eye on the dark treeline of the pine woods, his hand resting near the hilt of his longsword."
+    }
+  },
+  {
+    "Id": "a16",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "The cracks in the granite walls seem to weep a translucent, shimmering fluid that never reaches the floor.",
+        "A faint, metallic scent, like copper and ozone, clings to the air around the glowing alcove."
+      ],
+      "Genre": "dungeon delve beneath a ruined dwarf-hold",
+      "Here": [],
+      "Heroes": [
+        "Hilde",
+        "Pip"
+      ],
+      "Input": "We try to find the way back to daylight.",
+      "IsCause": false,
+      "Narration": "The heavy, rhythmic thrumming of the blue light faded as the pair turned their backs to the abyss. Hilde led the way, her boots scraping harshly against the jagged granite as she fought the gravity of the deep. Every step upward felt like a battle against the mountain itself. Pip followed closely, his gaze flickering nervously toward the shadows. As they climbed, a sharp, metallic tang drifted through the air, smelling of copper and the biting scent of ozone. It was a strange, electric smell that clung to their clothes, lingering near the alcove where the blue light had pulsed. They pushed upward through the gloom, leaving the weeping stone and the rhythmic tapping behind, striving toward the promise of the surface. Ahead, the path finally opened into the wider, ruined chamber of the Broken Gate.",
+      "Page": 12,
+      "Place": "The Broken Gate",
+      "Run": "20261222-101011-249-m-dev-new",
+      "Story": "2",
+      "Things": [],
+      "Tone": "tense and grimly funny",
+      "Truth": "The runes on the walls are bleeding a slow, invisible ichor that fuels the blue light.",
+      "World": "The mountain breathed a thin, biting wind against the ruin, smelling of old frost and ancient dust. At the mouth of the broken gate, Hilde stood amidst the rubble, her thick auburn braids brushing against the battered plates of her mail. She reached out a calloused hand, her fingers tracing the grooves of the carved runes with a reverent, grim solemnity, seeking the warmth of a power long gone. Beside her, Pip crouched low in his green hooded jerkin, his wiry frame hunched over a scrap of parchment. The scratch of his charcoal was the only sound until a low, rhythmic thumping began to rise from the blackness below. It was accompanied by the heavy, grinding groan of stone sliding against stone, vibrating through the soles of their boots. The darkness swallowed the stairs, waiting for them to descend."
+    }
+  },
+  {
+    "Id": "a17",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "The dark mist inside the armor pulses in time with a faint, rhythmic chanting from the canal.",
+        "The armor\u0027s metal is etched with forbidden, water-damaged scripture that glows when the mist swirls."
+      ],
+      "Genre": "canal-city intrigue in a decaying merchant republic",
+      "Here": [
+        "Hollow Sentinel"
+      ],
+      "Heroes": [
+        "Fenn",
+        "Ysolde"
+      ],
+      "Input": "Fenn tries to shove Ysolde toward the edge of the steps while reaching for his weapon. Ysolde attempts to grasp her mace and roll away from the looming Sentinel.",
+      "IsCause": false,
+      "Narration": "The rhythmic thudding of iron against stone echoed the rising chant, a low vibration that seemed to pulse from the very depths of the canal. Fenn\u2019s fingers clawed through the freezing, silty mud, desperate to push Ysolde away from the encroaching shadow, but his strength ebbed like the tide. Beside him, her hand twitched, fingers brushing the cold metal of her mace in a futile reflex of survival. As the Hollow Sentinel loomed over them, a sickly, pale luminescence bled from the forbidden scripture etched into its plates, casting long, distorted shadows across the marble steps. The dark mist swirling behind its visor pulsed in time with the swelling song from the water, turning the air thick with the scent of wet ink and ancient rot. A heavy, unnatural chill descended, pressing down upon them just as the light from the armor flared.",
+      "Page": 30,
+      "Place": "Saint Orla\u0027s Steps",
+      "Run": "20261224-395c-fresh-head",
+      "Story": "1",
+      "Things": [],
+      "Tone": "foggy, sly and melancholy, with sudden knives",
+      "Truth": "The Hollow Sentinel is being puppeteered by a relic of a drowned saint.",
+      "World": "The thick fog clung to the canal like a damp shroud, smelling of salt and old rot. Beneath the shuttered chapel, the worn marble of Saint Orla\u2019s Steps glistened with a low drizzle, slick under the weight of the mist. Ysolde stood perfectly still, her sea-grey robes heavy with moisture. She watched the black water with the calm of a predator, her hand resting near the mace at her hip. Beside her, Fenn paced with a restless energy, his ink-stained fingers twitching against the worn fabric of his blue coat. His silver-blond braid swung against his shoulder as he muttered softly, his mind lost in a frantic tally of debts. A heavy, rhythmic thudding echoed from deep beneath the surface, vibrating through the stone steps. Then, a small, empty gondola drifted aimlessly into the landing, its hull stained dark with fresh, shimmering ritual ink."
+    }
+  },
+  {
+    "Id": "a18",
+    "Start": {
+      "Away": [
+        "Stitched Horror"
+      ],
+      "Clues": [
+        "The air near the unlit runes feels unnaturally cold and tastes of copper.",
+        "Small, black cracks are spider-webbing through the ancient carvings on the stone pillars."
+      ],
+      "Genre": "dungeon delve beneath a ruined dwarf-hold",
+      "Here": [],
+      "Heroes": [
+        "Hilde",
+        "Pip"
+      ],
+      "Input": "Hilde and Pip peer over the edge of the platform to investigate the source of the thumping below.",
+      "IsCause": false,
+      "Narration": "Pip leaned precariously over the edge, his eyes straining against the heavy gloom to find the source of the rhythmic thumping. Beneath the stone platform, the ancient carvings on the pillars were changing. Fine, black cracks spider-webbed through the deep-set runes, spreading like ink in water. The sight was a silent violation of the mountain\u0027s old laws, suggesting the very foundation was fracturing. \n\nHilde peered into the abyss alongside him, but the shadows were hungry and swallowed the details of the descent. She could not see the damage clearly, but she felt it. The heavy, wet thumping vibrated through the soles of her boots, a steady pulse that resonated in her very bones. The air felt thick with the scent of damp earth and the metallic tang of ancient dust. Somewhere further down, the darkness shifted, waiting for the next tremor to shake the world.",
+      "Page": 11,
+      "Place": "The First Landing",
+      "Run": "20261224-210007-317-dangers-head",
+      "Story": "1",
+      "Things": [],
+      "Tone": "tense and grimly funny",
+      "Truth": "The runes on the walls are failing and leaking necrotic energy.",
+      "World": "The thin, cold wind whistled off the mountain peaks, carrying the scent of wet earth and ancient rust. At the mouth of the mountain, the great stone gate stood half-fallen, its surface etched with runes that seemed to hum with a dying energy. Hilde, a stocky dwarf with braided auburn beard-locks and battered plate-and-mail, knelt by the masonry. Her fingers traced the carved symbols, her expression grim as she sought a connection to the history buried beneath the stone. Beside her, Pip, a wiry young man in a green hooded jerkin, sat perched among the rubble of rusted helmets and white bone. He worked busily, sketching the silhouette of the archway onto a scrap of parchment. From the throat of the stairs, a rhythmic, metallic clanking echoed upward, accompanied by a single, flickering blue light that drifted like a ghost from the deep dark."
+    }
+  },
+  {
+    "Id": "a19",
+    "Start": {
+      "Away": [
+        "Smuggler",
+        "The Smugglers"
+      ],
+      "Clues": [
+        "A discarded military requisition slip, partially dissolved by salt, lies tucked into a crack in the cave wall.",
+        "The grain spilling from the crate is stamped with the seal of the King\u0027s Granary."
+      ],
+      "Genre": "low fantasy on a cold northern coast",
+      "Here": [],
+      "Heroes": [
+        "Bram",
+        "Mira"
+      ],
+      "Input": "We take a short rest and talk about what we have found so far.",
+      "IsCause": false,
+      "Narration": "The darkness of the cavern pressed in around them, thick with the stench of brine and rotting seaweed. Huddled together for warmth, Mira and Bram shared a rare moment of stillness, their breath blooming in the freezing air like small ghosts. Mira gestured toward the sodden crate, her fingers tracing the unmistakable imprint of the King\u2019s Granary pressed into the spilled grain. It was a heavy piece of news, one that turned a simple smuggling run into something much more dangerous. \n\nBram remained silent, his eyes fixed on the shadows ahead. He thought of the fresh, heavy footprints trailing into the gloom and the muffled, low murmurs of men\u0027s voices drifting from the deep. Every so often, a stray splash of seawater hit the stone floor, the sound echoing sharply against the high walls. They sat in the heavy silence, weighing their secrets against the growing threat lurking just beyond the reach of their light.",
+      "Page": 12,
+      "Place": "Dark Cave",
+      "Run": "20261220-153034-232-dev-head-a",
+      "Story": "1",
+      "Things": [
+        "Sodden Crate"
+      ],
+      "Tone": "warm and wry, with real danger",
+      "Truth": "The smugglers are transporting stolen military grain meant for the starving village up the coast.",
+      "World": "The cold rain fell in stinging needles, smelling of salt and old rot. On the shingle beach, a heavy crate named Blackwood scraped harshly against the wet stones as two men dragged it toward the ferry landing, their voices nothing more than frantic, urgent whispers against the rhythmic crashing of the waves. Beneath the slick black cliffs, a single, blood-stained soldier\u0027s cloak lay snagged among the pebbles, a grim splash of color against the grey.\n\nMira stood shivering, her copper-red hair plastered to her forehead and her green cloak heavy with seawater. She grumbled low in her throat, feeling every drop of the freezing spray. Beside her, Bram remained as steady as the stone cliffs themselves. He watched the dark treeline with a soldier\u2019s patience, his grey beard matted by the rain, his hand resting near the hilt of his longsword. The two travelers watched the smugglers\u2019 desperate toil, waiting for the right moment to step out from the shadows."
+    }
+  },
+  {
+    "Id": "a20",
+    "Start": {
+      "Away": [
+        "Shadow Scavenger",
+        "The Carrion Crow"
+      ],
+      "Clues": [
+        "A faint, rhythmic vibration hums through the soles of their boots when standing near the water\u0027s edge.",
+        "The scavenger\u0027s eyes weren\u0027t just bright; they were unnaturally dilated, as if looking at something just out of sight."
+      ],
+      "Genre": "low fantasy on a cold northern coast",
+      "Here": [
+        "Salt-Matted Scavenger"
+      ],
+      "Heroes": [
+        "Bram",
+        "Mira"
+      ],
+      "Input": "Bram and Mira stay low in the mud and attempt to track the direction of the beast\u0027s movement without making a sound.",
+      "IsCause": false,
+      "Narration": "Bram sank into the freezing muck, his breath held tight behind teeth gritted in discipline. Beside him, Mira knelt in the sludge, her gaze fixed on the churned earth. They remained motionless, watching through the heavy veil of rain as the salt-matted scavenger limped deeper into the thicket. The creature moved with a frantic, erratic gait, stumbling over fallen branches as if driven by a madness born of terror. \n\nAs the beast vanished behind a wall of tangled pine, the silence that rushed back in was heavy and suffocating. Mira caught a glimpse of the scavenger\u2019s face through the gloom. Even in the dim light, the animal\u2019s eyes were unnaturally dilated, wide and hollow, as if it had spent its final moments staring at something unseen lurking in the shadows. A low, wet sound echoed from the darkness ahead.",
+      "Page": 26,
+      "Place": "The Shadowed Thicket",
+      "Run": "20261224-395c-fresh-head",
+      "Story": "1",
+      "Things": [],
+      "Tone": "warm and wry, with real danger",
+      "Truth": "The scavenger\u0027s strange behavior was caused by something buried beneath the ferry landing.",
+      "World": "The freezing rain fell in stinging needles, turning the shingle beach into a treacherous, glistening slide. Mira, soaked to the bone and scowling at her sodden green cloak, wrung out the hem of her jerkin, the scent of salt and wet leather clinging to her. Beside her, Bram stood like an anchored stone, his steel breastplate dull under the grey sky. He kept his eyes fixed on the dark treeline, his hand resting steady on the rim of his wooden shield.\n\nThe peace of the coast was shattered by a frantic, croaking voice. A scavenger, a ragged man known as the Carrion Crow, was hunched over a tide pool, clawing desperately at the stones and shrieking about a shiny shadow that had slipped toward the cliffs. As his cries drifted upward, a new sound rose to meet them: a heavy, rhythmic thudding that vibrated through the very soles of their boots, echoing from the mouth of the dark cave high above."
+    }
+  },
+  {
+    "Id": "a21",
+    "Start": {
+      "Away": [
+        "Slithering Mass"
+      ],
+      "Clues": [
+        "The thumping sound is perfectly timed with the crashing of the waves against the cliff.",
+        "The trail of herbs in the crevice looks like it was intentionally placed to guide someone toward the noise."
+      ],
+      "Genre": "low fantasy on a cold northern coast",
+      "Here": [],
+      "Heroes": [
+        "Bram",
+        "Mira"
+      ],
+      "Input": "Bram tries to swim toward the source of the rhythmic thumping, while Mira begins to tie her heavy, sodden cloak to a nearby rock to use as a makeshift anchor.",
+      "IsCause": false,
+      "Narration": "The water surged upward, cold and relentless, pulling at their limbs like an invisible hand. Bram fought the churning current, his breath coming in ragged gasps as he pushed through the brine. His boots finally found a momentary, precarious purchase on a submerged stone ledge near the great bellows. He gripped the edge, the vibration of the machinery rattling through his very bones.\n\nBeside him, Mira struggled against the weight of her own gear. Her emerald cloak was a leaden burden, heavy and useless for warmth, but she used its mass for a different purpose. With shaking fingers, she looped the sodden fabric around a jagged, unmoving rock, knotting the cloth tightly to serve as a makeshift mooring against the rising swell.\n\nA strange, rhythmic pulse began to dominate the chamber. The heavy, mechanical thud of the bellows grew louder, its cadence falling into a perfect, terrifying unison with the thunderous crash of the waves against the cliffs outside.",
+      "Page": 53,
+      "Place": "Hidden Herb Chamber",
+      "Run": "20261224-395c-fresh-head",
+      "Story": "1",
+      "Things": [
+        "Heavy Waterlogged Crate",
+        "Mira\u0027s Anchor"
+      ],
+      "Tone": "warm and wry, with real danger",
+      "Truth": "A local smuggler is using the cave\u0027s natural echo to hide the sound of his illicit trade.",
+      "World": "The salt spray mingled with a freezing drizzle, turning the shingle beach into a treacherous, glistening mosaic of black stone. Mira pulled her green hooded cloak tight against the chill, her copper-red hair plastered to her forehead. She grumbled under her breath, the dampness seeping into her leather jerkin and chilling her to the bone. Above them, the massive, slick cliff rose like a wall of obsidian, looming over the churning grey surf. Bram stood steady as a mountain beside her, his broad shoulders casting a shadow against the stone. He ignored the biting wind, his eyes narrowed as he watched the dark line where the pine woods met the sky. His hand rested near the hilt of his longsword, his gaze tracing the jagged ledge that hung far above the spray. Somewhere up there, tucked into the cliffside, a dark cave mouth waited in the gloom."
+    }
+  },
+  {
+    "Id": "a22",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "A faint, rhythmic pulse of blue light emanates from beneath the silt, timed perfectly with the creature\u0027s heartbeat.",
+        "A shard of the blue relic, partially buried in the sludge, vibrates violently whenever a living creature moves nearby."
+      ],
+      "Genre": "low fantasy on a cold northern coast",
+      "Here": [],
+      "Heroes": [
+        "Bram",
+        "Mira"
+      ],
+      "Input": "Bram struggles to kick against the sludge to reach Mira, while Mira attempts to swim toward the rhythmic blue light.",
+      "IsCause": false,
+      "Narration": "Bram\u2019s heavy boots finally caught against something solid beneath the viscous warmth, and with a desperate, lung-burning heave, he kicked against the thick sludge. He propelled himself forward, fighting the suction of the organic silt that sought to pull him back into the depths. Through the murky, bile-scented gloom, a rhythmic blue light beckoned, cutting through the darkness like a fallen star.\n\nBeneath the churning surface, Mira\u2019s eyes snapped open. The world was a blur of stinging brine and pulsing light. She drifted, weightless and drifting, toward a jagged shard of blue glass half-buried in the floor. As she neared the relic, the shard erupted into a frantic, violent vibration. The blue glow grew fierce, pulsing in time with the thrumming in the walls, as if the very stone were screaming in response to her warmth.",
+      "Page": 51,
+      "Place": "The Fevered Chamber",
+      "Run": "20261224-395c-fresh-head",
+      "Story": "1",
+      "Things": [
+        "Blue Relic Shard"
+      ],
+      "Tone": "warm and wry, with real danger",
+      "Truth": "The relic is a sensory organ that allows the creature to track living prey.",
+      "World": "The salt spray mingled with a biting, icy rain that lashed against the jagged black cliffs. Below, the shingle beach hissed as the grey sea retreated, pulling stones back into the churning foam. Mira sat huddled in her sodden green cloak, her copper-red hair clinging to her freckled cheeks. She grumbled under her breath, the dampness seeping deep into her leather jerkin and making her bones ache with a persistent, shivering chill. Beside her, Bram stood like an old, weathered monument. He remained motionless, his grey beard beaded with moisture, his keen eyes scanning the dark line where the pine woods met the sky. The scent of wet earth and brine filled the heavy air. Far above their heads, a narrow ledge clung to the rock, leading toward a yawning cave mouth that seemed to swallow the very light of the afternoon."
+    }
+  },
+  {
+    "Id": "a23",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "A faint, rhythmic clicking of brass gears can be heard behind the stone walls.",
+        "A heavy, metallic scraping sound echoes upward, as if something heavy is being dragged by a spring.",
+        "A small, discarded brass cog lies wedged in a crack in the stairs."
+      ],
+      "Genre": "dungeon delve beneath a ruined dwarf-hold",
+      "Here": [],
+      "Heroes": [
+        "Hilde",
+        "Pip"
+      ],
+      "Input": "Hilde attempts to call out to Pip to establish their position, while Pip tries to feel along the wall to find a way out of the stairwell.",
+      "IsCause": false,
+      "Narration": "Hilde\u2019s voice tore through the suffocating silence, her shout bouncing off the narrow walls to find the space where Pip should be. In response, Pip\u2019s fingers scrambled blindly against the masonry, meeting only the weeping, freezing moisture of the rock. The darkness felt thick, pressing against their skin like heavy velvet, making every breath feel labored and loud. \n\nA sudden, heavy scraping groaned up from the abyss below, a harsh, metallic sound that vibrated through the very soles of their boots, as if a massive weight were being hauled upward by a rusted spring. Before the echo could fade, a rhythmic tapping began to pulse from deep within the mountain\u0027s throat. It was steady and mechanical, a heartbeat of brass and iron hidden behind the stone. The sound drifted upward through the gloom, drawing closer with every hollow thud.",
+      "Page": 12,
+      "Place": "The Echoing Staircase",
+      "Run": "20261222-095902-288-place",
+      "Story": "1",
+      "Things": [],
+      "Tone": "tense and grimly funny",
+      "Truth": "The clinking sound is a mechanical guardian malfunctioning in the dark.",
+      "World": "The mountain\u2019s breath was a bitter, thin wind that whistled through the cracks of the ruined entryway. Hilde, a stocky dwarf with long auburn braids, moved with heavy, rhythmic steps, her battered plate-and-mail clinking softly. Her fingers traced the ancient carvings on the great stone gate, feeling the faint, dying thrum of magic beneath her touch. Beside her, Pip, a wiry man in a green hooded jerkin, knelt amidst the rubble. He ignored the scattered bones and rusted helmets, focused entirely on sketching the jagged silhouette of the gate upon a scrap of parchment.\n\nA sudden, unnatural chill rolled up from the stairwell, biting through their clothes and carrying the scent of damp earth and old decay. From the deep, swallowing darkness below, a rhythmic scraping sound drifted upward\u2014the unmistakable screech of metal dragging against stone."
+    }
+  },
+  {
+    "Id": "a24",
+    "Start": {
+      "Away": [
+        "Elowen",
+        "The Smugglers"
+      ],
+      "Clues": [
+        "The sudden quiet feels heavy and pressurized, like the air in a room just before a thunderclap.",
+        "The rhythmic thudding stops, but the vibrations in the mud continue in a stuttering, uneven pattern."
+      ],
+      "Genre": "low fantasy on a cold northern coast",
+      "Here": [],
+      "Heroes": [
+        "Bram",
+        "Mira"
+      ],
+      "Input": "Mira tries to use Bram\u0027s heavy, sluggish body as a stepping stone to reach the glowing sludge, while Bram decides to attempt to sing a loud, boisterous tavern song to break the silence.",
+      "IsCause": false,
+      "Narration": "Mira lunged for purchase, attempting to vault over Bram\u2019s heavy, uncooperative frame to escape the mire. Her hands slipped against his sodden leather jerkin, and with a muffled splash, she landed hard in the glowing, viscous sludge. The cold, iridescent muck seeped into her clothes, tasting of salt and something ancient. Seeking to shatter the suffocating, pressurized quiet, Bram opened his mouth and belt out a boisterous, off-key tavern song. His voice cracked against the cliffside, but rather than breaking the tension, the noise seemed to compress the heavy air even further. Beneath them, the ground responded to his melody. The rhythmic thudding had vanished, replaced by a frantic, stuttering tremor that bucked through the silt. As the uneven vibrations traveled up through their bones, a trail of shimmering silt began to pulse with a rhythmic, hungry light.",
+      "Page": 42,
+      "Place": "The Broken Anchor",
+      "Run": "20261223-395-chronicle-head",
+      "Story": "1",
+      "Things": [
+        "Sodden Manifest",
+        "Sodden Parchment",
+        "Splintered Crate Fragment",
+        "The Iron Sledge"
+      ],
+      "Tone": "warm and wry, with real danger",
+      "Truth": "The silence from the crate is not a cessation of movement, but the creature holding its breath to listen.",
+      "World": "The cold rain fell in heavy, salt-stung sheets, turning the shingle beach into a treacherous slide of black stones. Mira huddled beneath her green hood, her copper-red hair plastered to her forehead and her leather jerkin soaked through. She muttered darkly under her breath, cursing the sea for the damp chill seeping into her bones. Nearby, Bram stood like a weathered pillar against the gale. His grey beard was matted with spray, and his eyes remained fixed on the dark treeline where the pines groaned in the wind. \n\nBetween them, a heavy wooden crate lay broken upon the tide. It had washed up with the storm, its sides splintered like bone. From the jagged cracks, a strange, glowing silt spilled onto the wet stones, pulsing with an eerie, rhythmic light that defied the gloom. The light shimmered against the dark cliff, beckoning from the wreckage."
+    }
+  },
+  {
+    "Id": "a25",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "A rhythmic, low-frequency hum vibrates the water in the canal, even though no boats are moving.",
+        "A group of dockworkers in the alley are wearing heavy wax earplugs despite the silence."
+      ],
+      "Genre": "canal-city intrigue in a decaying merchant republic",
+      "Here": [],
+      "Heroes": [
+        "Fenn",
+        "Ysolde"
+      ],
+      "Input": "Fenn approaches the violet shimmer to examine the magical residue closer, while Ysolde listens for any sounds coming from the shadows of the alley.",
+      "IsCause": false,
+      "Narration": "Fenn leaned forward, reaching toward the violet shimmer that clung to the damp stone. The arcane light was slippery, dancing just out of reach like moonlight on oil; as he attempted to grasp its essence, the magic dissolved into nothingness, leaving his mind clouded and his questions unanswered. Beside him, the heavy scent of brine and old rot drifted from the dark passage. Ysolde stilled, her senses straining against the low, thrumming vibration that pulsed through the soles of her boots. There, tucked away in the gloom of the alley, she caught a sudden, jagged movement. A cluster of dockworkers huddled in the shadows, their silhouettes trembling. They were motionless, their gazes fixed nervously on the black water, each man pressing heavy wax earplugs deep into his ears to silence the unnatural song of the canal. One of them shifted, his eyes darting toward the pair.",
+      "Page": 4,
+      "Place": "Saint Orla\u0027s Steps",
+      "Run": "20261222-154046-286-b-new",
+      "Story": "1",
+      "Things": [],
+      "Tone": "foggy, sly and melancholy, with sudden knives",
+      "Truth": "The stolen chapel bell is being used as a focus to amplify unlicensed sonic magic.",
+      "World": "A thick, salt-heavy fog clung to Saint Orla\u0027s Steps, blurring the line between the dark canal water and the weeping sky. A low drizzle dampened the worn marble stairs, making the stone slick and cold. Beside a shuttered chapel, the rhythmic *thud-slap* of gondolas knocking against their moorings echoed through the mist, sounding like heavy, wooden heartbeats. Ysolde stood perfectly still, her sea-grey robes pulled tight against the chill, her eyes fixed on the churning black depths. She remained calm, though the silver anchor at her throat felt heavy against her chest. Beside her, Fenn paced with a restless energy, his ink-stained fingers twitching against the worn leather of his satchel. His silver-blond braid brushed his patched blue coat as he stared toward the distant, looming silhouette of the customs house. Somewhere through the gloom, the scent of old brine and rotting fish wafted from a nearby alley."
+    }
+  },
+  {
+    "Id": "a26",
+    "Start": {
+      "Away": [
+        "Hollow Sentinel"
+      ],
+      "Clues": [
+        "The water in the market drains toward a specific, swirling vortex near the heavy crates.",
+        "A local fisherman mutters that the tide isn\u0027t receding, it\u0027s being sucked into a hole in reality."
+      ],
+      "Genre": "canal-city intrigue in a decaying merchant republic",
+      "Here": [],
+      "Heroes": [
+        "Fenn",
+        "Ysolde"
+      ],
+      "Input": "Ysolde scans the edge of the vortex for anything solid to hold onto, while Fenn tries to peer into the swirling mist to identify the source of the clanging.",
+      "IsCause": false,
+      "Narration": "The edge of the whirlpool churned with a violent, hungry energy. Ysolde lunged for a nearby piling to steady her trembling limbs, but her palm slid across the slick, moss-covered wood. She stumbled, the world tilting dangerously toward the frothing maw of the canal. Beside her, Fenn leaned into the swirling grey veil, his eyes squinting against the stinging drizzle. He strained to peer through the thick, white wall of fog, but the mist offered only shifting shadows and the taste of salt and brine. The chaos of the Fish Market pressed in around them; terrified vendors huddled in the narrow alleys, their voices dropping to frantic, terrified whispers. They spoke of a tide that would not return, a sea being swallowed by a hole in the very fabric of the world. Deep beneath the churning surface, a rhythmic, heavy pulse beckoned.",
+      "Page": 52,
+      "Place": "The Fish Market",
+      "Run": "20261224-395c-fresh-head",
+      "Story": "1",
+      "Things": [],
+      "Tone": "foggy, sly and melancholy, with sudden knives",
+      "Truth": "The stolen chapel bell is being used to anchor a gateway to the Drowned Realm.",
+      "World": "The thick fog clung to the canal like a damp shroud, smelling of salt and old rot. Beneath the shuttered chapel, the worn marble of Saint Orla\u2019s Steps glistened with a low drizzle, slick under the weight of the mist. Ysolde stood perfectly still, her sea-grey robes heavy with moisture. She watched the black water with the calm of a predator, her hand resting near the mace at her hip. Beside her, Fenn paced with a restless energy, his ink-stained fingers twitching against the worn fabric of his blue coat. His silver-blond braid swung against his shoulder as he muttered softly, his mind lost in a frantic tally of debts. A heavy, rhythmic thudding echoed from deep beneath the surface, vibrating through the stone steps. Then, a small, empty gondola drifted aimlessly into the landing, its hull stained dark with fresh, shimmering ritual ink."
+    }
+  },
+  {
+    "Id": "a27",
+    "Start": {
+      "Away": [
+        "Chapel Keeper"
+      ],
+      "Clues": [
+        "A rhythmic, wet thudding sound echoes from inside the splintered crate, as if something heavy and soft is shifting against the wood.",
+        "The glowing liquid seeping from the crate smells faintly of stagnant river silt and old, unwashed salt."
+      ],
+      "Genre": "canal-city intrigue in a decaying merchant republic",
+      "Here": [],
+      "Heroes": [
+        "Fenn",
+        "Ysolde"
+      ],
+      "Input": "We confront them in a quiet alley.",
+      "IsCause": false,
+      "Narration": "They ducked into a narrow, salt-crusted alleyway, hoping to corner the men before they could slip away. The shadows remained stubbornly empty, offering no warmth or answers. Ysolde stood still, her senses heightened; a heavy, predatory intent lingered in the damp air, thick as the fog, as if the watchers were waiting for something far more significant than a mere glance. \n\nFenn peered into the gloom, his eyes straining against the swirling white shapes, but the rhythmic thudding from the nearby crate only served to disorient him. The only certainty was the foul, stagnant smell of river silt and unwashed salt rising from the glowing trail on the stones. Nearby, the moonlight shard lay wedged in its knot, pulsing with its pale, lonely light against the dark marble. The mist swirled around them, cold and indifferent, leaving the alleyway as silent as a grave.",
+      "Page": 11,
+      "Place": "The Docks",
+      "Run": "20261225-005648-393-d6-new",
+      "Story": "1",
+      "Things": [
+        "Moonlight Shard"
+      ],
+      "Tone": "foggy, sly and melancholy, with sudden knives",
+      "Truth": "The stolen chapel bell is not just a relic, but a vessel for a Silt-Wraith seeking a way to the surface.",
+      "World": "The thick fog clung to the canal like a damp shroud, smelling of salt and rotting wood. A small gondola drifted aimlessly against the worn marble of Saint Orla\u0027s Steps, its cargo of heavy, muffled crates leaking a faint, rhythmic silver light into the dark, swirling water. The soft *thump-thump* of the boat against the stone was the only sound besides the steady drizzle.\n\nYsolde stood motionless by the steps, her sea-grey robes darkened by the mist. She watched the silver glow with a calm, searching intensity, her hand resting near the mace at her hip. Beside her, Fenn was a restless shadow. He fidgeted with the hem of his patched blue coat, his ink-stained fingers twitching as he mentally tallied his mounting debts. He glanced toward the looming customs house across the water, his eyes darting through the gloom. \n\nThe silver light pulsed from the crates, beckoning."
+    }
+  },
+  {
+    "Id": "a28",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "The red powder on the stairs is not dried blood, but the pulverized remains of iron tools.",
+        "The skittering sounds follow a pattern that mimics the rhythm of a blacksmith\u0027s hammer."
+      ],
+      "Genre": "dungeon delve beneath a ruined dwarf-hold",
+      "Here": [],
+      "Heroes": [
+        "Hilde",
+        "Pip"
+      ],
+      "Input": "Hilde raises her torch high to reveal the approaching shadows, while Pip draws his shortsword and prepares to defend the narrow stairs.",
+      "IsCause": false,
+      "Narration": "Hilde hoisted her torch toward the gloom, casting a wide, dancing light across the descent. The orange glow revealed a nightmare in motion: a swarm of rust-maggots, their tiny, metallic bodies glinting as they gorged themselves upon the fine red dust. They scuttled with a frantic, shimmering hunger. As Pip gripped his shortsword, his knuckles white against the hilt, the skittering from the darkness below changed. It was no longer a mindless crawling. The sound shifted, finding a steady, heavy cadence that synced perfectly with the rhythmic thud of Hilde\u2019s boots. The scratching grew louder, imitating the precise, echoing strike of a blacksmith\u2019s hammer against an anvil. Each rhythmic *clack* echoed up the winding stair, a ghostly forge working in the deep. The shadows were watching, waiting for the rhythm to break.",
+      "Page": 13,
+      "Place": "the-deep-stairs",
+      "Run": "20261224-395c-fresh-head",
+      "Story": "1",
+      "Things": [
+        "the-iron-gate-mechanism",
+        "un-rusted-iron-spike"
+      ],
+      "Tone": "tense and grimly funny",
+      "Truth": "The rust-maggots are actually a sentient, hungry colony of animated iron-rot.",
+      "World": "The thin, biting wind whistled off the mountain peaks, carrying the scent of ancient dust and cold stone. Before the great, broken gate, Hilde stood firm, her battered plate-and-mail clinking softly as she reached out to touch the carved runes. Her fingers traced the weathered grooves, seeking a connection to the history buried beneath the mountain. Beside her, Pip huddled in his green hooded jerkin, his charcoal scratching busily against a scrap of parchment as he sketched the looming archway. He kept a wary eye on the shadows, trusting nothing that looked too much like a grin.\n\nSuddenly, the mountain groaned. A violent tremor shuddered through the ground, rattling teeth and sending a shower of grit falling from the ceiling. From the yawning blackness of the stairwell below, a single, rusted helmet tumbled down the steps, clattering loudly against the stone as it bounced toward their feet."
+    }
+  },
+  {
+    "Id": "a29",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "A glint of metal caught in the torchlight suggests something left behind on the descent.",
+        "A discarded, rusted tin sits precariously on the edge of a crumbling step.",
+        "A traveler mentions seeing discarded scraps of iron left by those who fled the darkness."
+      ],
+      "Genre": "dungeon delve beneath a ruined dwarf-hold",
+      "Here": [],
+      "Heroes": [
+        "Hilde",
+        "Pip"
+      ],
+      "Input": "We try to find the way back to daylight.",
+      "IsCause": true,
+      "Narration": "Hilde and Pip scrambled within the narrow recess, their palms scraping against slick, freezing stone as they searched for an escape. Every frantic movement felt deafening, a clumsy dance of limbs and heavy breathing in the stifling void. The path they had ascended was gone, buried beneath a chaotic tangle of jagged rubble and ancient debris. Pip reached out, his fingers brushing against something metallic and hollow perched on a crumbling ledge, a rusted tin that rattled softly against the rock. Suddenly, a sharp gust of stale, freezing air whistled through the gaps in their makeshift barricade, surging up from the depths below. The biting wind carried the scent of wet earth and something much older, chilling their skin even as the heavy, rhythmic thudding outside drew nearer to their hiding spot.",
+      "Page": 12,
+      "Place": "Small Alcove",
+      "Run": "20261225-051558-380-c-s1",
+      "Story": "1",
+      "Things": [
+        "Rusted Tin"
+      ],
+      "Tone": "tense and grimly funny",
+      "Truth": "A starving member of The Hollow-Eyed dropped their last meal while fleeing a sudden shadow in the dark.",
+      "World": "The wind howled through the Broken Gate, carrying a rhythmic, metallic clanging that echoed from the deep, hungry darkness below. It sounded like a hammer striking stone, steady and lonely. Hilde stood before the massive, fallen archway, her auburn braids brushing against the cold, battered plates of her armor. She reached out a calloused hand, tracing the ancient, etched runes carved into the stone, feeling the faint, ghostly hum of magic beneath her fingertips. Beside her, Pip crouched amidst the rubble of rusted helmets and bleached bones. The wiry ranger ignored the chill biting at his green jerkin, his eyes focused intently on a scrap of parchment as he sketched the jagged silhouette of the gate. The air smelled of wet stone and old dust. Beyond the threshold, a steep stair descended into a blackness that seemed to swallow the torchlight."
+    }
+  },
+  {
+    "Id": "a30",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "A rhythmic, muffled thudding vibrates through the stone steps, timed perfectly with the passing of heavy gondolas.",
+        "A frantic, coded tapping comes from the underside of a passing boat, sounding more like metal on metal than wood on water."
+      ],
+      "Genre": "canal-city intrigue in a decaying merchant republic",
+      "Here": [],
+      "Heroes": [
+        "Fenn",
+        "Ysolde"
+      ],
+      "Input": "If they run, we chase them along the canal.",
+      "IsCause": false,
+      "Narration": "Ysolde lunged toward the water\u0027s edge, her hand outstretched toward the retreating hull, but the slick, moss-covered stone betrayed her. Her boot slid, and she tumbled into a cold puddle with a heavy splash. Before she could recover, Fenn moved with a fluid, desperate speed. He darted past her, his boots barely making a sound against the wet masonry, and leaped onto a low stone mooring to keep the vessel in sight. \n\nThe gondola groaned, scraping heavily against the worn marble of Saint Orla\u0027s Steps. As it bumped against the steps, a frantic sound erupted from the darkness beneath the waterline. It was a rhythmic, coded tapping, sharp and urgent, like a hammer striking a chisel. The sound was not of wood on stone, but of cold metal clashing against metal, echoing hollowly through the thick mist.",
+      "Page": 7,
+      "Place": "Saint Orla\u0027s Steps",
+      "Run": "20261225-055918-380-c-s3",
+      "Story": "3",
+      "Things": [],
+      "Tone": "foggy, sly and melancholy, with sudden knives",
+      "Truth": "The stolen chapel bell is being used as a rhythmic percussion instrument to signal illegal shipments to the customs house.",
+      "World": "A heavy, salt-stained prayer cloth from the chapel drifted in the black water, caught against the mossy stone of the steps. The low drizzle tasted of brine and old soot, turning the thick fog into a damp shroud that clung to the worn marble of Saint Orla\u2019s Steps. Beside the canal, gondolas knocked rhythmically against their moorings, their hollow thuds echoing through the mist like a slow, watery heartbeat.\n\nYsolde stood motionless, her sea-grey robes darkened by the moisture. She watched the dark ripples with a calm, steady gaze, her silver anchor pendant glinting faintly against her chain shirt. Beside her, Fenn was far less still. The slender elf shifted his weight, his ink-stained fingers twitching against the worn leather of his satchel. He stared toward the murky shadows of the fish market, his silver-blond braid damp against his patched blue coat, his mind clearly elsewhere. Somewhere nearby, a shuttered door creaked."
+    }
+  },
+  {
+    "Id": "a31",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "The stone around the cracked runes feels unnaturally cold, even through thick leather gloves.",
+        "A faint, rhythmic pulsing can be felt in the masonry whenever a torch passes near a broken sigil."
+      ],
+      "Genre": "dungeon delve beneath a ruined dwarf-hold",
+      "Here": [],
+      "Heroes": [
+        "Hilde",
+        "Pip"
+      ],
+      "Input": "We barricade ourselves in the nearest room.",
+      "IsCause": false,
+      "Narration": "Panic surged through Hilde, driving her to lunge toward the rusted mine cart in a desperate attempt to find cover. Her heavy boots skidded on the slick, mossy grime, and she tumbled hard against the stone floor with a dull thud. She lay sprawled and breathless, her strength failing her as the heavy iron weight of the cart remained stubbornly unmoved.\n\nBeside her, Pip worked with frantic, quiet efficiency. He gathered loose stones and a jagged hunk of masonry, piling them into a makeshift barricade against the maw of the stairs. As he moved, the torchlight brushed against a cracked sigil etched into the wall. A strange, rhythmic pulsing thrummed through the stone, vibrating beneath their palms like a slow, dying heartbeat. The shadows danced wildly against the damp walls, stretching into long, hungry shapes that seemed to wait for the silence to break.",
+      "Page": 11,
+      "Place": "The Echoing Stair",
+      "Run": "20261221-192147-253-dev-head-a",
+      "Story": "2",
+      "Things": [
+        "Rusted Mine Cart",
+        "The Hollow Wind"
+      ],
+      "Tone": "tense and grimly funny",
+      "Truth": "The broken runes on the walls are draining the warmth from the living to fuel the restless dead.",
+      "World": "The biting wind whistled through the cracks of the mountain, carrying the scent of old dust and ancient iron. At the mouth of the ruined hold, the great stone gate lay shattered, its carved runes weeping shadows into the gloom. Hilde, her auburn beard-locks braided tightly against the chill, pressed a heavy hand against the weathered carvings. Her battered plate-and-mail clinked softly as she traced the fading magic, her eyes fixed on the abyss. Beside her, Pip crouched amidst the rubble, his green hooded jerkin blending into the grey stone. He ignored the scattered bones and rusted helmets, his fingers busy sketching the massive gateway onto a scrap of parchment. Suddenly, the silence was swallowed by a rhythmic, heavy thudding rising from the depths. It was followed by the unmistakable, screeching scrape of metal dragging against stone, echoing up from the dark stairs."
+    }
+  },
+  {
+    "Id": "a32",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "The blue shards pulse in rhythm with the heavy thudding from below.",
+        "A nearby skeletal hand twitching in the ash reaches toward a glowing blue fragment."
+      ],
+      "Genre": "dungeon delve beneath a ruined dwarf-hold",
+      "Here": [],
+      "Heroes": [
+        "Hilde",
+        "Pip"
+      ],
+      "Input": "Hilde charges toward the shifting stone mass with her warhammer raised, while Pip holds his torch high to illuminate the creature\u0027s movements.",
+      "IsCause": false,
+      "Narration": "Hilde lunged upward, swinging her warhammer through the stagnant, soot-heavy air, but the slick grey powder betrayed her. Her boots slid uselessly against the pulverized crystals, sending her tumbling back toward the uneven stone. Beside her, Pip thrust the torch forward, the flame dancing wildly in the sudden draft. For a frantic heartbeat, the orange light caught a skeletal hand twitching amidst the ash, its bony fingers reaching desperately for a pulsing blue fragment. \n\nThe sudden scraping of metal against masonry triggered a violent, heavy grinding from the depths. It was a sound of immense weight, like mountains shifting in their sleep, signaling that the massive silhouette had finally sensed their presence. As the thudding grew louder and more purposeful, the blue shards began to pulse with a frantic, rhythmic light, illuminating the path for whatever was climbing toward them.",
+      "Page": 12,
+      "Place": "The Dust-Choked Staircase",
+      "Run": "20261222-092249-288-head2",
+      "Story": "1",
+      "Things": [],
+      "Tone": "tense and grimly funny",
+      "Truth": "The blue rune-shards are leaking concentrated mana that fuels the restless dead.",
+      "World": "The mountain\u0027s mouth exhaled a breath of unnatural frost, a sudden chill that bit through leather and steel alike. A rusted helmet, long forgotten by the sun, clattered down the slope of rubble, tumbling as if nudged by a phantom hand. Hilde stood firm, her thick auburn braids catching the biting wind as she traced the ancient runes carved into the stone. Her fingers felt the faint, thrumming pulse of old magic beneath the cracked granite, a cold vibration that spoke of things better left sleeping. Beside her, Pip crouched amidst the bones and debris, his green hooded jerkin blending into the grey shadows. He ignored the creeping ice to focus on his parchment, his charcoal scratching rhythmically as he sketched the looming, broken gate. Beyond the fallen archway, a staircase plunged into an absolute, hungry dark."
+    }
+  },
+  {
+    "Id": "a33",
+    "Start": {
+      "Away": [
+        "Kaelen"
+      ],
+      "Clues": [
+        "A frantic, wet breathing echoes from the reeds near the jetty.",
+        "A patch of torn, coarse netting caught on a jagged rock near the water\u0027s edge.",
+        "A traveler passing through the village mentions a fisherman who went missing near the cliffs last night."
+      ],
+      "Genre": "low fantasy on a cold northern coast",
+      "Here": [],
+      "Heroes": [
+        "Bram",
+        "Mira"
+      ],
+      "Input": "We ask about the silver compass and anyone who has been looking for it.",
+      "IsCause": true,
+      "Narration": "Mira leaned closer, her voice dropping to a low, steady hum meant to pierce through the man\u0027s mania. She spoke of the silver compass, asking who might be hunting for such a thing. At the mere mention of the object, the fisherman\u2019s frantic trembling froze. The hollow look in his eyes vanished, replaced by a jagged, sharp-edged dread that was far more chilling. He was no longer simply lost in a panic; he was a man aware of a predator. \n\nBram watched the man\u2019s shifting gaze, noting how Kaelen\u2019s eyes darted toward the dark, dripping eaves of the pine woods. The fisherman wasn\u0027t just afraid of the rising tide or the oily stain in the surf; he was terrified of the people who would follow the scent of that treasure. \u0022It is a curse,\u0022 Kaelen whispered, his voice cracking like dry kindling. \u0022The compass... it brings the silent ones to the shore.\u0022",
+      "Page": 9,
+      "Place": "Old Ferry Landing",
+      "Run": "20261225-053754-380-c-s2",
+      "Story": "2",
+      "Things": [
+        "Torn Coarse Netting"
+      ],
+      "Tone": "warm and wry, with real danger",
+      "Truth": "Kaelen saw the smugglers moving the cargo and fled in terror, losing his nets in the struggle.",
+      "World": "The cold rain fell in relentless, salty sheets, turning the shingle beach into a treacherous slide of wet stones. High above, the slick black cliffs loomed like giants, their shadows stretching over the churning sea. A heavy, iron-bound crate sat half-submerged in the surf, groaning against the tide as a dark, oily liquid bled from its seams into the foaming waves. Behind a jagged rock, Kaelen huddled in his soaked clothes, his eyes wide with terror as he watched the hungry sea.\n\nBram stood steady as a mast, his broad shoulders braced against the wind. He watched the dark treeline with a soldier\u2019s patience, his hand resting near his longsword. Beside him, Mira grumbled under her breath, her copper-red hair plastered to her freckled face. She wiped the stinging brine from her eyes, her green cloak heavy and sodden, while her fingers brushed the hilt of her dagger. The air smelled of salt and something foul, something ancient, drifting from the wreckage."
+    }
+  },
+  {
+    "Id": "a34",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "A scrap of high-quality black silk, soaked in brine, is snagged on a jagged piece of the wreckage.",
+        "One scavenger mentions a man who didn\u0027t even look at the gold, only at the glowing glass."
+      ],
+      "Genre": "low fantasy on a cold northern coast",
+      "Here": [
+        "The Gulls",
+        "The Shoreline Scavengers"
+      ],
+      "Heroes": [
+        "Bram",
+        "Mira"
+      ],
+      "Input": "In the morning we head back toward the beach.",
+      "IsCause": false,
+      "Narration": "The biting mist clung to their skin, a cold, damp veil that replaced the heavy downpour of the night. As they moved back toward the shoreline, the air tasted of salt and wet pine. Mira kept her eyes low and sharp, catching a scavenger\u2019s nervous glance toward the cliff path. The man leaned close to a companion, his voice a frantic murmur about a stranger who had bypassed piles of gold to chase nothing but the pulsing light of the glass. \n\nBram kept his posture steady, his eyes scanning the dark treeline where the shadows seemed to stretch and pull. The scavengers had returned to their frantic labor, their silhouettes dancing against the grey surf as they pulled at the debris. Beneath the roar of the waves, that low, rhythmic thrumming continued to vibrate through the very sand beneath their boots, a steady heartbeat from the deep.",
+      "Page": 12,
+      "Place": "Cliff Foot",
+      "Run": "20261224-132458-379-dev-b-new",
+      "Story": "1",
+      "Things": [
+        "The Wreckage"
+      ],
+      "Tone": "warm and wry, with real danger",
+      "Truth": "The man in the dark coat is using the shard to track the Silver Compass.",
+      "World": "The salt spray was a biting mist, turning the shingle beach into a treacherous slide of wet stones. High above, the black cliffs loomed like silent sentinels, their slick faces dripping with the relentless cold rain. Mira huddled into her green hooded cloak, her copper-red hair plastered to her forehead. She grumbled under her breath, her small frame shivering as the dampness seeped through her leather jerkin. Beside her, Bram stood as steady as the stone itself. The broad man watched the dark treeline with a soldier\u2019s patience, his grey-bearded face set against the wind while his hand rested near the hilt of his longsword. \n\nThe peace was shattered by a frantic, piercing cacophony. A flock of gulls rose in a whirlwind of white feathers, screaming in agitation at the shoreline. A heavy wooden crate had just been spat out by the tide, smashing against the rocks with a splintering crack. From its jagged ruins, a strange, luminous brine began to leak, glowing with an eerie light against the grey surf."
+    }
+  },
+  {
+    "Id": "a35",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "The etchings on the gate\u0027s inner face are deeply gouged, as if something tried to claw its way through from the inside.",
+        "The ancient stone feels unnaturally warm to the touch near the broken segments of the runes."
+      ],
+      "Genre": "dungeon delve beneath a ruined dwarf-hold",
+      "Here": [],
+      "Heroes": [
+        "Hilde",
+        "Pip"
+      ],
+      "Input": "Hilde waits for Pip to finish his sketch while she watches the darkness beyond the gate. Pip continues sketching the markings on the gate.",
+      "IsCause": false,
+      "Narration": "The air rising from the descent was a frigid draft, smelling of wet stone and ancient, stagnant dust. Hilde stood rigid, her eyes straining against the heavy shadows that swallowed the stairwell. She watched the gloom with a warrior\u2019s patience, waiting for a glimmer of movement or the glint of an eye to betray what lurked in the belly of the mountain. Behind her, the rhythmic, dry scratching of charcoal against paper provided the only sound against the whistling wind. Pip was lost in his work, his focus tethered to the lines and shapes he traced upon his map. \n\nAs Hilde shifted her heavy stance, her gauntlet brushed against the jagged edge of the ruined carvings. She recoiled slightly; the stone was not the biting cold of the mountain peaks, but pulsed with a strange, rhythmic heat. The broken runes felt alive, thrumming against her skin like a fading heartbeat.",
+      "Page": 3,
+      "Place": "The Broken Gate",
+      "Run": "20261222-154046-286-b-new",
+      "Story": "1",
+      "Things": [],
+      "Tone": "tense and grimly funny",
+      "Truth": "The runes on the gate were designed to seal something in, not to keep intruders out.",
+      "World": "A thin, biting wind whistled off the mountain peaks, carrying the scent of old snow and ancient dust. Before them stood the Broken Gate, a massive stone maw half-collapsed against the mountainside. Rusted helmets and bleached bones lay scattered amongst the rubble like forgotten teeth. Hilde, a stocky dwarf with auburn beard-locks braided tightly against her chest, paced the perimeter. Her heavy plate-and-mail clanked softly as she reached out a calloused hand, tracing the glowing, etched runes that lined the stone. She moved with a grim purpose, her warhammer heavy at her side. Nearby, Pip, a wiry young man in a green hooded jerkin, crouched amidst the debris. He ignored the chilling draft for a moment, his charcoal scratching busily against a scrap of parchment as he sketched the archway. Beyond the ruins, a stone staircase vanished into a hungry, absolute darkness."
+    }
+  },
+  {
+    "Id": "a36",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "A heavy, gauntlet-shaped indentation is pressed into the grit on the stairs below.",
+        "The metallic clanking sounds like hollow steel striking stone, lacking the weight of flesh."
+      ],
+      "Genre": "dungeon delve beneath a ruined dwarf-hold",
+      "Here": [],
+      "Heroes": [
+        "Hilde",
+        "Pip"
+      ],
+      "Input": "We take a short rest to tend any hurts.",
+      "IsCause": false,
+      "Narration": "The shadows of the First Landing offered a momentary, uneasy sanctuary. Hilde and Pip huddled together, tending to their equipment and catching their breath while the oppressive gloom pressed in from the edges of the torchlight. A heavy stillness settled between them, broken only by the quiet rasp of whetstones and the soft rustle of maps.\n\nThen, the rhythm returned. The thrumming deep within the mountain resumed its slow, heavy pulse, rattling the loose grit under their boots. But this time, a new sound climbed the stairs to meet them. It was a hollow, rhythmic clanking that echoed upward through the dark. It lacked the soft, heavy grace of a living footfall; instead, it sounded like nothing so much as empty steel striking stone. The sound grew steadily more insistent, rising from the black maw below.",
+      "Page": 11,
+      "Place": "The First Landing",
+      "Run": "20261221-192147-253-dev-head-a",
+      "Story": "3",
+      "Things": [],
+      "Tone": "tense and grimly funny",
+      "Truth": "The rhythmic thudding is the movement of a headless suit of plate armor.",
+      "World": "The mountain breathed a draft of ice and damp earth, exhaling from the maw of the ruined hold. At the mouth of the Broken Gate, Hilde stood firm, her battered plate-and-mail clinking softly as she reached out a hand to touch the ancient, etched runes. She moved with a heavy, purposeful grace, her auburn beard-locks brushing against the cold stone of her anvil-crested shield. Beside her, Pip knelt amidst the rubble of rusted helmets and bleached bones, his quill scratching frantically against a scrap of parchment as he sketched the grand, fallen archway. \n\nThe silence of the peaks was shattered by a rhythmic, metallic clanging rising from the blackness below. It sounded like a hammer striking an anvil in a distant, spectral forge, accompanied by the sharp, stinging scent of ozone. Nearby, a discarded, rusted shield began to shudder and dance against the gravel, vibrating as if struck by an invisible hand."
+    }
+  },
+  {
+    "Id": "a37",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "A heavy, wax-sealed wooden crate is wedged deep in a crevice just below the waterline.",
+        "The rhythmic tapping from the woods changes tempo when the tide reaches the cave mouth."
+      ],
+      "Genre": "low fantasy on a cold northern coast",
+      "Here": [],
+      "Heroes": [
+        "Bram",
+        "Mira"
+      ],
+      "Input": "Mira instantly teleports inside the crate to find the treasure, while Bram uses his legendary strength to stop the ocean from rising any further.",
+      "IsCause": false,
+      "Narration": "Mira lunged toward the wooden crate, her mind reaching for a sudden, impossible shift in space, but the magic sputtered and died like a wet wick. Instead of vanishing into the prize, she only stumbled, her boots slipping on the sodden shingle as the salt-crusted box bobbed violently in the churning foam. Beside her, Bram braced his heavy boots, his face turning a grim shade of crimson. He poured every ounce of his strength into his shield, attempting to hold back the relentless surge, but the sea was a mountain of cold, indifferent muscle. The brine rose higher, swallowing the ledge and chilling them to the bone. Suddenly, the steady tapping from the pine woods broke into a frantic, rapid drumming, mimicking the chaotic pulse of the waves. The sound accelerated just as the tide surged into the dark cave mouth, marking a grim arrival.",
+      "Page": 38,
+      "Place": "Cliff Foot",
+      "Run": "20261224-395c-fresh-head",
+      "Story": "1",
+      "Things": [
+        "Rusted Iron Ring",
+        "Wax-sealed wooden crate"
+      ],
+      "Tone": "warm and wry, with real danger",
+      "Truth": "A local smuggler\u0027s cache is hidden within the submerged cave mouth.",
+      "World": "The salt spray mingled with a biting, cold rain that drifted off the churning sea, soaking everything in a grey, miserable film. Mira, a small halfling woman with short copper-red hair and a face dusted with freckles, pulled her green hooded cloak tight against her skin. She grumbled under her breath, her leather jerkin heavy with the dampness, while her fingers toyed nervously near the hilt of her dagger. Beside her, Bram stood like a pillar of weathered stone. The tall, broad man watched the dark pine woods with a soldier\u2019s stillness, his grey beard matted with droplets. Sunlight barely pierced the heavy clouds, casting long, shifting shadows across the shingle beach and the slick black cliffs above. High above, a dark cave mouth yawned from a lonely ledge, staring down at them like an unblinking eye."
+    }
+  },
+  {
+    "Id": "a38",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "The rhythmic vibration in the stone matches a slow, heavy pulse.",
+        "Faint, glowing cracks appear in the runes of the gate whenever the vibration peaks."
+      ],
+      "Genre": "dungeon delve beneath a ruined dwarf-hold",
+      "Here": [],
+      "Heroes": [
+        "Hilde",
+        "Pip"
+      ],
+      "Input": "Hilde uses a high-level resurrection spell to bring back the dragon she failed to summon, and Pip finds the legendary blade instantly appearing in his hand, glowing with celestial light.",
+      "IsCause": false,
+      "Narration": "The silence that followed was heavier than the mountain itself. Hilde\u2019s desperate plea for a dragon\u2019s arrival drifted into the abyss, met only by a hollow, mocking void that offered no warmth or fire. Beside her, Pip\u2019s hand closed tightly around nothing; the legendary blade remained a phantom, a trick of longing that vanished before his very eyes. The air grew thick, heavy with the stifling heat of a deep, unseen breath.\n\nThen, the thrumming changed. It surged from the floor, vibrating through their bones with a violent, rhythmic pulse that rattled their very teeth. The runes carved into the stone began to wake, but there was no divine light here. Instead, the ancient symbols bled a sickly, pale glow, pulsing like a feverish wound. Faint cracks webbed through the carvings, shimmering with a light that felt wrong, illuminating the jagged claw marks etched into the heavy stone.",
+      "Page": 11,
+      "Place": "The Broken Gate",
+      "Run": "20261224-395c-fresh-head",
+      "Story": "1",
+      "Things": [],
+      "Tone": "tense and grimly funny",
+      "Truth": "The thrumming is the heartbeat of a dying runic seal.",
+      "World": "The thin, biting wind whistled through the jagged peaks, carrying the scent of old snow and ancient dust. Before them stood the Broken Gate, a massive stone maw half-collapsed against the mountainside, its surface etched with fading, shimmering runes. Beneath the rubble, rusted helmets and bleached bones lay scattered like forgotten toys. Hilde, a stocky dwarf with braided auburn beard-locks and battered plate-and-mail, reached out a heavy gauntlet to touch the stone. The magic hummed beneath her fingertips, a low vibration that rattled her teeth. Beside her, Pip, a wiry young man in a green hooded jerkin, ignored the chill to frantically sketch the gate\u2019s geometry onto a scrap of parchment. As the sun dipped low, a heavy, damp breath of cold air drifted up from the abyss beyond the threshold. A long, narrow stair descended into a darkness that seemed to swallow the torchlight."
+    }
+  },
+  {
+    "Id": "a39",
+    "Start": {
+      "Away": [
+        "Scavenger",
+        "Sentinel"
+      ],
+      "Clues": [
+        "The oily-mist-danger smells sharply of ozone and old, burnt ink.",
+        "A discarded, rusted helmet near the stairs is weeping thick, black sludge that pulses with a faint, dying blue light."
+      ],
+      "Genre": "dungeon delve beneath a ruined dwarf-hold",
+      "Here": [],
+      "Heroes": [
+        "Hilde",
+        "Pip"
+      ],
+      "Input": "Hilde instantly teleports the party ten miles ahead of the Sentinels, and Pip uses his massive bag of holding to catch all the coins he just threw, which are now magically multiplied into a mountain of gold.",
+      "IsCause": false,
+      "Narration": "The silence that followed was heavier than the stone walls themselves. Hilde\u2019s desperate reach for the weave and Pip\u2019s frantic grasping at empty air yielded nothing but the sound of their own labored breathing. The heavy, metallic rhythm of the Sentinels\u2019 footsteps faded into the gloom, leaving the companions shivering as the oily mist thickened around them. The air grew sharp with the sting of ozone and the smell of burnt ink. \n\nIn the sudden stillness, a discarded, rusted helmet lay abandoned near the stairs, tilting uselessly in the sludge. From its hollow eye-slits, a thick, black liquid began to weep, spilling onto the stone in a slow, rhythmic pulse. The sludge glowed with a faint, dying blue light, casting long, dancing shadows against the slick steps. The light flickered, illuminating the path that led deeper into the suffocating dark.",
+      "Page": 38,
+      "Place": "The Broken Gate",
+      "Run": "20261223-395-chronicle-head",
+      "Story": "1",
+      "Things": [
+        "Notched Dagger",
+        "Traveler\u0027s Journal"
+      ],
+      "Tone": "tense and grimly funny",
+      "Truth": "The oily mist is actually a liquefied form of ancient, corrupted runes.",
+      "World": "The thin, biting wind whistled off the peaks, carrying the scent of ancient dust and frozen stone. At the mouth of the mountain, Hilde stood among the rubble, her auburn beard-locks brushing against the cold steel of her plate mail. She moved with a heavy, purposeful stride, her fingers tracing the weathered runes carved into the great, half-fallen stone gate. Beside her, Pip crouched amidst the scattered bones and rusted helmets, his green hooded jerkin a splash of color against the grey debris. He worked in silence, his charcoal scratching rhythmically as he sketched the jagged archway onto a scrap of parchment. A sudden, rhythmic clanging echoed from the yawning dark of the stairs, a metallic pulse that sounded like a hammer striking an anvil deep within the earth. The sound vibrated through the soles of their boots, rising like a heartbeat from the gloom."
+    }
+  },
+  {
+    "Id": "a40",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "Small, glowing blue shards of rune-stone are scattered amidst the grey ash on the steps.",
+        "When the dust is disturbed, a faint, melodic humming vibrates through the soles of their boots."
+      ],
+      "Genre": "dungeon delve beneath a ruined dwarf-hold",
+      "Here": [],
+      "Heroes": [
+        "Hilde",
+        "Pip"
+      ],
+      "Input": "Hilde swings her warhammer at the surging shadow while Pip retreats a step to keep the torchlight focused on the golem\u0027s glowing joints.",
+      "IsCause": false,
+      "Narration": "Hilde lunged into the thick, suffocating air, her warhammer whistling as it cut through the stagnant soot. The massive, stone-like limb of the creature surged upward, meeting her strike with a deafening, grinding roar that shook the very foundations of the staircase. As the hammer collided with the heavy limb, a violent shudder raced through the crumbling masonry. Pip scrambled backward, his torchlight dancing erratically across the pulsing blue shards scattered in the grey film. The uneven, ash-slicked steps betrayed him, sending him stumbling as he fought to keep the flame steady. Amidst the chaos of sliding stone and heavy impacts, a strange, melodic humming began to thrum upward from the stairs, vibrating through their feet. The rhythmic grinding grew louder, drowning out the sound of their own breathing as the shadow loomed closer.",
+      "Page": 9,
+      "Place": "The Dust-Choked Staircase",
+      "Run": "20261222-092249-288-head2",
+      "Story": "1",
+      "Things": [],
+      "Tone": "tense and grimly funny",
+      "Truth": "The grey ash is actually the pulverized remains of ancient dwarven memory-crystals.",
+      "World": "The mountain\u0027s mouth exhaled a breath of unnatural frost, a sudden chill that bit through leather and steel alike. A rusted helmet, long forgotten by the sun, clattered down the slope of rubble, tumbling as if nudged by a phantom hand. Hilde stood firm, her thick auburn braids catching the biting wind as she traced the ancient runes carved into the stone. Her fingers felt the faint, thrumming pulse of old magic beneath the cracked granite, a cold vibration that spoke of things better left sleeping. Beside her, Pip crouched amidst the bones and debris, his green hooded jerkin blending into the grey shadows. He ignored the creeping ice to focus on his parchment, his charcoal scratching rhythmically as he sketched the looming, broken gate. Beyond the fallen archway, a staircase plunged into an absolute, hungry dark."
+    }
+  }
+]
