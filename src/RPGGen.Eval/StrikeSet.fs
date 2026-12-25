@@ -11,8 +11,8 @@ open RPGGen.Core
 type Item =
     {
         Id: string
-        /// attack | absent (a blow at somebody who is not here) | ready | deed | prepares (about to strike: the hero
-        /// waits, Ryan, 24 Dec) | draws (a weapon drawn to strike at somebody: in no mark until Ryan rules, #509).
+        /// attack | absent (a blow at somebody who is not here) | ready | deed | prepares (about to strike, or
+        /// draws a weapon to strike: the hero waits, Ryan, 24 and 25 Dec).
         Kind: string
         /// shield | draw | beside (the other hero does the opposite) | plain | first | odd | quiet | saved (#509).
         Shape: string

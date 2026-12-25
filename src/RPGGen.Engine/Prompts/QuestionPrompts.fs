@@ -525,13 +525,14 @@ let strikeQuestion (input: string) (hero: string) (order: string list) =
     let options =
         Map
             [ AttackChoice.Strike,
-              $"{hero} strikes, shoots, throws at, lunges at or charges somebody or something now, with any weapon, a shield or bare hands"
+              $"{hero} strikes, shoots, throws at, lunges at or charges somebody or something now, or swings to keep them off, with any weapon, a shield or bare hands"
               AttackChoice.NoStrike,
-              $"no blow from {hero} yet. {hero} gets ready, guards, or does something else, whatever the others do" ]
+              $"no blow from {hero} yet. {hero} gets ready, draws a weapon to strike or raises one to meet somebody, aims, guards, or does something else, whatever the others do" ]
 
     String.Join(
         "\n",
         [ yield $"The player writes: {input}"
+          yield $"If the player writes I or my, that is {hero}."
           yield $"Does {hero} strike now?"
           yield! optionLines options order
           yield oneWord order ]

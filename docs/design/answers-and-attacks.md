@@ -117,3 +117,18 @@ In play it costs about 0.2 s, only on a party attack outside a fight.
 3. A waits for #492's next try.
 4. The bots' lines are committed as `evals/labelled/strikes-509*.json`. None is from a play story.
 5. What a hero does who guards or draws is told, and nobody starts a fight by it. The foe may still react by its own rules.
+
+## The wording, chosen on the seen lines (25 December)
+
+One repeat each, eval mode, limit 0.9. Runs `20261225-1003*` to `-1120*`, label `509-tune-<wording>-<set>`. Read again with `spikes/answers-509/strikes.cjs`.
+
+| Wording | Saved runs: blows taken | Ready, right | Prepares and draws, right | Another deed, right | #317's sets: blows taken |
+|---|---|---|---|---|---|
+| Old (#317) | 2 of 129 | 71 of 95 | 24 of 53 | 19 of 23 | 0 of 68 |
+| 1: "I" is the hero | 3 | 80 | 25 | 19 | 0 |
+| 2: and NOT names a weapon drawn to strike or raised to meet somebody | 4 | 91 | 43 | 20 | 0 |
+| **3, frozen: and STRIKE names a swing to keep somebody off** | **0** | 89 | 40 | 19 | 0 |
+
+- The blows that wordings 1 and 2 took are defensive swings ("swings her mace to ward off anyone approaching"). Both readers call them blows. The old question takes two of them too, so it is less safe than #317's record says.
+- The shield punch that the old question nearly lost (NOT up to 0.98 in one order) is at 0.02 once the question says who "I" is.
+- **The margin is thin:** with wording 3 one real blow has NOT at 0.86 in both orders.
