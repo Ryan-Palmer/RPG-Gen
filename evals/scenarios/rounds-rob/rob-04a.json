@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261223-105237-297-combat-clear",
+    "Scenario": "greyhollow-goblins",
+    "Seed": 2,
+    "Page": 2
+  },
+  "opening": "greyhollow",
+  "rob": true,
+  "script": [
+    "We each strike at the nearest foe.",
+    "Hilde shouts at the goblins to throw down their blades."
+  ],
+  "untilFightEnds": true
+}

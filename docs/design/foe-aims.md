@@ -167,7 +167,7 @@ The gold does not come back if the party itself runs or surrenders, if every her
 
 `results/`: `rare.txt` and `lineups-now.txt` are the rule above; `rare-any-health.txt` and `lineups-any-health.txt` the same for a robber of any health. `rare-same-turn.txt` and `lineups-one.txt` are one robber, gone in the same turn. `aims.txt`, `mix.txt`, `common.txt` and `lineups.txt` are the rule of section 7.
 
-## 9. Who gives the aim, and the play test (draft; no prompt written)
+## 9. Who gives the aim, and the play test (agreed 25 Dec; built, nothing run)
 
 **Who.** The engine asks Gemma one closed question for each kind of foe, on the first round page that has no aims in the log. Code gives the aims with `Aims.given`, once a fight, so no answer can make a second robber or give a foe an aim off its list. The arc's builder cannot do it: only 51 of 1,053 first rounds had a foe from the arc's cast.
 
@@ -178,19 +178,32 @@ The gold does not come back if the party itself runs or surrenders, if every her
 | Beast | feed, by code: no question |
 
 - **The question sees** who the foe is, the page before, the place and its ways out, and the foe's want in the arc if it has one. It does not see hit points or dice.
-- **The answer** is one letter, asked with the list in both orders, and the odds are read (`AnswerWords`).
+- **The answer** is one letter. The list is asked in both orders and lettered from A each time, and the odds are read (`AnswerWords`). The aim must come first in both.
 - **No clear answer:** the disciplined and the mindless guard, everybody else kills. Never *rob*.
 - **"Drive off" and "guard"** act alike in Core. They differ only in what the foe says.
+
+**On the page.** Code puts one sentence for each group of foes at the head of the beat ("Rask and Odo want the party's money."), on the page where the aims are chosen. The gang shares the aim, though only one of them robs.
+
+**The line** (section 4): the round's schema has a `Reply` only on a page where a foe speaks. The chief speaks on the first page, or on the next if no line came of it. The robber speaks as they take the purse, and a foe who lets the party go speaks then. Two lines a fight at most. Code cuts a line to its first whole sentences of 14 words; one that is still too long is dropped, and so is one that `Replies.check` refuses.
 
 **The marks.** Those of section 6 stay. Three are added:
 
 | # | Mark | Limit |
 |---|---|---|
 | 8 | Fights in which gold is taken, in the pair (27 fights) | at most 3 |
-| 9 | Robberies told: 12 saved fights in which a hero falls beside a robber, two rounds each, the aim set by code. Two readers find who took the gold, and, when the robber got away, which way they went | at least 10 of 12 |
-| 10 | The same 24 pages: something else taken, the robber gone a page early or still there after, gold back twice | none |
+| 9 | Robberies told: of the 12 fights of `rounds-rob`, those whose log has a purse taken. Both readers name who took the gold and, when the robber got away, the way they went | wrong in at most 2; **at least 9 such fights, or the run does not judge** |
+| 10 | The same pages, by both readers against the log: something else taken, the robber gone a page early or still there after, gold back twice | none |
 
-**Mark 8 is a weak test.** 7 of the 22 fights with two heroes hold a robber, and 3 of the 5 with four. If each of those wants to rob, dice alone give 0 robberies when the heroes play well and about 3 when they lose turns (1.7 by `pairset.fsx`, 1 from the four-hero rows of `rare.txt`). After landing, count again in the first long stories.
+**Mark 8 tests nothing now.** With the robber hurt to half first, dice alone give no robbery in the pair (`pairset.fsx`: 0.0 when the heroes play well, 0.0 when they lose turns). What we learn of robbing comes from the 12 fights alone. After landing, count in the first long stories.
+
+**The sets** (`sets.fsx`; none of their fights is in the pair):
+
+- `evals/aims/tune.json` (20 kinds of foe) for the wording, `foes.json` (30) for mark 5, asked once with the wording frozen. The files say only where each fight is. 264 kinds in saved fights, taken in turn by stat block.
+- `rounds-rob` (12): a hero lies there with gold beside a robber hurt to half. There were 15 such starts with two rounds of words after them, in 7 stories. The names, which make the dice, were picked so that the purse is taken when the saved orders are played by dice alone: 5 robbers get away, 6 are beaten with the gold, 1 still has it. The model may read the words another way, hence the 9.
+- `rounds-aims-tune` (8, spent, two rounds each) for the wording of the line. `rounds-aims` (22) and `rounds-aims-four` (5) are the pair.
+- Readers' brief: `spikes/foe-aims-399/reader.md`. Sheets and score: `pair.fsx`.
+
+**Mark 7, before the run:** the question's two calls should take about 0.25 s for each kind of foe (#400's questions: 0.23 to 0.27 s a pair). The line is about 30 tokens more. That is near the limit of 0.5 s on a first page.
 
 If mark 9 fails, code adds the sentence itself, as it does for a line left out, or robbing goes.
 

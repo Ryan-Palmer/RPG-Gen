@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 0,
+    "Run": "20261224-082401-398-l-new-b2",
+    "Scenario": "act-compass-2",
+    "Seed": 2
+  },
+  "opening": "compass",
+  "script": [
+    "Bram strikes the wrecker with his longsword.",
+    "Mira drops to the sand and rolls behind the wrecker to split his attention."
+  ],
+  "untilFightEnds": true
+}

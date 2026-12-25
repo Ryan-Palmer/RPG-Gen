@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261212-184303-nb-long-new",
+    "Scenario": "bell-long",
+    "Seed": 1,
+    "Page": 13
+  },
+  "opening": "bell",
+  "rob": true,
+  "script": [
+    "Ysolde attempts to cast a protective spell over Fenn while the Drowned Scavenger tries to recover its footing.",
+    "Ysolde tries to reach for her mace to defend Fenn, while Fenn attempts to regain consciousness and cast a spell."
+  ],
+  "untilFightEnds": true
+}

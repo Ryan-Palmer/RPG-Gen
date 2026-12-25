@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 33,
+    "Run": "20261224-395c-fresh-new",
+    "Scenario": "F04",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde swings her mace at the debt collector's head to intercept the blade, while Fenn tries to scramble backward away from the sound of the approaching footsteps.",
+    "Ysolde attempts to shove the debt collector back to create space for Fenn, while Fenn tries to crawl toward the edge of the canal to find a way out."
+  ],
+  "untilFightEnds": true
+}

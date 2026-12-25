@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 0,
+    "Run": "20261224-082401-398-l-new-b2",
+    "Scenario": "act-bell-2",
+    "Seed": 2
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde swings her mace at the tall cultist.",
+    "Fenn kicks the tall cultist's lantern over so the light goes in his eyes."
+  ],
+  "untilFightEnds": true
+}

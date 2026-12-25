@@ -180,6 +180,11 @@ FOOTING, BESIDE, HAND or OTHER, out of what the state allows (`WonTries.offered`
 eval fights and 10 made up. `blind.json`: 60 by a fresh writer (`spikes/won-tries-400/writer.md`), run once with the wording
 frozen; whoever words the question does not read it (spent 25 Dec). `RPGGen.Eval won-tries [--set blind] --repeats 3 --label <name>`.
 
+What a kind of foe wants as a fight begins (#399, `docs/design/foe-aims.md` section 9): `RPGGen.Eval aims [--set foes] [--check]
+--label <name>`. `evals/aims/tune.json` (20) and `foes.json` (30, for one run with the wording frozen) say only where each
+fight is, so the runs must be there. The run's `sheet.txt` goes to two readers (`spikes/foe-aims-399/reader.md`, task 3). A
+scenario with `"rob": true` (`rounds-rob`) has its aims set by code.
+
 ### 1b2a. Set-piece sets (#254; written 21 Dec, before any question was worded)
 
 `evals/setpieces/dev.json` (the two knights, 60 items, for tuning) and `blind.json` (the choir, 64 items by an
