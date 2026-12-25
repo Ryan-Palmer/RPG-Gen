@@ -260,8 +260,42 @@ let routesUser (about: string option) (world: World) (pages: Page list) (arc: Ar
           yield
               "Each route: Text, one sentence saying what the party could see, hear, find or be told that points toward the beat without stating it; Via, the cast name where the clue is, or anywhere for a rumour, a letter or a sign that can reach the party wherever they are. Put the three routes of a beat in different places, at least one of them anywhere or where the party already is." ]
 
-/// The call that tells an event as the party comes to its place (#469 step C, docs/design/event-at-place.md): the last
-/// paragraph of that turn's page. `slice`: the Narrator's state after the page; `next`: the place this event leads on to.
+/// The two questions before an event is told (#469 step C, docs/design/event-at-place.md section 7), over the finished
+/// page's own words.
+let pageRule =
+    "You read one page of a D&D storybook and what its players wrote. You know only what they say."
+
+let private pageAsked (input: string) (told: string) (asked: string) (yes: string) (no: string) (order: string list) =
+    let options = Map [ "YES", yes; "NO", no ]
+    let lines = order |> List.map (fun word -> $"{word}: {options[word]}")
+    let words = String.Join(", ", order)
+
+    String.concat
+        "\n"
+        ([ $"The players wrote: {input}"; $"The page:\n{told}"; ""; asked ]
+         @ lines
+         @ [ $"Answer with one word: {words}." ])
+
+/// Are the heroes at `place` as the page ends? Asked so that doubt is a no: a wrong no costs one page.
+let thereQuestion (place: string) (input: string) (told: string) =
+    pageAsked
+        input
+        told
+        $"When this page ends, are the heroes at {place}?"
+        "they are in it or right at it now"
+        "they are on the way, have not set out, have left, or are somewhere else"
+
+/// Does the page tell the event already?
+let toldQuestion (what: string) (input: string) (told: string) =
+    pageAsked
+        input
+        told
+        $"Does this page already tell that this happens: {what}"
+        "the page tells its main point"
+        "it does not, or it only hints at it"
+
+/// The call that tells an event while the party is at its place (#469 step C, docs/design/event-at-place.md): the last
+/// paragraph of a turn's page. `slice`: the Narrator's state after the page; `next`: the place this event leads on to.
 let arrivalUser (slice: string) (page: string) (place: string) (what: string) (next: string option) =
     String.concat
         "\n"
@@ -271,7 +305,7 @@ let arrivalUser (slice: string) (page: string) (place: string) (what: string) (n
           yield ""
           yield $"This happens now, at {place}, in front of the party: {what}"
           yield
-              $"Write the next paragraph of the page: two to four sentences. Its first sentence brings the party into {place}, from wherever the text above leaves them. Then show it happening."
+              $"Write the next paragraph of the page: two to four sentences that follow on from the text and show it happening. The party is at {place} already: do not arrive again."
           match next with
           | Some other ->
               yield
