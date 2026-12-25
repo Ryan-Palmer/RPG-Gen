@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Page": 10,
+    "Run": "20261225-075710-492-gate-head",
+    "Scenario": "guard-11",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn attempts to use the stolen incense to create a sudden cloud of smoke as a distraction. Meanwhile, Ysolde draws her weapon and prepares to defend them if the men strike.",
+    "Fenn and Ysolde attempt to use the smoke as cover to slip past the dockworkers and escape through the narrow alleyway.",
+    "Fenn tries to pull Ysolde up from the mud while Ysolde searches for a weapon to defend them. The party attempts to scramble toward the nearest dark doorway to break the dockworkers' line of sight.",
+    "Fenn and Ysolde scramble to their feet and try to push off the dockworkers as they approach."
+  ],
+  "untilFightEnds": true
+}

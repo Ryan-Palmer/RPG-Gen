@@ -1,0 +1,96 @@
+{
+  "opening": "bell",
+  "setup": [
+    {
+      "CreateCharacter": {
+        "Name": "Oswin",
+        "Pronouns": "They",
+        "Concept": "a halfling rogue who knows every mooring in the city",
+        "Visual": "small halfling with a shaved head, dark grey coat, soft boots, a short blade",
+        "Description": "",
+        "Attitude": "Friendly",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Rilla",
+        "Pronouns": "She",
+        "Concept": "a barbarian from the salt marshes who loads barges for a living",
+        "Visual": "very tall woman with sunburnt arms, a rope of red hair, a fur vest and a big axe",
+        "Description": "",
+        "Attitude": "Friendly",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "JoinParty": {
+        "who": "oswin",
+        "classKey": "rogue"
+      }
+    },
+    {
+      "JoinParty": {
+        "who": "rilla",
+        "classKey": "barbarian"
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Crane",
+        "Concept": "a debt collector who has come for Fenn",
+        "Visual": "long-legged man in a tall black hat and heavy coat with a mace",
+        "Description": "",
+        "StatBlock": "thug",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Hob",
+        "Concept": "a nervous hired knife",
+        "Visual": "round-faced man in a brown cap with a scimitar",
+        "Description": "",
+        "StatBlock": "bandit",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Tamsin",
+        "Concept": "a cool-headed crossbow shooter in the collector's pay",
+        "Visual": "narrow-eyed woman in a green scarf with a light crossbow",
+        "Description": "",
+        "StatBlock": "bandit",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Mott",
+        "Concept": "a canal tough who likes a brawl",
+        "Visual": "thickset man with a broken nose, striped shirt and a scimitar",
+        "Description": "",
+        "StatBlock": "bandit",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    }
+  ],
+  "untilFightEnds": true,
+  "script": [
+    "Rilla charges at Crane and hits him. Fenn tells Hob that the Doge's guards are right behind us, which is a lie.",
+    "Oswin creeps round through the fog to get behind Tamsin. Ysolde hits Crane with her mace, and Rilla goes for Hob.",
+    "Rilla grabs Mott by the collar and tries to heave him into the canal. Fenn whacks Hob with his quarterstaff. Ysolde takes a breath and says a quiet prayer to steady her nerves.",
+    "Oswin unties one of the gondolas so we can get away on it if we have to. Fenn checks if the alley to the fish market is clear, and Rilla attacks Crane."
+  ]
+}

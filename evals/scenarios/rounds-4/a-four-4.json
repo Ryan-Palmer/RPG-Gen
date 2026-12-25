@@ -1,0 +1,96 @@
+{
+  "opening": "bell",
+  "setup": [
+    {
+      "CreateCharacter": {
+        "Name": "Dario",
+        "Pronouns": "He",
+        "Concept": "a vain bard who was thrown out of the opera house",
+        "Visual": "handsome man with a pointed beard, plum velvet doublet, a rapier at his side",
+        "Description": "",
+        "Attitude": "Friendly",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Greta",
+        "Pronouns": "She",
+        "Concept": "a retired customs guard, a fighter with no patience",
+        "Visual": "stout woman with short white hair, chain mail under a navy cloak, a sword",
+        "Description": "",
+        "Attitude": "Friendly",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "JoinParty": {
+        "who": "dario",
+        "classKey": "bard"
+      }
+    },
+    {
+      "JoinParty": {
+        "who": "greta",
+        "classKey": "fighter"
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Brack",
+        "Concept": "the hired muscle of a secret canal cult",
+        "Visual": "hulking man with a wet beard, leather apron and a mace",
+        "Description": "",
+        "StatBlock": "thug",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Silt",
+        "Concept": "a cultist who wants the chapel's relics",
+        "Visual": "gaunt man in a dripping hooded robe with a hook sign painted on it, a scimitar",
+        "Description": "",
+        "StatBlock": "cultist",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Vesper",
+        "Concept": "a proud, short-tempered cultist",
+        "Visual": "pale woman in a hooded robe with a hook sign painted on it, a scimitar",
+        "Description": "",
+        "StatBlock": "cultist",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Quill",
+        "Concept": "a cultist who was once a clerk",
+        "Visual": "stooped man in spectacles and a hooded robe with a hook sign painted on it, a scimitar",
+        "Description": "",
+        "StatBlock": "cultist",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    }
+  ],
+  "untilFightEnds": true,
+  "script": [
+    "Greta slashes at Brack and Dario attacks Silt. Fenn takes a good look at the sign on their robes, does he know who they serve?",
+    "Ysolde pulls Fenn back out of Brack's reach. Dario sings a rude verse about Vesper to make her lose her temper, and Greta swings at Brack again.",
+    "Fenn throws his dagger at Quill. Greta tries to knock the mace out of Brack's hand.",
+    "Ysolde brings her mace down on Silt. Dario tries the chapel doors to see if they'll budge, while Fenn listens for any more of them coming through the fog."
+  ]
+}

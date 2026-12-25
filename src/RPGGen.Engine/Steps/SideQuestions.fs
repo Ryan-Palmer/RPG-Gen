@@ -376,8 +376,9 @@ let askGain (engine: Engine) (intent: string) (actor: string) (rolled: string) w
         return odds, WonTries.verdict gains odds, answers |> List.map snd
     }
 
-/// The tries of a round (#400), in turn order: who took the turn, code's line for it (`Prompts.tryLine`) and the events of what the try gave. The question is asked for a won try that the dice gave
-/// nothing. All of it is told as it was when the turn was over (`RoundOutcome.Taken`), whatever came after it.
+/// The tries of a round (#400), in turn order: who took the turn, code's line for it (`Prompts.tryLine`) and the events of
+/// what the try gave. The question is asked for a won try that the dice gave nothing. All of it is told as it was when the
+/// turn was over (`RoundOutcome.Taken`), whatever came after it.
 let tellTries (engine: Engine) (answers: RulingAnswers) (round: RoundTurns.Round) (outcome: RoundOutcome) ct =
     task {
         // Whether a foe gives up when told to is settled after every turn, and belongs to the turn that told it to.

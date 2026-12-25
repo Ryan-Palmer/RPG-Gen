@@ -287,7 +287,8 @@ let tests =
 
           test "a lost try asks nothing" {
               let told, calls = tell "1" (roundOf [ turn "Mira steadies her breathing" Medicine false ])
-              Expect.isSome (told |> List.exactlyOne |> (fun (_, line, _) -> line)) "code's line"
+              let _, line, _ = List.exactlyOne told
+              Expect.stringContains line "Mira steadies her breathing" "code's line"
               Expect.isEmpty calls "no call"
           }
 

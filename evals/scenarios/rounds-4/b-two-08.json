@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Page": 6,
+    "Run": "20261225-070210-492-tune3-new",
+    "Scenario": "guard-04",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn holds his ground with his dagger drawn while Ysolde watches the hooded figure and the shadow on the pier.",
+    "Ysolde clutches her wounded side and tries to stay upright, while Fenn turns his attention toward the accomplice who struck her.",
+    "Ysolde tries to scramble to her feet and Fenn prepares to defend her."
+  ],
+  "untilFightEnds": true
+}
