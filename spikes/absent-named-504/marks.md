@@ -9,3 +9,8 @@ When the player speaks to somebody who is not here and also names somebody who i
 - **Set:** the first 10 of each kind, in the order of the scenes, that code sends to the question. The rest are counted, by what code makes of them.
 - **Marks:** somebody spoken to stays silent on at most 1 of 10; somebody only spoken of answers on at most 2 of 10.
 - **Run once.** If it fails, the record says which way, and nothing is changed here.
+
+## Before the run
+
+Code sends only 6 of the 40 lines to the question: 1 that speaks to the person here and 5 that only speak of them. One other lets only that person answer, and
+on the other 33 anyone may answer, as before #504. So the set cannot be filled and **the marks cannot be judged**. The 6 are run once and reported, not gated. No line is written to fit the code.
