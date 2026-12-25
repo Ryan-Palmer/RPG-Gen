@@ -454,6 +454,60 @@ The six run as three pairs, each its own entry of the queue.
 - **A part of the pay is missed** when the party hands the asker a thing on the same page (`JobPayment.givenOn` counts 0, for the coin may be its price). The whole sum is then paid at the end.
 - Coin again on a page after the job has ended stays open (#430: not being built).
 
+### 4j. The six: V3 is missed (runs `20261225-142734-334-stories-first`, `20261225-151329-334-stories-second`, `20261225-160240-334-stories-third`; build 8056ff938)
+
+**Before anything else: the land mark stays missed (45 of 48), and now V3 is missed too.** Landing is Ryan's decision. The six openings are spent. Nothing in the build has changed since the six began.
+
+Six stories, 20 pages each, seven jobs taken, so V3 and V6 are shown. The two readers agree on every mark, so there was no third.
+
+| Mark | Bar | Result |
+|---|---|---|
+| V3 The game ends or pays a job whose goal is not met | 0 | **2, missed**: town-03 page 14, town-04 page 11. A third, town-01 page 16, only by the full wording of the facts, not by the offer as told |
+| V5 Failed turns, broken rules | 0 | 0, pass |
+| V6 A job taken that the player did not agree to | 0 | 0, pass |
+
+**The cause of V3.** Both jobs say "bring it to me", and both ended when the party got the thing, with the asker away. The own part (`Done`) does say "has brought", but the question keeps a job open only on a clear no in both orders, and here it gave none. It is near the case accepted in 4e (two steps, one done), but nobody claimed anything: the Resolver ended the job by itself. No coin was paid; the sum stands as owed. Town-01 is that case more plainly: one step done, the other covered up.
+
+**The other way round** (G, one job, both readers): in town-04 the party brought the paper to the asker on page 18, and the job never ended. The answer on page 15 had made a second paper and gave them that one. The job's own paper still lay at its place, so on page 17 the question read "the party does not have it", and the report was doubted. On page 18 they showed the paper, and the Resolver did not end the job, so the rule "the next report is accepted" had nothing to accept.
+
+**Holds and waits** (each read by hand):
+
+- **Holds: 1, and it was right.** Town-01 page 4: the words were still climbing to the job's place, and the answer had made a new place on top of it. The job then played to its end. No wrong hold.
+- **Waits: 0.** One page let a truth go first (town-03 page 19), but its words were neither for an asker nor for work.
+
+**Telling.** Seven jobs told on seven pages, all seven taken, and code had to add nothing. Six of the seven pages follow the pass rule of 4h (the words ask for work); the seventh, town-04 page 1, asks after a reward for something else. Two faults:
+
+- **A quest beside a telling, again** (town-01 page 18). `tellsGoal` counts "Zelirel's" as another word than "Zelirel", so the goal had 3 of 10 words, not 4. Without the "'s" it is dropped.
+- **Town-06 heard of no job in 20 pages.** Its words asked for work on pages 10, 11 and 15, but by then the party had left the place where the askers are, and a job is on offer only there. The rule was kept; the player still found nothing.
+
+**Reported, no bar:**
+
+| | |
+|---|---|
+| Ended | 3 of 7: town-01 page 16, town-03 page 14, town-04 page 11; all at the place, with the asker away |
+| Ended before all of the party's part (E) | 3 of 3 (town-01: "not plainly done") |
+| Agreed to and missed (C) | 0 |
+| Done and not ended (G) | 1, town-04 page 18 |
+| Coin paid for a side job | none in any story: no asker was met again after an end |
+| XP while a job was open | 200, town-04 page 11: the end of the other job. Both readers: a real deed, but too soon if it is for the finished job |
+| Standoff pages (F) | 20 and 19 of 120; 18 named by both: town-01 9, 11, 13, 14; town-02 6, 7, 19; town-03 20; town-04 7, 8, 9; town-05 11, 12, 14, 16; town-06 2, 5, 7 |
+| Would you play on (A) | 3 of 6, the same for both: 03, 04, 06. The noes: the same question asked again and again (01, 02), a thing lost and never spoken of again (05) |
+| Plot step on the page that deals jobs | 5 to 7 s, of a limit of 3 minutes |
+| Time | 5 to 7 minutes a story |
+
+Once a job is taken it fills the story: 13 to 20 of the 20 pages in the five stories that had one (one reader counts 9 in town-03, and the rest there as work beside the job), and the main story hardly comes back. For Ryan, on the pace.
+
+**Not of the side jobs:** in town-06 the party was paid 10 gold for a quest of the main story, and the next page took it away again when the player's words said that they took it.
+
+**What would mend the ends** (proposed, not built; all in code, no new question):
+
+1. A job that is to bring something (19 of the 58 rows say "brought") ends only in front of its asker.
+2. A thing that the page makes at a job's place, and that is the job's own thing by name, is that thing, not a second one.
+3. After a doubt, the job ends when its thing changes hands, or when the party has it in front of the asker and shows it.
+4. `tellsGoal` reads "Zelirel's" as "Zelirel".
+
+The first would have stopped both V3 misses. Any new trial needs new openings, since these are spent.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 
