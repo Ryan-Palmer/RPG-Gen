@@ -25,16 +25,9 @@ An **aim** the heroes believe. A short **intro**. Then each act is a **region** 
 
 ## 2. Does act 1 end on today's v2? (#288)
 
-**So far no: 0 of 4 stories (two more are queued).** Three hand samples, the cooperative bot, 24 turns, v2 of 25 December. All four stopped before the big event could come: two of the act's three smaller events must happen first, and at most one did.
+**No: 0 of 6 stories.** Three hand samples, the cooperative bot, 24 turns, v2 of 25 December. All six stopped before the big event could come: two of the act's three smaller events must happen first, and at most one did. The full count: `act-end-count.md` (branch `claude/act-count-288`).
 
-| Story | Events: recorded / offered, never recorded / never offered | The pages that were asked to tell the unrecorded or late one (one fresh reader) |
-|---|---|---|
-| compass 1 | 1 / 0 / 2 | 6 pages; told on 1, the one that was recorded |
-| bell 1 | 0 / 1 / 2 | 10 pages; **told on none**: the party was elsewhere and the page stayed with them |
-| greyhollow 1 | 0 / 1 / 2 | 8 pages; **told on 7, recorded on none** (the "event" is a description of the passage they were in) |
-| compass 2 | 1 / 0 / 2 | 4 pages; told on 2, recorded on the second |
-
-So there are two faults, and neither is mended by a region: **a page asked to tell an event often does not** (of 28 such pages, 16 had nothing of it and 2 only a part), and **a page that does tell it may not be counted** (greyhollow). Events are offered one at a time, so either one stops the next. Four stories are a description, not a rate.
+There are two faults, and neither is mended by a region: **a page asked to tell an event often does not** (of 46 such pages, 27 had nothing of it and 7 only a part), and **a page that does tell it may not be counted**. Events are offered one at a time, so either one stops the next. In one story a fight destroyed what the turning point was about and no new one was made. Six stories are a description, not a rate.
 
 ## 3. What we track today, and what is missing
 
@@ -62,6 +55,17 @@ So there are two faults, and neither is mended by a region: **a page asked to te
 while the words still had them on the way (#435), so the event followed a party that had left. That fault is **still open**. By the kind of move (136 saved moves, two blind readers, `region-arrival.md`): through a door or down a stair the party is there as the page ends on 33 of 34; setting out to a named place, on 8 of 45; one page later, about 1 in 4 is still not there. A journey from the map's button is safe; typed travel is not (#348). C's design and marks must answer this.
 
 The count of discoveries goes. A condition, where there is one, takes its place. Discoveries are how the heroes learn of the place and of ways in; when the last way to learn of it is lost, somebody else or something found in the world tells of it (moving a lost clue to a new holder reads badly: 9 of 23 good, #486).
+
+## 4a. Step B: the story and its land work together
+
+Ryan, on "plan first, then a region that fits it": "hopefully they can work together? Like, trying to get an ice sword from the fires of Avernus would be weird, and you want the landscape and locations to support the story, not sit alongside it."
+
+1. **Two passes.** The aim and the ending first, loose, as today. Then the region is a closed choice for how well it **serves** them ("where would this be hardest, or mean the most?"), not only whether it could lie nearby. Then the act's event, clues and people are written with the region in hand: its places, people and own trouble carry them. An act's detail is already written when the act begins, so that is the natural moment.
+2. **The land pushes back.** The region's own trouble is tied to the aim (same cause, same person, or the same thing wanted), or it is a side job. Nothing important stands there with no link.
+3. **Things and foes suit the land, or the misfit is the story,** with a reason somebody can tell (the ice blade is the one thing that does not melt there, so it was hidden there). Never by chance.
+4. **Mark:** a blind reader gets the plan with its land, and the same plan with another land swapped in. Can they tell the right one, and say what the swap loses? If it costs nothing, the land only sits beside the story.
+
+Care: planning over places that were rolled first was worse in #327 (36 of 48 plans held, against 48). So the aim and ending come before the land, and "plans hang together" is measured as before.
 
 ## 4b. The condition
 
