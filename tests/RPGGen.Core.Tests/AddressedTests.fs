@@ -126,6 +126,28 @@ let tests =
                     "Mira looks at the sea.", "anyone" ]
           }
 
+          test "somebody here who is named in the same breath may still be spoken to (#504)" {
+              expect
+                  [ hob ]
+                  [ "I tell her not to worry, then I lean on the bar and order two ales from Hob.", "perhaps nobody"
+                    "Bram warns Master Corvus off with a shout. \"Hob, two bowls of stew!\"", "perhaps nobody"
+                    "Mira asks Master Corvus about the bell.", "only " ]
+
+              expect
+                  [ dora ]
+                  [ "Mira tells him to hurry up, then asks what the eels cost.", "perhaps nobody"
+                    "Mira asks to speak with the lad from the stall.", "only " ]
+          }
+
+          test "a first question or a next page is nobody (#504)" {
+              expect
+                  [ hob ]
+                  [ "We ask the next question: where were you last night?", "anyone"
+                    "I ask the first thing that comes to mind: is he married?", "anyone"
+                    "I tell the first joke that comes to mind.", "anyone"
+                    "Mira turns to the next page of the ledger and reads it out.", "anyone" ]
+          }
+
           test "a page that has asked somebody already lets only them answer" {
               let onPage answer joining = Addressed.onPage town [ dora; hob ] answer joining "Mira looks at the sea."
 

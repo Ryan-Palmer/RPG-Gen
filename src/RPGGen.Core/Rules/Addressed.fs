@@ -9,7 +9,8 @@ open System.Text.RegularExpressions
 type Answerers =
     /// These and no others; empty: nobody.
     | Only of Character list
-    /// The words are put to a hero by name; somebody else may still be spoken to in the same breath.
+    /// The words are put to a hero by name, or to somebody who is not here; somebody else may still be spoken to in the same
+    /// breath.
     | PerhapsNobody
     /// The words name nobody.
     | AnyoneHere
@@ -75,6 +76,31 @@ let private isOnly (pronouns: Pronouns) (ones: Set<string>) (others: Set<string>
 let private anybody =
     set [ "person"; "one"; "face"; "soul"; "stranger"; "local"; "villager"; "time" ] + men + women
 
+/// What is asked, told or turned to, and is no person: "the next question", "the first joke" (#504).
+let private matters =
+    set
+        [ "question"
+          "thing"
+          "things"
+          "word"
+          "words"
+          "part"
+          "bit"
+          "line"
+          "joke"
+          "story"
+          "tale"
+          "riddle"
+          "verse"
+          "song"
+          "page"
+          "chapter"
+          "matter" ]
+
+/// A question put to nobody by name: "asks what the eels cost".
+let private openQuestion =
+    Regex(@"^(?:who|whom|whose|what|which|where|when|why|how|whether|if)\b", anyCase)
+
 let private lastWord (who: string) = who.ToLowerInvariant().Split ' ' |> Array.last
 
 /// Somebody still to be met ("the first clerk") whom no record here is like, or a "him" where all are women. "A guard" is
@@ -88,7 +114,7 @@ let private isNobodyOf (company: Character list) (who: string) =
         true
     else
         Regex.IsMatch(who, @"^the (?:first|next)\s", anyCase)
-        && not (anybody.Contains last)
+        && not ((anybody + matters).Contains last)
         && company
            |> List.forall (fun person ->
                not ((words $"{person.Name} {person.Concept} {person.Visual} {person.Description}").Contains last))
@@ -143,7 +169,8 @@ let private target (world: World) (company: Character list) (input: string) (fou
 /// Who of `company`, the people here who can talk, may answer the player's words. `world`: as the players know it.
 let answerers (world: World) (company: Character list) (input: string) =
     let told = Cues.outsideQuotes input
-    let targets = talk.Matches told |> Seq.choose (target world company told) |> Seq.toList
+    let found = talk.Matches told |> Seq.toList
+    let targets = found |> List.choose (target world company told)
 
     let here =
         targets
@@ -151,10 +178,20 @@ let answerers (world: World) (company: Character list) (input: string) =
             | Here people -> people
             | _ -> [])
 
-    if targets.IsEmpty || List.contains Unnamed targets then AnyoneHere
-    elif not here.IsEmpty then Only(company |> List.filter (fun person -> List.contains person here))
-    elif List.contains Hero targets then PerhapsNobody
-    else Only []
+    if targets.IsEmpty || List.contains Unnamed targets then
+        AnyoneHere
+    elif not here.IsEmpty then
+        Only(company |> List.filter (fun person -> List.contains person here))
+    elif List.contains Hero targets then
+        PerhapsNobody
+    // Put to somebody who is not here, but the words also name somebody who is, or ask a question of nobody by name (#504).
+    elif
+        not (named company input).IsEmpty
+        || found |> List.exists (fun talk -> openQuestion.IsMatch talk.Groups["who"].Value)
+    then
+        PerhapsNobody
+    else
+        Only []
 
 /// Who may answer on this page. Somebody the page has asked something already is the only one: the person who said yes or
 /// no (#263), or the one who refused to join the party (#224). One who joins is a member by then and has no line: only somebody

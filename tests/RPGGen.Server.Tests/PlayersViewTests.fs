@@ -277,6 +277,68 @@ let tests =
               Expect.isFalse (json.Contains "corrupt customs") "never the role"
           }
 
+          test
+              "a role that a page wrote as somebody's look is on no page of the book, nor on the sheet of one who joined (#504)" {
+              let role = "a corrupt customs official"
+              let look = "a thin woman in a grey oilskin"
+              let last = List.last Fixture.story.Pages
+
+              let cast =
+                  { arc.Cast.Head with
+                      Name = "Wenna Saltgrave"
+                      Role = role }
+
+              let made =
+                  arcMade
+                      [ CreateCharacter
+                            { Name = "Wenna Saltgrave"
+                              Pronouns = None
+                              Concept = role
+                              Visual = look
+                              Description = "A corrupt customs official."
+                              StatBlock = None
+                              Attitude = Indifferent
+                              Place = Place "here"
+                              Carrying = [] } ]
+
+              let wenna =
+                  made
+                  |> List.pick (function
+                      | CharacterCreated character -> Some character
+                      | _ -> None)
+
+              let page number events arced =
+                  { last with
+                      Number = last.Number + number
+                      Narration = "Wenna Saltgrave looks up."
+                      Events = events
+                      Arced = arced }
+
+              let rewritten =
+                  DescriptionUpdated(EntityRef.Character wenna.Id, "A corrupt customs official, now afraid.")
+
+              let met =
+                  Fixture.story.Pages
+                  @ [ page 1 [] (Some [ ArcDrafted { arc with Cast = [ cast ] } ]); page 2 (made @ [ rewritten ]) None ]
+
+              let joined =
+                  CompanionJoined
+                      { wenna with
+                          Kind = PlayerCharacter
+                          Concept = "someone who joined the party"
+                          Joined = Some Fixture.story.World.Clock }
+
+              for pages, shown in
+                  [ met,
+                    (fun (view: StoryView.StoryView) -> view.People |> List.map (fun one -> one.Name, one.Description))
+                    met @ [ page 3 [ joined ] None ],
+                    (fun view -> view.Party |> List.map (fun one -> one.Name, one.Description)) ] do
+                  let view = StoryView.ofStory { Fixture.story with Pages = pages }
+                  Expect.contains (shown view) ("Wenna Saltgrave", look) "described by her look"
+                  let json = (RPGGen.Engine.Json.serialize view).ToLowerInvariant()
+                  Expect.isFalse (json.Contains "corrupt customs") "never the role"
+          }
+
           testTask "the quill, the asker and the book offer nothing the arc made before a page names it (#238)" {
               let made = arcMade [ wennaMade "a smuggler" "a smuggler"; foundryMade; sealMade ]
               let names = [ "Wenna"; "Saltgrave"; "Tallow"; "Brass Seal"; "smuggler"; "guild's seal" ]

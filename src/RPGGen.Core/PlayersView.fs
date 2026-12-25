@@ -88,30 +88,40 @@ let private broughtIn (pages: Page list) (events: Event list) : EntityRef list =
 
     List.fold (folder pages.IsEmpty) (List.fold ofPage (Set.empty, []) pages) events |> snd
 
-/// `world` without the looks that say a secret role (#489): the Resolver sees the role and sometimes writes it as how they
-/// look, then or later. The players read their `Visual` there, which is written for a painter. `made`: whose role is the arc's.
-let private withoutRoleLooks (made: Set<EntityRef>) (world: World) : World =
-    let tellsRole (character: Character) =
-        made.Contains(EntityRef.Character character.Id)
-        && (StoryArc.given world character.Name).IsNone
-        && StoryArc.castNamed world character.Name
-           |> Option.exists (fun entry -> StoryArc.repeats entry.Role character.Description)
+/// Does this text about somebody say their secret role? `made`: whose role is the arc's.
+let private tellsRole (made: Set<EntityRef>) (world: World) (character: Character) (text: string) =
+    made.Contains(EntityRef.Character character.Id)
+    && (StoryArc.given world character.Name).IsNone
+    && StoryArc.castNamed world character.Name
+       |> Option.exists (fun entry -> StoryArc.repeats entry.Role text)
 
+/// `world` without the looks that say a secret role (#489): the Resolver sees the role and sometimes writes it as how they
+/// look, then or later. The players read their `Visual` there, which is written for a painter.
+let private withoutRoleLooks (made: Set<EntityRef>) (world: World) : World =
     { world with
         Characters =
             world.Characters
             |> Map.map (fun _ character ->
-                if tellsRole character then
+                if tellsRole made world character character.Description then
                     { character with
                         Description = character.Visual }
                 else
                     character) }
 
+/// Everyone whose Concept is the arc's secret role, as the stored `pages` made them.
+let private secretRoles (pages: Page list) = (arcMade pages |> List.map fst) @ broughtIn pages [] |> Set.ofList
+
+/// `world` with the looks the book may print: none that says a secret role (#504).
+let publicLooks (pages: Page list) (world: World) : World = withoutRoleLooks (secretRoles pages) world
+
+/// Does this text about somebody say their secret role (#504)? For what a page wrote of them, as the book prints it.
+let saysRole (pages: Page list) (world: World) : Character -> string -> bool = tellsRole (secretRoles pages) world
+
 /// `world` with the Concept of everyone the arc made or a page brought in from its cast, which is the arc's secret role,
 /// replaced by their public look, as is a look that says it: for a reader that asks who someone is and must not learn the
 /// role (the Interpreter's questions, the pictures, #258).
 let roleless (pages: Page list) (world: World) : World =
-    let made = (arcMade pages |> List.map fst) @ broughtIn pages [] |> Set.ofList
+    let made = secretRoles pages
     let world = withoutRoleLooks made world
 
     { world with
@@ -662,6 +672,24 @@ let seenOn (pages: Page list) (events: Event list) (writing: string) (world: Wor
       ArcMade = arcMade
       Unknown = Set.union unnamedPlaces (unfound players visited)
       Used = usedWays all }
+
+/// An event as the players may be told it (#504): somebody appears by their look, never by their secret role, and a new look
+/// that says the role is not told.
+let withoutRole (seen: Seen) (event: Event) : Event option =
+    let tells = tellsRole seen.ArcMade seen.World
+
+    match event with
+    | CharacterCreated character when tells character character.Description ->
+        Some(
+            CharacterCreated
+                { character with
+                    Description = character.Visual }
+        )
+    | DescriptionUpdated(EntityRef.Character id, text) when
+        seen.World.Characters.TryFind id |> Option.exists (fun character -> tells character text)
+        ->
+        None
+    | event -> Some event
 
 /// `seenOn` with no events of the page's own.
 let seen (pages: Page list) (writing: string) (world: World) : Seen = seenOn pages [] writing world

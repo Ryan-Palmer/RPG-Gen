@@ -209,8 +209,10 @@ let private turnedFriendly id step =
         | AttitudeChanged(who, Friendly) -> who = id
         | _ -> false)
 
-/// One person, from the pages the party saw them on (oldest first; at least one).
+/// One person, from the pages the party saw them on (oldest first; at least one). `saysRole`: does this text of them say
+/// their secret role (`PlayersView.saysRole`)?
 let private personView
+    (saysRole: Character -> string -> bool)
     (portraitOf: CharacterId -> string option)
     (now: World)
     (id: CharacterId)
@@ -234,7 +236,7 @@ let private personView
       Name = character.Name
       Visual = character.Visual
       Pronouns = character.Pronouns |> Option.map Pronouns.written
-      Description = character.Description
+      Description = if saysRole character character.Description then character.Visual else character.Description
       Attitude = attitude character.Attitude
       Befriended = character.Attitude = Friendly && seen |> List.exists (turnedFriendly id)
       Life = life character.Life
@@ -248,7 +250,10 @@ let private personView
         { Page = pageOf first
           Text = $"Met at {together List.tryFind id first}" }
         :: (seen
-            |> List.collect (fun step -> notesOn id step |> List.map (fun text -> { Page = pageOf step; Text = text })))
+            |> List.collect (fun step ->
+                notesOn id step
+                |> List.filter (saysRole character >> not)
+                |> List.map (fun text -> { Page = pageOf step; Text = text })))
       Portrait = portraitOf id
       Ask =
         now.Characters.TryFind id
@@ -260,6 +265,7 @@ let private personView
 let people (portraitOf: CharacterId -> string option) (pages: Page list) : PersonView list =
     let steps = steps pages
     let now = steps |> List.tryLast |> Option.map _.After |> Option.defaultValue Evolve.empty
+    let saysRole = PlayersView.saysRole pages now
 
     now.Characters.Values
     |> Seq.filter (fun character -> character.Kind = NonPlayer)
@@ -273,5 +279,5 @@ let people (portraitOf: CharacterId -> string option) (pages: Page list) : Perso
             let last = List.last seen
 
             World.tryCharacter character.Id (scene character.Id last)
-            |> Option.map (personView portraitOf now character.Id (first, last, seen)))
+            |> Option.map (personView saysRole portraitOf now character.Id (first, last, seen)))
     |> List.sortBy (fun person -> person.Met, person.Name)
