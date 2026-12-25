@@ -195,6 +195,17 @@ let tests =
               | other, _ -> failtest $"no page: {other}"
           }
 
+          testTask "words for the sheets get the DM's reply and no page, sent twice too (#525)" {
+              for answering in [ false; true ] do
+                  let sent =
+                      { Shared.PlayerTurn.first "GM, add 200 gold to the sheets." with
+                          Answering = answering }
+
+                  let! asked, events = record (instant.Turn Fixture.story.Header [ canned.Head ] sent)
+                  Expect.equal asked (Ok(Shared.DmAsks(SheetTalk.reply [ "Mira"; "Bram" ], None))) "the reply"
+                  Expect.equal (events |> List.map shape) [ "Stage interpreting" ] "nothing rolled, no page"
+          }
+
           testTask "an opening streams narration then the canned opening page" {
               let! outcome, events =
                   record (instant.Opening (Backend.FromTale "canned") Sequel.noneTold Fixture.story.Header)

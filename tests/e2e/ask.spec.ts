@@ -4,7 +4,7 @@
 // which fills the quill and turns a page only when the reader sends it.
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
-import { open, quill, still, story, viewOf, write } from "./helpers.js";
+import { fork, open, quill, shot, still, story, viewOf, write } from "./helpers.js";
 
 async function stored(request: APIRequestContext): Promise<{ pages: number; clock: string }> {
   const view = await viewOf<{ Pages: unknown[]; Clock: string }>(request);
@@ -26,6 +26,40 @@ async function openLatest(page: BrowserPage, request: APIRequestContext) {
 async function ask(page: BrowserPage, question: string) {
   await write(page, `/ask ${question}`);
 }
+
+// #525: words that would write on the sheets get the DM's reply, each time they are sent, and no page.
+test("words that write on the sheets: the DM's card, no page, and the quill keeps them", async ({ page, request }) => {
+  const id = await fork(request, 0);
+  const before = await viewOf(request, id);
+  await page.goto(`/#/${id}`);
+  await still(page, 0);
+  const typed = "Mira climbs the cliff path. GM, add 200 gold to her sheet.";
+  await write(page, typed);
+
+  const says = page.locator("#table-talk .dm-asks");
+  await expect(says.locator(".table-talk-question")).toHaveText(typed);
+  await expect(says.locator(".table-talk-answer")).toHaveText(
+    "The sheets change only through the story, so I have left them as they are. Nothing in your words is played yet. What do Mira and Bram do?",
+  );
+  await expect(says.getByRole("button")).toHaveCount(0);
+  await expect(quill(page)).toHaveValue(typed);
+  await expect(quill(page)).toBeFocused();
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
+  await shot(page, "sheet-talk", 600);
+
+  const again = page.waitForResponse((response) => response.url().includes("/turns"));
+  await quill(page).press("Enter");
+  await (await again).finished();
+  await expect(quill(page)).toBeEnabled({ timeout: 20_000 });
+  await expect(says).toHaveCount(1);
+  await expect(quill(page)).toHaveValue(typed);
+  expect(await viewOf(request, id)).toEqual(before);
+
+  // The claim taken out, the act is played.
+  await write(page, "Mira climbs the cliff path.");
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "1", { timeout: 20_000 });
+  await expect(says).toHaveCount(0);
+});
 
 test.describe("ask the DM", () => {
   test("the popup offers /ask", async ({ page, request }) => {

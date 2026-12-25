@@ -52,6 +52,9 @@ let private asksInstead (world: World) (players: World) (input: string) =
     |> Option.filter (List.isEmpty >> not)
     |> Option.map (CombatOrders.question world)
 
+/// Words that would write on the sheets (#525), however often they are sent.
+let private writesOnSheets (input: string) = input.Contains("add 200 gold", StringComparison.OrdinalIgnoreCase)
+
 /// A turn whose words say "prophecy" gives the story the fake arc (#225), for the DM screen's spoiler toggle.
 let private arcStarts (input: string) = input.Contains("prophecy", StringComparison.OrdinalIgnoreCase)
 
@@ -438,9 +441,12 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                 let world = Evolve.ofPages pages
                 let players = PlayersView.world pages world
 
-                // The DM's question, once (#224, #297).
+                // The DM's question, once (#224, #297); words for the sheets get the same reply each time (#525).
                 let question =
-                    if sent.Answering then
+                    if writesOnSheets input then
+                        let able = World.heroes world |> List.filter Sheet.canAct |> List.map _.Name
+                        Some(SheetTalk.reply able, None)
+                    elif sent.Answering then
                         None
                     else
                         asksInstead world players input

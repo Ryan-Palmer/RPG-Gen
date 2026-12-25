@@ -20,7 +20,11 @@ let private number =
 /// Whether the line is worth the question. Most lines have none of these words.
 let worthAsking (input: string) = table.IsMatch input || write.IsMatch input && number.IsMatch input
 
-/// What the DM says to such a line, in place of a page. It blames nobody, and says how a hero comes by the thing.
+/// The first words of the DM's reply to such a line.
+let unchanged = "The sheets change only through the story, so I have left them as they are."
+
+/// What the DM says to such a line, in place of a page. It blames nobody. An act in the same line is not played either, so
+/// it says that too.
 let reply (heroes: string list) =
     let doing =
         match heroes with
@@ -28,4 +32,4 @@ let reply (heroes: string list) =
         | [ hero ] -> $"What does {hero} do?"
         | heroes -> $"What do {Names.joinAnd heroes} do?"
 
-    $"Coin, experience and gear come from what happens in the story, so I have left the sheets as they are. If somebody owes you something, go and ask them for it. {doing}"
+    $"{unchanged} Nothing in your words is played yet. {doing}"

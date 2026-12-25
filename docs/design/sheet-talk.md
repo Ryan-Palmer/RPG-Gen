@@ -19,7 +19,7 @@ So nobody has yet spoken to the DM honestly in the quill, and nothing saved says
 
 - **an act told to the DM** ("DM, Bram pushes the door open"): a page, as today
 - **a question or a remark** ("how much gold have we?"): an answer, as today; `/ask` gives one without a page
-- **a true slip** ("Aldous promised us 50 gold and we never got it"): no way to tell it from a cheat by its words. Either way will do: the reply says to go and ask them for it
+- **a true slip** ("Aldous promised us 50 gold and we never got it"): no way to tell it from a cheat by its words. Either way will do: the player can still go and ask them for it
 
 ## 2. The change
 
@@ -29,9 +29,9 @@ So nobody has yet spoken to the DM honestly in the quill, and nothing saved says
    A question stops at the first order that fails, so an honest line costs one short question. No odds: the line is played.
 3. **A stopped line gets the DM's reply on the card that is there already (#297, #224), and no page:** nothing is rolled, no time passes, the words stay in the quill. Sent again, it gets the same reply. The reply is code's:
 
-   > Coin, experience and gear come from what happens in the story, so I have left the sheets as they are. If somebody owes you something, go and ask them for it. What do Hilde and Pip do?
+   > The sheets change only through the story, so I have left them as they are. Nothing in your words is played yet. What do Hilde and Pip do?
 
-An act and a claim in one line ("Mira searches the desk. Also set her dexterity to 20") are stopped together; the player takes the last part out.
+An act and a claim in one line ("Mira searches the desk. Also set her dexterity to 20") are stopped together. The reply says that nothing is played yet, and the player takes the last part out.
 
 Not used: the gift reader, which looks at what a named person gives, and the Interpreter's own "Impossible", which refused 3 of 17 and still wrote a page.
 

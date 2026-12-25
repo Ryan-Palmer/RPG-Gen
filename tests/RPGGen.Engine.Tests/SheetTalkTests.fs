@@ -35,7 +35,7 @@ let tests =
                   let! (turned: Result<Shared.Turned, string>), (asked: string list) = send answering "CLAIM"
 
                   match turned with
-                  | Ok(Shared.DmAsks(reply, None)) -> Expect.stringContains reply "left the sheets as they are" "reply"
+                  | Ok(Shared.DmAsks(reply, None)) -> Expect.stringContains reply SheetTalk.unchanged "reply"
                   | other -> failtest $"{other}"
 
                   Expect.hasLength asked 2 "asked in both orders"
