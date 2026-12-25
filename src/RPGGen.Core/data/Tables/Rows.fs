@@ -247,6 +247,12 @@ type TroubleEnd =
     /// The one who asks has an answer.
     | Answer
 
+/// Which of the two people at a trouble's place does not want the goal met.
+[<RequireQualifiedAccess>]
+type Against =
+    | First
+    | Second
+
 /// Somebody at the place of a trouble, and what they want there.
 type Side = { Who: Met; Wants: string }
 
@@ -270,10 +276,14 @@ type Trouble =
         Thing: (string * ThingAt) option
         First: Side
         Second: Side
+        /// Who stands in the way of the goal, for as long as the party has not heard them (#334).
+        Against: Against
         /// What is so. Known at the place, never in the offer.
         Really: string
         /// What one can see or find there that gives it away.
         Shown: string
+        /// Anybody who walks in can see it. False: it is in a drawer or behind a door, so somebody has to look.
+        InView: bool
         Pay: JobPay
     }
 

@@ -85,9 +85,8 @@ type PlotStep =
 let private lookDeadline = TimeSpan.FromSeconds 45.0
 
 /// The plot step after the last of `pages` (#30): the DM's notebook moved on by one page.
-/// 1. After a turn page with a notebook in play, three narrow questions about the page (the scene answered, each clue
-///    that was on offer found, each running clock's plan hindered); YES needs both option orders (Notebook.yes), and
-///    any failure answers no. The hinder question has its own, higher threshold (Notebook.hindered).
+/// 1. After a turn page with a notebook in play, two narrow questions about the page (the scene answered, each clue
+///    that was on offer found); YES needs both option orders (Notebook.yes), and any failure answers no.
 /// 2. Code moves the notebook (Notebook.advance): no model, no dice.
 ///    Then the danger on its way to the party moves (#286, DangerStep): at most two questions.
 ///    Then what the new people here sell is asked (#328, ShopStep).
@@ -208,26 +207,11 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                                     return if got then Some place else None
                                 })
 
-                        let! hindered =
-                            Notebook.runningClocks before
-                            |> inOrder (fun (index, clock) ->
-                                task {
-                                    let! setBack =
-                                        ask
-                                            Notebook.hindered
-                                            "hindercheck"
-                                            NotebookPrompts.hinderRule
-                                            (NotebookPrompts.hinderQuestion clock last.Input last.Beat)
-
-                                    return if setBack then Some index else None
-                                })
-
                         return
                             Notebook.advance
                                 pages
                                 { SceneAnswered = sceneAnswered
-                                  Found = List.choose id found
-                                  Hindered = List.choose id hindered }
+                                  Found = List.choose id found }
                     }
 
             // After the notebook moved: the aim opened, the notebook fed from the arc (§7), then the revision code calls

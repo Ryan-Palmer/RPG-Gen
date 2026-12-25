@@ -699,6 +699,16 @@ let evolve (world: World) (event: Event) : World =
         { world with
             Hooks = world.Hooks @ hooks
             Seeded = world.Seeded.Add(place, page) }
+    | GoalRefused key ->
+        { world with
+            Hooks =
+                world.Hooks
+                |> List.map (fun hook ->
+                    if hook.Key = key then
+                        { hook with
+                            Place = hook.Place |> Option.map (fun place -> { place with Stood = true }) }
+                    else
+                        hook) }
     | HookTaken(key, quest, page) ->
         { world with
             Hooks =
