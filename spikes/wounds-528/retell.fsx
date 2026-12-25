@@ -1,6 +1,6 @@
 // #528: saved pages with a badly hurt hero, each told again by the Narrator from its own beat, with the note and without.
 //   dotnet fsi spikes/wounds-528/retell.fsx draw                     (no model: writes draw.json from the readers' first answers)
-//   dotnet fsi spikes/wounds-528/retell.fsx stories                  (no model: writes evals/scenarios/wounds)
+//   dotnet fsi spikes/wounds-528/retell.fsx stories                  (no model: writes evals/scenarios/wounds; stories-2: the next four)
 //   dotnet fsi spikes/wounds-528/retell.fsx dry <tune|gate>          (no model: every page rebuilt, one request shown)
 //   dotnet fsi spikes/wounds-528/retell.fsx play <tune|gate> <name>  (through the GPU queue; pages to .run/528/<name>)
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/FSharp.Control.TaskSeq.dll"
@@ -148,9 +148,9 @@ let draw () =
 // ---------- the four stories played on (M6) ----------
 
 /// Four saved stories, each from the page after which a hero is badly hurt and no fight goes on, as scenarios of `run`.
-let stories () =
+let stories (set: string) (skipped: int) =
     let out =
-        Path.Combine(__SOURCE_DIRECTORY__, "../../evals/scenarios/wounds")
+        Path.Combine(__SOURCE_DIRECTORY__, $"../../evals/scenarios/{set}")
         |> Directory.CreateDirectory
         |> _.FullName
 
@@ -188,13 +188,14 @@ let stories () =
     Random(5286).Shuffle starts
     printfn "%d fit" starts.Length
 
-    let openings = Map [ "Under Greyhollow", "greyhollow"; "The Drowned Bell", "bell" ]
+    let openings = Map [ for KeyValue(name, opening) in Samples.scenarioOpenings.Remove "lone" -> opening.Bible.Title, name ]
 
     // Four different scenarios, so that the stories differ.
     for index, (run, name, page, title) in
         starts
         |> Array.toList
         |> List.distinctBy (fun (_, name, _, _) -> name.Split('/')[0])
+        |> List.skip skipped
         |> List.truncate 4
         |> List.indexed do
         let parts = name.Split '/'
@@ -292,7 +293,8 @@ let play set name =
 
 match fsi.CommandLineArgs |> Array.toList |> List.tail with
 | [ "draw" ] -> draw ()
-| [ "stories" ] -> stories ()
+| [ "stories" ] -> stories "wounds" 0
+| [ "stories-2" ] -> stories "wounds-2" 4
 | [ "dry"; set ] ->
     let pages = chosen set
     let item, turn = pages.Head

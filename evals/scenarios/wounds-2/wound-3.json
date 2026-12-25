@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 18,
+    "Run": "20261225-123110-509-play-new",
+    "Scenario": "foe-25",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "persona": "cooperative",
+  "turns": 12
+}

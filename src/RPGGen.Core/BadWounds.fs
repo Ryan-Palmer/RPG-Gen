@@ -17,8 +17,8 @@ let private touch (who: CharacterId) (events: Event list) =
 /// The first two pages after the hurt, then every fifth.
 let private isDue (page: int) = page <= 2 || page % 5 = 1
 
-/// The hero whose wound this page tells: the worst off of those who are badly hurt and whose turn it is. `pages`: the
-/// pages before; `events` and `after`: this page's. Never asked on a round page.
+/// The hero whose wound this page tells: the worst off, and nobody in their place when it is not their page, so that two hurt
+/// heroes are not told of twice as often. `pages`: the pages before; `events` and `after`: this page's. Never asked on a round page.
 let toTell (pages: Page list) (events: Event list) (after: World) : Character option =
     let sinceHurt (hero: Character) =
         pages
@@ -29,6 +29,7 @@ let toTell (pages: Page list) (events: Event list) (after: World) : Character op
 
     after.Party
     |> List.choose after.Characters.TryFind
-    |> List.filter (fun hero -> isBad hero && not (touch hero.Id events) && isDue (sinceHurt hero + 1))
+    |> List.filter isBad
     |> List.sortBy (fun hero -> float hero.Hp.Current / float hero.Hp.Max)
     |> List.tryHead
+    |> Option.filter (fun hero -> not (touch hero.Id events) && isDue (sinceHurt hero + 1))

@@ -87,14 +87,14 @@ let tests =
               Expect.isNone (toTell (story 1 0) [ ConditionAdded(miraId, Stunned, None) ]) "stunned"
           }
 
-          test "of two, the worse off; when that one is healed here, the other" {
+          test "of two, only the worse off, also when it is not their page" {
               let both = [ opening; page true 1 [ hurtTo miraId 1; hurtTo bramId 3 ] ]
               Expect.equal (toTell both []) (Some "Mira") "1 of 9 against 3 of 12"
 
-              Expect.equal
-                  (toTell both [ Healed(miraId, 1, at miraId 2) ])
-                  (Some "Bram")
-                  "Mira's page tells of her cure"
+              Expect.isNone (toTell both [ Healed(miraId, 1, at miraId 2) ]) "Mira's page tells of her cure"
+              let quiet = both @ [ for number in 2..3 -> page false number [] ]
+              Expect.isNone (toTell quiet []) "nor Bram on Mira's third page"
+              Expect.equal (toTell quiet [ LifeChanged(miraId, Down) ]) None "Mira falls, and Bram is on his third"
           }
 
           testTask "the Narrator reads it, last; the Resolver does not" {

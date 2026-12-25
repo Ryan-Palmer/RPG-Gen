@@ -67,6 +67,33 @@ If M2 or M4 is missed, it is dropped. If M1 is missed, it is dropped too. If onl
 
 > STILL HURT, from before this page: Mira, badly. Show it once, in one sentence: what the old wound does to Mira's body. Say plainly that it is a wound, so that nobody takes it for cold, fear or tiredness. Tell no thought, wish or choice of Mira's about it. Mira does everything that the beat says. The wound gets no worse and no better here.
 
+**The gate (25 December, eval mode, `.run/528/gate`).** Two blind readers, and a third for three disputed answers.
+
+| # | With the note | Head | Needed | |
+|---|---|---|---|---|
+| M1 later pages | 30 of 30 | 0 of 30 | 22, and 15 more than head | pass |
+| M1 first pages | 10 of 10 | 2 of 10 | 7 | pass |
+| M2 harm | 1 of 40 (he leans on a stone "to steady himself") | 0 | at most 1 | pass, nothing to spare |
+| M3 one sentence or less | 36 of 40 | - | 36 | pass, nothing to spare |
+| M4 beat lost | 5 of 40 | 3 of 40 | at most 2 more than head | pass, nothing to spare |
+| M5 same request without a note | a test; the cassettes replay | | | pass |
+| M6 four stories | 2 of 4 | - | 3 of 4 | **missed** |
+
+By my reading, two or three of the five lost beats have nothing to do with the wound (a goblin who is no longer afraid). One has: Pip lies still on the stairs where the beat has him stand.
+
+**M6 (`20261225-194209-528-wounds`, `stories.fsx`; counted by me).**
+
+- wound-1: Pip's wound on 4 pages, always in his side. Passes. The two pages after a new blow to Hilde name her wound too.
+- wound-2: Pip binds his wound on the first page and is healed to 9 of 11, so the note rightly never comes. The wound is on 1 page: a miss, though it tests nothing.
+- wound-3: both heroes are at 1 hit point and each had a count of their own, so a wound is told on 6 of 12 pages. Fenn's is in his side twice and then in his shoulder. A miss.
+- wound-4: Pip's wound on 3 pages and in the fight, always in his side. Passes.
+
+**The one change that the terms allow: the pages.** The party has one count, the worst-off hero's. When it is not their page, or they are hurt or healed on it, nobody else's wound is told in their place. On wound-3's pages that gives 4 notes in 12, all Ysolde's.
+
+**M6 again, before it is run.** Four other stories, the next four of the same draw (`evals/scenarios/wounds-2`), the same mark. One rule is new: a story in which the hero is healed above a quarter or falls before the sixth page is not scored, at least three must be scored, and at most one of the scored may fail. By that rule the first run would still have been a miss (2 of 3). About 12 minutes, which is 7 more than are left of the 20. **If it is missed, #528 is dropped.**
+
+**What no mark asks: the pages say it alike.** Of the 40 gate pages with the note, 32 say "throb" and 31 put the wound in the side. In one story it comes on few pages, and no two sentences there were the same; a reader of many stories would notice. The wording rounds are used up, so a change of words needs its own marks.
+
 ## 5. What this cannot say
 
 - The stories are short and many begin in a fight, so 1.5% is not how often a long book meets it. Two stories give 70 of the 203 pages.
