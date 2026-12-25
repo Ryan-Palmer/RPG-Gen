@@ -23,15 +23,12 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - **#476** (25 Dec), parked: a hero who is only a spell's target may still get a refused order. The closed question dropped 2 of 37 true acts (1 allowed); 60 unseen lines are left. `docs/design/stray-orders.md`.
 - **#484** (25 Dec), not in play: places the opening tells of now get made (11 wrong places to 0), but mark M4 failed; a second run on new lines follows. `docs/design/missing-place.md` section 7.
 - **#393** (25 Dec): both writers read the whole last page, except on a round page, and contradict it less: 18.5 of 102 pages against 46 (6.5 against 45 in the first gate). All marks pass, in play too. #381 and #388 failed: the stock words are Gemma's own. First words come no later. `docs/design/same-pages.md`.
-- **#500** (24 Dec): exploring comes to nothing because the rolls fail (18 of 24 empty lines), not because places are empty. Being built: a failed look still tells something plain; #499 with it. `docs/design/exploring.md`.
+- **#500, #501** (25 Dec), not in play: failed looks stay empty. Wording did not mend it (3 tries), nor did hidden things rolled beforehand: they answer the look on 5 of 24, because a look is about the last page. A won look told as nothing fell from 10 to 5 of 23 on today's v2. **Next:** #499, a find becomes a fact; the 24 rows in places of their own. `exploring.md`, `hidden-things.md` sections 8, 9.
 - **#492** (24 Dec): somebody already there no longer arrives again. **Left:** a guard strikes resting heroes without a word; a prompt line is wanted.
 - **#481** (24 Dec): twelve whole stories of today's build read blind. Would play on: talk stories 3.17, exploring stories 2.25, older 2.28 (of 5). Ten new faults, #490 to #499. **Next:** why exploring leads to nothing. `docs/design/night-reading.md`.
 - **#469** (24 Dec): the map's slip says how far a journey is. **Left:** the act's place, on `act-journey-469` with #486; blind plans running.
-- **#477** (24 Dec): a plain attack on somebody not hostile was refused when the model's rewording left out their name. Code now reads the player's own words; no saved line strikes somebody not named. `spikes/lost-attacks-477/findings.md`. **Left:** #478, targets only described.
 - **#379** (24 Dec): a person you speak to answers in their own words. Marks 3, 4 and 10 failed, Ryan accepts it ("Yes, put it in"). **Left:** #474 a gift told and never made (`never-made-gift.md`) and #454, both parked. `docs/design/people-answer.md`.
-- **#443** (24 Dec): a dragon's breath comes only after a page that shows it drawn in, at Normal and Hard, so never in round 1. All six marks pass on 36 pages. **Left:** when it meets #400 the signs must go into `Ending.Events`, and the set is played again. `docs/design/dragon-breath.md` § 5.
 - **#445** (24 Dec): after each page a voice is made for everybody present who has none; a player who acts stops it. Marks 4 and 7 failed, 8 and 9 pass (9 narrowly), Ryan accepts it. A player who acts within 10 s still meets the pause. `docs/design/voice-ahead.md`.
-- **#479** (24 Dec): a hunt over the merges of the day; 18 bugs mended, each with a test.
 - **#480** (24 Dec): the second walk as a new player, desktop, phone and keyboard; `tests/e2e/walk.spec.ts`. The library's form is kept over a reload, and somebody deleted in another tab can be saved as somebody new. **Left:** three matters of taste for Ryan.
 - **#441** (24 Dec): a spell the player plainly casts is cast in a fight too; all marks pass on 48 unseen lines (`docs/design/plain-casts-441.md`). **Left:** #476, a spell's target also gets an order nobody gave.
 - **#440** (24 Dec): two heroes at one act roll once, with help (`Core/Rules/Helping.fs`, `docs/design/one-roll.md`). The new Interpreter sentence against acts nobody wrote does not land; Backlog.
@@ -59,6 +56,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #384, #391, #410 who moved | `who-moved.md` § 7, 8 | pages from new player lines |
 | #412, #430 promises paid twice or by another | `promise-once.md`, `paid-again.md` | #412's small rule waits for a decision |
 | #420 told gains | `told-gains.md` | a reader that may say "somebody not listed" |
+| #444 a secret told unearned | `untold-secret.md` | #380 lands: then its `Hides` field |
 | #415 nobody made | `nobody-made.md` | harm seen in play |
 | #455 finds that a hero picks up | `picked-up.md` | finds go missing in play |
 | #425 a creature made twice | `made-twice.md` | none seen so far |
