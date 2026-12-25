@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Page": 17,
+    "Run": "20261222-154046-286-b-new",
+    "Scenario": "foe-02",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Mira stays pressed against the stone and waits, while Bram holds the lantern steady to see if the stranger speaks.",
+    "Mira stays pressed against the stone and watches the bandit, while Bram holds the lantern steady and prepares to defend himself.",
+    "Mira tries to press herself deeper into the shadows to recover, while Bram steps forward to intercept the watcher's next strike."
+  ],
+  "untilFightEnds": true
+}

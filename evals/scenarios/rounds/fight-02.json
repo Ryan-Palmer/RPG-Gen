@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 12,
+    "Run": "20261222-173735-286-b-new-s3",
+    "Scenario": "foe-23",
+    "Seed": 3
+  },
+  "opening": "compass",
+  "script": [
+    "Mira draws her weapon and stands over the unconscious fisherman, while Bram prepares to face the rising creature.",
+    "Mira scrambles back to her feet to strike at the creature's flank, while Bram raises his shield to protect the unconscious fisherman from the monster's next assault."
+  ],
+  "untilFightEnds": true
+}

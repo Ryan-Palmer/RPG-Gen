@@ -1,0 +1,17 @@
+{
+  "from": {
+    "Page": 0,
+    "Run": "20261221-235419-105-combat-a",
+    "Scenario": "bell-bandits",
+    "Seed": 3
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde strikes the knife bandit with her mace.",
+    "We keep fighting.",
+    "Fenn throws his dagger at the crossbow bandit.",
+    "Fenn tries to talk them down: the harbour watch is on its way.",
+    "Ysolde tends to Fenn."
+  ],
+  "untilFightEnds": true
+}

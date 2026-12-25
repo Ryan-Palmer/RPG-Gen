@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Page": 13,
+    "Run": "20261222-173725-286-b-new-s2",
+    "Scenario": "foe-34",
+    "Seed": 2
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde and Fenn stand their ground and wait for the guards to speak or act.",
+    "Ysolde and Fenn wait for the guard to make the first move.",
+    "Ysolde attempts to parry the next strike, while Fenn searches the fog for the positions of the other guards.",
+    "Ysolde keeps her shield raised toward the first guard while Fenn watches the second guard approach through the fog."
+  ],
+  "untilFightEnds": true
+}
