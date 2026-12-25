@@ -307,7 +307,8 @@ let detailAct (calls: ArcWriter) = detailWith None calls
 
 /// The arc's events for a story that starts (or, with no arc yet, stands) at `start` (§6): the spine as
 /// `ArcDrafted`, then act 1 in detail, then the writer's hub answers for places already here (#508). A failed spine is
-/// an error (the story goes on without an arc, and it is asked for after the next turn page); a failed detail keeps the spine (the detail is asked for after the next page).
+/// an error (the story goes on without an arc, and it is asked for after the next turn page); a failed detail keeps the
+/// spine (the detail is asked for after the next page).
 /// `about` as for `detailWith`.
 let draftWith
     (about: string option)
