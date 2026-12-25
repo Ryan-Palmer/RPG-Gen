@@ -242,25 +242,28 @@ Six new blind Opus readers with the briefs of the first pair, two for each fight
 
 | # | Head | New | Limit | |
 |---|---|---|---|---|
-| 1 Fights with a wrong or missing result | 8 of 40 | **8 of 39 (20.5%)** | 1 in 10 | **fail** |
-| 2 Such pages | 8 of 111 (7.2%) | **10 of 114 (8.8%)** | a third of head's | **fail**: no better than head |
+| 1 Fights with a wrong or missing result | 9 of 40 (8 as scored) | **8 of 39 (20.5%)** | 1 in 10 | **fail** |
+| 2 Such pages | 11 of 111 (9.9%; 8 as scored, 7.2%) | **10 of 114 (8.8%)** | a third of head's | **fail**: 89% of head's share (as scored, more than head) |
 | 3 Losses not told | 5 of 32 | 0 of 33 | 2% | pass |
 | 4 Extra call; code's sentence | none; none | 5 (4.4%), all for a told blow; 0 | 10%; 3% | pass |
-| 5 Code's check of losses against a reader | | 1 missed of the 5 untold, no false alarm in 60 | 1 in 10 each | not shown: 65 losses, not 100, and 1 of 5 is over the limit |
+| 5 Code's check of losses against a reader | | 1 missed, no false alarm, of 65 | 1 in 10 each | pass, but thin, as in section 5: 65 losses and not 100, only 5 of them untold, and the check missed 1 of those 5 |
 | 6 Alike pages | 4 | 5 | head + 3 | pass |
 | 7 Median words; `LengthOk` of round pages | 146; 95.5% | 146; 96.5% | +10; less 5 points | pass |
 | 8 `AttackWithoutDice`; `DownedActing`; turn failures | 1; 0; 0 | 2; 0; 0 | head + 1; head + 1; none more | pass |
 | 9 Whole page, p50 | 10.03 s | 8.99 s | head | pass |
 
+**Two counts for head.** One reader wrote the row of head's fight 7 against another file: its page numbers (24, 27, 28) are not in that file, and its words are the other reader's for fight 7. Moved to its place it adds 3 pages and 1 fight to head. The new arm's counts do not change, and both marks fail either way.
+
 **The swap:** 5 of 114 pages held a told blow that nobody rolled; 3 sentences were swapped and 2 refused. The five calls took 1.74 s in all: 0.35 s for each, 0.015 s a page. None of the three swapped pages is among the ten, but one still says "The blow met only empty air" in its next sentence, as the probe foretold.
 
 **Why it fails.** On all ten pages code's lines were true and the page told something else. None is a blow nobody rolled, so the swap could not help. All ten are a hero's own try at something other than a blow: 8 worked and 3 failed (one page holds one of each). Four are told as failing though
 they worked ("Ysolde searches the fog for the attacker's path. It is done" became "The fog remained stubbornly opaque"), two leave the result out, one tells a failed draw of a dagger as done, one tells another act, one has a blow land before the footing is found, and the page with two tries is wrong on both. A line that only says "it is done" gives the storyteller nothing to show: what
-was found, or what changed. Head has the same fault on 5 of its 8 pages, and the end of a foe wrong on 4 (one page has both); the new build tells every end.
+was found, or what changed. Head has the same fault on 8 of its 11 pages, and the end of a foe wrong on 4 (one page has both); the new build tells every end.
 
 **What held in both pairs, for whoever takes this up:**
 - losses: 0 untold of 33 and 0 of 33, against 4 and 5 for head;
 - time: a round page is about 1 s faster (8.23 to 7.06 s; 10.03 to 8.99 s), as the Resolver no longer writes the beat.
 
-**What a new design must answer:** what a won try gives, in words to show, decided before the page is written. `rounds` and `rounds-2` are both spent, so it needs a new set. The skirmish recording, #443's 36 pages and the aims of #399 were not run.
+**What a new design must answer:** what a won try gives, in words to show, decided before the page is written. `rounds` and `rounds-2` are both spent, so it needs a new set. The skirmish recording and #443's 36 pages were not run.
+**#399 was not built.** It is designed on these lines: a foe's aim and words reach the storyteller through its line in the round, and on head there is no such line, for the Resolver writes the beat. So it cannot stand alone as designed. `rounds-aims` is unspent.
 No fresh fight held a breath. 15 orders were refused (head 14); some of those reasons look wrong themselves and belong to #456. They were not judged here.
