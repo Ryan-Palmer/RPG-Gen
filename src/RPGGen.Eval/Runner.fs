@@ -365,8 +365,13 @@ let plotted (telling: Telling) (pages: Page list) =
                 return
                     List.rev (
                         { last with
-                            // A step that changed nothing is recorded too, as the server does.
-                            Plotted = step.Notebook |> Option.orElse (Some (Evolve.ofPages pages).Notebook)
+                            // A step that changed nothing is recorded too, as the server does; one that failed and
+                            // changed nothing is not, so that `MissingPlotSteps` counts it (#339).
+                            Plotted =
+                                match step.Notebook, step.Problem with
+                                | None, None -> Some (Evolve.ofPages pages).Notebook
+                                | None, Some _ -> last.Plotted
+                                | Some notebook, _ -> Some notebook
                             Arced = (if arced.IsEmpty then last.Arced else Some arced)
                             Timings = last.Timings.Add("plot", seconds) }
                         :: earlier
