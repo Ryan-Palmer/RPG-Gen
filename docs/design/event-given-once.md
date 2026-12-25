@@ -46,3 +46,31 @@ line, and the beat of every given page.
 **Added after the 30 pages, before any was read:** only 16 of them have both an earned lead and somebody to ask, and G6
 needs 20. The walk goes on from card 143 for 8 more given pages (`run.fsx 143 22`). They count for G6 only; G1 to G5
 are read on the first 30.
+
+## Result (25 December): G1, G2 and G6 missed
+
+| | Mark | Bar | Reader 1 | Reader 2 | |
+|---|---|---|---|---|---|
+| G1 | The given page tells the event | 26 of 30, both | 24 | 25 | **missed** |
+| G2 | Tells as new what the page before had told | 0 of 30 | 3 | 3 | **missed** (`head` has 2) |
+| G3 | Goes against the page or line, `new` / `head` | `head` + 2 | 4 / 3 | 4 / 2 | met |
+| G4 | The line left out, `new` / `head` | `head` + 2 | 3 / 2 | 2 / 2 | met |
+| G5 | Failed turns | 0 | 0 | | met |
+| G6 | Asked for, the next page names the next place | 16 of 20 | 9, by the words | | **missed** |
+
+A turn took 7.7 s at the median, `head` 7.3 s. A hero's own thought or act, `new` / `head`: 4 / 4 and 5 / 9. The walk:
+38 pages given the event in all, 16 told already, 42 due and waiting, 90 not there. Data: `spikes/event-given-469/`.
+
+**Read after the marks:**
+- **G2:** pages 4, 16 and 27, both readers: something that the page before had shown comes in again. The check before
+  giving did not stop them.
+- **The missed events** (cards 7, 17, 19, 20 and 28 by both readers): neither the beat nor the summary of those pages
+  tells the event, so the Resolver dropped its note. A reached beat's words are read only by the arc's writers (the next
+  act's detail, the reviser), not by the page's, so later pages have no path to speak of it from the note. Not tried by
+  playing on. No cure was built.
+- **G6:** the lead was waiting on all 20 (`Notebook.waiting`), and on several misses the page tells its sentence, but
+  **not the added place name**: the beat names the place on 9 of 20, the page on 9. A lead is mostly a sign ("bubbles
+  rise from the mud"), and "It points to X" is dropped from it. The asked-for question, run again offline on the lines
+  alone, said yes on 8 of 20, and named and unnamed pages fall on both sides of it.
+
+So the shape does not land. Code is on `claude/event-469`, not merged.
