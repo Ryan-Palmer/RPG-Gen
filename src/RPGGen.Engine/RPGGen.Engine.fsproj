@@ -19,6 +19,7 @@
     <Compile Include="Prompts\CompanionPrompts.fs" />
     <Compile Include="Prompts\SetPiecePrompts.fs" />
     <Compile Include="Prompts\ArcPrompts.fs" />
+    <Compile Include="Prompts\LandPrompts.fs" />
     <Compile Include="Prompts\BriefPrompts.fs" />
     <Compile Include="Prompts\NightPrompts.fs" />
     <Compile Include="Prompts\LookPrompts.fs" />
