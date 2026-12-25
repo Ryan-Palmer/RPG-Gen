@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 13,
+    "Run": "20261222-173725-286-b-new-s2",
+    "Scenario": "foe-24",
+    "Seed": 2
+  },
+  "opening": "bell",
+  "persona": "cooperative",
+  "turns": 4
+}
