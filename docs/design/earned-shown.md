@@ -1,5 +1,7 @@
 # An earned truth with nobody there to tell it (#507, second path)
 
+**Step B of `earned-told.md` failed (25 December), so by its own condition this does not run.**
+
 25 December. Half a page, nothing built. It runs only if step B of `earned-told.md` passes, and after a new yes.
 
 **The need.** Of 270 earned truths of the plotter's own (saved runs since 23 December, `alone.fsx`), 169 were earned with nobody there who could talk, and on 159 nobody came on the next two pages either. 119 of the 169 were earned by a clue at a place or on a thing. #380 has the same: 11 of 17.

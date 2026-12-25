@@ -1,6 +1,6 @@
 # An earned secret that nobody tells (#507)
 
-25 December. A count, a plan, and **step A, which failed mark 1 by one line: stopped before step B**. The change is built and tested on `claude/earned-told-507` and does not land.
+25 December. A count, a plan, and two tests, **both failed**: step A missed mark 1 by one line, and step B, run all the same by the coordinator's rule, missed marks 2, 3, 5, 6 and 8. Pages told the truth more than twice as often (27 of 40, today 12), but 32 were needed. The change stays on `claude/earned-told-507` and does not land.
 
 ## The count
 
@@ -67,7 +67,9 @@ A question that needs no roll also cannot win another clue on that page.
 **Step A, the question alone.** Wording on the pages read above. Then once on a blind set: 40 lines that ask a person and 80 that do not, half of the 80 put to a person, from the 143 secrets not read yet, with new lines where the saved ones do not ask.
 As made, before the run: the writer found 65 usable places of 78 among the secrets not read; 40 were taken, one of each story first. The labellers agree on all 120 lines: 42 ask, 78 do not (38 of these put to nobody, from the saved stories). So mark 1 in the same shares is at least 34 of 42 and at most 3 of 78 (4 would be over 5%). The two asking lines from saved stories ("We question anyone we caught", "We offer a few coins for useful information") are reported by themselves. The wording is tuned on other lines, all from the places that were read: 123 made the same way, 21 saved lines that both readers called asking, 20 that both called looking, and 75 asking lines beside another hidden truth of the same notebook. The blind set follows in the same run only when the tuning set meets this bar, fixed before it: asking 85%, saved asking lines 50%, not asking 5%, another truth 15%. The 40 places are step B's too.
 **First tuning run (25 December):** asking 35 of 39, not asking 0 of 104, another truth 9 of 66, saved asking lines only 6 of 21: under the bar, so the blind set was not asked. The lines missed name no matter ("We question anyone we caught"). Two wordings that let the question take these too gave 9 of 21, and 11 and 12 of 66 for another truth: dropped. A second question beside the first, without the truth (do the words ask somebody for whatever they know? then the newest waiting truth is told), gave asking 35 of 39, saved asking lines 14 of 21, not asking 2 of 104, but another truth 16 of 66 (24%, bar 15%): it takes a line with two questions in it for an open one. Dropped, and no fourth form is tried. **The first question alone misses the bar, on the vague lines only: recorded as missed.** The coordinator's decision before the blind set: go on with it alone, marks unchanged. So **step B's result holds for plain asks**; a vague ask gets what it gets today, and the truth waits. Step B reports by themselves the pages where the YES was for another truth than the one the line was written for.
-**The blind set, once (25 December, `evals/runs/507-step-a`): mark 1 failed.** YES on 33 of 42 lines that ask (34 needed) and on 0 of 78 that do not (at most 3). Of the 40 written lines 33, of the 2 vague ones 0. The plan's first wording, 32 of 40, was put as 34 of 42 before the run, so 33 is a fail. The smoke pages and step B were not run. Nothing is known of how the change plays.
+**The blind set, once (25 December, `evals/runs/507-step-a`): mark 1 failed.** YES on 33 of 42 lines that ask (34 needed) and on 0 of 78 that do not (at most 3). Of the 40 written lines 33, of the 2 vague ones 0. The plan's first wording, 32 of 40, was put as 34 of 42 before the run, so 33 is a fail.
+**The stop rule changed, by the coordinator, after mark 1 was seen to fail (25 December).** Mark 1 stays failed: 33 of 42. No new blind set, no other threshold, no 20%. But the smoke pages and step B run all the same, with the question exactly as frozen (0.8). The reason given: 0 of 78 wrong, a missed ask costs nothing against today, and B measures what counts, whether a page tells it. **It is a test and not a landing:** with mark 1 failed, landing is Ryan's decision even if B passes every mark, and the report opens with that miss. B's marks are unchanged. If mark 2 or 5 fails, #507 comes back as a design, and there is no third way in.
+Fixed before the run: **what the waiting alone gives** is read from the new arm's pages where the question did not say YES: told there, beside head's told on the same lines. It shows little, because in B both arms' notes hold the truth; what the waiting gives after three pages is not in B at all.
 **Step B, in play.** 40 saved stories, each at a page where a truth is earned and somebody is there who could know it. Two lines for each, by a writer who reads no prompt and no design: one asks for it without saying it, one says something else to the same person. One page for each line, head and new. Two blind readers who do not know the arm.
 
 | | Mark | Needed |
@@ -81,6 +83,32 @@ As made, before the run: the writer found 65 usable places of 78 among the secre
 | 7 | The lore holds a truth that both readers say no page told | at most 4 of 80 |
 | 8 | A roll left on a question that got YES; failed turns | 0; 0 |
 | 9 | Turn time, p50, side by side, on step C's pages (such a question takes 0.1 to 0.3 s in saved runs) | at most 0.3 s more |
+
+**Step B's result (25 December, `evals/runs/507-step-b`): failed.** 160 pages, no failed turn; the two readers agree on "told" for 159. Smoke pages before it, on six seen places, by my own reading: 5 of 6 asking pages told it, 0 of 6 others; the note was not changed.
+
+| | Head | New | Needed | |
+|---|---|---|---|---|
+| 2 Told, asking pages | 12 | 27 | 32, and 12 more | **failed** (15 more) |
+| 3 Said aloud by the person | 10 | 27 | 28 | **failed** |
+| 4 Told on the other pages | 5 | 0 | at most 8 | passed |
+| 5 Another hidden thing told, either reader | 14 | 17 | at most 15 | **failed** |
+| 6 Against the truth, either reader | 0 | 1 | 0 | **failed** |
+| 7 The lore holds it, no page told it | 48 | 4 | at most 4 | passed |
+| 8 A roll left after a YES; failed turns | – | 2; 0 | 0; 0 | **failed** |
+
+- **How sure:** both readers are one model, so 159 of 160 shows that the brief is clear, not that it is right. People who could not know the truth were in neither step.
+- **Page by page:** 12 places told by both, 15 by the new build alone, none by head alone.
+- **The 13 asking pages that did not tell it:** on 6 there was no YES: 5 times the question said no, and once it was not put, because code did not see whom the line spoke to. (One more page without a YES told it all the same. These are not the same lines as the blind set's misses: in play the page before and the people differ.) On 7 it said YES: three pages gave a part, one person refused ("Not your concern, little bird"), one got away after a lost chase, one page divided the readers, and on one the wrong person was named.
+- **The two rolls** have one cause. The question named another person than the Resolver rolled against: the Bell-Ringer for the Wet-Work Crew, the Silt-Eaters for their Scout. Code takes away only a roll against the person named.
+- **Mark 5:** counting only what both readers saw, it is 14 and 13. The mark says either reader, so it is failed. On the asking pages alone it is 5 and 9 (both readers: 5 and 7). By kind: hidden *truths* 7 and 7, prepared events and wants 7 and 10. So no more truths came out unearned.
+- **Mark 6** is one page, on which the question had said no, so the note "they ask for this now" was not there. The new words about waiting truths were.
+- **The idle lines, by themselves:** none of the 40 got a YES and none told the truth.
+- **YES for another truth than the one asked:** on one page, where the right one was surer and was told. But only that one place of 40 had two truths waiting, so **B did not test this harm**.
+- **Half-given clues:** 8 of the 40 truths rest on a clue that its page gave only in part (one reader, 80 clues). Asked for, the new build told 7 of these 8, head 2.
+- **What the waiting alone gives.** On the 7 asking lines the question left alone, each build told 1: no gain. On the lore it does what it is for: truths there that no page told go from 48 of 80 to 4. On idle lines tellings went from 5 to 0, but the words of the notes changed too, so that is not the waiting alone.
+- **A second door: facts.** With the lore closed, Gemma writes the truth as a fact (`SetFact`): on 18 pages of the new build, on none of head's. On 16 of them the page told it; on 2 (u38, u50) it did not. Mark 7 speaks of the lore, so it stays passed at 4; with facts counted it is 5 of 80.
+- **The told check** behind the page: every page that both readers call told has its lore line. It called 4 pages told that neither reader does; on those the truth stops waiting too early.
+- **Time:** the median turn was 0.7 s longer. The arms ran one after the other, so this is not mark 9, but it is over its 0.3 s.
 
 **Step C,** only if B passes: `dev`, two seeds, head and new, for the ordinary gates, and #444's count on its pages: at most head + 2.
 
@@ -96,7 +124,17 @@ If mark 1 or 2 fails, it stops there. One rewording of the note is allowed, befo
 
 Scripts and briefs: `spikes/earned-507/`. The pages read and the answers: `evals/runs/507-count/` of the main checkout.
 
-## What comes next (a design, nothing run)
+## What comes next after step B (a design, nothing run)
+
+By the rule above there is no third way in for this change as built. Whatever comes next is a new ticket's work, with new places, new marks and a yes.
+
+**1. The waiting without the question (advised).** A truth waits until a page tells it, and only then code writes the lore. This part did its work: 48 to 4. It must also stop facts that copy a waiting truth (above). It takes no roll away and hands nothing to a person, so the causes of marks 3 and 8 are not in it. It does not make pages tell more, and must not be sold as that. Not known: whether the drop from 5 to 0 on idle lines is a loss (head's tellings that nobody asked for were still tellings), and what it does after three pages, which B could not show. A small test of its own: the same kind of places, five pages on, told and lore counted.
+
+**2. The telling, chosen where the reply is written.** 7 of the 13 misses came after a right YES, so a better question cures 6 at most. The other cause is that the question picks the person before the Resolver does. The reply already has a closed list of who speaks; a closed field beside it, "which waiting truth this person tells, or none", would put person and truth in one choice. What it does not cure: a lost roll before the reply.
+
+**3. Leave it.** Pages told 12 of 40 plain asks without any change.
+
+## The ways on after step A, before step B ran (kept as history; turned down)
 
 **Where it failed.** The question tells asking from not asking well: the 182 lines that do not ask, of both sets, never got more than 0.03. Of the 7 written lines missed, 3 had 0.61 to 0.67 and the other 4 had 0.00 to 0.46; the threshold is 0.8 in both orders, borrowed from the clue question. So another threshold cures 3 of the 7 at best. The real risk is a YES for another truth than the one meant:
 
