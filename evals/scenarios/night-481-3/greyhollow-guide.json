@@ -1,0 +1,33 @@
+{
+  "opening": "greyhollow",
+  "setup": [
+    {
+      "CreateCharacter": {
+        "Name": "Tibb",
+        "Concept": "a goblin boy who ran away from the warren below because he would not hurt a prisoner; he is hungry, knows the upper stairs, and is more afraid of his aunt than of dwarves",
+        "Visual": "skinny green-skinned boy in a sack tunic with one big boot and one bare foot",
+        "Description": "He is hiding badly behind a fallen stone, watching the party's packs.",
+        "StatBlock": "commoner",
+        "Attitude": "Indifferent",
+        "Place": "here",
+        "Carrying": [
+          "Broken Whistle"
+        ]
+      }
+    }
+  ],
+  "script": [
+    "Pip pretends not to have seen the boy, and puts some food down on a stone.",
+    "Hilde sits down with her hammer behind her and asks him what he is called.",
+    "Pip asks why he only has one boot.",
+    "Hilde asks him who he is hiding from.",
+    "Pip asks what is wrong with the whistle, and if he may try to mend it.",
+    "Hilde asks about the prisoner, if there was one.",
+    "\"Would you show us the upper stairs?\" Pip asks. \"You can walk behind us.\"",
+    "We go down with him, if he will come, and let him say when to stop.",
+    "Hilde asks him what the marks on the wall mean to his people.",
+    "Pip asks him what his aunt is like.",
+    "We ask him where the quietest way past his people goes.",
+    "Hilde gives him something of hers to keep, and tells him what it is."
+  ]
+}

@@ -152,3 +152,19 @@ let others =
       "No harm had been done yet. But some way ahead {who} stood on the road, and meant to do it."
       "No blow had been struck yet. But some way off, {who} stood in the middle of the road, ready for a fight."
       "Some way ahead, {who} had seen {party} already, and plainly meant harm. There had been no word and no move yet." ]
+
+/// Somebody the party met stays where they are when it goes on (#483): the page's first sentence. {stayed}: "the weaver",
+/// "Elias and the potter", so nothing counts them.
+let stayed =
+    [ "{Party} went on without {stayed}."
+      "{Stayed} stayed behind."
+      "{Stayed} did not come along."
+      "The road took {party} on, but not {stayed}."
+      "{Party} set out, and {stayed} stayed."
+      "{Stayed} did not go with {party}." ]
+
+/// Somebody the party has the job of bringing goes with it.
+let cameAlong =
+    [ "{Along} came along with {party}."
+      "{Party} set out, and {along} went too."
+      "{Along} took the road with {party}." ]

@@ -135,7 +135,7 @@ const traders = (context) => (context.traders ?? []).map((person) => traderHere(
 export function redrawTraders(container, page, context) {
     container.querySelectorAll(`.text-page[data-number="${page.Number}"]`).forEach((shown) => {
         // Who stands there already stays, so a button that has the focus keeps it.
-        const before = [...shown.querySelectorAll(".trader-here")];
+        const before = [...shown.querySelectorAll(".trader-here[data-trader]")]; // not the way on (#348)
         const now = traders(context).map((trader) => before.find((old) => old.dataset.trader === trader.dataset.trader) ?? trader);
         before.filter((old) => !now.includes(old)).forEach((old) => old.remove());
         now.filter((trader) => !before.includes(trader)).forEach((trader) => shown.querySelector(".folio")?.before(trader));

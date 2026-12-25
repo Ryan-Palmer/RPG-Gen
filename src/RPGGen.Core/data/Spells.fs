@@ -1483,6 +1483,15 @@ let casting: ClassCasting list =
 
 let tryCasting (classKey: string) = casting |> List.tryFind (fun entry -> entry.Class = classKey)
 
+/// The spells a class always has prepared, each from a class level (SRD 5.2.1 "Always-Prepared Spells": such a spell
+/// "doesn't count against the number of spells on that list", #404): Druidic, Paladin's Smite, Faithful Steed and Favored
+/// Enemy. None of them is in `picks`. The others in the SRD come from a subclass or are above spell level 3.
+let alwaysPrepared: Map<string, (int * string) list> =
+    Map.ofList
+        [ "druid", [ 1, "speak-with-animals" ]
+          "paladin", [ 2, "divine-smite"; 5, "find-steed" ]
+          "ranger", [ 1, "hunters-mark" ] ]
+
 /// The spells code prepares for a class, best first: cantrips, then levelled spells (each taken once the character
 /// has slots of its level). The wizard (#13) asks for no spells, so code picks them, like "of your choice" gear
 /// (docs/rules-cuts.md): a mix of spells code resolves and the best known narrated ones.
@@ -1542,28 +1551,24 @@ let picks: Map<string, string list * string list> =
              "lesser-restoration"
              "dispel-magic"
              "pass-without-trace"
-             "speak-with-animals"
              "fog-cloud"
              "revivify" ])
           "paladin",
           ([],
            [ "cure-wounds"
              "bless"
-             "divine-smite"
              "shield-of-faith"
              "heroism"
              "command"
              "aid"
              "magic-weapon"
              "lesser-restoration"
-             "find-steed"
              "revivify"
              "dispel-magic"
              "searing-smite" ])
           "ranger",
           ([],
-           [ "hunters-mark"
-             "cure-wounds"
+           [ "cure-wounds"
              "entangle"
              "ensnaring-strike"
              "goodberry"

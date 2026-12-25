@@ -55,7 +55,7 @@ let sleepOf (world: World) = World.minutes (World.morningAfter (restedAt world))
 
 /// Rests for the whole party (SRD). Short rest: one hour; spend Hit Dice (rolled, plus Con) while at least
 /// half a die's worth of HP is missing; short-rest pools refill. Long rest: eight hours; full HP, all Hit Dice,
-/// every pool, one level of Exhaustion removed.
+/// every pool, one level of Exhaustion removed, and any spell code prepares that the caster lacks (#404).
 /// A stable character who is Down wakes on a rest (docs/rules-cuts.md): on a short rest with 1 HP (the SRD's "a stable
 /// creature regains 1 HP after 1d4 hours") and may then spend Hit Dice; on a long rest, fully healed. One still
 /// making death saves gains nothing from it (#26); the page's death save still comes. The dead stay dead. A long rest
@@ -126,6 +126,7 @@ let restFor (sleep: int) (rng: Rng) (world: World) (kind: RestKind) =
                   HitDiceSet(character.Id, character.HitDice.Max)
 
               yield! refill character LongRest
+              yield! Spellcasting.prepareAnew character
               yield! standUp character
 
               if character.Exhaustion > 0 && not resumed then

@@ -115,7 +115,9 @@ let peopleThere (world: World) =
     |> Seq.toList
 
 let withAnother =
-    set [ "b-maud-mira-pays"; "d-promise-maud"; "p2-charm"; "r2-herbs"; "u-c6"; "h-ask-brynja"; "d-buy-maud-self"; "pb-40"; "h-late-zanetta" ]
+    set [ "b-maud-mira-pays"; "d-promise-maud"; "p2-charm"; "r2-herbs"; "u-c6"; "h-ask-brynja"; "d-buy-maud-self"; "pb-40"; "h-late-zanetta"
+          // Found by reading, 24 December (evening).
+          "hd-03"; "g-second-wind" ]
 
 let itemOf (row: Row) = row.Story.Split(' ') |> Array.tryItem 2 |> Option.defaultValue ""
 
@@ -214,3 +216,15 @@ let rightPays =
 printfn "wants on right payments: %A" (rightPays |> List.countBy snd |> List.sortByDescending snd)
 for item, group in rightPays |> List.groupBy fst |> List.sortBy fst do
     printfn "  line %s: %A" item (group |> List.countBy snd)
+
+/// Every page, whether or not the reader ran: the chances that each fault had.
+for name, group in rows |> List.groupBy kind do
+    let isHere (row: Row) who = row.Before.Characters.TryFind who |> Option.exists (fun person -> person.Life <> Dead && person.Location = row.Before.PartyLocation)
+    let later = group |> List.filter (fun row -> row.Before.Promises |> List.exists (fun promise -> isHere row promise.From && (row.Before.PaidHere.TryFind promise.Id |> Option.exists (fun sum -> sum > 0))))
+    let pays = payments |> List.filter (fun (row, _, _, _) -> kind row = name)
+    let owedAndOther = group |> List.filter (fun row -> Promises.opened row.Before |> List.exists (fun promise -> isHere row promise.From && peopleThere row.Before |> List.exists (fun person -> person.Id <> promise.From)))
+    printfn "%s: %d pages | #430: a payer still there on %d, the sum again in coin on %d | #412: a debtor and somebody else there on %d, payments %d, wrong %d"
+        name group.Length later.Length (group |> List.filter (fun row -> List.contains row paidAgain) |> List.length) owedAndOther.Length pays.Length (pays |> List.filter (fun (_, _, _, wrong) -> wrong) |> List.length)
+
+for row, giver, _, _ in payments |> List.filter (fun (row, _, _, _) -> kind row = "stories") do
+    printfn "story payment: %s p%d giver named=%b" row.Story row.Page.Number giver

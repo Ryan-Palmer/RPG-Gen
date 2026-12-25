@@ -29,18 +29,27 @@ let ofPages (pages: Page list) : (Character * int) list =
               | Some page -> character, page.Number
               | None -> () ]
 
-/// Words that can only mean that somebody has died, said of `name` or of a pronoun: "the wolf died" is not hers. Chosen on
-/// the pages that #290's readers judged, on the strict side (docs/design/plain-death.md): "lay still", "her breath
+/// Words that can only mean that somebody has died, said of the character's name or pronoun: "the wolf died"
+/// is not hers. Chosen on the pages that #290's readers judged, on the strict side (docs/design/plain-death.md): "lay still", "her breath
 /// vanished", "her life slipping away" and "the light left her eyes" are not here.
-let private plainWords (name: string) =
+let private plainWords (character: Character) =
     let named =
-        Cues.namingWords name
+        Cues.namingWords character.Name
         |> List.map Regex.Escape
-        |> List.append [ Regex.Escape name ]
+        |> List.append [ Regex.Escape character.Name ]
         |> String.concat "|"
 
-    let who = $"(?:{named}|he|she|they)"
-    let whose = $"(?:(?:{named})['’]s?|his|her|their)"
+    // Their own pronouns, if known: "he was dead" is somebody else on a page where she dies (#479).
+    let they, their, them =
+        match character.Pronouns with
+        | Some Pronouns.She -> "she", "her", "her"
+        | Some Pronouns.He -> "he", "his", "him"
+        | Some Pronouns.They -> "they", "their", "them"
+        | Some Pronouns.It -> "it", "its", "it"
+        | None -> "he|she|they", "his|her|their", "him|her|them"
+
+    let who = $"(?:{named}|{they})"
+    let whose = $"(?:(?:{named})['’]s?|{their})"
 
     [ $@"{who} (?:was|were|lay|fell) (?:already |quite |now |truly )?dead"
       $@"{who} (?:had |then |finally )?died"
@@ -49,7 +58,7 @@ let private plainWords (name: string) =
       $@"{whose} (?:corpse|dead body|lifeless (?:body|form)|passing)"
       $@"{whose} (?:[\w-]+ ){{0,2}}breath(?:s|ing)?,? (?:[\w-]+ ){{0,3}}(?:ceased|stopped|forever)"
       $@"{whose} life (?:had |having )?(?:[\w-]+ )?(?:left|departed|fled|slipped away|extinguished|surrendered|flickered out)"
-      $@"life (?:had |having )?(?:departed|fled|left|ebbed) (?:from )?(?:{named}|him|her|them)"
+      $@"life (?:had |having )?(?:departed|fled|left|ebbed) (?:from )?(?:{named}|{them})"
       $@"{whose} spirit (?:had )?departed"
       "(?:silence|stillness|quiet) of (?:death|the (?:dead|drowned))" ]
     |> Cues.wholeWords
@@ -61,7 +70,7 @@ let private betweenSentences = Regex(@"(?<=[.!?…][""”’']?)\s+", RegexOptio
 /// the next two ("Mira lay still. Her breathing had ceased.")? Spoken words do not count: a friend may cry it and be wrong.
 let isPlain (narration: string) (character: Character) =
     let sentences = Cues.outsideQuotes narration |> betweenSentences.Split |> List.ofArray
-    let plain = plainWords character.Name
+    let plain = plainWords character
 
     let names (sentence: string) = Cues.namesSomeone character.Name (Id.character character.Id) sentence
 

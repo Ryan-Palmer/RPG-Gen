@@ -248,17 +248,29 @@ function spot(place) {
     return group;
 }
 // ---------- The slip: what the party knows of one place ----------
-/** "page 4", "pages 1 to 3 and 8": each run of pages is a link to its first. */
-function pageLinks(pages, actions) {
+/** "on page 4", "on pages 1 to 3 and 8", "from the opening to page 1 and on page 8": each run of pages is a link to its
+ *  first. `here`: without the first "on", "at" or "from". */
+function pageLinks(pages, here, actions) {
     const runs = pages.reduce((all, page) => {
         const last = all.at(-1);
         return last && last[1] === page - 1 ? [...all.slice(0, -1), [last[0], page]] : [...all, [page, page]];
     }, []);
-    const links = runs.flatMap(([first, last], index) => {
-        const link = button({ class: "map-page", "data-page": first, text: first === last ? `${first}` : `${first} to ${last}` }, () => actions.goToPage(first));
-        return [index === 0 ? null : index === runs.length - 1 ? " and " : ", ", link];
-    });
-    return [pages.length === 1 ? "page " : "pages ", ...links];
+    const link = (page, text) => button({ class: "map-page", "data-page": page, text }, () => actions.goToPage(page));
+    // The opening is page 0, which no reader calls it.
+    const opening = runs[0]?.[0] === 0 ? runs[0][1] : undefined;
+    const rest = opening === undefined ? runs : runs.slice(1);
+    const links = rest.flatMap(([first, last], index) => [
+        index === 0 ? null : index === rest.length - 1 ? " and " : ", ",
+        link(first, first === last ? `${first}` : `${first} to ${last}`),
+    ]);
+    const numbered = links.length ? [rest.length === 1 && rest[0][0] === rest[0][1] ? "page " : "pages ", ...links] : [];
+    if (opening === undefined)
+        return [here ? null : "on ", ...numbered];
+    return [
+        here ? null : opening ? "from " : "at ",
+        link(0, opening ? `the opening to page ${opening}` : "the opening"),
+        ...(numbered.length ? [here ? " and " : " and on ", ...numbered] : []),
+    ];
 }
 const listed = (names) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`);
 /** What the slip of a place tells. `look` turns to another place: the end of a way is a link, on whichever sheet it is. */
@@ -275,8 +287,9 @@ function about(place, view, actions, look, tell) {
     return [
         el("h3", { class: "map-slip-name", text: place.Name }),
         el("p", { class: "map-when" }, ...(place.State === "visited"
-            ? [place.Here ? "We are here \u00b7 " : "We were here on ", ...pageLinks(place.Pages, actions)]
+            ? [place.Here ? "We are here \u00b7 " : "We were here ", ...pageLinks(place.Pages, place.Here, actions)]
             : [place.State === "sight" ? "We have not been there" : "We have only heard of it"])),
+        place.FarOff ? el("p", { class: "map-far", text: `${place.FarOff[0].toUpperCase()}${place.FarOff.slice(1)} from here` }) : null,
         place.Description ? el("p", { class: "map-what", text: place.Description }) : null,
         place.Ways.length
             ? el("ul", { class: "map-ways", "aria-label": "Ways out" }, ...place.Ways.map((way) => el("li", {}, el("i", { text: way.Label }), " \u2192 ", button({ class: "map-page", text: way.ToName }, () => look(way.To)))))
