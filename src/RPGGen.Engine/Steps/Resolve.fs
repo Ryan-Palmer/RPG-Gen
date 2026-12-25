@@ -158,6 +158,19 @@ let attempt
     // What a shopkeeper bought in words is in their shop, and its gold out of the till (#328).
     let shop = sale |> Option.map (Sales.shopAfter won paid.World paid.Events) |> Option.defaultValue []
 
+    // A hero's potion that a `Heal` was poured from is used up (#530); the answer seldom says so itself.
+    let poured =
+        let idle = paid.Idle |> List.map fst |> Set.ofList
+        let refused = paid.Rejected |> List.map _.Op
+
+        ops
+        |> List.indexed
+        |> List.choose (fun (index, op) ->
+            match op with
+            | Heal(who, reason, _) when not (idle.Contains index || List.contains op refused) -> Some(who, reason)
+            | _ -> None)
+        |> Potions.poured world paid.World paid.Events
+
     let copies, idle =
         paid.Idle |> List.map snd |> List.partition (fun refused -> refused.Errors = [ FoundTwice.reason ])
 
@@ -168,8 +181,8 @@ let attempt
             Beat = beat
             Summary = summary
             Ops = requested |> List.filter (fun op -> not (List.contains op lateDropped)) }
-      World = Evolve.fold paid.World shop
-      Events = time @ paid.Events @ paid.OvercomeXp @ shop
+      World = Evolve.fold paid.World (poured @ shop)
+      Events = time @ paid.Events @ poured @ paid.OvercomeXp @ shop
       Rejected = paid.Rejected
       Dropped =
         under "falldropped" (fallDropped |> List.map _.Op)
