@@ -65,6 +65,9 @@ let private paying (accepted: (int * Op * World) list) =
         | _ -> None
         |> Option.map (fun gold -> index, gold))
 
+/// Does the op bring a member coin, a treasure, or somebody's purse?
+let isGain (world: World) (op: Op) = not (paying [ 0, op, world ]).IsEmpty
+
 let private payments accepted = paying accepted |> List.map snd
 
 /// The sum is what the answer pays, in all or in one of its payments. Any other sum may be a part, with more to come.

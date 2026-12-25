@@ -17,7 +17,7 @@ type Terms =
 
 /// This coin is the pay of the job, whole or so near it that it is the whole: a sum shared out may be a coin or two short, and
 /// may be given whole to each hero. More than that is no pay of this job.
-let private isWhole (world: World) (sum: int) (before: int) (gold: int64) =
+let isWhole (world: World) (sum: int) (before: int) (gold: int64) =
     let sum = int64 sum
     let given = gold + int64 before
 
@@ -122,6 +122,13 @@ let private owed (terms: Terms) (ending: QuestStatus) =
 
 /// The promise of this job's pay. Its own id, so it is never taken for another debt.
 let private promiseId (who: CharacterId) (HookKey hook) = PromiseId $"{Id.character who}-job-{hook}"
+
+/// Is this promise the pay of `who`'s job?
+let isPayOf (who: CharacterId) (hook: Hook) (id: PromiseId) = id = promiseId who hook.Key
+
+/// `who` still owes the pay of this job that is over.
+let isOwed (world: World) (who: CharacterId) (hook: Hook) =
+    world.Promises |> List.exists (fun promise -> promise.Open && isPayOf who hook promise.Id)
 
 /// The story has settled this job's pay itself, so code adds none: `who` still owes the party something they promised in
 /// words (the sum they agreed stands), or has paid such a promise since the job was taken; or a member's coin went up with
