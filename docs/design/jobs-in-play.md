@@ -332,6 +332,10 @@ First the new wording is tried on the spent reports and stories, for a minute, w
 
 Seen on the way: where the job is to find something out, it may now end at the place, before the asker has heard. Code then makes their promise of the pay.
 
+**The coordinator let the run go on** (25 Dec, after the trial): the line was crossed and stays so written. One of the three is no lie any more, one was known, and every honest report ends its job. The marks of the 18 stay as frozen.
+
+**For the play-test:** (1) a stubborn liar who has been there is paid; (2) a job of two steps may end at its place with one of them done, on the party's claim; (3) a higher pay talked out of the asker does not hold while the job is open. **Step 2 counts (2):** jobs that end at the place before all of the party's part is done.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 
