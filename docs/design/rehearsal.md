@@ -62,7 +62,7 @@ A press often calls for a roll. In 10 of the 24 the going itself was rolled for:
 Six new stories (150 pages with the openings) and six of 22 December, two blind readers each; 1,038 quotes, all found on their pages. Runs `20261225-144023-rehearsal-bell`,
 `20261225-152554-rehearsal-greyhollow`, `20261225-160514-rehearsal-compass`; about 29 of the 40 GPU minutes. No crash, no story that stops, no hero dead or down for good. **Two other people die against the player's words**, the Silent Guard and Silas: see the list.
 
-**Would you read on, 1 to 5:** new 2.1, old 1.75. Marks run from 0 to 4, the mean over stories and readers; 90% intervals from `score.py`.
+**Would you read on, 1 to 5:** new 2.1, old 1.75. Marks run from 0 to 4, the mean over stories and readers; 90% intervals from `score.py` (since replaced by `score.fsx`, `rehearsal-test.md`: stricter with so few stories, it no longer shows "pages built the same way" as worse).
 
 | Fault | New | Old | New - old | Stories (both readers) |
 |---|---|---|---|---|
