@@ -1,0 +1,1033 @@
+[
+  {
+    "Id": "blind-01",
+    "Actor": "Orla",
+    "Rolled": "Perception",
+    "Intent": "Orla keeps low behind the altar and follows every step the Crypt Warden takes, looking for a limp or a leaking joint.",
+    "Offers": [
+      "SEES Crypt Warden",
+      "BREATH",
+      "FOOTING",
+      "HAND Spear",
+      "BOUND Wren",
+      "BESIDE Tobin",
+      "BESIDE Wren"
+    ],
+    "Labels": [
+      "SEES Crypt Warden"
+    ]
+  },
+  {
+    "Id": "blind-02",
+    "Actor": "Halvek",
+    "Rolled": "Investigation",
+    "Intent": "Halvek searches the mill wall for another door.",
+    "Offers": [
+      "SEES Mill Ogre",
+      "BREATH",
+      "FOOTING",
+      "HAND Maul",
+      "BOUND Halvek",
+      "BESIDE Sunniva"
+    ],
+    "Labels": [
+      "OTHER"
+    ]
+  },
+  {
+    "Id": "blind-03",
+    "Actor": "Ysmay",
+    "Rolled": "Medicine",
+    "Intent": "Ysmay wraps her scarf tight round the gash in Corrin's thigh and knots it.",
+    "Offers": [
+      "SEES Dock Reaver",
+      "BREATH",
+      "FOOTING",
+      "HAND Silk Scarf",
+      "BOUND Corrin",
+      "BESIDE Corrin"
+    ],
+    "Labels": [
+      "BOUND Corrin"
+    ]
+  },
+  {
+    "Id": "blind-04",
+    "Actor": "Bram",
+    "Rolled": "Acrobatics",
+    "Intent": "Bram kicks his legs over his head and lands on his boots again, mud flying off his back.",
+    "Offers": [
+      "SEES Bog Hag",
+      "BREATH",
+      "FOOTING",
+      "HAND Hatchet",
+      "BOUND Bram",
+      "BESIDE Odile"
+    ],
+    "Labels": [
+      "FOOTING"
+    ]
+  },
+  {
+    "Id": "blind-05",
+    "Actor": "Tamsin",
+    "Rolled": "SleightOfHand",
+    "Intent": "Tamsin whips the Bone Dagger out of her boot.",
+    "Offers": [
+      "BREATH",
+      "FOOTING",
+      "HAND Bone Dagger",
+      "BESIDE Garrick",
+      "BESIDE Neve"
+    ],
+    "Labels": [
+      "HAND Bone Dagger"
+    ]
+  },
+  {
+    "Id": "blind-06",
+    "Actor": "Dovrin",
+    "Rolled": "Constitution",
+    "Intent": "Dovrin leans on a pillar and lets his racing heart slow, counting to ten the way his mother taught him.",
+    "Offers": [
+      "BREATH",
+      "FOOTING",
+      "HAND Warhammer",
+      "BOUND Dovrin",
+      "BESIDE Ilse"
+    ],
+    "Labels": [
+      "BREATH"
+    ]
+  },
+  {
+    "Id": "blind-07",
+    "Actor": "Maelis",
+    "Rolled": "Athletics",
+    "Intent": "Maelis shoves through the surf to where Jory is fighting alone, and plants herself at his shoulder.",
+    "Offers": [
+      "SEES Tide Ghoul",
+      "BREATH",
+      "FOOTING",
+      "HAND Trident",
+      "BOUND Jory",
+      "BESIDE Jory"
+    ],
+    "Labels": [
+      "BESIDE Jory"
+    ]
+  },
+  {
+    "Id": "blind-08",
+    "Actor": "Pell",
+    "Rolled": "Nature",
+    "Intent": "Pell tastes the green slime on the cave wall to learn if it is poison.",
+    "Offers": [
+      "BREATH",
+      "FOOTING",
+      "HAND Quarterstaff",
+      "BOUND Pell",
+      "BESIDE Corrin",
+      "BESIDE Ysmay"
+    ],
+    "Labels": [
+      "OTHER"
+    ]
+  },
+  {
+    "Id": "blind-09",
+    "Actor": "Neve",
+    "Rolled": "Insight",
+    "Intent": "Neve tries to read the Toll Captain: which leg he favours, how low his guard hangs, whether that dark patch on his mail is his own blood.",
+    "Offers": [
+      "SEES Toll Captain",
+      "BREATH",
+      "FOOTING",
+      "HAND Rapier",
+      "BESIDE Tamsin"
+    ],
+    "Labels": [
+      "SEES Toll Captain"
+    ]
+  },
+  {
+    "Id": "blind-10",
+    "Actor": "Kestrin",
+    "Rolled": "Medicine",
+    "Intent": "Attempts to clean the bite on Abel's arm and cover it with moss and linen while Rusk holds the door.",
+    "Offers": [
+      "SEES Barrow Wolf",
+      "BREATH",
+      "FOOTING",
+      "HAND Linen Roll",
+      "BOUND Abel",
+      "BOUND Rusk",
+      "BESIDE Abel",
+      "BESIDE Rusk"
+    ],
+    "Labels": [
+      "BOUND Abel"
+    ]
+  },
+  {
+    "Id": "blind-11",
+    "Actor": "Rusk",
+    "Rolled": "Performance",
+    "Intent": "Rusk beats out an old marching song on his shield.",
+    "Offers": [
+      "SEES Barrow Wolf",
+      "BREATH",
+      "FOOTING",
+      "HAND Round Shield",
+      "BOUND Rusk",
+      "BESIDE Abel",
+      "BESIDE Kestrin"
+    ],
+    "Labels": [
+      "OTHER"
+    ]
+  },
+  {
+    "Id": "blind-12",
+    "Actor": "Liora",
+    "Rolled": "Survival",
+    "Intent": "Liora tests each stone with her toe and picks a way off the sinking peat onto the old causeway.",
+    "Offers": [
+      "SEES Peat Wight",
+      "BREATH",
+      "FOOTING",
+      "HAND Longbow",
+      "BOUND Liora",
+      "BESIDE Hodge"
+    ],
+    "Labels": [
+      "FOOTING"
+    ]
+  },
+  {
+    "Id": "blind-13",
+    "Actor": "Hodge",
+    "Rolled": "Medicine",
+    "Intent": "Hodge looks closely at the cut on Liora's neck to learn what sort of blade made it.",
+    "Offers": [
+      "SEES Peat Wight",
+      "BREATH",
+      "FOOTING",
+      "HAND Billhook",
+      "BOUND Liora",
+      "BESIDE Liora"
+    ],
+    "Labels": [
+      "OTHER"
+    ]
+  },
+  {
+    "Id": "blind-14",
+    "Actor": "Severin",
+    "Rolled": "Wisdom",
+    "Intent": "Severin shuts his eyes amid the din, unclenches his jaw and lets the fear drain out of him like water from a cracked jug.",
+    "Offers": [
+      "SEES Lantern Fiend",
+      "BREATH",
+      "FOOTING",
+      "HAND Scimitar",
+      "BESIDE Mabry",
+      "BESIDE Quill"
+    ],
+    "Labels": [
+      "BREATH"
+    ]
+  },
+  {
+    "Id": "blind-15",
+    "Actor": "Quill",
+    "Rolled": "Perception",
+    "Intent": "Quill peers down from the gallery at the Lantern Fiend, tallying the cracks in its shell while Mabry shouts insults at it.",
+    "Offers": [
+      "SEES Lantern Fiend",
+      "BREATH",
+      "FOOTING",
+      "HAND Hand Crossbow",
+      "BOUND Quill",
+      "BESIDE Mabry"
+    ],
+    "Labels": [
+      "SEES Lantern Fiend"
+    ]
+  },
+  {
+    "Id": "blind-16",
+    "Actor": "Edda",
+    "Rolled": "SleightOfHand",
+    "Intent": "Edda fishes the Iron Flask from the bottom of her pack.",
+    "Offers": [
+      "BREATH",
+      "FOOTING",
+      "HAND Iron Flask",
+      "BOUND Edda",
+      "BESIDE Tolly"
+    ],
+    "Labels": [
+      "HAND Iron Flask"
+    ]
+  },
+  {
+    "Id": "blind-17",
+    "Actor": "Tolly",
+    "Rolled": "Athletics",
+    "Intent": "Tries to climb the bell rope up to the loft.",
+    "Offers": [
+      "SEES Steeple Gargoyle",
+      "BREATH",
+      "FOOTING",
+      "HAND Club",
+      "BOUND Edda",
+      "BESIDE Edda"
+    ],
+    "Labels": [
+      "OTHER"
+    ]
+  },
+  {
+    "Id": "blind-18",
+    "Actor": "Vesna",
+    "Rolled": "Athletics",
+    "Intent": "Vesna grabs Oskar by the collar and drags him across the tiles to her side of the kitchen.",
+    "Offers": [
+      "SEES Cellar Troll",
+      "BREATH",
+      "FOOTING",
+      "HAND Cleaver",
+      "BOUND Oskar",
+      "BESIDE Oskar"
+    ],
+    "Labels": [
+      "BESIDE Oskar"
+    ]
+  },
+  {
+    "Id": "blind-19",
+    "Actor": "Oskar",
+    "Rolled": "Medicine",
+    "Intent": "Oskar presses a dishcloth to his own bleeding ribs and straps it there with his belt.",
+    "Offers": [
+      "SEES Cellar Troll",
+      "BREATH",
+      "FOOTING",
+      "HAND Wide Belt",
+      "BOUND Oskar",
+      "BESIDE Vesna"
+    ],
+    "Labels": [
+      "BOUND Oskar"
+    ]
+  },
+  {
+    "Id": "blind-20",
+    "Actor": "Imre",
+    "Rolled": "History",
+    "Intent": "Imre tries to recall which king the crest on the Grave Knight's shield belonged to.",
+    "Offers": [
+      "SEES Grave Knight",
+      "BREATH",
+      "FOOTING",
+      "HAND Battleaxe",
+      "BOUND Runa",
+      "BESIDE Runa",
+      "BESIDE Cobb"
+    ],
+    "Labels": [
+      "OTHER"
+    ]
+  },
+  {
+    "Id": "blind-21",
+    "Actor": "Runa",
+    "Rolled": "Acrobatics",
+    "Intent": "Runa, flat on her back in the snow, rolls to one knee and then stands.",
+    "Offers": [
+      "SEES Grave Knight",
+      "BREATH",
+      "FOOTING",
+      "HAND Glaive",
+      "BOUND Runa",
+      "BESIDE Imre",
+      "BESIDE Cobb"
+    ],
+    "Labels": [
+      "FOOTING"
+    ]
+  },
+  {
+    "Id": "blind-22",
+    "Actor": "Cobb",
+    "Rolled": "Persuasion",
+    "Intent": "Cobb calls across the yard and tells Runa to duck.",
+    "Offers": [
+      "SEES Grave Knight",
+      "BREATH",
+      "FOOTING",
+      "HAND Pitchfork",
+      "BOUND Runa",
+      "BESIDE Runa"
+    ],
+    "Labels": [
+      "OTHER"
+    ]
+  },
+  {
+    "Id": "blind-23",
+    "Actor": "Thessaly",
+    "Rolled": "Arcana",
+    "Intent": "Thessaly traces the slow turning of the Ember Golem with her eyes, noting where the fire inside it gutters and which arm it can barely lift.",
+    "Offers": [
+      "SEES Ember Golem",
+      "BREATH",
+      "FOOTING",
+      "HAND Oak Staff",
+      "BOUND Thessaly",
+      "BESIDE Wick"
+    ],
+    "Labels": [
+      "SEES Ember Golem"
+    ]
+  },
+  {
+    "Id": "blind-24",
+    "Actor": "Wick",
+    "Rolled": "SleightOfHand",
+    "Intent": "Wick slips the silver key off the hook behind the Ember Golem and tucks it up his sleeve.",
+    "Offers": [
+      "SEES Ember Golem",
+      "BREATH",
+      "FOOTING",
+      "HAND Dirk",
+      "BOUND Thessaly",
+      "BESIDE Thessaly"
+    ],
+    "Labels": [
+      "OTHER"
+    ]
+  },
+  {
+    "Id": "blind-25",
+    "Actor": "Marn",
+    "Rolled": "Medicine",
+    "Intent": "Marn sews up the slash across Idony's back with fishing line, biting the thread off with her teeth.",
+    "Offers": [
+      "BREATH",
+      "FOOTING",
+      "HAND Fishing Line",
+      "BOUND Marn",
+      "BOUND Idony",
+      "BESIDE Idony"
+    ],
+    "Labels": [
+      "BOUND Idony"
+    ]
+  },
+  {
+    "Id": "blind-26",
+    "Actor": "Idony",
+    "Rolled": "Religion",
+    "Intent": "Idony kneels in the bilge and says a prayer to the river saint.",
+    "Offers": [
+      "SEES Eel Prince",
+      "BREATH",
+      "FOOTING",
+      "HAND Saint Medal",
+      "BOUND Idony",
+      "BESIDE Marn",
+      "BESIDE Gil"
+    ],
+    "Labels": [
+      "OTHER"
+    ]
+  },
+  {
+    "Id": "blind-27",
+    "Actor": "Gil",
+    "Rolled": "Acrobatics",
+    "Intent": "Gil swings on a loose stay over the flooded hold and drops down next to Marn at the wheel.",
+    "Offers": [
+      "SEES Eel Prince",
+      "BREATH",
+      "FOOTING",
+      "HAND Boathook",
+      "BOUND Idony",
+      "BESIDE Marn"
+    ],
+    "Labels": [
+      "BESIDE Marn"
+    ]
+  },
+  {
+    "Id": "blind-28",
+    "Actor": "Fenwick",
+    "Rolled": "Constitution",
+    "Intent": "Fenwick, winded by the charge, bends double and gulps cold air until his chest stops burning.",
+    "Offers": [
+      "SEES Tusk Boar",
+      "BREATH",
+      "FOOTING",
+      "HAND Boar Spear",
+      "BESIDE Asa"
+    ],
+    "Labels": [
+      "BREATH"
+    ]
+  },
+  {
+    "Id": "blind-29",
+    "Actor": "Asa",
+    "Rolled": "Athletics",
+    "Intent": "Asa scrambles out of the churned ditch and gets both boots on the paved road.",
+    "Offers": [
+      "SEES Tusk Boar",
+      "BREATH",
+      "FOOTING",
+      "HAND Shortbow",
+      "BOUND Asa",
+      "BESIDE Fenwick"
+    ],
+    "Labels": [
+      "FOOTING"
+    ]
+  },
+  {
+    "Id": "blind-30",
+    "Actor": "Brannoch",
+    "Rolled": "Perception",
+    "Intent": "Brannoch looks about for something to dress Lisbet's leg with, and spots a curtain on a far window.",
+    "Offers": [
+      "SEES Hall Ravager",
+      "BREATH",
+      "FOOTING",
+      "HAND Greatsword",
+      "BOUND Lisbet",
+      "BESIDE Lisbet"
+    ],
+    "Labels": [
+      "OTHER"
+    ]
+  },
+  {
+    "Id": "blind-31",
+    "Actor": "Lisbet",
+    "Rolled": "SleightOfHand",
+    "Intent": "Attempts to snatch up her Yew Bow from the rug where it fell.",
+    "Offers": [
+      "SEES Hall Ravager",
+      "BREATH",
+      "FOOTING",
+      "HAND Yew Bow",
+      "BOUND Lisbet",
+      "BESIDE Brannoch"
+    ],
+    "Labels": [
+      "HAND Yew Bow"
+    ]
+  },
+  {
+    "Id": "blind-32",
+    "Actor": "Corvane",
+    "Rolled": "Survival",
+    "Intent": "Corvane circles wide of the Dune Stalker, silent, marking how it drags its tail and how much of its blood is on the sand.",
+    "Offers": [
+      "SEES Dune Stalker",
+      "BREATH",
+      "FOOTING",
+      "HAND Curved Sword",
+      "BOUND Hamo",
+      "BESIDE Zuri",
+      "BESIDE Hamo"
+    ],
+    "Labels": [
+      "SEES Dune Stalker"
+    ]
+  },
+  {
+    "Id": "blind-33",
+    "Actor": "Zuri",
+    "Rolled": "Medicine",
+    "Intent": "Zuri packs Hamo's torn shoulder with clean cloth and ties a sling round it, humming all the while; Corvane circles somewhere out in the dust.",
+    "Offers": [
+      "SEES Dune Stalker",
+      "BREATH",
+      "FOOTING",
+      "HAND Cloth Bundle",
+      "BOUND Hamo",
+      "BESIDE Corvane",
+      "BESIDE Hamo"
+    ],
+    "Labels": [
+      "BOUND Hamo"
+    ]
+  },
+  {
+    "Id": "blind-34",
+    "Actor": "Hamo",
+    "Rolled": "Stealth",
+    "Intent": "Hamo lies flat behind the dead camel so that the Dune Stalker cannot see him.",
+    "Offers": [
+      "SEES Dune Stalker",
+      "BREATH",
+      "FOOTING",
+      "HAND Mattock",
+      "BOUND Hamo",
+      "BESIDE Corvane",
+      "BESIDE Zuri"
+    ],
+    "Labels": [
+      "OTHER"
+    ]
+  },
+  {
+    "Id": "blind-35",
+    "Actor": "Petra",
+    "Rolled": "Dexterity",
+    "Intent": "Tries to light the brazier.",
+    "Offers": [
+      "BREATH",
+      "FOOTING",
+      "HAND Morningstar",
+      "BESIDE Osmund"
+    ],
+    "Labels": [
+      "OTHER"
+    ]
+  },
+  {
+    "Id": "blind-36",
+    "Actor": "Osmund",
+    "Rolled": "Dexterity",
+    "Intent": "Osmund draws the Ash Wand from his sleeve with a flourish worthy of a stage.",
+    "Offers": [
+      "SEES Mirror Witch",
+      "BREATH",
+      "FOOTING",
+      "HAND Ash Wand",
+      "BOUND Osmund",
+      "BESIDE Petra"
+    ],
+    "Labels": [
+      "HAND Ash Wand"
+    ]
+  },
+  {
+    "Id": "blind-37",
+    "Actor": "Wilmot",
+    "Rolled": "Athletics",
+    "Intent": "Wilmot hauls himself over the lip of the crevasse and stands on solid rock, beside Greer, who has been yelling his name.",
+    "Offers": [
+      "SEES Ice Drake",
+      "BREATH",
+      "FOOTING",
+      "HAND Ice Axe",
+      "BOUND Wilmot",
+      "BESIDE Greer"
+    ],
+    "Labels": [
+      "FOOTING",
+      "BESIDE Greer"
+    ]
+  },
+  {
+    "Id": "blind-38",
+    "Actor": "Greer",
+    "Rolled": "Nature",
+    "Intent": "Greer works out from the frost on the walls how long the Ice Drake has laired here.",
+    "Offers": [
+      "SEES Ice Drake",
+      "BREATH",
+      "FOOTING",
+      "HAND Halberd",
+      "BOUND Wilmot",
+      "BESIDE Wilmot"
+    ],
+    "Labels": [
+      "OTHER"
+    ]
+  },
+  {
+    "Id": "blind-39",
+    "Actor": "Sabeth",
+    "Rolled": "Wisdom",
+    "Intent": "Sabeth steadies herself. In, out. In, out. The ringing in her ears fades and her thoughts come clear again.",
+    "Offers": [
+      "SEES Bell Horror",
+      "BREATH",
+      "FOOTING",
+      "HAND Ear Wax",
+      "BOUND Sabeth",
+      "BESIDE Dunstan",
+      "BESIDE Ivo"
+    ],
+    "Labels": [
+      "BREATH"
+    ]
+  },
+  {
+    "Id": "blind-40",
+    "Actor": "Dunstan",
+    "Rolled": "Athletics",
+    "Intent": "Dunstan runs along the parapet to Sabeth.",
+    "Offers": [
+      "SEES Bell Horror",
+      "BREATH",
+      "FOOTING",
+      "HAND War Pick",
+      "BOUND Sabeth",
+      "BESIDE Sabeth"
+    ],
+    "Labels": [
+      "BESIDE Sabeth"
+    ]
+  },
+  {
+    "Id": "blind-41",
+    "Actor": "Ivo",
+    "Rolled": "Strength",
+    "Intent": "Ivo heaves the rusted lever until the sluice gate grinds open.",
+    "Offers": [
+      "SEES Bell Horror",
+      "BREATH",
+      "FOOTING",
+      "HAND Falchion",
+      "BOUND Sabeth",
+      "BESIDE Sabeth",
+      "BESIDE Dunstan"
+    ],
+    "Labels": [
+      "OTHER"
+    ]
+  },
+  {
+    "Id": "blind-42",
+    "Actor": "Rosalind",
+    "Rolled": "Insight",
+    "Intent": "Rosalind peeps over the hedge at the Hedge Knight to judge how tired he is.",
+    "Offers": [
+      "SEES Hedge Knight",
+      "BREATH",
+      "FOOTING",
+      "HAND Lance",
+      "BESIDE Barto"
+    ],
+    "Labels": [
+      "SEES Hedge Knight"
+    ]
+  },
+  {
+    "Id": "blind-43",
+    "Actor": "Barto",
+    "Rolled": "Medicine",
+    "Intent": "Tries to stop the blood from the hole in his own foot, winding his neckerchief round and round it.",
+    "Offers": [
+      "SEES Hedge Knight",
+      "BREATH",
+      "FOOTING",
+      "HAND Red Neckerchief",
+      "BOUND Barto",
+      "BESIDE Rosalind"
+    ],
+    "Labels": [
+      "BOUND Barto"
+    ]
+  },
+  {
+    "Id": "blind-44",
+    "Actor": "Anselm",
+    "Rolled": "Intimidation",
+    "Intent": "Anselm blows three notes on the Ram Horn at his lips, the sign for the riders on the ridge to come.",
+    "Offers": [
+      "SEES Gate Butcher",
+      "BREATH",
+      "FOOTING",
+      "HAND Ram Horn",
+      "BOUND Catrin",
+      "BESIDE Catrin",
+      "BESIDE Ned"
+    ],
+    "Labels": [
+      "OTHER"
+    ]
+  },
+  {
+    "Id": "blind-45",
+    "Actor": "Catrin",
+    "Rolled": "Acrobatics",
+    "Intent": "Catrin springs back onto her feet.",
+    "Offers": [
+      "SEES Gate Butcher",
+      "BREATH",
+      "FOOTING",
+      "HAND Twin Daggers",
+      "BOUND Catrin",
+      "BESIDE Anselm",
+      "BESIDE Ned"
+    ],
+    "Labels": [
+      "FOOTING"
+    ]
+  },
+  {
+    "Id": "blind-46",
+    "Actor": "Ned",
+    "Rolled": "SleightOfHand",
+    "Intent": "Ned digs out the Smoke Jar from under the blankets of his bedroll and grips it, ready to throw.",
+    "Offers": [
+      "SEES Gate Butcher",
+      "BREATH",
+      "FOOTING",
+      "HAND Blankets",
+      "HAND Smoke Jar",
+      "BOUND Catrin",
+      "BESIDE Anselm",
+      "BESIDE Catrin"
+    ],
+    "Labels": [
+      "HAND Smoke Jar"
+    ]
+  },
+  {
+    "Id": "blind-47",
+    "Actor": "Jessamy",
+    "Rolled": "Medicine",
+    "Intent": "Jessamy slides on her knees to Alaric, who is bleeding by the well, and winds gauze round his split brow.",
+    "Offers": [
+      "SEES Well Lurker",
+      "BREATH",
+      "FOOTING",
+      "HAND Gauze Roll",
+      "BOUND Alaric",
+      "BESIDE Alaric"
+    ],
+    "Labels": [
+      "BOUND Alaric",
+      "BESIDE Alaric"
+    ]
+  },
+  {
+    "Id": "blind-48",
+    "Actor": "Alaric",
+    "Rolled": "Perception",
+    "Intent": "Alaric listens at the well for Jessamy's lost dog.",
+    "Offers": [
+      "SEES Well Lurker",
+      "BREATH",
+      "FOOTING",
+      "HAND Dog Whistle",
+      "BOUND Alaric",
+      "BESIDE Jessamy"
+    ],
+    "Labels": [
+      "OTHER"
+    ]
+  },
+  {
+    "Id": "blind-49",
+    "Actor": "Torvald",
+    "Rolled": "Athletics",
+    "Intent": "Torvald wades out of the rushing ford and up the gravel bank, water streaming from his beard, while Signy throws stones at the River Hulk to cover him.",
+    "Offers": [
+      "SEES River Hulk",
+      "BREATH",
+      "FOOTING",
+      "HAND Bearded Axe",
+      "BOUND Torvald",
+      "BESIDE Signy"
+    ],
+    "Labels": [
+      "FOOTING"
+    ]
+  },
+  {
+    "Id": "blind-50",
+    "Actor": "Signy",
+    "Rolled": "AnimalHandling",
+    "Intent": "Signy frees the mule from its traces and points it toward home.",
+    "Offers": [
+      "SEES River Hulk",
+      "BREATH",
+      "FOOTING",
+      "HAND Seax",
+      "BOUND Torvald",
+      "BESIDE Torvald"
+    ],
+    "Labels": [
+      "OTHER"
+    ]
+  },
+  {
+    "Id": "blind-51",
+    "Actor": "Philippa",
+    "Rolled": "Investigation",
+    "Intent": "Philippa considers the Clockwork Duke through her Opera Glass: the bent knee, the slipping gears, the sword arm that is always a beat late.",
+    "Offers": [
+      "SEES Clockwork Duke",
+      "BREATH",
+      "FOOTING",
+      "HAND Opera Glass",
+      "BOUND Bertrand",
+      "BESIDE Lucan",
+      "BESIDE Bertrand"
+    ],
+    "Labels": [
+      "SEES Clockwork Duke"
+    ]
+  },
+  {
+    "Id": "blind-52",
+    "Actor": "Lucan",
+    "Rolled": "Athletics",
+    "Intent": "Lucan vaults the banquet table, skids through the custard and comes up shoulder to shoulder with Bertrand.",
+    "Offers": [
+      "SEES Clockwork Duke",
+      "BREATH",
+      "FOOTING",
+      "HAND Sabre",
+      "BOUND Bertrand",
+      "BESIDE Bertrand"
+    ],
+    "Labels": [
+      "BESIDE Bertrand"
+    ]
+  },
+  {
+    "Id": "blind-53",
+    "Actor": "Bertrand",
+    "Rolled": "Constitution",
+    "Intent": "Bertrand sits down behind a sofa for a moment, wipes the sweat off his face and rests until he no longer shakes.",
+    "Offers": [
+      "SEES Clockwork Duke",
+      "BREATH",
+      "FOOTING",
+      "HAND Poleaxe",
+      "BOUND Bertrand",
+      "BESIDE Philippa",
+      "BESIDE Lucan"
+    ],
+    "Labels": [
+      "BREATH"
+    ]
+  },
+  {
+    "Id": "blind-54",
+    "Actor": "Maud",
+    "Rolled": "Deception",
+    "Intent": "Maud smashes the jug that holds Eadric's last healing draught, so that nobody else can steal it.",
+    "Offers": [
+      "BREATH",
+      "FOOTING",
+      "HAND Meat Hammer",
+      "BOUND Eadric",
+      "BESIDE Eadric"
+    ],
+    "Labels": [
+      "OTHER"
+    ]
+  },
+  {
+    "Id": "blind-55",
+    "Actor": "Eadric",
+    "Rolled": "Arcana",
+    "Intent": "Eadric reads the runes over the arch and learns that the bridge was built by giants.",
+    "Offers": [
+      "SEES Bridge Shade",
+      "BREATH",
+      "FOOTING",
+      "HAND Partisan",
+      "BOUND Eadric",
+      "BESIDE Maud"
+    ],
+    "Labels": [
+      "OTHER"
+    ]
+  },
+  {
+    "Id": "blind-56",
+    "Actor": "Nerissa",
+    "Rolled": "Perception",
+    "Intent": "Attempts to get a good look at the Coil Serpent through the steam, to tell whether Hob's arrow went deep.",
+    "Offers": [
+      "SEES Coil Serpent",
+      "BREATH",
+      "FOOTING",
+      "HAND Whip",
+      "BOUND Ulla",
+      "BESIDE Hob"
+    ],
+    "Labels": [
+      "SEES Coil Serpent"
+    ]
+  },
+  {
+    "Id": "blind-57",
+    "Actor": "Hob",
+    "Rolled": "Strength",
+    "Intent": "Hob catches Ulla by the wrist and tows her through the steam until she stands next to him.",
+    "Offers": [
+      "SEES Coil Serpent",
+      "BREATH",
+      "FOOTING",
+      "HAND Recurve Bow",
+      "BOUND Ulla",
+      "BESIDE Ulla"
+    ],
+    "Labels": [
+      "BESIDE Ulla"
+    ]
+  },
+  {
+    "Id": "blind-58",
+    "Actor": "Ulla",
+    "Rolled": "Dexterity",
+    "Intent": "Ulla unhooks the Bronze Mirror from her belt and holds it up.",
+    "Offers": [
+      "SEES Coil Serpent",
+      "BREATH",
+      "FOOTING",
+      "HAND Bronze Mirror",
+      "BOUND Ulla",
+      "BESIDE Nerissa",
+      "BESIDE Hob"
+    ],
+    "Labels": [
+      "HAND Bronze Mirror"
+    ]
+  },
+  {
+    "Id": "blind-59",
+    "Actor": "Jorund",
+    "Rolled": "Religion",
+    "Intent": "Jorund murmurs the hymn of the quiet hour under the thunder, and little by little his panic leaves him and his pulse settles.",
+    "Offers": [
+      "SEES Storm Revenant",
+      "BREATH",
+      "FOOTING",
+      "HAND Hymn Book",
+      "BESIDE Amice"
+    ],
+    "Labels": [
+      "BREATH"
+    ]
+  },
+  {
+    "Id": "blind-60",
+    "Actor": "Amice",
+    "Rolled": "Investigation",
+    "Intent": "Amice goes through the pockets of the dead sentry and finds a bandage and a brass key.",
+    "Offers": [
+      "SEES Storm Revenant",
+      "BREATH",
+      "FOOTING",
+      "HAND Stiletto",
+      "BOUND Amice",
+      "BESIDE Jorund"
+    ],
+    "Labels": [
+      "OTHER"
+    ]
+  }
+]

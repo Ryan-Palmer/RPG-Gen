@@ -12,7 +12,7 @@ open RPGGen.Engine.Shared
 open RPGGen.Engine.Settle
 
 /// One Resolver answer. On a round page (`told`, #210) the answer is one line per turn told, and code joins them into
-/// the beat (`RoundTurns.beat`); its turns with no line and lines dropped come back beside it, (0, 0) off a round page.
+/// the beat (`RoundTurns.beat`); what was wrong with its lines comes back beside it, nothing off a round page.
 /// `repliers` (#379): who may answer the party; `mustReply`: one of them does.
 let private resolve
     (engine: Engine)
@@ -33,13 +33,13 @@ let private resolve
 
             let schema = Schema.forType<Resolution> ids
             let! result, raw, call = Llm.runJson<Resolution> engine.Resolver "Resolution" schema prompt ct
-            return result |> Result.map (fun resolution -> resolution, (0, 0)), raw, call
+            return result |> Result.map (fun resolution -> resolution, RoundTurns.Gaps.None), raw, call
         | Some round ->
             let schema = Schema.roundResolution world round
             let! result, raw, call = Llm.runJson<RoundResolution> engine.Resolver "Resolution" schema prompt ct
 
             let joined (answer: RoundResolution) =
-                let beat, missing, extra = RoundTurns.beat round answer.Turns
+                let beat, gaps = RoundTurns.beat (Slice.name world) (Prompts.plainTurn world round) round answer.Turns
 
                 { Beat = beat
                   Reply = None
@@ -47,7 +47,7 @@ let private resolve
                   Ops = answer.Ops
                   Illustration = answer.Illustration
                   Summary = answer.Summary },
-                (missing, extra)
+                gaps
 
             return result |> Result.map joined, raw, call
     }
@@ -225,9 +225,9 @@ type Resolved =
         MoveChecks: MoveCheck list
         /// The kept answer's party move was made by the move question (#182).
         MoveMade: bool
-        /// On a round page (#210), the first answer's turns with no line and lines dropped (`RoundTurns.beat`); (0, 0)
+        /// On a round page (#210), the first answer's turns with no line and lines dropped (`RoundTurns.beat`); none
         /// on other pages.
-        TurnGaps: int * int
+        TurnGaps: RoundTurns.Gaps
         /// The kept answer's side-question calls and markers (#259): what that pass's hostile, quest and slip checks
         /// changed is counted from these, so a first answer the repair replaced is not counted, nor counted twice.
         KeptSettleCalls: Llm.CallRecord list
@@ -261,11 +261,13 @@ let private requestFor
         | None -> Mechanics.hideUnable before mechanics actions
 
     let rollText = Slice.rolls mechanics.World shownRolls
+    let isPartly = told |> Option.exists (fun round -> round.Turns |> List.exists _.Said.IsSome)
     let mechanicsFacts = Slice.facts before mechanics.World mechanics.Events
 
     let note =
         fight
-        |> Option.map (fun fight -> Prompts.combatNote fight.Round (Prompts.downNote before mechanics.World fight))
+        |> Option.map (fun fight ->
+            Prompts.combatNote fight.Round isPartly (Prompts.downNote before mechanics.World fight))
         |> Option.defaultWith (fun () ->
             Prompts.unableNote before mechanics.World (actions |> List.map _.Actor)
             + OutcomePrompts.note before mechanics.World mechanics pages)
@@ -374,7 +376,7 @@ let private resolvedFrom
     (settleCalls: Llm.CallRecord list)
     (moveChecks: MoveCheck list, moveMade: bool)
     (fightDropped: (string * Op) list)
-    (turnGaps: int * int)
+    (turnGaps: RoundTurns.Gaps)
     (keptCalls: Llm.CallRecord list)
     =
     { Resolution =
@@ -546,7 +548,8 @@ let resolveWith
         let told =
             round
             |> Option.map (fun play ->
-                RoundTurns.ofRound before mechanics.World (Mechanics.hideFallen before actions [] |> fst) play.Outcome)
+                RoundTurns.ofRound before mechanics.World (Mechanics.hideFallen before actions [] |> fst) play.Outcome
+                |> RoundTurns.withLines play.Lines)
 
         // Whom the players can see, and who can talk (#379); a round page has no reply.
         let players = PlayersView.world pages mechanics.World
@@ -622,7 +625,7 @@ let resolveWith
         let! (unsettled, turnGaps), _, resolveCall =
             resolve engine mechanics.World repliers speaker.IsSome told prompt ct |> Task.map withExtras
 
-        span.Tag("rpggen.turngaps", $"{fst turnGaps} {snd turnGaps}")
+        span.Tag("rpggen.turngaps", $"{turnGaps.Missing} {turnGaps.Dropped} {turnGaps.Doubled}")
         let undropped, firstDrops = dropFight fight mechanics unsettled
 
         let dealing = dealing && round.IsNone

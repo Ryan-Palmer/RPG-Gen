@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 13,
+    "Run": "20261225-041917-492-tune1-new",
+    "Scenario": "guard-02",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn attempts to scramble back to his feet while Ysolde raises her mace to defend him.",
+    "Ysolde attempts to defend Fenn from the creditor's next strike, while Fenn tries to find a way to disarm the man in the mud."
+  ],
+  "untilFightEnds": true
+}

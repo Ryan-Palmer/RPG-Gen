@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 16,
+    "Run": "20261225-070210-492-tune3-new",
+    "Scenario": "guard-01",
+    "Seed": 2
+  },
+  "opening": "compass",
+  "script": [
+    "Mira attempts to scramble back to her feet to find cover, while Bram draws his weapon and prepares to defend her from the bandit.",
+    "Bram swings his longsword in a defensive circle to keep the stranger at bay, while Mira attempts to scramble toward the brass machinery dials to see if she can disrupt the floor's oil or the machinery's rhythm."
+  ],
+  "untilFightEnds": true
+}

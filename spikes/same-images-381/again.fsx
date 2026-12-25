@@ -74,6 +74,7 @@ let outcome (turn: Turn) (fight: Combat) : RoundOutcome =
       Events = page.Events
       Fallbacks = []
       Added = []
+      Taken = Map.empty
       Demanded = []
       Turns = order |> List.map (fun id -> id, owned |> List.filter (fst >> (=) id) |> List.map snd) }
 

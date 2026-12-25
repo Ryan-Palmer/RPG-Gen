@@ -76,6 +76,7 @@
     <Compile Include="UnclearSetTests.fs" />
     <Compile Include="ArgsTests.fs" />
     <Compile Include="EdgesSetTests.fs" />
+    <Compile Include="WonTriesSetTests.fs" />
     <Compile Include="BuildStampTests.fs" />
     <Compile Include="RunsRootTests.fs" />
     <Compile Include="NoMagicTests.fs" />
