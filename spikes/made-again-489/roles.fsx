@@ -55,6 +55,7 @@ let rows =
                       && own |> Option.exists (fun (entry, _) -> StoryArc.nameWords entry.Role = StoryArc.nameWords person.Concept)
 
                   {| Turn = turn
+                     Look = seen.World.Characters[person.Id].Description
                      Person = person
                      Role = own |> Option.map (fun (entry, _) -> entry.Role)
                      Copied = copied
@@ -63,8 +64,8 @@ let rows =
                      Shown = copied && slice.Value.Contains $": {person.Concept}; " |} ]
 
 let shown = rows |> List.filter _.Shown
-let pages rows = rows |> List.distinctBy (fun (row: {| Turn: Saved.Turn; Person: Character; Role: string option; Copied: bool; TakenUp: bool; Kept: bool; Shown: bool |}) -> row.Turn.Page.Narration) |> List.length
-let people rows = rows |> List.distinctBy (fun (row: {| Turn: Saved.Turn; Person: Character; Role: string option; Copied: bool; TakenUp: bool; Kept: bool; Shown: bool |}) -> row.Person.Name, row.Person.Concept, row.Person.Visual)
+let pages rows = rows |> List.distinctBy (fun (row: {| Turn: Saved.Turn; Look: string; Person: Character; Role: string option; Copied: bool; TakenUp: bool; Kept: bool; Shown: bool |}) -> row.Turn.Page.Narration) |> List.length
+let people rows = rows |> List.distinctBy (fun (row: {| Turn: Saved.Turn; Look: string; Person: Character; Role: string option; Copied: bool; TakenUp: bool; Kept: bool; Shown: bool |}) -> row.Person.Name, row.Person.Concept, row.Person.Visual)
 printfn $"{turns.Length} different turn pages; a role shown on {pages shown}, of {(people shown).Length} people; of these taken up from the story {(people (shown |> List.filter _.TakenUp)).Length}"
 
 for row in people shown do
@@ -89,3 +90,16 @@ let looks =
 let nameWords = StoryArc.nameWords >> String.concat " "
 let says (role: string) (text: string) = (nameWords text).Contains(nameWords role)
 printfn $"{looks.Length} people brought in: the look repeats the role for {looks |> List.filter (fun (role, spec) -> says role spec.Description) |> List.length}, the picture's look too for {looks |> List.filter (fun (role, spec) -> says role spec.Visual) |> List.length}"
+
+// The line the storyteller reads of a cast member who stands here, Concept aside: does what is left still hold every word of the role?
+let looksTelling =
+    rows |> List.filter (fun row ->
+        not row.TakenUp
+        && row.Role |> Option.exists (fun role ->
+            let role = words role
+            role.Count >= 3 && role.IsSubsetOf(words (row.Person.Name + " " + row.Look))))
+
+printfn $"a look holds every word of the role on {pages looksTelling} pages, of {(people looksTelling).Length} people"
+
+for row in people looksTelling do
+    printfn $"""  look: {row.Turn.Run} {row.Turn.Story} p{row.Turn.Page.Number} {row.Person.Name}: {row.Look} | {row.Role |> Option.defaultValue "-"}"""

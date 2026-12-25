@@ -662,11 +662,11 @@ module StoryArc =
     let askedLook (world: World) (name: string) : string option =
         askedPeople world |> List.tryFind (fun person -> sameName person.Name name) |> Option.bind _.Look
 
-    /// The entry of the arc's cast, or a side quest's, that has this name and is not in the story yet (#489), of any kind: the
-    /// writer sometimes casts a band of creatures as a thing. Names compare as when one of the cast is made again (#356).
-    let expected (world: World) (name: string) : CastEntry option =
+    /// The entry of the arc's cast, or a side quest's, that has this name, bound or not, of any kind: the writer sometimes casts
+    /// a band of creatures as a thing. Names compare as when one of the cast is made again (#356).
+    let castNamed (world: World) (name: string) : CastEntry option =
         (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
-        |> List.tryFind (fun entry -> entry.Bound.IsNone && Names.nameKey entry.Name = Names.nameKey name)
+        |> List.tryFind (fun entry -> Names.nameKey entry.Name = Names.nameKey name)
 
     /// The pronouns the arc gave whoever it cast under this name (#311).
     let castPronouns (world: World) (name: string) : Pronouns option =

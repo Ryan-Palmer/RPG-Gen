@@ -67,13 +67,48 @@ let tests =
               Expect.isFalse (tellsRole (PlayersView.roleless plotted later)) "nor in a question's view"
           }
 
-          test "a look that only repeats the role is their picture's look instead" {
-              let after, _ = brought copied
-              Expect.equal after.Characters[oriel].Description copied.Visual "no role"
+          test "what is bound later changes nothing: the entry to them, or to somebody else" {
+              let after, events = brought copied
+              let key = (StoryArc.castNamed after "Oriel").Value.Key
+
+              for bound in [ oriel; CharacterId "old-tam" ] do
+                  let late = CastBound(key, EntityRef.Character bound, 3)
+                  let pages = [ opening; page events None; page [] None; page [] (Some [ late ]) ]
+                  Expect.isTrue (isRoleKept pages [] (Evolve.evolve after late)) $"bound to {bound}"
+          }
+
+          test "a second one, made when the first is bound, tells no role either" {
+              let first, events = brought copied
+              let bound = StoryArc.bind first 1 events
+
+              let copy =
+                  { first.Characters[oriel] with
+                      Id = CharacterId "oriel-2" }
+
+              let pages = [ opening; page events (Some bound); page [ CharacterCreated copy ] None ]
+              let later = Evolve.fold first (bound @ [ CharacterCreated copy ])
+              let seen = PlayersView.seen pages "" later
+              Expect.isTrue (seen.ArcMade.Contains(EntityRef.Character copy.Id)) "the copy"
+          }
+
+          test "a look that says the role, now or after a later page, is their picture's look to the players" {
+              let look (events: Event list) (world: World) =
+                  (PlayersView.seenOn [ opening ] events "" world).World.Characters[oriel].Description
+
+              let after, events = brought copied
+              Expect.equal (look events after) copied.Visual "made with it"
+              Expect.equal after.Characters[oriel].Description copied.Description "the DM's side keeps it"
 
               let own = "He turns a ring on his finger, over and over."
-              let after, _ = brought { copied with Description = own }
-              Expect.equal after.Characters[oriel].Description own "a look of its own stays"
+              let after, events = brought { copied with Description = own }
+              Expect.equal (look events after) own "a look of its own stays"
+
+              let rewritten = DescriptionUpdated(EntityRef.Character oriel, $"Oriel, {role}, now afraid.")
+
+              Expect.equal
+                  (look (events @ [ rewritten ]) (Evolve.evolve after rewritten))
+                  copied.Visual
+                  "rewritten later"
           }
 
           test "nobody else changes: a stranger, and one the story had before its arc" {
