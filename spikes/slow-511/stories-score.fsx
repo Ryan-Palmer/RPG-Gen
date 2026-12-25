@@ -66,3 +66,34 @@ for source in key |> List.sortBy (fun source -> source.Scenario, source.Group) d
         let reading = readings[reader, source.Code]
         let faults = reading.Faults |> List.map (fun fault -> $"{fault.Code} {fault.Spoil}") |> String.concat ", "
         printfn $"  {reader}: play on {reading.ReadOn}; {faults}\n     worst: {reading.Worst}\n     best: {reading.Best}"
+
+/// The pages of a story on which a hero noticed what a roll missed, from the dice as the reader saw them.
+let noticed =
+    Set.ofList
+        [ for KeyValue((story, page), text) in shown do
+              if text.Contains "notices what" then story, page ]
+
+/// Every page mark of the notes as written, and whether its quote stands on its page.
+let marks =
+    [ for file in Directory.GetFiles(Path.Combine(folder, "notes"), "*.jsonl") do
+          for reading in Jsonl.read<Reading> file |> orFail do
+              for fault in reading.Faults do
+                  for mark in fault.Pages -> reading.Story, fault, mark, isThere reading.Story mark ]
+
+let missing = marks |> List.filter (fun (_, _, _, there) -> not there) |> List.length
+printfn $"\npage marks {marks.Length}, of which the quote is not on its page {missing}"
+
+let ofNew = marks |> List.filter (fun (story, _, _, there) -> there && key |> List.exists (fun source -> source.Code = story && source.Group = "New"))
+printfn $"pages of the new build with a look noticed after all: {noticed.Count} of 72"
+
+for code in [ "contradiction"; "forgotten"; "ignored"; "against-dice"; "dead-end" ] do
+    let ofCode = ofNew |> List.filter (fun (_, fault, _, _) -> fault.Code = code)
+    let on = ofCode |> List.filter (fun (story, _, mark, _) -> noticed.Contains(story, mark.Page)) |> List.length
+    let after = ofCode |> List.filter (fun (story, _, mark, _) -> noticed.Contains(story, mark.Page - 1)) |> List.length
+    printfn $"{code}, new build: {ofCode.Length} page marks, {on} on such a page, {after} on the page after one"
+
+for code in [ "against-dice"; "ignored" ] do
+    for story, fault, mark, _ in ofNew do
+        if fault.Code = code then
+            let here = if noticed.Contains(story, mark.Page) then " NOTICED" else ""
+            printfn $"{code} {story} page {mark.Page}{here}: {fault.Note} | {mark.Quote}"
