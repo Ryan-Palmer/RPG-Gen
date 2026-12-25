@@ -189,9 +189,39 @@ v2's own plans could give the place for some stories (`spikes/lead-486/places.fs
 - The other stories would have no lead, and play as today. So section 5's bars (16 and 14 of 20) could not be met: they would need new marks, over the stories with a lead.
 - **Not known: whether the turning point really happens at that place.** By hand, #469 found it in about 4 of 7 plans that name one. A lead
   to a wrong place is worse than none.
-- **First check, with no GPU** (coordinator, 25 Dec; frozen before a reader starts): 30 of the 325 drawn by a hash (`draw.fsx`), two fresh
+- **First check, with no GPU** (coordinator, 25 Dec; frozen before a reader starts): 30 drawn by a hash (`draw.fsx`; from 310 of the 325, without runs dated 25 December), two fresh
   readers who see the plan only (`plans/reader.md`, `plans/sheet.md`). **Bar: both readers say `PLACE` in 24 of 30.** How far the place is, and
   the causes of a miss, are reported only. A pass does not start a build: the coordinator decides it together with #469. #469's count of 4 in 7 says a fail is likely; the bar does not move.
+
+**Result (25 Dec): fails, 17 of 30** (`plans/reader-1.tsv`, `reader-2.tsv`). The readers gave the same answer for 29 of the 30.
+
+| Where the event happens, both readers | Of 30 |
+|---|---|
+| at the named place | **17** (bar 24) |
+| where the party already stands | 6 |
+| at some other place | 3 |
+| the plan does not say | 3 |
+| the readers differ (start, or not said) | 1 |
+
+So the place a turning point "needs" is wrong or unsure in 13 of 30: no lead may point there. Distance is no trouble: both called the place away from the start in 28.
+
+## 4d. Healing alone, on v2 (25 Dec)
+
+Ryan asked for clues that heal themselves. **That half needs no act's place and can land alone**, for all the clues of the act in play, on a new branch from v2
+(this branch stands on #469's). Counted in 1,173 saved stories of six turn pages or more (`spikes/lead-486/heal.fsx`):
+
+| | All 1,173 | 68 long ones (20+) |
+|---|---|---|
+| A person or a thing holds a waiting clue: healing could ever matter | 493 (42%) | 34 (half) |
+| Such a holder was lost while the clue waited | **0** | **0** |
+
+The count can see a loss: 239 of 239 planted ones. 21 beats were lost for good, none with such a clue. So bots never need it. A player who kills, robs or angers people may.
+
+- **Today**: the clue of a dead holder or a destroyed thing can turn up anywhere, in its old words. A hostile or fled holder keeps it, and nothing mends that.
+- **To build**: one event that moves a clue to a new holder with new words, the check for a loss after each page, the list of carriers (that part
+  of `Leads.fs` can be used again), and one model call, only when a clue is lost. No request changes in a story without a loss, so the cassettes should stand; to be shown by replay.
+- **To test**: by code, a planted loss in each story that has such a holder, no GPU. The words: test B of section 5 (8 seen clues, 16 unseen twice), about 5 GPU minutes
+  and two readers. Its last mark changes: the clue must tell what the old one told, not name an act's place. How often it helps in play cannot be measured with our bots.
 
 ## 5. The test
 
