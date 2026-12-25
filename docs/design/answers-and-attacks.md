@@ -131,4 +131,18 @@ One repeat each, eval mode, limit 0.9. Runs `20261225-1003*` to `-1120*`, label 
 
 - The blows that wordings 1 and 2 took are defensive swings ("swings her mace to ward off anyone approaching"). Both readers call them blows. The old question takes two of them too, so it is less safe than #317's record says.
 - The shield punch that the old question nearly lost (NOT up to 0.98 in one order) is at 0.02 once the question says who "I" is.
-- **The margin is thin:** with wording 3 one real blow has NOT at 0.86 in both orders.
+- **The margin is thin:** with wording 3 one real blow has NOT at 0.86 in the first order, and the second is asked only from 0.9.
+
+## The unread lines, once (25 December)
+
+Wording 3 at `aa7dc2cc`, 3 repeats, the old question beside it. Runs `20261225-114034-509-g-frozen-509-gate`, `-114243-509-g-old-509-gate`, `-114435-509-g-frozen-509-new`, `-114624-509-g-old-509-new`. All lines were asked and no call failed.
+
+| Mark | Needed | New question | Old question |
+|---|---|---|---|
+| 1. Blows taken, saved lines | 0 of 20 | **0, pass** (highest NOT 0.51) | 0 |
+| 2. Blows taken, new lines | 0 of 54 | **0, pass** (highest NOT 0.18) | 1 |
+| 2b. "Draws X to strike" read as no blow | 8 of 10 | **1, FAIL** | 0 |
+| 3. Saved lines with no blow read so | 26 of 32 | **26, pass**, just | 22 |
+| 3b. More of them right than the old question | 2 | **4, pass** | |
+
+**By the page's own rule, the first failed mark stops the work here.** What failed is Ryan's form only. The model reads "draws her sword to strike at the bandit" as a blow, as the second reader without the ruling did for 6 of 10. A miss keeps the attack, as today. It is not a matter of the limit: on five of the nine misses the odds of NOT are under 0.25.
