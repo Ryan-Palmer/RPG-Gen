@@ -102,3 +102,25 @@ the event, so these pages are easier than play.
 | Called told, of the 23 not told (1 in 30, in whole pages) | 0 |
 
 Either missed: the road is closed.
+
+### Result (25 December): missed by one page, so the road is closed
+
+| | Bar | Unseen pages | Seen pages (where the wording was chosen) |
+|---|---|---|---|
+| Found, of the told | at least 50 of 55 | **55 of 55** | 28 of 29 |
+| Called told, of the untold | 0 of 23 | **1 of 23** | 2 of 30 |
+
+No other limit was tried on the unseen pages. About one minute of GPU in each run. Data: `tune.jsonl`, `judge.jsonl`.
+
+**The one miss, a fact about its label.** `one-9-added` is "untold" because both readers said NO to the first probe's
+mark, "brings the party in **and** tells the event". The page does show the crate with its seal, but near the chapel
+steps, passed on the way to the Customs House where the event was planned. So that NO may be about the place, not about
+the telling. It is not relabelled and the mark stays missed. On the seen pages, one of the two false "told" is a partial
+telling (card 120: a slumped, wheezing shape for "Silas stumbles onto the shingle").
+
+**What an act's event could be instead, without a told check (not tested, no run proposed).** A place's event is given
+once, to the page that the player's line leaves room for, and counts as happened from then on; it is never tried again.
+Its lead then goes into the notebook as an earned truth (#507 carries it), so a party that got no name on that page can
+still ask for it. The cost is an event that nobody saw: in the third probe one page told 25 of 30 events, with the next
+place's name on the same page. With one thing on the page it may be fewer lost, but nobody has measured that. It needs
+no question after the page, and nothing is ever told twice.
