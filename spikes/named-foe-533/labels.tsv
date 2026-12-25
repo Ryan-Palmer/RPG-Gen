@@ -1,0 +1,24 @@
+case	run	story	page	kind	aimed by the game	A whom	A how	B whom	B how
+01	20261218-111932-arc-soak-new	bell-chaotic/1	40	contest	City Watchman	Silas the Mute	FORCE	Silas the Mute	FORCE
+02	20261218-111932-arc-soak-new	bell-chaotic/1	42	contest	City Watchman	Silas the Mute	FORCE	Silas the Mute	FORCE
+03	20261222-154754-286-b-head	foe-30/1	9	attack	Rusted Sentry	UNCLEAR	OTHER	UNCLEAR	OTHER
+04	20261222-173735-286-b-new-s3	foe-07/3	29	contest	Shadow Pursuer	Debt Collector	FORCE	Debt Collector	FORCE
+05	20261225-194409-435-last-compass-1	compass-long/2	21	attack	Tide-Caller Leader	Tide-Caller Scout	OTHER	Tide-Caller Scout	OTHER
+06	20261224-191252-400-replay	fight-26/1	10	contest	Syndicate Assassin	Syndicate Assassin	FORCE	Syndicate Assassin	FORCE
+07	20261225-194409-435-last-compass-1	compass-long/2	18	contest	Tide-Caller Leader	Tide-Caller Scout	FORCE	Tide-Caller Scout	FORCE
+08	20261212-153304-154-gentle-combat	bell-bandits/2	2	attack	Crossbow Bandit	UNCLEAR	HARM	UNCLEAR	HARM
+09	20261225-194409-435-last-compass-1	compass-long/2	22	attack	Tide-Caller Leader	Tide-Caller Scout	OTHER	Tide-Caller Scout	OTHER
+10	20261222-154046-286-b-new	foe-07/1	30	attack	Shadow Pursuer	Debt Collector	OTHER	Debt Collector	OTHER
+11	20261225-194409-435-last-compass-1	compass-long/2	23	attack	Tide-Caller Leader	Tide-Caller Scout	OTHER	Tide-Caller Scout	OTHER
+12	20261222-154046-286-b-new	foe-07/1	29	contest	Shadow Pursuer	Debt Collector	FORCE	Debt Collector	FORCE
+13	20261225-123016-509-play-head	foe-07/1	30	attack	Shadow Pursuer	Debt Collector	FORCE	Debt Collector	OTHER
+14	20261218-111932-arc-soak-new	bell-chaotic/1	32	attack	City Watchman	Silas the Mute	HARM	Silas the Mute	HARM
+15	20261225-123110-509-play-new	foe-17/1	12	contest	Shadow Stalker	A Wet Traveler	HELP	A Wet Traveler	HELP
+16	20261222-173735-286-b-new-s3	foe-07/3	30	contest	Shadow Pursuer	THING	FORCE	Debt Collector	FORCE
+17	20261225-123110-509-play-new	foe-17/1	13	contest	Shadow Stalker	NOBODY	HELP	NOBODY	HELP
+18	20261225-194409-435-last-compass-1	compass-long/2	20	attack	Tide-Caller Leader	Tide-Caller Scout	FORCE	Tide-Caller Scout	FORCE
+19	20261224-010236-400-tune1	fight-08/1	30	attack	Debt Collector	Shadow Pursuer	HARM	Shadow Pursuer	HARM
+20	20261213-105811-rc2-long-head	bell-long/1	15	contest	Hooded Figure	HERO	HELP	HERO	HELP
+21	20261225-194209-528-wounds	wound-2/1	16	contest	Giant Rat	UNCLEAR	HELP	UNCLEAR	HELP
+22	20261225-181011-rehearsal-compass-3	compass-long/3	15	contest	Shadow Wolf	Elara	HELP	Elara	HELP
+23	20261225-123016-509-play-head	foe-27/1	13	contest	Market Thug	NOBODY	OTHER	NOBODY	OTHER

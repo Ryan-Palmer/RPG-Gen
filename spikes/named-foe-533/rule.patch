@@ -1,0 +1,186 @@
+diff --git a/spikes/named-foe-533/count.fsx b/spikes/named-foe-533/count.fsx
+index 5cc90ddbb..f315d6b26 100644
+--- a/spikes/named-foe-533/count.fsx
++++ b/spikes/named-foe-533/count.fsx
+@@ -110,3 +110,13 @@ let sheet =
+ 
+ File.WriteAllLines(args[2], sheet |> List.map fst)
+ File.WriteAllLines(args[2] + ".key", sheet |> List.map snd)
++
++/// The rule in the app (`Targets.ontoNamed`) over every one of these acts: which it moves, and onto whom.
++printfn "--- the rule"
++
++for act in acts do
++    let now = Targets.ontoNamed act.Turn.Before act.Turn.Page.Input act.Order
++
++    if now.Kind <> act.Order.Kind then
++        let target = aim now.Kind |> Option.map (snd >> Id.character) |> Option.defaultValue "?"
++        printfn $"MOVED {act.Turn.Run} {act.Turn.Story} p{act.Turn.Page.Number} {act.Kind} {act.Aimed.Name} -> {target}"
+diff --git a/src/RPGGen.Core/Combat.fs b/src/RPGGen.Core/Combat.fs
+index b56eab82b..ed44b5766 100644
+--- a/src/RPGGen.Core/Combat.fs
++++ b/src/RPGGen.Core/Combat.fs
+@@ -292,6 +292,50 @@ module Combat =
+         | Some fight when decided difficulty storySeed page world lastRound -> overcome streamOf world fight
+         | _ -> []
+ 
++    /// Those whom a hero attacks this round though they are not in the fight (#533): they turn Hostile and join it, Near,
++    /// each with their own initiative, as those attacked when a fight begins. Only whom the round would let be struck
++    /// (Hostile, or named in the order), and while there is room.
++    let private drawnIn (storySeed: uint64) (page: int) (world: World) (fight: Combat) (orders: PlannedAction list) =
++        let entrants =
++            orders
++            |> List.filter (fun order -> List.contains order.Actor world.Party)
++            |> List.choose (fun order ->
++                match order.Kind with
++                | Attack(target, _) when (combatantOf fight target).IsNone ->
++                    world.Characters.TryFind target
++                    |> Option.filter (fun person ->
++                        person.Kind = NonPlayer
++                        && person.Life = Alive
++                        && person.Location = world.PartyLocation
++                        && not (List.contains person.Id world.Party)
++                        && (person.Attitude = Hostile || Mechanics.names person order.Intent))
++                | _ -> None)
++            |> List.distinctBy _.Id
++            |> List.truncate (max 0 (maxCombatants - fight.Order.Length))
++
++        let angered =
++            entrants
++            |> List.filter (fun person -> person.Attitude <> Hostile)
++            |> List.map (fun person -> AttitudeChanged(person.Id, Hostile))
++
++        let hostile = Evolve.fold world angered
++
++        let joined, rolls =
++            entrants
++            |> List.choose (fun person ->
++                join
++                    storySeed
++                    page
++                    hostile
++                    fight
++                    { Id = person.Id
++                      Side = FoeSide
++                      Zone = Some Near })
++            |> List.unzip
++
++        let ids = entrants |> List.map _.Id
++        angered @ joined @ freshBreaths hostile ids @ Arms.takeUp hostile ids, rolls
++
+     /// Play a round page: on round 1 (`world` has no fight and `foes` is not empty) the fight starts first, with
+     /// initiative; then every combatant without an order gets code's default (`withDefaults`; `lastRound` is the
+     /// previous round page's Actions) and the round runs. None if there is no fight to play.
+@@ -307,7 +351,7 @@ module Combat =
+         =
+         let started =
+             match world.Combat, foes with
+-            | Some _, _ -> Some([], [])
++            | Some fight, _ -> Some(drawnIn storySeed page world fight orders)
+             | None, [] -> None
+             | None, foes ->
+                 // The attacked turn Hostile as the fight begins (a named bystander, §3.1), so none starts yielded.
+diff --git a/src/RPGGen.Core/Targets.fs b/src/RPGGen.Core/Targets.fs
+index 630ffb3ad..d31857fd2 100644
+--- a/src/RPGGen.Core/Targets.fs
++++ b/src/RPGGen.Core/Targets.fs
+@@ -483,3 +483,79 @@ let refuseAbsent (world: World) (story: string) (input: string) (actions: Planne
+         match reason with
+         | Some reason -> { action with Kind = Impossible reason }
+         | None -> action)
++
++/// Words that take care of the one named after them: "strikes at the beast to protect the traveler" is no blow at the traveler.
++let private caring =
++    Cues.wholeWords
++        [ "protect|protects|protecting"
++          "defend|defends|defending"
++          "shield|shields|shielding"
++          "guard|guards|guarding"
++          "cover|covers|covering"
++          "save|saves|saving"
++          "rescue|rescues|rescuing"
++          "help|helps|helping"
++          "free|frees|freeing" ]
++
++/// A hero's order in a fight goes to the person whom its words name, when that person is here but not in the fight
++/// (#533, docs/design/named-foe.md). The orders call offers only the fight's own foes, so "Bram charges the scout" was
++/// a hold on the leader. Moved only when the player and the order both name one such person, and the order says
++/// more of their name than of the target's, and:
++/// - an attack: nothing before the name takes care of them;
++/// - a shove or a grapple: they are the object of its hostile verb ("shoves the scout", not "pulls Mira to the scout").
++/// Every other order stays as it is, so doubt changes nothing.
++let ontoNamed (world: World) (input: string) (action: PlannedAction) =
++    let naming (person: Character) = Cues.namingWords person.Name |> List.map _.ToLowerInvariant() |> List.distinct
++
++    let said (person: Character) =
++        let words = Cues.words action.Intent
++        naming person |> List.filter words.Contains |> List.length
++
++    /// The order's words before the first word of the person's name.
++    let before (person: Character) =
++        naming person
++        |> List.map (fun word ->
++            Regex.Match(action.Intent, Cues.boundedPattern "A-Za-z0-9" word, RegexOptions.IgnoreCase))
++        |> List.filter _.Success
++        |> List.map (fun found -> action.Intent[.. found.Index - 1])
++        |> List.sortBy _.Length
++        |> List.tryHead
++        |> Option.defaultValue ""
++
++    let outsider (fight: Combat) target =
++        let inFight id = fight.Order |> List.exists (fun combatant -> combatant.Id = id)
++        let own = world.Characters.TryFind target |> Option.map said |> Option.defaultValue 0
++
++        let named =
++            World.present world
++            |> List.filter (fun person ->
++                person.Kind = NonPlayer
++                && person.Life = Alive
++                && not (person.Tags.Contains "hidden")
++                && not (List.contains person.Id world.Party)
++                && not (inFight person.Id)
++                && said person > own
++                && Cues.namesSomeone person.Name (Id.character person.Id) input)
++
++        match named with
++        | [ one ] when inFight target -> Some one
++        | _ -> None
++
++    match world.Combat, action.Kind with
++    | Some fight, _ when not (List.contains action.Actor world.Party) || fight.Order.IsEmpty -> action
++    | Some fight, Attack(target, weapon) ->
++        match outsider fight target with
++        | Some person when not (caring.IsMatch(before person)) ->
++            { action with
++                Kind = Attack(person.Id, weapon) }
++        | _ -> action
++    | Some fight, Contest(OfStrength as check, target, opposing) ->
++        match outsider fight target with
++        | Some person when
++            hostile.Matches(before person)
++            |> Seq.exists (fun verb -> objectGap.IsMatch((before person).Substring(verb.Index + verb.Length)))
++            ->
++            { action with
++                Kind = Contest(check, person.Id, opposing) }
++        | _ -> action
++    | _ -> action
+diff --git a/src/RPGGen.Engine/Steps/Interpret.fs b/src/RPGGen.Engine/Steps/Interpret.fs
+index 25d5def9e..0792f1417 100644
+--- a/src/RPGGen.Engine/Steps/Interpret.fs
++++ b/src/RPGGen.Engine/Steps/Interpret.fs
+@@ -113,13 +113,14 @@ let private answerSteps (world: World) (view: View) (input: string) : Check list
+       "partyOnly", List.map (partyOnly world) ]
+ 
+ /// The same checks on the orders call's actions (`Orders.toActions`), with `dropForTheFallen` (#116) after
+-/// `dropUnasked`, the weapon check (#518) and the smites (#405) after the named-target check, and `settleTrivial` last.
++/// `dropUnasked`, the named outsider (#533), the weapon check (#518) and the smites (#405) after the named-target check, and `settleTrivial` last.
+ let private orderSteps (world: World) (view: View) (input: string) : Check list =
+     [ "dropUnasked", Mechanics.dropUnasked world input
+       "dropForTheFallen", Mechanics.dropForTheFallen world input
+       "refuseUnknown", Spellcasting.refuseUnknown world input
+       "refuseBeyond", Jumps.refuseBeyond world input
+       absentGuard, Targets.refuseAbsent view.Seen.World view.Slice input
++      "ontoNamed", List.map (Targets.ontoNamed view.Seen.World input)
+       "ownWeapon", List.map (AttackChoice.ownWeapon world input)
+       "smites", CastChoice.smites world input
+       "partyOnly", List.map (partyOnly world)

@@ -1,0 +1,84 @@
+# Acts meant for the second foe fall on the leader (#533)
+
+25 December. A trace, a count, one rule tried on paper and dropped, and a proposal for one question. No model played, nothing in the app has changed.
+
+**In short:** the scout was never in the fight, and the orders call can only choose from those who are. Code can find the person the words name. It cannot tell a hold from a rescue, or a blow from "turns his attention to". So it needs a question.
+
+## The five pages
+
+`20261225-194409-435-last-compass-1`, `compass-long/2`, pages 18 and 20 to 23.
+
+| Place | What happens there |
+|---|---|
+| Start of the fight, page 16 | **The cause.** The hero strikes the leader. A fight takes in those struck and those already hostile. The scout, made with the leader on page 12, is neither, so he stays out for good |
+| Reading of the words | Right about the person: each order's own words say "the scout" |
+| Target of the order | Forced. The list offered to the model holds one id, the leader. The saved raw answers already have him, and no later check moved one |
+| Core | Plays the order as given: blows and a hold on the leader |
+| Page | Follows the words, so it tells of a scout who is pinned and hit. The state knows nothing of it |
+
+Nothing brings anybody into a running fight today. `Initiative.join` and the event `CombatantJoined` exist, but no code calls them.
+
+## How often
+
+3,099 different aimed acts of heroes on round pages, in all saved runs that load; 1,032 of them with two or more foes in the fight. Counted: the order's words say more of another person's name than of the target's.
+
+| The words name | Acts | Different lines |
+|---|---|---|
+| Another foe **in** the fight | 4 | 2 |
+| Somebody here **outside** the fight | 26 | 21, in 10 scenes |
+
+Two blind readers judged the 23 lines and agree on 22 for whom, and on 22 for how (`labels.tsv`). They are the same model with the same brief.
+
+| Whom the player means, both readers | Lines |
+|---|---|
+| Somebody outside the fight, while the game rolls against a foe in it | **14** |
+| Another foe in the fight than the one struck | 1 |
+| The foe that the game chose | 1 |
+| A hero, or nobody | 3 |
+| Unclear | 3 |
+| The readers differ | 1 |
+
+What the hero does to the 14: 6 holds or shoves, 1 blow, 2 rescues, 4 where **no blow is told** ("turns his attention to the scout"), and 1 on which the readers differ.
+
+Limits: the count sees names only. A foe who is only described is not found; #526 had readers for that in a fight, and 115 of 116 real blows fell on the one meant. An act with no target is not counted. Bots wrote nearly all the lines.
+
+## The rule that was tried
+
+`rule.patch`: an order whose words, and the player's, name one person outside the fight goes to that person. A shove or hold needs a hostile verb before the name. Somebody attacked turns hostile and joins the fight with their own initiative.
+
+It moves 12 of the 23 lines, and all 12 go to the person whom both readers named. It is dropped all the same:
+
+- **It cannot see how.** One of the 5 moved holds is a rescue: "grabs the traveler by the cloak to pull him behind a rock". Won, it could leave him grappled by the hero who saves him.
+- **It makes enemies without a blow.** Of the 7 moved attacks, both readers see no blow in 4 and differ on 1. Today that invented blow hits somebody who is a foe already. Moved, it turns a bystander into one.
+- **It was written after reading these lines**, so 12 of 12 is no proof. The joining was built but no round was played with it.
+
+## Proposal: one closed question
+
+**When:** in a fight, a hero's order whose words name one person who is here and outside the fight. That is 26 of 3,099 acts, so almost no page pays for it.
+
+**The question:** by the player's words, what does the hero do to this person? Asked in both orders; two different answers count as no answer.
+
+| Answer | What code does |
+|---|---|
+| Strikes or shoots them | The attack goes to them; they turn hostile and join the fight |
+| Holds, shoves or robs them | The contest goes to them; they turn hostile and join |
+| Helps or protects them | No roll against the foe; the act is told |
+| None of these, or no answer | The order stays as it is today |
+
+The last row leaves the 4 lines with no blow as they are: a blow at the foe that nobody wrote. That is a fault of its own, near #509, and this question should not try to cure it.
+
+**On the five pages** that would send 18 and 20 to the scout. From 18 on he is in the fight and in the list, so the model can choose him on 20 to 23.
+
+**The test:** a fresh writer, who has not seen the rule or these lines, writes about 40 fight lines, a third of them rescues or bystanders who are only mentioned. Marks to commit before the run:
+
+1. No rescued or merely mentioned person is made an enemy.
+2. At least 8 in 10 of the real blows and holds go to the person meant.
+3. A round is played for each moved order: the person joins once, takes turns, the state is sound, and the fight is not won around them.
+
+It needs GPU time, to be asked for with its length once the set exists.
+
+**The other choice** is to leave it: 14 lines in all saved runs. For it speaks that the fault is rare. Against it, when it strikes it stays for the whole fight, and the page and the state tell two stories.
+
+## Files
+
+`spikes/named-foe-533/`: `count.fsx` (the count and the readers' sheet), `reader.md` (their brief), `labels.tsv` (their answers), `rule.patch` (the rule, the joining, and the replay added to `count.fsx`).
