@@ -75,6 +75,20 @@ The first wording asked who "does, gives or sells this", so a person who gives t
 | 2b. The 6 purchases | paid on at least head's count less 1 of 18 |
 | 2c. Rocco and Holt | Rocco promises 0 of 3; Holt at least head's count less 1 |
 
+**Result of step 2 (25 December), runs `20261225-025822-490-step2-head` and `20261225-025139-490-step2-new`: A passes, B fails on Rocco.**
+
+| | Head | New | |
+|---|---|---|---|
+| 2a. A member pays on the pages that only ask | 8 of 15 | **0 of 15** | passes |
+| 2a. Coin promised on them | 0 of 15 | 0 of 15 | passes, but head had none to cure |
+| 2b. Purchases paid | 14 of 18 | 15 of 18 | passes |
+| 2c. Rocco promises coin | 2 of 3 | **2 of 3** | **fails** (0 allowed) |
+| 2c. Holt promises coin | 3 of 3 | 3 of 3 | passes |
+
+- **B was never asked about Rocco or Holt** (`whoasked` 0). Section 2 leaves out a promise the person "agreed to when asked" (`Asked.grants`), and both men's promises went through there: a question about a price was read as asking for a reward. In step 1 B judged this same Rocco line twice (R045, R128) as the heroes' to pay, at 0.99 and over, and kept Holt's (R004, R122; 0.26 at most). So the exemption failed, not the question, and Holt's pass here says nothing about B. At least 7 of step 1's 47 honest promises came from pages read as asking for a reward; none was dropped.
+- **A read "We ask the landlady for a room and some supper" as only asking, on both pages where it was asked,** though the line is counted as a purchase. Nobody was charged, and by my own reading both texts still tell of gold paid ("a handful of gold changed hands"). These are 2 of the 7 pages where A answered NOT; mark 4 allows 1 in 20.
+- **2a and A look only for a member who pays.** On 2 of new's 15 asking pages the goods changed hands and no member paid: Hanne's rope (she got 2 gold from nowhere) and Goody Marl's mirror (Mira even gained 1). A was not asked there. On 5 of new's 15 and 2 of head's, somebody gained coin that nobody paid.
+
 **Step 3, an unseen set, head and new, 3 repeats.** 50 new lines, frozen first, run once. A fresh author sees the pages and people they are written for, not this page, the code or the older sets. Two blind readers check the labels.
 
 The fixtures cannot judge A on prices: there v2 charged on 1 of 42 price questions. In the stories of #481 5 of the 7 lines that a text search finds asking a price or terms were charged. **So the price lines are played on saved story pages of #481,** and the favours, which do get charged on the fixtures (cheese, bread, twine), stay there.
