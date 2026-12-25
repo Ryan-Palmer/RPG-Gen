@@ -86,7 +86,7 @@ let cases (isBad: Character -> bool) run =
                           Narration = page.Narration
                           Words = wound.IsMatch page.Narration })
 
-            (off, found), next
+            (off, (page.Input, page.Beat).GetHashCode(), found), next
 
         List.zip pages worlds |> List.mapFold step Map.empty |> fst)
 
@@ -97,9 +97,12 @@ let runs =
     |> Array.toList
 
 let all = runs |> List.collect (cases isBad)
-let off = all |> List.filter fst
-let bad = off |> List.collect snd |> List.distinctBy (fun case -> case.Hero, case.Input, case.Beat)
-printfn "%d off-fight pages read (replays of the same page included), %d with a badly hurt hero; different: %d hero-pages in %d stories" off.Length (off |> List.filter (snd >> List.isEmpty >> not) |> List.length) bad.Length (bad |> List.distinctBy (fun case -> case.Run, case.Story) |> List.length)
+let off = all |> List.filter (fun (isOff, _, _) -> isOff)
+let pagesOff = off |> List.distinctBy (fun (_, words, _) -> words)
+let found (_, _, cases: Case list) = cases
+printfn "different pages off a fight: %d" pagesOff.Length
+let bad = off |> List.collect found |> List.distinctBy (fun case -> case.Hero, case.Input, case.Beat)
+printfn "%d off-fight pages read (replays of the same page included), %d with a badly hurt hero; different: %d hero-pages in %d stories" off.Length (off |> List.filter (found >> List.isEmpty >> not) |> List.length) bad.Length (bad |> List.distinctBy (fun case -> case.Run, case.Story) |> List.length)
 
 for since, some in bad |> List.groupBy (fun case -> min case.Since 12) |> List.sortBy fst do
     let named = some |> List.filter _.Words |> List.length
@@ -124,7 +127,7 @@ let controls =
         stories
         |> Set.toList
         |> List.collect (cases isWhole)
-        |> List.collect snd
+        |> List.collect found
         |> List.distinctBy (fun case -> case.Input, case.Beat)
         |> List.sortBy (fun case -> case.Run, case.Story, case.Number)
         |> List.toArray
@@ -146,3 +149,4 @@ for part, some in packet |> List.splitInto 2 |> List.indexed do
     File.WriteAllText($"{out}/packet-{part + 1}.md", some |> List.map text |> String.concat "")
 
 printfn "drawn %d badly hurt, %d unhurt" drawn.Length controls.Length
+
