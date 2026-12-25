@@ -18,7 +18,7 @@
 
 "Truly elsewhere" is my own grade: 35 pages (12%), in 7 of the 12 stories. The other 19 are a step away in the same scene, such as the chapel's doors above the steps.
 
-- **It grows.** Page and state disagree on 3 of 48 pages in turns 1 to 4, and on 19 of 39 in turns 21 to 24. Short scripted stories hide it.
+- **It grows, then levels.** Page and state disagree on 3 of 48 pages in turns 1 to 4, and on 19 of 39 in turns 21 to 24. Short scripted stories hide it. (Six older stories of 60 turns, section 7: about 1 in 5 up to turn 36, 1 in 3 after it. So it does not go on to half.)
 - **It lasts.** 80 of the 85 pages are pages where the state made no move. Of the 35, 16 follow an earlier wrong move (one of them for 10 pages) and 19 a move that the state missed (#384).
 - **On move pages the earlier count holds:** of 136 scripted moves 35 are on the way and 12 elsewhere. Most on the way come true by themselves.
 - **#469's first probe:** of its 7 clashes its own page puts 2 down to a wrong place in the state (cards 5 and 20) and 2 to an event that the page had already told. So a right place alone would not have saved that probe.
@@ -82,3 +82,24 @@ If N1 fails, it is parked. If only N2 fails, question 1 stays as #469's hold and
 If it passes, played stories come next: the three samples, two seeds, 24 turns, with today's build beside it, about 70 minutes. Its mark would be section 1's count: truly elsewhere on at most half as many pages.
 
 **Limits.** 12 stories from 3 openings; the 22 pages are 7 stretches, and one of them is 10 pages. The readers are models of one kind. Near and far are my grade alone.
+
+## 7. Frozen before the run
+
+25 December. The coordinator's terms: run without asking once the "there" mark (Q1) of #469's second probe holds; one round; if the harm mark fails, parked with the record.
+
+**The fresh pages** (`fresh.json`): 149, drawn by code before anybody read them, from the six 60-turn soak stories of 22 December (two wild kinds of player among them). Late turns are drawn twice as thickly as the first twelve, as they go wrong twice as often. Two blind readers with the same brief read the stories whole: 692 of 730 hero ends alike.
+Of all 344 judged pages of these stories, page and state disagree on 87 (25%; 30% in the first twelve stories). A jump follows a wrong page on 12 of 85, and a right one on 5 of 253.
+
+**The set:** 409 pages with a clear label (269 and 140; 28 left out where the readers differ). `set.fsx` builds it from the saved runs (sha256 285f1bef4142c48d); `labels.json` holds the labels.
+
+**Question 1** is #469's, letter for letter. **Question 2** (`ask.fsx`) differs from section 4 in three ways, all fixed now: it also shows the page before, since a page often does not name where it is; the state's place is among the choices, and changes nothing; "a place not named here" also covers "the pages do not say". The places offered are at most five: those named on the page, those left last, the ways out, then any other. The true place is among them on 37 of the 37 pages it could mend.
+
+| | Needed, all 409 | Needed, the 140 fresh alone |
+|---|---|---|
+| **N1, the harm:** moved, on a page that should stay | at most 7 of 354 | at most 2 of 120 |
+| N2: truly elsewhere at a known place, put right | at least 24 of 37, in 9 of 13 stretches | reported (15 pages, 6 stretches) |
+| N3: called "there" when elsewhere or on the way | at most 5 of 67 | reported (27) |
+| N4: called "there" when page and state agree | at least 227 of 283 | reported (99) |
+
+These are section 6's shares on the larger set; section 6's own count for the first 269 (4, 14 and 5, 3, 80%) is reported beside them. **N1 must hold on all three.** Play would not ask on a fight's round (35 of the 437 pages); they count here, and the figures without them are reported.
+A page that is a step away and is moved to the readers' own place is not harm. `marks.cjs` does the counting and was tried on made-up answers only.

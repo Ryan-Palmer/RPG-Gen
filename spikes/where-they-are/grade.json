@@ -1,3 +1,34 @@
-{"note":"One reader's (mine) grade of the pages where the whole party is at another known place or at one the state lacks: far = a person or thing at the state's place could not be reached or seen from there; near = a step away in the same scene.",
-"near":["S06/11-17","S08/9-11","S11/12-16","S05/13-15","S07/23-23"],
-"far":["S01/9-18","S05/7-8","S08/13-15","S08/20-22","S10/23-24","S11/20-20","S12/1-1","S02/12-16","S05/20-24","S08/6-8"]}
+{
+ "note": "One reader's (mine) grade of the pages where the whole party is at another known place or at one the state lacks: far = a person or thing at the state's place could not be reached or seen from there; near = a step away in the same scene. The T pages: only those of fresh.json were graded, before the run.",
+ "near": [
+  "S06/11-17",
+  "S08/9-11",
+  "S11/12-16",
+  "S05/13-15",
+  "S07/23-23",
+  "T02/55-58",
+  "T05/14-14"
+ ],
+ "far": [
+  "S01/9-18",
+  "S05/7-8",
+  "S08/13-15",
+  "S08/20-22",
+  "S10/23-24",
+  "S11/20-20",
+  "S12/1-1",
+  "S02/12-16",
+  "S05/20-24",
+  "S08/6-8",
+  "T01/30-31",
+  "T02/36-42",
+  "T03/9-13",
+  "T03/24-24",
+  "T03/30-31",
+  "T04/54-55",
+  "T04/60-60",
+  "T06/44-44",
+  "T06/48-48",
+  "T06/51-53"
+ ]
+}
