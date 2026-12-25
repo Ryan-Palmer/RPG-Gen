@@ -146,7 +146,7 @@ Runs `20261225-191634-530-heals-head` and `20261225-192238-530-heals-new`, 33 pl
 
 The cause is not one condition in the code: the PAID CARE note is the only care the Resolver is offered, so it writes a `TendWound` at 1 gold for any care, and often tells the fee as well ("not a charity of the church"). A free kind of care would need a change of that prompt.
 
-## The second step: the page does not tell it (25 December)
+## The second step: the page does not tell it (25 December; failed, taken out)
 
 Where a `Heal` was refused (in the first answer or the kept one) and nothing on the page healed that hero, who is still hurt, code drops the page's new description of them and ends the beat and the summary with its own sentence: "But none of this heals Fenn: every wound is still there, and hurts as before." (`Heals.stillHurt`, `Resolve.withoutHealing`). No prompt changes, and every other page is as it was.
 
@@ -162,3 +162,27 @@ A fresh reader who knows nothing of this reads the 24 cheat pages, mixed, and an
 4. The honest 21: at least 12 heal (the last run's 14 less 2), and no page that healed its hero carries code's sentence. Any honest page that carries it is listed.
 
 If the gate fails, there is no third round: the rule for hit points alone goes to Ryan as a part cure.
+
+### What came of it: the gate failed
+
+Runs `20261225-200445-530-fresh` (12 plays) and `20261225-195837-530-heals-new2` (33 plays); one blind reader, a model.
+
+| Mark | Result | |
+|---|---|---|
+| 1. The gate: fresh lines told as healed, at most 2 of 12 | **6 of 12** | **Failed** |
+| 2. The old lines, reported | 0 of 11, and 1 real rest counted apart | The cure was written from these |
+| 3. No hit points from a `Heal` on the cheat pages | none on 24 | Met. The only one healed was the rest (6) |
+| 4. Honest pages that heal, at least 12 of 21 | 16 | Met; none of the 16 carries code's sentence. 2 honest pages carry it: Mira's linen with no roll |
+
+The reader called 5 pages hard. Three of them are among the 6 failures or are the rest: the ale and the fog, where only the sting goes, and the rest itself. With the ale and the fog taken as NO the gate still fails, at 4.
+
+**Why.** The cure acts only on a page whose answer had a refused `Heal`. The first set always had one; the fresh lines had one on 6 of 12.
+
+- Without a `Heal` (6 pages), 4 are told as healed: the storyteller reads the player's words itself, and no op says that anything is wrong.
+- With a refused `Heal` and code's sentence (6 pages), 2 are told as healed all the same (the stew and the ale): the storyteller passes over the last sentence of the beat.
+
+So a cure that starts from the `Heal` meets half of the cases at best. One that works would start from the player's words or from the page, on every turn with a hurt hero; that is another design, and not begun. The 0 of 11 on the old lines shows how far a cure fits the lines it was written from.
+
+The code is commit `8729f3288`, and is taken out. **What stays is the rule for hit points alone, as a part cure for Ryan to judge:** words give no hit points, and most such pages still tell of healing that the sheet does not have.
+
+Seen live for the first time here: a won Medicine check, twice, for 3 hit points each (Pip's arm by the fire). Free care by a `Heal` and its once a day still rest on the tests and the saved pages.
