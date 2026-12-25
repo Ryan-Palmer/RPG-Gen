@@ -8,15 +8,15 @@ let private place (world: World) =
     world.Locations.TryFind world.PartyLocation |> Option.map _.Name |> Option.defaultValue "this place"
 
 let rule =
-    "You help run a D&D 5e storybook game. A fight begins. You read who one kind of enemy is, where they are and what has just happened, and say what they are after in this fight."
+    "You help run a D&D 5e storybook game. A fight begins. You read about one kind of enemy who lives by robbing, where they are and what has just happened, and say what they are after in this fight. Such people fight for money, also when the page does not say it. Only when the page shows plainly that they are here for something else, it is that."
 
 /// `place`: the name of the place of the fight.
 let private meaning (place: string) (aim: FoeAim) =
     match aim with
     | FoeAim.Rob
-    | FoeAim.GetAway -> "money: what the party has with it is worth taking, or a debt is to be paid"
+    | FoeAim.GetAway -> "the party's money or goods, as robbers are"
     | FoeAim.DriveOff ->
-        $"to have the party gone or stopped: it is in their way at {place}, has seen too much, or comes near what they hide or hold"
+        $"something else, plainly shown: they guard {place} or a secret, or do a killing they were hired for, and want the party stopped or gone"
     | FoeAim.Feed -> "to eat"
     | FoeAim.Kill -> "to see the party dead, wherever it goes"
 

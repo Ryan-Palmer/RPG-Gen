@@ -53,11 +53,11 @@ let tests =
                     "- Rask: a wrecker's lookout"
                     "- Odo: a wrecker's boy"
                     "the lamp oil"
-                    "- A: money"
+                    "- A: the party's money"
                     "Answer with one letter: A or B." ] do
                   Expect.stringContains asked words words
 
-              Expect.stringContains turned "- B: money" "the other way round"
+              Expect.stringContains turned "- B: the party's money" "the other way round"
               Expect.isFalse (turned.Contains "What they want in the story") "nothing known"
           }
 
