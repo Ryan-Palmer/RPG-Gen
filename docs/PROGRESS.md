@@ -20,6 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
+- **#393** (25 Dec): both writers read the whole last page, except on a round page, and contradict it less: 18.5 of 102 pages against 46 (6.5 against 45 in the first gate). All marks pass, in play too. #381 and #388 failed: the stock words are Gemma's own. First words come no later. `docs/design/same-pages.md`.
 - **#500** (24 Dec): exploring comes to nothing because the rolls fail (18 of 24 empty lines), not because places are empty. Being built: a failed look still tells something plain; #499 with it. `docs/design/exploring.md`.
 - **#492** (24 Dec): somebody already there no longer arrives again. **Left:** a guard strikes resting heroes without a word; a prompt line is wanted.
 - **#481** (24 Dec): twelve whole stories of today's build read blind. Would play on: talk stories 3.17, exploring stories 2.25, older 2.28 (of 5). Ten new faults, #490 to #499. **Next:** why exploring leads to nothing. `docs/design/night-reading.md`.
@@ -86,7 +87,6 @@ The board has the order (`gh project view 1 --owner Ryan-Palmer --web`). Work in
 | #272, #334 side jobs | `side-jobs-272` |
 | #319 animal companions | `animals-319-74497b` |
 | #382, #392 refused and false acts | `refused-acts-392` |
-| #393 the last page's words | `funny-curie-c2ec0c` |
 | #399, #400 fights on the page | `round-pages-400-224423` |
 | In progress with no branch pushed yet | #441 |
 
@@ -106,6 +106,7 @@ SRD text: `.run/srd/srd.txt` (if missing, extract it again with `.run/tools/Scri
 - #338: are the evenings you write played (#436)?
 - #223: does the next book feel like a repeat?
 - #318: does it matter that the DM does not notice one hero left out of a fight line?
+- #393: does a page ever repeat the page before it almost word for word? 1 of 411 turn pages did, after the same failed act was tried again.
 
 ## Later (ideas outside the current phase)
 
