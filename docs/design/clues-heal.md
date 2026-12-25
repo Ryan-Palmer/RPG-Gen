@@ -178,7 +178,8 @@ No saved story changes. Not tested: a loss later than page 0, a destroyed thing 
 #469's third form failed its marks, so its place (`Beat.Goal`) will not land, and what is built here cannot land as it is. **Section 5's
 run is on hold: no shared worlds are coming.** One line reads that place (`Leads.destination`); making the place before page 0 is #469's code too.
 
-v2's own plans could give the place for some stories (`spikes/lead-486/places.fsx`, 715 saved openings, act 1's turning point):
+v2's own plans could give the place for some stories. `spikes/lead-486/places.fsx` counts act 1's turning point in 715 saved openings. **These are 715 plans
+of few worlds**: 686 of them tell the three samples, over and over (`worlds.fsx`), so the shares below say little about a new world:
 
 | Where the plan puts it | By what the turn needs | By its needs, then its clues |
 |---|---|---|
@@ -203,6 +204,15 @@ v2's own plans could give the place for some stories (`spikes/lead-486/places.fs
 | the plan does not say | 3 |
 | the readers differ (start, or not said) | 1 |
 
+| World | Openings | Place away | Drawn | Both readers: at the place |
+|---|---|---|---|---|
+| The Drowned Bell, Saint Orla's Steps | 255 | 123 (48%) | 10 | 5 |
+| The Silver Compass, Cliff Foot | 253 | 78 (31%) | 9 | 5 |
+| Under Greyhollow, The Broken Gate | 178 | 118 (66%) | 10 | 6 |
+| 25 other starts | 29 | 6 | 1 | 1 |
+
+It fails in each of the three alike, so no one world made the result. For a world of the player's own it says almost nothing: one plan.
+
 So the place a turning point "needs" is wrong or unsure in 13 of 30: no lead may point there. Distance is no trouble: both called the place away from the start in 28.
 
 ## 4d. Healing alone, on v2 (25 Dec)
@@ -214,6 +224,9 @@ Ryan asked for clues that heal themselves. **That half needs no act's place and 
 |---|---|---|
 | A person or a thing holds a waiting clue: healing could ever matter | 493 (42%) | 34 (half) |
 | Such a holder was lost while the clue waited | **0** | **0** |
+
+These too are three worlds: 1,167 of the 1,173. By world a person or a thing holds a waiting clue in 272 of 382 (The Silver Compass), 152 of 439 (The Drowned
+Bell) and 63 of 346 (Under Greyhollow), so 42% is no estimate for a new world.
 
 The count can see a loss: 239 of 239 planted ones. 21 beats were lost for good, none with such a clue. So bots never need it. A player who kills, robs or angers people may.
 

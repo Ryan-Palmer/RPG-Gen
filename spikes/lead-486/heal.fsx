@@ -90,7 +90,8 @@ let carried = set [ "person here"; "person elsewhere"; "thing here"; "thing else
 let gone = set [ "dead"; "hostile"; "fled"; "destroyed or lost" ]
 
 type Seen =
-    { Long: bool
+    { World: string
+      Long: bool
       /// A waiting clue had a person or a thing for a holder.
       Exposed: bool
       Persons: int
@@ -135,7 +136,10 @@ let seen =
 
         let everCarried = states |> List.collect (List.filter (fun (_, (_, state)) -> carried.Contains state)) |> List.map fst |> List.distinct
 
-        { Long = (story |> List.filter isTurn).Length >= 20
+        let start = Evolve.ofPages [ story.Head ]
+
+        { World = $"{start.Bible.Title} / {World.placeName start start.PartyLocation}"
+          Long = (story |> List.filter isTurn).Length >= 20
           Exposed = not everCarried.IsEmpty
           Persons = everCarried.Length
           Losses = losses })
@@ -189,3 +193,7 @@ for title, group in [ "all, 6 turn pages or more", seen; "long, 20 or more", see
     for state, number in losses |> List.countBy (fun (state, _, _, _) -> state) do printfn "    %s: %d" state number
     printfn "    of the turning point: %d; on offer in the notebook: %d" (losses |> List.filter (fun (_, turn, _, _) -> turn) |> List.length) (losses |> List.filter (fun (_, _, offered, _) -> offered) |> List.length)
     printfn "    live clues the beat has left: %A" (losses |> List.countBy (fun (_, _, _, left) -> left) |> List.sort)
+
+printfn "by world: stories, with a waiting clue that a person or a thing holds"
+for name, stories in seen |> Array.groupBy _.World |> Array.sortByDescending (snd >> Array.length) do
+    printfn "  %4d %4d  %s" stories.Length (stories |> Array.filter _.Exposed |> Array.length) name
