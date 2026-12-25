@@ -96,15 +96,18 @@ Fixed before the run: **what the waiting alone gives** is read from the new arm'
 | 7 The lore holds it, no page told it | 48 | 4 | at most 4 | passed |
 | 8 A roll left after a YES; failed turns | – | 2; 0 | 0; 0 | **failed** |
 
+- **How sure:** both readers are one model, so 159 of 160 shows that the brief is clear, not that it is right. People who could not know the truth were in neither step.
 - **Page by page:** 12 places told by both, 15 by the new build alone, none by head alone.
-- **The 13 asking pages that did not tell it:** on 6 the question said no. On 7 it said YES: three pages gave a part, one person refused ("Not your concern, little bird"), one got away after a lost chase, one page divided the readers, and on one the wrong person was named.
+- **The 13 asking pages that did not tell it:** on 6 there was no YES: 5 times the question said no, and once it was not put, because code did not see whom the line spoke to. (One more page without a YES told it all the same. These are not the same lines as the blind set's misses: in play the page before and the people differ.) On 7 it said YES: three pages gave a part, one person refused ("Not your concern, little bird"), one got away after a lost chase, one page divided the readers, and on one the wrong person was named.
 - **The two rolls** have one cause. The question named another person than the Resolver rolled against: the Bell-Ringer for the Wet-Work Crew, the Silt-Eaters for their Scout. Code takes away only a roll against the person named.
-- **Mark 5:** counting only what both readers saw, it is 14 and 13. The mark says either reader, so it is failed. On the asking pages alone it is 5 and 9 (both readers: 5 and 7).
-- **Mark 6** is one page, on which the question had said no, so the note had no part in it.
+- **Mark 5:** counting only what both readers saw, it is 14 and 13. The mark says either reader, so it is failed. On the asking pages alone it is 5 and 9 (both readers: 5 and 7). By kind: hidden *truths* 7 and 7, prepared events and wants 7 and 10. So no more truths came out unearned.
+- **Mark 6** is one page, on which the question had said no, so the note "they ask for this now" was not there. The new words about waiting truths were.
 - **The idle lines, by themselves:** none of the 40 got a YES and none told the truth.
 - **YES for another truth than the one asked:** on one page, where the right one was surer and was told. But only that one place of 40 had two truths waiting, so **B did not test this harm**.
 - **Half-given clues:** 8 of the 40 truths rest on a clue that its page gave only in part (one reader, 80 clues). Asked for, the new build told 7 of these 8, head 2.
 - **What the waiting alone gives.** On the 7 asking lines the question left alone, each build told 1: no gain. On the lore it does what it is for: truths there that no page told go from 48 of 80 to 4. On idle lines tellings went from 5 to 0, but the words of the notes changed too, so that is not the waiting alone.
+- **A second door: facts.** With the lore closed, Gemma writes the truth as a fact (`SetFact`): on 18 pages of the new build, on none of head's. On 16 of them the page told it; on 2 (u38, u50) it did not. Mark 7 speaks of the lore, so it stays passed at 4; with facts counted it is 5 of 80.
+- **The told check** behind the page: every page that both readers call told has its lore line. It called 4 pages told that neither reader does; on those the truth stops waiting too early.
 - **Time:** the median turn was 0.7 s longer. The arms ran one after the other, so this is not mark 9, but it is over its 0.3 s.
 
 **Step C,** only if B passes: `dev`, two seeds, head and new, for the ordinary gates, and #444's count on its pages: at most head + 2.
@@ -125,7 +128,7 @@ Scripts and briefs: `spikes/earned-507/`. The pages read and the answers: `evals
 
 By the rule above there is no third way in for this change as built. Whatever comes next is a new ticket's work, with new places, new marks and a yes.
 
-**1. The waiting without the question (advised).** A truth waits until a page tells it, and only then code writes the lore. This part did its work: 48 to 4. It takes no roll away and hands nothing to a person, so the causes of marks 3 and 8 are not in it. It does not make pages tell more, and must not be sold as that. Not known: whether the drop from 5 to 0 on idle lines is a loss (head's tellings that nobody asked for were still tellings), and what it does after three pages, which B could not show. A small test of its own: the same kind of places, five pages on, told and lore counted.
+**1. The waiting without the question (advised).** A truth waits until a page tells it, and only then code writes the lore. This part did its work: 48 to 4. It must also stop facts that copy a waiting truth (above). It takes no roll away and hands nothing to a person, so the causes of marks 3 and 8 are not in it. It does not make pages tell more, and must not be sold as that. Not known: whether the drop from 5 to 0 on idle lines is a loss (head's tellings that nobody asked for were still tellings), and what it does after three pages, which B could not show. A small test of its own: the same kind of places, five pages on, told and lore counted.
 
 **2. The telling, chosen where the reply is written.** 7 of the 13 misses came after a right YES, so a better question cures 6 at most. The other cause is that the question picks the person before the Resolver does. The reply already has a closed list of who speaks; a closed field beside it, "which waiting truth this person tells, or none", would put person and truth in one choice. What it does not cure: a lost roll before the reply.
 
