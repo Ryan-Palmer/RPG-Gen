@@ -338,7 +338,7 @@ let tests =
               let tied =
                   Regions.regions |> List.choose (fun region -> region.Ties |> Option.map (fun ties -> region, ties))
 
-              Expect.isGreaterThanOrEqual tied.Length 4 "samples"
+              Expect.equal tied.Length Regions.regions.Length "every region of ours has ties"
 
               for region, ties in tied do
                   for trouble in ties.Troubles do
