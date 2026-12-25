@@ -22,8 +22,22 @@ Of the 11 that both readers call a thing to know, 7 can move. Of the other 49, 1
 
 **Both ways together are not enough either.** The new words were good in 9 of the 23 cases, the old ones stand in 7, and 4 are in both: 12 of 23.
 
-It comes from the plan's request, which wrote 59 of the 60: a route is "what the party could see, hear, find or be told". The plotter's clues are **not measured**. It wrote 1,065 of the 1,613
-clues that people and things held in 3,076 saved stories, many of them on the party's own gear, by a request with nearly the same words. The same two readers can judge 60 of them, no GPU.
+It comes from the plan's request, which wrote 59 of the 60: a route is "what the party could see, hear, find or be told".
+
+**The plotter's clues are half the same kind** (60 of them, one a story, not on the party's own gear, `plotter.fsx`, the same two readers):
+
+| Both readers say | The plan's 60 | The plotter's 60 |
+|---|---|---|
+| somebody else could give it | 19 | 23 |
+| at least the body, or what is left, could show it | 28 | 43 |
+| it is a thing to know | 11 | 34 |
+
+They are no better at moving to somebody else, and worst when a person holds them: 7 of 28. But they mostly sit on a thing or a mark (a seal, a scrap of parchment, a stained hand), so the
+dead can keep them. Of the clues that people and things held in 3,090 saved stories, not on the party's own gear, the plotter wrote more than the plan. So after this change:
+
+- a plotter's clue whose holder **dies** can mostly be saved, by the body;
+- one whose holder **flees or turns hostile** mostly cannot, until the plotter's request changes too. Gates 1 and 2 test the plan's clues only. Gate 3 has both kinds and
+  reports them apart. The plotter's request is a change of its own, after gate 3, by the same wording if that holds.
 
 ## 2. The change
 
@@ -74,3 +88,16 @@ fewer secrets than today's by more than that noise. A blind reader does not pref
 Gate 1 fails: stop there, and healing is parked with its reason. Gate 2 fails: the facts may still be worth having, but that is another decision. Nothing is merged before gate 3.
 
 **GPU:** gates 1 and 2 need 60 openings at about 34 s each (measured in test B), so about 35 minutes, plus a few for the short calls. Tuning and gate 3 are asked for on their own, with minutes.
+
+## 5. Agreed on 25 December, and how tuning is done
+
+The coordinator agreed to this page: tuning takes at most 10 GPU minutes and two wordings; the new worlds only if tuning reaches gate 1's marks on the spent ones; the coordinator is asked before
+gate 3; if gate 1 fails, healing is parked and there is no third design.
+
+- **With #380's arm C** (`claude/truth-380-call`): each beat gets a truth, who or what is behind it and why, and the notebook keeps that as the secret in place of the lead. That helps here.
+  Its request for routes adds that a clue does not state "the truth behind it", in the same line as this wording; those words stay. If C lands, tuning is done on its plans, with a truth in
+  each reading item. So tuning waits until that is known.
+- **`tune.fsx`:** 30 of the 57 spent worlds. The routes of act 1 are asked again on the saved plans, with today's wording and with wording one, one held clue a world and arm. Wording two, if it is
+  needed, is written from the faults that the readers find in one. The readers' briefs are `gate1-reader-a.md` and `gate1-reader-b.md`; the same ones serve gate 1.
+- **Gate 1's marks for 30 worlds:** at least 21 can be given by somebody else; at least 27 have a holder who could have it; at most 3 give the beat away, and at most 1 more than today's; at
+  most 1 fewer point to the beat than today's.

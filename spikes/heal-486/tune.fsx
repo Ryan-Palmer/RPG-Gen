@@ -1,0 +1,137 @@
+// #486 tuning (docs/design/clue-facts.md): the routes of act 1, asked again on the plans of test B's openings, with today's wording and with a new one.
+//   bash spikes/heal-486/run.sh .run/heal-build tune.fsx <out folder> <pages.jsonl> <worlds> <minutes> today|one [today|one]...
+// Writes <arm>.jsonl (every route) and adds nothing else; `sheet` as the only arm makes sheet.md and key.txt from the arms that are there.
+// HEAL_FAKE=1: canned answers. One held clue a world and arm, drawn by hash.
+#load "cases.fsx"
+
+open System
+open System.IO
+open System.Net.Http
+open System.Security.Cryptography
+open System.Text
+open System.Text.Json
+open System.Threading
+open RPGGen.Core
+open RPGGen.Engine
+open Cases
+
+let out, file, count, minutes, arms =
+    match List.ofArray fsi.CommandLineArgs with
+    | _ :: out :: file :: count :: minutes :: arms -> out, file, int count, float minutes, arms
+    | _ -> failwith "tune.fsx <out> <pages.jsonl> <worlds> <minutes> <arms>"
+
+Directory.CreateDirectory out |> ignore
+let fake = Environment.GetEnvironmentVariable "HEAL_FAKE" = "1"
+let clock = Diagnostics.Stopwatch.StartNew()
+let order (text: string) = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("tune-486" + text)))
+
+/// A wording: (old, new) in the instructions, and in the request. Each old text must be there once.
+let wordings =
+    Map
+        [ "today", ([], [])
+          "one",
+          ([ "one clue to a beat: what the party could see, hear, find or be told, and where. It points",
+             "one clue to a beat: one fact that the party can come to know, and who knows it or where it can be found out. It points" ],
+           [ "one sentence saying what the party could see, hear, find or be told that points toward the beat",
+             "one sentence with that fact alone: what has happened, what somebody did or has, or how something is. It is as true tomorrow as today, and in any other place. It leaves out who tells it, how it is found, and every sight, sound or smell of the moment. It points toward the beat"
+             "Via, the cast name where the clue is, or anywhere",
+             "Via, the cast name that knows this fact or bears the mark of it, or anywhere" ]) ]
+
+let reword (pairs: (string * string) list) (text: string) =
+    (text, pairs)
+    ||> List.fold (fun held (old, fresh) ->
+        if held.Split(old).Length <> 2 then
+            failwithf "not there once: %s" old
+
+        held.Replace(old, fresh))
+
+/// The plans, in a fixed order. The act's own beats that still wait, as when play asked for their routes.
+let plans =
+    openingsOf true [| file |]
+    |> Array.choose (fun page ->
+        let world = Evolve.ofPages [ page ]
+        world.Arc |> Option.map (fun arc -> page, world, arc, arc.Beats |> List.filter (fun beat -> beat.Act = 1 && StoryArc.waiting beat)))
+    |> Array.filter (fun (_, _, _, beats) -> not beats.IsEmpty)
+    |> Array.sortBy (fun (page, _, _, _) -> order page.Narration)
+    |> Array.truncate count
+
+type Row = { World: string; Beat: string; What: string; Holder: string; Kind: string; Role: string; Text: string }
+
+let rowsOf (world: World) (arc: Arc) (beats: Beat list) =
+    [ for beat in beats do
+          for route in beat.Routes do
+              let entry = route.Via |> Option.bind (fun key -> StoryArc.tryCast key arc)
+
+              { World = world.Bible.Title
+                Beat = StoryArc.beatKey beat.Key
+                What = beat.What
+                Holder = entry |> Option.map _.Name |> Option.defaultValue "anywhere"
+                Kind = entry |> Option.map (fun entry -> $"{entry.Kind}") |> Option.defaultValue "anywhere"
+                Role = entry |> Option.map _.Role |> Option.defaultValue ""
+                Text = route.Text } ]
+
+let path arm = Path.Combine(out, $"{arm}.jsonl")
+
+let ask (arm: string) =
+    let system, user = wordings[arm]
+    let instructions = reword system ArcPrompts.arcWriter
+    let http = new HttpClient(Timeout = TimeSpan.FromMinutes 5.0)
+    let engine = Shared.create http Llm.defaults
+    let writer = ArcStep.writer { engine with ArcWriter = Llm.agent (Llm.chatClient http Llm.defaults) "arcwriter" instructions 0.8f }
+
+    let asked =
+        [ for page, world, arc, beats in plans do
+              let prompt = reword user (ArcPrompts.routesUser None world [ page ] arc beats)
+
+              if clock.Elapsed.TotalMinutes < minutes then
+                  let sites = arc.Cast |> List.map _.Name
+
+                  let answer =
+                      if fake then
+                          Ok beats
+                      else
+                          match (writer.Routes (beats |> List.map (_.Key >> StoryArc.beatKey)) sites prompt CancellationToken.None).GetAwaiter().GetResult() with
+                          | Ok drafted -> StoryArc.withRoutes arc.Cast beats drafted |> Result.mapError (String.concat "; ")
+                          | Error error -> Error error
+
+                  match answer with
+                  | Ok routed -> yield! rowsOf world arc routed
+                  | Error error -> printfn "%s %s: %s" arm world.Bible.Title error ]
+
+    File.WriteAllLines(path arm, asked |> List.map JsonSerializer.Serialize)
+    printfn "%s: %d worlds, %d routes, %d held by a person or a thing (%.1f minutes in all)" arm (asked |> List.distinctBy _.World |> List.length) asked.Length (asked |> List.filter (fun row -> row.Kind <> "CastPlace" && row.Kind <> "anywhere") |> List.length) clock.Elapsed.TotalMinutes
+
+let sheet () =
+    let drawn =
+        [ for arm in wordings.Keys do
+              if File.Exists(path arm) then
+                  yield!
+                      File.ReadAllLines(path arm)
+                      |> Array.choose (fun line -> JsonSerializer.Deserialize<Row> line |> Option.ofObj)
+                      |> Array.filter (fun row -> row.Kind <> "CastPlace" && row.Kind <> "anywhere")
+                      |> Array.groupBy _.World
+                      |> Array.map (fun (_, rows) -> arm, rows |> Array.minBy (fun row -> order (row.World + row.Text))) ]
+        |> List.sortBy (fun (arm, row) -> order (arm + row.Text + "mix"))
+
+    File.WriteAllLines(
+        Path.Combine(out, "sheet.md"),
+        [ for index, (_, row) in List.indexed drawn do
+              yield $"## {index + 1}\n"
+              yield $"- The beat: {row.What}"
+              yield $"- The holder: {row.Holder} ({row.Kind.Substring(4).ToLowerInvariant()}). {row.Role}"
+              yield $"- The clue: {row.Text}\n" ]
+    )
+
+    File.WriteAllLines(Path.Combine(out, "key.txt"), [ for index, (arm, row) in List.indexed drawn -> $"{index + 1}\t{arm}\t{row.Kind}\t{row.World}\t{row.Holder}" ])
+    printfn "%A" (drawn |> List.countBy fst)
+
+printfn "%d plans" plans.Length
+// Both wordings must fit today's request before any call.
+for arm in wordings.Keys do
+    let system, user = wordings[arm]
+    reword system ArcPrompts.arcWriter |> ignore
+    let page, world, arc, beats = plans[0]
+    let prompt = reword user (ArcPrompts.routesUser None world [ page ] arc beats)
+    if fake then printfn "%s: %s" arm (prompt.Substring(prompt.IndexOf "Each route:"))
+
+arms |> List.iter (fun arm -> if arm = "sheet" then sheet () else ask arm)

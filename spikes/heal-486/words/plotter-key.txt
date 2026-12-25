@@ -1,0 +1,60 @@
+1	person	Under Greyhollow	Skeletal Warrior
+2	thing	The Drowned Bell	Shipping Manifest
+3	person	The Silver Compass	The Saltmarsh Enforcer
+4	person	The Silver Compass	Wilmot Crake
+5	thing	The Drowned Bell	Discarded Shipping Crate
+6	person	The Drowned Bell	Unconscious Figure
+7	thing	Under Greyhollow	Discarded Manual
+8	thing	Under Greyhollow	Discarded Cog
+9	thing	The Drowned Bell	Scimitar
+10	person	The Drowned Bell	Pietro
+11	thing	The Silver Compass	Saltmarsh Crate
+12	person	The Drowned Bell	Silas Vane
+13	thing	The Drowned Bell	Discarded Manifest
+14	thing	The Silver Compass	Water-logged Crate
+15	thing	The Drowned Bell	Discarded Ledger
+16	person	The Silver Compass	The Ferryman
+17	person	The Silver Compass	Grey Wolf
+18	thing	Under Greyhollow	The Runic Breach
+19	person	The Drowned Bell	The Bell-Ringer
+20	person	The Drowned Bell	Old Keeper
+21	person	The Silver Compass	The Shingle Scavengers
+22	person	The Drowned Bell	Captain Vane
+23	person	The Silver Compass	Shadowy Figure
+24	thing	The Drowned Bell	Shortsword
+25	thing	The Silver Compass	Brine-soaked Crate
+26	thing	The Silver Compass	Club
+27	person	The Silver Compass	Old Marrow
+28	person	The Drowned Bell	Hooded Watcher
+29	thing	The Silver Compass	The Wreckage
+30	person	The Silver Compass	Oryn
+31	person	The Drowned Bell	Shadowy Figure
+32	thing	The Silver Compass	Shield
+33	person	The Drowned Bell	The Messenger
+34	person	The Silver Compass	Old Tam
+35	thing	The Silver Compass	The Smuggler's Crate
+36	thing	The Drowned Bell	Sodden Book
+37	thing	The Drowned Bell	Splintered Crate
+38	thing	The Drowned Bell	Snapped Iron Chain
+39	thing	The Silver Compass	Silver Weeping Eye Icon
+40	thing	The Drowned Bell	Brine-soaked Crate
+41	person	The Silver Compass	Cave Dweller
+42	thing	The Drowned Bell	Sodden Canvas Fragment
+43	person	The Silver Compass	Elowen
+44	person	The Silver Compass	Olaf the One-Eye
+45	person	The Drowned Bell	The Slop-Sellers
+46	thing	Under Greyhollow	Rusted Helmets
+47	thing	Under Greyhollow	Scrap of Parchment
+48	person	The Silver Compass	Silas
+49	thing	Under Greyhollow	Rusted Sentry Helmet
+50	person	The Silver Compass	Kaelen
+51	thing	The Silver Compass	Grey Nugget
+52	person	Under Greyhollow	Skitter-Claw
+53	thing	The Drowned Bell	Scrap of parchment
+54	person	The Drowned Bell	Elian
+55	thing	The Silver Compass	Silver Compass
+56	thing	The Drowned Bell	Merchant's Ledger
+57	thing	Under Greyhollow	Empty Ceramic Vial
+58	person	The Silver Compass	The Ferryman
+59	thing	The Drowned Bell	Soaked Vellum
+60	thing	The Drowned Bell	Shield
