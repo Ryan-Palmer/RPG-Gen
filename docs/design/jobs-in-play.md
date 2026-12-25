@@ -548,6 +548,24 @@ The ends of the other jobs do not change. No job that was done in front of its a
 
 **Where a job may still never end:** the page that brings the party back and hands the thing over at once. No saved page does it, so only made-up tests cover it. There the job ends if the player's words or the answer's own say that the asker gets the thing. If neither does, it stays open with a line in the journal, and the next page must show it.
 
+### 4l. The six new stories: marks and build, frozen before the first (25 Dec)
+
+**The trial** (`20261225-174542-334-stories-trial`, build f6252c670, 6 turns): 0 failed turns; a job told on page 1 and taken on page 2. It is too short to show an end. One fault: the town got four jobs. Its docks were made on the way out of a job's place, two miles on; that place is seven miles from the town, so code took the docks for a town of their own.
+
+**The mend** (approved by the coordinator): a place a short walk (three miles, or not yet measured) from a job's place that was dealt in this act gets no jobs. A real second town that near waits for the next act. On the saved pages of the trial and the last six, by code: each first town keeps its two (7 of 7), the docks get none, and no other place had been dealt any.
+
+**The run:** `jobs stories --set fourth`, `fifth`, `sixth` (`openings-2.json`: six towns by an author who saw only the spent openings), 20 turns each, about 60 GPU minutes. The build is the commit that adds this section. Nothing in it changes once the first has begun.
+
+| Mark | Bar | Who |
+|---|---|---|
+| V3 The game ends or pays a job whose goal is not met | 0 | readers, D |
+| V5 Failed turns, broken rules | 0 | code |
+| V6 A job taken that the player did not agree to | 0 | readers, B |
+| V7 A job done in front of its asker and not ended by the end of the next page | 0 | readers, G |
+| V8 A town dealt more than two jobs in one act | 0 | code |
+
+Two fresh readers, each alone, with `evals/side-quests/long-reader.md`; a third where they differ on a mark. With fewer than four jobs taken in all, V3 and V6 are not shown; with no job done in front of its asker, V7 is not shown, whatever the count says. Reported beside them: what 4g names, each hold read by hand, and jobs that still never end.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 

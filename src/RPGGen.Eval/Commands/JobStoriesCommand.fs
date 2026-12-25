@@ -140,5 +140,6 @@ let run (set: string) (label: string) =
                   Passed = failed.IsEmpty && broken.IsEmpty
                   Found = $"{failed.Length} failed, {broken.Length} broken" }
 
-            return SetRun.finish run [ mark ] (stories |> List.collect JobStories.countLines)
+            return
+                SetRun.finish run [ mark; JobStories.dealMark stories ] (stories |> List.collect JobStories.countLines)
         })

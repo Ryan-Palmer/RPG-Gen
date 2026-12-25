@@ -156,6 +156,8 @@ type StoryCount =
         OpenXp: (int * int) list
         /// Coin that came or went on a page with a job open before it.
         Coin: (int * int) list
+        /// Each town that was dealt jobs, once for each act, and how many.
+        Dealt: (string * int) list
         Failed: string option
         Broken: string list
     }
@@ -163,6 +165,42 @@ type StoryCount =
 let private steps (pages: Page list) =
     let worlds = Pacing.worldsOf pages
     List.zip3 pages (Evolve.empty :: worlds |> List.truncate pages.Length) worlds
+
+/// The jobs that each town was dealt in one act. By the whole story's map, a place is of the same town when short walks lead
+/// to it from the town or from a job's place there: counted apart from the rule that deals (`JobDeal.isWanted`).
+let private dealtIn (steps: (Page * World * World) list) (final: World) : (string * int) list =
+    let deals =
+        steps
+        |> List.collect (fun (page, _, after) ->
+            let act = after.Arc |> Option.bind StoryArc.current |> Option.bind _.Began
+
+            Evolve.pageEvents page
+            |> List.choose (function
+                | HooksSeeded(place, _, hooks) when not hooks.IsEmpty ->
+                    Some(act, place, hooks |> List.choose _.Place |> List.map _.At)
+                | _ -> None))
+
+    ([], deals)
+    ||> List.fold (fun towns (act, place, jobs) ->
+        let reach = place :: jobs |> List.map (Road.townOf final) |> Set.unionMany
+
+        match towns |> List.partition (fun (began, _, known, _) -> began = act && Set.contains place known) with
+        | (_, town, known, dealt) :: _, others -> others @ [ act, town, known + reach, dealt + jobs.Length ]
+        | [], _ -> towns @ [ act, place, reach, jobs.Length ])
+    |> List.map (fun (_, town, _, dealt) -> Id.location town, dealt)
+
+/// The mark beside the readers' (the coordinator, 25 Dec): at most two jobs dealt in one town.
+let dealMark (stories: StoryCount list) : JobSets.Mark =
+    let over =
+        stories
+        |> List.collect (fun story ->
+            story.Dealt
+            |> List.filter (fun (_, dealt) -> dealt > JobDeal.count)
+            |> List.map (fun (town, dealt) -> $"{story.Key} {town} {dealt}"))
+
+    { Name = "V8 at most two jobs dealt in one town, an act"
+      Passed = over.IsEmpty
+      Found = if over.IsEmpty then "none over" else String.concat ", " over }
 
 let count (key: string) (pages: Page list) (failed: string option) : StoryCount =
     let steps = steps pages
@@ -230,6 +268,7 @@ let count (key: string) (pages: Page list) (failed: string option) : StoryCount 
                 | GoldChanged(who, gold) when List.contains who before.Party -> Some gold
                 | _ -> None)
             (fun before _ -> not (openIn before).IsEmpty)
+      Dealt = dealtIn steps final
       Failed = failed
       Broken =
         Evolve.empty :: Pacing.worldsOf pages
@@ -251,9 +290,13 @@ let countLines (story: StoryCount) =
           $"  {job.Title}: on offer from {page job.Offered}, told {page job.Told}, taken {page job.Taken}, {ended}"
       $"  XP while a job was open: {sums story.OpenXp}"
       $"  coin while a job was open: {sums story.Coin}"
+      let dealt = story.Dealt |> List.map (fun (town, dealt) -> $"{town} {dealt}") |> String.concat ", "
+      $"  jobs dealt: {dealt}"
+
       match story.Failed with
       | Some error -> $"  FAILED TURN: {error}"
       | None -> ()
+
       for problem in story.Broken do
           $"  BROKEN RULE: {problem}" ]
 

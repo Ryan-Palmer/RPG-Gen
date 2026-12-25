@@ -78,6 +78,14 @@ let tests =
               Expect.isNone counted.Jobs[1].Taken "the other is left"
               Expect.equal counted.OpenXp [ 2, 50 ] "not the page that ends it"
               Expect.equal counted.Coin [ 2, 5 ] "not the coin from before"
+              Expect.equal (counted.Dealt |> List.map snd) [ JobDeal.count ] "one town, two jobs"
+              Expect.isTrue (JobStories.dealMark [ counted ]).Passed "no more than two"
+
+              let over =
+                  { counted with
+                      Dealt = [ "town", JobDeal.count + 1 ] }
+
+              Expect.isFalse (JobStories.dealMark [ counted; over ]).Passed "one town over"
               Expect.exists (JobStories.countLines counted) _.Contains("FAILED TURN: stopped") "a failed turn is said"
           }
 
