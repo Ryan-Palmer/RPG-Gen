@@ -55,3 +55,21 @@ if (mode === "make") {
         }
     }
 }
+
+// Added after the answers were read: how often a real blow lands where it is meant, and how often the rule on people who are not hostile refuses one.
+if (mode === "count") {
+    const key = JSON.parse(fs.readFileSync(`${a}/key.json`, "utf8"))
+    const answers = [1, 2].map(reader => Object.fromEntries([1, 2, 3, 4].flatMap(part => fs.readFileSync(`${a}/r${reader}-${part}.txt`, "utf8").trim().split(/\r?\n/)).map(line => line.trim().split(/\s+/)).map(([id, aim, keep]) => [id, { aim, keep }])))
+    const all = test => row => answers.every(one => test(one[row.id], row))
+    const real = key.filter(all(answer => !/[NX]/.test(answer.aim)))
+    const right = all((answer, row) => answer.aim.includes(row.letter))
+    const calm = row => !/Hostile\]$/.test(row.struck)
+    for (const [name, rows] of [["outside a fight", real.filter(row => !row.fight)], ["in a fight", real.filter(row => row.fight)]])
+        console.log(`\n${name}: a blow at somebody listed ${rows.length}, struck as meant ${rows.filter(right).length}; with two or more others there ${rows.filter(row => row.count > 1).length}`)
+    const outside = real.filter(row => !row.fight)
+    const meant = outside.filter(row => calm(row) && right(row))
+    console.log("meant for somebody not hostile:", meant.length, "refused for that:", meant.filter(row => /not hostile/.test(row.refused)).map(row => row.id).join())
+    const guarded = key.filter(row => !row.fight).filter(all(answer => answer.keep !== "-"))
+    console.log("outside, words protect somebody there:", guarded.length, "with a blow by this hero:", guarded.filter(row => outside.includes(row)).length)
+    console.log("no blow by this hero, outside:", key.filter(row => !row.fight).filter(all(answer => answer.aim === "N")).length)
+}
