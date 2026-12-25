@@ -178,7 +178,7 @@ scores as HINDER, as play uses it. Live: `run acts --seeds 3` plays six fights w
 What a hero has from a won act in a fight that did nothing to a foe (`docs/design/won-tries.md`): SEES, BREATH, BOUND,
 FOOTING, BESIDE, HAND or OTHER, out of what the state allows (`WonTries.offered`). `evals/won-tries/tune.json`: 30 acts from
 eval fights and 10 made up. `blind.json`: 60 by a fresh writer (`spikes/won-tries-400/writer.md`), run once with the wording
-frozen; whoever words the question does not read it. `RPGGen.Eval won-tries [--set blind] --repeats 3 --label <name>`.
+frozen; whoever words the question does not read it (spent 25 Dec). `RPGGen.Eval won-tries [--set blind] --repeats 3 --label <name>`.
 
 ### 1b2a. Set-piece sets (#254; written 21 Dec, before any question was worded)
 
