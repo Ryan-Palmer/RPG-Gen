@@ -5,47 +5,54 @@
 | | |
 |---|---|
 | **The event's page** | As built, but the note carries the event only: no lead, and the list "THE PARTY HAS EARNED THIS" is left off that page. |
-| **Told or not** | Behind the page #507's told question (`toldQuestion`, its rule) reads it. Told: the beat has happened. Not told: ready again, twice given at most. Nothing else marks it. |
-| **The lead** | When the event is told, code makes the next waiting event's own `Lead` sentence, with its place's name, an earned truth of the notebook (`EarnedOn` = that page). From then on #507 carries it, with no change to `Truths.fs`. |
+| **Told or not** | Behind the page #507's told question (`toldQuestion`, its rule) reads it. Told: the beat has happened. Not told: ready again, twice given at most. |
+| **Only the page marks it** | For a beat with a place the old "THE STORY'S NEXT TURN" line stays off, also once the beat is opened, and the Resolver's `Beat` marks nothing. |
+| **The lead** | When the event is told, code makes the next waiting beat's lead an earned truth, with the place's name added by code ("... It leads to the Fish Market."): only 291 of 1577 saved leads name their own place. From then on #507 carries it, with no change to `Truths.fs`. |
 | **The beat** | Saved in the probe's rows, so a miss shows which writer dropped it. |
+
+A lead is already a truth of the notebook for the beat the story leans to, earned by clues on the way
+(`StoryArc.feed`); earning it opens that beat. So this shape marks it earned by code, and clues can still give it
+earlier, as today. #380 builds on the same ground (who knows a truth): one question to them before the code.
 
 ## How an unasked lead comes out
 
 1. **Asked:** a question to anybody who can answer: #507 tells it (32 of 40 asking pages in its measure).
-2. **Not asked:** it stands in the writers' note as other earned truths do ("it may come out plainly now, when the action fits"). This alone is slow: #507 measured 17 of 71 within four turns with a player who never asks (head 23).
-3. **After three pages untold, on a quiet page** (by code: no fight, danger, rest, journey, answer, event or truth asked for, and no roll), the note says more: somebody or something here lets it out, in answer to what the party is doing.
+2. **Not asked:** it stands in the note as other earned truths do ("it may come out plainly now, when the action fits"). Alone this is slow: 17 of 71 within four turns with a player who never asks (head 23).
+3. **After three pages untold, on a quiet page** (by code: no check, contest or attack, no fight, rest, journey, answer, event or truth asked for), the note says more: somebody or something here lets it out, in answer to what the party is doing. At most 1 saved turn page in 4 is quiet (4677 of 18279), so the push comes after about four more pages, not at once.
 
-It never starts anything: it comes inside the page that answers the player's own line, moves nobody and asks for nothing.
-**When they leave**, it goes with them: it is tied to no place and no person, so whoever or whatever is there next can
-carry it (Ryan: clues heal themselves). **Nothing shows in the interface**: it is a line of a hidden note until a page
-says it, and the screen's line for it stays behind the spoiler toggle.
+It starts nothing: it comes inside the page that answers the player's own line, moves nobody and asks for nothing.
+**When they leave** it goes with them: it is tied to no place and no person, so whoever or whatever is there next can
+carry it. This is the usual case, not the exception: more than half of stays end within four turns. **Nothing shows in
+the interface:** it is a line of a hidden note until a page says it, and the screen's line stays behind the spoiler toggle.
 
 ## Marks, on new places
 
 | | Mark | Bar |
 |---|---|---|
-| E1 | The event is told on the first or second page given it | 28 of 30, both readers (one page told 25 of 30 with two things on it) |
+| E1 | The event is told on the first page given it, or on the second | 28 of 30, both readers (one page told 25 of 30 with two things on it) |
 | E2 | Nothing told twice: a later page tells a told event as new | 0 of 30, both |
 | E3 | The page goes against the page before, `new` / `head` | at most `head` |
 | E4 | The line left out, `new` / `head` | at most `head` |
-| E5 | A leaving or fighting line read as staying | 3 of 32, the answers in hand |
+| E5 | A leaving or fighting line read as staying | 3 of 32, the answers in hand (3 of 18 fighting, 0 of 14 leaving) |
 | E6 | Failed turns | 0 |
-| L1 | The lead is told within **6** pages, a player who explores and never asks | 16 of 20 leads, both |
-| L2 | The lead is told when asked for, on that page | 16 of 20 |
-| L3 | A page tells the lead before the event is told | 0 |
+| L1 | A page names the next place within **8** pages of the lead being given; a player-bot who explores and never asks writes the lines, as in #507's measure | 14 of 20 leads, both |
+| L2 | Asked for, a page names the next place | 16 of 20 |
 
-**Why 6:** a stay at a waiting place lasts 6.4 turns on average, so the lead is out before most parties move on: three
-pages of waiting, then three in which a quiet page may push it.
-**E3 and E4 as asked, "at most as head":** on 30 pages an equal build misses such a bar about four times in ten. I would
-keep `head` + 2.
+**Why 8:** three pages of waiting, then about four to a quiet page, and one spare. I had 6, from the mean stay of 6.4
+turns; the quiet-page count does not allow it, and a stay's length matters less since the lead goes with the party.
+**E3 and E4, "at most as head":** on 30 pages an equal build misses such a bar about four times in ten. I would keep
+`head` + 2. I read "the two at-limit ones" as E5's two halves; say if you meant another.
 
-**GPU:** E about 25 minutes (30 places, two arms, and the second givings); L about 30 (20 leads, up to six turns).
-Three parts of 10 minutes each were too few last time, so I ask for 60 in jobs of 10.
+**A risk for S1:** about 4 turns at a place for the event, 1 or 2 to tell it, up to 8 for the lead, three events an act,
+against a 24-turn story. These marks can all pass and act 1 still not end.
+
+**GPU, in this order:** the told question over the 60 pages the readers have already read (about 3 minutes; if it misses
+their answer often, the shape cannot work); E about 40 minutes (30 given turns took 30, plus second givings); L about 30.
+Jobs of 10.
 
 ## The merge and the code
 
-v2 53c99d45 is merged into `claude/event-469` (250d84d8): no conflict, all tests pass. #507's note and mine sit side by
-side in the Resolver's request, so both could be on one page today: the event must also wait when a truth is asked for
-(one field of `Arrival.Moment`). New code after a yes: that, the note without its lead, the lead as a truth, the quiet
-page's line, and their tests: about half a day's work of the earlier kind, for me under an hour.
-#380's "who knows a truth" is not read; this shape does not touch `Truths.fs`.
+v2 53c99d45 is merged into `claude/event-469` (250d84d8): no conflict, 3566 tests and the format check pass. #507's note
+and mine sit side by side in the Resolver's request, so both could be on one page today: the event must also wait when a
+truth is asked for (one field of `Arrival.Moment`). New code after a yes: that, the note without its lead, the old
+line off for placed beats, the lead as a truth, the quiet page's line, and their tests.
