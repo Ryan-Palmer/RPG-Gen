@@ -56,6 +56,84 @@ let tests =
               Expect.equal (ask world "I ask Old Tam for a net." (fun _ -> 0.1)) (None, 1) "a clear no settles it"
           }
 
+          test "whom the dice won over may tell what they hide, and nobody else (#444)" {
+              let die: D20 =
+                  { Faces = [ 12 ]
+                    Kept = 12
+                    Modifier = 0
+                    Total = 12
+                    Advantage = Normal }
+
+              let company = [ world.Characters[tam] ]
+              let press = act (check Persuasion (Some "old-tam"))
+              let rolled success = Checked(mira, SkillCheck Persuasion, 15, die, success)
+              let won actions rolls = Truths.wonOver world company actions rolls |> List.map _.Id
+              Expect.equal (won [ press ] [ rolled true ]) [ tam ] "won"
+              Expect.equal (won [ press ] [ rolled false ]) [] "lost"
+              Expect.equal (won [ press ] [ rolled true; rolled false ]) [] "one of two lost"
+              Expect.equal (won [ act (check Persuasion None) ] [ rolled true ]) [] "against nobody named"
+
+              Expect.equal
+                  (won [ act (check Stealth (Some "old-tam")) ] [ Checked(mira, SkillCheck Stealth, 15, die, true) ])
+                  []
+                  "no roll for an answer"
+
+              let note won = Prompts.replyNote won [ world.Characters[tam], None ]
+              Expect.stringContains (note company) "WON OVER ON THIS PAGE:\n- Old Tam [old-tam]" "the exception"
+              Expect.isFalse ((note []).Contains "WON OVER") "else the rule holds"
+              Expect.stringStarts (note company) (note []) "the rest is as before"
+          }
+
+          test "words that go for what somebody hides get a roll when none is there (#444)" {
+              let goesFor lastActions actions yes =
+                  let pages =
+                      match List.rev (pages 3) with
+                      | last :: earlier -> List.rev ({ last with Actions = lastActions } :: earlier)
+                      | [] -> []
+
+                  let odds _ _ (_: string) _ (_: CancellationToken) =
+                      Task.FromResult(Some(Map [ "YES", yes; "NO", 1.0 - yes ]), Shared.marker "hidescheck")
+
+                  let person, calls =
+                      (TruthStep.goesFor
+                          odds
+                          world
+                          pages
+                          None
+                          actions
+                          "I ask Old Tam what he hides."
+                          CancellationToken.None)
+                          .GetAwaiter()
+                          .GetResult()
+
+                  person |> Option.map _.Id, calls.Length
+
+              let talk = act (NoRoll "talk")
+              let press = act (check Insight (Some "old-tam"))
+              Expect.equal (goesFor [] [ talk ] 1.0) (Some tam, 4) "both orders, and two counts"
+              Expect.equal (goesFor [] [ talk ] 0.1) (None, 2) "a clear no: one order"
+              Expect.equal (goesFor [] [ press ] 1.0) (None, 0) "a roll is there already"
+              Expect.equal (goesFor [ press ] [ talk ] 1.0) (None, 0) "they were rolled against on the page before"
+
+              let rolled planned actions =
+                  Truths.withRoll world world.Characters[tam] planned actions
+                  |> List.map (fun action ->
+                      match action.Kind with
+                      | Check(_, check, difficulty, _, against) -> Some(check, difficulty, against)
+                      | _ -> None)
+
+              let against skill = Some(SkillCheck skill, Medium, Some(ObstacleId "old-tam"))
+              Expect.equal (rolled [] [ talk ]) [ against Persuasion ] "Persuasion, unless the plan says otherwise"
+
+              Expect.equal
+                  (rolled [ act (Check("why", SkillCheck Intimidation, Easy, Normal, None)) ] [ talk ])
+                  [ against Intimidation ]
+                  "a threat stays one"
+
+              Expect.equal (rolled [] [ act (check History None) ]).Length 2 "beside another roll"
+              Expect.equal (rolled [] []) [] "nobody acts"
+          }
+
           test "nothing waits, or nobody is there to answer: no question" {
               Expect.equal
                   (ask (holding [ secret "open" None None ]) "I ask Old Tam." (fun _ -> 1.0))

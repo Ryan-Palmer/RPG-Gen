@@ -170,6 +170,8 @@ let all: Net list =
       // Do the player's words speak to somebody here (#379)? It fires when they speak to nobody: no reply is asked for.
       acts "spokenTo" (count "spokenasked") (seconds "spokencheck") (count "spokennobody")
       acts "truthAskedFor" (count "truthquestion") (seconds "askedforcheck") (count "truthasked")
+      // What somebody hides, pressed for with no roll (#444): it fires when code adds the roll.
+      acts "hidesRolled" (count "hidesasked") (seconds "hidescheck") (count "hidesrolled")
       // The words are put to somebody by name, or to nobody who is here (#491): code leaves nobody to answer.
       acts "addressed" None None (count "answernobody")
       // The words of the person spoken to (#379): told, and added to the page by code.

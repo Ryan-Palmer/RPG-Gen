@@ -70,8 +70,15 @@ let private written (world: World) (reply: Reply option) : Line option =
               Says = bare reply.Says }))
 
 /// The reply as the page may tell it, or why not; None for nobody. `told`: the page's own words without the reply;
-/// `seen`: the players' view of them, so a name of the arc's that the beat tells may be said.
-let check (world: World) (seen: PlayersView.Seen) (told: string) (reply: Reply option) : Result<Line, Drop> option =
+/// `seen`: the players' view of them, so a name of the arc's that the beat tells may be said; `won`: whom the party won over
+/// on this page (#444), who may say what their own line holds.
+let check
+    (world: World)
+    (seen: PlayersView.Seen)
+    (won: Character list)
+    (told: string)
+    (reply: Reply option)
+    : Result<Line, Drop> option =
     written world reply
     |> Option.map (fun line ->
         let runs = Copies.runs world
@@ -82,7 +89,10 @@ let check (world: World) (seen: PlayersView.Seen) (told: string) (reply: Reply o
         /// Nor is a truth the party has earned (#507), though somebody's `Concept` or aim says the same.
         let earned = world.Notebook.Secrets |> List.filter Notebook.earned |> List.map (_.Truth >> runs)
 
-        let own = Set.difference (runs line.Says) (Set.unionMany (runs told :: given @ earned))
+        let opened =
+            won |> List.filter (fun person -> person.Id = line.Speaker.Id) |> List.map (_.Concept >> runs)
+
+        let own = Set.difference (runs line.Says) (Set.unionMany (runs told :: given @ earned @ opened))
 
         if line.Says = "" then
             Error NoWords

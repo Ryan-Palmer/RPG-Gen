@@ -751,7 +751,31 @@ let private writeTurn
             |> Option.map (fun truth -> Truths.withoutRoll before truth actions)
             |> Option.defaultValue actions
 
-        let extraCalls = extraCalls @ truthCalls
+        // What somebody here hides, asked for with no roll planned or left: the dice decide (#444). What the party has earned
+        // goes first.
+        let! pressedFor, hidesCalls =
+            match joining.Asking, truth with
+            | JoinStep.Nobody, None when
+                play.IsNone
+                && fallen.IsNone
+                && sent.Toward.IsNone
+                && not (Commands.isCommand input)
+                && not (not actions.IsEmpty && actions |> List.forall cannotAct)
+                ->
+                TruthStep.goesFor (askSecretOdds engine) before pages asked.Answer actions said ct
+            | _ -> Threading.Tasks.Task.FromResult(None, [])
+
+        let actions =
+            pressedFor
+            |> Option.map (fun person ->
+                let planned = interpreted |> Option.map _.Answer |> Option.defaultValue []
+
+                Truths.withRoll before person planned actions
+                |> List.map (fun action ->
+                    if List.contains action actions then action else Mechanics.biasDc header.Difficulty before action))
+            |> Option.defaultValue actions
+
+        let extraCalls = extraCalls @ truthCalls @ hidesCalls
         emit (Interpreted actions)
 
         // 2. Mechanics
@@ -856,7 +880,10 @@ let private writeTurn
         let reply =
             let told = writing answered
 
-            Replies.check after (PlayersView.seenOn pages allEvents told after) told answered.Reply
+            let won =
+                if play.IsSome then [] else Truths.wonOver before (Asked.company players) played mechanics.Rolls
+
+            Replies.check after (PlayersView.seenOn pages allEvents told after) won told answered.Reply
             |> Option.map (
                 Result.bind (fun line -> if resolverStep.SumChanged then Error Replies.SumChanged else Ok line)
             )
