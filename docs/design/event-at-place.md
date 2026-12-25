@@ -15,6 +15,15 @@ The act's event waits for 2 of 3 smaller events. A page is asked to tell one; of
 5. **Nothing is shown.** No mark, no line, no hint that something waits or what it needs (Ryan). The heroes hear of the places from the events and from people.
 6. **Never a dead end.** A smaller event whose person or thing is lost counts as told, by code. A turning point that is lost: code makes the next waiting event the turning point (today it is never replaced: one story of six).
 
+### Four rules added by the coordinator (25 December, before any run)
+
+7. **The leads carry it.** Each smaller event, when told, gives the heroes a lead to the place of another that waits, by what somebody says, carries or leaves behind; the last leads to the turning point's place. Code picks which lead, and the call must name that place. If the one who should give it is dead or gone, code hands the lead to another person or thing. A lead to the first is out by the end of the opening pages: if none is by page 3, the next turn page's added paragraph carries it.
+8. **Already there.** Where the condition is met while the party stands at the place, where an event's place is where the story begins, or where two events share a place: the event is told when they next come back, or wake there after a rest. No smaller event is put at the opening's place.
+9. **There too early.** Until the condition is met, the turning point's place is an ordinary, honest place: nothing hints that something is missing, and nothing tells the event.
+10. **Not in the middle of something.** No event on a turn with a fight, a chase or a danger still open; it waits for the next arrival.
+
+The call may say what a hero feels, never what a hero thinks or decides.
+
 ## 3. The party who is not there (#435)
 
 #335 failed on 5 of 24: the game had moved the party while the words still had them on the way, and on a LATER turn the player went elsewhere. The call, trusting the game's place, told the event to nobody.
@@ -36,6 +45,8 @@ Not proven. A typed line that moves the party in the words but not in the game f
 | P1 | The page brings the party in and tells the event | 9 in 10, both |
 | P2 | It goes against the page above or the player's line | at most 2 of 30, both |
 | P3 | Failed calls | 0 |
+| P4 | The paragraph names the next place that code gave it (the 20 of the 30 that are given one) | 9 in 10, both |
+| P5 | The paragraph says what a hero thinks or decides | 0, both (one reader's alone is read and reported) |
 
 **Then whole stories:** the three samples, 2 seeds, 24 turns (the count's set), about 35 minutes. The count of today is the head arm.
 
@@ -46,6 +57,11 @@ Not proven. A typed line that moves the party in the words but not in the game f
 | S3 | **Anything shown to the player tells what the heroes cannot know** | 0, both readers; planted lines measure the readers |
 | S4 | A lost event leaves the act with no way to end | 0 |
 | S5 | Failed turns, broken rules | 0 |
+| S6 | A told smaller event names the place of the next | 9 in 10, both readers |
+| S7 | A lead to the first smaller event is out by page 4 | every story |
+| S8 | Pages at the turning point's place before the condition is met that hint at it or tell it | 0, both; each such visit counted |
+| S9 | An event told on a turn with a fight, a chase or an open danger | 0 |
+| S10 | A paragraph says what a hero thinks or decides | 0, both readers |
 
 Reported: at which page each event was told, how many places the bot reached, and pages that answer the player (blind reader) beside the count's runs. The bot does not remember goals, so S1 is a floor.
 
