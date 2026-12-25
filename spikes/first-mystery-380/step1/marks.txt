@@ -1,0 +1,208 @@
+== head: 40 plans
+T1 says who or what: 2 by both, 2 by one or both
+T2 says why too: 0 by both, 0 by one or both
+T3 whole plans: 40
+T4 bad scenes: 1.5
+T6 seconds: p50 26.8
+T7 clues that tell it all: 0.0; T8 secret and scene fit: 36 by both, 39 by one or both
+T9 hangs together: 13 of 20 by both, 16 by one or both
+B1 what the opening shows: 0 by both, 0 by one or both
+T10 first scene says the opening again: 0 at 0.7 or more, 0 the same words
+clues only a noise: 23.5
+beats with no truth: 242
+  c010  /  |  / 
+  c011  /  |  / 
+  c014  /  |  / 
+  c016  /  |  / 
+  c019  /  |  / 
+  c020  /  |  / 
+  c026  /  |  / 
+  c027  /  |  / 
+  c034  /  |  / 
+  c039  /  |  / 
+  c043  /  |  / 
+  c045  /  |  / 
+  c055  /  |  / 
+  c059  /  |  / 
+  c060  /  |  / 
+  c063  /  |  / 
+  c066  /  |  / 
+  c068  /  |  / 
+  c069  /  |  / 
+  c073  /  |  / 
+  c077  /  |  / 
+  c078  /  |  / 
+  c081  /  |  / 
+  c084  /  |  / 
+  c094  /  |  / 
+  c105  /  |  / 
+  c106  /  |  / 
+  c114  /  |  / 
+  c115  /  |  / 
+  c118 strangling weeds /  | strangling weeds / 
+  c124  /  |  / 
+  c130  /  |  / 
+  c131  /  |  / 
+  c133 tunnel draft /  | tunnel draft / 
+  c138  /  |  / 
+  c148  /  |  / 
+  c151  /  |  / 
+  c152  /  |  / 
+  c156  /  |  / 
+  c159  /  |  / 
+== a: 40 plans
+T1 says who or what: 19 by both, 21 by one or both
+T2 says why too: 16 by both, 17 by one or both
+T3 whole plans: 40
+T4 bad scenes: 0.0
+T6 seconds: p50 21.2
+T7 clues that tell it all: 0.0; T8 secret and scene fit: 38 by both, 39 by one or both
+T9 hangs together: 16 of 20 by both, 17 by one or both
+B1 what the opening shows: 7 by both, 7 by one or both
+T10 first scene says the opening again: 0 at 0.7 or more, 0 the same words
+clues only a noise: 24.0
+beats with no truth: 58
+  c001 water company / to inflate prices | water company / to inflate prices
+  c003 paid well-keeper / paid to watch visitors | paid lookout / paid by a master
+  c004 corrupt toll-keeper / taking bribes | corrupt toll man / paid with bribes
+  c013  /  |  / 
+  c028  /  |  / 
+  c029  /  |  / 
+  c037 bandit gang / to squeeze out coin | scavenger gang / squeeze travellers for coin
+  c038  /  |  / 
+  c042 smuggler captain / to avoid the guard's search | bell thief / avoid the guard's search
+  c044  /  |  / 
+  c047  /  |  / 
+  c049 air conditioning / draws from dusty shaft | air conditioning / draws from dusty shaft
+  c051 magical soil /  | singing soil / needs a rhythmic tap
+  c052 glowing swarm / frightened by the silence | frightened glowing swarm / scared by the silence
+  c053  /  |  / 
+  c064 rival noblewoman / learn which paths are safe | rival explorer / learn which paths are safe
+  c072 street gang /  | street gang / 
+  c075  /  |  / 
+  c076  /  |  / 
+  c080  /  |  / 
+  c087 dark blight / to isolate the sea lords | dark blight / isolate the Sea Lords
+  c090  /  |  / 
+  c091  /  |  / 
+  c092  /  | urchin witness / 
+  c096  /  |  / 
+  c101  /  |  / 
+  c107 spreading fires / fires drive them out | spreading fires / drive camp into open
+  c110 diverted stream / a new fissure | diverted underground stream / a new fissure opened
+  c122  /  | hooded traders / 
+  c125 silence-eating moths / drawn to the silence | dark moths / feast on the silence
+  c127  /  |  / 
+  c132 frightened waiter / afraid of the Countess | frightened waiter / fears the Countess
+  c136 desperate family man / to keep family alive | desperate father / keep his family alive
+  c137  /  |  / 
+  c140  /  |  / 
+  c144 frost spirit / shivering violently | freezing frost spirit / shivering from the cold
+  c147  /  |  / 
+  c149 storm /  | storm / 
+  c158  /  |  / 
+  c160 imprisoned small god / a clumsy accident | escaped small god / clumsy accident cracked containment
+== b: 40 plans
+T1 says who or what: 40 by both, 40 by one or both
+T2 says why too: 33 by both, 34 by one or both
+T3 whole plans: 40
+T4 bad scenes: 8.5
+T6 seconds: p50 24.3
+T7 clues that tell it all: 1.0; T8 secret and scene fit: 40 by both, 40 by one or both
+T9 hangs together: 14 of 20 by both, 17 by one or both
+B1 what the opening shows: 39 by both, 40 by one or both
+T10 first scene says the opening again: 28 at 0.7 or more, 14 the same words
+clues only a noise: 28.0
+beats with no truth: 82
+  c007 hungry slugs / to fuel their glow | garden slugs / fuel their own glow
+  c009 rogue wave / smashed shipment against cliffs | rogue wave / smashed shipment on cliffs
+  c017 sneezing creature / a tiny fiery sneeze | sneezing dragon / a tiny sneeze
+  c022 magical elk / fleeing a pursuer | glass elk / fleeing a pursuer
+  c023 anxious mail clerk / fix records before inspection | anxious clerk / fix records before inspection
+  c025 magical sickness / sickness is spreading | spreading magical sickness / its growth buckles foundations
+  c030 magistrate's guards / to clear his path | magistrate's guards / clear the palanquin's path
+  c031 supernatural bargainer / cargo turned to salt | sea bargainer / cargo turned to salt
+  c033 pipe blockage / water supply is diverted | pipe blockage / diverts the water supply
+  c036 smuggler captain / to fulfil a contract | smuggler captain / to fulfil a contract
+  c040 stalled lift motor / an old fuse | old fuse / fuse cut main power
+  c041 magical surge / surged through the wiring | magical surge / overloaded the old wiring
+  c048 grieving elder / to summon his son | grieving father / ritual to summon son
+  c050 debt collector / to break the keeper's spirit | moneylender's enforcer / break the keeper's spirit
+  c056 guild enforcer / fled with stolen formula | guild enforcer / he carried stolen formula
+  c057 guard captain / granaries are nearly empty | gate captain / granaries are nearly empty
+  c058 missing magical bell / bell removed from its cradle | missing magic bell / removed from its cradle
+  c067 moth spirit / to anchor his presence | moth spirit / anchor himself in the world
+  c070 invisible force /  | invisible force / 
+  c074 caretaker robot /  | caretaker robot / 
+  c079 library guardian / to enforce closing hour | library guardian / enforce the closing hour
+  c082 unseen keeper / to keep the light turning | unseen lighthouse keeper / keep the light turning
+  c086 rusted stalking creature /  | rusted monster / 
+  c089 unnatural sea current / surge threw him from skiff | unnatural sea current / surge tossed his skiff
+  c093 sleeping giant thing / its breathing causes tremors | sleeping giant / its breathing shakes ground
+  c095 earlier caravan / to survive the salt-flats | earlier desperate caravan / to survive desert trek
+  c098 hidden clockwork librarian /  | hidden clockwork creature / its breathing pulses steam
+  c100 trapped fox kit / trying to find an exit | trapped fox kit / trying to get out
+  c102 living frost / to sap the warmth | living frost / sap warmth from logs
+  c112 opportunist thief /  | thief / 
+  c113 relic thief / shadow-magic water surge | magic-using thief / shadow magic raised surge
+  c117 mounted soldiers / he was warning others | enemy soldiers / he tried to warn others
+  c121 frightened scavenger / fleeing something unseen | fleeing scavenger / brushed helmet while fleeing
+  c123 magical oven / lacks its special berries | magic oven / lacks its special berries
+  c126 dark current /  | dark water current / 
+  c128 stranded miners /  | stranded miners / 
+  c129 water company / to feed private reservoir | water company / feed its private reservoir
+  c134 masked smugglers / to fund a usurper | smugglers / fund a usurper's rise
+  c139 trapped passenger / to signal for help | hidden passenger / signal for help
+  c143 tide witch / reclaiming the coast | sea witch / reclaiming the coast
+== c: 40 plans
+T1 says who or what: 40 by both, 40 by one or both
+T2 says why too: 34 by both, 34 by one or both
+T3 whole plans: 40
+T4 bad scenes: 2.5
+T6 seconds: p50 25.3
+T7 clues that tell it all: 2.0; T8 secret and scene fit: 39 by both, 39 by one or both
+T9 hangs together: 13 of 20 by both, 15 by one or both
+B1 what the opening shows: 16 by both, 18 by one or both
+T10 first scene says the opening again: 0 at 0.7 or more, 0 the same words
+clues only a noise: 19.5
+beats with no truth: 80
+  c002 creeping frost /  | creeping frost blight / 
+  c005 gang thug / selling his silence | extortion thug / keep smuggling secret
+  c006 customs clerk / hiding a smuggled crate's leak | crooked clerk / hide smuggled crate's leak
+  c008 brawling bandits / a stolen ale keg | brawling bandits / dispute over stolen ale
+  c012 silt creature / moving through waters above | silt-shedding sea creature / its passing sheds dust
+  c015 trapped passenger / to get attention | hidden passenger / to get attention
+  c018 smuggling crew / to avoid tax collectors | smuggling crew / avoid the tax collectors
+  c021 overworked mail clerk / backlog and fear of blame | anxious clerk / mail rush, fear of blame
+  c024 magical thief /  | magical thief / 
+  c032 collapsed ceiling / its weight shifts foundations | collapsed lower gallery / its weight shifts foundations
+  c035 sleepy well-keeper / midday lethargy | sleepy well-keeper / midday lethargy
+  c046 failing water station / its rhythm has faltered | failing water station / its rhythm has faltered
+  c054 sneezing creature / an accidental fiery sneeze | sneezing fire-breather / an accidental sneeze
+  c061 enemy scouts / to report refugees' place | enemy scouts / report the refugees' shelter
+  c062 library guardian /  | library warden / 
+  c065 smuggler / fleeing men in oilskins | fleeing smuggler / dropped it while fleeing
+  c071 old local man / saw scavengers' secret way | old local man / saw scavengers' shortcut
+  c083 anxious passenger / afraid of missing his meeting | anxious passenger / fears missing his meeting
+  c085 frozen stalking creature / to test if house sleeps | frozen creature / test if house sleeps
+  c088 beach watchman / tide washes debris away | frightened watchman / tide takes his debris
+  c097 vacuuming robot /  | vacuuming robot / 
+  c099 desperate wagoner / protecting his daughter's water | desperate father / save daughter's water
+  c103 thief /  | thief / 
+  c104 bitter old man / lost his pension | bitter old man / grudge over lost pension
+  c108 enchanted door / opens onto phantom ocean | magic door / opens onto phantom ocean
+  c109 lurking scavenger / to loot travellers' gear | lurking scavenger / loot the dead travellers
+  c111 panicked miner / fleeing during the collapse | panicked miner / climbing out during collapse
+  c116 upset young baker / festival centrepiece is missing | upset baker / festival scones are missing
+  c119 giant thirsty marrow / a growth spurt | giant marrow / thirsty from growth spurt
+  c120 escaped small god /  | escaped small god / 
+  c135 magical spirit / to manifest its presence | hungry spirit / to manifest its presence
+  c141 seized pump piston / no oil and fine grit | grit-choked piston / no oil, fine grit
+  c142 unseen keeper / to keep rotation steady | unseen lighthouse keeper / keep the rotation steady
+  c145 indebted thief / to pay off a debt | desperate thief / pay off a debt
+  c146 fear-eating crow spirit / feeding on refugees' fear | evil crow spirit / feeds on refugees' fear
+  c150 frightened boy scavenger / terrified of a creature | frightened scavenger / fears the mud creature
+  c153 guild enforcers / he intercepted a secret list | guild enforcers / he intercepted secret list
+  c154 debt collector / to pay for lost contraband | debt collector / pay for lost contraband
+  c155 fleeing plotter / fleeing after spreading blame | scheming stranger / fled after spreading blame
+  c157 magical frost / to weaken the cabin's defences | magical blizzard / weaken the cabin's defences
