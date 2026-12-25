@@ -196,7 +196,7 @@ section 10.
 - `RPGGen.Eval jobs check`: the sets' own checks. No model.
 - `jobs hubs [--set tune|confirm]`: is a place a hub (H1). Tune wording on `tune` only.
 - `jobs drafts`, then `jobs compare <head-run> <new-run>`: do the arc writer's main drafts still pass (H2).
-- `jobs stories --set smoke|first|...|sixth`: six stories of 20 turns from `openings-2.json` (`fourth` to `sixth`; `openings.json`, `first` to `third`, is spent), played as the server plays them, with jobs on offer, two at a time; `smoke` is six turns in a town of our own (docs/design/jobs-in-play.md 4g). Its readers get `long-reader.md`.
+- `jobs stories --set smoke|first|...|sixth`: six stories of 20 turns (`openings.json`, `first` to `third`, and `openings-2.json`, `fourth` to `sixth`: both spent), played as the server plays them, with jobs on offer, two at a time; `smoke` is six turns in a town of our own (docs/design/jobs-in-play.md 4g). Its readers get `long-reader.md`.
 - `jobs taken [--set tune|confirm]`: did a page take the job on offer (A1, A2)? `taken.json`; tune on `tune` only.
 - `jobs agree`: is a job taken exactly when the player agrees (H4, H5). It prints keys only: nobody reads a set's
   lines before its run. `--set agree` is spent (H4 failed on it, 22 Dec); `--set agree2` replaces it. `--set smoke`: six lines of our own, to try the wiring on.

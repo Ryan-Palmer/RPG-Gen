@@ -566,6 +566,33 @@ The ends of the other jobs do not change. No job that was done in front of its a
 
 Two fresh readers, each alone, with `evals/side-quests/long-reader.md`; a third where they differ on a mark. With fewer than four jobs taken in all, V3 and V6 are not shown; with no job done in front of its asker, V7 is not shown, whatever the count says. Reported beside them: what 4g names, each hold read by hand, and jobs that still never end.
 
+### 4m. The six new stories: the result (25 Dec)
+
+Runs `20261225-180705-334-stories-fourth`, `20261225-182223-334-stories-fifth`, `20261225-183143-334-stories-sixth`; build f7f0e931a, 20 pages each. **Six jobs taken, none ended. No party brought its result back to the asker, so these stories do not test the mended ends (4k).**
+
+| Mark | Found | Reading |
+|---|---|---|
+| V3 ended or paid too soon | 0 | counts as shown by the rule (six taken), but says nothing: no job ended |
+| V5 failed turns, broken rules | 0 | met |
+| V6 taken without a yes | 0 | met |
+| V7 done in front of the asker, not ended | 0 | **not shown**: no job was done in front of its asker |
+| V8 more than two jobs dealt in a town | none | met |
+
+The two readers agree on every mark, so there was no third. Beside the marks: play on 2 of 6 (3 of 6 before); standoffs 16 and 15 of 120 pages (19 to 20 before); agreed to and missed 0; money 0 wrong; holds 0; doubts 0; somebody stood in the way 5 times. Experience with a job open: twice, 100 each; both readers find little done for either.
+
+**Why the six did not end**
+
+| Job | What happened |
+|---|---|
+| town-07 | a cry in the village drew the party away on page 11, and ten pages of climbing followed |
+| town-08 | **fault:** both people of the place were there for 13 pages and no page showed them. One holds what is asked for, so the job could not be done |
+| town-09, first | the party came to terms with somebody there, left, and never told the asker |
+| town-09, second | stuck in talk to the last page |
+| town-10 | done on page 5, and the player set off to be paid. Somebody stood in the way. **Fault:** when they gave way on page 9, the road led into the wild and not back to the asker |
+| town-12 | the party had an answer on page 3 and the truth on page 10, and the player never went back |
+
+**Also found.** town-09: the writer started two quests of its own for a job just told. The goal test (`tellsGoal`, 0.4 of the goal's words) saw five of about fifteen, so mend 5 does not cover it. town-10: the job's creature went into a sack on the page, and the record left it where it was; it was an item that the page had made, not the job's own thing. town-11: neither job was told in 20 pages, for the main story took the party out of the asker's town on page 6; the player asked for work three times elsewhere.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 
