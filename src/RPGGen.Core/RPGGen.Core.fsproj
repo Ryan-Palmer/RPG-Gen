@@ -62,6 +62,7 @@
     <Compile Include="Rules/Harm.fs" />
     <Compile Include="Rules/Clock.fs" />
     <Compile Include="Rules/Helping.fs" />
+    <Compile Include="Rules/Noticing.fs" />
     <Compile Include="Rules/Xp.fs" />
     <Compile Include="Rules/Rest.fs" />
     <Compile Include="Rules/Asked.fs" />

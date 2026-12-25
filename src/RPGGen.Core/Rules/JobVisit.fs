@@ -76,17 +76,12 @@ let held (world: World) (pages: Page list) : Held list =
           Thing = visit.Place.Thing |> Option.bind world.Items.TryFind
           By = visit.Place.Against })
 
-let private isLook =
-    function
-    | SkillCheck(Perception | Investigation) -> true
-    | _ -> false
-
 /// Did a member of the party win a roll that was no look? It may bring the goal about, and only the page's prose would
 /// say so.
 let private hasWon (world: World) (rolls: RollResult list) =
     rolls
     |> List.exists (function
-        | Checked(who, check, _, _, true) -> not (isLook check) && List.contains who world.Party
+        | Checked(who, check, _, _, true) -> not (Noticing.isLook check) && List.contains who world.Party
         | _ -> false)
 
 /// Whoever is against a job's goal and has the page. `IsLast`: they were heard before, and after this page the party does
@@ -167,7 +162,8 @@ let withoutPay (world: World) (ops: Op list) =
 let private looks (world: World) (rolls: RollResult list) =
     rolls
     |> List.choose (function
-        | Checked(who, check, _, _, success) when isLook check && List.contains who world.Party -> Some success
+        | Noticed _ -> Some true
+        | Checked(who, check, _, _, success) when Noticing.isLook check && List.contains who world.Party -> Some success
         | _ -> None)
 
 /// Have the players been told of what gives the trouble away?

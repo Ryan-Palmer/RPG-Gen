@@ -84,6 +84,19 @@ let average (world: World) (character: Character) (check: CheckKind) (asked: Adv
 
     die + float modifier
 
+/// The score without a die (SRD 5.2.1, Passive Perception): 10 and the modifier, 5 more with Advantage, 5 less with
+/// Disadvantage.
+let passive (world: World) (character: Character) (check: CheckKind) (asked: Advantage) =
+    let advantage, modifier = rolledWith world character check asked
+
+    let circumstances =
+        match advantage with
+        | Normal -> 0
+        | Advantage -> 5
+        | Disadvantage -> -5
+
+    10 + modifier + circumstances
+
 let test (rng: Rng) (world: World) (character: Character) (check: CheckKind) (asked: Advantage) =
     rolledWith world character check asked ||> rollD20 rng
 

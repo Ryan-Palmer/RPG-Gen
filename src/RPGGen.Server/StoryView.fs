@@ -482,6 +482,7 @@ let private rollerOf =
     | Refused(who, _)
     | DeathSave(who, _, _)
     | Skipped(who, _)
+    | Noticed(who, _, _, _, _)
     | Closed(who, _, _) -> Some who
     | Initiative(who, _, _) -> List.tryHead who
     | Helped _
@@ -581,6 +582,9 @@ let private rollViewsIn
                   outcome
                   (if hit then Some damage else None) ]
         | Refused(who, reason) -> [ unrolled (name who) "cannot" "refused" reason ]
+        | Noticed(who, roller, check, dc, score) ->
+            let missed = if who = roller then "what the roll missed" else $"what {name roller} missed"
+            [ unrolled (name who) $"notices {missed}" "success" $"{checkName check}: {score} without a roll, DC {dc}" ]
         | Helped _
         | Unrolled _ -> []
         | Initiative(who, roll, _) ->

@@ -489,6 +489,8 @@ let private act (world: World) (forNarrator: bool) (turn: RoundTurns.Told option
                 $"{name actor} and {name opponent} struggle, and {name (if actorWins then actor else opponent)} prevails"
         else
             Some(Slice.rollLine world result)
+    // Looks are noticed only outside a fight (#511).
+    | Noticed _ -> None
     | Helped _
     | Unrolled _ -> turn |> Option.map (unrolledAct world)
     | Refused(who, why) ->

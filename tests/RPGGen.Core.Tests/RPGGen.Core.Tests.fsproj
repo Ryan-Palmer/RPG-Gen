@@ -16,6 +16,7 @@
     <Compile Include="PromisesTests.fs" />
     <Compile Include="GiftsTests.fs" />
     <Compile Include="HelpingTests.fs" />
+    <Compile Include="NoticingTests.fs" />
     <Compile Include="FoundTwiceTests.fs" />
     <Compile Include="LetGoTests.fs" />
     <Compile Include="BetweenHeroesTests.fs" />

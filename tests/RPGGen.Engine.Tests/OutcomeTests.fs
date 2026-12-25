@@ -50,6 +50,21 @@ let notes =
               Expect.equal (noteIn down 1 [ { look with Actor = bramId } ]) "" "nothing of Bram's"
           }
 
+          test "a look that a sharp eye notices after all is told as that hero's success, by name (#511)" {
+              let sharp =
+                  { act bramId "Bram searches the beach" look.Kind with
+                      Kind = Check("dusk", SkillCheck Perception, Easy, Normal, None) }
+
+              let mechanics = played 1 world [ sharp ]
+              Expect.equal (noteIn world 1 [ sharp ]) "" "no note of finding nothing"
+              let told = Slice.rollsTold world mechanics.Rolls
+              Expect.isFalse (told.Contains "FAILURE") "the writers read no failure"
+              Expect.stringContains told "SUCCESS" "but a success"
+              Expect.stringContains (Slice.rolls world mechanics.Rolls) "FAILURE" "the DM screen has the die"
+              let lost = (played 1 world [ look ]).Rolls
+              Expect.equal (Slice.rollsTold world lost) (Slice.rolls world lost) "any other page reads as it did"
+          }
+
           test "a failed look tells what is in plain sight, and nothing hidden" {
               let note = noteOf 1 [ look ]
               Expect.stringContains note "FOUND NOTHING: Mira searches the beach." "the look"

@@ -89,6 +89,7 @@ let private actorOf roll =
     | Attacked(actor, _, _, _, _, _, _, _)
     | Unrolled actor
     | Helped(actor, _, _)
+    | Noticed(actor, _, _, _, _)
     | Refused(actor, _)
     | DeathSave(actor, _, _)
     | Skipped(actor, _)

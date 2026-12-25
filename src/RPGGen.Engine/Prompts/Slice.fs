@@ -352,17 +352,18 @@ let private d20 (roll: D20) =
     let modifier = if roll.Modifier >= 0 then $"+ {roll.Modifier}" else $"- {-roll.Modifier}"
     $"rolled {faces} {modifier} = {roll.Total}"
 
+/// What a check is, in words.
+let private checkWords (kind: CheckKind) =
+    match kind with
+    | SkillCheck skill -> $"{skill} check"
+    | AbilityCheck ability -> $"{ability} check"
+    | SavingThrow ability -> $"{ability} saving throw"
+
 /// One dice result, plainly, for the Resolver.
 let rollLine (world: World) (result: RollResult) =
     match result with
     | Checked(who, kind, dc, roll, ok) ->
-        let what =
-            match kind with
-            | SkillCheck skill -> $"{skill} check"
-            | AbilityCheck ability -> $"{ability} check"
-            | SavingThrow ability -> $"{ability} saving throw"
-
-        $"""{name world who}: {what} against DC {dc}: {d20 roll}: {(if ok then "SUCCESS" else "FAILURE")}"""
+        $"""{name world who}: {checkWords kind} against DC {dc}: {d20 roll}: {(if ok then "SUCCESS" else "FAILURE")}"""
     | Contested(who, roll, opponent, opposing, wins) ->
         $"{name world who} {d20 roll} against {name world opponent} {d20 opposing}: {(if wins then name world who else name world opponent)} WINS"
     | Attacked(who, target, weapon, roll, ac, hit, critical, damage) ->
@@ -375,6 +376,9 @@ let rollLine (world: World) (result: RollResult) =
     | Unrolled who -> $"{name world who}: no roll needed"
     | Helped(who, whom, ok) ->
         $"""{name world who}: helps {name world whom} with that check: {(if ok then "SUCCESS" else "FAILURE")}"""
+    | Noticed(who, roller, kind, dc, score) ->
+        let missed = if who = roller then "the roll" else $"{name world roller}'s roll"
+        $"{name world who}: notices what {missed} missed ({checkWords kind}, {score} without a roll, DC {dc}): SUCCESS"
     | Refused(who, why) -> $"{name world who}: cannot do this ({why})"
     | Initiative(who, roll, total) ->
         $"""{String.Join(", ", who |> List.map (name world))}: initiative {d20 roll}: {total}"""
@@ -388,6 +392,21 @@ let rollLine (world: World) (result: RollResult) =
 let rolls (world: World) (results: RollResult list) =
     results
     |> List.map (fun result -> "- " + rollLine world result)
+    |> fun lines -> String.Join("\n", lines)
+
+/// The dice results as the Resolver reads them: a failed look that somebody noticed after all (#511) is only their
+/// success, by name.
+let rollsTold (world: World) (results: RollResult list) =
+    let told (result: RollResult) =
+        match result with
+        | Noticed(who, roller, kind, dc, _) when who = roller ->
+            $"{name world who}: {checkWords kind} against DC {dc}: SUCCESS"
+        | Noticed(who, roller, kind, dc, _) ->
+            $"{name world who}: notices what {name world roller} is looking for, before {name world roller} does: {checkWords kind} against DC {dc}: SUCCESS"
+        | other -> rollLine world other
+
+    Noticing.withoutMissed results
+    |> List.map (fun result -> "- " + told result)
     |> fun lines -> String.Join("\n", lines)
 
 /// Events rendered as plain facts (for the Resolver after mechanics, and for the Narrator).

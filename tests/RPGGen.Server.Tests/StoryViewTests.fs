@@ -27,7 +27,29 @@ let private withPage (events: Event list) : Store.Story =
 let tests =
     testList
         "story view"
-        [ test "round-page rolls (#95): initiative and death saves have dice; a lost or spent turn is not a refusal" {
+        [ test "a look noticed after all (#511): the die that failed, then who noticed, with no die" {
+              let world = Evolve.ofPages fixture.Pages
+              let mira, bram = CharacterId "mira", CharacterId "bram"
+
+              let die =
+                  { Faces = [ 3 ]
+                    Kept = 3
+                    Modifier = 2
+                    Total = 5
+                    Advantage = Normal }
+
+              let views =
+                  StoryView.rollViews
+                      world
+                      [ Checked(bram, SkillCheck Perception, 15, die, false)
+                        Noticed(mira, bram, SkillCheck Perception, 15, 15) ]
+
+              Expect.equal (views |> List.map _.Who) [ "Bram"; "Mira" ] "who"
+              Expect.equal (views |> List.map _.Outcome) [ "failure"; "success" ] "what came of it"
+              Expect.equal (views |> List.map _.Faces) [ [ 3 ]; [] ] "one die"
+          }
+
+          test "round-page rolls (#95): initiative and death saves have dice; a lost or spent turn is not a refusal" {
               let world = Evolve.ofPages fixture.Pages
               let mira, bram = CharacterId "mira", CharacterId "bram"
 

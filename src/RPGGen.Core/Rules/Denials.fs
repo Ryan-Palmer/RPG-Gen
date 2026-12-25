@@ -58,26 +58,28 @@ type Denials =
     }
 
 /// The party members whose own roll on the page succeeded, or the check they helped with (#440): a passed check, a won
-/// contest or a hit.
+/// contest or a hit. A look that somebody noticed after all (#511) is won by them and by the one who looked.
 let partyWinners (world: World) (rolls: RollResult list) =
     rolls
-    |> List.choose (function
+    |> List.collect (function
+        | Noticed(actor, roller, _, _, _) -> [ actor; roller ]
         | Checked(actor, _, _, _, true)
         | Helped(actor, _, true)
         | Contested(actor, _, _, _, true)
-        | Attacked(actor, _, _, _, _, true, _, _) when world.Party |> List.contains actor -> Some actor
-        | _ -> None)
+        | Attacked(actor, _, _, _, _, true, _, _) -> [ actor ]
+        | _ -> [])
+    |> List.filter (fun actor -> List.contains actor world.Party)
     |> Set.ofList
 
 /// Some party member's roll on the page succeeded.
 let partyWon (world: World) (rolls: RollResult list) = not (partyWinners world rolls).IsEmpty
 
-/// `actor`, one of the party, rolled a look among `rolls` and failed it.
+/// `actor`, one of the party, rolled a look among `rolls` and failed it, and nobody noticed it after all (#511).
 let failedLook (party: CharacterId list) (actor: CharacterId) (rolls: RollResult list) =
     List.contains actor party
-    && rolls
+    && Noticing.withoutMissed rolls
        |> List.exists (function
-           | Checked(who, (SkillCheck Perception | SkillCheck Investigation), _, _, false) -> who = actor
+           | Checked(who, check, _, _, false) -> who = actor && Noticing.isLook check
            | _ -> false)
 
 /// A party member's look failed on the page and the party won nothing (#382): the clues on offer are left out of the

@@ -238,6 +238,8 @@ type RollResult =
     | Unrolled of actor: CharacterId
     /// Helped with another hero's check (#440): its success is theirs too.
     | Helped of actor: CharacterId * whom: CharacterId * success: bool
+    /// Right after a look that failed (#511): `actor`, perhaps the roller, has a passive score that reaches the DC.
+    | Noticed of actor: CharacterId * roller: CharacterId * check: CheckKind * dc: int * score: int
     | Refused of actor: CharacterId * reason: string
     // Round pages (docs/combat-rounds.md §7). A lost or spent turn is Skipped or Closed, never Refused, so it is not
     // counted as a refusal.

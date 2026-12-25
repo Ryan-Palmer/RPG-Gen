@@ -260,7 +260,7 @@ let private requestFor
         | Some _ -> Mechanics.hideFallen before actions mechanics.Rolls
         | None -> Mechanics.hideUnable before mechanics actions
 
-    let rollText = Slice.rolls mechanics.World shownRolls
+    let rollText = Slice.rollsTold mechanics.World shownRolls
     let mechanicsFacts = Slice.facts before mechanics.World mechanics.Events
 
     let note =
@@ -740,7 +740,7 @@ let aftermath
                 (Slice.resolversState false mechanics.World pages)
                 input
                 []
-                (Slice.rolls mechanics.World mechanics.Rolls)
+                (Slice.rollsTold mechanics.World mechanics.Rolls)
                 (Slice.facts before mechanics.World mechanics.Events)
             + note
 

@@ -131,14 +131,12 @@ let strikeWith sneak rng world actor target weapon sources = strikeBy None sneak
 let strike (rng: Rng) (world: World) (actor: Character) (target: Character) (weapon: ItemId option) sources =
     strikeWith true rng world actor target weapon sources
 
-/// A check, with a held Bardic Inspiration die (#27): the holder's failed check or saving throw rolls the die and adds
+/// A roll with a held Bardic Inspiration die (#27): the holder's failed check or saving throw rolls the die and adds
 /// it (`UseFeature.inspire`; code spends it on the first failure, docs/rules-cuts.md). The roll as it stands after the
 /// die, and the die's end. No die held, or a success: the plain roll, no event, and no extra dice drawn. Then a
 /// Fighter's Tactical Mind (#190, `UseFeature.tacticalMind`): an ability check that still fails adds 1d10, and spends a
 /// Second Wind use only if it then succeeds. Shared by the party's turn and a round page's turns.
-let rollCheck (rng: Rng) (world: World) (actor: Character) (kind: CheckKind) (difficulty: Difficulty) advantage =
-    let roll = Checks.check rng world actor kind difficulty advantage
-
+let private raiseFailed (rng: Rng) (world: World) (roll: RollResult) =
     let inspired, spent =
         match UseFeature.inspire rng world roll with
         | Some(raised, events) -> raised, events
@@ -147,6 +145,10 @@ let rollCheck (rng: Rng) (world: World) (actor: Character) (kind: CheckKind) (di
     match UseFeature.tacticalMind rng world inspired with
     | Some(raised, events) -> raised, spent @ events
     | None -> inspired, spent
+
+/// A check, raised as `raiseFailed` says.
+let rollCheck (rng: Rng) (world: World) (actor: Character) (kind: CheckKind) (difficulty: Difficulty) advantage =
+    Checks.check rng world actor kind difficulty advantage |> raiseFailed rng world
 
 /// A contest, with a held Bardic Inspiration die (#360, `UseFeature.inspireContest`), then a Fighter's Tactical Mind
 /// (#200, `UseFeature.tacticalMindContest`): the actor's contest still lost adds 1d10 and spends a Second Wind use if that wins it. The contest as it stands, and the events. Shared by the party's turn
@@ -573,6 +575,7 @@ let private act
     // Their act comes right after the check it helps (`Helping.joined`).
     | Help whom ->
         match List.tryLast (outcome.Rolls |> List.filter (_.IsHelped >> not)) with
+        | Some(Noticed(_, roller, _, _, _)) when roller = whom -> commit outcome (Helped(actor.Id, whom, true)) []
         | Some(Checked(roller, _, _, _, success)) when roller = whom ->
             commit outcome (Helped(actor.Id, whom, success)) []
         | _ -> refuse outcome actor.Id "there is nothing to help with"
@@ -588,16 +591,24 @@ let private act
         let pick, setting = Obstacles.rolling world kind asked against
 
         let difficulty = if Obstacles.sticks world kind against then StoryDifficulty.biasDc story pick else pick
-        let roll, inspired = rollCheck rng world actor kind difficulty advantage
+        let first = Checks.check rng world actor kind difficulty advantage
+        // Seen without the die (#511): the roll stays as it fell, and nothing is spent to raise it.
+        let noticed = Noticing.afterFailed world advantage first
+        let roll, inspired = if noticed.IsSome then first, [] else raiseFailed rng world first
+
         // A Medicine check can stabilise a dying companion (#26).
         // A Strength or Dexterity check frees a Grappled or Restrained actor (#138).
-        commit
-            outcome
-            roll
-            (setting
-             @ inspired
-             @ Harm.stabiliseWith answer world actor (action.Intent + " " + reason) roll
-             @ Clock.breakFree actor roll)
+        let rolled =
+            commit
+                outcome
+                roll
+                (setting
+                 @ inspired
+                 @ Harm.stabiliseWith answer world actor (action.Intent + " " + reason) roll
+                 @ Clock.breakFree actor roll)
+
+        { rolled with
+            Rolls = rolled.Rolls @ Option.toList noticed }
     | Contest(kind, opponentId, opposing) ->
         match world.Characters.TryFind opponentId with
         | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->

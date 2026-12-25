@@ -79,6 +79,7 @@ let attempts (party: CharacterId list) (played: (PlannedAction * RollResult list
             |> List.choose (fun roll ->
                 match roll with
                 | Checked(who, _, _, _, success) -> Some(success = (who = action.Actor))
+                | Noticed _ -> Some true
                 | Contested(_, _, _, _, wins) -> Some wins
                 | Attacked(_, _, _, _, _, hit, _, _) -> Some hit
                 | _ -> None)
