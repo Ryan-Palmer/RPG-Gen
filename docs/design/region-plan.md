@@ -124,3 +124,30 @@ C needs a place for each event as data, and that is `At`. When an event is told,
 **What the picks show, beyond the marks.** The land goes with the world and hardly with the story. All 8 plans of the steppe got one and the same land, out of four, and 7 of 8 of the caves. (All 8 of the atolls and of the orchards did too, but most of those had only two or three lands to choose from.) So the question "where would this story be hardest" does not do what it was meant to do, and a world would often open in the same land in each new game.
 
 **Proposed, not agreed: ask about the land itself, and let code choose.** The seven settings only stand in for one thing: can this land lie near where the story starts? So ask that. Code puts the 40 lands in order (the aim first, then `Has`, then the seed), leaves out what `Never` refuses, and asks of one land at a time, YES or NO in both orders: "Could this land lie a few days' walk from there?" The first sure YES is the land. The settings questions, the choice of four and its orders all go. A new game gets another land, because the seed does the choosing. It needs its own marks, by blind readers, written before a run.
+
+## 9. The second shape: ask about the land, let code choose (25 December, agreed; marks before any run)
+
+1. The two closed questions about the plan stay as they were: its aim (one of six), its nature (one of nine, or none).
+2. Code leaves out each land whose `Never` holds the nature. It orders the rest: lands that serve the aim first, then lands whose `Has` holds the nature, then by the story's seed.
+3. It asks of one land at a time, in that order, YES and NO in both orders: **"Could this land lie a few days' journey from where the story starts?"** YES: *it belongs in this world, and such ground and weather could be that near*. NO: *it does not belong in this world, or its ground or weather could not be that near*. The first sure YES is the land. The answer hangs on the world alone, so a world keeps its answers.
+4. **No sure YES:** the story has no land and goes as today. Nothing is bent to fit.
+
+The settings question, the choice of four and its orders are gone.
+
+**The set.** The 8 worlds of #482 (`spikes/another-story-482/worlds.json`), which this step has not seen, with 6 saved plans each: the four of way K, which were made to tell different stories, and the first two of today's way. 48 plans, all 40 lands. For the limit of a "sure" YES only: six of the old worlds (bell, canopy, dyers, glacier, springs, underland, where the first probe went wrong).
+
+**Labels first.** Two blind readers answer the same question, with the options' words in front of them, for all 40 lands in the 14 worlds, before the answers are opened. If the two agree on fewer than 80% of the pairs of the 8 new worlds, S3 cannot be counted, and the question is too loose for anybody.
+
+**The limit** is the lowest of 0.5, 0.8 and 0.95 (the least YES of the two orders) at which, on the six old worlds, at most 5% of the lands let through are refused by both readers. If none is, 0.95.
+
+| | Mark | Pass |
+|---|---|---|
+| S1 | **The land serves the story.** Blind readers see the plan and two lands: the chosen one, and one drawn at random from all that the question lets through in that world. In which do the ground, the weather and the places do more for this story: help its aim, stand in its way, or make its trouble? | the chosen one in 65% of the pairs (31 of 48), each reader. Fewer than 30 pairs: not counted |
+| S2 | **Variety.** The same plan with 8 seeds | a median of 3 different lands or more, and at most 6 of 48 plans with only one |
+| S3 | **It can lie there.** The chosen land, by the labels | YES from each reader for 90% of the chosen lands, and NO from both for at most 2 |
+| S4 | **No land.** Plans for which no land gets a sure YES | at most 6 of 48, as one world of eight may be of a kind that no land suits |
+
+- **S1 fails:** the ordering does nothing, and the ties are not worth their two questions. **S2 fails:** the ordering is too narrow. **Any failed mark goes back to the coordinator.** All four hold: step B is built, with its smoke run.
+- **Reported, no bar:** how many lands are asked about before the first sure YES and the seconds it takes; how many different lands the six plans of a world get with one seed; how often the readers saw no real difference in S1.
+
+About 3 GPU minutes. `spikes/region-469/near.fsx` asks, `near-score.fsx` counts.
