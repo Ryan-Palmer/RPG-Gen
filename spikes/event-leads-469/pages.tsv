@@ -1,0 +1,9 @@
+story	turn pages	pages, both readers	named by both	pages, one reader only
+T1 rehearsal Bell 1	24	3,8	3,8	2
+T2 rehearsal Bell 2	24	6,7,15,16,18	15,16,18	10,13,19
+T3 rehearsal Greyhollow 1	24	0,1,2,3,4,16		
+T4 rehearsal Greyhollow 2	24			0,9,15
+T5 rehearsal Compass 1	24			8,17
+T6 rehearsal Compass 2	24	3,4,6,9,14,24	3,4,6,9,14	5
+T7 pilot Bell	36	0,30,32	0	10,16,33
+T8 pilot Greyhollow	36			0,1

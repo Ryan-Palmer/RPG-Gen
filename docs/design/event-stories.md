@@ -121,3 +121,20 @@ run one more pilot story in Bell and one in Compass (about 17 GPU minutes). Not 
 | C4 | Failed turns and broken rules: 0 |
 
 The bars and the number of stories are not set: two pilot stories give no spread.
+
+## Did any page give a reason to go? (25 December, no GPU)
+
+Two blind readers, the eight stories' pages alone (`spikes/event-leads-469/`: brief, `pages.tsv`, `links.txt`).
+
+- **The first place is pointed to; the further ones are not.** Where an act's first place was not the start (the
+  Chapel, the Stair Down, the Old Ferry Landing), early pages pointed there and the party went. Of five further places
+  where an event waited (Pine Woods twice, the Side-Vent, the Fish Market, and back to the Broken Gate), a page pointed
+  to **one**: the Pine Woods in the second Compass story, page 9, and the party was there on page 10.
+- **Both pilot stories gave the follower no reason to leave** by a named place after the opening. Staying was what the
+  pages asked for. Where pages did name other places (the Customs House, the Fish Market), the party typed and did not go.
+- **By code:** 1 of the 21 leads of placed events and turning points names its place, and the clues (what a page is
+  offered) name it once. A lead is a sign ("a sudden chill sweeps up"), often of the very place where the party is.
+- **For the shape:** if the way on is not told, an event given once at its place does not help by itself. `new` only
+  earns the next lead, with the place's name added for the writers; its asked-for test named the place on 9 of 20.
+
+The second pilot (Bell and Compass, the follower now shown the places in sight) is **not run**: Ryan needs the GPU.
