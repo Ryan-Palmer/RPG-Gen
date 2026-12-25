@@ -2262,6 +2262,8 @@ the clock question, which failed its gate and is not built.
 
 A scenario file may have `"from": {"Run", "Scenario", "Seed", "Page"}`: the story plays on from that saved page of a run in `evals/runs` instead of writing an opening. The page's own
 plot step is taken again, so each arm of an A/B takes it with its own build. `run dangers --seeds 1` plays the 40 cases. They need the local runs they name.
+Seed 1 rolls the saved story's own dice, so the player's own line rolls as it did there if the plan is the same; seeds 2 and up are other plays. Until 25 December every seed rolled other dice than the story:
+seed 1 of a set played before then does not pair with a new run, so play both arms again.
 
 ### The picture's setting (#373 to #375)
 
