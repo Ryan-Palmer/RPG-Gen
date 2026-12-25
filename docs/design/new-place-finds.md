@@ -38,3 +38,22 @@ In a place just made: 135 name the old place by its id, 61 a third place by its 
 |---|---|
 | The state as stored was right, so the rule would break it | at most 2 of 40 |
 | The thing is with the heroes | at least 26 of 40 |
+
+## 4. The result: both marks met, the first at its limit
+
+Readers agree on 49 of 50 (`spikes/new-place-519/readers/blind`).
+
+| Mark | Needed | Found |
+|---|---|---|
+| The state as stored was right, so the rule breaks it | at most 2 of 40 | **2** |
+| The thing is with the heroes | at least 26 of 40 | **30** |
+
+- **The two it breaks:** a crate on the beach below the ledge they climbed to, and a sheet that drifted against the steps outside their alcove. Both lie one step away.
+- **The other 8:** five things are held by somebody (a keeper's keys), two are not on the page, one is only heard farther down. The rule cures none of these and breaks none.
+- **Of the 10 the rule leaves alone,** 6 are with the heroes and 2 to 3 are where they were.
+
+## 5. What is built, and what is left
+
+`foundWhere` in `Core/Rules/Decide.fs`, with tests in `DecideTests`. No prompt, schema or op changes. Of the 299 things stored elsewhere on moving pages it moves 173, of which about three quarters were wrong and are now right (63 of the 82 read in both sets).
+
+**Left as they are:** "here" written before the move (43 things in a new place, 33 in a known one), an older id written before the move, and known places. There the answer may mean what it says, so a rule would break about as much as it cures. It would take a question.

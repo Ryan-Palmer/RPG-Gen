@@ -930,6 +930,61 @@ let tests =
               decide [ 1 ] gone (take "mirror" "mira") |> rejectedWith 1
           }
 
+          test "a thing put by id in an older place lies in the new place the answer took the party into (#519)" {
+              let make name destination =
+                  CreateItem
+                      { Name = name
+                        Description = ""
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination destination
+                        Quantity = 1 }
+
+              let nook enters =
+                  CreateLocation
+                      { Name = "Guard Nook"
+                        Description = "A nook."
+                        Visual = "a nook in the rock"
+                        ConnectTo = Some(Place "here")
+                        WayThere = "round the pillar"
+                        WayBack = "back"
+                        PartyEntersNow = enters }
+
+              let after start ops = Decide.applyInOrder (ctx [ 4 ]) start ops
+              let lies ops = (after world ops).World.Items[ItemId "journal"].Holder
+              let nookId, foot = LocationId "guard-nook", world.PartyLocation
+              let inOld = make "Journal" (Id.location foot)
+
+              Expect.equal (lies [ nook true; inOld ]) (InLocation nookId) "the place they left, by its id"
+              Expect.equal (lies [ nook true; make "Journal" "ledge-cave" ]) (InLocation nookId) "a third place"
+              Expect.equal (lies [ nook true; make "Journal" "here" ]) (InLocation nookId) "here, after the move"
+
+              // Written before the move, it was found before they left.
+              Expect.equal (lies [ make "Journal" "here"; nook true ]) (InLocation foot) "here, before the move"
+              Expect.equal (lies [ inOld; nook true ]) (InLocation foot) "by its id, before the move"
+
+              // They did not go in, or the place was known: its id could be written.
+              Expect.equal (lies [ nook false; inOld ]) (InLocation foot) "a place made, not entered"
+              Expect.equal (lies [ MoveParty(LocationId "ledge-cave"); inOld ]) (InLocation foot) "a known place"
+
+              // Somebody's hands and a container are no place.
+              Expect.equal (lies [ nook true; make "Journal" "mira" ]) (HeldBy(CharacterId "mira")) "held"
+
+              Expect.equal
+                  (lies [ make "Box" "here"; nook true; make "Journal" "box" ])
+                  (InContainer(ItemId "box"))
+                  "in a box"
+
+              // On the next page the nook has an id like any place.
+              let there = (after world [ nook true ]).World
+
+              Expect.equal
+                  (after there [ inOld ]).World.Items[ItemId "journal"].Holder
+                  (InLocation foot)
+                  "the next page"
+          }
+
           test "containers cannot contain themselves" {
               let withContainers, _ =
                   apply

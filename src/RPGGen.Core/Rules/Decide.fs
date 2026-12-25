@@ -466,10 +466,19 @@ let private decideCreateCharacter (ctx: Context) (world: World) (spec: NewCharac
             return events
     }
 
-let private decideCreateItem (world: World) (spec: NewItem) : Checked<Event list> =
+/// Where a new thing lies when the answer has taken the party into a place it made (#519, docs/design/new-place-finds.md).
+/// That place has no id the answer could write, so a thing found there is often put, by id, in a place from before the
+/// page (`start`): it lies where the party now is. "Here", a person and a container say what they mean.
+let private foundWhere (start: World) (world: World) (written: Holder) =
+    match written with
+    | InLocation place when not (start.Locations.ContainsKey world.PartyLocation) && start.Locations.ContainsKey place ->
+        InLocation world.PartyLocation
+    | _ -> written
+
+let private decideCreateItem (start: World) (world: World) (spec: NewItem) : Checked<Event list> =
     validation {
         let! id = newId world spec.Name
-        and! newHolder = holder world None spec.Destination
+        and! written = holder world None spec.Destination
 
         and! kind =
             let key = Srd.chosen spec.SrdKey |> Option.map Slug.ofName
@@ -498,7 +507,7 @@ let private decideCreateItem (world: World) (spec: NewItem) : Checked<Event list
                     Name = spec.Name
                     Kind = kind
                     Description = spec.Description
-                    Holder = newHolder
+                    Holder = foundWhere start world written
                     Quantity = spec.Quantity
                     Tags = Set.empty } ]
     }
@@ -1239,7 +1248,7 @@ let private decideStartFight (world: World) foes : Checked<Event list> =
 let private decideOp (ctx: Context) (start: World) (world: World) (op: Op) : Checked<Event list> =
     match op with
     | CreateCharacter spec -> decideCreateCharacter ctx world spec
-    | CreateItem spec -> decideCreateItem world spec
+    | CreateItem spec -> decideCreateItem start world spec
     | CreateLocation spec -> decideCreateLocation world spec
     | AddExit(from, toward, label) -> decideAddExit world (from, toward, label)
     | MoveCharacter(who, toward) -> decideMoveCharacter ctx world (who, toward)
