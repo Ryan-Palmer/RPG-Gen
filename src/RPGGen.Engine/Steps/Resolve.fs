@@ -815,6 +815,7 @@ let resolveWith
         // A try for a job's goal in front of whoever is against it: they stop it, so the repair is theirs to answer.
         let stopped = first.Rejected |> List.collect (_.Op >> stoppedBy) |> List.distinct
 
+        let stoodAtFirst = speaker.IsSome
         let speaker = speaker |> Option.orElse (stopped |> List.tryHead |> Option.bind (_.By >> person))
 
         let resolved kept repairCall slips calls checks drops gaps keptCalls =
@@ -831,7 +832,7 @@ let resolveWith
         // Who steps in only now answers alone, so nobody else is told to tell the truth (#523): it goes on waiting.
         let repairPrompt =
             match speaker with
-            | Some person when repliers <> [ person ] ->
+            | Some person when not stoodAtFirst ->
                 request
                 + NotebookPrompts.askedForNote (truth |> Option.bind (Truths.whoStillTells [ person ]))
                 + standsNote person

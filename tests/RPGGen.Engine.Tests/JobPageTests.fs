@@ -1145,6 +1145,10 @@ let tests =
               Expect.isFalse (pells.Contains "THE PARTY ASKS FOR THIS NOW") "put to Pell, who may not answer: it waits"
               let! (both: string) = play (Check("they know", SkillCheck Insight, Medium, Normal, None))
               Expect.stringContains both "so Orra [orra], whomever" "put to them both: she alone tells it"
+
+              // She was the only one asked, and `play` checks that the repair says she stands in the way (#334).
+              let! (hers: string) = play (Contest(SkillCheck Insight, CharacterId "orra", SkillCheck Deception))
+              Expect.stringContains hers "THE PARTY ASKS FOR THIS NOW" "put to Orra: she still tells it"
           }
 
           testTask "a whole page: a won roll brings her in before anything is told, and she says why" {
