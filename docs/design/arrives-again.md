@@ -102,3 +102,37 @@ On 4 of the 44 rows play adds a note that the script leaves out in every arm (so
 - **Today's build copies too:** one of 88 pages took 53 words from the page before. #393 lets the storyteller read the last page on every turn page, so this can happen in play now. No mark covers it.
 
 **Proposed next, not run:** the same rule with the speaker's name, "Begin the page with {Name}'s words." The same rows and marks, today's 88 pages reused, about 1 GPU minute. If fewer than half of the pages open with the reply, wording is not the way, and the ticket goes back to the Backlog.
+
+## The second forms, 25 December: marks before the run
+
+Both pairs of sets have been used twice, so this run is tuning only. What passes then runs once on pages that nobody has used.
+
+- **#493** (`Prompts.begunNote`): on the first round page of a fight that began on the last page, the round's note ends: "The fight broke out on the last page, which left {the foes} in plain view of the party. This page goes on from there." The foes are those standing in the fight's order. The last page is not shown.
+  That it is true was read on the 32 pages: each last page ends with the foe in view.
+- **#497** (`Prompts.lineNote`): the same rule, now "Begin the page with {Name}'s words."
+
+**Tuning run, about 3 GPU minutes, new arms only:** `arrive` three times (96 pages), `talk` once (44 pages), beside today's saved pages of the first runs. Marks A1 to A3 and S1 to S4 as above, readers blind to the arm.
+Before S1 to S4: at least 22 of the 44 new pages open with this page's reply, by code. Fewer, and #497 goes back to the Backlog with no third wording.
+
+**Frozen for #497's one gate run:** `talk-2-rows.json`, 44 pages of other stories, at most two from one scenario, none with a page before that the tuning stories hold; drawn by a hash, read by nobody. Today twice and new once, marks S1 to S4.
+**For #493 only 8 such pages are saved** (`arrive-2-rows.json`), too few for A1. If the tuning passes, new fights must be played first.
+
+**Result, 25 December: both fail on the tuning pages. Neither gate was run.** Runs `20261225-064126-493-second` and `20261225-063840-497-second`, beside today's pages of the first runs. Two blind readers a set; the pairs of counts are reader one and reader two.
+
+| Mark | Today | New | |
+|---|---|---|---|
+| A1 arrives again, of 96 | 25, 24 | **24, 22** | **fails**: a third allowed |
+| A2 copying | 0 | 0 | passes |
+| A3 the dice told wrong, of 96 | 5, 5 | 4, 4 | passes |
+| Opens with this page's reply | 0 of 44 | 44 of 44 | passes: 22 needed |
+| S1 same shape, of 44 | 15, 17 and 11, 13 | 0, 0 | passes |
+| S2 the reply is there exactly | 44, 44 | 44 | passes |
+| S3 unclear, of 44 | 0, 0 and 0, 0 | **6, 6** | **fails**: 2 more allowed |
+| S4 copying | 0 and 1 | 0 | passes |
+
+- **#493:** told that the foe stands in plain view, the storyteller still brings them out of the mist. Only the page itself helped, and it was copied.
+- **#497:** the wording works, and the pages lose their one shape. S1 is won almost by the rule itself, as the page before never opens with speech.
+  But on some pages the reply stands before what it answers or needs: a whistle not yet mended (`greyhollow-guide` 5), Hilde not yet at the cart (`greyhollow-sutler` 2), a talk not yet told (`bell-fishmarket` 12), a crash not yet heard (`compass-market` 10), and "it" or "the path" that nobody has named (`bell-eels` 12, `compass-ferry` 8). Each reader marked six: five the same, then `greyhollow-sutler` 2 by one and `bell-eels` 11 by the other.
+- **The question told again:** on 35 and 34 of 44 pages today, nearly always at the opening; on 29 of 44 new pages, nearly always just after the reply. Both readers count the same.
+- **A lead for #497, seen after the result:** only when the speaker also spoke on the last page. It would leave out some of these pages and not the others (Hanne Royd on `compass-ferry` 8 had spoken just before), so it would probably still miss S3.
+- The code of the second forms is at `e03cb037`. `talk-2-rows.json` (44 pages) and `arrive-2-rows.json` (8) are unspent.
