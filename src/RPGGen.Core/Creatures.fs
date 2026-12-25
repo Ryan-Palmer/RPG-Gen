@@ -81,6 +81,9 @@ let within (kind: Kind) =
 let private peoplesBlocks =
     set [ "commoner"; "bandit"; "bandit-captain"; "cultist"; "guard"; "noble"; "priest-acolyte"; "scout" ]
 
+/// Somebody with a person's stat block, or none (#184): they can say what they want.
+let isPerson (character: Character) = character.StatBlock |> Option.forall peoplesBlocks.Contains
+
 /// Someone new as the story will hold them: with the look the player asked for (#222) and the pronouns the arc gave
 /// them (#311), as `Decide.newNpc` makes them.
 let private asMade (world: World) (spec: NewCharacter) =

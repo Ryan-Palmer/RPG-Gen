@@ -217,6 +217,31 @@ let tests =
               Expect.isEmpty (page.Events |> List.filter _.IsDamaged) "no blow has landed"
           }
 
+          test "a foe who can speak says what they want before they strike, and a wolf does not (#492)" {
+              let pages = pagesWith setup (withDanger (DangerStage.Warned 0))
+              let world = Evolve.ofPages pages
+
+              let note block strikes =
+                  let foe =
+                      { world.Characters[foeId] with
+                          StatBlock = block }
+
+                  let world =
+                      { world with
+                          Characters = world.Characters.Add(foeId, foe) }
+
+                  NotebookPrompts.notebookNote world pages strikes false
+
+              let speaks = "say aloud what they want"
+
+              for block in [ Some "guard"; Some "bandit"; None ] do
+                  Expect.stringContains (note block false) speaks $"{block} speaks"
+
+              Expect.isFalse ((note (Some "wolf") false).Contains speaks) "a wolf does not"
+              Expect.stringContains (note (Some "wolf") false) "close and ready. No blow lands" "its note is as before"
+              Expect.isFalse ((note (Some "guard") true).Contains speaks) "nor anybody on the strike page"
+          }
+
           testTask "the answer page never ends in a fight, nor a strike page on which the foe is won over" {
               let! (warned: Page), (asked: string) = turn (withDanger (DangerStage.Warned 0)) []
               Expect.stringContains asked "moment to answer" "the answer page's note"

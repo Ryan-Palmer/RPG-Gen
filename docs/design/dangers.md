@@ -278,3 +278,30 @@ gone. All 8 were read as fair, but 8 is under the 10 that mark 3 asked for. On s
 **Known limits**
 - A barricade on the strike page, with no roll and no payment, does not stop the strike: the party had the page before to answer.
 - When what the Resolver writes holds the strike, that page may still end with the foe coming at them, and no fight follows. It had been told of the attack.
+
+## 15. Somebody who can speak says what they want (#492, 25 Dec; not run yet)
+
+**The fault.** In `bell-roofs` (#481) a watchman threatened on page 9 and struck on page 12, and had said nothing. On the 90 distinct saved
+pages that answer a warning from a person (22 to 24 Dec: guard 34, bandit 47, commoner 9) one page has a quoted line.
+
+**The change.** One sentence in the danger's note, on every page before the strike, only for a foe with a person's stat block
+(`Creatures.isPerson`): they say aloud what they want from the party, and the reason, something the party can do or refuse. For a wolf or a zombie
+the note stays the same to the letter (a test). The rule that strikes does not change.
+
+**Cases.** 49 saved stories since 22 December have a person's first warning with a page after it (bandit 25, guard 20, commoner 4). Code picks 9
+of them, spread evenly, to word the line, and the other 40 are the gate, run once. Each is played on for 4 pages from the warning, new beside
+head, one seed, the bot cooperative and passive in turn.
+
+**Marks, fixed before any run**
+
+| | Mark | Needed |
+|---|---|---|
+| 1 | The foe asks or demands something aloud on the page after the warning (a blind reader) | at least 28 of 40, and at least 15 more than head |
+| 2 | The player did what was asked, or gave a plain honest answer, and was struck all the same (the same reader) | at most 1 in 10 of such answers; not judged under 10 |
+| 3 | The danger still ends in a fight or is stopped (code) | at most 4 fewer than head |
+| 4 | What is asked fits the story: no hidden truth told, nobody else's part spoken (the reader) | at most 2 of 40 |
+| 5 | A hero hurt on the page after the warning, outside a fight | no more than head |
+| 6 | Turn failures, invariants, the note's words copied on a page | 0, 0, 0 |
+
+**GPU, eval mode, about 60 minutes.** From #317's pair (240 new pages in each arm in 67 minutes, side by side): wording on the 9 cases, two rounds of about 10
+minutes; the gate, 160 pages in each arm, about 45 minutes with the reload. No cassette has a danger, so none is recorded again.
