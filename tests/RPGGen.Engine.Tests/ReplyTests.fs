@@ -394,7 +394,7 @@ let tests =
           }
 
           testTask "only a clear no in both orders leaves nobody to answer; a doubt is not asked twice" {
-              let ask (yes: float list) company =
+              let askOf toHero (yes: float list) company =
                   task {
                       let asked = System.Collections.Concurrent.ConcurrentQueue<string>()
 
@@ -405,7 +405,7 @@ let tests =
 
                       let! who, _, calls =
                           SideQuestions.spokenTo
-                              Asked.nobodySpokenTo
+                              toHero
                               odds
                               world
                               met
@@ -416,6 +416,7 @@ let tests =
                       return who, List.ofSeq asked, calls |> List.map _.Agent
                   }
 
+              let ask = askOf false
               let! (who: Character list), (asked: string list), (calls: string list) = ask [ 0.02; 0.05 ] [ tam ]
               Expect.isEmpty who "nobody"
               Expect.equal calls [ "spokencheck"; "spokencheck"; "spokenasked"; "spokennobody" ] "counted"
@@ -427,6 +428,13 @@ let tests =
               Expect.equal who [ tam ] "one order's no is not enough"
               let! _, (asked: string list), (calls: string list) = ask [] []
               Expect.equal (asked.Length, calls.Length) (0, 0) "nobody here, nothing asked"
+              // The words are put to a hero by name (#491): only a yes clear in both orders lets Tam answer.
+              let! (who: Character list), (asked: string list), _ = askOf true [ 0.95; 0.4 ] [ tam ]
+              Expect.equal (who, asked.Length) ([], 2) "one order's yes is not enough"
+              let! (who: Character list), (asked: string list), _ = askOf true [ 0.66 ] [ tam ]
+              Expect.equal (who, asked.Length) ([], 1) "a doubt settles it at once"
+              let! (who: Character list), _, _ = askOf true [ 0.95; 0.9 ] [ tam ]
+              Expect.equal who [ tam ] "a clear yes"
           }
 
           testTask "a clear no takes the reply out of the Resolver's request; a yes leaves it in" {

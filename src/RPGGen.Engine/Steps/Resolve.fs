@@ -526,13 +526,22 @@ let resolveWith
 
         // Nobody answers in place of the one who was asked (#491): code says who may, where it can.
         let! repliers, _, spokenCalls =
-            let ask clear =
-                SideQuestions.spokenTo clear (askOdds engine "spokencheck") mechanics.World pages said company ct
+            let ask toHero =
+                SideQuestions.spokenTo toHero (askOdds engine "spokencheck") mechanics.World pages said company ct
 
             match Addressed.onPage players company answer joining said with
-            | Addressed.Only people -> Threading.Tasks.Task.FromResult((people, [], []))
-            | Addressed.PerhapsNobody -> ask Asked.nobodyElseSpokenTo
-            | Addressed.AnyoneHere -> ask Asked.nobodySpokenTo
+            | Addressed.Only people ->
+                // Counted, so that play shows how often code leaves nobody to answer.
+                let silenced = people.IsEmpty && not company.IsEmpty
+
+                Threading.Tasks.Task.FromResult(
+                    (people,
+                     [],
+                     [ if silenced then
+                           marker "answernobody" ])
+                )
+            | Addressed.PerhapsNobody -> ask true
+            | Addressed.AnyoneHere -> ask false
 
         let prompt = requestFor fight told engine before mechanics pages said actions answer joining repliers
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining

@@ -56,7 +56,48 @@ let tests =
                   [ hob ]
                   [ "Bram asks Mira what she makes of Hob Tarrant.", "perhaps nobody"
                     "Mira reminds Bram that they split everything.", "perhaps nobody"
-                    "Hob tells Mira where he hid the key.", "anyone" ]
+                    "Hob tells Mira where he hid the key.", "anyone"
+                    "\"Hob, is there an inn here?\" asks Mira.", "anyone"
+                    "Mira whispers to Bram so Hob can't hear.", "perhaps nobody"
+                    "Mira warns Bram Hob has a knife.", "perhaps nobody"
+                    "Mira asks Bram and Hob what they saw.", "only Hob Tarrant" ]
+          }
+
+          test "what is only spoken of is no act: a talk word in a quote, or after 'can', 'to' or 'not'" {
+              expect
+                  [ dora ]
+                  [ "\"When did you last speak with Master Corvus?\"", "anyone"
+                    "Mira asks where we can speak to Master Corvus.", "anyone"
+                    "Mira asks to speak with Master Corvus.", "anyone"
+                    "Fenn threatens to tell Master Corvus about her.", "anyone" ]
+
+              expect [ dora; hob ] [ "Bram warns Mira not to tell Hob anything.", "anyone" ]
+          }
+
+          test "a part of the name of somebody elsewhere, or their servant, is not them" {
+              expect
+                  [ dora ]
+                  [ "Mira asks the master about the bell.", "anyone"
+                    "Mira asks Master Corvus's clerk for the ledger.", "anyone" ]
+
+              let harl = person "old-man-harl" "Old Man Harl" (Some Pronouns.He) "a bent man"
+
+              expect
+                  [ harl; hob ]
+                  [ "Mira asks the man with the beard.", "anyone"; "Mira asks Old Man Harl.", "only Old Man Harl" ]
+          }
+
+          test "somebody hidden from the players is not told of" {
+              let hidden = { corvus with Tags = Set [ "hidden" ] }
+
+              let secret =
+                  { town with
+                      Characters = town.Characters.Add(hidden.Id, hidden) }
+
+              Expect.equal
+                  (Addressed.answerers secret [ dora ] "Mira asks Master Corvus about the bell.")
+                  Addressed.AnyoneHere
+                  "left to the model"
           }
 
           test "somebody still to be met, or a him where only women are, is nobody here" {
@@ -76,6 +117,11 @@ let tests =
                   [ dora ]
                   [ "Mira asks the guard about the gate.", "anyone"
                     "We offer a few coins for useful information.", "anyone"
+                    "Mira asks a few questions about the fog.", "anyone"
+                    "Mira nods with a smile and asks what the eels cost.", "anyone"
+                    "Mira asks a local where the harbour is.", "anyone"
+                    "Mira asks the first person she sees where the harbour is.", "anyone"
+                    "Mira asks what the eels cost\nBram waits by the door", "anyone"
                     "Mira asks what the eels cost.", "anyone"
                     "Mira looks at the sea.", "anyone" ]
           }
@@ -98,6 +144,16 @@ let tests =
                   (onPage None (Some(joins corvus.Id Recruit.Joins)))
                   (Addressed.Only [])
                   "a new member is not of the company, and no bystander answers"
+
+              Expect.equal
+                  (Addressed.onPage
+                      town
+                      [ dora; hob ]
+                      None
+                      (Some(joins corvus.Id Recruit.Joins))
+                      "Mira asks Corvus along, and Bram asks Hob what the toll is.")
+                  (Addressed.Only [ hob ])
+                  "somebody else named on that page may"
 
               Expect.equal (onPage None (Some(joins dora.Id Recruit.Refuses))) (Addressed.Only [ dora ]) "a refusal"
 
