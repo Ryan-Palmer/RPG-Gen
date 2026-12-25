@@ -27,9 +27,11 @@ let check () =
         problems |> List.iter (eprintfn "%s")
         2
 
-/// The opening, its arc and its plot step, then the bot's turns. A turn that fails after its retry ends the story.
+/// The opening, its arc and its plot step, then the bot's turns. A turn that fails after its retry ends the story, and so does the clock.
 let private playOne (mode: ModelGuard.Mode) engine bot turns (town: JobStories.Town) (spec: Setup.OpeningSpec) =
     task {
+        let clock = Stopwatch.StartNew()
+
         let telling: Runner.Telling =
             { Engine = engine
               Header =
@@ -73,6 +75,7 @@ let private playOne (mode: ModelGuard.Mode) engine bot turns (town: JobStories.T
                     (fun (pages, failed) _ ->
                         match failed with
                         | Some _ -> Task.FromResult(pages, failed)
+                        | None when clock.Elapsed > JobStories.limit -> Task.FromResult(pages, failed)
                         | None ->
                             task {
                                 do! ModelGuard.ensure (ModelGuard.live mode) $"before a page of {town.Key}"

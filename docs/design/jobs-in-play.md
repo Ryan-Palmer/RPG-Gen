@@ -364,6 +364,8 @@ Every job that ended paid exactly its sum, once. Read beside the marks:
 
 **The run.** `openings.json`: six towns by an author who has read nothing here; the three ready-made parties, two stories each. Each story is a real opening with its arc, then 20 turns, played as the server plays them. The seed is the story itself (its party, place and arc), not the freeze commit as section 4 says: nobody can know the jobs before. The player-bot sees the players' view and its open quests. It is told that the party likes paid work on the side, that it may leave any offer, and that it does a job that it took. This makes jobs more common than with a real player, so **how often jobs are taken says nothing about play**.
 
+**Time:** the coordinator allows 35 minutes of GPU in all, with a trial of 6 turns in a town of our own first (`--smoke`). So no story begins a page after 5 minutes, and one cut short is read on the pages that it has. It is said, and it is not a V5 miss.
+
 | Mark | Bar | Who |
 |---|---|---|
 | V3 The game ends or pays a job whose goal is not met | 0 | readers, D |

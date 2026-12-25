@@ -32,6 +32,10 @@ let load (path: string) : Town list =
 /// The turn pages of each story.
 let turns = 20
 
+/// No page is begun after this long in one story: the six and the trial keep to 35 minutes of GPU. A story cut short is no
+/// failure; it is read on the pages that it has.
+let limit = TimeSpan.FromMinutes 5.0
+
 /// A town of our own and its turns, to try the wiring without spending the set.
 let smoke: Town list * int =
     [ { Key = "smoke"
