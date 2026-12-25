@@ -184,14 +184,15 @@ let kept (accepted: (Op * World) list) (dropped: Op list) (after: World) : Event
     with
     | None -> []
     | Some(start, (quest, taker)) ->
-        // A job is paid by the one who asked for it (#334), whoever took the goods.
+        // A job is paid by the one who asked for it (#334), whoever took the goods; if they are not here, they still owe it.
         let asker =
             start.Hooks
             |> List.tryPick (fun hook ->
                 match hook.Holder, hook.Taken with
                 | ContactPerson who, Some(taken, _) when taken = quest.Id && hook.Place.IsSome -> Some who
                 | _ -> None)
-            |> Option.filter (inParty start >> not)
+            |> Option.filter (fun who ->
+                not (inParty start who) && World.present after |> List.exists (fun person -> person.Id = who))
 
         let promised =
             dropped

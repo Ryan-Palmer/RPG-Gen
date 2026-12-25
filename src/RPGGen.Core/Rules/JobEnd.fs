@@ -218,8 +218,7 @@ let private notTaken =
 
 /// Who has the thing after a page that tells of it: whoever takes or holds it in one of its sentences, by name or as the one
 /// person named in the sentence before.
-let private taker (world: World) (nouns: Set<string>) (text: string) : CharacterId option =
-    let people = World.present world
+let private taker (people: Character list) (nouns: Set<string>) (text: string) : CharacterId option =
 
     let namedIn (part: string) =
         people |> List.filter (fun person -> Cues.namesSomeone person.Name (Id.character person.Id) part)
@@ -274,7 +273,7 @@ let private layingDown =
 /// Words that may mean the opposite: then the answer says what comes of it, as on any other page.
 let private withholding =
     Regex(
-        @"n['’]t\b|\b(?:not|never|without|instead|unless|until|only\s+if|hid(?:e|es|ing|den)?|keep(?:s|ing)?|away|pocket\w*|(?:pack|bag|satchel|sleeve)s?|sell\w*|refus\w*|withh\w*|pretend\w*|fake\w*|false|copy|forg(?:e|es|ed|ing|ery))\b",
+        @"n['’]t\b|\b(?:not|never|instead|unless|until|only\s+if|hid(?:e|es|ing|den)?|keep(?:s|ing)?|pocket\w*|(?:into|in|inside)\s+(?:his|her|their|my|our|the|a)\s+(?:pack|bag|satchel|sleeve)|(?:put|tuck|stow|pack)\w*\s+(?:\w+\s+){0,5}away|sell\w*|refus\w*|withh\w*|pretend\w*|fake\w*|false|copy|forg(?:e|es|ed|ing|ery))\b",
         options
     )
 
@@ -340,12 +339,14 @@ let finish
     (told: string)
     (ops: Op list)
     : Op list * Set<QuestId> =
-    let given = handing world scene input |> List.map _.Quest
+    // Whoever the answer brings in is in the scene too: the page may take the party back and hand the thing over at once.
+    let given = handing world $"{scene} {told}" input |> List.map _.Quest
 
     let isToldGiven (handover: Handover) =
         let called = calledIn world handover.Quest
 
-        taker world (nouns handover.Thing.Name + nouns called) told = Some handover.Asker.Id
+        taker (handover.Asker :: World.present world) (nouns handover.Thing.Name + nouns called) told =
+            Some handover.Asker.Id
         || sentencesOf told |> Array.exists (isGiven world told handover called)
 
     /// Who has the thing after the answer.
@@ -429,7 +430,7 @@ let recorded
         wanted world held []
         |> List.filter (fun wanted -> not (wanted.IsHeld || isMoved wanted.Thing))
         |> List.choose (fun wanted ->
-            taker world (nouns wanted.Thing.Name + nouns wanted.Called) text
+            taker (World.present world) (nouns wanted.Thing.Name + nouns wanted.Called) text
             |> Option.filter (fun who -> isMember world who && not (hasFailed who))
             |> Option.map (fun who -> TransferItem(wanted.Thing.Id, Destination(Id.character who))))
         |> List.filter isAllowed

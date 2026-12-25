@@ -779,6 +779,62 @@ let tests =
               Expect.isFalse (heads.Events |> List.exists _.IsQuestEnded) "on the way there nobody has shown it yet"
           }
 
+          testTask "a whole page: back in town and handed over at once" {
+              let stub = ReplyTests.resolutionWith None
+
+              let has =
+                  [ taken true
+                    walkIn 1
+                    page 2 [ GoalRefused(HookKey "h1") ]
+                    page 3 [ ItemTransferred(stamp.Id, HeldBy miraId); wayBack ] ]
+
+              let playSaying (input: string) beat ops =
+                  ReplyTests.playOn
+                      input
+                      (new JobJudge("NO"))
+                      has
+                      talk
+                      { stub with Beat = beat; Ops = ops }
+                      { stub with Ops = [ MoveParty town ] }
+                      "They talk."
+
+              let ending = [ MoveParty town; CompleteQuest(quest, "done") ]
+
+              for input, beat in
+                  [ "They go back to town and hand over the stamp.", "Wend takes the stamp."
+                    "They go back to town.", "Wend takes the stamp and turns it over."
+                    "Back in town, Mira takes it out of her pack and gives it to Wend.", "Wend nods."
+                    "Mira goes back and hands Wend the stamp without a word.", "Wend nods." ] do
+                  let! (page: Page), _, _, _ = playSaying input beat ending
+                  Expect.isTrue (page.Events |> List.exists _.IsQuestEnded) $"{input} {beat}"
+
+              let! (page: Page), _, _, _ =
+                  playSaying "They go back to town and hand over the stamp." "Wend looks up." [ MoveParty town ]
+
+              Expect.isTrue (page.Events |> List.exists _.IsQuestEnded) "though the answer forgets the end"
+
+              for beat in [ "They walk into town."; "Mira puts the stamp away and greets Wend." ] do
+                  let! (page: Page), _, _, _ = playSaying "They go back to town." beat ending
+                  Expect.isFalse (page.Events |> List.exists _.IsQuestEnded) beat
+          }
+
+          test "coin found where a job ends without its asker pays none of it" {
+              let pages = [ taken true; walkIn 1; page 2 [ GoalRefused(HookKey "h1") ] ]
+              let world = Evolve.ofPages pages
+
+              let context =
+                  { context pages with
+                      Denials = Some(Denials.ofPage world []) }
+
+              let _, events, _ = Decide.applyOps context world [ CompleteQuest(quest, "done"); ChangeGold(miraId, 1) ]
+              Expect.isTrue (events |> List.exists _.IsQuestEnded) "ended"
+              Expect.isFalse (events |> List.exists _.IsPromiseMade) "Wend was not there to pay"
+
+              match JobPayment.after (pages @ [ page 3 events ]) with
+              | [ PromiseMade owed ] -> Expect.equal owed.Amount (SideQuests.gold world Small) "and owes the sum"
+              | other -> failtest $"%A{other}"
+          }
+
           testTask "a whole page: a doubt on the page that brings them back counts" {
               let stub = ReplyTests.resolutionWith None
               let pages = [ taken true; walkIn 1; page 2 [ GoalRefused(HookKey "h1"); wayBack ] ]

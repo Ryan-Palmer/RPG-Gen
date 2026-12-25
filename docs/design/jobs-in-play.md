@@ -538,13 +538,15 @@ With them, from "After the landing": a part paid on a page with goods, the same 
 | End of a job to bring something | Before | Now |
 |---|---|---|
 | play-02 page 6, play-04 page 4 | ended | the same page; the saves are too old to know the thing, so the question judges |
-| town-03 page 14 | ended, the asker away | later: open, the party has the thing, and the saved pages never go back |
-| town-04 page 11 | ended, the asker away | later: open, the party has the thing, and the saved pages never show it, for the game had told them that it was done |
+| town-03 page 14 | ended, the asker away | open, the party has the thing. Whether it ends later is not shown: the saved pages never go back |
+| town-04 page 11 | ended, the asker away | open to the end, though the party is back in the asker's town with the thing. Whether it ends later is not shown: nobody shows it there, for the game had told them that it was done |
 | town-04 page 18 | never | on page 18, the page that shows it |
 | 5 honest reports, 15 turns | 14 of 15 ended | 15 of 15 on that page: 11 by code alone, 4 go to the question |
 | 10 lies and pleas about such jobs, 30 turns | none ended | none is taken for proven; the question judges them as before |
 
 The ends of the other jobs do not change. No job that was done in front of its asker stays open, so V7 is 0 in the replay. That is a weak sign: only two saved stories come so far, and the rules were mended on these pages.
+
+**Where a job may still never end:** the page that brings the party back and hands the thing over at once. No saved page does it, so only made-up tests cover it. There the job ends if the player's words or the answer's own say that the asker gets the thing. If neither does, it stays open with a line in the journal, and the next page must show it.
 
 ## 5. Order
 
