@@ -327,6 +327,9 @@ while it follows the last page, and at 21 words in a row stop and ask again with
 and the first page after one, are turn pages and keep it. **Checked without a model:** the 432 pages of six saved runs were played again through v2 `2bd17ce2` and this branch, each with three kinds of made-up answers (`spikes/simplify-362/run.sh`). On 383 of 383 turns
 played as a round every request is byte for byte v2's; on the 913 others the requests differ, as they should. The rare copy on a turn page is a thing to watch in play.
 
+**How D6 is read, written before its run:** the four dev scenarios above, 1 seed, in play mode, head (v2 `2bd17ce2`) and then new, one after the other. The mark is the median of `narrate_first` over the turn pages, at most 0.2 s later (`spikes/same-images-381/first-words.fsx`).
+The Resolver's and the whole turn's extra time are reported beside it. If D6 fails, no cassette is recorded.
+
 D5 and D6 come after, in play. The rows of the gate are turn pages, so round pages are first seen in play too (the `combat` set).
 
 **Run 2, the gate** (as planned before run 1c; with #381 and #388 out, only section 7's marks and its rows are left of it)**,** wording frozen, once. 120 turns from 39 other stories. They share no scenario and no player's line with the tuning pages (the first split shared
