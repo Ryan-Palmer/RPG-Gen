@@ -1,6 +1,6 @@
 # Small acts the player writes that no page tells (#436)
 
-**A proposal, second version (24 Dec). Nothing is built; the coordinator reads it first.** Section 5 is the page to read. Sections 1 to 4 are the
+**The note to the Narrator is built (25 Dec, `Prompts.actsNote`), on v2 80a0ee99, where the Narrator reads the last page (#393). Its marks (section 6) are frozen.** Section 5 is the page to read. Sections 1 to 4 are the
 first count, from before #379. No GPU was used for either.
 
 ## 1. The question
@@ -116,7 +116,7 @@ those of #379's runs, before the last changes that landed with it (#449, replies
 Pip sneaking up to them, in both builds, and Bram's mutter to Mira became a stare at the toll-keeper. That is 3 of 114 pages. It takes a
 choice away from the player, so it is worse than a lost nod.
 
-## 6. Marks (a draft; frozen in a commit before the first run)
+## 6. Marks (frozen 25 Dec, before the first run)
 
 **Tuning, on seen lines:** the 24 lines above, the 24 evenings of the first count and 10 traps by me. One round of wording, then frozen.
 
@@ -142,7 +142,14 @@ unseen set 30 in four jobs, all in eval mode. No play-mode timing: no
 call is added, and mark 5 holds the length. The compass cassette has lines with two clauses, so it needs recording again, in a shared play-mode slot;
 the skirmish cassette has them only in its fight.
 
-## 7. To decide
+## 7. How it runs
 
-1. Build the note, with these marks?
-2. A ticket for a word to a friend played as a deed?
+`spikes/lost-acts-436/tell.fsx`. Each line plays on from a saved page of #379's runs, once up to the beat, with the build that has the note. Then the storyteller's own request is told again with
+the note and without it, by turns, so both arms are head's request from the same beat. The tuning set is `tune.json`: the 24 lines, the three
+wordings of the evenings in eight places (not the first count's own stories), and my 10 traps.
+
+One of the 24 lines gets no note ("drops a silver into Emeric's bowl with a word of thanks": one part to code).
+
+## 8. Decided
+
+25 Dec, coordinator: build the note, with these marks. The word to a friend played as a deed is #487 and came first (`word-as-deed.md`).

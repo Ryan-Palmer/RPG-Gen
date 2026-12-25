@@ -777,6 +777,9 @@ let private writeTurn
         let outcomeNote =
             if play.IsSome || fallen.IsSome then "" else OutcomePrompts.note before after mechanics pages
 
+        // The player's own words only (#436): never a command's, a round's or a fallen party's.
+        let actsNote = if interpreted.IsSome && play.IsNone then Prompts.actsNote told else ""
+
         // Code's own words on what the player wrote (#389), above the storyteller's.
         let above = if fallen.IsSome then Prompts.undone + "\n\n" else ""
 
@@ -799,7 +802,8 @@ let private writeTurn
                  + outcomeNote
                  + CompanionPrompts.joinNote after joinAnswer
                  + aftermathNote
-                 + Prompts.lineNote line)
+                 + Prompts.lineNote line
+                 + actsNote)
                 emit
                 ct
             |> TaskResult.map (fun (narration, call) -> above + narration, call)
