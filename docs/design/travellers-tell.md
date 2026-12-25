@@ -1,6 +1,6 @@
 # Travellers with something to tell (#506, with #500 and #499)
 
-25 December. A design with marks, for a decision. Nothing is built, no model was run. It follows `held-back.md`, `road-places.md` and `earned-told-measure.md`.
+25 December. **Step 1 failed on paper, so it stops (section 7).** Nothing is built, no game model was run. It follows `held-back.md`, `road-places.md` and `earned-told-measure.md`.
 
 **In short.** #507 mends the telling, not the earning, and a slow explorer never meets these people. So two things have to change: the truth is earned by staying a turn, and somebody can be where the heroes are. First a reading on paper whether these people fit such places (no GPU), then the telling (21 GPU minutes).
 
@@ -99,3 +99,38 @@ If the true rate is 65%, mark 2's 14 is met in 8 runs of 10; if it is 50%, in 3 
 Only after a look has **failed**, one closed question: is it a look at one of these things already known here, or at none? (15 of 40 failed looks were; 6 of the 8 spoiled finds were such a look.)
 If it is, both writers get no FAILED line for it but the stored line itself: "they look at the boot prints again and see what they saw: ... Nothing new." The dice still show the lost roll.
 #500 put words beside the FAILED line, and its own finding was that the line weighs more than the words. This takes the line away, and no model writes the sentence (#500's plain answer undid a find itself). Untested. First step, no GPU: on the 8 saved cases, does the short list hold the thing?
+
+## 7. Step 1 on paper: these people do not fit, so it stops here (25 December)
+
+Marks, draw, picks and briefs were committed before any reader started (`8aa37aed`). No game model was run. Everything is in `spikes/travellers-506/fit/`.
+
+24 saved pages in the open, each with nobody there and every look lost. Each page was read with a **drawn** person (as code would, from the 11 rows with no land of their own) and with a **picked** one: the best of the 101 other road rows, chosen for that page by a model that knew nothing of the test. Two blind readers a case; no reader saw a page twice or knew of two kinds.
+
+| | Mark, for the drawn | Needed | Drawn | Picked (no mark) |
+|---|---|---|---|---|
+| 1 | Can be here: both | 20 of 24 | **13, failed** | 21 |
+| 2 | Both write a line about them, with a reason | 16 of 24 | **8, failed** | 15 |
+| 3 | Denies the page above: either | at most 2 | **5, failed** | 3 |
+
+**Which places failed: the wild ones. The hour did not do it.**
+
+| | Drawn fits | Picked fits |
+|---|---|---|
+| Quay, town, village | 10 of 10 | 10 of 10 |
+| Shore | 3 of 5 | 4 of 5 |
+| Ruined gate in the mountains | **0 of 5** | 5 of 5 |
+| Wood | **0 of 2** | 2 of 2 |
+| Cave mouth, on a cliff ledge | **0 of 2** | **0 of 2** |
+
+- **Quays at dawn take everybody;** the design feared them. Dusk looks bad (3 of 8) only because our dusk pages are the ledge, the wood and the beach. The one page at night fits.
+- **Why not in the wild:** a laundress, a door for sale, a hangwoman have no business there, and some rows bring their own ground ("at the crossroads", "at a post").
+- **The ledge takes nobody.** On one more page the heroes were under water, which the state calls The Shallow Inlet.
+- **Denials:** four of the five drawn ones, and all three picked ones, are a page that says the heroes are alone, or under water. A person told under a finished page runs into that, whoever it is.
+
+**Would a small table for such places mend it?** The fit, probably: people of the country (a mountain guide, a quarryman, a swineherd) fitted the gate 5 of 5, and those rows exist, so it takes a mark on each row and not new writing. But code would also have to know the kind of the place, and code will not pick as well as the picker did. It would not mend the ledge or mark 3.
+
+**Looked at afterwards, a hint and no mark:** on the 13 slow stories' pages, both readers wrote to the person wherever that person fitted: 6 of 6 drawn, 10 of 11 picked. On the 11 pages of other runs something else was going on (a chase, a sinking satchel), and there it was 2 of 7 and 5 of 10. So a slow player does want somebody who fits.
+
+**Limits.** 13 different slow stories have such a page, so 11 came from other runs. The gate is one place five times. The readers are models, and readers 1 and 2 had half of the drawn cases, readers 3 and 4 the other half. The slow pages are now spent.
+
+**What follows, by the rule of section 5:** nobody is put at a place, steps 2 and 3 are not run, no truth is written, and Ryan is not asked. If it is taken up again, the time is when places come with their kind and their own people (#327, #514's lands): then a person is drawn for the kind of place, and placed before the page is written, so that the page does not say that the heroes are alone.

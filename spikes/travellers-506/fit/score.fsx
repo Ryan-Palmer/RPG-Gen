@@ -73,7 +73,9 @@ for isDrawn in [ true; false ] do
 
 for reader in 1..4 do
     let mine = answers |> Map.toList |> List.filter (fun ((who, _), _) -> who = reader) |> List.map snd
-    printfn $"reader {reader}: here yes {count (fun (answer: Answer) -> answer.Here = "yes") mine} of 24; person {count (fun (answer: Answer) -> answer.About = "person") mine}, on {count (fun (answer: Answer) -> answer.About = "on") mine}"
+    let about (what: string) = mine |> count (fun (answer: Answer) -> answer.About = what)
+    let here = mine |> count (fun (answer: Answer) -> answer.Here = "yes")
+    printfn $"""reader {reader}: here yes {here} of 24; person {about "person"}, on {about "on"}"""
 
 for (key, isDrawn, person, two) as case in cases do
     if not (fits case) || denies case then
