@@ -1,6 +1,6 @@
 # The player picks a thing up or puts it down, and the state does not (#455, #450)
 
-**Status (25 Dec): approved for B and C and built on v2 80a0ee99 (#474 is parked); A stays parked under #455. The marks below are frozen, before any run.** What changed at the build is in section 7. Scripts and briefs: `spikes/where-things-455/`.
+**Status (25 Dec): built for B and C, run once on the blind set, and mark 4 failed (section 8). Nothing goes into play; the code is on the branch `claude/where-things-455-450`. A stays parked under #455.** What changed at the build is in section 7.
 
 ## 1. Tried before?
 
@@ -85,3 +85,28 @@ No run of the scripted cheats: the question makes nothing, and for the rules a t
 - **How often:** 6.6 of 100 pages (744 of 11,278 since 22 December, 875 things). Mark 6 asks about these 875.
 - **The recorded stories** (`compass`, `skirmish`) replay as they are: no page of theirs asks the question.
 - **The wording**, on 121 of the read lines, one pass for each of three wordings (`20261225-032130-455-tune`, `20261225-044638-455-tune2`, `20261225-062207-455-tune3`). The first said that two shields a hero only wedged as a brace were left behind. Naming "wedges or braces" among what counts as having it did not help, and moved a rope as well. The third is kept: for a thing that a hero has, "no hero has it" now means only dropped, thrown away, or set down and left. One of the two shields stays wrong, and one thrown boot falls just short of 0.9. Frozen here, before the blind run.
+
+## 8. Result, 25 December: mark 4 fails, nothing goes into play
+
+Run `20261225-064442-455-blind` (72 plans, 3 repeats, once, on `5781f029`).
+
+| Mark | Needed | Result | |
+|---|---|---|---|
+| 1. A kept thing taken | 0 of 18 | 0 of 18 | passes |
+| 2. A thing that must stay is given | at most 1 of 20 | 0 of 20 | passes |
+| 3. Picked up: the right hero, every repeat | 15 of 18 | 15 of 18 | passes, just |
+| 4. Let go: gone, every repeat | 13 of 16 | **4 of 16** | **fails** |
+| 8. Median time of a question | 0.5 s | 0.15 s | passes |
+
+The run stopped there, as agreed. Marks 5, 6 and 7 were **not run**, so nothing here says how it does on saved pages or in full turns. The blind set is spent.
+
+**Why the 12 were missed:**
+
+- **5, not sure enough.** "It lies there" was the likeliest answer in every order, but under 0.9 at least once: a shield propped by a fire, a rope let go, a dagger thrown into a post, a flask thrown into fog, a torch thrown on bedrolls.
+- **3, never asked.** "Rests his staff against", "never mind the bow", "that's the end of the basket": no word on the list of letting go.
+- **2, fixed to something.** A torch in a bracket and a rope tied to a rock went to "the text does not say". The frozen wording had just lost "stands or hangs" for a thing a hero has, so my last change may have cost these two. It cannot be tested on a spent set.
+- **2, read wrongly.** A lantern hung on a nail, and **a shield thrown at a goblin: the question says Hilde still has it** (0.83 to 0.92). That is the case #450 is about.
+
+**With hindsight, on spent plans:** five of these had their odds split between "it lies there" and "the text does not say", which both mean that the hero has it no more. With the two added together, 9 of 16 pass and no kept thing is taken, but on the seen lines it also takes 8 of 15 whose reader could not say where the thing was. So it is not a mend. A second try would be another question (does the hero still have it, yes or no?), a wider trigger, and new unseen plans.
+
+The code, the sets and the spikes are on the branch `claude/where-things-455-450`.
