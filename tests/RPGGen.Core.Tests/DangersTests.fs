@@ -119,6 +119,9 @@ let tests =
               let now = Evolve.ofPages ready
               Expect.isFalse (Dangers.strikes ready now [ success "mira" ]) "a hero won a roll"
               Expect.isTrue (Dangers.strikes ready now [ success "wolf" ]) "the foe's own roll is no answer"
+
+              let noticed = Noticed(CharacterId "mira", CharacterId "bram", SkillCheck Perception, 15, 15)
+              Expect.isFalse (Dangers.strikes ready now [ noticed ]) "a hero noticed something (#511), as a look won"
               let down = Evolve.fold now [ LifeChanged(CharacterId "bram", Down) ]
               Expect.isFalse (Dangers.strikes ready down []) "a hero is down"
               Expect.isEmpty (Dangers.attack down []) "nor if the page put one down"

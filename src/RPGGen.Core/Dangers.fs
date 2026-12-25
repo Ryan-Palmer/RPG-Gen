@@ -182,6 +182,7 @@ let private wonAnswer (world: World) (foe: CharacterId) (page: Page) =
 
     page.Rolls
     |> List.exists (function
+        | Noticed(_, actor, check, _, _)
         | Checked(actor, check, _, _, true) -> List.contains actor world.Party && answers actor check
         | Contested(actor, _, opponent, _, true) -> List.contains actor world.Party && opponent = foe
         | Attacked(attacker, target, _, _, _, true, _, _) -> List.contains attacker world.Party && target = foe
@@ -224,6 +225,7 @@ let private won (world: World) (rolls: RollResult list) =
     rolls
     |> List.exists (fun roll ->
         match roll with
+        | Noticed _ -> true
         | Checked(actor, _, _, _, success)
         | Contested(actor, _, _, _, success) -> success && List.contains actor world.Party
         | Attacked(attacker, _, _, _, _, hit, _, _) -> hit && List.contains attacker world.Party

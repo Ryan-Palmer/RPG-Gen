@@ -532,6 +532,7 @@ let overcome (before: World) (after: World) (rolls: RollResult list) =
         let succeeded =
             rolls
             |> List.exists (function
+                | Noticed(actor, _, _, _, _)
                 | Checked(actor, _, _, _, true)
                 | Contested(actor, _, _, _, true)
                 | Attacked(actor, _, _, _, _, true, _, _) -> party.Contains actor

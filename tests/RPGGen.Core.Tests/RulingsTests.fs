@@ -375,6 +375,8 @@ let tests =
               Expect.equal (Rulings.overcome hostile calmed success) [ wolfId ] "overcome"
               Expect.equal (xpOf (Rulings.overcomeXp hostile calmed success)) [ miraId, 25; bramId, 25 ] "50 XP / 2"
               Expect.isEmpty (Rulings.overcome hostile calmed failure) "no success, no XP"
+              let noticed = [ Noticed(miraId, bramId, SkillCheck Perception, 15, 15) ]
+              Expect.equal (Rulings.overcome hostile calmed noticed) [ wolfId ] "a noticed look is a success (#511)"
               Expect.isEmpty (Rulings.overcome world calmed success) "never hostile, no XP"
           }
 
