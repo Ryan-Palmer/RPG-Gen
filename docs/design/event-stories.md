@@ -50,3 +50,24 @@ a fixed suffix: change that line for this test).
   the log holds and no reader saw (a missed event's price), turn times.
 - W1 or W2 missed, or W4 broken: the shape stops here. W2 missed with W1 met means more events but no nearer an end.
   W3 missed: repeats are read and named, and it lands only if Ryan accepts them. No tuning on these stories.
+
+## The pilot, written before it (25 December)
+
+Asked by the coordinator after typed moves failed for good: **the player now follows leads and presses the map's button**
+(persona `follower`: it sees the whole journal, the latest page and the places the map has a button for, near and far;
+`Runner.followerPrompt`). Both builds get the same player (branch `claude/event-469-player`, cut from `v2`). This
+replaces the curious player and the wait for typed moves.
+
+**Pilot:** `v2` with that player alone, nothing of #469. Bell and Greyhollow, 36 turns, **seed 4** (the real run keeps
+1 to 3), one story a GPU job. Counted by code (`spikes/event-pilot-469/count.fsx`), from the log:
+
+- places stood at (by `PartyLocation`), places the map offered;
+- for each event of act 1: has it a place, is that the start, was there a button, was the party there;
+- events **due**: waiting, the party at their place, no fight or danger; also without the start place. An upper bound.
+- pages on which the button was pressed, and whether the party moved.
+
+**Stop rule:** below 3 places stood at in a story, stop and say what holds the party.
+
+**Already seen on the six rehearsal stories** (curious or cooperative, typed): the map had a button on nearly every page,
+offering 3 to 5 places, yet the parties stood at 1 to 5. Of act 1's events many had **no place** (both Bell stories:
+10 of 12 lines with their turning points), so no button can lead to them.
