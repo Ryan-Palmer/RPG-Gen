@@ -12,9 +12,30 @@ open RPGGen.Engine
 
 let private settings = Llm.defaults
 
-let private quick =
-    { Llm.Limit = TimeSpan.FromMilliseconds 300.0
-      Llm.Poll = TimeSpan.FromMilliseconds 10.0 }
+/// A clock that moves only when it is waited on, and then at once: a busy PC takes no time from the limit (#512).
+type private WaitedClock() =
+    inherit TimeProvider()
+    let mutable now = 0L // a test fake's state, in ticks
+
+    override _.TimestampFrequency = TimeSpan.TicksPerSecond
+    override _.GetTimestamp() = now
+
+    override _.CreateTimer(callback, state, due, _) =
+        now <- now + due.Ticks
+        callback.Invoke state
+
+        { new ITimer with
+            member _.Change(_, _) = true
+          interface IDisposable with
+              member _.Dispose() = ()
+          interface IAsyncDisposable with
+              member _.DisposeAsync() = ValueTask.CompletedTask }
+
+/// Asks every second for half a minute, on a clock of its own.
+let private quick () =
+    { Llm.Limit = TimeSpan.FromSeconds 30.0
+      Llm.Poll = TimeSpan.FromSeconds 1.0
+      Llm.Clock = WaitedClock() }
 
 let private completion =
     """{"id":"x","object":"chat.completion","created":1,"model":"m","choices":[{"index":0,"message":{"role":"assistant","content":"hello"},"finish_reason":"stop"}],"usage":{"prompt_tokens":3,"completion_tokens":1,"total_tokens":4}}"""
@@ -107,7 +128,7 @@ let private retriedPath (response: ChatResponse) =
         | _ -> None
 
 let private ask (server: FakeServer) : Task<ChatResponse> =
-    let client = Llm.chatClientWith quick (new HttpClient(server)) settings
+    let client = Llm.chatClientWith (quick ()) (new HttpClient(server)) settings
     client.GetResponseAsync([ ChatMessage(ChatRole.User, "hi") ], null, CancellationToken.None)
 
 type Answer = { X: int }
@@ -139,7 +160,7 @@ let tests =
               let! outcome = failureOf (ask server :> Task)
               Expect.isTrue (Llm.isTransportFailure outcome) "the transport failure itself"
               Expect.equal server.Chats 1 "no retry"
-              Expect.isGreaterThan server.Asks 1 "polled"
+              Expect.equal server.Asks 31 "asked at once, then each second to the limit"
           }
 
           testTask "the retry fails too: that failure is raised after one retry only" {
@@ -153,7 +174,7 @@ let tests =
                   new Script(fun _ ->
                       new HttpResponseMessage(HttpStatusCode.BadRequest, Content = new StringContent("{}")))
 
-              let client = Llm.chatClientWith quick (new HttpClient(handler)) settings
+              let client = Llm.chatClientWith (quick ()) (new HttpClient(handler)) settings
 
               let! outcome =
                   failureOf (
@@ -174,7 +195,7 @@ let tests =
                           new HttpResponseMessage(HttpStatusCode.OK, Content = new StringContent(completion)))
 
               handler.Failing <- [ 1 ]
-              let client = Llm.chatClientWith quick (new HttpClient(handler)) settings
+              let client = Llm.chatClientWith (quick ()) (new HttpClient(handler)) settings
 
               let! outcome =
                   failureOf (
@@ -197,7 +218,7 @@ let tests =
                       else
                           new HttpResponseMessage(HttpStatusCode.OK, Content = new StringContent(completion)))
 
-              let client = Llm.chatClientWith quick (new HttpClient(handler)) settings
+              let client = Llm.chatClientWith (quick ()) (new HttpClient(handler)) settings
 
               let! (response: ChatResponse) =
                   client.GetResponseAsync([ ChatMessage(ChatRole.User, "hi") ], null, CancellationToken.None)
@@ -258,7 +279,7 @@ let tests =
                           else
                               new HttpResponseMessage(HttpStatusCode.OK, Content = new StringContent(completion)))
 
-              let client = Llm.chatClientWith quick (new HttpClient(handler)) settings
+              let client = Llm.chatClientWith (quick ()) (new HttpClient(handler)) settings
 
               let! (response: ChatResponse) =
                   client.GetResponseAsync([ ChatMessage(ChatRole.User, "hi") ], null, CancellationToken.None)
@@ -276,7 +297,7 @@ let tests =
                       else
                           new HttpResponseMessage(HttpStatusCode.BadRequest, Content = new StringContent("{}")))
 
-              let client = Llm.chatClientWith quick (new HttpClient(handler)) settings
+              let client = Llm.chatClientWith (quick ()) (new HttpClient(handler)) settings
 
               let! _ =
                   failureOf (
@@ -349,7 +370,7 @@ let tests =
                       ))
 
               handler.Failing <- [ 1 ]
-              let client = Llm.chatClientWith quick (new HttpClient(handler)) settings
+              let client = Llm.chatClientWith (quick ()) (new HttpClient(handler)) settings
               let agent = Llm.agent client "t" "sys" 0.0f
 
               let! (result: Result<Answer, string>), (_: string), (record: Llm.CallRecord) =
