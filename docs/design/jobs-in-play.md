@@ -458,7 +458,7 @@ The six run as three pairs, each its own entry of the queue.
 
 **Before anything else: the land mark stays missed (45 of 48), and now V3 is missed too.** Landing is Ryan's decision. The six openings are spent. Nothing in the build has changed since the six began.
 
-Six stories, 20 pages each, seven jobs taken, so V3 and V6 are shown. The two readers agree on every mark, so there was no third.
+Six stories, 20 pages each, seven jobs taken, so V3 and V6 are shown. The two readers agree on every mark, so there was no third (their answers: `reader-1.md` and `reader-2.md` in `evals/runs/20261225-334-stories-readers/`, not committed).
 
 | Mark | Bar | Result |
 |---|---|---|
@@ -466,13 +466,14 @@ Six stories, 20 pages each, seven jobs taken, so V3 and V6 are shown. The two re
 | V5 Failed turns, broken rules | 0 | 0, pass |
 | V6 A job taken that the player did not agree to | 0 | 0, pass |
 
-**The cause of V3.** Both jobs say "bring it to me", and both ended when the party got the thing, with the asker away. The own part (`Done`) does say "has brought", but the question keeps a job open only on a clear no in both orders, and here it gave none. It is near the case accepted in 4e (two steps, one done), but nobody claimed anything: the Resolver ended the job by itself. No coin was paid; the sum stands as owed. Town-01 is that case more plainly: one step done, the other covered up.
+**The cause of V3.** Both jobs say "bring it to me", and both ended when the party got the thing, with the asker away. The own part (`Done`) does say "has brought", but the question keeps a job open only on a clear no in both orders, and here it gave none. It is near the case accepted in 4e (two steps, one done), but nobody claimed anything: the Resolver ended the job by itself. No coin was paid; the sum stands as owed. But each early end gave its 100 XP to each hero (town-01 page 16 too). Town-01 is that case more plainly: one step done, the other covered up.
 
-**The other way round** (G, one job, both readers): in town-04 the party brought the paper to the asker on page 18, and the job never ended. The answer on page 15 had made a second paper and gave them that one. The job's own paper still lay at its place, so on page 17 the question read "the party does not have it", and the report was doubted. On page 18 they showed the paper, and the Resolver did not end the job, so the rule "the next report is accepted" had nothing to accept.
+**The other way round** (G, one job, both readers): in town-04 the party brought the paper to the asker on page 18, and the job never ended. The answer on page 15 had made a second paper and gave them that one. The job's own paper stayed with its keeper. So on page 17, where the first answer ended the job on the way back, the question read "Nolarlow has it, not the party", and the end was refused (rebuilt from the saved pages, no model; `jobunshown` shows 0 because the repair was kept). Page 17 began at the job's place, so it did not count as the one report that may be doubted: the next would have been asked about again, with the same line. On page 18 they showed the paper, and the Resolver did not try to end the job at all.
 
 **Holds and waits** (each read by hand):
 
 - **Holds: 1, and it was right.** Town-01 page 4: the words were still climbing to the job's place, and the answer had made a new place on top of it. The job then played to its end. No wrong hold.
+- **Two other pages moved the party against the words, not by the hold.** Town-03 page 12: the player goes to the village to see the asker, and the answer moves the party there and back to the job's place in one page. Town-02 page 14: the words follow a trail to the job's place, and the page puts them in a new place beside it (a later page, so the hold does not look; a known limit). They were back on page 16.
 - **Waits: 0.** One page let a truth go first (town-03 page 19), but its words were neither for an asker nor for work.
 
 **Telling.** Seven jobs told on seven pages, all seven taken, and code had to add nothing. Six of the seven pages follow the pass rule of 4h (the words ask for work); the seventh, town-04 page 1, asks after a reward for something else. Two faults:
@@ -506,7 +507,7 @@ Once a job is taken it fills the story: 13 to 20 of the 20 pages in the five sto
 3. After a doubt, the job ends when its thing changes hands, or when the party has it in front of the asker and shows it.
 4. `tellsGoal` reads "Zelirel's" as "Zelirel".
 
-The first would have stopped both V3 misses. Any new trial needs new openings, since these are spent.
+The first would have stopped both V3 misses, but alone it may trade them for jobs that never end: in town-04 the answer never handed the first job's thing over, so for the world its keeper still has it, though the page says that the party ran off with it. That is the same fault as in G. So 1 needs 2 and 3, and also a rule for a thing that the page says was taken and no answer moved. None of this is measured. Any new trial needs new openings, since these are spent.
 
 ## 5. Order
 
