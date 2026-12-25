@@ -180,14 +180,14 @@ Second set: head `20261225-111252-511-stories2-head`, new `20261225-105656-511-s
 
 - **The mark fails by the least it could mean:** two points in 24 readings. The set cannot tell this from no change. But the mark was "not lower" and the end was written down before the run, so it holds.
 - **The rise in contradictions was chance.** It was +0.92 in the first set and -0.75 in the second. Both intervals left out zero, so six pairs are too few for this mark, and its interval says too little.
-- **What the rule wins may only change its name.** Empty acts fall by 0.79, but `goes-nowhere` (a scene goes on and nothing changes) rises by 1.00 (0.42 to 1.58): +0.25 in the first set, +1.75 in the second. It had no mark, and it is one of 23 codes looked at afterwards, so it is a hint. The readers' notes name one cause in both builds: a sound or a threat that comes nearer on every page and never arrives.
+- **What the rule wins may only change its name.** Empty acts fall by 0.79, but `goes-nowhere` (a scene goes on and nothing changes) rises by 1.00 (0.42 to 1.58): +0.25 in the first set, +1.75 in the second. It had no mark, and it is one of 21 codes looked at afterwards, so it is a hint. The readers' notes name one cause in both builds: a sound or a threat that comes nearer on every page and never arrives.
 - **Pace over the twelve:** looks where nothing was won, 37 of 102 to 20 of 105. Clues for each ten pages 2.6 and 2.7, truths 0.9 and 1.1. The act ran out of leads in no story.
 
 **For Ryan:**
 
 > I tried a hero who notices a thing without luck when they are good enough at looking, and played twelve stories with it and twelve without.
 > For example, Bram searches the sand and rolls badly, but Mira sees the boot print beside him; far fewer looks came to nothing.
-> But the readers did not want to play on more than before, and more scenes stood still, so I leave it out.
+> But the readers did not want to play on more than before, so I leave it out.
 
 ### The contradictions that both readers name
 
@@ -209,12 +209,12 @@ I read each one on its page and in the state (`contradictions.fsx`). How they ar
 | greyhollow-valley | Deep in the earth while they stand at the gate | no: a place |
 | **Head, 512** | | |
 | bell-chapel p8 | The thief is gone, then bursts out of the same door | no: a person |
-| bell-chapel p5 | Moonlight in the morning | no |
+| bell-chapel p5 | Moonlight in the morning (both mark the page, one says why) | no |
 | bell-quay p9 | Behind the chapel, then at the steps | no: a place |
 | compass-ledge p7 to p10 | In the cave, below it, on the ledge | no: a place |
 | compass-ledge p8 | The smell of blood and tallow is gone | yes: it was stored and shown; a failed look took it back |
 | compass-shore-walk p7 | A man weeps; round the bend it is a woman | no: a person |
-| greyhollow-gate p4 | The journal seen on the ledge is not there | yes: **stored in the place they had left** |
+| greyhollow-gate p4 | The journal seen on the ledge is not there | yes: a failed look took it back; it was also stored in the place they had left |
 | greyhollow-valley p10 | The drumming stopped and goes on | yes: the state still said that it drums |
 | **New, 512** | | |
 | bell-chapel p5 | The crate goes to a gondola, its trail into the chapel | yes, the trail; the crate is no item |
@@ -230,9 +230,9 @@ I read each one on its page and in the state (`contradictions.fsx`). How they ar
 
 ### Which record is missing
 
-No single one. Of the 10 with a found thing, the right words were in front of the writers in at least 5 (seal, rope, tracks, smell, journal). Four gaps are real, in both builds:
+**None explains these.** Of the 10 with a found thing, the right words were in front of the writers in at least 5 (seal, rope, tracks, smell, journal). The commonest way a find goes wrong is #499: a failed look takes it back. Four gaps are real, but small here:
 
-1. **A find on a page where the heroes move is stored in the place they left.** It happened to five things on four of the 288 pages (`finds.fsx`); once it made a shared contradiction, the journal. Its page shows it in the Guard Nook, the state has it at the Broken Gate, and the next page finds an empty nook. This is the clearest fault. Code can see that the heroes moved, but not alone whether the thing was found before or after.
+1. **A find on a page where the heroes come to a new place is stored somewhere else.** It happened to five things on four of the 288 pages (`finds.fsx`). Each page shows the thing where the heroes now stand; the state has two of them in the place they left (pouch, journal) and three on the stairs (brazier, meal, chest). The journal is in a shared contradiction, but the last page still showed it to the writers, so the wrong place goes with the fault and is not shown to cause it. Why the Resolver names another place I did not look at.
 2. **Who holds a find that the page says was picked up** (the ring; near #449).
 3. **A sound that has stopped, or tracks and trails:** the first stays in the state for good, the others are never stored.
 4. **What a thing looks like** (`Item.Description`) is stored and never shown again: about 100 characters a page. It explains none of these alone.
