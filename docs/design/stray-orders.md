@@ -67,3 +67,17 @@ If one fails: stop, and #476 is parked with what is written here.
 Approved as section 5 says: `SideQuestions.dropTargetOrders`, `QuestionPrompts.targetQuestion`. The unseen lines are `spikes/stray-orders-476/blind.json`, committed before the question was put to the model at all. Their author read only the facts of the three fights, but the last commit titles stood in their context: they knew that the answers are ACT and ONLY, not the question. The tuner knows the counts and has not read the lines. T1, T2 and T4 are asked of every hero whom a spell is cast on, whatever their order would be: the harder test. T3's head is v2 at `80a0ee99`. "Dropped" is 2 of 3.
 
 **Tuning had two runs, not the one of section 5** (the coordinator's yes, before the second). The first (`20261225-012036-476-tune-1`) dropped 2 of 37 heroes with an act and 38 of 44 bare targets: "the monk" and a call at the end of a line ("..., Fenn!") were not read as acts. The question now lists each hero's class and counts such a call. An untried wording must not meet the unseen lines first, so the spent lines are asked again. At 0 or 1 of 37 it goes to the unseen lines; otherwise #476 is parked. It is the last wording either way.
+
+## 7. The question fails in tuning and is out; #476 is parked (25 Dec)
+
+| Spent 60 lines, asked once | First wording | Second wording | Needed |
+|---|---|---|---|
+| Heroes with an act, dropped | 2 of 37 | **2 of 37** | at most 1 |
+| Bare targets dropped | 38 of 44 | 39 of 44 | (T2: three quarters) |
+| Errors; both calls, median | 0; 0.23 s | 0; 0.22 s | 0; under 1 s |
+
+The second wording mended the call at the end of a line ("..., Fenn!") but not "the monk" (ONLY 0.99 in both orders, with the class beside the name), and lost a new one: "While Shen runs to the far end of the bridge ..., Tamsin casts Shield of Faith on him" (0.93 and 0.94). A higher bar would not save the first. So it did not go to the unseen lines, and T1 to T4 were never judged.
+
+**Limits.** The question was put to every hero with an act. In play it would be put only to one whose order was refused; of the acts it dropped, neither is one a DM would plainly refuse, so the harm in play may be smaller than 2 of 37. That was not measured, and the marks were set on the harder test.
+
+**What is left.** The code and its tests are in `4582114f` (merged with v2 `80a0ee99` in `1f36aac3`) and removed here; `only.fsx` runs only there. `lines.json` is spent. **`blind.json` was never put to the model** and can serve the next attempt; its author's report, with the kinds of refused acts and doubtful lines, has been read, the lines have not. Next idea, untried: mend the order at its source, so that the orders call gives a mere target no order.

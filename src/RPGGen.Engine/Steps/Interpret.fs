@@ -322,8 +322,6 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 let ordered, guards = tracedOrderChecks world view input raw
                 // The cast question, as outside a fight (#441).
                 let! actions, castCalls = askCasts engine view.Seen.World view.Slice input raw ordered ct
-                // Then a refused order of a hero whom the words only name as a target (#476).
-                let! actions, targetCalls = dropTargetOrders engine world input actions ct
 
                 let! checkedActions, objectCalls =
                     checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct
@@ -331,7 +329,7 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 let trace = { Answer = raw; Guards = guards }
 
                 span.Tag("rpggen.actions", Json.serialize checkedActions)
-                return Ok(checkedActions, Some trace), Some call, leaveCalls @ castCalls @ targetCalls @ objectCalls
+                return Ok(checkedActions, Some trace), Some call, leaveCalls @ castCalls @ objectCalls
     }
 
 /// Do the player's words in a fight give anybody something to do (#297)? The act question, on the words and the names alone.

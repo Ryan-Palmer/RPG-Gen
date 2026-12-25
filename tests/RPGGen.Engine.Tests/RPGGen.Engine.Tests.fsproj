@@ -13,7 +13,6 @@
     <Compile Include="SchemaTests.fs" />
     <Compile Include="FightSchemaTests.fs" />
     <Compile Include="LeavingTests.fs" />
-    <Compile Include="TargetOnlyTests.fs" />
     <Compile Include="StickyDcTests.fs" />
     <Compile Include="FeatureSchemaTests.fs" />
     <Compile Include="FeatureFactsTests.fs" />

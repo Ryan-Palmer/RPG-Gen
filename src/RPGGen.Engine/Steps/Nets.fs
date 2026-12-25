@@ -83,8 +83,6 @@ let all: Net list =
     [ acts "attack" (countOf "attackasked" "attacker") (seconds "attacker") (count "attackchanged")
       // A cast the Interpreter missed (#333).
       acts "missedCast" (count "spellasked") (seconds "caster") (count "spellmade")
-      // A refused order of a hero who is only the target of a cast (#476).
-      acts "targetOnly" (count "targetonlyasked") (seconds "targetonly") (count "targetonlydropped")
       // A blow at a thing (#314).
       acts "blow" (count "blowasked") (seconds "blowcheck") (count "blowplayed")
       net "target" (countOf "targetasked" "targets") (seconds "targets") None None

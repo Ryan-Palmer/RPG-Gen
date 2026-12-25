@@ -1,3 +1,4 @@
+// Runs only on commit 1f36aac3, which holds the question: docs/design/stray-orders.md, section 7.
 // #476: the target question alone (`SideQuestions.isOnlyTarget`), on every hero whom a line's spell is cast on. GPU.
 //   dotnet fsi --lib:<a build of RPGGen.Eval> spikes/stray-orders-476/only.fsx <set> check            (no model)
 //   dotnet fsi --lib:<a build of RPGGen.Eval> spikes/stray-orders-476/only.fsx <set> <label> <repeats>
