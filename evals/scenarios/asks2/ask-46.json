@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 6,
+    "Run": "20261223-172227-325-dev-new",
+    "Scenario": "bell-canals",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn holds up the manifest and asks Silas where he could find the person who ownes this seal."
+  ]
+}

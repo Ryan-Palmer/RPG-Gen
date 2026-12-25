@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 1,
+    "Run": "20261224-165328-433-open-s9",
+    "Scenario": "compass-woods",
+    "Seed": 9
+  },
+  "opening": "compass",
+  "script": [
+    "\"Harl, get behind me! Is there somewhere safe close by where you can hide?\""
+  ]
+}

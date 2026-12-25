@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 5,
+    "Run": "20261223-142043-311e-lone",
+    "Scenario": "lone-they",
+    "Seed": 3
+  },
+  "opening": "lone",
+  "script": [
+    "I shout down to the scavenger, \"Did somebody fall from this cliff before me? What happened up there?\""
+  ]
+}

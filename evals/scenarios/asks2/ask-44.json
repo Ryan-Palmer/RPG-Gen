@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261223-150441-281-dev-new",
+    "Scenario": "bell-trouble",
+    "Seed": 3
+  },
+  "opening": "bell",
+  "script": [
+    "I kneel by Palo and ask gently whose blood that is and where they were last seen."
+  ]
+}

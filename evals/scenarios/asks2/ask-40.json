@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 5,
+    "Run": "20261222-101011-249-m-dev-new",
+    "Scenario": "bell-night",
+    "Seed": 3
+  },
+  "opening": "bell",
+  "script": [
+    "\"You in the boat! What went on at that chapel, that they shut it up?\""
+  ]
+}

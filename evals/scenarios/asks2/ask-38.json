@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 7,
+    "Run": "20261223-172227-325-dev-new",
+    "Scenario": "compass-woods",
+    "Seed": 3
+  },
+  "opening": "compass",
+  "script": [
+    "Bram yells to Olaf \"Hold on! Where can we get a boat to reach you??\""
+  ]
+}

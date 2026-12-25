@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 8,
+    "Run": "20261222-101011-249-m-dev-new",
+    "Scenario": "compass-woods",
+    "Seed": 2
+  },
+  "opening": "compass",
+  "script": [
+    "\"Leave the net a moment, Gerrick. We're soaked through. Is there anywhere round here with a fire and a bed for the night?\""
+  ]
+}
