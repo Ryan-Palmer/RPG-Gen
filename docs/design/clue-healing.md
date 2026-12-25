@@ -117,7 +117,7 @@ the shares before the readers answered. Sheet, key, answers and log: `spikes/hea
 | 4. At least 5 of the 6 wrong items refused | 6 and 6 | passed |
 
 - By kind: dead 6 of 15 (one of them was not moved, which counts as not good), fled 2 of 5, destroyed 1 of 3.
-- The faults of the 13 other clues that were moved: 8 state the secret outright, 8 lose the old clue's point (3 do both), 1 of these is with a thing that could not show it.
+- The faults of the 13 other clues that were moved: 8 state the secret outright, 8 lose the old clue's point (3 do both). One of them is also at a place that could not show it.
 - The two readers are the same model and gave the same 28 rows of answers. Count them as one reading, not two.
 
 Seen in the sheet after the reading, so not a finding of the test:
@@ -125,5 +125,5 @@ Seen in the sheet after the reading, so not a finding of the test:
 - Many of the act plan's secrets are a sight or a sound of the scene ("a frantic scratching sound comes from a nearby rotted log"), not a thing to know. A new clue near them
   easily says them again. Some old clues did so too: one had the secret's exact words.
 - The good ones for a dead holder mostly keep the old clue's words and only change where it is.
-- To leave the secret out of the request is the clear thing to try, but it cannot be enough alone. If it mended every clue that states the secret and does nothing else wrong, the count
-  would be 14 of 23.
+- To leave the secret out of the request is the clear thing to try, but it cannot be enough alone. If it mended all 8 clues that state the secret, their other faults too,
+  the count would be 17 of 23. If it mended only those with no other fault, 14.

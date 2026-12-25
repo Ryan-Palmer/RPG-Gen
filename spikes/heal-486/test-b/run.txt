@@ -1,0 +1,92 @@
+n01: 46 s; 1 cases (46 s in all) 
+n02: 47 s; 2 cases (93 s in all) 
+n03: 46 s; 3 cases (139 s in all) 
+n04: 27 s; 4 cases (166 s in all) 
+n05: 31 s; 5 cases (197 s in all) 
+n06: 40 s; 6 cases (237 s in all) 
+n07: 47 s; 6 cases (284 s in all) 
+n08: 47 s; 7 cases (332 s in all) 
+n09: 43 s; 7 cases (374 s in all) 
+n10: 45 s; 8 cases (419 s in all) 
+n11: 36 s; 9 cases (455 s in all) 
+n12: 28 s; 9 cases (484 s in all) 
+n13: 29 s; 9 cases (513 s in all) 
+n14: 35 s; 9 cases (547 s in all) 
+n15: 48 s; 10 cases (595 s in all) 
+n16: 32 s; 10 cases (627 s in all) 
+n17: 35 s; 10 cases (662 s in all) 
+n18: 26 s; 10 cases (688 s in all) 
+n19: 29 s; 10 cases (717 s in all) 
+n20: 39 s; 11 cases (756 s in all) 
+n21: 38 s; 11 cases (795 s in all) 
+n22: 30 s; 11 cases (825 s in all) 
+n23: 35 s; 11 cases (860 s in all) 
+n24: 27 s; 11 cases (887 s in all) 
+n25: 38 s; 12 cases (925 s in all) 
+n26: 26 s; 12 cases (952 s in all) 
+n27: 26 s; 13 cases (978 s in all) 
+n28: 37 s; 13 cases (1015 s in all) 
+n29: 27 s; 13 cases (1043 s in all) 
+n30: 25 s; 13 cases (1069 s in all) 
+n31: 45 s; 14 cases (1114 s in all) 
+n32: 20 s; 14 cases (1134 s in all) 
+n33: 22 s; 15 cases (1156 s in all) 
+n34: 21 s; 15 cases (1177 s in all) 
+n35: 21 s; 15 cases (1198 s in all) 
+n36: 31 s; 16 cases (1229 s in all) 
+n37: 21 s; 16 cases (1250 s in all) 
+n38: 21 s; 16 cases (1271 s in all) 
+n39: 30 s; 16 cases (1301 s in all) 
+n40: 32 s; 17 cases (1333 s in all) 
+n41: 30 s; 17 cases (1363 s in all) 
+n42: 23 s; 18 cases (1386 s in all) 
+n43: 33 s; 18 cases (1419 s in all) 
+n44: 20 s; 19 cases (1439 s in all) 
+n45: 30 s; 20 cases (1469 s in all) 
+n46: 19 s; 20 cases (1489 s in all) 
+n47: 22 s; 20 cases (1510 s in all) 
+n48: 22 s; 20 cases (1532 s in all) 
+n49: 21 s; 20 cases (1554 s in all) 
+n50: 83 s; 20 cases (1637 s in all) 
+n51: 53 s; 21 cases (1690 s in all) 
+n52: 33 s; 21 cases (1723 s in all) 
+n53: 43 s; 21 cases (1766 s in all) 
+n54: 41 s; 21 cases (1808 s in all) 
+n55: 44 s; 22 cases (1851 s in all) 
+n56: 43 s; 23 cases (1894 s in all) 
+n57: 27 s; 23 cases (1922 s in all) 
+57 openings with a notebook, one a world; 23 cases: [|("dead", 15); ("destroyed", 3); ("fled", 5)|]
+carriers a case: [|(1, 21); (2, 2)|]
+skipped: I:/Repos/RPGGen/evals/runs/20261224-174640-435-way/pages.jsonl line 1: Missing field for record type RPGGen.Eval.Scorecard+SavedPage: Scenario
+skipped: I:/Repos/RPGGen/evals/runs/20261224-221004-334-rehearse/pages.jsonl line 1: Missing field for record type RPGGen.Eval.Scorecard+SavedPage: Scenario
+skipped: I:/Repos/RPGGen/evals/runs/20261224-221041-334-play/pages.jsonl line 1: Missing field for record type RPGGen.Eval.Scorecard+SavedPage: Scenario
+skipped: I:/Repos/RPGGen/evals/runs/20261225-013921-334-tune/pages.jsonl line 1: Missing field for record type RPGGen.Eval.Scorecard+SavedPage: Scenario
+skipped: I:/Repos/RPGGen/evals/runs/20261225-020528-334-tune2/pages.jsonl line 1: Missing field for record type RPGGen.Eval.Scorecard+SavedPage: Scenario
+sample worlds: 218 openings, 72 cases: [|("dead", 49); ("fled", 7); ("hostile", 9); ("destroyed", 7)|]
+wrong on purpose: ["the clue of another secret"; "the lost holder tells or shows it whole";
+ "the secret outright"; "the clue of another secret";
+ "the lost holder tells or shows it whole"; "the secret outright"]
+dead: 0.8 s 
+dead: 1.0 s 
+dead: 1.0 s 
+dead: 0.9 s 
+dead: 0.7 s 
+dead: 0.8 s 
+dead: 0.6 s 
+destroyed: 1.0 s 
+fled: 0.6 s 
+fled: 0.7 s 
+dead: 0.7 s 
+dead: 2.2 s 
+fled: 0.6 s 
+dead: 0.8 s 
+dead: 0.7 s 
+dead: 1.7 s a clue without a holder was not moved: the clue has the words of an old one; write it anew for its new holder
+destroyed: 0.7 s 
+dead: 0.7 s 
+fled: 0.6 s 
+dead: 0.6 s 
+fled: 0.9 s 
+destroyed: 0.7 s 
+dead: 0.6 s 
+23 asked, 22 moved
