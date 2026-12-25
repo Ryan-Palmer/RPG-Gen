@@ -881,7 +881,10 @@ let private writeTurn
             let told = writing answered
 
             let won =
-                if play.IsSome then [] else Truths.wonOver before (Asked.company players) played mechanics.Rolls
+                if play.IsSome then
+                    []
+                else
+                    Truths.wonOver before pages (Asked.company players) played mechanics.Rolls
 
             Replies.check after (PlayersView.seenOn pages allEvents told after) won told answered.Reply
             |> Option.map (

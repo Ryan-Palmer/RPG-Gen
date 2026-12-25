@@ -82,7 +82,7 @@ let ask
 let private mostAsked = 3
 
 /// Somebody here whose hidden thing the words go for, though nobody rolls to get an answer out of them (#444,
-/// docs/design/hides.md): then the dice decide. No question when such a roll is there. Nor about a person who was rolled
+/// docs/design/hides.md): then the dice decide. No question when such a roll is there, nor about the arc's people. Nor about a person who was rolled
 /// against on the page before: the same matter is not opened by a roll of code's a page.
 let goesFor
     (odds:
@@ -135,6 +135,7 @@ let goesFor
         else
             let people =
                 spokenTo world players company answer actions said
+                |> Truths.mayTell pages
                 |> List.filter (fun person -> Truths.pressed world [ person ] lastActions |> List.isEmpty)
                 |> List.truncate mostAsked
 

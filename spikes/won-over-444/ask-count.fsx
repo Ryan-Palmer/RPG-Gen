@@ -44,7 +44,7 @@ let again =
               let company = World.present turn.Before |> List.filter (fun person -> person.Kind = NonPlayer)
               let first = Truths.pressed turn.Before company last.Actions
               let now = Truths.pressed turn.Before first turn.Page.Actions
-              if not now.IsEmpty then not (Truths.wonOver turn.Before now last.Actions last.Rolls).IsEmpty
+              if not now.IsEmpty then not (Truths.wonOver turn.Before [] now last.Actions last.Rolls).IsEmpty
           | _ -> () ]
 
 printfn $"pressed on two pages running: {again.Length}; after a won roll {again |> List.filter id |> List.length}, after a lost one {again |> List.filter not |> List.length}"

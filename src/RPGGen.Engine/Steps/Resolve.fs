@@ -655,7 +655,7 @@ let resolveWith
             requestFor fight told engine before mechanics pages said actions answer joining repliers
 
         // Whom the dice won over tells what they hide (#444).
-        let won = if fight.IsSome then [] else Truths.wonOver before repliers actions mechanics.Rolls
+        let won = if fight.IsSome then [] else Truths.wonOver before pages repliers actions mechanics.Rolls
 
         let request = requestWith won
 

@@ -27,9 +27,21 @@ let pressed (world: World) (company: Character list) (actions: PlannedAction lis
 
     company |> List.filter (fun person -> List.contains person.Id targets)
 
-/// Whom the party won over on this page (#444, docs/design/hides.md): somebody pressed for an answer, every such roll
-/// against them won.
-let wonOver (world: World) (company: Character list) (actions: PlannedAction list) (rolls: RollResult list) =
+/// Those of these people whose own secret the dice may open (#444, docs/design/hides.md): nobody of the story's arc, so that
+/// one won roll does not open the main plot.
+let mayTell (pages: Page list) (company: Character list) =
+    let ofArc = PlayersView.ofArc pages
+    company |> List.filter (fun person -> not (ofArc.Contains(EntityRef.Character person.Id)))
+
+/// Whom the party won over on this page (#444): somebody pressed for an answer who may tell what they hide (`mayTell`),
+/// every such roll against them won.
+let wonOver
+    (world: World)
+    (pages: Page list)
+    (company: Character list)
+    (actions: PlannedAction list)
+    (rolls: RollResult list)
+    =
     let results (person: Character) =
         actions
         |> List.filter (fun action -> pressed world [ person ] [ action ] |> List.isEmpty |> not)
@@ -49,7 +61,7 @@ let wonOver (world: World) (company: Character list) (actions: PlannedAction lis
                     Some actorWins
                 | _ -> None))
 
-    company
+    mayTell pages company
     |> List.filter (fun person ->
         match results person with
         | [] -> false

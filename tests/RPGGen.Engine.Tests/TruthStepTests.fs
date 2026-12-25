@@ -40,6 +40,13 @@ let private act kind : PlannedAction =
       Intent = "act"
       Kind = kind }
 
+let private die: D20 =
+    { Faces = [ 12 ]
+      Kept = 12
+      Modifier = 0
+      Total = 12
+      Advantage = Normal }
+
 [<Tests>]
 let tests =
     testList
@@ -57,17 +64,10 @@ let tests =
           }
 
           test "whom the dice won over may tell what they hide, and nobody else (#444)" {
-              let die: D20 =
-                  { Faces = [ 12 ]
-                    Kept = 12
-                    Modifier = 0
-                    Total = 12
-                    Advantage = Normal }
-
               let company = [ world.Characters[tam] ]
               let press = act (check Persuasion (Some "old-tam"))
               let rolled success = Checked(mira, SkillCheck Persuasion, 15, die, success)
-              let won actions rolls = Truths.wonOver world company actions rolls |> List.map _.Id
+              let won actions rolls = Truths.wonOver world [] company actions rolls |> List.map _.Id
               Expect.equal (won [ press ] [ rolled true ]) [ tam ] "won"
               Expect.equal (won [ press ] [ rolled false ]) [] "lost"
               Expect.equal (won [ press ] [ rolled true; rolled false ]) [] "one of two lost"
@@ -82,6 +82,58 @@ let tests =
               Expect.stringContains (note company) "WON OVER ON THIS PAGE:\n- Old Tam [old-tam]" "the exception"
               Expect.isFalse ((note []).Contains "WON OVER") "else the rule holds"
               Expect.stringStarts (note company) (note []) "the rest is as before"
+          }
+
+          testTask "one of the arc's people gets no roll of code's and is not won over (#444)" {
+              let old = world.Characters[tam]
+
+              let entry: CastEntry =
+                  { Key = CastKey "c1"
+                    Kind = CastPerson
+                    Name = old.Name
+                    Role = "the thief behind it all"
+                    Wants = None
+                    Bound = None
+                    Safe = false
+                    Hub = None
+                    Pronouns = None }
+
+              // The cast names them, then a page brings them in.
+              let ofArc =
+                  [ { blank 0 with
+                        Arced = Some [ ArcEdited(AddCast entry, FrontStopped 1) ] }
+                    { blank 1 with
+                        Events = [ CharacterCreated old ] } ]
+
+              let own = [ blank 0; ofArc[1] ]
+              let rolls = [ Checked(mira, SkillCheck Persuasion, 5, die, true) ]
+              let press = [ act (check Persuasion (Some "old-tam")) ]
+              let won pages = Truths.wonOver world pages [ old ] press rolls |> List.map _.Id
+              Expect.equal (won own) [ tam ] "a person of the page's own"
+              Expect.equal (won ofArc) [] "an arc's person keeps their secret"
+
+              let asked pages =
+                  task {
+                      let odds _ _ (_: string) _ (_: CancellationToken) =
+                          Task.FromResult(Some(Map [ "YES", 1.0; "NO", 0.0 ]), Shared.marker "hidescheck")
+
+                      let! person, calls =
+                          TruthStep.goesFor
+                              odds
+                              world
+                              pages
+                              None
+                              [ act (NoRoll "talk") ]
+                              "I ask Old Tam what he hides."
+                              CancellationToken.None
+
+                      return person |> Option.map _.Id, List.length calls
+                  }
+
+              let! (theirs: CharacterId option * int) = asked own
+              Expect.equal (fst theirs) (Some tam) "a roll for the page's own person"
+              let! (arcs: CharacterId option * int) = asked ofArc
+              Expect.equal arcs (None, 0) "no question about the arc's"
           }
 
           test "words that go for what somebody hides get a roll when none is there (#444)" {
