@@ -279,7 +279,7 @@ gone. All 8 were read as fair, but 8 is under the 10 that mark 3 asked for. On s
 - A barricade on the strike page, with no roll and no payment, does not stop the strike: the party had the page before to answer.
 - When what the Resolver writes holds the strike, that page may still end with the foe coming at them, and no fight follows. It had been told of the attack.
 
-## 15. Somebody who can speak says what they want (#492, 25 Dec; wording, the gate not run)
+## 15. Somebody who can speak says what they want (#492, 25 Dec; wording round 2 failed, the gate not run)
 
 **The fault.** In `bell-roofs` (#481) a watchman threatened on page 9 and struck on page 12, and had said nothing. On the 90 distinct saved
 pages that answer a warning from a person (22 to 24 Dec: guard 34, bandit 47, commoner 9) one page has a quoted line.
@@ -295,6 +295,17 @@ read on the page after the warning, so the strike page is the first on which the
 away and winning the foe over. For the same foes it now also says "or did what it asked". Round 2 runs the same 9 cases.
 Counted as mark 3 counts (below): new 3 fights, 2 stopped, 2 waited out, 1 let go by code (a new bystander joined the story's own cast, whom no
 danger fights); head 5 fights, 2 stopped.
+
+**Wording, round 2** (the same 9 cases, two seeds, new arm only, `20261225-060727-492-tune2-new`; read by the author, not blind). It failed, so the
+gate did not run. The conditions, fixed before the run: nobody who did what was asked is struck, and the foe speaks in at least 7 of 9 stories.
+
+- **Struck after obeying: one story.** In `guard-03` seed 2 the foe demands a fragment (page 15). On page 17, the strike page, the hero hands it over.
+  The Interpreter made that a Persuasion check at DC 15 ("persuade the Shadow to accept the bribe"), and the roll failed. The fragment changed
+  hands by op, but the foe scorned it and raised the club. On page 18 the hero was hurt. The note on page 17 did say "or did what it asked":
+  the failed roll won. In `guard-08` seed 2 the heroes stood still as commanded and were not struck.
+- **The foe speaks:** seed 1 in 7 of 9 stories, seed 2 in 7 of 9 (one of the 9 had no warning). By mark 1's stricter words, asks or demands
+  something, seed 1 has 6: in `guard-01` he only says that the haul is his. Round 1 had 8 of 8.
+- No failed turn, no copied note words. By `ends.fsx`, of 18: 5 fights, 9 stopped, 3 waited out, 1 without a warning.
 
 **Cases.** 49 saved stories since 22 December have a person's first warning with a page after it (bandit 25, guard 20, commoner 4). Code picks 9
 of them, spread evenly, to word the line, and the other 40 are the gate, run once. Each is played on for 4 pages from the warning, new beside
