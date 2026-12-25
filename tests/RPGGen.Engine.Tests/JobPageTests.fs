@@ -278,6 +278,59 @@ let tests =
               Expect.isEmpty (heldOn (at [ "orra"; "wend" ])) "with the one who asked they are not at work"
           }
 
+          testTask "a page does not lead the party off the place that they are still heading for (334-stories-smoke-3)" {
+              let made: NewLocation =
+                  { Name = "The Clay Ledge"
+                    Description = "A shelf of clay."
+                    Visual = "a clay shelf above a kiln"
+                    ConnectTo = Some(Place "here")
+                    WayThere = "a step up"
+                    WayBack = "a step down"
+                    PartyEntersNow = true }
+
+              let arrived = [ taken true; walkIn 1 ]
+
+              let endOf pages input =
+                  task {
+                      let entering =
+                          { ReplyTests.resolutionWith None with
+                              Ops = [ CreateLocation made ] }
+
+                      let! (page: Page), _, _, _ =
+                          ReplyTests.playOn
+                              input
+                              (new Cassette.Handler(Cassette.Replay "no-such-folder"))
+                              pages
+                              talk
+                              entering
+                              entering
+                              "Mira looks round."
+
+                      let world = Evolve.ofPages (pages @ [ page ])
+                      let isThere = world.Locations.ContainsKey(LocationId "the-clay-ledge")
+                      Expect.isTrue isThere "the place is made all the same"
+                      return Id.location world.PartyLocation, page.Timings.TryFind "jobstayed"
+                  }
+
+              let! onTheWay = endOf arrived "Mira and Bram climb on toward the kiln to find Orra."
+              Expect.equal onTheWay ("the-kiln", Some 1.0) "unasked: they stay with its people"
+              let! toHer = endOf arrived "They walk on to find the potter."
+              Expect.equal toHer ("the-kiln", Some 1.0) "one of its people, by what she is"
+
+              for input in
+                  [ "We climb down to the ledge."
+                    "We pass the kiln and climb down to the ledge."
+                    "We go on into the dark."
+                    "We leave the kiln and walk on." ] do
+                  let! place, _ = endOf arrived input
+                  Expect.equal place "the-clay-ledge" $"the player's own move: {input}"
+
+              let! place, _ = endOf (arrived @ [ page 2 [] ]) "Mira looks for the potter."
+              Expect.equal place "the-clay-ledge" "only on the first page there"
+              let! place, _ = endOf [ taken true ] "Mira climbs on toward the kiln."
+              Expect.equal place "the-clay-ledge" "nor anywhere else"
+          }
+
           test "nobody is held by the dead or by somebody who has gone" {
               let arrived = [ taken true; walkIn 1 ]
               let orra = CharacterId "orra"

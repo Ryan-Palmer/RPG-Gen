@@ -423,8 +423,16 @@ One fault in the wiring: on page 1 the Resolver also started a quest of its own 
 
 **Third trial** (`20261225-135728-334-stories-smoke-3`): the pass rule holds again, on one telling (page 1, nothing added by code), and no quest was started beside it. The party took the job on page 2, and the page put it at the job's place. After that the job did not play:
 
-- **Page 3 led the party off the place again.** The player was still climbing there, and the answer made two new ledges beside it and moved the party to one. The two people of the job stayed behind, so the note no longer had them as present. **Not mended: a fault in how the job plays, and it goes to the coordinator before the six.**
+- **Page 3 led the party off the place again.** The player was still climbing there, and the answer made two new ledges beside it and moved the party to one. The two people of the job stayed behind, so the note no longer had them as present. Mended after the coordinator's yes, below.
 - **Page 4 made one of them a second time**, on the other ledge. The second one knew nothing of the job and sat there without a word to the end. Mended: `Decide.castNamesake` (#356) brings the arc's own people instead of a copy; it now knows a job's people too (its asker, and who is at its place).
+
+**The mend: they stay with the job's people** (`JobVisit.stay`, no model). On the first page that begins at an open job's place, when the player's words still head for that place or for one of its people, the party does not enter a new place that the answer makes. The place is made all the same. The party goes in when the words name the new place, or leave.
+
+- **Not #182's questions, as first planned.** They ask where the page has the party, and count a ledge beside a place as somewhere else, so they would have moved the party here too.
+- **Over the saved job pages** (121 that began at a job's place): 7 made a new place, and 4 of those entered one. The rule holds 1, the ledge of the third trial, and is right to. Two entered the place they were in already. The fourth, the pickers' patch, it lets go, because the player's words share a word with its name: as before the rule. **No move of the player's own is held.**
+- **What it cannot see:** "past the kiln, down the narrow path" with a new place called Ravine names the kiln and not the ravine, so the party stays.
+
+v2 is merged in (75885213). One thing meets: **a truth that the words ask for (#507) goes before a job**, and the job waits for a later page. So the trial's rule has one more exception.
 
 ## 5. Order
 

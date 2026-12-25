@@ -134,6 +134,8 @@ let all: Net list =
       acts "job" (count "jobasked") (seconds "jobcheck") (kept "jobunshown")
       // Do the player's words look for work (#334)? It fires when a job is told, by the question or by code.
       acts "work" (count "workasked") (seconds "workcheck") (count "worktold")
+      // The party kept at a job's place, out of a place the page made (#334, `JobVisit.stay`).
+      acts "jobStayed" None None (kept "jobstayed")
       net "jobTold" None None (elsewhere "jobtold") (elsewhere "jobadded")
       // A second report of it, accepted without a question.
       acts "jobTrusted" None None (kept "jobtrusted")

@@ -4,6 +4,8 @@
 /// look never hides it.
 module RPGGen.Core.JobVisit
 
+open System.Text.RegularExpressions
+
 /// An open job whose goal cannot be met on the next page: `By` is against it.
 type Held =
     { Job: HookKey
@@ -231,3 +233,58 @@ let leftOut (narration: string) (told: Told list) : string list =
         let words = Objects.words told.Shown
         told.IsNew && float (Set.intersect words onPage).Count < enough * float words.Count)
     |> List.map _.Shown
+
+let private leaving =
+    Regex(
+        @"\b(?:leav(?:e|es|ing)|turn(?:s|ing)?\s+(?:back|around)|go(?:es|ing)?\s+(?:back|past)|away\s+from|instead)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// What somebody is, without the rest of their concept: "a cockle picker with a bundle of sticks".
+let private trade (person: Character) = Regex.Split(person.Concept, @",|\bwith\b|\bwho\b")[0]
+
+/// The first page that begins at an open job's place, with the player's words still on the way to it or to its people: the
+/// answer may make a new place beside it, but does not take the party in, or the people stay behind (334-stories-smoke-3). Words
+/// that name the new place, or leave, go where they say. The ops, and how many places the party stays out of.
+let stay (world: World) (pages: Page list) (input: string) (ops: Op list) : Op list * int =
+    let isFirst (visit: Visit) =
+        visit.Place.At = world.PartyLocation && visit.Pages |> List.forall (fun (_, began, _) -> not began)
+
+    let headsFor (here: Location) (visit: Visit) =
+        let people = visit.Place.Wants |> List.choose (fun (who, _) -> World.tryCharacter who world)
+
+        Cues.namesSomeone here.Name (Id.location here.Id) input
+        || people
+           |> List.exists (fun person ->
+               let id = Id.character person.Id
+
+               person.Location = here.Id
+               && (Cues.namesSomeone person.Name id input || Cues.namesSomeone (trade person) id input))
+
+    let namesNew (here: Location) (made: NewLocation) =
+        let ofHere = Cues.namingWords (here.Name.ToLowerInvariant()) |> Set.ofList
+
+        Cues.namingWords (made.Name.ToLowerInvariant())
+        |> List.filter (ofHere.Contains >> not)
+        |> List.exists (fun word -> Cues.namesSomeone word word input)
+
+    match world.Locations.TryFind world.PartyLocation with
+    | Some here when
+        world.Combat.IsNone
+        && ops |> List.exists _.IsCreateLocation
+        && not (leaving.IsMatch input)
+        && visits world pages |> List.exists (fun visit -> isFirst visit && headsFor here visit)
+        ->
+        let isHeld =
+            function
+            | CreateLocation made ->
+                made.PartyEntersNow && not (Slug.samePlace made.Name here.Name) && not (namesNew here made)
+            | _ -> false
+
+        ops
+        |> List.map (fun op ->
+            match op with
+            | CreateLocation made when isHeld op -> CreateLocation { made with PartyEntersNow = false }
+            | _ -> op),
+        ops |> List.filter isHeld |> List.length
+    | _ -> ops, 0

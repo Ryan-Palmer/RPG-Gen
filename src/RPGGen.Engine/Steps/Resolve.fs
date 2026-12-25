@@ -419,10 +419,16 @@ let private resolvedFrom
 /// Whether each promise of coin is a price (#287), `Settle.settle`, then the stat block of each new creature by its look
 /// (#406) and who was handed each new thing (#449, `dealing`). The first answer and the repair's alike. `known`: the
 /// creatures already asked about on this page.
-let private settleAll (engine: Engine) (tier: XpAward) (world: World) deals dealing actions input known undropped ct =
+let private settleAll (engine: Engine) (tier: XpAward) (world: World) pages dealing actions input known undropped ct =
     task {
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
-        let! settled, dropped, moveCheck, calls = settle engine world deals actions input owed ct
+
+        let! settled, dropped, moveCheck, calls =
+            settle engine world (Trade.settledSince pages) actions input owed ct
+        // After the move question, which would ask about a place the party is kept out of (#334).
+        let ops, stayed = JobVisit.stay world pages input settled.Ops
+        let settled = { settled with Ops = ops }
+        let calls = calls @ markers "jobstayed" stayed
         let! settled, known, creatureCalls = CreatureStep.settle engine tier world known settled ct
         let! settled, handed, handedCalls = HandedStep.settle engine world dealing actions input settled ct
         return settled, dropped, moveCheck, whoCalls @ calls @ creatureCalls @ handedCalls, known, handed
@@ -551,17 +557,7 @@ let private repairStage
             | Ok(repair, _) ->
                 let undropped, drops = dropOwn fight mechanics repair
 
-                settleAll
-                    engine
-                    tier
-                    mechanics.World
-                    (Trade.settledSince pages)
-                    dealing
-                    actions
-                    input
-                    creatures
-                    undropped
-                    ct
+                settleAll engine tier mechanics.World pages dealing actions input creatures undropped ct
                 |> Task.map (fun (settled, dropped, moveCheck, calls, _, handed) ->
                     Ok settled, under "slipdropped" dropped, moveCheck, calls, drops, handed)
             | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], [], [])
@@ -737,17 +733,7 @@ let resolveWith
         let dealing = dealing && round.IsNone
 
         let! firstRaw, slipDropped, moveCheck, settleCalls, creatures, handed =
-            settleAll
-                engine
-                tier
-                mechanics.World
-                (Trade.settledSince pages)
-                dealing
-                actions
-                input
-                Map.empty
-                undropped
-                ct
+            settleAll engine tier mechanics.World pages dealing actions input Map.empty undropped ct
 
         let! judged = judgedJobs engine before mechanics.World pages input context firstRaw ct
         let firstRaw = judged.Answer
