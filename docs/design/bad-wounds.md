@@ -45,7 +45,7 @@ Code adds a note at the end of the Narrator's request, as `unableNote` does. A s
 ## 4. Marks, before any run
 
 **The pages.** Most pages where the note comes are first and second pages, but the ticket is about the later ones, and a page can be told again without the timing. So the gate is 40 pages: **30 later pages** on which the player's
-words do not speak of the wound (of the 101, at most 3 from one stretch) and **10 first pages** after the blow. 12 others (8 and 4) are for the wording, two rounds at most. All are drawn by code. Each is told again from its saved beat by the
+words do not speak of the wound (of the 101, at most 3 from one stretch) and **10 first pages** after the blow. 12 others (11 and 1: only 11 first pages fit) are for the wording, two rounds at most. A page on which the hero is hurt or healed cannot be drawn, because the note never comes there. All are drawn by code. Each is told again from its saved beat by the
 Narrator alone, head and new, and the gate is asked once. Two blind readers, who do not know the arms.
 
 | # | Mark | Needed |
@@ -56,6 +56,8 @@ Narrator alone, head and new, and the gate is asked once. Two blind readers, who
 | M4 | Something of the beat is lost or turned round | at most 2 more than head |
 | M5 | Pages without the note send the same request | a test, and both cassettes replay untouched |
 | M6 | Four saved stories with a badly hurt hero, each played 12 pages on by the bot: the wound is told on 2 to 5 of the pages, more only when the player speaks of it | 3 of 4 stories, never in two different places on the body, and never twice in the same words |
+
+The pages and the four stories are drawn by `spikes/wounds-528/retell.fsx` (`draw.json`, `evals/scenarios/wounds`); the readers' brief is `reader-gate.md`. "Told" needs both readers. A fault (M2, M3, M4) counts when both see it, or when one does and a third blind reader agrees (`score-gate.mjs`).
 
 If M2 or M4 is missed, it is dropped. If M1 is missed, it is dropped too. If only M6 is missed, the pages on which it comes may change once.
 

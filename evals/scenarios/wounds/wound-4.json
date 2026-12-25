@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261225-001921-393-play-combat-head",
+    "Scenario": "greyhollow-goblins",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "persona": "cooperative",
+  "turns": 12
+}
