@@ -85,6 +85,7 @@ let private askedAfter (input: string) (acts: PlannedAction list) =
                 Task.FromResult [ no; no ]
           Plan = fun _ _ _ -> Task.FromResult(Error "no plan")
           Scene = fun _ _ -> Task.FromResult(Error "no scene")
+          Aim = None
           Arc = Some (ArcStepTests.fakeWriter [ ArcStepTests.spine ]).Writer
           Looks = None
           Shops = None

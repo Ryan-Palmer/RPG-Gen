@@ -176,6 +176,7 @@ let private plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
                 )
             )
       Scene = fun _ _ -> Task.FromResult(Ok({ Scene = { Question = "scene?"; Endings = [] } }: Plot.NextScene))
+      Aim = None
       Arc = Some fake.Writer
       Looks = None
       Shops = None

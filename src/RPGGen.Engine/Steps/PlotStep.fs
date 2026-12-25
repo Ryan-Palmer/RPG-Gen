@@ -27,6 +27,9 @@ type Plotter =
         Plan: World -> string -> CancellationToken -> Threading.Tasks.Task<Result<Plot.Plan, string>>
         /// The plotter's next scene alone, from NotebookPrompts.plotUser.
         Scene: string -> CancellationToken -> Threading.Tasks.Task<Result<Plot.NextScene, string>>
+        /// The line of what the heroes believe they are about (#469), from AimPrompts.write. None: no aim is kept
+        /// (fakes and tests that predate it).
+        Aim: (string -> CancellationToken -> Threading.Tasks.Task<Result<string, string>>) option
         /// The story arc's writer (#211). None: the step moves no arc (fakes and tests that predate it).
         Arc: ArcStep.ArcWriter option
         /// The look writer (#243): what the arc made gets its look. None: no looks are written (fakes, older tests).
@@ -54,6 +57,13 @@ let plotter (engine: Engine) : Plotter =
                 let! result, _, _ = Llm.runJson<Plot.NextScene> engine.Plotter "scene" Schema.nextScene prompt ct
                 return result |> Result.mapError firstLine
             }
+      Aim =
+        Some(fun prompt ct ->
+            task {
+                use span = Telemetry.span "aim"
+                let! result, _, _ = Llm.runJson<Schema.AimLine> engine.Plotter "aim" Schema.aimLine prompt ct
+                return result |> Result.map _.Line |> Result.mapError firstLine
+            })
       Arc = Some(ArcStep.writer engine)
       Looks = Some(LookStep.writer engine)
       Shops = Some(ShopStep.asker engine)
@@ -306,7 +316,38 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                 | _ -> Threading.Tasks.Task.FromResult([], None)
 
             let pages = withArc (ways @ shops) pages
-            let arcEvents = arcBefore @ arcAfter @ revised @ nights @ dangerEvents @ ways @ shops
+
+            // What the heroes believe they are about (#469): from the pages' own words. A fault leaves the aim as it was.
+            let! aims, aimProblem =
+                match calls.Aim, List.tryLast pages with
+                | Some write, Some latest when last.Round.IsNone && not outsidePlot ->
+                    task {
+                        let held = (Evolve.ofPages pages).HeroAim
+                        let events = latest.Events @ Option.defaultValue [] latest.Arced
+
+                        if held.IsSome && not (HeroAim.changed events advanced latest.Number) then
+                            return [], None
+                        else
+                            let! due = ask Notebook.yes "aimcheck" AimPrompts.rule (AimPrompts.question pages held)
+
+                            if not due then
+                                return [], None
+                            else
+                                try
+                                    let! written = (write (AimPrompts.write pages held) ct).WaitAsync ct
+                                    let seen = PlayersView.seen pages "" (Evolve.ofPages pages)
+
+                                    match written |> Result.bind (HeroAim.accept seen) with
+                                    | Ok line when Some line <> held -> return [ AimHeld(line, latest.Number) ], None
+                                    | Ok _ -> return [], None
+                                    | Error why -> return [], Some $"no aim was kept: {why}"
+                                with error ->
+                                    return [], Some $"no aim was kept: {error.Message}"
+                    }
+                | _ -> Threading.Tasks.Task.FromResult([], None)
+
+            let pages = withArc aims pages
+            let arcEvents = arcBefore @ arcAfter @ revised @ nights @ dangerEvents @ ways @ shops @ aims
             let world = Evolve.ofPages pages
             let wanted = Notebook.needs (World.parked world) advanced
 
@@ -369,7 +410,9 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let problems =
                 arcProblems
-                @ List.choose id [ reviseProblem; nightProblem; dangerProblem; wayProblem; shopProblem; problem ]
+                @ List.choose
+                    id
+                    [ reviseProblem; nightProblem; dangerProblem; wayProblem; shopProblem; aimProblem; problem ]
 
             // The looks (#243), last: after the plan, so they never take its time, with their own deadline inside the
             // caller's, and never after a round page (a fight's pages name no one new to the arc). Kept apart from the

@@ -9,7 +9,7 @@ Older lines stay in the log. No web change: the card is one more quest card in t
 
 ## 2. Why it cannot tell what they do not know
 
-The writer of the line reads **only the players' view** (`PlayersView.seen`, `Slice.playersSlice`): what the pages have shown. It never reads the arc, the notebook or the plan. Code also refuses a line that names something hidden (`PlayersView.namesHidden`).
+The writer of the line reads **only the text of the last six pages**, as the players read them, the heroes' names and the line they held before. (Changed from the players' view of the state while building, before any model run: the pages are stricter, and fit the model's context.) It never reads the arc, the notebook or the plan. Code also refuses a line that names something hidden (`PlayersView.namesHidden`).
 The plan's request is not touched, so plans are as before. A story with no arc gets an aim the same way.
 
 ## 3. When it is asked, by code

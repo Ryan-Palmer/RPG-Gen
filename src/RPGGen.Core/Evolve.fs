@@ -48,6 +48,7 @@ let empty: World =
       Sides = []
       Nights = Map.empty
       Factions = Map.empty
+      HeroAim = None
       Links = []
       Shops = Map.empty
       Shopless = Set.empty
@@ -510,6 +511,7 @@ let evolve (world: World) (event: Event) : World =
         | Item id -> world |> updateItem id (fun item -> { item with Description = text })
         | Location id -> world |> updateLocation id (fun location -> { location with Description = text })
         | Quest id -> world |> updateQuest id (fun quest -> { quest with Goal = text })
+    | AimHeld(line, _) -> { world with HeroAim = Some line }
     | LookWritten(target, visual, description) ->
         match target with
         | Character id ->

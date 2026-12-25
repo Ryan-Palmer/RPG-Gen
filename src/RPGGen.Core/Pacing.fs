@@ -113,6 +113,7 @@ let substantive (event: Event) =
     | PromisePaid _
     | PromiseLapsed _
     | DescriptionUpdated _
+    | AimHeld _
     | LookWritten _
     | LookRefused _
     | NotebookUpdated _

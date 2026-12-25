@@ -847,6 +847,18 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
         |> Seq.map questView
         |> Seq.sortBy (fun quest -> quest.Status <> "active")
         |> Seq.toList
+        // What the heroes believe they are about (#469) stands first. A card of the view, not a quest in the world.
+        |> List.append (
+            world.HeroAim
+            |> Option.map (fun line ->
+                { Id = "hero-aim"
+                  Title = "What we are about"
+                  Goal = line
+                  Status = "active"
+                  Outcome = None
+                  Notes = [] })
+            |> Option.toList
+        )
 
     let places =
         world.Locations.Values

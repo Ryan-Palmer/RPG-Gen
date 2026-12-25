@@ -481,6 +481,12 @@ let plan (world: World) =
     |> capTopList "Secrets" Notebook.maxOpenSecrets
     |> capTopList "Clocks" Notebook.maxRunningClocks
 
+/// The aim the heroes believe, as its writer answers (#469).
+type AimLine = { Line: string }
+
+/// The aim writer's schema.
+let aimLine = forType<AimLine> Ids.Empty
+
 /// The plotter's next scene alone (#30): the usual refresh.
 let nextScene = forType<Plot.NextScene> Ids.Empty
 

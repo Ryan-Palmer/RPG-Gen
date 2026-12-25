@@ -56,6 +56,7 @@ let private fake (answer: string -> string -> Map<string, float> option) (planne
             fun prompt _ ->
                 asked.Enqueue("scene", prompt)
                 Task.FromResult(planned |> Result.map (fun whole -> ({ Scene = whole.Scene }: Plot.NextScene)))
+          Aim = None
           Arc = None
           Looks = None
           Shops = None
@@ -427,6 +428,7 @@ let tests =
                   { Odds = fun _ _ _ _ -> failwith "connection refused"
                     Plan = fun _ _ _ -> failwith "connection refused"
                     Scene = fun _ _ -> failwith "connection refused"
+                    Aim = None
                     Arc = None
                     Looks = None
                     Shops = None
@@ -494,4 +496,52 @@ let tests =
               Expect.equal read.Clocks[0].Pace ClockPace.Steady "the pace"
               Expect.equal read.Secrets[0].Clues[0].Where (AtPlace mill) "a site"
               Expect.equal read.Secrets[0].Clues[1].Where (Anywhere "a rumour") "another"
+          } ]
+
+/// The aim the heroes believe (#469): the plot step asks whether they have one, and keeps the writer's line.
+[<Tests>]
+let aimTests =
+    let line = "We must cross the water, because Tam asked us to."
+
+    let aimed (odds: Map<string, float> option) (written: Result<string, string>) (pages: Page list) =
+        let asked = ResizeArray<string>()
+        let model = fake (fun agent _ -> if agent = "aimcheck" then odds else no) (Ok plan)
+
+        let calls =
+            { model.Calls with
+                Aim =
+                    Some(fun prompt _ ->
+                        asked.Add prompt
+                        Task.FromResult written) }
+
+        let result = step { model with Calls = calls } pages
+
+        let held =
+            result.Arc
+            |> List.choose (fun event ->
+                match event with
+                | AimHeld(line, _) -> Some line
+                | _ -> None)
+
+        held, List.ofSeq asked
+
+    testList
+        "plot step: the aim"
+        [ test "is written from the pages' own words once the heroes have one" {
+              let held, asked = aimed yes (Ok line) (story None [ "We listen.", "Tam asks for help." ])
+              Expect.equal held [ line ] "kept"
+              let prompt = List.exactlyOne asked
+              Expect.stringContains prompt "Tam asks for help." "the writer reads the page"
+              Expect.isFalse (prompt.Contains "planned-") "and nothing of the plan"
+          }
+
+          test "is not written while they have none" {
+              let held, asked = aimed no (Ok line) (story None [])
+              Expect.isEmpty held "no line"
+              Expect.isEmpty asked "no call"
+          }
+
+          test "a line that code refuses is not kept" {
+              let held, _ = aimed yes (Ok "The heroes wander.") (story None [])
+              Expect.isEmpty held "refused"
           } ]

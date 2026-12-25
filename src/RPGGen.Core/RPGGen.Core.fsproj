@@ -50,6 +50,7 @@
     <Compile Include="Links.fs" />
     <Compile Include="Graph.fs" />
     <Compile Include="PlayersView.fs" />
+    <Compile Include="HeroAim.fs" />
     <Compile Include="Travel.fs" />
     <Compile Include="Sheet.fs" />
     <Compile Include="Dangers.fs" />

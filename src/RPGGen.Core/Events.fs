@@ -85,6 +85,8 @@ type Event =
     /// public look it was made with (PlayersView.plain). Sets a person's or a place's `Visual` and `Description`, a
     /// thing's `Description` (a thing has no `Visual`). Only in a page's `Arced`, made by Core (PlayersView.lookWritten).
     | LookWritten of target: EntityRef * visual: string * description: string
+    /// What the heroes now believe they are about, in their words (#469, HeroAim), written after `page`.
+    | AimHeld of line: string * page: int
     /// The look writer's answer for it was refused or failed (#243): counted, so after PlayersView.lookAttempts it is
     /// not asked again and keeps its plain look. Changes nothing in the world. Only in a page's `Arced`.
     | LookRefused of target: EntityRef * reason: string

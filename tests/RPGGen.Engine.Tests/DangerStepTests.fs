@@ -82,6 +82,7 @@ let private fake (sayYes: string -> bool) =
                 Task.FromResult [ answer; answer ]
           Plan = fun _ _ _ -> Task.FromResult(Error "no plan")
           Scene = fun _ _ -> Task.FromResult(Error "no scene")
+          Aim = None
           Arc = None
           Looks = None
           Shops = None

@@ -237,6 +237,7 @@ let words (world: World) (event: Event) : string =
     | GoldChanged(who, gold) when gold >= 0 -> $"{character who} gains {Gold.words gold}"
     | GoldChanged(who, gold) -> $"{character who} spends {Gold.words -gold}"
     | DescriptionUpdated(target, text) -> $"{entity target} is now described: {text}"
+    | AimHeld(line, _) -> $"the heroes now hold: {line}"
     // The notebook is a spoiler (served apart, behind the toggle).
     | NotebookUpdated _ -> "the DM's notebook changes"
     // The arc is behind the spoiler toggle (#211 §9, the DM screen ticket #225): one neutral line until then.

@@ -963,6 +963,8 @@ type World =
         PartyLocation: LocationId
         Facts: Map<string, string> // generic escape hatch: "bridge-state" -> "burned"
         Lore: string list // canon notes, newest last
+        /// The aim the heroes believe (#469, AimHeld); None until they have one.
+        HeroAim: string option
         Clock: GameTime
         /// Seconds past the clock's minute (0-59): pages shorter than a minute add up here (#1).
         Seconds: int

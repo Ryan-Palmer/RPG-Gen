@@ -92,6 +92,7 @@
     <Compile Include="MercyTests.fs" />
     <Compile Include="ArmsTests.fs" />
     <Compile Include="AftermathTests.fs" />
+    <Compile Include="HeroAimTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 
