@@ -1,4 +1,4 @@
-// #511: every turn page since 23 December, outside fights, where the player searches, looks, follows a way or comes to a new place, with what was there. No model.
+// #511: every turn page from 23 December to 25 December, 07:00, outside fights, where the player searches, looks, follows a way or comes to a new place, with what was there. No model.
 //   dotnet fsi spikes/slow-511/gather.fsx <runs folder> <out.jsonl>
 #load "../same-images-381/common.fsx"
 
@@ -46,7 +46,7 @@ let gather (runs: string) (out: string) =
     for folder in Directory.GetDirectories runs |> Array.sort do
         let name = Path.GetFileName folder
 
-        if name >= "20261223" && not (left.IsMatch name) && File.Exists(Path.Combine(folder, "pages.jsonl")) then
+        if name >= "20261223" && name < "20261225-07" && not (left.IsMatch name) && File.Exists(Path.Combine(folder, "pages.jsonl")) then
             match StoryJudge.readStories folder with
             | Error error -> printfn $"{name}: not read ({error.Substring(0, min 80 error.Length)})"
             | Ok stories ->
