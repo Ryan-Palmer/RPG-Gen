@@ -27,6 +27,21 @@ let behind: PlotStep.Plotter =
         Shops = None
         Ways = None }
 
+/// The truths asked about before the rolls, each with its odds in every order asked (the spans hold them; none in head).
+let asked = System.Collections.Concurrent.ConcurrentQueue<string * string>()
+
+let listener =
+    new Diagnostics.ActivityListener(
+        ShouldListenTo = (fun _ -> true),
+        Sample = Diagnostics.SampleActivity<Diagnostics.ActivityContext>(fun _ -> Diagnostics.ActivitySamplingResult.AllData),
+        ActivityStopped =
+            (fun span ->
+                if span.OperationName = "askedforcheck" then
+                    asked.Enqueue(string (span.GetTagItem "rpggen.question"), string (span.GetTagItem "rpggen.odds")))
+    )
+
+Diagnostics.ActivitySource.AddActivityListener listener
+
 let ct = CancellationToken.None
 let clock = Diagnostics.Stopwatch.StartNew()
 
@@ -45,6 +60,8 @@ for line in File.ReadAllLines fsi.CommandLineArgs[2] do
           Follows = None }
 
     for kind, input in [ "ask", place.Ask; "other", place.Other ] do
+        asked.Clear()
+
         let turned =
             try
                 (Pipeline.turn engine header place.Pages input ignore ct).Result
@@ -61,6 +78,7 @@ for line in File.ReadAllLines fsi.CommandLineArgs[2] do
                        Truth = place.Truth
                        Person = place.Person
                        Input = input
+                       Asked = [ for question, odds in asked -> {| Question = question; Odds = odds |} ]
                        Told = told
                        Behind = events
                        Failed = failed

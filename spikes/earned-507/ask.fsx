@@ -1,6 +1,8 @@
 // Step A (#507): is an earned truth asked for? The real question, in both orders, on written and saved lines.
 //   dotnet fsi spikes/earned-507/ask.fsx <tuning.jsonl> <out folder> [<blind.jsonl>]     (Gemma, through gpu.sh)
 // The blind set is asked, once, only when the tuning set meets the bar below, fixed before the run.
+//   dotnet fsi spikes/earned-507/ask.fsx <blind.jsonl> <out folder> blind     the blind set alone: the tuning set missed the
+// bar on vague asks only, and the coordinator said to go on with the first question alone (25 Dec).
 #load "../refs.fsx"
 
 open System
@@ -65,6 +67,10 @@ let run (name: string) (file: string) =
     fun kinds asks ->
         let some = answered |> List.filter (fun row -> List.contains row.Kind kinds && row.Asks = asks)
         float (some |> List.filter _.Yes |> List.length) / float (max 1 some.Length)
+
+if fsi.CommandLineArgs[^0] = "blind" then
+    run "blind" fsi.CommandLineArgs[1] |> ignore
+    exit 0
 
 let share = run "tune" fsi.CommandLineArgs[1]
 let isReady = share [ "ask" ] true >= 0.85 && share [ "real" ] true >= 0.5 && share [ "other"; "none"; "look" ] false <= 0.05 && share [ "swap" ] false <= 0.15
