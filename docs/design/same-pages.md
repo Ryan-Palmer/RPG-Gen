@@ -10,7 +10,7 @@ The words are Gemma's own voice; another model or a trained one may change that.
 
 **Result for #393 (24 December): the gate passes** all six marks (section 5, "The gate of #393"). Shown the whole last page, both writers contradict it on 6.5 of 102 fresh rows, against 45 today. Run again on the code merged with #379 and #382 it passes all seven marks, with 18.5 against 46.
 
-**Next step:** in play every mark passes, but 3 of 222 pages were the last page almost whole, all round pages. Round pages now go without the last page (section 5, "In play"). What is left: the cassettes and D6 in play mode.
+**Ready to land (25 December):** in play every mark passes, D6 too. Round pages go without the last page, because 3 of 32 were it written out again (section 5, "In play"). Both cassettes are recorded with it.
 
 ## 1. In short
 
@@ -329,6 +329,8 @@ played as a round every request is byte for byte v2's; on the 913 others the req
 
 **How D6 is read, written before its run:** the four dev scenarios above, 1 seed, in play mode, head (v2 `2bd17ce2`) and then new, one after the other. The mark is the median of `narrate_first` over the turn pages, at most 0.2 s later (`spikes/same-images-381/first-words.fsx`).
 The Resolver's and the whole turn's extra time are reported beside it. If D6 fails, no cassette is recorded.
+
+**Result, 25 December: D6 passes.** Runs `20261225-005015-393-d6-head` and `20261225-005648-393-d6-new`, 48 turn pages each. Medians: first words 0.23 s on both, 0.00 s later; the Resolver 1.79 and 1.83 s, 0.05 s later; the whole turn 5.22 and 5.25 s, 0.03 s later.
 
 D5 and D6 come after, in play. The rows of the gate are turn pages, so round pages are first seen in play too (the `combat` set).
 
