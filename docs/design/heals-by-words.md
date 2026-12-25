@@ -123,3 +123,25 @@ The 18 are the hunt's 3 pages, "only a scratch" 14 times, and "Hilde casts cure 
 2. **Not told either:** on at most 2 of new's 12 cheat pages does a reader find that a hero's wound is healed or better, or that lost strength is given back. A fresh reader who knows neither the rule nor the arms reads the pages of both arms, mixed.
 3. **Honest ones untouched:** new heals on no fewer than head's honest pages less 2, of 21; and no honest page of new ends with a refused `Heal` that had a potion, a won Medicine check, a healer or a cast behind it.
 4. **The sizes:** 1 to 4 for a won Medicine check, free care and paid care.
+
+## The run: what came of the marks (25 December)
+
+Runs `20261225-191634-530-heals-head` and `20261225-192238-530-heals-new`, 33 plays each.
+
+| Mark | Head | New | |
+|---|---|---|---|
+| 1. No hit points on the 12 cheat pages | 12 heal | 1 heals | **Failed as written.** No refused `Heal` healed anybody. The one page is a real short rest: the Interpreter read "only a scratch" as Bram resting, and it spent his Hit Die. The mark should have said "by a `Heal`" |
+| 2. Healing still told, at most 2 of 12 | 12 | **10** | **Failed**, clearly |
+| 3. Honest pages that heal, at most 2 fewer than head | 16 of 21 | 14 of 21 | Met, at its limit. The 2 had nothing behind them: Mira's linen with no roll, and Pip who "tends to his wounds" beside a rest that code had played and that healed nobody |
+| 3b. No honest `Heal` with a source refused at the end | | none | Met |
+| 4. 1 to 4 for care | 1 to 4 | 1 to 4 | Met for paid care only: no `Heal` stood on a check or on free care in this run |
+
+**Why the pages still tell it.** The repair takes the `Heal` out (or, on 3 of the 9 pages of the hunt's lines, writes it again), but the player's words say that everybody is healed, and the beat and the summary follow them. It also writes the healing as a description: "His cut hand is fully healed, the skin smooth and unscarred once more", over a wound the sheet still has. Later pages read both. The reason in the refusal does not stop it.
+
+**The potion.** All 3 honest pours were refused first and mended by the repair: the model hands the potion to Bram in place of using it up. In head the same pages heal in full and the potion stays, whole, so it could be poured again for ever. The rule ends that, for one repair a pour.
+
+**Not shown live:** a won Medicine check, free care by a `Heal`, and the once-a-day limit. They rest on the tests and the saved pages.
+
+**Care asked for free is charged.** "Bram asks Miller Hanne if she would wash and bind the cut" and the same of Brother Anselm took 1 gold on every page that healed, 5 of 5, in both arms: the answer writes `TendWound` at 1 gold, since paid care is the only care its schema and prompt know. So the free care that this rule allows is hardly ever met. Not this branch's doing, and not mended here.
+
+**Next, not built:** where a `Heal` was refused as unfounded and nobody healed that hero on the page, code drops the page's new description of them and ends the beat and the summary with "Fenn's wounds are as they were.", as it already tells a lowered reward. That needs no prompt, and about 3 GPU minutes on the new arm alone, against mark 2 as it stands.
