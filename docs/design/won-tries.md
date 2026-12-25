@@ -207,3 +207,20 @@ The same reviewer checked the mends: eight held, two held in part, and one was n
 5. No failed turn.
 
 Told but not marked: the same counts for parties of four alone, lost tries, losses, pages that read alike. Speed is not marked, because no v2 runs beside it.
+
+**The result, 25 Dec** (run `20261225-112135-400-check4`, build `aa318830`). The limit stopped it at 19 minutes: 27 of 29 fights ended, 26 of them with a round page, 77 round pages. The two that are missing are saved ones for two heroes. Six blind readers, two for each fight.
+
+| Mark | Result | |
+|---|---|---|
+| 1. Won tries told wrongly or left out, at most 1 in 15 | **0 of 40** (one reader alone: 1) | pass |
+| 2. Good length on at least 95% of round pages | **65 of 77 (84%)** | **fail** |
+| 3. No turn left out by the writer, none told twice | 0 pages | pass |
+| 4. Pages with a wrong or missing result, at most 1 in 12 | 3 of 77 | pass |
+| 5. No failed turn | 0 | pass |
+
+- **Mark 1.** If the share were still that of the two runs before (7 of 66), a clean 40 would come about one time in a hundred. The true share may still be up to about 7%. The question gave a result for 11 of the 19 tries that it was asked about; the other 8 are the ones that this mend tells.
+- **Mark 2 fails on parties of four:** 10 of the 12 long pages are theirs. Good length: four heroes 9 of 19 pages (median 161 words, longest 188), two heroes 56 of 58. No v2 run stood beside it, so whether v2 also writes too long for four heroes is not known. The likely cause is that there is more to tell: the beats of the long ones are 61 to 130 words.
+- **Parties of four else:** won tries 0 of 10 wrong, pages 2 of 19 wrong or missing (two heroes: 1 of 58). Both are something left out of a full page: a lost pull of a friend, and a turn lost because the foe was already dead.
+- **The third wrong page** is an act that the rules refused, told as done (`b-two-06`, page 5: Ysolde hides the glow with her presence).
+- Lost tries 1 of 39 left out, none told as won. Losses 0 of 22 untold. Alike 2 of 51.
+- `rounds-4` is spent.
