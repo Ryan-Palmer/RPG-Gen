@@ -80,6 +80,9 @@ let aims =
       AimKind.WinOver, "to win somebody over"
       AimKind.FindOut, "to find out who did something, or what is going on" ]
 
+/// The 20 lands that the marks were written for; 20 more were added while the probe waited.
+let lands = List.truncate 20 Regions.regions
+
 let natures =
     [ Nature.Heat, "heat or fire"; Nature.Cold, "cold or ice"; Nature.Dark, "darkness"; Nature.Sea, "the sea"; Nature.FreshWater, "fresh water"
       Nature.Dry, "dry land or dust"; Nature.Heights, "great heights"; Nature.Crowds, "crowds of people"; Nature.Empty, "empty, lonely land" ]
@@ -113,10 +116,10 @@ let seedOf (id: string) = id |> Seq.fold (fun total letter -> (total * 31 + int 
 /// Beside them the land that the ties put last: one refused, if there is one.
 let cut (found: Setting list) (aim: AimKind) (nature: Nature option) (seed: string) =
     let ties (row: RegionRow) = row.Ties.Value
-    let rows = Regions.regions |> List.filter (fun row -> row.Settings |> List.exists (fun setting -> List.contains setting found))
+    let rows = lands |> List.filter (fun row -> row.Settings |> List.exists (fun setting -> List.contains setting found))
     let refused, left = rows |> List.partition (fun row -> nature |> Option.exists (fun nature -> List.contains nature (ties row).Never))
     let rng = Random(seedOf seed)
-    let order = Map [ for row in Regions.regions -> row.Id, rng.Next() ]
+    let order = Map [ for row in lands -> row.Id, rng.Next() ]
     let serves (row: RegionRow) = (if List.contains aim (ties row).Aims then 0 else 1), (if nature |> Option.exists (fun nature -> List.contains nature (ties row).Has) then 0 else 1), order[row.Id]
     let ranked = List.sortBy serves left
     ranked, (List.sortBy serves refused @ [ if ranked.Length > 4 then List.last ranked ]) |> List.tryHead
