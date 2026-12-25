@@ -80,9 +80,9 @@ let settleNote (withheld: string list) =
         [ "InTheOpen",
           "it comes out where they see it plainly. Who is the creature or person: somebody new, whom a small party could face. What says what they see. Choose it when they went to it, looked for it or called it out."
           "Gone",
-          "it leaves for good, or proves to be nothing that can harm them. What says so, and why. Choose it when they drove it off, talked it round or got away, and also when the last pages held no true danger."
+          "when the page ends it is not there any more: it went away for good, or it proves to be nothing that can harm them. What says where it went or what it was. Choose it when they drove it off or talked it round, and also when the last pages held no true danger."
           "Waits",
-          "it stays where it is and lets them be: they can go on, or walk away from it. What says what they now know of it. This is the usual answer when they only guard, hide or get ready." ]
+          "when the page ends it is still there, but it lets them be: they can go on, or walk away from it. What says where it stays and what they now know of it. Choose it when it only turns away from them. This is the usual answer when they only guard, hide or get ready." ]
         |> List.filter (fst >> (fun name -> List.contains name withheld) >> not)
         |> List.map (fun (name, meaning) -> $"- {name}: {meaning}")
         |> String.concat "\n"
