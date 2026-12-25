@@ -138,3 +138,17 @@ One field (`Place`, first) in the plan's request; how people get there is one cl
 **No blind set, and no fourth form** (coordinator). The smallest thing that holds, not built: v2's request unchanged; where the planned turning point of act 1 already names a place of the cast away from the start, arriving there opens it; elsewhere, today's way.
 It changes no plan, so M4 holds by construction. In v2's 24 plans, code would find such a name in act 1's sentence in 7 (acts 2 and 3: 9 and 10); read by hand, only about 4 of the 7 happen at that place.
 The form's code is on this branch (`claude/act-journey-469`), unmerged.
+
+## 10. M4's noise (coordinator, 25 December; written before the readers)
+
+Nobody knows what v2 scores against itself. So: a second draw of the same 24 worlds with v2's request, and a fresh pair of readers who judge all 72 plans (v2 first draw, v2 second draw, third form) on M4, mixed and unmarked. No build changes. **Today's result stays a fail; nothing below moves the mark.**
+
+With A and B the two v2 draws and C the third form, each the count of worlds both readers pass, out of 24:
+
+| Outcome | Meaning |
+|---|---|
+| the lower of A and B, less C, is 4 or more | the form is dead: the plans, not the draw. The fallback question comes back |
+| not so, and A and B differ by 4 or more | M4 at 24 worlds could not decide this; a new test on unseen worlds, with a mark of the right size, is fair |
+| neither | no clear answer: the numbers go to the coordinator to decide |
+
+Also reported: the counts paired by world, and for the first reading's failures (11 of the third form's, 7 of v2's) one line each saying whether the place caused the fault or any plan could have it, and by setting.
