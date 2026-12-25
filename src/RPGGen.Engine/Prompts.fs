@@ -274,24 +274,6 @@ let downNote (before: World) (after: World) (fight: Combat) =
           $" DIED THIS ROUND: {names died}. They take no part after their death." ]
     |> String.concat ""
 
-/// The first round page of a fight that began on the last page: who came into view there. A round page does not show the
-/// Narrator the last page, and without this a foe already met came in again (#493). Empty on every other page.
-let begunNote (before: World) =
-    match before.Combat with
-    | Some fight when fight.Round = 1 ->
-        let foes =
-            fight.Order
-            |> List.filter (fun combatant ->
-                combatant.Side <> PartySide && before.Characters[combatant.Id].Life = Alive)
-            |> List.map (fun combatant -> Slice.name before combatant.Id)
-            |> List.distinct
-
-        if foes.IsEmpty then
-            ""
-        else
-            $" The fight broke out on the last page, which left {Names.joinAnd foes} in plain view of the party. This page goes on from there."
-    | _ -> ""
-
 /// Appended to the Resolver's and the Narrator's requests on a turn page (#385): the party members who could not act as
 /// it began and still cannot, with why; the dead only when the player gave them an act (`given`), or every later page
 /// would name them. Empty when everyone can act, so the request is then as it was.
@@ -815,19 +797,12 @@ let narrateUser (slice: string) (input: string) (beat: string) (facts: string li
 
     $"{slice}\nTHE PLAYER WROTE:\n{input}\n\nWHAT HAPPENS (the beat):\n{beat}\n\nFACTS:\n{factLines}\n\nTell it.{note}"
 
-/// The line's note at the end of the Narrator's request (#379): only on a page with a reply. After a page that has speech and
-/// does not open with it, this one opens with the line, so two pages of a talk in a row are not built the same way (#497).
-let lineNote (pages: Page list) (line: Replies.Line option) =
-    let first (speaker: Character) =
-        match List.tryLast pages |> Option.map PlayersView.ownWords with
-        | Some last when not (Speakers.quotes last).IsEmpty && not (Speakers.opensWithSpeech last) ->
-            $" Begin the page with {speaker.Name}'s words."
-        | _ -> ""
-
+/// The line's note at the end of the Narrator's request (#379): only on a page with a reply.
+let lineNote (line: Replies.Line option) =
     match line with
     | None -> ""
     | Some line ->
-        $"\n\n{line.Speaker.Name}'s words are already written. Put them on the page exactly, in quotation marks, and make plain whose words they are. Nobody else is quoted: tell what the party says without quotation marks. The page is no longer for it.{first line.Speaker}"
+        $"\n\n{line.Speaker.Name}'s words are already written. Put them on the page exactly, in quotation marks, and make plain whose words they are. Nobody else is quoted: tell what the party says without quotation marks. The page is no longer for it."
 
 let openingUser (slice: string) =
     $"{slice}\nThis is the first page. Open the story: set the scene at the party's location and introduce each member of the party by name and look, then leave them on the edge of adventure."

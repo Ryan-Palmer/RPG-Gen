@@ -20,7 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
-- **#493, #497** (25 Dec), not in play: two small cures failed their marks. #493 (somebody here arrives again): 5.5 of 96 pages against 23, but one page copied the last one. #497 (talk pages built alike): the storyteller did not follow the sentence. **Next:** one more try each, on paper in `docs/design/arrives-again.md`.
+- **#493, #497** (25 Dec), parked after two forms each. #493 (somebody here arrives again): showing the last page cures it but one page of 96 copied it; telling the fact does nothing (23 of 96 against 24.5). #497 (talk pages built alike): the reply first ends the sameness (0 of 44 against 14), but on 6 pages it comes before what it answers (2 allowed). `docs/design/arrives-again.md`.
 - **#339** (25 Dec): the clocks are gone: no front moves by a count of pages, and no stall nudge comes. Nine stories an arm: pages that answer the player 85% against 79 to 80%, stuck pages 5% against 7%; the first run missed by one page and stands. **Left:** the pushes, until a turn can start at its place. `docs/design/clocks-339.md`.
 - **#484** (25 Dec): the places that the three sample worlds tell of are there from page 1, and "the customs house" is the Customs House. The first run failed mark M4 and stands; with a mark that counts the state against the page, on new lines, all pass (named place wrong 6 to 0 of 15). **Left:** #502, the page swaps one place for another. `docs/design/missing-place.md`.
 - **#476** (25 Dec), parked: a hero who is only a spell's target may still get a refused order. The closed question dropped 2 of 37 true acts (1 allowed); 60 unseen lines are left. `docs/design/stray-orders.md`.

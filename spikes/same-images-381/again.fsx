@@ -2,7 +2,7 @@
 // the new one; the beat and the dice are the saved ones.
 //   dotnet fsi spikes/same-images-381/again.fsx arrive|talk dry            (no model: what differs, one request)
 //   dotnet fsi spikes/same-images-381/again.fsx arrive|talk play <label>   (through the GPU queue)
-// The first forms of both cures are at b2070e70; this one asks for the second forms. The set `<name>-2` holds unused pages.
+// The first forms of both cures are at b2070e70; the second forms, which this one asks for, are at e03cb037; neither is in the code. The set `<name>-2` holds unused pages.
 #load "arms.fsx"
 
 open System
