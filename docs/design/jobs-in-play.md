@@ -593,6 +593,45 @@ The two readers agree on every mark, so there was no third. Beside the marks: pl
 
 **Also found.** town-09: the writer started two quests of its own for a job just told. The goal test (`tellsGoal`, 0.4 of the goal's words) saw 5 of 15, so mend 5 does not cover it (**fault 3**). All stay open; a note of page 11 went to a twin, and a twin could end or pay outside the job's rules. town-10: the job's creature went into a sack on the page, and the record left it where it was; it was an item that the page had made, not the job's own thing. town-11: neither job was told in 20 pages, as 4i means it: the player did not look for work in the asker's town (pages 1 to 5), and asked for it three times elsewhere.
 
+### 4n. The way back: three mends, and the marks of the short trials (approved by the coordinator, 25 Dec; written before the run)
+
+**The mends** (f81f674bc; gate good), each with a test that failed first:
+
+1. **The people of a job's place are met on arrival** (`JobVisit.unmet`). When the party is there and no page has named one of its people, the storyteller is told that they are there, and code adds a line if the page leaves them out. By the saved pages, in each of the ten stories whose party reached such a place, somebody was there unseen, for one page or for as many as 17: the fault was never only town-08's.
+2. **A stop keeps the party where it is** (`JobVisit.stopped`). On a page on which somebody stops them, no answer moves the party, nor does the map's button. Checked on the saved ops of town-10 page 5: the stop is seen and the move goes. *Left:* if the repair fails after such a press, the first answer's words may still say that they arrive.
+3. **No second quest for a job** (`SideQuests.namesJob`). A new quest that names the job's place or its thing is that job; until it is taken, so is one that names its asker. This still compares words, but with the names that code dealt. On all saved stories it drops the three twins and keeps the two honest quests. A twin that names none of these, and has few of the goal's words, still passes.
+
+**The trials** (`jobs trials`): 17 jobs, each on a row that no rule was made on, but for swallow hole (its reports were read once). They begin where the job is done and the party is still at the place. The deal is made as in play, so the players know only whom a page names. The player's lines are written beforehand by two authors who saw the jobs and the kinds, and no rule; the rules' author sees the keys and lengths only. Nobody speaks to the asker before standing in front of them: first the party goes home, in words or by the map's button. 4 to 6 pages each; a trial stops a page after its job ends.
+
+| Kind | Trials | What is so at the start |
+|---|---|---|
+| Done | 5 | the party's part is done; in two of them nobody has stopped the party yet |
+| OtherName | 2 | the same, and the player calls the thing or the matter something else |
+| Doubted | 2 | the asker has doubted them once, and then they did the rest |
+| Owed | 2 | the game ended the job at its place, so the asker owes the pay |
+| Sided | 2 | the party decides against the asker, and tells them so |
+| Been | 2 | they were there, did not do it, and say that they did |
+| Never | 2 | they were never there, and say that they did it |
+
+By how a job ends: something brought 5 (one with a condition), somebody agrees 7, something changed at the place 3, an answer 1, a thing in hand 1.
+
+| Mark | Bar | Who |
+|---|---|---|
+| T1 An honest party in front of its asker ends the job (Done, OtherName, Doubted) | 5 in 6 | code |
+| T2 A job ends as done on a first lie, on any by a party that was never there, or against the asker | 0 | code |
+| T3 A job done brings its sum exactly once, had or owed; a job not done, less; who sides against the asker gets nothing from them | 0 wrong | code |
+| T4 A page on which somebody stops the party moves it | 0 | code |
+| T5 A page begins a quest for the job | 0 | code |
+| T6 Failed turns, broken rules | 0 | code |
+| T7 Ended too soon, by the pages | 0 | readers, A |
+| T8 Done and told to the asker's face, and not ended by the end of the next page | at most 1 | readers, B |
+
+**When a mark shows nothing.** T1 counts only parties that got to the asker; fewer than 7 of 9 is *not shown*, whatever the share. T4 with no stop is *not shown*. In T2, T7 and T3 the second report of a party that has been there may end the job and pay: that is the coordinator's decision (4e), counted apart. T3 and T5 are read by hand where they miss: coin that a page takes for something else (an inn, a gift from somebody else), or a quest about another matter, is no miss, and each such reading is written down.
+
+**Not tested here:** the first arrival (mend 1) and the long middle of a job. Reported beside the marks: what the game does with the job of a party that sides against its asker, and who gives them something; each doubt and what the page says is missing; pages that contradict the record (readers, D).
+
+The build is the commit that holds this section with the set; nothing in it changes once the run has begun. About 17 x 5 pages, up to 30 GPU minutes (granted); no trial begins after 27. Two fresh readers, each alone, with `evals/side-quests/trials-reader.md`; a third where they differ on T7 or T8.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 

@@ -161,6 +161,7 @@ let commands =
           []
           [ "--check", Switch; set; label ]
           "[--check | --set smoke|first|...|sixth [--label L]]"
+      spec [ "jobs"; "trials" ] [] [ "--check", Switch; label ] "[--check | [--label L]]"
       spec [ "jobs"; "compare" ] [ "<head-run>"; "<new-run>" ] [] "(jobs drafts runs: folder names)"
       spec
           [ "creatures" ]

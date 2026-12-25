@@ -302,6 +302,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             | Some set when set = "smoke" || JobStories.pairs.ContainsKey set ->
                 Ok(fun () -> Context.wait (JobStoriesCommand.run set label))
             | other -> Error $"--set must be smoke or first to sixth, not '{other |> Option.defaultValue String.Empty}'"
+    | [ "jobs"; "trials" ], [] ->
+        if has "--check" then
+            Ok JobTrialsCommand.check
+        else
+            let label = text "--label" |> Option.defaultValue "jobs-trials"
+            Ok(fun () -> Context.wait (JobTrialsCommand.run label))
     | [ "jobs"; "compare" ], [ head; now ] -> Ok(fun () -> JobsCommand.compareDrafts head now)
     | [ "setpieces" ], [] ->
         // The set-piece action sets (#254): `--check` the set's checks and call count (no model).
