@@ -771,6 +771,9 @@ let private writeTurn
             else
                 closing @ Road.measured before answered.Time (mechanics.Events @ resolverStep.Events)
 
+        // Whoever stopped the party from meeting a job's goal (#334) does so once.
+        let closing = closing @ (resolverStep.Stopped |> List.map GoalRefused)
+
         let after = Evolve.fold resolved closing
 
         // A party member's death may come after the Resolver wrote (the page's death save, a fall's damage), so code adds
@@ -790,14 +793,28 @@ let private writeTurn
 
         let line = reply |> Option.bind Result.toOption
 
+        // What code tells at a job's place (#334): what gives the trouble away, and who stood in the way if the page has no
+        // words of theirs.
+        let sights =
+            if play.IsSome || fallen.IsSome then [] else JobVisit.told before pages after mechanics.Rolls
+
+        let atJob =
+            [ match resolverStep.InTheWay |> Option.bind (fun who -> World.tryCharacter who after) with
+              | Some person when line |> Option.forall (fun line -> line.Speaker.Id <> person.Id) ->
+                  $"{person.Name} stands in the party's way, and will not have it."
+              | _ -> ()
+              yield! sights |> List.map _.Says ]
+
+        let withJob text = String.concat " " (text :: atJob)
+
         match reply with
         | Some(Error why) -> Nets.replyDropped (string why) answered.Reply
         | _ -> ()
 
         let resolution =
             { answered with
-                Beat = answered.Beat |> Replies.toldAfter line |> Deaths.toldAfter died
-                Summary = Deaths.toldAfter died answered.Summary }
+                Beat = answered.Beat |> Replies.toldAfter line |> withJob |> Deaths.toldAfter died
+                Summary = answered.Summary |> withJob |> Deaths.toldAfter died }
 
         emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length, Some resolution.Illustration))
 
@@ -848,6 +865,14 @@ let private writeTurn
 
         missing |> Option.iter (NarrationDelta >> emit)
         let narration = narration + Option.defaultValue "" missing
+
+        // So does what gives a job's trouble away (#334): later pages take it as told.
+        let unseen = JobVisit.leftOut narration sights |> List.map ((+) "\n\n") |> String.concat ""
+
+        if unseen <> "" then
+            emit (NarrationDelta unseen)
+
+        let narration = narration + unseen
 
         // The storyteller tells a death as an image ("the light left her eyes"): code says it plainly under the page when
         // the page has not (#296), and the voice reads it with the rest.
