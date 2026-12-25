@@ -781,3 +781,10 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - **#404** (24 Dec): always-prepared spells come on top of the number prepared; heroes in play get theirs at a Long Rest or a level. "Uses his Entangle spell" may still be refused. `docs/design/always-prepared.md`.
 - The fight strip says "pressed the attack" for a hero with no order whose attack cantrip code repeats (24 Dec).
 - **#494** (24 Dec): somebody who joins the party keeps who they are, no longer "a bard who joined the party"; only the arc's own people lose their concept.
+- 25 Dec: #488 Core refuses a change of attitude for the dead (4100d35e).
+- **#477** (24 Dec): a plain attack on somebody not hostile was refused when the model's rewording left out their name. Code now reads the player's own words; no saved line strikes somebody not named. `spikes/lost-attacks-477/findings.md`. **Left:** #478, targets only described.
+- **#443** (24 Dec): a dragon's breath comes only after a page that shows it drawn in, at Normal and Hard, so never in round 1. All six marks pass on 36 pages. **Left:** when it meets #400 the signs must go into `Ending.Events`, and the set is played again. `docs/design/dragon-breath.md` § 5.
+- **#479** (24 Dec): a hunt over the merges of the day; 18 bugs mended, each with a test.
+- 25 Dec: #489 a cast member's secret role stays out of the players' view (57b554cc). The prose is not measured.
+- 25 Dec: #491 nobody answers in place of the one who was asked (75bdff1b), `docs/design/wrong-answerer.md`.
+- 25 Dec: #503 a quest whose ending is refused pays no reward and no XP in that answer (cf3f4fce), `docs/design/quest-handin.md`.

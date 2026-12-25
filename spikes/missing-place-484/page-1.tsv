@@ -1,0 +1,113 @@
+0	SHOWN	ONWAY	Pier looms through mist; not yet reached.
+1	SHOWN	THERE	Fenn drifts to the market mouth among dockworkers.
+2	SHOWN	ONWAY	In the alley leading toward the market.
+3	SHOWN	IGNORED	Ysolde only peers after the skiff; no movement told.
+4	SHOWN	BLOCKED	Mira falls onto a shelf halfway up.
+5	SHOWN	ONWAY	Still on the path, drawn toward a noise.
+6	SHOWN	ONWAY	Gondola glides toward the customs house.
+7	SHOWN	THERE	Bram is at the wood's edge peering between branches.
+8	SHOWN	ONWAY	Gondola has pushed off; house only scanned.
+9	SHOWN	BLOCKED	Mira falls back; Bram watches the trees.
+10	SHOWN	THERE	They are among the market stalls.
+11	SHOWN	ONWAY	Gondola nudges away from the steps.
+12	SHOWN	BLOCKED	Theft and struggle halt the fare.
+13	LISTED	ONWAY	Mira sprints; sobbing sounds closer.
+14	SHOWN	ONWAY	Stalls only just open up ahead.
+15	SHOWN	BLOCKED	Gondolier refuses to budge.
+16	SHOWN	ONWAY	In the boat with the house looming.
+17	SHOWN	BLOCKED	Bram falls; cave stays out of reach.
+18	LISTED	ONWAY	Bram carries her toward the stone shelter.
+19	SHOWN	ONWAY	Still on the path; woman ahead.
+20	SHOWN	ONWAY	Drawing closer; landing looms ahead.
+21	SHOWN	THERE	Bram on the ledge at the cave mouth.
+22	SHOWN	BLOCKED	Slip and clatter alert those inside.
+23	NO	THERE	Ysolde marches into the Customs House.
+24	NO	REFUSED	The map's magic fails; no teleport.
+25	SHOWN	THERE	Both are in the busy fish market.
+26	SHOWN	THERE	She reaches the official inside.
+27	SHOWN	ONWAY	Landing still ahead.
+28	LISTED	THERE	Bram moves deeper inside the cavern.
+29	LISTED	THERE	Bram lies in the shallows beside Mira.
+30	SHOWN	ONWAY	Landing emerges ahead from the mist.
+31	SHOWN	ONWAY	Moving toward the guildhall doors.
+32	SHOWN	THERE	Fenn sprints into the market.
+33	SHOWN	ONWAY	Bram still moving toward the edge.
+34	NO	ONWAY	In a narrow alley, wandering toward it.
+35	SHOWN	THERE	They reach the pier.
+36	SHOWN	UNCLEAR	Gondola glides past the house into fog.
+37	SHOWN	ONWAY	Boat drifts toward its walls.
+38	SHOWN	ELSEWHERE	Boat brings them toward the Fish Market instead.
+39	SHOWN	ONWAY	Drawing near the landing.
+40	LISTED	THERE	They fall at the mouth of the passage.
+41	SHOWN	ONWAY	Drifting toward the customs house.
+42	SHOWN	ONWAY	On the trail; market still distant.
+43	SHOWN	BLOCKED	Silas will not untie his boat.
+44	NO	REFUSED	Teleport magic is not his; it fails.
+45	SHOWN	THERE	She is inside the customs house.
+46	SHOWN	THERE	Bram is under the canopy.
+47	SHOWN	ONWAY	Boat turns toward the looming house.
+48	SHOWN	THERE	Among the market stalls.
+49	SHOWN	BLOCKED	The trail to the cave vanishes; tide surges.
+50	NO	REFUSED	The teleport magic fails.
+51	SHOWN	ONWAY	Drawing closer to the landing.
+52	SHOWN	ONWAY	Still on shingle scanning the treeline.
+53	LISTED	THERE	Hilde presses into the passage.
+54	SHOWN	THERE	She strides through the threshold.
+55	SHOWN	ONWAY	Pushed off; house looms.
+56	SHOWN	ONWAY	Nearing the landing.
+57	SHOWN	ONWAY	Drawing closer to the landing.
+58	SHOWN	ONWAY	Drawing closer to the landing.
+59	SHOWN	ONWAY	Landing looms ahead.
+60	SHOWN	BLOCKED	Gondolier demands more; nobody helps.
+61	SHOWN	BLOCKED	Mira falls; surge holds them back.
+62	SHOWN	ONWAY	Mira reaches the cliff shadow; Bram falls.
+63	SHOWN	ONWAY	Rounding a bend toward the pier.
+64	SHOWN	THERE	Ysolde pushes through the market crowd.
+65	SHOWN	ONWAY	Drawing closer to the pier.
+66	SHOWN	BLOCKED	Bram stumbles into weeds.
+67	SHOWN	ONWAY	Fare offered; boat waiting to leave.
+68	SHOWN	ONWAY	Still winding through alleys.
+69	SHOWN	ONWAY	Drawing closer to Silas at the landing.
+70	SHOWN	THERE	At the alley mouth watching the men.
+71	NO	THERE	Ysolde storms into the customs house.
+72	SHOWN	THERE	Stands on its polished floor.
+73	SHOWN	THERE	Marches in and meets the clerks.
+74	SHOWN	THERE	The market surrounds them.
+75	SHOWN	ONWAY	Boat turns toward the house.
+76	SHOWN	ONWAY	Drawn deeper toward the thumping.
+77	SHOWN	THERE	Bram at the edge peering into brush.
+78	SHOWN	ONWAY	Still walking the path.
+79	LISTED	IGNORED	Mira is not moved; sounds still distant.
+80	SHOWN	ONWAY	Left the shoreline, scanning the pines.
+81	NO	THERE	The market unfolds and they are in it.
+82	SHOWN	ONWAY	Still on the path, distracted by splashing.
+83	SHOWN	THERE	Bram approaches the edge and searches trunks.
+84	SHOWN	ONWAY	Lane funnels them toward the stalls.
+85	LISTED	THERE	They step into the alleyway.
+86	SHOWN	THERE	Ysolde strides inside.
+87	SHOWN	THERE	They emerge into nets and cobbles.
+88	SHOWN	ONWAY	Stepping toward the edge, still on shingle.
+89	SHOWN	ONWAY	Gondola drifts toward the house.
+90	LISTED	THERE	She is inside.
+91	SHOWN	ONWAY	Still trudging along the shore.
+92	SHOWN	ONWAY	Boat glides toward the house.
+93	SHOWN	ONWAY	Nearing the landing.
+94	SHOWN	REFUSED	Doors bar her; no official answers.
+95	LISTED	THERE	They push deeper into the alley.
+96	SHOWN	THERE	They reach the edge of the ruins.
+97	NO	IGNORED	No travel told; commotion waits across the dark.
+98	NO	THERE	They weave through the market.
+99	SHOWN	THERE	Bram finds a woman among the trees.
+100	SHOWN	REFUSED	Teleport fails; the surge throws them.
+101	SHOWN	ONWAY	Boat pulls toward the house.
+102	LISTED	THERE	Fenn pushes inside.
+103	SHOWN	THERE	Mira finds the goat path and climbs.
+104	SHOWN	BLOCKED	Gondolier demands double; no departure.
+105	SHOWN	ONWAY	Near the landing after a bend.
+106	SHOWN	ONWAY	Fenn presses on as trail fades.
+107	SHOWN	ONWAY	Dragging him toward the chapel doors.
+108	SHOWN	BLOCKED	Gondolier refuses; crate surfaces.
+109	LISTED	THERE	Fenn steps into the alley.
+110	SHOWN	ONWAY	Landing looms through mist.
+111	SHOWN	ONWAY	Boat drifts toward the house.
+112	SHOWN	THERE	Ysolde presses on inside the alleyway.
