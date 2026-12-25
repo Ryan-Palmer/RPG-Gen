@@ -544,7 +544,7 @@ let private withSum (judged: JudgedJobs) (attempt: Attempt) =
 
 /// The repair pass: a second Resolver call on the rejected ops, kept only if it is no worse than the first answer.
 /// `isStopped`: the first answer told a job's goal as met, and somebody stops it or nothing shows it (#334), so the repair is kept and
-/// pays nothing.
+/// pays nothing. `staysPut`: somebody stops the party on this page, so it goes nowhere.
 let private repairStage
     (fight: Combat option)
     (told: RoundTurns.Round option)
@@ -566,6 +566,7 @@ let private repairStage
     (dealing: bool)
     (press: PartyMove.Press option)
     (isStopped: bool)
+    (staysPut: bool)
     (emit: TurnEvent -> unit)
     ct
     =
@@ -610,6 +611,13 @@ let private repairStage
                     if isStopped then
                         { repair with
                             Ops = JobVisit.withoutPay mechanics.World repair.Ops }
+                    else
+                        repair
+
+                let repair =
+                    if staysPut then
+                        { repair with
+                            Ops = JobVisit.stopped mechanics.World repair.Ops }
                     else
                         repair
 
@@ -718,6 +726,10 @@ let resolveWith
 
         let telling = if speaker.IsSome then None else telling
 
+        // Whoever stops the party keeps it here, wherever the map's button points (#435).
+        let isLast = standing |> Option.exists _.IsLast
+        let press = if isLast then None else press
+
         let standsNote =
             match standing with
             | Some { IsLast = true } -> NotebookPrompts.standsLastNote
@@ -804,6 +816,16 @@ let resolveWith
                 { firstRaw with
                     Ops = JobVisit.withoutPay mechanics.World firstRaw.Ops }
 
+        // Whoever stops the party does it here: nobody is on the way home while they stand in front of them.
+        let staysPut = isLast || firstRaw.Ops |> List.exists (stoppedBy >> List.isEmpty >> not)
+
+        let firstRaw =
+            if staysPut then
+                { firstRaw with
+                    Ops = JobVisit.stopped mechanics.World firstRaw.Ops }
+            else
+                firstRaw
+
         let settleCalls = spokenCalls @ settleCalls @ judged.Calls
         let slipDropped = under "slipdropped" slipDropped
         // A dropped op does not call for a repair.
@@ -829,14 +851,14 @@ let resolveWith
                     | None when obj.ReferenceEquals(kept, first) -> []
                     | None -> stopped |> List.map _.Job }
 
-        // Who steps in only now answers alone, so nobody else is told to tell the truth (#523): it goes on waiting.
+        // Who steps in only now answers alone, so nobody else is told to tell the truth (#523): it goes on waiting. Nor is
+        // the party told to go where the map's button points (#435): they are stopped.
         let repairPrompt =
             match speaker with
             | Some person when not stoodAtFirst ->
                 request
                 + NotebookPrompts.askedForNote (truth |> Option.bind (Truths.whoStillTells [ person ]))
                 + standsNote person
-                + Prompts.goingNote mechanics.World press
             | _ -> prompt
 
         if first.Rejected.IsEmpty then
@@ -871,8 +893,9 @@ let resolveWith
                     moveCheck
                     creatures
                     dealing
-                    press
+                    (if staysPut then None else press)
                     (isBelieved || not stopped.IsEmpty)
+                    staysPut
                     emit
                     ct
 

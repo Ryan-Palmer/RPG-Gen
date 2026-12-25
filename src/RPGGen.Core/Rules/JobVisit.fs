@@ -234,6 +234,44 @@ let leftOut (narration: string) (told: Told list) : string list =
         told.IsNew && float (Set.intersect words onPage).Count < enough * float words.Count)
     |> List.map _.Shown
 
+/// The people of an open job's place who are there with the party, and whom no page has named to the players: until then
+/// nobody of them can answer (334-stories-fourth searched a place for 13 pages with both of them there). `after`: at the
+/// end of the page; `writing`: its words so far.
+let unmet (pages: Page list) (after: World) (writing: string) : Character list =
+    if after.Combat.IsSome then
+        []
+    else
+        let players = PlayersView.worldWith pages [] writing after
+
+        let isUnmet (person: Character) =
+            person.Location = after.PartyLocation
+            && person.Life <> Dead
+            && not (List.contains person.Id after.Party)
+            && not (person.Tags.Contains "hidden")
+            && players.Characters[person.Id].Tags.Contains "hidden"
+
+        after.Hooks
+        |> List.filter (World.isOpenJob after)
+        |> List.choose _.Place
+        |> List.filter (fun place -> place.At = after.PartyLocation)
+        |> List.collect _.Wants
+        |> List.choose (fun (who, _) -> World.tryCharacter who after)
+        |> List.filter isUnmet
+        |> List.distinctBy _.Id
+
+/// How code brings somebody forward.
+let meets (person: Character) = $"{person.Name} is there, {person.Concept.TrimEnd '.'}."
+
+/// The ops of a page on which somebody stops the party: the party stays where they were stopped, or the record has them
+/// with the one who asked while the page has them on the way (334-stories-fifth).
+let stopped (world: World) (ops: Op list) : Op list =
+    ops
+    |> List.choose (function
+        | MoveParty _ -> None
+        | MoveCharacter(who, _) when List.contains who world.Party -> None
+        | CreateLocation made -> Some(CreateLocation { made with PartyEntersNow = false })
+        | op -> Some op)
+
 let private leaving =
     Regex(
         @"\b(?:leav(?:e|es|ing)|turn(?:s|ing)?\s+(?:back|around)|go(?:es|ing)?\s+(?:back|past)|away\s+from|instead)\b",

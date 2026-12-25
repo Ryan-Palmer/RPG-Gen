@@ -114,10 +114,10 @@ type Spoken(word: string, question: string) =
                     new HttpResponseMessage(System.Net.HttpStatusCode.NotFound, Content = new StringContent "no odds")
         }
 
-/// A turn on `pages`: the page, the text as it streamed, and what the Resolver and the Narrator were asked. `odds`
+/// A turn that the player sends, on `pages`: the page, the text as it streamed, and what the Resolver and the Narrator were asked. `odds`
 /// answers the closed questions; `action` is what Mira does, `resolution` what the Resolver writes.
-let playOn
-    (input: string)
+let playSent
+    (sent: Shared.PlayerTurn)
     (odds: HttpMessageHandler)
     (pages: Page list)
     (action: PlannedAction)
@@ -145,7 +145,12 @@ let playOn
                         (recordingEach resolving (fun call -> Json.serialize (if call = 1 then resolution else repair)))
                 Narrator = agent "narrator" (recording narrating narration) }
 
-        let! page = Pipeline.turn engine PipelineTests.header pages input events.Add CancellationToken.None
+        let! turned = Pipeline.turnOrAsk engine PipelineTests.header pages sent events.Add CancellationToken.None
+
+        let page =
+            match Expect.wantOk turned "played" with
+            | Shared.Written page -> page
+            | other -> failtest $"%A{other}"
 
         let streamed =
             events
@@ -154,8 +159,11 @@ let playOn
                 | _ -> None)
             |> String.concat ""
 
-        return Expect.wantOk page "played", streamed, List.ofSeq resolving, List.ofSeq narrating
+        return page, streamed, List.ofSeq resolving, List.ofSeq narrating
     }
+
+/// The same for the words `input`.
+let playOn input = playSent (Shared.PlayerTurn.first input)
 
 /// `playOn`, with the words "Mira asks about the tide."
 let playRepaired odds pages action resolution repair narration =

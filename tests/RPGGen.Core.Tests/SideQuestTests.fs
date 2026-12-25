@@ -319,6 +319,54 @@ let private hookTests =
               Expect.isFalse (SideQuests.tellsGoal goal "Find Zelirel's missing brother.") "another matter"
           }
 
+          test "a quest that names a job's place, thing or asker is that job (334-stories-fifth)" {
+              let asker = opened.Characters[tam]
+              let place = opened.Locations[here]
+              let thing = opened.Items.Values |> Seq.head
+
+              let job =
+                  { hook with
+                      Goal = "See the walls scrubbed down to bare brick, so that no green dust is left to blow about."
+                      Holder = ContactPerson tam
+                      Taken = None
+                      Place =
+                          Some
+                              { At = here
+                                Why = ""
+                                Done = ""
+                                Wants = []
+                                Really = ""
+                                Against = tam
+                                Stood = false
+                                Doubted = false
+                                Told = false
+                                Thing = Some thing.Id
+                                Carried = None
+                                Fetch = None
+                                Shown = ""
+                                InView = true } }
+
+              let world = { opened with Hooks = [ job ] }
+              let start goal = StartQuest("The Problem", goal)
+              let dropped world goal = SideQuests.dropStarts world [ start goal ] = ([], [ start goal ])
+              Expect.isTrue (dropped world $"Get rid of the dust at {place.Name.ToLowerInvariant()}.") "its place"
+              Expect.isTrue (dropped world $"Find {thing.Name}.") "its thing"
+              Expect.isTrue (dropped world $"Do {asker.Name}'s cleaning.") "its asker"
+              Expect.isFalse (dropped world "Find the stolen chapel bell.") "another matter"
+
+              let quest = started "The Problem"
+
+              let taken =
+                  { job with
+                      Taken = Some(QuestId "the-salt-mill", 1) }
+
+              let playing = Evolve.fold { world with Hooks = [ taken ] } [ quest ]
+              Expect.isTrue (dropped playing $"Find {thing.Name}.") "while it is open"
+              Expect.isFalse (dropped playing $"Find {asker.Name}'s lost brother.") "its asker may have another matter"
+              let over = Evolve.fold playing [ QuestEnded(QuestId "the-salt-mill", Completed "done") ]
+              Expect.isFalse (dropped over $"Find {thing.Name}.") "not once it is over"
+          }
+
           test "a page cannot start a job on offer itself (272-agree, agree-17)" {
               let onOffer = Evolve.fold opened [ HooksSeeded(here, 1, hooks) ]
               let job = StartQuest("the salt mill!", "Any goal")

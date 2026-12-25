@@ -477,6 +477,125 @@ let tests =
               Expect.stringContains page.Beat "Orra stands in the party's way" "in the beat"
           }
 
+          testTask "a whole page: they walk in, and the players meet whoever is there (334-stories-fourth)" {
+              // As a deal makes them: no page has named them yet.
+              let start = taken true
+
+              let isPart =
+                  function
+                  | LocationCreated _
+                  | HooksSeeded _
+                  | HookTaken _
+                  | QuestStarted _ -> true
+                  | CharacterCreated person -> person.Location = kiln
+                  | _ -> false
+
+              let own, dealt = start.Events |> List.partition (isPart >> not)
+
+              let hiddenStart =
+                  { start with
+                      Events = own |> List.filter (_.IsExitAdded >> not)
+                      Arced = Some(dealt @ (own |> List.filter _.IsExitAdded))
+                      Narration = "Wend waves." }
+
+              let walking narration =
+                  ReplyTests.playWith
+                      (new Cassette.Handler(Cassette.Replay "no-such-folder"))
+                      [ hiddenStart ]
+                      talk
+                      { ReplyTests.resolutionWith None with
+                          Ops = [ MoveParty kiln ] }
+                      narration
+
+              let! (page: Page), _, _, (narrating: string list) = walking "The kiln was cold, and nothing moved."
+
+              for name in [ "Orra"; "Pell" ] do
+                  Expect.stringContains page.Beat name "in the beat"
+                  Expect.isTrue (narrating |> List.exists _.Contains(name)) "told to the storyteller"
+
+                  Expect.stringContains
+                      page.Narration
+                      $"{name} is there, a potter."
+                      "who left them out, so code adds them"
+
+              let! (own: Page), _, _, _ = walking "Orra and Pell looked up from the kiln."
+              Expect.isFalse (own.Narration.Contains "is there, a potter") "named already"
+
+              let! (next: Page), _, (resolving: string list), _ =
+                  ReplyTests.playWith
+                      (new Cassette.Handler(Cassette.Replay "no-such-folder"))
+                      [ hiddenStart; { page with Number = 1 } ]
+                      talk
+                      (ReplyTests.resolutionWith None)
+                      "Mira looks round the kiln."
+
+              Expect.stringContains resolving.Head "IN THE WAY: Orra [orra]" "so she can answer on the next page"
+              Expect.isFalse (next.Narration.Contains "is there, a potter") "met once"
+          }
+
+          testTask "a whole page: a stop on the way back leaves the party where it is (334-stories-fifth)" {
+              let start = taken true
+
+              let start =
+                  { start with
+                      Events = start.Events @ [ wayBack ] }
+
+              let pages = [ start; walkIn 1; page 2 [] ]
+              let stub = ReplyTests.resolutionWith None
+
+              let leaving ops =
+                  { stub with
+                      Ops = ops @ [ MoveParty town ] }
+
+              let place (played: Page) = (Evolve.ofPages (pages @ [ played ])).PartyLocation
+
+              let playing first repair =
+                  ReplyTests.playRepaired
+                      (new Cassette.Handler(Cassette.Replay "no-such-folder"))
+                      pages
+                      talk
+                      first
+                      repair
+                      "Mira turned for home."
+
+              let! (stopped: Page), _, _, _ = playing (leaving [ CompleteQuest(quest, "done") ]) (leaving [])
+              Expect.contains stopped.Events (GoalRefused(HookKey "h1")) "stopped"
+              Expect.equal (place stopped) kiln "she stands in front of them there"
+
+              let! (free: Page), _, _, _ = playing (leaving []) (leaving [])
+              Expect.equal (place free) town "nobody stops a party that only leaves"
+
+              // The map's button says where they go, and code would make the move.
+              let! (pressed: Page), _, _, _ =
+                  ReplyTests.playSent
+                      { Shared.PlayerTurn.first "Mira goes back to town." with
+                          Toward = Some town }
+                      (new Cassette.Handler(Cassette.Replay "no-such-folder"))
+                      pages
+                      talk
+                      { stub with
+                          Ops = [ CompleteQuest(quest, "done") ] }
+                      stub
+                      "Mira turned for home."
+
+              Expect.contains pressed.Events (GoalRefused(HookKey "h1")) "stopped"
+              Expect.equal (place pressed) kiln "the button does not take them either"
+              Expect.isFalse (pressed.Beat.Contains "The party comes to") "nor do the page's words"
+
+              let! (next: Page), _, _, _ =
+                  ReplyTests.playWith
+                      (new Cassette.Handler(Cassette.Replay "no-such-folder"))
+                      (pages @ [ { stopped with Number = 3 } ])
+                      talk
+                      (leaving [])
+                      "Mira turned for home."
+
+              Expect.equal
+                  (Evolve.ofPages (pages @ [ { stopped with Number = 3 }; { next with Number = 4 } ])).PartyLocation
+                  town
+                  "she does it once"
+          }
+
           testTask "a whole page: they walk in, and the storyteller is told what is to be seen" {
               let! (page: Page), _, _, (narrating: string list) =
                   play [ taken true ] talk (fun resolution ->

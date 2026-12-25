@@ -204,15 +204,48 @@ module SideQuests =
         let there = Set.intersect wanted (ownWords text)
         float there.Count >= 0.4 * float wanted.Count
 
+    /// Whether the text names what code dealt for this job: its place or its thing by the whole name, or, until
+    /// the party takes it, its asker, who may have another matter for them later
+    /// (334-stories-fifth called a job "The Green Dust Problem", with a third of its goal's words).
+    let private namesJob (world: World) (hook: Hook) (text: string) =
+        let ignoringCase = System.Text.RegularExpressions.RegexOptions.IgnoreCase
+
+        let isWhole (name: string) =
+            let bare = System.Text.RegularExpressions.Regex.Replace(name, @"^(?:the|an?)\s+", "", ignoringCase)
+
+            bare <> ""
+            && System.Text.RegularExpressions.Regex.IsMatch(text, Cues.boundedPattern "A-Za-z0-9" bare, ignoringCase)
+
+        match hook.Place with
+        | None -> false
+        | Some place ->
+            let isPlace = world.Locations.TryFind place.At |> Option.exists (_.Name >> isWhole)
+
+            let isThing =
+                Option.toList place.Thing @ Option.toList place.Carried
+                |> List.choose world.Items.TryFind
+                |> List.exists (_.Name >> isWhole)
+
+            let isAsker =
+                match hook.Holder with
+                | ContactPerson who when hook.Taken.IsNone ->
+                    World.tryCharacter who world
+                    |> Option.exists (fun person -> Cues.namesSomeone person.Name (Id.character who) text)
+                | _ -> false
+
+            isPlace || isThing || isAsker
+
     /// An answer's ops without a StartQuest for a job of the list, and those dropped: only the taken question starts
     /// a job (`take`). The page's writer started one after "let us sleep on it" (272-agree, agree-17), and one with a
-    /// title of its own on the page that told it (334-stories-smoke-2), so a place's job is known by its goal too.
+    /// title of its own on the page that told it (334-stories-smoke-2), so a place's job is known by its goal too, and by what
+    /// code dealt for it.
     let dropStarts (world: World) (ops: Op list) : Op list * Op list =
         let ofJob title goal =
             world.Hooks
             |> List.exists (fun hook ->
                 hook.Taken.IsNone && StoryArc.sameName title hook.Title
-                || hook.Place.IsSome && tellsGoal hook.Goal goal)
+                || hook.Place.IsSome && tellsGoal hook.Goal goal
+                || (hook.Taken.IsNone || World.isOpenJob world hook) && namesJob world hook $"{title} {goal}")
 
         ops
         |> List.partition (function

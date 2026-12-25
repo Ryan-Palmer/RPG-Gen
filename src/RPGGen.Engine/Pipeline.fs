@@ -903,6 +903,13 @@ let private writeTurn
         let sights =
             if play.IsSome || fallen.IsSome then [] else JobVisit.told before pages after mechanics.Rolls
 
+        // Whom the party finds at the place, so that they can answer on the next page.
+        let met text =
+            if play.IsSome || fallen.IsSome then
+                []
+            else
+                JobVisit.unmet pages after text |> List.map JobVisit.meets
+
         let undone =
             doubts
             |> List.map (fun told ->
@@ -914,6 +921,7 @@ let private writeTurn
               | Some person when line |> Option.forall (fun line -> line.Speaker.Id <> person.Id) ->
                   $"{person.Name} stands in the party's way, and will not have it."
               | _ -> ()
+              yield! met (writing answered)
               yield! sights |> List.map _.Says
               yield! undone ]
 
@@ -1006,7 +1014,8 @@ let private writeTurn
         // So does what gives a job's trouble away (#334): later pages take it as told.
         // What a job still wants is there word for word: a page that repeats the party's claim has most of its words.
         let unseen =
-            JobVisit.leftOut narration sights
+            met narration
+            @ JobVisit.leftOut narration sights
             @ (undone |> List.filter (narration.Contains >> not))
             @ Option.toList (untold narration)
             |> List.map ((+) "\n\n")
