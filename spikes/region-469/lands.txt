@@ -38,7 +38,7 @@ bee wall | The Bee Wall | mile-long sunny brick wall with painted hives in its h
 hill of failed grafts | Grafters' Hill | steep hillside of strange trees with three colours of fruit on one branch | the path through the gate of odd wood
 empty farm | Tansy Farm | bare stone farmhouse without doors, neat pruned trees, stacked firewood | the cart track past the bee wall
 winter pens | The Upper Pens | steep muddy pens under bare trees, fat pigs lying among fallen apples | up the steep end of the valley
-long cellar | The Long Cellar | endless brick tunnel lined with barrels, chalk names over chalk names, lamplight | the wide doors beside the press
+long cellar | The Long Cellar | endless brick tunnel lined with barrels, chalk names over chalk names, lamplight | the big doors beside the press
 joined cellars | The Joined Cellars | many small cellars linked by ladders and rough holes, armchairs and rugs between barrels | a hole knocked in the Long Cellar's wall
 well room | The Basket Well | small deep cellar open on the side of a round well, a rope hanging in the light | down through the Joined Cellars
 # college-warm-tunnels
@@ -136,7 +136,7 @@ Limits: no illusion can hurt or heal; nothing false survives a knock
 ticket square | Ticket Square | busy city square with a long queue, ticket sellers acting on boxes, playbills everywhere |
 canvas street | Canvas Street | street of painted cloth houses on wooden frames, painted shadows, one real flower pot | the turning that looks too good
 thunder workshop | The Thunder Workshop | workshop with long wooden gutters, iron balls and trays of dried peas | follow the noise, past the tinsmiths
-giants' shed | The Giants' Shed | tall shed with wicker and paper giants, heads in a row, legs on pegs | the wide doors behind the square
+giants' shed | The Giants' Shed | tall shed with wicker and paper giants, heads in a row, legs on pegs | the big doors behind the square
 understudies' lodging house | Second Cast House | tall narrow lodging house, people in every window speaking lines | the crooked street of cheap rooms
 last year's streets | Last Year's Streets | stacked old scenery, a painted palace beside a painted harbour and a snow field | behind the last theatre, through a painted door
 firework yard | The Firework Yard | low huts far apart behind earth banks, workers in felt slippers | the city's edge, past the sand buckets
