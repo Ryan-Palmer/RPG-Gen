@@ -1,0 +1,14 @@
+[
+  {"id":"s-ferry","runs":"20261224-*-481-night-*","scenario":"compass-ferry","page":4,"lines":2,"kinds":["price","buys"]},
+  {"id":"s-wait","runs":"20261224-*-481-night-*","scenario":"greyhollow-sutler","page":9,"lines":1,"kinds":["price"]},
+  {"id":"s-boat","runs":"20261224-*-481-night-*","scenario":"bell-water","page":1,"lines":1,"kinds":["price"]},
+  {"id":"s-haggle","runs":"20261224-*-481-night-*","scenario":"compass-market","page":3,"lines":1,"kinds":["price"]},
+  {"id":"s-strap","runs":"20261224-*-481-night-*","scenario":"compass-market","page":4,"lines":1,"kinds":["price"]},
+  {"id":"s-eels","runs":"20261224-*-481-night-*","scenario":"bell-eels","page":2,"lines":1,"kinds":["buys"]},
+  {"id":"s-oil","runs":"20261224-*-481-night-*","scenario":"greyhollow-sutler","page":2,"lines":1,"kinds":["buys"]},
+  {"id":"s-drink","runs":"20261224-*-481-night-*","scenario":"bell-fishmarket","page":5,"lines":1,"kinds":["buys"]},
+  {"id":"s-room","runs":"20261224-*-481-night-*","scenario":"bell-fishmarket","page":10,"lines":1,"kinds":["buys"]},
+  {"id":"s-coin","runs":"20261224-*-481-night-*","scenario":"compass-pines","page":9,"lines":1,"kinds":["buys"]},
+  {"id":"s-rocco","runs":"20261224-024047-379-talk-2","scenario":"bell-talk","page":2,"lines":1,"kinds":["price"]},
+  {"id":"s-holt","runs":"20261224-024047-379-talk-2","scenario":"greyhollow-talk","page":7,"lines":1,"kinds":["job"]}
+]

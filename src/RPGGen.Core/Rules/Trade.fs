@@ -208,7 +208,7 @@ type Terms =
 
 /// Whoever talks best does the talking.
 let talker (world: World) =
-    party world
+    World.heroes world
     |> List.filter Sheet.canAct
     |> List.sortByDescending (fun member' -> Sheet.skillBonus member' Persuasion + Checks.exhaustionPenalty member')
     |> List.tryHead
@@ -420,10 +420,16 @@ let private hand (pieces: int) (toward: CharacterId) (joins: ItemId -> bool) (wo
     else
         [ QuantitySet(id, item.Quantity - pieces); add world toward joins item pieces ]
 
-/// The receiver's purse first, then the others'.
+/// The receiver's purse first, then the others'. An animal that carries the goods has no purse (#319): the talker is paid.
 let private pay (world: World) (receiver: CharacterId) (coin: int) =
     if coin < 0 then
-        [ GoldChanged(receiver, -coin) ]
+        let paid =
+            talker world
+            |> Option.filter (fun _ -> World.isAnimal world.Characters[receiver])
+            |> Option.map _.Id
+            |> Option.defaultValue receiver
+
+        [ GoldChanged(paid, -coin) ]
     else
         party world
         |> List.sortBy (fun member' -> member'.Id <> receiver)

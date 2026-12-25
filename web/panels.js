@@ -5,6 +5,8 @@ import { bindLink } from "./bind.js";
 import { mapPanel } from "./map.js";
 const title = (text, icon) => el("h2", { class: "panel-title" }, svg(icon, "panel-icon"), el("span", { text }));
 const empty = (text) => el("p", { class: "panel-empty", text });
+/** A list or grid of cards, or the words that say there are none. */
+const cards = (tag, name, all, none) => (all.length ? el(tag, { class: name }, ...all) : empty(none));
 // ---------- Party ----------
 function hpBar(character) {
     const share = character.HpMax > 0 ? Math.max(0, Math.min(1, character.Hp / character.HpMax)) : 0;
@@ -38,9 +40,10 @@ function itemCard(item) {
     }, el("span", { class: "item-icon" }, svg(itemIcon(item))), el("span", { class: "item-name", text: item.Name }), item.Quantity > 1 ? el("span", { class: "item-quantity", text: `×${item.Quantity}` }) : null, item.Equipped ? el("span", { class: "item-equipped", text: label }) : null, item.Worth !== undefined ? el("span", { class: "item-value", text: coin(item.Worth) }) : null, item.Inside ? el("span", { class: "item-inside", text: `in ${item.Inside}` }) : null);
 }
 function inventory(character) {
-    const equipped = character.Items.filter((item) => item.Equipped);
-    const carried = character.Items.filter((item) => !item.Equipped);
-    return el("section", { class: "inventory", "aria-label": `${character.Name}'s pack` }, el("div", { class: "inventory-head" }, el("h4", { text: "Worn and wielded" }), el("span", { class: "purse", title: "Coin" }, svg(icons.coin, "purse-icon"), coin(character.Purse))), equipped.length ? el("ul", { class: "items" }, ...equipped.map(itemCard)) : empty("Nothing in hand."), el("h4", { text: "In the pack" }), carried.length ? el("ul", { class: "items" }, ...carried.map(itemCard)) : empty("The pack is empty."));
+    const items = (equipped, none) => cards("ul", "items", character.Items.filter((item) => item.Equipped === equipped).map(itemCard), none);
+    if (character.Animal)
+        return el("section", { class: "inventory", "aria-label": `What ${character.Name} carries` }, el("h4", { text: "Carries" }), items(false, "It carries nothing."));
+    return el("section", { class: "inventory", "aria-label": `${character.Name}'s pack` }, el("div", { class: "inventory-head" }, el("h4", { text: "Worn and wielded" }), el("span", { class: "purse", title: "Coin" }, svg(icons.coin, "purse-icon"), coin(character.Purse))), items(true, "Nothing in hand."), el("h4", { text: "In the pack" }), items(false, "The pack is empty."));
 }
 /** The drawn portrait in an oval cameo (head and shoulders), or the engraved bust and initial until it is drawn. */
 const portrait = (character, storyId) => cameo(character, character.Portrait && storyFile(storyId, character.Portrait, `${character.Name}: ${character.Visual}`));
@@ -75,8 +78,11 @@ function keepButton(character, actions) {
     return keep;
 }
 function memberCard(character, storyId, actions) {
-    const classLine = [character.ClassName, character.ClassName ? `level ${character.Level}` : "", character.Pronouns].filter(Boolean).join(", ");
-    return el("article", { class: `member life-${character.Life}`, "data-id": character.Id }, el("div", { class: "member-head" }, portrait(character, storyId), el("div", { class: "member-names" }, el("h3", { class: "member-name", text: character.Name }), classLine ? el("p", { class: "member-class", text: classLine }) : null, character.Joined ? el("p", { class: "member-joined", text: `Companion, joined ${character.Joined}` }) : null, el("p", { class: "member-concept", text: character.Concept }), el("p", { class: "member-description", text: character.Description })), el("div", { class: "armor-class", title: "Armour Class" }, svg(icons.armorClass), el("span", { class: "armor-class-number", text: String(character.ArmorClass) }), el("span", { class: "armor-class-label", text: "AC" }))), likenesses(character, storyId), hpBar(character), tags(character), abilities(character), character.Skills.length
+    const animal = character.Animal;
+    const classLine = animal
+        ? `Animal companion (${animal.Kind})`
+        : [character.ClassName, character.ClassName ? `level ${character.Level}` : "", character.Pronouns].filter(Boolean).join(", ");
+    return el("article", { class: `member life-${character.Life}`, "data-id": character.Id }, el("div", { class: "member-head" }, portrait(character, storyId), el("div", { class: "member-names" }, el("h3", { class: "member-name", text: character.Name }), classLine ? el("p", { class: "member-class", text: classLine }) : null, character.Joined ? el("p", { class: "member-joined", text: `${animal ? "Joined" : "Companion, joined"} ${character.Joined}` }) : null, el("p", { class: "member-concept", text: animal ? animal.Attack : character.Concept }), el("p", { class: "member-description", text: character.Description })), el("div", { class: "armor-class", title: "Armour Class" }, svg(icons.armorClass), el("span", { class: "armor-class-number", text: String(character.ArmorClass) }), el("span", { class: "armor-class-label", text: "AC" }))), likenesses(character, storyId), hpBar(character), tags(character), abilities(character), character.Skills.length
         ? el("p", { class: "skills" }, el("span", { class: "skills-label", text: "Skilled in " }), ...character.Skills.flatMap((skill, index) => [
             index > 0 ? ", " : "",
             el("span", { class: skill.Expertise ? "skill expertise" : "skill", text: `${skill.Name} ${signed(skill.Bonus)}` }),
@@ -87,7 +93,7 @@ function party(view, actions) {
     return [
         title("The Party", icons.people),
         el("p", { class: "panel-sub", text: ["As the tale stands now", view.Clock, view.Weather].filter(Boolean).join(" · ") }),
-        view.Party.length ? el("div", { class: "members" }, ...view.Party.map((character) => memberCard(character, view.Header.Id, actions))) : empty("No one has joined the tale yet."),
+        cards("div", "members", view.Party.map((character) => memberCard(character, view.Header.Id, actions)), "No one has joined the tale yet."),
     ];
 }
 // ---------- Quests, journal ----------
@@ -156,9 +162,7 @@ function gallery(view, actions) {
         el("p", { class: "panel-sub", text: `${drawn} of ${count} ${count === 1 ? "plate" : "plates"} engraved` }),
         el("ol", { class: "gallery" }, ...view.Pages.map((page) => galleryPlate(page, view, actions))),
         el("h3", { class: "gallery-heading", text: "The party" }),
-        view.Party.length
-            ? el("ul", { class: "gallery-party" }, ...view.Party.map((character) => el("li", { class: "gallery-sitter", "data-id": character.Id }, portrait(character, view.Header.Id), el("span", { class: "gallery-sitter-name", text: character.Name }))))
-            : empty("No one has joined the tale yet."),
+        cards("ul", "gallery-party", view.Party.map((character) => el("li", { class: "gallery-sitter", "data-id": character.Id }, portrait(character, view.Header.Id), el("span", { class: "gallery-sitter-name", text: character.Name }))), "No one has joined the tale yet."),
     ];
 }
 // ---------- Bestiary ----------
@@ -177,16 +181,20 @@ function askToJoin(person, view, actions) {
     if (!person.Ask)
         return null;
     const barred = person.Ask.Barred;
+    // A stray may not be known for an animal yet: food is offered for anyone, and only an animal minds it.
+    const [verb, asks, ways] = person.Ask.Animal
+        ? ["Win over", "tries with", ["Animal Handling", "Food"]]
+        : ["Ask to join", "asks with", ["Persuasion", "Deception", "Intimidation", "Food"]];
     const choice = (label, options) => el("select", { "aria-label": label, disabled: barred !== undefined }, ...options.map((option) => el("option", { value: option, text: option })));
-    const skill = choice("How to ask", ["Persuasion", "Deception", "Intimidation"]);
-    const by = choice("Who asks", view.Party.filter((member) => member.Life === "alive").map((member) => member.Name));
-    const ask = el("button", { type: "submit", disabled: barred !== undefined, "aria-label": `Ask to join: ${person.Name}` }, "Ask to join");
+    const how = choice("How to ask", ways);
+    const by = choice("Who asks", view.Party.filter((member) => member.Life === "alive" && !member.Animal).map((member) => member.Name));
+    const ask = el("button", { type: "submit", disabled: barred !== undefined, "aria-label": `${verb}: ${person.Name}` }, verb);
     // Two people of one name are told apart by id (#341).
     const who = view.People.some((other) => other.Id !== person.Id && other.Name === person.Name) ? person.Id : person.Name;
-    const form = el("form", { class: "person-ask" }, by, el("span", { text: "asks with" }), skill, ask, barred ? el("p", { class: "person-barred", text: barred }) : null);
+    const form = el("form", { class: "person-ask" }, by, el("span", { text: asks }), how, ask, barred ? el("p", { class: "person-barred", text: barred }) : null);
     form.addEventListener("submit", (event) => {
         event.preventDefault();
-        actions.command(`/recruit ${who} with ${skill.value.toLowerCase()} by ${by.value}`);
+        actions.command(`/recruit ${who} with ${how.value.toLowerCase()} by ${by.value}`);
     });
     return form;
 }
@@ -205,9 +213,7 @@ function bestiary(view, actions) {
     return [
         title("The Bestiary", icons.eye),
         el("p", { class: "panel-sub", text: "Every soul and creature the party has met, as last seen" }),
-        view.People.length
-            ? el("div", { class: "people" }, ...view.People.map((person) => personCard(person, view, actions)))
-            : empty("The party has met no one yet."),
+        cards("div", "people", view.People.map((person) => personCard(person, view, actions)), "The party has met no one yet."),
     ];
 }
 // ---------- Library ----------
@@ -241,19 +247,19 @@ function tome(story) {
 }
 function library(stories, tales, currentId, actions) {
     const quill = () => svg(icons.quill, "begin-icon");
-    const shelf = el("ul", { class: "shelf" }, ...underParents(stories).map((story) => {
-        const parent = stories.find((other) => other.Id === story.Parent?.Story);
-        const earlier = story.Parent ? undefined : stories.find((other) => other.Id === story.Follows?.Story);
+    const shelf = cards("ul", "shelf", underParents(stories).map((story) => {
+        const beside = stories.find((other) => other.Id === besideOf(story));
         const volume = button({
-            class: `volume${story.Id === currentId ? " current" : ""}${parent ? " fork" : ""}${story.Cover ? " has-cover" : ""}`,
+            class: `volume${story.Id === currentId ? " current" : ""}${beside && story.Parent ? " fork" : ""}${story.Cover ? " has-cover" : ""}`,
             "data-story": story.Id,
-        }, () => actions.openStory(story.Id), tome(story), parent && story.Parent
-            ? el("span", { class: "volume-parent", text: `Another telling of ${parent.Title}, from page ${story.Parent.Page}` })
-            : earlier
-                ? el("span", { class: "volume-parent", text: `Goes on from ${earlier.Title}` })
-                : null, el("span", { class: "volume-date", text: new Date(story.Created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }));
+        }, () => actions.openStory(story.Id), tome(story), beside
+            ? el("span", {
+                class: "volume-parent",
+                text: story.Parent ? `Another telling of ${beside.Title}, from page ${story.Parent.Page}` : `Goes on from ${beside.Title}`,
+            })
+            : null, el("span", { class: "volume-date", text: new Date(story.Created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }));
         return el("li", {}, volume, story.MayFollow ? button({ class: "plain-button volume-next", "data-next": story.Id, text: "Begin the next book" }, () => actions.sequel(story.Id)) : null);
-    }));
+    }), "The shelves are bare.");
     return [
         title("The Library", icons.book),
         el("h3", { class: "library-heading", text: "Begin a new tale" }),
@@ -263,7 +269,7 @@ function library(stories, tales, currentId, actions) {
         el("h3", { class: "library-heading", text: "Your characters" }),
         el("p", { class: "library-characters" }, button({ class: "plain-button", "data-characters": "", text: "Open the character library" }, () => actions.characters())),
         el("h3", { class: "library-heading", text: "On the shelves" }),
-        stories.length ? shelf : empty("The shelves are bare."),
+        shelf,
     ];
 }
 /** The contents of a panel (not the wizard's: main keeps its one form). */
@@ -276,10 +282,7 @@ export function panelContent(name, view, stories, tales, current, actions) {
         case "party":
             return party(view, actions);
         case "quests":
-            return [
-                title("Quests", icons.quill),
-                view.Quests.length ? el("ul", { class: "quests" }, ...view.Quests.map(questCard)) : empty("No quest has been taken up yet."),
-            ];
+            return [title("Quests", icons.quill), cards("ul", "quests", view.Quests.map(questCard), "No quest has been taken up yet.")];
         case "places":
             return mapPanel(view, actions);
         case "journal":

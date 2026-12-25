@@ -24,6 +24,9 @@
     <Compile Include="data/Tables/Things.fs" />
     <Compile Include="data/Tables/Troubles.fs" />
     <Compile Include="data/Tables/WorkThings.fs" />
+    <Compile Include="data/Tables/Regions.fs" />
+    <Compile Include="data/Tables/Openings.fs" />
+    <Compile Include="Atlas.fs" />
     <Compile Include="Odds.fs" />
     <Compile Include="data/Spells.fs" />
     <Compile Include="data/Features.fs" />
@@ -106,6 +109,7 @@
     <Compile Include="Sales.fs" />
     <Compile Include="PayerGear.fs" />
     <Compile Include="DealTalk.fs" />
+    <Compile Include="PricedPromise.fs" />
     <Compile Include="LetGo.fs" />
     <Compile Include="BetweenHeroes.fs" />
     <Compile Include="PartyMove.fs" />

@@ -1076,6 +1076,18 @@ module StoryArc =
           | Some hub when not (world.Hubs.ContainsKey place) -> HubJudged(place, hub)
           | _ -> () ]
 
+    /// The arc writer's hub answers for the places it cast that the world already had when the arc was drafted (#508): no
+    /// page makes them, so `bindIn` never meets them. Their safe answer is not taken: the plot step after page 0 asks the
+    /// safe question about each, from its description.
+    let hubsHeld (world: World) (cast: CastEntry list) : Event list =
+        cast
+        |> List.choose (fun entry ->
+            match entry.Bound, entry.Hub with
+            | Some(Location place, _), Some hub when not (world.Hubs.ContainsKey place) -> Some(place, hub)
+            | _ -> None)
+        |> List.distinctBy fst
+        |> List.map HubJudged
+
     /// The entries of `cast` that `events` bring in (§6): an unbound entry whose name has the same words as something
     /// they created, of its kind. A place of the writer's own carries its `choices`.
     let private bindIn (page: int) (world: World) (events: Event list) (cast: CastEntry list) : Event list =

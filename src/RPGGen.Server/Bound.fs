@@ -419,6 +419,7 @@ let private sheet (pictures: string -> string option) (character: MemberView) =
 
     let calling =
         [ character.ClassName |> Option.map (fun name -> $"{name}, level {character.Level}")
+          character.Animal |> Option.map _.Attack
           Some character.Concept |> Option.filter (fun concept -> concept <> "") ]
         |> List.choose id
         |> String.concat " · "
@@ -433,7 +434,8 @@ let private sheet (pictures: string -> string option) (character: MemberView) =
         [ "Hit points", hitPoints
           "Armour class", string character.ArmorClass
           "Proficiency", signed character.Proficiency
-          "Purse", Gold.words character.Purse
+          if character.Animal.IsNone then
+              "Purse", Gold.words character.Purse
           if character.Life <> "alive" then
               "State", character.Life
           if not character.Conditions.IsEmpty then

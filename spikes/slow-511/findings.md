@@ -54,3 +54,22 @@ The table of the page weights each group back to its number of different lines. 
 
 - Players are bots and set lines, which seldom go back to a find. A person who explores slowly may do so more often.
 - "Something was written down" is the readers' judgement from the state and the clues on offer, without seeing the outcome.
+
+## The test of the passive score (25 December)
+
+- **Set:** `draw.fsx`. Of 3,594 saved pages with a look, 1,459 have today's dice (the others were played from another seed). Nothing was won on 433 of those; the rule turns 276. 74 different lines nobody had read; 40 drawn (`set.jsonl`). Before any run the Resolver's request was built by both builds for all 3,594 pages, no model: the dice lines differ on 1,012 and the request is the same on the 2,582 others.
+- **Run:** `replay.fsx`, head 4.6 and new 5.4 minutes, eval mode. The saved reading of the line is used, so only the Resolver on is new. No plot step runs, so "a clue given" is the readers' judgement.
+- **Readers** (`readers/test/`): they agree on 77 of 80 on definite or not. The three definite pages of head are all among the Perception looks.
+- **How hard:** `hard.fsx`. They agree on 48 of 52. DC 10: 10 ordinary, 12 something hinders, 1 hard. DC 15: 1, 19, 4. DC 20: one look, hard.
+
+One Engine test failed once in ten runs of the suite and I could not name it; the nine others show only the 6 that need the new recording.
+
+Limits: 40 pages, one by one. What it does to a whole story is not measured. The two wrong-hero pages are at the limit of the mark, and with 7 cases of another hero noticing, 1 in 7 may as well be 1 in 3.
+
+## The whole stories (25 December)
+
+- **Marks and set** committed before the run (`ff650c06`). Seed 511, `--difficulty normal`, eval mode; both arms ran at the same time for most of the 17 minutes.
+- **Sheets, readers, score:** `stories.fsx`, `reader-stories.md` (word for word what the readers got), `stories-score.fsx`; `pace.fsx` for the clues. Six readers, two a story, from a folder that names no build. A mark counts only when one of its quotes stands on its page.
+- **Not fully blind:** the dice of the new build say "notices what the roll missed", so a reader could guess that the stories differ. All six stories of the new build have such a line.
+- **What both builds share, by all six readers:** one rhythmic sound on every page that never arrives, finds that are never used, and nobody who speaks a word.
+- **Limits:** six pairs, one seed, 12 pages, set lines. The readers are one model family.
