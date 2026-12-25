@@ -208,3 +208,16 @@ The wording is tuned on the 20 seen names only, on labels made before the calls.
 | 3 "Does anybody have a reason to hide this, or do only a few people know it?" (a sure NO passes) | 0.84 | 0.9 | 0 | 153 | 10 |
 
 **Wording 2 at 0.8.** It leaves the widest gap above the highest hidden sentence, and still passes the most. The limit is set above 0.6, which would do on these names, because the 40 hold about twice as many hidden sentences. At 0.8, 3 of the 30 seen entries are left with nothing. Asking about one sentence in both orders takes 0.27 s, so an entry of 12 sentences would take over 3 s in play: it must be asked ahead and the answers kept.
+
+**The 40 fresh names, once (25 December): arm B fails M1, and the question stops.** Wording 2 at 0.8, as committed before the run. 476 sentences, 2.0 GPU minutes, 0.26 s each. Both readers' labels were written over an hour before the answers.
+
+| Passed, by the stricter of the two labels | Open | Known to some | Hidden |
+|---|---|---|---|
+| B: the entry's own sentences and facts | 87 of 179 | 12 of 142 | **1 of 46** (bar 0) |
+| C: the lines of A, asked about too | 41 of 87 | 3 of 26 | none to pass: 0 of 0 |
+
+- **The one that passed** did so at 0.99, so no limit would have helped. It is an opening sentence of a person that joins a public office to a membership that is kept quiet. Both readers marked it hidden. The model answers for the public half of the sentence.
+- **How sure this is.** 0 of the 21 hidden sentences among the seen names left room for a true rate of about 1 in 7. 1 of 46 fresh ones says about 2 in 100, and allows up to 1 in 10.
+- **C shows nothing about secrets,** as no line of A was marked hidden. It only takes away lines of A, so it cannot be useful on 5 entries more than A.
+- **Entries left with nothing,** of the 30 without a story beside them: A 0, B 10, C 12.
+- **Not done:** M2 and M3 were not read, and the 30 questions were not asked.
