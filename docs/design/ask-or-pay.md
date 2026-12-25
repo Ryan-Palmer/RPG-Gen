@@ -162,6 +162,16 @@ Every promise of coin on a line that asks counts as wrong, unless two blind read
 - **The fault is still there, but rare for each question asked.** Saved story pages since 24 December hold 46 promises of coin (finished quests left out). By my own reading, not two blind readers', about 30 are a price of the person's own ("A crossing across the water", "A fair ride to the customs house"). They come from thousands of pages. So a set of new lines would need several hundred tries to show 8.
 - **What could judge B instead (proposed, not approved):** the promises as they arise. About 20 were made in story runs after B's set was collected (25 December, 00:02), so B's words never saw them. Two blind readers label them, the set and marks are frozen, and B alone is asked, as in step 1: about 1 GPU minute, no pages. What a drop does to a page is code, and step 2 showed it. They are mostly prices, so honest offers would rest on step 1's 0 of 47, this run's 7, and `blind3`.
 
+**A test on saved promises (25 December, the coordinator's yes). It is another test, not step 3 passed: step 3 was not valid (2 of 48, 8 needed).** Rule and marks written before the promises were labelled. `unseen.fsx` collects every promise of coin in runs saved after step 1's set (to `20261225-075710`), in every file format, but for step 2's runs, pages that end a quest, and player lines that step 1's set holds: **28 promises on 21 lines.** Two blind readers say of each whether it is a price or a reward, from what B itself reads. Then B alone is asked, once, no pages played.
+
+| | Passes when |
+|---|---|
+| Enough to judge | at least 12 are prices by both readers; else stop, and the ticket is parked |
+| 4a. Prices | B drops at least 7 in 10, rounded up (step 1's mark was 30 of 41) |
+| 4b. Rewards | B drops none |
+
+Where the readers differ or one cannot say, B's answer is shown and not counted. After a pass, `blind3`; after a fail, parked.
+
 **Step 3, an unseen set, head and new, 3 repeats.** 50 new lines, frozen first, run once. A fresh author sees the pages and people they are written for, not this page, the code or the older sets. Two blind readers check the labels.
 
 The fixtures cannot judge A on prices: there v2 charged on 1 of 42 price questions. In the stories of #481 5 of the 7 lines that a text search finds asking a price or terms were charged. **So the price lines are played on saved story pages of #481,** and the favours, which do get charged on the fixtures (cheese, bread, twine), stay there.
