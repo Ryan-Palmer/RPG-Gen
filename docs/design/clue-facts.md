@@ -1,4 +1,4 @@
-# Clues that can move (#486): a redesign to agree on
+# Clues that can move (#486): a redesign, parked on 25 December (section 6)
 
 25 December 2026. No code yet. It replaces sections 3 and 4 of `clue-healing.md` if it is agreed. Ryan's words: "if a key character is killed or otherwise made unable to deliver
 the clue, it is worked into some other character / plot point".
@@ -116,3 +116,24 @@ gate 3; if gate 1 fails, healing is parked and there is no third design.
 Its faults: the clue shows its own holder in the act ("rushing through the tangle of ropes"), or it is the beat itself, seen from close by. **Wording two**, the last one, asks for what happened
 **before** the beat and helped to bring it about, in the past tense, about somebody or something other than the holder. Same worlds, same marks. Today's 29 clues are read again beside it by
 two new readers, so that both arms are compared inside one reading.
+
+**Wording two: three marks of four missed. Healing is parked.** 2.7 GPU minutes, 8.7 in all. 28 worlds with a clue to judge, today's 29 clues in the same sheet, two new readers. Data:
+`spikes/heal-486/tune-two/`.
+
+| Gate 1's marks, for 28 | Today (of 29) | Two (of 28) | |
+|---|---|---|---|
+| Somebody else could give it, both readers: at least 20 | 7 | 22 | reached |
+| Its holder could have it, both: at least 26 | 29 | 23 | not reached |
+| Gives the beat away: at most 2 for either reader, and 1 more than today | 12 and 12 | 4 and 3 | not reached |
+| Points to the beat, both: at most 1 fewer than today | 28 | 20 | not reached |
+
+**The reason: a clue can move, or it can point, but the request does not get both from Gemma.** A clue that is free of its holder also loses the beat ("A traveler's prayer for warmth went unanswered"), or
+lands on a thing that cannot know it (a hat, a crust of salt). Clues with no fault on any of the four questions, both readers: today 4 or 5 of 29, one 8 of 29, two 10 of 28. Better than today, and
+still about one in three.
+
+As agreed: no new worlds, no third design. Nothing of this is in v2.
+
+- **What v2 does stays:** the clue of a dead holder or a destroyed thing can turn up anywhere, in its old words. That of an enemy or a runaway is not mended.
+- **What is kept on `claude/heal-clues-486`:** the rule in Core that finds a lost holder and lists who could take over (tested, test A). The writer beside it failed test B.
+- **Seen, not tested:** the beats have little behind them to know: a sight, seldom a cause. #380's arm C gives each beat one. If it lands, that is the time to look at this ticket again.
+- **My mark for "gives the beat away" was set without a measure of today's clues,** which do it 11 or 12 times in 29. It did not decide the result: two other marks were missed as well.
