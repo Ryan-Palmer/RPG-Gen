@@ -223,17 +223,14 @@ let private robTests =
           }
 
           test "whose nerve breaks with the gold has got away with it" {
-              let before = loaded (lone rich)
+              let before = loaded (lone (ZoneChanged(banditId, Near) :: rich))
               let hp = before.Characters[banditId].Hp
 
               let hurt =
                   Evolve.fold before [ Damaged(banditId, hp.Max, Slashing, "a blade", { hp with Current = 1 }) ]
 
-              let _, events = FoeAi.moraleWith None (fun _ -> Rng.fixedRolls [ 1; 6; 6 ]) [] before hurt
-
-              Expect.isFalse
-                  (events |> List.contains (CombatantLeft(banditId, LeftHow.Fled)))
-                  "never as one who only ran"
+              let _, events = FoeAi.moraleWith None (fun _ -> Rng.fixedRolls [ 1 ]) [] before hurt
+              Expect.contains events (CombatantLeft(banditId, LeftHow.Robbed)) "away with the gold, and unpaid for"
           }
 
           test "finds an empty purse, and fights on" {

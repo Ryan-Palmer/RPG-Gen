@@ -29,7 +29,7 @@ The question sees who the foe is, the page before, and its want in the arc. Few 
 | Aim | Rule | Built from | How often it can fire |
 |---|---|---|---|
 | **Guard, drive off** | When the party leaves and **no hero has another act that round**, this foe holds its blow. Parting strikes already spare such heroes (#397), and nobody follows today, so "does not follow" alone would change nothing. Who strikes and then leaves is struck at as now | The foe's order becomes Dodge | Rare: the party left 40 fights of 1,054 |
-| **Rob** | Once a robber holds something of the party's, every robber with a way out leaves. When a hero is down and another stands, one robber takes one weapon from the fallen, instead of a blow | `Aftermath`'s list of weapons it may take (nothing that a quest or a promise needs), and the way out of a broken foe | A hero falls while a talking foe stands: 234 of the 525 fights with a talker |
+| **Rob** (replaced: section 8) | Once a robber holds something of the party's, every robber with a way out leaves. When a hero is down and another stands, one robber takes one weapon from the fallen, instead of a blow | `Aftermath`'s list of weapons it may take (nothing that a quest or a promise needs), and the way out of a broken foe | A hero falls while a talking foe stands: 234 of the 525 fights with a talker |
 | **Feed** | A bloodied beast (`Tactics.bloodiedAt`, by difficulty) leaves with no save. Today it saves, and may fight to the death | `FoeAi.breaks` | 56 of the 122 fights with a beast |
 | **Kill** | As today | | |
 
@@ -141,12 +141,12 @@ With two heroes a longer beat does not go with a longer page (-0.08 words for ea
 1. **Who:** only foes who live by it: bandit, bandit captain, pirate, goblin, goblin boss (`mayWant`). One a fight, the least of those who would: a chief sends a man (`given`). If that one falls first, nobody robs.
 2. **When:** a hero is down with gold on them, another hero stands, the robber is not far off and has a way out that the players can see.
 3. **The first turn** goes on the purse: no blow. The robber has all of the gold as the round ends, if they are still able and the hero still lies there (`PurseTaken`).
-4. **The next turn** they run (`LeftHow.Robbed`), as that round ends. So the party has a whole round to stop them. With no way out they fight on. The other foes fight on in any case.
+4. **The next turn** they run (`LeftHow.Robbed`), as that round ends. So the party has a whole round to stop them, and heroes who act after the robber count too. The turn's words say only the try ("goes for the purse", "makes for the way out"); what came of it is told by the events. With no way out they fight on. The other foes fight on in any case.
 5. **An empty purse:** nothing to take, and the foe fights as today.
 6. **Beaten,** in this fight or a later one: code gives the gold back as the fight ends (`PurseReturned`), to its owner, or to another hero if the owner is dead or gone.
 7. **XP:** none for a robber who got away. Beaten later, the full sum, once.
 
-The gold does not come back if the party itself runs or surrenders, or if the robber is won over outside a fight.
+The gold does not come back if the party itself runs or surrenders, if every hero has fallen, or if the robber is won over outside a fight.
 
 **Numbers** (`sim.fsx rare 12`: Normal, levels 1 and 3, line-ups with somebody who talks, the same seeds in every column):
 

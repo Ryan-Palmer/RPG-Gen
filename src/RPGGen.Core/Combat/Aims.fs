@@ -92,23 +92,24 @@ let robbery (world: World) (fight: Combat) =
 
         Option.map2 (fun (robber: Combatant) (hero: Character) -> robber.Id, hero.Id, hero.Purse) robber fallen
 
-/// The order of the robber who goes for the fallen: their turn, instead of a blow.
+/// The order of the robber who goes for the fallen: their turn, instead of a blow. It says the try only: a hero who acts
+/// later in the round may still stop them (`settled`).
 let robberyOrder (world: World) (fight: Combat) : PlannedAction option =
     robbery world fight
     |> Option.map (fun (robber, hero, _) ->
         let name id = world.Characters[id].Name
 
         { Actor = robber
-          Intent = $"{name robber} takes the gold of the fallen {name hero}"
-          Kind = NoRoll "takes the gold" })
+          Intent = $"{name robber} goes for the purse of the fallen {name hero}"
+          Kind = NoRoll "goes for the purse" })
 
 /// The order of a robber who has the gold: the turn after, they run. With no way out they fight on.
 let runOrder (world: World) (fight: Combat) (foe: CharacterId) : PlannedAction option =
     canGo FoeAim.GetAway world fight foe
     |> Option.map (fun _ ->
         { Actor = foe
-          Intent = $"{world.Characters[foe].Name} runs with the gold"
-          Kind = NoRoll "runs with the gold" })
+          Intent = $"{world.Characters[foe].Name} makes for the way out with the gold"
+          Kind = NoRoll "makes for the way out" })
 
 /// The end of a round that began as `before` and stands as `after`. A robber who went for the fallen has the gold, if they
 /// can still go and the hero still lies there with it. One who had it as the round began, and can still go, is away: so the
