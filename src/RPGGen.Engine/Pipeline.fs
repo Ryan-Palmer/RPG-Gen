@@ -704,7 +704,7 @@ let private writeTurn
                 && not (Commands.isCommand input)
                 && not (not actions.IsEmpty && actions |> List.forall cannotAct)
                 ->
-                TruthStep.ask (askSecretOdds engine) before pages asked.Answer said ct
+                TruthStep.ask (askSecretOdds engine) before pages asked.Answer actions said ct
             | _ -> Threading.Tasks.Task.FromResult(None, [])
 
         let actions =

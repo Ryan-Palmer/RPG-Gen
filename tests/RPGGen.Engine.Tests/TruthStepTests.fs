@@ -18,7 +18,7 @@ let private secret truth earned told =
 let private holding secrets = withNotebook { notebook with Secrets = secrets }
 
 /// Each truth's share of YES; the questions put, in order.
-let private ask (world: World) (said: string) (share: string -> float) =
+let private askWith (actions: PlannedAction list) (world: World) (said: string) (share: string -> float) =
     let questions = System.Collections.Concurrent.ConcurrentQueue<string>()
 
     let odds _ _ (question: string) _ (_: CancellationToken) =
@@ -27,9 +27,11 @@ let private ask (world: World) (said: string) (share: string -> float) =
         Task.FromResult(Some(Map [ "YES", yes; "NO", 1.0 - yes ]), Shared.marker "askedforcheck")
 
     let asked, _ =
-        (TruthStep.ask odds world (pages 3) None said CancellationToken.None).GetAwaiter().GetResult()
+        (TruthStep.ask odds world (pages 3) None actions said CancellationToken.None).GetAwaiter().GetResult()
 
     asked, questions.Count
+
+let private ask = askWith []
 
 let private check skill against = Check("why", SkillCheck skill, Medium, Normal, against |> Option.map ObstacleId)
 
@@ -93,6 +95,32 @@ let tests =
               Expect.equal kept [ true; true; true; false; false ] "the first three are the asking"
           }
 
+          test "whoever is rolled against for an answer is the one asked, though the words name another" {
+              let crew =
+                  { world.Characters[tam] with
+                      Id = CharacterId "wet-work-crew"
+                      Name = "Wet-Work Crew" }
+
+              let here =
+                  { holding [ secret "waits" (Some 1) None ] with
+                      Characters = world.Characters |> Map.add crew.Id crew }
+
+              let asks kinds =
+                  askWith (kinds |> List.map act) here "I ask Old Tam what he saw." (fun _ -> 1.0)
+                  |> fst
+                  |> Option.map (fun asked -> asked.People |> List.map _.Id)
+
+              Expect.equal (asks [ check Intimidation (Some "wet-work-crew") ]) (Some [ crew.Id ]) "a check"
+
+              Expect.equal
+                  (asks [ Contest(SkillCheck Insight, crew.Id, SkillCheck Deception) ])
+                  (Some [ crew.Id ])
+                  "a contest"
+
+              Expect.equal (asks [ check Athletics (Some "wet-work-crew") ]) (Some [ tam ]) "a chase asks nothing"
+              Expect.equal (asks [ check Intimidation None ]) (Some [ tam ]) "nobody rolled against"
+          }
+
           test "the note names the truth and who tells it; none without one" {
               Expect.equal (NotebookPrompts.askedForNote None) "" "no note"
 
@@ -105,6 +133,18 @@ let tests =
 
               Expect.stringContains note "THE PARTY ASKS FOR THIS NOW: waits-truth" "the truth"
               Expect.stringContains note "Old Tam [old-tam]" "who tells it"
+          }
+
+          test "a fact that copies a waiting truth is left out, by its words or its key; other facts stay" {
+              let truth = "The ferryman sank his own boat to hide the stolen bell."
+              let copy = SetFact("the-ferry", "The ferryman sank his own boat.")
+              let byKey = SetFact("ferryman-sank-his-own-boat", "true")
+              let other = SetFact("ferry-times", "Dawn and dusk.")
+
+              Expect.equal
+                  (Truths.withoutLore [ truth ] [ copy; byKey; other ])
+                  ([ other ], [ copy; byKey ])
+                  "the copies go"
           }
 
           test "lore that copies a waiting truth is left out; other lore stays" {

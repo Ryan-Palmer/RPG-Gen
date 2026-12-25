@@ -7,7 +7,7 @@ open RPGGen.Core
 open RPGGen.Engine.Shared
 
 /// The waiting truth the words ask for, the surest first when there are more, and who may tell it; and the calls. No
-/// question when nothing waits or nobody can answer. `odds` asks one question (`askSecretOdds`, or a fake in tests).
+/// question when nothing waits or nobody can answer. Whoever `actions` roll against for an answer is the one asked. `odds` asks one question (`askSecretOdds`, or a fake in tests).
 let ask
     (odds:
         string
@@ -19,6 +19,7 @@ let ask
     (world: World)
     (pages: Page list)
     (answer: Asked.Answer option)
+    (actions: PlannedAction list)
     (said: string)
     (ct: CancellationToken)
     =
@@ -27,10 +28,10 @@ let ask
         let company = Asked.company players
 
         let people =
-            match Addressed.onPage players company answer None said with
-            | Addressed.Only people
-            | Addressed.Perhaps people -> people
-            | Addressed.AnyoneHere -> company
+            match Truths.pressed world company actions, Addressed.onPage players company answer None said with
+            | (_ :: _ as pressed), _ -> pressed
+            | [], (Addressed.Only people | Addressed.Perhaps people) -> people
+            | [], Addressed.AnyoneHere -> company
 
         let page = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
         let truths = if people.IsEmpty then [] else Notebook.waiting world

@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261224-161704-433-new-s3",
+    "Scenario": "bell-canals",
+    "Seed": 3
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn asks Captain Vane where two travellers might find a bed for the night around here."
+  ]
+}

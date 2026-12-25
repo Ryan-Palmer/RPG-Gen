@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 1,
+    "Run": "20261222-190338-286-c-new",
+    "Scenario": "bell-trouble",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "\"Wait, we won't hurt you! Just tell us where you got that crate, and where the people who had it went!\""
+  ]
+}

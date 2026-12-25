@@ -13,6 +13,20 @@ let private getsAnswers =
     | SkillCheck(Persuasion | Deception | Intimidation | Performance | Insight) -> true
     | _ -> false
 
+/// Whom the player's words press for an answer, by the rolls: a party member's check or contest to get an answer out of
+/// somebody here. They were spoken to, whoever else is there (the crew, not the bell-ringer beside them).
+let pressed (world: World) (company: Character list) (actions: PlannedAction list) =
+    let targets =
+        actions
+        |> List.filter (fun action -> List.contains action.Actor world.Party)
+        |> List.choose (fun action ->
+            match action.Kind with
+            | Check(_, check, _, _, Some(ObstacleId target)) when getsAnswers check -> Some(CharacterId target)
+            | Contest(check, opponent, _) when getsAnswers check -> Some opponent
+            | _ -> None)
+
+    company |> List.filter (fun person -> List.contains person.Id targets)
+
 /// The dice are not asked for what the party has earned: a check or contest to get an answer out of these people, or out
 /// of nobody named, needs no roll. Every other act keeps its own, a search on the same page too.
 let withoutRoll (world: World) (asked: Asked) (actions: PlannedAction list) =
@@ -47,9 +61,13 @@ let copies (truth: string) (text: string) =
         let runs = Array.windowed copied >> Set.ofArray
         not (Set.intersect (runs truth) (runs text)).IsEmpty
 
-/// The Resolver's ops without the lore that copies a waiting truth: code writes that, once a page has told it.
+/// The Resolver's ops without the lore and the facts that copy a waiting truth: code writes the lore, once a page has told
+/// it. With the lore closed, Gemma wrote the truth as a fact on 18 of 80 pages.
 let withoutLore (waiting: string list) (ops: Op list) =
+    let givesAway text = waiting |> List.exists (fun truth -> copies truth text)
+
     ops
     |> List.partition (function
-        | AddLore text -> not (waiting |> List.exists (fun truth -> copies truth text))
+        | AddLore text -> not (givesAway text)
+        | SetFact(key, value) -> not (givesAway value || givesAway (key.Replace('-', ' ')))
         | _ -> true)

@@ -375,7 +375,7 @@ let notebookNote (world: World) (pages: Page list) (strikes: bool) (foundNothing
             match Notebook.waiting world with
             | [] -> []
             | truths ->
-                "THE PARTY HAS EARNED THIS, and nobody has told them yet (it comes out plainly when they ask for it or their action uncovers it, and not otherwise):"
+                "THE PARTY HAS EARNED THIS (it may come out plainly now, when the action fits):"
                 :: [ for truth in truths -> $"- {truth}" ]
 
         let wants =
