@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Page": 7,
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-23",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde tries to cast a spell to distract the Debt Collector, while Fenn attempts to negotiate for more time or a different form of payment.",
+    "Ysolde lashes out with a spell to create distance, while Fenn tries to finalize his sudden proposition before the Collector recovers.",
+    "Fenn rushes to Ysolde's side to provide aid while the Debt Collector recovers from his strike."
+  ],
+  "untilFightEnds": true
+}

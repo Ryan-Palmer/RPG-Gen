@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Page": 12,
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-24",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn and Ysolde stand their ground against the thieves. Ysolde prepares to cast a spell while Fenn readies his dagger to strike if they move closer.",
+    "Ysolde and Fenn stand over the fallen thieves, looking for any further threats in the fog or searching the bodies for clues.",
+    "Fenn tries to pull himself up from the ground to stay upright. Ysolde scans the fog around them for any movement or signs of the second thief."
+  ],
+  "untilFightEnds": true
+}

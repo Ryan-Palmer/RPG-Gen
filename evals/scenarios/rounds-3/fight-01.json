@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Page": 27,
+    "Run": "20261224-395c-fresh-new",
+    "Scenario": "F03",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde lunges to intercept the Brute's descending strike, while Pip tries to scramble away from the glowing runes to find stable ground.",
+    "Pip scrambles toward the unconscious Hilde to drag her away from the pulsing runes while attempting to conjure a light spell to pierce the magical haze.",
+    "Pip attempts to use his magic to create a barrier between the Runic Brute and the unconscious Hilde while Hilde tries to regain consciousness."
+  ],
+  "untilFightEnds": true
+}

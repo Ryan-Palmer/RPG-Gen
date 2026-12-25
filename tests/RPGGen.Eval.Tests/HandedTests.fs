@@ -283,6 +283,7 @@ let tests =
                       None
                       None
                       None
+                      None
                       true
                       None
                       Encounter.defaultTier

@@ -218,6 +218,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             let label = text "--label" |> Option.defaultValue "edges"
             Ok(fun () -> Context.wait (EdgesCommand.run set (has "--check") (count "--repeats" 3) label))
         | Some other -> Error $"unknown edge set '{other}' (use blind, or no --set for the seen set)"
+    | [ "won-tries" ], [] ->
+        // What a hero has from a won act that did nothing to a foe (#400): `--check` the set's own checks (no model).
+        match text "--set" with
+        | None
+        | Some "blind" ->
+            let set = text "--set" |> Option.defaultValue "tune"
+            let label = text "--label" |> Option.defaultValue "won-tries"
+            Ok(fun () -> Context.wait (WonTriesCommand.run set (has "--check") (count "--repeats" 3) label))
+        | Some other -> Error $"unknown won-tries set '{other}' (use blind, or no --set for the tuning set)"
     // Slice 2's marks for side quests (#272): `check` asks no model.
     | [ "jobs"; "check" ], [] -> Ok JobsCommand.check
     | [ "jobs"; ("hubs" | "taken" as question) ], [] ->

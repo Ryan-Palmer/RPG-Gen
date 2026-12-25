@@ -12,7 +12,7 @@ open RPGGen.Engine.Shared
 open RPGGen.Engine.Settle
 
 /// One Resolver answer. On a round page (`told`, #210) the answer is one line per turn told, and code joins them into
-/// the beat (`RoundTurns.beat`); its turns with no line and lines dropped come back beside it, (0, 0) off a round page.
+/// the beat (`RoundTurns.beat`); what was wrong with its lines comes back beside it, nothing off a round page.
 /// `repliers` (#379): who may answer the party; `mustReply`: one of them does.
 let private resolve
     (engine: Engine)
@@ -33,13 +33,13 @@ let private resolve
 
             let schema = Schema.forType<Resolution> ids
             let! result, raw, call = Llm.runJson<Resolution> engine.Resolver "Resolution" schema prompt ct
-            return result |> Result.map (fun resolution -> resolution, (0, 0)), raw, call
+            return result |> Result.map (fun resolution -> resolution, RoundTurns.Gaps.None), raw, call
         | Some round ->
             let schema = Schema.roundResolution world round
             let! result, raw, call = Llm.runJson<RoundResolution> engine.Resolver "Resolution" schema prompt ct
 
             let joined (answer: RoundResolution) =
-                let beat, missing, extra = RoundTurns.beat round answer.Turns
+                let beat, gaps = RoundTurns.beat (Slice.name world) (Prompts.plainTurn world round) round answer.Turns
 
                 { Beat = beat
                   Reply = None
@@ -47,7 +47,7 @@ let private resolve
                   Ops = answer.Ops
                   Illustration = answer.Illustration
                   Summary = answer.Summary },
-                (missing, extra)
+                gaps
 
             return result |> Result.map joined, raw, call
     }
@@ -225,9 +225,9 @@ type Resolved =
         MoveChecks: MoveCheck list
         /// The kept answer's party move was made by the move question (#182).
         MoveMade: bool
-        /// On a round page (#210), the first answer's turns with no line and lines dropped (`RoundTurns.beat`); (0, 0)
+        /// On a round page (#210), the first answer's turns with no line and lines dropped (`RoundTurns.beat`); none
         /// on other pages.
-        TurnGaps: int * int
+        TurnGaps: RoundTurns.Gaps
         /// The kept answer's side-question calls and markers (#259): what that pass's hostile, quest and slip checks
         /// changed is counted from these, so a first answer the repair replaced is not counted, nor counted twice.
         KeptSettleCalls: Llm.CallRecord list
@@ -263,11 +263,13 @@ let private requestFor
         | None -> Mechanics.hideUnable before mechanics actions
 
     let rollText = Slice.rolls mechanics.World shownRolls
+    let isPartly = told |> Option.exists (fun round -> round.Turns |> List.exists _.Said.IsSome)
     let mechanicsFacts = Slice.facts before mechanics.World mechanics.Events
 
     let note =
         fight
-        |> Option.map (fun fight -> Prompts.combatNote fight.Round (Prompts.downNote before mechanics.World fight))
+        |> Option.map (fun fight ->
+            Prompts.combatNote fight.Round isPartly (Prompts.downNote before mechanics.World fight))
         |> Option.defaultWith (fun () ->
             Prompts.unableNote before mechanics.World (actions |> List.map _.Actor)
             + OutcomePrompts.note before mechanics.World mechanics pages)
@@ -357,6 +359,17 @@ let private dropFight (fight: Combat option) (mechanics: Mechanics.Outcome) (res
         { resolution with Ops = kept },
         under Nets.harmDropped harm @ under Nets.xpDropped xp @ under Nets.proneDropped prone
 
+/// The answer without what code decides: a fight's harm (`dropFight`), or, outside a fight, the lore that gives away a
+/// truth no page has told (#507). No told check runs behind a round's page, so its lore stands. Public
+/// for its test.
+let dropOwn (fight: Combat option) (mechanics: Mechanics.Outcome) (resolution: Resolution) =
+    if fight.IsSome then
+        dropFight fight mechanics resolution
+    else
+        let ops, untold = Truths.withoutLore mechanics.World (Notebook.waiting mechanics.World) resolution.Ops
+
+        { resolution with Ops = ops }, under "loredropped" untold
+
 /// The first answer's results as span tags.
 let private tagFirst (span: Telemetry.Span) (first: Attempt) (slipDropped: (string * Op) list) =
     span.Tag("rpggen.beat", first.Resolution.Beat)
@@ -377,7 +390,7 @@ let private resolvedFrom
     (settleCalls: Llm.CallRecord list)
     (moveChecks: MoveCheck list, moveMade: bool)
     (fightDropped: (string * Op) list)
-    (turnGaps: int * int)
+    (turnGaps: RoundTurns.Gaps)
     (keptCalls: Llm.CallRecord list)
     =
     { Resolution =
@@ -536,7 +549,7 @@ let private repairStage
         let! second, repairSlipDropped, repairMoveCheck, repairSettleCalls, repairDrops, repairHanded =
             match unsettledRepair with
             | Ok(repair, _) ->
-                let undropped, drops = dropFight fight mechanics repair
+                let undropped, drops = dropOwn fight mechanics repair
 
                 settleAll
                     engine
@@ -597,13 +610,15 @@ let private repairStage
 /// note and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropResolverProne, #117)
 /// before the side questions; None on every other page, where nothing differs. `answer`: what the person asked said
 /// (#263), a fact for the request's end and for the rules. `gift`: whose gift the player's words told (#261), for the rules. `joining`: what came of an ask to join the party (#224), the
-/// same way. `dealing`: the party wants something of a person here (#449), who may hand them a thing. `telling`: the job
-/// that somebody here tells the party of (#334); at a job's place whoever stands in the way goes first.
+/// same way. `truth`: the earned truth the words ask for (#507), and who tells it. `dealing`: the party wants something of a
+/// person here (#449), who may hand them a thing. `telling`: the job that somebody here tells the party of (#334); at a job's
+/// place whoever stands in the way goes first.
 let resolveWith
     (round: RoundPlay option)
     (answer: Asked.Answer option)
     (gift: CharacterId option)
     (joining: Recruit.Answer option)
+    (truth: Truths.Asked option)
     (dealing: bool)
     (telling: JobOffer.Offer option)
     (tier: XpAward)
@@ -625,7 +640,8 @@ let resolveWith
         let told =
             round
             |> Option.map (fun play ->
-                RoundTurns.ofRound before mechanics.World (Mechanics.hideFallen before actions [] |> fst) play.Outcome)
+                RoundTurns.ofRound before mechanics.World (Mechanics.hideFallen before actions [] |> fst) play.Outcome
+                |> RoundTurns.withLines play.Lines)
 
         // Whom the players can see, and who can talk (#379); a round page has no reply.
         let players = PlayersView.world pages mechanics.World
@@ -669,18 +685,24 @@ let resolveWith
             | Some { IsLast = true } -> NotebookPrompts.standsLastNote
             | _ -> NotebookPrompts.standsNote
 
+        // Those who can still tell it after the dice (#507). Whoever stands in the way steps in, whoever was asked: then
+        // nobody else tells anything.
+        let truth =
+            truth
+            |> Option.bind (Truths.whoStillTells (speaker |> Option.map List.singleton |> Option.defaultValue company))
+
         // Nobody answers in place of the one who was asked (#491): code says who may, where it can.
         let! repliers, _, spokenCalls =
             let ask perhaps people =
                 SideQuestions.spokenTo perhaps (askOdds engine "spokencheck") mechanics.World pages said people ct
 
-            // Whoever stands in the way steps in, whoever was asked.
             let addressed =
-                match speaker, telling with
-                | Some person, _ -> Addressed.Only [ person ]
+                match speaker, truth, telling with
+                | Some person, _, _ -> Addressed.Only [ person ]
+                | None, Some asked, _ -> Addressed.Only asked.People
                 // Seen before or not: the page brings them forward.
-                | None, Some offer -> Addressed.Only [ offer.Asker ]
-                | None, None -> Addressed.onPage players company answer joining said
+                | None, None, Some offer -> Addressed.Only [ offer.Asker ]
+                | None, None, None -> Addressed.onPage players company answer joining said
 
             match addressed with
             | Addressed.Only people ->
@@ -699,6 +721,7 @@ let resolveWith
         let prompt =
             requestFor fight told engine before mechanics pages said actions answer joining repliers
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
+            + NotebookPrompts.askedForNote truth
             + (telling |> Option.map WorkPrompts.tellingNote |> Option.defaultValue "")
 
         let mustReply = speaker.IsSome || telling.IsSome
@@ -708,8 +731,8 @@ let resolveWith
         let! (unsettled, turnGaps), _, resolveCall =
             resolve engine mechanics.World repliers mustReply told prompt ct |> Task.map withExtras
 
-        span.Tag("rpggen.turngaps", $"{fst turnGaps} {snd turnGaps}")
-        let undropped, firstDrops = dropFight fight mechanics unsettled
+        span.Tag("rpggen.turngaps", $"{turnGaps.Missing} {turnGaps.Dropped} {turnGaps.Doubled}")
+        let undropped, firstDrops = dropOwn fight mechanics unsettled
 
         let dealing = dealing && round.IsNone
 
@@ -866,6 +889,7 @@ let aftermath
 /// worlds with forced dice.
 let resolveStep engine before mechanics pages input actions rng emit ct =
     resolveWith
+        None
         None
         None
         None

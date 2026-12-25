@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Page": 7,
+    "Run": "20261213-173638-r4-ff",
+    "Scenario": "compass-passive",
+    "Seed": 2
+  },
+  "opening": "compass",
+  "script": [
+    "Mira draws her weapon and watches the eyes, while Bram stands his ground and prepares to strike.",
+    "Mira tries to push the wolf away to create space, while Bram attempts to strike at the creature's side.",
+    "Bram swings his longsword at the shadow wolf to drive it away from Mira."
+  ],
+  "untilFightEnds": true
+}

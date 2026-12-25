@@ -56,7 +56,8 @@ let private notebook secret agenda =
                   Secrets =
                       [ { Truth = secret
                           Clues = []
-                          EarnedOn = None } ]
+                          EarnedOn = None
+                          ToldOn = None } ]
                   Agendas = Map [ tamId, agenda ] } ]
 
 /// Answers with `text`, and keeps every request it was sent.

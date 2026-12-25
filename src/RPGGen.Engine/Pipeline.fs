@@ -503,6 +503,36 @@ let private mechanicsStage
     mechanicsSpan.Tag("rpggen.events", Json.serialize mechanics.Events)
     mechanics, rollText
 
+/// Code's own lines for the round's tries (#400): what the dice gave or did not give, and for a won try that they gave
+/// nothing, the answer of one closed question. With no clear answer the line says only that the hero manages it. A
+/// weapon taken in hand is ready from now on.
+let private triesStage
+    (engine: Engine)
+    (before: World)
+    (answers: RulingAnswers)
+    (play: RoundPlay option)
+    (mechanics: Mechanics.Outcome)
+    ct
+    =
+    task {
+        match play with
+        | None -> return None, mechanics, []
+        | Some play ->
+            let shown = Mechanics.hideFallen before play.Orders [] |> fst
+            let round = RoundTurns.ofRound before mechanics.World shown play.Outcome
+            let! told, calls = tellTries engine answers round play.Outcome ct
+            let events = told |> List.collect (fun (_, _, events) -> events)
+
+            let lines = told |> List.map (fun (turn, line, _) -> turn, line) |> Map.ofList
+
+            return
+                Some { play with Lines = lines },
+                { mechanics with
+                    World = Evolve.fold mechanics.World events
+                    Events = mechanics.Events @ events },
+                calls
+    }
+
 /// The events that close the page, and the rolls they made. The round closes after the Resolver's ops: the fight's
 /// end (with code's fight XP) or the next round. Off a round page, an accepted StartFight begins a fight with
 /// initiative rolled now, and so does a danger that strikes; round 1 is the next page.
@@ -590,7 +620,10 @@ let private narrationRequest
         play
         |> Option.map (fun play ->
             let shown = Mechanics.hideFallen before play.Orders [] |> fst
-            let told = RoundTurns.ofRound before play.Outcome.World shown play.Outcome
+
+            let told =
+                RoundTurns.ofRound before play.Outcome.World shown play.Outcome |> RoundTurns.withLines play.Lines
+
             Prompts.roundNote play.Round (Prompts.roundDice after told) (Prompts.downNote before after play.Fight))
         |> Option.defaultWith (fun () -> Prompts.unableNote before after given)
 
@@ -620,8 +653,9 @@ let private timingsStage
         |> Map.add Nets.harmDropped (dropped Nets.harmDropped)
         |> Map.add Nets.xpDropped (dropped Nets.xpDropped)
         |> Map.add Nets.proneDropped (dropped Nets.proneDropped)
-        |> Map.add "turnmissing" (float (fst resolverStep.TurnGaps))
-        |> Map.add "turnextra" (float (snd resolverStep.TurnGaps))
+        |> Map.add "turnmissing" (float resolverStep.TurnGaps.Missing)
+        |> Map.add "turnextra" (float resolverStep.TurnGaps.Dropped)
+        |> Map.add "turndoubled" (float resolverStep.TurnGaps.Doubled)
         // The act question (#297): its seconds, and whether the words gave nobody an act.
         |> Map.add "actcheck" (extraCalls |> List.filter (fun call -> call.Agent = "actcheck") |> List.sumBy _.Seconds)
         |> Map.add "actnone" (extraCalls |> List.filter (fun call -> call.Agent = "actnone") |> List.length |> float)
@@ -695,13 +729,33 @@ let private writeTurn
 
         let asked = joining.Asked
 
-        // Somebody here tells the party of a job (#334): decided before the dice, since asking for work needs none.
+        // A truth the party has earned, asked for (#507): it is told, and no roll can hide it.
+        let! truth, truthCalls =
+            match joining.Asking with
+            | JoinStep.Nobody when
+                play.IsNone
+                && fallen.IsNone
+                && not (Commands.isCommand input)
+                && not (not actions.IsEmpty && actions |> List.forall cannotAct)
+                ->
+                TruthStep.ask (askSecretOdds engine) before pages asked.Answer actions said ct
+            | _ -> Threading.Tasks.Task.FromResult(None, [])
+
+        let actions =
+            truth
+            |> Option.map (fun truth -> Truths.withoutRoll before truth actions)
+            |> Option.defaultValue actions
+
+        let extraCalls = extraCalls @ truthCalls
+
+        // Somebody here tells the party of a job (#334): decided before the dice, since asking for work needs none. A truth
+        // that the words ask for goes first (#507): the player asked something, and the job waits for a later page.
         let! telling =
             // Nobody tells a job to those who cannot act.
             let isSilent = not actions.IsEmpty && actions |> List.forall cannotAct
 
             match joining.Asking with
-            | JoinStep.Nobody when play.IsNone && fallen.IsNone && not isSilent ->
+            | JoinStep.Nobody when truth.IsNone && play.IsNone && fallen.IsNone && not isSilent ->
                 JobTelling.find engine before pages said actions asked.Answer ct
             | _ -> Threading.Tasks.Task.FromResult JobTelling.nothing
 
@@ -713,6 +767,10 @@ let private writeTurn
         emit (Stage "rolling")
         let mechanics, rollText = mechanicsStage header answers rng before actions play fallen
         emit (Rolled rollText)
+
+        // What a hero's try at something other than a blow came to, in code's own lines (#400).
+        let! play, mechanics, tryCalls = triesStage engine before answers play mechanics ct
+        let extraCalls = extraCalls @ tryCalls
         let! mechanics, joinAnswer, joinCalls = JoinStep.settle engine rng joining.Asking mechanics ct
         let extraCalls = extraCalls @ asked.Calls @ joining.Calls @ telling.Calls @ joinCalls
 
@@ -741,6 +799,7 @@ let private writeTurn
                     (JobTelling.answerBeside telling.Offer asked.Answer)
                     asked.Told
                     joinAnswer
+                    truth
                     (AskPerson.dealing before asked)
                     telling.Offer
                     (Encounter.tierFor header.Difficulty)
@@ -848,13 +907,24 @@ let private writeTurn
             let text = String.concat " " (text :: atJob)
             String.concat " " (text :: Option.toList (untold text))
 
+        // Whoever fell, died, gave up or ran in the round, one sentence each (#400).
+        let lost =
+            play
+            |> Option.map (fun play -> TryLines.losses before after play.Fight allEvents)
+            |> Option.defaultValue []
+
         match reply with
         | Some(Error why) -> Nets.replyDropped (string why) answered.Reply
         | _ -> ()
 
         let resolution =
             { answered with
-                Beat = answered.Beat |> Replies.toldAfter line |> withJob |> Deaths.toldAfter died
+                Beat =
+                    answered.Beat
+                    |> Replies.toldAfter line
+                    |> withJob
+                    |> fun beat -> String.concat " " (beat :: lost)
+                    |> Deaths.toldAfter died
                 Summary =
                     String.concat
                         " "

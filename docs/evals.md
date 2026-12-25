@@ -173,6 +173,13 @@ independent author, run once with the wording frozen; whoever words the question
 scores as HINDER, as play uses it. Live: `run acts --seeds 3` plays six fights whose scripts try clever acts
 (`evals/scenarios/acts/`). The simulation marks: `spikes/clever-acts-398/marks.fsx` (no model).
 
+### 1b2c. Won-tries sets (#400; written 25 Dec, before any run)
+
+What a hero has from a won act in a fight that did nothing to a foe (`docs/design/won-tries.md`): SEES, BREATH, BOUND,
+FOOTING, BESIDE, HAND or OTHER, out of what the state allows (`WonTries.offered`). `evals/won-tries/tune.json`: 30 acts from
+eval fights and 10 made up. `blind.json`: 60 by a fresh writer (`spikes/won-tries-400/writer.md`), run once with the wording
+frozen; whoever words the question does not read it (spent 25 Dec). `RPGGen.Eval won-tries [--set blind] --repeats 3 --label <name>`.
+
 ### 1b2a. Set-piece sets (#254; written 21 Dec, before any question was worded)
 
 `evals/setpieces/dev.json` (the two knights, 60 items, for tuning) and `blind.json` (the choir, 64 items by an

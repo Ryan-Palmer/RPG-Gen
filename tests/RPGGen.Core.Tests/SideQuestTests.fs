@@ -729,7 +729,8 @@ let private waitingTests =
                       [ { Text = "marks in the cave"
                           Site = AtPlace cave
                           FoundOn = None } ]
-                    EarnedOn = None }
+                    EarnedOn = None
+                    ToldOn = None }
 
               let notebook =
                   { DmNotebook.Empty with
