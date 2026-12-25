@@ -95,7 +95,7 @@ let named (name: string) (text: string) =
 
 /// The page's narration without what code wrote about the last book at the top of a sequel's first page (#223): "The
 /// Drowned Bell" there does not name this book's Drowned Ledger.
-let private ownWords (page: Page) =
+let ownWords (page: Page) =
     page.Events
     |> List.tryPick (fun event ->
         match event with
