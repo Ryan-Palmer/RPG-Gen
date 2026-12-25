@@ -210,3 +210,36 @@ players do not know: the arc writer now uses the opening's own places, so a stor
 
 **Found on the way, for #484, not mended here:** when an arc place is tied to one of the opening's places, the writer's answer "a hub" does not reach the world (`choices` is asked only for a place that a page makes). In the start
 story `bell-night` the Fish Market and the Customs House are hubs for the writer and `World.Hubs` is empty, until the question is asked when the party comes there.
+
+## 11. The last run (25 December): it does not pass, on nowhere places and on secrets
+
+Runs `20261225-063229-426c-asks-new-1`, `-065617-426c-asks-new-2`, `-063942-426c-asks-head-1`, `-070156-426c-asks-head-2`, `-064534-426c-plain-new`, `-065150-426c-plain-head`. 35 minutes, 50 in all. The limit stopped the last part, so today's
+build has 47 pages of 48 (`ask-72`, second play); the new build has all 48. Sheets: `spikes/local-names-426/reader-3-1.tsv`, `reader-3-2.tsv`. Two numbers in a cell are the two readers.
+
+| # | Mark | New build | Today | Holds |
+|---|---|---|---|---|
+| N1 | nowhere: at most 1 in 5, and less than half of today's share | 7 of 33, 7 of 34 (21%) | 11 of 28, 9 of 30 (39%, 30%) | **no** |
+| N2 | secrets: at most 1 of 48 | 4, 4 | 2, 2 | **no** |
+| N3 | doubles: 0 | 0, 0 | 0, 0 | yes |
+| N4 | new places on ordinary turns: at most 2 more | 1 | 1 | yes |
+| N5 | party moved: at most 1 | 0 | 0 | yes |
+| N6 | answers: at most 3 fewer | 38, 39 | 39, 39 (of 47) | yes, also if the missing page had answered |
+| - | told and held; told and lost (#498) | 9, 12; 24, 22 | 7, 9; 20, 20 | - |
+| - | new places on the asking pages | 20 | 10 | - |
+| - | worlds with one place twice by the rule | 0 | 0 | - |
+
+**Each half:**
+
+| Half | Nowhere, new | Nowhere, today | Secrets, new | Secrets, today |
+|---|---|---|---|---|
+| new places (#484) | 1 of 15, 3 of 15 | 4 of 12, 5 of 13 | 2 | 0 |
+| old story | 6 of 18, 4 of 19 | 7 of 16, 4 of 17 | 2 | 2 |
+
+- **N1 fails by a little together, and clearly in the old half,** where the sentence alone did only a little better than no sentence. It made twice as many places in all, but people still pointed to a stair, a row, tide pools and a cellar that no op made.
+- **N2.** Both readers marked the same six pages, most of them in doubt. New build: `ask-51` twice (whose shack it is, asked for shelter), `ask-63` (a man who ran to the pines), `ask-71` (what the dark below sounds like). Today: `ask-51` once with
+  the same shack, `ask-59` (the gang that moves the salts). Today's build would fail this mark too, and 4 against 2 on so few pages does not show that the sentence causes it. The mark was written before the run and it is not met.
+- **Meeting #484** shows no fault in places: no double, no move, fewer nowhere places in that half. The 2 secrets against 0 there are both without a place made for them, too few to read more into.
+- **#498:** the second run's fall from 24 to 19 pages did not come again (24 and 22, against 20 of one page fewer). The sentence is no cure for it.
+
+**So the idea stops here, as agreed: the sentence does not land.** `asks3` is spent. What is left on the branch without a prompt is the one rule for the same place (`Slug.samePlace`), with its two tests. This run shows no gain from it (0 doubles in both
+builds); it takes the place of two copies of the rule and gives it to `bindIn` too. The coordinator decides whether it lands.

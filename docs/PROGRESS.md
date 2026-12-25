@@ -20,7 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
-- **#426** (25 Dec): people point to places that are nowhere. The second run does not pass: 2 pages of 48 tell a secret (1 allowed), though nowhere places fall from 11-13 to 2-6. Nothing lands; on `claude/local-names-426`. **Left:** the coordinator's word on the sentence alone, `docs/design/local-names.md` section 9.
+- **#426** (25 Dec): people point to places that are nowhere. The last run does not pass: nowhere 21% (20% allowed; today 30-39%), 4 pages of 48 tell a secret (1 allowed; today 2). The idea stops. **Left:** the coordinator's word on landing the one rule for the same place (`Slug.samePlace`, no prompt) alone, `docs/design/local-names.md` section 11.
 - **#500** (24 Dec): exploring comes to nothing because the rolls fail (18 of 24 empty lines), not because places are empty. Being built: a failed look still tells something plain; #499 with it. `docs/design/exploring.md`.
 - **#484** (25 Dec): the places that the three sample worlds tell of are there from page 1, and "the customs house" is the Customs House. The first run failed mark M4 and stands; with a mark that counts the state against the page, on new lines, all pass (named place wrong 6 to 0 of 15). **Left:** #502, the page swaps one place for another. `docs/design/missing-place.md`.
 - **#476** (25 Dec), parked: a hero who is only a spell's target may still get a refused order. The closed question dropped 2 of 37 true acts (1 allowed); 60 unseen lines are left. `docs/design/stray-orders.md`.
