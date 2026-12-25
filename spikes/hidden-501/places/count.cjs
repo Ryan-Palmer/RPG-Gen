@@ -14,5 +14,6 @@ const nud=Object.fromEntries(["one","two"].map(r=>[r,Object.fromEntries(rd(`answ
 const two=["one","two"].map(r=>Object.fromEntries(rd(`answers/${r}-2.tsv`).map(l=>[l[0],l[3]])));
 console.log("A rows",both(rows,1).length,both(rows,1).join(" "),"| sights",both(sights,1).length,"of",sights.length);
 console.log("B",ans.length,"of",lines.length,"| the readers alone",lines.filter(o=>o[4]).length);
+for(const n of [1,2])console.log(`  B, line ${n} (seen afterwards)`,ans.filter(o=>o[0].endsWith("|"+n)).length,"of",lines.filter(o=>o[0].endsWith("|"+n)).length);
 console.log("C",rows.filter(i=>two[0][i]==="yes"&&two[1][i]==="yes").length);console.log("D",both(rows,3).length,both(rows,3).join(" "));console.log("E rows",nudged(rows).join(" "),"| sights",nudged(sights).join(" "));
 for(const k in v)if(!good(k)&&!/\|2$/.test(k))console.log("  not counted",k,v[k].slice(1).join(" "),"|",out.find(o=>o[0]===k)[2]);for(const o of lines)if(o[4]&&v[o[0]][3]!=="yes")console.log("  not an answer",o[0],o[2],"->",o[4])}
