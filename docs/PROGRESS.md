@@ -76,6 +76,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #474, #454 a gift told and never made | `never-made-gift.md` (code on `claude/never-made-474`) | such a gift lost in real play |
 | #435 moved, but still on the way | `on-the-way.md` § 7, `on-the-way-cause.md` | the Storyteller's line and "did they all go?" both failed; #336 tries it without a question |
 | #327 the world first: a story planned over rolled parts | `world-first.md` §§ 14 to 16 | another way to stop today's plans of one world from being nearly all one story |
+| #486 a clue whose holder is lost moves to a new one | `clue-healing.md`, `clue-facts.md` § 6 (code on `claude/heal-clues-486`; the lead on `claude/clue-lead-486`) | #380's arm C lands (it waits for #507): a beat then has a cause for a clue to tell |
 
 ## Next step
 
