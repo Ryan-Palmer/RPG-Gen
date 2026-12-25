@@ -91,7 +91,8 @@ Nothing else is built: the question, its wording, its command and its score wait
 
 - **Mark D can be met:** today's rules refuse all 24 blind struck lines when the act says just what the player wrote (`spikes/described-478/reach.fsx`). The Interpreter's own rewording can lower that number.
 - **How they were made:** the authors shared a scratch folder, and the tuning author's last check ran with the other's script. That author says they did not open the blind draft. A reviewer model saw the blind text once, for its author. Whoever words the question has not. The draft with its 29 unused lines is only in the ignored `.run/described/`: do not open it.
-- **To decide before a run:** the 4 lines like the gull have no mark of their own. "Alone: YES about the one whose word it is, 0 of 4" would be one.
+- **Mark F was added after the lines were written, before any question existed** (the coordinator, 25 December). The gull is why code alone cannot free "dockworker", so the question must get it right. It counts a YES about anybody in the scene, because the set does not say whose word it is.
+- **The question is worded from the tuning set only.**
 
 **What was wrong with the first marks.** The Interpreter often writes the name into its own words for the act, and then today's rules let the blow through. A line could so pass mark C, or fail mark A, with no call of the new question. The marks now count what the question itself does, and what today's rules do is reported beside it.
 
@@ -104,10 +105,11 @@ Two parts, one run. **Alone:** the question about every person of the line's sce
 | C | Alone: YES about the one struck | at least 16 of 24 |
 | D | Played: struck lines that today's rules refuse and on which the question was put about the right person in 2 of 3 repeats: the blow lands in most of those repeats | at least 2 in 3, and at least 8 such lines |
 | E | Failed calls of the question | 0 |
+| F | Alone: a line like the gull, with YES about anybody in its scene | 0 of 4 |
 
 Reported, no mark: YES alone about anybody else; blows at the wrong person by today's rules; the 8 group lines by themselves; how often the attack question says NOBODY for a described person.
 
-A or B failed: stop, and today's refusal stays. C or D failed: it does no harm but is not worth a call; back to the Backlog. **Fewer than 8 lines for D is no pass:** then today's rules already let most described blows through, and the question is not needed.
+A, B or F failed: stop, and today's refusal stays. C or D failed: it does no harm but is not worth a call; back to the Backlog. **Fewer than 8 lines for D is no pass:** then today's rules already let most described blows through, and the question is not needed.
 
 **Named and hostile targets need no run:** the question is never asked for them. In 2,838 saved labelled outcomes with an attack since 12 December, this refusal came 0 times.
 
