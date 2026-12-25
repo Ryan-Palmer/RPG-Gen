@@ -190,3 +190,7 @@ The code is commit `8729f3288`, and is taken out. **What stays is the rule for h
 **What that build tells is not measured on the fresh lines.** The 6 of 12 is with the step in; without it the number is probably higher, since 4 of the 6 pages told right had code's sentence. The one number for the rule alone is the first run's 10 of 12. The model's descriptions ("fully healed") are stored again too, and later pages read them.
 
 Seen live for the first time here: a won Medicine check, twice, for 3 hit points each (Pip's arm by the fire). Free care by a `Heal` and its once a day still rest on the tests and the saved pages.
+
+## The potion, split off (25 December)
+
+A hero's potion that a `Heal` was poured from is now used up by code, on a branch of its own from v2 (`claude/potions-used-up`, `Core/Rules/Potions.fs`): the `Heal`'s own reason names it, and the answer need not write `DestroyItem`. This rule stands on top of it, so a potion that the reason names and a hero holds is a source, and an honest pour is no longer refused first. The runs above are older than this. On 57,468 saved pages the split-off part alone changes one of a story (Pip drinks a potion and keeps it) and the 3 pours of the first run's head.

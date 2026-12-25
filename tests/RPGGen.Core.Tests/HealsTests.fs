@@ -180,10 +180,20 @@ let tests =
                   Expect.equal healed [ bramId, 8 ] "2d4+2"
           }
 
-          test "a potion not used up, or not the party's, heals nobody; one potion heals one" {
+          test
+              "a held potion that the Heal names heals; one not named, or not the party's, heals nobody; one potion heals one" {
               let pour = DestroyItem(potionId, "poured")
               let heal = Heal(bramId, "a potion", Light)
-              heals [] [] (potion "mira") [ heal ] |> refusedFor "its DestroyItem"
+              let named, refused = heals [] [] (potion "mira") [ heal ]
+              Expect.isEmpty refused "no repair: code uses the potion up (Potions.poured)"
+              Expect.equal (named |> Seq.length) 1 "healed"
+
+              heals [] [] (potion "mira") [ Heal(bramId, "sheer luck", Light) ]
+              |> refusedFor "nothing on this page"
+
+              let two = potion "mira" |> hurt miraId
+              let first, second = heals [] [] two [ heal; Heal(miraId, "a potion", Light) ]
+              Expect.equal (Seq.length first, List.length second) (1, 1) "named twice, poured once"
               heals [] [] (potion "old-tam") [ pour; heal ] |> refusedFor "nothing on this page"
 
               let both = potion "mira" |> hurt miraId

@@ -177,14 +177,6 @@ let private drinks (intent: string) =
 /// The reason on a potion's ItemDestroyed when code uses it up.
 let drunkReason = "drunk"
 
-/// The SRD healing potions the actor holds, each with its size. One of a stack can be used up (`QuantitySet`).
-let healingPotions (world: World) (actor: Character) =
-    world.Items.Values
-    |> Seq.filter (fun item ->
-        item.Holder = HeldBy actor.Id && not (item.Tags.Contains "destroyed") && item.Quantity > 0)
-    |> Seq.choose (fun item -> Heals.potionHealing item |> Option.map (fun size -> item, size))
-    |> Seq.toList
-
 /// A word for a potion or a drink in the act (the drink question's pre-filter, #181).
 let private potionCue =
     Cues.wholeWords
@@ -211,7 +203,7 @@ let drinkAsked (world: World) (action: PlannedAction) =
         world.Characters.TryFind action.Actor
         |> Option.filter (fun _ -> potionCue.IsMatch action.Intent)
         |> Option.bind (fun actor ->
-            healingPotions world actor
+            Potions.heldBy world actor.Id
             |> List.sortBy (fun (item, _) -> Id.item item.Id)
             |> List.tryHead
             |> Option.map (fun (item, _) -> actor, item))
@@ -241,7 +233,7 @@ let drinkWith (answer: RulingAnswer option) (rng: Rng) (world: World) (actor: Ch
 
     let potion =
         if drunk then
-            healingPotions world actor
+            Potions.heldBy world actor.Id
             |> Seq.sortBy (fun (item, size) -> (size = Greater) <> wantsGreater, Id.item item.Id)
             |> Seq.tryHead
         else
@@ -255,13 +247,7 @@ let drinkWith (answer: RulingAnswer option) (rng: Rng) (world: World) (actor: Ch
             | Some dice when actor.Hp.Current < actor.Hp.Max -> Harm.heal actor (snd (Rng.roll rng dice))
             | _ -> []
 
-        let usedUp =
-            if item.Quantity > 1 then
-                [ QuantitySet(item.Id, item.Quantity - 1) ]
-            else
-                Lookup.spilled world item @ [ ItemDestroyed(item.Id, drunkReason) ]
-
-        healing @ usedUp
+        healing @ Potions.useUp world item drunkReason
 
 // ---------- the focused questions' verdicts (#181) ----------
 

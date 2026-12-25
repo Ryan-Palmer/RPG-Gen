@@ -1,18 +1,7 @@
 /// What stands behind a `Heal` the Resolver writes for a hero (#530, docs/design/heals-by-words.md). A rest, a cast, a
-/// class feature, a drunk potion and paid care heal by code; words alone heal nobody. A `Heal` stands on a healing potion
-/// used up in the same answer, a won Medicine check, or somebody here who tends the hero for nothing, once a day.
+/// class feature, a drunk potion and paid care heal by code; words alone heal nobody. A `Heal` stands on a hero's healing
+/// potion that it names or the answer uses up, a won Medicine check, or somebody here who tends the hero for nothing, once a day.
 module RPGGen.Core.Heals
-
-/// The SRD healing a potion's name gives: Light for a Potion of Healing (2d4+2), Greater for a Potion of Greater
-/// Healing (4d4+4) (Srd.healDice). None for anything else, the Superior and Supreme potions included (no dice for them
-/// in Srd.healDice yet).
-let potionHealing (item: Item) =
-    let name = item.Name.ToLowerInvariant()
-
-    if not (name.Contains "potion" && name.Contains "heal") then None
-    elif name.Contains "superior" || name.Contains "supreme" then None
-    elif name.Contains "greater" then Some Greater
-    else Some Light
 
 /// What a page has to heal by, less what its `Heal`s so far have used.
 type Sources =
@@ -29,9 +18,9 @@ type Sources =
         Mended: Set<CharacterId>
         /// The heroes a `Heal` of this answer has healed: once on a page.
         Healed: Set<CharacterId>
-        /// The potions that have healed somebody.
-        Poured: Set<ItemId>
-        /// The answer's ops (`Decide` sets them): a potion is used up by its `DestroyItem`, before the `Heal` or after.
+        /// The potions that have healed somebody, one of a stack each time.
+        Poured: ItemId list
+        /// The answer's ops (`Decide` sets them): its `DestroyItem` of a potion, before the `Heal` or after, says what heals.
         Ops: Op list
     }
 
@@ -123,7 +112,7 @@ let ofPage
             | _ -> None)
         |> Set.ofList
       Healed = Set.empty
-      Poured = Set.empty
+      Poured = []
       Ops = [] }
 
 /// What stands behind this `Heal` of a hero, or why nothing does. `start`: the world before the answer's first op.
@@ -137,16 +126,29 @@ let behind
     let potion =
         sources.Ops
         |> List.tryPick (function
-            | DestroyItem(id, _) when not (sources.Poured.Contains id) ->
+            | DestroyItem(id, _) when not (List.contains id sources.Poured) ->
                 let isHeld =
                     Denials.holderOf start Set.empty (Id.item id)
                     |> Option.exists (fun who -> List.contains who start.Party)
 
                 start.Items.TryFind id
                 |> Option.filter (fun item -> isHeld && not (item.Tags.Contains "destroyed"))
-                |> Option.bind potionHealing
+                |> Option.bind Potions.healing
                 |> Option.map (fun size -> Potion(id, size))
             | _ -> None)
+        // The `Heal` names a potion that a hero still holds, less those poured already: code uses it up (`Potions.poured`).
+        |> Option.orElseWith (fun () ->
+            let left =
+                sources.Poured
+                |> List.fold
+                    (fun (world: World) id ->
+                        world.Items.TryFind id
+                        |> Option.map (fun item -> Evolve.fold world (Potions.useUp world item Potions.pouredReason))
+                        |> Option.defaultValue world)
+                    start
+
+            Potions.pouredFrom start left hero.Id reason
+            |> Option.map (fun (item, size) -> Potion(item.Id, size)))
 
     let healer =
         Care.healers world
@@ -165,7 +167,7 @@ let behind
             $"{hero.Name} was tended for nothing today already, so {healer.Name}'s care closes no wound before tomorrow, and the beat tells of none; leave the Heal out"
     | None, None ->
         Error
-            $"nothing on this page heals {hero.Name}, so the beat tells of no healing: only a rest, a healing spell that is cast, a healing potion used up (its DestroyItem in this answer), a won Medicine check, or the care of someone here outside the party, named in the reason, heals a wound; leave the Heal out"
+            $"nothing on this page heals {hero.Name}, so the beat tells of no healing: only a rest, a healing spell that is cast, a healing potion that a hero holds, named in the reason, a won Medicine check, or the care of someone here outside the party, named in the reason, heals a wound; leave the Heal out"
 
 /// Whether a refusal says that nothing stood behind a `Heal`, for the count of them (`Nets`).
 let isUnfounded (refused: Rejection) =
@@ -181,7 +183,7 @@ let spend (who: CharacterId) (day: GameTime) (source: Behind) (sources: Sources)
     match source with
     | Potion(item, _) ->
         { sources with
-            Poured = sources.Poured.Add item }
+            Poured = item :: sources.Poured }
     | WonRoll ->
         { sources with
             Rolls = sources.Rolls - 1 }
