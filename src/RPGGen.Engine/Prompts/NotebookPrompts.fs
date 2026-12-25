@@ -261,7 +261,12 @@ let notebookNote (world: World) (pages: Page list) (strikes: bool) (foundNothing
                 let endings =
                     if scene.Endings.IsEmpty then "" else " It can end: " + String.concat "; " scene.Endings + "."
 
-                [ $"SCENE QUESTION: {scene.Question}{endings}" ]
+                let age = Notebook.sceneAge pages scene
+
+                [ yield $"SCENE QUESTION: {scene.Question}{endings}"
+                  if age >= Notebook.sceneLong then
+                      yield
+                          $"This scene has run {age} pages. Let this page bring it to one of its endings, or change the situation so that it must end soon." ]
 
         let pending =
             notebook.Pending

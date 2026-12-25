@@ -199,7 +199,7 @@ let tests =
                   "then not"
           }
 
-          test "pending notes are passed on, and no page count ends a scene (#339)" {
+          test "pending notes and a scene that has run long are passed on" {
               let pending =
                   { notebook with
                       Pending =
@@ -208,7 +208,8 @@ let tests =
                             Complication(Some "step-three")
                             Complication None ] }
 
-              let note = NotebookPrompts.notebookNote (withNotebook pending) (pages 20) false false
+              let note =
+                  NotebookPrompts.notebookNote (withNotebook pending) (pages (Notebook.sceneLong + 1)) false false
 
               Expect.stringContains note "THE LAST SCENE IS OVER (old-question?)" "the scene is over"
               Expect.stringContains note "MEANWHILE, away from the party: step-two" "what happened off-page"
@@ -219,7 +220,7 @@ let tests =
                   "Something happens now that the party must answer"
                   "a complication with no clock"
 
-              Expect.isFalse (note.Contains "This scene has run") "a long scene goes on"
+              Expect.stringContains note $"This scene has run {Notebook.sceneLong} pages." "the long scene is pushed"
           }
 
           test "the plotter reads the state and its whole notebook, and is told what to write" {
