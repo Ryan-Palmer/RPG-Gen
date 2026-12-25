@@ -98,7 +98,7 @@ Scripts and briefs: `spikes/earned-507/`. The pages read and the answers: `evals
 
 ## What comes next (a design, nothing run)
 
-**Where it failed.** The question tells asking from not asking well: the 182 lines that do not ask, of both sets, never got more than 0.03. The misses are near ones: 3 of the 7 written lines had 0.61 to 0.67, and the threshold is 0.8 in both orders, borrowed from the clue question. The real risk is the other one, a YES for another truth than the one meant:
+**Where it failed.** The question tells asking from not asking well: the 182 lines that do not ask, of both sets, never got more than 0.03. Of the 7 written lines missed, 3 had 0.61 to 0.67 and the other 4 had 0.00 to 0.46; the threshold is 0.8 in both orders, borrowed from the clue question. So another threshold cures 3 of the 7 at best. The real risk is a YES for another truth than the one meant:
 
 | Threshold, read afterwards from the saved odds | Asks, tuning | Asks, blind | Does not ask | Another truth, tuning |
 |---|---|---|---|---|
@@ -108,10 +108,14 @@ Scripts and briefs: `spikes/earned-507/`. The pages read and the answers: `evals
 
 These sets are spent, so 0.6 is a guess drawn from them and proves nothing.
 
-**1. The question again, at 0.6 (advised).** One number changes, no wording. A new blind set from new places: 25 usable ones of the unread secrets are left, the rest from newer runs, 60 plain asks, 60 lines that do not ask, and, new in the blind set, 60 asks beside another truth of the same notebook, each labelled by two readers. Marks: asks 80%, not asking 5%, another truth 20%. Vague asks are counted by themselves. About 2 GPU minutes. Then step B as it stands. If it fails again, the question is dropped.
+**How big is the harm of the wrong truth?** Play tells only the surest of the truths that wait. In tuning, where the truth that was meant waited beside the others, it came out on top on 32 of 39 lines, another that answers the line too on 2, none on 4, and a **wrong one on 1**, the same at 0.8 and at 0.6. The 9 or 12 of 66 count where only another truth waits: the player asks after a thing not yet earned and hears a different earned one.
+
+**1. The question again, at 0.6 (advised, if 20% is allowed).** One number changes, no wording. A new blind set from new places: 25 usable ones of the unread secrets are left, the rest from newer runs, 60 plain asks, 60 lines that do not ask, and, new in the blind set, 60 asks beside another truth of the same notebook, each labelled by two readers. Marks: asks 80%, not asking 5%, another truth alone 15% as in the tuning bar, a wrong truth on top where the meant one waits 5%. Vague asks are counted by themselves. **By the spent sets 0.6 would miss the 15% (12 of 66 is 18%).** So either the coordinator allows 20% there before the run, because what is told is earned and near the matter, or point 1 will probably fail. About 2 GPU minutes. Then step B as it stands, with both arms built anew: the code branch has not had v2 merged since the start, and its head build is its own. If it fails again, the question is dropped.
 
 **2. The part that needs no question.** A truth waits until a page tells it, and code writes the lore only then. It does not make a page tell more by itself, but the lore no longer holds what nobody told (76 of 104 today), and the truth stays on offer after three pages. It also has its own risk: waiting truths in every note may come out unasked. It could go through step B alone, with marks 4 to 8. Point 1 needs it, so it is not lost work either way.
 
 **3. The Resolver chooses (only if 1 fails).** The reply gets a closed field: which waiting truth this person tells, or none. It reads the whole page, so it may take vague asks too. But it chooses after the dice, so a lost roll would still hide the truth.
 
 `earned-shown.md` (nobody there to ask) needs the same waiting and the same kind of question, so it waits for this.
+
+**Scripts:** `ask.fsx`, `wordings.fsx`, `places.fsx`, `play.fsx` and `sheets.fsx` in `spikes/earned-507/` call code that is only on `claude/earned-told-507` and do not compile on v2.
