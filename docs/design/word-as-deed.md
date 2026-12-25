@@ -4,7 +4,7 @@ One page before any code or run (25 Dec). Offline: saved runs only, no model.
 
 ## 1. The count
 
-Every saved page outside a fight whose plan was saved and whose line has one hero say something to another: 48 pages, 21 lines (#379's and #481's runs).
+Every saved page outside a fight whose plan was saved and whose line has one hero say something to another (found by verbs of speech, then picked by hand): 48 pages, 21 lines (#379's and #481's runs).
 Two blind readers marked the plan, the beat and the page (`spikes/word-as-deed-487/`). They name the same five pages:
 
 | Line | Played as | Pages |
@@ -15,8 +15,10 @@ Two blind readers marked the plan, the beat and the page (`spikes/word-as-deed-4
 | "Have we any bread left?" Ysolde says quietly to Fenn | she searches her own packs and gives bread away | 1 of 2 |
 
 - **5 of 48 pages, 4 of 21 lines.** Small numbers, and the lines were written to test talk, so this is no rate for real play.
-- **It is the Interpreter.** In all five the plan holds the deed. In the 43 others no plan holds such a deed for both readers, and no page does
-  either (3 of the 43 plans lose the words and keep the act that the line writes).
+- **It is the Interpreter.** In all five the plan holds the speaker's deed. In the 43 others neither the plan nor the page gives the speaker one, for both
+  readers (3 of the 43 plans lose the words and keep the act that the line writes).
+- **On two more pages the hero spoken to does something of their own.** Told to put his boots on, Pip ignores it and eats his apple (in the plan, no roll). Asked for
+  bread, Fenn holds a crust out to the child (on the page only; the plan was clean). The question below reaches neither.
 - **The deed is always rolled** (a check or a contest), and the words are gone from the plan. "Ask of each action: could it fail in an interesting
   way? ... when in doubt, roll" pushes that way.
 - Orders to a companion ("keep an eye on the stair") are carried out by the companion. That is right, and stays.
@@ -34,16 +36,16 @@ After the Interpreter, outside a fight.
 
 No prompt that exists changes, so no labelled set moves except where the question fires.
 
-**What it costs.** All five faults meet the trigger. So do 920 of the 8,779 saved plans (10%), nearly all of them real acts ("Mira goes up first and lowers the rope for Bram").
-Those are one short call (about 0.35 s) and no more. They are also the danger: 996 acts asked about for a few faults, so a false "only says" is
-what mark 2 holds.
+**What it costs.** All five faults meet the trigger. So do about 920 of the 8,779 saved plans (10%; a script's rough cut, not `told` itself), nearly all of them real acts ("Mira goes up first and lowers the rope for Bram").
+Those are one short call (about 0.35 s) and no more. They are also the danger: about 1,000 honest acts asked about for five faults, so one wrong
+answer in 200 would do as much harm as the cure does good. Mark 3 holds that.
 
 **Not chosen.** A rule in code alone: it needs a list of words for saying and wishing, and "tells Hilde to wait and creeps up to the notes" is both. A sentence in the
 Interpreter's prompt: tried for #440, and skill checks fell under their gate.
 
 **What it does not reach.** A deed planned with no roll (none seen; the Black Anchor line, "asks Fenn if they should head toward the tavern", was
 planned as talk). A question to a friend that the page leaves out (Mira's view of Hob, the night watch): that loses words and makes no deed; it is near #436.
-Words to somebody outside the party.
+Words to somebody outside the party. A deed given to the hero spoken to (the two pages above).
 
 ## 3. Marks (a draft; frozen in a commit before the first run)
 
@@ -59,15 +61,18 @@ readers judge every plan that differs or is rolled; a third decides.
 | 0 | Valid only if head plays the words as a deed in at least 12 of the 150 talk plans, on at least 6 lines. If not, there is no result |
 | 1 | Talk: wrong plans at most a third of head's |
 | 2 | Real acts: at most 1 of the 150 plans loses an act that the line writes |
-| 3 | Every trigger act of the saved main and confirm labelled runs, asked again: no real act lost |
+| 3 | All the saved trigger acts (about 1,000, and those of the main and confirm labelled runs): at most 2 real acts lost. Readers judge every act the answer changes |
 | 4 | The pages written from the corrected plans (up to 25): the deed is told as done on at most 2, the words are told on at least 80% |
-| 5 | At most 0.4 s more at the median on a turn that is asked, nothing on others |
+
+Reported, no mark: the question's seconds (eval mode, so no latency claim), and the talk lines whose deed was never asked about.
 
 A failed mark is recorded and the set is spent.
 
-**GPU, eval mode:** tuning 10 minutes; the unseen set 25 in three jobs (300 plans, about 16; the questions, 3; the pages, 5). Both cassettes should replay
+**GPU, eval mode:** tuning 10 minutes; the saved acts 6; the unseen set 25 in three jobs (300 plans, about 16; the questions, 3; the pages, 5). Both cassettes should replay
 unchanged unless a line of `compass` meets the trigger; the tests will say.
 
 ## 4. To decide
 
-Build the question, with these marks?
+1. Build the question, with these marks?
+2. Trigger: as above (about 10% of turns, no list of words), or only when the hero's clause also holds a verb of speech (about 2%, so far fewer honest acts
+   at risk, but a list of words decides whether to ask, and a line without one is missed)? I propose the first, and the second only if mark 3 fails.
