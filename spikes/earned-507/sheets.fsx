@@ -128,6 +128,16 @@ let count () =
             printfn $"  lore holds it though no page told it {loreOnly.Length}; code read it as asked for {written |> List.filter (fun (_, _, page) -> asked page) |> List.length}; a roll to get an answer left on those {rolled.Length}"
             printfn $"  broken {some |> List.filter (fun (_, turn) -> not turn.Broken.IsEmpty) |> List.length}"
 
+            // What the waiting alone gives: the lines on which the new build's question said no, in both arms.
+            let unasked =
+                cases
+                |> List.filter (fun (_, other) -> other.Arm = "new" && other.Kind = kind && not (other.Page |> Option.exists asked))
+                |> List.map (fun (_, other) -> other.Id)
+                |> Set.ofList
+
+            let same = written |> List.filter (fun (_, turn, _) -> unasked.Contains turn.Id)
+            printfn $"  on the {unasked.Count} lines the question left alone: told {same |> List.filter (fun (number, _, _) -> both told number) |> List.length}"
+
             // The build's own yes, when more truths wait than the one the line was written for.
             for number, turn, page in written do
                 if asked page then
