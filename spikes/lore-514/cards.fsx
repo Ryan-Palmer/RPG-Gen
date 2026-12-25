@@ -244,3 +244,12 @@ let card (most: int) (items: string list) =
     match items with
     | [] -> ""
     | _ -> ((("", items) ||> List.fold (fun said one -> if wordCount said + wordCount one <= most then said + " " + one else said)) + " " + more).Trim()
+
+/// What the story hides or has changed, by the names in it: a sentence that holds one, or a longer word of one, is dropped.
+let touches (names: string list) (said: string) =
+    let words = wordsOf said |> Seq.map (_.Value >> key) |> Set.ofSeq
+
+    names
+    |> List.exists (fun name ->
+        (" " + key said + " ").Contains(" " + key name + " ")
+        || wordsOf name |> Seq.exists (fun word -> Char.IsUpper word.Value[0] && word.Value.Length >= 4 && words.Contains(key word.Value)))
