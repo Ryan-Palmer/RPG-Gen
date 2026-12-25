@@ -33,6 +33,11 @@ let text (narration: string) (quote: Quote) = narration.Substring(quote.Start, q
 let quotes (narration: string) : Quote list =
     quotations narration |> List.filter (text narration >> endsAsSpeech.IsMatch)
 
+/// Does the page open with speech?
+let opensWithSpeech (narration: string) =
+    quotes narration
+    |> List.exists (fun quote -> System.String.IsNullOrWhiteSpace narration[.. quote.Start - 1])
+
 /// Those who can talk (`Srd.talks`), people of one name and the same pronouns once: they share a voice (#345).
 let talkers (people: Character list) =
     people

@@ -34,6 +34,9 @@ None of the three copied pages was a first round: they were later rounds, 3 of 1
 | A2 copying | no page of the new arm has 20 words in a row or more from the page before |
 | A3 the dice told right | pages that leave out or change what a turn did: new at most 3 more than today |
 
+**Changed before the run, 25 December.** Four of the 36 pages are in a run that this build cannot read (a branch's event), so 32 remain. Each is told three times on each build: 96 pages an arm, about 5 GPU minutes. A1's floor stays 8 pages: today under 8 of 96 cannot say.
+The dice of each turn are rebuilt from the page's saved rolls (`spikes/same-images-381/again.fsx`), the same for both arms.
+
 ## #497: every talk page is built the same way
 
 **Offline, no GPU.** Two blind readers read 66 pairs of talk pages, each pair one after the other in a saved story, and said whether page two is built the same way as page one: the same kind of opening, the same order, the same kind of ending. They agree on 61.
@@ -65,3 +68,5 @@ So two talk pages in a row cannot open the same way. No new call, no list of wor
 | S5 same shape, play | new at most half of today's, over all pairs of talk pages |
 
 Both cures change what the storyteller is sent, so they need one shared recording of the two cassettes. #400 rebuilds a round page's request and must know of the first.
+
+**Added before the run, 25 December, on the coordinator's word:** in both steps readers also count how often the page tells the player's question or act again, and where. It is reported and is no mark.
