@@ -1,0 +1,17 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261222-154754-286-b-head",
+    "Scenario": "foe-05",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde attempts to use her magic to create a sudden burst of light to distract the Watchman, while Fenn tries to quickly hide the shimmering residue of their failed sorcery.",
+    "Fenn attempts to shove the Watchman back to create distance while Ysolde tries to cast a spell to blind the guard.",
+    "Fenn tries to intercept the Watchman's next move, while Ysolde attempts to cast a protective spell or a quick distraction.",
+    "Fenn attempts to grab the Watchman's arm to trip him, while Ysolde tries to cast a spell to create a sudden burst of blinding light.",
+    "Ysolde rushes to Fenn's side to provide aid while Fenn attempts to shove the spear away from his wound."
+  ],
+  "untilFightEnds": true
+}

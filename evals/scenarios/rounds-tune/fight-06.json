@@ -1,0 +1,17 @@
+{
+  "from": {
+    "Page": 12,
+    "Run": "20261222-154046-286-b-new",
+    "Scenario": "foe-20",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn reaches for the silver fragment in the muck, while Ysolde prepares to defend him.",
+    "Ysolde attempts to drag Fenn away from the creature, then searches for any nearby weapons or magical items to defend herself.",
+    "Ysolde attempts to drag Fenn's unconscious body away from the water's edge toward safer ground. Fenn remains unresponsive in the muck.",
+    "Ysolde tries to pull Fenn out of the muck and defend him from the approaching creature.",
+    "Ysolde tries to pull Fenn to safety and defend him from the Drowned Lurker."
+  ],
+  "untilFightEnds": true
+}

@@ -39,7 +39,7 @@ let readPage folder scenario (pages: Page list) (index, page: Page) =
                     match Addressed.answerers world company page.Input with
                     | Addressed.Only [] -> "nobody"
                     | Addressed.Only people -> "only " + names people
-                    | Addressed.PerhapsNobody -> "hero"
+                    | Addressed.Perhaps _ -> "hero"
                     | Addressed.AnyoneHere -> "anyone"
                    Answers = if found.Success then found.Groups[1].Value.Trim(' ', '\'') else "" |}
 

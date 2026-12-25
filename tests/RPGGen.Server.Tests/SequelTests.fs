@@ -153,4 +153,40 @@ let tests =
               Expect.isFalse
                   ((Json.serialize (StoryView.ofStory next)).Contains "fake engine's throughline")
                   "the settled arc is never shown"
+          }
+          testTask "a new story hears of those told in its world; the next book does not (#482)" {
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
+              let title = Fixture.story.World.Bible.Title
+              let heard = Collections.Concurrent.ConcurrentQueue<Sequel.Told>()
+              let fake = FakeEngine.create title canned 0.0
+
+              let backend =
+                  { fake with
+                      Opening =
+                          fun beginning told header emit ct ->
+                              heard.Enqueue told
+                              fake.Opening beginning told header emit ct }
+
+              let begins (handler: Program.Services -> Giraffe.Core.HttpHandler) =
+                  task {
+                      let context = Http.request "POST" "{}"
+                      let! _ = handler (Fixture.services stories backend) Http.finish context
+                      Expect.equal context.Response.StatusCode 200 "begun"
+                      return List.last (List.ofSeq heard)
+                  }
+
+              let! (first: Sequel.Told) = begins Program.createStory
+              Expect.equal first Sequel.noneTold "the first story there"
+
+              let header =
+                  { Fixture.story.Header with
+                      Id = "told-before" }
+
+              Fixture.store stories header secretBook
+              let! (second: Sequel.Told) = begins Program.createStory
+              Expect.equal second.Unknown [ (Evolve.ofPages secretBook).Arc.Value ] "the plan told before"
+
+              let! (next: Sequel.Told) = begins (fun services -> Program.beginSequel services header.Id)
+              Expect.equal next Sequel.noneTold "the next book has its own way"
           } ]

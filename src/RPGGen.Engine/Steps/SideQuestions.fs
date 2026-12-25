@@ -742,11 +742,11 @@ let askCasts
     |> TaskSeq.foldAsync ask (actions, [])
 
 /// Who of `company` may answer the player's words (#379): all of them, or nobody when the words clearly speak to none of
-/// them. Any doubt lets them answer: a person spoken to who stays silent is the worse fault. `toHero`: the words name a
-/// hero as the one spoken to, so only a clear yes does (#491). `odds` asks one question
+/// them. Any doubt lets them answer: a person spoken to who stays silent is the worse fault. `perhaps`: the words
+/// are put to a hero or to somebody who is not here, so only a clear yes does (#491, #504). `odds` asks one question
 /// (`askOdds`, or a fake in tests). The odds in each order asked, and the calls with their markers.
 let spokenTo
-    (toHero: bool)
+    (perhaps: bool)
     (odds:
         string
             -> string
@@ -769,7 +769,7 @@ let spokenTo
             let question = AskedPrompts.spokenToQuestion page input party (company |> List.map _.Name)
 
             let holds, silences =
-                if toHero then
+                if perhaps then
                     (Asked.verdict >> (=) (Some true)), Asked.nobodyElseSpokenTo
                 else
                     Asked.nobodySpokenTo, Asked.nobodySpokenTo
