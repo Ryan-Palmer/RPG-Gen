@@ -183,7 +183,11 @@ let tests =
                         Named = true }
                     Yes = true }
 
-              let joins who reply : Recruit.Answer = { Who = who; Reply = reply }
+              let joins who reply : Recruit.Answer =
+                  { Who = who
+                    Reply = reply
+                    Animal = false }
+
               Expect.equal (onPage (Some asked) None) (Addressed.Only [ hob ]) "the one who said yes"
 
               Expect.equal
@@ -209,4 +213,18 @@ let tests =
                   "not asked"
 
               Expect.equal (onPage None None) Addressed.AnyoneHere "nothing asked"
+
+              // An animal that was asked along (#319) answers nothing: whoever the words are put to may.
+              for reply in [ Recruit.Joins; Recruit.Refuses; Recruit.NotAsked ] do
+                  let animal =
+                      Some
+                          { joins corvus.Id reply with
+                              Animal = true }
+
+                  Expect.equal (onPage None animal) Addressed.AnyoneHere $"an animal, {reply}"
+
+                  Expect.equal
+                      (Addressed.onPage town [ dora; hob ] None animal "Mira asks Hob whose dog it is.")
+                      (Addressed.Only [ hob ])
+                      $"somebody asked beside it, {reply}"
           } ]

@@ -57,7 +57,7 @@ type Character =
         HitDie: int // sides: 6, 8, 10 or 12
         HitDice: Resource
         Attacks: AttackProfile list // from a stat block; empty for PCs
-        StatBlock: string option // the SRD stat-block key an NPC was made from (fight XP, multiattack); missing = None
+        StatBlock: string option // the SRD stat-block key an NPC was made from (fight XP, multiattack), or an animal of the party's (#319); missing = None
         ArmorClass: int // derived from equipment and recomputed by code
         Conditions: Map<Condition, GameTime option> // expiry, if any
         Exhaustion: int // 0..6
@@ -1111,13 +1111,29 @@ module World =
 
         party @ others
 
-    /// Whether every player character is dead: the story is over (#126). Down is not dead (a stable one wakes, and
+    /// The stat blocks of ordinary animals (#319, docs/design/animals.md); each is in Srd.
+    let animals =
+        set
+            [ "wolf"
+              "brown-bear"
+              "giant-rat"
+              "cat"
+              "mastiff"
+              "mule"
+              "riding-horse"
+              "raven"
+              "hawk"
+              "goat" ]
+
+    /// An animal, by its stat block alone. In the party it has no class.
+    let isAnimal (character: Character) = character.StatBlock |> Option.exists animals.Contains
+
+    /// The party without its animals: they earn no experience and have no say in what the party does.
+    let heroes (world: World) = world.Party |> List.choose world.Characters.TryFind |> List.filter (isAnimal >> not)
+
+    /// Whether every hero is dead: the story is over (#126). Down is not dead (a stable one wakes, and
     /// healing reaches the dying). A world with no party is not over.
-    let partyDead (world: World) =
-        not world.Party.IsEmpty
-        && world.Party
-           |> List.forall (fun id ->
-               world.Characters.TryFind id |> Option.exists (fun character -> character.Life = Dead))
+    let partyDead (world: World) = not world.Party.IsEmpty && heroes world |> List.forall (fun hero -> hero.Life = Dead)
 
     /// The party took this job, and its quest is not over.
     let isOpenJob (world: World) (hook: Hook) =

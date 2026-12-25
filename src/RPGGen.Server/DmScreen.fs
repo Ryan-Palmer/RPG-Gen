@@ -181,7 +181,7 @@ let words (world: World) (event: Event) : string =
     | PartyMoved(toward, members) ->
         $"""the party goes to {place toward} ({String.Join(", ", members |> List.map character)})"""
     | CompanionJoined joined ->
-        $"""{joined.Name} joins the party ({joined.Class |> Option.defaultValue "no class"}, level {joined.Level}, {hp joined.Hp})"""
+        $"""{joined.Name} joins the party ({joined.Class |> Option.orElse joined.StatBlock |> Option.defaultValue "no class"}, level {joined.Level}, {hp joined.Hp})"""
     | CompanionLeft(who, attitude, _) -> $"{character who} leaves the party, now {plain attitude}"
     | BroughtGiven(who, things) ->
         $"""{character who} gives up {String.Join(", ", things |> List.map item)} for good: sold, or a promised reward"""

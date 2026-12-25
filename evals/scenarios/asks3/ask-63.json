@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261225-050057-426c-start",
+    "Scenario": "compass-trouble",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "I hold up my hands and ask the Ferryman where we can cross the water, if not here"
+  ]
+}

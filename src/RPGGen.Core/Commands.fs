@@ -214,7 +214,7 @@ let verbs =
         Usage = "/say <character> \"...\""
         Help = "speak to someone here" }
       { Verb = "recruit"
-        Usage = "/recruit <character> [with <skill>] [by <party member>]"
+        Usage = "/recruit <character> [with <skill or food>] [by <party member>]"
         Help = "ask someone here to join the party" } ]
 
 /// The commands that only make sense in a fight (#104): refused outside one, offered only during one.
@@ -509,28 +509,44 @@ let private say (world: World) (actor: Character) (phrase: string) =
             |> Result.map (fun listener ->
                 action actor.Id $"{actor.Name} says to {name world listener}: \"{spoken}\"" (NoRoll "talking"))
 
+/// The ways to ask someone to join, in the player's words: the skill, and whether it is with food (#319: an animal's way).
+let private recruitWays =
+    [ for skill in Recruit.skills @ [ AnimalHandling ] do
+          skillName skill, (skill, false)
+      "food", (AnimalHandling, true) ]
+
 /// Who is asked to join the party, by whom and how (#224), or why nobody can be.
 let private recruiting (world: World) (actor: Character) (phrase: string) =
-    let ask (skill: Skill) (by: Character) (said: string) =
+    let ask (skill: Skill, food: bool) (by: Character) (said: string) =
         present world by.Id said
         |> Result.bind (fun who ->
             match Recruit.problems world world.Characters[who] with
             | problem :: _ -> Error problem
-            | [] -> Ok({ Who = who; By = by.Id; Skill = skill }: Recruit.Ask))
+            | [] when World.isAnimal by -> Error $"{by.Name} is an animal and cannot ask anyone"
+            | [] ->
+                Ok(
+                    { Who = who
+                      By = by.Id
+                      Skill = skill
+                      Food = food }
+                    : Recruit.Ask
+                ))
 
-    let skills =
-        Recruit.skills
-        |> List.map (fun skill ->
-            { Value = skill
-              Shown = skillName skill
-              Names = [ skillName skill ] })
+    let ways =
+        recruitWays
+        |> List.map (fun (shown, way) ->
+            { Value = way
+              Shown = shown
+              Names = [ shown ] })
 
     let withSkill (by: Character) (phrase: string) =
         firstSplit "with" phrase (fun (whoSaid, skillSaid) ->
-            find skillSaid skills
-            |> required "ask with persuasion, deception or intimidation" skillSaid
-            |> Result.bind (fun skill -> ask skill by whoSaid))
-        |> Option.defaultWith (fun () -> ask Recruit.skills.Head by phrase)
+            find skillSaid ways
+            |> required
+                "ask with persuasion, deception or intimidation, or win an animal over with animal handling or food"
+                skillSaid
+            |> Result.bind (fun way -> ask way by whoSaid))
+        |> Option.defaultWith (fun () -> ask (snd recruitWays.Head) by phrase)
 
     firstSplit "by" phrase (fun (said, bySaid) -> partyMember world bySaid |> Result.bind (fun by -> withSkill by said))
     |> Option.defaultWith (fun () ->
@@ -579,8 +595,13 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
         // The roll waits for the person's own answer (Recruit.action, set by the engine).
         | "recruit" ->
             recruiting world character argument
-            |> Result.map (fun ask -> [ Recruit.action world ask (Some Recruit.Persuadable) ])
+            |> Result.map (fun ask ->
+                [ if World.isAnimal world.Characters[ask.Who] then
+                      Recruit.winning world ask
+                  else
+                      Recruit.action world ask (Some Recruit.Persuadable) ])
         | _ when not (Sheet.canAct character) -> Error $"{character.Name} cannot act right now"
+        | "say" when World.isAnimal character -> Error $"{character.Name} is an animal and cannot talk"
         | "go" -> go world character argument
         | "flee" -> flee world character argument
         | "attack" -> attack world character argument
@@ -874,11 +895,8 @@ let private forActor (world: World) (actor: Character) =
                   "skill"
                   (Some "with")
                   true
-                  [ for skill in Recruit.skills ->
-                        { Value = skillName skill
-                          Id = None
-                          Note = None } ]
-              argument "party member" (Some "by") true (characters party) ]
+                  [ for way, _ in recruitWays -> { Value = way; Id = None; Note = None } ]
+              argument "party member" (Some "by") true (characters (party |> List.filter (World.isAnimal >> not))) ]
         | "check" -> [ argument "skill" None false skills; argument "character" (Some "for") true (characters party) ]
         | _ -> [ argument "character" None false (characters present) ]
 
@@ -886,6 +904,7 @@ let private forActor (world: World) (actor: Character) =
       Name = actor.Name
       Verbs =
         verbsFor world
+        |> List.filter (fun verb -> not (World.isAnimal actor && List.contains verb.Verb [ "say"; "recruit" ]))
         |> List.map (fun verb ->
             { Verb = verb.Verb
               Usage = verb.Usage

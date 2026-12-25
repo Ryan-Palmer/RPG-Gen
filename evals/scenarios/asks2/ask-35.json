@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 1,
+    "Run": "20261224-170036-433-open-s10",
+    "Scenario": "bell-canals",
+    "Seed": 10
+  },
+  "opening": "bell",
+  "script": [
+    "I ask the Silt-Walkers if there's another way into the chapel, a back door or a water gate maybe."
+  ]
+}

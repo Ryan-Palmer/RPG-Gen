@@ -593,7 +593,7 @@ let alone (pages: Page list) (world: World) (goal: LocationId) : Journey option 
 
     if
         dying
-        || not (List.exists Sheet.canAct party)
+        || not (World.heroes world |> List.exists Sheet.canAct)
         || not (enemiesAt world world.PartyLocation).IsEmpty
         || not (captors pages).IsEmpty
         || (Dangers.live pages world).IsSome

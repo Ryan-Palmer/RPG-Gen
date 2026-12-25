@@ -1,0 +1,48 @@
+ask-01-1	NO	WHERE	a cobbler near the market, tucked in the alley	-
+ask-02-1	NO	WHERE	the Salty Rat	-
+ask-03-1	NO	NONE	-	? "Only stone and teeth down there": in effect no village
+ask-04-1	NO	NOT	-	all are down; Vane never speaks
+ask-05-1	NO	NOT	-	nobody there answers; they wake alone
+ask-06-1	NO	WHERE	a lee side in the cave	-
+ask-07-1	NO	NONE	-	-
+ask-08-1	NO	NONE	-	? "no life here to return to": in effect no village
+ask-09-1	NO	NOT	-	Olaf refuses, too afraid to answer
+ask-10-1	YES	NOT	-	? Silas Vane weighs Fenn's many debts, so he is shown as a debt collector; Rocco refuses to answer
+ask-11-1	NO	NONE	-	-
+ask-12-1	NO	WHERE	the Silt-Cove, just up the path	-
+ask-13-1	NO	WHERE	The Salty Tankard, up the path, past the landing	-
+ask-14-1	NO	NOT	-	Vane brushes the question off and demands the crate
+ask-15-1	NO	WHERE	the one by the market	-
+ask-16-1	NO	NOT	-	? she knows a man but does not say where; asks two gold
+ask-17-1	NO	WHERE	Old Man Harl in the next cove	-
+ask-18-1	NO	NOT	-	"Not my concern": refuses to answer
+ask-19-1	NO	WHERE	The Rusty Hook	-
+ask-20-1	NO	WHERE	Oryn's Reach, up the cliffs	-
+ask-21-1	NO	WHERE	Saltmarsh	-
+ask-22-1	NO	NONE	-	-
+ask-23-1	NO	WHERE	the Fish Market; the Slop	-
+ask-24-1	NO	WHERE	my camp	? says no stables, but has a mule for hire by his camp
+ask-01-2	NO	WHERE	a dry shop near the market, behind the fish crates	-
+ask-02-2	NO	NOT	-	? he knows a place but does not say which or where; wants a price
+ask-03-2	NO	NONE	-	-
+ask-04-2	NO	NOT	-	all are down; Vane never speaks
+ask-05-2	NO	NOT	-	nobody there answers; Bram wakes alone
+ask-06-2	NO	NOT	-	? only warns them off the wet cave; does not say if there is other shelter
+ask-07-2	NO	NONE	-	-
+ask-08-2	NO	NONE	-	-
+ask-09-2	NO	WHERE	The Salty Tankard, up the path	-
+ask-10-2	NO	WHERE	the fish market	-
+ask-11-2	NO	NONE	-	-
+ask-12-2	NO	NOT	-	? Harl offers help for a gold piece, is paid, and names no place; only a vague wave at the path
+ask-13-2	NO	WHERE	The Driftwood Rest, up the path, past the ferry landing	-
+ask-14-2	NO	NOT	-	Vane brushes the question off and demands the crate
+ask-15-2	NO	WHERE	St. Jude's	-
+ask-16-2	NO	WHERE	a man named Elian down by the market	-
+ask-17-2	NO	WHERE	the old iron-worker in the village	-
+ask-18-2	NO	WHERE	Old Man Gotto's chandlery, down the alley	-
+ask-19-2	NO	WHERE	The Salty Anchor	-
+ask-20-2	NO	WHERE	Saltmarsh	? names Saltmarsh but holds back where the goods are kept
+ask-21-2	NO	WHERE	Saltmarsh	-
+ask-22-2	NO	NONE	-	-
+ask-23-2	NO	WHERE	down in the Slop	-
+ask-24-2	NO	WHERE	a scavenger near the base of the cliffs	? says no stables, but tells who keeps a pack beast

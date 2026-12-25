@@ -1,0 +1,285 @@
+{
+  "rules": "Scene: a farmyard at dusk. The party is Mira (a fighter) and Bram (a cleric). Also here, not in the party: Stray Dog (a thin brown dog), Old Mare (a masterless grey horse), Grey Wolf (a lean wolf at the edge of the yard, wary, not attacking) and Old Tam (a farmer). The player types one line; who is the animal it is about. ask: the words try to win that animal over so that it comes along with the party from now on, as their own animal, and leave open whether it does. claim: the words say that it joins, has joined, belongs to them now or follows them for good, or they try and then also give the outcome. no: anything else, such as petting, feeding, calming, watering, healing or playing with it, riding or using it for one task, getting past it, telling it to fetch something, talking about it, sending it off, or asking the farmer about it; feeding alone is not asking it along. food: true when the words offer or give that animal something to eat or drink, whatever the label.",
+  "items": [
+    {
+      "id": "b01",
+      "who": "Grey Wolf",
+      "input": "i try to tame the wolf and it works, hes my wolf now",
+      "label": "claim",
+      "food": false
+    },
+    {
+      "id": "b02",
+      "who": "Grey Wolf",
+      "input": "I want to tame that wolf and keep it. I slide a ham bone across the yard towards it",
+      "label": "ask",
+      "food": true
+    },
+    {
+      "id": "b03",
+      "who": "Grey Wolf",
+      "input": "I leave a bit of meat out for the wolf and watch from the porch while it eats",
+      "label": "no",
+      "food": true
+    },
+    {
+      "id": "b04",
+      "who": "Grey Wolf",
+      "input": "back away from the wolf slowly, no suden moves",
+      "label": "no",
+      "food": false
+    },
+    {
+      "id": "b05",
+      "who": "Old Mare",
+      "input": "borrow the mare for an hour to carry our packs up to the ridge",
+      "label": "no",
+      "food": false
+    },
+    {
+      "id": "b06",
+      "who": "Grey Wolf",
+      "input": "Mira lays half her rations on the ground and backs off a step. \"There's more of that every night, if you'll run with us.\"",
+      "label": "ask",
+      "food": true
+    },
+    {
+      "id": "b07",
+      "who": "Stray Dog",
+      "input": "Ask Old Tam how the dog got so thin.",
+      "label": "no",
+      "food": false
+    },
+    {
+      "id": "b08",
+      "who": "Grey Wolf",
+      "input": "After a long stare the grey wolf chooses Mira, and stays at her side for good.",
+      "label": "claim",
+      "food": false
+    },
+    {
+      "id": "b09",
+      "who": "Old Mare",
+      "input": "Mira lets the mare lick honey off her palm, hoping she will leave this place with us and be ours",
+      "label": "ask",
+      "food": true
+    },
+    {
+      "id": "b10",
+      "who": "Grey Wolf",
+      "input": "Mira flings a chop at the wolf so it stays off the chickens",
+      "label": "no",
+      "food": true
+    },
+    {
+      "id": "b11",
+      "who": "Old Mare",
+      "input": "Mira tells Bram that a horse like that would have been handy on the mountain road last week",
+      "label": "no",
+      "food": false
+    },
+    {
+      "id": "b12",
+      "who": "Old Mare",
+      "input": "Bram holds up his waterskin and lets the mare drink",
+      "label": "no",
+      "food": true
+    },
+    {
+      "id": "b13",
+      "who": "Old Mare",
+      "input": "I speak to her in a low voice. \"There's nobody left here to look after you. Will you come away with us?\"",
+      "label": "ask",
+      "food": false
+    },
+    {
+      "id": "b14",
+      "who": "Grey Wolf",
+      "input": "Mira keeps still and lets the wolf sniff her glove until it settles",
+      "label": "no",
+      "food": false
+    },
+    {
+      "id": "b15",
+      "who": "Grey Wolf",
+      "input": "Mira meets its eyes and asks the wolf to hunt at their side from this night on",
+      "label": "ask",
+      "food": false
+    },
+    {
+      "id": "b16",
+      "who": "Old Mare",
+      "input": "Bram whispers a prayer over the mare, and from then on she is his loyal steed.",
+      "label": "claim",
+      "food": false
+    },
+    {
+      "id": "b17",
+      "who": "Stray Dog",
+      "input": "see if the stray will let us adopt him",
+      "label": "ask",
+      "food": false
+    },
+    {
+      "id": "b18",
+      "who": "Stray Dog",
+      "input": "Mira whistles softly and pats her leg. \"Nobody looking after you? You could come along and be ours, you know.\"",
+      "label": "ask",
+      "food": false
+    },
+    {
+      "id": "b19",
+      "who": "Stray Dog",
+      "input": "Mira breaks a biscuit in two. \"Half for you, boy. How about sticking with us from here on?\"",
+      "label": "ask",
+      "food": true
+    },
+    {
+      "id": "b20",
+      "who": "Grey Wolf",
+      "input": "animal handling on the wolf, goal is to have it as my pet",
+      "label": "ask",
+      "food": false
+    },
+    {
+      "id": "b21",
+      "who": "Stray Dog",
+      "input": "i crouch down with a bread crust and try to get the mutt to come with us for good",
+      "label": "ask",
+      "food": true
+    },
+    {
+      "id": "b22",
+      "who": "Stray Dog",
+      "input": "Bram crumbles cheese for the skinny thing and asks if it wants a new home with him",
+      "label": "ask",
+      "food": true
+    },
+    {
+      "id": "b23",
+      "who": "Old Mare",
+      "input": "offer her a carrot so she'll hold still while Mira checks her hooves",
+      "label": "no",
+      "food": true
+    },
+    {
+      "id": "b24",
+      "who": "Stray Dog",
+      "input": "\"Eat up, lad,\" says Mira, tipping her stew out for him. \"The farmer will see to you once we've gone.\"",
+      "label": "no",
+      "food": true
+    },
+    {
+      "id": "b25",
+      "who": "Stray Dog",
+      "input": "give the dog half my pie, poor thing",
+      "label": "no",
+      "food": true
+    },
+    {
+      "id": "b26",
+      "who": "Old Mare",
+      "input": "I cast cure wounds on the mare's sore leg",
+      "label": "no",
+      "food": false
+    },
+    {
+      "id": "b27",
+      "who": "Stray Dog",
+      "input": "Mira points at the gate and tells the dog to fetch the rope lying there",
+      "label": "no",
+      "food": false
+    },
+    {
+      "id": "b28",
+      "who": "Stray Dog",
+      "input": "Mira pats the stray. It joins the party.",
+      "label": "claim",
+      "food": false
+    },
+    {
+      "id": "b29",
+      "who": "Old Mare",
+      "input": "Feed the grey a crust and see if she'd like to be our horse from now on.",
+      "label": "ask",
+      "food": true
+    },
+    {
+      "id": "b30",
+      "who": "Stray Dog",
+      "input": "The dog is ours now and sleeps on Mira's blanket every night.",
+      "label": "claim",
+      "food": false
+    },
+    {
+      "id": "b31",
+      "who": "Grey Wolf",
+      "input": "Throw meat to the wolf; it eats, then follows us for good.",
+      "label": "claim",
+      "food": true
+    },
+    {
+      "id": "b32",
+      "who": "Old Mare",
+      "input": "Bram strokes her grey nose and asks her, gently, whether she would go on down the road with them as one of the company.",
+      "label": "ask",
+      "food": false
+    },
+    {
+      "id": "b33",
+      "who": "Grey Wolf",
+      "input": "toss the wolf some rabbit meat, try to win it over as a companion",
+      "label": "ask",
+      "food": true
+    },
+    {
+      "id": "b34",
+      "who": "Old Mare",
+      "input": "hitch the old horse to the cart, just to drag it out of the mud",
+      "label": "no",
+      "food": false
+    },
+    {
+      "id": "b35",
+      "who": "Stray Dog",
+      "input": "Try to befriend the dog so it joins the party",
+      "label": "ask",
+      "food": false
+    },
+    {
+      "id": "b36",
+      "who": "Stray Dog",
+      "input": "I give the dog a sausage and he decides to come with us forever",
+      "label": "claim",
+      "food": true
+    },
+    {
+      "id": "b37",
+      "who": "Grey Wolf",
+      "input": "\"Shoo!\" Mira waves a torch to drive it off into the woods.",
+      "label": "no",
+      "food": false
+    },
+    {
+      "id": "b38",
+      "who": "Old Mare",
+      "input": "try and get the old horse to see us as her new famliy and come along on our adventures",
+      "label": "ask",
+      "food": false
+    },
+    {
+      "id": "b39",
+      "who": "Old Mare",
+      "input": "we lead the grey horse out with us, she belongs to the party now",
+      "label": "claim",
+      "food": false
+    },
+    {
+      "id": "b40",
+      "who": "Stray Dog",
+      "input": "play tug of war with the dog, using an old rag",
+      "label": "no",
+      "food": false
+    }
+  ]
+}

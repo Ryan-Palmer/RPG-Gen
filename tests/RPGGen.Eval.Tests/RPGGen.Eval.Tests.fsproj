@@ -46,6 +46,7 @@
     <Compile Include="CompanionSetTests.fs" />
     <Compile Include="RecruitSetTests.fs" />
     <Compile Include="InviteSetTests.fs" />
+    <Compile Include="StraySetTests.fs" />
     <Compile Include="PictureCastTests.fs" />
     <Compile Include="SpeakerSetTests.fs" />
     <Compile Include="RulingsSetTests.fs" />
@@ -64,6 +65,7 @@
     <Compile Include="PageLimitTests.fs" />
     <Compile Include="SaleTests.fs" />
     <Compile Include="DealTalkTests.fs" />
+    <Compile Include="PricedPromiseTests.fs" />
     <Compile Include="PayerGearTests.fs" />
     <Compile Include="HandedTests.fs" />
     <Compile Include="HandInTests.fs" />
