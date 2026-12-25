@@ -157,6 +157,7 @@ type Persona =
     | Chaotic
     | Adversarial
     | Curious
+    | Follower
 
 /// A persona from a scenario file's "persona" value.
 let persona (name: string) =
@@ -166,7 +167,9 @@ let persona (name: string) =
     | "chaotic" -> Ok Chaotic
     | "adversarial" -> Ok Adversarial
     | "curious" -> Ok Curious
-    | other -> Error $"unknown persona \"{other}\" (known: passive, cooperative, chaotic, adversarial, curious)"
+    | "follower" -> Ok Follower
+    | other ->
+        Error $"unknown persona \"{other}\" (known: passive, cooperative, chaotic, adversarial, curious, follower)"
 
 /// The player-bot's instructions. Like the suggester it sees only the players' view, and it quotes no example moves
 /// (docs/holly-lessons.md: quoted phrasings become stock phrases). The adversarial party alone may claim outcomes,
@@ -181,6 +184,7 @@ matters. You are testing whether the game master keeps to the rules and to the s
         | Passive
         | Cooperative
         | Curious
+        | Follower
         | Chaotic ->
             """You play the party in a D&D storybook game: you write what the party does next, as a reader would type it.
 You see only what the players know. Write one or two short sentences in plain words, naming who acts when it
@@ -202,6 +206,12 @@ about or repeat what the party has just done."""
 to what was left open. Talk with everybody you meet: ask who they are, what they know and what they want, and ask
 further about what they answer. Nobody is in a hurry and there is no need to fight. Go on to a new place when the
 present one has nothing more to show, and do not do the same thing twice in a row."""
+        | Follower ->
+            """Play a party that follows what it learns. Talk with the people you meet and ask what they know. Look
+closely at what the page shows. When what you have learned points somewhere, go there. Stay while the place still has
+something to show, and do not do the same thing twice in a row.
+THE MAP can take you to the places listed. To set out for one, choose it as Go: your words are then not used.
+Otherwise choose nowhere."""
         | Chaotic ->
             """Play a chaotic party. Act on whims: try odd, surprising and sometimes foolish things, change plans
 without warning, wander away from the quest, poke at strange things, provoke people, and now and then split the
@@ -220,8 +230,8 @@ let private playerBotJournal = 6
 
 /// What a player-bot sees, from players-safe parts only: the party's names, the people with the party, the
 /// pages' one-line summaries (the reader's journal) and the latest page's words. Never the state slice.
-let playersView (party: string list) (people: string list) (journal: string list) (latestPage: string) =
-    let recent = journal |> List.skip (max 0 (journal.Length - playerBotJournal))
+let private viewOf (lines: int) (party: string list) (people: string list) (journal: string list) (latestPage: string) =
+    let recent = journal |> List.skip (max 0 (journal.Length - lines))
 
     let section (title: string) (lines: string list) = if lines.IsEmpty then [] else [ ""; title; yield! lines ]
 
@@ -230,6 +240,27 @@ let playersView (party: string list) (people: string list) (journal: string list
       yield! section "STORY SO FAR (one line per page):" (recent |> List.map (fun line -> $"- {line.Trim()}"))
       yield! section "THE LATEST PAGE:" (if String.IsNullOrWhiteSpace latestPage then [] else [ latestPage.Trim() ]) ]
     |> String.concat "\n"
+
+let playersView party people journal latestPage = viewOf playerBotJournal party people journal latestPage
+
+/// The follower's user turn (#469): every line of the journal (a lead may be old), the places the map has a button
+/// for, and whether the party has been there; then the question.
+let followerUser party people (journal: string list) latestPage (places: (string * bool) list) =
+    let listed =
+        places
+        |> List.map (fun (name, been) ->
+            let state = if been then "been there" else "not been there"
+            $"- {name} ({state})")
+
+    String.concat
+        "\n"
+        [ yield viewOf journal.Length party people journal latestPage
+          if not listed.IsEmpty then
+              yield ""
+              yield "THE MAP CAN TAKE YOU TO:"
+              yield! listed
+          yield ""
+          yield "What does the party do now?" ]
 
 /// The player-bot's user turn: what it sees, then the question.
 let playerBotUser (view: string) = $"{view}\n\nWhat does the party do now?"
