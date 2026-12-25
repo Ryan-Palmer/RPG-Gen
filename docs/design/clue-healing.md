@@ -127,3 +127,9 @@ Seen in the sheet after the reading, so not a finding of the test:
 - The good ones for a dead holder mostly keep the old clue's words and only change where it is.
 - To leave the secret out of the request is the clear thing to try, but it cannot be enough alone. If it mended all 8 clues that state the secret, their other faults too,
   the count would be 17 of 23. If it mended only those with no other fault, 14.
+- All 13 faulty clues that were moved had one carrier only; the two cases with two carriers were good. So the fault is in the words for a forced holder, not in whom the model
+  picks. The step cannot answer "nobody fits".
+- The clue that was not moved was refused because it kept the old words, but most good ones keep nearly all of them. That check may be too strict.
+
+**For a later test.** These 23 cases are read, so they can only serve to tune. The 18 worlds left (n58 to n75) would give about 7 cases, too few for a gate: it needs new worlds,
+and readers that really differ.
