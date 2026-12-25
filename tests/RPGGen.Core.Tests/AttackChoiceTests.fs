@@ -169,6 +169,23 @@ let tests =
                   "a forced id and NOBODY: refused"
           }
 
+          test "somebody named for another reason is not struck when the plan aims at another (#526)" {
+              let withMachine = apply scene [ npc "Iron Scavenger" None ] |> fst
+
+              let input = "Bram rushes toward Old Tam to provide cover, while Mira strikes at the construct's joints."
+
+              let atMachine =
+                  attack
+                      miraId
+                      "Mira strikes at the construct's joints"
+                      (CharacterId "iron-scavenger")
+                      (Some shortsword)
+
+              let kept = AttackChoice.settle withMachine input atMachine "old-tam" (Id.item shortsword)
+              Expect.equal kept.Intent atMachine.Intent "no name given"
+              Expect.isEmpty (Combat.partyAttacks 7UL 3 withMachine [ kept ]) "no blow at Old Tam"
+          }
+
           test "a companion, or somebody whom the players cannot see, stays refused though named (#477)" {
               let atBram = attack miraId "Mira stabs her friend" bramId None
               let input = "Mira stabs Bram and then the Goblin Lookout"

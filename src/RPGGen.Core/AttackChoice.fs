@@ -95,8 +95,9 @@ let private givesName (input: string) (target: Character) =
 /// - A target offered: the attack is on them, unless code would refuse them (a companion, or someone not hostile and
 ///   not named) while the Interpreter's own target is lawful: then the Interpreter's stays. Code never turns a lawful
 ///   attack into a refused one on the question's word.
-/// - A target offered whom only the player's words name (`givesName`), not the Interpreter's rewording of them: the attack is
-///   on them, and the intent is given their name, which every later guard reads (#477).
+/// - The Interpreter's own target, whom only the player's words name (`givesName`), not its rewording of them: the attack is
+///   on them, and the intent is given their name, which every later guard reads (#477). A name alone moves no attack to
+///   somebody else: the words may name them for another reason, such as to protect them (#526).
 /// - NOBODY: when the Interpreter's target is here and alive but code would refuse them (the attacker, a companion, or
 ///   someone not hostile and not named), the id enum forced it: the act is refused with a true reason (Impossible,
 ///   `nobodyReason`), and the blow question is asked next (`settleBlow`). Otherwise the Interpreter's target stays, and
@@ -124,7 +125,9 @@ let settle (world: World) (input: string) (action: PlannedAction) (target: strin
             match offeredTargets world actor |> List.tryFind (fun other -> Id.character other.Id = target) with
             | Some chosen when isLawful chosen -> attack chosen.Id
             | Some _ when interpreters |> Option.exists isLawful -> attack asked
-            | Some chosen when givesName input chosen && lawful world actor (withName chosen) chosen ->
+            | Some chosen when
+                chosen.Id = asked && givesName input chosen && lawful world actor (withName chosen) chosen
+                ->
                 { attack chosen.Id with
                     Intent = withName chosen }
             | Some chosen -> attack chosen.Id
