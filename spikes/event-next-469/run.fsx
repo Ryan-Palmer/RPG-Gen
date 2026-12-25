@@ -37,7 +37,7 @@ let private read (file: string) =
 
 // 1. The away question, as `Resolve.arriving` asks it: stays when NO is sure in both orders.
 let private away =
-    [ for item in read "lines.json" ->
+    [ for item in (if from = 1 then read "lines.json" else []) ->
           let place = item.GetProperty("Place").GetString()
           let line = item.GetProperty("Line").GetString()
           let found = odds "awaycheck" ArrivalPrompts.rule (ArrivalPrompts.awayQuestion place line)
@@ -47,7 +47,15 @@ let private away =
              Away = shares found
              Stays = Odds.allAtLeast 0.8 [ "YES"; "NO" ] "NO" found |} ]
 
-File.WriteAllLines(Path.Combine(here, "away.jsonl"), [ for row in away -> JsonSerializer.Serialize row ])
+// To go on where a job's time ran out: dotnet fsi run.fsx <next card> <turns given so far>. The away question is not
+// asked again, and out.jsonl is added to.
+let private from, had =
+    match fsi.CommandLineArgs with
+    | [| _; card; given |] -> int card, int given
+    | _ -> 1, 0
+
+if from = 1 then
+    File.WriteAllLines(Path.Combine(here, "away.jsonl"), [ for row in away -> JsonSerializer.Serialize row ])
 
 for kind, rows in away |> List.groupBy _.Kind do
     printfn "away: kind %s, %d of %d read as staying" kind (rows |> List.filter _.Stays |> List.length) rows.Length
@@ -61,7 +69,8 @@ let private calls: ArcStep.Calls =
       Writer = ArcStep.writer engine }
 
 let private out = Path.Combine(here, "out.jsonl")
-File.WriteAllText(out, "")
+if from = 1 then
+    File.WriteAllText(out, "")
 
 let private play (header: StoryHeader) (pages: Page list) (line: string) =
     let watch = Stopwatch.StartNew()
@@ -154,4 +163,4 @@ let rec private go (card: int) (given: int) (left: JsonElement list) =
                 go (card + 1) given rest
     | _ -> printfn "%d turns given the event, %d places walked" given (card - 1)
 
-go 1 0 (read "set.json")
+go from had (read "set.json" |> List.skip (from - 1))
