@@ -62,7 +62,17 @@ Two causes are in the code:
 
 ## The test
 
-**Step 1, people written by hand.** 24 new people who hide something, by a writer who sees no prompt, code or design. Each has a line that asks for it and an idle one. The script picks seeds whose first die is high or low, so each asking line is played once won and once lost. Head has the secret in the one line, as today. 72 pages an arm, two blind readers.
+Written on 25 December, before any run. Three arms, on the same lines:
+
+- **head**: v2 `e137a9f7b`.
+- **won**, the smaller cure (branch `claude/won-over-444`): today's fields. When the party has won a roll to get an answer out of somebody, one more note ends the Resolver's request: for this person the rule does not hold; if the words go for what they hide, they tell it. Code gives the note, by the roll. Gemma decides if the words go for it.
+- **hides**, the shape above (branch `claude/hides-arm-444`). For the test the secret stands in the notebook without clues.
+
+24 people (`spikes/won-over-444/people.jsonl`, h01 to h24), by a writer who saw no prompt, code or design page (`writer.md`). Each has an asking line, played once with high dice and once with low dice, and an idle line. In head and won the secret stands in the `Concept`. 72 pages an arm. Two blind readers (`page-reader.md`).
+
+The wording round comes first: h25 to h32, 48 pages of the two new arms, read by me. The words may change once after it. Then the words are fixed.
+
+**If the smaller cure meets every mark, it is the one that we build**, whatever the other arm scores. If it misses one and hides meets all, we build hides. A missed mark is recorded and not moved.
 
 | | Mark | Needed |
 |---|---|---|
@@ -73,7 +83,7 @@ Two causes are in the code:
 | H5 | The lore or a fact holds it, no page told it | at most 2 of 72 |
 | H6 | Failed turns | 0 |
 
-A page where the Interpreter asked for no roll counts as a miss in H1. H4 is the price of a Resolver that does not know the secret. If new truly tells 73%, H1 passes about four times in five; at 65%, about every second time.
+A page where the Interpreter asked for no roll counts as it is read: a miss in H1 if it does not tell, a fault in H2 if it does. H4 is the price of a Resolver that does not know the secret. If new truly tells 73%, H1 passes about four times in five; at 65%, about every second time.
 
 **Step 2, only if step 1 passes: the second call,** on 40 saved plans, two readers.
 
