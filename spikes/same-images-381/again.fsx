@@ -122,7 +122,8 @@ else
     use http = new HttpClient(Timeout = TimeSpan.FromMinutes 5.0)
     let client = Llm.chatClient http Llm.defaults
 
-    let arms = if set = "arrive" then
+    let arms =
+        if set = "arrive" then
             [ for n in 1..3 do
                   $"today{n}", false
                   $"new{n}", true ]
