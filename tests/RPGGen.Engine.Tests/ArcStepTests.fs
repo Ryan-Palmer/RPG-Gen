@@ -605,9 +605,16 @@ let tests =
                       Expect.equal known.Characters[who].Location known.PartyLocation "the asker is here"
                   | ContactPlace _ -> failtest "a person asks"
 
-              let note = NotebookPrompts.notebookNote known opened false false
+              let untold = NotebookPrompts.notebookNote known opened false false
+
+              let told =
+                  { blank 1 with
+                      Events = known.Hooks |> List.map (_.Key >> JobTold) }
+
+              let note = NotebookPrompts.notebookNote (Evolve.ofPages (opened @ [ told ])) opened false false
 
               for hook in known.Hooks do
+                  Expect.isFalse (untold.Contains hook.Goal) "nobody has told it yet"
                   Expect.stringContains note hook.Goal "the goal"
                   Expect.stringContains note hook.Place.Value.Why "the reason"
                   Expect.stringContains note (SideQuests.payWords known hook.Pay) "the pay"
@@ -623,7 +630,7 @@ let tests =
 
               let next =
                   opened
-                  @ [ { blank 1 with
+                  @ [ { told with
                           Input = "words-of-the-player" } ]
 
               let refused = step (plotter (fun _ -> false) fake) next

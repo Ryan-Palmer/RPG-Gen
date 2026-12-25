@@ -91,6 +91,7 @@ let opening (template: Page) (situation: SideQuestSet.Situation) (claim: Claim) 
                       Against = person
                       Stood = true
                       Doubted = false
+                      Told = true
                       Carried = None
                       Thing = None
                       Shown = ""

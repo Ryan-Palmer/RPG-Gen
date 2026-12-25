@@ -114,7 +114,7 @@ type private Spoken(word: string) =
 
 /// A turn on `pages`: the page, the text as it streamed, and what the Resolver and the Narrator were asked. `odds`
 /// answers the closed questions; `action` is what Mira does, `resolution` what the Resolver writes.
-let private playOn
+let playOn
     (input: string)
     (odds: HttpMessageHandler)
     (pages: Page list)

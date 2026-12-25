@@ -131,6 +131,7 @@ module Jobs =
                     | Rows.Against.Second -> person roll.Second
                   Stood = false
                   Doubted = false
+                  Told = false
                   // What the party carries in is no goal to stand in the way of.
                   Thing = thing (_.IsParty >> not)
                   Carried = thing _.IsParty

@@ -615,6 +615,8 @@ type JobPlace =
         Stood: bool
         /// The party has been here, and what they told the asker was not taken for the job done (`JobDoubted`). It is the next time.
         Doubted: bool
+        /// The one who has it has told the party of it (`JobTold`).
+        Told: bool
         /// The thing the job is about, if somebody or something at the place has it.
         Thing: ItemId option
         /// The thing that the one who asked gives the party to carry, when it takes the job.

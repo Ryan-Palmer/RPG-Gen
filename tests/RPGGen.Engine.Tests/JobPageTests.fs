@@ -56,6 +56,7 @@ let private hook inView : Hook =
               Against = CharacterId "orra"
               Stood = false
               Doubted = false
+              Told = true
               Carried = None
               Thing = Some stamp.Id
               Shown = shown

@@ -597,13 +597,15 @@ let private repairStage
 /// note and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropResolverProne, #117)
 /// before the side questions; None on every other page, where nothing differs. `answer`: what the person asked said
 /// (#263), a fact for the request's end and for the rules. `gift`: whose gift the player's words told (#261), for the rules. `joining`: what came of an ask to join the party (#224), the
-/// same way. `dealing`: the party wants something of a person here (#449), who may hand them a thing.
+/// same way. `dealing`: the party wants something of a person here (#449), who may hand them a thing. `telling`: the job
+/// that somebody here tells the party of (#334); at a job's place whoever stands in the way goes first.
 let resolveWith
     (round: RoundPlay option)
     (answer: Asked.Answer option)
     (gift: CharacterId option)
     (joining: Recruit.Answer option)
     (dealing: bool)
+    (telling: JobOffer.Offer option)
     (tier: XpAward)
     (engine: Engine)
     (before: World)
@@ -660,6 +662,8 @@ let resolveWith
 
         let speaker = standing |> Option.bind (_.Person >> person)
 
+        let telling = if speaker.IsSome then None else telling
+
         let standsNote =
             match standing with
             | Some { IsLast = true } -> NotebookPrompts.standsLastNote
@@ -672,9 +676,11 @@ let resolveWith
 
             // Whoever stands in the way steps in, whoever was asked.
             let addressed =
-                match speaker with
-                | Some person -> Addressed.Only [ person ]
-                | None -> Addressed.onPage players company answer joining said
+                match speaker, telling with
+                | Some person, _ -> Addressed.Only [ person ]
+                // Seen before or not: the page brings them forward.
+                | None, Some offer -> Addressed.Only [ offer.Asker ]
+                | None, None -> Addressed.onPage players company answer joining said
 
             match addressed with
             | Addressed.Only people ->
@@ -693,11 +699,14 @@ let resolveWith
         let prompt =
             requestFor fight told engine before mechanics pages said actions answer joining repliers
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
+            + (telling |> Option.map WorkPrompts.tellingNote |> Option.defaultValue "")
+
+        let mustReply = speaker.IsSome || telling.IsSome
 
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining
 
         let! (unsettled, turnGaps), _, resolveCall =
-            resolve engine mechanics.World repliers speaker.IsSome told prompt ct |> Task.map withExtras
+            resolve engine mechanics.World repliers mustReply told prompt ct |> Task.map withExtras
 
         span.Tag("rpggen.turngaps", $"{fst turnGaps} {snd turnGaps}")
         let undropped, firstDrops = dropFight fight mechanics unsettled
@@ -778,7 +787,7 @@ let resolveWith
                     before
                     mechanics
                     (speaker |> Option.map List.singleton |> Option.defaultValue repliers)
-                    speaker.IsSome
+                    (speaker.IsSome || telling.IsSome)
                     pages
                     actions
                     input
@@ -856,7 +865,23 @@ let aftermath
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
 /// worlds with forced dice.
 let resolveStep engine before mechanics pages input actions rng emit ct =
-    resolveWith None None None None false Encounter.defaultTier engine before mechanics pages input actions rng emit ct
+    resolveWith
+        None
+        None
+        None
+        None
+        false
+        None
+        Encounter.defaultTier
+        engine
+        before
+        mechanics
+        pages
+        input
+        actions
+        rng
+        emit
+        ct
 
 /// A turn page's timings: seconds per stage, and the counters of `Nets`. "movemade": 1 when the party-move question made
 /// the kept answer's move (#182). "resampled": model calls whose first reply did not parse, the repair call included;

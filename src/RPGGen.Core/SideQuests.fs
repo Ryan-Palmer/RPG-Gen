@@ -131,6 +131,10 @@ module SideQuests =
             |> List.filter (fun hook -> hook.Taken.IsNone && List.contains hook.Holder (holders world))
             |> List.truncate maxOffered
 
+    /// Those of them that the party has been told of. A job with no place of its own has nobody to tell it for certain.
+    let known (world: World) (page: int) : Hook list =
+        offered world page |> List.filter (fun hook -> hook.Place |> Option.forall _.Told)
+
     /// Hooks are wanted here now: the party stands in a hub, no job is open or being drafted,
     /// no open hook is on offer here, and none was asked for here in this act.
     let toSeed (world: World) (page: int) =

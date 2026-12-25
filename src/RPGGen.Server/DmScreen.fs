@@ -263,6 +263,7 @@ let words (world: World) (event: Event) : string =
     | HookTaken _
     | GoalRefused _
     | JobDoubted _
+    | JobTold _
     | SideQuestDrafted _
     | QuestServed _
     | SideQuestReturning _

@@ -511,13 +511,14 @@ let sequelOpening =
 
 // ---------- What the arc adds to the Resolver's note and the plotter's request (§6, §7) ----------
 
-/// The jobs on offer on the next page (#272). Whether the page took one is asked after it (`takenQuestion`).
+/// The jobs on offer here that the party knows of (#272). Whether the page took one is asked after it (`takenQuestion`).
+/// One that nobody has told yet is not among them: `JobOffer` says when it is told.
 let private jobLines (world: World) (page: int) =
-    match SideQuests.offered world page with
+    match SideQuests.known world page with
     | [] -> []
     | hooks ->
         [ yield
-              "JOBS ON OFFER HERE (the party's to ask about or leave: tell them of one only when they look for work or talk with whoever has it):"
+              "JOBS ON OFFER HERE (told already: the party's to take or leave; nobody tells of one again unless the party asks):"
           for hook in hooks do
               let holder =
                   match hook.Holder with

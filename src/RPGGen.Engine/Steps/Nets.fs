@@ -129,6 +129,9 @@ let all: Net list =
       acts "quest" (count "questasked") (seconds "questcheck") (kept "questheld")
       // A job with a place, ended on the party's word alone (#334, `JobDone`).
       acts "job" (count "jobasked") (seconds "jobcheck") (kept "jobunshown")
+      // Do the player's words look for work (#334)? It fires when a job is told, by the question or by code.
+      acts "work" (count "workasked") (seconds "workcheck") (count "worktold")
+      net "jobTold" None None (elsewhere "jobtold") (elsewhere "jobadded")
       // A second report of it, accepted without a question.
       acts "jobTrusted" None None (kept "jobtrusted")
       // A reward given whole to each member (#350).
