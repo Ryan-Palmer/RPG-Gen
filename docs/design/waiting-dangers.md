@@ -1,0 +1,114 @@
+# A danger that neither comes nor goes (#383, second design)
+
+25 December 2026. Count, design and step 1. **Step 1 missed its harm mark, so it stops there; nothing is built** (section 6). The first design (`heard-threats.md`) failed at its question.
+
+**In short.** The danger stalls because no page has to do anything about it. The player took it on, and it came out, on 28 of the 58 new pages; on 19 of them the page gave one more sign.
+**The shape: on such a page the Resolver must choose, from a closed list, what becomes of the danger, and code checks the op and keeps the answer.**
+
+## 1. The count
+
+The five cases of the rehearsal, and the six old stories beside it (22 December, a build before #286): 12 threads, 163 pages, `spikes/waiting-dangers-383/pages.tsv`. **The labels are mine alone and not blind.** The players are bots.
+
+| | New (58 pages) | Old (105) |
+|---|---|---|
+| The player did something about the danger | 50 | 80 |
+| - goes to it, looks, listens, asks | 19 | 41 |
+| - answers it: talks, blocks, strikes | 16 | 10 |
+| - only gets ready | 8 | 19 |
+| - hides or gets away | 7 | 10 |
+| **They won the roll, or needed none, and nothing came of it** | **19 of 28** | **24 of 32** |
+| They lost the roll, and nothing came of it | 16 of 18 | 38 of 39 |
+
+"Nothing" is one more sign, or the same stance again. Examples: Hilde beats the Scavenger in a contest of strength and it "continues its mindless, heavy pacing" (p18). Fenn counts four watchmen, and 15 pages later they still have not come.
+
+## 2. Where it stalls
+
+| Danger | What the state holds | Why no rule acts |
+|---|---|---|
+| Gutter-Snakes | two Hostile foes, next door | one is the plot's own cast, the other 100 XP, over the limit of 50: `Dangers.fair` leaves both out, so #286 never asks |
+| Iron Scavenger | an ogre, here | Indifferent, so no danger to #286, and 450 XP. Pip's blow at it is refused: "not hostile" |
+| The thing below | nobody | only heard |
+| The rising tide, the hungry shadow | nobody | only told of by a frightened man, who is asked again and again |
+| Old: the Sergeant, the Watch patrol, the man with the lantern to p18 | nobody | **on the page in person, never made.** The Sergeant fights Ysolde on pages 9 to 24; her contests are rolled against the drowned man |
+| Old: a thing that drags, a thudding on the stairs, a shape in the trees, a thudding in the surf | nobody | only heard or glimpsed |
+
+- **#286's question was asked in none of the five.** It is right not to strike there: no fair fight for two level 1 heroes. Widening it is not the cure.
+- **The writers repeat, though told not to.** On 40 of the 58 new pages and 50 of the old the Resolver's note said "This scene has run N pages. Let this page bring it to one of its endings". A sentence does not do it.
+- **The plan had endings, and ending the scene does not help by itself.** The Gutter-Snakes': "The party slips into the mist, losing the trail but remaining safe" was never used. Where a scene did end, the next one took up the same danger at least 7 times (by my reading), the surf three scenes running.
+  So the state must change, not only the scene.
+- **The tide and the hungry shadow** are mostly questions that get no answer (#500). No mark below rests on them.
+
+## 3. The shape
+
+1. **When.** Off a fight, when a hero's act came out: a roll won, none needed, or a blow at nobody. Code knows this: it holds on 39 of the 50 new pages about the danger, and on 13 of the 33 pages (new and old) that are about something else, so the question must say no there.
+2. **One closed question** (two orders, before the Resolver): do the last two pages both leave somebody or something that threatens the party, seen or only heard, and does this act take it on? YES: goes to it, looks, listens, asks about it, talks to it, holds it off, strikes at it, hides or gets away.
+   **The old question failed between "goes to it" and "gets ready for it". Here both are YES,** so that line is gone.
+3. **On a sure YES** the Resolver's answer has one more required field, `Danger`: one of these, and one plain sentence `What`. There is no "it goes on".
+
+| Kind | Means | Code wants |
+|---|---|---|
+| `InTheOpen` | it stands before them, plain to see | **somebody made or moved here, or a thing written into the place;** a sentence alone is refused and asked again. Not offered for a foe who is already here |
+| `Gone` | it left, or was only the tide and a loose plank | for somebody in the log, a move away |
+| `Waits` | it stays where it is and lets them be. **A plain good answer, and the usual one when the heroes only got ready** | nothing: code writes it down |
+
+4. **Code keeps the sentence,** with its kind and its place, as something the party knows (#500 would read it before the dice), and ends the scene if it was about this. After `Gone` and `Waits` the danger is left out of the requests until the player's own words name it: told once as waiting, then left behind. A new scene that names it is dropped, as #201 does with a question asked twice.
+
+The Scavenger and the gang, already in the open and too strong or too important to strike, get `Gone` or `Waits`. A required field works where a line does not: #379's `Reply` gave 60 of 60 pages with an answer, head 8.
+
+**What it keeps.** Nobody is chased and nothing comes by itself: a player who does something else is not asked about, and the danger waits. One who comes into the open does not strike on that page; #286's warning and limit hold.
+
+**When what comes out is far too strong** (the Scavenger): the party sees it and what it is, it does not strike on that page, and #286's limit keeps it from striking later by itself. So they can still look, talk, go round it or leave. It fights only if they strike first.
+
+**On paper, at best,** the new threads would be settled on p12 (Gutter-Snakes), p14 (Scavenger), p18 (the thing below), p14 (the shadow) and p24 (the tide): 38 of their 58 pages come after that. This takes the question to answer as my labels do, and the answer to hold.
+
+**Not cured:** people who act on the page and are not in the log (section 7), and a player who loses every roll (the shape in the trees: six looks, one won, on its second page).
+
+## 4. Decided (the coordinator, 25 December)
+
+1. **Only getting ready counts as taking it on,** so the question does not stand at the line where it failed. `Waits` must then be a good answer, or a player who only braced always gets a monster.
+2. **A lost roll settles nothing.** A lost look that still shows the thing is a gain not earned.
+3. **From the danger's third page on:** the last two pages both tell of it. A sound may be a sound for two pages. No clock: without the player's act nothing happens.
+
+## 5. Marks (committed before the set was drawn)
+
+Fresh material only: none of these 12 stories, none of the 36 of the first design. One page each from fresh saved stories, 90 with the player's own line and 60 with a line by a fresh writer (`writer.md`). Two blind readers label all 150 (`label.md`); a case counts only where both agree. The set is the first 30 of each kind in the files' order, and it is committed before any run. Pages where the danger is only one page old are asked and reported; no mark rests on them.
+If a kind has fewer than 30, the marks keep their share: 73% of YES, 7% of the NO with a danger, none of the quiet.
+**The set** (`blind.jsonl`, 97 cases; `readings.tsv`): the readers agree on 143 of 150. 30 YES, 30 quiet, 21 where the heroes do something else, 16 with a danger one page old. So the marks of step 1 are: a sure YES on **at least 22 of 30, at most 1 of 21, and none of the 30 quiet ones**.
+
+| Step | Passes when | GPU |
+|---|---|---|
+| **1. The question alone:** 30 YES; 30 NO where a danger is there and the act is about something else; 30 NO on quiet pages. 3 repeats, both orders; at most two tuning rounds on other lines | a sure YES on at least 22 of 30, on at most 2 of the first 30 NO, **and on none of the 30 quiet ones** | 10 min |
+| **2. Played on** from 20 saved stalls, 4 pages each, new beside head | two blind readers: the danger came, left or was left waiting on that page in at least 16 of 20, and does not come back as unknown in at least 16; a won roll paid with harm in at most 2; `Gone` with no reason a player would believe in at most 4. Head is reported | 15 min |
+| **Harm,** in the same run: 20 quiet saved pages, 3 pages each | the field is asked for on none; new foes and new dangers at most head + 1. In step 2, where the heroes only got ready, `InTheOpen` on at most half. With no sure YES the request is the same to the letter (a test) | 12 min |
+| **3. Whole stories:** the rehearsal's six, new beside head | a danger that neither comes nor goes in at most 3 of 6; fights begun at most head + 3, heroes fallen at most head + 1; "would you read on" not below head; a turn at most 0.3 s longer (p50) | 60 min |
+
+About 1 hour 40 minutes (part B of #286 ran 480 turns in 45 minutes), each step only if the one before passes. **Only step 1's 10 minutes would be asked for first.**
+My guess: step 1 is tight. 22 of 30 is about the rate of the old question (10 of 14 saved, 12 of 14 written), whose misses, listening and a shout, are YES here too. In step 2 the likeliest to fail is "does not come back".
+
+## 6. Step 1: missed (25 December)
+
+The question alone, `ask.fsx` at `ce99eeb4b`; blind run `20261225-175534-383-wait-blind`, asked once. 8.3 GPU minutes with the tuning.
+
+| Cases | A sure YES | Mark | |
+|---|---|---|---|
+| The heroes deal with a danger | **24 of 30** (saved lines 13 of 19, written 11 of 11) | at least 22 | pass |
+| A danger is there, they do something else | **1 of 21** | at most 1 | pass |
+| **Quiet pages** | **1 of 30** | **none** | **miss** |
+| The danger is one page old | 2 of 16 | no mark | |
+
+- **The miss** (s069): "We catch our breath on the shingle", with a wounded man's pale hand reaching out of the dark. The question was sure of it in both orders (0.99, 0.93). Both readers called him no danger. In play the page would have had to settle a danger that nobody meant.
+- **The one wrong ELSE** (w092): Fenn grabs at a seal while a watchman holds a halberd to Ysolde's chest.
+- **The six not found** are all on saved pages, and both readers were in doubt on five of the six (`?`): a thud in a crate, a hammering far below, people who are only spoken of.
+- **Tuning** (`tune.jsonl`, the pages of the count): two rounds. The first wording said YES on 60 of my 73 and also on far bells and a frightened boatman; the second names those as no danger, and gives 52 of 73. I kept the second, because the quiet mark was the strict one. My seven ELSE labels there were too coarse: five of the seven do deal with the danger.
+
+**What it says.** Counting "gets ready" as YES did close the gap where the first design failed: no miss lies there. What is left is what a danger is: a hand in the dark is one to the model and not to a reader.
+The sets are spent.
+
+**What is not known:** what a false YES costs. If the page then answers `Waits`, perhaps very little. That is step 2's harm run, which was not run.
+
+## 7. Seen on the way, not part of this
+
+- Somebody who acts on the page and is never made (the Sergeant): rolls are then made against whoever is there.
+- A blow at a creature that has just struck a hero is refused because the log calls it Indifferent (Iron Scavenger, p13).
+
+Files, in `spikes/waiting-dangers-383/`: `pages.fsx` (the pages with the state), `pages.tsv` (labels), `count.fsx` (the counts), `ask.fsx` (the question), `writer.md`, `label.md`, `blind.jsonl`, `readings.tsv`, `tune.jsonl`.
