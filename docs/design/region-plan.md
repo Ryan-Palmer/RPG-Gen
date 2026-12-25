@@ -167,7 +167,7 @@ Run `20261225-469-land-near`, counted by `near-score.fsx`; the readers' labels a
 - **S1: the tags are too coarse.** Every chosen land served the aim and 44 of 48 had the nature, and still it was hardly better than a coin. The readers agree with each other on 44 of 48 pairs, so "which land serves this story" is a thing that can be read. The tags do not hold it.
 - **Looked at afterwards, so a hint and no more.** It works where the story hangs on the ground: ember 12 of 12 readings, chalk 11 of 12, fen 10 of 12. It fails where the story hangs on papers, titles or the sky: kites 2, ledger 3, goose 4 of 12. The model names a nature for nearly every story (none in 2 of 48), also where the story has none.
 
-**What this says about the whole.** Two shapes have failed, five marks in all, and each time at the same joint: a closed question that must match a land from a table with a story that was written without it. A third wording would be patching.
+**What this says about the whole.** Two shapes have failed, on four marks (A1, A3, S1, S3), and each time at the same joint: a closed question that must match a land from a table with a story that was written without it. A third wording would be patching.
 
 **Proposed, not agreed:**
 
