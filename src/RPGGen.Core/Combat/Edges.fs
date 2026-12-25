@@ -12,7 +12,7 @@ let foes (world: World) (combat: Combat) =
 
 /// Whom an act is aimed at: the contest's opponent, else the foe whose name its words say the most of ("the bandit
 /// captain" is not the bandit), else the first of `foes`.
-let private aimedAt (world: World) (foes: CharacterId list) (action: PlannedAction) =
+let aimedAt (world: World) (foes: CharacterId list) (action: PlannedAction) =
     let wordsSaid (foe: Character) =
         foe.Name.Split(' ', System.StringSplitOptions.RemoveEmptyEntries)
         |> Array.filter (fun word ->

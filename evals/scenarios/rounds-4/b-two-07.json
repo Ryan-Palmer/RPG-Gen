@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261225-075710-492-gate-head",
+    "Scenario": "guard-03",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn lunges from the shadows to ambush the Syndicate Thug, while Ysolde stays low to keep the crate's light hidden.",
+    "Ysolde casts a protective ward over Fenn while attempting to douse the crate's glow with darkness. The Syndicate Thug advances on the fallen elf.",
+    "Ysolde attempts to use her remaining strength to shield the unconscious Fenn from the thug, while Fenn struggles to regain consciousness and reach for his weapon."
+  ],
+  "untilFightEnds": true
+}

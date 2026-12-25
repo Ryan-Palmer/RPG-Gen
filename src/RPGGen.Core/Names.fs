@@ -17,6 +17,16 @@ let private fillers = set [ "the"; "a"; "an" ]
 /// A name's words ignoring case, numbers, "the"/"a"/"an" and order: "The Chapel Keeper 2" -> "chapel keeper".
 let nameKey (name: string) = Text.words name |> Seq.filter (fillers.Contains >> not) |> Seq.sort |> String.concat " "
 
+let private deathWords =
+    set [ "dead"; "slain"; "fallen"; "lifeless"; "body"; "corpse"; "carcass"; "remains"; "of" ]
+
+/// The `nameKey` of whose body a name tells: "Dead Grey Wolf" and "Body of the Grey Wolf" -> "grey wolf". A name of such
+/// words alone ("The Corpse") keeps them.
+let bodyKey (name: string) =
+    match Text.words name |> Seq.filter (deathWords.Contains >> not) |> String.concat " " |> nameKey with
+    | "" -> nameKey name
+    | key -> key
+
 /// Words that describe a kind, a role or a look, not a person (docs/evals.md, Recreations, 9 Dec, #58): the keys and
 /// names of the stat blocks on offer, plus the creature, role and descriptor words the saved dev runs use in names.
 let private genericWords =

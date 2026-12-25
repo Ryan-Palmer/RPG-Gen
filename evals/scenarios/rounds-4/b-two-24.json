@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 6,
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-38",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn attempts to surface for air while Ysolde tries to swim toward the gondola.",
+    "Ysolde reaches for the gondola and Fenn tries to stay afloat."
+  ],
+  "untilFightEnds": true
+}

@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Page": 9,
+    "Run": "20261225-075710-492-gate-head",
+    "Scenario": "guard-30",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Mira and Bram react to the approaching enforcers and the leveled crossbow.",
+    "Mira waits behind the driftwood for an opening while Bram attempts to catch his breath and reposition himself against the enforcer.",
+    "Mira watches the prone enforcer while Bram stands over him with his shield raised."
+  ],
+  "untilFightEnds": true
+}

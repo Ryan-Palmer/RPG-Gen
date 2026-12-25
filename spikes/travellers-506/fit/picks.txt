@@ -1,0 +1,24 @@
+1 chandlers-dinner | A maid with a secret could wait in a town nook.
+2 slate-under-common | A quarryman studying stone fits a frosty mountain ruin.
+3 hanging-snow | A mountain guide belongs below snowy peaks, by day.
+4 stolen-name-board | Crossing the rocks, looking for a hiding place such as this ruin.
+5 quarrymans-nose | Leaning slabs and a landslide beside the gate suit him.
+6 paid-eel-traps | An eel catcher is out on the water at dawn.
+7 second-hermit | A cave stands right above; he has come down from one.
+8 half-a-ship | A reed cutter with ship news passes a ferry landing.
+9 deaf-countess | A town crier could sit on city steps at dawn.
+10 chandlers-dinner | A servant with a basket fits a warehouse alley early.
+11 carried-sow | A swineherd crossing rocks needs no road or village.
+12 paid-eel-traps | An eel catcher comes to the fish market at dawn.
+13 second-hermit | A hermit fits a cliff cave, even in rain at dusk.
+14 hasty-grandfather | He runs through town at any hour, in any weather.
+15 shouted-courtship | A charcoal burner walks through the woods, even at dusk.
+16 beacon-roof | A beacon stands by sea cliffs; boats are out at dusk.
+17 judges-alphabet | A town tutor could pass the chapel steps by day.
+18 two-names | A godmother walks to a naming feast, near a chapel.
+19 hanging-snow | A mountain guide would use a mountain shelter at dusk.
+20 half-a-ship | A reed cutter works at shallow inlets and knows grounded ships.
+21 moved-river | A midwife between two counties could wait at a ferry landing.
+22 fevered-constable | A prisoner and sick constable could stumble through city alleys.
+23 sprung-oak | A gale-tipped oak fits a stormy, tangled thicket.
+24 beacon-roof | A coast beacon needs its fire on a rainy night.

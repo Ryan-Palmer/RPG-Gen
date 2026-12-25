@@ -169,6 +169,37 @@ let tests =
                   "a forced id and NOBODY: refused"
           }
 
+          test "somebody named for another reason is not struck when the plan aims at another (#526)" {
+              let withMachine = apply scene [ npc "Iron Scavenger" None ] |> fst
+
+              let input = "Bram rushes toward Old Tam to provide cover, while Mira strikes at the construct's joints."
+
+              let atMachine =
+                  attack
+                      miraId
+                      "Mira strikes at the construct's joints"
+                      (CharacterId "iron-scavenger")
+                      (Some shortsword)
+
+              let kept = AttackChoice.settle withMachine input atMachine "old-tam" (Id.item shortsword)
+              Expect.equal kept.Intent atMachine.Intent "no name given"
+              Expect.isEmpty (Combat.partyAttacks 7UL 3 withMachine [ kept ]) "no blow at Old Tam"
+          }
+
+          test "a name for one or many names them when it is written as the name is (#478)" {
+              for name, input, lands in
+                  [ "Watchers in the Dark", "Mira swings at the Watcher to drive it away", true
+                    "Customs Watcher", "Mira swings at the Watchers", true
+                    "The Gulls", "Mira hurls a stone at the nearest gull", false
+                    "Harbour Boss", "Mira swings at the Bos", false ] do
+                  let withThem = apply scene [ npc name None ] |> fst
+                  let them = withThem.Characters.Values |> Seq.find (fun one -> one.Name = name)
+                  let reworded = attack miraId "Mira swings her shortsword" them.Id (Some shortsword)
+                  let struck = AttackChoice.settle withThem input reworded (Id.character them.Id) (Id.item shortsword)
+                  Expect.equal (struck.Intent <> reworded.Intent) lands input
+                  Expect.equal (Combat.partyAttacks 7UL 3 withThem [ struck ] <> []) lands $"a blow: {input}"
+          }
+
           test "a companion, or somebody whom the players cannot see, stays refused though named (#477)" {
               let atBram = attack miraId "Mira stabs her friend" bramId None
               let input = "Mira stabs Bram and then the Goblin Lookout"

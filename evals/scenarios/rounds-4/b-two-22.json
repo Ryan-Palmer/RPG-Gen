@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Page": 13,
+    "Run": "20261225-075710-492-gate-head",
+    "Scenario": "guard-32",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn draws his weapon and Ysolde steps back toward the creditor.",
+    "Ysolde prepares to defend herself from the creditor's next strike, and Fenn holds his ground to watch the man's movement.",
+    "Ysolde steps forward to intercept the creditor, while Fenn watches the man's movements and the thudding crate."
+  ],
+  "untilFightEnds": true
+}

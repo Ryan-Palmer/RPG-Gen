@@ -58,7 +58,8 @@ let private secret: Secret =
         [ clue "fresh axe marks on the ferry's keel" (AtPlace here)
           clue "Tam's purse is heavy with new silver" (WithPerson tam)
           clue "a salvage writ dated before the wreck" (AtPlace cave) ]
-      EarnedOn = None }
+      EarnedOn = None
+      ToldOn = None }
 
 let private clock: ProgressClock =
     { Name = "Tam sells the wreck"
@@ -221,7 +222,8 @@ let tests =
                   { Truth = "The keeper's hoard lies under the cave floor"
                     Clues =
                       [ clue "a loose flagstone" (AtPlace cave); clue "a map scratched on the wall" (AtPlace cave) ]
-                    EarnedOn = None }
+                    EarnedOn = None
+                    ToldOn = None }
 
               let hidden = { notebook with Secrets = [ far ] }
               let pages = story hidden (quiet Notebook.strandedAfter)
@@ -346,11 +348,32 @@ let tests =
 
               Expect.equal later.Secrets[0].EarnedOn (Some 2) "earned with the second clue"
               Expect.equal later.Secrets[0].Clues[1].FoundOn (Some 1) "the first find keeps its page"
-              let toldOn number = Notebook.recentlyEarned { world with Notebook = later } (List.replicate number blank)
+              let waiting notebook = Notebook.waiting { world with Notebook = notebook }
 
-              Expect.equal (toldOn 3) [ secret.Truth ] "told on the next page"
-              Expect.equal (toldOn 5) [ secret.Truth ] "and for three pages"
-              Expect.isEmpty (toldOn 6) "then no longer"
+              Expect.equal (waiting later) [ secret.Truth ] "it waits, however long, for a page that tells it (#507)"
+              let told = Notebook.told 7 [ secret.Truth ] later
+              Expect.equal told.Secrets[0].ToldOn (Some 7) "told on page 7"
+              Expect.isEmpty (waiting told) "then no longer"
+              Expect.equal (Notebook.told 9 [ secret.Truth ] told) told "the first telling keeps its page"
+
+              let many =
+                  { later with
+                      Secrets =
+                          [ for page in 5..-1..1 ->
+                                { secret with
+                                    Truth = $"truth {page}"
+                                    EarnedOn = Some page } ] }
+
+              Expect.equal (waiting many) [ "truth 3"; "truth 4"; "truth 5" ] "the three newest"
+
+              let old lore =
+                  Notebook.waiting
+                      { world with
+                          Notebook = later
+                          Lore = lore }
+
+              Expect.isEmpty (old [ $"It is known: {secret.Truth}" ]) "a story from before #507 told it into the lore"
+              Expect.equal (old [ "The ferry runs at dawn." ]) [ secret.Truth ] "other lore tells nothing"
           }
 
           test "a note waits through a journey's page, which no Resolver writes (#348)" {
@@ -428,7 +451,8 @@ let tests =
               let earnedOn page : Secret =
                   { secret with
                       Truth = $"truth {page}"
-                      EarnedOn = Some page }
+                      EarnedOn = Some page
+                      ToldOn = None }
 
               let finishedClock name : ProgressClock = { clock with Name = name; Filled = 3 }
 

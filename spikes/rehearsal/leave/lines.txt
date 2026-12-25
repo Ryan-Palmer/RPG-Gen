@@ -1,0 +1,432 @@
+L001	Ysolde steps closer to Captain Vane to ask him exactly what the tide takes, and Fenn begins to trace the carvings along the marble steps to see if they match the rhythm of the brine's chant.
+L002	Mira keeps her eyes on the shoreline to watch the dark figure, while Bram quickly inspects the crate to see if anything else is visible inside.
+L003	Fenn and Ysolde stand perfectly still to avoid detection while they wait for the Gutter-Snakes to notice them. Once the group begins to move, Ysolde attempts to call out to the lookout child to see if he can still be persuaded to help.
+L004	Mira turns to the man to ask how they can stop the hunger, while Bram tries to distance himself from the tide to break the connection with the stone.
+L005	Hilde raises her shield to guard Pip from the approaching sound, while Pip prepares to strike at anything that emerges from the mist.
+L006	Bram tries to pull Mira closer behind the crate for cover while Mira attempts to wake up and defend herself.
+L007	Hilde shifts her stance to prepare for a sudden strike, while Pip attempts to reach out and find Hilde's hand in the darkness.
+L008	Fenn demands to see the contents of the hold, while Ysolde prepares to cast a spell or move toward the boat's edge to peer into the shadows.
+L009	Fenn and Ysolde move quietly toward the Fish Market to find the source of the shouting.
+L010	Hilde holds her position with her hammer raised, while Pip reaches into his pack to search for a source of light or a way to signal Hilde.
+L011	Mira and Bram rush down the path toward Old Silas to help him with the crate.
+L012	Mira and Bram attempt to find any subtle signs of life, such as the smell of smoke or the sound of distant movement, to guide them through the thicket.
+L013	Mira tries to quietly scan the area for any other survivors or threats, while Bram attempts to reach for a weapon or steady himself to protect her.
+L014	Ysolde attempts to hide behind a stack of crates while Fenn stays low in the shadows to observe the patrol's numbers.
+L015	Ysolde grips her mace tightly and scans the fog for movement, while Fenn attempts to steady the vibrating crate to see if its heat is a threat.
+L016	Ysolde turns her focus toward the water itself, watching the rhythm of the waves to see if the tide's movement correlates with the mournful chant. Meanwhile, Fenn reaches out to touch the side of the gondola again, looking for any physical residue or objects caught in the cracks of the wood.
+L017	Hilde raises her shield toward the sound of tearing, and Pip desperately tries to cast a protective ward around them both.
+L018	Fenn attempts to climb the water-logged plank to board the gondola while Ysolde moves toward the narrow alleyway to search for the source of the blood trail.
+L019	Ysolde tries to stand up and offer an explanation to Silas Vane, while Fenn attempts to hide his shivering and act natural.
+L020	Ysolde draws her weapon and prepares to defend the alleyway, while Fenn attempts to peer around the corner to identify what caused the drowning gasp.
+L021	Bram draws his sword and steps toward the treeline to confront the silhouette, while Mira keeps a close watch on the crate and Old Silas.
+L022	Hilde raises her warhammer to strike at the source of the footsteps while Pip prepares a defensive spell to ward off the approaching threat.
+L023	Bram holds the line with his shield raised, while Mira attempts to find the strength to reach for her dagger.
+L024	Hilde holds her position, swinging her hammer in a protective circle, while Pip tries to feel his way along the wall to find a different source of light or an exit.
+L025	Mira asks the man to clarify what he means by the shadows taking the light, while Bram scans the dark water for any sign of movement.
+L026	Mira attempts to grab Bram's hand to pull him up, while Bram reaches out for the crate to see if he can anchor himself or secure the cargo.
+L027	Ysolde waits for the sound of footsteps to fade before she cautiously crawls out from behind the planter. Fenn attempts to lose the patrol by ducking into a side passage near the market exit.
+L028	Ysolde calls out to Captain Vane to ask what brings him to the steps and if he knows anything about the broken crate. Fenn remains by the wreckage to examine the contents of the soaked ledger more closely.
+L029	Hilde steps forward to intercept the zombie, while Pip prepares to launch a ranged attack from the shadows.
+L030	Ysolde threatens Silas Vane with the contents of the note to force the truth out of him, while Fenn keeps a watchful eye on the dark water for any signs of the Syndicate approaching.
+L031	Fenn pulls the victim toward the safety of the stairs while Ysolde prepares to confront or block the Watchman.
+L032	Fenn asks Ysolde to describe the texture and smell of the residue more closely while he looks for any discarded items or footprints near the mouth of the alley.
+L033	Hilde and Pip continue their slow descent down the winding stone stairs.
+L034	Ysolde watches the exchange in the shadows and asks Fenn if the rhythmic bell signals match the pattern of the purse being exchanged. Fenn examines the relic and the silk one more time to see if their pulsing reacts to the presence of the official.
+L035	Mira tries to pull Bram toward the rocks while Bram attempts to stand and find his footing in the wash.
+L036	Ysolde and Fenn struggle to keep their heads above the freezing water, while Silas Vane approaches the edge of the canal to investigate the source of the splash.
+L037	Ysolde examines the gouge closely to see if any residue or material remains within the cut, and Fenn asks the water if it can reveal what caused the vessel to strike so violently.
+L038	Fenn reaches out to check if the wrapped figure is breathing, while Ysolde scans the darkness for the Sallow Crew.
+L039	Bram attempts to grab Mira by her armor to drag her toward the rising tide's edge while keeping his shield up. The two remaining bandits move to intercept him.
+L040	Mira attempts to scramble toward her weapons while Bram tries to help Old Silas move away from the approaching footsteps.
+L041	Bram lunges for the crate to use as cover and attempts to reach Mira's side to shield her from the thugs. Mira tries to grip her weapon one last time to fend off the approaching attacker.
+L042	Hilde and Pip step back toward the stairs to get a better view of the darkness, while the Silent Guard tries to bar the path against the approaching threat.
+L043	Bram attempts to grab a heavy piece of debris from the crate to use as a shield while Mira tries to regain consciousness.
+L044	Mira and Bram look for an alternative way to bypass the vertical cliff face, such as a path leading around the headland or a way to descend further down the coast.
+L045	Fenn struggles to shove the Shadow away to free his hands, while Ysolde raises the heavy stone to strike at the intruder or the approaching guards.
+L046	Ysolde douses the lantern and presses Fenn against the damp brick wall to hide them both. They wait in silence to listen for the intruder's direction and intent.
+L047	Fenn draws his weapon to defend himself while Ysolde attempts to draw the crew's attention away from him.
+L048	Mira and Bram approach the secured crate to examine the source of the scent more closely.
+L049	Ysolde tries to further pressure Silas Vane for information about the fleeing gondola, while Fenn scans the surrounding docks for any other signs of the blue silk or the splashing.
+L050	Bram tries to shake off the daze and pull Mira's limp body toward the shelter of the rocks. Mira's unconscious form remains motionless as the heavy thudding approaches.
+L051	Ysolde asks Captain Vane for the specific names of the officials who receive the gold and if there is anyone in the Customs House who remains honest. Fenn leans closer to the gondola to see if there are any physical markings or symbols left on the wood that might identify the specific transmutation used to empty it.
+L052	Mira tries to stabilize Thal while Bram searches for a way to help hoist him up the slope.
+L053	Ysolde attempts to steady herself and freeze into silence to avoid detection by the gondolier. Fenn reaches out toward the water to retrieve the leather-bound book before it drifts further away.
+L054	Fenn attempts to quickly unwrap the figure to see who it is, while Ysolde draws her weapon and prepares to defend the gondola's entrance.
+L055	Hilde and Pip attempt to intercept the source of the warning from the stairs, while Pip tries to cast a spell to illuminate the descending staircase.
+L056	Mira turns her attention back to Elowen to press him for more specific details about the darkness he mentioned, while Bram moves closer to Silas to demand why he is lingering so ominously by the shore.
+L057	Hilde drops her shield to grab her weapon and Pip attempts to cast a spell with whatever mana he has left.
+L058	Ysolde checks on the unconscious man's condition while Fenn attempts to read the contents of the stolen note. Silas Vane is confronted about his frantic behavior and what he is watching in the water.
+L059	Bram draws his weapon and prepares to investigate the swaying bough, while Mira keeps a close watch on the surrounding undergrowth.
+L060	Mira attempts to reach the locket by climbing the slick rock, while Bram prepares to catch the item or brace himself against the surge.
+L061	Hilde swings her warhammer at the first heavy movement she feels through the steam, while Pip tries to navigate by sound toward where Hilde was standing.
+L062	Hilde stands her ground at the top of the stairs, prepared to strike, while Pip peers around the pillar to identify the creature rising from the dark.
+L063	Bram approaches the man cautiously while Mira calls out to him to see if he has seen anything unusual on the coast.
+L064	Ysolde maintains her guard against the Sergeant to keep him occupied while Fenn tries to pull the victim to safety. The party prepares to face the approaching footsteps from the alleyway.
+L065	Mira presses the man for a specific example of something the shadows might accept in exchange for peace, while Bram tries to stabilize the stone as its heat intensifies.
+L066	Bram searches the immediate area for any fallen timber or debris that might serve as a makeshift ladder or brace. Mira attempts to reach Thal to provide comfort and prevent him from sliding further into the muck.
+L067	Hilde moves past the fallen zombie to investigate the source of the heavy movement, while Pip stays low and scans the stairs for more threats.
+L068	Hilde approaches the gate to examine the runes more closely while Pip prepares his bow and moves toward the sound of the tapping.
+L069	Hilde tries to steady herself and find a safe footing, while Pip attempts to get a closer look at the massive, grinding gear.
+L070	Hilde plants her feet to steady herself against the heavy blow, while Pip desperately tries to regain his footing and keep the torch lit.
+L071	Hilde raises her shield to brace for an impact, while Pip attempts to cast a spell to illuminate the source of the thudding footsteps.
+L072	Hilde raises her shield and steps in front of Pip, while Pip holds the torch steady to search for the source of the hissing.
+L073	Mira tries to leverage a piece of driftwood under the crate to act as a lever, while Bram pushes with all his might to slide it past the stone.
+L074	Fenn tries to use his free movement to kick at the Shadow, while Ysolde attempts to lunge toward the guards to alert them to their plight.
+L075	Ysolde attempts to scramble to her feet and draw her weapon, while Fenn tries to find a handhold to pull himself out of the canal.
+L076	Ysolde tries to grab the edge of the stone steps to pull herself up, while Fenn reaches out once more to grab her collar to haul her toward the ledge.
+L077	Hilde and Pip squeeze through the narrow gap to enter the dark stairwell, proceeding cautiously into the descent.
+L078	The party acts: Hilde moves to intercept the Iron Scavenger to protect Pip, while Pip searches for an alternative route or a way to divert the steam.
+L079	Fenn follows the direction the Bell-Ringer took toward the fish market, and Ysolde examines the oily residue on the gondola more closely to see if it leaves any physical traces on her hands or tools.
+L080	Mira pursues the shadow into the depths of the sea cave, while Bram attempts to read the sodden manifest before the tide pulls it away.
+L081	Bram charges the nearest hooded man to engage him in melee, while Mira attempts to circle around the group to catch the second man by surprise.
+L082	Hilde draws her weapon and advances cautiously toward the source of the muffled warnings, while Pip attempts to cast a more powerful light spell to clear the gloom.
+L083	Fenn tries to quickly grab the parchment before the figure is revealed, while Ysolde raises her mace to block the approaching Sallow Crew.
+L084	The party's response to the sudden wind and the rising breath from the stairs.
+L085	Ysolde attempts to scramble free from her snagged robes and run toward the shadows, while Fenn prepares to draw the Watch's attention away from her again.
+L086	Hilde raises her warhammer and prepares to strike, while Pip begins chanting the components for a defensive spell.
+L087	Hilde and Pip creep toward the opening of the dark passage to investigate the source of the thudding.
+L088	Hilde lunges forward to grab Pip's hand before he is pulled deeper into the gloom, while Pip attempts to cast a spell to repel the shadows coiling around their ankles.
+L089	Bram holds his position to keep a watchful eye on the man's movements, while Mira steps forward to try and calm the terrified stranger and ask him what he has seen.
+L090	Hilde swings her weapon at the nearest Echoing Dead while Pip tries to regain his balance and relight his torch.
+L091	Pip and Hilde cautiously descend the slippery, copper-scented stairs to follow the source of the rhythmic thrumming.
+L092	Bram searches the nearby pine roots for a sturdy branch or vine to create a makeshift rope, while Mira tries to grab Thal's hands again to provide a more secure hold.
+L093	Fenn gestures toward the narrow gap in the awnings to signal a retreat, while Ysolde attempts to ask the leader one last time what kind of debt he is trying to pay off.
+L094	Hilde reaches for her weapon and prepares for a sudden movement, while Pip carefully edges closer to the oily residue to inspect it more closely.
+L095	Ysolde asks Captain Vane why he was sailing through such heavy fog and if he saw anyone near the steps before arriving. Fenn examines the smashed crate and the leaking brine more closely to see if anything else remains inside.
+L096	Hilde raises her shield to her chest to prepare for a physical impact, while Pip reaches for a component pouch to attempt a defensive ward.
+L097	Hilde tries to scramble to her feet quickly while Pip draws his weapon and prepares to light a torch.
+L098	Ysolde stays frozen behind the planter to avoid detection, while Fenn attempts to break into a run toward the nearest narrow alleyway to lead the guards away from her.
+L099	Mira approaches the man to ask about the blackened gouge on his charm, while Bram examines the oily residue on his hands.
+L100	Ysolde rushes to Fenn's side to pull him toward safety, while Fenn prepares to investigate the source of the thudding from the gondola.
+L101	Bram ties the rope securely around his waist and Mira anchors the other end to a sturdy root. Together, they prepare to descend the slippery slope toward the cave mouth to retrieve the locket.
+L102	Mira and Bram approach Old Silas to help him drag the crate to higher ground.
+L103	Hilde draws her weapon and prepares for a fight, while Pip quickly tucks away his parchment and moves toward the shadows to find a vantage point.
+L104	Bram searches the edge of the trail for any heavy stones or thick vines that might serve as a makeshift anchor. Mira attempts to pull Thal toward a more stable patch of earth while calling out for him to grab her arm.
+L105	Pip attempts to drag Hilde away from the blue vapor toward a patch of clear air. Hilde remains unconscious and unresponsive to his touch.
+L106	Mira exits the ferry hut to join Bram at the jetty. Together, they follow the jagged tracks leading into the dark pine woods.
+L107	Hilde keeps her shield raised to protect Pip while Pip searches the area around the dented tin cup.
+L108	Mira pulls Bram toward the higher rocks while Bram attempts to peer into the churning spray to identify the source of the impact.
+L109	Mira asks Elowen exactly what happened to the silver and where it was lost. Meanwhile, Bram steps slightly closer to the treeline to confront Silas and demand what he is waiting for.
+L110	Hilde approaches the glowing pillar to examine the blue rune, while Pip stays close to guard her against the darkness ahead.
+L111	Mira rushes to help Bram out of the tide pool while they both investigate the source of the drumming crate.
+L112	Ysolde asks Captain Vane if he has ever seen anyone else move with that specific grace or if he knows which official might be involved in such transactions. Fenn reaches out to touch the seat of the gondola to see if the chill is a physical sensation or a lingering magical effect.
+L113	Bram swings his longsword at the attacker to protect the fallen Mira while Mira's unconscious form lies in the mud.
+L114	Mira rushes to Thal's side to steady him while Bram searches the shoreline near the cave entrance for the locket.
+L115	Hilde and Pip draw their weapons and prepare to defend themselves as the Silent Guard's movements become more erratic and fearful.
+L116	Ysolde tries to regain her footing and swing her mace at the nearest attacker, while Fenn peeks around the crate to identify their targets.
+L117	Mira tries to pull herself up from the sludge to regain her footing, while Bram holds the lantern high to scan the rising water for any sign of the stranger or an exit.
+L118	Ysolde examines the blue silk scrap more closely to see if it has any patterns or markings, while Fenn walks toward the alleyway to see if he can spot anyone lingering near the fish market.
+L119	Hilde raises her shield to guard Pip, while Pip draws her weapon and prepares to strike at anything emerging from the mist.
+L120	Hilde swings her warhammer at the source of the thudding sounds while Pip tries to cast a protective ward to keep the violet vapor at bay.
+L121	Ysolde whispers to Fenn, asking if he can see any other exits or hidden paths in the clutter around them.
+L122	Mira searches the tide pools one last time for any unusual residue, while Bram looks for a more accessible path around the cliffside.
+L123	Hilde checks Pip's wounds for bleeding while Pip searches the area where the shadow dissolved to see if anything remains.
+L124	Hilde braces her shield against the oncoming machine while Pip searches for an alternative route or a weapon to use against the Iron Scavenger.
+L125	Pip searches for a source for the chanting while Hilde prepares a spell to light the chamber.
+L126	Mira searches the interior of the dilapidated ferry shack for signs of the scavenger's recent passage, while Bram scans the shoreline for any broken items or disturbed silt left by the fleeing man.
+L127	Ysolde attempts to catch the child's eye and signal for silence, while Fenn tries to offer the boy a small, non-threatening token to distract him from the Gutter-Snakes.
+L128	Mira and Bram rush down to the shoreline to help Thal or pull him away from the rising tide.
+L129	Ysolde raises her shield to present a wall between the men and Fenn, while Fenn attempts to blend back into the shadows of the stairs.
+L130	Ysolde asks Captain Vane what happens to those who don't keep their mouths shut, while Fenn leans closer to the stone steps to listen to the specific words of the brine's chant.
+L131	Mira follows the stranger into the cave mouth while Bram attempts to salvage the manifest and the crate's contents before the tide rises further.
+L132	Pip and Hilde move cautiously toward the darkness to find the source of the chanting.
+L133	The thug stands over the fallen party members, but the sound of approaching footsteps echoes from the darkness beyond the rocks. Bram attempts to reach for his dagger while Mira struggles to regain consciousness.
+L134	Fenn holds the cold relic fragment close to his eyes to examine its markings, while Ysolde turns to ask Captain Vane if he has ever heard that specific tolling bell before.
+L135	Ysolde and Fenn brace themselves for the Sallow Crew's charge. Fenn tries to reach for the Academy-sealed crate to use as a shield.
+L136	Ysolde scrambles to her feet to intercept the Watchman, while Fenn attempts to pull the victim away from the mooring.
+L137	Ysolde rushes toward the canal to pull Fenn out before Silas Vane notices the splash.
+L138	Hilde reaches out to touch the shimmering magic while Pip keeps his torch held high to light the path ahead.
+L139	Fenn leans down to touch the vibrating brine, while Ysolde turns her attention away from the fleeing Captain to watch the weeping shadow in the alley.
+L140	Mira and Bram attempt to secure the floating crate before the tide pulls it out to sea.
+L141	Ysolde asks the leader for the name of the shrine the relic was stolen from and why the Gutter-Snakes are protecting it. Fenn waits to see if the leader's greed makes him willing to share more about who he works for.
+L142	Ysolde attempts to distract Silas Vane with a sudden, loud movement toward the dock, while Fenn scrambles to climb back onto the pier to avoid being seen in the water.
+L143	Mira draws her weapon and steps between Silas and the treeline while Bram moves to support the old man.
+L144	Ysolde turns her focus from the fallen man to face the approaching crew, while Fenn attempts to grab the unconscious figure to pull them deeper into the shadows of the gondola.
+L145	Ysolde approaches the stumbling man to see if he is a threat or a witness, while Fenn examines the blue silk for any identifying marks or crests.
+L146	Fenn quickly signals to Ysolde that they need to move, and they both attempt to slip through the narrow gap in the market stalls.
+L147	Hilde draws her warhammer and moves toward the sound while Pip prepares a spell to illuminate the darkness.
+L148	Pip continues the descent down the basalt steps, attempting to keep Hilde steady as the grinding vibrations grow louder.
+L149	Mira asks the man if he has seen this darkness approach the shoreline before, while Bram investigates the drifting fishing net to see if anything is caught within it.
+L150	Ysolde rushes to catch the collapsing man before he hits the ground, while Fenn reaches for the fluttering paper on the stone.
+L151	Mira and Bram approach the edge of the waterline to peer through the mist at the source of the thudding.
+L152	Mira searches the edge of the treeline for movement while Bram scans the area for any signs of tracks or footprints in the wet shingle.
+L153	Mira reaches out to steady Bram while Bram tries to peer through the spray to identify the source of the vibrations.
+L154	Mira reaches out to grab Bram's arm to pull him back from the tide, while Bram attempts to scramble toward the crate to find some leverage.
+L155	Pip searches for a way to descend into the grates while Hilde keeps watch for the Iron Scavenger.
+L156	Hilde moves toward the source of the shouting while Pip attempts to cast a light spell to reveal the stairs and the cause of the warmth.
+L157	Hilde tries to guide a coughing Pip toward a source of fresh air while Pip attempts to inspect the silver ring.
+L158	Ysolde draws her weapon to parry the Sergeant's next strike, while Fenn tries to swim toward the movement near the sunken crate.
+L159	Pip attempts to relight the torch while Hilde draws her weapon and holds her position in the darkness.
+L160	Fenn scrambles to his feet and grabs Ysolde's hand to pull her away from the light. The two of them turn and sprint deeper into the darkness of the alley to evade the approaching lanterns.
+L161	Mira draws her blade and searches the treeline more closely, while Bram keeps his shield raised and moves toward Old Silas to ensure his safety.
+L162	The heavy, rhythmic thudding grows louder as the water rises. Bram and Mira do not stir in the freezing surf.
+L163	Hilde strikes again at the twitching skeletal hand, while Pip moves toward the sound in the darkness below.
+L164	Mira and Bram decide to push deeper into the Rotting Hollow, moving toward the strongest source of the decay scent.
+L165	Mira examines the oily residue on Bram's hand, while Bram inspects the source of the heat in the fishing net.
+L166	Ysolde follows the trail of blood with her eyes toward the narrow alleyway, while Fenn asks the Sallow Crew member for more information about what might be lurking in the water.
+L167	Bram attempts to pry open the crate's lid despite the rising water, while Mira keeps her eyes on the cave entrance to watch for the stranger's return.
+L168	Hilde swings her warhammer blindly toward the source of the thrumming heat, while Pip attempts to pull his hand free to reach for his dagger.
+L169	Bram raises his shield and prepares to strike at the movement in the trees, while Mira draws her weapon and readies a spell to light the gloom.
+L170	The party is in total darkness with no magical light, facing a disorienting, omnipresent chanting that seems to come from the floor itself. Hilde cannot conjure light, and Pip cannot pinpoint the source of the sound.
+L171	Mira and Bram decide to press onward through the thicket, following the scent of rot to see if it leads to the scavenger's lair.
+L172	Mira examines the snapped reed closely while Bram searches the immediate area for any other signs of heavy footprints.
+L173	Bram drags the crate onto the solid path, and Mira rushes to secure it so it won't slide back into the waves. Once the crate is stable, both Mira and Bram lean in to investigate the source of the strange, sweet scent.
+L174	Fenn lunges to grab the victim's clothing before he falls into the water, while Ysolde attempts to strike the Watchman to create an opening.
+L175	Hilde secures the leather pouch and Pip follows the trail of refuse down the narrow ledge.
+L176	Fenn turns back to Ysolde to ask if she noticed anything else about the residue's texture, while Ysolde begins to examine the side of the gondola for any marks or carvings left by the passengers.
+L177	Pip and Hilde decide to cautiously retreat back up the slippery stairs to find a better vantage point. Once they reach a higher ledge, Hilde prepares to hold the stairs while Pip scans the fissure again from a distance.
+L178	Ysolde pushes herself up from the wet ground to check if she is injured, while Fenn reaches down to try and snag the bronze object from the water.
+L179	Hilde swings her hammer at the skeletal hand, while Pip prepares to strike whatever might be hiding behind it.
+L180	Ysolde stands her ground against the Sergeant to block his path, while Fenn attempts to climb out of the canal to rejoin her.
+L181	Hilde tries to brace herself and steady the group, while Pip attempts to peer into the fissure to see what caused the sudden shift.
+L182	Hilde attempts to decipher the runes to understand their magical purpose, while Pip moves toward the source of the clanking to investigate the noise.
+L183	Mira and Bram push into the dense thicket of black trees, following the scavenger's uneven tracks.
+L184	Hilde raises her shield to block the rising violet mist while Pip tries to scramble up the trembling masonry to find higher ground.
+L185	Mira and Bram halt their trek to scan the surrounding area for any movement in the darkness.
+L186	Mira and Bram follow the heavy bootprints into the darkness of the cave.
+L187	Mira approaches Elowen to offer comfort while Bram keeps a watchful eye on Silas in the treeline.
+L188	Mira struggles to stand up in the surf and draws her weapon, while Bram abandons the ruined manifest to help her toward the cave mouth.
+L189	Ysolde asks the leader of the Gutter-Snakes what they are guarding in the bundle and why it is worth such a fuss. Fenn reaches into his pocket to find a different, more valuable item to offer as a bribe while the leader speaks.
+L190	Mira raises her sword to face the armed men while Bram attempts to scramble toward the crate for cover.
+L191	Mira holds the rope out to Bram while they both peer into the darkness of the cavern to investigate the flickering light.
+L192	Fenn continues to struggle against the Shadow's grip to free himself, while Ysolde tries to shout a distraction or signal to the approaching patrol.
+L193	Ysolde raises her staff to intercept the Watchman's mace, while Fenn scrambles to grab the drowning victim before he slips into the canal.
+L194	Ysolde keeps her eyes fixed on the alleyway while Fenn turns his attention back to the Sallow Crew to demand more information about the canal.
+L195	Bram searches the cliff face one last time for any handholds or cracks, while Mira tries to guide Thal away from the rising waterline toward higher ground.
+L196	Hilde grabs Pip by the shoulder to pull him up, while Pip clutches the ring and tries to keep his eyes open through the thick sulfurous gas.
+L197	Hilde swings her hammer again at the source of the slapping sound, while Pip tries to crawl toward his weapon.
+L198	Pip reaches out to retrieve the piece of waxed paper while Hilde keeps her shield raised and eyes scanning the darkness.
+L199	Hilde descends the first few steps of the staircase to get a better view of the noise, while Pip searches his gear for any non-magical light source like flint or a torch.
+L200	Fenn steps away from the brine to approach the drifting gondola, while Ysolde moves toward the mouth of the alley to see if the shadow left any trace behind.
+L201	Mira scans the treeline one more time for the dark shape while Bram keeps his shield raised and stares into the gloom.
+L202	Fenn attempts to slip quietly into the hold while Ysolde moves to scout the upper deck of the gondola.
+L203	Fenn examines the relic fragment more closely to see if it reacts to the warmth of the silk, while Ysolde asks the empty air if the bell's tolling is a signal for anyone in particular.
+L204	Mira reaches out to steady Bram while trying to pull him away from the burning stone. Bram attempts to drop the stone and break its connection before the heat or the tide can take more from him.
+L205	Ysolde tries to scramble away from the Sergeant's reach while Fenn struggles to pull himself onto the embankment to reach her side.
+L206	Hilde and Pip inspect the shattered remains of the Silent Sentry and search the area around the gate for any clues left behind.
+L207	Fenn tries to signal to Ysolde without making a sound, and Ysolde attempts to use her weight to tip the crate over to create a distraction.
+L208	Ysolde asks Captain Vane if he knows who or what lives in that alleyway, while Fenn slowly approaches the flickering light to see what is casting that shadow.
+L209	Fenn beckons Ysolde toward the narrow opening behind the fishing nets, and together they attempt to squeeze into the cramped, sodden space to escape the circling Gutter-Snakes.
+L210	Hilde and Pip continue descending the stairs, pressing toward the source of the intensifying vibration.
+L211	Hilde raises her warhammer and prepares to strike at the source of the sound, while Pip tries to focus his vision to identify the approaching threat.
+L212	Mira scrambles up from the shingle and follows the man's cries toward the cave mouth, while Bram inspects the sodden canvas for any identifying marks or hidden items.
+L213	Ysolde turns to face the approaching guards, while Fenn dives toward the canal to search for the victim.
+L214	Mira tries to comfort Thal further to keep him moving, while Bram searches for any hidden path or way to scale the obsidian wall near the treeline.
+L215	Bram rushes to Mira's side to intercept the wolf, while Mira tries to stab upward at the beast's underbelly.
+L216	Hilde stays by the runes to monitor the magical vibrations, while Pip creeps closer to the edge to get a better look at the source of the clanking.
+L217	Pip draws his weapon and readies a strike, while Hilde raises her shield to stand between her companion and the sentinel.
+L218	Fenn holds up the iron key for Ysolde to see, and then Ysolde asks Captain Vane if he recognizes the shape or markings on the key.
+L219	Hilde and Pip investigate the fallen Silent Guard and the source of the hissing steam in the grates.
+L220	Ysolde attempts to scramble to her feet and strike at the Sergeant to keep him at bay. Fenn tries to heave himself out of the canal and onto the solid ground.
+L221	Pip carries Hilde through the final, narrow stretch of stairs toward the source of the heat and the thrumming noise.
+L222	Ysolde watches the official and the purse closely to see if they attempt to hide the money or signal anyone else. Fenn follows the drifting gondola to see if anyone else is on board or if it is truly empty.
+L223	Fenn and Ysolde step out from their hiding places with their hands raised. Ysolde attempts to address the Gutter-Snakes to explain that the child's silence was intended as a favor, while Fenn looks for any possible way to pacify the group without violence.
+L224	Hilde draws her weapon and Pip readies his torch as they cautiously approach the opening of the dark passage.
+L225	Hilde raises her warhammer in a defensive stance to ward off the wet slapping sound, while Pip tries to crawl toward the alcove to regain his footing.
+L226	Ysolde swings her mace at the nearest Crew member while Fenn casts a spell at the advancing shadows.
+L227	Ysolde scrambles to find her footing and swings her mace at the nearest sound, while Fenn stays low and prepares a spell to illuminate the fog.
+L228	Fenn turns his attention back toward the dark alleyway leading to the fish market to see if the Bell-Ringer left any more clues. Ysolde examines the texture and color of the greasy residue in the sludge one more time to see if it matches the residue in the gouge.
+L229	Mira asks Elowen for more details about the ink-like water, while Bram draws his weapon to block Silas's path.
+L230	Ysolde turns her attention back to the gondolier to ask him why he looks so terrified of the water and what he sees in the depths.
+L231	Mira attempts to listen for any movement within the treeline while Bram stands guard over Silas.
+L232	Mira attempts to disarm the man with the scimitar while Bram delivers a heavy blow to the attacker who swung at his chest.
+L233	Ysolde searches for any nearby objects to use as a makeshift ladder, while Fenn attempts to shout up to the man in the window.
+L234	Hilde scrambles back to her feet and searches for her weapon, while Pip attempts to crawl toward a more stable part of the stairs.
+L235	Ysolde attempts to roll away from the Sergeant's descending mace, while Fenn tries to find a handhold to pull himself out of the canal.
+L236	Ysolde holds a lantern low to dry the ink while Fenn attempts to decipher the names and figures before they fade completely.
+L237	Hilde tries to trace the source of the rhythmic humming, while Pip uses the torch to scan the rippling shadows ahead for any movement.
+L238	Hilde draws her weapon and moves toward the stairs, while Pip attempts to cast a light spell again to pierce the gloom.
+L239	Pip slowly creeps down the stairs toward the tapping sound while Hilde holds her light source aloft to push back the shadows.
+L240	Hilde and Pip prepare to defend themselves against the animated armor.
+L241	Bram charges toward the hooded men with his sword raised, while Mira draws her weapon and moves to intercept anyone attempting to approach Old Silas or the crate.
+L242	Mira leads Thal away from the shore toward higher ground. Bram searches the nearby treeline for a way to reach the high, narrow trail he spotted earlier.
+L243	Mira and Bram rush to help Elias secure the crate before it slides into the sea.
+L244	Mira draws her blade and stands defensively beside Bram, while Bram prepares a spell to illuminate the creature in the surf.
+L245	Mira attempts to pry the stone from Bram's hand while Bram tries to maintain his footing on the slippery, exposed seabed.
+L246	Ysolde scans the immediate area for any signs of the creature, while Fenn keeps a close watch on the canal's surface.
+L247	Pip checks to see if Hilde is still unconscious and tries to shield them both from the blue vapor. Hilde wakes up and attempts to stand, looking for a way to navigate the landing without disturbing the gas.
+L248	Ysolde and Fenn hurry away from the wharf into the thick fog, keeping the manifest close. They head toward the nearest well-lit alley to examine the document and escape the rhythmic thrumming.
+L249	Bram holds his ground and prepares to strike, while Mira draws her weapon and attempts to circle around the wolf's flank.
+L250	Hilde and Pip respond to the sudden noise and quickening vibrations.
+L251	Hilde raises her shield and prepares to strike at the movement, while Pip holds his light steady to see what is stirring in the shadows.
+L252	Mira follows the trail of bootprints deeper into the cave while Bram draws his weapon and scans the darkness for the lantern light.
+L253	Fenn examines the contents of the blood-stained satchel while Ysolde draws her weapon and guards the entrance to the alleyway.
+L254	Mira shakes the rain from her hair and stares up at the ledge, while Bram attempts to wring out the canvas to see if any markings appear in the folds.
+L255	Hilde maintains her defensive stance to keep the Iron Scavenger at bay while Pip attempts to find a path toward the source of the steam deep below.
+L256	Ysolde and Fenn press themselves deeper into the shadows to remain unheard. Fenn reaches for the manifest to ensure it is secure while Ysolde keeps a hand on her weapon, watching the churning canal.
+L257	Fenn and Ysolde scramble through the narrow gap and press themselves into the shadows of the alleyway. They wait silently to see if the Gutter-Snakes follow or if they can hear any movement from the market behind them.
+L258	Mira approaches the rotting jetty to search for a way onto the ferry landing, while Bram inspects the immediate shoreline for any signs the scavenger might have dropped while fleeing.
+L259	Ysolde tries to speak to the Gutter-Snakes one more time to ask what they intend to do with the relic now that they are so distracted, while Fenn steps back to observe the surrounding shadows and any hidden exits.
+L260	Mira tries to calm Elowen and asks for more details about the darkness that took the girl, while Bram searches the shoreline for any physical tracks or residue left by the entity.
+L261	Ysolde and Fenn move toward the two men to intervene in the struggle with the gondolier.
+L262	Hilde raises her shield and braces for an impact while Pip attempts to cast a light spell directly onto the stairs.
+L263	Fenn struggles violently against the Shadow's grip while Ysolde attempts to scramble toward the discarded ledger to see if it holds any clues or utility.
+L264	Ysolde waves her arms to get the man's attention while Fenn begins to climb the stairs toward the window.
+L265	Bram attempts to defend the unconscious Mira while fend off the remaining two attackers. Mira tries to regain consciousness and reach for her weapon.
+L266	Hilde and Pip cautiously continue their descent toward the source of the clanking sound.
+L267	Mira reaches out for a hand as she tries to pull herself up from the mud. Bram abandons his approach toward the locket to reach down and help Mira.
+L268	Mira tries to push through the pain to strike at her attackers, while Bram swings his longsword in wide arcs to clear space around her.
+L269	Hilde and Pip move closer to the source of the vibrations to find the machinery.
+L270	Fenn tries to distract the patrol away from Ysolde's position, while Ysolde attempts to slip deeper into the shadows.
+L271	Pip follows the direction of the rhythmic vibration down the spiral stairs while Hilde keeps her shield raised to protect them both from the shadows below.
+L272	Bram tries to crawl toward Mira to shield her from the approaching shadow, while Mira attempts to wake and reach for her weapon as the footsteps draw near.
+L273	Ysolde and Fenn scramble toward the shadows of the alley to hide from the approaching patrol.
+L274	Ysolde moves to investigate the man in the shadows while Fenn rushes toward the edge of the quay to see if the object can be retrieved.
+L275	Pip desperately tries to clear the blue vapor away from Hilde's face while reaching for her hand.
+L276	Hilde examines the shimmering trail while Pip holds a light steady to peer into the crack in the masonry.
+L277	Fenn reaches down to grab Ysolde's hand to pull her from the water. Ysolde attempts to scramble up the steps alongside him while remaining as quiet as possible.
+L278	Hilde swings her warhammer at the approaching shadow while Pip attempts to steady himself and draw his weapon.
+L279	Hilde raises her shield to meet the first strike while Pip lunges forward with his torch to drive the shadows back.
+L280	Mira holds her position to guard the path toward the pines, while Bram moves to check on Silas near the treeline.
+L281	Pip continues to strike the flint with all his might, while Hilde swings her hammer in a wide arc to clear the space around them.
+L282	Pip swings his torch toward the silhouette to drive it back, while Hilde braces herself to strike the figure as it emerges from the mist.
+L283	Ysolde attempts to freeze and remain silent while Fenn tries to dodge the stranger's reach.
+L284	Mira and Bram call out to Elias to see if he can help secure the crate or assist in investigating the source of the thudding.
+L285	Hilde struggles to regain her breath and desperately searches for her hammer while Pip tries to reach her side.
+L286	Mira attempts to tie a secure knot around the crate while Bram holds it steady against the waves.
+L287	Bram attempts to swim through the rising tide to reach Mira's ledge, while Mira looks for a way down to help him or a path to follow the stranger's direction.
+L288	Bram tries to brace his legs to keep from slipping while Mira grabs Old Silas to prevent him from being pulled into the tide.
+L289	Hilde holds her torch high to light the way while Pip follows closely behind her.
+L290	Hilde descends the stairs cautiously with her hammer raised, while Pip follows closely behind, keeping his eyes peeled for movement in the shadows.
+L291	Fenn struggles to kick at the Shadow's legs to break his grip, while Ysolde searches the nearby trash for anything she can use as a makeshift weapon.
+L292	Mira asks the man to explain what 'the shadow' is and where it comes from, while Bram attempts to use his tools or a cloth to see if the pulsing oil can be contained or neutralized.
+L293	Mira attempts to catch the man as he climbs, while Bram moves toward the cliffside to search for whatever he might be running from.
+L294	Hilde pulls Pip away from the grasping shadows while Pip attempts to cast a light spell to pierce the violet haze.
+L295	Pip holds his torch high to push back the mist while Hilde steps closer to him for protection.
+L296	Ysolde struggles to free her robes from the crate without making more noise, while Fenn peeks out from the fishing nets to see how many Gutter-Snakes are approaching and where they are standing.
+L297	Ysolde rushes to defend Fenn while the Sallow Crew emerges from the fog.
+L298	Hilde struggles to find her footing and draws her weapon, while Pip tries to sense the direction of the approaching footsteps through the mist.
+L299	Ysolde prepares to strike the approaching figure while Fenn investigates the blue silk caught in the gondola's latch.
+L300	Hilde swings her warhammer in a wide, testing arc to strike at the shadow, while Pip attempts to cast a light spell to pierce the darkness.
+L301	Fenn approaches the hooded figure and asks who they are and why they are watching the alleyway. Ysolde remains by the gondola to inspect the dark sludge trailing into the water.
+L302	Ysolde raises her mace to intercept the Sergeant, while Fenn reaches for the pale hand in the water.
+L303	Bram tries to shove the wounded attacker back with his shield to create more distance for Mira.
+L304	Bram and Mira desperately scan the rising tide for any sign of Thal's movement or gear. They then attempt to find a higher vantage point to track where the current might have swept him.
+L305	Ysolde raises her mace to meet the advancing Sallow Crew while Fenn tries to grab the Academy-sealed crate to use as cover.
+L306	Hilde rushes toward the Silent Guard to provide cover, while Pip attempts to strike at the construct's joints to slow its advance.
+L307	Mira scans the coastline for a safer way up the cliff, while Bram inspects the merchant's crest to identify the owner.
+L308	The hooded men advance upon the fallen pair, but the hooded man and Old Silas emerge from the shadows to intervene.
+L309	Hilde draws her battleaxe and steps in front of Pip, while Pip quickly tucks his parchment away and prepares a spell.
+L310	Ysolde draws her staff and moves toward Fenn to help him up. Fenn turns his attention toward the source of the splash in the canal.
+L311	Ysolde asks Captain Vane what specific debts or secrets the tide is rumored to claim, and Fenn turns to inspect the empty gondola one more time to see if anything was left behind in the mist.
+L312	Bram tries to encourage Thal to keep moving while Mira helps him maintain his footing on the slippery trail.
+L313	Hilde and Pip move cautiously toward the stairwell to investigate the source of the rhythmic thudding.
+L314	Mira and Bram move toward the jagged rocks to investigate the source of the thudding.
+L315	Hilde raises her weapon to intercept the spirit, while Pip attempts to cast a spell to reveal what the man is fleeing from.
+L316	Fenn tries to wrench himself free from the Shadow's grip while Ysolde attempts to scramble to her feet and find a weapon.
+L317	Mira ignores the young man's outburst to focus on Elowen's clue, while Bram prepares to scale the cliffs toward the dark cave mouth.
+L318	Ysolde holds her ground to protect Fenn while Fenn attempts to crawl deeper into the shadows to find a better vantage point or an escape route.
+L319	Ysolde attempts to intimidate the crew to buy Fenn time, while Fenn prepares to strike or retreat toward the gondola's edge.
+L320	Fenn attempts to grab Ysolde and pull her away from the alleyway before the patrol arrives. Ysolde reaches for the heavy stone to use as a weapon or a tool for escape.
+L321	Mira stops to inspect the churned mud for any recent disturbances, while Bram holds her flank and keeps his eyes on the shadows.
+L322	Hilde raises her hammer in a defensive stance while Pip attempts to strike his flint to relight the torch.
+L323	Mira tries to press her hand against her side to stem the bleeding while looking for a way to strike back. Bram scrambles toward the heavy crate to use it as a shield against the oncoming thugs.
+L324	Ysolde pushes herself up from the wet marble to face the Sergeant, while Fenn searches the murky canal for the victim or the glint of metal.
+L325	Hilde attempts to drag Pip into the alcove and raise her hammer to defend them, while Pip tries to raise his shortsword against the approaching sound.
+L326	Fenn approaches the gondola to inspect its hull and interior for any lingering traces of the brine, while Ysolde calls out into the fog to ask the shadow if it is injured or needs assistance.
+L327	Hilde attempts to scramble back to her feet and reposition herself for a strike, while Pip tries to maneuver around the construct's heavy limbs to find a way to strike at its core.
+L328	Ysolde calls out to Captain Vane to ask what exactly the Customs House officials are looking for in the brine. Fenn reaches for the soaked piece of fine silk snagged on the crate.
+L329	Mira reaches out to help Bram up from the stones while Bram tries to get a better look at the source of the thudding.
+L330	Bram searches for any solid rock or embedded root to create an improvised lever, while Mira attempts to grab Thal by his belt or gear to hold him steady against the surging tide.
+L331	Bram heads toward the man sitting by the jetty at the ferry landing, and Mira follows to check on him and Elowen.
+L332	Bram attempts to find a path to the narrow trail, while Mira tries to calm Thal as the tide rises.
+L333	Hilde and Pip, investigate the discarded gear and rations on the ledge.
+L334	Hilde attempts to use her magical essence to sense the origin of the vibration while Pip peers into the darkness toward the tapping sound.
+L335	Mira and Bram attempt to secure the second crate before it drifts too far out to sea.
+L336	Ysolde keeps a close eye on the trembling Silas Vane to ensure he doesn't bolt, while Fenn moves to investigate the source of the rhythmic splashing in the canal.
+L337	Mira and Bram decide to light a small, shielded torch to better illuminate the immediate surroundings and search for any physical signs of the scavenger's passing.
+L338	Pip tries to drag the unconscious Hilde further away from the thickest part of the blue vapor toward a clearer area on the landing.
+L339	Hilde and Pip peer deeper into the silent fissure to see if the thrumming has stopped or merely changed. Pip raises his torch higher to illuminate the base of the crack.
+L340	Mira draws her shortsword and stands ready to defend the group, while Bram carries Old Silas toward the safety of the trees.
+L341	Mira pushes herself up and follows the trail of bootprints, while Bram grips his weapon and keeps a watchful eye on the retreating lantern light.
+L342	Mira and Bram search the dead wolf for any clues about the scavenger, then continue following the trail into the thicket.
+L343	Mira turns her attention back to the Man at the Jetty to ask what the rising tide means for the village, while Bram secures the pulsing stone in a cloth to keep it away from the encroaching water.
+L344	Fenn searches the area near the gondola for any discarded items or clues left by the crew, while Ysolde investigates the mouth of the alleyway to see if anything else catches her eye in the mist.
+L345	Mira attempts to grab Bram's collar to drag him toward the higher rocks. Bram reaches for the crate to steady himself against the waves.
+L346	Mira searches the shoreline for any physical sign of the thing the man described, while Bram keeps a close watch on the darkening water.
+L347	Ysolde struggles to her feet to face the Sergeant, while Fenn swims toward the thrashing in the canal.
+L348	Hilde prepares to strike the twitching gauntlet while Pip searches for a way to create a steady light.
+L349	Pip strikes a torch to light the way while Hilde draws her weapon and prepares to defend the stairs.
+L350	Fenn waits for the pain to subside and checks his gear, while Ysolde searches the immediate area for a way to reach the upper floor more safely.
+L351	Fenn tries to sprint in the opposite direction to lure the patrol away from Ysolde, while Ysolde attempts to scramble behind a nearby stone planter to hide.
+L352	Mira helps Bram to his feet while Bram calls out to Old Silas for assistance in watching the first crate.
+L353	Hilde reaches out toward the trembling tin cup while Pip attempts to strike the flint to create a spark.
+L354	Ysolde attempts to scramble to her feet to defend herself, while Fenn struggles to kick toward the surface to escape the current.
+L355	Pip attempts to dive behind cover and hide, while Hilde raises her torch and prepares a divine spell to defend them.
+L356	Ysolde and Fenn freeze in the light, scanning the direction of the footsteps to identify their pursuer.
+L357	Bram attempts to stand and push the bandits back to create a path for retreat, while Mira tries to regain consciousness to assist him.
+L358	Hilde attempts to guide Pip toward her voice by calling out more specific landmarks, while Pip tries to crawl along the ground to find her hand or a familiar object.
+L359	Ysolde raises her shield to block the Sergeant's next strike while Fenn attempts to grab a protruding stone to pull himself from the water.
+L360	Ysolde attempts to further divert Silas Vane's attention away from the canal, while Fenn desperately tries to pull himself onto the pier.
+L361	Ysolde prepares to strike at the sound of the splashing footsteps, while Fenn attempts to peer deeper into the canal to identify the source of the rhythmic thrumming.
+L362	Hilde reaches out toward the pulsing magical trail while Pip prepares to follow her lead.
+L363	Hilde raises her shield to face the threshold while Pip attempts to channel a desperate burst of light to reveal the source of the thudding.
+L364	Ysolde asks Captain Vane why he looked toward the alleyway when the key was shown to him. Fenn turns his attention toward the dark alleyway to see if anything is hiding within its shadows.
+L365	Mira climbs onto a higher ledge to avoid the rising water while Bram attempts to track the stranger's direction by the sound of their footsteps through the surf.
+L366	Bram, Mira, and Old Silas attempt to pull the crate and the old man to higher ground before the next swell hits.
+L367	Ysolde inspects the Customs House seal while Fenn examines the silk scrap and the shimmering residue left on his fingers.
+L368	Pip attempts to approach the Silent Sentry without being noticed, while Hilde holds her torch steady to avoid casting disruptive shadows.
+L369	Fenn sets the ledger aside to watch the dark shape approaching, while Ysolde approaches the edge of the steps to see if anyone is on board the vessel.
+L370	Pip attempts to strike the Sentry again while Hilde recovers her footing and prepares a spell to bolster her strength.
+L371	Hilde and Pip inspect the fallen debris for any gaps and then prepare to descend the dark stairs into the hold.
+L372	Mira and Bram decide to head back toward the edge of the thicket to seek a different vantage point or perhaps consult a local guide.
+L373	Hilde raises her shield to intercept the incoming blow, while Pip circles around the side to strike at the construct's joints.
+L374	Hilde rushes to Pip's side to pull him back to safety while Pip tries to scramble to his feet.
+L375	Pip holds the torch steady to illuminate the area further, while Hilde steps forward to scan the shifting shadow with her warhammer ready.
+L376	Mira examines the pulsing stone to see if she can sense any magical aura, while Bram holds it carefully to see if the rhythm changes in response to his touch.
+L377	Fenn attempts to find a way to bypass the crew or access the gondola's hold, while Ysolde searches for any other clues or disturbances near the vessel's side.
+L378	Hilde swings her shield in a wide arc to clear space, while Pip reaches for his dagger to defend himself in the dark.
+L379	Mira demands to know what the hunger specifically wants, while Bram tries to shield the pulsing stone from the rising, oily water.
+L380	Mira draws her weapon and stares toward the dark thicket, while Bram stands to guard Old Silas.
+L381	Hilde calls out to Pip to find him through the steam, then prepares to strike the Iron Scavenger if it moves toward his last known position.
+L382	Hilde draws her weapon and Pip raises his torch to peer into the crevice.
+L383	Hilde swings her warhammer to clear the mist and protect Pip, while Pip tries to focus his vision to identify the source of the heavy dragging sound.
+L384	Fenn attempts to signal Ysolde to stay hidden while he tries to calm the lookout child with soft words. Ysolde remains still and watches the Gutter-Snakes to see if they notice the child's sudden movement.
+L385	Mira and Bram scramble to grab hold of the crate to stop it from sliding into the surf while keeping a wary eye on the source of the thudding.
+L386	Fenn and Ysolde stay low in the shadows, watching the Gutter-Snakes to see if they notice them or if the argument turns physical. Once they have a better sense of the children's mood, the party moves closer to eavesdrop on the specifics of their disagreement.
+L387	Mira leads the way toward the skeletal remains of the ferry landing while Bram keeps a close watch on the cliffs behind them.
+L388	Hilde swings her warhammer at the source of the slapping sound, while Pip tries to pull himself into the shadows of the alcove.
+L389	Hilde attempts to drag Pip further into the shadows to hide, while Pip tries to grip his weapon despite his dizziness.
+L390	Mira and Bram push deeper into the cavern to find the stranger before the rising tide cuts off their escape.
+L391	Ysolde rushes forward to intercept the Sergeant's mace, while Fenn attempts to reach the victim with their weapon drawn.
+L392	Ysolde scrambles to her feet to face the approaching Watch, while Fenn dives toward the canal to search for the drowning man.
+L393	Mira asks Thal for a description of the locket, while Bram attempts to scout the cave entrance for any signs of the item near the waterline.
+L394	Ysolde and Fenn quickly recover the drifting manifest from the water before Silas Vane can turn around again.
+L395	Mira rushes toward the man to offer assistance, while Bram moves to watch the shadows looming behind the cliffs.
+L396	Hilde and Pip cautiously descend the dark stairs toward the source of the thrumming.
+L397	Hilde grips her warhammer and prepares to descend into the darkness, while Pip tucks his charcoal away and follows close behind her.
+L398	Hilde swings her hammer defensively in the direction of the scrape, while Pip attempts to steady himself and draw his weapon.
+L399	Pip attempts to strike at the pulsing blue core while Hilde uses her shield to shove the creature's erratic limbs aside.
+L400	Mira tries to pull the Scavenger up to safety while Bram examines the torn canvas in the crevice.
+L401	Fenn steps closer to the edge of the gondola to attempt a greeting with the Sallow Crew, while Ysolde keeps a watchful eye on the swirling water where the book vanished.
+L402	Bram scrambles to regain his footing and raise his shield, while Mira draws her steel to face the shifting shadow in the treeline.
+L403	Bram and Mira scan the coastline from the ledge to see if any debris or clothing from Thal has washed up in the surf. They then search the immediate area of the Pine Path for anything that could be used as a signal or a tool to aid a rescue.
+L404	Hilde and Pip approach the fissure to investigate the source of the scent and the end of the shimmering trail.
+L405	Ysolde calls out to the Captain one last time to ask what he knows about the Customs House and why the bell's sound frightened him so deeply. Fenn examines the relic fragment more closely to see if the pulse of its light matches the rhythm of the underwater bell.
+L406	Bram calls out to Mira and Thal to show them the path, then the three of them begin the steep ascent up the muddy trail.
+L407	Ysolde and Fenn approach the drifting gondola to inspect the source of the dark sludge and the empty vessel.
+L408	Hilde scrambles to her feet to stand over the fallen Pip, while Pip attempts to use his magic to cast a protective ward around them both.
+L409	Ysolde and Fenn move closer to the docks to observe the unloading process more clearly.
+L410	Hilde plants her feet to resist being pulled by the rising shadow, while Pip attempts to cast a spell of light to push the ink back.
+L411	Pip rushes to Hilde's side to check if she is alright. Then, the pair attempts to descend the staircase toward the source of the machinery.
+L412	Hilde raises her weapon to guard the doorway while Pip attempts to cast a spell to disperse the violet vapor.
+L413	Hilde raises her shield to intercept the armor's spear while Pip attempts to strike at the joints of the suit's legs.
+L414	Hilde and Pip cautiously approach the deactivated Silent Guard to examine the source of its mechanical malfunction.
+L415	Ysolde reaches into the canal to retrieve the sodden prayer book while Fenn watches the Sallow Crew for any sign of aggression.
+L416	Ysolde braces her shield to parry the Sergeant's next attack, while Fenn reaches for the knife held by the figure in the shadows.
+L417	Hilde raises her shield to block the path, while Pip swings his torch in wide arcs to drive the shadows back.
+L418	Bram attempts to use his heavy cloak as a makeshift rope to loop around Thal's waist, while Mira calls out to Thal to grab onto the fabric with all his might.
+L419	Mira and Bram push through the thick brambles, searching for any broken branches or trampled mud that might indicate the scavenger's recent passage.
+L420	Mira checks on Elowen to see if she is unharmed, while Bram inspects Silas's body for any clues about the darkness in the tide.
+L421	Ysolde signals for Fenn to retreat while Fenn attempts to swim toward the book before Silas Vane can move.
+L422	Hilde swings her warhammer in a wide arc at the zombie's chest, while Pip moves to a new position to aim for the creature's head.
+L423	Hilde attempts to find Pip by calling out again while keeping her weapon raised against the vibrations of the construct. Pip tries to follow the sound of Hilde's footsteps or the rhythmic thuds to find her direction.
+L424	Fenn tries to push the Shadow away to create space for Ysolde. Ysolde reaches for a heavy stone on the ground to defend herself.
+L425	Pip approaches the jagged fissure to examine the shimmering trail more closely, while Hilde draws her weapon and keeps watch on the stairs behind them.
+L426	Mira and Bram approach the dark shape wedged in the Jagged Rocks to investigate the source of the rhythmic thudding and the scent of spices.
+L427	Ysolde leans closer to the spilled liquid to examine its pulsing rhythm, while Fenn approaches the smashed crate to inspect its contents and the broken seal.
+L428	What does the party do now?
+L429	Bram and Mira attempt to find a way to enter the cave safely before the tide rises any further. Thal frantically searches the shoreline for any other clues about the locket's location.
+L430	Hilde raises her shield and prepares to strike, while Pip raises his torch higher to illuminate the staircase.
+L431	Mira and Bram approach the crate to investigate the source of the scent.
+L432	Bram signals for Mira to climb down quickly while he approaches the cave mouth to investigate the source of the silver glint.

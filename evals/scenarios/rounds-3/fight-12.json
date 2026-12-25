@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Page": 21,
+    "Run": "20261213-105811-rc2-long-head",
+    "Scenario": "bell-long",
+    "Seed": 2
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde attempts to demand the bell back and threatens him with consequences, while Fenn prepares to lunge and disarm the man.",
+    "Ysolde maintains her intimidating stance over the thief while Fenn lies unconscious in the mud.",
+    "Fenn pushes himself up from the mud to support Ysolde, while Ysolde maintains her stare to keep the thief off-balance."
+  ],
+  "untilFightEnds": true
+}

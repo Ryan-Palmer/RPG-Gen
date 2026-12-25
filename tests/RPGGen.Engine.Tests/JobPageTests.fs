@@ -177,6 +177,37 @@ let tests =
               Expect.isEmpty (heldOn left) "also after they have gone home"
           }
 
+          test "whoever has the page tells an earned truth only if it was put to them (#507)" {
+              let world = Evolve.ofPages [ taken true; walkIn 1 ]
+              let person id = world.Characters[CharacterId id]
+
+              let speaker =
+                  JobVisit.speaker world [ taken true; walkIn 1 ] []
+                  |> Option.map (fun speaker -> world.Characters[speaker.Person])
+
+              let tellers who =
+                  let asked: Truths.Asked =
+                      { Truth = "The owls are a map."
+                        People = who |> List.map person }
+
+                  speaker
+                  |> Option.bind (fun speaker -> Truths.whoStillTells [ speaker ] asked)
+                  |> Option.map (fun asked -> asked.People |> List.map (_.Id >> Id.character))
+
+              Expect.equal (speaker |> Option.map _.Name) (Some "Orra") "Orra steps in"
+              Expect.equal (tellers [ "pell" ]) None "Pell was asked: nobody tells it on her page"
+              Expect.equal (tellers [ "pell"; "orra" ]) (Some [ "orra" ]) "she was asked too"
+
+              let asked: Truths.Asked =
+                  { Truth = "The owls are a map."
+                    People = [ person "pell"; person "orra" ] }
+
+              Expect.equal
+                  (Truths.whoStillTells [ person "pell" ] asked |> Option.map (fun asked -> asked.People.Length))
+                  (Some 1)
+                  "off her page: those the dice left able to answer"
+          }
+
           test "a spot that a page made at the place is the place, with its people and without the one who asked" {
               let shelf = LocationId "the-shelf"
 
@@ -403,6 +434,42 @@ let tests =
               Expect.stringContains unpaid.Beat "Orra shuts the cupboard." "the repair is the page"
               Expect.isFalse (unpaid.Events |> List.exists _.IsGoldChanged) "no gold for a goal not met"
               Expect.isFalse (unpaid.Events |> List.exists _.IsXpGained) "and no XP"
+          }
+
+          testTask "a whole page: the repair she steps into asks nobody else for an earned truth (#523)" {
+              let truth = "The ferryman sank his own boat to hide the stolen bell."
+
+              let earned =
+                  NotebookUpdated
+                      { DmNotebook.Empty with
+                          Secrets =
+                              [ { Truth = truth
+                                  Clues = []
+                                  EarnedOn = Some 1
+                                  ToldOn = None } ] }
+
+              let play kind =
+                  task {
+                      let! (_: Page), _, (resolving: string list), _ =
+                          ReplyTests.playWith
+                              (new ReplyTests.Spoken("YES", "ask one of these people for this truth?"))
+                              [ taken true; walkIn 1; page 2 [ earned ] ]
+                              { talk with Kind = kind }
+                              { ReplyTests.resolutionWith None with
+                                  Ops = [ CompleteQuest(quest, "done") ] }
+                              "Mira looks round the kiln."
+
+                      Expect.hasLength resolving 2 "the answer and the repair"
+                      Expect.stringContains resolving[0] $"THE PARTY ASKS FOR THIS NOW: {truth}" "in the first request"
+                      Expect.isFalse (resolving[0].Contains "IN THE WAY") "nobody steps in yet"
+                      Expect.stringContains resolving[1] "IN THE WAY: Orra [orra]" "in the repair"
+                      return resolving[1]
+                  }
+
+              let! (pells: string) = play (Contest(SkillCheck Insight, CharacterId "pell", SkillCheck Deception))
+              Expect.isFalse (pells.Contains "THE PARTY ASKS FOR THIS NOW") "put to Pell, who may not answer: it waits"
+              let! (both: string) = play (Check("they know", SkillCheck Insight, Medium, Normal, None))
+              Expect.stringContains both "so Orra [orra], whomever" "put to them both: she alone tells it"
           }
 
           testTask "a whole page: a won roll brings her in before anything is told, and she says why" {

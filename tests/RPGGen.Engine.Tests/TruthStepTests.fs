@@ -1,0 +1,203 @@
+/// #507: a truth the party has earned is told when they ask for it. The question with fake odds, the roll it takes away,
+/// the note, and the lore that may not give it away.
+module RPGGen.Engine.Tests.TruthStepTests
+
+open System.Threading
+open System.Threading.Tasks
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Engine.Tests.NotebookPromptTests
+
+let private secret truth earned told =
+    { notebook.Secrets.Head with
+        Truth = truth
+        EarnedOn = earned
+        ToldOn = told }
+
+let private holding secrets = withNotebook { notebook with Secrets = secrets }
+
+/// Each truth's share of YES; the questions put, in order.
+let private askWith (actions: PlannedAction list) (world: World) (said: string) (share: string -> float) =
+    let questions = System.Collections.Concurrent.ConcurrentQueue<string>()
+
+    let odds _ _ (question: string) _ (_: CancellationToken) =
+        questions.Enqueue question
+        let yes = share question
+        Task.FromResult(Some(Map [ "YES", yes; "NO", 1.0 - yes ]), Shared.marker "askedforcheck")
+
+    let asked, _ =
+        (TruthStep.ask odds world (pages 3) None actions said CancellationToken.None).GetAwaiter().GetResult()
+
+    asked, questions.Count
+
+let private ask = askWith []
+
+let private check skill against = Check("why", SkillCheck skill, Medium, Normal, against |> Option.map ObstacleId)
+
+let private act kind : PlannedAction =
+    { Actor = mira
+      Intent = "act"
+      Kind = kind }
+
+[<Tests>]
+let tests =
+    testList
+        "earned truths"
+        [ test "only a truth that is earned and untold is asked about, in both orders" {
+              let world =
+                  holding [ secret "open" None None; secret "told" (Some 1) (Some 2); secret "waits" (Some 2) None ]
+
+              let asked, count = ask world "I ask Old Tam what he saw." (fun _ -> 1.0)
+              let asked = Expect.wantSome asked "asked for"
+              Expect.equal asked.Truth "waits" "the one that waits"
+              Expect.equal (asked.People |> List.map _.Id) [ tam ] "Old Tam tells it"
+              Expect.equal count 2 "one truth, two orders"
+              Expect.equal (ask world "I ask Old Tam for a net." (fun _ -> 0.1)) (None, 1) "a clear no settles it"
+          }
+
+          test "nothing waits, or nobody is there to answer: no question" {
+              Expect.equal
+                  (ask (holding [ secret "open" None None ]) "I ask Old Tam." (fun _ -> 1.0))
+                  (None, 0)
+                  "none waits"
+
+              let alone =
+                  { holding [ secret "waits" (Some 1) None ] with
+                      Characters = world.Characters |> Map.remove tam }
+
+              Expect.equal (ask alone "I ask what this is." (fun _ -> 1.0)) (None, 0) "nobody here"
+          }
+
+          test "of two truths asked for, one is told: the surest" {
+              let world = holding [ secret "first-truth" (Some 1) None; secret "second-truth" (Some 2) None ]
+
+              let asked, _ =
+                  ask world "I ask Old Tam." (fun question -> if question.Contains "first-truth" then 0.95 else 0.85)
+
+              Expect.equal (asked |> Option.map _.Truth) (Some "first-truth") "one a page"
+          }
+
+          test "no roll is left on the asking; other acts keep theirs" {
+              let teller = world.Characters[tam]
+              let asked: Truths.Asked = { Truth = "waits"; People = [ teller ] }
+
+              let isTaken kinds = kinds |> List.map act |> Truths.withoutRoll world asked |> List.map _.Kind.IsNoRoll
+
+              let others = [ check Perception None; check Persuasion (Some "someone-else") ]
+
+              for asking in
+                  [ check Persuasion None
+                    check Intimidation (Some "old-tam")
+                    Contest(SkillCheck Insight, tam, SkillCheck Deception) ] do
+                  Expect.equal (isTaken (asking :: others)) [ true; false; false ] "only the asking"
+
+              Expect.equal (isTaken [ check Performance None ]) [ false ] "a song for the crowd asks nothing"
+
+              Expect.equal
+                  (isTaken [ check Persuasion (Some "old-tam"); check Persuasion (Some "old-tam") ])
+                  [ false; false ]
+                  "one may be for his ring: both are rolled"
+          }
+
+          test "whoever is rolled against for an answer is the one asked, though the words name another" {
+              let crew =
+                  { world.Characters[tam] with
+                      Id = CharacterId "wet-work-crew"
+                      Name = "Wet-Work Crew" }
+
+              let here =
+                  { holding [ secret "waits" (Some 1) None ] with
+                      Characters = world.Characters |> Map.add crew.Id crew }
+
+              let asks kinds =
+                  askWith (kinds |> List.map act) here "I ask Old Tam what he saw." (fun _ -> 1.0)
+                  |> fst
+                  |> Option.map (fun asked -> asked.People |> List.map _.Id)
+
+              Expect.equal (asks [ check Intimidation (Some "wet-work-crew") ]) (Some [ crew.Id ]) "a check"
+
+              Expect.equal
+                  (asks [ Contest(SkillCheck Insight, crew.Id, SkillCheck Deception) ])
+                  (Some [ crew.Id ])
+                  "a contest"
+
+              Expect.equal (asks [ check Athletics (Some "wet-work-crew") ]) (Some [ tam ]) "a chase asks nothing"
+              Expect.equal (asks [ check Intimidation None ]) (Some [ tam ]) "nobody rolled against"
+          }
+
+          test "the note names the truth and who tells it; none without one" {
+              Expect.equal (NotebookPrompts.askedForNote None) "" "no note"
+
+              let note =
+                  NotebookPrompts.askedForNote (
+                      Some
+                          { Truth = "waits-truth"
+                            People = [ world.Characters[tam] ] }
+                  )
+
+              Expect.stringContains note "THE PARTY ASKS FOR THIS NOW: waits-truth" "the truth"
+              Expect.stringContains note "Old Tam [old-tam]" "who tells it"
+          }
+
+          test "a fact that copies a waiting truth is left out, by its words or its key; other facts stay" {
+              let truth = "The ferryman sank his own boat to hide the stolen bell."
+              let copy = SetFact("the-ferry", "The ferryman sank his own boat.")
+              let byKey = SetFact("ferryman-sank-his-own-boat", "true")
+              let other = SetFact("ferry-times", "Dawn and dusk.")
+
+              Expect.equal
+                  (Truths.withoutLore world [ truth ] [ copy; byKey; other ])
+                  ([ other ], [ copy; byKey ])
+                  "the copies go"
+          }
+
+          test "lore that copies a waiting truth is left out; other lore stays" {
+              let truth = "The ferryman sank his own boat to hide the stolen bell."
+              let copy = AddLore "It is said the ferryman sank his own boat one night."
+              let other = AddLore "The ferry runs at dawn and at dusk."
+              Expect.equal (Truths.withoutLore world [ truth ] [ copy; other ]) ([ other ], [ copy ]) "the copy goes"
+              Expect.equal (Truths.withoutLore world [] [ copy ]) ([ copy ], []) "nothing waits"
+          }
+
+          test "lore written in a fight stands, for no told check runs behind its page" {
+              let truth = "The ferryman sank his own boat to hide the stolen bell."
+              let here = holding [ secret truth (Some 1) None ]
+              let mechanics = Mechanics.run (Rng.seeded 1UL) here []
+
+              let resolution =
+                  { ReplyTests.resolutionWith None with
+                      Ops = [ AddLore truth ] }
+
+              let fight: Combat =
+                  { Round = 1
+                    Order = []
+                    Timers = []
+                    StartedOnPage = 1
+                    Fled = None
+                    Edges = None }
+
+              let kept fight = (Resolve.dropOwn fight mechanics resolution |> fst).Ops
+              Expect.equal (kept (Some fight)) [ AddLore truth ] "in a fight"
+              Expect.isEmpty (kept None) "on any other page it waits for a page that tells it"
+          }
+
+          test "a long name that two lines share is no copy; a short truth is copied only whole" {
+              let named =
+                  { world with
+                      Characters =
+                          world.Characters
+                          |> Map.map (fun who person ->
+                              if who = tam then
+                                  { person with
+                                      Name = "Tam of the Old Drowned Mill" }
+                              else
+                                  person) }
+
+              let gives = Copies.givesAway named "The bell was hidden by Tam of the Old Drowned Mill last winter."
+              Expect.isFalse (gives "The camp of Tam of the Old Drowned Mill is dry.") "only the name"
+              Expect.isTrue (gives "They say the bell was hidden by Tam of the Old Drowned Mill.") "the truth"
+              let short = Copies.givesAway named "The mayor lies."
+              Expect.isFalse (short "The mayor of the town lies ill.") "the same words, another thing"
+              Expect.isTrue (short "Everybody knows the mayor lies.") "whole"
+          } ]

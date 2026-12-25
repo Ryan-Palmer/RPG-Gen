@@ -59,7 +59,7 @@ for line in File.ReadAllLines fsi.CommandLineArgs[2] do
           Difficulty = None
           Follows = None }
 
-    for kind, input in [ "ask", place.Ask; "other", place.Other ] do
+    for kind, input in [ "ask", place.Ask; "other", place.Other ] |> List.filter (snd >> (<>) "") do
         asked.Clear()
 
         let turned =

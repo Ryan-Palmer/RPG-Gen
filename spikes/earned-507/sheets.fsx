@@ -115,7 +115,7 @@ let count () =
             let inLore (turn: Turn) (page: Page) =
                 (page.Events @ turn.Behind)
                 |> List.exists (function
-                    | LoreAdded text -> Truths.copies turn.Truth text
+                    | LoreAdded text -> Copies.givesAway (Evolve.ofPages places[turn.Id].Pages) turn.Truth text
                     | _ -> false)
 
             let loreOnly = written |> List.filter (fun (number, turn, page) -> inLore turn page && not (either told number))
