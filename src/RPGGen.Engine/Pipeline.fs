@@ -251,6 +251,33 @@ let openingWith
         return! openingFrom writer engine setup None emit ct
     }
 
+/// The opening page of a new story in a world where the stories `told` were (#482): one of another kind of trouble, picked
+/// by `seed`. A quest from the builder says itself what the story is about.
+let openingAfterWith
+    (writer: ArcStep.ArcWriter)
+    (engine: Engine)
+    (seed: uint64)
+    (told: Sequel.Told)
+    (spec: Setup.OpeningSpec)
+    (emit: TurnEvent -> unit)
+    (ct: CancellationToken)
+    =
+    taskResult {
+        let! setup = Setup.opening spec |> Result.mapError (fun errs -> String.Join("; ", errs))
+        emit (Stage "planning")
+
+        let! picked =
+            task {
+                if spec.Brief.IsSome then
+                    return Ok None
+                else
+                    let! picked = ArcStep.pickTrouble writer seed told ct
+                    return Ok picked
+            }
+
+        return! openingFrom (Some writer) engine (setup @ Option.toList picked) None emit ct
+    }
+
 /// The opening page of a closed book's sequel (#223): the carried world, the party at a new place in it, and a new arc
 /// written from what code picks for it by `seed`, not from the first book.
 let sequelWith
@@ -283,6 +310,17 @@ let private arcWriter (engine: Engine) = if engine.Notebook then Some(ArcStep.wr
 /// DM's plot step, so with the notebook off (`RPGGen.Eval run --no-notebook`) there is none.
 let opening (engine: Engine) (spec: Setup.OpeningSpec) (emit: TurnEvent -> unit) (ct: CancellationToken) =
     openingWith (arcWriter engine) engine spec emit ct
+
+/// The opening page of a new story as the server begins it (`openingAfterWith`), its arc drafted by the model.
+let openingAfter
+    (engine: Engine)
+    (seed: uint64)
+    (told: Sequel.Told)
+    (spec: Setup.OpeningSpec)
+    (emit: TurnEvent -> unit)
+    (ct: CancellationToken)
+    =
+    openingAfterWith (ArcStep.writer engine) engine seed told spec emit ct
 
 /// A sequel's opening page (`sequelWith`), its arc drafted by the model.
 let sequel (engine: Engine) (seed: uint64) (sequel: Sequel.Sequel) (emit: TurnEvent -> unit) (ct: CancellationToken) =

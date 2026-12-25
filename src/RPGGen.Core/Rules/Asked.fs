@@ -188,6 +188,10 @@ let notOffered (odds: Map<string, float> option list) = verdict odds = Some fals
 /// spoken to and stays silent is a worse fault than a bystander's remark (docs/design/people-answer.md section 6).
 let nobodySpokenTo (odds: Map<string, float> option list) = Odds.allAtLeast 0.9 words "NO" odds
 
+/// The same when the words are put to a hero by name, or to somebody who is not here (#491, #504): code has seen that already, so only a clear yes lets
+/// somebody else answer.
+let nobodyElseSpokenTo (odds: Map<string, float> option list) = verdict odds <> Some true
+
 /// The person agreed to exactly what this op gives: the thing asked for handed over or promised, or a reward promised.
 let grants (answer: Answer option) (op: Op) =
     match answer with

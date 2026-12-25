@@ -992,6 +992,9 @@ type World =
         Refusals: Map<CharacterId, Refusal>
         /// What the player asked for in the quest builder (#222). None: the story was begun without it.
         Brief: QuestBrief option
+        /// The kind of trouble code picked for a later story in the same world (#482), for the arc's writer. None: the
+        /// writer's own.
+        Trouble: string option
         /// The people given to the arc as the story began (#331).
         Given: GivenPerson list
         /// Those given to an earlier book's arc whom the party met (#343): how they talk goes on with them.

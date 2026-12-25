@@ -2,22 +2,10 @@
 // way, a click while a leaf turns, a turn's stream that breaks once its page is stored. Answers are held back on purpose,
 // so nothing here depends on how fast the machine is.
 import { expect, test } from "@playwright/test";
-import type { APIRequestContext, Page as BrowserPage, Route } from "@playwright/test";
-import { book, fork, open, quill, still, viewOf, write } from "./helpers.js";
+import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
+import { book, fork, hold, open, quill, still, tamsin, viewOf, write } from "./helpers.js";
 
 const status = (page: BrowserPage) => page.locator("#status");
-
-/** Hold every POST to `url` until `release` is called; `asked` counts them. */
-async function hold(page: BrowserPage, url: string) {
-  const held = { asked: 0, release: () => {} };
-  const released = new Promise<void>((resolve) => (held.release = resolve));
-  await page.route(url, async (route: Route) => {
-    held.asked++;
-    await released;
-    await route.fallback();
-  });
-  return held;
-}
 
 const inputs = async (request: APIRequestContext, id: string) =>
   (await viewOf<{ Pages: { Input: string }[] }>(request, id)).Pages.map((page) => page.Input);
@@ -65,21 +53,7 @@ test("a second click on a fork begins no second telling", async ({ page, request
 });
 
 test("a second click on Copy makes no second copy", async ({ page, request }) => {
-  const hero = {
-    Hero: {
-      Name: "Oda Marsh",
-      Pronouns: "She",
-      Concept: "a bell-founder's daughter",
-      Looks: "a tall woman in a leather apron",
-      Class: "fighter",
-      Array: { Str: 15, Dex: 14, Con: 13, Int: 8, Wis: 10, Cha: 12 },
-      Plus2: "Strength",
-      Plus1: "Constitution",
-      Skills: ["Athletics", "Perception"],
-      Expertise: [],
-    },
-  };
-  const made = await request.post("/api/characters", { data: hero });
+  const made = await request.post("/api/characters", { data: { Hero: { ...tamsin.Hero, Name: "Oda Marsh" } } });
   expect(made.ok()).toBe(true);
   const { Id: id } = (await made.json()) as { Id: string };
   await open(page);

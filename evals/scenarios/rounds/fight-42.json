@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 6,
+    "Run": "20261216-101855-r5-nb-b",
+    "Scenario": "compass-passive",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Bram raises his shield and swings his longsword at the lunging figure, while Mira attempts to dodge the stranger's advance.",
+    "Bram swings his longsword again at the wounded attacker, while Mira draws her weapon to defend herself against the next strike."
+  ],
+  "untilFightEnds": true
+}

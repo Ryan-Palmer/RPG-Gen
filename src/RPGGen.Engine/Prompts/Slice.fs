@@ -601,6 +601,9 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | QuestEnded(_, Failed outcome) -> tells outcome
     | _ -> true
 
-/// The facts the Narrator is told (#239): `facts` over the events it may be told (`shownEvent`).
+/// The facts the Narrator is told (#239): `facts` over the events it may be told (`shownEvent`), with nobody's secret role.
 let playersFacts (seen: PlayersView.Seen) (before: World) (after: World) (events: Event list) =
-    facts before after (events |> List.filter (shownEvent seen))
+    events
+    |> List.filter (shownEvent seen)
+    |> List.choose (PlayersView.withoutRole seen)
+    |> facts before after

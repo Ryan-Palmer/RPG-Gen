@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Page": 9,
+    "Run": "20261212-124100-184s-dev-new-b",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 2
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Pip shoots at shadows.",
+    "We barricade ourselves in the nearest room.",
+    "We try to find the way back to daylight."
+  ],
+  "untilFightEnds": true
+}
