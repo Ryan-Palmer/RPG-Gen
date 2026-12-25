@@ -151,3 +151,11 @@ Two new blind readers, each with a folder of their own. Sheet 3 as it is, the ne
 - **The second step** (70 to 85 GPU minutes) needs the coordinator's yes, with new odds for N1. Under one in three the work stops.
 
 Guess, written first: T1, T2 and T7 pass. K1 is open: Gemma may name the plan's main person every time. The culprit alone in 10 to 15 of 40.
+
+### As built (25 December, before the plans came back)
+
+- The plan side is `3188998f`; the plans are written by a frozen copy of it. The note in play came after and is not in that copy.
+- Somebody whom the party only hears of is also taken off the arc's own line "the story may bring in". One exception: when the scene that needs them happens on this page, they may be there.
+- The note's place is the one the plan gives (`At`), or else the place that the beat needs. With neither, the party hears of the person only.
+- One who did it and is asked "may own up or lie", and a lie "does not hold": the Beat states the whole truth on the same page.
+- A story without `Knows` sends the same requests as before.

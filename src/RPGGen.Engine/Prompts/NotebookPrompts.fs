@@ -239,8 +239,23 @@ let askedForQuestion (truth: string) (people: string list) (page: string) (input
         "the words ask nobody anything, or a full and honest answer would be about something else"
         order
 
-/// The end of the Resolver's request when the player's words ask for a truth the party has earned.
-let askedForNote (asked: Truths.Asked option) =
+/// Who can tell an earned truth, under it in the note (#380). The player goes to them; nobody is brought to the party.
+let private tellerLine (teller: Truths.Teller) =
+    match teller with
+    | Truths.IsHere person -> $"  {person.Name}, who is here, can tell it."
+    | Truths.IsAt(person, place) ->
+        $"  {person.Name} can tell it, and is at {place}: when the party wonders about this, let them think or hear of {person.Name} and that place. {person.Name} does not come here."
+    | Truths.MayBeHere entry ->
+        $"  {entry.Name} ({entry.Role}) can tell it, and is to be found here: the party may meet them now."
+    | Truths.HearOf(entry, place) ->
+        let where =
+            place |> Option.map (fun place -> $", who is to be found at {place}") |> Option.defaultValue ""
+
+        $"  {entry.Name} ({entry.Role}) can tell it, and the party has not met them. When the party asks or looks into this, let somebody or something here tell them of {entry.Name}{where}. {entry.Name} does not come here."
+
+/// The end of the Resolver's request when the player's words ask for a truth the party has earned. The one who did it may
+/// lie, but the lie does not hold: the party has the clues.
+let askedForNote (world: World) (asked: Truths.Asked option) =
     match asked with
     | None -> ""
     | Some asked ->
@@ -249,7 +264,14 @@ let askedForNote (asked: Truths.Asked option) =
             |> List.map (fun person -> $"{person.Name} [{Id.character person.Id}]")
             |> String.concat " or "
 
-        $"\n\nTHE PARTY ASKS FOR THIS NOW: {asked.Truth}\nThe party has earned it, so {people}, whomever the words are put to, tells it on this page: all of it, plainly, in their own words, in Says and in the Beat. Nothing above holds it back. Whatever else they hide, they still keep to themselves."
+        let owning =
+            asked.People
+            |> List.tryFind (fun person -> Truths.culprit world asked.Truth = Some person.Id)
+            |> Option.map (fun person ->
+                $" {person.Name} is behind it, and may own up or lie. If they lie, the lie does not hold: on this same page something they carry, do or let slip gives them away, and the Beat states the whole truth.")
+            |> Option.defaultValue ""
+
+        $"\n\nTHE PARTY ASKS FOR THIS NOW: {asked.Truth}\nThe party has earned it, so {people}, whomever the words are put to, tells it on this page: all of it, plainly, in their own words, in Says and in the Beat. Nothing above holds it back. Whatever else they hide, they still keep to themselves.{owning}"
 
 /// Did the page tell a truth that waited (#507)? Asked behind the page.
 let toldRule =
@@ -329,7 +351,16 @@ let notebookNote (world: World) (pages: Page list) (strikes: bool) (foundNothing
     let number = pages.Length
 
     // The story arc's lines (#211 §6, §7): none without an arc, so the request is then as before.
-    let arcLines = ArcPrompts.noteLines world number
+    // Whom the party only hears of (#380) is not brought in by the arc either.
+    let tellers = Notebook.waiting world |> List.map (fun truth -> truth, Truths.teller pages world truth)
+
+    let away =
+        tellers
+        |> List.choose (function
+            | _, Some(Truths.HearOf(entry, _)) -> Some entry.Key
+            | _ -> None)
+
+    let arcLines = ArcPrompts.noteLines world away number
 
     let jobLines = jobPlaceLines world
 
@@ -372,11 +403,13 @@ let notebookNote (world: World) (pages: Page list) (strikes: bool) (foundNothing
                 :: [ for _, clue in offered -> $"- {clue.Text} ({siteWords world clue.Site})" ]
 
         let earned =
-            match Notebook.waiting world with
+            match tellers with
             | [] -> []
-            | truths ->
+            | _ ->
                 "THE PARTY HAS EARNED THIS (it may come out plainly now, when the action fits):"
-                :: [ for truth in truths -> $"- {truth}" ]
+                :: [ for truth, teller in tellers do
+                         $"- {truth}"
+                         yield! teller |> Option.map tellerLine |> Option.toList ]
 
         let wants =
             match Notebook.agendasHere world with

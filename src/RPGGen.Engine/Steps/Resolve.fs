@@ -638,7 +638,7 @@ let resolveWith
         let prompt =
             requestFor fight told engine before mechanics pages said actions answer joining repliers
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
-            + NotebookPrompts.askedForNote truth
+            + NotebookPrompts.askedForNote mechanics.World truth
 
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining
 

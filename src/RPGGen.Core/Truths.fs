@@ -73,3 +73,72 @@ let withoutLore (world: World) (waiting: string list) (ops: Op list) =
         | AddLore text -> not (givesAway text)
         | SetFact(key, value) -> not (givesAway value || givesAway (key.Replace('-', ' ')))
         | _ -> true)
+
+/// Where the one who can tell an earned truth (#380) stands for the next page. Nobody is brought to the party.
+type Teller =
+    /// With the party.
+    | IsHere of Character
+    /// A page has shown them; they are at this place.
+    | IsAt of Character * place: string
+    /// No page has shown them, and the party is in their place, or at the scene that needs them.
+    | MayBeHere of CastEntry
+    /// No page has shown them: the party may hear of them, and of their place if the plan has one.
+    | HearOf of CastEntry * place: string option
+
+/// The main story's beat with this truth, and who knows it.
+let private knownBeat (world: World) (truth: string) =
+    world.Arc
+    |> Option.bind (fun arc ->
+        arc.Beats
+        |> List.tryPick (fun beat ->
+            match beat.Truth, beat.Knows with
+            | Some held, Some knower when held = truth ->
+                arc.Cast
+                |> List.tryFind (fun entry -> entry.Key = knower.Who)
+                |> Option.map (fun entry -> arc, beat, knower, entry)
+            | _ -> None))
+
+/// The one who did what this truth tells, if the plan says that they did and they are in the world.
+let culprit (world: World) (truth: string) : CharacterId option =
+    match knownBeat world truth with
+    | Some(_, _, knower, { Bound = Some(Character id, _) }) when knower.IsBehind -> Some id
+    | _ -> None
+
+/// Who can tell this earned truth, and where they are for the party. None: nobody, they are dead, or they travel with the
+/// party.
+let teller (pages: Page list) (world: World) (truth: string) : Teller option =
+    knownBeat world truth
+    |> Option.bind (fun (arc, beat, knower, entry) ->
+        let placeOf key = arc.Cast |> List.tryFind (fun other -> other.Key = key && other.Kind = CastPlace)
+
+        // Where the plan has them, or else where the beat happens.
+        let planned =
+            knower.At |> Option.bind placeOf |> Option.orElseWith (fun () -> beat.Needs |> List.tryPick placeOf)
+
+        let isAtScene =
+            StoryArc.nextTurn world |> Option.exists (fun next -> next.Key = beat.Key)
+            && List.contains entry.Key beat.Needs
+
+        let unmet (place: string option) isTheirs =
+            if isTheirs || isAtScene then MayBeHere entry else HearOf(entry, place)
+
+        match entry.Bound with
+        | Some(Character id, _) ->
+            match world.Characters.TryFind id with
+            | Some person when person.Life = Dead || List.contains id world.Party -> None
+            | None -> None
+            | Some person ->
+                let isHere = person.Location = world.PartyLocation
+                let place = world.Locations.TryFind person.Location |> Option.map _.Name
+
+                let isShown = (PlayersView.world pages world).Characters[id].Tags.Contains "hidden" |> not
+
+                match isShown, isHere, place with
+                | true, true, _ -> Some(IsHere person)
+                | true, false, Some place -> Some(IsAt(person, place))
+                | true, false, None -> None
+                | false, _, _ -> Some(unmet place isHere)
+        | Some _ -> None
+        | None ->
+            let isTheirs = planned |> Option.exists (StoryArc.present world)
+            Some(unmet (planned |> Option.map _.Name) isTheirs))

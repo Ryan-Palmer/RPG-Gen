@@ -568,7 +568,7 @@ let private jobLines (world: World) (page: int) =
 /// The arc's lines in the Resolver's note on a turn page (`world`: before the page, `page`: its number): the cast the story may bring in,
 /// the story's next turn when its cast is here, and the closing page. Never the throughline, the ending's later acts
 /// or an unearned beat; the closing line asks the page to answer the ending question.
-let noteLines (world: World) (page: int) =
+let noteLines (world: World) (away: CastKey list) (page: int) =
     match world.Arc with
     | None -> []
     | Some arc when arc.Closed.IsSome -> []
@@ -578,6 +578,7 @@ let noteLines (world: World) (page: int) =
         else
             [ yield!
                   StoryArc.due world
+                  |> List.filter (fun entry -> not (List.contains entry.Key away))
                   |> List.map (fun entry ->
                       $"IF THE ACTION ALLOWS, THE STORY MAY BRING IN (use this exact name): {entry.Name}, {entry.Role}")
               match StoryArc.nextTurn world with

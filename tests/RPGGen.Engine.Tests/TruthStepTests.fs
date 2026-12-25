@@ -127,17 +127,73 @@ let tests =
           }
 
           test "the note names the truth and who tells it; none without one" {
-              Expect.equal (NotebookPrompts.askedForNote None) "" "no note"
+              Expect.equal (NotebookPrompts.askedForNote world None) "" "no note"
 
               let note =
-                  NotebookPrompts.askedForNote (
-                      Some
+                  NotebookPrompts.askedForNote
+                      world
+                      (Some
                           { Truth = "waits-truth"
-                            People = [ world.Characters[tam] ] }
-                  )
+                            People = [ world.Characters[tam] ] })
 
               Expect.stringContains note "THE PARTY ASKS FOR THIS NOW: waits-truth" "the truth"
               Expect.stringContains note "Old Tam [old-tam]" "who tells it"
+          }
+
+          test "one who did it may lie, but the page tells the truth all the same (#380)" {
+              let truth = "Old Tam sank the barge."
+
+              let entry: CastEntry =
+                  { Key = CastKey "c1"
+                    Kind = CastPerson
+                    Name = "Old Tam"
+                    Role = "the ferryman"
+                    Wants = None
+                    Bound = Some(EntityRef.Character tam, 0)
+                    Safe = false
+                    Hub = None
+                    Pronouns = None }
+
+              let beat isBehind : Beat =
+                  { Key = BeatKey "a1"
+                    Act = 1
+                    What = "A barge lies on the bottom."
+                    Lead = "Bubbles rise."
+                    Truth = Some truth
+                    Knows =
+                      Some
+                          { Who = entry.Key
+                            IsBehind = isBehind
+                            At = None }
+                    Turn = false
+                    Needs = []
+                    Routes = []
+                    Opened = None
+                    Pushed = None
+                    Reached = None
+                    Lost = None }
+
+              let note isBehind =
+                  let arc: Arc =
+                      { Throughline = ""
+                        Ending = ""
+                        Opening =
+                          { Situation = ""
+                            Place = CastKey "c1"
+                            Present = [] }
+                        Acts = []
+                        Beats = [ beat isBehind ]
+                        Cast = [ entry ]
+                        Closed = None }
+
+                  NotebookPrompts.askedForNote
+                      { world with Arc = Some arc }
+                      (Some
+                          { Truth = truth
+                            People = [ world.Characters[tam] ] })
+
+              Expect.stringContains (note true) "the lie does not hold" "the culprit"
+              Expect.isFalse ((note false).Contains "the lie does not hold") "a witness just tells it"
           }
 
           test "a fact that copies a waiting truth is left out, by its words or its key; other facts stay" {

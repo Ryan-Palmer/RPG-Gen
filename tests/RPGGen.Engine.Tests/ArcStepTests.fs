@@ -458,6 +458,37 @@ let tests =
               Expect.isFalse (after.Items[ledger.Id].Tags.Contains "hidden") "never in the world itself"
           }
 
+          test
+              "the note says who can tell an earned truth; one whom no page has shown is heard of and not brought (#380)" {
+              let fake = fakeWriter [ spine ]
+              let opening = recorded (step (plotter (fun _ -> false) fake) [ openingPage () ]) [ openingPage () ]
+              let world = Evolve.ofPages opening
+              let arc = world.Arc.Value
+              let truth = (arc.Beats |> List.find (fun beat -> beat.Key = BeatKey "a2")).Truth.Value
+
+              let oriel = arc.Cast |> List.find (fun entry -> entry.Name = "Oriel Vane")
+
+              let earned: Secret =
+                  { Truth = truth
+                    Clues = []
+                    EarnedOn = Some 0
+                    ToldOn = None }
+
+              let holding =
+                  { world with
+                      Notebook =
+                          { world.Notebook with
+                              Secrets = [ earned ] } }
+
+              let note = NotebookPrompts.notebookNote holding opening false false
+              Expect.stringContains note $"- {truth}\n  {oriel.Name}" "under the truth"
+              Expect.stringContains note $"{oriel.Name} does not come here." "heard of"
+
+              Expect.isFalse
+                  (note.Contains $"THE STORY MAY BRING IN (use this exact name): {oriel.Name}")
+                  "the arc does not bring them either"
+          }
+
           test "the beat question: asked about the next turn line's beat; YES in both orders reaches it" {
               let fake = fakeWriter [ spine ]
               let calls = plotter (fun agent -> agent = "beatcheck") fake

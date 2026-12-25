@@ -534,6 +534,91 @@ let private playTests =
               Expect.isTrue ((held (Some bessa)).Contains(CastKey "c81")) "others are not"
           }
 
+          test "who can tell an earned truth, and where: nobody is brought to the party (#380)" {
+              let start = arcWorld ()
+              let arc = arcOf start
+              let key name = (arc.Cast |> List.find (fun entry -> entry.Name = name)).Key
+              let cause = "Oriel sank the barge to hide the bell."
+
+              let known who isBehind at (world: World) =
+                  let withKnower (beat: Beat) =
+                      if beat.Key = BeatKey "a2" then
+                          { beat with
+                              Truth = Some cause
+                              Knows =
+                                  Some
+                                      { Who = key who
+                                        IsBehind = isBehind
+                                        At = at |> Option.map key } }
+                      else
+                          beat
+
+                  { world with
+                      Arc =
+                          world.Arc
+                          |> Option.map (fun arc ->
+                              { arc with
+                                  Beats = arc.Beats |> List.map withKnower }) }
+
+              let teller world =
+                  match Truths.teller [] world cause with
+                  | Some(Truths.IsHere person) -> $"here: {person.Name}"
+                  | Some(Truths.IsAt(person, place)) -> $"at {place}: {person.Name}"
+                  | Some(Truths.MayBeHere entry) -> $"may be here: {entry.Name}"
+                  | Some(Truths.HearOf(entry, place)) ->
+                      $"""hear of {entry.Name}, {Option.defaultValue "nowhere" place}"""
+                  | None -> "nobody"
+
+              let away = LocationId "the-far-shore"
+
+              let moved =
+                  { start with
+                      Locations =
+                          start.Locations
+                          |> Map.add
+                              away
+                              { start.Locations[here] with
+                                  Id = away
+                                  Name = "The Far Shore" }
+                      Characters =
+                          start.Characters
+                          |> Map.add
+                              tam
+                              { start.Characters[tam] with
+                                  Location = away } }
+
+              Expect.equal (teller (known "Old Tam" false None start)) "here: Old Tam" "with the party"
+              Expect.equal (teller (known "Old Tam" false None moved)) "at The Far Shore: Old Tam" "elsewhere"
+              let dead = Evolve.fold start [ LifeChanged(tam, Dead) ]
+              Expect.equal (teller (known "Old Tam" false None dead)) "nobody" "dead"
+              let oriel at = known "Oriel" true at start
+              Expect.equal (teller (oriel (Some "Tallow Foundry"))) "hear of Oriel, Tallow Foundry" "never on a page"
+              Expect.equal (teller (oriel None)) "hear of Oriel, nowhere" "no place in the plan"
+
+              let atFoundry =
+                  let world = oriel (Some "Tallow Foundry")
+
+                  { world with
+                      Arc =
+                          world.Arc
+                          |> Option.map (fun arc ->
+                              { arc with
+                                  Cast =
+                                      arc.Cast
+                                      |> List.map (fun entry ->
+                                          if entry.Name = "Tallow Foundry" then
+                                              { entry with
+                                                  Bound = Some(EntityRef.Location here, 1) }
+                                          else
+                                              entry) }) }
+
+              Expect.equal (teller atFoundry) "may be here: Oriel" "the party is in their place"
+              Expect.equal (teller start) "nobody" "a beat without a truth"
+
+              Expect.equal (Truths.culprit (known "Old Tam" true None start) cause) (Some tam) "who did it"
+              Expect.isNone (Truths.culprit (known "Old Tam" false None start) cause) "a witness did not"
+          }
+
           test "the turning point ends the act and begins the next; a node beat does not" {
               let start = arcWorld ()
               Expect.equal (StoryArc.reached (arcOf start) 5 (beat "a2" start)) [ BeatReached(BeatKey "a2", 5) ] "node"
