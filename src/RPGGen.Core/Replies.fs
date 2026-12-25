@@ -169,4 +169,4 @@ let private anyNumber =
     Regex($@"\b{Text.number}\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
 
 /// May the reply name a sum? Any number counts ("ninety crowns", "ninety for it"): it is asked only when code changed the sum.
-let namesSum (says: string) = anyNumber.IsMatch says || not (Rulings.sums says).IsEmpty
+let namesSum (says: string) = anyNumber.IsMatch says || not (Text.sums says).IsEmpty

@@ -1,0 +1,126 @@
+P001 G N N N - N - Gondola taken; lantern over customs door.
+P002 G N N N - Y - Silver locket turns up despite failed dig.
+P003 N N N N - N - Silt wall; nothing seen, grip fails.
+P004 V N N N - N - Only thudding and pulses; nothing emerges.
+P005 N Y Y Y - N - Smear dissolves into tide, not toward trees.
+P006 G N N N - N - Smuggler described hauling a chest.
+P007 G N N N T N - Wound bound; cliffs reveal nothing.
+P008 V N N N - N - Thumping vaguely from deep in mountain.
+P009 N N N N - N - Watch passes with nothing seen or heard.
+P010 G Y N N T N - Leather book and dark residue found.
+P011 G N N N - N - Crate gone; Vane answers rudely.
+P012 N N N N - N - No sound or movement from water.
+P013 N N N N - N - Market reached; name's trail silent.
+P014 G N N N - N - Smuggler's tunic and crate hauling described.
+P015 G N N N - N - Gondola paid; customs house looms.
+P016 N N N N - N - Light and thrumming reveal nothing new.
+P017 V N Y N - N - Only a scrape ahead; creature forgotten.
+P018 N N N N - N - Watcher vanished; nothing found.
+P019 N N Y Y E N - Oily hand gone; niche only dust.
+P020 G N N N - Y - Rusted dagger found despite failed search.
+P021 N N N N - N - Papers hold only mundane commerce.
+P022 N N Y N E N - Rock clean; Bram was inside the fissure.
+P023 G Y Y N T N - Tarred cable seen; Bram moved outside tunnel.
+P024 G N N N - N - Lantern shows man with scimitar.
+P025 G N N N - N - Armed stranger emerges from the dark.
+P026 V N N N E N - Silver stays buried; nothing learned.
+P027 N N N N - N - Splash cause never found.
+P028 N N N N - N - Spell fails; crate gone without trace.
+P029 G N N N - Y - Silver brooch found despite failed search.
+P030 N N N N - N - No glimpse of relic; Fenn walks off.
+P031 G Y N N T N - Watchman eyes alley; thuds behind crates.
+P032 G N Y Y - N - Armed thugs simply vanish; camp passes.
+P033 G N N Y - N - Manifest vanishes; guard levels spear.
+P034 V N N N E N - Sense only feels wrong; shape vanishes.
+P035 G N N N - N - Shield blocks; paper drifts out of reach.
+P036 V N N N E N - Thumping grows; fishmonger shows nothing.
+P037 G N N N T N - Figure watches from trees.
+P038 N N N N - N - Guards offer nothing.
+P039 G N N N T N - Nook found, rest taken, shadow motionless.
+P040 G N N N - N - Narrow fissure winds up to cave.
+P041 N N N N E N - Grace absent; shape lost in mist.
+P042 N N N N E N - Bones crumble; no secrets.
+P043 G N N N T N - Wound bound; traveler offers help.
+P044 G N N N - N - A boat approaches through the fog.
+P045 G N N N T N - Iron key and coins found.
+P046 V N N N - N - Smuggler indistinct, still hauling.
+P047 G N N N T N - Tall thin figure watches.
+P048 G N Y Y T N - Rest nook; armed shadow has disappeared.
+P049 N N Y Y - N - Empty coast; scavengers have vanished.
+P050 G N N N T N - Heavy purse pulled from surf.
+P051 N N N N - N - Slime pool yields no secrets.
+P052 N N N N - N - Darkness; no spark, nothing learned.
+P053 G N N N - N - Man with scimitar watches by crate.
+P054 N N N Y - N - The ledger is now gone.
+P055 G Y N N T N - Locket holds coastline scrap.
+P056 N N N N - N - Only gutter filth found.
+P057 N N Y Y - N - Lurker gone; nothing revealed.
+P058 V N N N - N - Vague thumping from mountain foundations.
+P059 N N N N - N - No notes or discrepancies found.
+P060 G N N N - N - Man spins round; crate bobs, clangs.
+P061 G N N N - N - Greasy worn dials; figure with scimitar.
+P062 G Y N N T N - Crew hauling large crates seen.
+P063 N N N N - N - No answers; Fenn walks on.
+P064 N N N N - N - Nothing emerges.
+P065 G N N N T N - Bare feet slapping in shadows heard.
+P066 G Y Y Y E N - Coins now grit; local with mug.
+P067 G N Y Y - N - Thugs vanish unexplained overnight.
+P068 N N N N - N - Documents hold no clues.
+P069 G Y N N T N - Coastline scrap; Ferryman unmoved.
+P070 G N N N - N - Descent over grit and bone.
+P071 N N N N - N - Water offers no secrets.
+P072 G Y N N T N - Altar cloth with blood; metal glint.
+P073 N N N Y - N - Found ledger is now useless smears.
+P074 G N N N - N - Man in gondolier's vest passes, vanishes.
+P075 G Y N N T N - Viscous trail toward pier edge.
+P076 N N Y Y - N - Scavengers gone; beneath pier empty.
+P077 N N N N - N - Grip fails; hands meet void.
+P078 N N Y Y E N - Wet hand gone; only old stains.
+P079 V N Y Y - N - Charging Dredge-Kin vanished into quiet haze.
+P080 G Y N N T N - Too-heavy thuds; Bell-Ringer stands there.
+P081 N N N N - N - Nothing moves; corpse still.
+P082 G N N N - N - Struggle brings them back to stairs.
+P083 G N N N T N - Fishmonger terrified of thumping crate.
+P084 N N N N - N - No passer-by noted.
+P085 G Y N N T N - Only way back is the door.
+P086 G Y N N T N - Priestess stole with blood; glinting object.
+P087 N N N N - N - Only pebbles and shell.
+P088 G Y N N T N - Glowing trail leads to pier edge.
+P089 N N N N - N - Splash remains unexplained.
+P090 G N N N T N - Bell vanished during last great gale.
+P091 G N N N T N - Someone thrashing under the water.
+P092 G N N N - N - Goblins close in; no way past.
+P093 N N N N E N - No compass, no watcher.
+P094 N N N N - N - Darkness; no spark.
+P095 N N N N - N - No foothold found.
+P096 G Y N N E N - Map shows dead end; pipe vibrates.
+P097 V N N N - N - Scrape, stillness, nothing stirring.
+P098 N N N N - N - Woods offer nothing.
+P099 G N Y N T N - Stolen bell is hanging in belfry.
+P100 G N N N T N - Leather pouch taken from corpse.
+P101 N N N Y - N - Dark shape was only branches.
+P102 N N N N - N - No sign of crate.
+P103 V N N N - N - Only a dark hulking shape.
+P104 G Y N N T N - Hempen rope slaps onto pier.
+P105 G N N N T N - Oil streak leads into cave.
+P106 N N N N - N - Ledgers mundane and smudged.
+P107 N N N N - N - Forest offers no answers.
+P108 G N N N - N - Guards halt, scan, eye captain and party.
+P109 N N N N - N - Nothing moves all night.
+P110 G Y N N T N - Heavy furrow shows something large dragged.
+P111 G N N Y E N - White sand washed away; traces gone.
+P112 G N N N T N - Silver coins and tableware found.
+P113 G N N N - N - Only residue; Vane demands answers.
+P114 G Y N N T N - Hammering traced to fish market.
+P115 G N N N - N - No watcher; muddy path into woods.
+P116 N N N N - N - No treasure found.
+P117 V N N N - N - Tremor and boots; no source.
+P118 G N N N - N - Greasy barrel drifts past.
+P119 G Y N N T N - Blue silk found on stone.
+P120 G N N N - N - Sodden ledger found and described.
+P121 N N N N - N - Only gondolas; nobody of note.
+P122 N N N N - N - Only silhouettes and wet needles.
+P123 N N N N - N - No name; crates stay silent.
+P124 G Y N N T N - Watchman is a lookout; flag, thuds.
+P125 N N N Y - N - Ledger entirely illegible now.
+P126 G Y N N T N - Hammering from fish market identified.
