@@ -123,6 +123,6 @@ The "same place" answers are places that the state gives only a name, such as th
 
 **What it means.** The two halves of the trouble need a fact that code does not have at that point: how the ways run between a place the party can see and a place that nobody has made. The readers could tell because they read the page. Another wording of the same question would still lack that fact.
 
-**How rare it is.** Of the 134 fresh moves that the gate would ask about, 6 were wrong. That is about 1 in 22, where section 4 guessed 1 in 10.
+**How rare it is.** Of the 134 fresh moves that the gate would ask about, 6 were wrong. That is about 1 in 22, where section 3 guessed 1 in 10.
 
 **Advice:** park #502 with the trace and this result. The coordinator decides, as section 6 says for Q2 and Q3.
