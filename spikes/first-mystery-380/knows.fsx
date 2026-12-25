@@ -30,8 +30,17 @@ let private people (plan: JsonElement) =
     list "Cast" plan |> List.filter (fun entry -> (text "Kind" entry).Contains "Person")
 
 /// People as the reader sees them: in an order of their own, so the one picked has no place in it.
-let private listed (rng: Random) (plan: JsonElement) =
-    people plan |> List.sortBy (fun _ -> rng.Next()) |> List.map (fun entry -> $"""{text "Name" entry}: {text "Role" entry}""")
+/// Someone from another plan (a decoy) is listed too, or their absence would show it.
+let private listed (rng: Random) (all: JsonElement list) (plan: JsonElement) (person: string) =
+    let own = people plan
+
+    let strange =
+        if own |> List.exists (fun entry -> text "Name" entry = person) then
+            []
+        else
+            all |> List.collect people |> List.filter (fun entry -> text "Name" entry = person) |> List.truncate 1
+
+    own @ strange |> List.sortBy (fun _ -> rng.Next()) |> List.map (fun entry -> $"""{text "Name" entry}: {text "Role" entry}""")
 
 let private cards (old: string) (plans: JsonElement list) =
     let rng = Random 3802
@@ -134,7 +143,7 @@ let private cards (old: string) (plans: JsonElement list) =
                    situation = text "Situation" plan
                    scene = text "What" first
                    truth = text "First" plan
-                   people = listed rng plan
+                   people = listed rng plans plan person
                    person = person |})
     )
 
