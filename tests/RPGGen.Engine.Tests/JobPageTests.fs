@@ -706,7 +706,20 @@ let tests =
               Expect.isTrue (handed.Events |> List.exists _.IsQuestEnded) "the answer hands it over"
 
               let! (ended: Page), _, _, _ = playSaying "Mira greets Wend." back [ CompleteQuest(quest, "done") ]
-              Expect.isTrue (ended.Events |> List.exists _.IsQuestEnded) "the answer ends it, and no question doubts it"
+
+              Expect.isFalse
+                  (ended.Events |> List.exists _.IsQuestEnded)
+                  "they may mean to keep it, so the question judges"
+
+              let! (seen: Page), _, _, _ =
+                  playSaying
+                      "I put it on the bench. Here's your stamp."
+                      (back
+                       @ [ { page 5 [] with
+                               Beat = "Wend looks up." } ])
+                      []
+
+              Expect.isTrue (seen.Events |> List.exists _.IsQuestEnded) "Wend is in the scene"
 
               let! (arrives: Page), _, _, _ =
                   playSaying "Mira takes the stamp back to Wend and gives it to them." has [ MoveParty town ]
@@ -717,6 +730,9 @@ let tests =
                   [ "Mira greets Wend."
                     "Mira does not show Wend the stamp."
                     "Mira hides the stamp and gives Wend a smile."
+                    "Mira gives Bram the stamp."
+                    "Mira gives Wend the stamp if the pay is doubled."
+                    "Mira puts the stamp in her bag and greets Wend."
                     "Mira gives Wend an apple." ] do
                   let! (open': Page), _, (resolving: string list), _ = playSaying input back []
                   Expect.isFalse (open'.Events |> List.exists _.IsQuestEnded) input

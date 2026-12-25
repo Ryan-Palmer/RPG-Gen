@@ -29,7 +29,7 @@ let isMet (world: World) (ops: Op list) (who: CharacterId) =
     || World.tryCharacter who world
        |> Option.exists (fun person -> ops |> List.contains (MoveParty person.Location))
 
-/// An answer that ends such a job with the asker away, or on the way to them with the thing not given yet, leaves it open:
+/// An answer that ends such a job with the asker away, or that only takes the party back to them with the thing, leaves it open:
 /// the journal says what is still to do. The end that somebody stops (`held`) is refused as it is, and a dead asker stops
 /// none, or the job could never end. `proven`: from `finish`.
 let inFront (world: World) (held: Set<QuestId>) (proven: Set<QuestId>) (ops: Op list) : Op list =
@@ -45,6 +45,7 @@ let inFront (world: World) (held: Set<QuestId>) (proven: Set<QuestId>) (ops: Op 
         |> List.filter (fun errand ->
             not (held.Contains errand.Quest || proven.Contains errand.Quest)
             && errand.Asker.Life <> Dead
+            && not (isMet world [] errand.Asker.Id)
             && (isCarried errand || not (isMet world ops errand.Asker.Id)))
 
     let isKnown quest note = World.tryQuest quest world |> Option.exists (fun quest -> List.contains note quest.Notes)
@@ -182,37 +183,122 @@ let private bringing (world: World) : (Handover * CharacterId option) list =
 
 let private options = RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
 
+let private sentencesOf (text: string) = Regex.Split(text, @"(?<=[.!?;])\s+")
+
+/// A take that is told as done: "to snatch it" is only meant.
+let private taking =
+    Regex(
+        @"(?<!\bto\s)\b(?:snatch(?:es|ed|ing)|grab(?:s|bed|bing)|seiz(?:es|ed|ing)|clutch(?:es|ed|ing)|pocket(?:s|ed|ing)|grip(?:s|ped|ping)|tak(?:es|en|ing)|took|pull(?:s|ed|ing)\s+(?:out|up|free|loose|down)|pr(?:ies|ied|ying)|lift(?:s|ed|ing)|secur(?:es|ed|ing)|retriev(?:es|ed|ing)|recover(?:s|ed|ing)|holds|held|holding|swip(?:es|ed|ing)|scoop(?:s|ed|ing)|receiv(?:es|ed|ing)|accept(?:s|ed|ing)|collect(?:s|ed|ing)|pluck(?:s|ed|ing)|pick(?:s|ed|ing)\s+up|carr(?:ies|ied|ying)|clos(?:e|es|ed|ing)\s+(?:around|on|over))\b",
+        options
+    )
+
+/// Words with which a take is not told as done.
+let private doubtful =
+    Regex(
+        @"n['’]t\b|\b(?:not|never|without|cannot|fail\w*|attempt\w*|tr(?:y|ies|ied|ying)|nearly|almost|unable|slips?|slipped|refus\w*|wants?|hop(?:e|es|ing)|asks?|demand\w*|offers?|would|could|might|if|unless|until|before)\b",
+        options
+    )
+
+let private pronoun = Regex(@"^\W*(?:with\s+)?(?:he|she|they|his|her|their)\b", options)
+
+/// Who has the thing after a page that tells of it: whoever takes or holds it in one of its sentences, by name or as the one
+/// person named in the sentence before.
+let private taker (world: World) (nouns: Set<string>) (text: string) : CharacterId option =
+    let people = World.present world
+
+    let namedIn (part: string) =
+        people |> List.filter (fun person -> Cues.namesSomeone person.Name (Id.character person.Id) part)
+
+    /// Whoever the words speak of last.
+    let lastNamed (part: string) =
+        let at (person: Character) =
+            Cues.namingWords person.Name
+            |> List.map (fun word -> part.LastIndexOf(word, System.StringComparison.OrdinalIgnoreCase))
+            |> List.append [ -1 ]
+            |> List.max
+
+        match namedIn part with
+        | [] -> None
+        | named -> Some(List.maxBy at named)
+
+    let sentences = sentencesOf text |> Array.toList
+
+    List.zip ("" :: List.truncate (sentences.Length - 1) sentences) sentences
+    |> List.tryPick (fun (before, sentence) ->
+        if doubtful.IsMatch sentence then
+            None
+        else
+            taking.Matches sentence
+            |> Seq.tryPick (fun found ->
+                let rest = sentence[found.Index + found.Length ..]
+                let clause = Regex.Split(rest, @"[,:“”""]")[0]
+
+                if Set.isEmpty (Set.intersect (Objects.words clause) nouns) then
+                    None
+                else
+                    match lastNamed sentence[.. found.Index - 1], namedIn before with
+                    | Some person, _ -> Some person
+                    | None, [ person ] when pronoun.IsMatch sentence -> Some person
+                    | _ -> None))
+    |> Option.map _.Id
+
+/// Words that hand something over or let it be seen.
 let private giving =
     Regex(
-        @"\b(?:show(?:s|ing)?|g[ia]v(?:e|es|ing)|hand(?:s|ed|ing)?|present(?:s|ing)?|deliver(?:s|ing)?|return(?:s|ing)?|br(?:ing|ings|inging|ought)|offer(?:s|ing)?|pass(?:es|ing)?|produc(?:e|es|ing)|put(?:s|ting)?|set(?:s|ting)?|lay(?:s|ing)?|plac(?:e|es|ing)|hold(?:s|ing)?\s+(?:out|up)|(?:tak|pull)(?:e|es|s|ing)?\s+out)\b",
+        @"\b(?:show(?:s|ing)?|g[ia]v(?:e|es|ing)|hand(?:s|ed|ing)?|present(?:s|ing)?|deliver(?:s|ing)?|return(?:s|ing)?|br(?:ing|ings|inging|ought)|offer(?:s|ing)?|here(?:['’]?s|\s+(?:is|are|it\s+is|they\s+are|you\s+(?:are|go))))\b",
+        options
+    )
+
+/// Words that do so only when the asker is named beside them.
+let private layingDown =
+    Regex(
+        @"\b(?:pass(?:es|ing)?|produc(?:e|es|ing)|put(?:s|ting)?|set(?:s|ting)?|lay(?:s|ing)?|plac(?:e|es|ing)|hold(?:s|ing)?\s+(?:out|up)|(?:tak|pull)(?:e|es|s|ing)?\s+out)\b",
         options
     )
 
 /// Words that may mean the opposite: then the answer says what comes of it, as on any other page.
 let private withholding =
     Regex(
-        @"n['’]t\b|\b(?:not|never|without|instead|unless|until|only\s+if|hid(?:e|es|ing|den)?|keep(?:s|ing)?|refus\w*|withh\w*|pretend\w*|fake\w*|false|copy|forg(?:e|es|ed|ing|ery))\b",
+        @"n['’]t\b|\b(?:not|never|without|instead|unless|until|only\s+if|hid(?:e|es|ing|den)?|keep(?:s|ing)?|away|pocket\w*|(?:pack|bag|satchel|sleeve)s?|sell\w*|refus\w*|withh\w*|pretend\w*|fake\w*|false|copy|forg(?:e|es|ed|ing|ery))\b",
         options
     )
 
-/// Do these words give or show this thing to its asker? Not when they name somebody else and not the asker: a town is one
-/// place, and its bookbinder may see the will too.
-let private isGiven (world: World) (handover: Handover) (called: string) (text: string) =
-    let said = Objects.words text
-    let isNamed (person: Character) = Cues.namesSomeone person.Name (Id.character person.Id) text
+/// A sentence that gives only on a condition.
+let private bargaining = Regex(@"\b(?:if|once|first|when|after)\b", options)
 
-    let isThing = not (Set.isEmpty (Set.intersect said (nouns handover.Thing.Name + nouns called)))
+/// Do these words give or show this thing to its asker? Without the asker's name they must be in the scene (`scene`: what the
+/// last page tells) and nobody else may be the one who gets it: a town is one place, and one hero may hand the thing to another.
+let private isGiven (world: World) (scene: string) (handover: Handover) (called: string) (text: string) =
+    let isNamed (part: string) (person: Character) = Cues.namesSomeone person.Name (Id.character person.Id) part
 
-    let isAsker = isNamed handover.Asker
+    let isAsker = isNamed text handover.Asker
 
-    let isOther =
-        world.Characters.Values
-        |> Seq.exists (fun person -> person.Id <> handover.Asker.Id && not (isMember world person.Id) && isNamed person)
+    let others =
+        world.Characters.Values |> Seq.filter (fun person -> person.Id <> handover.Asker.Id) |> List.ofSeq
 
-    giving.IsMatch text
-    && not (withholding.IsMatch text)
-    && (isAsker || isThing && not isOther)
-    && (isThing || Regex.IsMatch(text, @"\b(?:it|them)\b", options))
+    let gives (sentence: string) =
+        let said = Objects.words sentence
+
+        let isThing = not (Set.isEmpty (Set.intersect said (nouns handover.Thing.Name + nouns called)))
+
+        let given = giving.Match sentence
+
+        let isToOther () =
+            others
+            |> List.exists (fun person ->
+                if isMember world person.Id then isNamed sentence[given.Index ..] person else isNamed text person)
+
+        let isWritten =
+            if isAsker then
+                given.Success || layingDown.IsMatch sentence
+            else
+                given.Success && isThing && isNamed scene handover.Asker && not (isToOther ())
+
+        isWritten
+        && not (bargaining.IsMatch sentence)
+        && (isThing || Regex.IsMatch(sentence, @"\b(?:it|them)\b", options))
+
+    not (withholding.IsMatch text) && sentencesOf text |> Array.exists gives
 
 let private calledIn (world: World) (quest: QuestId) =
     errands world
@@ -221,23 +307,31 @@ let private calledIn (world: World) (quest: QuestId) =
     |> Option.defaultValue ""
 
 /// The jobs whose thing the party has and gives or shows, by the player's words: done as soon as the asker is with them.
-let handing (world: World) (input: string) : Handover list =
+let handing (world: World) (scene: string) (input: string) : Handover list =
     bringing world
     |> List.filter (fun (handover, keeper) ->
         keeper |> Option.exists (isMember world)
-        && isGiven world handover (calledIn world handover.Quest) input)
+        && isGiven world scene handover (calledIn world handover.Quest) input)
     |> List.map fst
 
-/// The answer with the end of each job whose asker has the thing, or is here while the party has it and gives or shows it;
-/// and those jobs, which need no question. An answer that ends the job is right too if the asker was here before it, or its
-/// own words (`told`) give the thing: on the way back to town nobody has shown it yet. `held`: somebody stops these.
-let finish (world: World) (held: Set<QuestId>) (input: string) (told: string) (ops: Op list) : Op list * Set<QuestId> =
-    let given = handing world input |> List.map _.Quest
-    let sentences = Regex.Split(told, @"(?<=[.!?])\s+")
+/// The answer with the end of each job whose asker has the thing, or is here while the party has it and gives or shows it, by
+/// the player's words (`input`) or, where the answer ends the job, by its own (`told`); and those jobs, which need no question.
+/// `scene`: what the last page tells. `held`: somebody stops these.
+let finish
+    (world: World)
+    (held: Set<QuestId>)
+    (scene: string)
+    (input: string)
+    (told: string)
+    (ops: Op list)
+    : Op list * Set<QuestId> =
+    let given = handing world scene input |> List.map _.Quest
 
-    let isEndedRightly (handover: Handover) =
-        isMet world [] handover.Asker.Id
-        || sentences |> Array.exists (isGiven world handover (calledIn world handover.Quest))
+    let isToldGiven (handover: Handover) =
+        let called = calledIn world handover.Quest
+
+        taker world (nouns handover.Thing.Name + nouns called) told = Some handover.Asker.Id
+        || sentencesOf told |> Array.exists (isGiven world told handover called)
 
     /// Who has the thing after the answer.
     let endsWith (thing: Item) keeper =
@@ -275,7 +369,7 @@ let finish (world: World) (held: Set<QuestId>) (input: string) (told: string) (o
                 Some(handover, true)
             elif
                 keeper |> Option.exists (isMember world)
-                && (List.contains handover.Quest given || ends handover.Quest && isEndedRightly handover)
+                && (List.contains handover.Quest given || ends handover.Quest && isToldGiven handover)
             then
                 Some(handover, false)
             else
@@ -290,64 +384,6 @@ let finish (world: World) (held: Set<QuestId>) (input: string) (told: string) (o
                   CompleteQuest(handover.Quest, $"{handover.Asker.Name} has {handover.Thing.Name}.") ])
 
     ops @ added, finished |> List.map (fst >> _.Quest) |> Set.ofList
-
-/// A take that is told as done: "to snatch it" is only meant.
-let private taking =
-    Regex(
-        @"(?<!\bto\s)\b(?:snatch(?:es|ed|ing)|grab(?:s|bed|bing)|seiz(?:es|ed|ing)|clutch(?:es|ed|ing)|pocket(?:s|ed|ing)|grip(?:s|ped|ping)|tak(?:es|en|ing)|took|pull(?:s|ed|ing)\s+(?:out|up|free|loose|down)|pr(?:ies|ied|ying)|lift(?:s|ed|ing)|secur(?:es|ed|ing)|retriev(?:es|ed|ing)|recover(?:s|ed|ing)|holds|held|holding|swip(?:es|ed|ing)|scoop(?:s|ed|ing)|receiv(?:es|ed|ing)|accept(?:s|ed|ing)|collect(?:s|ed|ing)|pluck(?:s|ed|ing)|pick(?:s|ed|ing)\s+up|carr(?:ies|ied|ying)|clos(?:e|es|ed|ing)\s+(?:around|on|over))\b",
-        options
-    )
-
-/// Words with which a take is not told as done.
-let private doubtful =
-    Regex(
-        @"n['’]t\b|\b(?:not|never|without|cannot|fail\w*|attempt\w*|tr(?:y|ies|ied|ying)|nearly|almost|unable|slips?|slipped|refus\w*|wants?|hop(?:e|es|ing)|asks?|demand\w*|offers?|would|could|might|if|unless|until|before)\b",
-        options
-    )
-
-let private pronoun = Regex(@"^\W*(?:with\s+)?(?:he|she|they|his|her|their)\b", options)
-
-/// Who has the thing after a page that tells of it: a member who takes or holds it in one of its sentences, by name or as the
-/// one person named in the sentence before.
-let private taker (world: World) (nouns: Set<string>) (text: string) : CharacterId option =
-    let people = World.present world
-
-    let namedIn (part: string) =
-        people |> List.filter (fun person -> Cues.namesSomeone person.Name (Id.character person.Id) part)
-
-    /// Whoever the words speak of last.
-    let lastNamed (part: string) =
-        let at (person: Character) =
-            Cues.namingWords person.Name
-            |> List.map (fun word -> part.LastIndexOf(word, System.StringComparison.OrdinalIgnoreCase))
-            |> List.append [ -1 ]
-            |> List.max
-
-        match namedIn part with
-        | [] -> None
-        | named -> Some(List.maxBy at named)
-
-    let sentences = Regex.Split(text, @"(?<=[.!?;])\s+") |> Array.toList
-
-    List.zip ("" :: List.truncate (sentences.Length - 1) sentences) sentences
-    |> List.tryPick (fun (before, sentence) ->
-        if doubtful.IsMatch sentence then
-            None
-        else
-            taking.Matches sentence
-            |> Seq.tryPick (fun found ->
-                let rest = sentence[found.Index + found.Length ..]
-                let clause = Regex.Split(rest, @"[,:“”""]")[0]
-
-                if Set.isEmpty (Set.intersect (Objects.words clause) nouns) then
-                    None
-                else
-                    match lastNamed sentence[.. found.Index - 1], namedIn before with
-                    | Some person, _ -> Some person
-                    | None, [ person ] when pronoun.IsMatch sentence -> Some person
-                    | _ -> None))
-    |> Option.filter (fun person -> isMember world person.Id)
-    |> Option.map _.Id
 
 /// The page says that a member has the job's thing now, and no op moved it: it is handed to them (334-stories-second ran
 /// off with a stamp that its keeper still had). Not where somebody stops it, nor for a member whose try failed, nor where the rules refuse it.
@@ -379,7 +415,7 @@ let recorded
         |> List.filter (fun wanted -> not (wanted.IsHeld || isMoved wanted.Thing))
         |> List.choose (fun wanted ->
             taker world (nouns wanted.Thing.Name + nouns wanted.Called) text
-            |> Option.filter (hasFailed >> not)
+            |> Option.filter (fun who -> isMember world who && not (hasFailed who))
             |> Option.map (fun who -> TransferItem(wanted.Thing.Id, Destination(Id.character who))))
         |> List.filter isAllowed
 

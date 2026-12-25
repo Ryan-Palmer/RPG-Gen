@@ -458,6 +458,13 @@ type private JudgedJobs =
         Calls: Llm.CallRecord list
     }
 
+/// What the last page told: who is in the scene.
+let private lastBeat (pages: Page list) =
+    pages
+    |> List.tryLast
+    |> Option.map (fun page -> $"{page.Input} {page.Beat} {page.Narration}")
+    |> Option.defaultValue ""
+
 /// `now`: the world as the answer finds it. The jobs that the answer ends though they are not done are refused it (`JobDone`), and code pays those that end. A round
 /// page has no such rules, so there the ending goes from the answer.
 let private judgedJobs
@@ -484,7 +491,7 @@ let private judgedJobs
                 raw.Ops
                 |> JobEnd.itself now heldQuests isAllowed
                 |> JobEnd.recorded now heldQuests isAllowed rolls $"{raw.Beat} {raw.Summary}"
-                |> JobEnd.finish now heldQuests input raw.Beat
+                |> JobEnd.finish now heldQuests (lastBeat pages) input raw.Beat
             else
                 raw.Ops, Set.empty
 
@@ -737,7 +744,10 @@ let resolveWith
 
         // The party gives or shows what a job asked for, so the job is done as soon as its asker is there (#334).
         let handing =
-            if round.IsSome || speaker.IsSome || telling.IsSome then [] else JobEnd.handing mechanics.World said
+            if round.IsSome || speaker.IsSome || telling.IsSome then
+                []
+            else
+                JobEnd.handing mechanics.World (lastBeat pages) said
 
         let prompt =
             requestFor fight told engine before mechanics pages said actions answer joining repliers
