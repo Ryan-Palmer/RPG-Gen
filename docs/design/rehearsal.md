@@ -1,0 +1,24 @@
+# A rehearsal of the whole book
+
+25 December. Does today's game hold together over a whole story, before Ryan plays the full book? Sections 1 and 2 were written before any story was played.
+
+## 1. The plan
+
+- **Build:** v2 at `e137a9f7b`. The branch adds one player to the evals and nothing to the game. Eval mode, `--difficulty normal` (what a new book gets), notebook and chronicle on.
+- **Stories:** six of 24 turns, seeds 1 and 2, written by the player-bot, which reads each page and answers it:
+
+| Set | Player |
+|---|---|
+| `compass-long`, `greyhollow-long` | cooperative, as in #358's long stories |
+| `bell-curious` | **new:** explores slowly, looks before leaving, asks everybody and asks further |
+
+- **GPU:** three jobs of about 12 minutes, one for each set, in the normal queue. At most 40 minutes.
+- **After each job, at once:** stories that stop or fail, heroes dead or down for good, the same page again, broken invariants (`alarm.fsx`). Anything that would spoil an evening goes to the coordinator then.
+- **Reading:** #358's sheet, section 3, word for word. Two blind readers a story, batches drawn apart. **Six older stories lie among them** to show how strict these readers are: `288-head1` of 22 December, the long stories of the same worlds and seeds. No reader is told that there are two builds. Quotes are checked by code.
+- **Then** each fault of weight 2 or more is opened on its page and in the log by me, and sorted: how often, which page, a known ticket or not, and whether the reading of 24 December (#481) or 23 December (#358) had it.
+
+## 2. What six stories can say
+
+- A fault in half of the stories, or a large change. Not more: a mark moves by 0.5 to 1 from story to story.
+- `bell-curious` against the old `bell-long` changes the player and the build together, so a difference there is not the build's alone. The old stories have no difficulty level.
+- **Not played here:** pictures, voices, the map's button and so journeys, the shop's Trade screen, second books, side jobs on offer (none is in play). Player and readers are models.
