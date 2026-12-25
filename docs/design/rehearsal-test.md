@@ -67,7 +67,7 @@ Stories for **each** build that show a true fall 8 times in 10 (`score.fsx plan`
 - **Twelve and twelve is the size to plan for:** a fall of 0.75 in fault 2 and of 1.5 in fault 1. The twelve old ones are played. A new build costs about 57 GPU minutes and 24 readers, 36 with three a story.
 - **Fault 3 needs 24 of each** even when three quarters of such pages go. Count it on more stories by code, or on its own set (#383), and take this reading as a sign only.
 - **Fault 1 is mostly the readers' noise:** the two readers of a story differ by so much (1.06) that more readers help more cheaply than more stories. A third costs no GPU: give `sheets.fsx` a last argument `ABC`. Worked out, not tried.
-- **Mended after reading 2 (12 and 12, three readers): the table is too bright for fault 2.** Stories of one build differ more than the six pairs showed. Worked out by hand from the noise of reading 2, about this many of each show a true fall 8 times in 10: fault 2, a fall of 1.5: 9, 1.0: 20, 0.75: 34; fault 3, 7 pages: 19, 5 pages: 38; fault 1, 1.0: 8, 0.75: 14. So twelve and twelve finds a fall of about 1.3 in fault 2, not 0.75.
+- **Mended after reading 2 (12 and 12, three readers): the table is too bright for fault 2.** Stories of one build differ more than the six pairs showed. The table above scaled to the noise that reading 2 shows (its "more than luck from" for twelve and twelve; not the careful column), about this many of each show a true fall 8 times in 10: fault 2, a fall of 1.5: 9, 1.0: 20, 0.75: 34; fault 3, 7 pages: 19, 5 pages: 38; fault 1, 1.0: 8, 0.75: 14. So twelve and twelve finds a fall of about 1.3 in fault 2, not 0.75.
 - New stories alone do not help much: beside six old ones, a fall of 1.0 in fault 1 needs 48 new ones or more.
 
 ## Limits
@@ -96,19 +96,22 @@ Stories for **each** build that show a true fall 8 times in 10 (`score.fsx plan`
 | 2. The story stops | 2.47 | 2.81 | 0.33 | 0.90 | **not shown** |
 | 3. A danger that never comes, pages of 24 | 9.3 | 12.0 | 2.7 | 6.3 | not shown |
 
-- **#435's mark e is met as it is written, and the prediction above is not confirmed.** Fault 2 has the lower mean, and no other code is worse by 0.75 (the worst is `other`, 0.44 against 0). But a lower mean alone is luck half the time, and the sheet does not say FELL.
+- **#435's mark e is met as it is written, and the prediction above is not confirmed.** Fault 2 has the lower mean, and no other code is worse by 0.75 (the worst is `other`, 0.44 against 0). But a lower mean alone is luck half the time, and the sheet does not say FELL. The fall of 0.33 is also below the 0.36 written before play.
 - By world, fault 2 (new, old): Greyhollow 2.75 and 3.67, Bell 2.83 and 3.00, Compass 1.83 and 1.75. The most of the fall is in Greyhollow, where it was looked for; four stories a side are too few to say so.
-- Beside the sheet, to look at only: most readers call 6 of 12 new stories stuck, and 8 of 12 old. `no-move` is named in 1 new story and 3 old ones. From the log: 2.8 places a story against 2.1; the heroes stay in one place all story in 1 of 12 against 3 of 12.
+- Beside the sheet, to look at only: most readers call 6 of 12 new stories stuck, and 8 of 12 old. `no-move` is named in 1 new story and 3 old ones; the new one is Greyhollow 1, the very story that #435's mend came from. From the log: 2.8 places a story against 2.1; the heroes stay in one place all story in 1 of 12 against 3 of 12.
 - **The need of 0.36 was wrong.** It came from the noise of six pairs. These twelve differ far more from story to story: 0 to 4 on the same build. The section "How many stories" is mended below.
 
 **The heavy faults on their pages** (new build; no hero dead, nobody killed against the player's words):
 
-1. **Greyhollow 1, the way down leads up.** Page 14: "follow them deeper into the darkness", from the bottom of the stairs, goes to The Stair Down, which is the way back up; page 17 the same. The question had answered "a place not named here" (1.00 and 0.86 to 0.90), and the Resolver's own move to the known place was kept. Page 18 makes The Damp Staircase, enters it and goes back on the same page. The mend for that (`withoutReturn`) did not run: it is used only when the question sends the party to a new place, and here it answered with a known one and, for Hilde alone, "stays" (0.75).
+1. **Greyhollow 1, the way down leads up.** Page 14: "follow them deeper into the darkness", from the bottom of the stairs, goes to The Stair Down, which is the way back up; page 17 the same. The question had answered "a place not named here" (1.00 and 0.86 to 0.90), and the Resolver's own move to the known place was kept. Page 18 makes The Damp Staircase, enters it and goes back on the same page. The mend for that (`withoutReturn`) did not run: it is used only when the question sends the party to a new place. Here it answered with a known and right one, The Bottom of the Stairs (0.91 and 0.95), and that was not acted on: for Hilde alone it said "goes" (1.00) in one order and "stays" (0.75) in the other.
 2. **Greyhollow 1, a dead foe is back.** The Iron Sentry falls on page 12 and rises on page 21 in the text only. On page 24 Hilde's blow is refused ("there is no iron here to attack") and the page lets the Sentry fall apart.
 3. **Compass 2, a disarmed foe keeps his weapon.** Bram takes the scimitar on page 20 (the log has it with Bram). The leader attacks with it on pages 21 to 24 and fells Mira with it. On that same page he gives up and the fight is won.
 4. **Compass 2, a second foe cannot be reached.** The player sends a hero to the scout on five pages; each act falls on the leader.
-5. **An empty world.** In Bell 2, Compass 3 and Greyhollow 3 nobody speaks to the heroes in 24 pages.
+5. **Bell 3, one hero goes and both are moved.** Page 13: Fenn walks to the North Pier "while Ysolde lingers". The question said "only one of them goes" (0.96 in one order), and the Resolver's own move took both to the Fish Market. The page still tells Ysolde alone on the steps.
+6. **Things that the text loses and the log does not.** Greyhollow 3: the pit is on the bottom landing, and from page 18 the text has it in the Scrap Heap, where the party has been since page 13. Compass 4: the Ferryman vanishes on page 6 in the text; he was never made a person in the game. Bell 4: the quest of page 22 is about a stolen bell that no page told of. Bell 3: Luka goes to the Fish Market in the log on page 9, and has a new crate there on page 14.
+7. **An empty world.** In Bell 2, Compass 3 and Greyhollow 3 nobody speaks to the heroes in 24 pages.
+8. **The one alarm:** in Bell 2, page 1 tells most of page 0 again (likeness 0.45) before its own news. No later page repeats one, and the old twelve have none.
 
-Points 2 to 4 are not #435's. The old build had its own of this kind: Vane rows off and is back, Pip's sword is gone, Silas and the Silent Guard die.
+In the log, points 2, 3 and 4 hold no move of the party. The old build had its own of this kind: Vane rows off and is back, Pip's sword is gone, Silas and the Silent Guard die.
 
 **Limits:** the verdict is for the whole build, with all that v2 got since `e137a9f7b`. Two readers shared a check script by accident; the quotes were checked again by the sheet.
