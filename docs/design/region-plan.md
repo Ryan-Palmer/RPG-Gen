@@ -151,3 +151,26 @@ The settings question, the choice of four and its orders are gone.
 - **Reported, no bar:** how many lands are asked about before the first sure YES and the seconds it takes; how many different lands the six plans of a world get with one seed; how often the readers saw no real difference in S1.
 
 About 3 GPU minutes. `spikes/region-469/near.fsx` asks, `near-score.fsx` counts.
+
+### The result: S1 and S3 fail (25 December)
+
+Run `20261225-469-land-near`, counted by `near-score.fsx`; the readers' labels and answers lie beside it. Both label readers were done before the answers were opened, and agree on 287 of 320 pairs of the new worlds (90%). No limit kept the old worlds under 5%, so it is 0.95.
+
+| | Bar | Found | |
+|---|---|---|---|
+| S1 the land serves the story better than a random one | 31 of 48, each | 28 and 28 | **failed** |
+| S2 variety | median 3 lands of 8 seeds; at most 6 plans with one | median 5; 2 plans | holds |
+| S3 it can lie there | 90% YES from each; both NO to at most 2 | 42 and 34 of 48; both NO to 6 | **failed** |
+| S4 no land | at most 6 of 48 | 0 | holds |
+
+- **S3: the model says YES too easily.** At 0.95 in both orders it lets 32 of 40 lands into the world of caves, where each reader allows 5, and 26 into the iron-age downs, where they allow 13 and 9. A stricter limit does not mend that. The median plan had its land after one question (0.29 s), the slowest after five.
+- **S1: the tags are too coarse.** Every chosen land served the aim and 44 of 48 had the nature, and still it was hardly better than a coin. The readers agree with each other on 44 of 48 pairs, so "which land serves this story" is a thing that can be read. The tags do not hold it.
+- **Looked at afterwards, so a hint and no more.** It works where the story hangs on the ground: ember 12 of 12 readings, chalk 11 of 12, fen 10 of 12. It fails where the story hangs on papers, titles or the sky: kites 2, ledger 3, goose 4 of 12. The model names a nature for nearly every story (none in 2 of 48), also where the story has none.
+
+**What this says about the whole.** Two shapes have failed, five marks in all, and each time at the same joint: a closed question that must match a land from a table with a story that was written without it. A third wording would be patching.
+
+**Proposed, not agreed:**
+
+1. **Step C goes on without a land.** An event's `At` can be a place of the plan's own cast, as today's plans have them. Nothing in C needs the table.
+2. **The land is not picked, it is written.** If a land is still wanted: the call that writes act 1 writes its places too, out of the story and the world, with two of our 40 lands before it as patterns of what a good land holds. Then nothing needs matching. The swap test (B4 and B5) stays the measure, and time and sameness are the risks. That is a new design, on paper first.
+3. **The 40 lands are not lost.** They can still open a story of their own, where the land comes first and the story is written for it; that is the other way round, and #327 says what it must beat.
