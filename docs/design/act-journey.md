@@ -231,3 +231,24 @@ One run on the 40, wording `walk` (`shut/gate.txt`):
 The misses: a mine with the roof down across its only shaft (said free in both orders, odds 0.99), a museum behind shutters until morning (0.91), a parlour whose every door leads back (0.85 and 0.59). One free world was called shut in: a lighthouse whose causeway floods. No higher threshold on the odds would have saved the mine.
 
 So code cannot know before the plan where this form is safe, and by the coordinator's rule #469 is parked. What stands: v2's plan is unchanged; no build changed after the third form's fail (§9, M4 13 of 24 against 17; §11, no clear answer on a second reading); the branch `claude/act-journey-469` is unmerged. The 75 worlds of this check are in `shut/worlds.json`; the 20 unseen are still unread.
+
+## 14. Is there a set of worlds where code knows the party can travel? No, not a share that pays (25 December)
+
+Read from the code on `origin/v2` (2f38ef2b). No GPU, no code.
+
+| Way a story starts today | Does code know the party is free to travel? |
+|---|---|
+| A sample tale: three, written by hand (`Engine/Samples.fs`) | Could say: one field in each. All three starts read as free |
+| The wizard, world typed by the player | No: typed text |
+| The wizard, "Surprise me" | No: a model writes the world from one line, not the tables, and the player can change every field |
+| The wizard with a quest brief or library people | No: the world is one of the two above |
+| The next book (`Core/Sequel.fs`) | Partly: code adds a road from the last book's end, but a model names and describes the start; only the fallback inn is certain |
+| A fork | No new plan |
+
+**The roll tables (#364) do not start stories.** They give road journeys their events (`OnTheRoad`, used in play) and side jobs their places and troubles (`Places`, used in an eval; jobs are not yet in play). No world is rolled from them, and no world stores a setting.
+
+So code could know it for three fixed worlds and, partly, for sequels. There is no way to roll fresh worlds for a last test: the only known ones are the three that every test has used. **No test is proposed. #469 goes to the Backlog, with this reason: nothing in today's ways to start a story tells code that the form is safe.** It could come back if stories are one day started from the tables, where a setting can be a field of a row.
+
+**What a player gets today, in every world.** An act ends when its key event happens: after enough of the act's other discoveries the story is steered to that event, and the act turns once a page shows that it happened. The party does not have to travel to a set place for it, and if it waits somewhere they never go, after some turns it comes to them.
+
+A caveat on that: in saved stories acts seldom ended (3 of 991 with 8 or more turn pages, `act-endings-count.md`, 24 December; the players were bots, and many stories are from older builds).
