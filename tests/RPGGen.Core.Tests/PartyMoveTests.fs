@@ -253,7 +253,7 @@ let tests =
 
               let goes events rolls toward =
                   let pages = after events
-                  PartyMove.goes pages (Evolve.ofPages pages) rolls toward
+                  PartyMove.press pages (Evolve.ofPages pages) rolls toward = Some(PartyMove.Goes toward)
 
               let rolledFor check who isWon =
                   let die =
@@ -300,6 +300,55 @@ let tests =
               Expect.isFalse
                   (goes [ road; AttitudeChanged(CharacterId "wolf", Hostile) ] [] cave)
                   "a road that a foe bars is no few steps"
+          }
+
+          test
+              "a press for a place near by rolls for nothing, unless a foe, a danger or captors stand against it (#435)" {
+              let act kind : PlannedAction =
+                  { Actor = mira
+                    Intent = "climbs"
+                    Kind = kind }
+
+              let checks =
+                  [ act (Check("slick rock", SkillCheck Athletics, Hard, Normal, None))
+                    act (Contest(SkillCheck Athletics, CharacterId "wolf", SkillCheck Athletics)) ]
+
+              let attack = act (Attack(CharacterId "wolf", None))
+
+              let planned events toward =
+                  let pages =
+                      [ { NotebookTests.blank with
+                            Events = setupEvents @ events } ]
+
+                  PartyMove.withoutRolls pages (Evolve.ofPages pages) toward (checks @ [ attack ])
+
+              let foe = AttitudeChanged(CharacterId "wolf", Hostile)
+              let free = planned [] cave
+              Expect.isTrue (free |> List.truncate 2 |> List.forall _.Kind.IsNoRoll) "no die for the going"
+              Expect.equal (List.last free) attack "an attack is not the going"
+              Expect.equal (planned [ foe ] cave) (checks @ [ attack ]) "a foe here who can attack"
+
+              Expect.notEqual
+                  (planned [ foe; ConditionAdded(CharacterId "wolf", Unconscious, None) ] cave)
+                  (checks @ [ attack ])
+                  "one who cannot"
+
+              Expect.equal (planned [] beach) (checks @ [ attack ]) "nowhere to go"
+          }
+
+          test "a member down or held keeps them there, by name (#435)" {
+              let kept events =
+                  let pages =
+                      [ { NotebookTests.blank with
+                            Events = setupEvents @ events } ]
+
+                  match PartyMove.press pages (Evolve.ofPages pages) [] cave with
+                  | Some(PartyMove.Kept(_, stuck)) -> stuck |> List.map _.Id
+                  | _ -> []
+
+              Expect.equal (kept [ LifeChanged(mira, Down) ]) [ mira ] "down"
+              Expect.equal (kept [ ConditionAdded(mira, Restrained, None) ]) [ mira ] "held"
+              Expect.isEmpty (kept []) "nobody"
           }
 
           test "code makes the button's move where the answer left it out, and the rules never refuse it (#435)" {

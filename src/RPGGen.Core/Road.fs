@@ -553,8 +553,7 @@ let private threat (rng: Rng) (difficulty: StoryDifficulty option) (world: World
     if fair.IsEmpty then [] else fair[rng.Next fair.Length - 1]
 
 /// The foes at a place who could attack: a prisoner is no danger.
-let private enemiesAt (world: World) (place: LocationId) =
-    Encounter.foesAt world place |> List.filter Dangers.mayThreaten
+let enemiesAt (world: World) (place: LocationId) = Encounter.foesAt world place |> List.filter Dangers.mayThreaten
 
 /// Who holds the party after their fall (#466): the foes whom that page (`Aftermath`) left standing by them to take them
 /// prisoner, for as long as they stay with the party, wherever it goes, and are neither won over nor fought again. The

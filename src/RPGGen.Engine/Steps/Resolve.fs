@@ -548,8 +548,7 @@ let private repairStage
 /// before the side questions; None on every other page, where nothing differs. `answer`: what the person asked said
 /// (#263), a fact for the request's end and for the rules. `gift`: whose gift the player's words told (#261), for the rules. `joining`: what came of an ask to join the party (#224), the
 /// same way. `truth`: the earned truth the words ask for (#507), and who tells it. `dealing`: the party wants something of a
-/// person here (#449), who may hand them a thing. `going`: the place near by that the map's button sends them to (#435,
-/// `PartyMove.goes`).
+/// person here (#449), who may hand them a thing. `press`: what the map's button for a place near by comes to (#435).
 let resolveWith
     (round: RoundPlay option)
     (answer: Asked.Answer option)
@@ -557,7 +556,7 @@ let resolveWith
     (joining: Recruit.Answer option)
     (truth: Truths.Asked option)
     (dealing: bool)
-    (going: LocationId option)
+    (press: PartyMove.Press option)
     (tier: XpAward)
     (engine: Engine)
     (before: World)
@@ -573,6 +572,11 @@ let resolveWith
         emit (Stage "resolving")
         use span = Telemetry.span "resolve"
         let fight = round |> Option.map _.Fight
+
+        let going =
+            match press with
+            | Some(PartyMove.Goes toward) -> Some toward
+            | _ -> None
 
         let told =
             round
@@ -655,7 +659,7 @@ let resolveWith
             requestFor fight told engine before mechanics pages said actions answer joining repliers
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
             + NotebookPrompts.askedForNote truth
-            + Prompts.goingNote mechanics.World going
+            + Prompts.goingNote mechanics.World press
 
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining
 

@@ -147,10 +147,36 @@ let private isOnTheWay (check: CheckKind) =
     | AbilityCheck ability
     | SavingThrow ability -> List.contains ability [ Strength; Dexterity; Constitution ]
 
-/// Whether the party goes where the map's button sends it (#435), a place near by: the Resolver is told so, and code makes the
-/// move if the answer does not. Not when a member is down or held, foes hold them prisoner, a danger strikes on this page, or
-/// a hero lost a roll of the body, which the way asked for (`isOnTheWay`). `now`: after the dice.
-let goes (pages: Page list) (now: World) (rolls: RollResult list) (toward: LocationId) =
+/// What the map's button for a place near by comes to (#435).
+type Press =
+    /// They go: the Resolver is told so, and code makes the move if the answer does not.
+    | Goes of toward: LocationId
+    /// These members are down or held, and the others do not leave them: the Resolver is told so.
+    | Kept of toward: LocationId * by: Character list
+
+/// The plan of a press for a place near by: the heroes roll for nothing, since its words say nothing but the going, and nobody
+/// rolls to walk a known way. Unless something stands against it: a foe here who can attack, a danger in play, or captors.
+let withoutRolls (pages: Page list) (world: World) (toward: LocationId) (actions: PlannedAction list) =
+    let isOpposed =
+        not (Road.enemiesAt world world.PartyLocation).IsEmpty
+        || not (Road.captors pages).IsEmpty
+        || (Dangers.live pages world).IsSome
+
+    if isOpposed || not (Road.isNear pages world toward) then
+        actions
+    else
+        actions
+        |> List.map (fun action ->
+            match action.Kind with
+            | Check _
+            | Contest _ ->
+                { action with
+                    Kind = NoRoll "on the way to a place near by" }
+            | _ -> action)
+
+/// Where a press for a place near by leaves them. None: as any words would, when foes hold them prisoner, a danger strikes on
+/// this page, or a hero lost a roll of the body, which the way asked for (`isOnTheWay`). `now`: after the dice.
+let press (pages: Page list) (now: World) (rolls: RollResult list) (toward: LocationId) =
     let isStuck (member': Character) = member'.Life <> Dead && (not (Sheet.canAct member') || Sheet.held member')
 
     let isLost =
@@ -159,11 +185,20 @@ let goes (pages: Page list) (now: World) (rolls: RollResult list) (toward: Locat
         | Contested(who, _, _, _, isWon) -> not isWon && List.contains who now.Party
         | _ -> false
 
-    Road.isNear pages now toward
-    && not (now.Party |> List.choose now.Characters.TryFind |> List.exists isStuck)
-    && (Road.captors pages).IsEmpty
-    && not (Dangers.strikes pages now rolls)
-    && not (List.exists isLost rolls)
+    let stuck = now.Party |> List.choose now.Characters.TryFind |> List.filter isStuck
+
+    if
+        not (Road.isNear pages now toward)
+        || not (Road.captors pages).IsEmpty
+        || Dangers.strikes pages now rolls
+    then
+        None
+    elif not stuck.IsEmpty then
+        Some(Kept(toward, stuck))
+    elif List.exists isLost rolls then
+        None
+    else
+        Some(Goes toward)
 
 /// The answer's ops with that move made; None when they end there already, or a fight begins. The answer's other moves go,
 /// so that the way there is the one that leads from here and the rules never refuse it.

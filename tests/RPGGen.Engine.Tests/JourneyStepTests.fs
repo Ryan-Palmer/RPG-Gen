@@ -127,7 +127,7 @@ let private played seed narration = playedOn (pagesWith [ road 8 ]) seed narrati
 
 /// The button for the cave above the beach (#435), with these answers of the Resolver: the page, where they are after it,
 /// and what the Resolver and the side questions were asked.
-let private pressed toward (answers: Op list list) =
+let private pressedAfter (events: Event list) toward (answers: Op list list) =
     task {
         let cave = LocationId "ledge-cave"
 
@@ -150,7 +150,12 @@ let private pressed toward (answers: Op list list) =
                     Tags = Set.empty }
               ) ]
 
-        let pages = pagesWith made
+        let pages = pagesWith (made @ events)
+
+        let climb: PlannedAction =
+            { Actor = world.Party.Head
+              Intent = "climbs the rock"
+              Kind = Check("slick rock", SkillCheck Athletics, Hard, Normal, None) }
 
         let answer ops () =
             Json.serialize
@@ -169,7 +174,9 @@ let private pressed toward (answers: Op list list) =
             { Shared.create (new HttpClient(side)) Llm.defaults with
                 Notebook = false
                 Interpreter =
-                    agent "interpreter" (new AskPersonTests.Scripted([ fun () -> Json.serialize { Actions = [] } ]))
+                    agent
+                        "interpreter"
+                        (new AskPersonTests.Scripted([ fun () -> Json.serialize { Actions = [ climb ] } ]))
                 Resolver = agent "resolver" resolver
                 Narrator = agent "narrator" (new NarrationTests.StubChat([ "The cave is dry." ])) }
 
@@ -188,6 +195,8 @@ let private pressed toward (answers: Op list list) =
             return page, (Evolve.ofPages (pages @ [ page ])).PartyLocation = cave, resolver.Requests, side.Asked
         | other -> return failtest $"no page: {other}"
     }
+
+let private pressed = pressedAfter []
 
 [<Tests>]
 let tests =
@@ -612,6 +621,46 @@ let tests =
               let! _, isThere, (requests: string list), _ = pressed false [ [] ]
               Expect.isFalse isThere "not by the words alone"
               Expect.isFalse (requests.Head.Contains "WHERE THEY GO") "and nothing is told"
+          }
+
+          testTask "a press for a place near by casts no die, and a foe here gives the roll back (#435)" {
+              let isRolled (page: Page) = page.Rolls |> List.exists _.IsChecked
+              let! (page: Page), isThere, _, _ = pressed true [ [] ]
+              Expect.isTrue (isThere && not (isRolled page)) "they walk there"
+              let! (page: Page), _, _, _ = pressed false [ [] ]
+              Expect.isTrue (isRolled page) "the same words typed are rolled for"
+
+              let _, foe =
+                  Decide.applyOps
+                      { Rng = Rng.fixedRolls [ 4 ]
+                        AttackedThisPage = Set.empty
+                        Denials = None
+                        MayStopFighting = Set.empty
+                        RoundPage = false
+                        Budget = Decide.Budget.Unchecked }
+                      world
+                      [ CreateCharacter
+                            { Name = "Wolf"
+                              Pronouns = None
+                              Concept = "a wolf"
+                              Visual = "a grey wolf"
+                              Description = "It waits."
+                              StatBlock = Some "wolf"
+                              Attitude = Hostile
+                              Place = Place "here"
+                              Carrying = [] } ]
+                  |> fun (_, events, rejected) -> rejected, events
+
+              let! (page: Page), _, _, _ = pressedAfter foe true [ [] ]
+              Expect.isTrue (isRolled page) "a foe stands against it"
+          }
+
+          testTask "a hero who is down keeps them, and the Resolver is told why (#435)" {
+              let! _, isThere, (requests: string list), _ =
+                  pressedAfter [ LifeChanged(List.last world.Party, Down) ] true [ [] ]
+
+              Expect.isFalse isThere "they stay"
+              Expect.stringContains requests.Head "cannot walk and is not left behind" "and it says why"
           }
 
           testTask "on a quiet journey only the Narrator writes, and it is told the journey" {
