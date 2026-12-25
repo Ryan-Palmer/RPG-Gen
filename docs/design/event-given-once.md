@@ -61,16 +61,22 @@ are read on the first 30.
 A turn took 7.7 s at the median, `head` 7.3 s. A hero's own thought or act, `new` / `head`: 4 / 4 and 5 / 9. The walk:
 38 pages given the event in all, 16 told already, 42 due and waiting, 90 not there. Data: `spikes/event-given-469/`.
 
-**Read after the marks:**
-- **G2:** pages 4, 16 and 27, both readers: something that the page before had shown comes in again. The check before
-  giving did not stop them.
-- **The missed events** (cards 7, 17, 19, 20 and 28 by both readers): neither the beat nor the summary of those pages
-  tells the event, so the Resolver dropped its note. A reached beat's words are read only by the arc's writers (the next
-  act's detail, the reviser), not by the page's, so later pages have no path to speak of it from the note. Not tried by
-  playing on. No cure was built.
-- **G6:** the lead was waiting on all 20 (`Notebook.waiting`), and on several misses the page tells its sentence, but
-  **not the added place name**: the beat names the place on 9 of 20, the page on 9. A lead is mostly a sign ("bubbles
-  rise from the mud"), and "It points to X" is dropped from it. The asked-for question, run again offline on the lines
-  alone, said yes on 8 of 20, and named and unnamed pages fall on both sides of it.
+**Read after the marks** (numbers are set cards, as in `read.tsv`; the readers' card key is `key.json`). `head` is this
+build without the ready state, not `v2`. About 30 GPU minutes in all.
+- **G2:** on 19 and 127 (both readers) what comes in again is the event itself, which the check before giving did not
+  stop; on 69 it is something else, and `head` does it too. So of G1's told pages, 22 (reader 1) and 23 (reader 2) are
+  first tellings.
+- **G6 as the coordinator put it ("the lead comes out"), read by two blind readers on the same 20 pages:** the page
+  tells the lead on 18 and 17, and says where it leads on 14 and 14. The frozen mark, the place's name by its words, is
+  9 (2 of them named on the given page already) and stays missed: a lead is mostly a sign ("bubbles rise from the mud"),
+  and the added "It points to X" is often dropped from it (the beat names the place on 9 of 20, the page on 9).
+  The lead was waiting on all 20 (`Notebook.waiting`). The asked-for question, run again on Gemma on the lines alone
+  (no actions, no answer, so not what the run got; `asked.fsx`, `asked.tsv`), said yes on 8: named 2 of those 8 and 7 of
+  the other 12.
+- **The missed events** (38, 70, 75, 76, 132 by both readers; 60 by one): no beat or summary of those pages tells the
+  event, and none of the six was repaired, so the Resolver's first answer dropped its note. Their notebook's scene,
+  pending complication and earned secrets do not hold it; the secrets earned there are the next beat's lead. A reached
+  beat's words are still listed as already true to the arc's writers (the next act's detail, the reviser), so the story
+  may later be planned as if it had been seen. Not tried by playing on. No cure was built.
 
 So the shape does not land. Code is on `claude/event-469`, not merged.
