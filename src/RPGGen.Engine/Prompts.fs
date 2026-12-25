@@ -736,7 +736,8 @@ let careNote (world: World) =
 
 /// The reply note (#379, docs/design/people-answer.md), at the end of the Resolver's request when somebody here can
 /// answer: the pages whose schema has `Reply`. `company`: each with their aim in the arc, which nothing else tells it.
-let replyNote (company: (Character * string option) list) =
+/// `hubs`: the places they may send the party to (`Replies.openHubs`), since the state gives an arc's place by its name alone.
+let replyNote (hubs: Location list) (company: (Character * string option) list) =
     if company.IsEmpty then
         ""
     else
@@ -747,7 +748,14 @@ let replyNote (company: (Character * string option) list) =
                 $"- {person.Name} [{Id.character person.Id}]{wants}")
             |> String.concat "\n"
 
-        $"\n\nWHO CAN ANSWER:\n{people}\nReply, after the Beat: Who is the one of these people the player's words speak to, never a bystander, even when the Beat tells their answer already; or {Replies.nobody} when the player's words speak to none of them. Says is what that person answers aloud: one or two short sentences in their own voice, only the spoken words. Give the party something: a thing they know, want, ask for or refuse, with the reason. It agrees with the Beat, the dice and the ops: after a failed roll they do not give what was sought. They know only what they have seen and what their life would teach them. What they hide, and what the DM NOTES hold back, they never say or hint at, however hard they are pressed; they turn it aside with something else that is true to them. Says is empty when Who is {Replies.nobody}."
+        let hubs =
+            match hubs with
+            | [] -> ""
+            | hubs ->
+                let lines = hubs |> List.map (fun hub -> $"- {hub.Name} [{Id.location hub.Id}]") |> String.concat "\n"
+                $"\nWHERE STRANGERS COME AND GO, as everyone here knows:\n{lines}"
+
+        $"\n\nWHO CAN ANSWER:\n{people}{hubs}\nReply, after the Beat: Who is the one of these people the player's words speak to, never a bystander, even when the Beat tells their answer already; or {Replies.nobody} when the player's words speak to none of them. Says is what that person answers aloud: one or two short sentences in their own voice, only the spoken words. Give the party something: a thing they know, want, ask for or refuse, with the reason. It agrees with the Beat, the dice and the ops: after a failed roll they do not give what was sought. They know only what they have seen and what their life would teach them. What they hide, and what the DM NOTES hold back, they never say or hint at, however hard they are pressed; they turn it aside with something else that is true to them. When Says tells of a place near here, it is one from the state if any fits what the party asks for; if none does, the ops make it with CreateLocation, its Name as Says gives it and its Description with what Says tells of it, and the party does not go there yet. Says is empty when Who is {Replies.nobody}."
 
 let repairUser (original: string) (rejections: Rejection list) =
     let lines =

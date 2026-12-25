@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261222-101011-249-m-dev-new",
+    "Scenario": "bell-canals",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn inspects the empty bell frame for marks or clues."
+  ]
+}

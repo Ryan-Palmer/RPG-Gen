@@ -1,6 +1,6 @@
 # A local names an ordinary place (#426)
 
-*24 December 2026. **It does not pass (section 6): the check is on this branch only, and section 7 is the next step.** Read with `people-answer.md` (#379) and `map.md` (#340).*
+*24 December 2026. **It does not pass (section 6): the check is on this branch only, and sections 7 and 8 are the next step, built and not yet run.** Read with `people-answer.md` (#379) and `map.md` (#340).*
 
 **What happens now.** `Replies.check` drops a spoken line that names anything the players do not know. That guards the arc, and it also stops "try the inn".
 
@@ -111,15 +111,40 @@ reaches a place".
 
 **What it does not do:** no word list and no search of the line for names, and nothing for places that the opening tells of (#484, which would have given 10-2 its fish market).
 
-**The risk** is a map full of shops. Mark N4 watches it.
+**The risk** is a map full of shops. Mark N4 of section 8 watches it.
 
-| # | Mark, on a new unseen set of 24 spots, played twice on today's build and on the new one | Needed |
+## 8. The second run: what is built, and the marks (25 December, before any line was written)
+
+**Built:**
+
+- **`Replies.openHubs`** gives the hubs that anybody may name, by the rule of section 3. The check uses it, and the reply note lists them under "WHERE STRANGERS COME AND GO, as everyone here knows". They stand in
+  the note and not in the shared list of places, so only pages with somebody who can answer change.
+- **The sentence** at the end of the note: "When Says tells of a place near here, it is one from the state if any fits what the party asks for; if none does, the ops make it with CreateLocation, its Name as Says gives it
+  and its Description with what Says tells of it, and the party does not go there yet."
+- **One rule for "the same place"** (`Slug.ofPlace`): the same name but for "the". The Resolver's new places (#368), the arc's cast and the opening's places (#484) are all matched by it.
+
+**#498** (a person says that somebody never got past the first landing, and the landing shows nothing of it) has the same cure in part: a place that is told of and new is made with what was told in its description, which the
+Resolver sees when the party comes. It does not reach a place that the state has already: there the tale is a line of lore that no place holds. So it is counted here, without a mark.
+
+**The sets, frozen:**
+
+- **`asks2`**, 24 spots by `spots-2.fsx` from stories that the first set did not use: 12 with a hub the players do not know, 12 without; somebody can answer and a hero can ask. A fresh agent writes one line for each, from the
+  page alone. 18 ask for a place, 6 ask what happened near here or where somebody went (#498). Played twice on each build: 96 pages.
+- **`asks-plain`**, 22 ordinary turns from other stories (24 were wanted; the rule gives no more), with the line that was played there next. Once on each build: 44 pages. This takes the place of the dev runs in section 7's
+  plan, which would have cost 40 minutes.
+
+Today's build is v2 `2bd17ce2`. Two blind readers get the 96 pages of both builds, shuffled (`score-2.fsx`, `reader-brief-2.md`). A reader's mark holds only when it holds for both.
+
+| # | Mark, for the new build | Needed |
 |---|---|---|
-| N1 | of the pages that point somewhere, those where the place is nowhere (named or not) | at most 1 in 5; today 17 of 25 |
+| N1 | of the pages that point somewhere, those that point to a place the story does not have | at most 1 in 5, and less than half of today's share |
 | N2 | pages that tell what waits at a place, or whose part it plays | at most 1 of 48 |
-| N3 | new places that double one the world has | 0 |
-| N4 | `run dev`, one seed each: new places on pages where nobody asks for one | no more than today's build + 2 |
-| N5 | pages on which the party is moved though nobody set out | 0 |
-| N6 | pages that answer, among those where somebody is able to | not lower than today's build |
+| N3 | new places that double one the story has | 0 |
+| N4 | **a map full of shops:** new places on the 22 ordinary turns | at most 2 more than today's build |
+| N5 | `asks2` pages that move the party, though nobody set out | at most 1 of 48 (the first run had 1) |
+| N6 | pages that answer, of those with somebody able to | at most 3 fewer than today's build |
+| - | told and held, told and lost (#498); new places on the `asks2` pages | reported |
 
-**GPU:** 96 pages, 20 minutes, and the two dev runs, 15. Both cassettes must be recorded again (a prompt changes).
+If N2, N3, N4 or N5 fails, nothing lands. If only N1 or N6 fails, the coordinator decides. The check has no mark of its own: a line that names a hub is now expected on many pages, and N2 watches what it lets through.
+
+**GPU:** 140 pages of about 12 s: 30 minutes, 35 at most. All `asks2` first plays run before the second plays.

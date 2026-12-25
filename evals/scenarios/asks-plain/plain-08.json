@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 1,
+    "Run": "20261224-170046-433-open-s11",
+    "Scenario": "bell-trouble",
+    "Seed": 11
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde preaches loudly about the sins of the customs house."
+  ]
+}

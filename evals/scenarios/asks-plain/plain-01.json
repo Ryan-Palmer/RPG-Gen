@@ -1,0 +1,12 @@
+{
+  "from": {
+    "Page": 1,
+    "Run": "20261224-051539-406-dev-new-s3",
+    "Scenario": "compass-trouble",
+    "Seed": 3
+  },
+  "opening": "compass",
+  "script": [
+    "Bram wades out into the sea up to his waist to look along the cliff."
+  ]
+}

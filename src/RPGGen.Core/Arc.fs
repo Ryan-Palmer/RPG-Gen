@@ -536,7 +536,7 @@ module StoryArc =
             |> Option.map (fun character -> Character character.Id)
         | CastPlace ->
             world.Locations.Values
-            |> Seq.tryFind (fun location -> sameName location.Name name)
+            |> Seq.tryFind (fun location -> Slug.ofPlace name <> "" && Slug.ofPlace location.Name = Slug.ofPlace name)
             |> Option.map (fun location -> Location location.Id)
         | CastThing ->
             world.Items.Values

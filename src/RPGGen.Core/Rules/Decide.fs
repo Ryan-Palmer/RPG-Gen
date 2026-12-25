@@ -504,14 +504,8 @@ let private decideCreateItem (world: World) (spec: NewItem) : Checked<Event list
 
 /// The place a CreateLocation names that is already there (#368): the same name but for case and "the". Two inns may
 /// each have a Common Room, so the name is enough only for the place it is to be joined to (the party's when it names
-/// none) or one right beside that; farther off the description must be word for word the same too. Numbers count: "Vault
-/// 2" is not "Vault".
+/// none) or one right beside that; farther off the description must be word for word the same too.
 let private placeNamed (world: World) (spec: NewLocation) (connect: LocationId option) =
-    let key (name: string) =
-        (Slug.ofName name).Split '-'
-        |> Array.filter (fun word -> word <> "the" && word <> "")
-        |> String.concat "-"
-
     let joint = connect |> Option.defaultValue world.PartyLocation
 
     let leadsTo toward (location: Location) = location.Exits |> List.exists (fun way -> way.To = toward)
@@ -524,7 +518,8 @@ let private placeNamed (world: World) (spec: NewLocation) (connect: LocationId o
 
     let named =
         world.Locations.Values
-        |> Seq.filter (fun location -> key spec.Name <> "" && key location.Name = key spec.Name)
+        |> Seq.filter (fun location ->
+            Slug.ofPlace spec.Name <> "" && Slug.ofPlace location.Name = Slug.ofPlace spec.Name)
         |> Seq.toList
 
     [ (fun (location: Location) -> location.Id = joint); beside; toldTheSame ]

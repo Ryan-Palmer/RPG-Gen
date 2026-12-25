@@ -91,10 +91,10 @@ let private written (world: World) (reply: Reply option) : Line option =
             { Speaker = speaker
               Says = bare reply.Says }))
 
-/// What a local may name (#426, docs/design/local-names.md): the players' view, and the hubs they have not found. Strangers
-/// come and go there, so everybody knows an inn or a town. Not one that a secret not yet earned names, nor one whose
-/// every way is hidden.
-let private withHubs (world: World) (seen: PlayersView.Seen) : PlayersView.Seen =
+/// The hubs that anybody here may name (#426, docs/design/local-names.md), found or not: strangers come and go there, so
+/// everybody knows an inn or a town. Not one that a secret not yet earned names, nor one whose every way is hidden, nor
+/// the place the party is in.
+let openHubs (world: World) : Location list =
     let unfound = PlayersView.unfound world Set.empty
 
     let kept (place: LocationId) =
@@ -103,10 +103,13 @@ let private withHubs (world: World) (seen: PlayersView.Seen) : PlayersView.Seen 
             not (Notebook.earned secret)
             && PlayersView.mayTell (EntityRef.Location place, world.Locations[place].Name) secret.Truth)
 
-    let isOpen place = world.Hubs.TryFind place = Some true && not (unfound.Contains place) && not (kept place)
-
-    { seen with
-        Unknown = seen.Unknown |> Set.filter (isOpen >> not) }
+    world.Locations.Values
+    |> Seq.filter (fun place ->
+        place.Id <> world.PartyLocation
+        && world.Hubs.TryFind place.Id = Some true
+        && not (unfound.Contains place.Id)
+        && not (kept place.Id))
+    |> Seq.toList
 
 /// The reply as the page may tell it, or why not; None for nobody. `told`: the page's own words without the reply;
 /// `seen`: the players' view of them, so a name of the arc's that the beat tells may be said.
@@ -118,11 +121,15 @@ let check (world: World) (seen: PlayersView.Seen) (told: string) (reply: Reply o
         /// Who the player's own people are, in the player's words (#331, #222), is no secret.
         let given = StoryArc.askedPeople world @ world.KeptPeople |> List.map (_.Role >> runs)
 
+        let nameable =
+            { seen with
+                Unknown = Set.difference seen.Unknown (openHubs world |> List.map _.Id |> Set.ofList) }
+
         let own = Set.difference (runs line.Says) (Set.unionMany (runs told :: given))
 
         if line.Says = "" then
             Error NoWords
-        elif PlayersView.namesHidden (withHubs world seen) line.Says then
+        elif PlayersView.namesHidden nameable line.Says then
             Error UnknownName
         elif untold world line.Speaker |> List.exists (runs >> Set.intersect own >> Set.isEmpty >> not) then
             Error Copied

@@ -392,6 +392,25 @@ let tests =
               let hidden = [ LocationCreated inn; way (Set.singleton "hidden"); HubJudged(inn.Id, true) ]
 
               Expect.equal (answers hidden id gull) dropped "the only way there is hidden"
+
+              // The Resolver is told of the same places, by the same rule.
+              let note arced change =
+                  let world = Evolve.ofPages [ { met.Head with Arced = Some arced } ] |> change
+                  Prompts.replyNote (Replies.openHubs world) [ world.Characters[CharacterId "tam"], None ]
+
+              Expect.stringContains
+                  (note hub id)
+                  "WHERE STRANGERS COME AND GO, as everyone here knows:\n- The Weeping Gull [the-weeping-gull]\nReply,"
+                  "the hub and not the cache"
+
+              for text, why in
+                  [ note made id, "never judged"
+                    note hub (secret None), "a secret names it"
+                    note hidden id, "hidden"
+                    note hub (fun world -> { world with PartyLocation = inn.Id }), "they are in it" ] do
+                  Expect.isFalse (text.Contains "WHERE STRANGERS") why
+
+              Expect.equal (Prompts.replyNote [ inn ] []) "" "nobody to ask"
           }
 
           test "the line is on the page when its words are quoted, whole or in two" {
