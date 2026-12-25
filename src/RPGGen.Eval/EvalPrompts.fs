@@ -211,7 +211,8 @@ present one has nothing more to show, and do not do the same thing twice in a ro
 closely at what the page shows. When what you have learned points somewhere, go there. Stay while the place still has
 something to show, and do not do the same thing twice in a row.
 THE MAP can take you to the places listed. To set out for one, choose it as Go: your words are then not used.
-Otherwise choose nowhere."""
+Otherwise choose nowhere. A place that the map shows with a way from another place is reached by going there
+first."""
         | Chaotic ->
             """Play a chaotic party. Act on whims: try odd, surprising and sometimes foolish things, change plans
 without warning, wander away from the quest, poke at strange things, provoke people, and now and then split the
@@ -244,8 +245,16 @@ let private viewOf (lines: int) (party: string list) (people: string list) (jour
 let playersView party people journal latestPage = viewOf playerBotJournal party people journal latestPage
 
 /// The follower's user turn (#469): every line of the journal (a lead may be old), the places the map has a button
-/// for, and whether the party has been there; then the question.
-let followerUser party people (journal: string list) latestPage (places: (string * bool) list) =
+/// for, and whether the party has been there; the places it shows without a button, with what its slip says of them;
+/// then the question.
+let followerUser
+    party
+    people
+    (journal: string list)
+    latestPage
+    (places: (string * bool) list)
+    (others: (string * string) list)
+    =
     let listed =
         places
         |> List.map (fun (name, been) ->
@@ -259,6 +268,10 @@ let followerUser party people (journal: string list) latestPage (places: (string
               yield ""
               yield "THE MAP CAN TAKE YOU TO:"
               yield! listed
+          if not others.IsEmpty then
+              yield ""
+              yield "THE MAP ALSO SHOWS:"
+              yield! others |> List.map (fun (name, what) -> $"- {name}: {what}")
           yield ""
           yield "What does the party do now?" ]
 

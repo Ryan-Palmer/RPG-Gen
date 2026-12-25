@@ -261,11 +261,30 @@ let mapPlaces (pages: Page list) =
     (Chart.ofPages pages world).Places
     |> List.filter (fun place -> place.MaySetOut && not place.Here && not (World.isRoadside world place.Id))
 
+/// The places that the map shows and has no button for here, each with what its slip says (`web/src/map.ts`).
+let mapOthers (pages: Page list) =
+    let places = (Chart.ofPages pages (Evolve.ofPages pages)).Places
+
+    let from (id: LocationId) = places |> List.filter (fun other -> other.Ways |> List.exists (fun way -> way.To = id))
+
+    places
+    |> List.filter (fun place -> not place.Here && not place.MaySetOut)
+    |> List.map (fun place ->
+        let what =
+            match place.State, from place.Id with
+            | Chart.HeardOf, _ -> "the way there is not known yet"
+            | Chart.InSight, (_ :: _ as sources) when not (sources |> List.exists _.Here) ->
+                let names = sources |> List.map _.Name |> String.concat " or "
+                $"the way there leaves from {names}"
+            | _ -> "you cannot set out for it now"
+
+        place.Name, what)
+
 /// The follower's user turn (#469).
 let followerPrompt (pages: Page list) =
     let party, people, summaries, latest = known pages
     let places = mapPlaces pages |> List.map (fun place -> place.Name, place.State.IsVisited)
-    EvalPrompts.followerUser party people summaries latest places
+    EvalPrompts.followerUser party people summaries latest places (mapOthers pages)
 
 /// The follower's move as the page would send it: the button's words and place when it chose one on the map, else its
 /// own words. None: it wrote nothing.
@@ -546,7 +565,15 @@ let playOneFrom
                                 result
                                 |> Result.bind (fun move ->
                                     let offered = String.concat ", " names
-                                    telling.Log pages.Length $"MAP offers [{offered}]; the follower chose {move.Go}"
+
+                                    let also =
+                                        mapOthers pages
+                                        |> List.map (fun (name, what) -> $"{name}: {what}")
+                                        |> String.concat "; "
+
+                                    telling.Log
+                                        pages.Length
+                                        $"MAP offers [{offered}], shows [{also}]; the follower chose {move.Go}; typed: {move.Input}"
 
                                     match followerTurn places move with
                                     | Some sent -> Ok sent
