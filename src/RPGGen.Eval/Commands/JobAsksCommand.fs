@@ -30,6 +30,51 @@ let landsCheck (set: string) () =
         problems |> List.iter (eprintfn "%s")
         2
 
+/// `jobs work --check`: the set's checks, no model.
+let workCheck () =
+    match JobWork.load (file "work") |> JobWork.problems with
+    | [] ->
+        printfn "the set is sound"
+        0
+    | problems ->
+        problems |> List.iter (eprintfn "%s")
+        2
+
+/// `jobs work`: does each line look for work, asked and decided as play does.
+let work (repeats: int) (label: string) =
+    let lines = JobWork.load (file "work")
+
+    SetRun.whenSound (JobWork.problems lines) (fun () ->
+        task {
+            let! run = SetRun.start "work" "work" $"{lines.Length} lines" repeats label
+
+            let! outcomes =
+                lines
+                |> SetRun.ask run (fun repeat line ->
+                    task {
+                        let! answers = JobTelling.askWork run.Engine line.Party line.Input CancellationToken.None
+                        let odds = answers |> List.map fst
+
+                        return
+                            { Key = line.Key
+                              Repeat = repeat
+                              Wanted = line.Looks
+                              Said = JobTelling.looks odds
+                              Odds = odds }
+                            : JobSets.HubOutcome
+                    })
+
+            let marks = JobWork.marks outcomes
+
+            let wrong =
+                outcomes
+                |> List.filter (JobSets.hubRight >> not)
+                |> List.map (fun outcome -> $"{outcome.Key} r{outcome.Repeat} %A{outcome.Odds}")
+
+            print marks wrong
+            return SetRun.finish run marks wrong
+        })
+
 /// `jobs lands`: each land of each town, asked and decided as play does.
 let lands (set: string) (repeats: int) (label: string) =
     let towns = JobLands.load (file set)

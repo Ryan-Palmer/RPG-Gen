@@ -364,7 +364,7 @@ Every job that ended paid exactly its sum, once. Read beside the marks:
 
 **The run.** `openings.json`: six towns by an author who has read nothing here; the three ready-made parties, two stories each. Each story is a real opening with its arc, then 20 turns, played as the server plays them. The seed is the story itself (its party, place and arc), not the freeze commit as section 4 says: nobody can know the jobs before. The player-bot sees the players' view and its open quests. It is told that the party likes paid work on the side, that it may leave any offer, and that it does a job that it took. This makes jobs more common than with a real player, so **how often jobs are taken says nothing about play**.
 
-**Time:** the coordinator allows 35 minutes of GPU in all, with a trial of 6 turns in a town of our own first (`--smoke`). So no story begins a page after 5 minutes, and one cut short is read on the pages that it has. It is said, and it is not a V5 miss.
+**Time** (changed after 4h, before the run; the marks are as they were): the six at full length, about 56 minutes, as two runs of three towns. No limit on a story; it is stopped only if a turn hangs.
 
 | Mark | Bar | Who |
 |---|---|---|
@@ -399,7 +399,21 @@ One trial of 6 pages shows that it happens, not how often.
 
 **Time.** After the opening (73 s) a page took 24 s with another run on the GPU, not 11.5 s. At that pace the limit of 5 minutes stops a story near page 9, and six whole stories need about 56 minutes.
 
-**Proposed, not built:** code decides that an offer is told, as it does for what is in view at a job's place. When jobs are on offer, one closed question about the player's line: does the party ask for work here, or speak with somebody who has a job? On a yes there is no roll for the asking, and the page is given one firm line: this person tells them of this job now, with its reason and pay, and the reply is theirs. The one spoken to goes first; else the next job not yet told.
+### 4i. The mend: whoever has a job tells it (approved by the coordinator, 25 Dec; marks written before the run)
+
+Code decides that a job is told, by whom and which, before the dice (`JobOffer`, `JobTelling`):
+
+1. **The player's words name somebody here who has a job nobody has told yet.** Spoken to, by #491's reading of the words: they tell it. Named only ("walks past Wend"): #379's question, asked about them alone, says whether they are spoken to.
+2. **Nobody of them is named:** one closed question, "do they now look for work for themselves?". A yes in both orders, and the oldest job not yet told is told. A doubt is a no.
+3. **Else no job is told.** The Resolver does not even know of one, so none can slip out: a party that asks for nothing hears of less than before.
+
+On a yes the Reply is the asker's and nobody else's, though no page has shown them yet (on pages 1 and 2 of the trial neither had been seen, so neither could have answered). They tell goal, reason and pay in their own words. **Asking needs no dice**; a roll stays where the player's words press, flatter, trick or see through somebody, and it changes only how warmly they speak. Code then looks for the goal and the sum on the page and adds what is missing. A job is told once (`JobTold`); after that it stands in the note as told, for when the party asks again. One not told cannot be taken.
+
+It waits when the page is a fight, an ask to join the party, a person asked for a thing of theirs, or somebody standing in the way at a job's place.
+
+**The question's lines** (`work.json`, `jobs work`): 20 that look for work and 20 that do not, our own, each asked three times. Marks: **W1** at most 1 of the 20 that look gets a no; **W2** at most 1 of the 20 that do not gets a yes. A line counts as wrong if any of its three answers is.
+
+**Then the trial of 4h again.** It passes when each page whose words ask for work, or speak to somebody with an untold job, tells one, while there is one to tell; and no other page does.
 
 ## 5. Order
 

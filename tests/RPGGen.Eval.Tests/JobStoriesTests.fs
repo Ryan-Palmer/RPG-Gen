@@ -47,7 +47,7 @@ let private pages =
 
          hook,
          [ page 0 (setup @ dealt @ arc)
-           { page 1 [ GoldChanged(member', 1) ] with
+           { page 1 [ JobTold hook.Key; GoldChanged(member', 1) ] with
                Arced = Some taking }
            page 2 [ XpGained(member', 50); GoldChanged(member', 5) ]
            page 3 [ XpGained(member', 100); QuestEnded(quest, Completed "done") ] ])
@@ -72,6 +72,7 @@ let tests =
               let job = counted.Jobs.Head
               Expect.equal (job.Title, job.Taken) (hook.Title, Some 1) "taken"
               Expect.equal job.Ended (Some(3, Completed "done", JobStories.BeforeAsker)) "in front of the asker"
+              Expect.equal (job.Told, counted.Jobs[1].Told) (Some 1, None) "told by its asker"
               Expect.isNone counted.Jobs[1].Taken "the other is left"
               Expect.equal counted.OpenXp [ 2, 50 ] "not the page that ends it"
               Expect.equal counted.Coin [ 2, 5 ] "not the coin from before"

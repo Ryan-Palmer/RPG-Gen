@@ -27,11 +27,9 @@ let check () =
         problems |> List.iter (eprintfn "%s")
         2
 
-/// The opening, its arc and its plot step, then the bot's turns. A turn that fails after its retry ends the story, and so does the clock.
+/// The opening, its arc and its plot step, then the bot's turns. A turn that fails after its retry ends the story.
 let private playOne (mode: ModelGuard.Mode) engine bot turns (town: JobStories.Town) (spec: Setup.OpeningSpec) =
     task {
-        let clock = Stopwatch.StartNew()
-
         let telling: Runner.Telling =
             { Engine = engine
               Header =
@@ -75,7 +73,6 @@ let private playOne (mode: ModelGuard.Mode) engine bot turns (town: JobStories.T
                     (fun (pages, failed) _ ->
                         match failed with
                         | Some _ -> Task.FromResult(pages, failed)
-                        | None when clock.Elapsed > JobStories.limit -> Task.FromResult(pages, failed)
                         | None ->
                             task {
                                 do! ModelGuard.ensure (ModelGuard.live mode) $"before a page of {town.Key}"
@@ -91,13 +88,18 @@ let private playOne (mode: ModelGuard.Mode) engine bot turns (town: JobStories.T
     }
 
 /// `jobs stories`: writes stories.md for the readers, facts.md and xp.md for after it, pages.jsonl and counts.jsonl.
-let run (isSmoke: bool) (label: string) =
-    let towns, turns = if isSmoke then JobStories.smoke else towns (), JobStories.turns
-    let set = if isSmoke then "smoke" else "openings"
+let run (set: string) (label: string) =
+    let towns, turns = if set = "smoke" then JobStories.smoke else towns (), JobStories.turns
+
+    let stories =
+        match set with
+        | "first" -> JobStories.specs towns |> List.truncate JobStories.half
+        | "second" -> JobStories.specs towns |> List.skip JobStories.half
+        | _ -> JobStories.specs towns
 
     SetRun.whenSound (JobStories.problems towns) (fun () ->
         task {
-            let! run = SetRun.start "stories" set $"{towns.Length} stories of {turns} turns" 1 label
+            let! run = SetRun.start "stories" set $"{stories.Length} stories of {turns} turns" 1 label
 
             let write name (text: string) = File.AppendAllText(Path.Combine(run.Folder, name), text + "\n")
 
@@ -109,7 +111,7 @@ let run (isSmoke: bool) (label: string) =
                     0.9f
 
             let! stories =
-                JobStories.specs towns
+                stories
                 |> Shared.inOrder (fun (town, spec) ->
                     task {
                         let clock = Stopwatch.StartNew()

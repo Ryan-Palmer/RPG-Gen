@@ -57,6 +57,7 @@ let tests =
         [ test "the frozen sets are sound: 40 places in two halves, two sets of 24 lines, half of each kind" {
               let hubs, lines = JobsCommand.hubs (), JobsCommand.lines "agree" @ JobsCommand.lines "agree2"
               Expect.equal (JobSets.problems hubs lines (JobsCommand.situations ())) [] "no problems"
+              Expect.equal (JobAsksCommand.workCheck ()) 0 "the lines that look for work"
 
               Expect.equal
                   (hubs |> List.countBy (fun hub -> hub.Half, hub.Hub) |> List.sort)
@@ -64,6 +65,20 @@ let tests =
                   "places"
 
               Expect.equal (lines |> List.countBy _.Agrees |> List.sort) [ false, 24; true, 24 ] "lines"
+          }
+
+          test "one line of a kind may be wrong, however often, and two may not (W1, W2)" {
+              let answers wrong : JobSets.HubOutcome list =
+                  [ for repeat in 1..3 do
+                        for index in 1..20 do
+                            { hub repeat true (index > wrong) with
+                                Key = $"y{index}" }
+
+                            { hub repeat false false with
+                                Key = $"n{index}" } ]
+
+              Expect.equal (JobWork.marks (answers 1) |> List.map _.Passed) [ true; true ] "one"
+              Expect.equal (JobWork.marks (answers 2) |> List.map _.Passed) [ false; true ] "two"
           }
 
           test "H1 needs 18 of 20 on every repeat, not on average" {

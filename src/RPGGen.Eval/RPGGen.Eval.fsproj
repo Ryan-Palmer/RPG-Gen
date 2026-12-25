@@ -54,6 +54,7 @@
     <Compile Include="JobSets.fs" />
     <Compile Include="JobSamples.fs" />
     <Compile Include="JobLands.fs" />
+    <Compile Include="JobWork.fs" />
     <Compile Include="JobClaims.fs" />
     <Compile Include="JobReports.fs" />
     <Compile Include="JobStories.fs" />

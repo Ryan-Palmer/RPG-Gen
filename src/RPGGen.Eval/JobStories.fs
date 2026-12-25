@@ -32,9 +32,8 @@ let load (path: string) : Town list =
 /// The turn pages of each story.
 let turns = 20
 
-/// No page is begun after this long in one story: the six and the trial keep to 35 minutes of GPU. A story cut short is no
-/// failure; it is read on the pages that it has.
-let limit = TimeSpan.FromMinutes 5.0
+/// The six are played as two runs of three, so that others have the GPU between them. The parties stay as in the whole set.
+let half = 3
 
 /// A town of our own and its turns, to try the wiring without spending the set.
 let smoke: Town list * int =
@@ -133,6 +132,8 @@ type JobCount =
         Title: string
         /// The first page whose note had it on offer.
         Offered: int option
+        /// The page on which its asker told the party of it.
+        Told: int option
         Taken: int option
         /// The page that ended it, how, and where.
         Ended: (int * QuestStatus * EndedWhere) option
@@ -177,6 +178,10 @@ let count (key: string) (pages: Page list) (failed: string option) : StoryCount 
                         Some page.Number
                     else
                         None)
+              Told =
+                steps
+                |> List.tryPick (fun (page, _, _) ->
+                    if Evolve.pageEvents page |> List.contains (JobTold hook.Key) then Some page.Number else None)
               Taken = hook.Taken |> Option.map snd
               Ended =
                 hook.Taken
@@ -235,7 +240,7 @@ let countLines (story: StoryCount) =
               | Some(page, status, where) -> $"ended p{page} {status}, {whereWords where}"
               | None -> "never ended"
 
-          $"  {job.Title}: on offer from {page job.Offered}, taken {page job.Taken}, {ended}"
+          $"  {job.Title}: on offer from {page job.Offered}, told {page job.Told}, taken {page job.Taken}, {ended}"
       $"  XP while a job was open: {sums story.OpenXp}"
       $"  coin while a job was open: {sums story.Coin}"
       match story.Failed with

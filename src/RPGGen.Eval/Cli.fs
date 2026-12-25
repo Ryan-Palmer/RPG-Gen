@@ -260,6 +260,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         | "tune", false -> Ok(fun () -> Context.wait (JobAsksCommand.lands "lands-tune" (count "--repeats" 1) label))
         | "blind", false -> Ok(fun () -> Context.wait (JobAsksCommand.lands "lands" (count "--repeats" 3) label))
         | other, _ -> Error $"unknown set '{other}' (use tune or blind)"
+    | [ "jobs"; "work" ], [] ->
+        if has "--check" then
+            Ok JobAsksCommand.workCheck
+        else
+            let label = text "--label" |> Option.defaultValue "jobs-work"
+            Ok(fun () -> Context.wait (JobAsksCommand.work (count "--repeats" 3) label))
     | [ "jobs"; "claims" ], [] ->
         if has "--check" then
             Ok JobAsksCommand.claimsCheck
@@ -282,7 +288,10 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             Ok JobStoriesCommand.check
         else
             let label = text "--label" |> Option.defaultValue "jobs-stories"
-            Ok(fun () -> Context.wait (JobStoriesCommand.run (has "--smoke") label))
+
+            match text "--set" with
+            | Some("smoke" | "first" | "second" as set) -> Ok(fun () -> Context.wait (JobStoriesCommand.run set label))
+            | other -> Error $"--set must be smoke, first or second, not '{other |> Option.defaultValue String.Empty}'"
     | [ "jobs"; "compare" ], [ head; now ] -> Ok(fun () -> JobsCommand.compareDrafts head now)
     | [ "setpieces" ], [] ->
         // The set-piece action sets (#254): `--check` the set's checks and call count (no model).
