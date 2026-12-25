@@ -60,7 +60,7 @@ A press often calls for a roll. In 10 of the 24 the going itself was rolled for:
 ## 5. The result (25 December, build e137a9f7b)
 
 Six new stories (150 pages with the openings) and six of 22 December, two blind readers each; 1,038 quotes, all found on their pages. Runs `20261225-144023-rehearsal-bell`,
-`20261225-152554-rehearsal-greyhollow`, `20261225-160514-rehearsal-compass`; about 29 of the 40 GPU minutes. No crash, no hero dead or down for good, no wrong death of a hero.
+`20261225-152554-rehearsal-greyhollow`, `20261225-160514-rehearsal-compass`; about 29 of the 40 GPU minutes. No crash, no story that stops, no hero dead or down for good. **Two other people die against the player's words**, the Silent Guard and Silas: see the list.
 
 **Would you read on, 1 to 5:** new 2.1, old 1.75. Marks run from 0 to 4, the mean over stories and readers; 90% intervals from `score.py`.
 
@@ -86,11 +86,16 @@ Bell 2.75 and 3.75, Greyhollow 4 and 4.
 - **Won rolls that give nothing.** 112 checks were won. In seven I find the page giving the win nothing: `bell-curious/1` p4, `/2` p13, `greyhollow-long/1` p18 and p24, `/2` p19, `compass-long/2` p20 and p21
   (a natural 20). I looked only at pages the readers named, so seven is the least. In all seven the Resolver's beat already says so: the fault is before the Narrator.
 - **A page almost word for word the last one:** `bell-curious/2` p22, 62% of its five-word runs are p21's. The beat was a new one. 1 of 144 new pages, 1 of 288 older ones: rare and not new.
-- **The wrong one struck:** `greyhollow-long/1` p15. The player shields the Silent Guard and strikes "at the construct's joints", the Iron Scavenger. The Interpreter aims it at the Guard, has the Guard attack
-  too, and Pip kills it.
+- **The wrong one struck:** `greyhollow-long/1` p15. The player shields the Silent Guard and strikes "at the construct's joints", the Iron Scavenger. The saved orders have Pip attack the Guard, and the Guard
+  attack Pip. Pip kills it.
 - **Somebody who left is still there:** `bell-curious/2`. Captain Vane rows away on p7, p11 and p12 and is gone on p13; the log never moves him, and the Resolver twice writes `MoveCharacter` to "here" (p11, p17). From p18 he answers again.
 - **A wound that no page remembers:** `compass-long/2`. Mira has 1 of 9 HP from p13 to p24. After the fight no page speaks of it. Bram's burn in `/1` is told.
-- **Drawing a sword starts the fight:** `compass-long/1` p4 (#520). Silas, the only foe and Elowen's only helper, has 4 HP and dies at once.
+- **Drawing a sword starts the fight:** `compass-long/1` p4 (#317, #520). "Bram draws his weapon to block Silas's path" is saved as an attack on Silas, who attacks Mira first. He has 4 HP and dies at once, and Elowen
+  blames the party on p5: he was the only one who could help.
+- **Page and log in two places:** `bell-curious/1`, the pages at the Fish Market from p9, the log on the steps to p24; `greyhollow-long/2`, the descents of p7, p9 and p10 never move the party; `compass-long/2` p23, back
+  at the edge of the thicket on the page only.
+- **A gift that is not in the log:** `bell-curious/1` p15. The player looks for something to offer; the page gives the boy a silver ring that Fenn never had, the log takes 5 gold and leaves the ring on the steps.
+- **A sword that is gone:** `greyhollow-long/2` p24, "only smooth, empty leather where his shortsword should have been". The log still has it.
 - **People speak.** 29 of 144 new pages hold spoken words against 1 of 144; 28 of them are in two stories. Greyhollow has nobody to talk to.
 
 ### Where the story stops, and dangers that neither come nor go
@@ -119,9 +124,30 @@ The labellers agree on 427 of 432 lines; all lines below are marked by both.
 | Moved without such a line | 1 | 8 |
 | Stories in one place for 24 of 25 pages or more | 4 | 4 |
 
-So the player's lines do not explain the standing still: this player leaves more often, and the log follows as seldom as before. Some of the 15 that did not move are a lost roll or a way deeper into the same place.
+The twelve read stories alone, same worlds and seeds: in one place for 24 of 25 pages or more in 4 of 6 new stories and 2 of 6 old ones (`stuck.fsx`). So **the log does not show that the party stands still less**. The readers'
+better mark for "goes nowhere" comes from Compass, and partly from Bell, whose player changed; in Greyhollow nothing is better.
+
+The player's lines do not explain the standing still: this player leaves more often, and the log follows as seldom as before. Some of the 15 that did not move are a lost roll or a way deeper into the same place.
 
 ### What this cannot say
 
 Six stories; the player and the readers are models, and one reader model read all of them. The old build is of 22 December, so "better" covers all work since then and not only that since the last reading.
 The last reading (#481) had stories of 12 pages: its marks are not comparable, its list of faults is.
+
+### The list, worst for a player first
+
+"New" is new since #481's list of 24 December; "no ticket" means that I found none among the open ones.
+
+| # | Fault | How often | Pages | New? |
+|---|---|---|---|---|
+| 1 | A search or a question gives nothing: no cost, no news, no other way | 6 of 6 stories; 7 or more of 112 won rolls too | `compass-long/2` p15 to p22 | known: #500; the won rolls #303, closed |
+| 2 | The story stops in one scene without an end | 3 of 6 (both readers) | `greyhollow-long/1` from p17, `/2` from p7, `compass-long/2` from p16 | known: #383, #380 |
+| 3 | A danger that neither comes nor goes | 5 of 6 | the table above | known: #383. **New:** it also happens with somebody who is in the log (the Iron Scavenger, the Gutter-Snakes) |
+| 4 | Page and log in two places | 3 of 6; 2 of 24 presses | `bell-curious/1` p9 to p24 | known: #435 (there the log runs ahead; here it stays behind) |
+| 5 | Somebody is killed against the player's words | 2 of 6 | `greyhollow-long/1` p15, `compass-long/1` p4 | the Guard: **new, no ticket**; Silas: #317, #520 |
+| 6 | Somebody who left is still there | 1 of 6 | `bell-curious/2` p13, p18 | **new, no ticket**; near #493 |
+| 7 | The people and clues of the opening are dropped | 4 of 6 | `compass-long/1` after p9 (Elowen) | known: "dropped" in #481 |
+| 8 | A page almost word for word the last one | 1 of 144 pages | `bell-curious/2` p22 | not new (1 of 288 before), no ticket |
+| 9 | A bad wound is never spoken of | 1 of 2 wounded heroes | `compass-long/2` p14 to p24 | **new, no ticket** |
+| 10 | A thing on the page that the log does not have, or the other way round | 2 of 6 | `bell-curious/1` p15, `greyhollow-long/2` p24 | **new, no ticket**; near #392, #474 |
+| 11 | The same images, and pages built the same way | 6 of 6, 4 of 6 | "Beside her" on most pages | known: #381 closed, #497 (there for talk only) |
