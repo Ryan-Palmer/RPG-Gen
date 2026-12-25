@@ -614,6 +614,28 @@ let dealQuestion (deals: (string * string) list) (input: string) (order: string 
       oneWord order ]
     |> String.concat "\n"
 
+// ---------- Is a promise a price (#287, docs/design/ask-or-pay.md) ----------
+
+/// Asked of a promise of coin to the party: is it a price the party would pay?
+let whoRule = "You help run a D&D storybook game. You read what happened and say who would pay whom."
+
+/// `beat`: with the person's own words.
+let whoQuestion (name: string) (input: string) (beat: string) (reason: string) (order: string list) =
+    let options =
+        Map
+            [ "YES",
+              $"it is a price, a fee, a fare or a wage that {name} wants from the heroes, for something {name} or their people would do, tell, lend or sell"
+              "NO",
+              $"{name} would pay the heroes: a reward, a wage, a share, help with their costs, or a price for something the heroes do, bring, find or sell. Also NO when the words do not say" ]
+
+    [ $"The player wrote for the heroes: {input}"
+      $"What happened: {beat}"
+      $"A payment was noted down, for: {reason}"
+      "Would the heroes be the ones to pay this?"
+      yield! optionLines options order
+      oneWord order ]
+    |> String.concat "\n"
+
 // ---------- What a person sells (#328, docs/design/trade-1b.md) ----------
 // Asked once about each new person, in the plot step. Two orders, as ever; verdict in Core (Trade.wares).
 
