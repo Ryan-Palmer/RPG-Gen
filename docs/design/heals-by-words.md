@@ -76,3 +76,16 @@ About 30 lines and tests, all judged again on the saved pages with no model. The
 ## Limits
 
 The players are bots and set lines. Potions and healing places hardly occur in saved play, so that they are safe is not shown. 139 pages of old builds cannot be read. I read all 66 loose heals of stories and hunts by hand (one reader, a model), and the sets by their lines.
+
+## Can code see a healer, or a place that heals? No (25 December)
+
+The coordinator's decisions: a won Medicine roll heals once a hero and page, at 1d4; a healer here who takes no money, and a place or thing the DM made earlier that heals, must not be refused.
+Code holds no role or trade for a person, and only free text for a place or thing. `sources.fsx` looked for about 20 words of healing in what was saved before each of the 17,165 pages with a hurt hero:
+
+| Here before the page | Different ones | With a word of healing | Of those, true |
+|---|---|---|---|
+| People | 1,091 | 2 ("sea-leech"; a scavenger who wants medicine) | **0** |
+| Places | 1,982 | 1 ("leech-carcass") | **0** |
+| Things | 1,976 | 7 (potion, salve, herbs, kit) | 7 |
+
+The healers that play did use, Sister Maud (193 heals) and Brother Anselm (20), are saved with their name as their whole description. So a word list would refuse the very people it is for.
