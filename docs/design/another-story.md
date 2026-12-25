@@ -1,6 +1,6 @@
 # Another story in the same world (#482)
 
-24 December. On paper: nothing is built or run. Two stories begun in one world have nearly the same plot (96% of pairs, #327).
+24 December. **Tested: way K passed all four marks (§ 6).** Two stories begun in one world have nearly the same plot (96% of pairs, #327).
 Today's plans hang together, so they stay. The question is how to make the next one another story.
 
 ## 1. What we know already
@@ -132,3 +132,33 @@ for another idea; nothing is tuned on the 8 worlds.
 
 A guess: T alone passes one time in five, as #223 speaks against it. K passes one time in three: it should give new stories, but a kind that does not
 suit the world is what hurt #327's roll. The run as a whole: about one in three.
+
+## 6. The result (24 and 25 December)
+
+**K passes all four marks.** GPU: 5.2 + 13.5 = 18.7 of 25 minutes. Nothing was tuned between the steps.
+
+**Step 1** (`20261224-234248-482-step1`, 24 plans, one reader): K goes on.
+
+| Way | New (at least 9 of 12) | Told of one | Told of four | Does not hang together | Does not suit |
+|---|---|---|---|---|---|
+| T | 7, out | 3 of 6 | 4 of 6 | 2 | 0 |
+| K | 9 | 5 of 6 | 4 of 6 | 0 | 1 |
+
+**Step 2** (`20261225-024722-482-step2-K`, 64 plans, none missing, two readers):
+
+| # | Mark | K | Today | Pass |
+|---|---|---|---|---|
+| 1 | The same story, of 48 pairs | 6 and 6 | 32 and 31 | yes (at most 12) |
+| 2 | Does not hang together, of 24 | 2 | 1 | yes (at most 2 more) |
+| 3 | Does not suit, of 24 | 4 | 2 | yes, **exactly on the line** |
+| 4 | Names, of 24 | 2 | 1 | yes (at most 2 more) |
+
+- **A story that is an earlier one again:** 4 of K's 24, by both readers. Today's: 19 and 18 of 24.
+- **Suits is the weak side.** Raft 4 (a forbidden rite) needs weather magic that its world forbids; fen 4 (a debt) has ghosts that take
+  things, and they cannot; ember 3 (a beast) has magic with no made thing to hold it; dusk 3 (a disputed claim) turns on a lie by fair
+  folk. Each reader alone failed 3 of K's, and they agreed on two. Four against two in 24 can be chance, and it can be real.
+- **The fifth stories** (8, only reported): 3 are an earlier one again, by both readers; 1 does not hang together, 2 do not suit. So
+  the way gets weaker as the row gets longer, as § 3 feared.
+- **Names of an earlier story** come back in 14 of 24 plans, in both arms. K does nothing about that.
+- **Time:** 12.5 s a plan, today 12.0, beside the questions about the first story.
+- **What this does not show:** pages. The readers read plans, always with the same place and party.
