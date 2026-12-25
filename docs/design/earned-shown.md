@@ -88,3 +88,21 @@ Yes to build and run it (coordinator): 5 GPU minutes, 10 with the one rewording.
 - **Counting:** P1 needs SAME from both matchers for both readers' answers. No proof is a miss. P2 and P3 count a proof that any reader marks. The floor has no mark; it is reported beside P1.
 - **The matchers:** each may call at most 2 of the 20 decoys SAME. One who calls more is replaced once.
 - P1 to P4 stand as set above.
+
+## For step S: a look must not become a find (the coordinator's question, 25 December)
+
+Counted on the saved runs since 23 December, no model (`spikes/earned-shown/looks.fsx`). The rule is played over the saved pages as if every waiting truth had a proof, so these are the most finds there can be.
+
+| Looks outside a fight that no roll failed | 4,222 |
+|---|---|
+| Somebody is there who can talk: no proof is offered | 1,531 |
+| Nobody there, **a proof to be found** | 269 |
+| Nobody there, **nothing to be found** | 2,422 |
+
+So one look in 16 finds a proof at most, and nine in ten of those made alone find nothing. (Another 3,269 looks failed.) But after a truth is earned alone, the *next* good look always finds it, whatever it was aimed at.
+
+Changes to step S, before it is asked for:
+
+- **S1 counts only places where a proof waits.** It says nothing about other looks.
+- **S6, new: the looks with nothing to find stay plain.** By a test: with no proof waiting, the request to the storyteller is word for word today's. On 20 such looking pages in the new build, readers mark any page that settles a hidden truth: at most head's count + 1.
+- **The look must be aimed at it.** The closed question asks whether the player's words look at, search or read the place or thing that holds the proof, not only whether they look. Ten more lines look at something else while a proof waits (S7): told on at most 2 of 10.
