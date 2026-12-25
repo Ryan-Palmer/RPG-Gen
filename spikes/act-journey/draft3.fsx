@@ -20,7 +20,7 @@ let private limit = float args[1]
 let private root = Path.Combine(__SOURCE_DIRECTORY__, "..", "..")
 
 /// The 24 used stories: the four seen ones of draft.fsx, then worlds.json.
-let private set =
+let private stories =
     let briefs = RPGGen.Eval.BriefSet.loadTyped (Path.Combine(root, "evals", "briefs", "typed.json"))
     let item = briefs[0]
     let file = File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, "worlds.json"))
@@ -33,7 +33,14 @@ let private http = new HttpClient(Timeout = TimeSpan.FromMinutes 5.0)
 let private engine = Shared.create http Llm.defaults
 let private whole = Stopwatch.StartNew()
 
-for id, spec in set do
+/// A second run takes up where the first ran out of time.
+let private done' =
+    if File.Exists out then
+        Set.ofList [ for line in File.ReadAllLines out -> JsonDocument.Parse(line).RootElement.GetProperty("Id").GetString() ]
+    else
+        Set.empty
+
+for id, spec in stories |> List.filter (fun (id, _) -> not (done'.Contains id)) do
     if whole.Elapsed.TotalSeconds < limit then
         let notes = Collections.Concurrent.ConcurrentQueue<string>()
 
