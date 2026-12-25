@@ -443,6 +443,11 @@ The coordinator said yes to the hold and to the exception, and asked for two cou
 
 The six run as three pairs, each its own entry of the queue.
 
+**Fourth trial** (`20261225-142140-334-stories-smoke-4`, build 8056ff938): it holds. Page 1 offers help and hears of a job, with nothing added by code and no quest beside it. Taken on page 2, at the place from page 3; the one against it refuses, what gives the trouble away comes out on page 5, and on page 6 they begin to talk. No other page asked for work or told a job.
+
+- **The hold was not needed on any page**, so it is still untried in play.
+- **Page 4 read a plea ("to win his trust") as asking him to join the party** (#224's question), and he refused that. The page still answers the player. Not a fault of the job; noted only.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 
