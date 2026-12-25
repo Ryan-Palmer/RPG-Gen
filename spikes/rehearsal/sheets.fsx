@@ -1,5 +1,5 @@
 // The story files for the rehearsal's blind readers, from spikes/night-reading-481/sheets.fsx. No model.
-// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/rehearsal/sheets.fsx <runs folder> <folder>
+// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/rehearsal/sheets.fsx <runs folder> <folder> <draw number> <world>...
 // Writes <folder>/stories/<code>.md, <folder>/key.json (code -> run, scenario, seed) and <folder>/batches.json.
 #load "../refs.fsx"
 
@@ -12,6 +12,7 @@ open RPGGen.Eval
 
 let runs = fsi.CommandLineArgs[1]
 let folder = fsi.CommandLineArgs[2]
+let worlds = fsi.CommandLineArgs |> Array.skip 4 |> Array.toList
 
 type Group =
     | New
@@ -25,12 +26,12 @@ type Source =
       Seed: int
       Pages: int }
 
-let any (_: StoryJudge.Story) = true
+let ofWorlds (story: StoryJudge.Story) = worlds |> List.exists (fun world -> story.Scenario.StartsWith world)
 
 let chosen =
-    [ for world in [ "bell"; "compass"; "greyhollow" ] do
-          $"-rehearsal-{world}", New, any
-      "-288-head1", Old, any ]
+    [ for world in worlds do
+          $"-rehearsal-{world}", New, ofWorlds
+      "-288-head1", Old, ofWorlds ]
 
 let runFolder (suffix: string) = Directory.GetDirectories runs |> Array.filter _.EndsWith(suffix) |> Array.exactlyOne
 
@@ -87,7 +88,7 @@ let storyText (code: string) (story: StoryJudge.Story) =
     :: List.map2 pageText (List.truncate story.Pages.Length worlds) story.Pages
     |> String.concat "\n\n"
 
-let random = Random 2512
+let random = Random(int fsi.CommandLineArgs[3])
 
 let found =
     [ for suffix, group, wanted in chosen do
@@ -125,12 +126,16 @@ Directory.CreateDirectory(Path.Combine(folder, "stories")) |> ignore
 for source, text in sources do
     File.WriteAllText(Path.Combine(folder, "stories", source.Code + ".md"), text)
 
-/// Batches for one reader: new and old shuffled together, sizes that differ by one at most.
+/// Batches of two for one reader. Two stories of one world and seed never meet: their openings are too alike.
+let rec batchesOf (codes: string list) =
+    let shuffled = codes |> List.randomShuffleWith random |> List.chunkBySize 2
+    let placed code = sources |> List.pick (fun (source, _) -> if source.Code = code then Some(source.Scenario.Split('-')[0], source.Seed) else None)
+    if shuffled |> List.exists (fun pair -> (pair |> List.map placed |> List.distinct).Length < pair.Length) then batchesOf codes else shuffled
+
 let batches (reader: string) =
     sources
     |> List.map (fst >> _.Code)
-    |> List.randomShuffleWith random
-    |> List.splitInto 4
+    |> batchesOf
     |> List.mapi (fun index stories ->
         {| Reader = reader
            Batch = index + 1
