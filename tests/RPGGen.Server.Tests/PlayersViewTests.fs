@@ -277,7 +277,7 @@ let tests =
               Expect.isFalse (json.Contains "corrupt customs") "never the role"
           }
 
-          test
+          testTask
               "a role that a page wrote as somebody's look is on no page of the book, nor on the sheet of one who joined (#504)" {
               let role = "a corrupt customs official"
               let look = "a thin woman in a grey oilskin"
@@ -328,15 +328,48 @@ let tests =
                           Concept = "someone who joined the party"
                           Joined = Some Fixture.story.World.Clock }
 
-              for pages, shown in
+              for pages, look, shown in
                   [ met,
+                    "Now afraid.",
                     (fun (view: StoryView.StoryView) -> view.People |> List.map (fun one -> one.Name, one.Description))
                     met @ [ page 3 [ joined ] None ],
+                    look,
                     (fun view -> view.Party |> List.map (fun one -> one.Name, one.Description)) ] do
                   let view = StoryView.ofStory { Fixture.story with Pages = pages }
-                  Expect.contains (shown view) ("Wenna Saltgrave", look) "described by her look"
+                  Expect.contains (shown view) ("Wenna Saltgrave", look) "how she looks, without the role"
                   let json = (RPGGen.Engine.Json.serialize view).ToLowerInvariant()
                   Expect.isFalse (json.Contains "corrupt customs") "never the role"
+
+              // What the DM tells at the table is added to how she looks, and the next question reads it.
+              use folder = new Fixture.Stories()
+              let id = $"role-{Guid.NewGuid():N}"
+              Fixture.store folder.Root { Fixture.story.Header with Id = id } met
+
+              let told = [ Ask.Describe(EntityRef.Character wenna.Id, "She wears a brass ring.") ]
+
+              let backend: Backend.Backend =
+                  { Fixture.unused with
+                      Ask =
+                          fun _ _ _ ->
+                              Task.FromResult(
+                                  Ok(
+                                      Schema.Told
+                                          { Answer = "A brass ring."
+                                            NewFacts = told }
+                                  )
+                              ) }
+
+              let! (status: int), _ =
+                  Http.send
+                      (Questions.ask folder.Root backend (Pictures.none ()) id)
+                      "POST"
+                      """{"Question":"What does she wear?"}"""
+
+              Expect.equal status 200 "answered"
+              let after = Expect.wantOk (Store.load folder.Root id) "stored"
+              let prompt = (Questions.prompt after "And her hair?").ToLowerInvariant()
+              Expect.stringContains prompt "brass ring" "the detail is told"
+              Expect.isFalse (prompt.Contains "corrupt customs") "the role is not"
           }
 
           testTask "the quill, the asker and the book offer nothing the arc made before a page names it (#238)" {

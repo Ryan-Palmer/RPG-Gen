@@ -26,7 +26,8 @@ let private town =
 let private read company input =
     match Addressed.answerers town company input with
     | Addressed.Only people -> people |> List.map _.Name |> String.concat ", " |> sprintf "only %s"
-    | Addressed.PerhapsNobody -> "perhaps nobody"
+    | Addressed.Perhaps people when people = company -> "perhaps nobody"
+    | Addressed.Perhaps people -> people |> List.map _.Name |> String.concat ", " |> sprintf "perhaps %s"
     | Addressed.AnyoneHere -> "anyone"
 
 let private expect company cases =
@@ -128,15 +129,21 @@ let tests =
 
           test "somebody here who is named in the same breath may still be spoken to (#504)" {
               expect
-                  [ hob ]
-                  [ "I tell her not to worry, then I lean on the bar and order two ales from Hob.", "perhaps nobody"
-                    "Bram warns Master Corvus off with a shout. \"Hob, two bowls of stew!\"", "perhaps nobody"
-                    "Mira asks Master Corvus about the bell.", "only " ]
+                  [ dora; hob ]
+                  [ "I tell Master Corvus to wait, then order two ales from Hob.", "perhaps Hob Tarrant"
+                    "I wonder who warns Master Corvus when a boat comes. What does Hob think?", "perhaps Hob Tarrant"
+                    "Bram warns Master Corvus off with a shout. \"Hob, two bowls of stew!\"", "perhaps Hob Tarrant" ]
+
+              // Named only in what is said to the one who is not here.
+              expect
+                  [ dora; hob ]
+                  [ "I ask Master Corvus about Hob.", "only "
+                    "I tell Master Corvus that Hob owes us two ales.", "only " ]
 
               expect
                   [ dora ]
-                  [ "Mira tells him to hurry up, then asks what the eels cost.", "perhaps nobody"
-                    "Mira asks to speak with the lad from the stall.", "only " ]
+                  [ "We ask him what he knows of Dorotea.", "only "
+                    "Dorotea, have you seen him? Mira asks him to wait by the door.", "perhaps nobody" ]
           }
 
           test "a first question or a next page is nobody (#504)" {
@@ -145,7 +152,17 @@ let tests =
                   [ "We ask the next question: where were you last night?", "anyone"
                     "I ask the first thing that comes to mind: is he married?", "anyone"
                     "I tell the first joke that comes to mind.", "anyone"
-                    "Mira turns to the next page of the ledger and reads it out.", "anyone" ]
+                    "Mira turns to the next page of the ledger and reads it out.", "anyone"
+                    "I offer the next round.", "anyone"
+                    "I ask the next few questions on my list.", "anyone"
+                    "I ask the next guard about the gate.", "only " ]
+
+              expect
+                  [ dora; hob ]
+                  [ "Mira turns to the next page of the ledger, then asks Dorotea what it says.", "only Dorotea Pinn"
+                    "I tell the first joke that comes to mind, then ask Hob for two ales.", "only Hob Tarrant"
+                    "I turn to the next page, then ask Master Corvus about it.", "only "
+                    "I turn to the next page and ask Mira to read it.", "perhaps nobody" ]
           }
 
           test "a page that has asked somebody already lets only them answer" {

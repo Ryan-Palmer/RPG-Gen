@@ -3,15 +3,15 @@
 /// nothing of it.
 module RPGGen.Core.Addressed
 
+open System
 open System.Text.RegularExpressions
 
 /// Who may answer the player's words.
 type Answerers =
     /// These and no others; empty: nobody.
     | Only of Character list
-    /// The words are put to a hero by name, or to somebody who is not here; somebody else may still be spoken to in the same
-    /// breath.
-    | PerhapsNobody
+    /// The words are put to a hero by name, or to somebody who is not here; these may still be spoken to in the same breath.
+    | Perhaps of Character list
     /// The words name nobody.
     | AnyoneHere
 
@@ -76,30 +76,11 @@ let private isOnly (pronouns: Pronouns) (ones: Set<string>) (others: Set<string>
 let private anybody =
     set [ "person"; "one"; "face"; "soul"; "stranger"; "local"; "villager"; "time" ] + men + women
 
-/// What is asked, told or turned to, and is no person: "the next question", "the first joke" (#504).
-let private matters =
-    set
-        [ "question"
-          "thing"
-          "things"
-          "word"
-          "words"
-          "part"
-          "bit"
-          "line"
-          "joke"
-          "story"
-          "tale"
-          "riddle"
-          "verse"
-          "song"
-          "page"
-          "chapter"
-          "matter" ]
+/// "The first clerk": somebody still to be met. "The next question" is nobody (#504).
+let private stillToMeet = Regex(@"^the (?:first|next)\s", anyCase)
 
-/// A question put to nobody by name: "asks what the eels cost".
-let private openQuestion =
-    Regex(@"^(?:who|whom|whose|what|which|where|when|why|how|whether|if)\b", anyCase)
+/// "Tells her to wait, then orders two ales": what comes after is another act.
+let private anotherAct = Regex(@"\bthen\b", anyCase)
 
 let private lastWord (who: string) = who.ToLowerInvariant().Split ' ' |> Array.last
 
@@ -113,13 +94,13 @@ let private isNobodyOf (company: Character list) (who: string) =
     elif women.Contains last && company |> List.forall (isOnly Pronouns.He men women) then
         true
     else
-        Regex.IsMatch(who, @"^the (?:first|next)\s", anyCase)
-        && not ((anybody + matters).Contains last)
+        stillToMeet.IsMatch who
+        && not (anybody.Contains last)
         && company
            |> List.forall (fun person ->
                not ((words $"{person.Name} {person.Concept} {person.Visual} {person.Description}").Contains last))
 
-/// None when the word of talk is put to nobody: "asks what it costs".
+/// None when the word of talk is put to nobody: "asks what it costs", "turns to the next page".
 let private target (world: World) (company: Character list) (input: string) (found: Match) =
     let who = rest.Replace(found.Groups["who"].Value, "").Trim()
 
@@ -149,7 +130,12 @@ let private target (world: World) (company: Character list) (input: string) (fou
         not (named party (who.Split ' ' |> Array.head)).IsEmpty
         && not (Regex.IsMatch(who, @"\s(?:and|or|&)\s", anyCase))
 
-    if who = "" then
+    let isNoPerson =
+        stillToMeet.IsMatch who
+        && here.IsEmpty
+        && not (anybody.Contains(lastWord who) || PlayersView.isRole (lastWord who))
+
+    if who = "" || isNoPerson then
         None
     elif owner.IsMatch who then
         Some Unnamed
@@ -183,15 +169,22 @@ let answerers (world: World) (company: Character list) (input: string) =
     elif not here.IsEmpty then
         Only(company |> List.filter (fun person -> List.contains person here))
     elif List.contains Hero targets then
-        PerhapsNobody
-    // Put to somebody who is not here, but the words also name somebody who is, or ask a question of nobody by name (#504).
-    elif
-        not (named company input).IsEmpty
-        || found |> List.exists (fun talk -> openQuestion.IsMatch talk.Groups["who"].Value)
-    then
-        PerhapsNobody
+        Perhaps company
     else
-        Only []
+        // Put to somebody who is not here. Whoever is named apart from what is said to them may be spoken to as well (#504):
+        // "I tell her not to worry, then order two ales from Hob".
+        let apart =
+            (input, found)
+            ||> List.fold (fun left talk ->
+                let said = anotherAct.Split(talk.Groups["who"].Value) |> Array.head
+
+                left
+                    .Remove(talk.Index, said.Length + talk.Length)
+                    .Insert(talk.Index, String(' ', said.Length + talk.Length)))
+
+        match named company apart with
+        | [] -> Only []
+        | others -> Perhaps others
 
 /// Who may answer on this page. Somebody the page has asked something already is the only one: the person who said yes or
 /// no (#263), or the one who refused to join the party (#224). One who joins is a member by then and has no line: only somebody
@@ -209,7 +202,7 @@ let onPage
     | Some { Reply = Recruit.Joins }, _ ->
         match answerers world company input with
         | Only named -> Only named
-        | PerhapsNobody
+        | Perhaps _
         | AnyoneHere -> Only []
     | Some { Who = who; Reply = Recruit.Refuses }, _ -> only who
     | _, Some answer -> only answer.Ask.Person

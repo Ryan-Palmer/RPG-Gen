@@ -856,6 +856,7 @@ let tests =
               let seen = PlayersView.seenOn pages told "Oriel Vane waits." (Evolve.fold before told)
               let facts = Slice.playersFacts seen before (Evolve.fold before told) told |> String.concat "\n"
               Expect.stringContains facts "Oriel Vane appears: a thin man with ringed fingers" "by their look"
+              Expect.stringContains facts "Now afraid." "what else the page says of them is told"
               Expect.stringContains facts "He sweats." "a look of its own is told"
               Expect.isFalse (facts.Contains "Role of Oriel") "never by their role"
           }

@@ -526,8 +526,8 @@ let resolveWith
 
         // Nobody answers in place of the one who was asked (#491): code says who may, where it can.
         let! repliers, _, spokenCalls =
-            let ask toHero =
-                SideQuestions.spokenTo toHero (askOdds engine "spokencheck") mechanics.World pages said company ct
+            let ask perhaps people =
+                SideQuestions.spokenTo perhaps (askOdds engine "spokencheck") mechanics.World pages said people ct
 
             match Addressed.onPage players company answer joining said with
             | Addressed.Only people ->
@@ -540,8 +540,8 @@ let resolveWith
                      [ if silenced then
                            marker "answernobody" ])
                 )
-            | Addressed.PerhapsNobody -> ask true
-            | Addressed.AnyoneHere -> ask false
+            | Addressed.Perhaps people -> ask true people
+            | Addressed.AnyoneHere -> ask false company
 
         let prompt = requestFor fight told engine before mechanics pages said actions answer joining repliers
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining
