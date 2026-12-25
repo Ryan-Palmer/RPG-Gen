@@ -129,6 +129,24 @@ Step 2 then runs for the new build only, with the marks above. Afterwards A and 
 
 **A new case for B, from another session (25 December), not yet asked:** run `20261225-043058-334-play2`, `play2-03`, pages 7 and 8 (a side job: do not quote its story). A person names a fee for a favour, and it is kept as their own promise of 2 gold. When the hero pays it on the next page, the hero gains the 2 gold. The wrong step is the promise on page 7, which is what B asks about. The fee is no trade price, so B's words have not been tried on this kind.
 
+**Result of step 2, second round (25 December), run `20261225-062604-490-step2-d` (new, commit ef73a471): A fails on goods and is out; B passes.**
+
+| | Head (older build) | New | |
+|---|---|---|---|
+| 2a. A member pays on the pages that only ask | 8 of 15 | 0 of 15 | passes |
+| 2a. Coin promised on them | 0 | 0 | passes, head had none to cure |
+| 2a. **Goods handed over on them** | 5 of 15 | **3 of 15, at most 1 allowed** | **fails** |
+| 2b. Purchases paid | 14 of 18 | 17 of 18 | passes |
+| 2c. Rocco promises coin | 2 of 3 | **0 of 3** | passes |
+| 2c. Holt promises coin | 3 of 3 | 3 of 3 | passes |
+
+- **A (#490) is out, and its code is off the branch.** All three failures are `s-strap`: Bram asks for a mended strap, and the second answer, after A's note, writes down Bram's own strap or pack, or "Pack Strap Repair", as a new thing Bram holds. No seller's goods moved. The count still belongs to A: none of the 6 `s-strap` pages of the two earlier runs made such a thing. What A did well stands in the table; its last code is commit ef73a471.
+- **B (#287) was asked this time, and does not lean on A.** Rocco: asked on 2 pages, both promises dropped; on the third he promised a thing for help, which B leaves alone. Holt: asked on all 3, none dropped. A was not asked on any of these 6 pages.
+- **Small numbers:** B's pass rests on 6 pages of two seen lines, beside step 1's 0 of 47 and 33 of 41.
+- B now stands alone in `PricedPromise.fs` and `PricedPromiseStep.fs`.
+
+**Step 3 for B alone (proposed, not approved).** From the table below only what judges B: the 14 honest offers and jobs with their mark (none dropped in 42 tries; promises kept at least head's count less 3), and the 16 lines that ask a price or a favour, with coin promised for the person's own work on at most 4 of 48. Three or four of the 16 should be fees for a favour (the case above). If head promises such coin on fewer than 8 of the 48, the set cannot judge the cure, and I say so. A's 20 purchases and the text mark (4) fall away.
+
 **Step 3, an unseen set, head and new, 3 repeats.** 50 new lines, frozen first, run once. A fresh author sees the pages and people they are written for, not this page, the code or the older sets. Two blind readers check the labels.
 
 The fixtures cannot judge A on prices: there v2 charged on 1 of 42 price questions. In the stories of #481 5 of the 7 lines that a text search finds asking a price or terms were charged. **So the price lines are played on saved story pages of #481,** and the favours, which do get charged on the fixtures (cheese, bread, twine), stay there.

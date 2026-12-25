@@ -390,11 +390,11 @@ let private resolvedFrom
       TurnGaps = turnGaps
       KeptSettleCalls = keptCalls }
 
-/// Whether each promise of coin is a price (#287), `Settle.settle`, then the stat block of each new creature by its look (#406) and who was handed each new thing (#449,
-/// `dealing`). The first answer and the repair's alike. `known`: the creatures already asked about on this page.
+/// Whether each promise of coin is a price (#287), `Settle.settle`, then the stat block of each new creature by its look
+/// (#406) and who was handed each new thing (#449, `dealing`). The first answer and the repair's alike. `known`: the creatures already asked about on this page.
 let private settleAll (engine: Engine) (tier: XpAward) (world: World) deals dealing actions input known undropped ct =
     task {
-        let! owed, whoCalls = AskOrPayStep.judgePromises engine world input undropped ct
+        let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
         let! settled, dropped, moveCheck, calls = settle engine world deals actions input owed ct
         let! settled, known, creatureCalls = CreatureStep.settle engine tier world known settled ct
         let! settled, handed, handedCalls = HandedStep.settle engine world dealing actions input settled ct
@@ -412,49 +412,6 @@ let private applied (tryOut: Resolution -> Attempt) (handed: HandedStep.Change l
 
         { again with
             Dropped = again.Dropped @ under "handedback" (written.Ops |> List.except raw.Ops) }
-
-/// A call after the first. One that throws is a call that failed, not a lost turn (#341).
-let private resolveAgain (engine: Engine) world repliers told prompt ct =
-    task {
-        try
-            return! resolve engine world repliers told prompt ct
-        with
-        | :? OperationCanceledException when ct.IsCancellationRequested -> return raise (OperationCanceledException ct)
-        | error -> return Error error.Message, "", marker engine.Resolver.Name
-    }
-
-/// Do the player's words only ask, on an answer with a sale (#490)? `known`: what they were read as already, once for a
-/// page.
-let private readWords (engine: Engine) (world: World) (known: bool option) input (answer: Resolution) ct =
-    match known with
-    | None when AskOrPay.sells world answer.Ops ->
-        AskOrPayStep.judgePay engine input ct |> Task.map (fun (asks, calls) -> Some asks, calls)
-    | known -> Threading.Tasks.Task.FromResult(known, [])
-
-/// An answer to words that only ask: no sale (`AskOrPay.unpaid`). Counted when it still held one.
-let private uncharged (world: World) (asks: bool option) (answer: Resolution) =
-    if asks = Some true && AskOrPay.sells world answer.Ops then
-        { answer with
-            Ops = AskOrPay.unpaid world answer.Ops },
-        [ marker "chargedropped" ]
-    else
-        answer, []
-
-/// The first answer, or a second in its place when the words only ask and the first held a sale (#490): the page must not
-/// tell a sale nobody agreed to. Returns the answer, the request it came from, what the words were read as, and the calls.
-let private withoutSale (engine: Engine) (world: World) repliers prompt input (first: Resolution) ct =
-    task {
-        let! asks, payCalls = readWords engine world None input first ct
-
-        if asks <> Some true then
-            return first, prompt, asks, payCalls
-        else
-            let prompt = prompt + QuestionPrompts.askingNote
-            let! second, _, call = resolveAgain engine world repliers None prompt ct
-            let second = second |> Result.map fst |> Result.defaultValue first
-            let answer, dropped = uncharged world asks second
-            return answer, prompt, asks, payCalls @ [ { call with Agent = "askagain" } ] @ dropped
-    }
 
 /// The repair pass: a second Resolver call on the rejected ops, kept only if it is no worse than the first answer.
 let private repairStage
@@ -475,7 +432,6 @@ let private repairStage
     (moveCheck: MoveCheck option)
     (creatures: Map<CreatureStep.Alike, Creatures.Creature option>)
     (dealing: bool)
-    (asks: bool option)
     (emit: TurnEvent -> unit)
     ct
     =
@@ -483,38 +439,35 @@ let private repairStage
         emit (Stage "repairing")
         use repairSpan = Telemetry.span "repair"
 
+        // A repair call that throws is a repair that failed, not a lost turn (#341).
         let! unsettledRepair, _, repairCall =
-            resolveAgain engine mechanics.World repliers told (Prompts.repairUser prompt first.Rejected) ct
+            task {
+                try
+                    return! resolve engine mechanics.World repliers told (Prompts.repairUser prompt first.Rejected) ct
+                with
+                | :? OperationCanceledException when ct.IsCancellationRequested ->
+                    return raise (OperationCanceledException ct)
+                | error -> return Error error.Message, "", marker engine.Resolver.Name
+            }
 
         let! second, repairSlipDropped, repairMoveCheck, repairSettleCalls, repairDrops, repairHanded =
             match unsettledRepair with
             | Ok(repair, _) ->
-                task {
-                    let undropped, drops = dropFight fight mechanics repair
+                let undropped, drops = dropFight fight mechanics repair
 
-                    let! asks, payCalls =
-                        if fight.IsSome then
-                            Threading.Tasks.Task.FromResult(asks, [])
-                        else
-                            readWords engine mechanics.World asks input undropped ct
-
-                    let undropped, charged = uncharged mechanics.World asks undropped
-
-                    let! settled, dropped, moveCheck, calls, _, handed =
-                        settleAll
-                            engine
-                            tier
-                            mechanics.World
-                            (Trade.settledSince pages)
-                            dealing
-                            actions
-                            input
-                            creatures
-                            undropped
-                            ct
-
-                    return Ok settled, under "slipdropped" dropped, moveCheck, payCalls @ charged @ calls, drops, handed
-                }
+                settleAll
+                    engine
+                    tier
+                    mechanics.World
+                    (Trade.settledSince pages)
+                    dealing
+                    actions
+                    input
+                    creatures
+                    undropped
+                    ct
+                |> Task.map (fun (settled, dropped, moveCheck, calls, _, handed) ->
+                    Ok settled, under "slipdropped" dropped, moveCheck, calls, drops, handed)
             | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], [], [])
 
         // A repair that fails keeps the first.
@@ -602,12 +555,6 @@ let resolveWith
 
         let dealing = dealing && round.IsNone
 
-        let! undropped, prompt, asks, payCalls =
-            if round.IsSome then
-                Threading.Tasks.Task.FromResult(undropped, prompt, None, [])
-            else
-                withoutSale engine mechanics.World repliers prompt input undropped ct
-
         let! firstRaw, slipDropped, moveCheck, settleCalls, creatures, handed =
             settleAll
                 engine
@@ -621,7 +568,7 @@ let resolveWith
                 undropped
                 ct
 
-        let settleCalls = spokenCalls @ payCalls @ settleCalls
+        let settleCalls = spokenCalls @ settleCalls
         let slipDropped = under "slipdropped" slipDropped
         // A dropped op does not call for a repair.
         let first = applied (attempt context before mechanics pages input) handed firstRaw
@@ -659,7 +606,6 @@ let resolveWith
                     moveCheck
                     creatures
                     dealing
-                    asks
                     emit
                     ct
 

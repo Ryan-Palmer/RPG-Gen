@@ -104,7 +104,7 @@
     <Compile Include="Sales.fs" />
     <Compile Include="PayerGear.fs" />
     <Compile Include="DealTalk.fs" />
-    <Compile Include="AskOrPay.fs" />
+    <Compile Include="PricedPromise.fs" />
     <Compile Include="LetGo.fs" />
     <Compile Include="BetweenHeroes.fs" />
     <Compile Include="PartyMove.fs" />

@@ -44,7 +44,7 @@
     <Compile Include="Steps\Interpret.fs" />
     <Compile Include="Steps\AskPerson.fs" />
     <Compile Include="Steps\Settle.fs" />
-    <Compile Include="Steps\AskOrPayStep.fs" />
+    <Compile Include="Steps\PricedPromiseStep.fs" />
     <Compile Include="Steps\CreatureStep.fs" />
     <Compile Include="Steps\HandedStep.fs" />
     <Compile Include="Steps\Nets.fs" />

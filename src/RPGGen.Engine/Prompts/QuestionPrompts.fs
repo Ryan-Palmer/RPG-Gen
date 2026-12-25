@@ -614,33 +614,7 @@ let dealQuestion (deals: (string * string) list) (input: string) (order: string 
       oneWord order ]
     |> String.concat "\n"
 
-// ---------- Ask or pay, and who does it (#490, #287, docs/design/ask-or-pay.md) ----------
-
-/// Asked when an answer holds a sale (`AskOrPay.sells`), from the player's words alone: the beat is the Resolver's, and tells its own sale.
-let payRule =
-    "You help run a D&D storybook game. You read what the player wrote for the heroes and say whether the heroes part with coin, or only ask."
-
-let payOrders = [ AskOrPay.payWords; List.rev AskOrPay.payWords ]
-
-let payQuestion (input: string) (order: string list) =
-    let options =
-        Map
-            [ "PAY",
-              "the heroes pay, buy, hire, order, tip, give or leave coin, or agree to a price or a deal, however short the words. Asking the price and then buying is PAY. So is ordering what is sold, such as asking an innkeeper for a room, a meal or a drink"
-              "NOT",
-              "the heroes only ask: what something costs, on what terms, or whether somebody would sell, lend or do something. Or they haggle, or ask a favour. They have not agreed to pay"
-              "OTHER",
-              "neither: coin comes to the heroes or is shared between them, or the words are about something else" ]
-
-    [ $"The player wrote: {input}"
-      "What do the heroes do in these words?"
-      yield! optionLines options order
-      oneWord order ]
-    |> String.concat "\n"
-
-/// The note of the second answer, when the words only ask.
-let askingNote =
-    "\n\nTHE PARTY ONLY ASKS: no member of the party pays on this page. If the person wants coin, they name the price and wait for an answer: the thing stays with them and the work is not done. They may also give it freely."
+// ---------- Is a promise a price (#287, docs/design/ask-or-pay.md) ----------
 
 /// Asked of a promise of coin to the party: is it a price the party would pay?
 let whoRule = "You help run a D&D storybook game. You read what happened and say who would pay whom."

@@ -132,13 +132,6 @@ let all: Net list =
       acts "slip" (count "slipasked") (seconds "slipcheck") (kept "slipchanged")
       // #274, #280.
       acts "sale" (count "saleasked") (seconds "salecheck") (kept "saleturned")
-      // Words that only ask, on an answer that charges them (#490): the Resolver is asked again. "chargedropped": what the second answer still charged.
-      net
-          "pay"
-          (count "payasked")
-          (secondsOf "paycheck" [ "paycheck"; "askagain" ])
-          (count "onlyasked")
-          (count "chargedropped")
       // A promise of coin for what the promiser does (#287).
       acts "who" (count "whoasked") (seconds "whocheck") (kept "whodropped")
       // A finished deal charged again (#328).
