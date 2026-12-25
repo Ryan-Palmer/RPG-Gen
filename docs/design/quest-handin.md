@@ -230,9 +230,15 @@ elsewhere and stays, and so does a sum that members themselves pay out in the an
 `AwardXp` goes whenever the ending of one of the story's quests was refused.
 
 **What it would cost** (`spikes/refused-ending-503/count.fsx`, no model, 45,248 distinct saved pages). An ending was refused on 5 of them, and the rule takes no gold
-there; one page loses an award of XP, for a quest that was over already. As a harder test, each of the 681 pages that finished a quest was judged again with
-its ending refused. 213 of them have a gain. The rule refuses on 58, and each of the 58 is the quest's own reward. Loot, sales and small payments stayed on all.
+there; one page loses an award of XP, which was the same quest's XP again, a page after its end. That is the whole evidence on honest gains, and it is thin. The page
+seen in play is of #334's build, so this build cannot read it: replayed on the two branches merged, both sums and the XP go.
+
+How much the rule catches: each of the 681 pages that finished a quest was judged again with its ending refused. 213 of them have a gain, nearly all of them the reward by the way
+the sets were made. The rule refuses on 58 (three quests whose goal names the sum), and each of the 58 is the quest's own reward.
+
+**A risk no page shows:** a sale or a find of exactly the quest's sum, in the answer whose ending was refused, is refused too. So is one of another sum that a note
+of the quest happens to name.
 
 **What it misses, on purpose:** a reward whose sum only a promise names (the reeve's 50 gold), because the same sum can be an honest second job (#430); a sum
-that is only a part of the reward; and an ending that the quest check turns into a note (`questheld`), because honest coin stands on most of those pages.
-A second answer that leaves the ending out and still pays is not seen either.
+that is only a part of the reward; and an ending that the quest check turns into a note (`questheld`), because honest coin stands on most of those
+pages (23 distinct pages with coin and no payer). A second answer that leaves the ending out and still pays is not seen either; #334 has its own rule for that.
