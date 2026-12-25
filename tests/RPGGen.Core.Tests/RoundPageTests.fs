@@ -1206,6 +1206,14 @@ let private guardTests =
               Expect.stringContains refused.Head.Errors.Head "is dead here" "the message says why"
           }
 
+          test "a body under a name that says it is dead is no new foe (#524)" {
+              for name in [ "Dead Grey Wolf"; "Slain Grey Wolf"; "Body of the Grey Wolf"; "Grey Wolf Carcass" ] do
+                  Expect.isError (Decide.decide roundCtx killed (npc name (Some "wolf"))) name
+
+              for name in [ "Dead Scarred Wolf"; "Old Grey Wolf"; "Shambling Corpse"; "Dead Sailor" ] do
+                  Expect.isOk (Decide.decide roundCtx killed (npc name (Some "wolf"))) name
+          }
+
           test "off a round page a dead name may be reused (the Recreations metric's rule)" {
               Expect.isOk (Decide.decide (ctx [ 4 ]) killed recreate) "calm page: allowed"
           }
