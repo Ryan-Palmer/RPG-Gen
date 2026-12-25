@@ -67,3 +67,14 @@ the Narrator dropped it is not known.
 47% of due pages and 24% of pages at a waiting place let the event on: about 2.1 due pages, or 4.2 turns there. In saved
 stories a stay at a waiting place lasts 6.4 turns on average, and 525 of 1117 last five or more (`stays.fsx`). The away
 question also makes 24 of 39 talking, searching and looking lines go on as staying, so 15 wait.
+
+**A lead, not a result (read after the marks):** the two misses look like a trade. Of the 25 pages with a next place,
+both readers have 14 that tell the event and name it, 7 that tell it without the name, and 4 that name the place
+without the event: the lead was carried and the event was not (3, 19, 23, 30). Which writer drops it is unknown, so a
+later run must save the page's beat.
+
+The 34 waits are not split between the rule in code and the away question, so this run does not show what another
+wording would buy. The 4.2 turns assume that turns are independent, which they are probably not: with that assumption
+about 1 stay in 4 would be quiet for five turns.
+
+Evidence: `out.jsonl` (the 30 pages, both arms), `walk.tsv` (the 125 places), `read.tsv` (both readers).
