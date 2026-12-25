@@ -96,3 +96,18 @@ Six stories against six can show only a large change. That is why mark 1 asks fo
 - One set of player's lines, written beforehand by me. I also made the labels; the readers' own answers are given beside them.
 - The readers are models. They agree fairly well on what the page gave (kappa 0.67) and on risk (0.62), and less on what a DM would plainly tell (0.45).
 - "The state had an answer" is my reading of the saved state before each page.
+
+## 6. Step 1 as run (written 25 December, before any model call)
+
+The coordinator read this page and agreed to step 1, with the marks of section 4 as they stand and these changes:
+
+- **The note alone is tried first.** If it does the work, no table is made. So the arms are head (v2 `4bad7d8c`) and N. D is built only if N fails the tuning.
+- **#499 comes in,** since it is the same note: mark 6, **"something already found is undone": 0 of 40.**
+- **The pages** (`sets.fsx`, drawn by code, seed 500, `sets.tsv`): 40 with a failed look and nothing won, of which 20 look again at something an earlier
+  won page told of; 24 where one hero won a look and another failed one. No line of #481's or of #382's sets. The dice are the saved ones, and both builds put
+  their note in all 64 requests (checked with no model). A page whose dice change in play is left out of both arms and counted.
+- **Tuning:** the 19 lines of #481 on which the note is given, by N alone, read by me against the saved pages. At most two rounds of wording.
+- **Two blind readers,** after 01:20 UTC, get both arms shuffled and unnamed.
+
+The note now names the hero who failed, gives the place's description with its name, asks for one or two plain details of what was looked at, and says that what was
+found stays as it was.

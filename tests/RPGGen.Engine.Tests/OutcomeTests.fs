@@ -52,8 +52,9 @@ let notes =
 
           test "a failed look tells what is in plain sight, and nothing hidden" {
               let note = noteOf 1 [ look ]
-              Expect.stringContains note "FOUND NOTHING: Mira searches the beach." "the look"
-              Expect.stringContains note "Cliff Foot; Old Tam" "the place and who is there"
+              Expect.stringContains note "THE LOOK FAILED: Mira searches the beach." "the look"
+              Expect.stringContains note "In plain sight here: Cliff Foot: " "the place, with its description"
+              Expect.stringContains note "; Old Tam" "who is there"
 
               let hidden =
                   { world with

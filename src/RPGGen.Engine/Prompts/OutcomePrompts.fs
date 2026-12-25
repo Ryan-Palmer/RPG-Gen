@@ -1,5 +1,5 @@
-/// A look that finds nothing, told to both writers (#382, docs/design/refused-acts.md): the page tells what is in plain
-/// sight and gives no clue. Empty on a page with no failed look, whose requests are then as they were. Never on a round
+/// A look that failed, told to both writers (#382, #500, docs/design/exploring.md): it loses the find, not the view. The
+/// page answers it with what anyone there would see, gives no clue, and undoes nothing already found (#499). Empty on a page with no failed look, whose requests are then as they were. Never on a round
 /// page or an aftermath, which have their own notes.
 module RPGGen.Engine.OutcomePrompts
 
@@ -32,10 +32,14 @@ let private plainSight (seen: PlayersView.Seen) (clues: Set<string> list) =
         |> List.filter (PlayersView.showsExit seen here)
         |> List.map _.Label.TrimEnd('.')
 
-    let place = world.Locations.TryFind here |> Option.map _.Name |> Option.toList
+    let place =
+        world.Locations.TryFind here
+        |> Option.map (fun place -> $"{place.Name}: {place.Description.Trim().TrimEnd '.'}")
+        |> Option.toList
+
     place @ people @ things @ ways |> List.distinct |> String.concat "; "
 
-/// The party's failed looks, as they were meant.
+/// The party's failed looks: who looked, and as it was meant.
 let private failedLooks (before: World) (mechanics: Mechanics.Outcome) =
     mechanics.Played
     |> List.choose (fun (action, rolls) ->
@@ -43,7 +47,7 @@ let private failedLooks (before: World) (mechanics: Mechanics.Outcome) =
         | Some actor, Check _ when Sheet.canAct actor && Denials.failedLook before.Party actor.Id rolls ->
             // Told of by name: some intents leave the actor out ("looks under the boat").
             let said = action.Intent.Trim().TrimEnd '.'
-            Some(if (Spellcasting.namedAt actor said).IsSome then said else $"{actor.Name}: {said}")
+            Some(actor.Name, (if (Spellcasting.namedAt actor said).IsSome then said else $"{actor.Name}: {said}"))
         | _ -> None)
 
 /// The note, at the end of the Resolver's request and of the storyteller's. `now`: the world its reader is shown (after
@@ -57,15 +61,18 @@ let note (before: World) (now: World) (mechanics: Mechanics.Outcome) (pages: Pag
 
         let sight = plainSight (PlayersView.seen pages "" now) clues
 
-        // With something won on the page, a clue may still come of that.
+        // With something won on the page, a clue may still come of that, and the failure is not the winner's.
         let noClue =
             if Denials.foundNothing before mechanics.Rolls then
                 "Give no new clue, and no hint that there is something to find."
             else
-                "This look itself gives no clue, and no hint that there is something to find."
+                let who = looks |> List.map fst |> List.distinct |> String.concat " and "
 
-        [ yield! looks |> List.map (fun look -> $"FOUND NOTHING: {look}.")
+                $"This look itself gives no clue, and no hint that there is something to find. Only {who} failed: tell in full what the others won."
+
+        [ yield! looks |> List.map (fun (_, look) -> $"THE LOOK FAILED: {look}.")
           $"In plain sight here: {sight}."
-          $"Tell something of what is in plain sight. {noClue}" ]
+          "A failed look still shows what needs no skill. Answer it with one or two plain, definite things that anyone standing there would see in what was looked at: what it is, what it is made of, its shape or size, what it is used for, what stands beside it. They must fit the state and the pages before. Never write that there is nothing to see."
+          $"What was found on earlier pages stays exactly as it was: this look adds nothing to it and takes nothing away. {noClue}" ]
         |> String.concat "\n"
         |> sprintf "\n\nWHAT CAME OF IT (true, whatever the player's words say):\n%s"
