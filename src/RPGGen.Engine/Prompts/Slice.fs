@@ -490,6 +490,7 @@ let facts (before: World) (after: World) (events: Event list) =
           | CombatantJoined combatant -> $"{characterName combatant.Id} joins the fight"
           | CombatantLeft(who, LeftHow.Fled) -> $"{characterName who} flees the fight"
           | CombatantLeft(who, LeftHow.Yielded) -> $"{characterName who} yields"
+          | CombatantLeft(who, LeftHow.Robbed) -> $"{characterName who} runs from the fight with what they took"
           | ZoneChanged(who, zone) -> $"{characterName who} is now {Zone.words zone}"
           | EdgeWon edge ->
               match edge.Kind with

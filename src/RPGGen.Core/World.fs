@@ -785,6 +785,8 @@ type Combat =
 type LeftHow =
     | Fled
     | Yielded
+    /// Gone with what they took (#399). They pay no XP: they are not beaten yet.
+    | Robbed
 
 /// How a fight ends. Won: every foe is down, dead or no longer hostile. Fled: the party left by a Flee order.
 /// Routed: no foe stands here, but one is still alive and hostile somewhere else (XP only for foes that fled, #136). PartyFell: D3, Ryan's call.

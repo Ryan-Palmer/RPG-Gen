@@ -118,7 +118,7 @@ let private taken (events: Event list) =
 let private gone (events: Event list) =
     events
     |> List.choose (function
-        | CombatantLeft(who, LeftHow.Fled) -> Some who
+        | CombatantLeft(who, (LeftHow.Fled | LeftHow.Robbed)) -> Some who
         | _ -> None)
 
 let private robTests =
@@ -127,7 +127,7 @@ let private robTests =
 
     testList
         "a robber"
-        [ test "takes the fallen hero's weapon instead of a blow, and every robber leaves" {
+        [ test "takes the fallen hero's weapon instead of a blow, and leaves with it; the others fight on" {
               let current = robbers Loot.Weapon (fallen bramId)
 
               let inHand =
@@ -143,7 +143,7 @@ let private robTests =
 
               let played = play current [ order miraId (Dodge "waits") ]
               Expect.equal (taken played.Outcome.Events) [ inHand, banditId ] "the weapon in hand"
-              Expect.equal (gone played.Outcome.Events) [ banditId; thiefId ] "both run"
+              Expect.equal (gone played.Outcome.Events) [ banditId ] "one runs"
 
               Expect.equal
                   (played.Outcome.Turns |> List.find (fst >> (=) banditId) |> snd)
@@ -160,8 +160,48 @@ let private robTests =
               Expect.equal (Invariants.check current after) [] "the invariants"
           }
 
+          test "pays no XP for getting away, and the full sum once when beaten later" {
+              let alone =
+                  fight
+                      [ "Bandit", "bandit" ]
+                      [ banditId, FoeAim.Rob Loot.Spare ]
+                      (fallen bramId @ [ GoldChanged(bramId, 7) ])
+
+              let robbed = (play alone [ order miraId (Dodge "waits") ]).Outcome.World
+              let closing = Combat.close robbed
+              Expect.contains closing (FightEnded FightEnd.Routed) "nobody is left to fight"
+
+              let paid (events: Event list) =
+                  events
+                  |> List.choose (function
+                      | FoesPaid foes -> Some foes
+                      | _ -> None)
+
+              Expect.isEmpty (paid closing) "nothing for being robbed"
+              Expect.isFalse (closing |> List.exists _.IsXpGained) "nor any XP"
+
+              let caught =
+                  Evolve.fold
+                      robbed
+                      (closing
+                       @ [ PartyMoved(robbed.Characters[banditId].Location, robbed.Party)
+                           FightBegan
+                               { Round = 1
+                                 Order = [ one miraId PartySide None 20; one banditId FoeSide (Some Close) 10 ]
+                                 Timers = []
+                                 StartedOnPage = 9
+                                 Fled = None
+                                 Edges = None }
+                           LifeChanged(banditId, Dead) ])
+
+              Expect.equal (paid (Combat.close caught)) [ [ banditId ] ] "beaten, and paid for"
+              let after = Evolve.fold caught (Combat.close caught)
+              Expect.isEmpty (Xp.awardFightXp after [ banditId ]) "once"
+          }
+
           test "keeps the weapon with them in the next place: the party can go there and take it back" {
-              let current = robbers Loot.Weapon (fallen bramId)
+              let current = fight [ "Bandit", "bandit" ] [ banditId, FoeAim.Rob Loot.Weapon ] (fallen bramId)
+
               let played = play current [ order miraId (Dodge "waits") ]
               let stolen, robber = taken played.Outcome.Events |> List.exactlyOne
               let over = Evolve.fold played.Outcome.World (Combat.close played.Outcome.World)
@@ -270,6 +310,40 @@ let private beastTests =
               Expect.isEmpty events "nothing makes it leave"
           } ]
 
+let private listTests =
+    let named name block =
+        (fight [ name, block ] [] []).Characters[CharacterId(name.ToLowerInvariant())]
+        |> Aims.mayWant Loot.Spare
+
+    testList
+        "what a foe may want"
+        [ test "robbing is for those who live by it" {
+              for block in [ "bandit"; "bandit-captain"; "goblin-warrior" ] do
+                  Expect.contains (named "Foe" block) (FoeAim.Rob Loot.Spare) block
+
+              for block in [ "guard"; "commoner"; "cultist"; "zombie"; "scout" ] do
+                  Expect.isFalse (named "Foe" block |> List.exists _.IsRob) block
+          }
+
+          test "one foe a fight robs, the least of those who would" {
+              let world =
+                  fight [ "Chief", "bandit-captain"; "Bandit", "bandit"; "Thief", "bandit"; "Sentry", "guard" ] [] []
+
+              let rob = FoeAim.Rob Loot.Spare
+
+              Expect.equal
+                  ([ "chief"; "bandit"; "thief"; "sentry" ]
+                   |> List.map (fun foe -> CharacterId foe, rob)
+                   |> Aims.given world)
+                  [ FoeAimed(CharacterId "chief", FoeAim.Kill)
+                    FoeAimed(CharacterId "bandit", rob)
+                    FoeAimed(CharacterId "thief", FoeAim.Kill)
+                    FoeAimed(CharacterId "sentry", FoeAim.Kill) ]
+                  "the captain fights on, and a guard is no robber"
+          }
+
+          test "a beast only eats" { Expect.equal (named "Grey" "wolf") [ FoeAim.Feed ] "no choice" } ]
+
 [<Tests>]
 let tests =
     testList
@@ -277,6 +351,7 @@ let tests =
         [ guardTests
           robTests
           beastTests
+          listTests
           test "an aim ends with the fight" {
               let current = fight [ "Bandit", "bandit" ] [ banditId, FoeAim.Guard ] []
               Expect.equal (Aims.of' current banditId) (Some FoeAim.Guard) "kept"

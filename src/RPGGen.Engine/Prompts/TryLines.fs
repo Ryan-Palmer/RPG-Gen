@@ -336,6 +336,7 @@ let losses (before: World) (after: World) (fight: Combat) (events: Event list) =
         match left, life before one.Id, life after one.Id with
         | None, _, Some Alive when gaveUp -> Some "has given up and fights no more"
         | Some LeftHow.Yielded, _, Some Alive -> Some "has given up and fights no more"
+        | Some LeftHow.Robbed, _, Some Alive -> Some "has run with what they took and is gone"
         | Some LeftHow.Fled, _, Some Alive -> Some "has run from the fight and is gone"
         | _, was, Some Dead when one.Side = FoeSide && was <> Some Dead -> Some "is dead"
         | _, was, Some Down when was <> Some Down && was <> Some Dead -> Some "has fallen, and lies unconscious"

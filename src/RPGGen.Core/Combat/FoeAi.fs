@@ -325,8 +325,12 @@ let moraleWith
 
         let lastOfSeveral =
             let foes = fight.Order |> List.filter (fun combatant -> combatant.Side = FoeSide)
-            let gone = fight.Fled |> Option.defaultValue []
-            foes.Length + gone.Length > 1 && (standingOn after current FoeSide).Length = 1
+            let ran = fight.Fled |> Option.defaultValue []
+            // Whoever left with their loot is on no list of the fight, but had an aim in it (#399).
+            let robbed = before.FoeAims |> Map.keys |> Seq.toList
+
+            ((foes |> List.map _.Id) @ ran @ robbed |> List.distinct).Length > 1
+            && (standingOn after current FoeSide).Length = 1
 
         // The fallen leader is not standing, so it never checks.
         fight.Order

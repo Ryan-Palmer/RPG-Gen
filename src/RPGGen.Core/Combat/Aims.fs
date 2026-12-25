@@ -4,6 +4,40 @@ module RPGGen.Core.Aims
 
 open RPGGen.Core.CombatOrders
 
+/// The creatures who live by robbing: nobody else is offered that aim.
+let private robbers = set [ "bandit"; "bandit-captain"; "pirate"; "goblin-warrior"; "goblin-boss" ]
+
+/// What this foe may want, by what it is: the closed list its aim is chosen from. `loot`: what robbers take.
+let mayWant (loot: Loot) (foe: Character) =
+    if Srd.temperament foe.StatBlock = Srd.Pack then
+        [ FoeAim.Feed ]
+    else
+        [ if foe.StatBlock |> Option.exists robbers.Contains then
+              FoeAim.Rob loot
+          FoeAim.DriveOff
+          FoeAim.Guard
+          FoeAim.Kill ]
+
+/// The events that give foes the aims chosen for them. A foe never gets one that is not on its list, and one foe a fight
+/// robs, the least of those who would: a chief sends a man, and fights on. Whoever is left out means to kill.
+let given (world: World) (wanted: (CharacterId * FoeAim) list) =
+    let allowed =
+        wanted
+        |> List.map (fun (foe, aim) ->
+            let loot =
+                match aim with
+                | FoeAim.Rob loot -> loot
+                | _ -> Loot.Spare
+
+            foe, (if mayWant loot world.Characters[foe] |> List.contains aim then aim else FoeAim.Kill))
+
+    let robber =
+        match allowed |> List.filter (snd >> _.IsRob) |> List.map fst with
+        | [] -> None
+        | foes -> Some(foes |> List.minBy (Xp.foeXp world))
+
+    [ for foe, aim in allowed -> FoeAimed(foe, (if aim.IsRob && Some foe <> robber then FoeAim.Kill else aim)) ]
+
 let of' (world: World) (foe: CharacterId) = world.FoeAims.TryFind foe
 
 // ---------- guard, drive off ----------
@@ -99,7 +133,7 @@ let robberyOrder (world: World) (fight: Combat) : PlannedAction option =
           Kind = NoRoll "takes what they came for" })
 
 /// The end of a round that began as `before` and stands as `after`: the robber has the thing, if they are still able to take
-/// it and the hero still lies there, and every robber who can leaves with it.
+/// it and the hero still lies there, and leaves with it. The others fight on.
 let robbed (before: World) (after: World) =
     match before.Combat |> Option.bind (robbery before), after.Combat with
     | Some(robber, hero, taken), Some fight ->
@@ -110,9 +144,8 @@ let robbed (before: World) (after: World) =
             | Thing item -> after.Items.TryFind item.Id |> Option.exists (fun now -> now.Holder = HeldBy hero)
             | Gold gold -> after.Characters[hero].Purse >= gold
 
-        if (robs after fight robber).IsNone || not (lies && still) then
-            []
-        else
+        match robs after fight robber with
+        | Some(_, way) when lies && still ->
             [ match taken with
               | Thing item ->
                   if after.Characters[hero].Equipped.Contains item.Id then
@@ -123,10 +156,7 @@ let robbed (before: World) (after: World) =
                   GoldChanged(hero, -gold)
                   GoldChanged(robber, gold)
 
-              for foe in standingOn after fight FoeSide do
-                  match robs after fight foe.Id with
-                  | Some(_, way) ->
-                      CombatantLeft(foe.Id, LeftHow.Fled)
-                      CharacterMoved(foe.Id, way)
-                  | None -> () ]
+              CombatantLeft(robber, LeftHow.Robbed)
+              CharacterMoved(robber, way) ]
+        | _ -> []
     | _ -> []

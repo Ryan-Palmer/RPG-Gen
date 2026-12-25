@@ -121,7 +121,11 @@ let private genEvent =
         [ 2, genCombat |> Gen.map FightBegan
           3, Gen.choose (1, 10) |> Gen.map RoundBegan
           3, genCombatant |> Gen.map CombatantJoined
-          2, Gen.map2 (fun id how -> CombatantLeft(id, how)) who (Gen.elements [ LeftHow.Fled; LeftHow.Yielded ])
+          2,
+          Gen.map2
+              (fun id how -> CombatantLeft(id, how))
+              who
+              (Gen.elements [ LeftHow.Fled; LeftHow.Yielded; LeftHow.Robbed ])
           2, Gen.map2 (fun id zone -> ZoneChanged(id, zone)) who (Gen.elements [ Close; Near; Far ])
           2, genTimer |> Gen.map RoundTimerSet
           2, genTimer |> Gen.map (fun timer -> RoundTimerCleared(timer.Who, timer.Condition))
