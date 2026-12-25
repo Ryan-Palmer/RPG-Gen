@@ -1,0 +1,133 @@
+# Where the player's line takes the party (#435)
+
+25 December. The paper before this one is place-first.md. The button's part is built apart (`claude/button-moves-435`).
+
+## 1. What the saved stories say
+
+620 different lines from 24 runs since 22 December, off fights: 420 drawn by chance, 200 more by chance among the lines with
+a word of going. Two readers labelled each line from the line, the end of the page before and the known places; neither saw
+what the log did. They agree on 601. (`spikes/line-goes-435`: `draw.fsx` makes the set again, `labels.tsv`, `score.fsx count`.)
+
+Of the 420 drawn by chance:
+
+| The line | Lines | Moved on its page | On the next page | Neither |
+|---|---|---|---|---|
+| takes the whole party out of the place | 50 | 13 | 4 | 33 |
+| - to a place that they know | 10 | 4 | 2 | 4 |
+| - on, or to a place not in the list | 40 | 9 | 2 | 29 |
+| takes one hero out, not all | 22 | 4 | 2 | 16 |
+| a few steps inside the place | 148 | 7 | 3 | 138 |
+| talk, look, search, plan | 187 | 4 | 13 | 170 |
+| the readers differ | 13 | 1 | 0 | 12 |
+
+- About one line in eight takes the party away, and one in four of those moved it. So the coordinator's rough count holds.
+- Of the 37 with no move on their page, today's move question was not asked on 35.
+- **Four in five go to a place that the state does not have.** `Toward` names a known place, so by itself it reaches 10 of the 50.
+- **On 25 of the 37 a hero lost a roll**, though the readers find that only 1 of the 37 needs luck or skill to get there. A rule
+  that any lost roll stops the party, right for the button, would leave most of these lost.
+
+## 2. Earlier tries that read the player's line
+
+It is not so that none did. #348 asked before the page where typed words send the party, for places half an hour away or
+more, and failed three times (travel.md section 13): the place was read well, and lines that do something here first were not.
+#502 read the line and the place after the Resolver. This question differs: near places too, "a place not named here", "not all
+of them go", and a line that does something first may still go. The unread set of #348 stays unread.
+
+## 3. The question
+
+One closed question, letters for answers, asked in two orders (`ask.fsx`): where do these words take the whole party? Nowhere /
+each of at most six known places / a place that is not named here / not all of them go. A letter counts only when both orders
+give it the limit.
+
+## 4. Marks, written before any answer
+
+The lines are in two halves by run: 240 to word the question on (runs whose pages were read for this ticket), 380 as the gate
+(set.json, sha256 6c566f6fd132ff5a…), asked once. The gate has 50 lines that go, 36 where one hero goes, 284 where nobody does, 10 in doubt
+(reported, not marked). The limit is chosen on the first half, at 0.8 or higher.
+
+1. Harm: of the 284, at most 3 are sent away. Of the 36, at most 2.
+2. Help: of the 50, at least 25 are sent away.
+3. Place: of those sent to a known place, at most 2 to a wrong one (a line to a known place answered "not named here" is counted
+   apart).
+4. Time: half of the questions within 0.6 s, both orders together, when nothing else runs.
+
+If mark 1 or 2 is missed there is no second gate: the design is dropped or changed, not the marks.
+
+## 5. The first half, 25 December (the gate half is not asked)
+
+Two wordings, 240 lines each, 76 s each. The odds agree on *whether* they go and split over *where*: "chase him into the
+woods" is Goat Path in one order and "not named here" in the other. So the answers that lead away are added up first: the party
+goes when they hold 0.9 in both orders, whichever place it is. That reading was found on this half, before the gate.
+
+| | Lines that go (34) | Nobody goes (188) | One hero goes (9) | Same place in both orders, right / wrong (12 known) |
+|---|---|---|---|---|
+| Today, moved on the page | 8 | 3 | 2 | |
+| As written, one letter at 0.8 | 13 | 2 | 2 | 6 / 0 |
+| Added up, first wording | 20 | 1 | 2 | |
+| Second wording, one letter at 0.8 | 18 | 3 | 0 | 9 / 0 |
+| Added up, second wording | 28 | 4 | 2 | |
+
+The second wording adds "further down the stairs, deeper into the woods or the cave" and says what the other hero does. Of its
+six wrong ones, five have one hero going and the other busy; one is a hero who pushes at a door. No line went to a wrong known
+place. Each question takes 0.3 s. **As it stands it would miss mark 1**: 4 of 188 is about 6 of 284, and 2 of 9 about 8 of 36.
+
+## 6. What to build, if the gate is good
+
+1. The question of section 3, second wording, added up at 0.9. About one line in eight gets a yes.
+2. On a yes only, a second closed question: do all of them go, or does somebody stay? A sure "all" is needed. #348 found the same
+   cure. Not tried yet.
+3. The place: the same known place at 0.7 in both orders sets `Toward`, as the button does. Else the Resolver is told that the whole party
+   leaves here on this page and is somewhere else at its end: it moves them to a place that the state has, or makes one. If its
+   answer does neither, code makes the place with the call that exists (`PartyMove.GoNew`).
+4. A lost roll stops them only when the way asked for it. The check's own field tells that, with no question: Athletics,
+   Acrobatics, Survival, or plain Strength, Dexterity or Constitution (`PartyMove.goes`, built for the button). Of the 25 lines
+   with a lost roll in section 1, this frees 16; the others lost a climb, a carry, a trail or their footing.
+5. When the odds are not sure, nothing is told and the page is made as today.
+
+## 7. Too many places
+
+By one reading (mine), of the 40 lines to a place that the state does not have, 9 name one ("the customs house", "the docks"), 14 name a kind ("the
+alleyway", "the cave mouth"), and 17 only go on ("further down the stairs"). The first 23 give the new place its name.
+
+Today a story of 21 pages makes 1.4 new places after its opening (94 in 66 stories; the most is 6). If four in five of these
+lines made one, that is about 1.2 more, so up to twice as many. Two guards: no new place on the page after one was made, so that
+"we climb down a little" twice in a row is one place; and a mark for the stories run, at most 3 new places in 20 pages on
+average, and none that the party left on the next page without anything done there, over what today gives.
+
+## 8. Next, for a yes
+
+Build the second question's words on the first half (2 minutes of GPU: only the lines with a yes are asked), commit, then the
+gate half once with both (3 minutes). The marks of section 4 stay as they are.
+
+## 9. The second question, frozen before the gate
+
+Asked only of a line that the first question sends away. One wording asked about the heroes together: it cured the door and the
+single step, and missed "Pip creeps down while Hilde holds the light" (2 of 9 again). So it is asked of **each hero by name**: do these words take Hilde
+away from here? They go when every hero has 0.7 of YES in both orders. On the first half, both questions together:
+
+| | Sent away | Today, moved |
+|---|---|---|
+| Lines that go | 20 of 34 | 8 |
+| Nobody goes | 1 of 188 | 3 |
+| One hero goes | 0 of 9 | 2 |
+
+The place is the known one with 0.7 in both orders of the first question, else a new one. Frozen: the words in `ask.fsx`, 0.9 for the first question
+(added up), 0.7 for the second, 0.7 for the place (`score.fsx both`). The gate half is asked once, by the marks of section 4.
+
+## 10. The gate half: one mark missed, not built
+
+Asked once, 380 lines, 153 s (run `20261225-435-lines`). The gate half is spent.
+
+| Mark | Allowed or needed | Came out | |
+|---|---|---|---|
+| 1. Nobody goes: sent away | at most 3 of 284 | 2 | met |
+| 1. One hero goes: party sent away | at most 2 of 36 | 0 | met |
+| 2. The party goes: sent away | at least 25 of 50 | **22** | **missed** |
+| 3. Sent to a wrong known place | at most 2 | 0 | met |
+| 4. Half of the questions within | 0.6 s | 0.31 s | met |
+
+Both lines of mark 1 are ones where both readers were unsure ("Mira rushes after them, while Bram gives chase").
+
+Of the 28 that were not sent, the first question let 16 go by and the second held 12. Today moved 16 of the 50, partly
+others: today's moves and the question's together are 30. Together they also move 13 of the 284 where nobody goes, against 11
+today, and 6 of the 36 where one hero goes, as today. That sum supposes that today's moves stay as they are; no page was played.
