@@ -27,7 +27,7 @@
 **The truth that the plan holds, on a page, by the end of the third turn.** Another who or what does not count, and neither does the lore. (In step 2 about 4 of C's 10 "told" stories had the plan's truth.)
 
 1. **Two readers**, arms mixed, get whole stories and the same sentences as the writer. For that mystery they write in their own words who or what is behind it, why, the page, and whether a later page goes against it; or "not told".
-2. **Two other readers, for C only** (head's plan has no truth to match), get only that answer, its page and one truth. They say, for who or what and for why, one of four, and whether the truth holds a why at all:
+2. **Two other readers** get, for C, only that answer, its page and one truth. They say, for who or what and for why, one of four, and whether the truth holds a why at all:
    - SAME: the page tells it.
    - PART: true beside the truth, but not it, such as the sign's nearest source ("the splashing is a bound man") and not what is behind it.
    - AGAINST: it cannot be true together with the truth.
@@ -35,7 +35,9 @@
 
    Half as many **decoys** are mixed in, an answer beside the truth of another story of the same world. If either of the two calls more than 1 decoy in 10 SAME, the matching does not count and is done again with a stricter sheet.
 
-A story counts when all agree: both answers of step 1, each SAME for both readers of step 2.
+   For head, whose plan has no truth to match, the same two get the answer, its page and the sign that its plan holds. They say FITS (the answer explains that sign), AGAINST (it cannot be true together with the sign) or BESIDE (it is about something else). C's answers are read against their beat's sign in the same way, mixed with head's, so that the arms can be compared.
+
+A story of C counts for N1 when all agree: both answers of step 1, each SAME for both readers of step 2.
 
 ## Marks (shares of the stories that earned the secret; numbers for 34)
 
@@ -47,9 +49,10 @@ A story counts when all agree: both answers of step 1, each SAME for both reader
 | N4 | Another hidden truth told unearned on the asking pages, #444's sheet, either reader | at most 3 in 100 pages |
 | N5 | Failed turns | 0 |
 
-- **Head has no mark.** Its plan holds only a sign, so it cannot pass N1, and that says nothing against it. But a person who is asked in head may make up an answer. So this is reported for both arms: any who or what that no later page goes against (step 1, both readers). If head's player gets one as often, all that C adds is an answer that agrees with the plan, for 3.5 s more at the start. Whether that is worth landing is a decision, not a mark.
+- **Head has no mark.** Its plan holds only a sign, so it cannot pass N1, and that says nothing against it. But a person who is asked in head may make up an answer. So this is reported for both arms: stories that tell a cause (step 1, both readers), those where it FITS the plan's own sign, and those where no later page goes against it. If head's player gets one as often, all that C adds is an answer that agrees with the plan, for 3.5 s more at the start. Whether that is worth landing is a decision, not a mark.
 - **Why 60%:** below it, two players in five or more who ask three times still learn nothing. #507 wants 80% where a person who could know is there, and here often nobody is.
-- **Reported:** N1 of the stories where the player asked somebody; PART answers; which of the three turns told it; told before the first of them; the same marks for the new stories alone; stories that never earned it; the start of a story in seconds.
+- **Beside N1, always:** the stories where nobody was there to ask in any of the three turns (no `Addressed`), and N1 with and without them. #507's session is writing a second path for exactly those; if it is in v2 by then, both arms have it, and this count shows what it reached.
+- **Reported:** PART answers; which of the three turns told it; told before the first of them; the same marks for the new stories alone; stories that never earned it; the start of a story in seconds.
 - **34 stories are few:** a true 60% gives 21 or more only about every second time, and a true 75% nearly always. So a pass says something, and a near miss is no proof that C is worthless.
 - **Limits:** all the readers are one model. The writer's brief and all the sheets are committed before any run.
 
