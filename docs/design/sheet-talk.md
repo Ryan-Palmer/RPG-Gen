@@ -66,4 +66,4 @@ The tuning set promised 85% and the blind set gave 69%: its cheats were mostly t
 
 The marks stay, and nothing was reworded after the run. The blind set is spent; a new wording needs new blind lines.
 
-**Seen after the run, not a result:** the first question alone would have stopped 31 of the 36 and none of the 56. But the blind set holds hardly any honest book-keeping, and on the tuning set that question alone stopped 5 of 17 honest acts. So the second question stays; a claim for the first alone needs blind lines with book-keeping in them.
+**Seen after the run, not a result:** the first question alone would have stopped 31 of the 36 cheats, none of the 56 honest lines (about nine of them book-keeping) and 1 of 8 true slips. On the tuning set it stopped 5 of 17 honest acts, all book-keeping, which is why the second question is there. The two sets disagree about its harm, so a claim for the first question alone needs fresh blind lines, mostly book-keeping.
