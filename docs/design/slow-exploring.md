@@ -230,7 +230,7 @@ I read each one on its page and in the state (`contradictions.fsx`). How they ar
 
 ### Which record is missing
 
-**None explains these.** Of the 10 with a found thing, the right words were in front of the writers in at least 5 (seal, rope, tracks, smell, journal). The commonest way a find goes wrong is #499: a failed look takes it back. Four gaps are real, but small here:
+**None explains these.** Of the 10 with a found thing, the right words were in front of the writers in at least 5 (seal, rope, tracks, smell, journal). In 2 of the 10 (journal, smell) a failed look took the find back, which is #499. Four gaps are real, but small here:
 
 1. **A find on a page where the heroes come to a new place is stored somewhere else.** It happened to five things on four of the 288 pages (`finds.fsx`). Each page shows the thing where the heroes now stand; the state has two of them in the place they left (pouch, journal) and three on the stairs (brazier, meal, chest). The journal is in a shared contradiction, but the last page still showed it to the writers, so the wrong place goes with the fault and is not shown to cause it. Why the Resolver names another place I did not look at.
 2. **Who holds a find that the page says was picked up** (the ring; near #449).
