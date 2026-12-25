@@ -218,3 +218,16 @@ One closed question on the world and its start, before the plan: two answers, th
 Fixed before any model call: the labels and draw are in `spikes/act-journey/shut/`. The model sees what the labellers saw (no premise or quest). YES or NO is the word with the higher odds, with no threshold; a split or a missing answer counts as shut in. Three wordings in `shut.fsx`, one of them asked the other way round ("is the party shut in?"), are tried on the 20 only; the best is run once on the 40. Worlds the labellers differ on shrink the 20 and the 40 and are not replaced. Misses allowed: the shut-in count divided by 10, rounded down. Free worlds to find: 80% of them, rounded up. A top-up takes the reserve in seed order until there are 10 shut-in ones; if it runs out, I say so.
 
 **Tuning (19 agreed worlds, 6 shut in).** Chosen for the one run on the 40: `walk` (5 of 6 shut in caught, 13 of 13 free found). Others: `held` 5 and 12; `journey` 5 and 6; `leave` 6 and 6; `shut` 6 and 1; `out` 6 and 2. Logs `shut/tune-1.txt`, `tune-2.txt`. On the 40 (14 shut in, 26 free): at most 1 miss, at least 21 found.
+
+## 13. The shut-in question: failed; #469 parked (25 December)
+
+One run on the 40, wording `walk` (`shut/gate.txt`):
+
+| Mark | Bar | Result |
+|---|---|---|
+| shut in called free | at most 1 of 14 | **3 of 14: failed** |
+| free found | at least 21 of 26 | 25 of 26 |
+
+The misses: a mine with the roof down across its only shaft (said free in both orders, odds 0.99), a museum behind shutters until morning (0.91), a parlour whose every door leads back (0.85 and 0.59). One free world was called shut in: a lighthouse whose causeway floods. No higher threshold on the odds would have saved the mine.
+
+So code cannot know before the plan where this form is safe, and by the coordinator's rule #469 is parked. What stands: v2's plan is unchanged; no build changed after the third form's fail (§9, M4 13 of 24 against 17; §11, no clear answer on a second reading); the branch `claude/act-journey-469` is unmerged. The 75 worlds of this check are in `shut/worlds.json`; the 20 unseen are still unread.
