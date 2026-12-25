@@ -10,6 +10,7 @@
     <Compile Include="DecideTests.fs" />
     <Compile Include="DenialsTests.fs" />
     <Compile Include="CareTests.fs" />
+    <Compile Include="HealsTests.fs" />
     <Compile Include="NoHoldsCases.fs" />
     <Compile Include="AskedTests.fs" />
     <Compile Include="AddressedTests.fs" />

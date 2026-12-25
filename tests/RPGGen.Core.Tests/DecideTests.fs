@@ -615,6 +615,7 @@ let tests =
                       AttackedThisPage = Set [ CharacterId "wolf" ]
                       Denials = None
                       MayStopFighting = Set.empty
+                      Healing = None
                       RoundPage = false
                       Budget = Decide.Budget.Unchecked }
 

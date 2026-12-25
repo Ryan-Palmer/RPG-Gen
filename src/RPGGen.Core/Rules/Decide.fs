@@ -40,6 +40,9 @@ type Context =
         /// (`Denials.contradiction`). None off a Resolver's exploration page: setup, fixtures, table answers, the arc,
         /// round pages (code plays the round).
         Denials: Denials.Denials option
+        /// What the page has to heal a hero by (#530, `Heals`), in a fight too. None off a Resolver's page: a `Heal` is then
+        /// not asked what stands behind it.
+        Healing: Heals.Sources option
     }
 
 
@@ -789,13 +792,27 @@ let private decideFall (ctx: Context) (world: World) (who, feet, reason) : Check
                     hurt @ [ ConditionAdded(character.Id, Prone, None) ]
     }
 
-let private decideHeal (ctx: Context) (world: World) (who, size) : Checked<Event list> =
+/// What stands behind a `Heal` of a party member (#530); None where nobody asks.
+let private healBehind (ctx: Context) (start: World) (world: World) (character: Character) (reason: string) =
+    ctx.Healing
+    |> Option.filter (fun _ -> List.contains character.Id world.Party)
+    |> Option.map (fun sources -> Heals.behind sources start world character reason)
+
+let private decideHeal (ctx: Context) (start: World) (world: World) (who, reason, size) : Checked<Event list> =
     result {
         let! character = findCharacter world who
         do! require [ alive character; character.Hp.Current < character.Hp.Max, $"{character.Name} is not hurt" ]
 
+        // The size is the potion's; care by anybody's hands gives what paid care does, whatever size was written.
+        let! dice =
+            match healBehind ctx start world character reason with
+            | None -> Ok(Srd.healDice size)
+            | Some(Ok(Heals.Potion(_, size))) -> Ok(Srd.healDice size)
+            | Some(Ok(Heals.WonRoll | Heals.FreeCare _)) -> Ok(Some Srd.careDice)
+            | Some(Error error) -> Error [ error ]
+
         let amount =
-            match Srd.healDice size with
+            match dice with
             | Some dice -> snd (Rng.roll ctx.Rng dice)
             | None -> character.Hp.Max - character.Hp.Current
 
@@ -1249,7 +1266,7 @@ let private decideOp (ctx: Context) (start: World) (world: World) (op: Op) : Che
     | DestroyItem(id, reason) -> decideDestroyItem ctx world (id, reason)
     | Damage(who, reason, severity, damageType) -> decideDamage ctx world (who, reason, severity, damageType)
     | Fall(who, feet, reason) -> decideFall ctx world (who, feet, reason)
-    | Heal(who, _, size) -> decideHeal ctx world (who, size)
+    | Heal(who, reason, size) -> decideHeal ctx start world (who, reason, size)
     | TendWound(healer, patient, payer, price) -> decideTendWound ctx world (healer, patient, payer, price)
     | AddCondition(who, condition, minutes) -> decideAddCondition world (who, condition, minutes)
     | RemoveCondition(who, condition) -> decideRemoveCondition world (who, condition)
@@ -1299,10 +1316,10 @@ let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> = decide
 
 /// A refused op that says nothing the story needs (#325), so it is dropped, not repaired: a place's new look (nearly
 /// always its mood, which the beat already tells), no coin, the end of a condition on a living person who has none, harm to
-/// the dead, lore already known word for word (#394), the purse whose coin has just paid a promise (#354, `Promises.paidFrom`), and a named person made twice alike in one answer (`accepted`: the ops before it). What may hold news is
+/// the dead, lore already known word for word (#394), the purse whose coin has just paid a promise (#354, `Promises.paidFrom`), a named person made twice alike in one answer (`accepted`: the ops before it), and a hero's healing that code has done. What may hold news is
 /// repaired: healing (the wrong person, or a beat that raises the dead), the end of the wrong condition, a sentence for a
 /// tag or a fact's key, someone from an earlier page made again, a pack's next creature (two alike are two of them).
-let private changesNothing (world: World) (accepted: Op list) (op: Op) =
+let private changesNothing (ctx: Context) (world: World) (accepted: Op list) (op: Op) =
     let holds (test: Character -> bool) who = world.Characters.TryFind who |> Option.exists test
 
     match op with
@@ -1313,6 +1330,8 @@ let private changesNothing (world: World) (accepted: Op list) (op: Op) =
     | Fall(who, _, _)
     | Damage(who, _, _, _) -> who |> holds (fun person -> person.Life = Dead)
     | AddLore text -> world.Lore |> List.contains text
+    // What code healed on the page, written again (#530).
+    | Heal(who, _, _) -> ctx.Healing |> Option.exists _.Mended.Contains(who)
     | CreateCharacter spec -> Names.isNamedPerson spec.Name && List.contains op accepted
     | TransferItem(item, _) ->
         accepted |> List.exists _.IsPayPromise
@@ -1372,15 +1391,27 @@ let private foundHere (start: World) (world: World) (later: Op list) (op: Op) =
                 Destination = Destination "here" }
     | _ -> op
 
+/// The page's healing after an accepted op (#530): what a `Heal` stood on is used.
+let private spent (ctx: Context) (start: World) (world: World) (op: Op) =
+    match op with
+    | Heal(who, reason, _) ->
+        match world.Characters.TryFind who |> Option.bind (fun hero -> healBehind ctx start world hero reason) with
+        | Some(Ok source) ->
+            { ctx with
+                Healing = ctx.Healing |> Option.map (Heals.spend who world.Clock source) }
+        | _ -> ctx
+    | _ -> ctx
+
 /// One pass of `applyInOrder`: an op refused already is rejected again, unseen by the rules.
 /// Also returns each accepted op with its position.
 let private applyPass (ctx: Context) (world: World) (judged: (Op * Verdict) list) =
     // The page denials judge these ops together (#244): a purchase or a completed quest among them.
+    let standing = judged |> List.filter (snd >> _.IsUnjudged) |> List.map fst
+
     let ctx =
         { ctx with
-            Denials =
-                ctx.Denials
-                |> Option.map (Denials.withOps (judged |> List.filter (snd >> _.IsUnjudged) |> List.map fst)) }
+            Denials = ctx.Denials |> Option.map (Denials.withOps standing)
+            Healing = ctx.Healing |> Option.map (fun sources -> { sources with Ops = standing }) }
 
     // An op that brings on the chapter's one foe over the encounter budget spends it (#134): later ops are Strict.
     // Each event is judged in the world the ones before it left: someone may arrive and then turn (#356).
@@ -1424,6 +1455,8 @@ let private applyPass (ctx: Context) (world: World) (judged: (Op * Verdict) list
 
         match decided with
         | Ok decided ->
+            let ctx = spent ctx start world op
+
             let ctx =
                 match ctx.Budget with
                 | Budget.OneOver tier when spends tier world decided -> { ctx with Budget = Budget.Strict tier }
@@ -1444,7 +1477,8 @@ let private applyPass (ctx: Context) (world: World) (judged: (Op * Verdict) list
 
             let refusals =
                 if
-                    verdict.IsRepeats || changesNothing world (accepted |> List.map (fun (_, earlier, _) -> earlier)) op
+                    verdict.IsRepeats
+                    || changesNothing ctx world (accepted |> List.map (fun (_, earlier, _) -> earlier)) op
                 then
                     rejections, idle @ [ index, refused ]
                 else

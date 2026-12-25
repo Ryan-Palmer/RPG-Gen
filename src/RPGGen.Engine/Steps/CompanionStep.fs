@@ -160,6 +160,7 @@ let context (rng: Rng) : Decide.Context =
     { Rng = rng
       AttackedThisPage = Set.empty
       MayStopFighting = Set.empty
+      Healing = None
       RoundPage = false
       Budget = Decide.Budget.Unchecked
       Denials = None }

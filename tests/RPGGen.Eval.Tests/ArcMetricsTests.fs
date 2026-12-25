@@ -86,6 +86,7 @@ let private person (name: string) : Character =
           AttackedThisPage = Set.empty
           Denials = None
           MayStopFighting = Set.empty
+          Healing = None
           RoundPage = false
           Budget = Decide.Budget.Unchecked }
 

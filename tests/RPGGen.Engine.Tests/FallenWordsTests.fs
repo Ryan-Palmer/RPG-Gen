@@ -247,6 +247,7 @@ let private fallenBeside =
           AttackedThisPage = Set.empty
           Denials = None
           MayStopFighting = Set.empty
+          Healing = None
           RoundPage = false
           Budget = Decide.Budget.Unchecked }
 

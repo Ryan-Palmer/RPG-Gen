@@ -88,6 +88,7 @@ let refusal (item: Item) (answer: Asked.Answer option) (told: CharacterId option
                     Answer = answer
                     Told = told }
           MayStopFighting = Combat.stopCauses mechanics.World actions mechanics.Rolls
+          Healing = None
           RoundPage = false
           Budget = Decide.budgetFor Encounter.defaultTier [ item.Page ] }
 

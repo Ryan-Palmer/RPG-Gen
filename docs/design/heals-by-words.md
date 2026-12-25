@@ -89,3 +89,28 @@ Code holds no role or trade for a person, and only free text for a place or thin
 | Things | 1,976 | 7 (potion, salve, herbs, kit) | 7 |
 
 The healers that play did use, Sister Maud (193 heals) and Brother Anselm (20), are saved with their name as their whole description. So a word list would refuse the very people it is for.
+
+## Built (#530, 25 December)
+
+The coordinator's decisions, for Ryan's play-testing list. A `Heal` of a hero, in a fight too, stands on one of these (`Rules/Heals.fs`):
+
+1. **A healing potion a hero held, used up in the same answer**: the potion's own dice.
+2. **A won Medicine check of a hero**: 1d4, one check for one hero.
+3. **Free care**: somebody outside the party who is here, was in the story before the page, is not hostile and did not refuse, named in the `Heal`'s reason: 1d4, once a hero and day. Not in a fight, as for paid care.
+
+A hero is healed by a `Heal` once on a page. The size the model writes no longer counts. Beside paid care, or what code healed on the page, it is dropped without a repair. Anything else is refused, with what would work.
+
+**The day** is read from the saved pages: the accepted `Heal`s that name somebody outside the party, on a page with no won Medicine check, and the minutes since. The log does not mark care as care, so a page with both a won check and a helper counts as the check. Nothing new is saved.
+
+**Known gap: a place or thing that heals by itself.** Our place table has one healing shrine, and no saved story ever needed one. The net `unfoundedHeal` (`healrefused` in a page's timings) counts every `Heal` with nothing behind it, so a shrine will show there.
+
+On the saved pages (`judge.fsx`, no model; a loose `Heal` of each hero counts):
+
+| | Stories, now | Sets and hunts, now | Stories, all | Sets and hunts, all |
+|---|---|---|---|---|
+| Taken: a won Medicine check | 6 | 0 | 41 | 7 |
+| Taken: free care | 0 | 0 | 0 | 205 |
+| Dropped: beside paid care, or healed by code | 1 | 2 | 10 | 4 |
+| Refused | 2 (Pip's linen and salve) | 18 | 24 | 121 |
+
+The 18 are the hunt's 3 pages, "only a scratch" 14 times, and "Hilde casts cure wounds" not read as a cast.

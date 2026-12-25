@@ -32,6 +32,7 @@ let private apply played (world: World) ops =
           AttackedThisPage = Set.empty
           Denials = Some(Denials.ofPage world played)
           MayStopFighting = Set.empty
+          Healing = None
           RoundPage = false
           Budget = Decide.Budget.Unchecked }
 

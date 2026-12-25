@@ -41,6 +41,7 @@ let private build (opening: Setup.OpeningSpec) (ops: Op list) =
           AttackedThisPage = Set.empty
           Denials = None
           MayStopFighting = Set.empty
+          Healing = None
           RoundPage = false
           Budget = Decide.Budget.Unchecked }
 
@@ -427,6 +428,7 @@ let private decided (world: World) (ops: Op list) =
           AttackedThisPage = Set.empty
           Denials = None
           MayStopFighting = Set.empty
+          Healing = None
           RoundPage = false
           Budget = Decide.Budget.Unchecked }
 

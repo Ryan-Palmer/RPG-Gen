@@ -39,6 +39,7 @@ let nextPage (pages: Page list) (input: string) (turn: Turn) : Page =
           AttackedThisPage = Set.empty
           Denials = None
           MayStopFighting = Set.empty
+          Healing = None
           RoundPage = false
           Budget = Decide.Budget.Unchecked }
 

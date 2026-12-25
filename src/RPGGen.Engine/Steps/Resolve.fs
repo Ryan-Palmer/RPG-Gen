@@ -320,11 +320,9 @@ let private contextFor
     (gift: CharacterId option)
     (joining: Recruit.Answer option)
     : Decide.Context =
-    { Rng = rng
-      AttackedThisPage = mechanics.Attacked
-      // What the page refused or failed (#244), so the Resolver cannot grant it anyway; not on a round page.
-      // Nor what the person asked said no to (#263), nor a gift only the player's words told (#261).
-      Denials =
+    // What the page refused or failed (#244), so the Resolver cannot grant it anyway; not on a round page.
+    // Nor what the person asked said no to (#263), nor a gift only the player's words told (#261).
+    let denials =
         if round.IsSome then
             None
         else
@@ -338,6 +336,12 @@ let private contextFor
                         joining
                         |> Option.filter (fun answer -> answer.Reply.IsRefuses || answer.Reply.IsNotAsked)
                         |> Option.map _.Who }
+
+    { Rng = rng
+      AttackedThisPage = mechanics.Attacked
+      Denials = denials
+      // What a hero can be healed by (#530), in a fight too.
+      Healing = Some(Heals.ofPage before pages mechanics.Rolls mechanics.Events denials)
       // On a round page, the foes with a cause to stop fighting (§3.2); off one, nobody is a foe.
       MayStopFighting = Combat.stopCauses mechanics.World actions mechanics.Rolls
       RoundPage = round.IsSome

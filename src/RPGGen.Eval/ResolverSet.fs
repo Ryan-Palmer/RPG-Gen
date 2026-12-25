@@ -324,6 +324,7 @@ let rescore (outcomes: Outcome list) =
                         { Denials.ofPage world mechanics.Played with
                             Said = item.Input }
                   MayStopFighting = Set.empty
+                  Healing = None
                   RoundPage = round.IsSome
                   // As the pipeline decides a first page of a chapter: the encounter budget (#134) with its allowance.
                   Budget = Decide.Budget.OneOver Encounter.defaultTier }

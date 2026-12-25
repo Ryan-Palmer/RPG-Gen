@@ -25,6 +25,7 @@ let private applyWith (played: (PlannedAction * RollResult list) list) fixture (
           AttackedThisPage = Set.empty
           Denials = Some(Denials.ofPage world played)
           MayStopFighting = Set.empty
+          Healing = None
           RoundPage = false
           Budget = Decide.Budget.Unchecked }
 
@@ -383,6 +384,7 @@ let tests =
                     AttackedThisPage = Set.empty
                     Denials = Some(Denials.ofPage paid.World [])
                     MayStopFighting = Set.empty
+                    Healing = None
                     RoundPage = false
                     Budget = Decide.Budget.Unchecked }
 

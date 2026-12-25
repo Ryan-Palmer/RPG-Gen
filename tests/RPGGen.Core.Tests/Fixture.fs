@@ -99,6 +99,7 @@ let ctx rolls : Decide.Context =
       AttackedThisPage = Set.empty
       Denials = None
       MayStopFighting = Set.empty
+      Healing = None
       RoundPage = false
       Budget = Decide.Budget.Unchecked }
 

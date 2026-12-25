@@ -552,6 +552,7 @@ let settle (world: World) (question: string) (answer: string) (facts: TableFact 
                       AttackedThisPage = Set.empty
                       Denials = None
                       MayStopFighting = Set.empty
+                      Healing = None
                       RoundPage = false
                       Budget = Decide.Budget.Unchecked }
                     world

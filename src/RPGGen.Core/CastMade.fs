@@ -51,6 +51,7 @@ let made (seed: uint64) (world: World) (entries: CastEntry list) : Event list =
               AttackedThisPage = Set.empty
               Denials = None
               MayStopFighting = Set.empty
+              Healing = None
               RoundPage = false
               Budget = Decide.Budget.Unchecked }
 

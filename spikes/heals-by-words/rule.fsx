@@ -19,7 +19,7 @@ let potionUsed (saved: Saved) =
     saved.Page.Events |> List.exists (function
         | ItemDestroyed(id, _) | QuantitySet(id, _) ->
             saved.Before.Items.TryFind id |> Option.exists (fun item ->
-                (Rulings.potionHealing item).IsSome && (match Denials.holderOf saved.Before Set.empty (Id.item id) with Some who -> hero saved who | None -> false))
+                (Heals.potionHealing item).IsSome && (match Denials.holderOf saved.Before Set.empty (Id.item id) with Some who -> hero saved who | None -> false))
         | _ -> false)
 let rested (saved: Saved) = saved.Page.Actions |> List.exists _.Kind.IsTakeRest
 let allDown (saved: Saved) = saved.Before.Party |> List.forall (fun who -> not (Sheet.canAct saved.Before.Characters[who]))

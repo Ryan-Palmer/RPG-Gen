@@ -70,6 +70,7 @@ let opening (template: Page) (situation: SideQuestSet.Situation) (roll: JobRoll)
           AttackedThisPage = Set.empty
           Denials = None
           MayStopFighting = Set.empty
+          Healing = None
           RoundPage = false
           Budget = Decide.Budget.Unchecked }
 

@@ -177,23 +177,12 @@ let private drinks (intent: string) =
 /// The reason on a potion's ItemDestroyed when code uses it up.
 let drunkReason = "drunk"
 
-/// The SRD healing a potion's name gives: Light for a Potion of Healing (2d4+2), Greater for a Potion of Greater
-/// Healing (4d4+4) (Srd.healDice). None for anything else, the Superior and Supreme potions included (no dice for them
-/// in Srd.healDice yet).
-let potionHealing (item: Item) =
-    let name = item.Name.ToLowerInvariant()
-
-    if not (name.Contains "potion" && name.Contains "heal") then None
-    elif name.Contains "superior" || name.Contains "supreme" then None
-    elif name.Contains "greater" then Some Greater
-    else Some Light
-
 /// The SRD healing potions the actor holds, each with its size. One of a stack can be used up (`QuantitySet`).
 let healingPotions (world: World) (actor: Character) =
     world.Items.Values
     |> Seq.filter (fun item ->
         item.Holder = HeldBy actor.Id && not (item.Tags.Contains "destroyed") && item.Quantity > 0)
-    |> Seq.choose (fun item -> potionHealing item |> Option.map (fun size -> item, size))
+    |> Seq.choose (fun item -> Heals.potionHealing item |> Option.map (fun size -> item, size))
     |> Seq.toList
 
 /// A word for a potion or a drink in the act (the drink question's pre-filter, #181).
@@ -562,7 +551,7 @@ let private dropped reason op = { Op = op; Errors = [ reason ] }
 
 /// The Resolver's ops for results code already applied on this page (#133), from the mechanics' events and the world
 /// after them: an AddCondition the mechanics already added (a won shove's Prone, a grapple, the Prone of going down), a
-/// Heal for someone who drank a potion or a Heal naming the spell that healed them (#333), a DestroyItem of a potion drunk. Returns the ops to apply and the dropped ones,
+/// Heal for someone who drank a potion or has paid care in this answer (#530), or a Heal naming the spell that healed them (#333), a DestroyItem of a potion drunk. Returns the ops to apply and the dropped ones,
 /// each with the reason.
 let dropApplied (world: World) (mechanics: Event list) (ops: Op list) =
     let added =
@@ -604,6 +593,14 @@ let dropApplied (world: World) (mechanics: Event list) (ops: Op list) =
         match op with
         | AddCondition(who, condition, _) when added.Contains(who, condition) -> Some "the dice already did this"
         | Heal(who, _, _) when drinkers.Contains who -> Some "the potion already healed them"
+        // Healed twice for one price (#530): the care is code's, or refused with its price.
+        | Heal(who, _, _) when
+            ops
+            |> List.exists (function
+                | TendWound(_, patient, _, _) -> patient = who
+                | _ -> false)
+            ->
+            Some "the paid care is what heals them"
         | Heal(who, why, _) when spellHealed.Contains who && Spellcasting.namesHealing why ->
             Some "the spell already healed them"
         | DestroyItem(item, _) when drunk.Contains item -> Some "the potion is already used up"

@@ -74,8 +74,8 @@ let private resolution ops : Resolution =
       Illustration = { Shot = "Bram kneels"; Mood = "grim" }
       Summary = "Bram watches over the unconscious Mira." }
 
-/// A turn on `dying` with the story seed `seed`, told in the words `told`: the page and what the turn told its watchers.
-let private turnTold (told: string) (seed: uint64) ops =
+/// A turn on `pages` with the story seed `seed`, told in the words `told`: the page and what the turn told its watchers.
+let private turnOn (pages: Page list) (told: string) (seed: uint64) ops =
     task {
         // Every side question fails (no server there), which keeps its default.
         use http = new HttpClient(new Cassette.Handler(Cassette.Replay "no-such-folder"))
@@ -103,9 +103,11 @@ let private turnTold (told: string) (seed: uint64) ops =
             { PipelineTests.header with
                 Seed = seed }
 
-        let! page = Pipeline.turn engine header dying "Bram watches over her." events.Add CancellationToken.None
+        let! page = Pipeline.turn engine header pages "Bram watches over her." events.Add CancellationToken.None
         return Expect.wantOk page "played", List.ofSeq events
     }
+
+let private turnTold = turnOn dying
 
 let private turn = turnTold "The rain falls on them both."
 
@@ -253,12 +255,26 @@ let tests =
           }
 
           testTask "a member healed on the page does not die on it, whatever the die would have said" {
-              let heal = Heal(miraId, "a healing potion", HealSize.Light)
-              let! (page: Page), _ = turn (seedWhere Dead) [ heal ]
-              let after = Evolve.ofPages (dying @ [ page ])
+              // Somebody beside them tends her (#530).
+              let mira = (Evolve.fold Evolve.empty setup).Characters[miraId]
+
+              let tam =
+                  { mira with
+                      Id = CharacterId "tam"
+                      Name = "Tam"
+                      Kind = NonPlayer }
+
+              let tended =
+                  { dying.Head with
+                      Events = setup @ [ CharacterCreated tam ] }
+                  :: dying.Tail
+
+              let heal = Heal(miraId, "Tam binds the wound", HealSize.Light)
+              let! (page: Page), _ = turnOn tended "The rain falls on them both." (seedWhere Dead) [ heal ]
+              let after = Evolve.ofPages (tended @ [ page ])
               Expect.equal after.Characters[miraId].Life Alive "awake"
               Expect.isFalse (page.Summary.Contains "is dead") "not told as dead"
-              Expect.isFalse ((sliceOf (dying @ [ page ])).Contains "DEAD") "nor later"
+              Expect.isFalse ((sliceOf (tended @ [ page ])).Contains "DEAD") "nor later"
           }
 
           test "the dead are told once each, and only on their own page" {

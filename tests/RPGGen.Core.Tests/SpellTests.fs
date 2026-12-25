@@ -928,6 +928,7 @@ let private play (steps: Step list, seed: int) =
                               AttackedThisPage = Set.empty
                               Denials = None
                               MayStopFighting = Set.empty
+                              Healing = None
                               RoundPage = false
                               Budget = Decide.Budget.Unchecked }
                             current

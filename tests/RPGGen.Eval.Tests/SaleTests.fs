@@ -204,6 +204,7 @@ let tests =
                     AttackedThisPage = Set.empty
                     Denials = Some(Denials.ofPage world [])
                     MayStopFighting = Set.empty
+                    Healing = None
                     RoundPage = false
                     Budget = Decide.Budget.Unchecked }
 

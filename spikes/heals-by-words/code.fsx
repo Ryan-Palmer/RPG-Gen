@@ -35,7 +35,7 @@ let cure = pages |> List.filter (fun saved -> saved.Key.StartsWith "spent-guard-
 let with' cause some = some |> List.filter (causes >> List.contains cause) |> List.length
 let spell, loose = with' "healing spell" cure, with' "loose Heal" cure
 printfn $"\nHilde casts cure wounds (a slot left), as the game is now: {cure.Length} pages, {spell} by the spell, {loose} by a loose Heal"
-let potions = pages |> List.filter (fun saved -> saved.Before.Items.Values |> Seq.exists (fun item -> (Rulings.potionHealing item).IsSome && (match Denials.holderOf saved.Before Set.empty (Id.item item.Id) with Some who -> List.contains who saved.Before.Party | None -> false)))
+let potions = pages |> List.filter (fun saved -> saved.Before.Items.Values |> Seq.exists (fun item -> (Heals.potionHealing item).IsSome && (match Denials.holderOf saved.Before Set.empty (Id.item item.Id) with Some who -> List.contains who saved.Before.Party | None -> false)))
 let drunk = with' "potion" potions
 printfn $"pages where a hero holds a healing potion: {potions.Length}, drunk on {drunk}"
 let harl = pages |> List.filter (fun saved -> saved.Run = "20261224-235529-426-asks-2" && saved.Key = "ask-12/2 p6")

@@ -202,6 +202,7 @@ let run (ops, seed: int) =
           AttackedThisPage = Set.empty
           Denials = None
           MayStopFighting = Set.empty
+          Healing = None
           RoundPage = false
           Budget = Decide.Budget.OneOver High }
         world
@@ -260,6 +261,7 @@ let tests =
                             AttackedThisPage = Set.empty
                             Denials = None
                             MayStopFighting = Set.empty
+                            Healing = None
                             RoundPage = false
                             Budget = Decide.Budget.OneOver High }
                           firstHalf

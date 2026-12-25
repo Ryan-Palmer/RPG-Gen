@@ -135,6 +135,7 @@ let private context (pages: Page list) : Decide.Context =
             { Denials.ofPage world [] with
                 Held = JobVisit.held world pages }
       MayStopFighting = Set.empty
+      Healing = None
       RoundPage = false
       Budget = Decide.Budget.Unchecked }
 
