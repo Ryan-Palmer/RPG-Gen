@@ -13,7 +13,9 @@ Every eval story saved since 23 December that this build can read (13 runs could
 | Nobody asked | 10 | 50 | 1 | 61 |
 | **Together** | **22** | **76** | **6** | 104 |
 
-- **The lore takes the truth whole, whatever the page says:** in 234 of 247 secrets, counted by code. The notes ask for it ("record it with AddLore"). The storyteller is given the lore as a fact, and still leaves it out.
+Builds where people answer aloud: 8 of 53 told. The older ones: 14 of 51. Of the 26, 10 were asked of a person, 16 by a look or a search.
+
+- **The lore takes the truth whole, whatever the page says:** in 234 of 247 secrets, counted by code. The notes ask for it ("record it with AddLore"). The storyteller is given the lore as a fact, and mostly leaves it out: on 118 of the pages read the lore took the truth while it was in the notes, and 23 of them told it.
 - Of the 82 that no page told, 54 were hinted at or told in part, and 28 not at all.
 - No fault: the 50 and the 1 that nobody asked about. But the game counts those as known, and after three pages the truth leaves the notes.
 - Not counted here: 381 earned secrets that are an arc beat's lead. They are signs and have nothing to tell; that is #380.
@@ -28,20 +30,20 @@ Every eval story saved since 23 December that this build can read (13 runs could
 | No roll | 3 | 1 | 4 |
 
 - **A lost roll** can explain at most 24 of 41. 17 had none.
-- **The reply rule** ("what the DM NOTES hold back, they never say") can explain at most 8: somebody answered aloud on those. On 3 of them no roll was lost: "I didn't see nothing!", after a won Intimidation.
-- **The word "may"** stands on all 41. On 14 neither of the others was there, so it, or the model's own choice, is all that is left.
+- **The reply rule** ("what the DM NOTES hold back, they never say") is seen at work on 3: no roll was lost, and the person asked still turned it aside ("I didn't see nothing!", after a won Intimidation). Somebody answered aloud on 8 of the 41. It is not the main cause: pages that asked told it on 4 of 27 with the rule and on 4 of 22 in builds that had no such rule yet.
+- **The word "may"** stands on all 41. On 14 no roll was lost and nobody answered: there it, or the model's own choice, is the most likely cause.
 - 18 pages asked a person; 2 told it. By my own reading 9 of the 18 are real questions to somebody who could know, and none of the 9 told it: 2 lost every roll, 2 lost one of two, 4 won, 1 had no roll. The other 9 are lines such as "We offer a few coins for useful information".
 
 So no one cause carries it, and a change of one word would not be enough. 9 real questions is a small number: test lines seldom ask. #506's six pages say the same (1 told).
 
 ## The change
 
-**A question that asks for an earned truth gets it, from the person asked, and no roll can hide it.** Looks and searches stay as they are: Ryan decided that a failed look gives nothing (#382).
+**A question that asks for an earned truth gets it, from the person asked, and no roll can hide it.** This reaches the 16 pages of the 41 that asked a person. The 25 looks and searches stay as they are: 8 lost every roll, and Ryan decided that a failed look gives nothing (#382); **the other 17 are not cured here**. The same path could serve them later, told by the page and not by a person, if B passes.
 
 1. **A truth waits until a page has told it.** Today it is in the notes for three pages. It gets `ToldOn` beside `EarnedOn`. The three newest that wait are in the notes, without "record it with AddLore".
 2. **Is it asked for?** When a truth waits and code knows whom the player's words are put to (`Addressed`), one closed question before the rolls: would a full and honest answer from this person to these words tell this truth? YES or NO, two orders. Nobody asked, or no truth waiting: no question.
 3. **On YES, code takes the roll away** from that question, as it does for needless rolls. Other acts on the page keep theirs.
-4. **The notes say it plainly:** "THE PARTY ASKS FOR THIS NOW, and <name> tells it on this page: <truth>". The reply note says of that person that this is what they tell; how willingly is theirs. The rule about what they hide stays for all else.
+4. **The notes say it plainly:** "THE PARTY ASKS FOR THIS NOW, and <name> tells it on this page: <truth>". The reply note says of that person that this is what they tell; how willingly is theirs. The rule about what they hide stays for all else. The reply is the right place: code checks it and puts it on the page itself when the storyteller leaves it out. That check drops a reply which copies a person's `Concept`, a role or a beat to come (3 of 492 replies so far); the words of the truth that is asked for are let through, or #444's truths would be dropped.
 5. **Behind the page,** one closed question like the clue check: did the page tell it? On YES code sets `ToldOn` and writes the lore. On NO the truth waits, and the next question gets it. A lore line of the Resolver's that copies a waiting truth is left out.
 
 One field that old stories read as empty, two closed questions, no new call to write text. It touches the pages where a truth waits: about 1 in 4 today, more once truths wait longer.
@@ -73,7 +75,7 @@ A question that needs no roll also cannot win another clue on that page.
 | 6 | The page goes against the truth, either reader | at most head |
 | 7 | The lore holds a truth that both readers say no page told | at most 4 of 80 |
 | 8 | A roll left on a question that got YES; failed turns | 0; 0 |
-| 9 | Turn time, p50, side by side | at most 0.4 s more |
+| 9 | Turn time, p50, side by side, on step C's pages (such a question takes 0.1 to 0.3 s in saved runs) | at most 0.3 s more |
 
 **Step C,** only if B passes: `dev`, two seeds, head and new, for the ordinary gates, and #444's count on its pages: at most head + 2.
 

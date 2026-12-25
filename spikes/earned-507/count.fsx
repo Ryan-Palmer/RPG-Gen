@@ -1,42 +1,14 @@
 // Which earned secrets reach the reader (#507). No model.
 //   dotnet fsi spikes/earned-507/count.fsx <first day, e.g. 20261223> <out.jsonl>
 // One row for each secret that a page earned, with the pages from the arrival of its first clue to the story's end.
-#load "../refs.fsx"
+#load "rows.fsx"
 
 open System
 open System.IO
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
-
-type PageRow =
-    { Number: int
-      Input: string
-      Rolls: string list
-      Kinds: string list
-      /// Shown as earned in the Resolver's notes on this page.
-      Shown: bool
-      Round: bool
-      Shared: string list
-      /// The build asks for a spoken answer (#379), and one was given.
-      Answers: bool
-      Replied: bool
-      /// Lore, facts and other texts of ops that share two or more words with the truth.
-      Kept: string list
-      Summary: string
-      Beat: string
-      Page: string }
-
-type Row =
-    { Run: string
-      Story: string
-      Truth: string
-      /// The truth is an arc beat's lead (code's own copy, #380), not the plotter's.
-      Lead: bool
-      Clues: string list
-      Earned: int
-      Last: int
-      Pages: PageRow list }
+open Rows
 
 let stems (text: string) =
     Pacing.words (text.Replace("-", " "))
