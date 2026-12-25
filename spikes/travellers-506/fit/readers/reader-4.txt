@@ -1,0 +1,24 @@
+18 | We ask the godmother which two names she is muttering and what each parent made her promise. | person | a fix I want to hear and help with | yes | - | no
+11 | Pip asks the messenger who sent the card and whether the ferry family knows about the bridge. | person | a cruel invitation makes me curious | no | a ferry family's messenger at a ruin high in the mountains | no
+17 | We ask the fisherman to show us the plank and tell us which priest blessed it, and we go with him. | person | funny, and the priest may know the chapel | yes | - | no
+2 | Hilde asks the thin man which way he wants things to go, and why he stopped here. | person | an odd, gentle problem | no | there is no crossroads at a ruined gate in the mountains | no
+23 | Bram hisses at the pilgrim to get behind us and keep quiet, and keeps his eyes on the undergrowth. | person | the thing in the bushes comes first | no | a man calmly asking about a list as a huge beast closes in off any road | no
+20 | Ysolde kicks hard for the surface, dragging Fenn up by his collar. | other | we are about to drown | no | a cook cannot stand offering pie deep under a canal | yes "the two drifted deeper into the gloom"
+9 | Fenn takes a slice and asks her who fell ill at the wedding and what else was served. | person | a small mystery I can solve | yes | - | no
+1 | Ysolde quietly asks the maid which chandlers agreed the price and who was at that dinner. | person | a secret worth knowing | yes | - | no
+14 | Fenn dives for his satchel before the current takes it too far. | other | his books are sinking | yes | - | no
+16 | Bram tells the beacon keeper we will carry the wood up and keep his fire going. | person | boats are out and he cannot do it | yes | - | no
+5 | Pip scratches the quarryman's nose and then asks how we can help wedge the slab. | person | it made me laugh and he needs help | yes | - | no
+15 | We ask the charcoal burner what she knows of the Drowned Man, and say we will walk with her. | person | a sweet errand, and company is safer | yes | - | no
+13 | Mira asks the hermit what he wants to say to her and whether he has seen anyone use this cave. | person | charming, and he may know the cliffs | no | a shy hermit does not stroll onto a narrow cliff shelf in driving rain | no
+24 | We follow the beacon keeper up his tower and feed the fire for him. | person | boats in danger | yes | - | no
+8 | We ask the reed cutter how far the grain ship is and go to see it before it tips. | person | a lively problem I can picture | yes | - | no
+4 | Hilde asks the mayor where they mean to hide the board and offers to take one end. | person | silly and fun | yes | - | no
+12 | Ysolde asks the eel catcher to show us one of the emptied traps and the money left in it. | person | a friendly mystery | yes | - | no
+10 | Fenn asks the old man why he left the third child's house three weeks early. | person | I want the real reason | yes | - | no
+19 | Hilde asks the guide where the shepherds' hut is and offers to cross the slope and look. | person | a clear job with lives at stake | yes | - | yes "They were alone in the gloom"
+22 | Fenn helps Master Corvus to his feet and asks him to put down the club and tell us who attacked him. | other | the frightened victim matters now | yes | - | no
+21 | Wren asks the midwife to see the register and hear about the baby. | person | an odd fix that words might mend | yes | - | no
+7 | Mira gets a firm grip and climbs on up to the ledge where Bram is. | other | she is still hanging on the cliff | no | nobody can stop for a chat on a tiny lip of rock where Mira clings | no
+3 | Hilde asks the guide, just as softly, why the snow has to come down and where the hut lies. | person | people may be under that snow | yes | - | no
+6 | We ask the fisherman aboard and take him to the priest to hear the argument. | person | sounds like good fun | yes | - | no
