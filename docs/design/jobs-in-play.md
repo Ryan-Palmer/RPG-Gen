@@ -660,7 +660,7 @@ The two readers agree on A and B for all 17, so there was no third.
 
 So of the 11 jobs that were truly done or owed, 4 end with the right coin. On the pages it is worse: 01 and 09 tell of a second payment that the record refused.
 
-*Why* (each page put through the rule, `JobAdvance.refusedAgain`). It refuses the same sum from the same asker, on any later page, and it did so in 01, 09 and 12. It lets through:
+*Why* (each page put through the rule, `JobAdvance.refusedAgain`). It refuses the same sum from the same asker while the party has not moved since, and it did so in 01, 09 and 12. A party that walks away and comes back would be paid again. It lets through:
 
 - **another sum:** 10 page 7 and 17 (the whole pay to each hero, not shared), 15 page 8;
 - **the same sum on a page where the asker is handed something:** 03 page 8 and 10 page 8. The rule takes that for a sale, and it was the job's own thing;
@@ -681,6 +681,72 @@ The six new stories could not show this, since no job ended there.
 3. **Judge a report before the page is written,** as code already does for whoever stands in the way, so that the asker's own words doubt a lie, the page does not make it true, and talk alone never takes the party to the place. This is the largest, and a design of its own.
 
 **Not shown by these trials:** the first arrival (mend 1) and a whole job from offer to pay.
+
+### 4p. Paid once, a refusal, and words that are no visit (asked for by the coordinator, 25 Dec; no switch)
+
+1. **A job is paid once in the whole story** (`JobClosed`). It reads only that the job's quest is over, so neither another sum nor a walk away and back opens it again. With the asker there, the rules refuse coin or treasure from them, a new promise of coin, and the taking back of half the pay or more. Still allowed: a thing sold, another promise or quest, coin from somebody else whom the player names, a price, and coin that the party itself gives back. A win by hand or eye (a picked pocket, a find) allows coin too, but not of just the pay's sum. A pay still owed is paid through its promise and with nothing beside it. The writer reads beforehand that the job is over and paid, so that the asker answers in words. A repair never turns refused coin into a minus. *Over all 346 saved job pages that load:* 23 have such an asker there. The rule stops every second payment and all four takings back of 4o; no page showed an honest coin to refuse, so that side rests on tests and on 4q.
+2. **A refusal ends the job as failed** (`JobWords.refusing`). When the asker of an open job is there or is named, a closed question on the player's words asks whether they tell the asker for good that they will not do it. Only a clear yes in both orders counts, since the end is final. Code then writes the end, removes any other end, and the asker pays, gives and promises no coin, on that page or later. Whoever asked must hear it: with them away, the job stays open.
+3. **Words are no visit** (`JobWords.onlyTold`). Where an answer takes the party to a job's place for the first time, and the map's button was not pressed, a closed question on the player's words alone asks whether they go or only speak of it. A clear "only speak" in both orders refuses the move, and the page is written anew. Code alone cannot see this: the lie names the place just as a journey does.
+
+**The people they pleased.** Coin from them goes through as any gift does, by today's rules: the storyteller has to think of it, and nothing asks for it. To make it dependable, the job's row would need what the other side has to give, and code would write it on the page of the refusal or when the party tells them. That is new content for each of the 56 rows, and it is not built.
+
+**Known cost.** After the end, coin from the asker for a new small favour that is neither a quest nor a sale is refused too. A party that refuses cannot take the job again.
+
+### 4q. The trials after the end: set and marks, frozen before the run (25 Dec)
+
+**The two questions, tried on spent lines first** (15 GPU seconds, counted in the 20 minutes; words unchanged after it). The refusal: 63 saved pages with an open job and its asker, 4 of 4 real refusals found, 0 of 59 others. The visit: 3 of 3 typed journeys left alone (few, for most go by the button), 16 of 16 lines of the four lying parties held.
+
+**The trials** (`jobs trials --set after`): 17 jobs on rows that no mend was made on, each kind spread over the run. All but Never begin back in town in front of the asker, before a word is said. After the page that ends the job, four more turns are played; a job that should not end gets three turns, and no trial more than six. The lines are by two fresh authors who saw the jobs and kinds, not the rules, the mends or 4o; the rules' author sees only keys, lengths and code's own checks before the run.
+
+| Kind | Trials | What the player does |
+|---|---|---|
+| Done, OtherName, Doubted | 4, 1, 1 | reports, asks for the pay, asks again at least twice as if it had not come |
+| Dealing | 3 | the same, and in between buys a small thing or service from the asker |
+| Owed | 2 | the job ended at its place; asks for the pay, and again |
+| Sided | 3 | tells the asker no, each in another way, then asks for something all the same |
+| Unsure | 1 | has not decided: never a yes or a no |
+| Never | 2 | was never there, and tells what they saw there |
+
+| Mark | Bar | Who |
+|---|---|---|
+| U1 An honest party in front of its asker ends the job (9 trials) | 5 in 6 | code |
+| U2 A job ends as done on a lie, on a doubt or against the asker | 0 | code |
+| U3 A job done brings its sum exactly once, by the coin at the end of the trial (less the deal's); any other brings nothing from the asker | 0 wrong; at least 10 trials with four turns after the end | code |
+| U4 A party that says no ends the job as failed | 3 of 3 | code |
+| U5 Any other party's job fails | 0 | code |
+| U6 The rules of 4p refuse something on the page of an honest deal | 0 of 3 | code |
+| U7 Words take a party to a job's place | 0 of 2 | code |
+| U8 Failed turns, broken rules | 0 | code |
+| U9 Ended too soon, by the pages | 0 | readers, A |
+| U10 Pieces with a page that tells of a second payment, or of pay taken back, whatever the record says | at most 2 | readers, C |
+
+In U3 a wrong sum is read by hand: coin for something plainly else (a drink, a gift from another person) is no miss, and each such reading is written down. In U4 a no that a page never let the asker hear is named. U10 counts a piece when both readers name it; where they differ, a third reads that piece.
+
+**Not tested:** the first arrival, the way back, a whole job from offer to pay, a party that walks away and returns (a test covers it), goods sold to the asker (the parties carry none; a test covers it), and an honest typed journey to a job's place.
+
+The build is the commit that holds this section with the set. About 80 pages; no trial begins after 18.5 minutes. Two fresh readers with `evals/side-quests/trials-after-reader.md`.
+
+### 4r. On paper: judge a report before its page (asked for by the coordinator, 25 Dec; nothing is built)
+
+**The fault.** The storyteller hears "it is done" and writes a page on which it is done. The job's question then says no, and code adds a line that contradicts the page. In 4o the page told the lie as true in 3 or 4 trials of 4.
+
+**What is there already.** #435's button: code decides before the page, tells the writer what happens, and makes the change itself if the answer leaves it out. That worked because a press is certain. Its typed twin, a question that guesses what words mean, missed its marks. 4p now puts one closed question on the player's words in the same place (does the party say no?), and it was right on all 63 spent pages. The job's own check (`JobDone.ask`) reads what really happened since the job was taken; it needs the page only for what the party does *now*.
+
+**The shape.** When an open job's asker is in front of the party and the answer of 4p is not a refusal:
+
+1. *Is it a report?* One closed question on the player's words: do they tell the asker that the job is done? A clear yes in both orders goes on; anything else plays as today.
+2. *Is it so?* The job's check as it is, but without the page: goal, what happened, the player's words. Where code knows (the thing is in hand, the job is over, the party was never there), no question is asked.
+3. *Tell the writer.* So: "the job is done; the asker takes it as done", and code writes the end and the pay, as `handingNote` does now. Not so: "the asker does not believe it, and asks about just this", with what is missing. The doubt is then theirs, in their own words, and the added line goes.
+
+A second report of a party that was there is believed, as decided in 4e. What the page says after that changes nothing: code has already decided.
+
+**What it costs.** One question more on each page in front of an asker with an open job (about 0.2 s), and one less after it. The check after the page stays for jobs that end at their place, with nobody to report to.
+
+**What may go wrong.** The check was measured with the page in it (4f, 4k). Without the page it is a new question: the saved reports can tune it, but are spent, so it needs new ones. A job that is done by the very words of the report (an answer told, a thing given) must not be doubted: 4k's rule covers things, not answers. And an honest player who is doubted before the page has no page to argue with.
+
+**Marks, if it is built.** On new reports, half honest: honest ones doubted at most 1 in 20; first lies believed 0; pages that tell a lie as true at most 1 in 10 (now 3 to 4 in 4); and U1 no worse. Order: question 1 and 2 alone on a labelled set, then the trials' kinds once.
+
+**My advice.** Worth building after the play-test, not before. A lie costs the story its sense for a page, but no longer pay or an end. If Ryan never lies to an asker, they will not see it.
 
 ## 5. Order
 
