@@ -742,9 +742,10 @@ let askCasts
     |> TaskSeq.foldAsync ask (actions, [])
 
 /// Who of `company` may answer the player's words (#379): all of them, or nobody when the words clearly speak to none of
-/// them. Any doubt lets them answer: a person spoken to who stays silent is the worse fault. `odds` asks one question
+/// them (`clear`). Any doubt lets them answer: a person spoken to who stays silent is the worse fault. `odds` asks one question
 /// (`askOdds`, or a fake in tests). The odds in each order asked, and the calls with their markers.
 let spokenTo
+    (clear: Map<string, float> option list -> bool)
     (odds:
         string
             -> string
@@ -768,11 +769,10 @@ let spokenTo
 
             let! answers =
                 QuestionPrompts.yesNoOrders
-                |> untilShort Asked.nobodySpokenTo (fun order ->
-                    odds AskedPrompts.spokenToRule (question order) Asked.words ct)
+                |> untilShort clear (fun order -> odds AskedPrompts.spokenToRule (question order) Asked.words ct)
 
             let answered = answers |> List.map fst
-            let nobody = Asked.nobodySpokenTo answered
+            let nobody = clear answered
 
             return
                 (if nobody then [] else company),

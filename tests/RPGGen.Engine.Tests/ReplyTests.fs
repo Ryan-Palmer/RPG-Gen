@@ -404,7 +404,14 @@ let tests =
                           Task.FromResult(Some(Map [ "YES", share; "NO", 1.0 - share ]), Shared.marker "spokencheck")
 
                       let! who, _, calls =
-                          SideQuestions.spokenTo odds world met "Mira looks at the sea." company CancellationToken.None
+                          SideQuestions.spokenTo
+                              Asked.nobodySpokenTo
+                              odds
+                              world
+                              met
+                              "Mira looks at the sea."
+                              company
+                              CancellationToken.None
 
                       return who, List.ofSeq asked, calls |> List.map _.Agent
                   }
@@ -435,6 +442,14 @@ let tests =
               Expect.stringContains (List.last resolving) "WHO CAN ANSWER" "the note"
               Expect.stringContains (List.last resolving) "\"Reply\"" "the field"
               Expect.equal (yes.Asked.Length, page.Timings["spokennobody"]) (1, 0.0) "settled by the first"
+          }
+
+          test "a hero named by the player: only a clear yes lets somebody else answer (#491)" {
+              let share yes = Some(Map [ "YES", yes; "NO", 1.0 - yes ])
+              Expect.isTrue (Asked.nobodyElseSpokenTo [ share 0.0; share 0.66 ]) "a doubt"
+              Expect.isTrue (Asked.nobodyElseSpokenTo [ share 0.95; share 0.4 ]) "one order's yes is not enough"
+              Expect.isFalse (Asked.nobodyElseSpokenTo [ share 0.95; share 0.9 ]) "a clear yes"
+              Expect.isTrue (Asked.nobodyElseSpokenTo [ None ]) "no odds: code's reading stands"
           }
 
           testTask "the question reads what the Resolver reads: no words of a member who is down (#385)" {
