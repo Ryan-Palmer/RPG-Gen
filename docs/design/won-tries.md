@@ -158,4 +158,13 @@ No reader found a fault on these pages: the storyteller also gets the dice. The 
 - Code checks that every turn is in the beat once (`RoundTurns.beat`). A line that repeats code's line, repeats another turn's line, or opens with a hero whose turn code told and never names the one whose turn it is, is dropped. A turn left without a line gets code's plain line ("Wolf attacks Mira with Bite and misses").
 - Counts on each page: `turnmissing` (code's plain line was used), `turnextra` (lines dropped), `turndoubled` (those that told another turn).
 
+**A fresh reviewer read the merged diff and found ten faults, four of them grave; all are mended before the check.** The cause of most: a hero's line was built from the world after the whole round.
+
+- The round now keeps each turn as it was (`RoundOutcome.Taken`: the world as it began, its own events), and a try is told from that. So no foe is said to fight on who fell before the try, none is "badly hurt" by later blows, and one hero's hold or first aid is not credited to another. This also mends the watchers of a foe who died later in the round.
+- Only the hero's own "tries to" becomes "manages to", not a foe's in "as he tries to rise". Checked on 329 won tries of saved runs.
+- A turn with an act without dice is not asked about, so it cannot change the weapon in hand without a line.
+- A foe who turned Hostile and yielded in the same round is told to give up.
+- Broken things, armour and shields are not offered as "in hand".
+- A line that tells another open turn is dropped as well, not only one that code told.
+
 **A check for harm, not a second try at the marks** (written before the run). The new arm alone on the spent `rounds-3`: seed 2 first, which had five of the seven bad pages, then seed 1 if at least half of the 15 GPU minutes are left. Code counts dropped and doubled lines, words, `LengthOk` and time. Two readers judge the won tries only, by the same brief. Mark 1 stays failed whatever comes.

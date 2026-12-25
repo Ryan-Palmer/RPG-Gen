@@ -71,7 +71,9 @@ for run in runs do
                                     |> Option.orElseWith (fun () ->
                                         given.TryFind made.Order.Intent |> Option.bind byId |> Option.map (TryLines.gained after who))
 
-                                Prompts.tryLine { after with Combat = Some { fight with Round = page.Round.Value } } turn made result |> Option.defaultValue $"(the Resolver's: {made.Order.Intent})"))
+                                result
+                                |> Option.map (Prompts.tryLine { after with Combat = Some { fight with Round = page.Round.Value } } turn made)
+                                |> Option.defaultValue $"(the Resolver's: {made.Order.Intent})"))
 
                     let losses = TryLines.losses before after fight page.Events
 

@@ -377,71 +377,45 @@ let askGain (engine: Engine) (intent: string) (actor: string) (rolled: string) w
     }
 
 /// The tries of a round (#400), in turn order: who took the turn, code's line for it (`Prompts.tryLine`; None: the
-/// Resolver writes it) and the events of what the try gave. The question is asked for a won try that the dice gave nothing.
-let tellTries
-    (engine: Engine)
-    (before: World)
-    (answers: RulingAnswers)
-    (round: RoundTurns.Round)
-    (mechanics: Mechanics.Outcome)
-    ct
-    =
+/// Resolver writes it) and the events of what the try gave. The question is asked for a won try that the dice gave
+/// nothing. All of it is told as it was when the turn was over (`RoundOutcome.Taken`), whatever came after it.
+let tellTries (engine: Engine) (answers: RulingAnswers) (round: RoundTurns.Round) (outcome: RoundOutcome) ct =
     task {
-        let world = mechanics.World
-        let standing = world.Combat |> Option.map (Edges.foes world) |> Option.defaultValue []
-
-        /// The party's wounds as this turn began: from before the round, or by a blow of an earlier turn.
-        let asOf (turn: RoundTurns.Told) =
-            let struck =
-                round.Turns
-                |> List.takeWhile (fun earlier -> earlier.Who <> turn.Who)
-                |> List.collect _.Rolls
-                |> List.choose (function
-                    | Attacked(_, target, _, _, _, true, _, _) -> Some target
-                    | _ -> None)
-
-            let wasHurt (one: Character) =
-                List.contains one.Id struck
-                || before.Characters.TryFind one.Id |> Option.exists (fun was -> was.Hp.Current < was.Hp.Max)
-
-            let asThen (one: Character) =
-                if List.contains one.Id world.Party && not (wasHurt one) then
-                    { one with
-                        Hp = { one.Hp with Current = one.Hp.Max } }
-                else
-                    one
-
-            { world with
-                Characters = world.Characters |> Map.map (fun _ one -> asThen one) }
-
         let! told =
             round.Turns
-            |> List.choose (fun turn -> TryLines.ofTurn world turn |> Option.map (fun made -> turn, made))
-            |> inOrder (fun (turn, made) ->
+            |> List.filter Prompts.tellsTurn
+            |> List.choose (fun turn ->
+                option {
+                    let! taken = outcome.Taken.TryFind turn.Who
+                    let ended = Evolve.fold taken.Began taken.Events
+                    let! made = TryLines.ofTurn ended turn
+                    return turn, taken, ended, made
+                })
+            |> inOrder (fun (turn, taken, ended, made) ->
                 task {
-                    let line result = Prompts.tryLine world turn made result
-                    let answer = RulingAnswers.tryFind answers made.Order
+                    let line = Prompts.tryLine ended turn made
 
-                    match TryLines.known world mechanics.Events answer made with
-                    | Some result -> return (turn.Who, line (Some result), []), []
+                    match TryLines.known ended taken.Events (RulingAnswers.tryFind answers made.Order) made with
+                    | Some result -> return (turn.Who, Some(line result), []), []
                     | None ->
-                        let aimed = Edges.aimedAt world standing made.Order
-                        let gains = WonTries.offered (asOf turn) aimed made.Order
+                        let gains = WonTries.offered ended (WonTries.watched taken.Began made.Order) made.Order
 
                         let! _, gain, calls =
                             askGain
                                 engine
                                 made.Order.Intent
-                                (Slice.name world turn.Who)
+                                (Slice.name ended turn.Who)
                                 (rolledFor made.Order.Kind)
-                                (Slice.name world)
-                                (fun thing -> world.Items[thing].Name)
+                                (Slice.name ended)
+                                (fun thing -> ended.Items[thing].Name)
                                 gains
                                 ct
 
-                        let said = gain |> Option.map (TryLines.gained world turn.Who) |> line
+                        let said = gain |> Option.map (TryLines.gained ended turn.Who >> line)
 
-                        let events = gain |> Option.map (WonTries.events world turn.Who) |> Option.defaultValue []
+                        // The hero may have fallen since, but holds what they took.
+                        let events =
+                            gain |> Option.map (WonTries.events outcome.World turn.Who) |> Option.defaultValue []
 
                         return
                             (turn.Who, said, events),

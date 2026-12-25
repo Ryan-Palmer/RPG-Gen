@@ -53,7 +53,11 @@ let private sentence (words: string) =
         string (Char.ToUpperInvariant ended[0]) + ended.Substring 1
 
 /// Whether an order is only a bare act: "draw the bow", with no actor.
-let private isBare (intent: string) = Regex.IsMatch(intent, @"^[a-z]+(?<!s|ly|ing|ed)\s")
+let private isBare (intent: string) =
+    Regex.IsMatch(
+        intent,
+        @"^(?:focus|swing|bring|cling|fling|sling|string|sing|wring|apply|rely|rally|reply|feed|heed|speed|shed|[a-z]+(?<!(?<!s)s|ly|ing|ed))\s"
+    )
 
 /// What the order says, with its actor named and no full stop. A bare act keeps its "to": "to draw the bow".
 let private tried (actor: string) (order: PlannedAction) =
@@ -66,25 +70,40 @@ let private tried (actor: string) (order: PlannedAction) =
             RegexOptions.IgnoreCase
         )
 
-    if intent = "" || Cues.namesSomeone actor (Id.character order.Actor) intent then intent
+    // "draw Mira's dagger" does not say who draws it.
+    let namesActor =
+        Cues.namesSomeone actor (Id.character order.Actor) (intent.Replace($"{actor}'s", "").Replace($"{actor}’s", ""))
+
+    if intent = "" || namesActor then intent
     elif isBare intent then $"to {intent}"
     elif Char.IsLower intent[0] then $"{actor} {intent}"
     else $"{actor}: {intent}"
 
 /// The same after a success, where a word for trying reads as a failure: "struggles to find her footing" is "manages to
-/// find her footing", and "struggles to her feet" is "gets to her feet". Only the actor's own trying, not a foe's.
+/// find her footing", and "struggles to her feet" is "gets to her feet". Only the actor's own trying: at the start, or after
+/// "and", "then" or a comma with no "as", "while" or "who" before it, where somebody else may be the one who tries. Also
+/// whether a word was changed so.
 let private achieved (actor: string) (order: PlannedAction) =
-    let first = Regex.Escape(actor.Split(' ')[0])
+    let full, first = Regex.Escape actor, Regex.Escape(actor.Split(' ')[0])
     let trying = "(?:tries|attempts|struggles|scrambles|strains|strives|seeks|fights|endeavou?rs)"
-    let actorDoes = $@"(\b{first}|\b(?:he|she|they|and|then)|:|,)((?: \w+ly)?)"
+
+    let alone =
+        @"(?<=^(?:(?!\b(?:as|while|who|whom|whose|when|where|that|which|until|before|after|so|if)\b).)*)"
+
+    let actorDoes = $@"((?:^(?:{full}|{first})\b|{alone}(?:\b(?:and|then)|:|,)))((?: \w+ly)?)"
 
     let replace (pattern: string) (into: string) (words: string) =
         Regex.Replace(words, pattern, into, RegexOptions.IgnoreCase)
 
-    tried actor order
-    |> replace $@"{actorDoes} {trying} to (?=(?:his|her|their|its) feet\b)" "$1$2 gets to "
-    |> replace $@"{actorDoes} {trying} to (?!(?:the|a|an|his|her|their|its)\b)" "$1$2 manages to "
-    |> replace "^to (?:(?:try|attempt|struggle|strain|strive|seek|fight) to )?" $"{actor} manages to "
+    let said = tried actor order
+
+    let words =
+        said
+        |> replace $@"{actorDoes} {trying} to (?=(?:his|her|their|its) feet\b)" "$1$2 gets to "
+        |> replace $@"{actorDoes} {trying} to (?!(?:the|a|an|his|her|their|its)\b)" "$1$2 manages to "
+        |> replace "^to (?:(?:try|attempt|struggle|strain|strive|seek|fight) to )?" $"{actor} manages to "
+
+    words, words <> said
 
 /// How a foe stands, as somebody who watches it can tell.
 let private health (foe: Character) =
@@ -109,7 +128,7 @@ let gained (world: World) (actor: CharacterId) (gain: WonTries.Gain) =
     | WonTries.Beside friend -> $"{hero} and {name friend} are side by side now"
     | WonTries.InHand thing -> $"{hero} has the {world.Items[thing] |> Cues.ownName |> _.Trim()} in hand"
 
-/// What a won try did by the round's own events: an edge, a hold, a knock-down, a hero freed or out of danger. None when
+/// What a won try did by its turn's own events: an edge, a hold, a knock-down, a hero freed or out of danger. None when
 /// the dice gave nothing, and the question is asked.
 let private byTheDice (world: World) (events: Event list) (made: Try) =
     let name = Slice.name world
@@ -151,13 +170,24 @@ let private oneOf (world: World) (ways: string list) (words: string) =
     let round = world.Combat |> Option.map _.Round |> Option.defaultValue 0
     ways[(words.Length + round) % ways.Length]
 
-/// What did not come about when the try was lost. `answer`: what it aimed at, by the questions asked before the dice.
+/// What did not come about when the try was lost. `answer`: what it aimed at, by the questions asked before the dice. A
+/// foe who has fallen or stopped fighting by then is not said to fight on: the skill tells it.
 let private missed (world: World) (answer: RulingAnswer option) (made: Try) =
     let name = Slice.name world
     let hero = name made.Order.Actor
     let oneOf ways = oneOf world ways made.Order.Intent
 
-    match answer, made.Against, made.Rolled with
+    let fights id =
+        world.Characters.TryFind id
+        |> Option.exists (fun foe -> foe.Life = Alive && foe.Attitude = Hostile && Sheet.canAct foe)
+
+    let answer =
+        answer
+        |> Option.filter (function
+            | EdgeAnswer(foe, _) -> fights foe
+            | _ -> true)
+
+    match answer, made.Against |> Option.filter fights, made.Rolled with
     | _ when world.Characters.TryFind made.Order.Actor |> Option.exists Sheet.held -> $"{hero} is still held"
     | Some(EdgeAnswer(foe, Opening)), _, _ ->
         oneOf
@@ -194,7 +224,8 @@ let private missed (world: World) (answer: RulingAnswer option) (made: Try) =
               $"{hero} cannot do it in time" ]
     | _ -> oneOf [ "nothing comes of it"; $"{hero} cannot do it in time"; "it changes nothing" ]
 
-/// What code can say of a try before the question: its result, or that the question is to be asked (None).
+/// What code can say of a try before the question: its result, or that the question is to be asked (None). `world` and
+/// `events`: as the turn ended, and its own.
 let known (world: World) (events: Event list) (answer: RulingAnswer option) (made: Try) =
     if made.IsWon then byTheDice world events made else Some(missed world answer made)
 
@@ -206,8 +237,7 @@ let line (world: World) (made: Try) (result: string) (others: string list) =
 
     let told =
         if made.IsWon then
-            let words = achieved hero made.Order
-            let isPlain = Regex.IsMatch(words, @"\b(?:manages|gets) to\b")
+            let words, isPlain = achieved hero made.Order
 
             [ if isPlain then words else words + oneOf [ ", and succeeds"; ", and it works" ]
               result ]
@@ -238,8 +268,11 @@ let losses (before: World) (after: World) (fight: Combat) (events: Event list) =
 
         let attitude (world: World) = world.Characters.TryFind one.Id |> Option.map _.Attitude
 
-        /// A foe may stop without a word of the fight's own: the page's ops made it no longer Hostile.
-        let gaveUp = one.Side = FoeSide && attitude after <> Some Hostile && attitude after <> attitude before
+        /// A foe who yields is only no longer Hostile. One who was no foe before the fight ends as it began.
+        let gaveUp =
+            one.Side = FoeSide
+            && attitude after <> Some Hostile
+            && (attitude after <> attitude before || events |> List.contains (AttitudeChanged(one.Id, Hostile)))
 
         match left, life before one.Id, life after one.Id with
         | None, _, Some Alive when gaveUp -> Some "has given up and fights no more"

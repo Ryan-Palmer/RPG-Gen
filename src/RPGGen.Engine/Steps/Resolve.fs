@@ -225,7 +225,7 @@ type Resolved =
         MoveChecks: MoveCheck list
         /// The kept answer's party move was made by the move question (#182).
         MoveMade: bool
-        /// On a round page (#210), the first answer's turns with no line and lines dropped (`RoundTurns.beat`); (0, 0)
+        /// On a round page (#210), the first answer's turns with no line and lines dropped (`RoundTurns.beat`); none
         /// on other pages.
         TurnGaps: RoundTurns.Gaps
         /// The kept answer's side-question calls and markers (#259): what that pass's hostile, quest and slip checks

@@ -984,6 +984,16 @@ let turnTests =
                       (play.Fight.Order |> List.map _.Id)
                       "one turn per combatant, in initiative order"
 
+                  let events = play.Fight.Order |> List.collect (fun one -> play.Outcome.Taken[one.Id].Events)
+
+                  Expect.equal
+                      (play.Outcome.Events |> List.filter _.IsDamaged)
+                      (events
+                       |> List.filter _.IsDamaged
+                       |> fun turns ->
+                           turns @ (play.Outcome.Events |> List.filter _.IsDamaged |> List.skip turns.Length))
+                      "each turn has its own events, in order (#400)"
+
                   let round = RoundTurns.ofRound arena play.Outcome.World play.Orders play.Outcome
 
                   Expect.equal
@@ -1012,6 +1022,7 @@ let turnTests =
                     Fallbacks = []
                     Added = []
                     Turns = [ wolfId, skipped; bramId, [ Skipped(bramId, "stunned") ] ]
+                    Taken = Map.empty
                     Demanded = [] }
 
               let slain = Evolve.fold arena [ LifeChanged(wolfId, Dead) ]
@@ -1121,6 +1132,24 @@ let turnTests =
                      Dropped = 1
                      Doubled = 1 })
                   "one line for two turns"
+
+              // A line that opens with another turn-taker and leaves out its own is the other's: each keeps their own.
+              Expect.equal
+                  (joined
+                      round
+                      [ line "mira" "Grey Wolf snaps at the air."
+                        line "wolf" "Grey Wolf snaps at the air."
+                        line "round-end" "Dawn." ])
+                  ("PLAIN mira. Grey Wolf snaps at the air. Dawn.",
+                   { Missing = 1
+                     Dropped = 1
+                     Doubled = 1 })
+                  "the wolf's line, written twice"
+
+              Expect.equal
+                  (joined coded [ line "wolf" "Mira is bitten by the wolf."; line "round-end" "Dawn." ] |> snd)
+                  RoundTurns.Gaps.None
+                  "one word of its name is enough"
 
               let all =
                   { round with End = [] }

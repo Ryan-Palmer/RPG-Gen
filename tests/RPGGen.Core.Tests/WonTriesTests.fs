@@ -118,6 +118,60 @@ let tests =
               Expect.isEmpty (events world miraId Footing) "no thing"
           }
 
+          test "a broken thing and armour are not offered" {
+              let world =
+                  ready [ "Dagger", Weapon "dagger"; "Longsword", Weapon "longsword"; "Round Shield", Armor "shield" ]
+
+              let broken =
+                  { world with
+                      Items =
+                          world.Items.Change(
+                              ItemId "Dagger",
+                              Option.map (fun item ->
+                                  { item with
+                                      Tags = item.Tags.Add "destroyed" })
+                          ) }
+
+              let inHand =
+                  possible broken None (act "Mira raises her shield, dagger and longsword") |> List.filter _.IsInHand
+
+              Expect.equal inHand [ InHand(ItemId "Longsword") ] "the whole weapon"
+          }
+
+          test "a hero watches the foe that stood as the turn began, and no other in its place" {
+              let foe id name life =
+                  { world.Characters[miraId] with
+                      Id = CharacterId id
+                      Name = name
+                      Life = life
+                      Attitude = Hostile }
+
+              let fighter id =
+                  { Id = CharacterId id
+                    Side = FoeSide
+                    Initiative = 1
+                    Zone = None }
+
+              let began life =
+                  { world with
+                      Characters =
+                          world.Characters
+                          |> Map.add (CharacterId "bandit") (foe "bandit" "Bandit" Alive)
+                          |> Map.add (CharacterId "ogre") (foe "ogre" "Ogre" life)
+                      Combat =
+                          Some
+                              { Round = 1
+                                Order = [ fighter "bandit"; fighter "ogre" ]
+                                Timers = []
+                                StartedOnPage = 1
+                                Fled = None
+                                Edges = None } }
+
+              Expect.equal (watched (began Alive) (act "Mira studies the ogre")) (Some(CharacterId "ogre")) "named"
+              Expect.isNone (watched (began Dead) (act "Mira studies the ogre")) "dead already"
+              Expect.equal (watched (began Dead) (act "Mira looks about")) (Some(CharacterId "bandit")) "none named"
+          }
+
           test "two right gains share the odds, and one is still given" {
               let shared = Some(Map.ofList [ "1", 0.3; "2", 0.65; none, 0.05 ])
               Expect.equal (verdict [ Breath; Footing ] [ shared; shared ]) (Some Footing) "the likelier"

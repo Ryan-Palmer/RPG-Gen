@@ -1,5 +1,5 @@
 /// What a hero has from a won act in a fight that did nothing to a foe (#400, docs/design/won-tries.md): one of a short
-/// list, and only what the state allows. It changes no dice.
+/// list, and only what the state allows. It changes no dice; a weapon taken in hand is ready from then on (`events`).
 module RPGGen.Core.WonTries
 
 type Gain =
@@ -25,9 +25,28 @@ let private saidOrAll (nameOf: 'one -> string) (intent: string) (all: 'one list)
     | [] -> all
     | said -> said
 
-/// What this act can have given its hero, as `world` stands after the round's dice. `foe`: whom the act is aimed at, if
-/// one still stands. A friend must be alive in the party, a wounded one hurt and on their feet, and a thing in the hero's
-/// keeping: those the words name, else their first two weapons.
+/// The foe that a hero watches: whom the act is aimed at as the turn began (`Edges.aimedAt`), unless its words name only
+/// foes of the fight who no longer stood. None when nobody stood.
+let watched (began: World) (action: PlannedAction) =
+    began.Combat
+    |> Option.bind (fun fight ->
+        let standing = Edges.foes began fight
+
+        let named =
+            fight.Order
+            |> List.filter (fun one -> one.Side = FoeSide)
+            |> List.choose (fun one -> began.Characters.TryFind one.Id)
+            |> List.filter (fun foe -> Cues.namesSomeone foe.Name (Id.character foe.Id) action.Intent)
+            |> List.map _.Id
+
+        if named.IsEmpty || named |> List.exists (fun foe -> List.contains foe standing) then
+            Edges.aimedAt began standing action
+        else
+            None)
+
+/// What this act can have given its hero, as `world` stands when the turn is over. `foe`: whom the act is aimed at, if
+/// one still stands. A friend must be alive in the party, a wounded one hurt and on their feet, and a thing whole and in the
+/// hero's keeping, no armour or shield, which has rules of its own: those the words name, else their first two weapons.
 let possible (world: World) (foe: CharacterId option) (action: PlannedAction) : Gain list =
     match world.Characters.TryFind action.Actor with
     | None -> []
@@ -40,7 +59,11 @@ let possible (world: World) (foe: CharacterId option) (action: PlannedAction) : 
             |> List.filter (fun one -> one.Id <> actor.Id && one.Life <> Dead)
             |> saidOrAll _.Name action.Intent
 
-        let kept = world.Items.Values |> Seq.filter (fun item -> item.Holder = HeldBy actor.Id) |> Seq.toList
+        let kept =
+            world.Items.Values
+            |> Seq.filter (fun item ->
+                item.Holder = HeldBy actor.Id && not item.Kind.IsArmor && not (item.Tags.Contains "destroyed"))
+            |> Seq.toList
 
         let named = kept |> List.filter (Cues.namesThing action.Intent)
 

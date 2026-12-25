@@ -71,7 +71,7 @@ let private made turn = TryLines.ofTurn world turn |> Option.get
 /// The turn's line when the dice settle it.
 let private settled events answer turn =
     let made = made turn
-    Prompts.tryLine world turn made (TryLines.known world events answer made)
+    TryLines.known world events answer made |> Option.map (Prompts.tryLine world turn made)
 
 /// Answers every odds question with this word.
 type private Always(word: string) =
@@ -88,18 +88,22 @@ type private Always(word: string) =
         )
         |> Tasks.Task.FromResult
 
-let private tell word (round: RoundTurns.Round) =
+let private tellIn (world: World) word (round: RoundTurns.Round) =
     let engine = Shared.create (new HttpClient(new Always(word))) Llm.defaults
 
-    let mechanics: Mechanics.Outcome =
+    let outcome: RoundOutcome =
         { World = world
           Rolls = []
           Events = []
-          Attacked = Set.empty
-          Rested = false
-          Played = [] }
+          Fallbacks = []
+          Added = []
+          Turns = []
+          Taken = round.Turns |> List.map (fun turn -> turn.Who, { Began = world; Events = [] }) |> Map.ofList
+          Demanded = [] }
 
-    (SideQuestions.tellTries engine world RulingAnswers.none round mechanics CancellationToken.None).Result
+    (SideQuestions.tellTries engine RulingAnswers.none round outcome CancellationToken.None).Result
+
+let private tell word round = tellIn world word round
 
 let private roundOf turns : RoundTurns.Round =
     { Initiative = []
@@ -194,6 +198,51 @@ let tests =
               let told, calls = tell "OTHER" (roundOf [ steady ])
               Expect.isNone (told |> List.exactlyOne |> (fun (_, line, _) -> line)) "the Resolver's"
               Expect.isFalse (calls |> List.exists (fun call -> call.Agent = "wontrytold")) "asked, not told"
+          }
+
+          test "somebody else's trying stays theirs (the fresh review's cases)" {
+              let won intent =
+                  let turn = turn intent Athletics true
+                  Prompts.tryLine world turn (made turn) "x"
+
+              for intent in
+                  [ "Mira throws the net over the wolf as he tries to rise"
+                    "Mira pins the wolf, who kicks and struggles to get free" ] do
+                  Expect.stringStarts (won intent) intent intent
+                  Expect.isTrue ((won intent).Contains ", and ") "and it worked"
+
+              Expect.stringStarts
+                  (won "Mira slips past the wolf and then attempts to hide")
+                  "Mira slips past the wolf and then manages to hide. X"
+                  "her own"
+
+              for intent, told in
+                  [ "press her weight on the door", "Mira manages to press her weight on the door. X."
+                    "swing from the chandelier", "Mira manages to swing from the chandelier. X."
+                    "draw Mira's dagger", "Mira manages to draw Mira's dagger. X." ] do
+                  Expect.equal (won intent) told "a bare act"
+          }
+
+          test "a foe who no longer fights is not said to fight on" {
+              let slain =
+                  { world with
+                      Characters = world.Characters.Change(wolf, Option.map (fun one -> { one with Life = Dead })) }
+
+              let lost = made (turn "Mira throws sand at the wolf" SleightOfHand false)
+
+              for edge in [ Opening; Hinder; GiveUp ] do
+                  let result = TryLines.known slain [] (Some(EdgeAnswer(wolf, edge))) lost |> Option.get
+                  Expect.isFalse (result.Contains "Wolf") result
+          }
+
+          test "a turn with an act without dice beside its try is not asked about, and changes nothing" {
+              let one = turn "Mira draws her dagger" Athletics true
+
+              let both =
+                  { one with
+                      Rolls = Unrolled mira :: one.Rolls }
+
+              Expect.equal (tell "1" (roundOf [ both ])) ([], []) "the Resolver's"
           }
 
           test "a lost try asks nothing" {
@@ -315,6 +364,15 @@ let tests =
                   (TryLines.losses world calmed fight [])
                   [ "Wolf has given up and fights no more." ]
                   "no longer Hostile by the page's ops"
+
+              Expect.equal
+                  (TryLines.losses
+                      calmed
+                      calmed
+                      fight
+                      [ AttitudeChanged(wolf, Hostile); AttitudeChanged(wolf, Indifferent) ])
+                  [ "Wolf has given up and fights no more." ]
+                  "no foe before this round, and none after it"
 
               Expect.isEmpty (TryLines.losses after after fight []) "told once"
           } ]

@@ -520,7 +520,7 @@ let private triesStage
         | Some play ->
             let shown = Mechanics.hideFallen before play.Orders [] |> fst
             let round = RoundTurns.ofRound before mechanics.World shown play.Outcome
-            let! told, calls = tellTries engine before answers round mechanics ct
+            let! told, calls = tellTries engine answers round play.Outcome ct
             let events = told |> List.collect (fun (_, _, events) -> events)
 
             let lines =

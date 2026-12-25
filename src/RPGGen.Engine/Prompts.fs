@@ -564,13 +564,16 @@ let plainTurn (world: World) (round: RoundTurns.Round) (id: TurnId) =
         | Some turn ->
             match turn.Rolls |> List.choose (act world true (Some turn)) with
             | [] when world.Characters[turn.Who].Life = Down -> [ $"{Slice.name world turn.Who} lies unconscious" ]
+            | [] when turn.Rolls |> List.exists _.IsDeathSave -> [ $"{Slice.name world turn.Who} is awake again" ]
             | acts -> acts
 
     String.Join(". ", acts)
 
-/// Code's own line for a hero's try (`TryLines`), with whatever else the turn's dice did; None when `result` is, and when
-/// the turn has an act without dice, which the Resolver tells.
-let tryLine (world: World) (turn: RoundTurns.Told) (made: TryLines.Try) (result: string option) =
+/// Whether code can tell a try's turn: one with an act without dice beside it is the Resolver's.
+let tellsTurn (turn: RoundTurns.Told) = turn.Rolls |> List.forall (fun roll -> not (roll.IsUnrolled || roll.IsHelped))
+
+/// Code's own line for a hero's try (`TryLines`), with whatever else the turn's dice did.
+let tryLine (world: World) (turn: RoundTurns.Told) (made: TryLines.Try) (result: string) =
     let isTry =
         function
         | Checked(_, SavingThrow _, _, _, _) -> false
@@ -578,11 +581,10 @@ let tryLine (world: World) (turn: RoundTurns.Told) (made: TryLines.Try) (result:
         | Contested(who, _, _, _, _) -> who = turn.Who
         | _ -> false
 
-    if turn.Rolls |> List.exists (fun roll -> roll.IsUnrolled || roll.IsHelped) then
-        None
-    else
-        let others = turn.Rolls |> List.filter (isTry >> not) |> List.choose (act world true (Some turn))
-        result |> Option.map (fun result -> TryLines.line world made result others)
+    turn.Rolls
+    |> List.filter (isTry >> not)
+    |> List.choose (act world true (Some turn))
+    |> TryLines.line world made result
 
 /// The round's dice in the Resolver's request (#210), in place of the dice lines: the initiative rolls (round 1), then
 /// one act per turn (`turnAct`), then the dice after every turn as the round's end. The turns that code told itself (#400)

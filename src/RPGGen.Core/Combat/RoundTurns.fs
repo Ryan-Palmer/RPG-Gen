@@ -122,7 +122,7 @@ let private allIds (round: Round) =
 let private saidBy (round: Round) id = round.Turns |> List.tryFind (fun turn -> turn.Id = id) |> Option.bind _.Said
 
 /// The turns left for the Resolver to tell, the end included, in order.
-let open' (round: Round) = allIds round |> List.filter (saidBy round >> Option.isNone)
+let private open' (round: Round) = allIds round |> List.filter (saidBy round >> Option.isNone)
 
 /// The Resolver's enum: the turns left to it. With none left the answer still needs a turn to name: the round's end,
 /// whose line is then dropped.
@@ -143,21 +143,27 @@ type Gaps =
           Dropped = 0
           Doubled = 0 }
 
-/// Whether a line written for `id` tells another turn (#400): it holds code's own line, or it opens with a hero whose
-/// turn code told and does not name the one whose turn it is.
+/// Whether a line written for `id` tells another turn (#400): it holds code's own line, or it opens with the name of
+/// another turn-taker and does not name the one whose turn it is.
 let private tellsAnother (nameOf: CharacterId -> string) (round: Round) id (line: string) =
-    let holds (text: string) = line.Contains(text, StringComparison.OrdinalIgnoreCase)
-    let opens (text: string) = line.StartsWith(text, StringComparison.OrdinalIgnoreCase)
-    let coded = round.Turns |> List.filter (fun turn -> turn.Id <> id && turn.Said.IsSome)
+    let others = round.Turns |> List.filter (fun turn -> turn.Id <> id)
+    let names (turn: Told) = Cues.namesSomeone (nameOf turn.Who) (Id.character turn.Who) line
+
+    let opens (turn: Told) =
+        let name = nameOf turn.Who
+
+        line.StartsWith(name, StringComparison.OrdinalIgnoreCase)
+        && not (line.Length > name.Length && Char.IsLetterOrDigit line[name.Length])
 
     let isCopy =
-        coded |> List.exists (fun turn -> turn.Said |> Option.exists (fun said -> holds (said.TrimEnd '.')))
+        others
+        |> List.choose _.Said
+        |> List.exists (fun said -> line.Contains(said.TrimEnd '.', StringComparison.OrdinalIgnoreCase))
 
     let isAnothers =
         round.Turns
         |> List.tryFind (fun turn -> turn.Id = id)
-        |> Option.exists (fun own ->
-            not (holds (nameOf own.Who)) && coded |> List.exists (fun turn -> opens (nameOf turn.Who)))
+        |> Option.exists (fun own -> not (names own) && others |> List.exists opens)
 
     isCopy || isAnothers
 
@@ -172,12 +178,17 @@ let beat (nameOf: CharacterId -> string) (plain: TurnId -> string) (round: Round
         |> List.map (fun line -> line.Turn, line.Line.Trim())
         |> List.filter (fun (_, line) -> line <> "")
 
-    let isAgain index (id, line) =
-        List.contains id left
-        && (tellsAnother nameOf round id line
-            || told |> List.truncate index |> List.exists (fun (other, before) -> other <> id && before = line))
+    let anothers, own =
+        told
+        |> List.partition (fun (id, line) -> List.contains id left && tellsAnother nameOf round id line)
 
-    let again, own = told |> List.indexed |> List.partition (fun (index, one) -> isAgain index one)
+    // Of two turns with the same words, the first keeps them.
+    let again, own =
+        own
+        |> List.indexed
+        |> List.partition (fun (index, (id, line)) ->
+            List.contains id left
+            && own |> List.truncate index |> List.exists (fun (other, before) -> other <> id && before = line))
 
     let written id = own |> List.tryPick (fun (_, (turn, line)) -> if turn = id then Some line else None)
 
@@ -199,4 +210,4 @@ let beat (nameOf: CharacterId -> string) (plain: TurnId -> string) (round: Round
     text,
     { Missing = left.Length - used.Length
       Dropped = max 0 (lines.Length - expected)
-      Doubled = again.Length }
+      Doubled = anothers.Length + again.Length }
