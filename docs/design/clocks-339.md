@@ -121,8 +121,11 @@ gap at its foot are replaced by these). An arm's jobs are counted as one.
 
 - 235 pages, not about 270: fights' round pages are not judged. The arms are 5 and 6 points apart in favour of no clocks, which is within chance: it shows that
   nothing was lost by more than about 8 points, not that the pages got better.
-- Head's 2 missing plot steps are quiet steps that its eval runner does not record (section 2, commit 2).
-- Fewer scenes were answered without the clocks (16 against 24). It was not a mark, and in the first run the arms ran from 2 to 9.
+- **"Missing plot steps, 2 against 0" is a difference of the harness, not of the build** (corrected 25 December). Only the arm without clocks
+  had the changed line in `Runner.fs` (section 2, commit 2). Head's 2 are steps that ran and changed nothing. In the new arm the count could not be
+  anything but 0, because that line recorded a failed step too; so this mark could not fail, in either run. What stands in its place is the
+  log: a step that failed writes `NO PLOT` there, in every build, and none of the ten logs of the two runs has one. The other marks do not read it.
+- Fewer scenes were answered without the clocks (16 against 24). It was not a mark, and in the first run the arms ran from 2 to 9. To watch when Ryan plays.
 - The first run's miss stands beside this. The two runs are not pooled.
 
 ## 3. The pushes: not without a rule in their place

@@ -20,7 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
-#339 the clocks are gone (`docs/design/clocks-339.md`; the second run passed all its marks, 25 Dec). Still open in #339: the pushes, until a turn can start at its place (Ryan: "we should go to the place where the act happens"; `act-endings.md`), then the old beats and routes.
+#339 the clocks are gone (`docs/design/clocks-339.md`; the second run passed all its marks, 25 Dec). Still open in #339: the pushes, until a turn can start at its place (Ryan: "we should go to the place where the act happens"; `act-endings.md`), then the old beats and routes. Watch when Ryan plays: are scenes' questions still answered (16 against head's 24 in the run; not a mark)?
 - **#484** (25 Dec): the places that the three sample worlds tell of are there from page 1, and "the customs house" is the Customs House. The first run failed mark M4 and stands; with a mark that counts the state against the page, on new lines, all pass (named place wrong 6 to 0 of 15). **Left:** #502, the page swaps one place for another. `docs/design/missing-place.md`.
 - **#476** (25 Dec), parked: a hero who is only a spell's target may still get a refused order. The closed question dropped 2 of 37 true acts (1 allowed); 60 unseen lines are left. `docs/design/stray-orders.md`.
 - **#393** (25 Dec): both writers read the whole last page, except on a round page, and contradict it less: 18.5 of 102 pages against 46 (6.5 against 45 in the first gate). All marks pass, in play too. #381 and #388 failed: the stock words are Gemma's own. First words come no later. `docs/design/same-pages.md`.
