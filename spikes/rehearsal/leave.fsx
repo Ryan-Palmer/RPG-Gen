@@ -43,7 +43,7 @@ let draw (runs: string) (folder: string) =
 
     Directory.CreateDirectory folder |> ignore
     File.WriteAllLines(Path.Combine(folder, "key.jsonl"), lines |> List.map Json.serialize)
-    File.WriteAllLines(Path.Combine(folder, "lines.txt"), lines |> List.map (fun line -> $"{line.Id}\t{line.Input.ReplaceLineEndings(" ")}"))
+    File.WriteAllLines(Path.Combine(folder, "lines.txt"), lines |> List.map (fun line -> line.Id + "\t" + line.Input.ReplaceLineEndings " "))
     printfn $"{lines.Length} lines"
 
 let count (folder: string) =
