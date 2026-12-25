@@ -41,3 +41,16 @@
 - **Counted**, from the log and then the page: `there`; `not there, with a reason on the page` (a fight, a lost roll, a way that is shut); `lost`, no reason
   on the page, or the page tells them there and the log does not. One who stands in a third place is listed apart.
 - Five GPU minutes beside the 40, agreed with the coordinator.
+
+### The result (25 December, build e137a9f7b)
+
+24 presses, 24 pages, none asked back and none failed. Raw pages: `spikes/rehearsal/results/presses-head.jsonl`; `presses.fsx show` prints them.
+
+| | Presses | Which |
+|---|---|---|
+| There | 14 | |
+| Not there, with a reason on the page | 8 | a lost roll or a fall: Fish Market (Ysolde is pinned under a crate), The Fissure, Dust-Choke Descent (and Hilde cannot act), Mist-Choked Stairs, Dark Cave Mouth, Submerged Crate; a foe in the way: Sheltered Alcove; nobody left standing: The Corpse |
+| Lost | 2 | Saint Orla's Chapel Interior and The Fish Market: the page tells them inside, the log leaves them on the steps |
+| In a third place | 0 | |
+
+I sorted the ten by reading their pages; one reader. The sorting of the eight is generous: three are the reader's choice (Mist-Choked Stairs, Sheltered Alcove, The Fissure).
