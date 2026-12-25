@@ -55,6 +55,18 @@ So a won Persuasion roll on a price wins a better price or a willing seller, not
 
 The cases are frozen in `spikes/ask-price-287/step1-set.tsv` (labels and where each line was saved, no page text); `step1.fsx` asks them. The 3 badly written jobs are R104 (the wolf on Tam's beach), R108 (Ulla pays for the high road to be guarded) and R121 (Corvo's bell); the readers saw only the reason and wrote PERSON.
 
+**Result of step 1 (25 December): both pass, the second question after its one change of wording.**
+
+| | First wording, `20261225-003725-490-step1-a` | Second, `20261225-004551-490-step1-b` |
+|---|---|---|
+| 1a | 0 of 122 | not asked again |
+| 1b | 15 of 15 | |
+| 1c | 1 of 21 | |
+| 1d | **3 of 47, failed** | **0 of 47** |
+| 1e | 36 of 41 | 33 of 41 |
+
+The first wording asked who "does, gives or sells this", so a person who gives the payment counted too (Brynja's fund for the expedition). The second asks whether the heroes would pay. The nearest honest promise is now at 0.81, against the 0.9 that drops it.
+
 **Step 2, real story pages (seen), head and new, 3 repeats:** the 10 of `story-lines.json` (one has two lines), Rocco's ride and Holt's goblin ears.
 
 | | Passes when |
