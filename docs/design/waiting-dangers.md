@@ -47,9 +47,9 @@ The five cases of the rehearsal, and the six old stories beside it (22 December,
 
 | Kind | Means | Code wants |
 |---|---|---|
-| `InTheOpen` | it stands before them, plain to see | somebody made or moved here, or a thing. Not offered for a foe who is already here |
+| `InTheOpen` | it stands before them, plain to see | **somebody made or moved here, or a thing written into the place;** a sentence alone is refused and asked again. Not offered for a foe who is already here |
 | `Gone` | it left, or was only the tide and a loose plank | for somebody in the log, a move away |
-| `Waits` | it stays where it is and lets them be | nothing: code writes it down |
+| `Waits` | it stays where it is and lets them be. **A plain good answer, and the usual one when the heroes only got ready** | nothing: code writes it down |
 
 4. **Code keeps the sentence** as something the party knows, and ends the scene if it was about this. After `Gone` and `Waits` the danger is left out of the requests until the player's own words name it: told once as waiting, then left behind. A new scene that names it is dropped, as #201 does with a question asked twice.
 
@@ -57,27 +57,28 @@ The Scavenger and the gang, already in the open and too strong or too important 
 
 **What it keeps.** Nobody is chased and nothing comes by itself: a player who does something else is not asked about, and the danger waits. One who comes into the open does not strike on that page; #286's warning and limit hold.
 
+**When what comes out is far too strong** (the Scavenger): the party sees it and what it is, it does not strike on that page, and #286's limit keeps it from striking later by itself. So they can still look, talk, go round it or leave. It fights only if they strike first.
+
 **On paper, at best,** the new threads would be settled on p12 (Gutter-Snakes), p14 (Scavenger), p18 (the thing below), p14 (the shadow) and p24 (the tide): 38 of their 58 pages come after that. This takes the question to answer as my labels do, and the answer to hold.
 
 **Not cured:** people who act on the page and are not in the log (section 6), and a player who loses every roll (the shape in the trees: six looks, one won, on its second page).
 
-## 4. Three choices for you
+## 4. Decided (the coordinator, 25 December)
 
-| | My proposal | The other way |
-|---|---|---|
-| **Only getting ready** ("raises her shield toward the sound") | counts as taking it on. 27 of 130 pages, and the old question could not tell it apart. But `InTheOpen` then brings something to a player who only stood still | leave it out: truer to "nobody chases the player", but the question then stands at the line where it failed |
-| **A lost roll** | nothing new: the danger stays, today's words. This departs from your "on that page": 18 of the 50 new pages. A lost look that still shows the thing is a gain not earned | on a lost roll offer `Gone` only: it slips away for good |
-| **From its third page on** (the last two pages both tell of it) | yes, so that a sound may be a sound for two pages. No clock: without the player's act nothing happens | from the second page |
+1. **Only getting ready counts as taking it on,** so the question does not stand at the line where it failed. `Waits` must then be a good answer, or a player who only braced always gets a monster.
+2. **A lost roll settles nothing.** A lost look that still shows the thing is a gain not earned.
+3. **From the danger's third page on:** the last two pages both tell of it. A sound may be a sound for two pages. No clock: without the player's act nothing happens.
 
-## 5. Draft marks
+## 5. Marks (committed before the set was drawn)
 
-Fresh material only: none of these 12 stories, none of the 36 of the first design. A fresh writer makes the set, two blind readers label it, and it is committed before any run.
+Fresh material only: none of these 12 stories, none of the 36 of the first design. One page each from fresh saved stories, 90 with the player's own line and 60 with a line by a fresh writer (`writer.md`). Two blind readers label all 150 (`label.md`); a case counts only where both agree. The set is the first 30 of each kind in the files' order, and it is committed before any run. Pages where the danger is only one page old are asked and reported; no mark rests on them.
+If a kind has fewer than 30, the marks keep their share: 73% of YES, 7% of the NO with a danger, none of the quiet.
 
 | Step | Passes when | GPU |
 |---|---|---|
 | **1. The question alone:** 30 YES; 30 NO where a danger is there and the act is about something else; 30 NO on quiet pages. 3 repeats, both orders; at most two tuning rounds on other lines | a sure YES on at least 22 of 30, on at most 2 of the first 30 NO, **and on none of the 30 quiet ones** | 10 min |
 | **2. Played on** from 20 saved stalls, 4 pages each, new beside head | two blind readers: the danger came, left or was left waiting on that page in at least 16 of 20, and does not come back as unknown in at least 16; a won roll paid with harm in at most 2; `Gone` with no reason a player would believe in at most 4. Head is reported | 15 min |
-| **Harm,** in the same run: 20 quiet saved pages, 3 pages each | the field is asked for on none; new foes and new dangers at most head + 1. With no sure YES the request is the same to the letter (a test) | 12 min |
+| **Harm,** in the same run: 20 quiet saved pages, 3 pages each | the field is asked for on none; new foes and new dangers at most head + 1. In step 2, where the heroes only got ready, `InTheOpen` on at most half. With no sure YES the request is the same to the letter (a test) | 12 min |
 | **3. Whole stories:** the rehearsal's six, new beside head | a danger that neither comes nor goes in at most 3 of 6; fights begun at most head + 3, heroes fallen at most head + 1; "would you read on" not below head; a turn at most 0.3 s longer (p50) | 60 min |
 
 About 1 hour 40 minutes (part B of #286 ran 480 turns in 45 minutes), each step only if the one before passes. **Only step 1's 10 minutes would be asked for first.**
