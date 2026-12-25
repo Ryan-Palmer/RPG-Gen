@@ -220,7 +220,7 @@ let tests =
                   [ "press her weight on the door", "Mira manages to press her weight on the door. X."
                     "swing from the chandelier", "Mira manages to swing from the chandelier. X."
                     "she hides", "Mira hides, and it works. X."
-                    "Mira's eyes scan the reeds", "Mira's eyes scan the reeds, and it works. X."
+                    "Mira's eyes scan the reeds", "Mira's eyes scan the reeds, and succeeds. X."
                     "draw Mira's dagger", "Mira manages to draw Mira's dagger. X." ] do
                   Expect.equal (won intent) told "a bare act"
           }
