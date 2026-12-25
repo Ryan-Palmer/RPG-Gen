@@ -104,6 +104,13 @@ module Jobs =
 
         let place = world.Locations.Values |> Seq.find (fun place -> place.Name = placeName roll)
 
+        // What the party carried in is no goal to stand in the way of.
+        let thing =
+            match roll.Trouble.Thing with
+            | Some(name, (Rows.ThingAt.Place | Rows.ThingAt.First)) ->
+                world.Items.Values |> Seq.tryFind (fun item -> item.Name = name) |> Option.map _.Id
+            | _ -> None
+
         { Key = key
           Title = text roll.Trouble.Title
           Goal = text roll.Trouble.Goal
@@ -118,7 +125,14 @@ module Jobs =
                     [ person roll.First, text roll.Trouble.First.Wants
                       person roll.Second, text roll.Trouble.Second.Wants ]
                   Really = text roll.Trouble.Really
-                  Shown = text roll.Trouble.Shown } }
+                  Against =
+                    match roll.Trouble.Against with
+                    | Rows.Against.First -> person roll.First
+                    | Rows.Against.Second -> person roll.Second
+                  Stood = false
+                  Thing = thing
+                  Shown = text roll.Trouble.Shown
+                  InView = roll.Trouble.InView } }
 
     /// The job's parts as ops, in order: the one who asks, here; the place, one way from here, and the two people there; and the
     /// thing it is about, if there is one.

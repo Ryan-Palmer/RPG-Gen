@@ -261,6 +261,7 @@ let words (world: World) (event: Event) : string =
     // Side quests (#227) are the DM's too: a hook is no more than words until a page tells it.
     | HooksSeeded _
     | HookTaken _
+    | GoalRefused _
     | SideQuestDrafted _
     | QuestServed _
     | SideQuestReturning _

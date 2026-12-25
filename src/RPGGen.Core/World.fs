@@ -607,8 +607,16 @@ type JobPlace =
         Wants: (CharacterId * string) list
         /// What is so, and nobody in town knows.
         Really: string
+        /// Which of them stands in the way of the goal until the party has heard them.
+        Against: CharacterId
+        /// They have stopped the party from meeting the goal once (`GoalRefused`), and do it no more.
+        Stood: bool
+        /// The thing the job is about, if somebody or something at the place has it.
+        Thing: ItemId option
         /// What gives it away.
         Shown: string
+        /// Anybody who walks in can see it; if not, somebody has to look.
+        InView: bool
     }
 
 /// A job someone or somewhere holds. Only words until the party takes it.
@@ -1113,13 +1121,29 @@ module World =
         |> Option.bind (fun (quest, _) -> tryQuest quest world)
         |> Option.exists (fun quest -> quest.Status = Active)
 
+    /// The party is at this job: at its place, or, without the one who asked, at a spot that leads off it or with one of its
+    /// people. The sands have a pickers' patch, and the page that makes it may leave the pickers behind.
+    let isAtJob (world: World) (hook: Hook) =
+        let isHere who =
+            tryCharacter who world
+            |> Option.exists (fun person ->
+                person.Location = world.PartyLocation && person.Life <> Dead && not (List.contains who world.Party))
+
+        match hook.Place, hook.Holder with
+        | Some place, _ when place.At = world.PartyLocation -> true
+        | Some place, ContactPerson asker ->
+            let leadsOff =
+                world.Locations.TryFind place.At
+                |> Option.exists (_.Exits >> List.exists (fun exit -> exit.To = world.PartyLocation))
+
+            not (isHere asker) && (leadsOff || place.Wants |> List.exists (fst >> isHere))
+        | _ -> false
+
     /// Nothing presses the party here (#211 §7, #334): the place is judged safe, or an open job is about it. No clock
     /// moves and the main story does not push.
     let isCalm (world: World) =
         world.Judged.TryFind world.PartyLocation = Some true
-        || world.Hooks
-           |> List.exists (fun hook ->
-               isOpenJob world hook && hook.Place |> Option.exists (fun place -> place.At = world.PartyLocation))
+        || world.Hooks |> List.exists (fun hook -> isOpenJob world hook && isAtJob world hook)
 
     /// The job places that the next page may be about: the party is there, or has one of its people with them; or the job
     /// is open and its place is one way from here, for the page on which they walk in.
