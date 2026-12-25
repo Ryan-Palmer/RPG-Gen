@@ -1,0 +1,17 @@
+{
+  "from": {
+    "Page": 0,
+    "Run": "20261224-081847-398-l-new-a2",
+    "Scenario": "act-bell-1",
+    "Seed": 2
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde strikes the hook bandit with her mace.",
+    "Fenn flings a handful of canal mud into the hook bandit's face.",
+    "Ysolde tells the hook bandit that the watch is two streets away and he had better run.",
+    "Fenn yanks the wet mooring rope across the hook bandit's path so he has to fight round it.",
+    "We keep fighting."
+  ],
+  "untilFightEnds": true
+}

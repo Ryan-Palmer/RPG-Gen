@@ -48,28 +48,6 @@ let private untold (world: World) (speaker: Character) =
           if StoryArc.entityOf entry <> Some(Character speaker.Id) then
               yield! Option.toList entry.Wants ]
 
-/// The run of words that counts as a copy.
-let private copied = 5
-
-/// The runs of words of a text, each name in the world counting as one word: "the way to the Old Ferry Landing" is no copy.
-let private runs (world: World) =
-    let names =
-        [ yield! world.Locations.Values |> Seq.map _.Name
-          yield! world.Characters.Values |> Seq.map _.Name
-          yield! world.Items.Values |> Seq.map _.Name ]
-        |> List.filter (fun name -> name.Contains ' ')
-        |> List.sortByDescending _.Length
-        |> List.map Regex.Escape
-
-    let shorten (text: string) =
-        if names.IsEmpty then
-            text
-        else
-            let anyName = String.concat "|" names
-            Regex.Replace(text, $@"\b(?:{anyName})\b", "name", RegexOptions.IgnoreCase)
-
-    fun (text: string) -> shorten text |> Pacing.words |> Array.windowed copied |> Set.ofArray
-
 /// Why code drops a reply.
 type Drop =
     | NoWords
@@ -96,12 +74,15 @@ let private written (world: World) (reply: Reply option) : Line option =
 let check (world: World) (seen: PlayersView.Seen) (told: string) (reply: Reply option) : Result<Line, Drop> option =
     written world reply
     |> Option.map (fun line ->
-        let runs = runs world
+        let runs = Copies.runs world
 
         /// Who the player's own people are, in the player's words (#331, #222), is no secret.
         let given = StoryArc.askedPeople world @ world.KeptPeople |> List.map (_.Role >> runs)
 
-        let own = Set.difference (runs line.Says) (Set.unionMany (runs told :: given))
+        /// Nor is a truth the party has earned (#507), though somebody's `Concept` or aim says the same.
+        let earned = world.Notebook.Secrets |> List.filter Notebook.earned |> List.map (_.Truth >> runs)
+
+        let own = Set.difference (runs line.Says) (Set.unionMany (runs told :: given @ earned))
 
         if line.Says = "" then
             Error NoWords

@@ -88,6 +88,7 @@ let private lookDeadline = TimeSpan.FromSeconds 45.0
 /// 1. After a turn page with a notebook in play, two narrow questions about the page (the scene answered, each clue
 ///    that was on offer found); YES needs both option orders (Notebook.yes), and any failure answers no.
 /// 2. Code moves the notebook (Notebook.advance): no model, no dice.
+///    Then each earned truth that waits is asked about: did the page tell it (#507)? Told, it goes into the lore.
 ///    Then the danger on its way to the party moves (#286, DangerStep): at most two questions.
 ///    Then what the new people here sell is asked (#328, ShopStep).
 /// 3. If something is now missing (Notebook.needs: on the opening page, everything), the plotter writes it and code
@@ -99,7 +100,8 @@ let private lookDeadline = TimeSpan.FromSeconds 45.0
 ///    never after a round page. They are recorded with the arc's events but are not themselves a notebook change.
 /// After a page outside the plot (Aftermath.outsidePlot: a round page or an aftermath) only step 3 runs, and after an
 /// aftermath 4 and the arc's reviser. A call that times out on its own (an HttpClient's timeout) is a failure like
-/// any other. `ct` cancels the step only during the questions, before code has moved anything.
+/// any other. `ct` passing during any of the questions (the told question's too, after code has moved the notebook) fails the
+/// step, and nothing is recorded.
 let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
     task {
         // Every call of the step is under this span: the DM screen blanks their questions (#238).
@@ -216,6 +218,30 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                                   Found = List.choose id found }
                     }
 
+            // The truths the party has earned that this page told (#507), one earned on this page too: they wait no more, and
+            // code writes them into the lore.
+            let! toldNow =
+                if last.Number = 0 || outsidePlot then
+                    Threading.Tasks.Task.FromResult []
+                else
+                    Notebook.waiting { world with Notebook = advanced }
+                    |> inOrder (fun truth ->
+                        task {
+                            let! told =
+                                ask
+                                    Notebook.yes
+                                    "toldcheck"
+                                    NotebookPrompts.toldRule
+                                    (NotebookPrompts.toldQuestion truth last.Input last.Narration)
+
+                            return if told then Some truth else None
+                        })
+                    |> Task.map (List.choose id)
+
+            let advanced = Notebook.told last.Number toldNow advanced
+            let toldLore = toldNow |> List.map LoreAdded
+            let pages = withArc toldLore pages
+
             // After the notebook moved: the aim opened, the notebook fed from the arc (§7), then the revision code calls
             // for (§8), made by the reviser and kept by Core.
             let arcAfter, advanced = if calls.Arc.IsSome then ArcStep.after pages advanced else [], advanced
@@ -308,7 +334,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                 | _ -> Threading.Tasks.Task.FromResult([], None)
 
             let pages = withArc (ways @ shops) pages
-            let arcEvents = arcBefore @ arcAfter @ revised @ nights @ dangerEvents @ ways @ shops
+            let arcEvents = arcBefore @ toldLore @ arcAfter @ revised @ nights @ dangerEvents @ ways @ shops
             let world = Evolve.ofPages pages
             let wanted = Notebook.needs (World.parked world) advanced
 

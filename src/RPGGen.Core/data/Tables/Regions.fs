@@ -2905,4 +2905,3255 @@ let regions: RegionRow list =
                     { Place = "inside the long bone"
                       Does = [ PlaceUse.Bars ] }
                     { Place = "under the ribs"
-                      Does = [ PlaceUse.Guards; PlaceUse.Hides ] } ] } } ]
+                      Does = [ PlaceUse.Guards; PlaceUse.Hides ] } ] } }
+      { Id = "mushroom-terraces-rented-light"
+        Name = "mushroom terraces"
+        World = None
+        Land =
+          "A huge stepped cavern where mushrooms and pale roots are grown on terraces, and the lamps that light the work belong to three families who rent them out by the hour."
+        Tone = "Careful and dry. People finish a sentence in the dark if the hour runs out, and nobody thinks it rude."
+        Settings = [ Setting.Under; Setting.Farm ]
+        Needs = []
+        Places =
+          [ place
+                "lamp house"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "lamp clerk"; "wick cutter"; "oil carrier" ]
+                "Lamps stand on shelves to the ceiling, each with painted rings on its glass that show how many hours are paid for."
+                "A farmer has rented forty lamps for one night, and says only that there is something she wants to see all at once."
+            place
+                "white root steps"
+                PlaceKind.Open
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "root grower"; "basket maker" ]
+                "Roots as long as an arm hang out of the terrace walls, and are picked from the field below."
+                "The shoots on the third step have all bent towards the cavern wall, where no lamp has ever stood."
+            place
+                "halfway market"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "string seller"; "broth cook"; "porter" ]
+                "Each stall has its own knotted string along the edge, so that buyers can find it by touch and save their light for the walk home."
+                "One stall sells green lettuces, and people pay to smell them before they ask where they were grown."
+            place
+                "great cap beds"
+                PlaceKind.Open
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "mushroom picker"; "spore sower" ]
+                "Caps as wide as cartwheels grow in rows, and the pickers sit under them when the roof drips."
+                "Two brothers have swapped beds at every harvest since they were young, and this year the elder has refused."
+            place
+                "bat loft"
+                PlaceKind.Height
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "dung scraper" ]
+                "Bats hang so thick that the roof looks furred, and the dung for every terrace is scraped from the ledges under them."
+                "The bats have stopped going out by the great crack, and squeeze through a hole that is only wide enough for one at a time."
+            place
+                "unlit terrace"
+                PlaceKind.Open
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "string layer"; "night picker" ]
+                "A whole terrace is farmed without lamps, along strings tied at the height of the hip."
+                "The lamp families have offered these farmers free light twice, and been thanked and refused."
+            place
+                "dripping gutters"
+                PlaceKind.Water
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "gutter keeper" ]
+                "Clay gutters lead the drip from the roof to every terrace, and small wooden boats carry notes down them."
+                "A boat came down last week with a fresh daisy in it, and the gutter keeper has stood it in her best cup."
+            place
+                "fish oil press"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                false
+                Part.Below
+                [ "presser"; "barrel maker" ]
+                "Blind fish are pressed here for lamp oil, and the cats of the yard are all enormous."
+                "The presser has been asked to make less oil, and is paid the same for it."
+            place
+                "coloured fish pools"
+                PlaceKind.Water
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                [ "fish feeler" ]
+                "Fishers lie on planks with one arm in the water, and feel for the fish as one feels for a dropped spoon."
+                "The fish are white in every pool but the last, where they have red fins and swim away from a hand."
+            place
+                "first terraces"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                []
+                "Narrow old beds climb a slope in the dark, and the lamps built into the walls have no rings on their glass."
+                "One bed is wet and newly raked, and a straw hat for the sun hangs on a nail beside it." ]
+        BelowShut =
+          Some
+              "Iron bars stand across the lower steps, with a board on them that says there is no light for hire below."
+        Ways =
+          [ { Text =
+                "The great crack, a zigzag of steps up to a hillside, where people stop at the top until their eyes are used to the day."
+              To = None
+              Shut = None }
+            { Text = "The oil road, a level tunnel wide enough for two donkeys, which leads to the next cavern."
+              To = None
+              Shut =
+                Some "The oil road is stacked with barrels from wall to wall, and a donkey is asleep in front of them." }
+            { Text = "The drip stream, by flat boat, lying on one's back where the roof is low."
+              To = None
+              Shut = None } ]
+        Dangers =
+          [ { Text = "Collectors for the lamp families, who take back an unpaid lamp wherever they find it."
+              Foe = Some "tough"
+              Level = 1 }
+            { Text = "Rats as big as badgers in the seed stores, which go for the hand that holds the lamp."
+              Foe = Some "giant-rat"
+              Level = 1 }
+            { Text = "A missed step in the dark, on a terrace that is higher than a house."
+              Foe = None
+              Level = 1 } ]
+        Ties =
+          Some
+              { Aims = [ AimKind.StopThing; AimKind.WinOver; AimKind.FindOut ]
+                Has = [ Nature.Dark; Nature.Crowds ]
+                Never = [ Nature.Sea ]
+                Troubles =
+                  [ { Who = "the presser of the oil"
+                      Wants = "to show {thing} to the farmers before the lamp families can buy it" }
+                    { Who = "the three lamp families"
+                      Wants = "to make {person} a partner, which would cost them less than an argument" }
+                    { Who = "the farmers of the unlit terrace"
+                      Wants = "to teach {person} to work by the strings, and so prove that a stranger can" } ]
+                Uses =
+                  [ { Place = "lamp house"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Shows ] }
+                    { Place = "halfway market"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Betrays ] }
+                    { Place = "great cap beds"
+                      Does = [ PlaceUse.Shelters ] }
+                    { Place = "bat loft"
+                      Does = [ PlaceUse.Hides; PlaceUse.Shows ] }
+                    { Place = "unlit terrace"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "dripping gutters"
+                      Does = [ PlaceUse.Shows ] }
+                    { Place = "fish oil press"
+                      Does = [ PlaceUse.Betrays ] }
+                    { Place = "coloured fish pools"
+                      Does = [ PlaceUse.Bars ] }
+                    { Place = "first terraces"
+                      Does = [ PlaceUse.Hides; PlaceUse.Guards ] } ] } }
+      { Id = "buried-river-ferries"
+        Name = "buried river"
+        World = None
+        Land =
+          "A broad river that runs under the hills for four days' travel, with villages at its landings, and ferries that pay a toll at every chain."
+        Tone =
+          "Patient and talkative. Everybody has time on a ferry, and a story is told as far as the next landing and no further."
+        Settings = [ Setting.Under; Setting.Water ]
+        Needs = []
+        Places =
+          [ place
+                "first chain landing"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "toll keeper"; "ferry cook"; "lamp trimmer" ]
+                "A chain as thick as a leg lies across the river on floats, and six people walk round a post to lower it for a boat."
+                "The toll goes by the weight of the boat, and one small boat is charged each week as if it were full of stone."
+            place
+                "ferry yard"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "boatbuilder"; "caulker" ]
+                "Hulls are built hanging from the roof, and a finished one is let down on ropes straight into the water."
+                "The yard is building a ferry that can go either way without turning, and the river has only ever been worked in one direction."
+            place
+                "echo narrows"
+                PlaceKind.Water
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "river pilot" ]
+                "Pilots sing all through the narrows, and steer by how the walls answer."
+                "One pilot sings an extra verse at the third bend, and a lamp is lit on the bank when she has finished."
+            place
+                "jar village"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "potter"; "clay digger" ]
+                "The houses are huge clay jars that lie on their sides, fired where they stand, with a round door in each lid."
+                "The potters have made a jar twice as large as any house, and the four oldest families are being very polite about it."
+            place
+                "inn between tolls"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "innkeeper"; "card player"; "ferry hand" ]
+                "The inn stands on a rock in midstream, and a red line across its dining room shows where one toll ends and the next begins."
+                "A guest has slept on the line for a month, half on each side, and both toll keepers send her a bill."
+            place
+                "sunk barge bend"
+                PlaceKind.Ruin
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "salvage diver" ]
+                "Nine barges lie one on another in the bend, and the top one is dry enough to keep chickens on."
+                "The diver sells roof tiles from the lowest barge, and has had an order for as many as he can raise."
+            place
+                "sorted shore"
+                PlaceKind.Open
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "gravel digger" ]
+                "The river has laid out its stones by size along a mile of shore, from sand at one end to loaves at the other."
+                "All the stones as big as a fist have been taken, and the bare stretch has been raked."
+            place
+                "stair by the falls"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                []
+                "A stair goes down beside a waterfall to a second river, which runs back the other way beneath the first."
+                "There is a toll box on the bottom step with a slot in its lid, and the lock has been oiled."
+            place
+                "dry lock"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                false
+                Part.Below
+                [ "lock keeper" ]
+                "A stone lock with room for three ferries stands empty between the two rivers, and the moss on its gates is trimmed like a hedge."
+                "The lock keeper has been paid by letter for eleven years, and has never met whoever signs them."
+            place
+                "unopened landing"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                [ "mason" ]
+                "A quay, an inn and a row of houses are built of round stones as big as a fist, and half of them have roofs."
+                "The sign of the inn has been painted already, and shows a boat going the wrong way." ]
+        BelowShut = Some "The waterfall is running full, and the top half of the stair is behind it."
+        Ways =
+          [ { Text = "The river's mouth, where the ferries come out into daylight between two vineyards."
+              To = None
+              Shut = None }
+            { Text = "The well lifts, which haul goods and people up to the hill farms in buckets."
+              To = None
+              Shut = Some "The buckets are all at the top of the wells, and the ropes have been drawn up after them." }
+            { Text = "The ledge path along the left bank, with a handrail for most of the way."
+              To = None
+              Shut = None } ]
+        Dangers =
+          [ { Text = "Sunk trees below the narrows, some of which stand upright just under the water."
+              Foe = None
+              Level = 1 }
+            { Text = "Robbers who stretch a chain of their own across the river and ask for a second toll."
+              Foe = Some "bandit"
+              Level = 1 }
+            { Text = "Pale crayfish as large as calves, under the overhanging banks."
+              Foe = Some "giant-crab"
+              Level = 1 } ]
+        Ties =
+          Some
+              { Aims = [ AimKind.FindSomebody; AimKind.GetOut; AimKind.FindOut ]
+                Has = [ Nature.FreshWater; Nature.Dark ]
+                Never = [ Nature.Dry ]
+                Troubles =
+                  [ { Who = "the toll keeper of the first chain"
+                      Wants = "to have {person} pay like everybody else, and not speak of another way through" }
+                    { Who = "the guest on the red line"
+                      Wants = "to lay {thing} on the line and see which toll keeper reaches for it" }
+                    { Who = "the lock keeper"
+                      Wants = "to be told by {person} whose name is on the letters" } ]
+                Uses =
+                  [ { Place = "first chain landing"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Bars ] }
+                    { Place = "ferry yard"
+                      Does = [ PlaceUse.Betrays ] }
+                    { Place = "echo narrows"
+                      Does = [ PlaceUse.Bars; PlaceUse.Shows ] }
+                    { Place = "inn between tolls"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Betrays ] }
+                    { Place = "sunk barge bend"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "sorted shore"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "stair by the falls"
+                      Does = [ PlaceUse.Bars ] }
+                    { Place = "dry lock"
+                      Does = [ PlaceUse.Shows; PlaceUse.Shelters ] }
+                    { Place = "unopened landing"
+                      Does = [ PlaceUse.Guards ] } ] } }
+      { Id = "hanging-houses-cave"
+        Name = "hanging city"
+        World = None
+        Land =
+          "A city in one enormous cave, with the best houses hung from the roof on chains, and the poor on the floor beneath them, who own whatever falls."
+        Tone = "Proud above and quick below. Each half knows the other mostly by its voice, and by its rubbish."
+        Settings = [ Setting.Under; Setting.City ]
+        Needs = []
+        Places =
+          [ place
+                "basket square"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "basket hauler"; "soup seller"; "letter carrier" ]
+                "Forty baskets go up and down on ropes all day, and people in passing baskets sell each other bread."
+                "One basket comes down every noon with a slice of cake in it, and the haulers have a bet on whom it is for."
+            place
+                "chandelier row"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "footman"; "window cleaner"; "dancing teacher" ]
+                "The houses hang in a line like lanterns, with their front doors in the floor and a net under each doorstep."
+                "One house has sunk a little below its neighbours, and its owner now asks only thin people to dinner."
+            place
+                "windfall market"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "umbrella mender"; "button seller"; "crockery gluer" ]
+                "Every stall has a stout roof, for spoons, slippers and once a bath have come down among the customers."
+                "Eleven silver forks with the same crest lie on one stall, and the twelfth came down this morning wrapped in a note."
+            place
+                "chain works"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "chain smith"; "tallow boiler" ]
+                "New chain is tested by hanging the foreman's desk from it, with the foreman at it."
+                "The works has been paid to make one chain a yard too short, and has asked to have that in writing."
+            place
+                "drip quarter"
+                PlaceKind.Town
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "gutter mender"; "picker" ]
+                "Water falls from the roof in the same places all day, and each crooked house is built in the gap between two drips."
+                "The drip in one yard has turned warm and soapy, and the neighbours have started to wash there in turns."
+            place
+                "upside down mansion"
+                PlaceKind.Ruin
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                []
+                "A great house stands on its chimneys where it landed, and people climb in by a cellar window at the top."
+                "The family that once lived in it still sends a servant down each week to dust the ceilings."
+            place
+                "bolt walk"
+                PlaceKind.Height
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "chain greaser" ]
+                "A plank path runs over the tops of the houses, past bolts as thick as barrels, each with a tag that says who hangs from it."
+                "The tag of the smallest house has been turned over, and says that it would like to be let down gently."
+            place
+                "counterweight pits"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                [ "weight keeper" ]
+                "Blocks of stone as big as sheds hang in deep pits, and sink a little whenever somebody rich goes out."
+                "The keeper was paid to change a single weight for a much heavier one, and to paint it so that it looks the same."
+            place
+                "laundry pools"
+                PlaceKind.Water
+                Terrain.Open
+                true
+                false
+                Part.Below
+                [ "laundress"; "soap boiler" ]
+                "Sheets from the roof houses are washed in warm pools, and wrung by two people who walk away from each other."
+                "The laundress keeps finding chain grease on the cuffs of a very fine shirt."
+            place
+                "street under the rubble"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                []
+                "Beneath three layers of broken plates lies a wide paved street, with a carved stone tree before each door."
+                "The crest over the largest door belongs to a family that says it has always lived on the roof." ]
+        BelowShut =
+          Some
+              "The great weights have sunk across the mouth of the pits, and the keeper says that they will rise when the roof comes home from the ball."
+        Ways =
+          [ { Text = "The long ramp to the surface, which takes a wagon half a day and has an inn at each turn."
+              To = None
+              Shut = None }
+            { Text = "The roof gate, a shaft from the best street straight up to a hilltop, for those on a list."
+              To = None
+              Shut = Some "A brass lid closes the shaft, and a porter sits under it with the list on his knees." }
+            { Text = "The drain stream, on foot and bent over, out to a river bank."
+              To = None
+              Shut = None } ]
+        Dangers =
+          [ { Text = "Whatever falls, which on a feast day is mostly bottles."
+              Foe = None
+              Level = 1 }
+            { Text = "Gangs of pickers who claim anything that lands in their street, visitors too."
+              Foe = Some "tough"
+              Level = 1 }
+            { Text = "Rats in the rubble that wait under the kitchens, and have grown to fit the scraps."
+              Foe = Some "giant-rat"
+              Level = 1 } ]
+        Ties =
+          Some
+              { Aims = [ AimKind.GetThing; AimKind.WinOver; AimKind.StopThing ]
+                Has = [ Nature.Dark; Nature.Heights; Nature.Crowds ]
+                Never = [ Nature.Sea; Nature.Empty ]
+                Troubles =
+                  [ { Who = "the owner of the sunken house"
+                      Wants = "to have {thing} carried off by somebody whom the neighbours will not notice" }
+                    { Who = "the foreman of the chain works"
+                      Wants = "to ask {person} whom the short chain is meant for, and only then to deliver it" }
+                    { Who = "the pickers of the drip quarter"
+                      Wants = "to have the law of the floor kept, by which {thing} belongs to the street where it fell" } ]
+                Uses =
+                  [ { Place = "basket square"
+                      Does = [ PlaceUse.Gathers ] }
+                    { Place = "chandelier row"
+                      Does = [ PlaceUse.Betrays; PlaceUse.Shows ] }
+                    { Place = "windfall market"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Betrays ] }
+                    { Place = "chain works"
+                      Does = [ PlaceUse.Shows ] }
+                    { Place = "drip quarter"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "upside down mansion"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "bolt walk"
+                      Does = [ PlaceUse.Bars; PlaceUse.Shows ] }
+                    { Place = "counterweight pits"
+                      Does = [ PlaceUse.Guards ] }
+                    { Place = "street under the rubble"
+                      Does = [ PlaceUse.Hides ] } ] } }
+      { Id = "bath-villages-over-the-forges"
+        Name = "warm mountain"
+        World = None
+        Land =
+          "A mountain with fire deep inside it, where the upper villages live by their warm bath caves, and smiths in the caves beneath work with the same heat."
+        Tone =
+          "Slow and pink in the face. Bathers and smiths blame each other for every cool morning, and often marry each other."
+        Settings = [ Setting.Under; Setting.Mountain ]
+        Needs = []
+        Places =
+          [ place
+                "robe village"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "robe keeper"; "back scrubber"; "soup cook" ]
+                "Visitors hand in their clothes at the first house and wear the same grey robe all week, so that a duke and a drover look alike."
+                "A smith's leather apron was handed in this week, with eleven gold buttons sewn inside the hem."
+            place
+                "black sand terrace"
+                PlaceKind.Open
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "sand raker"; "hat lender" ]
+                "People lie buried to the neck in hot black sand, each with a hat for shade and a straw in a cup."
+                "The raker has had to bury guests a hand deeper each month to keep them warm."
+            place
+                "steam kitchens"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "cook"; "egg boiler"; "string dyer" ]
+                "Dinner for four villages is let down into steam holes in nets, and the colour of the string says whose it is."
+                "Some nets come up with a better dinner in them than the one that went down."
+            place
+                "cold bath house"
+                PlaceKind.Ruin
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                []
+                "A bath house with painted ceilings stands empty above the others, with ice in its basins and pine needles on its couches."
+                "Its owner comes up each week to air the towels, and has twice refused a good price for the building."
+            place
+                "cinder slope"
+                PlaceKind.Open
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "goat herd" ]
+                "The whole slope is grey ash but for one strip of green, as straight as a ruler, where the ground is warm."
+                "The green strip has grown longer since last year, and it points at the cold bath house."
+            place
+                "forge street"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                true
+                Part.Below
+                [ "smith"; "bellows hand"; "nail seller" ]
+                "Twelve forges stand along one crack of fire, and each smith has a sliding stone that lets out a fair share of the heat."
+                "The smiths have begun to work six at a time instead of twelve, and tell customers that they enjoy the rest."
+            place
+                "quenching pool"
+                PlaceKind.Water
+                Terrain.Open
+                true
+                false
+                Part.Below
+                [ "temperer"; "water carrier" ]
+                "Red iron goes hissing into the pool, and a copper roof catches the steam and leads it up to the baths."
+                "A doctor in the villages has written to ask what was quenched last month, because her patients have never felt so well."
+            place
+                "damper hall"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                [ "damper hand" ]
+                "Slabs of stone hang on chains over nine tunnels, and each has a picture of the village that it warms."
+                "The ninth slab has no picture, and its chain is the only one without rust."
+            place
+                "slag caves"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                [ "slag tipper" ]
+                "The slag of many years has set in black waves, with a hammer and one good boot stuck fast in it."
+                "Stepping stones have been pressed into the newest slag while it was soft, all the way to the back wall."
+            place
+                "fire ledge"
+                PlaceKind.Height
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                []
+                "A ledge with an iron rail looks down on a slow red light, and the rail is too warm to lean on."
+                "A row of cake tins stands there to cool, with the mark of the steam kitchens on them." ]
+        BelowShut = Some "The doors to forge street are too hot to touch, and a wet cloth on the handle is steaming."
+        Ways =
+          [ { Text = "The visitors' road, which zigzags down to the plain and is strewn with cinders in winter."
+              To = None
+              Shut = None }
+            { Text = "The ore tunnel, straight through the mountain, with carts in both directions."
+              To = None
+              Shut =
+                Some
+                    "A cart has tipped its ore across the mouth of the tunnel, and two crews are discussing whose fault it is." }
+            { Text = "The shoulder path over the mountain, on bare rock that is warm underfoot in places."
+              To = None
+              Shut = None } ]
+        Dangers =
+          [ { Text = "A thin crust over hot mud on the cinder slope, which sounds hollow just before it gives."
+              Foe = None
+              Level = 1 }
+            { Text = "Sellers of cures, who bring large friends along to collect the bill."
+              Foe = Some "tough"
+              Level = 1 }
+            { Text = "A bear that has found out about the hot sand and does not like to share it."
+              Foe = Some "brown-bear"
+              Level = 2 } ]
+        Ties =
+          Some
+              { Aims = [ AimKind.FindOut; AimKind.StopThing; AimKind.GetThing ]
+                Has = [ Nature.Heat; Nature.Heights; Nature.Dark ]
+                Never = [ Nature.Sea ]
+                Troubles =
+                  [ { Who = "the owner of the cold bath house"
+                      Wants = "to have {person} as the first guest in the warm pool, where four villages can see it" }
+                    { Who = "the youngest of the smiths"
+                      Wants = "to finish {thing}, though it takes more heat than one smith's share" }
+                    { Who = "the robe keeper"
+                      Wants = "to give {thing} back to the right guest without the other guests hearing whose it was" } ]
+                Uses =
+                  [ { Place = "robe village"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Betrays ] }
+                    { Place = "black sand terrace"
+                      Does = [ PlaceUse.Shows ] }
+                    { Place = "steam kitchens"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Betrays ] }
+                    { Place = "cold bath house"
+                      Does = [ PlaceUse.Hides; PlaceUse.Guards ] }
+                    { Place = "cinder slope"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "forge street"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Shows ] }
+                    { Place = "damper hall"
+                      Does = [ PlaceUse.Bars; PlaceUse.Guards ] }
+                    { Place = "slag caves"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "fire ledge"
+                      Does = [ PlaceUse.Bars; PlaceUse.Hides ] } ] } }
+      { Id = "half-tide-cliff-harbour"
+        Name = "cliff harbour"
+        World = None
+        Land =
+          "A whole harbour inside a sea cliff, with quays, lanes and taverns lit by lamps, which ships can enter only at half tide."
+        Tone =
+          "Brisk at half tide and idle in between. What is shouted while the ships come in is forgiven when they are tied up."
+        Settings = [ Setting.Under; Setting.Coast ]
+        Needs = []
+        Places =
+          [ place
+                "half tide arch"
+                PlaceKind.Water
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "harbour pilot" ]
+                "White marks on both walls show how much ship will fit, and the rock above them is scarred by those who guessed."
+                "There is a long smear of blue paint high on the wall, and the harbour book has no blue ship in it."
+            place
+                "mast rack quay"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "rigger"; "porter"; "pie seller" ]
+                "Ships take down their masts to come in, and leave them in racks along the quay, which looks like a felled wood."
+                "One crew has lived on board for two years beside its own mast, and still says that it is only here for a night."
+            place
+                "chimney meadow"
+                PlaceKind.Open
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "shepherd"; "cheese maker" ]
+                "Smoke from the harbour kitchens comes up through holes in the turf, and sheep lie round the ones that smell of bread."
+                "One hole gives no smoke but a fiddle tune on some evenings, and the shepherd has learned the steps to it."
+            place
+                "net roof lane"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "net maker"; "sail painter" ]
+                "Drying nets are hung across the whole lane, and the lamps sit in them like a catch."
+                "The sail painter has an order for one sail in the exact grey of the cliff, and has been sent a stone to match."
+            place
+                "slate tavern"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "tavern keeper"; "fiddler"; "ship's clerk" ]
+                "The tavern is a cave where every word comes back, so people who are bargaining write on slates."
+                "A customer who drinks nothing offers each night to wipe the slates, and reads them first."
+            place
+                "stone dock"
+                PlaceKind.Water
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "shipwright" ]
+                "A blue ship stands on blocks in a dry dock, with her upper deck sawn off and stacked beside her."
+                "The shipwright is paid to make her a little lower every year, and has reached the captain's bed."
+            place
+                "low water steps"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                [ "mussel picker" ]
+                "The quay steps go on down below the tide line, past a row of doors with mussels on them."
+                "One door has been scraped clean, and it has new brass hinges."
+            place
+                "ballast hall"
+                PlaceKind.Under
+                Terrain.Open
+                true
+                false
+                Part.Below
+                [ "stone sorter"; "barrow hand" ]
+                "Ships tip out their ballast here, and stones from forty coasts lie sorted by colour in bins."
+                "A ship that says it has come from the far side of the sea has tipped out stones from this same cliff."
+            place
+                "sweet water cave"
+                PlaceKind.Under
+                Terrain.Open
+                true
+                false
+                Part.Below
+                [ "water seller" ]
+                "Rain takes a year to drip down through the cliff, and is sold in barrels marked with the season in which it fell."
+                "The barrel from one summer is not for sale, and the water seller drinks a single cup of it on her birthday."
+            place
+                "pool behind the weed"
+                PlaceKind.Water
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                []
+                "Behind a curtain of weed lies another pool, with room for one low ship and iron rings in the wall."
+                "A grey sail has been hung across the pool, and from a few steps away it looks like rock." ]
+        BelowShut =
+          Some "The tide stands over the lower steps, and a row of small boats is tied to the rail above them."
+        Ways =
+          [ { Text = "The arch and the open sea, at half tide, with a pilot who sits in the bow and talks all the way."
+              To = None
+              Shut = Some "The arch is full of water to its roof, and the ships outside have let down their anchors." }
+            { Text = "The lamp stair, six hundred steps up through the cliff to the meadow."
+              To = None
+              Shut = None }
+            { Text =
+                "The fish hoist, a cage on a chain that lifts the catch up to the carts, and people too if they do not mind the smell."
+              To = None
+              Shut = None } ]
+        Dangers =
+          [ { Text = "The swell in the arch, which can lift a boat against the roof."
+              Foe = None
+              Level = 1 }
+            { Text = "Dock gangs who untie a stranger's boat and then charge for catching it."
+              Foe = Some "bandit"
+              Level = 1 }
+            { Text = "Crabs in the drowned rooms along the lower steps, with shells as wide as tables."
+              Foe = Some "giant-crab"
+              Level = 1 } ]
+        Ties =
+          Some
+              { Aims = [ AimKind.GetOut; AimKind.FindSomebody; AimKind.GetThing ]
+                Has = [ Nature.Sea; Nature.Dark ]
+                Never = [ Nature.Dry ]
+                Troubles =
+                  [ { Who = "the harbour pilots"
+                      Wants = "to learn who brought {person} in, since none of them was paid for it" }
+                    { Who = "the shipwright of the stone dock"
+                      Wants = "to be asked for once to build a ship up, and to have {thing} for her cabin" }
+                    { Who = "the crew without a mast"
+                      Wants = "to have {person} speak for them to the rigger, whom they owe for two years of rack rent" } ]
+                Uses =
+                  [ { Place = "half tide arch"
+                      Does = [ PlaceUse.Bars ] }
+                    { Place = "mast rack quay"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Betrays ] }
+                    { Place = "chimney meadow"
+                      Does = [ PlaceUse.Shows ] }
+                    { Place = "net roof lane"
+                      Does = [ PlaceUse.Betrays ] }
+                    { Place = "slate tavern"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Betrays ] }
+                    { Place = "stone dock"
+                      Does = [ PlaceUse.Guards; PlaceUse.Hides ] }
+                    { Place = "low water steps"
+                      Does = [ PlaceUse.Bars ] }
+                    { Place = "ballast hall"
+                      Does = [ PlaceUse.Shows ] }
+                    { Place = "pool behind the weed"
+                      Does = [ PlaceUse.Hides ] } ] } }
+      { Id = "ice-trade-blue-tunnels"
+        Name = "ice cutters' glacier"
+        World = None
+        Land =
+          "Blue tunnels under a wide glacier, where ice is cut in blocks for warm cities, and meltwater shuts old passages and opens new ones every year."
+        Tone =
+          "Low voiced, because a shout can bring the roof down. Jokes are told with the hands, and a good one is passed on along the whole tunnel."
+        Settings = [ Setting.Under; Setting.Wild ]
+        Needs = []
+        Places =
+          [ place
+                "straw sheds"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "sledge driver"; "straw seller"; "ice buyer" ]
+                "Blocks of ice lie packed in straw under turf roofs, each with its cutter's mark, and one or two with a fish inside."
+                "One buyer pays double for blocks that have something frozen in them, and does not ask what it is."
+            place
+                "glass map hut"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "map maker"; "tunnel guide" ]
+                "The tunnels are drawn on sheets of glass, one for each year, and hung in a row so that one can look through them all."
+                "Every tunnel wanders from sheet to sheet but one, which has not moved by the width of a pen."
+            place
+                "boulder farm"
+                PlaceKind.Open
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "barley grower"; "wall builder" ]
+                "Barley grows between boulders that the ice has pushed there, and each spring there are more boulders and less barley."
+                "A worn doorstep came out of the ice among the stones, and the farmer has laid it before his own door."
+            place
+                "ladder crossings"
+                PlaceKind.Height
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "ladder tester" ]
+                "Ladders tied end to end lie across the cracks in the ice, with a red rag on each one that has been tested."
+                "There is a red rag on a ladder that leads only to a blank wall of ice, and the tester says that he did his duty."
+            place
+                "green melt lake"
+                PlaceKind.Water
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "lake watcher" ]
+                "A lake as green as a bottle lies on top of the glacier, and some summers it drains away in an hour with a noise like carts."
+                "The lake watcher keeps a boat there, and has been heard to say good morning down through the ice."
+            place
+                "sawyers' hall"
+                PlaceKind.Under
+                Terrain.Open
+                true
+                false
+                Part.Below
+                [ "ice sawyer"; "candle seller" ]
+                "The sawyers cut steps, then shelves, then the walls themselves, so the hall is larger after every order."
+                "They leave one clear pillar standing, though each of them has been offered a year's pay for it."
+            place
+                "round drain"
+                PlaceKind.Water
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                []
+                "A stream has melted a pipe through the ice, so round and smooth that empty sledges are sent down it."
+                "Curls of planed wood come floating down with the water."
+            place
+                "cutters' larder"
+                PlaceKind.Under
+                Terrain.Open
+                true
+                false
+                Part.Below
+                [ "larder keeper"; "cheese porter" ]
+                "Sheep, cheeses and one tall wedding cake stand in niches in the ice, each with a date and an owner."
+                "The cake is eight years old, and the two who ordered it still come to look at it, on different days."
+            place
+                "last year's tunnel"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                [ "lamp gatherer" ]
+                "The roof has come down to the height of a table, and the lamps that hung from it are pressed flat in the ice."
+                "Someone has cut a new way in at the far end, just wide enough for a plank."
+            place
+                "house in the ice"
+                PlaceKind.Building
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                []
+                "A timber house stands upright in a hollow of the glacier, which has carried it down the mountain with its shutters on."
+                "Its stone doorstep is gone, and a new one has been made for it out of pale wood." ]
+        BelowShut = Some "Meltwater is pouring out of the mouth of the tunnel, as high as a saddle."
+        Ways =
+          [ { Text = "The ice road, smooth and all downhill, where the loaded sledges go in the cool of the night."
+              To = None
+              Shut = None }
+            { Text = "The block boats on the river below the glacier, which go to the warm cities."
+              To = None
+              Shut =
+                Some "Broken ice fills the river from bank to bank, and the boats have been pulled up on the grass." }
+            { Text = "The ridge path, over bare rock, to sheep country."
+              To = None
+              Shut = None } ]
+        Dangers =
+          [ { Text = "Old ice in mild weather, which drips faster before it falls."
+              Foe = None
+              Level = 1 }
+            { Text = "Grey wolves that follow the sledges down for the meat packed among the ice."
+              Foe = Some "wolf"
+              Level = 1 }
+            { Text = "A white bear that knows the way to the larder and has a grown cub to feed."
+              Foe = Some "polar-bear"
+              Level = 3 } ]
+        Ties =
+          Some
+              { Aims = [ AimKind.FindSomebody; AimKind.GetOut; AimKind.FindOut ]
+                Has = [ Nature.Cold; Nature.Dark; Nature.FreshWater ]
+                Never = [ Nature.Heat ]
+                Troubles =
+                  [ { Who = "the map maker"
+                      Wants = "to have {person} walk the tunnel that never moves, and say what is at its end" }
+                    { Who = "the buyer of odd blocks"
+                      Wants = "to have {thing} sawn out whole, with the ice still round it" }
+                    { Who = "the two who own the cake"
+                      Wants = "to hear from {person} what the other one says about it" } ]
+                Uses =
+                  [ { Place = "straw sheds"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Betrays ] }
+                    { Place = "glass map hut"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Shows ] }
+                    { Place = "ladder crossings"
+                      Does = [ PlaceUse.Bars ] }
+                    { Place = "green melt lake"
+                      Does = [ PlaceUse.Bars ] }
+                    { Place = "sawyers' hall"
+                      Does = [ PlaceUse.Shelters ] }
+                    { Place = "round drain"
+                      Does = [ PlaceUse.Bars ] }
+                    { Place = "cutters' larder"
+                      Does = [ PlaceUse.Gathers ] }
+                    { Place = "last year's tunnel"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "house in the ice"
+                      Does = [ PlaceUse.Guards; PlaceUse.Hides ] } ] } }
+      { Id = "raft-town-on-the-kelp"
+        Name = "raft town"
+        World = None
+        Land =
+          "A town of rafts moored over wide fields of kelp, where each street is tied to the next, and can be untied if its people agree to it."
+        Tone = "Easy and loud, up to a point. Quarrels are settled by how far apart two houses are moored."
+        Settings = [ Setting.Coast ]
+        Needs = []
+        Places =
+          [ place
+                "knot square"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "knot inspector"; "rope seller"; "fish frier" ]
+                "Eight streets are tied to one great raft, each with a knot of its own, which is also the sign on its doors."
+                "Each street has a board on the great raft that says when it last paid for the anchor chain, and all eight give the same year."
+            place
+                "kelp barns"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "kelp drier"; "soap boiler" ]
+                "Kelp hangs in long brown curtains to dry, and rattles like leather when anybody walks through it."
+                "The drier has bought back all the bales of last month's sale, and is cutting them open one by one."
+            place
+                "long line market"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "stallholder"; "line hand"; "rowing boat hirer" ]
+                "The market raft is let out on a long line with the ebb, and shoppers who talk too long go home by rowing boat."
+                "On the day when the council measures how low each street sits in the water, the market is full of people carrying their own stoves."
+            place
+                "kelp fields"
+                PlaceKind.Water
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "kelp cutter" ]
+                "The kelp stands so thick that the cutters walk on it with boards tied to their feet."
+                "Two streets have paid the cutters to leave the kelp under their houses alone, and say that it holds them as well as any chain."
+            place
+                "quarrel moorings"
+                PlaceKind.Water
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "ferry rower"; "letter writer" ]
+                "Houses whose owners have fallen out with their neighbours ride alone, each at the end of a long rope."
+                "Two of the owners moved out here to get away from each other, and share a teapot that travels by a string between them."
+            place
+                "cast off street"
+                PlaceKind.Ruin
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                []
+                "Twelve empty houses float in a row at the edge of the kelp, with weed on their steps and gulls' nests in their sinks."
+                "A bill for the row's share of the anchor chain is nailed to the end house, and all eight streets say that the row is not theirs."
+            place
+                "surf stage"
+                PlaceKind.Road
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "carter"; "barrel roller" ]
+                "Carts back down into the surf to be loaded, and the horses wear plaited kelp against the flies."
+                "The carter has brought a new chain, link by link, and every street says that it was ordered by another."
+            place
+                "keel cellars"
+                PlaceKind.Under
+                Terrain.Open
+                true
+                false
+                Part.Below
+                [ "cellar keeper"; "cheese seller" ]
+                "Tarred rooms hang under the rafts, each with one thick window, and fish look in at the cheeses."
+                "The people of one street keep their anvils, stoves and largest cheeses in cellars under their neighbours, and pay a good rent for it."
+            place
+                "anchor shaft"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                [ "chain keeper" ]
+                "A ladder goes down inside a tarred wooden shaft, through the water, to the rock that holds the whole town."
+                "The chain keeper has been told by the council to talk about the weather if anybody asks about the chain."
+            place
+                "ring caves"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                []
+                "There is air in the caves under the anchor rock, and eight iron rings as big as doorways are set in the walls."
+                "Beside the most worn ring is the name of the street that must mend it, and the name has been chiselled out and changed twice." ]
+        BelowShut = Some "The hatch of the shaft is tied down by eight ropes, in the knots of all eight streets."
+        Ways =
+          [ { Text = "The surf stage, a mile off by rowing boat, and the cart road behind it."
+              To = None
+              Shut = None }
+            { Text = "The kelp boats, which call at every town on the coast and are smelled before they are seen."
+              To = None
+              Shut = None }
+            { Text = "The open sea, for any raft whose owner unties it."
+              To = None
+              Shut = Some "The kelp has grown thick across the way out, and gulls are walking about on it." } ]
+        Dangers =
+          [ { Text = "Loose kelp, which winds round a swimmer's legs."
+              Foe = None
+              Level = 1 }
+            { Text = "House thieves, who tow a raft away while its owner is out at supper."
+              Foe = Some "bandit"
+              Level = 1 }
+            { Text = "A shark that follows the kitchen boat and has learned the sound of its bell."
+              Foe = Some "hunter-shark"
+              Level = 3 } ]
+        Ties =
+          Some
+              { Aims = [ AimKind.StopThing; AimKind.WinOver; AimKind.GetThing ]
+                Has = [ Nature.Sea; Nature.Crowds ]
+                Never = [ Nature.Heights; Nature.Dry ]
+                Troubles =
+                  [ { Who = "the street that sits highest in the water"
+                      Wants = "to keep {thing} out of sight until the council has finished measuring" }
+                    { Who = "the kelp drier"
+                      Wants = "to find {thing}, which went into a bale by mistake, and never have to tell the buyers" }
+                    { Who = "the chain keeper"
+                      Wants = "to have {person} ask about the chain aloud, at a meeting where the council must answer" } ]
+                Uses =
+                  [ { Place = "knot square"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Shows ] }
+                    { Place = "kelp barns"
+                      Does = [ PlaceUse.Betrays ] }
+                    { Place = "long line market"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Betrays ] }
+                    { Place = "kelp fields"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "quarrel moorings"
+                      Does = [ PlaceUse.Betrays ] }
+                    { Place = "cast off street"
+                      Does = [ PlaceUse.Hides; PlaceUse.Guards ] }
+                    { Place = "keel cellars"
+                      Does = [ PlaceUse.Shelters ] }
+                    { Place = "anchor shaft"
+                      Does = [ PlaceUse.Bars ] }
+                    { Place = "ring caves"
+                      Does = [ PlaceUse.Hides ] } ] } }
+      { Id = "nine-islands-one-mail-boat"
+        Name = "mail islands"
+        World = None
+        Land =
+          "A chain of nine small, cold islands, too far apart to shout across, which share one mail boat, one doctor and one bread oven."
+        Tone = "Kind, nosy and short of firewood. A letter belongs to one person, and its news to everybody."
+        Settings = [ Setting.Coast; Setting.Wild ]
+        Needs = []
+        Places =
+          [ place
+                "mail landing"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "postmaster"; "boat hand"; "knitter" ]
+                "The mail boat flies one flag for letters, one for salt and one for visiting relatives, and people come down according to the flag."
+                "A parcel has been round all the islands four times, because everybody who gets it writes a new address on it."
+            place
+                "doctor's rock"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "doctor"; "coal boy" ]
+                "The doctor hangs out a red blanket when she is at home, and patients row over with a bucket of coal as her fee."
+                "She has begun to take driftwood instead of coal, and says that she has her reasons to be tired of coal."
+            place
+                "seal beach"
+                PlaceKind.Open
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "seal watcher" ]
+                "Hundreds of seals lie on the shingle, and leave one straight path clear from the water to the grass."
+                "The path is as wide as a wheelbarrow, and the seals shuffle aside when they hear a squeaking wheel."
+            place
+                "bread oven house"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "baker"; "driftwood gatherer"; "egg seller" ]
+                "The oven is fired once a week for all the islands, and each family's loaf has a shape of its own."
+                "Every week somebody bakes a loaf in the shape of a key, which was the sign of a family that rowed away years ago."
+            place
+                "horsehair rope cliff"
+                PlaceKind.Height
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "egg gatherer" ]
+                "Egg gatherers go down the cliff on ropes of plaited horsehair, which are left to daughters in wills."
+                "The best rope was left to a woman on another island, who has hung it in her parlour and never let it down a cliff."
+            place
+                "small fields island"
+                PlaceKind.Open
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "sheep farmer"; "wall mender" ]
+                "Stone walls divide the whole island into fields no larger than a room, because nobody knew what else to do with the stones."
+                "One field has high walls and no gate, and the farmer throws a turnip over it at supper time."
+            place
+                "roofless green"
+                PlaceKind.Ruin
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                []
+                "Six houses without roofs stand round a green, and each has a stone by the door with the day on which the family left."
+                "One house has its roof back, held down with new rope, and a stone by the door with no day on it yet."
+            place
+                "winter fish cave"
+                PlaceKind.Under
+                Terrain.Open
+                true
+                false
+                Part.Below
+                [ "fish salter"; "cook" ]
+                "Split fish hang in a cave with a wind of its own, until they are so hard that people mend chairs with them."
+                "Each island has its own row of hooks, and a tenth row has been put up in the corner."
+            place
+                "beach coal mine"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                [ "coal digger" ]
+                "A seam of coal comes out at the foot of a cliff, and the diggers go in at low water with their kettles."
+                "The diggers have broken through into another tunnel, which is swept, and have agreed to call it a draught."
+            place
+                "tunnel under the sound"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                []
+                "A low tunnel runs under the sea from one island to the next, with a stone bench at the halfway mark."
+                "A wheelbarrow is parked by the bench, and its wheel could do with a drop of oil." ]
+        BelowShut = Some "The sea is in at the foot of the cliff, and the diggers' hats hang in a row above it."
+        Ways =
+          [ { Text = "The mail boat, which goes round the chain and then to the mainland, and has four seats to sell."
+              To = None
+              Shut =
+                Some "The mail boat lies on the grass, with half of her bottom painted and the brush left in the pot." }
+            { Text = "Fishing boats from the mainland, which put in for water and gossip."
+              To = None
+              Shut = None }
+            { Text = "A rowing boat from island to island, with the longest gap left for the end."
+              To = None
+              Shut = None } ]
+        Dangers =
+          [ { Text = "Short, steep seas in the gaps, where two tides meet."
+              Foe = None
+              Level = 1 }
+            { Text = "Sheep thieves in fast boats, who land while everybody is out on the cliffs."
+              Foe = Some "bandit"
+              Level = 1 }
+            { Text = "Farm dogs that were left on the green, and have gone back to living as a pack."
+              Foe = Some "mastiff"
+              Level = 1 } ]
+        Ties =
+          Some
+              { Aims = [ AimKind.FindSomebody; AimKind.WinOver; AimKind.FindOut ]
+                Has = [ Nature.Cold; Nature.Sea; Nature.Empty ]
+                Never = [ Nature.Crowds; Nature.Heat ]
+                Troubles =
+                  [ { Who = "the postmaster"
+                      Wants = "to hand {thing} over in person, because he has opened it and wants to say sorry" }
+                    { Who = "the family with the one roof"
+                      Wants = "to stay where they are, if {person} will tell the mainland that the island is empty" }
+                    { Who = "the woman who was left the rope"
+                      Wants = "to hear from {person} what the old egg gatherer owed her" } ]
+                Uses =
+                  [ { Place = "mail landing"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Betrays ] }
+                    { Place = "doctor's rock"
+                      Does = [ PlaceUse.Shelters ] }
+                    { Place = "seal beach"
+                      Does = [ PlaceUse.Bars ] }
+                    { Place = "bread oven house"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Shows ] }
+                    { Place = "horsehair rope cliff"
+                      Does = [ PlaceUse.Bars; PlaceUse.Shows ] }
+                    { Place = "roofless green"
+                      Does = [ PlaceUse.Hides; PlaceUse.Guards ] }
+                    { Place = "winter fish cave"
+                      Does = [ PlaceUse.Gathers ] }
+                    { Place = "beach coal mine"
+                      Does = [ PlaceUse.Bars ] }
+                    { Place = "tunnel under the sound"
+                      Does = [ PlaceUse.Hides; PlaceUse.Bars ] } ] } }
+      { Id = "ship-breakers-port"
+        Name = "breakers' port"
+        World = None
+        Land =
+          "A port where old ships are run up on the mud and taken apart, and whole streets are built from their hulls, decks and doors."
+        Tone =
+          "Practical and sentimental. People weep for a ship as she comes in, and will sell you her stairs in the same week."
+        Settings = [ Setting.Coast; Setting.City ]
+        Needs = []
+        Places =
+          [ place
+                "breaking beach"
+                PlaceKind.Open
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "breaker"; "ox driver" ]
+                "Ships lie with their bows to the town, in every state from whole to ribs, and oxen walk round a winch to pull the planks free."
+                "Planks with a small ring burnt into them are set apart from the rest, and sold for three times the price."
+            place
+                "upturned street"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "caulker"; "landlady"; "stove fitter" ]
+                "The houses are hulls turned over, so every attic is a keel and no picture hangs flat on the wall."
+                "Two neighbours have found that their houses are the front and the back of the same ship, and have begun to share their meals."
+            place
+                "nail market"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "nail straightener"; "auctioneer"; "tea seller" ]
+                "Old nails are straightened by the thousand, and sold in heaps by their length and by how far they have sailed."
+                "An old branding iron in the shape of a ring lies among the nails, and three timber dealers are bidding for it."
+            place
+                "captains' lodging"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "lodging keeper"; "retired captain"; "cook" ]
+                "Captains who came to see their last ship broken have stayed on, and stand watches in the dining room."
+                "One captain laughed out loud at the costly ringed beams in the dining room, and has been asked to eat in the kitchen since."
+            place
+                "court in the hold"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "judge"; "clerk"; "usher" ]
+                "The court sits in the hold of a grain ship, and the accused stands where the cargo did."
+                "The clerk has sent abroad for the ship's papers, because a case depends on which country the court is in."
+            place
+                "copper yard"
+                PlaceKind.Building
+                Terrain.Open
+                false
+                false
+                Part.Here
+                [ "copper melter"; "gatekeeper" ]
+                "Green copper from the bottoms of ships is rolled up like carpet, and stacked behind a fence with spikes."
+                "Some of the sheets have a shipyard's notes on its marks hammered into the inner side, and the melter puts those under her bed."
+            place
+                "mast thicket"
+                PlaceKind.Wood
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "spar seller" ]
+                "Old masts are stood upright in the mud until they sell, so close together that one has to go through sideways."
+                "The three soundest masts have stood here for years because there is no ring on them, and the seller knocks on them for anybody who will listen."
+            place
+                "bilge lanes"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                [ "pitch boiler" ]
+                "The oldest street is a line of buried hulls, joined end to end, and one walks along it by stepping over the ribs."
+                "The hulls with a ring on every plank are the only ones that sag, and they have been propped up from the inside."
+            place
+                "long pump cellar"
+                PlaceKind.Under
+                Terrain.Open
+                true
+                false
+                Part.Below
+                [ "pump hand"; "leather cutter" ]
+                "Ships' pumps of every age stand in one long cellar to keep the town dry, and the crews race each other."
+                "The pumps work hardest under the newest street, which was built of the dearest wood in the port."
+            place
+                "greased slip"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                []
+                "The first ships were hauled up this sloping tunnel, and its greased timbers still run from under the town down to the sea."
+                "A heap of planks from those days lies at the bottom, thrown away unused, and each of them has the ring." ]
+        BelowShut = Some "A prop has slipped in the lanes, and the hatch is shut with a barrel of pitch standing on it."
+        Ways =
+          [ { Text = "The timber road inland, worn into two deep grooves by the wagons."
+              To = None
+              Shut = None }
+            { Text = "The towing boats, which bring old ships in and go out again with nothing behind them."
+              To = None
+              Shut = None }
+            { Text = "The board path along the mud, to the fishing villages."
+              To = None
+              Shut = Some "The boards are under water, and a row of gulls shows where the handrail is." } ]
+        Dangers =
+          [ { Text = "Hulls that have been cut half through and are held up mostly by habit."
+              Foe = None
+              Level = 1 }
+            { Text = "Copper thieves who carry long hooks and work in fours."
+              Foe = Some "bandit"
+              Level = 1 }
+            { Text = "Ship's rats that came ashore with every wreck, and have the bilge lanes to themselves at night."
+              Foe = Some "giant-rat"
+              Level = 1 } ]
+        Ties =
+          Some
+              { Aims = [ AimKind.GetThing; AimKind.StopThing; AimKind.FindOut ]
+                Has = [ Nature.Sea; Nature.Crowds ]
+                Never = [ Nature.Empty ]
+                Troubles =
+                  [ { Who = "the captain who laughed"
+                      Wants = "to tell what the ring once meant to {person}, who has paid for a house full of it" }
+                    { Who = "the copper melter"
+                      Wants = "to read {thing} to the end, though she is paid to melt it" }
+                    { Who = "the clerk of the court"
+                      Wants = "to have {person} stand in the stern, where the law of another country might hold" } ]
+                Uses =
+                  [ { Place = "breaking beach"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "nail market"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Betrays ] }
+                    { Place = "captains' lodging"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Shelters ] }
+                    { Place = "court in the hold"
+                      Does = [ PlaceUse.Shows; PlaceUse.Betrays ] }
+                    { Place = "copper yard"
+                      Does = [ PlaceUse.Guards ] }
+                    { Place = "mast thicket"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "bilge lanes"
+                      Does = [ PlaceUse.Hides; PlaceUse.Bars ] }
+                    { Place = "long pump cellar"
+                      Does = [ PlaceUse.Gathers ] }
+                    { Place = "greased slip"
+                      Does = [ PlaceUse.Bars; PlaceUse.Guards ] } ] } }
+      { Id = "sandbar-oyster-lagoon"
+        Name = "oyster lagoon"
+        World = None
+        Land =
+          "A wide, shallow lagoon with oyster beds and villages on sandbars, where every storm shifts the channels and gives people new neighbours."
+        Tone =
+          "Cheerful and barefoot. A person may own a boat, a bed of oysters and a set of poles, but would laugh at the idea of owning land."
+        Settings = [ Setting.Coast; Setting.Water ]
+        Needs = []
+        Places =
+          [ place
+                "pole painters' bar"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "pole setter"; "paint mixer"; "boat hirer" ]
+                "The channels are marked with poles in the colour of the family that set them, and the village walls are splashed with all of them."
+                "A post by the landing has a notch for every year that the carried village has owed the pole setters a debt, and a taller post has been ordered."
+            place
+                "shell mound"
+                PlaceKind.Height
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "lime burner"; "lookout" ]
+                "The shells of all the oysters ever eaten here have made the only hill for miles, with a bench on its top."
+                "The lime burner is asked each year to weigh the payment of an old debt, and both sides like him to find it a little short."
+            place
+                "carried village"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "house mover"; "stew cook" ]
+                "The houses have handles, and when the sand goes from under them the neighbours pick them up and walk to the next bar."
+                "The village has been carried four times, and each time the same family has ended up beside the landing."
+            place
+                "oyster nursery"
+                PlaceKind.Water
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "oyster farmer"; "tile layer" ]
+                "Young oysters are raised in rows on sunken tiles, and the farmer goes along them feeling with his toes."
+                "The oysters nearest the sandbar have grown a green blue shell, and the farmer sorts them out before anybody sees."
+            place
+                "auction barge"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "auctioneer"; "clerk"; "oyster buyer" ]
+                "Buyers sit round the barge in their own boats and bid by lifting an oar, so a keen bidder goes round in circles."
+                "One basket a year is put up for sale to settle an old debt, and the two villages concerned take turns to spoil the bidding."
+            place
+                "soft flats"
+                PlaceKind.Open
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "bait digger" ]
+                "The flats shine like a floor, and people cross them kneeling on a wooden tray and pushing with one foot."
+                "The bait digger charges for showing the safe way over, and has never been seen to take the same way twice."
+            place
+                "red pole channel"
+                PlaceKind.Water
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                []
+                "A deep channel with bright red poles winds off between the reeds, and comes back to the place where it began."
+                "The pole setters repaint it every year for the carried village, which has not stood on that side of the lagoon for sixty years."
+            place
+                "stranded customs house"
+                PlaceKind.Building
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "customs officer" ]
+                "A customs house stands on its piles in a mile of empty shallows, where the main channel used to run."
+                "The officer keeps the paper of an old debt there, and two villages have each asked him not to mend the roof over it."
+            place
+                "rooms in the shells"
+                PlaceKind.Under
+                Terrain.Open
+                true
+                false
+                Part.Below
+                [ "vinegar maker"; "shell carver" ]
+                "Cool rooms have been dug into the mound for storing vinegar, and their walls glitter when a lamp goes by."
+                "A cask of wine is kept for the day on which an old debt is paid, and it turned to vinegar before the vinegar maker was born."
+            place
+                "barge under the sand"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                []
+                "A flat barge lies whole inside the sandbar, and one can walk her deck under a roof of sand and old sails."
+                "Her cargo of copper pans has turned the puddles blue, and the notice nailed to her mast says that she is only borrowed." ]
+        BelowShut = Some "Sand has slid down over the way in, and two spades are standing in it."
+        Ways =
+          [ { Text = "The sea gap between two bars, where boats go out with the ebb."
+              To = None
+              Shut = Some "Waves are breaking right across the gap, and the boats have turned round." }
+            { Text = "The reed canal, inland to the market towns, in a boat that a mule pulls."
+              To = None
+              Shut = None }
+            { Text = "The outer bar, on foot, with the sea on one side and the lagoon on the other."
+              To = None
+              Shut = None } ]
+        Dangers =
+          [ { Text = "Soft sand, in a place that was a path before the last storm."
+              Foe = None
+              Level = 1 }
+            { Text = "Oyster thieves with long iron rakes, who work in fog and hit out at voices."
+              Foe = Some "tough"
+              Level = 1 }
+            { Text = "Water snakes in the reeds, as long as a boat and quick on warm days."
+              Foe = Some "giant-venomous-snake"
+              Level = 1 } ]
+        Ties =
+          Some
+              { Aims = [ AimKind.GetThing; AimKind.WinOver; AimKind.FindOut ]
+                Has = [ Nature.Sea; Nature.FreshWater ]
+                Never = [ Nature.Heights ]
+                Troubles =
+                  [ { Who = "the elders of both villages"
+                      Wants = "to have {thing} put back under the sand, and the debt go on as it was" }
+                    { Who = "the customs officer"
+                      Wants = "to have one real cargo to write down again, and {thing} would do very well" }
+                    { Who = "the farmer of the blue oysters"
+                      Wants =
+                        "to ask {person} what lies near the blue row, and be answered before the buyers notice the colour" } ]
+                Uses =
+                  [ { Place = "pole painters' bar"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Betrays ] }
+                    { Place = "shell mound"
+                      Does = [ PlaceUse.Shows ] }
+                    { Place = "carried village"
+                      Does = [ PlaceUse.Shelters ] }
+                    { Place = "auction barge"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Betrays ] }
+                    { Place = "soft flats"
+                      Does = [ PlaceUse.Bars ] }
+                    { Place = "red pole channel"
+                      Does = [ PlaceUse.Hides; PlaceUse.Bars ] }
+                    { Place = "stranded customs house"
+                      Does = [ PlaceUse.Hides; PlaceUse.Shows ] }
+                    { Place = "rooms in the shells"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "barge under the sand"
+                      Does = [ PlaceUse.Guards; PlaceUse.Hides ] } ] } }
+      { Id = "stair-villages-of-the-inlet"
+        Name = "inlet villages"
+        World = None
+        Land =
+          "A long arm of the sea runs between rock walls, with villages on the ledges, a stair under each of them and a rowing ferry for a street."
+        Tone = "Dry, patient and strong in the leg. Nobody goes down for one thing only."
+        Settings = [ Setting.Coast; Setting.Mountain ]
+        Needs = []
+        Places =
+          [ place
+                "ferry steps"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "ferry rower"; "basket maker"; "pancake seller" ]
+                "Six ferries tie up under a board of hooks, and a passenger hangs up a wooden fish to say which ledge they want."
+                "The fish for the empty ledge has been hung up twice this month, and the rowers toss a coin for who must ask about it."
+            place
+                "goat roof village"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "goat keeper"; "weaver"; "stair sweeper" ]
+                "The roofs are grassed and run back into the hill, so goats graze over the bedrooms on long strings."
+                "The village has voted against a winch three times, and the one who speaks loudest against it has never used the stair."
+            place
+                "fish racks"
+                PlaceKind.Open
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "rack keeper"; "fish buyer" ]
+                "Split fish hang in thousands on frames as high as churches, and knock together when the wind gets up."
+                "A buyer from abroad pays double for fish from the north rack, where the same boats hang the same fish."
+            place
+                "half way bench"
+                PlaceKind.Road
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "plaster seller"; "retired porter" ]
+                "The longest stair has one level place, with a bench, a shelf of books and a box of plasters for heels."
+                "The couple who keep the bench stopped there for a rest eleven years ago, and each gives a different reason for staying."
+            place
+                "empty ledge"
+                PlaceKind.Ruin
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "roofer" ]
+                "Five houses stand on a ledge that lost its stair to a rock fall, and all their doors have fresh paint."
+                "A long ladder leans in the gap where the stair was, and its rungs are made of ferry oars."
+            place
+                "four mill fall"
+                PlaceKind.Water
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "miller"; "wheel mender" ]
+                "A waterfall drops past four ledges, and each of them has pushed a mill wheel into the edge of it."
+                "The lowest miller has plenty of water and no work, because the miller above has begun to grind for nothing."
+            place
+                "seal rocks"
+                PlaceKind.Water
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "harbour pilot" ]
+                "Flat rocks at the mouth of the inlet are so thick with seals that they look cobbled until one sneezes."
+                "The pilot keeps a chair out there, and spends his days off in it with a notebook."
+            place
+                "boat hanging cave"
+                PlaceKind.Under
+                Terrain.Open
+                true
+                false
+                Part.Below
+                [ "boat builder"; "chain greaser" ]
+                "Boats that need no work hang from the roof of this cave on chains, each with its owner's best shoes inside."
+                "Two boats have swapped names since they were last hung up, and both owners say that it suits them."
+            place
+                "fish barrel tunnel"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                [ "barrel roller" ]
+                "A tunnel runs through the mountain to the next inlet, with a gutter worn down the middle by dripping barrels."
+                "The people at the other end have bricked it up, and left a letter box in the wall."
+            place
+                "lead weight store"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                [ "lead caster" ]
+                "Lead weights from old fishing lines are stacked here by the ton, each stamped with the mark of a boat."
+                "The fish buyer from abroad asked to be shown this room before the racks, and brought her own scales." ]
+        BelowShut = Some "The way in is a cleft at the water line, and the swell is breaking white in it."
+        Ways =
+          [ { Text = "The rowing ferry to the mouth of the inlet, where big ships lie off and wait for fish."
+              To = None
+              Shut = None }
+            { Text = "The longest stair to the tops, and a cart track over the moor from there."
+              To = None
+              Shut = Some "A rock as big as a house sits on the stair, and masons are eating their lunch against it." }
+            { Text = "The fish barrel tunnel to the next inlet, for anybody who can settle matters at the far end."
+              To = None
+              Shut = Some "A brick wall fills the tunnel, with a letter box in the middle of it." } ]
+        Dangers =
+          [ { Text = "Stones that frost has loosened over the stairs."
+              Foe = None
+              Level = 1 }
+            { Text = "Boat strippers who take whatever has been tied up with only one knot."
+              Foe = Some "bandit"
+              Level = 1 }
+            { Text = "An octopus as wide as a door in the flooded dip of the tunnel."
+              Foe = Some "giant-octopus"
+              Level = 1 } ]
+        Ties =
+          Some
+              { Aims = [ AimKind.FindSomebody; AimKind.WinOver ]
+                Has = [ Nature.Sea; Nature.Heights; Nature.Cold ]
+                Never = [ Nature.Dry ]
+                Troubles =
+                  [ { Who = "the lowest miller"
+                      Wants = "to learn what {person} gave the miller above for a year of free grinding" }
+                    { Who = "the ferry rowers"
+                      Wants = "to hear from {person}, face to face, what there is to visit on an empty ledge" }
+                    { Who = "the fish buyer from abroad"
+                      Wants = "to get {thing} down to her ship as if it were one more bundle of fish" } ]
+                Uses =
+                  [ { Place = "ferry steps"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Betrays ] }
+                    { Place = "goat roof village"
+                      Does = [ PlaceUse.Gathers ] }
+                    { Place = "half way bench"
+                      Does = [ PlaceUse.Shows; PlaceUse.Shelters ] }
+                    { Place = "empty ledge"
+                      Does = [ PlaceUse.Hides; PlaceUse.Bars ] }
+                    { Place = "four mill fall"
+                      Does = [ PlaceUse.Bars ] }
+                    { Place = "seal rocks"
+                      Does = [ PlaceUse.Hides; PlaceUse.Shows ] }
+                    { Place = "boat hanging cave"
+                      Does = [ PlaceUse.Shelters; PlaceUse.Hides ] }
+                    { Place = "fish barrel tunnel"
+                      Does = [ PlaceUse.Bars ] }
+                    { Place = "lead weight store"
+                      Does = [ PlaceUse.Guards; PlaceUse.Hides ] } ] } }
+      { Id = "spice-island-of-boiling-springs"
+        Name = "spice island"
+        World = None
+        Land =
+          "A hot round island has a smoking hill in the middle, spice gardens up its sides, and springs that boil hard enough to cook a supper."
+        Tone = "Slow at noon, loud in the evening and never short of food. Every quarrel ends in a kitchen."
+        Settings = [ Setting.Coast; Setting.Farm ]
+        Needs = []
+        Places =
+          [ place
+                "spice wharf"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "spice grader"; "porter"; "juice seller" ]
+                "Graders walk along the sacks with their eyes shut, and call out the garden, the week and sometimes the picker."
+                "The best grader sniffed one sack of turmeric, went red, and passed it without calling out a garden."
+            place
+                "clove gardens"
+                PlaceKind.Open
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "clove picker"; "ladder carrier" ]
+                "Pickers work on three legged ladders and sing all day, so that the owner knows that their mouths are empty."
+                "The owner has sold next year's cloves and the year after's, and has started to give away her furniture."
+            place
+                "kitchen springs"
+                PlaceKind.Water
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "cook"; "string bag maker"; "laundress" ]
+                "Cooks lower rice, crabs and whole puddings into the boiling springs, in string bags of their own colours."
+                "The cooks have given the best spring to a newcomer, who boils nothing in it but bed sheets."
+            place
+                "vanilla house"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "vanilla curer"; "box maker" ]
+                "Vanilla pods are laid out in the sun on blankets and put to bed in boxes, and the curer tucks them in."
+                "The curer is teaching all that she knows to her rival's son, and the rival sends her a duck every week."
+            place
+                "cinder top"
+                PlaceKind.Height
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "smoke watcher" ]
+                "The hill ends in black grit that slides back two steps for every three, with warm stones that people take home for their beds."
+                "The smoke watcher sends down a report each day, and the last one was a recipe for soup."
+            place
+                "garden run wild"
+                PlaceKind.Wood
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "pepper seller"; "hedge guard" ]
+                "A garden left alone for thirty years has climbed into the trees, and pepper hangs there as thick as curtains."
+                "The heirs pay a guard to keep everybody out, and he has the best pepper stall on the wharf."
+            place
+                "black sand bay"
+                PlaceKind.Open
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "salt boiler"; "canoe maker" ]
+                "The sand is black, and so hot by noon that dogs cross it at a gallop."
+                "Shallow pits have been dug above the tide line and lined with leaves, each just long enough for a sack."
+            place
+                "bakers' cracks"
+                PlaceKind.Under
+                Terrain.Open
+                true
+                false
+                Part.Below
+                [ "baker"; "tray carrier" ]
+                "Bakers slide their trays into hot cracks in the rock, and each crack has its own loaf, from pale to black."
+                "One crack now bakes a tray in half the time, and two bakers have fallen out over whether to tell the smoke watcher."
+            place
+                "old lava pipe"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                [ "rope maker" ]
+                "A round tunnel as smooth as a drain shows where melted rock ran, with a tide mark at the height of a chest."
+                "Yellow dust lies at every narrow place, and the gardens say that it is turmeric and the wharf says that it is sulphur."
+            place
+                "sulphur room"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                [ "sulphur digger" ]
+                "Yellow crystals cover the walls like frost, and stain for good any coat that brushes against them."
+                "The price list on the wall is in fresh chalk, though the island gave up the sulphur trade as bad for the pepper." ]
+        BelowShut =
+          Some "The air at the mouth of the pipe shivers with heat, and a dropped leaf curls up before it lands."
+        Ways =
+          [ { Text = "The spice boats from the wharf, which smell so good that people queue to join the crew."
+              To = None
+              Shut = None }
+            { Text = "The canoe crossing to the next island, with a flat rock half way for picnics."
+              To = None
+              Shut = Some "The canoes lie upside down on the grass, with wet tar on every one." }
+            { Text = "The shore path to a deep bay, where foreign ships come in for water."
+              To = None
+              Shut = None } ]
+        Dangers =
+          [ { Text = "Steam that comes up through new holes in old paths."
+              Foe = None
+              Level = 1 }
+            { Text = "Pepper thieves with long picking hooks, who will use them on people."
+              Foe = Some "bandit"
+              Level = 1 }
+            { Text = "A long green snake in the wild garden, which likes to lie along a branch at head height."
+              Foe = Some "giant-venomous-snake"
+              Level = 1 } ]
+        Ties =
+          Some
+              { Aims = [ AimKind.StopThing; AimKind.GetThing ]
+                Has = [ Nature.Heat; Nature.Sea; Nature.Heights ]
+                Never = [ Nature.Cold ]
+                Troubles =
+                  [ { Who = "the best grader"
+                      Wants = "to have somebody else smell {thing} before he says aloud where it has been" }
+                    { Who = "the heirs of the wild garden"
+                      Wants = "to agree on {person} as the one who will divide it between them" }
+                    { Who = "the smoke watcher"
+                      Wants = "to show {person} from the top what he does not dare to put in a report" } ]
+                Uses =
+                  [ { Place = "spice wharf"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Betrays ] }
+                    { Place = "kitchen springs"
+                      Does = [ PlaceUse.Gathers ] }
+                    { Place = "vanilla house"
+                      Does = [ PlaceUse.Shelters ] }
+                    { Place = "cinder top"
+                      Does = [ PlaceUse.Bars; PlaceUse.Shows ] }
+                    { Place = "garden run wild"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "black sand bay"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "bakers' cracks"
+                      Does = [ PlaceUse.Shows ] }
+                    { Place = "old lava pipe"
+                      Does = [ PlaceUse.Bars ] }
+                    { Place = "sulphur room"
+                      Does = [ PlaceUse.Guards ] } ] } }
+      { Id = "city-of-fields-inside-the-walls"
+        Name = "field city"
+        World = None
+        Land =
+          "A great walled city has shrunk to a third of its people, and wheat, orchards and streets of hedges now fill the rest of it."
+        Tone = "Proud of its walls and easy with its mud. People give directions by what used to stand there."
+        Settings = [ Setting.City; Setting.Farm ]
+        Needs = []
+        Places =
+          [ place
+                "plough gate market"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "gate clerk"; "seed seller"; "silk seller" ]
+                "Seed stalls and silk stalls stand side by side, with one long boot scraper for the customers of both."
+                "The tax is on whatever comes into the city, and the gate clerk has begun to charge turnips that grew inside it."
+            place
+                "council barn"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "councillor"; "hay carter"; "usher" ]
+                "Hay is stacked to the painted ceiling of the council hall, and forty councillors meet in the space that is left."
+                "The hay is moved before each vote, and the same three members always end up behind it."
+            place
+                "lamp post orchard"
+                PlaceKind.Open
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "pear grower"; "letter carrier" ]
+                "Pear trees stand between old street lamps in two straight lines, because they were planted down the middle of a road."
+                "The growers still have house numbers, and one of them answers the letters that come for the people who lived there."
+            place
+                "fountain pasture"
+                PlaceKind.Open
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "cow keeper"; "cheese maker" ]
+                "Cows drink at a marble fountain with twelve stone horses round it, and have licked the noses off."
+                "The fountain runs as well as ever, though the city stopped paying for its water when the cows came."
+            place
+                "donkey wall"
+                PlaceKind.Height
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "wall guard"; "donkey keeper" ]
+                "The wall is eight miles long and has fourteen guards, who ride round the top of it on donkeys."
+                "The guards asked for fewer miles, and the council sent them a plan with a piece of the wall left off."
+            place
+                "hedge streets"
+                PlaceKind.Road
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "hedge cutter" ]
+                "Hedges have grown up where the house walls were, with gaps for the doors, and one of the gaps has a doormat."
+                "The hedge cutter was told to clear one street completely, and has asked to see who signed the order."
+            place
+                "roofless quarter"
+                PlaceKind.Ruin
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "brick cleaner"; "timber buyer" ]
+                "Whole streets have been sold for their roof beams, and cherry trees look out of the upstairs windows."
+                "The timber buyer now pays for floors too, but only in houses that have a cellar."
+            place
+                "mushroom cellars"
+                PlaceKind.Under
+                Terrain.Open
+                true
+                false
+                Part.Below
+                [ "mushroom grower"; "barrow pusher" ]
+                "Mushrooms grow in old wine racks, one sort to a bay, under houses that are no longer there."
+                "One grower pays rent to the farmer who ploughs above her, and he has never asked what it is for."
+            place
+                "great conduit"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                [ "pipe layer" ]
+                "A water channel built for three times as many people runs a hand deep now, between ledges wide enough to walk on."
+                "The pipe to the fountain has been patched with a silver tray, beaten flat, with half a coat of arms on it."
+            place
+                "siege granary"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                [ "granary clerk" ]
+                "Pits in the shape of bottles were cut to feed the city through a siege, each with a ladder down to old grey barley."
+                "One pit is full to the neck with new wheat, and the farmers all told the council that it was a poor year." ]
+        BelowShut = Some "The trapdoor is under a farmer's turnip heap, and the heap is taller than the farmer."
+        Ways =
+          [ { Text = "The south gate, built for ten carts side by side and used by one at a time."
+              To = None
+              Shut = None }
+            { Text = "The road to the river port, an hour beyond the walls, which the city still calls a suburb."
+              To = None
+              Shut = None }
+            { Text = "A gap in the wall behind the pig sheds, known to every child."
+              To = None
+              Shut = Some "A sow lies in the gap with a row of piglets, and lets nobody by." } ]
+        Dangers =
+          [ { Text = "House fronts that lean over the lanes with nothing behind them."
+              Foe = None
+              Level = 1 }
+            { Text = "Beam strippers who take down roofs without asking who is underneath."
+              Foe = Some "tough"
+              Level = 1 }
+            { Text = "Half wild goats in the roofless quarter, which charge at anybody on a stair."
+              Foe = Some "goat"
+              Level = 1 } ]
+        Ties =
+          Some
+              { Aims = [ AimKind.FindOut; AimKind.WinOver ]
+                Has = [ Nature.Crowds; Nature.Empty; Nature.FreshWater ]
+                Never = [ Nature.Sea ]
+                Troubles =
+                  [ { Who = "the gate clerk"
+                      Wants =
+                        "to have {thing} weighed in front of witnesses, because he is tired of being called a thief" }
+                    { Who = "the three members behind the hay"
+                      Wants =
+                        "to have {person} voted onto the council while the other members are looking at the ceiling" }
+                    { Who = "the timber buyer"
+                      Wants = "to buy the one cellar that has {thing} in it for no more than the price of an empty one" } ]
+                Uses =
+                  [ { Place = "plough gate market"
+                      Does = [ PlaceUse.Gathers ] }
+                    { Place = "council barn"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Betrays ] }
+                    { Place = "lamp post orchard"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "donkey wall"
+                      Does = [ PlaceUse.Shows ] }
+                    { Place = "hedge streets"
+                      Does = [ PlaceUse.Bars; PlaceUse.Hides ] }
+                    { Place = "roofless quarter"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "mushroom cellars"
+                      Does = [ PlaceUse.Shelters; PlaceUse.Betrays ] }
+                    { Place = "great conduit"
+                      Does = [ PlaceUse.Bars ] }
+                    { Place = "siege granary"
+                      Does = [ PlaceUse.Guards; PlaceUse.Hides ] } ] } }
+      { Id = "caravan-that-never-left"
+        Name = "caravan town"
+        World = None
+        Land =
+          "A caravan stopped to rest at the edge of the dunes a hundred years ago, and the town of tents that grew from it still says that it is leaving."
+        Tone = "Cheerful, grand and half packed. It is rude to ask anybody when."
+        Settings = [ Setting.City; Setting.Wild ]
+        Needs = []
+        Places =
+          [ place
+                "caravan master's awning"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "caravan master"; "crier"; "tea pourer" ]
+                "The caravan master reads out the order of march each morning, and everybody cheers and goes to open their shops."
+                "The order has been changed for the first time in years, and a soap seller now goes ahead of the water carts."
+            place
+                "saddle street"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "spice dealer"; "saddler"; "tent mender" ]
+                "The shop counters are camel saddles, strapped down and polished, and the customers sit on rolled beds."
+                "One shopkeeper has bought a wardrobe, and the rest of the street is getting up a petition."
+            place
+                "camel lines"
+                PlaceKind.Camp
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "camel drover"; "farrier"; "dung seller" ]
+                "The camels are descended from the first ones, and most have never carried anything further than from the well."
+                "The drover loads thirty of them each evening and walks them in a circle, and the circle is getting wider."
+            place
+                "carts on bricks"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "wheelwright"; "vine grower" ]
+                "The carts of the first families stand on bricks with porches and upstairs rooms, and their wheels hang over the doors."
+                "One family has sent its wheels to be mended, and the neighbours have stopped lending it sugar."
+            place
+                "melon hollow"
+                PlaceKind.Open
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "melon grower" ]
+                "Melons grow in a dip between two dunes, each behind its own small fence of palm leaf."
+                "The grower dries most of the crop and packs it in saddle bags, and says that everybody else has forgotten how."
+            place
+                "scout's dune"
+                PlaceKind.Height
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "scout" ]
+                "A ladder laid flat on the sand goes up the tallest dune, to a stool, a flag and a sunshade."
+                "The scout is paid to look out for the other half of the caravan, which went ahead to find a better place."
+            place
+                "first stop"
+                PlaceKind.Camp
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                []
+                "A day along the old route is the next camping place, with a ring of stones and firewood stacked for a hundred people."
+                "The firewood is fresh, and it is from a tree that does not grow on this side of the dunes."
+            place
+                "baggage pits"
+                PlaceKind.Under
+                Terrain.Open
+                true
+                false
+                Part.Below
+                [ "baggage clerk"; "mat weaver" ]
+                "Whatever was too heavy to unpack lies in pits under mats, with labels for a city at the far end of the road."
+                "A wedding dress is aired there every spring by an old woman, who says that she is only minding it."
+            place
+                "milk holes"
+                PlaceKind.Under
+                Terrain.Open
+                false
+                false
+                Part.Below
+                [ "tiler" ]
+                "Under the carpets of the best tents are tiled rooms with baths, which their owners call holes to keep the milk in."
+                "A mason visits twice a year with a covered cart, and is introduced to everybody as a cousin."
+            place
+                "rest house under sand"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                []
+                "A walled rest house lies inside the dune, roofed with palm trunks, with stalls for two hundred camels."
+                "The guest book stops on the day that the caravan did, and the last entry says that the road ahead is open." ]
+        BelowShut = Some "The hatch is under the caravan master's own carpet, and he is sitting on it with six guests."
+        Ways =
+          [ { Text = "The north track, with a water jar in the shade at the end of each day."
+              To = None
+              Shut = None }
+            { Text = "The old route east, marked by posts."
+              To = None
+              Shut = Some "Sand lies over the posts, and only the tip of the first one shows." }
+            { Text = "The mail camel, which has room for one passenger at a time and complains about it."
+              To = None
+              Shut = None } ]
+        Dangers =
+          [ { Text = "Steep sand that slides and buries a walker to the neck."
+              Foe = None
+              Level = 1 }
+            { Text = "Riders from the dunes who tax every camp, and say that this one owes for a hundred years."
+              Foe = Some "bandit"
+              Level = 1 }
+            { Text = "Centipedes as long as a saddle, in any crate that has stood for a while."
+              Foe = Some "giant-centipede"
+              Level = 1 } ]
+        Ties =
+          Some
+              { Aims = [ AimKind.WinOver; AimKind.GetOut ]
+                Has = [ Nature.Dry; Nature.Heat; Nature.Crowds ]
+                Never = [ Nature.Sea ]
+                Troubles =
+                  [ { Who = "the caravan master"
+                      Wants =
+                        "to hear from {person} how the road ahead really is, and then to be the only one who knows" }
+                    { Who = "the family with the mended wheels"
+                      Wants = "to trade {thing} for two strong camels and a place near the front" }
+                    { Who = "the owners of the tiled baths"
+                      Wants = "to give {person} a hot bath, a good bed and no reason at all to talk about the open road" } ]
+                Uses =
+                  [ { Place = "caravan master's awning"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Betrays ] }
+                    { Place = "camel lines"
+                      Does = [ PlaceUse.Betrays ] }
+                    { Place = "carts on bricks"
+                      Does = [ PlaceUse.Shelters ] }
+                    { Place = "melon hollow"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "scout's dune"
+                      Does = [ PlaceUse.Bars; PlaceUse.Shows ] }
+                    { Place = "first stop"
+                      Does = [ PlaceUse.Hides; PlaceUse.Shows ] }
+                    { Place = "baggage pits"
+                      Does = [ PlaceUse.Hides; PlaceUse.Gathers ] }
+                    { Place = "milk holes"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "rest house under sand"
+                      Does = [ PlaceUse.Guards; PlaceUse.Bars ] } ] } }
+      { Id = "city-of-painted-streets"
+        Name = "theatre city"
+        World = None
+        Land =
+          "A city that lives by plays and festivals, where whole streets are painted scenery and it takes a knock on the wall to be sure."
+        Tone = "Quick, vain and kind to beginners. People rehearse their quarrels, and make them up in costume."
+        Settings = [ Setting.City ]
+        Needs = []
+        Places =
+          [ place
+                "ticket square"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "ticket seller"; "nut roaster"; "critic" ]
+                "Ticket sellers walk along the queue for a rival's play and act out its last scene, badly."
+                "One play has been sold out for a year, and the ticket sellers have not managed to learn how it ends."
+            place
+                "canvas street"
+                PlaceKind.Road
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "scene painter"; "frame carpenter" ]
+                "Both sides of the street are cloth on frames, with painted shadows that are right only at four in the afternoon."
+                "The flower pot in one painted window is real, and the flowers in it have been watered."
+            place
+                "thunder workshop"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "noise maker"; "tinsmith" ]
+                "Thunder is made here with iron balls in long wooden gutters, and rain is sold by the tray."
+                "A customer has ordered the noise of a large family at supper, to be played every evening in a private house."
+            place
+                "giants' shed"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "wicker weaver"; "giant bearer"; "paper paster" ]
+                "Festival giants of wicker and paper wait for the next parade, with their heads in a row and their legs on pegs."
+                "One giant came home from the last parade heavier than it went out, and its four bearers want more pay."
+            place
+                "understudies' lodging house"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "landlady"; "understudy"; "voice teacher" ]
+                "Forty understudies live here, and whoever cries out in the night is answered with the next line."
+                "One lodger has learned the mayor's voice and walk to perfection, and no play in the city has a mayor in it."
+            place
+                "last year's streets"
+                PlaceKind.Ruin
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "night watchman"; "canvas scraper" ]
+                "Used scenery is stacked behind the theatres in layers, so that one walks from a palace through a harbour into a snow field."
+                "The watchman says that the painted harbour has one boat more than the painter was paid for."
+            place
+                "firework yard"
+                PlaceKind.Open
+                Terrain.Open
+                false
+                false
+                Part.Here
+                [ "firework maker"; "powder grinder" ]
+                "Low huts stand far apart behind banks of earth, and everybody who works here wears felt slippers."
+                "The firework maker has been paid in full for a display over a field that has no road and no seats."
+            place
+                "under the great stage"
+                PlaceKind.Under
+                Terrain.Open
+                true
+                false
+                Part.Below
+                [ "trap worker"; "rope hand" ]
+                "Wheels, lifts and ropes fill the dark under the stage, and six people in slippers can send up a forest."
+                "The trap workers have voted not to raise one famous actor any more, and he takes the steps without a word."
+            place
+                "costume tunnels"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                [ "wardrobe keeper"; "moth catcher" ]
+                "Racks of clothes run under nine theatres, kings first and beggars last, and people come out dressed as somebody else."
+                "Twelve guards' uniforms go out on hire each month, and come back with real mud on the boots."
+            place
+                "sea battle stage"
+                PlaceKind.Water
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                [ "ship painter" ]
+                "A stage made for sea battles lies under the oldest theatre, still full of water, with two small warships at anchor."
+                "The city has no money for the pumps, and pays a painter to keep both of the ships looking new." ]
+        BelowShut = Some "The trap in the great stage is shut, and forty dancers are stamping on top of it."
+        Ways =
+          [ { Text = "The players' road, with a stage and a bad inn in every village."
+              To = None
+              Shut = None }
+            { Text = "The scenery wagons, which carry palaces out to other towns and come back with planks."
+              To = None
+              Shut = None }
+            { Text = "The plain gate, next to a much finer one that is painted on the wall."
+              To = None
+              Shut = Some "The plain gate is blocked by a wooden castle that was built a yard too wide for it." } ]
+        Dangers =
+          [ { Text = "Sandbags, lamps and lifts, over and under anybody who stands on the wrong mark."
+              Foe = None
+              Level = 1 }
+            { Text = "Applauders for hire, who are also paid to stop other people's plays, with sticks."
+              Foe = Some "tough"
+              Level = 1 }
+            { Text = "Rats by the hundred in the velvet of the costume tunnels."
+              Foe = Some "swarm-of-rats"
+              Level = 1 } ]
+        Ties =
+          Some
+              { Aims = [ AimKind.FindSomebody; AimKind.FindOut ]
+                Has = [ Nature.Crowds; Nature.Dark ]
+                Never = [ Nature.Empty ]
+                Troubles =
+                  [ { Who = "the writer of the sold out play"
+                      Wants = "to have {person} sit through the last act and say honestly whether it is an ending" }
+                    { Who = "the lodger who does the mayor"
+                      Wants = "to borrow {thing} for one performance, and to put it back where it lives" }
+                    { Who = "the firework maker"
+                      Wants = "to keep {person} well away from that field without giving away who ordered the display" } ]
+                Uses =
+                  [ { Place = "ticket square"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Betrays ] }
+                    { Place = "canvas street"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "giants' shed"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "understudies' lodging house"
+                      Does = [ PlaceUse.Gathers ] }
+                    { Place = "last year's streets"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "firework yard"
+                      Does = [ PlaceUse.Guards ] }
+                    { Place = "under the great stage"
+                      Does = [ PlaceUse.Betrays ] }
+                    { Place = "costume tunnels"
+                      Does = [ PlaceUse.Hides; PlaceUse.Bars ] }
+                    { Place = "sea battle stage"
+                      Does = [ PlaceUse.Guards; PlaceUse.Bars ] } ] } }
+      { Id = "cheese-caves-and-herd-lift"
+        Name = "cheese country"
+        World = None
+        Land =
+          "High green pastures lie on top of a cliff, with a wooden lift big enough for thirty cows and caves in the rock where cheese is left to ripen."
+        Tone = "Calm, broad and fond of sums. A person is trusted once a cow has leaned on them."
+        Settings = [ Setting.Farm; Setting.Mountain ]
+        Needs = []
+        Places =
+          [ place
+                "great lift yard"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "lift master"; "hay seller"; "carter" ]
+                "Thirty cows ride up the cliff on one wooden floor, while barrels of water go down on the other side to balance them."
+                "The lift stops for a moment half way up on every trip, and the lift master takes off his hat."
+            place
+                "cowbell street"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "bell founder"; "strap maker"; "cheese buyer" ]
+                "Cowbells hang in rows by their notes, and a herder rings the whole herd in the shop before adding to it."
+                "A customer wants a bell that cannot be heard beyond ten paces, and will not say what sort of animal it is for."
+            place
+                "horn huts"
+                PlaceKind.Camp
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "herder"; "butter maker" ]
+                "Herders in huts on far hillsides talk to each other with wooden horns twice as long as a person, mostly about food."
+                "One hut answers every call very politely, a little out of tune, in a way that its owner never used to."
+            place
+                "tasting pastures"
+                PlaceKind.Open
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "grass steward"; "milkmaid" ]
+                "Each strip of grass has a board that tells what it does to the cheese, from walnut to wet dog."
+                "The strip that tastes of wet dog has the best fence of them all, and a new lock on its gate."
+            place
+                "marmot slope"
+                PlaceKind.Open
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "marmot catcher" ]
+                "Marmots whistle from a hundred holes, and have dug so much out of the slope that cows go round it."
+                "The cave keeper comes up here with a sieve, and goes through the earth that the marmots have thrown out."
+            place
+                "bull hill"
+                PlaceKind.Height
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "bull herd" ]
+                "The bulls of nine farms spend the summer on one stony hill, each on a rock of his own."
+                "The bulls have stopped fighting and lie in a ring with their heads outwards, and the bull herd has moved his hut away."
+            place
+                "stuck lift"
+                PlaceKind.Ruin
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                []
+                "An older lift hangs half way up the cliff where it jammed, with a hay rack and a milking stool on it."
+                "Grass has grown over its floor, and is kept as short as a lawn."
+            place
+                "ripening caves"
+                PlaceKind.Under
+                Terrain.Open
+                true
+                false
+                Part.Below
+                [ "cave keeper"; "cheese turner" ]
+                "Ten thousand wheels of cheese lie on spruce boards, and each is turned, rubbed with salt and spoken to twice a week."
+                "The keeper has cleared her coldest shelves of cheese, and tells the turners that the shelves are resting."
+            place
+                "cheese bank"
+                PlaceKind.Under
+                Terrain.Open
+                true
+                false
+                Part.Below
+                [ "bank clerk"; "plug borer" ]
+                "Farmers pay what they owe in wheels of cheese, and a clerk bores a thin plug from each to see if it is honest."
+                "The bank has lent money against two hundred wheels from one farm, and the clerk now visits them with a scarf over his nose."
+            place
+                "blue crack"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                [ "mould scraper" ]
+                "A split in the rock breathes cold air over a row of shelves, and whatever is left there turns blue."
+                "A boot, a wooden spoon and a love letter have been put there to turn blue, each with a date on it." ]
+        BelowShut =
+          Some
+              "Fresh wax seals the cave doors all the way round, with a notice that one draught would spoil the cheese."
+        Ways =
+          [ { Text = "The great lift, down to the valley road."
+              To = None
+              Shut = Some "The lift is at the top with a cow on it that will not get off." }
+            { Text = "The ridge path to the next high valley, marked by cheese rinds nailed to posts."
+              To = None
+              Shut = None }
+            { Text =
+                "The hay wire, which carries bundles down to a far village, and now and then a person who can hold on."
+              To = None
+              Shut = None } ]
+        Dangers =
+          [ { Text = "Cloud that settles on the pasture and hides where it ends."
+              Foe = None
+              Level = 1 }
+            { Text = "Cheese thieves with sledges, and wool tied over their boots."
+              Foe = Some "bandit"
+              Level = 1 }
+            { Text = "Wolves that have learned which bells belong to calves."
+              Foe = Some "wolf"
+              Level = 1 } ]
+        Ties =
+          Some
+              { Aims = [ AimKind.GetThing; AimKind.FindSomebody ]
+                Has = [ Nature.Heights; Nature.Cold ]
+                Never = [ Nature.Sea ]
+                Troubles =
+                  [ { Who = "the lift master"
+                      Wants = "to pass {thing} across to the stuck lift without his passengers asking who is there" }
+                    { Who = "the clerk of the cheese bank"
+                      Wants =
+                        "to put {person} in charge of the two hundred wheels, and to go on a long visit to his aunt" }
+                    { Who = "the bull herd"
+                      Wants = "to get back {thing}, which he dropped in the place where the bulls now lie" } ]
+                Uses =
+                  [ { Place = "great lift yard"
+                      Does = [ PlaceUse.Gathers ] }
+                    { Place = "cowbell street"
+                      Does = [ PlaceUse.Betrays ] }
+                    { Place = "horn huts"
+                      Does = [ PlaceUse.Shelters; PlaceUse.Shows ] }
+                    { Place = "marmot slope"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "bull hill"
+                      Does = [ PlaceUse.Guards ] }
+                    { Place = "stuck lift"
+                      Does = [ PlaceUse.Bars; PlaceUse.Hides ] }
+                    { Place = "ripening caves"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "cheese bank"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Betrays ] }
+                    { Place = "blue crack"
+                      Does = [ PlaceUse.Bars; PlaceUse.Guards ] } ] } }
+      { Id = "berry-bogs-of-the-one-sluice"
+        Name = "berry bogs"
+        World = None
+        Land =
+          "Flat red bogs are flooded field by field to float the berries off, and one great sluice decides whose turn it is to be under water."
+        Tone = "Wet footed and polite, with long memories. Thanks and grudges are both paid in jam."
+        Settings = [ Setting.Farm; Setting.Water ]
+        Needs = []
+        Places =
+          [ place
+                "sluice green"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "sluice keeper"; "boot seller"; "jam taster" ]
+                "The great sluice has a wheel with room for four people, and a bench on each side for the farms that are for and against."
+                "The keeper listens to both benches with great care, and lately she has turned the wheel before they sit down."
+            place
+                "jam sheds"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "jam boiler"; "jar washer"; "wasp catcher" ]
+                "Copper pans wide enough to bath in stand over the fires, and the boilers stir them with oars."
+                "One shed has boiled no jam this season, and does well out of a dark red ink."
+            place
+                "house of turns"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "water clerk"; "map painter" ]
+                "One wall is a painted map of all the fields, with a cork boat hung on whichever of them is flooded."
+                "The book of turns is in the clerk's bad writing from end to end, but for one beautiful page."
+            place
+                "floating harvest"
+                PlaceKind.Water
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "berry picker"; "punt hand" ]
+                "Pickers in high boots walk through a field that looks like a red carpet, and pull it to the bank with a rope of planks."
+                "The pickers have asked for gloves to work the east fields, though a berry picker is proud of red hands."
+            place
+                "onion farm"
+                PlaceKind.Open
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "onion farmer"; "string maker" ]
+                "One farm in the middle of the bogs has never been flooded, and grows onions in rows like ruled lines."
+                "The farmer pays for his turn at the water every year, and asks each time to be passed over."
+            place
+                "duckboard mile"
+                PlaceKind.Road
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "plank mender" ]
+                "A path of single planks crosses the deep bog, and two people who meet on it must agree who walks backwards."
+                "A side path leads to a field that has never grown a berry, and its planks wear out faster than those of the main one."
+            place
+                "field left under"
+                PlaceKind.Water
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "eel fisher" ]
+                "One field was never drained again, and water lilies grow round a gate that still opens and shuts with the ripples."
+                "The family that farmed it left with four new carts, straight after the worst harvest of their lives."
+            place
+                "jar cellar"
+                PlaceKind.Under
+                Terrain.Open
+                true
+                false
+                Part.Below
+                [ "jar keeper"; "notary" ]
+                "Jam from eighty harvests stands on brick shelves, bright red at one end and nearly black at the other."
+                "Farms keep their bargains on paper under the lids, and one jar from long ago has a new cloth cover."
+            place
+                "berry pipes"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                [ "drain digger" ]
+                "Brick pipes as high as a door lead off under the bogs, each with a painted berry to show whose field it feeds."
+                "One pipe has an onion painted on it, and a flap that is bolted on the farm's side."
+            place
+                "oak sluice chamber"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                []
+                "An older sluice of black oak stands beneath the great one, with a fish carved on the post where the water ought to reach."
+                "The turns of all the farms are cut in its beam, in an order that would surprise most of the people upstairs." ]
+        BelowShut = Some "The hatch lies under a yard of red water, with berries turning slowly over it."
+        Ways =
+          [ { Text = "The jam road to the market towns, on a bank between two floods."
+              To = None
+              Shut = None }
+            { Text = "Berry barges down the main drain, for anybody who does not mind pink trousers."
+              To = None
+              Shut = Some "The drain has been let down, and the barges sit in a row on the mud." }
+            { Text = "The duckboards north, to dry heath and sheep."
+              To = None
+              Shut = None } ]
+        Dangers =
+          [ { Text = "Moss that looks like a lawn, with deep water under it."
+              Foe = None
+              Level = 1 }
+            { Text = "Night men who open other people's sluices and are paid by the field."
+              Foe = Some "tough"
+              Level = 1 }
+            { Text = "A water snake as long as a punt, which hunts frogs and is not good at telling a frog from a foot."
+              Foe = Some "giant-venomous-snake"
+              Level = 1 } ]
+        Ties =
+          Some
+              { Aims = [ AimKind.StopThing; AimKind.WinOver ]
+                Has = [ Nature.FreshWater ]
+                Never = [ Nature.Sea; Nature.Heights ]
+                Troubles =
+                  [ { Who = "the sluice keeper"
+                      Wants =
+                        "to have {person} take a turn at the wheel, so that both benches can be cross with somebody else" }
+                    { Who = "the onion farmer"
+                      Wants = "to dig up {thing} on a day when no neighbour is leaning on his fence" }
+                    { Who = "the ink boiler"
+                      Wants = "to buy back {thing}, which went out by mistake in a crate of ink bottles" } ]
+                Uses =
+                  [ { Place = "sluice green"
+                      Does = [ PlaceUse.Gathers ] }
+                    { Place = "jam sheds"
+                      Does = [ PlaceUse.Betrays ] }
+                    { Place = "house of turns"
+                      Does = [ PlaceUse.Shows ] }
+                    { Place = "onion farm"
+                      Does = [ PlaceUse.Hides; PlaceUse.Betrays ] }
+                    { Place = "duckboard mile"
+                      Does = [ PlaceUse.Bars ] }
+                    { Place = "field left under"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "jar cellar"
+                      Does = [ PlaceUse.Hides; PlaceUse.Gathers ] }
+                    { Place = "berry pipes"
+                      Does = [ PlaceUse.Bars ] }
+                    { Place = "oak sluice chamber"
+                      Does = [ PlaceUse.Guards; PlaceUse.Shows ] } ] } }
+      { Id = "hive-carts-of-the-hedge-lanes"
+        Name = "honey plain"
+        World = None
+        Land =
+          "A windy plain is cut up by high hedges, and beekeepers move their hives by cart from flower to flower, on lanes kept for them alone."
+        Tone = "Soft voiced and slow moving, because of the bees. Arguments are held in whispers and last for years."
+        Settings = [ Setting.Farm ]
+        Needs = []
+        Places =
+          [ place
+                "hive cart halt"
+                PlaceKind.Camp
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "beekeeper"; "veil sewer"; "cart driver" ]
+                "Forty carts of hives stand in a ring with their shafts down, and everybody eats supper under a veil."
+                "One keeper always asks for the lane with the fewest flowers, and always comes back with the most honey."
+            place
+                "candle town"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "candle maker"; "wick twister"; "honey buyer" ]
+                "Candles are put out to whiten on every sill, and on a hot day the whole street bends the same way."
+                "A buyer who takes candles by the hundred insists on the dear sort that has no smell of honey."
+            place
+                "flower lookout"
+                PlaceKind.Height
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "flag hoister"; "seed merchant" ]
+                "A lookout on a tall mast hoists a flag for each flower as it opens, so that the carts know which way to go."
+                "The yellow flag went up last week for a field of turnips, and nine carts drove there and stayed."
+            place
+                "mead barn"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "mead brewer"; "fiddler"; "cooper" ]
+                "The barn doors are tied back for the bees, who drink free, and a boy with a feather helps the drunk ones up."
+                "The brewer is buying back every bottle of one year's mead, at three times what he sold it for."
+            place
+                "double hedge"
+                PlaceKind.Road
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "hedge layer" ]
+                "Two thorn hedges run side by side for a mile, with a green passage between them that has grown a roof."
+                "The hedge layer is the neatest on the plain, and leaves the outside of this one ragged on purpose."
+            place
+                "heather waste"
+                PlaceKind.Open
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "turf cutter" ]
+                "Purple heath runs off to the skyline, with old straw hives standing about on it like a village of hats."
+                "The hives belong to nobody now, and whoever takes the honey leaves a fair price under a stone."
+            place
+                "leaning wood"
+                PlaceKind.Wood
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "firewood seller" ]
+                "The wind has bent every tree to the east, and people come out of the wood with their heads on one side."
+                "One large tree leans to the west, and the firewood seller always takes visitors round it by another way."
+            place
+                "wintering cellar"
+                PlaceKind.Under
+                Terrain.Open
+                true
+                false
+                Part.Below
+                [ "cellar keeper"; "hive mender" ]
+                "Hives are brought down here for the cold months, and the hum comes up through the soles of one's boots."
+                "The cellar keeper charges for every hive but one, which has its own shelf and a brass plate of thanks."
+            place
+                "sunk hive road"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                []
+                "A paved road runs under the plain, out of the wind, with a niche for a light at every cart length."
+                "The candle ends in the niches are white, new and have no smell at all."
+            place
+                "honey tank"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                [ "honey dipper" ]
+                "A brick tank as deep as a house holds a pool of black honey, with a walk round it and a ladle on a chain."
+                "The honey in it was put by for a famine, and the dipper has a list of who may be told about it." ]
+        BelowShut = Some "A swarm as big as a sack hangs over the cellar door, and the keepers will not hear of smoke."
+        Ways =
+          [ { Text = "The hive road south, which follows the flowers and gives way to nobody."
+              To = None
+              Shut = None }
+            { Text = "The wool road across the plain, with a hedge on one side to walk behind."
+              To = None
+              Shut = None }
+            { Text = "The sail carts, which go east very well and west hardly at all."
+              To = None
+              Shut = Some "The sail carts lie on their sides in the grass with their masts down." } ]
+        Dangers =
+          [ { Text = "A cart of hives that has gone over in a rut."
+              Foe = None
+              Level = 1 }
+            { Text = "Hive rustlers who work in full veils, so that they have never been described."
+              Foe = Some "bandit"
+              Level = 1 }
+            { Text = "Mastiffs that guard the carts at night, and know only their own keeper."
+              Foe = Some "mastiff"
+              Level = 1 } ]
+        Ties =
+          Some
+              { Aims = [ AimKind.FindOut; AimKind.StopThing ]
+                Has = [ Nature.Empty; Nature.Dark ]
+                Never = [ Nature.Sea; Nature.Heights ]
+                Troubles =
+                  [ { Who = "the mead brewer"
+                      Wants = "to find out why he was offered {thing} for the last bottle of that year" }
+                    { Who = "the keeper of the poorest lane"
+                      Wants = "to take on {person} as a partner, because black honey is too heavy for one" }
+                    { Who = "the flag hoister"
+                      Wants = "to be forgiven for the yellow flag, once {person} has explained who asked for it" } ]
+                Uses =
+                  [ { Place = "hive cart halt"
+                      Does = [ PlaceUse.Gathers ] }
+                    { Place = "candle town"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Betrays ] }
+                    { Place = "flower lookout"
+                      Does = [ PlaceUse.Shows ] }
+                    { Place = "mead barn"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Betrays ] }
+                    { Place = "double hedge"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "heather waste"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "leaning wood"
+                      Does = [ PlaceUse.Bars; PlaceUse.Hides ] }
+                    { Place = "sunk hive road"
+                      Does = [ PlaceUse.Bars ] }
+                    { Place = "honey tank"
+                      Does = [ PlaceUse.Guards; PlaceUse.Hides ] } ] } }
+      { Id = "plateau-of-the-egg-gatherers"
+        Name = "bird plateau"
+        World = None
+        Land =
+          "A bare stone plateau with wind, thin grass and a round observatory, which ends in cliffs so full of birds that the rock seems to move."
+        Tone = "Spare, exact and dry. There is little up here, so everybody knows what each thing is for."
+        Settings = [ Setting.Mountain; Setting.Wild ]
+        Needs = []
+        Places =
+          [ place
+                "egg gatherers' row"
+                PlaceKind.Town
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "egg gatherer"; "rope twister"; "egg packer" ]
+                "Low stone houses stand with their backs to the wind, and eggs of nine colours are sold from trays of bran."
+                "The rule is to leave one egg in every nest, and one family has begun to put eggs back."
+            place
+                "round observatory"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "star watcher"; "lens grinder"; "mule driver" ]
+                "The whole roof turns on stone balls, pulled by a mule that works at night and sleeps in the library."
+                "The star watcher has turned the great tube away from the sky, and points it at the cliffs every clear night."
+            place
+                "down barn"
+                PlaceKind.Building
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "down cleaner"; "quilt maker" ]
+                "Down is sorted in a barn without a draught, where people wear scarves over their mouths and walk as if asleep."
+                "One quilt has been on its frame for thirty years, and has been made longer twice."
+            place
+                "shadow posts"
+                PlaceKind.Open
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "shepherd"; "post setter" ]
+                "Stone posts mark where the shadow of a tall pillar falls, and people arrange to meet at the third post after noon."
+                "The builder was never wrong by a finger, and set one of his posts two strides out of line."
+            place
+                "rope ledges"
+                PlaceKind.Height
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "rope holder"; "cliff climber" ]
+                "Gatherers walk down the cliff on ropes, each with its own knots, so that nobody pulls up the wrong person."
+                "A rope is let down each week at a stretch where no bird has ever nested, and the holder calls it practice."
+            place
+                "frost pools"
+                PlaceKind.Water
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "water carrier" ]
+                "A hundred round pools lie in the bare rock, each with moss of another colour and none with a stream."
+                "The water carrier fills her jars at one pool only, and tells everybody that it is the worst of them."
+            place
+                "mushroom stones"
+                PlaceKind.Open
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "goat herd" ]
+                "Wind and sand have worn the boulders thin at the foot, so that they stand about like mushrooms."
+                "The biggest one is propped up with a good oak chair, and the goat herd moves his goats if they go near."
+            place
+                "noon shaft"
+                PlaceKind.Under
+                Terrain.Open
+                true
+                false
+                Part.Below
+                [ "shaft keeper"; "pupil" ]
+                "From the floor of a deep shaft under the observatory one sees a coin of sky, and a line on the floor where noon falls."
+                "The shaft keeper has given his pupils a holiday, and goes down every day with two lunches."
+            place
+                "nest galleries"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                [ "dung digger" ]
+                "Tunnels open in the cliff among the nests, white to the knee with droppings that were once dug out and sold."
+                "A hammock and a shelf of cups have been put up in the last gallery, where the only door is the cliff."
+            place
+                "egg drawers"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                [ "egg collector" ]
+                "Thousands of blown eggs lie in drawers cut in the rock, each with the date and the ledge in brown ink."
+                "One drawer is labelled for a bird that the gatherers invented as a joke, and there is an egg in it." ]
+        BelowShut = Some "The roof has jammed with its great beam across the stair, and the mule has sat down."
+        Ways =
+          [ { Text = "The zigzag track, down to the first trees and the first inn."
+              To = None
+              Shut = None }
+            { Text = "The supply basket, which is wound up the cliff from the valley road."
+              To = None
+              Shut = Some "The basket is swinging in the wind like a bell, and the winder has gone in." }
+            { Text = "Across the plateau by a line of posts, three days to the next roof."
+              To = None
+              Shut = None } ]
+        Dangers =
+          [ { Text = "Wind at the edge, which drops just when one has learned to lean on it."
+              Foe = None
+              Level = 1 }
+            { Text = "Nest robbers who sell to collectors, and lower each other down by the heels."
+              Foe = Some "scout"
+              Level = 1 }
+            { Text = "Hawks that dive at anybody who carries a basket."
+              Foe = Some "hawk"
+              Level = 1 } ]
+        Ties =
+          Some
+              { Aims = [ AimKind.GetThing; AimKind.FindOut ]
+                Has = [ Nature.Heights; Nature.Empty; Nature.Cold ]
+                Never = [ Nature.Sea; Nature.Crowds ]
+                Troubles =
+                  [ { Who = "the star watcher"
+                      Wants =
+                        "to swap places with {person} for one night, and to walk the cliffs with a lantern instead" }
+                    { Who = "the family that puts eggs back"
+                      Wants = "to carry {thing} down to the very ledge that it came from" }
+                    { Who = "the quilt maker"
+                      Wants = "to learn how tall {person} is without having to say why" } ]
+                Uses =
+                  [ { Place = "egg gatherers' row"
+                      Does = [ PlaceUse.Gathers ] }
+                    { Place = "round observatory"
+                      Does = [ PlaceUse.Shows; PlaceUse.Gathers ] }
+                    { Place = "shadow posts"
+                      Does = [ PlaceUse.Shows ] }
+                    { Place = "rope ledges"
+                      Does = [ PlaceUse.Bars ] }
+                    { Place = "frost pools"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "mushroom stones"
+                      Does = [ PlaceUse.Hides; PlaceUse.Guards ] }
+                    { Place = "noon shaft"
+                      Does = [ PlaceUse.Betrays ] }
+                    { Place = "nest galleries"
+                      Does = [ PlaceUse.Bars; PlaceUse.Hides ] }
+                    { Place = "egg drawers"
+                      Does = [ PlaceUse.Guards ] } ] } }
+      { Id = "log-river-and-long-jam"
+        Name = "log river"
+        World = None
+        Land =
+          "A brown river carries cut trees down through a great forest, past the camps of the log drivers, to a jam of timber four miles long."
+        Tone = "Loud, wet and generous, with terrible singing. Whoever falls in buys the drinks."
+        Settings = [ Setting.Wild; Setting.Water ]
+        Needs = []
+        Places =
+          [ place
+                "log drivers' camp"
+                PlaceKind.Camp
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "log driver"; "camp cook"; "foreman" ]
+                "Two hundred pairs of spiked boots hang on one line, and the tables are scarred from being danced on."
+                "The foreman knows which log would free the jam, and has pointed out a different one to each driver."
+            place
+                "raft shop"
+                PlaceKind.Water
+                Terrain.Open
+                true
+                true
+                Part.Here
+                [ "shopkeeper"; "tooth puller"; "poleman" ]
+                "A shop on a raft is poled from camp to camp, and sells boots, pies and false teeth."
+                "The shopkeeper gives credit to one camp only, and that camp was struck when the jam began."
+            place
+                "log mark yard"
+                PlaceKind.Open
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "log sorter"; "mark smith" ]
+                "Each owner's mark is hammered into the end of the log, and sorters read them at a run from the bank."
+                "The mark of a duck has begun to turn up on very good oak, and the smith never made a hammer with a duck."
+            place
+                "splash dam"
+                PlaceKind.Water
+                Terrain.Open
+                true
+                false
+                Part.Here
+                [ "dam keeper"; "axe hand" ]
+                "A timber dam holds back a side stream, and when the gate is knocked out a whole hillside of logs leaves at once."
+                "The dam keeper has two letters that tell him to keep the gate shut, from two people who hate each other."
+            place
+                "long jam"
+                PlaceKind.Water
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "jam picker" ]
+                "Logs lie piled from bank to bank as high as a house, and young birches have taken root on top."
+                "A path goes over the middle of it, and somebody has fitted a handrail at the steep part."
+            place
+                "stump hill"
+                PlaceKind.Open
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "shingle cutter"; "berry picker" ]
+                "Stumps as wide as rooms cover a hill, and a few of them have been given a roof, a door and a chimney."
+                "The widest stump is for rent, and the shingle cutter warns people off it by praising it too much."
+            place
+                "grove with permits"
+                PlaceKind.Wood
+                Terrain.Rough
+                false
+                false
+                Part.Here
+                [ "tree measurer" ]
+                "The saws stopped at the edge of one grove, where a cart can drive through the hollow of a fallen trunk."
+                "Every crew holds a paper that lets them cut it, and every crew has found a reason to go round."
+            place
+                "heavy log cave"
+                PlaceKind.Under
+                Terrain.Open
+                true
+                false
+                Part.Below
+                [ "cave boss"; "log hauler" ]
+                "Logs too heavy to float are winched into a cave in the bank to dry, and are worth more than all the rest."
+                "The cave boss sells planks by the cart load, and the pile at the back is as high as ever."
+            place
+                "under the jam"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                []
+                "The river goes on beneath the jam through halls of wedged trunks, with green light and a steady drip."
+                "Planks have been pegged over the worst gaps, with the square nails that only the raft shop sells."
+            place
+                "buried sawmill"
+                PlaceKind.Under
+                Terrain.Rough
+                false
+                false
+                Part.Below
+                [ "saw sharpener" ]
+                "A sawmill that a landslip covered stands whole in the dark, with a log half way through the blade."
+                "The log in the blade is oak with a duck on it, and the man who owns the new mill says that he never had an old one." ]
+        BelowShut = Some "The gap between the logs is too narrow for a shoulder, and it creaks."
+        Ways =
+          [ { Text = "The river below the jam, by raft to the mill towns."
+              To = None
+              Shut = Some "The river below the jam is a trickle, and the rafts lie on the gravel." }
+            { Text = "The split log road upstream, which is hard on the teeth."
+              To = None
+              Shut = None }
+            { Text = "The carrying path round the jam, shared with people who have canoes on their heads."
+              To = None
+              Shut = None } ]
+        Dangers =
+          [ { Text = "Logs that roll underfoot, with cold water between them."
+              Foe = None
+              Level = 1 }
+            { Text = "Log pirates who saw the marks off and sell the timber back to its owner."
+              Foe = Some "bandit"
+              Level = 1 }
+            { Text = "A brown bear that fishes from the jam and shares it with nobody."
+              Foe = Some "brown-bear"
+              Level = 1 } ]
+        Ties =
+          Some
+              { Aims = [ AimKind.GetOut; AimKind.StopThing ]
+                Has = [ Nature.FreshWater; Nature.Empty ]
+                Never = [ Nature.Sea; Nature.Dry ]
+                Troubles =
+                  [ { Who = "the foreman"
+                      Wants =
+                        "to be told by {person} which log it is, because he has forgotten and two hundred drivers think that he knows" }
+                    { Who = "the keeper of the raft shop"
+                      Wants =
+                        "to send {thing} to the camp that owes her money, and to have a cup of tea brought back in return" }
+                    { Who = "the owner of the new mill"
+                      Wants = "to have {thing} sunk in the deepest pool of the river, and to be seen nowhere near it" } ]
+                Uses =
+                  [ { Place = "log drivers' camp"
+                      Does = [ PlaceUse.Gathers; PlaceUse.Betrays ] }
+                    { Place = "raft shop"
+                      Does = [ PlaceUse.Gathers ] }
+                    { Place = "log mark yard"
+                      Does = [ PlaceUse.Shows ] }
+                    { Place = "long jam"
+                      Does = [ PlaceUse.Bars ] }
+                    { Place = "stump hill"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "grove with permits"
+                      Does = [ PlaceUse.Guards ] }
+                    { Place = "heavy log cave"
+                      Does = [ PlaceUse.Hides ] }
+                    { Place = "under the jam"
+                      Does = [ PlaceUse.Bars; PlaceUse.Hides ] }
+                    { Place = "buried sawmill"
+                      Does = [ PlaceUse.Guards ] } ] } } ]

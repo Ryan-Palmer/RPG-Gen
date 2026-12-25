@@ -62,7 +62,8 @@ let notebook: DmNotebook =
               [ clue "clue-on-the-beach" (AtPlace world.PartyLocation)
                 clue "clue-in-the-mill" (AtPlace mill)
                 clue "clue-tam-carries" (WithPerson tam) ]
-            EarnedOn = None } ]
+            EarnedOn = None
+            ToldOn = None } ]
       Agendas = Map [ tam, "agenda-of-tam"; CharacterId "absent-reeve", "agenda-of-the-absent" ]
       Clocks =
         [ { Name = "clock-name"
@@ -177,25 +178,28 @@ let tests =
               Expect.isFalse (next.Contains "clue-in-the-mill") "nor the one out of reach"
           }
 
-          test "an earned truth is in the note for three pages, and its clues are no longer offered" {
+          test "an earned truth is in the note until a page tells it (#507), and its clues are no longer offered" {
               let earned =
                   { notebook with
                       Secrets =
                           [ { notebook.Secrets.Head with
-                                EarnedOn = Some 4 } ] }
+                                EarnedOn = Some 4
+                                ToldOn = None } ] }
 
               let soon = NotebookPrompts.notebookNote (withNotebook earned) (pages 5) false false
               Expect.stringContains soon "- hidden-truth-of-the-ferry" "told on the page after it is earned"
-              Expect.stringContains soon "AddLore" "and how to record it"
+              Expect.isFalse (soon.Contains "record it with AddLore") "code records it, once it is told"
               Expect.isFalse (soon.Contains "clue-on-the-beach") "its clues are done with"
 
               Expect.stringContains
-                  (NotebookPrompts.notebookNote (withNotebook earned) (pages 7) false false)
+                  (NotebookPrompts.notebookNote (withNotebook earned) (pages 12) false false)
                   "hidden-truth"
-                  "page 7 still"
+                  "page 12 still"
+
+              let told = Notebook.told 12 [ notebook.Secrets.Head.Truth ] earned
 
               Expect.isFalse
-                  ((NotebookPrompts.notebookNote (withNotebook earned) (pages 8) false false).Contains "hidden-truth")
+                  ((NotebookPrompts.notebookNote (withNotebook told) (pages 13) false false).Contains "hidden-truth")
                   "then not"
           }
 
@@ -274,13 +278,15 @@ let tests =
               let earnedOn (page: int) : Secret =
                   { Truth = line $"earned-truth-%04d{page}"
                     Clues = [ clue (line $"old-clue-%04d{page}") (AtPlace mill) ]
-                    EarnedOn = Some page }
+                    EarnedOn = Some page
+                    ToldOn = None }
 
               let openSecret (label: string) : Secret =
                   { Truth = line $"open-truth-{label}"
                     Clues =
                       [ for index in 1 .. Notebook.maxClues -> clue (line $"open-clue-{label}-{index}") (WithPerson tam) ]
-                    EarnedOn = None }
+                    EarnedOn = None
+                    ToldOn = None }
 
               let clockOf (label: string) (filled: int) : ProgressClock =
                   { Name = line label

@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Page": 3,
+    "Run": "20261224-395c-fresh-new",
+    "Scenario": "F06",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "Mira draws her weapon to stand guard over Bram, while Bram tries to scramble up the slick rocks to get away from the rising water.",
+    "Mira tries to intercept the scavenger to protect Bram, while Bram struggles to find a handhold to pull himself above the rising water.",
+    "Mira keeps pressing the scavenger with her blade, while Bram draws his weapon to assist her.",
+    "Mira attempts to use her quickness to disarm the scavenger, while Bram swings his longsword in a heavy downward arc to crush the creature's guard."
+  ],
+  "untilFightEnds": true
+}

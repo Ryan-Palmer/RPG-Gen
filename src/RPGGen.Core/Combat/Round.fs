@@ -713,6 +713,7 @@ let private emptyState (answers: RulingAnswers) (difficulty: StoryDifficulty opt
           Fallbacks = []
           Added = []
           Turns = []
+          Taken = Map.empty
           Demanded = [] }
       Dodgers = Set.empty
       Stood = Set.empty
@@ -893,14 +894,20 @@ let private refuseExtras (plan: Plan) (combatant: Combatant) (state: State) =
     extras |> List.fold (fun state (order, reason) -> add state (Refused(order.Actor, reason)) []) state
 
 let private playCombatant (plan: Plan) (state: State) (combatant: Combatant) =
-    let played = beginTurn plan combatant state |> actOnTurn plan combatant |> refuseExtras plan combatant
+    let began = beginTurn plan combatant state
+    let played = began |> actOnTurn plan combatant |> refuseExtras plan combatant
 
     let rolls = played.Outcome.Rolls |> List.skip state.Outcome.Rolls.Length
+
+    let taken =
+        { Began = began.Outcome.World
+          Events = played.Outcome.Events |> List.skip began.Outcome.Events.Length }
 
     { played with
         Outcome =
             { played.Outcome with
-                Turns = played.Outcome.Turns @ [ combatant.Id, rolls ] } }
+                Turns = played.Outcome.Turns @ [ combatant.Id, rolls ]
+                Taken = played.Outcome.Taken.Add(combatant.Id, taken) } }
 
 /// Who is still protected by last round's Dodge as the round begins.
 let private startingDodgers (dodging: Set<CharacterId>) (world: World) (start: Combat) =

@@ -164,6 +164,31 @@ let edgeQuestion (intent: string) (actor: string) (rolled: string) (foe: string)
     let lines, words = rulingLines order
     $"Action: {intent}\n{actor} rolls {rolled} for their own part. If {actor} succeeds, what does that do to {foe}?\n{lines}\nAnswer with one word: {words}."
 
+/// What a hero has from a won act that did nothing to a foe (#400, docs/design/won-tries.md): a digit for each gain that
+/// the state allows (`WonTries.offered`), then OTHER.
+let gainRule =
+    "You help run a D&D 5e storybook game. In a fight, a hero did something other than strike, and the dice say that it worked. You read the action and say what the hero has from it, out of a short list. Watching or sizing up an enemy, looking for where it is, and looking round for danger all count as seeing it. Going to a friend counts as reaching the friend, whatever for. If the action gives nothing on the list, the answer is OTHER. The action may also tell what a companion does: judge only the named hero's part."
+
+/// `name`: a person's or a thing's name.
+let private gainMeaning (actor: string) (who: CharacterId -> string) (what: ItemId -> string) (gain: WonTries.Gain) =
+    match gain with
+    | WonTries.Sees foe -> $"{actor} watched, studied, searched for or looked out for {who foe}, and now sees it better"
+    | WonTries.Breath -> $"{actor} has breath, calm or focus back"
+    | WonTries.Bound one -> $"the wound of {who one} is bound"
+    | WonTries.Footing -> $"{actor} is up, or has reached firm or safe ground"
+    | WonTries.Beside friend -> $"{actor} has reached {who friend}, or has pulled {who friend} close"
+    | WonTries.InHand thing -> $"{actor} has got the {what thing} in hand or ready"
+
+let gainOptions actor who what (gains: WonTries.Gain list) =
+    (WonTries.words gains |> List.map (fun (word, gain) -> word, gainMeaning actor who what gain))
+    @ [ WonTries.none,
+        $"none of these: {actor} finds a thing or a place, takes what is not theirs, learns a fact, makes something, or does something else" ]
+
+/// `rolled`: the skill or ability the hero rolled.
+let gainQuestion (intent: string) (actor: string) (rolled: string) (order: (string * string) list) =
+    let lines, words = rulingLines order
+    $"Action: {intent}\n{actor} rolled {rolled} for their own part, and it worked. What does {actor} have from it?\n{lines}\nAnswer with one of: {words}."
+
 /// Whether a hero goes out of a fight with the others or stays (#397, docs/design/disengage.md): GO or STAY.
 let leaveRule =
     "You help run a D&D 5e storybook game. The heroes are in a fight, and the player's words take at least one of them out of it. You read the player's words and say whether one named hero goes too or stays. A hero can strike a blow or do something else first and still go."
