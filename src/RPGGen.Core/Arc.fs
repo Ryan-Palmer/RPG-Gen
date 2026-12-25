@@ -235,6 +235,11 @@ module StoryArc =
         let words = nameWords first
         not words.IsEmpty && words = nameWords second
 
+    /// Does `text` hold every word of `line`, in its order and with nothing between, whatever the capitals and marks?
+    let repeats (line: string) (text: string) =
+        let words = nameWords line
+        not words.IsEmpty && nameWords text |> List.windowed words.Length |> List.contains words
+
     let private tidy = Notebook.tidy
 
     /// The word for nobody (a front's owner) and for anywhere (a route's site).
@@ -656,6 +661,12 @@ module StoryArc =
     /// How a person the player asked for looks: the player's own words, so nothing of the arc's (#222). None for anyone else.
     let askedLook (world: World) (name: string) : string option =
         askedPeople world |> List.tryFind (fun person -> sameName person.Name name) |> Option.bind _.Look
+
+    /// The entry of the arc's cast, or a side quest's, that has this name, bound or not, of any kind: the writer sometimes casts
+    /// a band of creatures as a thing. Names compare as when one of the cast is made again (#356).
+    let castNamed (world: World) (name: string) : CastEntry option =
+        (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
+        |> List.tryFind (fun entry -> Names.nameKey entry.Name = Names.nameKey name)
 
     /// The pronouns the arc gave whoever it cast under this name (#311).
     let castPronouns (world: World) (name: string) : Pronouns option =
