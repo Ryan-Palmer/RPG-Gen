@@ -42,7 +42,8 @@ let turns =
             let source = { Code = $"{run} {row.Scenario} s{row.Seed}"; Group = set; Run = run; Scenario = row.Scenario; Seed = row.Seed; Pages = 0 }
             turnsOf source story.Pages |> List.find (fun turn -> turn.Number = row.Page)))
 
-/// The saved round's dice for each turn: a roll goes to whoever made it, a saving throw against a spell to its caster.
+/// The saved round's dice for each turn: a roll goes to whoever made it, a saving throw against a spell to
+/// whoever rolled before it, which is right on every row here and not in general.
 let outcome (turn: Turn) (fight: Combat) : RoundOutcome =
     let page = turn.Page
 

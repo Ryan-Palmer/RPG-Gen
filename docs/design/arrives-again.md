@@ -52,7 +52,7 @@ The dice of each turn are rebuilt from the page's saved rolls (`spikes/same-imag
 - **Why:** nothing in the request says where the spoken words go (#379's `lineNote` says only that they must be on the page). The middle and the end follow from the page's one speech, so the opening is the part that can change.
 
 **Proposed cure: code picks where the speech stands.** When this page has a reply and the page before does not open with speech but has some, `lineNote` gets one sentence more: "Begin the page with these words." The next talk page is free again.
-So two talk pages in a row cannot open the same way. No new call, no list of words, no choice for the model.
+So a page never follows an ordinary talk page with the same opening. After a page that opens with speech the request says nothing, so that page may open with speech again; only step 2 can show it. No new call, no list of words, no choice for the model.
 
 **Marks, before its run.** Two steps; the second only when the first passes.
 
@@ -67,6 +67,7 @@ So two talk pages in a row cannot open the same way. No new call, no list of wor
 | S4 copying | no page with 20 words in a row or more from the page before |
 | S5 same shape, play | new at most half of today's, over all pairs of talk pages |
 
-Both cures change what the storyteller is sent, so they need one shared recording of the two cassettes. #400 rebuilds a round page's request and must know of the first.
+No page of the `compass` and `skirmish` cassettes meets either cure, so both replay as they are. #400 rebuilds a round page's request and must know of the first.
 
 **Added before the run, 25 December, on the coordinator's word:** in both steps readers also count how often the page tells the player's question or act again, and where. It is reported and is no mark.
+On 4 of the 44 rows play adds a note that the script leaves out in every arm (somebody joins, a look that found nothing). They stay in.
