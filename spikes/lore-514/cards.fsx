@@ -183,7 +183,8 @@ let peopleOf (folder: string) =
 /// One thing that may be passed on, and the sentence before it.
 type Item = { Said: string; Before: string }
 
-let withBefore (said: string list) = List.zip said ("" :: List.truncate (max 0 (said.Length - 1)) said) |> List.map (fun (one, before) -> { Said = one; Before = before })
+let withBefore (said: string list) =
+    said |> List.mapi (fun index one -> { Said = one; Before = (if index = 0 then "" else said[index - 1]) })
 
 let bare (entry: Entry) = Regex.Replace(entry.Title, @" \(.*\)$", "")
 
