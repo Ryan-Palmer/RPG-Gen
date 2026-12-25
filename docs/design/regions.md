@@ -50,6 +50,8 @@ What lies **below** is a part of the region. What lies **beside** it is another 
 2. Is a filled-in `World` enough to tell the naming call to leave the names alone?
 3. Are miles, joins between places, or a mark on the places that could hold the big event needed?
 4. Do `Ends` and `Leads` give the intro what it lacks?
+5. Must every region have two places `Below`? A region that is already under the ground, or on another plane, had to stretch the word. "Below or beside" would be looser.
+6. Will anything group regions by `World`? Then a plane and a land of the same setting need one spelling.
 
 ## Limits
 
