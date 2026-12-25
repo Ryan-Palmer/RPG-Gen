@@ -20,7 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
-#339 the clocks go alone (24 Dec, branch `claude/clocks-alone-339`, `docs/design/clocks-339.md`): built, offline marks passed, the same as v2 beat by beat. The pushes stay until a turn can start at its place (Ryan: "we should go to the place where the act happens"). Next: the four GPU runs `339-head-a`, `339-both`, `339-clocks`, `339-head-b`, two blind readers (`spikes/clocks-339/reader.md`), then land.
+#339 the clocks go alone (branch `claude/clocks-alone-339`, not landed; `docs/design/clocks-339.md` section 2): built, offline marks pass. The played run (25 Dec) missed one readers' mark by one page: clocks gone 68.3 against a floor of 70.0. The run was too small for its bar. Next: the coordinator chooses a larger run on the newest v2, or parks it. The pushes stay until a turn can start at its place (Ryan).
 - **#477** (24 Dec): a plain attack on somebody not hostile was refused when the model's rewording left out their name. Code now reads the player's own words; no saved line strikes somebody not named. `spikes/lost-attacks-477/findings.md`. **Left:** #478, targets only described.
 - **#379** (24 Dec): a person you speak to answers in their own words. Marks 3, 4 and 10 failed, Ryan accepts it ("Yes, put it in"). **Left:** #474 a gift told and never made, a repair is being built (`never-made-gift.md`); #454 parked. `docs/design/people-answer.md`.
 - **#443** (24 Dec): a dragon's breath comes only after a page that shows it drawn in, at Normal and Hard, so never in round 1. All six marks pass on 36 pages. **Left:** when it meets #400 the signs must go into `Ending.Events`, and the set is played again. `docs/design/dragon-breath.md` § 5.

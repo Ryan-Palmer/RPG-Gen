@@ -70,6 +70,26 @@ which (`spikes/clocks-339/reader.md`, frozen before the run). The gap is the dif
 **GPU: about 45 minutes** (15 s a page, from #336's second run; less if two arms run side by side), and about 5 for the
 cassettes, which is a guess.
 
+**Result of the run (25 December, v2 `76b83b9a`; runs `20261225-000030-339-head-a`, `20261225-010943-339-head-b`,
+`20261225-010643-339-clocks`, `20261225-003928-339-both`): the clocks' arm misses the readers' mark, so the marks as frozen are not all met.**
+Failed turns, broken rules, missing plot steps: 0 in both new arms.
+
+| Pages with yes to both | head a | head b | floor | clocks gone | clocks and scene line gone |
+|---|---|---|---|---|---|
+| Reader one | 80.0 (36 of 45) | 75.0 (33 of 44) | 70.0 | **68.3 (28 of 41): fails** | 76.7 (33 of 43) |
+| Reader two | 82.2 (37 of 45) | 75.0 (33 of 44) | 67.8 | 68.3 (28 of 41) | 76.7 (33 of 43) |
+| Reported: stuck pages | 7 of 45 | 7 of 44 | | 6 of 41 | **16 of 43** |
+| Reported: scenes answered; beats opened, reached | 9; 4, 1 | 2; 3, 1 | | 6; 3, 0 | 7; 1, 0 |
+
+- The failure is one page for one reader. The rule written before the run covered only the other order (the arm without the scene line
+  fails alone), so it does not say what to do now.
+- **The run was too small for its bar**, which is a fault of the design: with about 43 pages an arm's share moves by 6 or 7 points by
+  chance, and the gap was 5 to 7. It can neither show harm nor rule it out. The same goes for the pass of the other arm.
+- **Looked at after the result, so a hint and no proof:** on head, 15 of 19 pages right after a clock moved or a nudge came had yes to
+  both, and 54 of 70 other pages. In every arm most of the empty pages are ones where every check failed (#500).
+- The stuck pages of the arm without the scene line were not a mark, but they are more than twice head's. A second run should
+  make them one.
+
 ## 3. The pushes: not without a rule in their place
 
 - **In the code:** a beat's line is due only when everybody and everything it needs that is in the world is with the
