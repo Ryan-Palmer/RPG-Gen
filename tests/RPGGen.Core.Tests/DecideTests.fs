@@ -968,6 +968,9 @@ let tests =
               Expect.equal (lies [ nook false; inOld ]) (InLocation foot) "a place made, not entered"
               Expect.equal (lies [ MoveParty(LocationId "ledge-cave"); inOld ]) (InLocation foot) "a known place"
 
+              // Taken on again, back or to another new place, the id says where the thing is.
+              Expect.equal (lies [ nook true; inOld; MoveParty foot ]) (InLocation foot) "back again"
+
               // Somebody's hands and a container are no place.
               Expect.equal (lies [ nook true; make "Journal" "mira" ]) (HeldBy(CharacterId "mira")) "held"
 

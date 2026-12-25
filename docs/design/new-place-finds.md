@@ -54,6 +54,14 @@ Readers agree on 49 of 50 (`spikes/new-place-519/readers/blind`).
 
 ## 5. What is built, and what is left
 
-`foundWhere` in `Core/Rules/Decide.fs`, with tests in `DecideTests`. No prompt, schema or op changes. Of the 299 things stored elsewhere on moving pages it moves 173, of which about three quarters were wrong and are now right (63 of the 82 read in both sets).
+`foundHere` in `Core/Rules/Decide.fs`, with tests in `DecideTests`. No prompt or schema changes, and the op is recorded as the model wrote it.
+
+**The real code on the saved pages** (`replay.fsx`, no model): it moves 161 things to the place where the heroes are, 38 of the blind set's 40 and none of its 10 others. The other 2 are ids that older builds gave out twice. The journal of #511 lies in the Guard Nook.
+
+**One change after the blind set:** the replay showed ten things on pages where the answer enters the new place, puts the thing in the old one and then takes the heroes back. The stored place was right there. So the rule now applies only when no later op moves the party. The same 161 are moved as before. About 1 in 20 answers that enter a new place move the heroes again.
+
+- **What it cures:** about three quarters of what it moves was wrong and is now right (63 of the 82 read in both sets); 2 of the 82 were right and are now wrong.
+- **The blind 40 are not 40 different moments:** the key of one bell-night page is in it five times.
+- **#449** asks about the same things as before, since it reads the op and the world before the page. When its answer is "nobody", the thing now lies in the new place.
 
 **Left as they are:** "here" written before the move (43 things in a new place, 33 in a known one), an older id written before the move, and known places. There the answer may mean what it says, so a rule would break about as much as it cures. It would take a question.

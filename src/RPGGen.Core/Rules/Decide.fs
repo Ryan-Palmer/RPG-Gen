@@ -466,19 +466,10 @@ let private decideCreateCharacter (ctx: Context) (world: World) (spec: NewCharac
             return events
     }
 
-/// Where a new thing lies when the answer has taken the party into a place it made (#519, docs/design/new-place-finds.md).
-/// That place has no id the answer could write, so a thing found there is often put, by id, in a place from before the
-/// page (`start`): it lies where the party now is. "Here", a person and a container say what they mean.
-let private foundWhere (start: World) (world: World) (written: Holder) =
-    match written with
-    | InLocation place when not (start.Locations.ContainsKey world.PartyLocation) && start.Locations.ContainsKey place ->
-        InLocation world.PartyLocation
-    | _ -> written
-
-let private decideCreateItem (start: World) (world: World) (spec: NewItem) : Checked<Event list> =
+let private decideCreateItem (world: World) (spec: NewItem) : Checked<Event list> =
     validation {
         let! id = newId world spec.Name
-        and! written = holder world None spec.Destination
+        and! newHolder = holder world None spec.Destination
 
         and! kind =
             let key = Srd.chosen spec.SrdKey |> Option.map Slug.ofName
@@ -507,7 +498,7 @@ let private decideCreateItem (start: World) (world: World) (spec: NewItem) : Che
                     Name = spec.Name
                     Kind = kind
                     Description = spec.Description
-                    Holder = foundWhere start world written
+                    Holder = newHolder
                     Quantity = spec.Quantity
                     Tags = Set.empty } ]
     }
@@ -1248,7 +1239,7 @@ let private decideStartFight (world: World) foes : Checked<Event list> =
 let private decideOp (ctx: Context) (start: World) (world: World) (op: Op) : Checked<Event list> =
     match op with
     | CreateCharacter spec -> decideCreateCharacter ctx world spec
-    | CreateItem spec -> decideCreateItem start world spec
+    | CreateItem spec -> decideCreateItem world spec
     | CreateLocation spec -> decideCreateLocation world spec
     | AddExit(from, toward, label) -> decideAddExit world (from, toward, label)
     | MoveCharacter(who, toward) -> decideMoveCharacter ctx world (who, toward)
@@ -1361,6 +1352,25 @@ type private Verdict =
     /// dropped, not repaired. So is a paid reward's own promise (`Rewards.paidHere`, #350).
     | Repeats of reason: string
 
+/// A new thing found where the answer has taken the party, a place it made (#519, docs/design/new-place-finds.md). That
+/// place has no id the answer could write, so the thing is often put, by id, in a place from before the page (`start`):
+/// it is decided as made "here". Not when a `later` op moves the party again: then the id says where they went.
+let private foundHere (start: World) (world: World) (later: Op list) (op: Op) =
+    let moves op =
+        match op with
+        | MoveParty _ -> true
+        | CreateLocation place -> place.PartyEntersNow
+        | _ -> false
+
+    match op with
+    | CreateItem({ Destination = Destination(PlaceIn start _) } as spec) when
+        not (start.Locations.ContainsKey world.PartyLocation || List.exists moves later)
+        ->
+        CreateItem
+            { spec with
+                Destination = Destination "here" }
+    | _ -> op
+
 /// One pass of `applyInOrder`: an op refused already is rejected again, unseen by the rules.
 /// Also returns each accepted op with its position.
 let private applyPass (ctx: Context) (world: World) (judged: (Op * Verdict) list) =
@@ -1405,7 +1415,9 @@ let private applyPass (ctx: Context) (world: World) (judged: (Op * Verdict) list
     let folder (ctx: Context, world, events, (rejections, idle), accepted) (index, (op, verdict)) =
         let decided =
             match verdict with
-            | Unjudged -> decideFrom start ctx world op
+            | Unjudged ->
+                let later = judged |> List.skip (index + 1) |> List.map fst
+                decideFrom start ctx world (foundHere start world later op)
             | Refused reasons -> Error reasons
             | Repeats reason -> Error [ reason ]
 
