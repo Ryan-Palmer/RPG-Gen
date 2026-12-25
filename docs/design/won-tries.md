@@ -170,3 +170,19 @@ No reader found a fault on these pages: the storyteller also gets the dice. The 
 The same reviewer checked the mends: eight held, two held in part, and one was new (a foe's refusal to give up had left the hero's line). All six leftovers are mended too.
 
 **A check for harm, not a second try at the marks** (written before the run). The new arm alone on the spent `rounds-3`: seed 2 first, which had five of the seven bad pages, then seed 1 if at least half of the 15 GPU minutes are left. Code counts dropped and doubled lines, words, `LengthOk` and time. Two readers judge the won tries only, by the same brief. Mark 1 stays failed whatever comes.
+
+**The check, 25 Dec** (run `20261225-100836-400-harm-s2`, build `9b8ff6cc`, seed 2 only: 21 stories, 18 with a round page, 61 round pages). It took 19.5 GPU minutes, 4.5 more than agreed: the script had no limit inside a seed, and the card was busy. Seed 1 was not run.
+
+| | The pair's new build | This check |
+|---|---|---|
+| Turns with no line, lines dropped (pages) | 4 of 118 | **0 of 61** |
+| Code's line told twice (pages) | 3 of 118 | **0 of 61** |
+| Median words; `LengthOk` on round pages | 147; 97.7% | 147; 92.6% (63 of 68) |
+| `AttackWithoutDice`, `DownedActing`, turn failures | 4, 0, 0 | 2, 0, 0 |
+| Round page p50 | 8.6 s | 13.3 s, not comparable |
+| Won tries told wrongly or left out | 3 of 37 | **4 of 29** (both readers, the same four) |
+
+- **Time:** the questions that this ticket does not touch (cast, setting) took 0.26 s each against 0.11 s, so the card was slower. With no head beside it, the run says nothing about speed.
+- **Won tries:** the share is no better than in the pair, and both are above 1 in 15. The miss of mark 1 looks real, not one unlucky try. Both are still far under head's 11 of 42.
+- **Where they go wrong:** two of the four had code's line and the page went against it or left it out (Fenn reached cover, then was cut down; Bram watched the tide). The other two had no clear answer from the question, and the Resolver wrote them: one as failed ("finds only the wet shingle"), one with no result. In both runs together: 3 of 51 with code's line, 4 of 15 left to the Resolver.
+- **So the next thing to mend** is a won try that the question leaves open: code could write "Mira manages to find a safe place to rest" with no result after it, and the Resolver could not turn it into a failure. Not built. It needs new fights to be judged.
