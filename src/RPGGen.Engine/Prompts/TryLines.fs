@@ -14,7 +14,7 @@ type Try =
         /// Whom it was rolled against.
         Against: CharacterId option
         IsWon: bool
-        /// It told a foe to give up, by what it won: the check may be of any skill.
+        /// It was meant to stop a foe (a demand, a scare, a calming hand), by what it won: the check may be of any skill.
         IsDemand: bool
     }
 
@@ -119,7 +119,7 @@ let private isTalk (made: Try) =
     match made.Rolled with
     | SkillCheck(Intimidation | Persuasion | Deception)
     | AbilityCheck Charisma -> true
-    | _ -> made.IsDemand
+    | _ -> false
 
 /// How a foe stands, as somebody who watches it can tell.
 let private health (foe: Character) =
@@ -284,10 +284,17 @@ let line (world: World) (made: Try) (result: string) (others: string list) =
     let told =
         if made.Order.Intent.Trim().TrimEnd('.') = "" then
             [ (if made.IsWon then $"{hero} manages it" else $"{hero} does not manage it"); result ]
-        elif made.IsWon && isTalk made then
+        elif made.IsWon && (isTalk made || made.IsDemand) then
             let words = tried hero made.Order
-            let words = Regex.Replace(words, "^to (?:(?:try|attempt|seek) to )?", $"{hero} tries to ")
-            [ words + ", and is convincing"; result ]
+
+            let words =
+                Regex.Replace(
+                    words,
+                    "^to (?:(?:try|attempt|struggle|strain|strive|seek|fight) (?:to|and) )?",
+                    $"{hero} tries to "
+                )
+            // An act without words ("waves a torch to drive the wolf off") is not convincing: what it won follows.
+            [ (if isTalk made then words + ", and is convincing" else words); result ]
         elif made.IsWon then
             let words, isPlain = achieved hero made.Order
 

@@ -283,7 +283,19 @@ let tests =
 
               let _, line, _ = List.exactlyOne told
               Expect.stringContains line "Wolf does not give up, but is shaken" "the answer to her demand"
-              Expect.stringContains line "and is convincing" "not that it obeyed"
+              Expect.stringContains line "Mira shouts at the wolf to back off, and is convincing. " "not that it obeyed"
+
+              let prayed, _ =
+                  (SideQuestions.tellTries
+                      engine
+                      RulingAnswers.none
+                      (roundOf [ turn "Mira commands the wolf to yield" Religion true ])
+                      outcome
+                      CancellationToken.None)
+                      .Result
+
+              let _, line, _ = List.exactlyOne prayed
+              Expect.stringStarts line "Mira commands the wolf to yield. Wolf does not give up" "nor by another skill"
           }
 
           test "a lost try never says that an earlier act's gain is gone" {
@@ -359,7 +371,7 @@ let tests =
 
               Expect.equal
                   (Prompts.tryLine world prayer { made prayer with IsDemand = true } "")
-                  "Mira commands the wolf to yield, and is convincing."
+                  "Mira commands the wolf to yield."
                   "a demand by another skill"
           }
 

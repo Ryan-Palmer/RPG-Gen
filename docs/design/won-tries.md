@@ -225,3 +225,9 @@ Told but not marked: the same counts for parties of four alone, lost tries, loss
 - **The third wrong page** is an act that the rules refused, told as done (`b-two-07`, page 5: Ysolde hides the glow with her presence).
 - Lost tries 1 of 39 left out, none told as won. Losses 0 of 22 untold. Alike 2 of 51.
 - `rounds-4` is spent.
+
+**After the check** (coordinator, 25 Dec)
+
+- **Does v2 run long with four heroes too? Not known: no saved run had more than two.** 332 runs read, 996 different round pages, all of two heroes (the 27 runs that could not be read hold fights in one only, and nobody joined a party in any). A stand-in points at this branch: in the runs that are not #400's, long beats did not make long pages (beats of 80 to 100 words: 54 pages, median 145 words, 93% good), and in the last check they did (80 words or more: 15 pages, 7 of them good). Few pages, and the stand-in has two heroes.
+- **A fresh reviewer on `aa318830` alone** found nothing that must be mended. Mended: an act without words that stops a foe ("waves a burning torch to drive the wolf off") is no longer "convincing", only what it won follows; the test now fails without the wiring; "tries to struggle to" is gone. These mends are newer than the build that the check played.
+- **Known limit:** a demand rolled with another skill, whose question gave no clear "gives up", still ends with "and it works" ("commands the wolf to yield", Religion).
