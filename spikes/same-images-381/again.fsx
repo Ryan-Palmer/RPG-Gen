@@ -2,7 +2,7 @@
 // the new one; the beat and the dice are the saved ones.
 //   dotnet fsi spikes/same-images-381/again.fsx arrive|talk dry            (no model: what differs, one request)
 //   dotnet fsi spikes/same-images-381/again.fsx arrive|talk play <label>   (through the GPU queue)
-// Both cures are out of the code, as neither passed its marks: run this at b2070e70.
+// The first forms of both cures are at b2070e70; this one asks for the second forms. The set `<name>-2` holds unused pages.
 #load "arms.fsx"
 
 open System
@@ -22,6 +22,7 @@ type Place =
       Page: int }
 
 let set, part = fsi.CommandLineArgs[1], fsi.CommandLineArgs[2]
+let isArrive = set.StartsWith "arrive"
 
 let turns =
     File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, $"{set}-rows.json"))
@@ -97,16 +98,15 @@ let requestOf (isNew: bool) (turn: Turn) =
         let outcome = outcome turn fight
         let orders = Mechanics.hideFallen turn.Before turn.Page.Actions [] |> fst
         let told = RoundTurns.ofRound turn.Before outcome.World orders outcome
-        let alone = not (isNew && Slice.fightJustBegan turn.Before)
         let page = turn.Page
         let shot = page.Shot |> Option.map _.Shot |> Option.defaultValue ""
         let after = outcome.World
         let seen = PlayersView.seenOn turn.Previous page.Events (String.concat "\n" [ page.Beat; page.Summary; shot ]) after
-        ask (Slice.narratorsState alone seen turn.Previous)
-        + Prompts.roundNote round (Prompts.roundDice after told) (Prompts.downNote turn.Before after fight)
+        ask (Slice.narratorsState true seen turn.Previous)
+        + Prompts.roundNote round (Prompts.roundDice after told) ((if isNew then Prompts.begunNote turn.Before else "") + Prompts.downNote turn.Before after fight)
     | _ -> ask parts.Slice + parts.Unable + Prompts.lineNote (if isNew then turn.Previous else []) (line turn)
 
-let chosen = turns |> List.filter (fun turn -> set = "arrive" || (line turn).IsSome)
+let chosen = turns |> List.filter (fun turn -> isArrive || (line turn).IsSome)
 let changed = chosen |> List.filter (fun turn -> requestOf true turn <> requestOf false turn)
 printfn $"{turns.Length} pages, {chosen.Length} with a request to rebuild, {changed.Length} where the new request differs"
 
@@ -125,12 +125,15 @@ else
     let client = Llm.chatClient http Llm.defaults
 
     let arms =
-        if set = "arrive" then
+        match set, isArrive with
+        // Tuning: today's pages are those of 20261225-045006-493-rows and -044707-497-rows.
+        | "arrive", _ -> [ for n in 1..3 -> $"new{n}", true ]
+        | "talk", _ -> [ "new1", true ]
+        | _, true ->
             [ for n in 1..3 do
                   $"today{n}", false
                   $"new{n}", true ]
-        else
-            [ "today1", false; "today2", false; "new1", true ]
+        | _ -> [ "today1", false; "today2", false; "new1", true ]
 
     [ for turn in chosen do
           for name, isNew in arms -> turn, name, isNew ]

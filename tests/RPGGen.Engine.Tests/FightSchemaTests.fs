@@ -327,6 +327,18 @@ let tests =
 
               Expect.equal (Schema.capTopList "Nothing" 1 capped) capped "no such field: unchanged"
           }
+          test "a fight's first round names who already stands there, when it began on the last page (#493)" {
+              let at round (world: World) =
+                  { world with
+                      Combat = world.Combat |> Option.map (fun fight -> { fight with Round = round }) }
+
+              let first = at 1 fightWorld
+              Expect.stringContains (Prompts.begunNote first) "in plain view of the party" "the first round"
+              Expect.stringContains (Prompts.begunNote first) (Slice.name first wolfId) "the foe"
+              Expect.isFalse ((Prompts.begunNote first).Contains "Mira") "nobody of the party"
+              Expect.equal (Prompts.begunNote (at 2 fightWorld)) "" "a later round"
+              Expect.equal (Prompts.begunNote { fightWorld with Combat = None }) "" "the party opens the fight"
+          }
           test "the round notes name who is down all round and who fell (#115)" {
               let fight = combat fightWorld
               let before = fightWorld |> down miraId

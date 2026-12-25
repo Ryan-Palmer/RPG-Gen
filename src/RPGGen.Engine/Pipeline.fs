@@ -591,7 +591,11 @@ let private narrationRequest
         |> Option.map (fun play ->
             let shown = Mechanics.hideFallen before play.Orders [] |> fst
             let told = RoundTurns.ofRound before play.Outcome.World shown play.Outcome
-            Prompts.roundNote play.Round (Prompts.roundDice after told) (Prompts.downNote before after play.Fight))
+
+            Prompts.roundNote
+                play.Round
+                (Prompts.roundDice after told)
+                (Prompts.begunNote before + Prompts.downNote before after play.Fight))
         |> Option.defaultWith (fun () -> Prompts.unableNote before after given)
 
     Prompts.narrateUser narratorSlice said beat facts worn + roundNote
@@ -837,7 +841,7 @@ let private writeTurn
                  + outcomeNote
                  + CompanionPrompts.joinNote after joinAnswer
                  + aftermathNote
-                 + Prompts.lineNote line)
+                 + Prompts.lineNote pages line)
                 emit
                 ct
             |> TaskResult.map (fun (narration, call) -> above + narration, call)

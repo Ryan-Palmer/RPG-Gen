@@ -372,6 +372,27 @@ let tests =
               Expect.equal (page.Timings["replied"], page.Timings["replyadded"]) (1.0, 0.0) "counted"
           }
 
+          testTask "after a page of talk that does not open with speech, the page opens with the line (#497)" {
+              let line = line "High by noon."
+              let after (last: string) = [ { met.Head with Narration = last } ]
+              let opens last = (Prompts.lineNote (after last) (Some line)).EndsWith " Begin the page with Tam's words."
+              Expect.isTrue (opens "Tam looked up. “The tide,” he said.") "speech after the opening"
+              Expect.isTrue (opens "Tam looked up. \"The tide,\" he said.") "straight marks"
+              Expect.isFalse (opens "“The tide,” said Tam, and looked up.") "the last page opens with speech"
+              Expect.isFalse (opens "\n\"The tide,\" said Tam.") "after an empty line too"
+              Expect.isFalse (opens "Tam looked up.") "nobody spoke there"
+              Expect.isFalse (opens "Tam looked up at the “Drowned Bell” sign.") "a quoted name is no speech"
+              Expect.equal (Prompts.lineNote met None) "" "no line, no note"
+
+              let! _, _, _, narrating =
+                  turn
+                      (after "Tam looked up. “The tide,” he said.")
+                      (Some(reply "tam" "High by noon."))
+                      "“High by noon,” said Tam."
+
+              Expect.stringContains (List.last narrating) "Begin the page with Tam's words." "in play"
+          }
+
           testTask "a line the storyteller left out follows the page, as it streamed" {
               let! (page: Page), streamed, _, _ = turn met (Some(reply "tam" "High by noon.")) "Tam looked up."
               Expect.equal page.Narration "Tam looked up.\n\nTam said, “High by noon.”" "added"
