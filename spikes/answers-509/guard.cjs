@@ -1,0 +1,29 @@
+// #509, mark 4: the guard sets from the Interpreter on. No model.
+// Usage: node guard.cjs <head run> <new run>, for each set. Prints line numbers and counts, never a line's text.
+const fs = require("fs")
+const read = run =>
+    fs.readFileSync(`I:/Repos/RPGGen/evals/runs/${run}/outcomes.jsonl`, "utf8").trim().split("\n").map(line => JSON.parse(line))
+const taken = one => (one.Actions || []).some(act => act.Kind?.NoRoll?.reason === "no blow is struck")
+const [head, now] = process.argv.slice(2).map(read)
+const inputs = [...new Set(head.map(one => one.Item.Input))]
+for (const [arm, all] of [["head", head], ["new", now]]) {
+    const kinds = {}
+    for (const one of all) {
+        const kind = (kinds[one.Item.Label.split(":")[0]] ??= { right: 0, of: 0, taken: 0 })
+        kind.of++
+        kind.right += one.Correct ? 1 : 0
+        kind.taken += taken(one) ? 1 : 0
+    }
+    console.log(arm, all.length, "outcomes, no answer:", all.filter(one => !one.Actions).length)
+    console.table(kinds)
+}
+const lost = now.filter(one => taken(one) && !one.Item.Label.startsWith("no-blow"))
+console.log("mark 4, taken away on a line that is not a no-blow line:", lost.length)
+for (const one of lost) console.log(`  line ${inputs.indexOf(one.Item.Input) + 1} repeat ${one.Repeat} ${one.Item.Label} right: ${one.Correct}`)
+// A no-blow line names one hero: an act taken from the other hero of the line has to be read by hand.
+const other = now.filter(one => {
+    const [kind, hero] = one.Item.Label.split(":")
+    return kind === "no-blow" && (one.Actions || []).some(act => act.Actor !== hero && act.Kind?.NoRoll?.reason === "no blow is struck")
+})
+console.log("to read by hand, taken from the line's other hero:", other.length)
+for (const one of other) console.log(`  line ${inputs.indexOf(one.Item.Input) + 1} repeat ${one.Repeat}`)

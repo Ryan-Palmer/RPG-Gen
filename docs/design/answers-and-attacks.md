@@ -185,3 +185,11 @@ Fights that a real blow began: 9 for head, 15 for new. No false attack was left 
 - The whole run: the party loses 165 hit points in head and 222 in new. Chance alone gives a gap this large about one time in four (two-sided p 0.23, paired by story). A hero goes down in 9 stories in each.
 - The foes' side began 2 fights in head and 7 in new. Only 1 of the 7 came after an attack was taken away, so the question does not explain the other 6.
 - Bots play and the scenes are seen. One seed can show only a large harm.
+
+## Mark 4, the guard sets: prepared, not run
+
+`bash spikes/answers-509/guard.sh`: `strikes-blind`, main and `adversarial` through `labelled`, 3 repeats, head beside new, six entries in the queue, about 32 minutes. Read with `spikes/answers-509/guard.cjs`.
+
+- New is this branch with the newest v2 merged in (`f5ec817d`). Head is the same tree with v2's `Interpret.fs`, so the strike question is never asked and every set still loads.
+- Lost through the question: an act with the reason "no blow is struck" on a line whose label is not `no-blow`. On a `no-blow` line, an act taken from the other hero is read by hand. Errors: failed calls in the logs.
+- The play test ran before this merge. The question's wording and limit are the same.
