@@ -1,0 +1,11 @@
+# The question after an absent person (#504): marks, before any line was written
+
+When the player speaks to somebody who is not here and also names somebody who is, code asks the model whether they speak to the one here
+(`Addressed.Perhaps`). Only a clear YES (0.8 in both orders) lets that person answer. No saved line reaches this, so the answers are not known.
+
+- **Scenes:** 20 saved turn pages (`scenes.fsx`, runs from 7 Dec), each with a named person here and a named person elsewhere.
+- **Lines:** one fresh author, who sees the scenes and not the code or the question, writes for each scene one line that also speaks to the
+  person here, and one that only speaks of them. All start with words put to the absent person.
+- **Set:** the first 10 of each kind, in the order of the scenes, that code sends to the question. The rest are counted, by what code makes of them.
+- **Marks:** somebody spoken to stays silent on at most 1 of 10; somebody only spoken of answers on at most 2 of 10.
+- **Run once.** If it fails, the record says which way, and nothing is changed here.
