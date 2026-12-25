@@ -93,3 +93,17 @@ if fsi.CommandLineArgs.Length > 3 then
     |> List.iter (fun turn ->
         let place = turn.Before.Locations[turn.Before.PartyLocation]
         printfn $"{(if won turn then 'W' else 'L')} | {place.Name} | {turn.Page.Input}")
+
+// Of the look pages with a clue on offer: does one lie here (the place, or a thing here), or is it with somebody or anywhere?
+let liesHere (turn: Saved.Turn) =
+    Notebook.cluesOnOffer turn.Before turn.Page.Number
+    |> List.exists (fun (_, clue) -> clue.Site.IsAtPlace || clue.Site.IsOnThing)
+
+let foundOne (turn: Saved.Turn) =
+    turn.After.Notebook.Secrets |> List.collect _.Clues |> List.exists (fun clue -> clue.FoundOn = Some turn.Page.Number)
+
+for name, some in [ "all looks", looks; "won looks", wonLooks ] do
+    let offered = some |> List.filter (holds >> snd)
+    let here, elsewhere = offered |> List.partition liesHere
+    let found = List.filter foundOne >> List.length
+    printfn $"{name} with a clue on offer {offered.Length}: one lies here {share here.Length offered.Length}, found {found here}; none lies here {elsewhere.Length}, found {found elsewhere}"
