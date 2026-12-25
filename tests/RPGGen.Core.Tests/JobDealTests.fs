@@ -84,6 +84,32 @@ let tests =
 
               Expect.isTrue (JobDeal.isWanted far 2) "twelve miles on is another town"
 
+              // The docks lie beyond a job's place, which is seven miles from its town (334-stories-trial).
+              let jobPlace = after.Hooks.Head.Place.Value.At
+
+              let docks miles =
+                  let world = goTo "Docks" { after with PartyLocation = jobPlace }
+
+                  let measured other length =
+                      { One = jobPlace
+                        Other = other
+                        Miles = length
+                        Terrain = Terrain.Open }
+
+                  { world with
+                      Ways = measured here 7 :: (miles |> Option.map (measured world.PartyLocation) |> Option.toList) }
+
+              Expect.isTrue (SideQuests.toSeed (docks None) 2) "the docks are a hub"
+              Expect.isFalse (JobDeal.isWanted (docks None) 2) "not yet measured: a short walk from a job's place"
+              Expect.isFalse (JobDeal.isWanted (docks (Some 2)) 2) "nor once measured"
+              Expect.isTrue (JobDeal.isWanted (docks (Some 8)) 2) "eight miles on is another town"
+
+              let before =
+                  { docks (Some 2) with
+                      Seeded = Map [ here, -1 ] }
+
+              Expect.isTrue (JobDeal.isWanted before 2) "a job's place of an earlier act keeps nobody from new jobs"
+
               let atJob =
                   { ready with
                       Hooks = after.Hooks
