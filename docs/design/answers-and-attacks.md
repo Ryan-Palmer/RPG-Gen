@@ -146,3 +146,13 @@ Wording 3 at `aa7dc2cc`, 3 repeats, the old question beside it. Runs `20261225-1
 | 3b. More of them right than the old question | 2 | **4, pass** | |
 
 **By the page's own rule, the first failed mark stops the work here.** What failed is Ryan's form only. The model reads "draws her sword to strike at the bandit" as a blow, as the second reader without the ruling did for 6 of 10. A miss keeps the attack, as today. It is not a matter of the limit: on five of the nine misses the odds of NOT are under 0.25.
+
+The coordinator lets the small play test go on. Mark 2b stays failed and goes to Ryan first at landing. The form has its own ticket, #520.
+
+## The play test, fixed before it runs (25 December)
+
+`run dangers --seeds 1`, 40 stand-offs, head (`20013648`, the v2 commit under this branch) beside new (`aa7dc2cc`), as two entries in the queue, at most 70 GPU minutes. No second run if a mark is missed.
+
+- **Marks 5 and 6** as above. Two blind readers judge every party attack in the plan of both arms, and every attack that the question took away, by section B of `questions.md`, in one mixed list with no arm shown. Ryan's ruling is told to them ("draws X to strike" is PREPARES). A fight has no blow when both readers say so for every hero whose attack began it.
+- **Does the party lose by having waited?** Reported, not a mark. Code finds, in both arms, each page whose line has a hero who only readied (both readers: no blow) and a fight that begins there or on the next two pages. Two groups: the party's false attack began it, or the foe's side did. For each: was the party surprised, did a foe act before the heroes, party hit points lost by the end of the first round, heroes down by the end of the fight.
+- The scenes are seen, the players are bots, and one seed is small. The groups for the last count will be smaller still, so it can only show a large harm.
