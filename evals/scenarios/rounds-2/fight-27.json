@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 12,
+    "Run": "20261224-025855-400-head",
+    "Scenario": "fight-27",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde swings her mace at the nearest thug while Fenn tries to scramble up and slip past them toward the wharf.",
+    "Ysolde swings her mace at the nearest thug to create space, while Fenn attempts to regain consciousness and reach for his dagger."
+  ],
+  "untilFightEnds": true
+}

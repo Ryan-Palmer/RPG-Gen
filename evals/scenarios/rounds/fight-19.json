@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Page": 5,
+    "Run": "20261222-173725-286-b-new-s2",
+    "Scenario": "foe-21",
+    "Seed": 2
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde casts a protective spell on Fenn to steady him, while Fenn draws his dagger to strike at the recovering Enforcer.",
+    "Fenn attempts to drive his dagger deeper into the enforcer's side while Ysolde casts a protective shield around him.",
+    "Ysolde tries to stabilize her wound with a prayer while Fenn attempts to shove the enforcer back to create space.",
+    "Fenn attempts to pin the enforcer to the steps while Ysolde prepares a spell to bind the intruder."
+  ],
+  "untilFightEnds": true
+}

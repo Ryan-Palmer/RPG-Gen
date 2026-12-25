@@ -76,6 +76,7 @@ let private broughtIn (pages: Page list) (events: Event list) : EntityRef list =
         | ArcDrafted arc -> named arc.Cast cast, people
         | ActDetailed(_, _, added) -> named added cast, people
         | ArcEdited(AddCast entry, _) -> named [ entry ] cast, people
+        | ArcEdited(ReplaceCast(_, name, _, _), _) -> cast.Add(Names.nameKey name), people
         | SideQuestDrafted side -> named side.Cast cast, people
         | CharacterCreated person when
             not isOpening && person.Kind = NonPlayer && cast.Contains(Names.nameKey person.Name)
@@ -88,31 +89,11 @@ let private broughtIn (pages: Page list) (events: Event list) : EntityRef list =
 
     List.fold (folder pages.IsEmpty) (List.fold ofPage (Set.empty, []) pages) events |> snd
 
-/// `world` without the looks that say a secret role (#489): the Resolver sees the role and sometimes writes it as how they
-/// look, then or later. The players read their `Visual` there, which is written for a painter. `made`: whose role is the arc's.
-let private withoutRoleLooks (made: Set<EntityRef>) (world: World) : World =
-    let tellsRole (character: Character) =
-        made.Contains(EntityRef.Character character.Id)
-        && (StoryArc.given world character.Name).IsNone
-        && StoryArc.castNamed world character.Name
-           |> Option.exists (fun entry -> StoryArc.repeats entry.Role character.Description)
-
-    { world with
-        Characters =
-            world.Characters
-            |> Map.map (fun _ character ->
-                if tellsRole character then
-                    { character with
-                        Description = character.Visual }
-                else
-                    character) }
-
 /// `world` with the Concept of everyone the arc made or a page brought in from its cast, which is the arc's secret role,
-/// replaced by their public look, as is a look that says it: for a reader that asks who someone is and must not learn the
-/// role (the Interpreter's questions, the pictures, #258).
+/// replaced by their public look: for a reader that asks who someone is and must not learn the role (the Interpreter's
+/// questions, the pictures, #258). No look says it (`StoryArc.withPublicLook`, #505).
 let roleless (pages: Page list) (world: World) : World =
     let made = (arcMade pages |> List.map fst) @ broughtIn pages [] |> Set.ofList
-    let world = withoutRoleLooks made world
 
     { world with
         Characters =
@@ -290,7 +271,7 @@ let private trades =
           "women" ]
 
 /// Does this name end in a role, a kind or a group? Then its other words describe, and no one is called by them.
-let private isRole (last: string) =
+let isRole (last: string) =
     let word = last.ToLowerInvariant()
     let single = if isPlural word then word[.. word.Length - 2] else word
     // "Saltmarsh Silt-Walkers" too.
@@ -610,8 +591,7 @@ let carriedNames (page: Page) (world: World) : string list =
               world.Locations[place].Name ]
 
 /// What a prompt written from the players' view may show (#239: the Narrator's), with the words of the page being
-/// written. `World`: `worldWith`, so what the arc made and no words named is tagged hidden, as are the ways to it. No look
-/// there says a secret role (`withoutRoleLooks`).
+/// written. `World`: `worldWith`, so what the arc made and no words named is tagged hidden, as are the ways to it.
 /// `ArcMade`: everything the arc made, named or not, and whoever a page brought in from its cast (#489); its people's Concept is the arc's secret role, so such a prompt
 /// never shows it (but for those given to the arc, #331: theirs is the player's own words). `Unknown`: places the players do not know, never shown, nor anyone or anything there: what the arc
 /// made and no words named, and places never visited whose every way in is hidden. `Used`: the ways the party has gone
@@ -658,7 +638,7 @@ let seenOn (pages: Page list) (events: Event list) (writing: string) (world: Wor
 
     let arcMade = (arcMade pages @ visitors events |> List.map fst) @ broughtIn pages events |> Set.ofList
 
-    { World = withoutRoleLooks arcMade players
+    { World = players
       ArcMade = arcMade
       Unknown = Set.union unnamedPlaces (unfound players visited)
       Used = usedWays all }

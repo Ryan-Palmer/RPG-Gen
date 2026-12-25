@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 13,
+    "Run": "20261218-132649-arc-pass-new",
+    "Scenario": "bell-passive",
+    "Seed": 2
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde and Fenn react to the lunging figure. Ysolde prepares to intervene while Fenn moves toward the drowning man.",
+    "Ysolde attempts to defend the fallen Fenn and strike back at the shadowy figure and the drowning man."
+  ],
+  "untilFightEnds": true
+}

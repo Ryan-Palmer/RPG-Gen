@@ -25,11 +25,20 @@ type PcSpec =
       Gear: GearSpec list
       GoldGp: int }
 
+/// A place that the start's description tells of, a few steps away (#484): in the world from page 1.
+type NearbyPlace =
+    { Name: string
+      Description: string
+      Visual: string
+      WayThere: string // from the start
+      WayBack: string }
+
 type OpeningSpec =
     { Bible: WorldBible
       StartName: string
       StartDescription: string
       StartVisual: string
+      Nearby: NearbyPlace list // made before the arc is written, so its cast can name them
       Party: PcSpec list
       Weather: string
       StartMinutes: int // time of day on day 1, e.g. 17 * 60 + 40
@@ -177,6 +186,15 @@ let opening (spec: OpeningSpec) : Validation<Event list, string> =
             | "" -> LocationId "start"
             | slug -> LocationId(Slug.unique (fun _ -> false) slug)
 
+        let nearby =
+            spec.Nearby
+            |> List.mapFold
+                (fun taken place ->
+                    let id = LocationId(Slug.unique (fun slug -> Set.contains slug taken) (Slug.ofName place.Name))
+                    (id, place), taken.Add(Id.location id))
+                (Set.singleton (Id.location start))
+            |> fst
+
         let first =
             [ StoryBegan(spec.Bible, start)
               LocationCreated
@@ -186,6 +204,28 @@ let opening (spec: OpeningSpec) : Validation<Event list, string> =
                     Visual = spec.StartVisual
                     Exits = []
                     Tags = Set.empty }
+              for id, place in nearby do
+                  LocationCreated
+                      { Id = id
+                        Name = place.Name
+                        Description = place.Description
+                        Visual = place.Visual
+                        Exits = []
+                        Tags = Set.empty }
+
+                  ExitAdded(
+                      start,
+                      { To = id
+                        Label = place.WayThere
+                        Tags = Set.empty }
+                  )
+
+                  ExitAdded(
+                      id,
+                      { To = start
+                        Label = place.WayBack
+                        Tags = Set.empty }
+                  )
               TimeAdvanced spec.StartMinutes
               WeatherSet spec.Weather
               yield! spec.Brief |> Option.map BriefGiven |> Option.toList

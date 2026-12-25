@@ -289,7 +289,8 @@ let private lanternOpening: Setup.OpeningSpec =
       Weather = "a grey, still morning"
       StartMinutes = 9 * 60
       Brief = None
-      Given = [] }
+      Given = []
+      Nearby = [] }
 
 /// XP awards until every party member has reached `level` (the level-ups bring the feature pools and spell slots).
 [<TailCall>]

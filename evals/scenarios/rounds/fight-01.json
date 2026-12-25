@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 13,
+    "Run": "20261222-173735-286-b-new-s3",
+    "Scenario": "foe-16",
+    "Seed": 3
+  },
+  "opening": "compass",
+  "script": [
+    "Bram swings his longsword to intercept the wolf's flank attack, while Mira strikes toward the beast's exposed side.",
+    "Mira tries to pull her arm free from the wolf's jaws while Bram strikes at the beast's head to force a release."
+  ],
+  "untilFightEnds": true
+}

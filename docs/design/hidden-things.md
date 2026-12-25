@@ -2,7 +2,7 @@
 
 25 December 2026. Paper, offline counts and one short run (`spikes/hidden-501/`). Nothing is built.
 
-**Status: step 1 failed two of its three marks on 25 December, so steps 2 to 4 did not run. Read section 8 first.** Sections 1 to 6 are the plan as approved, and its "half of all looks" is too high.
+**Status: step 1 failed two of its three marks on 25 December, so steps 2 to 4 did not run. Read section 8 first.** The paper test of section 9 is done too: `road-places.md`. Sections 1 to 6 are the plan as approved, and its "half of all looks" is too high.
 
 **In short.** Code gives each place one hidden thing and four traces, all left by one person for one reason, from a hand-written row. When the party looks, one closed question says what *kind* of thing they look for. Code then
 decides if there is one, if it needs a roll, and which it is, and hands the writers one finished sentence. **This can answer at most half of all looks.** The rest ask about the view, the way on or the building, and stay with #500.

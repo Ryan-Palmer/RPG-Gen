@@ -140,11 +140,11 @@ let tests =
               Expect.isFalse ((note [ without ]).Contains "GOING ON AT") "no line"
           }
 
-          test "no clock moves at the place of an open job, and they move again when it is over" {
+          test "no clock moves by itself, at the place of an open job or when it is over (#339)" {
               let arrived = there start.Value
               Expect.equal (filled (quiet 6 arrived)) (filled arrived) "still"
               let over = arrived |> play [ ended (Failed "they left it") arrived ]
-              Expect.isGreaterThan (filled (quiet 6 over)) (filled over) "on again"
+              Expect.equal (filled (quiet 6 over)) (filled over) "still, afterwards"
           }
 
           test "an open job hides no other" {
