@@ -792,3 +792,6 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - **#441** (24 Dec): a spell the player plainly casts is cast in a fight too; all marks pass on 48 unseen lines (`docs/design/plain-casts-441.md`). **Left:** #476, a spell's target also gets an order nobody gave.
 - 25 Dec: #504 a hunt over the merges of the night: four bugs mended, each with a test (823c3f65). #505 is left: clean a secret role out once, when it is written.
 - 25 Dec: #501 closed, nothing built: places with hidden things of their own (`hidden-things.md`, `road-places.md`).
+- **#492** (24 Dec): somebody already there no longer arrives again. **Left:** a guard strikes resting heroes without a word; a prompt line is wanted.
+- **#379** (24 Dec): a person you speak to answers in their own words. Marks 3, 4 and 10 failed, Ryan accepts it ("Yes, put it in"). **Left:** #474 a gift told and never made (`never-made-gift.md`) and #454, both parked. `docs/design/people-answer.md`.
+- 25 Dec: #505 a secret role is cut out of a look once, when it is written; five later cleanings deleted (9bcafe8f). `docs/design/role-once.md`.

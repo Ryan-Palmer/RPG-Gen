@@ -120,7 +120,15 @@ let private jobPlaceLines (world: World) =
         [ yield $"GOING ON AT {World.placeName world place.At}{where}"
           yield! jobPlaceFacts world place
           yield
-              "The people there go after what they want, asked or not. Let the party come upon what gives it away when they look, ask or act there. Tell what is so only when they have earned it." ])
+              "The people there go after what they want, asked or not. The game itself tells the players of what gives it away, when they walk in or look: never write that it is not there, or that it means nothing. Tell what is so only when they have earned it." ])
+
+/// A page on which the one who is against a job's goal stands in the way (`JobVisit`), after the note on who can answer.
+let standsNote (person: Character) =
+    $"\n\nIN THE WAY: {person.Name} [{Id.character person.Id}] steps in on this page, whoever the party speaks to and whatever they try. The Beat tells how {person.Name} gets in the way, and the Reply is theirs: what they want instead, with a reason of their own. Nobody agrees to the party's goal yet, and nobody hands over or finds what it is about. A good roll makes {person.Name} listen, or lets slip what might change their mind."
+
+/// The same on the last such page, which the party has earned by a good roll or a yes: they learn something for it.
+let standsLastNote (person: Character) =
+    $"\n\nIN THE WAY: {person.Name} [{Id.character person.Id}] steps in on this page, whoever the party speaks to and whatever they try. The Beat tells how {person.Name} stops them just before the party's goal is met: nobody agrees to it yet, and nobody hands over or finds what it is about. But the party did well, and they learn something for it: in the Reply {person.Name} blurts out, plainly and in their own words, a part of what is so, as the reason why they will not have it. If {person.Name} cannot know what is so, they tell what they have seen or heard that points to it."
 
 /// The plotter's user turn after the last of `pages`: the state slice (the DM's view), the notebook, then what code
 /// wants written. `lastScene`: the question just answered, when the scene is being replaced.
@@ -213,22 +221,6 @@ let clueQuestion (clue: Clue) (input: string) (beat: string) (narration: string)
         "Did the party get this clue?"
         "what happened, or the page, plainly gives the party this clue"
         "the party does not have it yet"
-        order
-
-/// The hinder check: did the party set a running clock's plan back? Asked about each running clock.
-let hinderRule =
-    "You help run a D&D storybook game. A plan is set back only when what the party did plainly makes it harder or slower to carry out; talk, suspicion and intentions are not enough."
-
-let hinderQuestion (clock: ProgressClock) (input: string) (beat: string) (order: string list) =
-    let next = clock.Steps |> List.tryItem clock.Filled |> Option.defaultValue ""
-
-    pageQuestion
-        $"Plan: {clock.Name}. Its next step: {next}"
-        input
-        beat
-        "Did the party set this plan back?"
-        "what the party did plainly hinders the plan"
-        "the plan goes on as before"
         order
 
 // ---------- Dangers (#286, docs/design/dangers.md): the plot step's questions about one ----------

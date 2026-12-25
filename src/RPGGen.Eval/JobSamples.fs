@@ -23,6 +23,8 @@ type Set =
         Situations: string
         /// How many of a town's places get a job.
         Jobs: int
+        /// Places that are not dealt: rules or words were made on their jobs.
+        Spent: string list option
         Towns: Town list
     }
 
@@ -44,7 +46,9 @@ let rolls (set: Set) (situations: SideQuestSet.Situation list) =
 
             let jobs =
                 Places.places
-                |> List.filter (fun place -> town.Places.IsEmpty || List.contains place.Name town.Places)
+                |> List.filter (fun place ->
+                    (town.Places.IsEmpty || List.contains place.Name town.Places)
+                    && not (set.Spent |> Option.exists (List.contains place.Name)))
                 |> Jobs.places rng (Set.ofList town.Settings) Troubles.troubles
                 |> Jobs.roll rng (dealt @ Jobs.taken (world situation)) set.Jobs
 

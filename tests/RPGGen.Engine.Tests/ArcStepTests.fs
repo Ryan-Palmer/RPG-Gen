@@ -851,8 +851,9 @@ let tests =
 
               // What happened on the page is told beside the state (#504).
               let oriel = (after.Characters.Values |> Seq.find (fun person -> person.Name = "Oriel Vane")).Id
-              let look text = DescriptionUpdated(EntityRef.Character oriel, text)
-              let told = events @ [ look "Role of Oriel, now afraid."; look "He sweats." ]
+              let look text = UpdateDescription(EntityRef.Character oriel, text)
+              let _, looks, _ = Decide.applyOps context after [ look "Role of Oriel, now afraid."; look "He sweats." ]
+              let told = events @ looks
               let seen = PlayersView.seenOn pages told "Oriel Vane waits." (Evolve.fold before told)
               let facts = Slice.playersFacts seen before (Evolve.fold before told) told |> String.concat "\n"
               Expect.stringContains facts "Oriel Vane appears: a thin man with ringed fingers" "by their look"
