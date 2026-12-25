@@ -139,15 +139,23 @@ let choose (question: Question) (hasLeft: bool) (whereOdds: Map<string, float> o
     elif question.Created.IsEmpty then GoNew
     else where question whereOdds |> Option.defaultValue Stay
 
+/// A check that getting somewhere asks for: to climb, to swim, to keep one's feet, to bear it, to find the way. One to look, to
+/// know, to talk or to go unseen may be lost by somebody who gets there all the same.
+let private isOnTheWay (check: CheckKind) =
+    match check with
+    | SkillCheck skill -> List.contains skill [ Athletics; Acrobatics; Survival ]
+    | AbilityCheck ability
+    | SavingThrow ability -> List.contains ability [ Strength; Dexterity; Constitution ]
+
 /// Whether the party goes where the map's button sends it (#435), a place near by: the Resolver is told so, and code makes the
 /// move if the answer does not. Not when a member is down or held, foes hold them prisoner, a danger strikes on this page, or
-/// a hero lost a roll: the button's words say nothing but the going, so the way asked for it. `now`: after the dice.
+/// a hero lost a roll of the body, which the way asked for (`isOnTheWay`). `now`: after the dice.
 let goes (pages: Page list) (now: World) (rolls: RollResult list) (toward: LocationId) =
     let isStuck (member': Character) = member'.Life <> Dead && (not (Sheet.canAct member') || Sheet.held member')
 
     let isLost =
         function
-        | Checked(who, _, _, _, isWon)
+        | Checked(who, check, _, _, isWon) -> not isWon && isOnTheWay check && List.contains who now.Party
         | Contested(who, _, _, _, isWon) -> not isWon && List.contains who now.Party
         | _ -> false
 

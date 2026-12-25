@@ -255,7 +255,7 @@ let tests =
                   let pages = after events
                   PartyMove.goes pages (Evolve.ofPages pages) rolls toward
 
-              let rolled who isWon =
+              let rolledFor check who isWon =
                   let die =
                       { Faces = [ 10 ]
                         Kept = 10
@@ -263,7 +263,9 @@ let tests =
                         Total = 10
                         Advantage = Normal }
 
-                  Checked(who, SkillCheck Athletics, 12, die, isWon)
+                  Checked(who, check, 12, die, isWon)
+
+              let rolled = rolledFor (SkillCheck Athletics)
 
               let road =
                   WayMeasured
@@ -280,7 +282,14 @@ let tests =
                   (goes [ AttitudeChanged(CharacterId "wolf", Hostile) ] [] cave)
                   "a foe here has not attacked"
 
-              Expect.isFalse (goes [] [ rolled mira false ] cave) "a lost roll"
+              for check in [ SkillCheck Perception; SkillCheck Investigation; SkillCheck Stealth; AbilityCheck Wisdom ] do
+                  Expect.isTrue (goes [] [ rolledFor check mira false ] cave) $"{check}: they get there all the same"
+
+              for check in [ SkillCheck Athletics; SkillCheck Survival; AbilityCheck Strength; SavingThrow Dexterity ] do
+                  Expect.isFalse
+                      (goes [] [ rolledFor check mira false ] cave)
+                      $"{check}: a lost roll that the way asked for"
+
               Expect.isFalse (goes [ LifeChanged(mira, Down) ] [] cave) "a member down"
               Expect.isFalse (goes [ ConditionAdded(mira, Unconscious, None) ] [] cave) "one who cannot act"
               Expect.isFalse (goes [ ConditionAdded(mira, Grappled, None) ] [] cave) "one held"
