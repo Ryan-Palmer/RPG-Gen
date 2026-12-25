@@ -54,3 +54,14 @@ Reported, not judged: how often code refused a line, the calls' time, and the li
 **One rewording at most.** A second miss parks A.
 
 **Cost:** about 4 minutes of GPU for the 36 cuts. A new call on the play path may make the `compass` and `skirmish` cassettes need recording again (about 8 minutes, not in the approved 5).
+
+## 5. First run (25 December, 36 cuts, 19 s of GPU): M1 failed
+
+| Mark | Result |
+|---|---|
+| M1 | **1 of 7**: failed |
+| M2 | 21 of 21 |
+| M3, M4 | one line only: nothing to read |
+| M5 | 0 failed calls |
+
+The closed question said no to almost every cut. Data: `spikes/aim-469/out-1.jsonl`. These 36 cuts are now seen.
