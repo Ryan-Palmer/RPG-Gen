@@ -168,7 +168,7 @@ Runs `20261225-123016-509-play-head` and `-123110-509-play-new`: 40 stand-offs a
 
 Fights that a real blow began: 9 for head, 15 for new. No attack that the readers call no blow was left in new's plans. One more fight in each arm is in the saved pages, the same in both, before the play starts.
 
-**The lines that both readers found hard:** three of the 17 taken away are among them. In K10, K27 and K45 a hero raises or draws a weapon "to intercept" somebody who comes. The readers' brief calls that READY. Head has K23, a dagger used "to ward off" somebody; the readers call it READY, but #317's readers called swings of that kind blows, so it may be a true attack among head's 13. The mark holds without it.
+**The lines that both readers found hard:** three of the 17 taken away are among them. In K10, K27 and K45 a hero raises or draws a weapon "to intercept" somebody who comes. The readers' brief calls that READY. Head has K23, a dagger used "to ward off" somebody; the readers call it READY, but the readers of the seen lines called swings of that kind blows, so it may be a true attack. It began no fight, so mark 5 does not count it.
 
 **Does the party lose by having waited?** Not shown, and not ruled out.
 
