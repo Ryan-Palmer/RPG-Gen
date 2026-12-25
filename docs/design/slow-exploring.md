@@ -158,3 +158,10 @@ Not a mark, but also worse: the player's line is passed over (`ignored`), 0.92 t
 **What it says:** the rule does what it is for, and the fault it aims at falls. It is not shown that the stories get better. I recommend not to land it on this; that is Ryan's decision.
 
 **Next, if wanted:** six more pairs, the same scripts with another seed (about 35 GPU minutes), the same marks, counted over all twelve pairs, and no third set after that. If contradiction or play on fails again, drop the branch.
+
+## 8. The second set, written down before it is played
+
+- **Stories:** the same six scripts, seed 512, the same two builds, `--difficulty normal`, eval mode. New blind readers, two a story, the same brief and the same way of drawing batches.
+- **Marks:** those of section 6, unchanged, on the mean over all twelve pairs. Section 7's two marks failed and stay failed for the first set.
+- **The end:** if contradiction is more than 0.5 above head, or would play on is below head, over the twelve pairs, the branch is dropped. Any other mark that fails is told to Ryan with the question. There is no third set.
+- **Beside it, no mark:** every contradiction that both readers of a story name, in both builds, and whether a thing that was found, or a look noticed after all, is part of it.
