@@ -437,9 +437,18 @@ type private JudgedJobs =
         Calls: Llm.CallRecord list
     }
 
-/// The jobs that the answer ends though they are not done are refused it (`JobDone`), and code pays those that end. A round
+/// `now`: the world as the answer finds it. The jobs that the answer ends though they are not done are refused it (`JobDone`), and code pays those that end. A round
 /// page has no such rules, so there the ending goes from the answer.
-let private judgedJobs engine (before: World) (pages: Page list) input (context: Decide.Context) (raw: Resolution) ct =
+let private judgedJobs
+    engine
+    (before: World)
+    (now: World)
+    (pages: Page list)
+    input
+    (context: Decide.Context)
+    (raw: Resolution)
+    ct
+    =
     task {
         let held = context.Denials |> Option.map _.Held |> Option.defaultValue []
         let! unshown, calls = JobDone.unshown engine before pages held input raw ct
@@ -452,7 +461,7 @@ let private judgedJobs engine (before: World) (pages: Page list) input (context:
 
         let refused = Set.ofSeq unshown.Keys + (held |> List.map _.Quest |> Set.ofList)
 
-        let paid = JobPaid.settle before (JobPayment.terms pages) refused ops
+        let paid = JobPaid.settle now (JobPayment.terms pages) refused ops
 
         return
             { Context =
@@ -553,7 +562,7 @@ let private repairStage
                     else
                         repair
 
-                judgedJobs engine before pages input context repair ct |> Task.map Ok
+                judgedJobs engine before mechanics.World pages input context repair ct |> Task.map Ok
             | Error error -> Threading.Tasks.Task.FromResult(Error error)
 
         let jobs = Result.toOption second
@@ -705,7 +714,7 @@ let resolveWith
                 undropped
                 ct
 
-        let! judged = judgedJobs engine before pages input context firstRaw ct
+        let! judged = judgedJobs engine before mechanics.World pages input context firstRaw ct
         let firstRaw = judged.Answer
 
         // The page took a lie about a job for true, so its repair is kept whatever else it holds.

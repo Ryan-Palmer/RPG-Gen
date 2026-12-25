@@ -26,12 +26,7 @@ let private refusedFor (accepted: (int * Op * World) list) (after: World) (terms
     let coins = if isOpen && isHere then coins accepted else []
     let total = coins |> List.sumBy snd
 
-    // More than the pay for every hero is no pay of this job.
-    if
-        not coins.IsEmpty
-        && total <= int64 terms.Sum * int64 after.Party.Length
-        && JobPayment.isNearlyWhole after terms.Sum (total + int64 terms.Given)
-    then
+    if JobPayment.isWholePay after terms total then
         coins
         |> List.map (fun (index, _) ->
             index, "the job is not done yet, and its pay is never all given before: leave this out")

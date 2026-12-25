@@ -774,8 +774,8 @@ let private writeTurn
         // Whoever stopped the party from meeting a job's goal (#334) does so once.
         let closing = closing @ (resolverStep.Stopped |> List.map GoalRefused)
 
-        // A job that is not done though the page would have ended it (#334): the page says what is missing. A report of those who
-        // went there is doubted once.
+        // A job that is not done though the page would have ended it (#334): the page says what is missing. A report is
+        // doubted once.
         let doubts =
             let isOpen (told: JobStory.Told) =
                 resolved.Hooks |> List.exists (fun hook -> hook.Key = told.Job && World.isOpenJob resolved hook)
@@ -808,24 +808,19 @@ let private writeTurn
         let sights =
             if play.IsSome || fallen.IsSome then [] else JobVisit.told before pages after mechanics.Rolls
 
-        let missing: JobVisit.Told list =
+        let undone =
             doubts
             |> List.map (fun told ->
                 let isHere = World.present after |> List.exists (fun person -> person.Name = told.Asker)
-                let line = JobStory.missing isHere told
-
-                { Shown = line
-                  Says = line
-                  IsNew = true })
-
-        let sights = sights @ missing
+                JobStory.missing isHere told)
 
         let atJob =
             [ match resolverStep.InTheWay |> Option.bind (fun who -> World.tryCharacter who after) with
               | Some person when line |> Option.forall (fun line -> line.Speaker.Id <> person.Id) ->
                   $"{person.Name} stands in the party's way, and will not have it."
               | _ -> ()
-              yield! sights |> List.map _.Says ]
+              yield! sights |> List.map _.Says
+              yield! undone ]
 
         let withJob text = String.concat " " (text :: atJob)
 
@@ -889,7 +884,11 @@ let private writeTurn
         let narration = narration + Option.defaultValue "" missing
 
         // So does what gives a job's trouble away (#334): later pages take it as told.
-        let unseen = JobVisit.leftOut narration sights |> List.map ((+) "\n\n") |> String.concat ""
+        // What a job still wants is there word for word: a page that repeats the party's claim has most of its words.
+        let unseen =
+            JobVisit.leftOut narration sights @ (undone |> List.filter (narration.Contains >> not))
+            |> List.map ((+) "\n\n")
+            |> String.concat ""
 
         if unseen <> "" then
             emit (NarrationDelta unseen)

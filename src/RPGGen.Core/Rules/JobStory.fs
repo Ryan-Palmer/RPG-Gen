@@ -14,6 +14,8 @@ type Told =
         Asker: string
         /// The party has been at the job's place since it took the job.
         HasBeen: bool
+        /// The one who asked is in front of them when the page begins.
+        IsAskerHere: bool
         /// Their report has been doubted once since then.
         IsDoubted: bool
         /// Facts and the pages' own accounts, oldest first.
@@ -22,11 +24,11 @@ type Told =
         IsThere: bool
     }
 
-    /// They went, came away and report again after a doubt: it is accepted, true or not, so that nobody is stuck.
-    member told.IsTrusted = told.HasBeen && told.IsDoubted && not told.IsThere
+    /// They report to the one who asked, since they went to the place and came away. The first such report may be doubted.
+    member told.IsReport = told.HasBeen && not told.IsThere && told.IsAskerHere
 
-    /// Their first report since they went there: a doubt of it is the only one.
-    member told.IsReport = told.HasBeen && not told.IsThere
+    /// The next is accepted, true or not, so that nobody is stuck.
+    member told.IsTrusted = told.IsReport && told.IsDoubted
 
 /// Where a job's thing is, for the reader of the question.
 let private whereabouts (world: World) (item: Item) =
@@ -70,6 +72,7 @@ let since (world: World) (pages: Page list) (quest: QuestId) : Told option =
             | ContactPerson who -> world.Characters[who].Name
             | ContactPlace _ -> "The one who asked"
           HasBeen = since |> List.exists snd
+          IsAskerHere = World.present world |> List.exists (fun person -> hook.Holder = ContactPerson person.Id)
           IsDoubted = place.Doubted
           IsThere = World.isAtJob world hook
           Happened =

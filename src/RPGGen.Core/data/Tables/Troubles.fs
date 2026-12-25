@@ -72,7 +72,7 @@ let troubles: Trouble list =
         Why =
           "{first} is seventy and mows the highest ledge on a rope {asker} sold her eleven years ago. Three times he has gone to fit her a new one, and three times she has shut the door. If the old one breaks, it was his rope."
         Goal = "Take the new rope to {first} at {place}, see her tied into it, and bring {asker} the old one to burn."
-        Done = "{first} has the new rope tied round her, and {asker} has the old one"
+        Done = "{first} has the new rope tied round her, and the party has brought {asker} the old one"
         End = TroubleEnd.Thing
         Thing = Some("a new rope with a red thread in it", ThingAt.Party)
         First =
@@ -129,7 +129,7 @@ let troubles: Trouble list =
         Why =
           "The brook at {place} comes up in the baths at the inn. They cured {asker}'s hands after twenty raw years, and she sold her house to live beside them. Now people laugh that it is only brook water, and the innkeeper may close them."
         Goal = "Go to {place}, find out what is in that water that heals, and come and tell {asker}."
-        Done = "the party has told {asker} what is in the water that heals"
+        Done = "the party has found out what is in the water that heals"
         End = TroubleEnd.Answer
         Thing = None
         First =
@@ -454,7 +454,7 @@ let troubles: Trouble list =
           "The land records burned, so everybody wrote down what they owned, and it added up to two towns. Until the sum comes right, nobody may build. {asker} has sold his house to buy a yard, and sleeps there on his planks."
         Goal =
           "Go to {place}, find out who has claimed more land than they bought, and come and tell {asker} the names."
-        Done = "the party has told {asker} who has claimed more land than they bought"
+        Done = "the party has found out who has claimed more land than they bought"
         End = TroubleEnd.Answer
         Thing = None
         First =
@@ -545,7 +545,7 @@ let troubles: Trouble list =
           "Every pay day a penny is kept back from each worker for the band. {asker} has paid it for nine years. He has bought a trumpet and learnt it, so as to join, and his landlady has moved him to the woodshed."
         Goal =
           "Go to {place}, find out where the band meets and who leads it, and come and tell {asker} where to bring his trumpet."
-        Done = "the party has told {asker} where the band meets and who leads it"
+        Done = "the party has found out where the band meets and who leads it"
         End = TroubleEnd.Answer
         Thing = None
         First =
@@ -604,7 +604,7 @@ let troubles: Trouble list =
           "Nothing feeds a garden like the dung from the bat pit. But a snake as long as {asker}'s cart lies along the only ladder, and will not move for shouting, smoke or sticks. He has sold nothing since spring and eats the horse's oats."
         Goal =
           "Go to {place}, get the snake off the ladder, and see that it stays off until {asker} has filled his cart."
-        Done = "the snake is off the ladder and cannot come back to it"
+        Done = "the snake is off the ladder and stays off it"
         End = TroubleEnd.Place
         Thing = None
         First =
@@ -757,7 +757,7 @@ let troubles: Trouble list =
           "The pay office gives half of a sailor's wages to his wife. {first} and {second} each hold a note for it signed by Tom Marrow, so the clerk pays neither. Both live on credit from {asker}'s shop, and he is down to one cheese."
         Goal =
           "Go to {place}, find out which of {first} and {second} is Tom Marrow's lawful wife, and tell {asker}, so that the clerk can pay her."
-        Done = "the party has told {asker} which of the two is Tom Marrow's lawful wife"
+        Done = "the party has found out which of the two is Tom Marrow's lawful wife"
         End = TroubleEnd.Answer
         Thing = None
         First =

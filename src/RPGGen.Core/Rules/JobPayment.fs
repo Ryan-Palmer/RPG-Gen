@@ -15,9 +15,15 @@ type Terms =
         Older: Set<PromiseId>
     }
 
-/// So near the whole pay that it is the whole: a part of it, shared out in round sums, may be a coin or two short.
-let isNearlyWhole (world: World) (sum: int) (gold: int64) =
-    gold * 10L >= int64 sum * 9L || gold >= int64 (sum - world.Party.Length)
+/// This coin is the pay of the job, whole or so near it that it is the whole: a sum shared out may be a coin or two short, and
+/// may be given whole to each hero. More than that is no pay of this job.
+let isWholePay (world: World) (terms: Terms) (gold: int64) =
+    let sum = int64 terms.Sum
+    let given = gold + int64 terms.Given
+
+    gold > 0L
+    && gold <= sum * int64 world.Party.Length
+    && (given * 10L >= sum * 9L || given >= sum - int64 world.Party.Length)
 
 /// The page speaks of this person, by any of their names.
 let private isTold (page: Page) (person: Character) =

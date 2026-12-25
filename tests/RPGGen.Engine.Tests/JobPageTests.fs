@@ -601,6 +601,17 @@ let tests =
                   (sum - 2)
                   "an ale is still paid for"
 
+              let away = page 4 [ PartyMoved(kiln, opened.Party) ]
+              let fromAway = settle (start @ [ away ])
+
+              Expect.equal
+                  (coin (fromAway Set.empty [ ending; gold sum ]))
+                  0
+                  "Wend is not there: their promise comes after"
+
+              Expect.equal (coin (fromAway Set.empty [ ending; gold 2 ])) 2 "other coin stays"
+              Expect.equal (coin (fromAway Set.empty [ MoveParty town; ending ])) sum "the answer takes them to Wend"
+
               let isOpen = settle start (Set.singleton quest) [ ending; gold part ]
               Expect.equal isOpen.Ops [ ending; gold part ] "nothing for an ending that the rules refuse"
 

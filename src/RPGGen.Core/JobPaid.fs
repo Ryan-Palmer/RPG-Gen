@@ -10,9 +10,16 @@ type Settled =
         IsChanged: bool
     }
 
-let private canPay (world: World) (who: CharacterId) =
+/// In front of the party, or where the answer takes them.
+let private canPay (world: World) (ops: Op list) (who: CharacterId) =
     not (List.contains who world.Party)
-    && World.present world |> List.exists (fun person -> person.Id = who && Sheet.canAct person)
+    && World.tryCharacter who world
+       |> Option.exists (fun person ->
+           let isMet =
+               World.present world |> List.exists (fun other -> other.Id = who)
+               || ops |> List.contains (MoveParty person.Location)
+
+           isMet && Sheet.canAct person)
 
 /// The coin and treasure that the answer moves from the asker to the party. A cost that takes away just what a hero is given
 /// goes with it; any other is for something else.
@@ -56,10 +63,11 @@ let private settleOne (world: World) (refused: Set<QuestId>) (settled: Settled) 
         not (refused.Contains terms.Quest)
         && ops |> List.exists (Completion.completes >> Option.exists (fst >> (=) terms.Quest))
 
-    if isEnded && canPay world terms.Asker then
-        let pay, others = ops |> List.partition (isPay world terms.Asker ops)
+    let pay, others = ops |> List.partition (isPay world terms.Asker ops)
+    let sum = pay |> List.sumBy (written world)
+
+    if isEnded && canPay world ops terms.Asker then
         let left = max 0 (terms.Sum - terms.Given)
-        let sum = pay |> List.sumBy (written world)
 
         let shares =
             Payments.divide left (world.Party |> List.map (fun who -> { Member = who; Amount = 0 }))
@@ -67,6 +75,9 @@ let private settleOne (world: World) (refused: Set<QuestId>) (settled: Settled) 
 
         { Ops = others @ shares
           IsChanged = settled.IsChanged || (sum <> 0L && sum <> int64 left) }
+    // Not there to pay it, so code makes their promise after the page.
+    elif isEnded && JobPayment.isWholePay world terms sum then
+        { settled with Ops = others }
     else
         { settled with Ops = ops }
 
