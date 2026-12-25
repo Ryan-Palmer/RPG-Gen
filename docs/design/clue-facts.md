@@ -101,3 +101,18 @@ gate 3; if gate 1 fails, healing is parked and there is no third design.
   needed, is written from the faults that the readers find in one. The readers' briefs are `gate1-reader-a.md` and `gate1-reader-b.md`; the same ones serve gate 1.
 - **Gate 1's marks for 30 worlds:** at least 21 can be given by somebody else; at least 27 have a holder who could have it; at most 3 give the beat away, and at most 1 more than today's; at
   most 1 fewer point to the beat than today's.
+
+## 6. Tuning (25 December)
+
+**Wording one: not enough.** 6.0 GPU minutes, 30 spent worlds, 29 with a clue to judge in each arm. The marks for 29 were worked out before the reading. Data: `spikes/heal-486/tune-one/`.
+
+| Gate 1's marks, for 29 | Today | One | |
+|---|---|---|---|
+| Somebody else could give it, both readers: at least 21 | 9 | 15 | not reached |
+| Its holder could have it, both: at least 27 | 29 | 28 | reached |
+| Gives the beat away: at most 2 for either reader, and 1 more than today | 11 and 12 | 9 and 8 | not reached |
+| Points to the beat, both: at most 1 fewer than today | 27 | 26 | reached |
+
+Its faults: the clue shows its own holder in the act ("rushing through the tangle of ropes"), or it is the beat itself, seen from close by. **Wording two**, the last one, asks for what happened
+**before** the beat and helped to bring it about, in the past tense, about somebody or something other than the holder. Same worlds, same marks. Today's 29 clues are read again beside it by
+two new readers, so that both arms are compared inside one reading.

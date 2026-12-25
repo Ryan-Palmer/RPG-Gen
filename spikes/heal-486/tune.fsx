@@ -35,7 +35,15 @@ let wordings =
            [ "one sentence saying what the party could see, hear, find or be told that points toward the beat",
              "one sentence with that fact alone: what has happened, what somebody did or has, or how something is. It is as true tomorrow as today, and in any other place. It leaves out who tells it, how it is found, and every sight, sound or smell of the moment. It points toward the beat"
              "Via, the cast name where the clue is, or anywhere",
-             "Via, the cast name that knows this fact or bears the mark of it, or anywhere" ]) ]
+             "Via, the cast name that knows this fact or bears the mark of it, or anywhere" ])
+          // From the faults that the readers found in one: the clue shows its own holder in the act, or the beat itself.
+          "two",
+          ([ "one clue to a beat: what the party could see, hear, find or be told, and where. It points",
+             "one clue to a beat: one thing that happened before it, and who knows of that or where its mark can still be seen. It points" ],
+           [ "one sentence saying what the party could see, hear, find or be told that points toward the beat without stating it",
+             "one sentence in the past tense saying what happened earlier, before the beat, and helped to bring it about: who did what, and with what or to whom. It is about somebody or something other than the name in Via. It points toward the beat without stating it, and tells nothing that the beat itself will show"
+             "Via, the cast name where the clue is, or anywhere",
+             "Via, the cast name that saw this happen, heard of it or bears the mark of it, or anywhere" ]) ]
 
 let reword (pairs: (string * string) list) (text: string) =
     (text, pairs)
