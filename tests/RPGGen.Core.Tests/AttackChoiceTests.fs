@@ -351,6 +351,16 @@ let ownWeaponTests =
                   None
                   "nobody's branch"
           }
+          test "a companion's own blow in the player's line does not refuse this one" {
+              let bramsSword = armed.Items.Values |> Seq.find (fun item -> item.Name = "Longsword") |> _.Id
+              let input = "Bram swings his longsword while Mira punches the wolf."
+              Expect.equal (struckWith input "Mira punches the wolf" (Some bramsSword)) None "a punch"
+
+              Expect.equal
+                  (struckWith input "Mira swings Bram's longsword at the wolf" (Some bramsSword))
+                  (Some bramsSword)
+                  "her own order names it: refused"
+          }
           test "an attack with a thing the hero holds, an unarmed one and a foe's are left alone" {
               let bite = "Mira bites the wolf with her dagger by"
               Expect.equal (struckWith "" bite (Some rope)) (Some rope) "held, no weapon"

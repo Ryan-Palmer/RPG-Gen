@@ -24,6 +24,7 @@ That was the first idea. It would be right for 2 of the 17 cases with no weapon 
 - **27 player orders change; I judge none of them wrong** (my own reading, not blind).
 - **An order with a thing the hero does hold is never touched.** Where the words name one weapon that the hero holds and the model also gave a held one, the two are the same 1,797 times out of 1,797, so the first row can be trusted.
 - **Known cost:** plain words ("strikes the beast") with a foe's weapon of a kind the hero has not got would give an Unarmed Strike, weaker than the hero's own weapon. No saved player order does this.
+- The player's whole line is read too for a foe's thing ("steal the scavenger's scimitar"), but a companion's counts only in the hero's own order: "Bram swings his longsword while Mira punches the wolf".
 - "At the man with the scimitar" stays refused, though it is fair: code cannot tell it from a blow with his scimitar.
 - A branch on the ground is not taken up; the blow is an Unarmed Strike, as outside a fight.
 

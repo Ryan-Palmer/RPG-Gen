@@ -182,7 +182,8 @@ let settleBlow
 /// it from the order's words and what the hero holds:
 /// - the words name a weapon of the hero's own: that one (of several, the one in hand first);
 /// - the thing is another of a weapon that the hero holds (the foe's Shortsword): the hero's own;
-/// - the player's words or the order's name the thing, and somebody else holds it: as it is, and the rules refuse it;
+/// - the order's words name the thing, or the player's do and it is no companion's, and somebody else holds it: as it is,
+///   and the rules refuse it;
 /// - else the blow is made with something that is no item of theirs (teeth, fists, a stone, a branch): an Unarmed
 ///   Strike, as `weaponOf` has it outside a fight.
 /// Every other order, and an attack with a thing the hero holds, is returned as it is.
@@ -200,10 +201,13 @@ let ownWeapon (world: World) (input: string) (action: PlannedAction) =
             let named = own |> List.tryFind (Cues.namesThing action.Intent)
             let alike = own |> List.tryFind (fun one -> item |> Option.exists (fun item -> item.Kind = one.Kind))
 
+            // The player's line tells of the others' blows too: "Bram swings his longsword while Mira punches the wolf".
             let isSomebodys =
-                item
-                |> Option.exists (fun item ->
-                    item.Holder.IsHeldBy && (Cues.namesThing action.Intent item || Cues.namesThing input item))
+                match item with
+                | Some({ Holder = HeldBy holder } as item) ->
+                    Cues.namesThing action.Intent item
+                    || (not (List.contains holder world.Party) && Cues.namesThing input item)
+                | _ -> false
 
             match named |> Option.orElse alike with
             | Some weapon ->
