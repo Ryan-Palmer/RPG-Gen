@@ -553,13 +553,12 @@ let private threat (rng: Rng) (difficulty: StoryDifficulty option) (world: World
     if fair.IsEmpty then [] else fair[rng.Next fair.Length - 1]
 
 /// The foes at a place who could attack: a prisoner is no danger.
-let private enemiesAt (world: World) (place: LocationId) =
-    Encounter.foesAt world place |> List.filter Dangers.mayThreaten
+let enemiesAt (world: World) (place: LocationId) = Encounter.foesAt world place |> List.filter Dangers.mayThreaten
 
 /// Who holds the party after their fall (#466): the foes whom that page (`Aftermath`) left standing by them to take them
 /// prisoner, for as long as they stay with the party, wherever it goes, and are neither won over nor fought again. The
 /// state has no mark for a prisoner.
-let private captors (pages: Page list) =
+let captors (pages: Page list) =
     let stays (world: World) (who: CharacterId) =
         world.Characters.TryFind who
         |> Option.exists (fun person ->
@@ -601,6 +600,12 @@ let alone (pages: Page list) (world: World) (goal: LocationId) : Journey option 
         None
     else
         journey (known pages world) world goal |> Option.filter (_.Path >> isJourney world)
+
+/// Is `goal` only a few steps away: some way that they could find leads all the way there, and it is no journey? A road that
+/// `alone` bars today stays a road.
+let isNear (pages: Page list) (world: World) (goal: LocationId) =
+    journey (known pages world) world goal
+    |> Option.exists (fun found -> List.tryLast found.Path = Some goal && not (isJourney world found.Path))
 
 let private enemyAtAnEnd (world: World) (from: LocationId, next: LocationId) =
     not (enemiesAt world from @ enemiesAt world next).IsEmpty
