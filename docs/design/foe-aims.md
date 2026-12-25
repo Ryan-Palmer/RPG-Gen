@@ -446,9 +446,11 @@ This branch keeps the taking of gold as it was tested: Core's rule and events, t
 It failed mark 10 in 6 of 12 fights. Two causes:
 
 1. **The rule for a fight as good as won (#401, `FoeAi.overcome`) closes the fight in the round of the taking.** Both need a foe hurt to half. The robber takes the purse, gives up, and code returns the gold at once (5 of the 6). The page has the robber vanish with the gold, and no page says that the hero has it back.
-2. **The model gave a dagger away by itself.** In `rob-12a` the Resolver's op gave the robber Fenn's dagger, and the page did not tell it. #399 mends this for every fight (`LetGo.dropWeapons`), so merge v2 here first.
+2. **The model gave a dagger away by itself.** In `rob-12a` the Resolver's op gave the robber Fenn's dagger, and the page did not tell it. #399 mends this for every fight (`LetGo.dropWeapons`).
 
 The sixth fight (`rob-01a`) is neither: the robber ran, and the page has him struck and still there.
+
+**Do not merge v2 into this branch once #399 has landed:** git would take the removal without a conflict, and the robbing code would be gone. Start from v2 and bring the code back from here by hand. The removal is commit `61262c0da`; it also holds the first weapon guard, so do not revert it whole.
 
 **Open questions for a new design:** may a robber who is as good as beaten still rob, or does the rule of #401 wait a round? Who tells that the gold is back: code's own line would do it.
 
