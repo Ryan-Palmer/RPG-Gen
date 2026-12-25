@@ -415,3 +415,23 @@ Runs `399-pair-head`, `399-pair-new`, `399-four-head`, `399-four-new`; the reade
 | 9, 10 | The 12 robberies | as in section 9 |
 
 Reported, with no limit: mark 1 on these fights, the lines said on giving up or running, turn failures. **A miss on mark 4 parks #399.** The failures of section 13 stay on record. Up to 20 minutes of GPU, no job over 10.
+
+## 15. Result of 25 Dec, second play test: foes speak and the aims show; robbing fails mark 10
+
+| # | Mark | Limit | Result | |
+|---|---|---|---|---|
+| 4 | A foe who can talk speaks | 8 of 10 | **10 of 10** (11 of 12 with the spares) | met |
+| 7 | Median difference of a page, 28 pages in both | + 0.5 s | **+ 0.29 s** (plain p50: new 8.78, head 9.06) | met |
+| 2 | Pages with a result told wrongly, both readers | at most head | 0 of 28 (head 1 of 28) | met |
+| 3 | Pages where a foe does what the log lacks | head + 1 | 0 (head 0) | met |
+| 9 | Robberies told: who, and the way out if they got away | wrong in 2 of at least 9 | 1 wrong of 12 | met |
+| 10 | The robber gone early or still there after, something else taken, gold back twice | none | **6 of 12** | **failed** |
+
+Reported: readers find an aim in 11 of 12 fights (head 1). No line dropped, no turn failure. Runs `399-talk1-head`, `399-talk1-new`, `399-talk2-head`, `399-talk2-new`, `399-rob`.
+
+- **The mend was not what passed mark 4.** In none of these fights did a foe give up or run before it had spoken; in the twelfth it died in round 1. So the five silent fights of section 13 were played once more, with no mark and no readers (`399-quit`): a foe spoke in 5 of 5. Two lines were last words, as the foe gave up ("Forget it! Your gold isn't worth a blade in your gut!"). In the other three the dice or the model went another way. After one of the two last lines the page has the foes walk off, while the log says that they gave up and stand there.
+- **Why mark 10 fails.** In 6 of the 12 the robber takes the purse and gives up in the same round, as its nerve breaks when it is hurt to half, which is also when it robs. Code gives the gold back at once. In 5 of the 6 the page has the robber vanish with the gold, and in none of the 6 does a reader learn that the hero has it back. The page and the sheet then disagree. In the sixth fight that breaks the mark (`rob-01a`) it is the other way round: the robber ran, and the page has him struck and still there.
+- **Mark 9 counts only robbers who got away** (5 fights), so it does not see this.
+- **Robbing is rare:** no purse was taken in the 39 fights of the two pairs. What the pairs tested is therefore the design without a robbery.
+- **Spent:** the 12 fights of `rounds-talk-1` and `-2`, and `rounds-rob`.
+- **GPU: about 15 minutes** of the 20, the longest job 3.
