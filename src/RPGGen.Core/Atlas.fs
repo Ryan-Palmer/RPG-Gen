@@ -5,6 +5,42 @@ open RPGGen.Core.Tables.Rows
 
 let private words (text: string) = text.Split([| ' '; '\n' |], System.StringSplitOptions.RemoveEmptyEntries).Length
 
+/// What is wrong with how a region is tied to a story.
+let private tieFaults (region: RegionRow) (ties: RegionTies) : string list =
+    let used (uses: PlaceUse list) =
+        ties.Uses
+        |> List.filter (fun place -> place.Does |> List.exists (fun does -> List.contains does uses))
+        |> List.map _.Place
+
+    let slots (text: string) =
+        System.Text.RegularExpressions.Regex.Matches(text, @"\{[^}]*\}?") |> Seq.map _.Value |> List.ofSeq
+
+    [ if ties.Aims.IsEmpty || ties.Aims.Length > 3 then
+          "it serves 1 to 3 kinds of aim"
+      if ties.Has.IsEmpty then
+          "it has no nature"
+      if ties.Has |> List.exists (fun nature -> List.contains nature ties.Never) then
+          "it has a nature that it never has"
+      if ties.Troubles.Length < 2 || ties.Troubles.Length > 3 then
+          "it needs 2 or 3 troubles"
+      for trouble in ties.Troubles do
+          if slots trouble.Wants <> [ "{person}" ] && slots trouble.Wants <> [ "{thing}" ] then
+              $"the trouble of {trouble.Who} needs one slot, a person or a thing"
+      for place in ties.Uses do
+          match region.Places |> List.filter (fun row -> row.Name = place.Place) with
+          | [ _ ] -> ()
+          | _ -> $"it has no place called {place.Place}"
+
+          if place.Does.IsEmpty || place.Does.Length > 2 then
+              $"{place.Place} does 1 or 2 things"
+      let wild = region.Places |> List.filter (_.Safe >> not) |> List.map _.Name
+      // The big event goes to one of the first, and clues to the second.
+      if not (used [ PlaceUse.Guards; PlaceUse.Bars ] |> List.exists (fun place -> List.contains place wild)) then
+          "no place that is not safe guards something or bars the way"
+
+      if (used [ PlaceUse.Hides; PlaceUse.Shows; PlaceUse.Gathers ]).Length < 3 then
+          "it needs 3 places that hide, show or gather" ]
+
 /// Every reason a region cannot be used. The same for our rows and for a file.
 let faults (region: RegionRow) : string list =
     let texts =
@@ -58,4 +94,5 @@ let faults (region: RegionRow) : string list =
 
           match danger.Foe with
           | Some key when (Srd.tryStatBlock key).IsNone -> $"no stat block is called {key}"
-          | _ -> () ]
+          | _ -> ()
+      yield! region.Ties |> Option.map (tieFaults region) |> Option.defaultValue [] ]

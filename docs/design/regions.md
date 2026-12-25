@@ -80,9 +80,22 @@ One sample fills three acts from one region and its part below, so "one act, one
 - **The aim and the truth are the DM's.** The players' card says only what the heroes know, and `Leads` names nothing that they have not heard of.
 - **Names:** code skips the naming call for places that have names. The model is not asked to leave them alone.
 
+## Ties: how the land serves the story
+
+Ryan, 25 December: "trying to get an ice sword from the fires of [a known land of fire] would be weird, and you want the landscape and locations to support the story, not sit alongside it." So a region may have `Ties`. Everything in it is a closed choice but the troubles.
+
+| Field | What | Rule |
+|---|---|---|
+| `Aims` | the aims it serves well: find somebody, get a thing, stop a thing, get out, win somebody over, find out | 1 to 3 |
+| `Has`, `Never` | heat, cold, dark, sea, fresh water, dry, heights, crowds, empty | `Never` is for code's own choice only: a campaign may break it where somebody can tell why |
+| `Troubles` | who wants what, with one slot for the story's `{person}` or `{thing}` | 2 or 3 |
+| `Uses` | what a place does for a story: hides, guards, bars, betrays, gathers, shelters, shows | a place that is not safe guards or bars (the big event); 3 hide, show or gather (clues) |
+
+**Written for six regions so far**, five of ours and one known world, chosen to differ: salt town, winter pass, chalk coast, glass coast, bridge city. The rest wait until #469 has tried an event at a place, because the fields may change. The plan's own kinds (its aim, the nature of its thing) come from closed questions after the plan (#469).
+
 ## Open
 
-1. How a region says which stories it suits, how its trouble is tied to an aim, and what a place does for a story (proposed to #469; Ryan: "you want the landscape and locations to support the story, not sit alongside it").
+1. Do the ties make a better story? Nobody has measured it.
 2. Nobody reads `Dangers` yet.
 
 ## Limits

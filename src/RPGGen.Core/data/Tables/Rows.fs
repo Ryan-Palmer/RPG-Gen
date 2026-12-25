@@ -319,6 +319,69 @@ type RegionWay =
         Shut: string option
     }
 
+/// What the heroes of a story are after (#514, #469).
+[<RequireQualifiedAccess>]
+type AimKind =
+    | FindSomebody
+    | GetThing
+    | StopThing
+    | GetOut
+    | WinOver
+    /// Who did it, or what is going on.
+    | FindOut
+
+/// What a land is made of, and so what may come from it.
+[<RequireQualifiedAccess>]
+type Nature =
+    | Heat
+    | Cold
+    | Dark
+    | Sea
+    | FreshWater
+    | Dry
+    | Heights
+    | Crowds
+    | Empty
+
+/// What a place can do for a story.
+[<RequireQualifiedAccess>]
+type PlaceUse =
+    | Hides
+    | Guards
+    /// It stands in the way.
+    | Bars
+    /// Somebody there tells.
+    | Betrays
+    /// People meet there.
+    | Gathers
+    | Shelters
+    /// One sees far there, or learns something.
+    | Shows
+
+/// The region's own trouble, tied to the story by its one slot: {person} or {thing}.
+type RegionTrouble =
+    {
+        /// Without a name: "the crane man".
+        Who: string
+        /// "to have {thing} walled up before the owners hear of it"
+        Wants: string
+    }
+
+type PlaceUses = { Place: string; Does: PlaceUse list }
+
+/// How a story is tied to the region, so that the land serves it.
+type RegionTies =
+    {
+        /// The aims that it serves well.
+        Aims: AimKind list
+        Has: Nature list
+        /// What would be odd here. For code's own choice only: a campaign may have it, where somebody can tell why.
+        Never: Nature list
+        Troubles: RegionTrouble list
+        /// The places that do something for a story.
+        Uses: PlaceUses list
+    }
+
 type RegionDanger =
     {
         Text: string
@@ -347,6 +410,8 @@ type RegionRow =
         BelowShut: string option
         Ways: RegionWay list
         Dangers: RegionDanger list
+        /// None: not written yet.
+        Ties: RegionTies option
     }
 
 /// How a book can begin (#514): a short scene in one place, with a way out that leads into a region.
