@@ -1,5 +1,6 @@
-/// #516: what code fetches from the store that lore.fsx makes when a player's line names something. No model.
-///   dotnet fsi ask.fsx <store folder> <lines.tsv: line, expected title or -, what the answer is> <now>
+/// #516: what code fetches when a player's line names something of a known world: only what cannot hold a secret
+/// (docs/design/lore-in-play.md, the second design). No model.
+///   dotnet fsi ask.fsx <store folder> <regions folder> <lines.tsv: line, expected title or -, what the answer is> <now> [cards.jsonl]
 open System
 open System.IO
 open System.Text.Json
@@ -15,8 +16,6 @@ type Entry =
       Links: string list
       Source: string
       Text: string }
-
-let mostWords = 90
 
 let store (folder: string) =
     Directory.GetFiles(folder, "*.jsonl")
@@ -107,49 +106,97 @@ let named (index: Index) (line: string) =
 
 // ---- what is fetched
 
-let private hidden = Regex(@"secret|disguis|true (name|identity|nature|form)|in truth|alias|posing|posed|pretend|polymorph|unknown to|unbeknown|covert|\bspy|spied|clone|impersonat|masquerad", RegexOptions.IgnoreCase)
-let private openFacts = [ "race"; "occupation"; "home"; "ruler"; "leader"; "type"; "region"; "location"; "base"; "symbol"; "portfolio"; "population"; "races" ]
+let private hidden = Regex(@"secret|hidden|hideout|hid\b|disguis|true (name|identity|nature|form)|in truth|alias|posing|posed|pretend|polymorph|unknown|unbeknown|covert|\bspy|spied|clone|impersonat|masquerad|conceal|illusion|front for|conspir|\bcults?\b|lair\b|smuggl|rumou?r", RegexOptions.IgnoreCase)
+/// A sentence that cannot stand alone.
+let private leans = Regex(@"^(This|These|Those|Both|They|Such|Prior|Following|After|As|However|But|Another|Also|He|She|His|Her|Other|Likewise|In addition)\b")
+let private more = "There is more to learn."
 
-/// A fact by its plain name. The store numbers rulers by year, and a god's facts by the edition of the rules.
-let private fact now (entry: Entry) (name: string) =
-    let numbered = entry.Facts |> Map.toList |> List.choose (fun (key, value) -> let hit = Regex.Match(key, "^" + name + @"(\d+)$") in if hit.Success then Some(hit.Groups[1].Value, value) else None)
+/// Words that name a person or a group of the store.
+let private namesSomebody (somebody: Set<string>) (sentence: string) =
+    let words = wordsOf sentence |> Seq.map _.Value |> Array.ofSeq
 
-    let yearOf number = entry.Facts.TryFind(name + "year" + number) |> Option.bind (fun year -> let hit = Regex.Match(year, @"\d{3,4}") in if hit.Success then Some(int hit.Value) else None)
+    seq {
+        for start in 0 .. words.Length - 1 do
+            if Char.IsUpper((words[start])[0]) then
+                for length in 1 .. min 5 (words.Length - start) -> words[start .. start + length - 1] |> String.concat " " |> key
+    }
+    |> Seq.exists somebody.Contains
 
-    match numbered |> List.choose (fun (number, value) -> yearOf number |> Option.map (fun year -> year, value)) |> List.filter (fun (year, _) -> year <= now) with
-    | [] ->
-        entry.Facts.TryFind name
-        |> Option.orElse (entry.Facts |> Map.toList |> List.filter (fun (key, _) -> Regex.IsMatch(key, "^" + name + @"\de")) |> List.tryLast |> Option.map snd)
-        |> Option.orElse (if name = "ruler" && numbered.Length = 1 then Some(snd numbered.Head) else None)
-    | dated -> Some(dated |> List.maxBy fst |> snd)
+/// The whole names of people and groups, and the family names and first names of people. Not a name that is a plain word.
+let somebodies (index: Index) =
+    index.Entries.Values
+    |> Seq.filter (fun entry -> List.contains entry.Kind [ "person"; "organization" ])
+    |> Seq.collect (fun entry -> seq { yield key entry.Title; yield! entry.Aliases |> Seq.map key; if entry.Kind = "person" then yield! (key entry.Title).Split ' ' })
+    |> Seq.filter (fun name -> name.Length > 2 && not (name.Split ' ' |> Array.forall index.Plain.Contains))
+    |> Set.ofSeq
 
-let fetched now (entry: Entry) =
-    let facts =
-        openFacts
-        |> List.choose (fun name -> fact now entry name |> Option.map (fun value -> name, Regex.Split(value, @"[;,]?\s*\(?formerly").[0]))
-        |> List.filter (fun (_, value) -> not (hidden.IsMatch value))
-        |> List.choose (fun (name, value) -> timeless now (Regex.Replace(value, @"\s*\([^)]*\d{4}[^)]*\)", "")) |> Option.map (fun said -> name, (said.Split(' ') |> Array.truncate 14 |> String.concat " ").Trim([| ' '; ';'; ',' |])))
-        |> List.filter (fun (_, value) -> value <> "")
-        |> List.map (fun (name, value) -> $"{name}: {value}")
+let private newest (entry: Entry) (name: string) =
+    entry.Facts |> Map.toList |> List.filter (fun (key, _) -> Regex.IsMatch(key, "^" + name + @"(\de)?$")) |> List.tryLast |> Option.map snd
 
-    let body = entry.Text.Split '\n' |> Array.filter (fun line -> line.Length > 40 && Char.IsLetter line[0]) |> Array.truncate 8 |> List.ofArray
-    let head = entry.Title + " (" + entry.Kind + "). " + (if facts.IsEmpty then "" else String.concat "; " facts + ". ")
-    let told = body |> List.collect sentences |> List.filter (hidden.IsMatch >> not) |> List.choose (timeless now)
+/// The sections that tell of a place's look and land.
+let private seenAs = set [ "description"; "geography"; "atmosphere"; "geographical features"; "structure" ]
 
-    let rec fill said next =
-        match next with
-        | first :: rest when wordCount said + wordCount first <= mostWords -> fill (said + first + " ") rest
-        | _ -> said
+let private looks (entry: Entry) =
+    (("", []), entry.Text.Split '\n')
+    ||> Array.fold (fun (section, kept) line ->
+        let head = Regex.Match(line, @"^#+\s*(.*)$")
 
-    (fill head told).Trim()
+        if head.Success then head.Groups[1].Value.Trim().ToLowerInvariant(), kept
+        elif seenAs.Contains section && line.Length > 40 && Char.IsLetter line[0] then section, line :: kept
+        else section, kept)
+    |> snd
+    |> List.rev
+
+/// "Cormyr was a kingdom in ...": a kingdom.
+let private kindOf (entry: Entry) =
+    entry.Facts.TryFind "type"
+    |> Option.orElse (let hit = Regex.Match(entry.Summary, @"\b(?:was|is|were|are) (?:an?|the) ((?:[a-z-]+ ){0,3}[a-z-]+)") in if hit.Success then Some(Regex.Split(hit.Groups[1].Value, @" (?:in|on|of|at|that|which|located|found|to|and|by|with|near)\b").[0]) else None)
+
+/// What the region files say openly: title, then the line.
+let peopleOf (folder: string) =
+    Directory.GetFiles(folder, "*.json")
+    |> Array.sort
+    |> Array.collect (fun file ->
+        let region = JsonDocument.Parse(File.ReadAllText file).RootElement
+        let word (name: string) (node: JsonElement) = match node.TryGetProperty name with | true, value when value.ValueKind = JsonValueKind.String -> value.GetString() | _ -> ""
+        let list (name: string) (node: JsonElement) = match node.TryGetProperty name with | true, value -> List.ofSeq (value.EnumerateArray()) | _ -> []
+
+        [| for where in region :: list "Places" region do
+               for person in list "People" where do
+                   let at = if word "Id" where <> "" then word "Name" region else word "Name" where + ", " + word "Name" region
+                   let race = match word "Race" person with "" -> "" | race -> race + ", "
+                   let title = match word "Page" person with "" -> word "Name" person | page -> page
+                   title, $"""{word "Name" person}: {race}{word "Role" person}. Found at: {at}. {more}""" |])
+    |> Map.ofArray
+
+/// Only what cannot hold a secret. "" where the kind of thing has no open field.
+let fetched now (people: Map<string, string>) (somebody: Set<string>) (entry: Entry) =
+    let name = Regex.Replace(entry.Title, @" \(.*\)$", "")
+    let clean (value: string) = Regex.Replace(value, @"\s*\([^)]*\)", "") |> timeless now |> Option.filter (hidden.IsMatch >> not) |> Option.map (fun said -> (said.Split(' ') |> Array.truncate 14 |> String.concat " ").Trim([| ' '; ';'; ','; '.' |]))
+    let line label value = value |> Option.bind clean |> Option.filter (fun said -> said <> "") |> Option.map (fun said -> $"{label}: {said}.") |> Option.toList
+
+    match entry.Kind with
+    | "person" -> people.TryFind entry.Title |> Option.defaultValue $"{name}: a person. {more}"
+    | "deity" -> String.concat " " [ yield $"{name}: a god."; yield! line "God of" (newest entry "portfolio"); yield! line "Sign" (newest entry "symbol"); yield more ]
+    | "place" when kindOf entry |> Option.exists hidden.IsMatch -> ""
+    | "place" ->
+        let facts = [ yield! line "Kind" (kindOf entry); yield! line "Lies in" (newest entry "location" |> Option.orElse (newest entry "region")); yield! line "Made or sold there" (newest entry "exports" |> Option.orElse (newest entry "services")) ]
+        let seen = looks entry |> List.collect sentences |> List.filter (fun one -> not (leans.IsMatch one || hidden.IsMatch one || namesSomebody somebody one)) |> List.choose (timeless now) |> List.filter (fun one -> wordCount one <= 30) |> List.truncate 2
+        let head = String.concat " " ($"{name}." :: facts)
+        let told = (head, seen) ||> List.fold (fun said one -> if wordCount said + wordCount one <= 55 then said + " " + one else said)
+        told + " " + more
+    | _ -> ""
 
 Console.OutputEncoding <- Text.Encoding.UTF8
 
 match fsi.CommandLineArgs |> List.ofArray |> List.tail with
-| [ folder; file; now ] ->
+| folder :: regions :: file :: now :: out ->
     let clock = Diagnostics.Stopwatch.StartNew()
     let all = store folder |> index
     eprintfn "%d names, %.1f s to read" all.Names.Count clock.Elapsed.TotalSeconds
+
+    let people = peopleOf regions
+    let somebody = somebodies all
 
     let results =
         File.ReadAllLines file
@@ -159,13 +206,14 @@ match fsi.CommandLineArgs |> List.ofArray |> List.tail with
             let watch = Diagnostics.Stopwatch.StartNew()
             let title = named all cells[0]
             let took = watch.Elapsed.TotalMilliseconds
-            let text = title |> Option.map (fun title -> fetched (int now) all.Entries[title]) |> Option.defaultValue ""
+            let text = title |> Option.map (fun title -> fetched (int now) people somebody all.Entries[title]) |> Option.defaultValue ""
             printfn "\n%s\n  wanted: %s (%s)\n  found:  %s\n  %s" cells[0] cells[1] cells[2] (defaultArg title "-") text
+            for path in out do File.AppendAllText(path, JsonSerializer.Serialize {| Asked = cells[0]; Title = cells[1]; Found = defaultArg title "-"; Card = text |} + "\n")
             cells[1], defaultArg title "-", text, took)
 
     let real, traps = results |> List.partition (fun (wanted, _, _, _) -> wanted <> "-")
     let right rows = rows |> List.filter (fun (wanted, found, _, _) -> wanted = found) |> List.length
     let longest = results |> List.map (fun (_, _, text, _) -> wordCount text) |> List.max
-    let dates = results |> List.filter (fun (_, _, text, _) -> Regex.IsMatch(text, @"\b\d{4}\b|\bDR\b")) |> List.length
+    let dates = results |> List.filter (fun (_, _, text, _) -> Regex.IsMatch(text, @"\b\d{3,4}\b|\bDR\b|centur|\b(Hammer|Alturiak|Ches|Tarsakh|Mirtul|Kythorn|Flamerule|Eleasis|Eleint|Marpenoth|Uktar|Nightal)\b")) |> List.length
     printfn "\nright %d of %d; traps left alone %d of %d; longest %d words; with a date %d; slowest %.1f ms" (right real) real.Length (right traps) traps.Length longest dates (results |> List.map (fun (_, _, _, took) -> took) |> List.max)
-| _ -> printfn "<store folder> <lines.tsv> <now>"
+| _ -> printfn "<store folder> <regions folder> <lines.tsv> <now> [cards.jsonl]"
