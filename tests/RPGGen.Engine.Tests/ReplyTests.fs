@@ -268,6 +268,32 @@ let tests =
                   "the beat tells it"
           }
 
+          test "somebody whom the player wrote may say who they are (#331)" {
+              let role = "a retired lighthouse keeper who talks to gulls"
+
+              let written =
+                  { world with
+                      Characters = world.Characters.Add(tamId, { tam with Concept = role }) }
+
+              let given: GivenPerson =
+                  { Name = "Tam"
+                    Pronouns = None
+                    Role = role
+                    Look = None
+                    Talk = None }
+
+              let line = "Only a retired lighthouse keeper who likes his quiet."
+              Expect.equal (says written line) (Some(Error Replies.Copied)) "a stranger's secret"
+
+              Expect.isTrue
+                  (says { written with Given = [ given ] } line |> Option.exists _.IsOk)
+                  "the player's own words"
+
+              Expect.isTrue
+                  (says { written with KeptPeople = [ given ] } line |> Option.exists _.IsOk)
+                  "in a later book too"
+          }
+
           test "a name counts as one word, so the way to a place is no copy" {
               let place = world.Locations[world.PartyLocation]
 
@@ -375,6 +401,14 @@ let tests =
               Expect.isTrue (on "“High by noon,” said Tam, “and gone by dusk.”") "cut in two"
               Expect.isFalse (on "Tam said it was high by noon, and gone by dusk.") "told, not spoken"
               Expect.isFalse (on "“Leave me be,” said Tam.") "other words"
+
+              Expect.isFalse
+                  (Replies.isOnPage "Tam named his price." { line with Says = "40." })
+                  "a bare number is looked for too"
+
+              Expect.isTrue (Replies.isOnPage "“40,” said Tam." { line with Says = "40." }) "and found"
+              Expect.isTrue (Replies.isOnPage "“For you, 40,” said Tam." { line with Says = "40!" }) "whatever ends it"
+              Expect.isTrue (Replies.isOnPage "Tam said nothing." { line with Says = "..." }) "nothing to look for"
           }
 
           testTask "the line joins the beat, and the storyteller is told who speaks" {

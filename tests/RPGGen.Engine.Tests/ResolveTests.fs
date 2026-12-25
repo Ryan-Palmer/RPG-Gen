@@ -240,7 +240,8 @@ let tests =
                     Goal = "Find the net"
                     Holder = ContactPlace world.PartyLocation
                     Pay = Fair
-                    Taken = None }
+                    Taken = None
+                    Place = None }
 
               let offered = { world with Hooks = [ hook ] }
               let job = StartQuest("The Lost Net", "Find the net")

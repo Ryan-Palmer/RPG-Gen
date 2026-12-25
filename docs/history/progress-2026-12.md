@@ -10,6 +10,7 @@ Finished work, moved out of `docs/PROGRESS.md` on 24 December (#462). Entries in
 
 New lines go here, first.
 
+- #485 books of earlier builds still open and play on (24 Dec). No fault found, no code changed. The worlds of 3,194 saved books are the same as in the build of their own day (people, places, things, party, health, quests; gold as whole gold), but for the last round of a spell in four (#324, meant). Three smoke stories of 7 December, older than the first committed build, and one of a dropped experiment do not open. Not seen: an old book that reaches its own end, which needs the model.
 - #438 a cold night (24 Dec). Not built: Ryan chose the feeling only (fd4e5a87). `cold-nights.md`.
 - #432 one shared word no longer gives away a secret name (24 Dec). In v2 (667c9311). `secret-names.md`.
 - #429 harmless people hold no clubs on the page (24 Dec). In v2, with one mark failed and accepted (bbf4b037). `harmless-clubs.md`.
@@ -771,3 +772,12 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - Done (f711bbd): `Store` as a module of functions over the stories root (it is a stateless class today); maybe `StoriesRoot` as a single-case union.
 - Done (89136e0, as a claim/release scribe rather than running the turn inside the agent, since the turn streams to the response): Server: one `MailboxProcessor` per story in place of the `ConcurrentDictionary<string, SemaphoreSlim>` turn locks: messages `TakeTurn` / `TearOut` / `Load`, state `Idle | Busy` passed through the loop, a `TakeTurn` while busy replies "busy" (keeps the 409). Agents are not resilient (Ryan): every message handled inside `try ... with` that replies `Error` and keeps looping; every path answers the reply channel; callers use `PostAndAsyncReply` with a timeout; subscribe to the agent's `Error` event and log it. The story agent never queues (busy replies at once). The later job queues (ComfyUI, Phase 3; voice, Phase 4) are better as bounded `System.Threading.Channels` with a chosen `FullMode` (back-pressure; Ryan): voice `Wait` (every sentence, in order); images `Wait` or a small `DropOldest`, decided then.
 - Done (c6b1f7c): Regex patterns as named module values or active patterns (`mayCue`, `mayRest`, `dropUnasked`'s group words).
+- **#439** (24 Dec): an event in the night may say what someone feels, never what the party does, says, thinks or decides; every mark holds. **Left:** #437, an event the page leaves out (designed, not built). `docs/design/night-events.md`.
+- **#470** (merged 24 Dec): the status line on a phone, panel text on a large monitor, the page behind the trade counter; each with a browser test.
+- **#461** (merged 24 Dec): 179 things to meet on the road, more ways to tell a journey; blind readers 6 to 7, before 4 to 5. Not seen in play. `docs/design/travel.md`.
+- **#437** (24 Dec): a night event that its page leaves out is told at a later rest, once more at most; code looks for the event's words and finds about half of them. No live page has shown it yet. `docs/design/night-events.md` section 10.
+- **#447** (24 Dec): a dash before a sentence's last word is sent to the voice as a comma; 16 of 17 lost words are back. `docs/design/npc-voices.md` section 14.
+- **#483** (24 Dec): on a journey the page says who stays behind; somebody an open quest gives the party to bring goes along. The Narrator is not told who stayed. Not seen in play.
+- **#404** (24 Dec): always-prepared spells come on top of the number prepared; heroes in play get theirs at a Long Rest or a level. "Uses his Entangle spell" may still be refused. `docs/design/always-prepared.md`.
+- The fight strip says "pressed the attack" for a hero with no order whose attack cantrip code repeats (24 Dec).
+- **#494** (24 Dec): somebody who joins the party keeps who they are, no longer "a bard who joined the party"; only the arc's own people lose their concept.

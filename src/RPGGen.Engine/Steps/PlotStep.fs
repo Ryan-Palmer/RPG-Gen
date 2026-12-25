@@ -170,6 +170,9 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                     }
                 | None -> Threading.Tasks.Task.FromResult([], [])
 
+            // What a job that is over pays (#334): code's own rule, with no question.
+            let pay = JobPayment.after pages
+            let arcBefore = arcBefore @ pay
             let pages = withArc arcBefore pages
             let world = Evolve.ofPages pages
 

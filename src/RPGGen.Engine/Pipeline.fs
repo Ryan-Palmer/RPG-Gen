@@ -647,7 +647,15 @@ let private writeTurn
             | JoinStep.Offers who -> Error(Asks(CompanionPrompts.offer (Slice.name before who), Some who))
             | _ -> Ok()
 
-        let actions, asked = joining.Actions, joining.Asked
+        // An act two heroes share is rolled once (#440): on the model's reading of the player's words, never a command's, a
+        // round's, or an ask to join, whose own roll decides it.
+        let actions =
+            match joining.Asking with
+            | JoinStep.Nobody when play.IsNone && fallen.IsNone && not (Commands.isCommand input) ->
+                Helping.joined before joining.Actions
+            | _ -> joining.Actions
+
+        let asked = joining.Asked
         emit (Interpreted actions)
 
         // 2. Mechanics
@@ -931,7 +939,14 @@ let private journeyPage
                 let request =
                     narrationRequest hidden before after pages input [] resolution (JourneyStep.told page.Events) None
 
+                // What code says of those who come along or stay (#483) is not the Narrator's to tell.
+                let above = JourneyStep.above page
+
+                if above <> "" then
+                    emit (NarrationDelta above)
+
                 narrate engine (request + note) emit ct
+                |> TaskResult.map (fun (narration, call) -> above + narration, call)
 
         let shot = page.Shot |> Option.map _.Shot |> Option.defaultValue ""
         let settingClock = Stopwatch.StartNew()

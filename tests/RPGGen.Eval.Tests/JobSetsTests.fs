@@ -61,7 +61,8 @@ let private hooked count : JobSets.HookOutcome =
               Goal = "Find it."
               Holder = ContactPlace(LocationId "here")
               Pay = Fair
-              Taken = None }
+              Taken = None
+              Place = None }
       Error = None
       Seconds = 0.0 }
 

@@ -79,7 +79,21 @@ module SideQuests =
         ContactPlace world.PartyLocation
         :: (World.present world |> List.map _.Id |> List.filter (canOffer world) |> List.map ContactPerson)
 
-    /// The job taken last whose side quest is still to be drafted, after page `page`. None once the draft has
+    /// Whole gold for each level of the party's highest member, for the whole party (Ryan, 22 Dec; to be tuned in play).
+    let private goldPerLevel (pay: JobPay) =
+        match pay with
+        | Unpaid -> 0
+        | Small -> 5
+        | Fair -> 15
+        | Rich -> 40
+
+    /// What this party earns for a job, in whole gold.
+    let gold (world: World) (pay: JobPay) =
+        goldPerLevel pay
+        * (world.Party |> List.map (fun id -> world.Characters[id].Level) |> List.fold max 1)
+
+    /// The job taken last whose side quest is still to be drafted, after page `page`. A job with a place of its own (#334)
+    /// has none, so it hides no other. None once the draft has
     /// been asked for after `draftTries` pages, or once its quest is over.
     let undrafted (world: World) (page: int) : Hook option =
         if not (StoryArc.inPlay world) then
@@ -88,9 +102,10 @@ module SideQuests =
             world.Hooks
             |> List.tryFindBack (fun hook ->
                 match hook.Taken with
-                | Some(quest, taken) ->
-                    page - taken < draftTries
-                    && World.tryQuest quest world |> Option.exists (fun quest -> quest.Status = Active)
+                | Some(_, taken) ->
+                    hook.Place.IsNone
+                    && page - taken < draftTries
+                    && World.isOpenJob world hook
                     && not (world.Sides |> List.exists (fun side -> side.Hook = hook.Key))
                 | None -> false)
 
@@ -154,7 +169,8 @@ module SideQuests =
                       Goal = goal
                       Holder = holder
                       Pay = hook.Pay
-                      Taken = None }))
+                      Taken = None
+                      Place = None }))
             |> List.distinctBy (_.Title >> StoryArc.nameWords)
 
         let ofPlace, ofPeople = usable |> List.partition _.Holder.IsContactPlace
@@ -177,16 +193,26 @@ module SideQuests =
             | _ -> true)
 
     /// The party agreed to this job on `page` (the taken question said so): it becomes a quest. `world`: after the page.
-    let take (world: World) (page: Page) (hook: Hook) : Event list =
+    let take (world: World) (page: int) (hook: Hook) : Event list =
         let id = QuestId(Slug.unique (World.idTaken world) (Slug.ofName hook.Title))
+
+        let pay =
+            match gold world hook.Pay with
+            | 0 -> "There is no pay in it."
+            | gold -> $"The pay is {gold} gold for the whole party, when it is done."
+
+        let asked =
+            match hook.Holder with
+            | ContactPerson who -> $"Asked by {world.Characters[who].Name}. "
+            | ContactPlace _ -> ""
 
         [ QuestStarted
               { Id = id
                 Title = hook.Title
                 Goal = hook.Goal
-                Notes = []
+                Notes = hook.Place |> Option.map (fun place -> $"{asked}{place.Why} {pay}") |> Option.toList
                 Status = Active }
-          HookTaken(hook.Key, id, page.Number) ]
+          HookTaken(hook.Key, id, page) ]
 
     let private holderEntry (world: World) (key: CastKey) (hook: Hook) (page: int) : CastEntry option =
         let entry kind name role entity =

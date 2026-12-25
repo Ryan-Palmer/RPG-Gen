@@ -89,9 +89,9 @@ let private inLight (light: string) (way: Journeys.ByLight) = if light = "in day
 
 /// The day after `nights` nights on the road: "second".
 let private dayAfter (nights: int) =
-    [ "second"; "third"; "fourth"; "fifth"; "sixth"; "seventh" ]
+    [ "second"; "third"; "fourth"; "fifth"; "sixth"; "seventh"; "eighth"; "ninth"; "tenth" ]
     |> List.tryItem (nights - 1)
-    |> Option.defaultValue "next"
+    |> Option.defaultValue "latest"
 
 /// Foes seen ahead: that they are a danger, how far off, and that nothing has happened yet. `isKnown`: the party has met
 /// them on an earlier page.
@@ -135,7 +135,44 @@ let private isByCode (events: Event list) =
 /// begins again.
 let private nth (header: StoryHeader) (before: int) = int (header.Seed % 1000UL) + before
 
-/// The page as code makes it, and the note for the Narrator who is to tell it; None: code has told it.
+/// What the reader calls somebody: the people of the road table have only a look ("the hawk catcher").
+let private calling (person: Character) =
+    let isOfTheRoad =
+        OnTheRoad.met |> List.exists (_.People >> List.exists (fun met -> met.Look = person.Concept))
+
+    if isOfTheRoad then $"the {person.Name.ToLowerInvariant()}" else inside person.Name
+
+/// Those the players can see who stay when the party goes (#483): everybody at a roadside, where there is nobody else. At any
+/// other place only somebody whom the last page or the players' lines since they came have named: a town is full of people.
+let private leftBehind (pages: Page list) (before: World) =
+    let seen = PlayersView.seen pages "" before
+    let goes = Road.takenAlong before |> List.map _.Id |> Set.ofList
+
+    let sinceTheyCame =
+        pages
+        |> List.tryFindIndexBack (_.Events >> List.exists _.IsPartyMoved)
+        |> Option.map (fun index -> List.skip index pages)
+        |> Option.defaultValue pages
+
+    let isNamed (person: Character) =
+        sinceTheyCame
+        |> List.exists (fun page -> Cues.namesSomeone person.Name (Id.character person.Id) page.Input)
+        || pages
+           |> List.tryLast
+           |> Option.exists _.Narration.Contains(person.Name, StringComparison.OrdinalIgnoreCase)
+
+    PlayersView.present seen.World
+    |> List.filter (fun person ->
+        person.Life <> Dead
+        && person.Attitude <> Hostile
+        && not (List.contains person.Id before.Party || goes.Contains person.Id)
+        && not (PlayersView.namesHidden seen person.Name)
+        && (World.isRoadside before before.PartyLocation || isNamed person))
+
+/// What code says above the Narrator's text, if anything, as a paragraph of its own.
+let above (page: Page) = if page.Narration = "" then "" else page.Narration + "\n\n"
+
+/// The page as code makes it, and the note for the Narrator who is to tell it (under `above`); None: code has told it.
 let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Road.Journey) : Page * string option =
     let before = Evolve.ofPages pages
     let rng = Rng.forPageMixed header.Seed pages.Length
@@ -299,9 +336,12 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
                 // What the place looks like, in the state's own words, if they give away no name.
                 let look =
                     let words =
-                        after.Locations[after.PartyLocation]
-                            .Description.Trim()
-                            .Split([| ". "; "\n" |], StringSplitOptions.None)[0]
+                        after.Locations[after.PartyLocation].Description.Trim().Split('\n')[0]
+                        |> Speech.sentences
+                        |> List.tryHead
+                        |> Option.defaultValue ""
+
+                    let ended = if words.EndsWith '!' || words.EndsWith '?' then words else words.TrimEnd '.' + "."
 
                     let seen = PlayersView.seenOn pages events arrival after
 
@@ -319,8 +359,8 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
                         |> Seq.exists (_.Split(' ') >> Array.contains (words.Split(' ')[0]))
 
                     if words = "" || words = arrival || isShown words || PlayersView.namesHidden seen words then "."
-                    elif isName && not (words.StartsWith "The ") then $": {words.TrimEnd '.'}."
-                    else $": {words[..0].ToLowerInvariant()}{words[1..].TrimEnd '.'}."
+                    elif isName && not (words.StartsWith "The ") then $": {ended}"
+                    else $": {ended[..0].ToLowerInvariant()}{ended[1..]}"
 
                 let slots = [ "passing", turn way Journeys.passing; "place", there ] @ slots (nameOf journey.Goal)
 
@@ -338,6 +378,25 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
             $"A wide shot: {party} arrive at {arrival}.",
             (if nights = 0 then "" else arrivedAt),
             (if nights = 0 then Some(RoadPrompts.arrivalNote arrival) else None)
+
+    // Who goes with them and who stays, first on the page, whoever tells the rest.
+    let company =
+        let journeys = pages |> List.filter (_.Events >> List.exists _.IsRoadTaken) |> List.length
+
+        let told slot people ways =
+            match people with
+            | [] -> []
+            | people ->
+                [ filled
+                      [ "party", party; slot, people |> List.map calling |> listed ]
+                      (turn (nth header journeys) ways) ]
+
+        told "along" (Road.takenAlong before) Journeys.cameAlong
+        @ told "stayed" (leftBehind pages before) Journeys.stayed
+
+    let summary = summary :: company |> String.concat " "
+
+    let narration = company @ (if narration = "" then [] else [ narration ]) |> String.concat " "
 
     { Number = pages.Length
       Input = input
