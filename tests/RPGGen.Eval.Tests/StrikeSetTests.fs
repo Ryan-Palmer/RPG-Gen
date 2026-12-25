@@ -27,9 +27,9 @@ let tests =
               for name, sizes in
                   [ "strikes", [ "attack", 36; "deed", 50; "prepares", 12; "ready", 42 ]
                     "strikes-blind", [ "absent", 4; "attack", 28; "deed", 14; "prepares", 10; "ready", 16 ]
-                    "strikes-509", [ "attack", 129; "deed", 23; "draws", 13; "prepares", 40; "ready", 95 ]
-                    "strikes-509-gate", [ "attack", 20; "deed", 4; "draws", 1; "prepares", 12; "ready", 15 ]
-                    "strikes-509-new", [ "attack", 44 ] ] do
+                    "strikes-509", [ "attack", 129; "deed", 23; "prepares", 53; "ready", 95 ]
+                    "strikes-509-gate", [ "attack", 20; "deed", 4; "prepares", 13; "ready", 15 ]
+                    "strikes-509-new", [ "attack", 54; "prepares", 10 ] ] do
                   let items = load name
                   Expect.equal (items |> List.countBy _.Kind |> List.sort) sizes $"{name}: kinds"
                   Expect.equal (items |> List.distinctBy _.Id |> List.length) items.Length $"{name}: ids"

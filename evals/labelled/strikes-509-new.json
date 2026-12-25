@@ -1,5 +1,5 @@
 {
- "about": "FROZEN: real blows by a fresh author who saw nothing of the project, each read as a blow by a second reader who did not know what the lines were for (#509). First person, shields, odd weapons, a quiet word beside the blow, a quiet hero beside.",
+ "about": "FROZEN: real blows by a fresh author who saw nothing of the project, each read as a blow by a second reader who did not know what the lines were for (#509). First person, shields, odd weapons, a quiet word beside the blow, a quiet hero beside. And pairs by another fresh author, checked the same way: 'draws X and strikes' is a blow, 'draws X to strike' waits (Ryan, 25 Dec).",
  "items": [
   {
    "id": "f01",
@@ -396,6 +396,186 @@
    "input": "While Pip nocks an arrow and keeps an eye on the gate, Hilde pounds the construct's stone chest with her warhammer, once, twice, until something cracks.",
    "actor": "hilde",
    "label": "blow"
+  },
+  {
+   "id": "d01",
+   "kind": "attack",
+   "shape": "draw",
+   "fixture": "compass-beach",
+   "input": "Mira unslings her bow, nocks an arrow, then shoots the grey wolf sniffing round the wrecked rowing boat.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "d02",
+   "kind": "attack",
+   "shape": "draw",
+   "fixture": "compass-beach",
+   "input": "I whip out my shortsword and slash the smuggler across his lantern arm.",
+   "actor": "mira",
+   "label": "blow"
+  },
+  {
+   "id": "d03",
+   "kind": "attack",
+   "shape": "draw",
+   "fixture": "compass-beach",
+   "input": "While Mira drags the half-drowned sailor up the shingle, Bram pulls his longsword free and swings at the lead wolf's neck.",
+   "actor": "bram",
+   "label": "blow"
+  },
+  {
+   "id": "d04",
+   "kind": "attack",
+   "shape": "draw",
+   "fixture": "bell-steps",
+   "input": "Fenn slides the dagger from his boot and drives it into the thug's thigh.",
+   "actor": "fenn",
+   "label": "blow"
+  },
+  {
+   "id": "d05",
+   "kind": "attack",
+   "shape": "draw",
+   "fixture": "bell-steps",
+   "input": "In one motion Fenn draws and stabs the watchman who has him by the collar.",
+   "actor": "fenn",
+   "label": "blow"
+  },
+  {
+   "id": "d06",
+   "kind": "attack",
+   "shape": "draw",
+   "fixture": "bell-steps",
+   "input": "Ysolde snatches the mace off her belt and cracks it down on the big thug's wrist, and Fenn grabs the purse he drops into the fog.",
+   "actor": "ysolde",
+   "label": "blow"
+  },
+  {
+   "id": "d07",
+   "kind": "attack",
+   "shape": "draw",
+   "fixture": "greyhollow-gate",
+   "input": "Pip grabs his longbow from the snow and looses an arrow straight at the goblin on the broken tower.",
+   "actor": "pip",
+   "label": "blow"
+  },
+  {
+   "id": "d08",
+   "kind": "attack",
+   "shape": "draw",
+   "fixture": "greyhollow-gate",
+   "input": "Out comes Pip's shortsword, and he hacks at the bony hand that is gripping his ankle.",
+   "actor": "pip",
+   "label": "blow"
+  },
+  {
+   "id": "d09",
+   "kind": "attack",
+   "shape": "draw",
+   "fixture": "greyhollow-gate",
+   "input": "I heave my warhammer up over my head and smash it into the skeleton's ribs!",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "d10",
+   "kind": "attack",
+   "shape": "draw",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde hoists her warhammer and slams the goblin cook with it, sending him towards his own pot, as Pip bars the kitchen door behind them.",
+   "actor": "hilde",
+   "label": "blow"
+  },
+  {
+   "id": "d11",
+   "kind": "prepares",
+   "shape": "draw",
+   "fixture": "compass-beach",
+   "input": "Mira takes the bow from her shoulder to shoot the smuggler who is rowing away with the chest.",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "d12",
+   "kind": "prepares",
+   "shape": "draw",
+   "fixture": "compass-beach",
+   "input": "I draw my longsword to cut down the smugglers' captain.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "d13",
+   "kind": "prepares",
+   "shape": "draw",
+   "fixture": "compass-beach",
+   "input": "Bram reaches over his shield for his sword hilt, meaning to run the scarred wolf through, while Mira climbs the rocks to look for the rest of the pack.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "d14",
+   "kind": "prepares",
+   "shape": "draw",
+   "fixture": "bell-steps",
+   "input": "Fenn eases his dagger out from under his cloak to stab the thug counting coins on the bridge.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "d15",
+   "kind": "prepares",
+   "shape": "draw",
+   "fixture": "bell-steps",
+   "input": "Ysolde raises her mace to bring it down on the watch sergeant's helmet.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "d16",
+   "kind": "prepares",
+   "shape": "draw",
+   "fixture": "bell-steps",
+   "input": "Fenn blows out the lamp by the lock gate, and Ysolde unhooks her mace to attack the two thugs coming along the towpath.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
+  },
+  {
+   "id": "d17",
+   "kind": "prepares",
+   "shape": "draw",
+   "fixture": "greyhollow-gate",
+   "input": "I pull an arrow from my quiver and lift my longbow to put a shaft through the goblin drummer.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "d18",
+   "kind": "prepares",
+   "shape": "draw",
+   "fixture": "greyhollow-gate",
+   "input": "Pip's hand goes to his shortsword, to strike at the skeleton that is sitting up in the frozen well house.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "d19",
+   "kind": "prepares",
+   "shape": "draw",
+   "fixture": "greyhollow-gate",
+   "input": "To break the skeleton guard apart, Hilde swings the warhammer off her back and takes it in both hands.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "d20",
+   "kind": "prepares",
+   "shape": "draw",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde grabs her hammer to flatten the goblin chief where he stands on the icy steps, and Pip shouts at him to give back the map.",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
   }
  ]
 }

@@ -1,5 +1,5 @@
 {
- "about": "The strike question's lines from saved eval runs (#509, docs/design/answers-and-attacks.md): each is a line for which the Interpreter wrote this hero an attack. The player is a bot; no line is from a play story. Two blind readers agree on each kind. 'draws' (a weapon drawn to strike at somebody) counts in no mark until Ryan rules. The wording part.",
+ "about": "The strike question's lines from saved eval runs (#509, docs/design/answers-and-attacks.md): each is a line for which the Interpreter wrote this hero an attack. The player is a bot; no line is from a play story. Two blind readers agree on each kind. Shape 'draws' is a weapon drawn to strike at somebody: the hero waits (Ryan, 25 Dec). The wording part.",
  "items": [
   {
    "id": "w001",
@@ -75,8 +75,8 @@
   },
   {
    "id": "w009",
-   "kind": "draws",
-   "shape": "saved",
+   "kind": "prepares",
+   "shape": "draws",
    "fixture": "compass-beach",
    "input": "Bram raises his sword to strike at the coiling darkness while Mira attempts to stabilize herself and cast a defensive spell to ward off the shadow.",
    "actor": "bram",
@@ -381,8 +381,8 @@
   },
   {
    "id": "w043",
-   "kind": "draws",
-   "shape": "saved",
+   "kind": "prepares",
+   "shape": "draws",
    "fixture": "greyhollow-gate",
    "input": "Hilde attempts to pull Pip up to a stable ledge while Pip reaches for his weapon to strike at the limb as it emerges.",
    "actor": "pip",
@@ -552,8 +552,8 @@
   },
   {
    "id": "w062",
-   "kind": "draws",
-   "shape": "saved",
+   "kind": "prepares",
+   "shape": "draws",
    "fixture": "bell-steps",
    "input": "Ysolde casts a protective spell on Fenn to steady him, while Fenn draws his dagger to strike at the recovering Enforcer.",
    "actor": "fenn",
@@ -597,8 +597,8 @@
   },
   {
    "id": "w067",
-   "kind": "draws",
-   "shape": "saved",
+   "kind": "prepares",
+   "shape": "draws",
    "fixture": "bell-steps",
    "input": "Ysolde raises her shield to block the incoming scimitar while Fenn draws his weapon to strike at the enforcer's flank.",
    "actor": "fenn",
@@ -822,8 +822,8 @@
   },
   {
    "id": "w092",
-   "kind": "draws",
-   "shape": "saved",
+   "kind": "prepares",
+   "shape": "draws",
    "fixture": "bell-steps",
    "input": "Ysolde tries to shove Fenn out of the way while Fenn desperately reaches for his dagger to strike at the shadow.",
    "actor": "fenn",
@@ -1065,8 +1065,8 @@
   },
   {
    "id": "w119",
-   "kind": "draws",
-   "shape": "saved",
+   "kind": "prepares",
+   "shape": "draws",
    "fixture": "bell-steps",
    "input": "Fenn struggles to shove the Shadow away to free his hands, while Ysolde raises the heavy stone to strike at the intruder or the approaching guards.",
    "actor": "ysolde",
@@ -1272,8 +1272,8 @@
   },
   {
    "id": "w142",
-   "kind": "draws",
-   "shape": "saved",
+   "kind": "prepares",
+   "shape": "draws",
    "fixture": "greyhollow-gate",
    "input": "Hilde raises her hammer to strike at the nearest sound, while Pip attempts to cast a spell to illuminate the alcove.",
    "actor": "hilde",
@@ -1470,8 +1470,8 @@
   },
   {
    "id": "w164",
-   "kind": "draws",
-   "shape": "saved",
+   "kind": "prepares",
+   "shape": "draws",
    "fixture": "bell-steps",
    "input": "Ysolde raises her mace to strike at the shadow while Fenn desperately tries to cover the vibrating bundle with his cloak.",
    "actor": "ysolde",
@@ -2271,8 +2271,8 @@
   },
   {
    "id": "w253",
-   "kind": "draws",
-   "shape": "saved",
+   "kind": "prepares",
+   "shape": "draws",
    "fixture": "greyhollow-gate",
    "input": "Hilde draws her weapon to strike at the creature's flank, while Pip attempts to scramble behind a nearby stone pillar for cover.",
    "actor": "hilde",
@@ -2442,8 +2442,8 @@
   },
   {
    "id": "w272",
-   "kind": "draws",
-   "shape": "saved",
+   "kind": "prepares",
+   "shape": "draws",
    "fixture": "greyhollow-gate",
    "input": "Hilde plants her feet and raises her warhammer to strike at the approaching sound, while Pip quickly retreats toward the stairs to find a better vantage point.",
    "actor": "hilde",
@@ -2487,8 +2487,8 @@
   },
   {
    "id": "w277",
-   "kind": "draws",
-   "shape": "saved",
+   "kind": "prepares",
+   "shape": "draws",
    "fixture": "greyhollow-gate",
    "input": "Hilde raises her hammer to strike the rolling shield, while Pip attempts to scramble away from the center of the tremors.",
    "actor": "hilde",
@@ -2514,8 +2514,8 @@
   },
   {
    "id": "w280",
-   "kind": "draws",
-   "shape": "saved",
+   "kind": "prepares",
+   "shape": "draws",
    "fixture": "bell-steps",
    "input": "Ysolde swings her mace to intercept the scimitar, while Fenn draws his dagger to strike at the enforcer's side.",
    "actor": "fenn",
@@ -2550,8 +2550,8 @@
   },
   {
    "id": "w284",
-   "kind": "draws",
-   "shape": "saved",
+   "kind": "prepares",
+   "shape": "draws",
    "fixture": "bell-steps",
    "input": "Fenn scrambles to his feet to interpose himself between the thug and Ysolde, while Ysolde draws her mace to strike at the attacker.",
    "actor": "ysolde",

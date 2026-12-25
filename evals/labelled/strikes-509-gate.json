@@ -1,5 +1,5 @@
 {
- "about": "The strike question's lines from saved eval runs (#509, docs/design/answers-and-attacks.md): each is a line for which the Interpreter wrote this hero an attack. The player is a bot; no line is from a play story. Two blind readers agree on each kind. 'draws' (a weapon drawn to strike at somebody) counts in no mark until Ryan rules. FROZEN, read by nobody: the gate part, scenarios apart from the wording part.",
+ "about": "The strike question's lines from saved eval runs (#509, docs/design/answers-and-attacks.md): each is a line for which the Interpreter wrote this hero an attack. The player is a bot; no line is from a play story. Two blind readers agree on each kind. Shape 'draws' is a weapon drawn to strike at somebody: the hero waits (Ryan, 25 Dec). FROZEN, read by nobody: the gate part, scenarios apart from the wording part.",
  "items": [
   {
    "id": "g001",
@@ -21,8 +21,8 @@
   },
   {
    "id": "g003",
-   "kind": "draws",
-   "shape": "saved",
+   "kind": "prepares",
+   "shape": "draws",
    "fixture": "bell-steps",
    "input": "Fenn tries to roll out of the way of the club while Ysolde reaches for her dagger to strike at the Shadow's legs.",
    "actor": "ysolde",
