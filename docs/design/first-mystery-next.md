@@ -104,3 +104,50 @@ Who could tell C's cause (my own reading of the plan, the people and the pages; 
 - If the person dies or is lost, #486's way of moving a clue is the cure, not this.
 - Odds of N1 with it: about even. Not better, for the player must still go to them, and #507 tells 65% at one ask.
 - **Cost:** the saved stories of C no longer count, since C has changed. First the plans alone, on the 40 starts of step 1 (about 10 GPU minutes): do the truths keep T1, T2 and T7, and did the person named do or see it? Only then about five `dev` runs, for 24 or more stories that earn it (55 to 70 minutes), and the 15 minutes of asking.
+
+## `Knows`: the design and the marks (25 December, frozen before any model call)
+
+**C has not failed. It changes before its test was run**, because the count above shows that the test could hardly pass (coordinator, 25 December). The marks N1 to N5 stay for the changed C.
+
+**The plan.** Only the call that writes the truths changes. For each beat it answers, in this order:
+
+1. `Knows`: one of the plan's people, or `nobody`. A closed choice. The word `nobody` is there because a plan may have no person; it is counted.
+2. `Part`: `DidIt` or `SawIt`.
+3. `At`: one of the plan's places, where that person is found, or `unknown`.
+4. `Truth`: as before, and now something which that person did or saw.
+
+The person comes first so that the truth is written about something they can know. Written the other way round, the choice would only be fitted to a cricket or an earthquake. The request asks for somebody other than the one behind it, where the plan has one. A bad `Knows` or `At` drops only itself, never the truth. The request for the clues does not get `Knows`, so that T7 stays what it was.
+
+**In play, once the truth is earned.** Nobody is brought to the party, and nothing chases them.
+
+| The person | The note says |
+|---|---|
+| is here | they know it |
+| was shown on a page, and is elsewhere | they know it, and where they are |
+| no page has shown them | the party may HEAR of them and of the place where they are found, from somebody or something here; they do not come |
+| no page has shown them, and the party is in their place | they may be here |
+
+**When the one who knows is the one who did it.**
+
+- With another witness in the plan, the note names the witness. So the request prefers one.
+- Asked themselves, they may lie or refuse, but the lie does not hold. The party has earned this truth: it has the clues. On the same page something that they carry, do or let slip gives it away, and the page says so. An earned truth is thus never lost to somebody's will, and no roll is asked for.
+- Dead, gone or lost: the trace that they left is #486's matter.
+
+**Step 1 again, plans only:** the 40 starts, the changed C alone (`k`), about 10 GPU minutes, stop at 15. The raw answers are kept.
+Two new blind readers, each with a folder of their own. Sheet 3 as it is, the new cards mixed with step 1's head and C (planned on an older v2, so they only anchor the reading). Then sheet 5 (`knows-sheet.md`): the first secret of each new plan beside a person of that plan, with 20 decoys, the truth beside another person of the same plan or, where it has none, of another plan.
+
+| Mark | Passes when both readers say so |
+|---|---|
+| T1 the first secret says who or what | 34 of 40 |
+| T2 it says why too | 28 of 40 |
+| T7 clues that tell the whole truth (mean of the two) | at most 6 of 120 |
+| **K1 the person named did it or could have seen it** | **34 of 40** |
+
+- **Where 34 comes from:** N1 asks that 60% of stories tell the truth. With three turns, a person who knows and can be found, I expect about 7 in 10 to be told (#507: 65% at one ask). 0.6 / 0.7 is 86%: 34 of 40. No person, or a dropped one, is a miss; the 40 are all starts.
+- **The decoys judge the readers.** A truth often allows that a second person of the plan saw it, so a decoy that is called `SAW` is not always wrong. If a reader calls more than 5 of the 20 decoys `DID` or `SAW`, sheet 5 does not count and is made stricter.
+- **The culprit alone, counted, no mark:** both readers say that the person did it, and neither names another person of the plan who could have seen it.
+- **Also counted, no model:** `nobody` and `unknown`; one person for all beats of the act; the person is there as the book opens, or in the beat's `Needs`; T3, T6, T8, T10.
+- One rewording at most. After that a missed mark ends it.
+- **The second step** (70 to 85 GPU minutes) needs the coordinator's yes, with new odds for N1. Under one in three the work stops.
+
+Guess, written first: T1, T2 and T7 pass. K1 is open: Gemma may name the plan's main person every time. The culprit alone in 10 to 15 of 40.
