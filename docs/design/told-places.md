@@ -110,6 +110,20 @@ Step 2 waits for Ryan's word on #382. The note has three forms, by the turn's di
   the readers share a line are the spots; the first 24 ordinary ones where both say none are the plain pages.
 - **Q1:** a line that either reader names, on at least 17 of 24 spots. **Q2:** any line at all on at most 2 of 24 plain pages. Run once. If either fails, it stops here: no second wording.
 
+**Tuning (19 s of GPU, eval mode): the limit is 0.995, fixed before the unseen run.** Of the 68 entries the readers share a line on 37 and both say none on 26. A pick needs "none" at 0.5% or less in both orders.
+
+| Limit | right line, of 37 | another line | a line on a plain page, of 26 |
+|---|---|---|---|
+| 0.5 | 32 | 3 | 14 |
+| 0.9 | 31 | 2 | 7 |
+| 0.98 | 28 | 2 | 5 |
+| 0.99 | 26 | 2 | 4 |
+| **0.995** | **24** | **1** | **2** |
+| 0.998 | 21 | 0 | 1 |
+| 0.999 | 19 | 0 | 0 |
+
+No limit meets both marks here (71% right, 8% false). 0.995 is the one with the most right picks whose false ones are inside Q2. Gemma finds the line; it seldom says that there is none.
+
 ## 5. What this count cannot say
 
 - It is small, and cases from one story hang together: four of the 33 come from the ticket's own story.
