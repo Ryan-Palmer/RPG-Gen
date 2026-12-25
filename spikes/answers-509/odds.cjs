@@ -1,0 +1,16 @@
+// #509: #317's strike question, saved odds of NOT read again at lower limits; no model. The odds are renormalised over the two words.
+// The second order was only asked when the first gave NOT 0.9 or more, so below that only the first order is known.
+const fs = require('fs'), D = 'I:/Repos/RPGGen/evals/runs/';
+const share = (text) => { const not = /NOT ([\d.]+)/.exec(text), strike = /STRIKE ([\d.]+)/.exec(text); return not ? +not[1] / (+not[1] + +(strike?.[1] ?? 0)) : 0; };
+const fromReply = body => { const j = JSON.parse(body.replace(/^\uFEFF/, "")), top = j.choices[0].logprobs.content[0].top_logprobs; let n = 0, s = 0; for (const t of top) { const w = t.token.trim(); if (w === 'NOT') n += Math.exp(t.logprob); if (w === 'ST' || w === 'STRIKE') s += Math.exp(t.logprob); } return n / (n + s); };
+const report = (label, rows) => { const lines = new Map(); rows.forEach(r => { const k = r.input + '|' + r.hero; if (!lines.has(k)) lines.set(k, { ...r, odds: [] }); lines.get(k).odds.push(r.not); });
+  for (const kind of [...new Set(rows.map(r => r.kind))]) { const ls = [...lines.values()].filter(l => l.kind === kind).map(l => Math.min(...l.odds)), hi = [...lines.values()].filter(l => l.kind === kind).map(l => Math.max(...l.odds));
+    console.log(label.padEnd(14), String(kind).padEnd(10), 'lines', ls.length, 'highest NOT', Math.max(...hi).toFixed(3), 'taken away at', [0.9, 0.7, 0.5, 0.3, 0.2].map(t => t + ': ' + ls.filter(x => x >= t).length).join('  ')); } };
+for (const [run, set] of [['20261224-175937-317-seen-1', 'strikes'], ['20261224-194810-317-blind', 'strikes-blind']]) {
+  const items = JSON.parse(fs.readFileSync(`evals/labelled/${set}.json`, 'utf8')); const arr = Array.isArray(items) ? items : items.items; const rows = []; let unmatched = 0;
+  for (const f of fs.readdirSync(D + run + '/replies')) { const j = JSON.parse(fs.readFileSync(D + run + '/replies/' + f)); if (!j.Request) continue; const q = JSON.parse(j.Request).messages.at(-1).content; const m = /^The player writes: ([\s\S]*)\nDoes (.+) strike now\?/.exec(q); if (!m) { unmatched++; continue; }
+    const raw = j.Response ?? j.Reply ?? j.Body; const item = arr.find(i => i.input === m[1] && m[2].toLowerCase().includes(i.actor.toLowerCase())) ?? arr.find(i => i.input === m[1]); rows.push({ input: m[1], hero: m[2], kind: item?.kind ?? '?', not: fromReply(typeof raw === 'string' ? raw : JSON.stringify(raw)) }); }
+  report(set, rows); if (unmatched) console.log('  not the strike question', unmatched); }
+const calls = [], root = D + '20261224-210016-317-dangers-new/stories/';
+for (const s of fs.readdirSync(root, { recursive: true }).filter(p => String(p).endsWith('calls.jsonl'))) for (const l of fs.readFileSync(root + s, 'utf8').split('\n')) if (l.includes('"strikecheck"')) { const j = JSON.parse(l), m = /^The player writes: ([\s\S]*)\nDoes (.+) strike now\?/.exec(j.Question); calls.push({ input: m[1], hero: m[2], kind: 'stand-off', not: share(j.Odds) }); }
+report('stand-offs', calls); if (process.argv[2]) { const seen = {}; calls.forEach(c => { (seen[c.hero + ' | ' + c.input.replace(/\s+/g, ' ')] ??= []).push(c.not); }); Object.entries(seen).sort((a, b) => a[1][0] - b[1][0]).forEach(([k, v]) => console.log(v.map(x => x.toFixed(2)).join(','), k)); }

@@ -1,0 +1,4 @@
+// #509: the hash split into a wording half and a gate half. Run from the repo root, after acts.fsx and the readers; paths are fixed to .run.
+const fs=require('fs'),c=require('crypto');const a=fs.readFileSync('.run/acts509.jsonl','utf8').trim().split('\n').map(l=>JSON.parse(l)),k=JSON.parse(fs.readFileSync('.run/read509/key.json'));const rd=f=>Object.fromEntries(fs.readFileSync('.run/read509/'+f,'utf8').trim().split(/\r?\n/).map(l=>l.trim().split(/\s+/)));const r=rd('blows-r1.txt'),s=rd('blows-r2.txt');const T={};
+for(const i in k.attacks){const x=k.attacks[i].map(j=>a[j]).find(x=>x.run!=='PLAY');if(!x)continue;const h=parseInt(c.createHash('md5').update('509half'+x.input).digest('hex').slice(0,2),16)%2?'gate':'tune';const g=r[i]===s[i]?r[i]:'differ';(T[h]??={})[g]=(T[h][g]||0)+1}
+console.log(T);
