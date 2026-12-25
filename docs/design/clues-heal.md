@@ -176,7 +176,7 @@ No saved story changes. Not tested: a loss later than page 0, a destroyed thing 
 ## 5. The test
 
 **The set must be new.** #469's 20 worlds (`spikes/act-journey/worlds.json`) were agreed for this run, but on 24 Dec #469 read its own results on them and changed
-its design by what it saw (`act-journey-results.md`), so they are spent. The run waits for 20 new worlds, written by somebody who saw no code; the marks and bars below stay. They are frozen here first, and nobody tunes on the new worlds.
+its design by what it saw (`act-journey-results.md`), so they are spent. The run waits for 20 new worlds, shared with #469 (coordinator, 25 Dec): 14 open, 3 in one town, 3 shut in, by an agent that sees no code, after both sets of marks are committed. If #469 changes its design by what it reads there, they are spent for this run too. The marks and bars below stay. They are frozen here first, and nobody tunes on the new worlds.
 
 **First, the mark that matters: after five pages a reader can say where the party might go and why; the first lead is enough.** 20
 unseen openings, eight pages each, played by the ordinary cooperative bot; 10 of them five pages on unchanged v2 too. The same brief, two
@@ -195,7 +195,7 @@ new readers.
 
 **How it is scored** (frozen on 24 Dec 2026, before any run, and once more the same night after a review of the code, still before any run; `spikes/lead-486/five-play.fsx`, `five-score.fsx`):
 
-- The new build plays all 20 worlds for 8 pages. v2 (commit `f055772a`, built apart) plays the first 10 (w01 to w10) for 5. One try each; an opening may be asked for twice, as in every story run. A story that stops early, or never opens, counts as a miss in each mark that
+- The new build plays all 20 worlds for 8 pages. v2 (commit `f055772a`, built apart) plays 10 for 5: the first 7 open ones by id, the first 2 of the town and the first shut in. One try each; an opening may be asked for twice, as in every story run. A story that stops early, or never opens, counts as a miss in each mark that
   has a bar "of 20"; it is not played again.
 - Two readers get both builds mixed, with no word of which is which (`spikes/clues-486/reader.md`, the brief of the count of 30). A third
   reader, who judges no story, matches each answer with the key (`matcher.md`). The first mark is met when both readers' answers match `LEAD` or `ACT`; the second
