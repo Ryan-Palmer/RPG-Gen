@@ -35,8 +35,8 @@ Code adds a note at the end of the Narrator's request, as `unableNote` does. A s
 > STILL HURT, from before this page: Mira, badly. In a few words, let how her body feels or moves show it, while she does everything that the beat says. What she does about it is the player's to say. The wound gets no worse and no better here.
 
 - **Whom.** A hero who can act and has a quarter of their hit points or less as the page ends. One hero a page, the worst off.
-- **When.** Never on the page of the blow, whose facts tell it already. Then the first two pages off the fight, and after that every fifth (6, 11, 16). A new hurt begins the count again. Read from the log, so nothing new is stored.
-- **Not** on a round page, a journey that code tells, the page after the whole party falls, or a page that heals them above a quarter.
+- **When.** Never on the page of the blow, whose facts tell it already. Then the first two pages off the fight, and after that every fifth (6, 11, 16). A new hurt, or a cure that leaves them this low, begins the count again. Read from the log, so nothing new is stored.
+- **Not** on a round page, a journey that code tells, the page after the whole party falls, or **any page on which they are healed**, also when they stay at a quarter or less: "no better here" must not stand against a cure (the coordinator, before the build).
 - **No cause in it.** The log has one, but as "Watchman's Spear" after a blow and as a whole sentence after a fall, and it may name somebody whom the players do not know. Without it the Narrator may put the wound in different places; M6 looks for that.
 - **Not to the Resolver.** It could turn the line into a new `Damage`, a condition or a failed act. The beat stays as it is.
 - **What it feels, not what they decide.** Whether they rest is the player's.
@@ -59,7 +59,7 @@ Narrator alone, head and new, and the gate is asked once. Two blind readers, who
 
 If M2 or M4 is missed, it is dropped. If M1 is missed, it is dropped too. If only M6 is missed, the pages on which it comes may change once.
 
-**GPU: about 20 minutes, play mode.** Wording 2, gate 4 (80 pages at 2 to 3 seconds), stories 12 (48 turns at 12 to 15 seconds), and the loads.
+**GPU: about 20 minutes, eval mode** (no mark needs play mode; the coordinator, before the run). Wording 2, gate 4 (80 pages at 2 to 3 seconds), stories 12 (48 turns at 12 to 15 seconds), and the loads.
 
 ## 5. What this cannot say
 
