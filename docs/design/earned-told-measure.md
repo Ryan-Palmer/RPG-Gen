@@ -113,3 +113,23 @@ U1 and U2 count the moments that point 4 leaves in. All three met: it lands on R
 | 2 | under 1% |
 
 So a pass speaks against a loss of half or more. It does not show that nothing is lost: a loss of a quarter passes every second time. A miss is not proof of a loss either: with no loss at all it misses about one time in four. If head truly tells only 8, a pass is rarer still: 56% with no loss, 13% with half lost.
+
+## The merged build: a check that nothing broke
+
+The build that lands is not the build that was tested. What v2 gained since touches the steps that the 59 of 80 rests on:
+
+- **#319 (animals):** who is asked to join is decided in new ways, and the truth question runs only when nobody is; who may be named as answering is filtered in the same function.
+- **#287 (a price is not a promise):** one more question on the Resolver's answer when it promises coin.
+- This change's own prompts are the same.
+
+**What is played:** the 80 asking lines of step B and part 1 once more, new arm only, with the build that would land; and 18 idle lines, the first nine of each set. All 80 idle lines would take 30 minutes, over the 20 allowed. Same two readers' rule, same brief. Normal queue. The places are used, so this is no new test of the change.
+
+| Mark | Needed |
+|---|---|
+| C1 told on the 80 asking pages, both readers | at least 52 |
+| C2 told on the 18 idle pages | at most 2 |
+
+Set by the coordinator before the run (52 and 2); that C2 stands on 18 pages and not on 80 is mine, and makes it weak. The two builds told 1 of 80 idle pages.
+
+If the build tells as before (74%), C1 passes 97% of the time; if it fell to 60%, 21%; to 50%, under 1%.
+
