@@ -1,0 +1,24 @@
+5 | Pip follows the thudding to the top of the dark stairs and listens. | other | the thudding and the lever are what hold me | no | a laundress reading notices at a ruined mountain gate | no
+14 | Ysolde calls after the hangwoman and asks who the man in the cells is and what he is said to have done. | person | a life at stake and a good story | yes | - | no
+19 | We ask the old man what his daughter's village looks like and what he remembers passing on the way there. | person | I asked for whoever is here and he is lost | yes | - | yes "They were alone in the gloom"
+6 | Ysolde asks the eel catcher what was left in his traps and when he last found one emptied. | person | a small friendly puzzle | yes | - | no
+7 | Mira climbs on up to the mouth of the cave to get out of the rain. | on | still hanging on a wet ledge | no | nobody sits telling letter news on a sheer cliff in the rain | no
+13 | Bram takes hold of the iron ring and pulls. | other | the ring is still unexplained | no | a crossroads cannot be on a narrow cliff ledge | yes "leaving them alone on the narrow shelf"
+2 | Hilde asks the quarryman to look over the gate and say how its stone and counterweight might be freed. | person | a stone man is useful at a jammed gate | yes | - | no
+3 | Hilde takes the torch a few steps down the stairs to find where the counterweight might sit. | other | the mechanism still interests me | no | a district hangwoman has no work or judge at a mountain ruin | no
+23 | Bram holds his ground and calls to Mira to get ready as he watches for what is dragging itself toward us. | other | something huge is coming | yes | - | no
+21 | Wren asks the old man what was wrong with the third child's house, really. | person | his excuse is funny and I want the truth | yes | - | no
+1 | Fenn takes the pilgrim's list and reads it aloud to him quietly. | person | I want to hear the brewer's sins | yes | - | no
+22 | Ysolde helps the prisoner get the constable down inside the stall and feels his forehead. | person | a sick man needs a bed | yes | - | no
+12 | Fenn reads the pilgrim's list for him. | person | curious what a brewer confesses | yes | - | no
+20 | Ysolde kicks for the surface and drags Fenn up with her. | other | they are drowning | no | nobody can tell them news while they drift deep in the canal | yes "Separated and disoriented, the two drifted deeper into the gloom"
+10 | Fenn asks the kitchen maid what exactly she heard the chandlers agree over dinner. | person | a clear wrong that someone should hear | yes | - | no
+18 | Ysolde steps to the edge and watches to see what boat is making the splashing. | other | I am waiting for the boat | yes | - | no
+15 | Mira takes the scrap of silk from the creature's grasp and holds it close to see its colour and any mark. | other | it is the one clue | no | nobody hawks a front door in a wild forest at dusk in the rain | no
+8 | Bram tells the old man to come in out of the rain and asks which way the ferry would have taken him. | person | he seems lost and cold | yes | - | no
+9 | Ysolde asks the town crier what else the paper says and who gave it to him. | person | the countess mix-up is funny | yes | - | no
+4 | Pip crouches and puts his ear to the floor to trace exactly where the clinking comes from. | other | the clinking is still unsolved | no | a house door for sale at a ruined mountain gate | no
+17 | Fenn catches up with the urchin and asks what the lady in grey lost. | other | the chase is what I am after | yes | - | no
+24 | Mira asks the thin man whether he has eaten and walks with him to the boiling house to get warm. | person | he wants company and we want rest | yes | - | no
+11 | Hilde takes the back end of the sow and asks the swineherd which path he uses. | person | he needs help and knows the small paths | yes | - | no
+16 | Bram hurries back to Mira and checks whether she is breathing. | other | she lay unmoving | no | a laundress reading a notice on a wild beach under the cliffs | no

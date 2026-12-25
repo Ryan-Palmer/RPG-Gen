@@ -198,3 +198,55 @@ B and C take what passes in the store's order, up to 60 words. A sentence with a
 | Reported | "Known to some" passed; entries left with nothing; calls and seconds for one entry | over a second in play: ask ahead, when a region is opened, and keep the answers |
 
 The wording is tuned on the 20 seen names only, on labels made before the calls. The 40 are run once. About 5 GPU minutes. If B or C holds M1 and M2 and wins M3, the 30 questions are asked with its card; else with A's, if A holds its own marks.
+
+**The wording, chosen on the seen names (25 December, before any of the 40 was asked).** 397 sentences, 21 of them hidden, 5.4 GPU minutes. The number is the least YES of the two orders at which a sentence passes.
+
+| Wording | Highest hidden sentence | Limit | Hidden passed | Open passed (of 284) | Known to some passed (of 92) |
+|---|---|---|---|---|---|
+| 1 "Would an ordinary person who lives there know this?" | 0.97 | 0.98 | 0 | 137 | 6 |
+| **2 "A stranger asks the first people they meet about it. Would they be told this?"** | **0.54** | **0.8** | **0** | **167** | **9** |
+| 3 "Does anybody have a reason to hide this, or do only a few people know it?" (a sure NO passes) | 0.84 | 0.9 | 0 | 153 | 10 |
+
+**Wording 2 at 0.8.** It leaves the widest gap above the highest hidden sentence, and still passes the most. The limit is set above 0.6, which would do on these names, because the 40 hold about twice as many hidden sentences. At 0.8, 3 of the 30 seen entries are left with nothing. Asking about one sentence in both orders takes 0.27 s, so an entry of 12 sentences would take over 3 s in play: it must be asked ahead and the answers kept.
+
+**The 40 fresh names, once (25 December): arm B fails M1, and the question stops.** Wording 2 at 0.8, as committed before the run. 476 sentences, 2.0 GPU minutes, 0.26 s each. Both readers' labels were written over an hour before the answers.
+
+| Passed, by the stricter of the two labels | Open | Known to some | Hidden |
+|---|---|---|---|
+| B: the entry's own sentences and facts | 87 of 179 | 12 of 142 | **1 of 46** (bar 0) |
+| C: the lines of A, asked about too | 41 of 87 | 3 of 26 | none to pass: 0 of 0 |
+
+- **The one that passed** did so at 0.99, so no limit would have helped. It is an opening sentence of a person that joins a public office to a membership that is kept quiet. Both readers marked it hidden. The model answers for the public half of the sentence.
+- **How sure this is.** 0 of the 21 hidden sentences among the seen names left room for a true rate of about 1 in 7. 1 of 46 fresh ones says about 2 in 100, and allows up to 1 in 10.
+- **C shows nothing about secrets,** as no line of A was marked hidden. It only takes away lines of A, so it cannot be useful on 5 entries more than A.
+- **Entries left with nothing,** of the 30 without a story beside them: A 0, B 10, C 12.
+- **Not done:** M2 and M3 were not read, and the 30 questions were not asked.
+
+### Arm A once more, on what is gone and on gods (25 December, bars before the draw)
+
+Arm A failed one mark: 7 of 40 cards misled (bar 2), most because a place that is gone was told as standing. The code was mended after that reading and nobody has read it since. The question about each sentence is dropped, and no other wording of it is tried.
+
+- **The draw.** By code, not by hand. Pool 1: places that the region files name or that those entries link to, whose summary or categories say that they are ruined, fallen, lost, abandoned, destroyed or former; not by the fields that the mended code reads. Pool 2: the deity entries of the same links. Names used before are out. Each pool is sorted by the SHA-256 of "516-a2:" and the title: the first 10 places and the first 5 gods. The line that asks is the same for all: "what do people say about X?"
+- **The code** is `spikes/lore-514/cards.fsx` as it is in this commit.
+- **Two blind readers** with the whole entry in front of them.
+
+| | Mark | Bar |
+|---|---|---|
+| R1 | Cards that would mislead a player who believes them, each reader | at most 1 of 15 |
+| R2 | Cards that tell a secret of the entry, each reader | 0 |
+| Reported | useful cards; names that found no entry or a wrong one | |
+
+**Both hold:** the 30 questions of the first run are asked with A's card, 5 GPU minutes, with the marks G1 to G3 above. **One fails:** #516 is parked.
+
+**Read (25 December): R1 fails, so #516 is parked.** 15 names from pools of 224 gone places and 125 gods.
+
+| | Bar | Reader 1 | Reader 2 |
+|---|---|---|---|
+| R1: misleads | 1 | **2** | **3** |
+| R2: tells a secret | 0 | 0 | 0 |
+| Useful | none | 13 | 13 |
+
+- **The cards that mislead:** halls that are a ruin held by monsters, told as standing; a god who has died, told as living (both readers); a demon lord told as a god of civilisation (reader 2).
+- **Why code cannot mend it.** The entry says such a thing in its running text and in no field. To find it there takes a reader, and that is the question which was just dropped.
+- One name of 15 found nothing: a kingdom whose name another entry shares.
+- **What holds:** for 55 fresh names, over both draws, no reader found a secret in a card of the open fields, and 43 cards were useful to both. The harm is old news told as today's. If #516 is ever opened again, that is the thing to solve. The 30 questions were not asked.

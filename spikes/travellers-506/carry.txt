@@ -1,0 +1,40 @@
+# #506: which people of the road tables could hold one thing back. Sorted by hand by the author, 25 December, from OnTheRoad.fs.
+# A row can when its own page makes a player ask "why?", somebody there knows, and the page does not answer it already.
+# foot: they could stand at any place in the open, with no road, cart or crowd. road: they need the road.
+two-months-each foot | Why does he leave three weeks early?
+inherited-door foot | Why does he carry the door, and not sell it at home?
+guests-of-honour foot | Why does the messenger sit there and not deliver it?
+returned-blessing foot | Why did the boat sink at its mooring?
+early-release foot | Why does he go back to gaol?
+bought-sins foot | Whose sins are on the list?
+mattress-uphill foot | Why does he go home to a hill that moves?
+blue-door foot | Why does he not know where his daughter lives?
+wedding-pie foot | What made the wedding party ill?
+hangwoman-walks foot | Why is she sure that the man did nothing?
+stout-laundress foot | Why did she hit the bailiff?
+bun-for-letter foot | Why does she open the letters?
+knee-high-rope foot | How did she fall?
+market-sums foot | Who does she think takes the money?
+faces-face-down road | Why does he lay the faces where nobody sees them?
+fevered-constable road | Why does the prisoner not run?
+company-coffin road | Who was the dead man to the carter?
+silent-ladder road | Why have the brothers not spoken for nine years?
+slate-under-common road | How deep does the slate go?
+unread-summons road | Why does the wife shake her head?
+sprung-oak road | Why does the old woman sit under the tree?
+bailed-nephew road | Why does the nephew want a minute alone?
+penny-lock road | Why does the locksmith give the young man hints?
+twelfth-knife road | Why does she miss?
+grandmother-driving road | Why does she learn to drive now?
+tearless-mourner road | Why can the youngest not weep?
+shepherds-hat road | Why did he sell sheep that love him?
+under-the-copper road | How did the brewer get under it?
+# Texts written, spent for wording: their truths are in spikes/held-back/held.txt.
+toothless-bear road | spent
+three-buyers road | spent
+giant-nose road | spent
+toll-keeper-pots road | spent
+toll-wedding road | spent
+nine-clean-shirts road | spent
+quarrymans-nose road | spent
+bogged-verdicts road | spent

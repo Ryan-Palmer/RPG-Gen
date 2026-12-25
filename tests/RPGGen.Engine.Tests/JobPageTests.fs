@@ -1055,6 +1055,42 @@ let tests =
               | other -> failtest $"%A{other}"
           }
 
+          testTask "a whole page: the repair she steps into asks nobody else for an earned truth (#523)" {
+              let truth = "The ferryman sank his own boat to hide the stolen bell."
+
+              let earned =
+                  NotebookUpdated
+                      { DmNotebook.Empty with
+                          Secrets =
+                              [ { Truth = truth
+                                  Clues = []
+                                  EarnedOn = Some 1
+                                  ToldOn = None } ] }
+
+              let play kind =
+                  task {
+                      let! (_: Page), _, (resolving: string list), _ =
+                          ReplyTests.playWith
+                              (new ReplyTests.Spoken("YES", "ask one of these people for this truth?"))
+                              [ taken true; walkIn 1; page 2 [ earned ] ]
+                              { talk with Kind = kind }
+                              { ReplyTests.resolutionWith None with
+                                  Ops = [ CompleteQuest(quest, "done") ] }
+                              "Mira looks round the kiln."
+
+                      Expect.hasLength resolving 2 "the answer and the repair"
+                      Expect.stringContains resolving[0] $"THE PARTY ASKS FOR THIS NOW: {truth}" "in the first request"
+                      Expect.isFalse (resolving[0].Contains "IN THE WAY") "nobody steps in yet"
+                      Expect.stringContains resolving[1] "IN THE WAY: Orra [orra]" "in the repair"
+                      return resolving[1]
+                  }
+
+              let! (pells: string) = play (Contest(SkillCheck Insight, CharacterId "pell", SkillCheck Deception))
+              Expect.isFalse (pells.Contains "THE PARTY ASKS FOR THIS NOW") "put to Pell, who may not answer: it waits"
+              let! (both: string) = play (Check("they know", SkillCheck Insight, Medium, Normal, None))
+              Expect.stringContains both "so Orra [orra], whomever" "put to them both: she alone tells it"
+          }
+
           testTask "a whole page: a won roll brings her in before anything is told, and she says why" {
               let pages = [ taken true; walkIn 1; page 2 []; page 3 [] ]
 

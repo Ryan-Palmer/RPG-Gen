@@ -1,0 +1,38 @@
+agree on 427 of 432
+New New: lines 144, leaving by both 21 (moved 6), by either 21 (moved 6), moved without 1
+New 20261225-144023-rehearsal-bell/bell-curious/2: lines 24, leaving by both 0 (moved 0), by either 0 (moved 0), moved without 0
+New 20261225-144023-rehearsal-bell/bell-curious/1: lines 24, leaving by both 4 (moved 0), by either 4 (moved 0), moved without 0
+New 20261225-160514-rehearsal-compass/compass-long/1: lines 24, leaving by both 1 (moved 1), by either 1 (moved 1), moved without 0
+New 20261225-152554-rehearsal-greyhollow/greyhollow-long/1: lines 24, leaving by both 3 (moved 1), by either 3 (moved 1), moved without 0
+New 20261225-152554-rehearsal-greyhollow/greyhollow-long/2: lines 24, leaving by both 5 (moved 0), by either 5 (moved 0), moved without 1
+New 20261225-160514-rehearsal-compass/compass-long/2: lines 24, leaving by both 8 (moved 4), by either 8 (moved 4), moved without 0
+Old Old: lines 288, leaving by both 27 (moved 7), by either 27 (moved 7), moved without 8
+Old 20261222-080325-288-head1/compass-long/1: lines 24, leaving by both 4 (moved 1), by either 4 (moved 1), moved without 2
+Old 20261222-080325-288-head1/compass-long/2: lines 24, leaving by both 1 (moved 1), by either 1 (moved 1), moved without 2
+Old 20261225-000235-393-play-long-new/bell-long/1: lines 24, leaving by both 2 (moved 1), by either 2 (moved 1), moved without 0
+Old 20261225-000235-393-play-long-new/compass-long/2: lines 24, leaving by both 1 (moved 0), by either 1 (moved 0), moved without 0
+Old 20261222-080325-288-head1/bell-long/2: lines 24, leaving by both 2 (moved 0), by either 2 (moved 0), moved without 1
+Old 20261222-080325-288-head1/greyhollow-long/2: lines 24, leaving by both 0 (moved 0), by either 0 (moved 0), moved without 0
+Old 20261225-000235-393-play-long-new/bell-long/2: lines 24, leaving by both 2 (moved 0), by either 2 (moved 0), moved without 0
+Old 20261225-000235-393-play-long-new/greyhollow-long/2: lines 24, leaving by both 4 (moved 0), by either 4 (moved 0), moved without 1
+Old 20261222-080325-288-head1/bell-long/1: lines 24, leaving by both 0 (moved 0), by either 0 (moved 0), moved without 0
+Old 20261225-000235-393-play-long-new/compass-long/1: lines 24, leaving by both 4 (moved 1), by either 4 (moved 1), moved without 1
+Old 20261225-000235-393-play-long-new/greyhollow-long/1: lines 24, leaving by both 6 (moved 3), by either 6 (moved 3), moved without 0
+Old 20261222-080325-288-head1/greyhollow-long/1: lines 24, leaving by both 1 (moved 0), by either 1 (moved 0), moved without 1
+
+Leaving by both in the new stories, not moved:
+20261225-144023-rehearsal-bell/bell-curious/1 p9: Fenn and Ysolde move quietly toward the Fish Market to find the source of the shouting.
+20261225-152554-rehearsal-greyhollow/greyhollow-long/2 p7: Hilde and Pip continue their slow descent down the winding stone stairs.
+20261225-152554-rehearsal-greyhollow/greyhollow-long/2 p2: Hilde and Pip squeeze through the narrow gap to enter the dark stairwell, proceeding cautiously into the descent.
+20261225-152554-rehearsal-greyhollow/greyhollow-long/2 p9: Pip and Hilde cautiously descend the slippery, copper-scented stairs to follow the source of the rhythmic thrumming.
+20261225-144023-rehearsal-bell/bell-curious/1 p19: Fenn quickly signals to Ysolde that they need to move, and they both attempt to slip through the narrow gap in the market stalls.
+20261225-160514-rehearsal-compass/compass-long/2 p20: Mira and Bram decide to push deeper into the Rotting Hollow, moving toward the strongest source of the decay scent.
+20261225-152554-rehearsal-greyhollow/greyhollow-long/2 p14: Pip and Hilde decide to cautiously retreat back up the slippery stairs to find a better vantage point. Once they reach a higher ledge, Hilde prepares to hold the stairs while Pip scans the fissure again from a distance.
+20261225-160514-rehearsal-compass/compass-long/2 p11: Mira and Bram push into the dense thicket of black trees, following the scavenger's uneven tracks.
+20261225-144023-rehearsal-bell/bell-curious/1 p22: Fenn beckons Ysolde toward the narrow opening behind the fishing nets, and together they attempt to squeeze into the cramped, sodden space to escape the circling Gutter-Snakes.
+20261225-152554-rehearsal-greyhollow/greyhollow-long/2 p10: Hilde and Pip continue descending the stairs, pressing toward the source of the intensifying vibration.
+20261225-144023-rehearsal-bell/bell-curious/1 p20: Fenn and Ysolde scramble through the narrow gap and press themselves into the shadows of the alleyway. They wait silently to see if the Gutter-Snakes follow or if they can hear any movement from the market behind them.
+20261225-152554-rehearsal-greyhollow/greyhollow-long/1 p3: Hilde and Pip cautiously continue their descent toward the source of the clanking sound.
+20261225-152554-rehearsal-greyhollow/greyhollow-long/1 p2: Hilde holds her torch high to light the way while Pip follows closely behind her.
+20261225-160514-rehearsal-compass/compass-long/2 p23: Mira and Bram decide to head back toward the edge of the thicket to seek a different vantage point or perhaps consult a local guide.
+20261225-160514-rehearsal-compass/compass-long/2 p16: Mira and Bram push through the thick brambles, searching for any broken branches or trampled mud that might indicate the scavenger's recent passage.

@@ -1,0 +1,24 @@
+# Places in the open where a stranger could stand, and what they are: sorted by name by the author, before any row was drawn. A place not here is left out (indoors, underground, or not clear).
+Saint Orla's Steps=quay
+The Grand Canal=quay
+Canal Walk=quay
+Fish Market=town
+The Fish Market=town
+Fish Market Nook=town
+Fish Market Alley=town
+The Fish Market Alley=town
+Warehouse Alley=town
+The Spice Stall=town
+Cobbler's Rest=village
+Tilerstown=village
+Cliff Ledge=cave mouth
+Overhang=cave mouth
+Cliff Foot=shore
+Old Ferry Landing=shore
+The Old Ferry Landing=shore
+The Shallow Inlet=shore
+The Salt Pans=shore
+The Broken Gate=ruined gate
+The Hidden Campfire=wood
+Cedar Hollow=wood
+The Shadowed Thicket=wood

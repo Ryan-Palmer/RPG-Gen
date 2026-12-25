@@ -246,6 +246,7 @@ let run
                                 None
                                 false
                                 None
+                                None
                                 Encounter.defaultTier
                                 engine
                                 world
