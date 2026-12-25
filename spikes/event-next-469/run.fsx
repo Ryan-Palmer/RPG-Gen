@@ -35,6 +35,13 @@ let private read (file: string) =
     [ for item in JsonDocument.Parse(File.ReadAllText(Path.Combine(here, file))).RootElement.EnumerateArray() ->
           item.Clone() ]
 
+// To go on where a job's time ran out: dotnet fsi run.fsx <next card> <turns given so far>. The away question is not
+// asked again, and out.jsonl is added to.
+let private from, had =
+    match fsi.CommandLineArgs with
+    | [| _; card; given |] -> int card, int given
+    | _ -> 1, 0
+
 // 1. The away question, as `Resolve.arriving` asks it: stays when NO is sure in both orders.
 let private away =
     [ for item in (if from = 1 then read "lines.json" else []) ->
@@ -46,13 +53,6 @@ let private away =
              Kind = item.GetProperty("Kind").GetString()
              Away = shares found
              Stays = Odds.allAtLeast 0.8 [ "YES"; "NO" ] "NO" found |} ]
-
-// To go on where a job's time ran out: dotnet fsi run.fsx <next card> <turns given so far>. The away question is not
-// asked again, and out.jsonl is added to.
-let private from, had =
-    match fsi.CommandLineArgs with
-    | [| _; card; given |] -> int card, int given
-    | _ -> 1, 0
 
 if from = 1 then
     File.WriteAllLines(Path.Combine(here, "away.jsonl"), [ for row in away -> JsonSerializer.Serialize row ])
