@@ -38,16 +38,20 @@ A land with all its words is 2,200 letters. Without what one can ask about, it i
 
 **Care:** the cast grows by about ten places, and the reviser's request prints the whole cast. It should be shown only the act's own.
 
-## 3. Twenty lands are few
+## 3. Twenty lands were few, so there are forty
 
-| What is left of 20 | Least | Median | Fewer than 4 |
-|---|---|---|---|
-| World of one setting | 3 | 5 | 2 of 7 settings |
-| One setting, and `Never` for one nature | 0 | 4 | 31 of 63 cases |
-| Two settings, and `Never` | 0 | 7 | 14 of 189 |
-| Two settings, `Never`, and the aim as a cut too | 0 | 3 | 644 of 1,134 |
+Counted without a model (`spikes/lore-514/cut.fsx`). The second twenty were written on 25 December, first for the settings that had fewest. In them `Never` holds only what would be absurd.
 
-So the aim must only order the list, and never cut it. Even so an underground world has 3 lands, and its fourth book must tell one again. The plans of one world do not grow more alike by this, but their lands will. More rows are the cure, and they are cheap. If the cut leaves one land, that one is taken; if none, the story has no land and goes as today.
+| Lands left | 20 lands: least, median, fewer than 4 | 40 lands: least, median, fewer than 4 |
+|---|---|---|
+| World of one setting | 3, 5, 2 of 7 settings | 9, 10, none |
+| One setting, and `Never` for one nature | 0, 4, 31 of 63 cases | 1, 9, 3 of 63 |
+| Two settings, and `Never` | 0, 7, 14 of 189 | 4, 16, none |
+| Two settings, `Never`, and the aim as a cut too | 0, 3, 644 of 1,134 | 0, 7, 127 of 1,134 |
+
+So the aim still only orders the list, and never cuts it. The three short cases all have the sea as the nature, in a world of farms, mountains or caves alone. The plans of one world do not grow more alike by this, but their lands will, once its lands are used up. If the cut leaves one land, that one is taken; if none, the story has no land and goes as today.
+
+The probe uses the first twenty, which its marks were written for.
 
 ## 4. A story of ours, a known world, a campaign
 

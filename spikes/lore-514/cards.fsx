@@ -149,7 +149,7 @@ let private looks (entry: Entry) =
     |> snd
     |> List.rev
 
-/// "Cormyr was a kingdom in ...": a kingdom.
+/// "X was a kingdom in ...": a kingdom.
 let private kindOf (entry: Entry) =
     entry.Facts.TryFind "type"
     |> Option.orElse (let hit = Regex.Match(entry.Summary, @"\b(?:was|is|were|are) (?:an?|the) ((?:[a-z-]+ ){0,3}[a-z-]+)") in if hit.Success then Some(Regex.Split(hit.Groups[1].Value, @" (?:in|on|of|at|that|which|located|found|founded|from|to|and|by|with|near)\b").[0]) else None)
