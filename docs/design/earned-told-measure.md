@@ -90,14 +90,26 @@ Written before part 1's result was known. **It runs only if part 1 gives at leas
 
 **What it does not show.** A player who never asks is the worst case for this change, not how Ryan plays. The gain is on the lines that ask, and those are part 1's.
 
-### Marks for part 3, proposed late
+### Marks for part 3
 
-The counts above were written without a pass mark, because this was a measurement. On 25 Dec Ryan said yes to landing "if the last test comes back clean", so it needs marks. They are proposed here **after the first half was played and before any reader judged a page** (I had seen the player's lines of eight moments and the start of one sheet, no counts). The coordinator rules on them before the readers start.
+The counts above were written without a pass mark, because this was a measurement. On 25 Dec Ryan said yes to landing "if the last test comes back clean", when no mark was set. The coordinator set these the same day, **after the first half was played and before any reader saw a page** (I had seen the player's lines of eight moments and the start of one sheet, no counts). I had proposed a half for U1; the coordinator made it three quarters.
 
 | Mark | Needed |
 |---|---|
-| U1 truths told in the four turns, both readers | new at least half of head's count |
-| U2 in the lore or a fact, no page told it | new at most head's count |
+| U1 truths told in the four turns, both readers | new at least three quarters of head's count, and head at least 6 |
+| U2 in the lore or a fact, no page told it (either reader) | new at most head's count |
 | U3 failed turns | new at most head's count |
 
-Why half: if head tells about 12 and nothing is lost, new falls under half about one time in twenty; if new really falls to 2, it passes about one time in thirty. **A real loss of half passes about every second time, so "clean" means "no collapse", not "no loss".** If head tells fewer than 6, U1 cannot judge anything and counts as not met.
+U1 and U2 count the moments that point 4 leaves in. All three met: it lands on Ryan's yes. Any one not met: it goes to Ryan with the numbers, and nothing lands before that.
+
+**What U1 can and cannot show,** if head truly tells 12 of 75:
+
+| What new truly tells | How often U1 passes |
+|---|---|
+| 12, no loss | 77% |
+| 9, a quarter lost | 50% |
+| 6, half lost | 18% |
+| 3, three quarters lost | 2% |
+| 2 | under 1% |
+
+So a pass speaks against a loss of half or more. It does not show that nothing is lost: a loss of a quarter passes every second time. A miss is not proof of a loss either: with no loss at all it misses about one time in four. If head truly tells only 8, a pass is rarer still: 56% with no loss, 13% with half lost.
