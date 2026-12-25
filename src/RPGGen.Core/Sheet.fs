@@ -191,11 +191,45 @@ let martialArts (world: World) (character: Character) =
 let rageDamage (character: Character) (ability: Ability) =
     if ability = Strength && raging character then Features.rageDamageAt character.Level else 0
 
-/// The attack line a character uses with a weapon item (or unarmed / their stat block when None). A Monk's Martial
+/// Their weapons that are still whole, those in hand first.
+let private wholeWeapons (world: World) (character: Character) =
+    World.itemsHeldBy character.Id world
+    |> List.filter (fun item -> item.Kind.IsWeapon && not (item.Tags.Contains "destroyed"))
+    |> List.sortBy (fun item -> not (character.Equipped.Contains item.Id), item.Id)
+
+/// The weapon of its stat block's gear that an attack line is struck with: "Scimitar", and the cultist's "Ritual Sickle"
+/// is its sickle. None for a bite, a claw or a spell, which nobody can take away.
+let gearOf (statBlock: Srd.StatBlock) (line: AttackProfile) : string option =
+    statBlock.Gear
+    |> List.tryFind (fun key ->
+        Srd.tryWeapon key
+        |> Option.exists (fun data -> line.Name.EndsWith(data.Name, StringComparison.OrdinalIgnoreCase)))
+
+/// The attack lines a foe has left: not one whose weapon it no longer holds, or holds in pieces (#534).
+let private linesLeft (world: World) (character: Character) : AttackProfile list =
+    match character.StatBlock |> Option.bind Srd.tryStatBlock with
+    | None -> character.Attacks
+    | Some statBlock ->
+        let kept = wholeWeapons world character |> List.map _.Kind
+
+        character.Attacks
+        |> List.filter (fun line ->
+            gearOf statBlock line |> Option.forall (fun key -> kept |> List.contains (Weapon key)))
+
+/// The attack line a character uses with a weapon item (or unarmed / their stat block when None). A foe who has lost the
+/// weapon of its first line strikes with its next line, else with a weapon it came by, else unarmed (#534). A Monk's Martial
 /// Arts and a raging Barbarian's Rage Damage are in the numbers (#27).
 let attackWith (world: World) (character: Character) (weapon: ItemId option) : AttackProfile =
     // An animal of the party's bites, whatever it carries (#319).
     let weapon = if character.Kind = PlayerCharacter && World.isAnimal character then None else weapon
+
+    let lines = linesLeft world character
+
+    let weapon =
+        if weapon.IsNone && lines.IsEmpty && not character.Attacks.IsEmpty then
+            wholeWeapons world character |> List.tryHead |> Option.map _.Id
+        else
+            weapon
 
     let strength = modifier character Strength
     let monk = martialArts world character
@@ -255,7 +289,7 @@ let attackWith (world: World) (character: Character) (weapon: ItemId option) : A
                 DamageType = Arms.hurts item }
         | Some _, None -> { line with Name = "Bare Hands" }
 
-    match improvised, fromItem, character.Attacks with
+    match improvised, fromItem, lines with
     | _ when destroyed -> unarmed
     | _, _, first :: _ when ownThing.IsSome && ownThing = held -> own first
     | Some profile, _, _ -> profile

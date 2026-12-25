@@ -1,0 +1,10 @@
+3000 fights a cell from seed 1: lost, in %, and the party's hit points left, in %
+| Cell (starts) | attacks | nothing gained | hampered 3 rounds | weapon taken | both |
+|---|---|---|---|---|---|
+| one weapon, level 1, 2 heroes (6) | 27.4, 40 | 37.0, 31 | 24.9, 43 | 0.2, 76 | 0.1, 79 |
+| one weapon, level 3, 1 heroes (24) | 73.2, 14 | 76.5, 11 | 70.6, 16 | 39.7, 38 | 37.4, 41 |
+| one weapon, level 3, 2 heroes (6) | 35.9, 30 | 43.3, 25 | 34.1, 33 | 6.4, 57 | 4.4, 63 |
+| two weapons, level 1, 1 heroes (48) | 63.1, 23 | 73.6, 15 | 60.4, 24 | 56.4, 27 | 56.4, 27 |
+| two weapons, level 1, 2 heroes (12) | 10.4, 60 | 16.3, 50 | 7.9, 63 | 5.1, 67 | 5.1, 67 |
+| two weapons, level 3, 1 heroes (12) | 81.1, 8 | 84.9, 6 | 79.4, 9 | 72.7, 14 | 72.7, 14 |
+| two weapons, level 3, 2 heroes (12) | 48.2, 27 | 52.1, 23 | 45.8, 30 | 21.9, 44 | 21.9, 44 |
