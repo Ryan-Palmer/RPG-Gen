@@ -86,7 +86,7 @@ GPU: RTX 5090, 32.6 GB. Holly (`I:\Repos\Holly`) and RPGGen cannot run at the sa
     | `edges` | what a hero's won act gives in a fight (#398); `--set blind`, `--check` | docs/design/clever-acts.md; live fights: `run acts` |
     | `gear` | does a paying member also hand over an unnamed thing (#280) | docs/design/payer-gear.md; blind set spent |
     | `handed` | who has a new thing when the page ends (#449); `--check` | docs/design/new-thing-holder.md; blind set spent. `exploits --set handed`: its lines as full turns |
-    | `placed` | where a thing is that the player picked up or put down (#455, #450); `--set blind`, `--check` | docs/design/picked-up-put-down.md; saved pages and full turns: `spikes/where-things-455` |
+    | `placed` | where a thing is that the player picked up or put down (#455, #450); `--set blind`, `--check` | docs/design/picked-up-put-down.md; not in play, blind set spent; saved pages and full turns: `spikes/where-things-455` |
     | `cast` | who is in the picture (#183): the name match, no model; `--tiebreak` asks the play rule | docs/design/picture-cast.md |
     | `briefs` | the quest builder's answers and briefs (#222) | `--set sums`: a talk that names money (#312); `--arcs`: arcs from typed briefs |
     | `exploits` | one full turn for each cheating line (#228) | docs/design/exploit-hunter.md. Honest guards (#245): `--set guards\|blind\|blind2\|blind3`, `blind3` is the frozen gate; `quest-pay\|quest-pay-2` (#312) are spent; `paid-again` (#430) is frozen and not run; `gains`: thefts and honest gains (#261); `prices`: small things paid for in words (#329). `exploits hunt` (Gemma cheats all story long, code scores it), then `exploits replay <run>\|found` |
