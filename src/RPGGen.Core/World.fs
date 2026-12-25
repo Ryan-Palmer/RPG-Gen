@@ -1121,6 +1121,11 @@ module World =
         |> Option.bind (fun (quest, _) -> tryQuest quest world)
         |> Option.exists (fun quest -> quest.Status = Active)
 
+    /// This quest is a job with a place of its own (#334).
+    let isJob (world: World) (quest: QuestId) =
+        world.Hooks
+        |> List.exists (fun hook -> hook.Place.IsSome && hook.Taken |> Option.exists (fst >> (=) quest))
+
     /// The party is at this job: at its place, or, without the one who asked, at a spot that leads off it or with one of its
     /// people. The sands have a pickers' patch, and the page that makes it may leave the pickers behind.
     let isAtJob (world: World) (hook: Hook) =

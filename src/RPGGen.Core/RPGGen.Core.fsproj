@@ -66,10 +66,11 @@
     <Compile Include="Rules/Rest.fs" />
     <Compile Include="Rules/Asked.fs" />
     <Compile Include="Rules/JobVisit.fs" />
+    <Compile Include="Rules/JobStory.fs" />
+    <Compile Include="Rules/JobPayment.fs" />
     <Compile Include="Care.fs" />
     <Compile Include="Rules/Denials.fs" />
     <Compile Include="Rules/Promises.fs" />
-    <Compile Include="Rules/JobPayment.fs" />
     <Compile Include="Rules/Gifts.fs" />
     <Compile Include="Rules/FoundTwice.fs" />
     <Compile Include="Rules/TreasureCoin.fs" />
@@ -81,6 +82,7 @@
     <Compile Include="Rules/Addressed.fs" />
     <Compile Include="Rules/PageLimit.fs" />
     <Compile Include="Rules/Rewards.fs" />
+    <Compile Include="Rules/JobAdvance.fs" />
     <Compile Include="Rules/Decide.fs" />
     <Compile Include="Creatures.fs" />
     <Compile Include="Rules/Handed.fs" />

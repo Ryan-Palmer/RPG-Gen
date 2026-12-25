@@ -127,6 +127,8 @@ let all: Net list =
       acts "madeTaken" None None (drops "madetaken")
       acts "hostile" (count "hostileasked") (seconds "hostilecheck") (kept "hostiledemoted")
       acts "quest" (count "questasked") (seconds "questcheck") (kept "questheld")
+      // A job with a place, ended on the party's word alone (#334, `JobDone`).
+      acts "job" (count "jobasked") (seconds "jobcheck") (kept "jobunshown")
       // A reward given whole to each member (#350).
       acts "reward" None None (kept "rewardshared")
       acts "slip" (count "slipasked") (seconds "slipcheck") (kept "slipchanged")

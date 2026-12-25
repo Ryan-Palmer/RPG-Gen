@@ -2,11 +2,85 @@
 /// is paid as any other (`PayPromise`, #251). The model never writes the sum.
 module RPGGen.Core.JobPayment
 
-/// What the one who asked owes the party for a job that ended so, in whole gold. The one place that says so: a party that
-/// decides against them has not met the goal, and is owed nothing by them (Ryan, 24 Dec: "No pay").
-let private owed (world: World) (hook: Hook) (ending: QuestStatus) =
+/// The pay of an open job, as agreed when the party took it.
+type Terms =
+    {
+        Quest: QuestId
+        Asker: CharacterId
+        /// In whole gold, for the party as it was then.
+        Sum: int
+        /// What the asker has given of it so far.
+        Given: int
+        /// Their promises from before the job: other debts.
+        Older: Set<PromiseId>
+    }
+
+/// The page speaks of this person, by any of their names.
+let private isTold (page: Page) (person: Character) =
+    not (Set.isEmpty (Set.intersect (Objects.words person.Name) (Objects.words page.Beat)))
+
+/// The coin that this page brought the party from `who`, who was there and spoken of. None where the party handed them a
+/// thing: it may be the price.
+let private givenOn (who: CharacterId) (older: Set<PromiseId>) (page: Page) (after: World) =
+    let events = Evolve.pageEvents page
+
+    let isHere = World.present after |> List.exists (fun person -> person.Id = who && isTold page person)
+
+    let hasSold =
+        events
+        |> List.exists (function
+            | ItemTransferred(_, taker) -> taker = HeldBy who
+            | _ -> false)
+
+    if not isHere || hasSold then
+        0
+    else
+        events
+        |> List.sumBy (function
+            | GoldChanged(member', gold) when List.contains member' after.Party -> gold
+            | PromisePaid(id, gold) when older.Contains id -> -gold
+            | _ -> 0)
+        |> max 0
+
+let private termsOf (steps: (Page * World) list) (hook: Hook) : Terms option =
+    match hook.Holder, hook.Taken with
+    | ContactPerson who, Some(quest, taken) when hook.Place.IsSome ->
+        steps
+        |> List.tryFind (fun (page, _) -> page.Number = taken)
+        |> Option.map (fun (_, atTaking) ->
+            let older =
+                atTaking.Promises |> List.filter (fun promise -> promise.From = who) |> List.map _.Id |> Set.ofList
+
+            { Quest = quest
+              Asker = who
+              Sum = SideQuests.gold atTaking hook.Pay
+              Given =
+                steps
+                |> List.filter (fun (page, after) -> page.Number > taken && World.isOpenJob after hook)
+                |> List.sumBy (fun (page, after) -> givenOn who older page after)
+              Older = older })
+    | _ -> None
+
+let private stepsOf (pages: Page list) =
+    pages
+    |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
+    |> List.tail
+    |> List.zip pages
+
+/// The terms of the jobs that are open after the last of `pages`.
+let terms (pages: Page list) : Terms list =
+    let steps = stepsOf pages
+
+    match List.tryLast steps with
+    | None -> []
+    | Some(_, world) -> world.Hooks |> List.filter (World.isOpenJob world) |> List.choose (termsOf steps)
+
+/// What the one who asked owes the party for a job that ended so, in whole gold, less what they have given already. The one
+/// place that says so: a party that decides against them has not met the goal, and is owed nothing by them (Ryan, 24 Dec:
+/// "No pay").
+let private owed (terms: Terms) (ending: QuestStatus) =
     match ending with
-    | Completed _ -> SideQuests.gold world hook.Pay
+    | Completed _ -> max 0 (terms.Sum - terms.Given)
     | Failed _
     | Active -> 0
 
@@ -58,7 +132,8 @@ let private settledInWords (pages: Page list) (world: World) (who: CharacterId) 
 /// The promises of pay that the jobs call for after the last of `pages`. Read from the whole story, so one that a lost step
 /// left out is made after the next page. Somebody in the party owes it once they have left.
 let after (pages: Page list) : Event list =
-    let world = Evolve.ofPages pages
+    let steps = stepsOf pages
+    let world = steps |> List.tryLast |> Option.map snd |> Option.defaultValue Evolve.empty
 
     world.Hooks
     |> List.choose (fun hook ->
@@ -67,7 +142,11 @@ let after (pages: Page list) : Event list =
             let id = promiseId who hook.Key
 
             let sum =
-                World.tryQuest quest world |> Option.map (_.Status >> owed world hook) |> Option.defaultValue 0
+                Option.map2
+                    (fun terms (quest: Quest) -> owed terms quest.Status)
+                    (termsOf steps hook)
+                    (World.tryQuest quest world)
+                |> Option.defaultValue 0
 
             let canOwe =
                 not (List.contains who world.Party)

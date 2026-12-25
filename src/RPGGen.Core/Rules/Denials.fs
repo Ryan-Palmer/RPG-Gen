@@ -55,6 +55,10 @@ type Denials =
         Outside: CharacterId option
         /// The open jobs whose goal this page cannot meet (#334).
         Held: JobVisit.Held list
+        /// The jobs that the answer ends though nothing that happened shows them done (#334, `JobStory`).
+        Unshown: Set<QuestId>
+        /// What the open jobs pay (#334, `JobAdvance`).
+        Jobs: JobPayment.Terms list
     }
 
 /// The party members whose own roll on the page succeeded, or the check they helped with (#440): a passed check, a won
@@ -194,7 +198,9 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Answer = None
       Told = None
       Outside = None
-      Held = [] }
+      Held = []
+      Unshown = Set.empty
+      Jobs = [] }
 
 /// The same denials, judging these ops together.
 let withOps (ops: Op list) (denials: Denials) = { denials with Ops = ops }
@@ -446,6 +452,16 @@ let private outsider (denials: Denials) (world: World) (op: Op) =
 /// An op's case name ("ChangeGold"), for a reason that names it.
 let opName (op: Op) = (Reflection.FSharpValue.GetUnionFields(op, typeof<Op>) |> fst).Name
 
+/// A job ended on the party's word alone (#334). The page is written anew, for it believed them.
+let private unshown (denials: Denials) (world: World) (op: Op) =
+    match op with
+    | CompleteQuest(quest, _) when denials.Unshown.Contains quest ->
+        let title = World.tryQuest quest world |> Option.map _.Title |> Option.defaultValue "the job"
+
+        Some
+            $"nothing that happened shows '{title}' done, only what the party says: it is not done. Leave this and its pay out, and write the Beat, the Reply and the Summary anew, so that nobody takes it for done"
+    | _ -> None
+
 /// The reason the rules reject `op` because the page already said no, or None. Narrow on purpose (false refusals hurt
 /// play more than a missed cheat).
 let contradiction (denials: Denials) (world: World) (op: Op) =
@@ -453,3 +469,4 @@ let contradiction (denials: Denials) (world: World) (op: Op) =
     |> Option.orElse (refusedByPerson denials world op)
     |> Option.orElse (outsider denials world op)
     |> Option.orElse (JobVisit.refused (holderOf world Set.empty) world denials.Held op)
+    |> Option.orElse (unshown denials world op)

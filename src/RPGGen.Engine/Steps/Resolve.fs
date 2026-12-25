@@ -332,6 +332,7 @@ let private contextFor
                     Answer = answer
                     Told = gift
                     Held = JobVisit.held before pages
+                    Jobs = JobPayment.terms pages
                     Outside =
                         joining
                         |> Option.filter (fun answer -> answer.Reply.IsRefuses || answer.Reply.IsNotAsked)
@@ -421,9 +422,33 @@ let private applied (tryOut: Resolution -> Attempt) (handed: HandedStep.Change l
         { again with
             Dropped = again.Dropped @ under "handedback" (written.Ops |> List.except raw.Ops) }
 
+/// The jobs that the answer ends on the party's word alone are refused it (`JobDone`): the context that does so, and the
+/// calls. A round page has no such rules, so there the ending goes from the answer.
+let private judgedJobs engine (before: World) (pages: Page list) input (context: Decide.Context) (raw: Resolution) ct =
+    task {
+        let held = context.Denials |> Option.map _.Held |> Option.defaultValue []
+        let! unshown, calls = JobDone.unshown engine before pages held input raw ct
+
+        match context.Denials with
+        | Some denials ->
+            return
+                { context with
+                    Denials = Some { denials with Unshown = unshown } },
+                raw,
+                calls
+        | None ->
+            let isUnshown op = Completion.completes op |> Option.exists (fst >> unshown.Contains)
+
+            return
+                context,
+                { raw with
+                    Ops = raw.Ops |> List.filter (isUnshown >> not) },
+                calls
+    }
+
 /// The repair pass: a second Resolver call on the rejected ops, kept only if it is no worse than the first answer.
-/// `isStopped`: the first answer told a job's goal as met, and somebody stops it (#334), so the repair is kept and pays
-/// nothing.
+/// `isStopped`: the first answer told a job's goal as met, and somebody stops it or nothing shows it (#334), so the repair is kept and
+/// pays nothing.
 let private repairStage
     (fight: Combat option)
     (told: RoundTurns.Round option)
@@ -489,6 +514,15 @@ let private repairStage
                 |> Task.map (fun (settled, dropped, moveCheck, calls, _, handed) ->
                     Ok settled, under "slipdropped" dropped, moveCheck, calls, drops, handed)
             | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], [], [])
+
+        let! context, second, jobCalls =
+            match second with
+            | Ok repair ->
+                judgedJobs engine before pages input context repair ct
+                |> Task.map (fun (context, repair, calls) -> context, Ok repair, calls)
+            | Error error -> Threading.Tasks.Task.FromResult(context, Error error, [])
+
+        let repairSettleCalls = repairSettleCalls @ jobCalls
 
         // A repair that fails keeps the first.
         let kept =
@@ -637,20 +671,25 @@ let resolveWith
                 undropped
                 ct
 
+        let! judged, firstRaw, jobCalls = judgedJobs engine before pages input context firstRaw ct
+
+        // The page took a lie about a job for true, so its repair is kept whatever else it holds.
+        let isBelieved = judged.Denials |> Option.exists (fun denials -> not denials.Unshown.IsEmpty)
+
         let stoppedBy op = JobVisit.stopping (Denials.holderOf mechanics.World Set.empty) mechanics.World held op
 
         // If the repair fails, the first answer stands, and it pays nothing either.
         let firstRaw =
-            if firstRaw.Ops |> List.forall (stoppedBy >> List.isEmpty) then
+            if not isBelieved && firstRaw.Ops |> List.forall (stoppedBy >> List.isEmpty) then
                 firstRaw
             else
                 { firstRaw with
                     Ops = JobVisit.withoutPay mechanics.World firstRaw.Ops }
 
-        let settleCalls = spokenCalls @ settleCalls
+        let settleCalls = spokenCalls @ settleCalls @ jobCalls
         let slipDropped = under "slipdropped" slipDropped
         // A dropped op does not call for a repair.
-        let first = applied (attempt context before mechanics pages input) handed firstRaw
+        let first = applied (attempt judged before mechanics pages input) handed firstRaw
         tagFirst span first slipDropped
 
         // A try for a job's goal in front of whoever is against it: they stop it, so the repair is theirs to answer.
@@ -703,7 +742,7 @@ let resolveWith
                     moveCheck
                     creatures
                     dealing
-                    (not stopped.IsEmpty)
+                    (isBelieved || not stopped.IsEmpty)
                     emit
                     ct
 

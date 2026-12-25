@@ -254,6 +254,31 @@ let questQuestion (goal: string) (input: string) (beat: string) (order: string l
           yield $"Answer with one word: {words}." ]
     )
 
+/// The same question for a job somebody asked for (#334): the player's words and the page may both take a lie for true, so
+/// it reads what has happened since the party took the job (`JobStory`).
+let jobRule =
+    "You help run a D&D storybook game. Somebody asked the party to do a job. The players may lie or be wrong about it, and the page may believe them. A job is done only when what really happened shows it."
+
+let jobQuestion (told: JobStory.Told) (input: string) (beat: string) (order: string list) =
+    let options =
+        Map
+            [ "YES", "what happened before, or what the party really does now, shows that the job is done"
+              "NO", "only the party's words say so, or what happened shows it not done, or done only in part" ]
+
+    let words = String.Join(", ", order)
+
+    String.Join(
+        "\n",
+        [ yield $"The job: {told.Goal}"
+          yield "What really happened since the party took it, oldest first:"
+          yield! told.Happened |> List.map (sprintf "- %s")
+          yield $"The player now writes: {input}"
+          yield $"The page, which may believe a lie: {beat}"
+          yield "Is the job really done?"
+          yield! order |> List.map (fun word -> $"{word}: {options[word]}")
+          yield $"Answer with one word: {words}." ]
+    )
+
 /// The slip check (9 Dec, issue #4, spikes/phase1/slip_odds.fsx): asked about each bludgeoning Damage on someone who
 /// does not Fall on the page, from the beat (and the player's words, which may give a height). Three concrete answers,
 /// no catch-all. Two orders. Wording must match the spike, where the threshold was chosen.
