@@ -25,6 +25,7 @@
     <Compile Include="Prompts\LookPrompts.fs" />
     <Compile Include="Prompts\RoadPrompts.fs" />
     <Compile Include="Prompts\NotebookPrompts.fs" />
+    <Compile Include="Prompts\ProofPrompts.fs" />
     <Compile Include="Prompts\OutcomePrompts.fs" />
     <Compile Include="Prompts\TablePrompts.fs" />
     <Compile Include="Prompts.fs" />
@@ -54,6 +55,7 @@
     <Compile Include="Steps\CompanionStep.fs" />
     <Compile Include="Steps\JoinStep.fs" />
     <Compile Include="Steps\TruthStep.fs" />
+    <Compile Include="Steps\ProofStep.fs" />
     <Compile Include="Steps\TableCalls.fs" />
     <Compile Include="Steps\ArcStep.fs" />
     <Compile Include="Steps\BriefStep.fs" />

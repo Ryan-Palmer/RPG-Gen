@@ -71,6 +71,7 @@
     <None Include="snapshots\*.txt" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="SequelTests.fs" />
     <Compile Include="TruthStepTests.fs" />
+    <Compile Include="ProofStepTests.fs" />
     <Compile Include="CharacterStoreTests.fs" />
     <Compile Include="RegionStoreTests.fs" />
     <Compile Include="MusicTests.fs" />

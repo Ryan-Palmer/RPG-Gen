@@ -614,6 +614,9 @@ let private enumAt (path: string list) (values: string list) =
             properties[name] <- enumOf values
         | _ -> ())
 
+/// The proof writer's schema (#380): where, held to these places.
+let proof (places: string list) = forType<Proofs.Proof> Ids.Empty |> enumAt [ "Where" ] places
+
 /// The list at `path` held to between `least` and `most` items.
 let private sizeAt (path: string list) (least: int) (most: int) =
     atPath path (fun node ->

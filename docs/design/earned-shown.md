@@ -76,3 +76,15 @@ One rewording, after P only. A miss after that ends it. Then, on a new yes, #380
 - **Both: about 1 in 3.** Then #380's main mark is about even, against 1 in 10 today.
 
 **Doubts.** The proof is one more text call for each lone truth. An `Act` may start a scene of its own; it is told to end in sight, not to come nearer. Letters that explain everything are a cheap trick: P4 only bounds them.
+
+## Step P, frozen before the run (25 December)
+
+Yes to build and run it (coordinator): 5 GPU minutes, 10 with the one rewording. Not in play: the plot step does not call it.
+
+- **Built:** `Core/Proofs.fs` (what code refuses), `ProofPrompts.fs`, `ProofStep.fs`, `Schema.proof`, five tests. Three changes to the plan above: the writer may answer that nothing there can show it, and then it is not asked again; a `Thing` or an `Act` may not copy five words of the truth, or it would state it and not show it; only an `Act` is refused for a person who is not there, as a letter may name who wrote it.
+- **The starts:** `spikes/earned-shown/a.json` (40) for the run and `b.json` (40) for the rewording only, so a rewording is never tested on the truths that it was written from. 261 lone truths; the 40 that I sorted for the odds are out (3 of them are the smoke test); one of each group that says nearly the same (`freeze.fsx`). 148 were left.
+- **Fewer of #380's causes than I wrote:** 15 exist in all and 12 were left, so 6 in each set and not 15. They are reported apart, and too few to say much.
+- **Readers:** finds, one on Opus and one on Sonnet. The same pages **without** a find, two others, as a floor: the page alone may give the truth. Then one on each model matches all four answers with the truth, 20 decoys among them. Briefs and card maker: `reader-*.md`, `sheets.fsx`.
+- **Counting:** P1 needs SAME from both matchers for both readers' answers. No proof is a miss. P2 and P3 count a proof that any reader marks. The floor has no mark; it is reported beside P1.
+- **The matchers:** each may call at most 2 of the 20 decoys SAME. One who calls more is replaced once.
+- P1 to P4 stand as set above.

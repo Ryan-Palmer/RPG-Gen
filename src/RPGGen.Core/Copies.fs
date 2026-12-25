@@ -6,12 +6,10 @@ open System.Text.RegularExpressions
 /// The run of words that counts as a copy.
 let private copied = 5
 
-/// The words of a text, each name in the world counting as one.
-let private words (world: World) =
+/// The words of a text, each of these names counting as one.
+let private words (names: string list) =
     let names =
-        [ yield! world.Locations.Values |> Seq.map _.Name
-          yield! world.Characters.Values |> Seq.map _.Name
-          yield! world.Items.Values |> Seq.map _.Name ]
+        names
         |> List.filter (fun name -> name.Contains ' ')
         |> List.sortByDescending _.Length
         |> List.map Regex.Escape
@@ -25,10 +23,17 @@ let private words (world: World) =
 
     shorten >> Pacing.words
 
+/// The runs of words of a text that would give it away, each of these names counting as one word.
+let runsBeside (names: string list) =
+    let words = words names
+    fun (text: string) -> words text |> Array.windowed copied |> Set.ofArray
+
 /// The runs of words of a text that would give it away.
 let runs (world: World) =
-    let words = words world
-    fun (text: string) -> words text |> Array.windowed copied |> Set.ofArray
+    runsBeside
+        [ yield! world.Locations.Values |> Seq.map _.Name
+          yield! world.Characters.Values |> Seq.map _.Name
+          yield! world.Items.Values |> Seq.map _.Name ]
 
 /// Does a text give this truth away? A truth too short for a run must be there whole, its names too.
 let givesAway (world: World) (truth: string) =
