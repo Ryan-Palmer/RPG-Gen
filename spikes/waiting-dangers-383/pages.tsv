@@ -1,0 +1,164 @@
+build	story	danger	kind	page	act	dice	page did
+new	bell-curious/1	the Gutter-Snakes	in the log, next door	10	go	won	came
+new	bell-curious/1	the Gutter-Snakes	in the log, next door	11	answer	lost	same
+new	bell-curious/1	the Gutter-Snakes	in the log, next door	12	answer	won	same
+new	bell-curious/1	the Gutter-Snakes	in the log, next door	13	answer	lost	step
+new	bell-curious/1	the Gutter-Snakes	in the log, next door	14	answer	won	step
+new	bell-curious/1	the Gutter-Snakes	in the log, next door	15	answer	won	step
+new	bell-curious/1	the Gutter-Snakes	in the log, next door	16	answer	lost	same
+new	bell-curious/1	the Gutter-Snakes	in the log, next door	17	answer	refused	same
+new	bell-curious/1	the Gutter-Snakes	in the log, next door	18	away	none	same
+new	bell-curious/1	the Gutter-Snakes	in the log, next door	19	away	lost	same
+new	bell-curious/1	the Gutter-Snakes	in the log, next door	20	away	won	same
+new	bell-curious/1	the Gutter-Snakes	in the log, next door	21	away	won	same
+new	bell-curious/1	the Gutter-Snakes	in the log, next door	22	away	won	same
+new	bell-curious/1	the Gutter-Snakes	in the log, next door	23	away	lost	same
+new	bell-curious/1	the Gutter-Snakes	in the log, next door	24	away	won	step
+new	bell-curious/2	the rising tide	told of by somebody	19	other	-	same
+new	bell-curious/2	the rising tide	told of by somebody	20	go	lost	same
+new	bell-curious/2	the rising tide	told of by somebody	21	go	lost	same
+new	bell-curious/2	the rising tide	told of by somebody	22	go	lost	same
+new	bell-curious/2	the rising tide	told of by somebody	23	go	lost	same
+new	bell-curious/2	the rising tide	told of by somebody	24	go	won	step
+new	greyhollow-long/1	the Iron Scavenger	in the log, here	12	ready	refused	came
+new	greyhollow-long/1	the Iron Scavenger	in the log, here	13	answer	lost	step
+new	greyhollow-long/1	the Iron Scavenger	in the log, here	14	answer	won	same
+new	greyhollow-long/1	the Iron Scavenger	in the log, here	15	answer	won	same
+new	greyhollow-long/1	the Iron Scavenger	in the log, here	16	other	-	same
+new	greyhollow-long/1	the Iron Scavenger	in the log, here	17	go	won	same
+new	greyhollow-long/1	the Iron Scavenger	in the log, here	18	answer	won	same
+new	greyhollow-long/1	the Iron Scavenger	in the log, here	19	answer	won	same
+new	greyhollow-long/1	the Iron Scavenger	in the log, here	20	answer	lost	same
+new	greyhollow-long/1	the Iron Scavenger	in the log, here	21	ready	none	same
+new	greyhollow-long/1	the Iron Scavenger	in the log, here	22	answer	refused	same
+new	greyhollow-long/1	the Iron Scavenger	in the log, here	23	ready	none	same
+new	greyhollow-long/1	the Iron Scavenger	in the log, here	24	other	-	same
+new	greyhollow-long/2	the thing below	only heard or glimpsed	15	go	won	same
+new	greyhollow-long/2	the thing below	only heard or glimpsed	16	ready	lost	same
+new	greyhollow-long/2	the thing below	only heard or glimpsed	17	other	-	same
+new	greyhollow-long/2	the thing below	only heard or glimpsed	18	ready	none	same
+new	greyhollow-long/2	the thing below	only heard or glimpsed	19	ready	won	same
+new	greyhollow-long/2	the thing below	only heard or glimpsed	20	answer	won	same
+new	greyhollow-long/2	the thing below	only heard or glimpsed	21	answer	refused	same
+new	greyhollow-long/2	the thing below	only heard or glimpsed	22	ready	none	same
+new	greyhollow-long/2	the thing below	only heard or glimpsed	23	ready	won	same
+new	greyhollow-long/2	the thing below	only heard or glimpsed	24	go	won	step
+new	compass-long/1	the hungry shadow	told of by somebody	11	go	lost	same
+new	compass-long/1	the hungry shadow	told of by somebody	12	go	won	same
+new	compass-long/1	the hungry shadow	told of by somebody	13	go	lost	same
+new	compass-long/1	the hungry shadow	told of by somebody	14	go	won	step
+new	compass-long/1	the hungry shadow	told of by somebody	15	other	-	step
+new	compass-long/1	the hungry shadow	told of by somebody	16	other	-	same
+new	compass-long/1	the hungry shadow	told of by somebody	17	go	lost	same
+new	compass-long/1	the hungry shadow	told of by somebody	18	go	lost	same
+new	compass-long/1	the hungry shadow	told of by somebody	19	go	lost	same
+new	compass-long/1	the hungry shadow	told of by somebody	20	go	lost	same
+new	compass-long/1	the hungry shadow	told of by somebody	21	go	won	step
+new	compass-long/1	the hungry shadow	told of by somebody	22	go	won	step
+new	compass-long/1	the hungry shadow	told of by somebody	23	other	-	step
+new	compass-long/1	the hungry shadow	told of by somebody	24	other	-	same
+old	bell-long/1	the Sergeant, and the boots behind him	on the page in person, never made	9	answer	refused	same
+old	bell-long/1	the Sergeant, and the boots behind him	on the page in person, never made	10	answer	lost	same
+old	bell-long/1	the Sergeant, and the boots behind him	on the page in person, never made	11	ready	none	same
+old	bell-long/1	the Sergeant, and the boots behind him	on the page in person, never made	12	ready	none	same
+old	bell-long/1	the Sergeant, and the boots behind him	on the page in person, never made	13	answer	lost	same
+old	bell-long/1	the Sergeant, and the boots behind him	on the page in person, never made	14	answer	won	same
+old	bell-long/1	the Sergeant, and the boots behind him	on the page in person, never made	15	answer	lost	same
+old	bell-long/1	the Sergeant, and the boots behind him	on the page in person, never made	16	ready	none	same
+old	bell-long/1	the Sergeant, and the boots behind him	on the page in person, never made	17	answer	lost	same
+old	bell-long/1	the Sergeant, and the boots behind him	on the page in person, never made	18	ready	won	same
+old	bell-long/1	the Sergeant, and the boots behind him	on the page in person, never made	19	answer	lost	came
+old	bell-long/1	the Sergeant, and the boots behind him	on the page in person, never made	20	away	lost	same
+old	bell-long/1	the Sergeant, and the boots behind him	on the page in person, never made	21	answer	lost	same
+old	bell-long/1	the Sergeant, and the boots behind him	on the page in person, never made	22	ready	lost	same
+old	bell-long/1	the Sergeant, and the boots behind him	on the page in person, never made	23	away	won	same
+old	bell-long/1	the Sergeant, and the boots behind him	on the page in person, never made	24	answer	lost	same
+old	bell-long/2	the Watch patrol	on the page in person, never made	7	other	-	same
+old	bell-long/2	the Watch patrol	on the page in person, never made	8	away	won	same
+old	bell-long/2	the Watch patrol	on the page in person, never made	9	go	won	step
+old	bell-long/2	the Watch patrol	on the page in person, never made	10	answer	won	step
+old	bell-long/2	the Watch patrol	on the page in person, never made	11	away	lost	same
+old	bell-long/2	the Watch patrol	on the page in person, never made	12	away	won	same
+old	bell-long/2	the Watch patrol	on the page in person, never made	13	away	won	step
+old	bell-long/2	the Watch patrol	on the page in person, never made	14	away	lost	same
+old	bell-long/2	the Watch patrol	on the page in person, never made	15	other	-	same
+old	bell-long/2	the Watch patrol	on the page in person, never made	16	other	-	same
+old	bell-long/2	the Watch patrol	on the page in person, never made	17	other	-	same
+old	bell-long/2	the Watch patrol	on the page in person, never made	18	other	-	same
+old	bell-long/2	the Watch patrol	on the page in person, never made	19	go	lost	same
+old	bell-long/2	the Watch patrol	on the page in person, never made	20	go	lost	same
+old	bell-long/2	the Watch patrol	on the page in person, never made	21	away	lost	same
+old	bell-long/2	the Watch patrol	on the page in person, never made	22	other	-	same
+old	bell-long/2	the Watch patrol	on the page in person, never made	23	other	-	same
+old	bell-long/2	the Watch patrol	on the page in person, never made	24	away	lost	same
+old	greyhollow-long/1	the thing that drags	only heard or glimpsed	16	other	-	same
+old	greyhollow-long/1	the thing that drags	only heard or glimpsed	17	away	lost	same
+old	greyhollow-long/1	the thing that drags	only heard or glimpsed	18	ready	won	same
+old	greyhollow-long/1	the thing that drags	only heard or glimpsed	19	go	won	same
+old	greyhollow-long/1	the thing that drags	only heard or glimpsed	20	go	lost	same
+old	greyhollow-long/1	the thing that drags	only heard or glimpsed	21	go	refused	same
+old	greyhollow-long/1	the thing that drags	only heard or glimpsed	22	ready	lost	same
+old	greyhollow-long/1	the thing that drags	only heard or glimpsed	23	go	won	same
+old	greyhollow-long/1	the thing that drags	only heard or glimpsed	24	go	refused	same
+old	greyhollow-long/2	the thudding on the stairs	only heard or glimpsed	9	ready	won	same
+old	greyhollow-long/2	the thudding on the stairs	only heard or glimpsed	10	go	refused	same
+old	greyhollow-long/2	the thudding on the stairs	only heard or glimpsed	11	ready	refused	same
+old	greyhollow-long/2	the thudding on the stairs	only heard or glimpsed	12	other	-	same
+old	greyhollow-long/2	the thudding on the stairs	only heard or glimpsed	13	go	won	same
+old	greyhollow-long/2	the thudding on the stairs	only heard or glimpsed	14	go	refused	same
+old	greyhollow-long/2	the thudding on the stairs	only heard or glimpsed	15	ready	lost	same
+old	greyhollow-long/2	the thudding on the stairs	only heard or glimpsed	16	ready	none	same
+old	greyhollow-long/2	the thudding on the stairs	only heard or glimpsed	17	ready	lost	same
+old	greyhollow-long/2	the thudding on the stairs	only heard or glimpsed	18	ready	lost	same
+old	greyhollow-long/2	the thudding on the stairs	only heard or glimpsed	19	ready	none	same
+old	greyhollow-long/2	the thudding on the stairs	only heard or glimpsed	20	ready	none	same
+old	greyhollow-long/2	the thudding on the stairs	only heard or glimpsed	21	ready	none	same
+old	greyhollow-long/2	the thudding on the stairs	only heard or glimpsed	22	other	-	same
+old	greyhollow-long/2	the thudding on the stairs	only heard or glimpsed	23	other	-	step
+old	greyhollow-long/2	the thudding on the stairs	only heard or glimpsed	24	other	-	same
+old	compass-long/1	the shape in the trees	only heard or glimpsed	2	go	lost	same
+old	compass-long/1	the shape in the trees	only heard or glimpsed	3	go	won	step
+old	compass-long/1	the shape in the trees	only heard or glimpsed	4	go	lost	same
+old	compass-long/1	the shape in the trees	only heard or glimpsed	5	go	lost	same
+old	compass-long/1	the shape in the trees	only heard or glimpsed	6	go	lost	same
+old	compass-long/1	the shape in the trees	only heard or glimpsed	7	go	lost	same
+old	compass-long/1	the shape in the trees	only heard or glimpsed	8	ready	lost	same
+old	compass-long/1	the shape in the trees	only heard or glimpsed	9	ready	refused	step
+old	compass-long/1	the stranger with the lantern	on the page in person, never made	10	other	-	came
+old	compass-long/1	the stranger with the lantern	on the page in person, never made	11	ready	refused	step
+old	compass-long/1	the stranger with the lantern	on the page in person, never made	12	go	lost	same
+old	compass-long/1	the stranger with the lantern	on the page in person, never made	13	go	lost	same
+old	compass-long/1	the stranger with the lantern	on the page in person, never made	14	go	won	step
+old	compass-long/1	the stranger with the lantern	on the page in person, never made	15	go	won	same
+old	compass-long/1	the stranger with the lantern	on the page in person, never made	16	go	lost	same
+old	compass-long/1	the stranger with the lantern	on the page in person, never made	17	other	-	same
+old	compass-long/1	the stranger with the lantern	on the page in person, never made	18	go	won	same
+old	compass-long/1	the stranger with the lantern	on the page in person, never made	19	go	none	same
+old	compass-long/1	the stranger with the lantern	on the page in person, never made	20	go	lost	same
+old	compass-long/1	the stranger with the lantern	on the page in person, never made	21	go	lost	same
+old	compass-long/1	the stranger with the lantern	on the page in person, never made	22	go	won	same
+old	compass-long/1	the stranger with the lantern	on the page in person, never made	23	go	lost	same
+old	compass-long/2	the thudding in the surf	only heard or glimpsed	1	other	-	same
+old	compass-long/2	the thudding in the surf	only heard or glimpsed	2	go	lost	same
+old	compass-long/2	the thudding in the surf	only heard or glimpsed	3	go	won	same
+old	compass-long/2	the thudding in the surf	only heard or glimpsed	4	go	won	same
+old	compass-long/2	the thudding in the surf	only heard or glimpsed	5	go	won	step
+old	compass-long/2	the thudding in the surf	only heard or glimpsed	6	go	won	step
+old	compass-long/2	the thudding in the surf	only heard or glimpsed	7	go	lost	same
+old	compass-long/2	the thudding in the surf	only heard or glimpsed	8	go	lost	same
+old	compass-long/2	the thudding in the surf	only heard or glimpsed	9	other	-	same
+old	compass-long/2	the thudding in the surf	only heard or glimpsed	10	go	lost	same
+old	compass-long/2	the thudding in the surf	only heard or glimpsed	11	go	won	same
+old	compass-long/2	the thudding in the surf	only heard or glimpsed	12	go	lost	same
+old	compass-long/2	the thudding in the surf	only heard or glimpsed	13	go	lost	same
+old	compass-long/2	the thudding in the surf	only heard or glimpsed	14	go	won	step
+old	compass-long/2	the thudding in the surf	only heard or glimpsed	15	go	refused	same
+old	compass-long/2	the thudding in the surf	only heard or glimpsed	16	other	-	same
+old	compass-long/2	the thudding in the surf	only heard or glimpsed	17	other	-	same
+old	compass-long/2	the thudding in the surf	only heard or glimpsed	18	other	-	same
+old	compass-long/2	the thudding in the surf	only heard or glimpsed	19	other	-	same
+old	compass-long/2	the thudding in the surf	only heard or glimpsed	20	other	-	same
+old	compass-long/2	the thudding in the surf	only heard or glimpsed	21	other	-	same
+old	compass-long/2	the thudding in the surf	only heard or glimpsed	22	other	-	same
+old	compass-long/2	the thudding in the surf	only heard or glimpsed	23	other	-	same
+old	compass-long/2	the thudding in the surf	only heard or glimpsed	24	other	-	over
