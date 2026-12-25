@@ -666,6 +666,23 @@ let tests =
               for other in [ "a crack"; "a wooden owl"; "a bronze stamp"; "a rope" ] do
                   Expect.equal (itself [ made other "mira" ]) [ made other "mira" ] $"{other}: another thing"
 
+              let theirs =
+                  match made "Marked Stamp" "mira" with
+                  | CreateItem spec ->
+                      CreateItem
+                          { spec with
+                              Description = "It has Wend's mark on it." }
+                  | other -> other
+
+              Expect.equal (itself [ theirs ]) [ handedOver ] "said to be Wend's"
+
+              let onTheWay = Evolve.ofPages [ taken true ]
+
+              Expect.equal
+                  (JobEnd.itself onTheWay Set.empty (fun _ -> false) [ MoveParty kiln; made "the owl stamp" "here" ])
+                  [ MoveParty kiln ]
+                  "on the page that takes them there"
+
               let refusing = JobEnd.itself world Set.empty (fun _ -> false)
               let copy = [ made "the owl stamp" "mira" ]
               Expect.equal (refusing copy) copy "where the rules refuse it, the answer stands"
@@ -798,6 +815,8 @@ let tests =
                     "Mira watches as Orra grabs the stamp."
                     "Mira takes a look at the kiln, and the stamp lies on its shelf."
                     "Mira does not take the stamp."
+                    "Mira holds the lantern up to the stamp."
+                    "Mira takes a good look at the stamp."
                     "Mira takes the lantern." ] do
                   Expect.isEmpty (recorded [] text) text
 

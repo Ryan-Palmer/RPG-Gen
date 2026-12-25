@@ -67,6 +67,7 @@ type private Wanted =
         Thing: Item
         /// As the job's own words call it: "the other half of the will" for "the lower half of a will".
         Called: string
+        Asker: string
         /// Somebody stops the party from having it on this page.
         IsHeld: bool
     }
@@ -76,12 +77,15 @@ let private called (asker: string) (place: JobPlace) =
     let brought = Regex.Replace(place.Done, @"^.*\bbrought\s+", "")
     if asker = "" then brought else brought.Replace(asker, " ")
 
-/// The things of the open jobs that the party is at.
-let private wanted (world: World) (held: Set<QuestId>) : Wanted list =
+/// The things of the open jobs that the party is at, or that the answer takes them to.
+let private wanted (world: World) (held: Set<QuestId>) (ops: Op list) : Wanted list =
     let isInParty who = List.contains who world.Party
 
     world.Hooks
-    |> List.filter (fun hook -> World.isOpenJob world hook && World.isAtJob world hook)
+    |> List.filter (fun hook ->
+        World.isOpenJob world hook
+        && (World.isAtJob world hook
+            || hook.Place |> Option.exists (fun place -> List.contains (MoveParty place.At) ops)))
     |> List.choose (fun hook ->
         match hook.Taken, hook.Place, hook.Place |> Option.bind _.Thing |> Option.bind world.Items.TryFind with
         | Some(quest, _), Some place, Some thing when
@@ -96,6 +100,7 @@ let private wanted (world: World) (held: Set<QuestId>) : Wanted list =
             Some
                 { Thing = thing
                   Called = called asker place
+                  Asker = asker
                   IsHeld = held.Contains quest }
         | _ -> None)
 
@@ -104,12 +109,18 @@ let private nouns (phrase: string) : Set<string> =
     let about = Regex.Split(phrase, @",|\b(?:with|in|on|for|that|from|by|and|round)\b")[0]
     Regex.Split(about, @"\bof\b") |> Seq.map Objects.headWords |> Set.unionMany
 
-/// The names mean the same thing: one of its nouns, and no word that is not in what it is called.
-let private isCalled (wanted: Wanted) (name: string) =
-    let words = Objects.words name
+/// This is the same thing: it has one of its nouns, and no word that is not in what it is called, unless it is said to be the
+/// asker's ("Marked Boots", with Nolmola's mark on them: 334-stories-third).
+let private isSame (wanted: Wanted) (made: NewItem) =
+    let name = made.Name
     let known = Objects.words $"{wanted.Thing.Name} {wanted.Called}"
 
-    Set.isSubset words known
+    let isKnown (word: string) = known.Contains word || word.EndsWith "ed" && known.Contains word[.. word.Length - 3]
+
+    let isTheirs =
+        wanted.Asker <> "" && Cues.namesSomeone wanted.Asker wanted.Asker $"{name} {made.Description}"
+
+    (isTheirs || Objects.words name |> Set.forall isKnown)
     && not (
         Set.isEmpty (
             Set.intersect (Objects.headWords name + nouns name) (nouns wanted.Thing.Name + nouns wanted.Called)
@@ -120,7 +131,7 @@ let private isCalled (wanted: Wanted) (name: string) =
 /// over, and else it is there already (334-stories-second made a second will, and the first stayed with its keeper).
 /// `isAllowed`: the rules let it be handed over; where they do not, the answer stands as written.
 let itself (world: World) (held: Set<QuestId>) (isAllowed: Op -> bool) (ops: Op list) : Op list =
-    let wanted = wanted world held
+    let wanted = wanted world held ops
 
     if wanted.IsEmpty then
         ops
@@ -134,7 +145,7 @@ let itself (world: World) (held: Set<QuestId>) (isAllowed: Op -> bool) (ops: Op 
             |> List.choose (function
                 | CreateItem made ->
                     wanted
-                    |> List.tryFind (fun wanted -> isCalled wanted made.Name)
+                    |> List.tryFind (fun wanted -> isSame wanted made)
                     |> Option.bind (fun wanted ->
                         let (Destination target) = made.Destination
                         let handedOver = TransferItem(wanted.Thing.Id, made.Destination)
@@ -201,6 +212,10 @@ let private doubtful =
 
 let private pronoun = Regex(@"^\W*(?:with\s+)?(?:he|she|they|his|her|their)\b", options)
 
+/// Where the words for what is taken end: "holds the lantern up to the stamp" takes no stamp.
+let private notTaken =
+    @"[,:;“”""]|\b(?:to|at|towards?|near|from|by|beside|behind|over|above|under|against|with|in|on|for|while|as|and|before)\b"
+
 /// Who has the thing after a page that tells of it: whoever takes or holds it in one of its sentences, by name or as the one
 /// person named in the sentence before.
 let private taker (world: World) (nouns: Set<string>) (text: string) : CharacterId option =
@@ -231,7 +246,7 @@ let private taker (world: World) (nouns: Set<string>) (text: string) : Character
             taking.Matches sentence
             |> Seq.tryPick (fun found ->
                 let rest = sentence[found.Index + found.Length ..]
-                let clause = Regex.Split(rest, @"[,:“”""]")[0]
+                let clause = Regex.Split(rest, notTaken, options)[0]
 
                 if Set.isEmpty (Set.intersect (Objects.words clause) nouns) then
                     None
@@ -411,7 +426,7 @@ let recorded
             | _ -> false)
 
     let taken =
-        wanted world held
+        wanted world held []
         |> List.filter (fun wanted -> not (wanted.IsHeld || isMoved wanted.Thing))
         |> List.choose (fun wanted ->
             taker world (nouns wanted.Thing.Name + nouns wanted.Called) text
