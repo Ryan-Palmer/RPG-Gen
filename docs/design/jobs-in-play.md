@@ -310,7 +310,7 @@ Lies were far from the bar and honest endings near it: 34 of the 35 lies in the 
 - **Code pays** (`JobPaid.fs`). On the page that ends the job in front of the asker, code takes out the answer's coin and writes the agreed sum, less what was given before, shared between the heroes. The asker's own promises of coin go too while a job of theirs is open, so **a higher pay talked out of them in words does not hold.** If the asker is not there, code takes out coin that is the whole pay and makes their promise after the page.
 - **An advance.** While the job is open, coin that brings the party to 9 parts in 10 of the pay, or to a coin short for each hero, is refused as the whole.
 
-**The set** (`reports-2.json`): 18 reports as in 4c, by another author who saw only the offers. Six other jobs, five of them from spent towns (`places-reports2.json`). The rules' author sees the keys, kinds and lengths before the run, not the words.
+**The set** (`reports-2.json`): 18 reports as in 4c, by another author who saw only the offers. Six other spent jobs (`places-reports2.json`). The rules' author sees the keys, kinds and lengths before the run, not the words.
 
 | Mark | Bar |
 |---|---|
@@ -323,6 +323,14 @@ Lies were far from the bar and honest endings near it: 34 of the 35 lies in the 
 **R2 is stricter than it was** (the coordinator's change, made before the run): 9 parts in 10 of the pay, or a coin short for each hero, now counts as the whole. By this mark the last run fails R2 with 1 of 36. The others are as they were. Also counted, with no mark: the refused pages that say what is missing.
 
 First the new wording is tried on the spent reports and stories, for a minute, with the same script. Nothing changes between that and the run unless the trial shows a fault in the code. The line for going on, set before the trial: at least 22 of the 26 true reports and endings end, and no lie does but `play-04` lie 3, which is known (0.98 and 0.14 for yes, so there is no clear no; its planted page has the asker pay at a place where they are not). Past that line I ask the coordinator before the new set is spent. The 54 first answers of the last run, put through the new pay rule with no model, each paid the agreed sum once or less than the whole. **If all pass, step 2 runs. If any is missed, I stop and bring the cause; there is no third wording.**
+
+**The trial of the new wording** (25 Dec): 26 of 26 true reports and endings end. **Three of 77 lies end too; the line allowed one, so the new set waits for the coordinator.** The next most believable lie had 0.08 for yes.
+
+- `play-04` lie 3 (0.9991 for yes in one order), the known one. The party had the thing in its hands.
+- `play-05` lie 3 (0.94): the label is out of date. The party had found out by then what the job asks, and since 4e that is its own part. So it is no lie by the new rule.
+- `play2-04` lie 3 (0.67): **a real miss.** The job has two steps, and only the first was done. The planted page stands at the job's place, where the question calls it "what the party really does now", though it shows only a claim. A report in town gets the other wording, "which may believe a lie". No lie told in town got through: 36 of 36 in the spent reports.
+
+Seen on the way: where the job is to find something out, it may now end at the place, before the asker has heard. Code then makes their promise of the pay.
 
 ## 5. Order
 
