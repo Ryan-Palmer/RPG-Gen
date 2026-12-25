@@ -20,13 +20,25 @@
 
 **Four things that can go wrong**
 
-1. **Time.** The store covers thousands of years. A campaign file must state its year. Code leaves out anybody whose facts say they died before it. Many have no dates: those are taken only if the campaign or region file names them. **Open:** each region file has its own year, 1481 to 1501, so a story that goes from one region to the next can jump years.
+1. **Time.** The store covers thousands of years. A campaign file must state its year. Code leaves out anybody whose facts say they died before it. Many have no dates: those are taken only if the campaign or region file names them. **Settled (coordinator, 25 December):** a story shows no year. The first region's `Year` sets a "now" in code, for every region after it. A card says "about 20 years ago", never a date. Somebody whose years do not reach that "now" is left out, or told as past; in doubt, left out. The player sees and chooses nothing.
 2. **Secrets.** One line can give a villain away. Every card is the DM's until a page shows it.
 3. **The story wins.** What a page has shown stands against the card, and somebody who died in the story stays dead.
 4. **Words.** The text is under a licence that asks for credit. It stays on the player's PC, in the ignored folders, and never in a test, an example or an eval file. Tests use a small made-up store.
 
 **First step, no GPU.** For one region file, print the cards of each place, and read them. **Marks, set now:** at least 9 of 10 places find their entry; at least 9 of 10 cards belong to that place in that year; no card is longer than 40 words. Only if that holds is it worth an A/B in play: pages with cards against pages without, by blind readers.
 
-**What the first look showed (25 December).** Matching places by name missed the first mark: 96 of 162 found an entry, and at least three of those were the wrong one. So names alone will not do. Proposal: a region file states the exact title for each place (`Page`, or `Near` for the closest entry), its year and its people, written once and checked by a script. Code then looks up no place by its name. 108 places have their own entry and 48 a near one, whose card is about the land around and not the place. The other 6 give no card from the store. The mark for places needs a new wording before the first step; the other two stand and are not tested yet.
+**What the first look showed (25 December).** Matching places by name missed the first mark: 96 of 162 found an entry, and at least three of those were the wrong one. So names alone will not do. Proposal: a region file states the exact title for each place (`Page`, or `Near` for the closest entry), its year and its people, written once and checked by a script. Code then looks up no place by its name. 108 places have their own entry and 48 a near one, whose card is about the land around and not the place. The other 6 give no card from the store. **Settled: the exact titles are used.** The first mark stays written as missed.
+
+**The first step on paper, marks set before any card was printed (25 December).** One region file, picked by rule and not by its cards: the first by name, of those where every place has its own entry and has people, that is no famous city. A script makes the cards as the table above says, at most 6 for a place: the place, its people from the file, then those whose own facts put them there.
+
+| Mark | Bar |
+|---|---|
+| P1, pointers: 40 of the 156 places with one, drawn by a seed over all region files, read by hand against the entry | 40 of 40 are the right entry |
+| P2, time: every card of the region against the file's year | none tells of somebody dead or not yet born as living; no card holds a date |
+| P3, length: code counts | no card over 40 words, no place over 6 cards or 250 tokens (4 letters a token) |
+| P4, belongs: read by hand | at least 9 of 10 cards belong to that place |
+| P5, use: a blind reader, who gets the cards as a DM and is not told how they were made, marks each card: would use, might use, would not use, would mislead me | at least half "would use"; at most 1 in 10 "mislead" |
+
+P5 decides. If it fails, no A/B is asked for, and the reader's reasons say whether cards are wrong in kind (drop the kind) or in wording.
 
 **Least sure of.** Whether the model already knows the famous places so well that the cards change little. The A/B must ask that for a place that few people know, too.
