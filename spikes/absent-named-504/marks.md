@@ -14,3 +14,11 @@ When the player speaks to somebody who is not here and also names somebody who i
 
 Code sends only 6 of the 40 lines to the question: 1 that speaks to the person here and 5 that only speak of them. One other lets only that person answer, and
 on the other 33 anyone may answer, as before #504. So the set cannot be filled and **the marks cannot be judged**. The 6 are run once and reported, not gated. No line is written to fit the code.
+
+## The run (`20261225-034607-504-absentnamed`, 6 lines, once)
+
+- **Spoken to and silent: 0 of 1.** Too few to judge.
+- **Only spoken of, and may answer: 3 of 5. Failed:** at most 2 of 10 were allowed. The model says YES (0.91 to 1.00) when the last page has the two face to face
+  ("Bram doesn't take his eyes off Silas and that club"), though the words go to somebody else.
+- **Left as it is** (the coordinator's rule, set before the run): in doubt they may answer, as before #491. Only the one named may, never a bystander.
+- No line of the 40 silenced somebody who was spoken to.
