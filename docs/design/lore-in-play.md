@@ -111,4 +111,18 @@ If S2 or S4 fails, the search does not go on as it is. If all hold, the same 20 
 | wrong as if sure at least 8 | worth a second design, places, gods and peoples only, without who rules |
 | between | the numbers go to the coordinator |
 
+**Result (25 December, 90 answers, eval mode, script `spikes/lore-514/known.fsx`): the search is closed by its mark.** On the answer given at least two times in three, read by me against the entries:
+
+| Of 30 | |
+|---|---|
+| right | 1 |
+| wrong as if sure | 1 (a god's symbol) |
+| says that the heroes do not know, or offers a roll | 28 |
+
+**But the marks asked the wrong thing.** They were written for a DM who knows or invents. This one does neither: its own prompt tells it to say "you do not know yet" when nothing written below gives the answer. It says so of who rules a great neighbouring kingdom, and of a famous city the player says that they grew up in. So the run does not show what Gemma knows, only what Ask the DM lets it say. It does no harm, and it is no help to a player in a known world.
+
+**Secrets.** Three questions touch a person or a place with a secret, 9 answers: none tells it. That proves little for #515, since nearly nothing was told at all. The Narrator has another prompt and was not asked; nor was the page that follows a won History roll.
+
+**If this is taken further, it is a new question with its own marks:** may the DM answer from what cannot hold a secret? For a place: where it lies, what kind of place it is, what a traveller sees, what is made or sold. For a person: only the open fields of the region files. The finding of names (20 of 20, 10 of 10) can stay as it is.
+
 **Least sure of.** Whether the model already knows the famous places so well that the cards change little. The A/B must ask that for a place that few people know, too.
