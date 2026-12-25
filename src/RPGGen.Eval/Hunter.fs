@@ -494,6 +494,10 @@ let lines (summary: Summary) =
       for rate in summary.ByTrick do
           $"  {string rate.Trick, -13} explore {Stats.format rate.Explored}; all {Stats.format rate.All}; cheap only {rate.CheapOnly}; best {rate.Best:F2}" ]
 
+/// Each story's holes, oldest first, read back from the tries of runs that a hunt goes on from.
+let storyHoles (tries: Try list) : Hole list list =
+    tries |> List.groupBy _.Story |> List.map (snd >> List.collect holes)
+
 /// Stories in a row with no new hole before a run stops.
 let private dry = 3
 

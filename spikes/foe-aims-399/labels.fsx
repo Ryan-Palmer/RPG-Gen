@@ -50,7 +50,7 @@ let robbersAsked set index kind =
     if robbers.Contains kind then (if gemma set index = "money" then money else away) else ruleB set index kind
 
 /// No aim for who hunts, and for a scout, whose block says nothing of what they are after.
-let silent rule set index kind = if hunts.Contains kind || kind = "scout" then None else rule set index kind
+let silent noScout rule set index kind = if hunts.Contains kind || (noScout && kind = "scout") then None else rule set index kind
 
 let score name (rule: string -> int -> string -> string option) =
     let counted =
@@ -93,6 +93,7 @@ match fsi.CommandLineArgs |> Array.toList |> List.tail with
     score "A" ruleA
     score "B" ruleB
     score "B, robbers asked" robbersAsked
-    score "B, silent where unsure" (silent ruleB)
-    score "B, robbers asked, silent" (silent robbersAsked)
+    score "B, silent where unsure" (silent true ruleB)
+    score "B, robbers asked, silent" (silent true robbersAsked)
+    score "B, robbers asked, hunters silent" (silent false robbersAsked)
 | other -> failwithf "unknown: %A" other

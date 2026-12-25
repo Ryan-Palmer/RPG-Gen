@@ -1,0 +1,93 @@
+[
+  {
+    "Id": "smoke01",
+    "Start": {
+      "Away": [
+        "Thrum"
+      ],
+      "Clues": [
+        "The sound from the depths is too regular and mechanical to be a footfall.",
+        "A faint, rhythmic vibration travels through the soles of their boots, pulsing in time with the thudding.",
+        "A smear of thick, black grease on the wall near the stairs looks freshly disturbed."
+      ],
+      "Genre": "dungeon delve beneath a ruined dwarf-hold",
+      "Here": [],
+      "Heroes": [
+        "Hilde",
+        "Pip"
+      ],
+      "Input": "Pip tries to ride a mine cart down the tunnel.",
+      "IsCause": false,
+      "Narration": "Pip lunged for the passing mine cart, his eyes bright with a reckless, misguided hope. He aimed to vault onto the heavy wooden bin, but his boots found only slick, weeping moss instead of solid timber. With a muffled grunt, he slid uselessly against the cart\u0027s side, tumbling awkwardly down the steep, uneven stone. The impact was loud and jarring, sending a violent shudder through the staircase. Hilde felt the vibration rattle deep within her teeth, a sharp tremor that competed with the heavy, rhythmic thudding pulsing from the abyss. Dust drifted from the soot-stained walls, tasting of ancient grit and cold iron. Above them, that sudden, clumsy crash echoed up the shaft, momentarily drowning out the mechanical heartbeat of the mountain. The cart rattled onward into the gloom, leaving the two travelers staring into the yawning dark.",
+      "Page": 7,
+      "Place": "The Deep Stair",
+      "Run": "20261224-041224-406-dev-new-s1",
+      "Story": "1",
+      "Things": [
+        "Glinting Metal"
+      ],
+      "Tone": "tense and grimly funny",
+      "Truth": "The rhythmic thudding is the sound of a massive, mechanical piston striking a rhythm for the mountain\u0027s ancient ventilation system.",
+      "World": "The mountain breathed a draft of ancient, biting frost that smelled of wet stone and long-forgotten dust. At the mouth of the ruined hold, Hilde traced her fingers over the weathered carvings of the great stone gate, her thick auburn braids brushing against the cold, battered plates of her armor. Beside her, Pip crouched among the debris, his green hooded jerkin blending into the shadows as he diligently sketched the gate\u2019s silhouette onto a scrap of parchment. The silence of the peaks was heavy, broken only by the soft scrape of his charcoal. Then, the ground shuddered. A sudden, unnatural tremor groaned through the rubble, sending a shower of pebbles dancing down the stairs. From the black throat of the descent, a faint, rhythmic thumping began to echo, steady and relentless like a heavy heartbeat against the stone."
+    }
+  },
+  {
+    "Id": "smoke02",
+    "Start": {
+      "Away": [
+        "Kargun the Grin"
+      ],
+      "Clues": [
+        "The stone beneath Hilde\u0027s fingertips vibrates with a low, rhythmic pulse like a sleeping heart.",
+        "The smell of ozone intensifies whenever the wind whistles through the cracks in the gate."
+      ],
+      "Genre": "dungeon delve beneath a ruined dwarf-hold",
+      "Here": [],
+      "Heroes": [
+        "Hilde",
+        "Pip"
+      ],
+      "Input": "We go in by the smallest opening we have found, if there is one, or else by the gate.",
+      "IsCause": false,
+      "Narration": "The narrow fissure offered a tight, suffocating squeeze, but Hilde led the way with practiced grace. Her heavy mail clinked softly against the rock, a rhythmic metallic song that seemed loud in the stillness. She moved with a surprising, liquid ease, guiding the way through the crushing darkness of the mountain\u0027s ribs. Behind her, Pip pressed himself against the cold, weeping stone, holding his breath until his lungs burned, terrified that a single gasp might cause the mountain to swallow them whole.\n\nAs they spilled out from the tightest part of the crack, the air changed. They found themselves huddled in a cramped, shadowed alcove that overlooked the great descent. A sharp, biting scent of ozone drifted up from the void below, carried by the restless wind that whistled through the ruins. The darkness ahead stretched down like a hungry throat, waiting.",
+      "Page": 11,
+      "Place": "The Hidden Fissure",
+      "Run": "20261224-222922-481-night-2",
+      "Story": "481",
+      "Things": [],
+      "Tone": "tense and grimly funny",
+      "Truth": "The runes on the gate are not just decorations, but active seals holding back something restless.",
+      "World": "A sudden, unnatural draft whistled through the cracks in the stone, carrying the scent of old copper and wet earth. The wind from the peaks bit at their skin, thin and freezing, as it surged up from the yawning mouth of the mountain. Hilde, a stocky dwarf woman with long auburn hair woven into two thick braids, stood before the great, half-fallen stone gate. Her battered plate-and-mail clinked softly as she reached out, her fingers tracing the ancient runes carved into the rock with a grim, reverent touch. Beside her, Pip, a wiry young man in a green hooded jerkin, knelt amidst the rubble of rusted helmets and bleached bones. He worked feverishly, sketching the massive gate onto a scrap of parchment. Beyond the ruin, a steep stair descended into a heavy, suffocating darkness."
+    }
+  },
+  {
+    "Id": "smoke03",
+    "Start": {
+      "Away": [],
+      "Clues": [
+        "The vibration in the teeth grows rhythmic, like a mechanical heartbeat pulsing through the wet stones.",
+        "A discarded, blackened cog, etched with holy iconography, lies wedged between the cobblestones."
+      ],
+      "Genre": "canal-city intrigue in a decaying merchant republic",
+      "Here": [],
+      "Heroes": [
+        "Fenn",
+        "Ysolde"
+      ],
+      "Input": "Fenn watches for anyone who reacts badly to our questions.",
+      "IsCause": false,
+      "Narration": "The salt-scented air hung heavy, thick with the smell of gutted fish and the damp chill of the drizzle. Fenn drifted through the crowd, his eyes scanning the faces of the market folk, searching for a flicker of guilt or a sudden, nervous retreat. Yet, the swirling mist acted as a shroud, and the constant, low thrumming beneath his feet made it impossible to tell a suspicious glance from the exhausted stare of a laborer. Between the cries of vendors and the slap of water against wood, a sudden, heavy splash tore through the grey morning. All heads turned toward the canal\u0027s edge. As the ripples smoothed, a dark shape emerged from the silt. Wedged deep between the slick cobblestones was a blackened, soot-stained cog, etched with the unmistakable, sacred iconography of a holy relic.",
+      "Page": 9,
+      "Place": "The Fish Market",
+      "Run": "20261224-051524-406-dev-head-s3",
+      "Story": "3",
+      "Things": [
+        "Blackened Cog",
+        "Waterlogged Crate"
+      ],
+      "Tone": "foggy, sly and melancholy, with sudden knives",
+      "Truth": "The humming resonance is the dying echo of a Saint\u0027s relic being used to power a smuggler\u0027s engine.",
+      "World": "The fog clung to the water like a damp shroud, smelling of salt and rot. At the base of Saint Orla\u0027s Steps, an empty gondola drifted aimlessly, knocking softly against the worn marble. Crimson ribbons swirled in the black canal water, blooming like dark flowers beneath the hull. From within the silent, shuttered chapel, a heavy, rhythmic thumping echoed\u2014a hollow, desperate drumming that vibrated through the stone.\n\nYsolde stood motionless, her sea-grey robes soaked by the drizzle. She watched the ripples with a calm, steady gaze, her hand resting near the mace at her hip. Beside her, Fenn paced with restless energy, his ink-stained fingers twitching against his patched blue coat. He stared toward the customs house, his mind a whirlwind of mounting debts and half-finished equations. The drumming from the chapel grew louder, more frantic, as if something trapped inside was fighting to break free."
+    }
+  }
+]

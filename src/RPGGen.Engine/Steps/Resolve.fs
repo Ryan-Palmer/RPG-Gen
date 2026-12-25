@@ -440,10 +440,22 @@ let private resolvedFrom
 /// Whether each promise of coin is a price (#287), `Settle.settle`, then the stat block of each new creature by its look
 /// (#406) and who was handed each new thing (#449, `dealing`). The first answer and the repair's alike. `known`: the
 /// creatures already asked about on this page.
-let private settleAll (engine: Engine) (tier: XpAward) (world: World) deals dealing actions input known undropped ct =
+let private settleAll
+    (engine: Engine)
+    (tier: XpAward)
+    (world: World)
+    deals
+    dealing
+    press
+    actions
+    input
+    known
+    undropped
+    ct
+    =
     task {
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
-        let! settled, dropped, moveCheck, calls = settle engine world deals actions input owed ct
+        let! settled, dropped, moveCheck, calls = settle engine world deals press actions input owed ct
         let! settled, known, creatureCalls = CreatureStep.settle engine tier world known settled ct
         let! settled, handed, handedCalls = HandedStep.settle engine world dealing actions input settled ct
         return settled, dropped, moveCheck, whoCalls @ calls @ creatureCalls @ handedCalls, known, handed
@@ -483,6 +495,7 @@ let private repairStage
     (moveCheck: MoveCheck option)
     (creatures: Map<CreatureStep.Alike, Creatures.Creature option>)
     (dealing: bool)
+    (press: PartyMove.Press option)
     (isStopped: bool)
     (emit: TurnEvent -> unit)
     ct
@@ -521,6 +534,7 @@ let private repairStage
                     mechanics.World
                     (Trade.settledSince pages)
                     dealing
+                    press
                     actions
                     input
                     creatures
@@ -559,7 +573,7 @@ let private repairStage
 /// before the side questions; None on every other page, where nothing differs. `answer`: what the person asked said
 /// (#263), a fact for the request's end and for the rules. `gift`: whose gift the player's words told (#261), for the rules. `joining`: what came of an ask to join the party (#224), the
 /// same way. `truth`: the earned truth the words ask for (#507), and who tells it. `dealing`: the party wants something of a
-/// person here (#449), who may hand them a thing.
+/// person here (#449), who may hand them a thing. `press`: what the map's button for a place near by comes to (#435).
 let resolveWith
     (round: RoundPlay option)
     (answer: Asked.Answer option)
@@ -567,6 +581,7 @@ let resolveWith
     (joining: Recruit.Answer option)
     (truth: Truths.Asked option)
     (dealing: bool)
+    (press: PartyMove.Press option)
     (tier: XpAward)
     (engine: Engine)
     (before: World)
@@ -667,11 +682,14 @@ let resolveWith
                 | Addressed.Perhaps people -> ask true people
                 | Addressed.AnyoneHere -> ask false company
 
+        let request = requestFor fight told engine before mechanics pages said actions answer joining repliers
+
         let prompt =
-            requestFor fight told engine before mechanics pages said actions answer joining repliers
+            request
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
             + NotebookPrompts.askedForNote truth
             + (round |> Option.map (aimNotes before mechanics.World foe) |> Option.defaultValue "")
+            + Prompts.goingNote mechanics.World press
 
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining
 
@@ -690,6 +708,7 @@ let resolveWith
                 mechanics.World
                 (Trade.settledSince pages)
                 dealing
+                press
                 actions
                 input
                 Map.empty
@@ -727,6 +746,16 @@ let resolveWith
                     | None when obj.ReferenceEquals(kept, first) -> []
                     | None -> stopped |> List.map _.Job }
 
+        // Who steps in only now answers alone, so nobody else is told to tell the truth (#523): it goes on waiting.
+        let repairPrompt =
+            match speaker with
+            | Some person when repliers <> [ person ] ->
+                request
+                + NotebookPrompts.askedForNote (truth |> Option.bind (Truths.whoStillTells [ person ]))
+                + standsNote person
+                + Prompts.goingNote mechanics.World press
+            | _ -> prompt
+
         if first.Rejected.IsEmpty then
             return
                 resolved
@@ -753,15 +782,13 @@ let resolveWith
                     actions
                     input
                     context
-                    (if repliers = Option.toList speaker then
-                         prompt
-                     else
-                         prompt + (speaker |> Option.map standsNote |> Option.defaultValue ""))
+                    repairPrompt
                     first
                     firstDrops
                     moveCheck
                     creatures
                     dealing
+                    press
                     (not stopped.IsEmpty)
                     emit
                     ct
@@ -829,6 +856,7 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
         None
         None
         false
+        None
         Encounter.defaultTier
         engine
         before

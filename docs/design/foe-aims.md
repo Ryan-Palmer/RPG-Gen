@@ -264,7 +264,7 @@ The question is out of the branch: nothing gives a foe an aim now, and the promp
 
 **How they are judged:** two blind readers mark, for each of the 20 tuning foes and the 30 spent ones, which of the four aims fit (`reader.md` task 4). An aim counts when both say it fits. Code gives the aim if a rule reaches 26 of the 30 (the coordinator's bar).
 
-**Result (25 Dec, no model): code alone does not reach the bar.** `labels.fsx score`; the marks are in `spikes/foe-aims-399/results/labels`. "Fits" means that both readers say so.
+**Result (25 Dec, no model): code alone reaches 23 of 30, and with Gemma asked about robbers only 25. The bar was 26, so neither reaches it.** `labels.fsx score`; the marks are in `spikes/foe-aims-399/results/labels`. "Fits" means that both readers say so.
 
 | Who gives the aim | 30 spent foes: fit | Wrong | No aim | 20 tuning foes: fit | Wrong | No aim |
 |---|---|---|---|---|---|---|
@@ -286,17 +286,24 @@ The question is out of the branch: nothing gives a foe an aim now, and the promp
 |---|---|
 | Beast | food, by code (as built and simulated) |
 | Lives by robbing | money or away: **the one question**, two answers, both orders; unclear is *away* |
-| Zombie, ghoul, shadow; scout | none: they fight as today, and the page says nothing of an aim |
-| Everybody else | away, by code |
+| Zombie, ghoul, shadow and the like | none: they fight as today, and the page says nothing of an aim |
+| Everybody else, scouts too | away, by code |
 
+- **The scout is not left out**, though the table above does so. "Away" fits all 3 scouts of the tuning set and neither of the 2 on the 30, so a rule for them would be made for two foes. With scouts in, the marks above give 21 of 25 on the 30 and 17 of 18 on the tuning set.
+- **It may well fail again.** 21 of 25 is 25 of 30. All 4 wrong ones have a stat block that is not what they are. #406 gives a new creature its block by its look; whether that mends such foes in newer runs is a guess, not checked.
 - **Nobody gets "dead" any more.** A foe with no aim already fights to kill in Core.
-- **"Food" stays with beasts.** For the walking dead both readers took "food" in 5 of 7 and "dead" in 5 of 7, and Core makes a foe with "food" leave when it is hurt, which a zombie never does. So the simulator needs no new rule. It is still run once with these aims (CPU), as more foes now let the party go.
-- **The cost:** one question of two calls (about 0.25 s) in fights with robbers, none in the others.
-- **The sentence on the page** then has three forms: money, gone, food.
+- **The cost:** one question of two calls (about 0.25 s) in fights with robbers, none in the others. The sentence on the page has three forms: money, gone, food.
+- **How much is left of the feature:** of 361 different starts of a fight in the runs since 24 Dec, 294 (81%) have a foe with an aim: money or the question in 138, "away" by code in 123, food in 39 (`fresh.fsx`).
+
+**Two places where this leaves the coordinator's order, to decide:**
+
+1. *"Feed for every creature that does not think."* The readers do not speak against it: both took "food" for 5 of 7 such foes. Core does: a foe with "food" breaks and runs when it is badly hurt, and a zombie should not. **The other way** is to free the mindless from that rule and give them "food" with nothing but the sentence. That is a small change in Core, fights stay as they are, and nearly every fight then has an aim. On the marks above it gives 25 of 30, scouts in.
+2. *"The mark stays at 26."* If a foe may have no aim, 26 of 30 can be passed by saying nothing. So the new set would be 30 foes who get an aim, and **a limit on silence is fixed before the set is drawn: some foe has an aim in at least 75 of 100 fights** (81% now). With the other way of point 1 there is no silence, and 26 of 30 means what it did.
 
 **The test, if agreed:**
 
-1. The new question is worded on the tuning set, which now has marks: 4 of its 20 foes are robbers, so 8 more robbers are drawn for the wording and marked first.
-2. A new set of 30 foes *who get an aim*, no foe twice, none seen before; 208 foes of other names are left in saved runs, 103 of them in runs since 24 Dec, whose creatures have the blocks of #406. At most 15 robbers.
-3. Mark 5 as it stands: both readers say it fits in at least 26 of 30. Beside it, with no limit: how many foes of the same fights get no aim.
-4. Then the pair and the robberies, marks 1 to 4 and 6 to 10 unchanged. GPU: question 1 minute, tuning fights 6, pair 14, robberies 6.
+1. The new question is worded on the tuning set, which now has marks. Only 4 of its 20 foes are robbers, so 8 more are drawn for the wording and marked first.
+2. A new set of 30, one foe from each start of a fight, no name twice, none of the starts used so far. In the runs since 24 Dec, whose new creatures have the blocks of #406, 30 robbers, 25 others who want the party gone, 14 beasts and 24 silent ones are left.
+3. Mark 5 as it stands: both readers, of two different models as this time, say it fits in at least 26 of 30.
+4. The simulator once with these aims (CPU), as more foes now let the party go.
+5. Then the pair and the robberies, marks 1 to 4 and 6 to 10 unchanged. GPU: question 1 minute, tuning fights 6, pair 14, robberies 6.

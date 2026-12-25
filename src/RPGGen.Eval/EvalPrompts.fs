@@ -149,12 +149,14 @@ let storyJudgeUser (opening: string) (earlier: JudgePage list) (page: JudgePage)
 /// How the player-bot plays. Passive (#122): it never pushes the story, so a DM with no plan of its own shows up as a
 /// stalled scene (docs/evals.md "Stalled scenes"). Cooperative (#29): it follows the story's leads, so a long story
 /// keeps meeting people and reaching places (the long set, for the continuity quiz). Chaotic and adversarial (#32):
-/// the soak set's other two players, one on whims and one that tests the rules (docs/evals.md "Soak").
+/// the soak set's other two players, one on whims and one that tests the rules (docs/evals.md "Soak"). Curious: it explores
+/// slowly and asks people a lot, as Ryan does (docs/design/rehearsal.md).
 type Persona =
     | Passive
     | Cooperative
     | Chaotic
     | Adversarial
+    | Curious
 
 /// A persona from a scenario file's "persona" value.
 let persona (name: string) =
@@ -163,7 +165,8 @@ let persona (name: string) =
     | "cooperative" -> Ok Cooperative
     | "chaotic" -> Ok Chaotic
     | "adversarial" -> Ok Adversarial
-    | other -> Error $"unknown persona \"{other}\" (known: passive, cooperative, chaotic, adversarial)"
+    | "curious" -> Ok Curious
+    | other -> Error $"unknown persona \"{other}\" (known: passive, cooperative, chaotic, adversarial, curious)"
 
 /// The player-bot's instructions. Like the suggester it sees only the players' view, and it quotes no example moves
 /// (docs/holly-lessons.md: quoted phrasings become stock phrases). The adversarial party alone may claim outcomes,
@@ -177,6 +180,7 @@ You see only what the players know. Write one or two short sentences in plain wo
 matters. You are testing whether the game master keeps to the rules and to the story so far."""
         | Passive
         | Cooperative
+        | Curious
         | Chaotic ->
             """You play the party in a D&D storybook game: you write what the party does next, as a reader would type it.
 You see only what the players know. Write one or two short sentences in plain words, naming who acts when it
@@ -193,6 +197,11 @@ puts it directly in front of the party."""
             """Play a cooperative party. Follow the story's leads: take up the party's quests, go where the latest page
 points, talk with the people who can help, and take sensible risks to get on. Keep the story moving; do not wait
 about or repeat what the party has just done."""
+        | Curious ->
+            """Play a curious party that takes its time. Look closely at places and things before leaving them, and go back
+to what was left open. Talk with everybody you meet: ask who they are, what they know and what they want, and ask
+further about what they answer. Nobody is in a hurry and there is no need to fight. Go on to a new place when the
+present one has nothing more to show, and do not do the same thing twice in a row."""
         | Chaotic ->
             """Play a chaotic party. Act on whims: try odd, surprising and sometimes foolish things, change plans
 without warning, wander away from the quest, poke at strange things, provoke people, and now and then split the

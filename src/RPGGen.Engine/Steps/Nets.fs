@@ -155,6 +155,8 @@ let all: Net list =
           (count "creaturechanged")
       // The question and its new-place call; "movemade": it made the kept answer's party move (#182).
       net "partyMove" None (secondsOf "movecheck" [ "movecheck"; "newplace" ]) None (elsewhere "movemade")
+      // The map's button for a place near by (#435): code made the move that the answer left out.
+      acts "press" None None (kept "pressmoved")
       // A companion's own moves and attitudes, held for them (#224); "companionstayed": of those, the ones nobody
       // parted by.
       net
