@@ -157,3 +157,16 @@ A line counts as empty if the page gives no answer and no definite new thing. I 
 
 For the tuning, the rolled way's details are written on the spot from two rolled kinds of detail and the place, without the player's line or look, which gives what details made beforehand would give
 (`spikes/exploring-500/rolled.patch`).
+
+### Result: asked apart (3.1 GPU minutes; 6.7 used in all)
+
+| Of 14 failed looks (my reading, side by side, not blind) | Asked apart | Rolled |
+|---|---|---|
+| Still empty | **4** (`greyhollow-outside` p10 and p12, `bell-water` p7, `greyhollow-below` p9) | 9 |
+| The sentence or page names a clue of the DM's, or a person as a find | 0 | 0 |
+| The page undoes a find | 0 | 1 (`compass-cave` p12: the prints are washed smooth) |
+
+Asked apart goes to the gate, wording as it is. The rolled details are true and beside the point: the player asks about the bell tower and hears about moss.
+
+**A danger seen, and left to the gate's mark 2:** the plain sentence can hand over more than plain sight. In two of the 14 it made up a sealed envelope in the satchel and iron-banded doors
+in the crevice. None is a clue of the DM's, but the state does not hold them.
