@@ -782,6 +782,70 @@ let tests =
               Expect.isTrue (second.Locations.ContainsKey(LocationId "ledge-cave-2")) "a numbered name is another place"
           }
 
+          test "the inside or the edge of a place is that place, here or next door (#560)" {
+              let place name connectTo enters =
+                  CreateLocation
+                      { Name = name
+                        Description = "told"
+                        Visual = "v"
+                        ConnectTo = Some(Place connectTo)
+                        WayThere = "in"
+                        WayBack = "out"
+                        PartyEntersNow = enters }
+
+              let gull = LocationId "the-gull"
+              let outside, _ = apply world [ place "The Gull" "here" false ]
+
+              for name in [ "The Gull Interior"; "Inside the Gull" ] do
+                  let _, events = apply outside [ place name "here" true ]
+                  Expect.equal events [ PartyMoved(gull, world.Party) ] $"next door: {name}"
+
+              let inside, _ = apply outside [ MoveParty gull ]
+
+              let stayed, events = apply inside [ place "The Gull Interior" "here" true ]
+              Expect.equal (stayed, events) (inside, []) "in it already"
+
+              for name in [ "Gull doorway"; "Entrance to the Gull"; "Edge of the Gull" ] do
+                  let _, events = apply inside [ place name "here" true ]
+                  Expect.isEmpty events $"where they stand: {name}"
+
+                  let made, _ = apply outside [ place name "here" true ]
+                  Expect.isFalse (outside.Locations.ContainsKey made.PartyLocation) $"next door it is not sure: {name}"
+
+              // A saved story may hold both: then it is itself.
+              let own = LocationId "the-gull-interior"
+
+              let interior =
+                  { inside.Locations[gull] with
+                      Id = own
+                      Name = "The Gull Interior"
+                      Exits =
+                          [ { To = gull
+                              Label = "out"
+                              Tags = Set.empty } ] }
+
+              let both =
+                  { inside with
+                      Locations = inside.Locations |> Map.add own interior }
+
+              let entered, _ = apply both [ AddExit(gull, own, "in"); place "The Gull Interior" "here" true ]
+
+              Expect.equal entered.PartyLocation own "made before this rule"
+
+              for name in
+                  [ "The Gull Cellar"
+                    "The Gull Threshold"
+                    "Gull Alley Entrance"
+                    "Interior"
+                    "The Gull" + " 2 Interior" ] do
+                  let made, _ = apply inside [ place name "here" true ]
+                  Expect.isFalse (inside.Locations.ContainsKey made.PartyLocation) $"its own place: {name}"
+
+              let far, _ = apply inside [ place "The Yard" "here" true; place "The Lane" "here" true ]
+              let made, _ = apply far [ place "The Gull Interior" "here" true ]
+              Expect.isFalse (far.Locations.ContainsKey made.PartyLocation) "two places off, it is not taken for it"
+          }
+
           test "two inns each have a Common Room; the far one is not taken for the near one (#368)" {
               let place name description connectTo enters =
                   CreateLocation
@@ -967,6 +1031,21 @@ let tests =
               // They did not go in, or the place was known: its id could be written.
               Expect.equal (lies [ nook false; inOld ]) (InLocation foot) "a place made, not entered"
               Expect.equal (lies [ MoveParty(LocationId "ledge-cave"); inOld ]) (InLocation foot) "a known place"
+
+              // Written as a new place, but it was there: the answer did not know its id either (#560).
+              let inner =
+                  CreateLocation
+                      { Name = "Ledge Cave Interior"
+                        Description = "Dark."
+                        Visual = "a dark cave"
+                        ConnectTo = Some(Place "here")
+                        WayThere = "in"
+                        WayBack = "out"
+                        PartyEntersNow = true }
+
+              let cave = LocationId "ledge-cave"
+              Expect.equal (lies [ inner; inOld ]) (InLocation cave) "the inside of a place next door"
+              Expect.equal (lies [ inner; MoveParty foot; inOld ]) (InLocation foot) "out again"
 
               // Taken on again, back or to another new place, the id says where the thing is.
               Expect.equal (lies [ nook true; inOld; MoveParty foot ]) (InLocation foot) "back again"
