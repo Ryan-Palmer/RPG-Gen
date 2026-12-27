@@ -308,4 +308,7 @@ person saying the way, the note's new sentence.
 - A place whose name gives away a person or creature that nobody has met ("Oriel's Cellar") is not told as a way.
 - The DM screen without spoilers leaves out the lines for an act's end and beginning.
 
-Replayed over 10 saved stories that reached act 2, with a won look on every page and no model: no invariant fault.
+Replayed over 10 saved stories that reached act 2, with a won look on every page and no model: no invariant fault. Walking
+each later act tells one way for each place. None of those stories has more than one region map: in a book that has,
+a way to a place already made in another region would draw a road straight to it (act 1 too).
+A way also counts as told when the page only names its place (#550).

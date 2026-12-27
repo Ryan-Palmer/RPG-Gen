@@ -1200,9 +1200,16 @@ let private wayTests =
                   (StoryArc.wayToTell (fun _ -> true) world |> Option.map (fun (beat, _) -> beat.Key))
                   (Some(BeatKey "a3"))
                   "the earned one first"
+
+              // A place that may not be named is passed over for the next event's.
+              Expect.equal
+                  (StoryArc.wayToTell (fun own -> own.Name <> "Tallow Foundry") world
+                   |> Option.map (fun (beat, _) -> beat.Key))
+                  (Some(BeatKey "a2"))
+                  "the next"
           }
 
-          test "acts 2 and 3: the way to each of the act's events is told, the turning point's when the others are over" {
+          test "every act: the way to each of the act's events is told, the turning point's when the others are over" {
               let start = onMoor ()
               let arc = arcOf start
 
@@ -1214,7 +1221,7 @@ let private wayTests =
                       Name = "Far Tower"
                       Bound = None }
 
-              for number in [ 2; 3 ] do
+              for number in [ 1; 2; 3 ] do
                   let template = beat "a2" start
 
                   let event (key: string) (turn: bool) (order: int) : Beat =
