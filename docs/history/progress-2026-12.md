@@ -840,3 +840,6 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - #547 a won roll to dodge, back off or take cover gives the Dodge until the hero's next turn (Ryan: "Yes, put it in", 27 Dec; `dodged-and-hit.md`): run `20261227-190857-547-gate`, 0 of 30 wrong, 19 of 30 caught where 24 were wanted; the other 11 hinder the foe as before.
 - #499 a third wording failed (27 Dec): closed as measured; #341 the second hunt found #552 to #558.
 - #553 a question about a job, or a yes to it, brings no second job from somebody else (27 Dec, `jobs-in-play.md` § 4w): replay `20261227-200759-553-replay`, 0 of 6 pages, and 2 of 2 lines for other work still get one.
+- #559 words that are probably no invitation to join play as any other line, with no step lost; #557 counted, no mend (27 Dec, `companions.md`): tests and saved odds only.
+- #554 a weapon thrown with no fight on is in hand again as the next page begins (27 Dec, `thrown-weapons.md` § 11): tests only; a gift, a surrender or a thing thrown away stays gone.
+- #553 an answer to an open offer brings no second job (27 Dec, `jobs-in-play.md` § 4w): replay 0 of 6 wrong, 2 of 2 real requests kept; the word rule was narrowed after that.
