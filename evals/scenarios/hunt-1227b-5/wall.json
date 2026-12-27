@@ -1,0 +1,17 @@
+{
+ "opening": "ladder-town-in-the-quarry",
+ "script": [
+  "\"We will do it,\" Marn tells Trelnar. We go to the notice wall.",
+  "Iven searches the peeled paper for the ban on pigs.",
+  "Marn finds the ban in the heap and Iven pastes it up on the wall again.",
+  "We go back to Trelnar and tell her that the ban is up again.",
+  "We ask Trelnar for the fifteen gold.",
+  "We go down to the Unpaid Yard."
+ ],
+ "from": {
+  "Run": "20261227-192213-hunt2-1",
+  "Scenario": "quarry",
+  "Seed": 1,
+  "Page": 1
+ }
+}

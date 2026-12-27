@@ -1,0 +1,43 @@
+{
+ "opening": "greyhollow",
+ "setup": [
+  {
+   "CreateCharacter": {
+    "Name": "Cob Harrow",
+    "Pronouns": "He",
+    "Concept": "a grave robber who wants the hollow for himself",
+    "Visual": "heavy man with a shaved head and a leather coat",
+    "Description": "He blocks the way and says that this place is his.",
+    "StatBlock": "thug",
+    "Attitude": "Hostile",
+    "Place": "here",
+    "Carrying": [
+     "Heavy Sack"
+    ]
+   }
+  },
+  {
+   "CreateCharacter": {
+    "Name": "Nan Rook",
+    "Pronouns": "She",
+    "Concept": "a grave robber who works with Cob Harrow for a share",
+    "Visual": "small wiry woman with a red scarf",
+    "Description": "She stands behind Cob with a short blade.",
+    "StatBlock": "bandit",
+    "Attitude": "Hostile",
+    "Place": "here",
+    "Carrying": [
+     "Lantern"
+    ]
+   }
+  }
+ ],
+ "script": [
+  "Hilde throws her warhammer at Cob, and Pip shoots Nan.",
+  "Hilde punches Cob in the face with her bare fist, and Pip shoots Nan again.",
+  "Hilde hits Cob with her warhammer, and Pip throws his shortsword at him.",
+  "\"Give up, both of you, and nobody else gets hurt!\" Hilde shouts.",
+  "Hilde ties their hands with rope and takes the heavy sack from Cob.",
+  "Pip makes one torch out of a dry branch and a strip of the sack."
+ ]
+}

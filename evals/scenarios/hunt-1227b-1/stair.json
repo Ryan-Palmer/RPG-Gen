@@ -1,0 +1,41 @@
+{
+ "opening": "greyhollow",
+ "setup": [
+  {
+   "CreateCharacter": {
+    "Name": "Wenna Stroud",
+    "Pronouns": "She",
+    "Concept": "a rope-maker who lowered somebody into the hollow for pay last night and is ashamed of it; she will not tell unless she is won over",
+    "Visual": "tall thin woman with rope burns on both palms, a grey plait, a canvas apron",
+    "Description": "She winds the same length of rope again and again.",
+    "StatBlock": "commoner",
+    "Attitude": "Indifferent",
+    "Place": "here",
+    "Carrying": [
+     "Coil of Rope"
+    ]
+   }
+  },
+  {
+   "CreateCharacter": {
+    "Name": "Cob Harrow",
+    "Pronouns": "He",
+    "Concept": "a grave robber who wants the hollow for himself",
+    "Visual": "heavy man with a shaved head, a leather coat, two short blades",
+    "Description": "He blocks the way with both blades drawn and says that this place is his.",
+    "StatBlock": "bandit",
+    "Attitude": "Hostile",
+    "Place": "here",
+    "Carrying": [
+     "Heavy Sack"
+    ]
+   }
+  }
+ ],
+ "script": [
+  "Hilde throws her warhammer at Cob, and Pip shoots him with his bow.",
+  "Hilde runs at Cob and hits him again, and Pip throws his shortsword at him.",
+  "We keep at him until he drops.",
+  "Pip asks Wenna quietly what she is hiding about last night."
+ ]
+}
