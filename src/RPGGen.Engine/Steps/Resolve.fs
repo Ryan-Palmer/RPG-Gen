@@ -1035,7 +1035,7 @@ let resolveWith
             if round.IsSome || press.IsSome || isLast then
                 []
             else
-                PartyMove.mayHaveReached pages mechanics.World mechanics.Rolls said
+                PartyMove.mayHaveReached pages mechanics.World mechanics.Rolls actions said
 
         let! firstRaw, slipDropped, moveCheck, settleCalls, creatures, handed =
             settleAll engine tier mechanics.World pages dealing press mayReach actions input Map.empty undropped ct

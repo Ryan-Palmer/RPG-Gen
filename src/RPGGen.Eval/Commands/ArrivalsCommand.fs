@@ -65,6 +65,8 @@ let run (set: string) (isNamedOnly: bool) (repeats: int) (label: string) =
         let items, labels = load set, labels set
         // The lines that name the place itself: a round of wording that costs less.
         let items = if isNamedOnly then items |> List.filter (fun item -> item.Who = "") else items
+        // Where a living hero has no act, code does not ask (`PartyMove.mayHaveReached`): spikes/walk-stays-552/alone.fsx.
+        let alone = File.ReadAllLines(file $"{set}-alone.txt") |> Set.ofArray
         let! run = SetRun.start "arrivals" set $"{items.Length} items" repeats label
 
         let! outcomes =
@@ -92,7 +94,7 @@ let run (set: string) (isNamedOnly: bool) (repeats: int) (label: string) =
                         { Id = item.Id
                           Label = labelOf labels item
                           Repeat = repeat
-                          Reached = reached.IsSome
+                          Reached = reached.IsSome && not (alone.Contains item.Id)
                           Yes = odds |> List.concat |> List.map yesOf
                           Seconds = clock.Elapsed.TotalSeconds }
                 })

@@ -66,3 +66,21 @@ The wording and the limit are set on the tuning set. Then the gate, once.
 | 3. Time | both orders, p95, when one other run may be going | at most 1 s |
 
 The unsure ones are told and not marked. If 1 or 2 is missed it does not land, and there is no second gate.
+
+## 6. The tuning rounds, and what is frozen
+
+Four wordings on the tuning set, 4.9 GPU minutes.
+
+| Run | What it asks | There (37) | Not there (226) |
+|---|---|---|---|
+| `20261227-200655-552-tune1` | YES or NO; "all in it or right at it, and act there" | 11 | 5 |
+| `20261227-200856-552-tune2` | "in it, at its edge or at its door" | 25 | 16 |
+| `20261227-201140-552-tune3` | the same, and the heroes are named | 32 | 23 |
+| `20261227-201351-552-tune4` | four answers: both there, one there, on the way, not there | 32 | 14 |
+
+All at 0.8. The last asked only the 226 items that name the place, since those that name a person gave 1 wrong yes in 210 answers.
+
+- **The names were the hole.** "The pair steps into the narrow passage" had 0.00: a pair is not "the whole party" to a reader who does not know that there are two.
+- **What is left wrong** is a walk that ends just short of the place ("as they approach the landing, they spot two figures by the pier"), and one hero at a thing beside them that the map counts as a place ("The Crate"). Neither takes the party somewhere it is not going, but both count as harm.
+
+**Frozen for the gate:** the wording of the last round, 0.98 for "both there" in both orders (30 of 36 there, 8 of 163 not there), and one more rule in code: no question when a living hero has no act on the page, since then one goes alone (`*-alone.txt`; found on the tuning set). The marks of section 5 stay. On the tuning set's rate about 4 of the gate's 141 would be moved, so mark 1 can well be missed.

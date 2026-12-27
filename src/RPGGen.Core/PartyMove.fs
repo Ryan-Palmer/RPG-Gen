@@ -237,8 +237,19 @@ let goTo (world: World) (toward: LocationId) (ops: Op list) =
 
 /// The places near by that the player's words name, or where somebody stands whom they name (#552): the party may be told into
 /// one of them with no move in the answer. At most two; none when something may keep the party here: a fight, captors, a danger
-/// that strikes on this page, a member down or held. `now`: after the dice.
-let mayHaveReached (pages: Page list) (now: World) (rolls: RollResult list) (input: string) : LocationId list =
+/// that strikes on this page, a member down or held; nor when a living hero has no act on the page, since then one goes alone.
+/// `now`: after the dice.
+let mayHaveReached
+    (pages: Page list)
+    (now: World)
+    (rolls: RollResult list)
+    (actions: PlannedAction list)
+    (input: string)
+    : LocationId list =
+    let isIdle (hero: Character) =
+        hero.Life <> Dead
+        && not (actions |> List.exists (fun action -> action.Actor = hero.Id))
+
     let isStuck (member': Character) =
         member'.Life <> Dead && (not (Sheet.canAct member') || Sheet.held member')
 
@@ -255,6 +266,7 @@ let mayHaveReached (pages: Page list) (now: World) (rolls: RollResult list) (inp
         || not (Road.captors pages).IsEmpty
         || Dangers.strikes pages now rolls
         || now.Party |> List.choose now.Characters.TryFind |> List.exists isStuck
+        || World.heroes now |> List.exists isIdle
     then
         []
     else
@@ -296,7 +308,7 @@ let notThere = "4"
 let reachedWords = [ allThere; someThere; onTheWay; notThere ]
 
 /// All there, in both orders, by at least this: a wrong move costs more than a missed one.
-let hasReached (odds: Map<string, float> option list) = Odds.allAtLeast 0.8 reachedWords allThere odds
+let hasReached (odds: Map<string, float> option list) = Odds.allAtLeast 0.98 reachedWords allThere odds
 
 /// The answer's ops with the party there from the start: what the page tells, it tells of that place. After an op that needs
 /// somebody who stands here, which the rules would refuse from there.
