@@ -97,7 +97,17 @@ The Brute (two builds, one scene) is the same. So of the 4, 3 are the budget's; 
 | 3. Nothing else changes, on every saved page since 1 December (`struck.fsx`) | 0 | 0 blows that were not refused so | met |
 
 **Mark 2's one line:** a hero runs after another man, and the game took it as a blow at the thug. That blow was rolled already before the rule, since the other hero had struck the thug first. The first build only wrote the thug's name into it. I narrowed the rule after I had seen this, so the 0 of 7 is a check and no fresh proof.
-**The 7 lines, by both readers:** 3 are blows at the creature. 2 are aimed at it, but the hero only gets ready (#509's question is asked of every attack by a hero, whoever its target is, so it is asked of these too. Whether it takes them away is not known: all 25 pages are older than that question, and it was not run on them). On the other 2, both blows, they cannot tell "Scavenger" from "The Scavenger": the storyteller made the same goblin twice, Friendly on one page and as an enemy on the next, and the page tells of one who charges. The blow falls on the one made as an enemy.
+**The 7 lines, by both readers:** 3 are blows at the creature. 2 are aimed at it, but the hero only gets ready (#509's question takes those away: see below). On the other 2, both blows, they cannot tell "Scavenger" from "The Scavenger": the storyteller made the same goblin twice, Friendly on one page and as an enemy on the next, and the page tells of one who charges. The blow falls on the one made as an enemy.
+
+**"Prepares to strike" starts no fight** (Ryan: the hero waits). #509's question comes before the rule and is asked of every attack by a hero, whoever its target is. The 25 pages are older than that question, so the 7 lines were put to it as play asks it, 3 tries each (`ready.fsx`, 27 December, 3.2 s of GPU; NOT must reach 0.9 in both orders to take the blow away):
+
+| Lines | Answer | NOT, lowest |
+|---|---|---|
+| The 2 on which the hero only gets ready (2, 4) | no blow, 6 of 6 | 0.983 |
+| 3 plain blows (1, 5, 8) | strikes, 9 of 9 | (highest 0.010) |
+| 2 where the hero "raises her hammer to meet" the goblin (6, 7) | no blow, 6 of 6 | 0.997 |
+
+So the rule needs no condition of its own. The readers called lines 6 and 7 blows, but they also saw the game's own words for the act ("swings"); the question reads only the player's, and counts a weapon raised to meet somebody as no blow yet. **In play today the rule therefore reaches 3 of the 7 lines, 10 of the 25 saved blows;** the ticket's own case and the Brute are among them.
 
 **Requests to the model** (from the code's order and the two replays, not counted on saved pages): the Interpreter's and the attack question's are untouched, since the rule comes after them. On a page where it fires, the later ones tell of the fight. The two recorded stories replay as they were: no new recording.
 **Not covered:** a spell or a feature at such a creature; one that was renamed in the repair; stories saved without the first answer.

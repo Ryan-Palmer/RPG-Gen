@@ -187,6 +187,15 @@ let tests =
 
               stays pages nobody "the attack question said nobody: refused, as a dive for cover is"
 
+              // "Prepares to strike": the hero waits (Ryan), so the strike question has made it no attack.
+              let ready =
+                  AttackChoice.settleStrike
+                      strike
+                      (List.replicate 2 (Some(Map [ AttackChoice.Strike, 0.0; AttackChoice.NoStrike, 1.0 ])))
+
+              Expect.isTrue ready.Kind.IsNoRoll "no blow is struck"
+              stays pages ready "and the rule makes none of it"
+
               let shove =
                   { strike with
                       Kind = Contest(SkillCheck Athletics, bruteId, SkillCheck Athletics) }
