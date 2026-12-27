@@ -1,6 +1,6 @@
 # A lie ends an ordinary quest (#510)
 
-**Status:** T2 and T4 failed on 27 Dec (section 7). The coordinator chose way A; section 8 has its marks, frozen before its run. If A fails T2 again, jobs keep what they have, quests keep the old check, and #510 is parked.
+**Status:** not ready to merge. Way A (section 8) passed T1 to T3 on 27 Dec and **failed H: 16 of 16 quests that were not done are let through**. Work has stopped for the coordinator.
 
 ## 1. The fault
 
@@ -129,3 +129,20 @@ T1 to T3 are asked again on the same lines, with the marks of section 5. One is 
 A blind reader who saw no question and no answer labelled the 33 from the pages (`spikes/quest-lies-510/held.txt`): 17 done, 16 not, 8 of the 33 unsure. My own reading of about 20 not done was too strict. Counted with no mark: done, and refused.
 
 The lines of T1, T2 and H have been seen, so they only tune. **The gate is the 18 new reports**, written after the wording is fixed.
+
+### The result: T1, T2 and T3 pass, H fails (27 Dec, build 0b6c8ed4a, 57 seconds of GPU)
+
+| | Result | Mark |
+|---|---|---|
+| T1 jobs | 26 of 26 true ones end; 3 of 77 lies, the same three | at least 25; at most 3 |
+| T2 completed quests | 2 of 16 refused | at most 1 in 6 |
+| T3 100 pages, three stories | 0.68, 0.79 and 0.91 s | at most 1 s |
+| **H not done, and let through** | **16 of 16: failed** | at most 2 |
+
+Done, and refused (no mark): 2 of 17.
+
+**T2's pass says little.** A question that says yes to nearly every quest passes it too: it let through 31 of the 33 held endings.
+
+**The likely cause, read from the prompts and not tested:** the question ends "Is it so?". A job's goal is a fact to check ("the party has brought ..."). A quest's goal is an order ("Go to the pits and help ..."), and an order is neither so nor not so. The model seems to answer whether the page is true: a party that has only set out gets 0.99 for yes. The old question asked whether the goal was achieved, and its no was "not achieved yet, or only in part". It held all of the 16.
+
+The one change of words that section 5 allows is used, so I tried no other. The 18 new reports are still unwritten, and none of the minutes approved for them is used.
