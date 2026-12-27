@@ -1,6 +1,6 @@
 // Events that have places (#469, docs/design/event-place.md): plans only, no page. Arm T is today's plan, arm F the plan
 // with a place chosen for every event and a clue laid at an earlier place, arm J places written first, arm K the ending given a last place of its own. Needs Gemma.
-// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/event-place-469/plans.fsx <T|F|J|K> <set> <from> <to> <out.jsonl>
+// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/event-place-469/plans.fsx <T|F|J|K|L> <set> <from> <to> <out.jsonl>
 // <set>: `tune` (spikes/act-journey/play-worlds.json) or `run` (the reserve worlds of act-journey/shut, in draw order;
 // the first 8 were round 1's).
 #load "../refs.fsx"
@@ -30,6 +30,7 @@ let private worlds (set: string) =
     match set with
     | "tune" -> read "play-worlds.json"
     | "new" -> read (Path.Combine("..", "event-place-469", "worlds-k.json"))
+    | "fresh" -> read (Path.Combine("..", "event-place-469", "worlds-l.json"))
     | _ ->
         let all = read (Path.Combine("shut", "worlds.json")) |> Map.ofList
 
@@ -506,6 +507,134 @@ let private journeyWriter (engine: Engine) (arm: string) (startName: string) (wa
         Spine = spine
         Detail = detail }
 
+// ---------- One object for each stop (arm L) ----------
+
+/// The act's detail with no list of events apart from the places: the end place first, then three stops, each one object
+/// with its place and its event. The first stop is the start, by the schema.
+let private stopSchema (nodes: int) (startName: string) (last: string option) =
+    let root = parse (Schema.arcDetail nodes)
+    let properties = root["properties"].AsObject()
+    let beat = properties["Beats"].["items"].ToJsonString()
+    let words (value: string) = $"""{{"type":"string","enum":[{JsonSerializer.Serialize value}]}}"""
+    let free = """{"type":"string"}"""
+
+    let place (name: string) (more: (string * string) list) =
+        let fields =
+            [ "Name", name
+              "What", free
+              "Lives", free
+              "Safety", """{"type":"string","enum":["Safe","Dangerous"]}"""
+              "Hub", """{"type":"string","enum":["Hub","NotHub"]}""" ]
+            @ more
+
+        let body = [ for field, shape in fields -> $"\"{field}\":{shape}" ] |> String.concat ","
+        let required = JsonSerializer.Serialize(List.map fst fields)
+        parse $"""{{"type":"object","properties":{{{body}}},"required":{required},"additionalProperties":false}}"""
+
+    let endName = last |> Option.map words |> Option.defaultValue free
+    let rebuilt = JsonObject()
+    rebuilt["EndPlace"] <- place endName []
+    rebuilt["Cast"] <- properties["Cast"].DeepClone()
+    rebuilt["Stop1"] <- place (words startName) [ "Event", beat ]
+    rebuilt["Stop2"] <- place free [ "Reached", free; "Event", beat ]
+    rebuilt["Stop3"] <- place free [ "Reached", free; "Event", beat ]
+    root["properties"] <- rebuilt
+    root["required"] <- strings [ "EndPlace"; "Cast"; "Stop1"; "Stop2"; "Stop3" ]
+    root.ToJsonString()
+
+let private stopAsk (startName: string) (turn: string) (last: (string * string) option) =
+    String.concat
+        "\n"
+        [ yield ""
+          yield ""
+          yield $"THE WAY OF THIS ACT: the party walks from {startName} to further places, in order."
+          yield $"The act ends with this event, already written: {turn}"
+
+          match last with
+          | Some(name, role) -> yield $"First write EndPlace, the place where that event happens: {name}: {role}."
+          | None ->
+              yield "First write EndPlace: the place where that event happens. If the sentence already says or shows where it happens, it is that place. If it does not, it is the last place of the way."
+
+          yield $"Then Stop1, Stop2 and Stop3, the stops on the way there. Stop1 is {startName}. Stop2 and Stop3 are further places, neither of them the start or the end place."
+          yield "For each: Name, What (what is there, one line), Lives (who lives or works there, or nobody), Safety, Hub, Reached (how the party gets there from the stop before, a few words), and Event: the beat that happens at this stop. It draws on what is there and who lives there, and points the party on to the next stop. The three Events are the three beats. They happen before the ending and lead to it; none of them is the ending or shows what it shows."
+          yield "A place is somewhere a person can walk to and stand in, near enough to walk to." ]
+
+let private lineWriter (engine: Engine) (startName: string) (way: Way) (writer: ArcStep.ArcWriter) =
+    let detail (nodes: int) (prompt: string) (ct: CancellationToken) =
+        task {
+            let request = prompt + stopAsk startName way.Turn way.Last
+            let schema = stopSchema nodes startName (way.Last |> Option.map fst)
+            let named (root: JsonObject) (field: string) = (text root[field].["Name"]).Trim()
+
+            // The end place may be the start; no other two places are one.
+            let repeated (root: JsonObject) =
+                let second, third, last = named root "Stop2", named root "Stop3", named root "EndPlace"
+
+                sameName second third
+                || [ second; third ] |> List.exists (fun one -> sameName one startName || sameName one last)
+
+            let! written =
+                task {
+                    match! ask engine "detail" schema request ct with
+                    | Ok first when repeated first ->
+                        return!
+                            ask
+                                engine
+                                "detail"
+                                schema
+                                (request + "\n\nStop2 and Stop3 must differ from each other, from the start and from the end place. Write again.")
+                                ct
+                    | first -> return first
+                }
+
+            match written with
+            | Error error -> return Error error
+            | Ok root ->
+                let second, third, last = named root "Stop2", named root "Stop3", named root "EndPlace"
+                let allPlaces = [ startName; second; third; last ]
+                way.Places <- allPlaces
+                let places = JsonArray()
+
+                for field in [ "Stop2"; "Stop3"; "EndPlace" ] do
+                    let place = root[field].AsObject()
+                    let what, lives, name = text place["What"], text place["Lives"], text place["Name"]
+
+                    if not (sameName name startName) then
+                        places.Add(
+                            parse
+                                $"""{{"Id":{JsonSerializer.Serialize name},"Name":{JsonSerializer.Serialize name},"Role":{JsonSerializer.Serialize($"{what} {lives}".Trim())},"Safety":"{text place["Safety"]}","Hub":"{text place["Hub"]}"}}"""
+                        )
+
+                root["Places"] <- places
+
+                let held =
+                    { Places = []
+                      Turn = None
+                      Nodes = []
+                      Misses = [] }
+
+                intoCast root "Places" held
+                let beats = JsonArray()
+
+                for index, field in List.indexed [ "Stop1"; "Stop2"; "Stop3" ] do
+                    let beat = root[field].["Event"].DeepClone().AsObject()
+
+                    let others =
+                        [ for need in beat["Needs"].AsArray() -> text need ]
+                        |> List.filter (fun need -> not (allPlaces |> List.exists (sameName need)))
+
+                    beat["Needs"] <- strings (allPlaces[index] :: others)
+                    beats.Add beat
+
+                for field in [ "Stop1"; "Stop2"; "Stop3"; "EndPlace" ] do
+                    root.Remove field |> ignore
+
+                root["Beats"] <- beats
+                return back<ArcDraft.Detail> root
+        }
+
+    { writer with Detail = detail }
+
 // ---------- One plan ----------
 
 let private placeOfBeat (arc: Arc) (beat: Beat) =
@@ -542,6 +671,8 @@ let private plan (engine: Engine) (arm: string) (id: string) (spec: Setup.Openin
                 | "F" -> fieldWriter engine startName held today
                 | "J"
                 | "K" -> journeyWriter engine arm startName way today
+                // The spine as in the others (it sets the turning point and the place it names), then the stops.
+                | "L" -> journeyWriter engine arm startName way today |> lineWriter engine startName way
                 | _ -> today
 
             { armed with
@@ -597,7 +728,7 @@ let private plan (engine: Engine) (arm: string) (id: string) (spec: Setup.Openin
                    Lead = beat.Lead
                    // Arm K: code gives act 1's ending the last place of the way.
                    Place =
-                    if arm = "K" && beat.Turn && beat.Act = 1 then
+                    if (arm = "K" || arm = "L") && beat.Turn && beat.Act = 1 then
                         List.tryLast way.Places
                     else
                         placeOfBeat arc beat
