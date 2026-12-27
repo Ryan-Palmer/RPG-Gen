@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261212-182756-nb-long-head",
+    "Scenario": "bell-long",
+    "Seed": 2,
+    "Page": 4
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn hurls the dagger at Shadowy Figure, while Ysolde strikes at Shadowy Figure with the mace.",
+    "Fenn and Ysolde both attack Shadowy Figure.",
+    "Ysolde drops her mace to check Fenn\u0027s wounds while Fenn tries to push through the pain to find a weapon."
+  ],
+  "untilFightEnds": true
+}

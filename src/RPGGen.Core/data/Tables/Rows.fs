@@ -240,6 +240,10 @@ type ThingAt =
 type TroubleEnd =
     /// A thing is in somebody's hands.
     | Thing
+    /// The thing is in the hands of the one who asks, and that is all.
+    | Brought
+    /// The same, and something more is so: it is signed, or its seal is unbroken.
+    | BroughtSo
     /// Somebody agrees, comes along or lets go.
     | Person
     /// Something at the place is changed.
@@ -272,6 +276,8 @@ type Trouble =
         Why: string
         /// What they ask: what, where, and when it is done. The player hears it.
         Goal: string
+        /// The party's own part, done: what others do afterwards is no part of it. Read after "that", on the page too.
+        Done: string
         End: TroubleEnd
         Thing: (string * ThingAt) option
         First: Side

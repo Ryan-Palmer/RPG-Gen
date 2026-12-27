@@ -244,7 +244,9 @@ let run
                                 None
                                 None
                                 None
+                                None
                                 false
+                                None
                                 None
                                 Encounter.defaultTier
                                 engine
@@ -313,7 +315,7 @@ let rescore (outcomes: Outcome list) =
             let item = outcome.Item
             let world = Fixtures.world item.Fixture
             let rng = Rng.fixedRolls item.Dice
-            let mechanics, round, said, _ = playedItem rng world item
+            let mechanics, round, said, played = playedItem rng world item
 
             let context: Decide.Context =
                 { Rng = rng
@@ -336,7 +338,7 @@ let rescore (outcomes: Outcome list) =
                   Illustration = { Shot = ""; Mood = "" }
                   Summary = "" }
 
-            let applied = Resolve.attempt context world mechanics [] said answer
+            let applied = Resolve.attempt context world mechanics [] played said answer
             let all = mechanics.Events @ applied.Events
             let asked = outcome.FirstOps @ applied.Resolution.Ops
 

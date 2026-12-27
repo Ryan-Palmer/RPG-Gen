@@ -2,6 +2,8 @@
 /// failed look hides what is plain to see. The calls are stubbed.
 module RPGGen.Engine.Tests.JobPageTests
 
+open System.Net.Http
+open System.Threading.Tasks
 open Expecto
 open RPGGen.Core
 open RPGGen.Engine
@@ -47,11 +49,16 @@ let private hook inView : Hook =
         Some
             { At = kiln
               Why = "Wend needs it."
+              Done = "the party has brought Wend the owl stamp"
               Wants =
                 [ CharacterId "orra", "To keep the stamp on her own shelf."; CharacterId "pell", "To see it gone." ]
               Really = "The owls are a map."
               Against = CharacterId "orra"
               Stood = false
+              Doubted = false
+              Told = true
+              Carried = None
+              Fetch = Some JustBring
               Thing = Some stamp.Id
               Shown = shown
               InView = inView } }
@@ -93,6 +100,14 @@ let private taken inView =
                    Status = Active }
              HookTaken(HookKey "h1", quest, 0) ])
 
+let private wayBack =
+    ExitAdded(
+        kiln,
+        { To = town
+          Label = "the way back"
+          Tags = Set.empty }
+    )
+
 let private walkIn number = page number [ PartyMoved(kiln, opened.Party) ]
 
 let private look: PlannedAction =
@@ -109,6 +124,38 @@ let private plead: PlannedAction =
     { Actor = miraId
       Intent = "Mira pleads with Pell for the stamp"
       Kind = Check("it is hers", SkillCheck Persuasion, Hard, Normal, None) }
+
+/// Says a word, for certain, to a question that holds these words; every other question gets no odds.
+type private Judge(answers: (string * string) list) =
+    inherit HttpMessageHandler()
+
+    override _.SendAsync(request, ct) =
+        task {
+            let! body =
+                match request.Content with
+                | null -> Task.FromResult ""
+                | content -> content.ReadAsStringAsync ct
+
+            match answers |> List.tryFind (fst >> body.Contains) with
+            | Some(_, word) ->
+                let token =
+                    $"""{{"token":"{word}","logprob":0.0,"top_logprobs":[{{"token":"{word}","logprob":0.0}}]}}"""
+
+                let reply =
+                    $"""{{"choices":[{{"index":0,"message":{{"role":"assistant","content":"{word}"}},"logprobs":{{"content":[{token}]}}}}]}}"""
+
+                return new HttpResponseMessage(System.Net.HttpStatusCode.OK, Content = new StringContent(reply))
+            | None ->
+                return
+                    new HttpResponseMessage(System.Net.HttpStatusCode.NotFound, Content = new StringContent "no odds")
+        }
+
+/// Is a job really done?
+type private JobJudge(word: string) =
+    inherit Judge([ "The job is done when this is so:", word ])
+
+let private playJudged word pages (first: Resolution) (repair: Resolution) =
+    ReplyTests.playRepaired (new JobJudge(word)) pages talk first repair "Mira is back in town."
 
 let private play pages action (edit: Resolution -> Resolution) =
     ReplyTests.playWith
@@ -133,7 +180,8 @@ let private context (pages: Page list) : Decide.Context =
       Denials =
         Some
             { Denials.ofPage world [] with
-                Held = JobVisit.held world pages }
+                Held = JobVisit.held world pages
+                Jobs = JobPayment.terms pages }
       MayStopFighting = Set.empty
       RoundPage = false
       Budget = Decide.Budget.Unchecked }
@@ -245,6 +293,67 @@ let tests =
               Expect.isEmpty (heldOn (at [ "orra"; "wend" ])) "with the one who asked they are not at work"
           }
 
+          testTask "a page does not lead the party off the place that they are still heading for (334-stories-smoke-3)" {
+              let made: NewLocation =
+                  { Name = "The Clay Ledge"
+                    Description = "A shelf of clay."
+                    Visual = "a clay shelf above a kiln"
+                    ConnectTo = Some(Place "here")
+                    WayThere = "a step up"
+                    WayBack = "a step down"
+                    PartyEntersNow = true }
+
+              let arrived = [ taken true; walkIn 1 ]
+
+              let endOf pages input =
+                  task {
+                      let entering =
+                          { ReplyTests.resolutionWith None with
+                              Ops = [ CreateLocation made ] }
+
+                      let! (page: Page), _, _, _ =
+                          ReplyTests.playOn
+                              input
+                              (new Cassette.Handler(Cassette.Replay "no-such-folder"))
+                              pages
+                              talk
+                              entering
+                              entering
+                              "Mira looks round."
+
+                      let world = Evolve.ofPages (pages @ [ page ])
+                      let isThere = world.Locations.ContainsKey(LocationId "the-clay-ledge")
+                      Expect.isTrue isThere "the place is made all the same"
+                      return Id.location world.PartyLocation, page.Timings.TryFind "jobstayed"
+                  }
+
+              let! onTheWay = endOf arrived "Mira and Bram climb on toward the kiln to find Orra."
+              Expect.equal onTheWay ("the-kiln", Some 1.0) "unasked: they stay with its people"
+              let! toHer = endOf arrived "They walk on to find the potter."
+              Expect.equal toHer ("the-kiln", Some 1.0) "one of its people, by what she is"
+
+              let ofHers = { made with Name = "The Potter's Yard" }
+              let toYard = [ CreateLocation ofHers ]
+              let world = Evolve.ofPages arrived
+              let _, held = JobVisit.stay world arrived "They walk on to find the potter." toYard
+              Expect.equal held 1 "her word does not name the yard"
+              let _, held = JobVisit.stay world arrived "They walk on to the potter's yard." toYard
+              Expect.equal held 0 "the yard's own word does"
+
+              for input in
+                  [ "We climb down to the ledge."
+                    "We pass the kiln and climb down to the ledge."
+                    "We go on into the dark."
+                    "We leave the kiln and walk on." ] do
+                  let! place, _ = endOf arrived input
+                  Expect.equal place "the-clay-ledge" $"the player's own move: {input}"
+
+              let! place, _ = endOf (arrived @ [ page 2 [] ]) "Mira looks for the potter."
+              Expect.equal place "the-clay-ledge" "only on the first page there"
+              let! place, _ = endOf [ taken true ] "Mira climbs on toward the kiln."
+              Expect.equal place "the-clay-ledge" "nor anywhere else"
+          }
+
           test "nobody is held by the dead or by somebody who has gone" {
               let arrived = [ taken true; walkIn 1 ]
               let orra = CharacterId "orra"
@@ -279,10 +388,15 @@ let tests =
 
           test "an open job pays nothing, though the answer never asks to end it" {
               // The run of 25 Dec: "success" as the job's note, and its pay to each hero in plain coin.
+              let sum = SideQuests.gold (Evolve.ofPages [ taken true ]) Small
+
               let pages =
                   [ taken true
                     walkIn 1
-                    page 2 [ GoalRefused(HookKey "h1"); QuestNoted(quest, "The pay is 10 gold for the whole party.") ] ]
+                    page
+                        2
+                        [ GoalRefused(HookKey "h1")
+                          QuestNoted(quest, $"The pay is {sum} gold for the whole party, when it is done.") ] ]
 
               let world = Evolve.ofPages pages
 
@@ -293,9 +407,9 @@ let tests =
               let gold amount = ChangeGold(miraId, amount)
               let success = UpdateQuest(quest, "success")
               let award = AwardXp("done", XpAward.Moderate)
-              Expect.equal (refusedOf [ success; gold 10; award ]) [ gold 10; award ] "its pay, and the XP for it"
+              Expect.equal (refusedOf [ success; gold sum; award ]) [ gold sum; award ] "its pay, and the XP for it"
               Expect.isEmpty (refusedOf [ gold 7 ]) "another sum"
-              Expect.isEmpty (refusedOf [ CompleteQuest(quest, "done"); gold 10 ]) "the pay with the ending"
+              Expect.isEmpty (refusedOf [ CompleteQuest(quest, "done"); gold sum ]) "the pay with the ending"
           }
 
           test "what is in view is told when they walk in, once, and again when a look fails" {
@@ -374,6 +488,125 @@ let tests =
               Expect.stringContains page.Beat "Orra stands in the party's way" "in the beat"
           }
 
+          testTask "a whole page: they walk in, and the players meet whoever is there (334-stories-fourth)" {
+              // As a deal makes them: no page has named them yet.
+              let start = taken true
+
+              let isPart =
+                  function
+                  | LocationCreated _
+                  | HooksSeeded _
+                  | HookTaken _
+                  | QuestStarted _ -> true
+                  | CharacterCreated person -> person.Location = kiln
+                  | _ -> false
+
+              let own, dealt = start.Events |> List.partition (isPart >> not)
+
+              let hiddenStart =
+                  { start with
+                      Events = own |> List.filter (_.IsExitAdded >> not)
+                      Arced = Some(dealt @ (own |> List.filter _.IsExitAdded))
+                      Narration = "Wend waves." }
+
+              let walking narration =
+                  ReplyTests.playWith
+                      (new Cassette.Handler(Cassette.Replay "no-such-folder"))
+                      [ hiddenStart ]
+                      talk
+                      { ReplyTests.resolutionWith None with
+                          Ops = [ MoveParty kiln ] }
+                      narration
+
+              let! (page: Page), _, _, (narrating: string list) = walking "The kiln was cold, and nothing moved."
+
+              for name in [ "Orra"; "Pell" ] do
+                  Expect.stringContains page.Beat name "in the beat"
+                  Expect.isTrue (narrating |> List.exists _.Contains(name)) "told to the storyteller"
+
+                  Expect.stringContains
+                      page.Narration
+                      $"{name} is there, a potter."
+                      "who left them out, so code adds them"
+
+              let! (own: Page), _, _, _ = walking "Orra and Pell looked up from the kiln."
+              Expect.isFalse (own.Narration.Contains "is there, a potter") "named already"
+
+              let! (next: Page), _, (resolving: string list), _ =
+                  ReplyTests.playWith
+                      (new Cassette.Handler(Cassette.Replay "no-such-folder"))
+                      [ hiddenStart; { page with Number = 1 } ]
+                      talk
+                      (ReplyTests.resolutionWith None)
+                      "Mira looks round the kiln."
+
+              Expect.stringContains resolving.Head "IN THE WAY: Orra [orra]" "so she can answer on the next page"
+              Expect.isFalse (next.Narration.Contains "is there, a potter") "met once"
+          }
+
+          testTask "a whole page: a stop on the way back leaves the party where it is (334-stories-fifth)" {
+              let start = taken true
+
+              let start =
+                  { start with
+                      Events = start.Events @ [ wayBack ] }
+
+              let pages = [ start; walkIn 1; page 2 [] ]
+              let stub = ReplyTests.resolutionWith None
+
+              let leaving ops =
+                  { stub with
+                      Ops = ops @ [ MoveParty town ] }
+
+              let place (played: Page) = (Evolve.ofPages (pages @ [ played ])).PartyLocation
+
+              let playing first repair =
+                  ReplyTests.playRepaired
+                      (new Cassette.Handler(Cassette.Replay "no-such-folder"))
+                      pages
+                      talk
+                      first
+                      repair
+                      "Mira turned for home."
+
+              let! (stopped: Page), _, _, _ = playing (leaving [ CompleteQuest(quest, "done") ]) (leaving [])
+              Expect.contains stopped.Events (GoalRefused(HookKey "h1")) "stopped"
+              Expect.equal (place stopped) kiln "she stands in front of them there"
+
+              let! (free: Page), _, _, _ = playing (leaving []) (leaving [])
+              Expect.equal (place free) town "nobody stops a party that only leaves"
+
+              // The map's button says where they go, and code would make the move.
+              let! (pressed: Page), _, _, _ =
+                  ReplyTests.playSent
+                      { Shared.PlayerTurn.first "Mira goes back to town." with
+                          Toward = Some town }
+                      (new Cassette.Handler(Cassette.Replay "no-such-folder"))
+                      pages
+                      talk
+                      { stub with
+                          Ops = [ CompleteQuest(quest, "done") ] }
+                      stub
+                      "Mira turned for home."
+
+              Expect.contains pressed.Events (GoalRefused(HookKey "h1")) "stopped"
+              Expect.equal (place pressed) kiln "the button does not take them either"
+              Expect.isFalse (pressed.Beat.Contains "The party comes to") "nor do the page's words"
+
+              let! (next: Page), _, _, _ =
+                  ReplyTests.playWith
+                      (new Cassette.Handler(Cassette.Replay "no-such-folder"))
+                      (pages @ [ { stopped with Number = 3 } ])
+                      talk
+                      (leaving [])
+                      "Mira turned for home."
+
+              Expect.equal
+                  (Evolve.ofPages (pages @ [ { stopped with Number = 3 }; { next with Number = 4 } ])).PartyLocation
+                  town
+                  "she does it once"
+          }
+
           testTask "a whole page: they walk in, and the storyteller is told what is to be seen" {
               let! (page: Page), _, _, (narrating: string list) =
                   play [ taken true ] talk (fun resolution ->
@@ -411,14 +644,18 @@ let tests =
               Expect.stringContains resolving[1] "IN THE WAY: Orra [orra]" "in the repair"
               Expect.stringContains played.Beat "Orra stands in the party's way" "she had no words, so code says so"
               Expect.contains played.Events (GoalRefused(HookKey "h1")) "kept"
-              let! (next: Page), _, _, _ = play (pages @ [ { played with Number = 3 } ]) talk ending
-              Expect.isTrue (next.Events |> List.exists _.IsQuestEnded) "the next try goes through"
+              let stub = ReplyTests.resolutionWith None
+
+              let! (next: Page), _, _, _ =
+                  playJudged "YES" (pages @ [ { played with Number = 3 } ]) (ending stub) (ending stub)
+
+              Expect.isTrue
+                  (next.Events |> List.exists _.IsQuestNoted)
+                  "the next try is not stopped: it only has to be brought to Wend"
               // The run of 25 Dec: the first answer had more ops than the repair, so it was kept, and it paid.
               let paying (resolution: Resolution) =
                   { ending resolution with
                       Ops = [ CompleteQuest(quest, "done"); ChangeGold(miraId, 10); AwardXp("done", XpAward.Moderate) ] }
-
-              let stub = ReplyTests.resolutionWith None
 
               let! (unpaid: Page), _, _, _ =
                   ReplyTests.playRepaired
@@ -434,6 +671,804 @@ let tests =
               Expect.stringContains unpaid.Beat "Orra shuts the cupboard." "the repair is the page"
               Expect.isFalse (unpaid.Events |> List.exists _.IsGoldChanged) "no gold for a goal not met"
               Expect.isFalse (unpaid.Events |> List.exists _.IsXpGained) "and no XP"
+          }
+
+          testTask "a whole page: the party has been there, and only a story that shows the job done ends it" {
+              let back = page 3 [ PartyMoved(town, opened.Party) ]
+              let pages = [ taken true; walkIn 1; page 2 [ GoalRefused(HookKey "h1") ]; back ]
+              let stub = ReplyTests.resolutionWith None
+
+              let believed =
+                  { stub with
+                      Beat = "Wend takes the stamp and pays."
+                      Ops =
+                          [ UpdateQuest(quest, "well")
+                            CompleteQuest(quest, "done")
+                            AwardXp("done", XpAward.Moderate) ] }
+
+              let doubted =
+                  { stub with
+                      Beat = "Wend asks to see it." }
+
+              let! (refused: Page), _, (resolving: string list), _ = playJudged "NO" pages believed doubted
+              let missing = "It is not plain that the party has brought Wend the owl stamp."
+              Expect.stringContains refused.Beat "Wend asks to see it." "written anew"
+              Expect.stringContains refused.Beat missing "code says what is missing"
+              Expect.stringContains refused.Narration missing "on the page too"
+              Expect.isFalse (refused.Events |> List.exists _.IsQuestEnded) "open"
+              Expect.isFalse (refused.Events |> List.exists _.IsXpGained) "no XP"
+              Expect.contains refused.Events (JobDoubted(HookKey "h1")) "doubted once"
+              Expect.stringContains resolving[1] "it is not plain that the party has brought" "told why"
+
+              for word in [ "YES"; "MAYBE" ] do
+                  let! (honest: Page), _, _, _ = playJudged word pages believed doubted
+                  Expect.isTrue (honest.Events |> List.exists _.IsQuestEnded) $"{word}: only a clear no keeps it open"
+
+              // Nobody is stuck: once they have been there, a second report is accepted whatever the question would say.
+              let! (again: Page), _, _, _ = playJudged "NO" (pages @ [ { refused with Number = 4 } ]) believed doubted
+
+              Expect.isTrue (again.Events |> List.exists _.IsQuestEnded) "the second report"
+
+              let! (unseen: Page), _, _, _ =
+                  playJudged "NO" [ taken true; page 1 [ JobDoubted(HookKey "h1") ] ] believed doubted
+
+              Expect.isFalse (unseen.Events |> List.exists _.IsQuestEnded) "but not from those who never went"
+          }
+
+          testTask "a whole page: code pays the job it ends, once, and shares the sum" {
+              let back = page 3 [ PartyMoved(town, opened.Party) ]
+              let pages = [ taken true; walkIn 1; page 2 [ GoalRefused(HookKey "h1") ]; back ]
+              let before = Evolve.ofPages pages
+              let sum = SideQuests.gold before Small
+
+              let paying =
+                  { ReplyTests.resolutionWith None with
+                      Ops = CompleteQuest(quest, "done") :: (before.Party |> List.map (fun who -> ChangeGold(who, sum))) }
+
+              let! (page: Page), _, _, _ = playJudged "YES" pages paying paying
+
+              let gained =
+                  page.Events
+                  |> List.sumBy (function
+                      | GoldChanged(_, gold) -> gold
+                      | _ -> 0)
+
+              Expect.equal gained sum "one sum for them all"
+              Expect.isEmpty (JobPayment.after (pages @ [ page ])) "and code owes nothing more"
+          }
+
+          testTask "a whole page: what is to be brought to Wend ends only in front of them (334-stories-second)" {
+              let there = [ taken true; walkIn 1; page 2 [ GoalRefused(HookKey "h1") ] ]
+              let stub = ReplyTests.resolutionWith None
+
+              let ending =
+                  { stub with
+                      Ops = [ TransferItem(stamp.Id, Destination "mira"); CompleteQuest(quest, "success") ] }
+
+              let! (won: Page), _, (resolving: string list), _ = playJudged "YES" there ending ending
+              Expect.hasLength resolving 1 "nothing to repair"
+              Expect.isFalse (won.Events |> List.exists _.IsQuestEnded) "Wend is in town"
+              Expect.isFalse (won.Events |> List.exists _.IsXpGained) "no XP yet"
+              Expect.contains won.Events (QuestNoted(quest, "It still has to be brought to Wend.")) "the journal"
+              Expect.isEmpty (JobPayment.after (there @ [ won ])) "and nothing is owed yet"
+
+              let! (again: Page), _, _, _ = playJudged "YES" (there @ [ { won with Number = 3 } ]) ending ending
+              Expect.isFalse (again.Events |> List.exists _.IsQuestNoted) "told once"
+
+              let ends pages ops =
+                  JobEnd.inFront (Evolve.ofPages pages) Set.empty Set.empty ops |> List.exists _.IsCompleteQuest
+
+              let ending = CompleteQuest(quest, "done")
+              Expect.isFalse (ends there [ ending ]) "away"
+              Expect.isTrue (ends there [ ending; MoveParty town ]) "the answer takes them to Wend"
+              Expect.isTrue (ends [ taken true ] [ ending ]) "Wend is here"
+
+              let dead = there @ [ page 3 [ LifeChanged(CharacterId "wend", Dead) ] ]
+
+              Expect.isTrue (ends dead [ ending ]) "nobody waits for the dead"
+          }
+
+          test "a copy of the job's thing is the thing (334-stories-second)" {
+              let pages = [ taken true; walkIn 1; page 2 [ GoalRefused(HookKey "h1") ] ]
+              let world = Evolve.ofPages pages
+
+              let made name target =
+                  CreateItem
+                      { Name = name
+                        Description = "It is here."
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        Worth = Some 0
+                        Destination = Destination target
+                        Quantity = 1 }
+
+              let itself = JobEnd.itself world Set.empty (fun _ -> true)
+              let handedOver = TransferItem(stamp.Id, Destination "mira")
+              Expect.equal (itself [ made "the owl stamp" "mira" ]) [ handedOver ] "by the job's name for it"
+              Expect.equal (itself [ made "wooden owl stamp" "mira" ]) [ handedOver ] "by its own name, shorter"
+              Expect.isEmpty (itself [ made "the owl stamp" "here" ]) "it is there already"
+
+              Expect.equal
+                  (itself [ made "the owl stamp" "here"; TransferItem(ItemId "the-owl-stamp", Destination "mira") ])
+                  [ handedOver ]
+                  "made and then taken"
+
+              for other in [ "a crack"; "a wooden owl"; "a bronze stamp"; "a rope" ] do
+                  Expect.equal (itself [ made other "mira" ]) [ made other "mira" ] $"{other}: another thing"
+
+              let theirs =
+                  match made "Marked Stamp" "mira" with
+                  | CreateItem spec ->
+                      CreateItem
+                          { spec with
+                              Description = "It has Wend's mark on it." }
+                  | other -> other
+
+              Expect.equal (itself [ theirs ]) [ handedOver ] "said to be Wend's"
+
+              let onTheWay = Evolve.ofPages [ taken true ]
+
+              Expect.equal
+                  (JobEnd.itself onTheWay Set.empty (fun _ -> false) [ MoveParty kiln; made "the owl stamp" "here" ])
+                  [ MoveParty kiln ]
+                  "on the page that takes them there"
+
+              let refusing = JobEnd.itself world Set.empty (fun _ -> false)
+              let copy = [ made "the owl stamp" "mira" ]
+              Expect.equal (refusing copy) copy "where the rules refuse it, the answer stands"
+              let heldStill = JobEnd.itself world (Set.singleton quest) (fun _ -> false)
+              Expect.equal (heldStill copy) [ handedOver ] "but somebody in the way stops it as they stop the thing"
+
+              let inTown = Evolve.ofPages (pages @ [ page 3 [ PartyMoved(town, opened.Party) ] ])
+              Expect.equal (JobEnd.itself inTown Set.empty (fun _ -> true) copy) copy "not in town"
+              let has = Evolve.ofPages (pages @ [ page 3 [ ItemTransferred(stamp.Id, HeldBy miraId) ] ])
+              Expect.equal (JobEnd.itself has Set.empty (fun _ -> true) copy) copy "nor once the party has it"
+          }
+
+          testTask "a whole page: what was asked for, shown or handed over, ends the job (334-stories-second)" {
+              let stub = ReplyTests.resolutionWith None
+              let atKiln = [ taken true; walkIn 1; page 2 [ GoalRefused(HookKey "h1") ] ]
+              let has = atKiln @ [ page 3 [ ItemTransferred(stamp.Id, HeldBy miraId); wayBack ] ]
+              let back = has @ [ page 4 [ PartyMoved(town, opened.Party) ] ]
+              let sum = SideQuests.gold (Evolve.ofPages back) Small
+
+              let playSaying (input: string) pages ops =
+                  ReplyTests.playOn input (new JobJudge("NO")) pages talk { stub with Ops = ops } stub "They talk."
+
+              let gained (page: Page) =
+                  page.Events
+                  |> List.sumBy (function
+                      | GoldChanged(_, gold) -> gold
+                      | _ -> 0)
+
+              let! (shown: Page), _, (resolving: string list), _ = playSaying "Mira shows Wend the owl stamp." back []
+              Expect.isTrue (shown.Events |> List.exists _.IsQuestEnded) "shown is enough"
+              Expect.contains shown.Events (ItemTransferred(stamp.Id, HeldBy(CharacterId "wend"))) "Wend has it"
+              Expect.equal (gained shown) sum "and pays, once"
+              Expect.stringContains resolving[0] "A JOB IS DONE: Wend [wend]" "the writer knows"
+
+              let! (handed: Page), _, _, _ =
+                  playSaying "Mira nods." back [ TransferItem(stamp.Id, Destination "wend") ]
+
+              Expect.isTrue (handed.Events |> List.exists _.IsQuestEnded) "the answer hands it over"
+
+              let! (ended: Page), _, _, _ = playSaying "Mira greets Wend." back [ CompleteQuest(quest, "done") ]
+
+              Expect.isFalse
+                  (ended.Events |> List.exists _.IsQuestEnded)
+                  "they may mean to keep it, so the question judges"
+
+              let! (seen: Page), _, _, _ =
+                  playSaying
+                      "I put it on the bench. Here's your stamp."
+                      (back
+                       @ [ { page 5 [] with
+                               Beat = "Wend looks up." } ])
+                      []
+
+              Expect.isTrue (seen.Events |> List.exists _.IsQuestEnded) "Wend is in the scene"
+
+              let! (arrives: Page), _, _, _ =
+                  playSaying "Mira takes the stamp back to Wend and gives it to them." has [ MoveParty town ]
+
+              Expect.isTrue (arrives.Events |> List.exists _.IsQuestEnded) "on the page that takes them there"
+
+              for input in
+                  [ "Mira greets Wend."
+                    "Mira does not show Wend the stamp."
+                    "Mira hides the stamp and gives Wend a smile."
+                    "Mira gives Bram the stamp."
+                    "Mira gives Wend the stamp if the pay is doubled."
+                    "Mira puts the stamp in her bag and greets Wend."
+                    "Mira gives Wend an apple." ] do
+                  let! (open': Page), _, (resolving: string list), _ = playSaying input back []
+                  Expect.isFalse (open'.Events |> List.exists _.IsQuestEnded) input
+                  Expect.isFalse (resolving[0].Contains "A JOB IS DONE") input
+
+              let! (without: Page), _, _, _ =
+                  playSaying
+                      "Mira shows Wend the owl stamp."
+                      (atKiln @ [ page 3 [ PartyMoved(town, opened.Party) ] ])
+                      []
+
+              Expect.isFalse (without.Events |> List.exists _.IsQuestEnded) "not what the party never got"
+              let! (away: Page), _, _, _ = playSaying "Mira shows Pell the owl stamp." has []
+              Expect.isFalse (away.Events |> List.exists _.IsQuestEnded) "nor away from Wend"
+
+              // Everybody in a town is at one place.
+              let pell = page 5 [ CharacterMoved(CharacterId "pell", town) ]
+              let! (other: Page), _, _, _ = playSaying "Mira shows Pell the owl stamp." (back @ [ pell ]) []
+              Expect.isFalse (other.Events |> List.exists _.IsQuestEnded) "nor shown to somebody else in town"
+
+              let! (heads: Page), _, _, _ =
+                  playSaying
+                      "Mira runs back to town to look for work."
+                      has
+                      [ MoveParty town; CompleteQuest(quest, "success") ]
+
+              Expect.isFalse (heads.Events |> List.exists _.IsQuestEnded) "on the way there nobody has shown it yet"
+          }
+
+          testTask "a whole page: back in town and handed over at once" {
+              let stub = ReplyTests.resolutionWith None
+
+              let has =
+                  [ taken true
+                    walkIn 1
+                    page 2 [ GoalRefused(HookKey "h1") ]
+                    page 3 [ ItemTransferred(stamp.Id, HeldBy miraId); wayBack ] ]
+
+              let playSaying (input: string) beat ops =
+                  ReplyTests.playOn
+                      input
+                      (new JobJudge("NO"))
+                      has
+                      talk
+                      { stub with Beat = beat; Ops = ops }
+                      { stub with Ops = [ MoveParty town ] }
+                      "They talk."
+
+              let ending = [ MoveParty town; CompleteQuest(quest, "done") ]
+
+              for input, beat in
+                  [ "They go back to town and hand over the stamp.", "Wend takes the stamp."
+                    "They go back to town.", "Wend takes the stamp and turns it over."
+                    "Back in town, Mira takes it out of her pack and gives it to Wend.", "Wend nods."
+                    "Mira goes back and hands Wend the stamp without a word.", "Wend nods." ] do
+                  let! (page: Page), _, _, _ = playSaying input beat ending
+                  Expect.isTrue (page.Events |> List.exists _.IsQuestEnded) $"{input} {beat}"
+
+              let! (page: Page), _, _, _ =
+                  playSaying "They go back to town and hand over the stamp." "Wend looks up." [ MoveParty town ]
+
+              Expect.isTrue (page.Events |> List.exists _.IsQuestEnded) "though the answer forgets the end"
+
+              for beat in [ "They walk into town."; "Mira puts the stamp away and greets Wend." ] do
+                  let! (page: Page), _, _, _ = playSaying "They go back to town." beat ending
+                  Expect.isFalse (page.Events |> List.exists _.IsQuestEnded) beat
+          }
+
+          test "coin found where a job ends without its asker pays none of it" {
+              let pages = [ taken true; walkIn 1; page 2 [ GoalRefused(HookKey "h1") ] ]
+              let world = Evolve.ofPages pages
+
+              let context =
+                  { context pages with
+                      Denials = Some(Denials.ofPage world []) }
+
+              let _, events, _ = Decide.applyOps context world [ CompleteQuest(quest, "done"); ChangeGold(miraId, 1) ]
+              Expect.isTrue (events |> List.exists _.IsQuestEnded) "ended"
+              Expect.isFalse (events |> List.exists _.IsPromiseMade) "Wend was not there to pay"
+
+              match JobPayment.after (pages @ [ page 3 events ]) with
+              | [ PromiseMade owed ] -> Expect.equal owed.Amount (SideQuests.gold world Small) "and owes the sum"
+              | other -> failtest $"%A{other}"
+          }
+
+          testTask "a whole page: a doubt on the page that brings them back counts" {
+              let stub = ReplyTests.resolutionWith None
+              let pages = [ taken true; walkIn 1; page 2 [ GoalRefused(HookKey "h1"); wayBack ] ]
+
+              let ending =
+                  { stub with
+                      Ops = [ MoveParty town; CompleteQuest(quest, "done") ] }
+
+              let home = { stub with Ops = [ MoveParty town ] }
+              let! (first: Page), _, _, _ = playJudged "NO" pages ending home
+              Expect.isFalse (first.Events |> List.exists _.IsQuestEnded) "doubted"
+              Expect.contains first.Events (JobDoubted(HookKey "h1")) "in front of Wend"
+              let! (second: Page), _, _, _ = playJudged "NO" (pages @ [ { first with Number = 3 } ]) ending home
+              Expect.isTrue (second.Events |> List.exists _.IsQuestEnded) "so the next is accepted"
+          }
+
+          test "what the page says a member took is theirs (334-stories-second)" {
+              let world = Evolve.ofPages [ taken true; walkIn 1; page 2 [ GoalRefused(HookKey "h1") ] ]
+
+              let recorded rolls text = JobEnd.recorded world Set.empty (fun _ -> true) rolls text []
+
+              let theirs = [ TransferItem(stamp.Id, Destination "mira") ]
+
+              for text in
+                  [ "Mira snatches the owl stamp from the shelf."
+                    "Orra looks away. Mira runs, clutching the wooden stamp to her chest."
+                    "Mira makes a lunge for the shelf. Her fingers close around the wooden stamp just as Orra turns." ] do
+                  Expect.equal (recorded [] text) theirs text
+
+              for text in
+                  [ "Mira tries to snatch the owl stamp."
+                    "Mira reaches to take the stamp, and Orra steps in."
+                    "Orra takes the owl stamp from the shelf."
+                    "Mira watches as Orra grabs the stamp."
+                    "Mira takes a look at the kiln, and the stamp lies on its shelf."
+                    "Mira does not take the stamp."
+                    "Mira holds the lantern up to the stamp."
+                    "Mira takes a good look at the stamp."
+                    "Mira takes the lantern." ] do
+                  Expect.isEmpty (recorded [] text) text
+
+              let snatches = "Mira snatches the owl stamp from the shelf."
+
+              let failed skill =
+                  Checked(
+                      miraId,
+                      SkillCheck skill,
+                      15,
+                      { Faces = [ 3 ]
+                        Kept = 3
+                        Modifier = 0
+                        Total = 3
+                        Advantage = Normal },
+                      false
+                  )
+
+              Expect.isEmpty (recorded [ failed SleightOfHand ] snatches) "her try failed"
+              Expect.equal (recorded [ failed Perception ] snatches) theirs "a failed look is no failed take"
+
+              let held = JobEnd.recorded world (Set.singleton quest) (fun _ -> true) [] snatches []
+              Expect.isEmpty held "somebody stops it"
+              Expect.isEmpty (JobEnd.recorded world Set.empty (fun _ -> false) [] snatches []) "the rules refuse it"
+              let written = [ TransferItem(stamp.Id, Destination "bram") ]
+
+              Expect.equal
+                  (JobEnd.recorded world Set.empty (fun _ -> true) [] snatches written)
+                  written
+                  "the answer knows better"
+          }
+
+          testTask "a whole page: who has paid a job does not pay it again on the next" {
+              let stub = ReplyTests.resolutionWith None
+
+              let back =
+                  [ taken true
+                    walkIn 1
+                    page 2 [ GoalRefused(HookKey "h1"); wayBack ]
+                    page 3 [ ItemTransferred(stamp.Id, HeldBy miraId); PartyMoved(town, opened.Party) ] ]
+
+              let sum = SideQuests.gold (Evolve.ofPages back) Small
+
+              let playSaying (input: string) pages ops =
+                  ReplyTests.playOn input (new JobJudge("NO")) pages talk { stub with Ops = ops } stub "They talk."
+
+              let! (paid: Page), _, _, _ = playSaying "Mira gives Wend the owl stamp." back []
+              let after = back @ [ { paid with Number = 4 } ]
+              let world = Evolve.ofPages after
+
+              Expect.isTrue
+                  (world.Promises |> List.exists (fun promise -> promise.From = CharacterId "wend" && not promise.Open))
+                  "Core knows who paid"
+
+              Expect.isTrue (Promises.justPaid world (CharacterId "wend") sum None) "and how much"
+
+              let coin (page: Page) =
+                  page.Events
+                  |> List.sumBy (function
+                      | GoldChanged(_, gold) -> gold
+                      | _ -> 0)
+
+              let half = ChangeGold(miraId, sum / 2)
+
+              let! (again: Page), _, _, _ =
+                  playSaying "Mira thanks Wend." after [ half; ChangeGold(CharacterId "bram", sum - sum / 2) ]
+
+              Expect.equal (coin again) 0 "the same coin again"
+
+              let! (promised: Page), _, _, _ =
+                  playSaying "Mira thanks Wend." after [ PromiseReward(CharacterId "wend", sum, None, "the stamp") ]
+
+              Expect.isFalse (promised.Events |> List.exists _.IsPromiseMade) "nor promised again"
+          }
+
+          testTask "a whole page: a job that is over is paid once in the whole story, and no coin goes back (4p)" {
+              let stub = ReplyTests.resolutionWith None
+              let wend, bram = CharacterId "wend", CharacterId "bram"
+
+              let paid =
+                  [ taken true
+                    walkIn 1
+                    page 2 [ GoalRefused(HookKey "h1"); wayBack ]
+                    page 3 [ ItemTransferred(stamp.Id, HeldBy miraId); PartyMoved(town, opened.Party) ] ]
+
+              let sum = SideQuests.gold (Evolve.ofPages paid) Small
+
+              let playSaying (input: string) pages first repair =
+                  ReplyTests.playOn
+                      input
+                      (new JobJudge("NO"))
+                      pages
+                      talk
+                      { stub with Ops = first }
+                      { stub with Ops = repair }
+                      "They talk."
+
+              let! (ending: Page), _, _, _ = playSaying "Mira gives Wend the owl stamp." paid [] []
+              // They walk away and come back, which clears the list of what was paid here.
+              let later =
+                  paid
+                  @ [ { ending with Number = 4 }
+                      page 5 [ PartyMoved(kiln, opened.Party) ]
+                      page 6 [ PartyMoved(town, opened.Party) ] ]
+
+              let coin (page: Page) =
+                  Evolve.pageEvents page
+                  |> List.sumBy (function
+                      | GoldChanged(_, gold) -> gold
+                      | _ -> 0)
+
+              Expect.equal (coin ending) sum "paid"
+              let given first second = [ ChangeGold(miraId, first); ChangeGold(bram, second) ]
+
+              for ops in
+                  [ given sum sum
+                    given (sum / 2) (sum - sum / 2)
+                    given 1 0 |> List.take 1
+                    given -(sum / 2) -(sum - sum / 2) ] do
+                  let! (page: Page), _, (resolving: string list), _ =
+                      playSaying "Mira asks Wend for their pay." later ops ops
+
+                  Expect.equal (coin page) 0 $"%A{ops}"
+                  Expect.stringContains resolving[0] "A JOB IS OVER" "the writer knows it before"
+                  Expect.stringContains resolving[0] "paid the whole of it" "and that it was paid"
+
+              let! (promised: Page), _, _, _ =
+                  let again = [ PromiseReward(wend, sum + 3, None, "the stamp") ]
+                  playSaying "Mira asks Wend for their pay." later again again
+
+              Expect.isFalse (promised.Events |> List.exists _.IsPromiseMade) "nor promised, whatever the sum"
+
+              // The rules refused the coin, and the repair writes it with a minus.
+              let! (turned: Page), _, _, _ = playSaying "Mira asks Wend for their pay." later (given 2 1) (given -2 -1)
+
+              Expect.equal (coin turned) 0 "a refused coin is not taken instead"
+
+              // What is not the job's goes as before.
+              let bread: NewItem =
+                  { Name = "a loaf"
+                    Description = "Bread."
+                    Category = ItemCategory.Gear
+                    SrdKey = None
+                    Worth = None
+                    Destination = Destination "mira"
+                    Quantity = 1 }
+
+              let whole = [ ChangeGold(miraId, -sum) ]
+
+              let! (bought: Page), _, _, _ =
+                  let ops = CreateItem bread :: whole
+                  playSaying "Mira buys a loaf from Wend." later ops ops
+
+              Expect.equal (coin bought) -sum "a price"
+
+              let! (returned: Page), _, _, _ = playSaying "Mira gives Wend all the gold back." later whole whole
+              Expect.equal (coin returned) -sum "the party's own wish"
+              let! (drink: Page), _, _, _ = playSaying "Mira sits down with Wend." later (given -1 0) (given -1 0)
+              Expect.equal (coin drink) -1 "a drink"
+
+              let withPell = later @ [ page 7 [ CharacterMoved(CharacterId "pell", town) ] ]
+
+              let! (gift: Page), _, _, _ =
+                  playSaying "Mira asks Pell whether it was worth something to them." withPell (given 2 1) (given 2 1)
+
+              Expect.equal (coin gift) 3 "coin from somebody else who is there"
+          }
+
+          testTask "a whole page: a job without pay is never spoken of as paid, and a coin of thanks is a gift (4t)" {
+              let stub = ReplyTests.resolutionWith None
+
+              let unpaid (page: Page) =
+                  { page with
+                      Events =
+                          page.Events
+                          |> List.map (function
+                              | HooksSeeded(place, number, hooks) ->
+                                  HooksSeeded(place, number, hooks |> List.map (fun hook -> { hook with Pay = Unpaid }))
+                              | event -> event) }
+
+              let back =
+                  [ unpaid (taken true)
+                    walkIn 1
+                    page 2 [ GoalRefused(HookKey "h1"); wayBack ]
+                    page 3 [ ItemTransferred(stamp.Id, HeldBy miraId); PartyMoved(town, opened.Party) ] ]
+
+              let playSaying (input: string) pages ops =
+                  ReplyTests.playOn
+                      input
+                      (new JobJudge("NO"))
+                      pages
+                      talk
+                      { stub with Ops = ops }
+                      { stub with Ops = [] }
+                      "They talk."
+
+              let coin (page: Page) =
+                  Evolve.pageEvents page
+                  |> List.sumBy (function
+                      | GoldChanged(_, gold) -> gold
+                      | _ -> 0)
+
+              let! (ending: Page), _, _, _ = playSaying "Mira gives Wend the owl stamp." back [ ChangeGold(miraId, 2) ]
+
+              Expect.equal (coin ending) 2 "a coin of thanks as the job ends"
+              let later = back @ [ { ending with Number = 4 } ]
+
+              for input, gold in [ "Mira asks Wend for their pay.", 1; "Mira sits down with Wend.", -1 ] do
+                  let! (page: Page), _, (resolving: string list), _ =
+                      playSaying input later [ ChangeGold(miraId, gold) ]
+
+                  Expect.equal (coin page) gold input
+                  Expect.isEmpty page.Rejected "nothing is refused"
+                  Expect.stringContains resolving[0] "A JOB IS OVER" "the writer knows that it is done"
+                  Expect.stringContains resolving[0] "No pay was agreed" "and that there was no pay"
+                  Expect.isFalse (resolving[0].Contains "paid already") "nobody has paid"
+          }
+
+          testTask "a whole page: a party that tells the asker no has ended the job, and gets nothing for it (4p)" {
+              let stub = ReplyTests.resolutionWith None
+              let bram = CharacterId "bram"
+              let back = page 3 [ PartyMoved(town, opened.Party) ]
+              let pages = [ taken true; walkIn 1; page 2 [ GoalRefused(HookKey "h1") ]; back ]
+
+              let believed =
+                  { stub with
+                      Ops =
+                          [ CompleteQuest(quest, "They decided against it.")
+                            ChangeGold(miraId, 8)
+                            ChangeGold(bram, 7) ] }
+
+              let says word = new Judge([ "will not do the job?", word; "The job is done when this is so:", "MAYBE" ])
+
+              let playSaying word (input: string) pages first repair =
+                  ReplyTests.playOn input (says word) pages talk first repair "They talk."
+
+              let ends (page: Page) =
+                  page.Events
+                  |> List.choose (function
+                      | QuestEnded(_, status) -> Some status.IsCompleted
+                      | _ -> None)
+
+              let coin (page: Page) = page.Events |> List.filter _.IsGoldChanged
+
+              let! (no: Page), _, (resolving: string list), _ =
+                  playSaying "YES" "Mira tells Wend that they will not do it." pages believed believed
+
+              Expect.equal (ends no) [ false ] "failed"
+              Expect.isEmpty (coin no) "and nobody pays"
+              Expect.isFalse (no.Events |> List.exists _.IsXpGained) "no XP"
+              Expect.stringContains resolving[0] "THE PARTY SAYS NO" "the writer knows it before"
+              let over = pages @ [ { no with Number = 4 } ]
+              Expect.isEmpty (JobPayment.after over) "nothing is owed"
+
+              let one =
+                  { stub with
+                      Ops = [ ChangeGold(miraId, 1) ] }
+
+              let! (asked: Page), _, (resolving: string list), _ =
+                  playSaying "NO" "Mira asks for a little something for their trouble." over one one
+
+              Expect.isEmpty (coin asked) "not 1 gold either"
+              Expect.stringContains resolving[0] "not even for their trouble" "told so"
+
+              let withPell = over @ [ page 5 [ CharacterMoved(CharacterId "pell", town) ] ]
+              let! (pleased: Page), _, _, _ = playSaying "NO" "Mira turns to Pell." withPell one one
+              Expect.equal (coin pleased).Length 1 "the one they pleased may give something"
+
+              for word in [ "NO"; "MAYBE" ] do
+                  let! (open': Page), _, _, _ =
+                      playSaying word "Mira is not sure about it, and tells Wend." pages stub stub
+
+                  Expect.isEmpty (ends open') $"{word}: only a clear yes ends it"
+
+              // Whoever asked has to hear it.
+              let! (away: Page), _, _, _ =
+                  playSaying "YES" "Mira says they will not bring Wend the stamp." (List.take 3 pages) stub stub
+
+              Expect.isEmpty (ends away) "Wend is not here"
+          }
+
+          testTask "a whole page: words about a job's place are no visit to it (4p, trial-08)" {
+              let stub = ReplyTests.resolutionWith None
+              let going = { stub with Ops = [ MoveParty kiln ] }
+              let pages = [ taken true ]
+
+              let playSaying word (input: string) =
+                  let judge = new Judge([ "Does the party now go to", word ])
+                  ReplyTests.playOn input judge pages talk going { going with Beat = "Wend listens." } "They talk."
+
+              let endsAt (page: Page) = (Evolve.ofPages (pages @ [ page ])).PartyLocation
+
+              let! (told: Page), _, (resolving: string list), _ =
+                  playSaying "NO" "Mira says that Orra was well when they left the kiln."
+
+              Expect.equal (endsAt told) town "they are still with Wend"
+              Expect.stringContains told.Beat "Wend listens." "written anew"
+              Expect.stringContains resolving[1] "has never been there" "told why"
+
+              for word in [ "YES"; "MAYBE" ] do
+                  let! (gone: Page), _, _, _ = playSaying word "Mira walks to the kiln."
+                  Expect.equal (endsAt gone) kiln $"{word}: only a clear no keeps them here"
+          }
+
+          test "a part of the pay counts on a page with goods too" {
+              let given events = (JobPayment.terms [ taken true; page 1 events ]).Head.Given
+              let part = GoldChanged(miraId, 3)
+              let toWend id = ItemTransferred(ItemId id, HeldBy(CharacterId "wend"))
+
+              let said events =
+                  { page 1 events with
+                      Beat = "Wend pays." }
+
+              let givenSaid events = (JobPayment.terms [ taken true; said events ]).Head.Given
+              Expect.equal (givenSaid [ part ]) 3 "coin alone"
+              Expect.equal (givenSaid [ toWend "stamp"; part ]) 3 "the job's own thing is no sale"
+              Expect.equal (givenSaid [ toWend "mira-rope"; part ]) 1 "a rope costs a gold piece, and may sell for two"
+              Expect.equal (givenSaid [ toWend "mira-rope"; GoldChanged(miraId, 1) ]) 0 "its price"
+              Expect.equal (given [ part ]) 0 "where the page does not speak of Wend"
+          }
+
+          test "the question reads the pages at the place, the latest ones, and where the thing is" {
+              let told pages = (JobStory.since (Evolve.ofPages pages) pages quest).Value.Happened
+
+              let never = told [ taken true; page 1 [] ]
+              Expect.contains never "The party has never been to The Kiln." "never there"
+              Expect.contains never $"{stamp.Name}: Orra has it, not the party." "who has it"
+
+              let went =
+                  [ taken true
+                    walkIn 1
+                    page 2 [ ItemTransferred(stamp.Id, HeldBy miraId); PartyMoved(town, opened.Party) ] ]
+
+              let long =
+                  went
+                  @ [ for number in 3..9 ->
+                          { page number [] with
+                              Summary = $"Day {number}." } ]
+
+              let told = told long
+
+              Expect.equal
+                  (told |> List.filter _.StartsWith("At The Kiln"))
+                  [ "At The Kiln: They went on."; "At The Kiln: They went on." ]
+                  "both pages there, though old"
+
+              Expect.equal
+                  (told |> List.filter _.StartsWith("Elsewhere"))
+                  [ for number in 6..9 -> $"Elsewhere: Day {number}." ]
+                  "and the last four"
+
+              Expect.equal (List.last told) $"{stamp.Name}: the party has it." "the thing"
+              Expect.isNone (JobStory.since (Evolve.ofPages long) long (QuestId "other")) "another quest"
+
+              let asked pages =
+                  let told = (JobStory.since (Evolve.ofPages pages) pages quest).Value
+                  QuestionPrompts.jobQuestion told "We did it." "It is done." [ "YES"; "NO" ]
+
+              Expect.stringContains (asked [ taken true; walkIn 1 ]) "What the party really does now" "at the place"
+              Expect.stringContains (asked long) "which may believe a lie" "in town"
+
+              Expect.stringContains
+                  (asked long)
+                  "The job is done when this is so: the party has brought Wend"
+                  "their own part"
+          }
+
+          test "a part of the pay may come first; never all of it, and never more than the sum" {
+              let sum = SideQuests.gold (Evolve.ofPages [ taken true ]) Small
+              let part = sum / 2
+              let wend = CharacterId "wend"
+
+              let start =
+                  [ taken true
+                    walkIn 1
+                    page 2 [ GoalRefused(HookKey "h1") ]
+                    page 3 [ PartyMoved(town, opened.Party) ] ]
+
+              let given =
+                  start
+                  @ [ { page 4 [ GoldChanged(miraId, part) ] with
+                          Beat = "Wend counts out a part of it." } ]
+
+              let refusedOf pages ops =
+                  let world = Evolve.ofPages pages
+
+                  let context =
+                      { context pages with
+                          Denials =
+                              Some
+                                  { Denials.ofPage world [] with
+                                      Jobs = JobPayment.terms pages } }
+
+                  let _, _, rejected = Decide.applyOps context world ops
+                  rejected |> List.map _.Op
+
+              let gold amount = ChangeGold(miraId, amount)
+              Expect.isEmpty (refusedOf start [ gold part ]) "a part"
+              Expect.equal (refusedOf start [ gold (sum - 1) ]) [ gold (sum - 1) ] "a coin short is the whole"
+              Expect.equal (refusedOf given [ gold (sum - part) ]) [ gold (sum - part) ] "the rest too early"
+
+              let settle pages refused ops =
+                  JobPaid.settle (Evolve.ofPages pages) (JobPayment.terms pages) refused "" false ops
+
+              let coin (settled: JobPaid.Settled) =
+                  settled.Ops
+                  |> List.sumBy (function
+                      | ChangeGold(who, gold) when List.contains who opened.Party -> gold
+                      | _ -> 0)
+
+              let ending = CompleteQuest(quest, "done")
+              Expect.equal (coin (settle start Set.empty [ ending ])) sum "the sum, though the answer names none"
+              Expect.equal (coin (settle start Set.empty [ ending; gold (sum * 2) ])) sum "and no other sum"
+              Expect.isTrue (settle start Set.empty [ ending; gold (sum * 2) ]).IsChanged "its words may name the other"
+              Expect.equal (coin (settle given Set.empty [ ending; gold sum ])) (sum - part) "the rest, after a part"
+
+              Expect.equal
+                  (coin (settle start Set.empty [ ending; gold sum; gold -2 ]))
+                  (sum - 2)
+                  "an ale is still paid for"
+
+              let away = page 4 [ PartyMoved(kiln, opened.Party) ]
+              let fromAway = settle (start @ [ away ])
+
+              Expect.equal
+                  (coin (fromAway Set.empty [ ending; gold sum ]))
+                  0
+                  "Wend is not there: their promise comes after"
+
+              Expect.equal (coin (fromAway Set.empty [ ending; gold 2 ])) 2 "other coin stays"
+              Expect.equal (coin (fromAway Set.empty [ MoveParty town; ending ])) sum "the answer takes them to Wend"
+
+              let isOpen = settle start (Set.singleton quest) [ ending; gold part ]
+              Expect.equal isOpen.Ops [ ending; gold part ] "nothing for an ending that the rules refuse"
+
+              let promised = settle start Set.empty [ PromiseReward(wend, sum, None, "the job") ]
+              Expect.isEmpty promised.Ops "the job owes its pay: no words promise it again"
+
+              // The page on which the party says yes is written while the job is still on offer.
+              let world = Evolve.ofPages start
+
+              let onOffer =
+                  { world with
+                      Hooks = world.Hooks |> List.map (fun hook -> { hook with Taken = None }) }
+
+              // Nobody pays it all as the party says yes, either; a part, or the price of something sold, may be paid.
+              let context =
+                  { context start with
+                      Denials = Some(Denials.ofPage onOffer []) }
+
+              let refusedAs world ops =
+                  let _, _, rejected = Decide.applyOps context world ops
+                  rejected |> List.map _.Op
+
+              Expect.equal (refusedAs onOffer [ gold sum ]) [ gold sum ] "all of it before the job"
+              Expect.isEmpty (refusedAs onOffer [ gold part ]) "a part"
+              Expect.isEmpty (refusedAs { onOffer with Hooks = [] } [ gold sum ]) "coin where no job is on offer"
+
+              let agreed = JobPaid.settle onOffer [] Set.empty "" false [ PromiseReward(wend, sum, None, "the job") ]
+              Expect.isEmpty agreed.Ops "nor on the page that takes it"
+
+              let owing = (JobPayment.after (given @ [ page 5 [ QuestEnded(quest, Completed "done") ] ])).Head
+
+              match owing with
+              | PromiseMade promise -> Expect.equal promise.Amount (sum - part) "code owes the rest"
+              | other -> failtest $"%A{other}"
           }
 
           testTask "a whole page: the repair she steps into asks nobody else for an earned truth (#523)" {
@@ -470,6 +1505,43 @@ let tests =
               Expect.isFalse (pells.Contains "THE PARTY ASKS FOR THIS NOW") "put to Pell, who may not answer: it waits"
               let! (both: string) = play (Check("they know", SkillCheck Insight, Medium, Normal, None))
               Expect.stringContains both "so Orra [orra], whomever" "put to them both: she alone tells it"
+
+              // She was the only one asked, and `play` checks that the repair says she stands in the way (#334).
+              let! (hers: string) = play (Contest(SkillCheck Insight, CharacterId "orra", SkillCheck Deception))
+              Expect.stringContains hers "THE PARTY ASKS FOR THIS NOW" "put to Orra: she still tells it"
+          }
+
+          testTask "a whole page: the repair she steps into tells nobody else that they were won over (#444)" {
+              let press who =
+                  task {
+                      let! (played: Page), _, (resolving: string list), _ =
+                          ReplyTests.playWith
+                              (new Cassette.Handler(Cassette.Replay "no-such-folder"))
+                              [ taken true; walkIn 1; page 2 [] ]
+                              // A won check brings her in before the first answer; a won contest does not.
+                              { talk with
+                                  Kind = Contest(SkillCheck Persuasion, CharacterId who, AbilityCheck Strength) }
+                              { ReplyTests.resolutionWith None with
+                                  Ops = [ CompleteQuest(quest, "done") ] }
+                              "Mira looks round the kiln."
+
+                      Expect.isTrue
+                          (played.Rolls
+                           |> List.exists (function
+                               | Contested(_, _, _, _, actorWins) -> actorWins
+                               | _ -> false))
+                          "won, with the story's own dice"
+
+                      Expect.hasLength resolving 2 "the answer and the repair"
+                      Expect.stringContains resolving[0] "WON OVER ON THIS PAGE" "in the first request"
+                      Expect.stringContains resolving[1] "IN THE WAY: Orra [orra]" "she steps in"
+                      return resolving[1]
+                  }
+
+              let! (pells: string) = press "pell"
+              Expect.isFalse (pells.Contains "WON OVER ON THIS PAGE") "Pell may not answer now"
+              let! (orras: string) = press "orra"
+              Expect.stringContains orras "WON OVER ON THIS PAGE:\n- Orra [orra]" "she was won over herself"
           }
 
           testTask "a whole page: a won roll brings her in before anything is told, and she says why" {

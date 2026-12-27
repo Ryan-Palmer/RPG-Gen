@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261225-000235-393-play-long-new",
+    "Scenario": "compass-long",
+    "Seed": 2,
+    "Page": 13
+  },
+  "opening": "compass",
+  "script": [
+    "Bram charges the nearest hooded man to engage him in melee, while Mira attempts to circle around the group to catch the second man by surprise.",
+    "Mira attempts to disarm the man with the scimitar while Bram delivers a heavy blow to the attacker who swung at his chest.",
+    "Mira tries to push through the pain to strike at her attackers, while Bram swings his longsword in wide arcs to clear space around her."
+  ],
+  "untilFightEnds": true
+}

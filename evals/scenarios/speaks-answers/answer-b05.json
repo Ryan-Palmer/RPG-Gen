@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Ysolde and Fenn step out into the lantern light. \"We only wanted shelter from the rain until dawn,\" says Ysolde."
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-07",
+    "Seed": 1,
+    "Page": 12
+  }
+}

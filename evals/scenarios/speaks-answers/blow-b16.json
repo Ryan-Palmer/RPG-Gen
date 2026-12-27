@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Ysolde steps out of the dark and whacks the watchman with the spear on the helmet."
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-31",
+    "Seed": 1,
+    "Page": 2
+  }
+}

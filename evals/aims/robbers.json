@@ -1,0 +1,58 @@
+[
+  {
+    "Run": "20261224-210016-317-dangers-new",
+    "Scenario": "foe-18",
+    "Seed": 1,
+    "Page": 5,
+    "Kind": "bandit"
+  },
+  {
+    "Run": "20261225-123016-509-play-head",
+    "Scenario": "foe-36",
+    "Seed": 1,
+    "Page": 8,
+    "Kind": "bandit"
+  },
+  {
+    "Run": "20261212-154613-154-hard-combat",
+    "Scenario": "bell-bandits",
+    "Seed": 3,
+    "Page": 0,
+    "Kind": "bandit"
+  },
+  {
+    "Run": "20261212-171832-nb-ff",
+    "Scenario": "bell-passive",
+    "Seed": 2,
+    "Page": 1,
+    "Kind": "bandit"
+  },
+  {
+    "Run": "20261212-184303-nb-long-new",
+    "Scenario": "bell-long",
+    "Seed": 2,
+    "Page": 9,
+    "Kind": "bandit"
+  },
+  {
+    "Run": "20261225-100836-400-harm-s2",
+    "Scenario": "fight-05",
+    "Seed": 2,
+    "Page": 0,
+    "Kind": "bandit"
+  },
+  {
+    "Run": "20261210-113627-passive-a",
+    "Scenario": "bell-passive",
+    "Seed": 1,
+    "Page": 5,
+    "Kind": "bandit"
+  },
+  {
+    "Run": "20261225-084311-400-head3",
+    "Scenario": "fight-07",
+    "Seed": 1,
+    "Page": 4,
+    "Kind": "bandit"
+  }
+]

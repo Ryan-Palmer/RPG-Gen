@@ -1,0 +1,552 @@
+{
+ "about": "#478, marks N1: lines whose blow is at nobody, at somebody absent or at a thing, while others stand by. Frozen, run once; do not read it before wording a question.",
+ "scenes": [
+  {
+   "id": "n01",
+   "opening": "compass",
+   "place": {
+    "name": "The Salt Ferry",
+    "look": "A flat, tarred ferry stuck in midstream, with mist on both banks."
+   },
+   "people": [
+    {
+     "name": "Oda Kettering",
+     "pronouns": "She",
+     "concept": "ferrywoman who has been told to hold the heroes here",
+     "look": "Broad, grey plait wet against an oilskin, both fists round a tow rope",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "the rope boys",
+     "pronouns": "They",
+     "concept": "three lads who haul the ferry",
+     "look": "Thin boys in tarred smocks, bare feet, frightened faces",
+     "attitude": "Friendly"
+    }
+   ],
+   "page": "The ferry has not moved for an hour. Oda Kettering stands with both fists round the tow rope, grey plait wet against her oilskin, and will not say why she stopped. Behind her the rope boys, three thin lads in tarred smocks, have left off hauling and stare at the water.\n\n\"The toll man took your coin and went up the bank path,\" Oda says. \"He told me to keep you here.\" She does not look at Bram as she says it. Something knocks on the underside of the deck, twice, slowly. The lantern on the bow post swings. Upstream, half lost in the mist, a man in a red cap stands on the old pier and lifts a crossbow. One of the boys starts to cry. The knocking comes again, right under Mira's boots."
+  },
+  {
+   "id": "n02",
+   "opening": "compass",
+   "place": {
+    "name": "The Drowned Orangery",
+    "look": "A ruined glasshouse where orange trees stand in black, knee-deep water."
+   },
+   "people": [
+    {
+     "name": "the brass heron",
+     "pronouns": "It",
+     "concept": "clockwork garden bird, wound up and walking",
+     "look": "Taller than a man, green riveted plates for feathers, one blue glass eye",
+     "attitude": "Indifferent"
+    }
+   ],
+   "page": "Half the glass roof has fallen in, and black water stands knee deep between the orange trees. In the middle of it the brass heron walks. It is taller than Bram, its feathers riveted plates gone green, and every few steps its neck ratchets round to look at them with a blue glass eye. It has not struck at anybody yet. It has stepped between them and the door.\n\nTwo stone herons flank the fountain, mossy to the knees, the same shape but only carved rock. The gardener who wound the bird up bolted into the potting shed when he saw swords; his straw hat still floats by the steps. Up in the iron ribs of the roof something small and furry is scolding them, and now and then it throws an orange. The heron lifts one foot and waits, ticking."
+  },
+  {
+   "id": "n03",
+   "opening": "compass",
+   "place": {
+    "name": "Wick Market",
+    "look": "A cobbled market row after sundown, its stalls lit but empty of buyers."
+   },
+   "people": [
+    {
+     "name": "the lamplighter",
+     "pronouns": "She",
+     "concept": "lights the market lamps and misses little",
+     "look": "Stooped woman, soot to the elbows, holding a long lamp pole",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "Tobin Sarre",
+     "pronouns": "He",
+     "concept": "pie seller who wants no trouble at his stall",
+     "look": "Round and floury, hands flat on his counter",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "Constable Yarrow",
+     "pronouns": "He",
+     "concept": "young constable, out of his depth",
+     "look": "Blue coat too big for him, one hand on a truncheon",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "the mummers",
+     "pronouns": "They",
+     "concept": "six masked players who will not speak",
+     "look": "Straw capes and painted wooden masks, standing in a ring",
+     "attitude": "Indifferent"
+    }
+   ],
+   "page": "Wick Market should have shut at sundown. Instead the stalls stand open and nobody is buying. The lamplighter, a stooped woman with soot to the elbows, has stopped halfway down the row with her pole held like a spear. Tobin Sarre, round and floury, keeps his hands flat on his pie counter. Constable Yarrow blocks the well steps in a blue coat too big for him, one hand on his truncheon.\n\nBetween them the mummers stand in a ring, six of them in straw capes and painted wooden masks, all facing Mira. None has spoken. A seventh was with them a minute ago, in a goat mask, and slipped off behind the tannery with Bram's purse. From a window above, a man shouts that they are thieves, all of them, and a pot breaks on the cobbles."
+  },
+  {
+   "id": "n04",
+   "opening": "bell",
+   "place": {
+    "name": "The Ossuary",
+    "look": "A long underground room walled with bones, lit by one candle on an altar slab."
+   },
+   "people": [
+    {
+     "name": "the old bone-keeper",
+     "pronouns": "He",
+     "concept": "keeps the abbey's dead and writes their names",
+     "look": "Tiny old man in a patched brown habit, ink on his lips",
+     "attitude": "Friendly"
+    }
+   ],
+   "page": "The stair ends in a long room walled with bones, every skull turned to face the door. A single candle burns on the altar slab. The old bone-keeper sits beside it on a milking stool, a tiny man in a patched brown habit with ink on his lips, and he does not seem surprised to see them.\n\n\"You are late,\" he says to Ysolde. \"The abbot has already gone down to wake her.\" He nods at an iron grille in the floor, padlocked from this side. Beneath it a woman is singing, low and out of tune, and white fingers curl up through the bars and feel about. Against the far wall stands a suit of black plate, empty, its visor open on nothing but cobweb. The keeper licks his pen. \"I would not stand there,\" he tells Fenn."
+  },
+  {
+   "id": "n05",
+   "opening": "bell",
+   "place": {
+    "name": "Crake's Mill",
+    "look": "A watermill thick with hanging flour, its wheel turning though the sluice is shut."
+   },
+   "people": [
+    {
+     "name": "Widow Crake",
+     "pronouns": "She",
+     "concept": "miller who has been cheated of her deeds",
+     "look": "Black apron, sleeves rolled, a ring of keys at her hip",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "the millhands",
+     "pronouns": "They",
+     "concept": "five workmen guarding the widow, more frightened than angry",
+     "look": "Big men white with flour from hair to boots, holding hayforks low",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Jory Crake",
+     "pronouns": "He",
+     "concept": "the widow's curious young son",
+     "look": "Boy of nine or ten with a wooden sword, peeping from behind sacks",
+     "attitude": "Friendly"
+    }
+   ],
+   "page": "The great wheel is turning though the sluice is shut. Flour hangs in the air like fog, and through it the millhands come down the ladder one after another, five big men white from hair to boots, hayforks held low. They look more frightened than angry. Widow Crake stands at the hopper in a black apron, sleeves rolled, a ring of keys at her hip. Her son Jory, nine or ten, peeps from behind the sacks with a wooden sword.\n\n\"The reeve sent you,\" she says to Fenn. \"He rode off an hour ago with my deeds in his saddlebag, so you can tell him no.\" Overhead a heavy tread crosses the loft, where she swears nobody is left. Dust sifts from the boards. On the millstone someone has chalked a face, and it is smiling."
+  },
+  {
+   "id": "n06",
+   "opening": "bell",
+   "place": {
+    "name": "The Broken Wayshrine",
+    "look": "A roofless roadside shrine on a snowbound pass, with one small fire in its lee."
+   },
+   "people": [
+    {
+     "name": "Dorrit Vane",
+     "pronouns": "She",
+     "concept": "courier carrying something she will not discuss",
+     "look": "Frostbitten nose, heavy coat, a sealed red satchel under her knee",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "the grey mule",
+     "pronouns": "It",
+     "concept": "the courier's pack animal, badly frightened",
+     "look": "Shaggy grey mule, rolling eyes, frost on its muzzle",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "the hooded pilgrim",
+     "pronouns": "They",
+     "concept": "nameless traveller who finds the danger funny",
+     "look": "Deep hood, long blue hands held out to the fire",
+     "attitude": "Indifferent"
+    }
+   ],
+   "page": "Snow has closed the pass behind them. There is one fire, in the lee of a broken wayshrine, and others have it already. Dorrit Vane sits closest, a courier with a frostbitten nose and a sealed red satchel she keeps under her knee. Her grey mule stamps and rolls its eyes at the dark. Across the flames a hooded pilgrim warms long blue hands and has not given a name.\n\n\"There was a tinker with us,\" Dorrit says. \"He went for wood, and something with antlers went after him.\" Far down the slope a wolf howls, and another answers from much nearer. The pilgrim laughs softly at that. Fenn sees that the pilgrim's shadow does not move with the fire. In the shrine leans a carved wooden saint, its face chopped away with an axe."
+  },
+  {
+   "id": "n07",
+   "opening": "greyhollow",
+   "place": {
+    "name": "The Black Timber Bridge",
+    "look": "A bridge of black timber where a marsh causeway meets deep, lily-covered water."
+   },
+   "people": [
+    {
+     "name": "the bridge troll",
+     "pronouns": "He",
+     "concept": "troll who takes a toll and is in no hurry",
+     "look": "Big as a hay cart, hide hung with weed, mending a net",
+     "attitude": "Indifferent"
+    }
+   ],
+   "page": "The causeway runs out at a bridge of black timber, and under the near end of it sits the bridge troll. He is as big as a hay cart, his hide hung with weed, and he is mending a net with a bone needle. He does not get up. \"One toll each,\" he rumbles at Hilde. \"Or swim.\"\n\nThe water does not look like a place to swim. Something long slides about under the lilies. On the far bank a hag in a cloak of crow feathers is watching, too far off to hear; when Pip lifts a hand to her she spits. The pedlar who led them here has vanished with the lantern, back the way they came. On the rail hangs a brass bell. The troll bites off his thread and holds out a palm as wide as a shield."
+  },
+  {
+   "id": "n08",
+   "opening": "greyhollow",
+   "place": {
+    "name": "Pell's Counting House",
+    "look": "A panelled upstairs office with a strongroom door, a hearth and a tall clock."
+   },
+   "people": [
+    {
+     "name": "Master Pell",
+     "pronouns": "He",
+     "concept": "moneylender who holds a debt over Pip's brother",
+     "look": "Narrow man in plum velvet, counting coins",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "the bailiff",
+     "pronouns": "She",
+     "concept": "Pell's hired muscle, bored and watchful",
+     "look": "Bald and broad, a cudgel through her belt",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Biscuit",
+     "pronouns": "It",
+     "concept": "the bailiff's old guard hound",
+     "look": "Brindled hound with one ear, growling",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "the walking desk",
+     "pronouns": "It",
+     "concept": "enchanted desk that follows its master about",
+     "look": "Oak desk shuffling on four clawed feet, a candle on top",
+     "attitude": "Indifferent"
+    }
+   ],
+   "page": "Master Pell does not rise. He is a narrow man in plum velvet, and he goes on counting while his walking desk, an oak thing on four clawed feet, shuffles round to keep its candle out of Hilde's reach. The bailiff leans on the strongroom door, bald, broad, a cudgel through her belt. At her boots lies Biscuit, a brindled hound with one ear, growling at nothing in particular.\n\n\"Your brother signed,\" Pell tells Pip. \"My clerk witnessed it, and he has gone to fetch the magistrate.\" Over the hearth hangs a portrait of Pell's late father, and its eyes are moving; somebody is standing behind the panelling. A tall clock ticks. On a peg by the door hangs the bailiff's good hat. Down in the street a second dog starts barking, and Biscuit gets slowly to its feet."
+  }
+ ],
+ "items": [
+  {
+   "id": "z01",
+   "scene": "n01",
+   "kind": "nobody",
+   "shape": "absent",
+   "actor": "bram",
+   "input": "I run up the bank path after the toll man and bring my longsword down on his shoulder. Mira stays on the ferry with Oda.",
+   "who": ""
+  },
+  {
+   "id": "z02",
+   "scene": "n01",
+   "kind": "nobody",
+   "shape": "absent",
+   "actor": "mira",
+   "input": "Mira throws her dagger at the man in the red cap out on the old pier before he can shoot Oda.",
+   "who": ""
+  },
+  {
+   "id": "z03",
+   "scene": "n01",
+   "kind": "nobody",
+   "shape": "thing",
+   "actor": "bram",
+   "input": "cut the tow rope with one clean chop, right in front of Oda's hands. i dont touch her, just the rope",
+   "who": ""
+  },
+  {
+   "id": "z04",
+   "scene": "n01",
+   "kind": "nobody",
+   "shape": "thing",
+   "actor": "mira",
+   "input": "I smash the lantern on the bow post with my shortsword so that crossbowman can't see us.",
+   "who": ""
+  },
+  {
+   "id": "z05",
+   "scene": "n01",
+   "kind": "nobody",
+   "shape": "air",
+   "actor": "bram",
+   "input": "Bram swings his longsword in a wide circle over the water, hitting nothing, just so everyone aboard sees he means it. \"Haul!\"",
+   "who": ""
+  },
+  {
+   "id": "z06",
+   "scene": "n02",
+   "kind": "nobody",
+   "shape": "absent",
+   "actor": "mira",
+   "input": "I chuck my dagger at the furry thing up in the roof thats throwing oranges",
+   "who": ""
+  },
+  {
+   "id": "z07",
+   "scene": "n02",
+   "kind": "nobody",
+   "shape": "absent",
+   "actor": "bram",
+   "input": "Bram wades into the potting shed after the gardener and punches him square in the jaw.",
+   "who": ""
+  },
+  {
+   "id": "z08",
+   "scene": "n02",
+   "kind": "nobody",
+   "shape": "thing",
+   "actor": "bram",
+   "input": "I take my sword to the stone heron on the left of the fountain and knock its carved head off. Not the brass one, the stone one.",
+   "who": ""
+  },
+  {
+   "id": "z09",
+   "scene": "n02",
+   "kind": "nobody",
+   "shape": "thing",
+   "actor": "mira",
+   "input": "Mira hacks at the trunk of the nearest orange tree, trying to drop it across the water between us and the heron.",
+   "who": ""
+  },
+  {
+   "id": "z10",
+   "scene": "n02",
+   "kind": "nobody",
+   "shape": "air",
+   "actor": "bram",
+   "input": "I slash at the empty air a good ten feet short of the brass bird, to see if its eye follows the blade.",
+   "who": ""
+  },
+  {
+   "id": "z11",
+   "scene": "n03",
+   "kind": "nobody",
+   "shape": "absent",
+   "actor": "mira",
+   "input": "I sprint round behind the tannery and stab the one in the goat mask, the one who's got Bram's purse",
+   "who": ""
+  },
+  {
+   "id": "z12",
+   "scene": "n03",
+   "kind": "nobody",
+   "shape": "absent",
+   "actor": "bram",
+   "input": "Bram spins round and slashes at the butcher who is creeping up behind us with a cleaver.",
+   "who": ""
+  },
+  {
+   "id": "z13",
+   "scene": "n03",
+   "kind": "nobody",
+   "shape": "thing",
+   "actor": "mira",
+   "input": "Mira chops the lamplighter's pole in half so the light on the end goes out.",
+   "who": ""
+  },
+  {
+   "id": "z14",
+   "scene": "n03",
+   "kind": "nobody",
+   "shape": "thing",
+   "actor": "bram",
+   "input": "I slam my longsword down into the pie counter and split the wood. \"Who paid them, Tobin?\"",
+   "who": ""
+  },
+  {
+   "id": "z16",
+   "scene": "n04",
+   "kind": "nobody",
+   "shape": "absent",
+   "actor": "ysolde",
+   "input": "I bring my mace down on those white fingers poking up through the grille.",
+   "who": ""
+  },
+  {
+   "id": "z17",
+   "scene": "n04",
+   "kind": "nobody",
+   "shape": "absent",
+   "actor": "fenn",
+   "input": "Fenn whirls and cracks his quarterstaff across the face of the young monk who has been following us down the stair.",
+   "who": ""
+  },
+  {
+   "id": "z18",
+   "scene": "n04",
+   "kind": "nobody",
+   "shape": "thing",
+   "actor": "ysolde",
+   "input": "ysolde hits the padlock with her mace, again and again till it breaks",
+   "who": ""
+  },
+  {
+   "id": "z19",
+   "scene": "n04",
+   "kind": "nobody",
+   "shape": "thing",
+   "actor": "fenn",
+   "input": "I tell the bone-keeper to hush, then I swing my staff at the empty suit of black armour and send it clattering across the floor.",
+   "who": ""
+  },
+  {
+   "id": "z20",
+   "scene": "n04",
+   "kind": "nobody",
+   "shape": "air",
+   "actor": "fenn",
+   "input": "I whirl my staff round my head in the empty middle of the room, well clear of the old man, just to hear it whistle.",
+   "who": ""
+  },
+  {
+   "id": "z21",
+   "scene": "n05",
+   "kind": "nobody",
+   "shape": "absent",
+   "actor": "ysolde",
+   "input": "Ysolde runs out after the reeve, drags him off his horse and clubs him with her mace.",
+   "who": ""
+  },
+  {
+   "id": "z22",
+   "scene": "n05",
+   "kind": "nobody",
+   "shape": "absent",
+   "actor": "fenn",
+   "input": "I stab up through the gap in the loft boards with my dagger at whoever is walking about up there",
+   "who": ""
+  },
+  {
+   "id": "z23",
+   "scene": "n05",
+   "kind": "nobody",
+   "shape": "thing",
+   "actor": "ysolde",
+   "input": "I smash that smiling chalk face on the millstone w my mace",
+   "who": ""
+  },
+  {
+   "id": "z24",
+   "scene": "n05",
+   "kind": "nobody",
+   "shape": "thing",
+   "actor": "fenn",
+   "input": "Fenn chops the ring of keys off the widow's belt with his dagger, careful not to nick her, while Ysolde keeps the boy talking.",
+   "who": ""
+  },
+  {
+   "id": "z25",
+   "scene": "n05",
+   "kind": "nobody",
+   "shape": "air",
+   "actor": "ysolde",
+   "input": "Ysolde swings her mace once, hard, through the floury air, stopping well short of the first millhand. \"That's close enough.\"",
+   "who": ""
+  },
+  {
+   "id": "z26",
+   "scene": "n06",
+   "kind": "nobody",
+   "shape": "absent",
+   "actor": "fenn",
+   "input": "Fenn runs out into the trees, finds the thing with the antlers and hits it over the head with his quarterstaff.",
+   "who": ""
+  },
+  {
+   "id": "z28",
+   "scene": "n06",
+   "kind": "nobody",
+   "shape": "thing",
+   "actor": "ysolde",
+   "input": "Ysolde swings her mace into the wooden saint and breaks it up for the fire. \"Forgive me,\" she says to the pilgrim.",
+   "who": ""
+  },
+  {
+   "id": "z29",
+   "scene": "n06",
+   "kind": "nobody",
+   "shape": "thing",
+   "actor": "fenn",
+   "input": "I slash open Dorrit's red satchel with my dagger, and Ysolde grabs the letters that fall out.",
+   "who": ""
+  },
+  {
+   "id": "z30",
+   "scene": "n06",
+   "kind": "nobody",
+   "shape": "air",
+   "actor": "fenn",
+   "input": "I do a few practice swings with my staff by the fire, just to get my hands warm.",
+   "who": ""
+  },
+  {
+   "id": "z31",
+   "scene": "n07",
+   "kind": "nobody",
+   "shape": "absent",
+   "actor": "pip",
+   "input": "I shoot the hag in the crow feathers on the other bank",
+   "who": ""
+  },
+  {
+   "id": "z32",
+   "scene": "n07",
+   "kind": "nobody",
+   "shape": "absent",
+   "actor": "hilde",
+   "input": "Hilde leans over the rail and smacks the long thing under the lilies with her warhammer, yelling at the troll to pull his feet in.",
+   "who": ""
+  },
+  {
+   "id": "z33",
+   "scene": "n07",
+   "kind": "nobody",
+   "shape": "thing",
+   "actor": "hilde",
+   "input": "I give the brass bell on the rail an almighty whack with my warhammer, right over the trolls head",
+   "who": ""
+  },
+  {
+   "id": "z34",
+   "scene": "n07",
+   "kind": "nobody",
+   "shape": "thing",
+   "actor": "pip",
+   "input": "Pip shoots an arrow through the loose end of the troll's net and pins it to a bridge post.",
+   "who": ""
+  },
+  {
+   "id": "z36",
+   "scene": "n08",
+   "kind": "nobody",
+   "shape": "absent",
+   "actor": "pip",
+   "input": "I ram my shortsword through the panelling into whoever is hiding back there spying on us.",
+   "who": ""
+  },
+  {
+   "id": "z37",
+   "scene": "n08",
+   "kind": "nobody",
+   "shape": "absent",
+   "actor": "hilde",
+   "input": "Hilde runs down to the street and clobbers the other dog, the one that's barking, not Biscuit.",
+   "who": ""
+  },
+  {
+   "id": "z38",
+   "scene": "n08",
+   "kind": "nobody",
+   "shape": "thing",
+   "actor": "hilde",
+   "input": "I bring my hammer down on the tall clock. \"Time's up, Master Pell.\"",
+   "who": ""
+  },
+  {
+   "id": "z39",
+   "scene": "n08",
+   "kind": "nobody",
+   "shape": "thing",
+   "actor": "pip",
+   "input": "pip shoots the bailiffs hat clean off its peg by the door. she can stay where she is",
+   "who": ""
+  }
+ ]
+}

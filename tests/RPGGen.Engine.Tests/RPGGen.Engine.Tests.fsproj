@@ -20,6 +20,7 @@
     <Compile Include="CassetteTests.fs" />
     <Compile Include="LineBreakTests.fs" />
     <Compile Include="AnswerWordsTests.fs" />
+    <Compile Include="AimPromptTests.fs" />
     <Compile Include="WaitedClock.fs" />
     <Compile Include="ReloadRetryTests.fs" />
     <Compile Include="PipelineTests.fs" />
@@ -43,6 +44,7 @@
     <Compile Include="NotebookStepTests.fs" />
     <Compile Include="ArcStepTests.fs" />
     <Compile Include="ToldPlacesTests.fs" />
+    <Compile Include="LandsTests.fs" />
     <Compile Include="NightStepTests.fs" />
     <Compile Include="BriefTests.fs" />
     <Compile Include="NarratorViewTests.fs" />
@@ -56,6 +58,7 @@
     <Compile Include="StrikeTests.fs" />
     <Compile Include="CastQuestionTests.fs" />
     <Compile Include="JoinStepTests.fs" />
+    <Compile Include="SheetTalkTests.fs" />
     <Compile Include="EdgeStepTests.fs" />
     <Compile Include="TryLinesTests.fs" />
     <Compile Include="FallenWordsTests.fs" />
@@ -63,6 +66,8 @@
     <Compile Include="DeathsTests.fs" />
     <Compile Include="ReplyTests.fs" />
     <Compile Include="JobPageTests.fs" />
+    <Compile Include="TakenBackPageTests.fs" />
+    <Compile Include="JobTellingTests.fs" />
     <Compile Include="DangerStepTests.fs" />
     <Compile Include="ShopStepTests.fs" />
     <Compile Include="AfterPageWordsTests.fs" />

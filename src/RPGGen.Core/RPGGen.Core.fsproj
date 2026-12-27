@@ -71,10 +71,14 @@
     <Compile Include="Rules/Rest.fs" />
     <Compile Include="Rules/Asked.fs" />
     <Compile Include="Rules/JobVisit.fs" />
+    <Compile Include="Rules/JobStory.fs" />
+    <Compile Include="Rules/Worth.fs" />
+    <Compile Include="Rules/JobCoin.fs" />
+    <Compile Include="Rules/JobPayment.fs" />
     <Compile Include="Care.fs" />
     <Compile Include="Rules/Denials.fs" />
+    <Compile Include="Rules/JobEnd.fs" />
     <Compile Include="Rules/Promises.fs" />
-    <Compile Include="Rules/JobPayment.fs" />
     <Compile Include="Rules/Gifts.fs" />
     <Compile Include="Rules/FoundTwice.fs" />
     <Compile Include="Rules/TreasureCoin.fs" />
@@ -86,6 +90,10 @@
     <Compile Include="Rules/Addressed.fs" />
     <Compile Include="Rules/PageLimit.fs" />
     <Compile Include="Rules/Rewards.fs" />
+    <Compile Include="Rules/JobAnswer.fs" />
+    <Compile Include="Rules/JobAdvance.fs" />
+    <Compile Include="Rules/JobClosed.fs" />
+    <Compile Include="Rules/TakenBack.fs" />
     <Compile Include="Rules/Decide.fs" />
     <Compile Include="Rules/Arrival.fs" />
     <Compile Include="Creatures.fs" />
@@ -104,11 +112,14 @@
     <Compile Include="Mundane.fs" />
     <Compile Include="Speakers.fs" />
     <Compile Include="Replies.fs" />
+    <Compile Include="Rules/JobOffer.fs" />
     <Compile Include="Mechanics.fs" />
     <Compile Include="Truths.fs" />
     <Compile Include="Hostility.fs" />
     <Compile Include="Completion.fs" />
     <Compile Include="HandIn.fs" />
+    <Compile Include="JobPaid.fs" />
+    <Compile Include="JobDeal.fs" />
     <Compile Include="Slips.fs" />
     <Compile Include="Sales.fs" />
     <Compile Include="PayerGear.fs" />
@@ -120,6 +131,7 @@
     <Compile Include="CompanionCheck.fs" />
     <Compile Include="Pay.fs" />
     <Compile Include="Commands.fs" />
+    <Compile Include="SheetTalk.fs" />
     <Compile Include="Ask.fs" />
     <Compile Include="MusicMoods.fs" />
     <Compile Include="Brief.fs" />
@@ -133,6 +145,7 @@
     <Compile Include="Combat/Leaving.fs" />
     <Compile Include="Combat/Edges.fs" />
     <Compile Include="Combat/WonTries.fs" />
+    <Compile Include="Combat/Aims.fs" />
     <Compile Include="Combat/FoeAi.fs" />
     <Compile Include="Combat/Round.fs" />
     <Compile Include="Combat.fs" />

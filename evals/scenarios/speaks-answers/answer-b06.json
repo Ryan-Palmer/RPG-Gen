@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "\"We're not with the thief. We saw him vanish into the alley and then we heard you coming, so we waited. We haven't got anything of his.\""
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-10",
+    "Seed": 1,
+    "Page": 47
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261216-100622-115-orders",
+    "Scenario": "greyhollow-goblins",
+    "Seed": 2,
+    "Page": 0
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Pip throws the longbow at Goblin Archer, while Hilde strikes at Goblin Archer with the warhammer.",
+    "Pip and Hilde both attack Goblin Archer.",
+    "We keep fighting."
+  ],
+  "untilFightEnds": true
+}

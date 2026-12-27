@@ -1,0 +1,82 @@
+{
+  "openings": [
+    {
+      "Key": "town-01",
+      "Title": "Salt on the Sill",
+      "Genre": "low fantasy on a cold northern coast",
+      "Tone": "quiet and weathered, with dry humour",
+      "Magic": "Rare; most people have seen one small charm in their lives.",
+      "Limits": "No one comes back from the dead, no one flies, and the gods never speak.",
+      "StartName": "Skerrow",
+      "StartDescription": "About nine hundred people live in this fishing port under a grey cliff. The sea lies in front of it, and bare sheep hills lie behind. One sees tarred boats on the shingle, racks of drying cod, and a long stone pier where trading ships tie up.",
+      "StartVisual": "grey stone cottages under a cliff, tarred boats on shingle, racks of drying fish, long stone pier, cold green sea, bare hills behind",
+      "Weather": "bright and cold, with a stiff sea wind",
+      "StartMinutes": 540
+    },
+    {
+      "Key": "town-02",
+      "Title": "The Reed Country",
+      "Genre": "gentle folk-tale fantasy in a wide river marsh",
+      "Tone": "warm, curious and a little strange",
+      "Magic": "Common but small; many families know a charm or two for daily work.",
+      "Limits": "No large wars, no evil gods, and no harm to children.",
+      "StartName": "Pellam Staithe",
+      "StartDescription": "Some three hundred people live here in wooden houses on stilts. Slow brown water and tall reeds lie on every side, and a raised plank road leads to dry land. One sees flat barges at the landing, eel traps hung up to dry, and ducks under the floors.",
+      "StartVisual": "wooden houses on stilts, slow brown river, tall golden reeds, flat barges at a landing, hanging eel traps, plank road over water",
+      "Weather": "thin morning mist, mild and still",
+      "StartMinutes": 465
+    },
+    {
+      "Key": "town-03",
+      "Title": "Barley and Brass",
+      "Genre": "light-hearted rural fantasy in rich farm land",
+      "Tone": "cheerful, busy and comic",
+      "Magic": "Fairly common; hired mages mend tools and light lamps for a fee.",
+      "Limits": "No torture, no plague, and no one is ever sold as a slave.",
+      "StartName": "Marden Cross",
+      "StartDescription": "About a hundred and fifty people live in this market village where two cart roads meet. Barley fields, orchards and low hedges spread out flat to the horizon. One sees a square of trodden grass, rows of striped stalls, a brick inn and a round pond with geese.",
+      "StartVisual": "village green with striped market stalls, brick inn, round pond with geese, farm carts, golden barley fields, orchards, wide flat horizon",
+      "Weather": "warm and sunny, with small white clouds",
+      "StartMinutes": 630
+    },
+    {
+      "Key": "town-04",
+      "Title": "Under the High Pass",
+      "Genre": "heroic fantasy among high mountains",
+      "Tone": "grand, hopeful and hard-working",
+      "Magic": "Uncommon and respected; a few trained rune-carvers work in each large town.",
+      "Limits": "No guns, no travel to other worlds, and no one can read minds.",
+      "StartName": "Tarnholt",
+      "StartDescription": "About two thousand people, dwarves and humans, live in this walled town on a mountain shelf. Snow peaks stand above it, and pine slopes drop to a deep valley below. One sees steep stairs for streets, slate roofs, smoking forges and a yard full of pack mules.",
+      "StartVisual": "walled town on a mountain shelf, steep stair streets, slate roofs, forge smoke, pack mules in a yard, pine slopes, snow peaks above",
+      "Weather": "clear and cool, with fresh snow on the peaks",
+      "StartMinutes": 840
+    },
+    {
+      "Key": "town-05",
+      "Title": "Red Grass Road",
+      "Genre": "frontier fantasy on a wild, dry plain",
+      "Tone": "spare, tense and adventurous",
+      "Magic": "Scarce and distrusted; it comes from old stones and wild places.",
+      "Limits": "No resurrection, no talking animals, and no kings or emperors appear.",
+      "StartName": "Dunmore Wells",
+      "StartDescription": "Around sixty people live at this caravan stop, built around three deep wells. Red grass and bare rock run to the skyline in every direction, with no farms and no other roofs in sight. One sees mud-brick walls, a long stable, water troughs and the tents of travellers.",
+      "StartVisual": "small mud-brick caravan stop, three stone wells, long stable, water troughs, patched tents, endless red grass, bare rock outcrops, huge sky",
+      "Weather": "hot, dry and dusty, with a low sun",
+      "StartMinutes": 1050
+    },
+    {
+      "Key": "town-06",
+      "Title": "Lanterns of Vessaly",
+      "Genre": "urban fantasy in a great canal city of an early age of clocks",
+      "Tone": "witty, elegant and shadowy",
+      "Magic": "Everyday and licensed; shops sell spells, and the city taxes them.",
+      "Limits": "No dragons, no end-of-the-world threats, and no time travel.",
+      "StartName": "Copperside",
+      "StartDescription": "Twelve thousand people live in this one quarter of Vessaly, a city of three hundred thousand. Canals border it on two sides, and more streets and towers stretch away beyond them. One sees tall narrow houses, metalworkers' shops, crowded bridges, and glass lanterns on every corner.",
+      "StartVisual": "tall narrow houses along a canal, copper signs, crowded arched bridges, glass street lanterns, metalworkers' shopfronts, clock towers beyond, wet cobbles",
+      "Weather": "light rain, just ending",
+      "StartMinutes": 1110
+    }
+  ]
+}

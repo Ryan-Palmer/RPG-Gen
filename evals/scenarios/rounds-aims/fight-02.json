@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 12,
+    "Run": "20261222-173725-286-b-new-s2",
+    "Scenario": "foe-16",
+    "Seed": 2
+  },
+  "opening": "compass",
+  "script": [
+    "Bram draws his weapon and moves to intercept the wolf, while Mira attempts to scramble to her feet.",
+    "Bram keeps his sword leveled at the wolf while Mira tries to stand up and move away from the trembling beast."
+  ],
+  "untilFightEnds": true
+}

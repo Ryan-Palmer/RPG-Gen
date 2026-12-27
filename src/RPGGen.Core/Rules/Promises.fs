@@ -139,10 +139,7 @@ let duplicates (accepted: (int * Op * World) list) =
         |> List.map (fun (index, _, _) -> index, again)
 
 /// What a treasure is worth, the whole stack of it.
-let worth (item: Item) =
-    match item.Kind with
-    | Treasure worth -> worth
-    | _ -> 0
+let worth = Worth.treasure
 
 /// Why a purse is gone when its coin has paid a promise (`paidFrom`). Nobody is told of it: the page tells of the coin.
 let paidOut = "its coin paid the promise"
@@ -162,9 +159,4 @@ let paidFrom (world: World) (promise: Promise) (gold: int) =
             && (worth item = gold || gold >= promise.Amount && worth item = all))
 
 /// What a thing costs to buy, all its pieces together; None for anything the table does not list.
-let price (item: Item) =
-    match item.Kind with
-    | Weapon key
-    | Armor key -> Srd.listedKey key
-    | _ -> Srd.listed item.Name
-    |> Option.map (Srd.buyPrice item.Quantity)
+let price = Worth.toBuy

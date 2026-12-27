@@ -598,6 +598,13 @@ type JobPay =
     | Fair
     | Rich
 
+/// The party's part of a job is to bring something to the one who asked (#334).
+type JobFetch =
+    /// Once they have the thing, the job is done.
+    | JustBring
+    /// Something more must be so.
+    | BringMore
+
 /// What is going on at the place of a job that code rolled (#334, docs/design/jobs-in-play.md), in words of its own: the
 /// table of troubles may change, a story may not. Hidden from the players but for `Why`.
 type JobPlace =
@@ -605,6 +612,8 @@ type JobPlace =
         At: LocationId
         /// The asker's own reason, told with the offer.
         Why: string
+        /// The party's own part, done, as what comes after "that". What others do afterwards is no part of it.
+        Done: string
         /// What each of the two people there wants.
         Wants: (CharacterId * string) list
         /// What is so, and nobody in town knows.
@@ -613,8 +622,16 @@ type JobPlace =
         Against: CharacterId
         /// They have stopped the party from meeting the goal once (`GoalRefused`), and do it no more.
         Stood: bool
+        /// The party has been here, and what they told the asker was not taken for the job done (`JobDoubted`). It is the next time.
+        Doubted: bool
+        /// The one who has it has told the party of it (`JobTold`).
+        Told: bool
         /// The thing the job is about, if somebody or something at the place has it.
         Thing: ItemId option
+        /// The thing that the one who asked gives the party to carry, when it takes the job.
+        Carried: ItemId option
+        /// None: the job is done at its place, or by what the asker is told.
+        Fetch: JobFetch option
         /// What gives it away.
         Shown: string
         /// Anybody who walks in can see it; if not, somebody has to look.
@@ -747,6 +764,16 @@ type Edge =
       Kind: EdgeKind
       By: CharacterId
       EndsAfterRound: int }
+
+/// What a foe wants in a fight (#399). Set by a `FoeAimed` event; a foe without one fights to the end.
+[<RequireQualifiedAccess>]
+type FoeAim =
+    /// To have the party's money. It shows in the words alone: nothing is taken yet (#399).
+    | Rob
+    /// To have the party gone, kept out or stopped.
+    | DriveOff
+    /// To eat, or to have at the living.
+    | Feed
 
 /// A fight in progress.
 type Combat =
@@ -978,6 +1005,8 @@ type World =
         /// The next blow of this fight that would fell a party member leaves them at 1 hit point (#402): set as a fight
         /// begins at Gentle, gone once used or when the fight ends.
         Mercy: bool
+        /// What each foe of the fight wants (#399). Empty outside a fight.
+        FoeAims: Map<CharacterId, FoeAim>
         /// The DCs set so far (#135): at most one for an obstacle and a kind of check.
         Dcs: SetDc list
         /// The story arc (#211). None: no arc yet, and every log written before it.
@@ -1139,11 +1168,21 @@ module World =
     /// healing reaches the dying). A world with no party is not over.
     let partyDead (world: World) = not world.Party.IsEmpty && heroes world |> List.forall (fun hero -> hero.Life = Dead)
 
+    /// Whether somebody of the party lives, and every living hero is Down. An animal still up cannot help them (#319).
+    let allDown (world: World) =
+        let living = heroes world |> List.filter (fun hero -> hero.Life <> Dead)
+        not living.IsEmpty && living |> List.forall (fun hero -> hero.Life = Down)
+
     /// The party took this job, and its quest is not over.
     let isOpenJob (world: World) (hook: Hook) =
         hook.Taken
         |> Option.bind (fun (quest, _) -> tryQuest quest world)
         |> Option.exists (fun quest -> quest.Status = Active)
+
+    /// This quest is a job with a place of its own (#334).
+    let isJob (world: World) (quest: QuestId) =
+        world.Hooks
+        |> List.exists (fun hook -> hook.Place.IsSome && hook.Taken |> Option.exists (fst >> (=) quest))
 
     /// The party is at this job: at its place, or, without the one who asked, at a spot that leads off it or with one of its
     /// people. The sands have a pickers' patch, and the page that makes it may leave the pickers behind.

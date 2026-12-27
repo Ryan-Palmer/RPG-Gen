@@ -57,7 +57,7 @@ let private plotter: PlotStep.Plotter =
               Revise = fun _ _ _ -> refused ()
               Odds = fun _ _ _ _ -> Task.FromResult []
               Nights = fun _ _ _ _ -> Task.FromResult(Ok { Nights = [] })
-              Hooks = None
+              Which = fun _ _ _ -> Task.FromResult []
               Noted = ignore }
       Looks = None
       Shops = None
@@ -219,6 +219,7 @@ let tests =
                   Replies.check
                       known
                       seen
+                      []
                       ""
                       (Some
                           { Who = ReplierId(Id.character (fst place.Wants.Head))

@@ -108,6 +108,8 @@ let all: Net list =
       net "edge" (count "edgeasked") (seconds "edgecheck") (count "edgeused") None
       // What a hero has from a won try that the dice gave nothing (#400): it fires when code writes the line.
       net "wonTry" (count "wontryasked") (seconds "gaincheck") (count "wontrytold") None
+      // Whether robbers want the money in a fight (#399), asked in two orders.
+      net "aim" None (seconds "aimcheck") None None
       // Whether a hero goes out of a fight with the others (#397): it fires when they stay.
       net "leave" (count "leaveasked") (seconds "leavecheck") (count "leavestayed") None
       // Damage beside the same character's Fall, which does that damage (`Mechanics.fallDamage`).
@@ -121,7 +123,8 @@ let all: Net list =
       // `Sales.capped`), as the Resolver wrote them.
       acts "fixPrices" None None (drops "pricefixed")
       acts "idleOps" None None (drops "idledropped")
-      // A hero's thing taken with nobody saying so (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`).
+      // A hero's thing taken with nobody saying so (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`), or a
+      // hero's weapon in a fight (#399, `LetGo.dropWeapons`).
       acts "untoldTaking" None None (drops "untolddropped")
       acts "untoldLore" None None (drops "loredropped")
       // Coin that repeats a treasure's worth (#413, `TreasureCoin`), or a purse its paid coin (#354, `Promises.paidFrom`).
@@ -132,6 +135,18 @@ let all: Net list =
       acts "madeTaken" None None (drops "madetaken")
       acts "hostile" (count "hostileasked") (seconds "hostilecheck") (kept "hostiledemoted")
       acts "quest" (count "questasked") (seconds "questcheck") (kept "questheld")
+      // A job with a place, ended on the party's word alone (#334, `JobDone`).
+      acts "job" (count "jobasked") (seconds "jobcheck") (kept "jobunshown")
+      // The player's words turn a job down, or only speak of its place (#334, `JobWords`).
+      acts "refusal" (count "refusalasked") (seconds "refusalcheck") (count "jobrefused")
+      acts "going" (count "goingasked") (seconds "goingcheck") (count "goingtold")
+      // Do the player's words look for work (#334)? It fires when a job is told, by the question or by code.
+      acts "work" (count "workasked") (seconds "workcheck") (count "worktold")
+      // The party kept at a job's place, out of a place the page made (#334, `JobVisit.stay`).
+      acts "jobStayed" None None (kept "jobstayed")
+      net "jobTold" None None (elsewhere "jobtold") (elsewhere "jobadded")
+      // A second report of it, accepted without a question.
+      acts "jobTrusted" None None (kept "jobtrusted")
       // A reward given whole to each member (#350).
       acts "reward" None None (kept "rewardshared")
       acts "slip" (count "slipasked") (seconds "slipcheck") (kept "slipchanged")
@@ -172,6 +187,9 @@ let all: Net list =
       // Do the player's words speak to somebody here (#379)? It fires when they speak to nobody: no reply is asked for.
       acts "spokenTo" (count "spokenasked") (seconds "spokencheck") (count "spokennobody")
       acts "truthAskedFor" (count "truthquestion") (seconds "askedforcheck") (count "truthasked")
+      // What somebody hides, pressed for with no roll (#444): it fires when code adds the roll.
+      acts "hidesRolled" (count "hidesasked") (seconds "hidescheck") (count "hidesrolled")
+      acts "hidesClosed" (count "sameasked") (seconds "openupcheck") (count "hidesclosed")
       // The words are put to somebody by name, or to nobody who is here (#491): code leaves nobody to answer.
       acts "addressed" None None (count "answernobody")
       // The words of the person spoken to (#379): told, and added to the page by code.

@@ -44,7 +44,7 @@ let private reply who says : Reply = { Who = ReplierId who; Says = says }
 
 /// Tam's words as `Replies.check` lets them through, or why not.
 let private says world text =
-    Replies.check world (seen world) "" (Some(reply "tam" text)) |> Option.map (Result.map _.Says)
+    Replies.check world (seen world) [] "" (Some(reply "tam" text)) |> Option.map (Result.map _.Says)
 
 let private line text : Replies.Line = { Speaker = tam; Says = text }
 
@@ -114,10 +114,10 @@ type Spoken(word: string, question: string) =
                     new HttpResponseMessage(System.Net.HttpStatusCode.NotFound, Content = new StringContent "no odds")
         }
 
-/// A turn on `pages`: the page, the text as it streamed, and what the Resolver and the Narrator were asked. `odds`
+/// A turn that the player sends, on `pages`: the page, the text as it streamed, and what the Resolver and the Narrator were asked. `odds`
 /// answers the closed questions; `action` is what Mira does, `resolution` what the Resolver writes.
-let private playOn
-    (input: string)
+let playSent
+    (sent: Shared.PlayerTurn)
     (odds: HttpMessageHandler)
     (pages: Page list)
     (action: PlannedAction)
@@ -145,7 +145,12 @@ let private playOn
                         (recordingEach resolving (fun call -> Json.serialize (if call = 1 then resolution else repair)))
                 Narrator = agent "narrator" (recording narrating narration) }
 
-        let! page = Pipeline.turn engine PipelineTests.header pages input events.Add CancellationToken.None
+        let! turned = Pipeline.turnOrAsk engine PipelineTests.header pages sent events.Add CancellationToken.None
+
+        let page =
+            match Expect.wantOk turned "played" with
+            | Shared.Written page -> page
+            | other -> failtest $"%A{other}"
 
         let streamed =
             events
@@ -154,8 +159,11 @@ let private playOn
                 | _ -> None)
             |> String.concat ""
 
-        return Expect.wantOk page "played", streamed, List.ofSeq resolving, List.ofSeq narrating
+        return page, streamed, List.ofSeq resolving, List.ofSeq narrating
     }
+
+/// The same for the words `input`.
+let playOn input = playSent (Shared.PlayerTurn.first input)
 
 /// `playOn`, with the words "Mira asks about the tide."
 let playRepaired odds pages action resolution repair narration =
@@ -198,7 +206,48 @@ let private turn pages answer narration =
 let tests =
     testList
         "the person spoken to answers in words (#379)"
-        [ test "the schema asks for a reply only when somebody can answer, from a closed list" {
+        [ testTask "a whole page: what a lost roll closed today gets no new roll, and the page is told why (#444)" {
+              let press: PlannedAction =
+                  { Actor = miraId
+                    Intent = "press Tam"
+                    Kind = Check("he hides it", SkillCheck Persuasion, Easy, Advantage, Some(ObstacleId "tam")) }
+
+              let die: D20 =
+                  { Faces = [ 2 ]
+                    Kept = 2
+                    Modifier = 0
+                    Total = 2
+                    Advantage = Normal }
+
+              let lost =
+                  { page 1 [] "Tam mends his net." with
+                      Actions = [ press ]
+                      Rolls = [ Checked(miraId, SkillCheck Persuasion, 15, die, false) ] }
+
+              let play events word =
+                  playWith
+                      (new Spoken(word, "The player writes"))
+                      (met @ [ lost; page 2 events "Tam mends his net." ])
+                      // Persuasion would first ask whether he is asked to join, which has no odds here.
+                      { press with
+                          Kind = Contest(SkillCheck Insight, tamId, SkillCheck Deception) }
+                      (resolutionWith None)
+                      "Tam shakes his head."
+
+              let! (again: Page), _, (resolving: string list), _ = play [] "YES"
+              Expect.isFalse (again.Rolls |> List.exists _.IsContested) "no dice"
+              Expect.stringContains resolving.Head "ASKED AGAIN TODAY: Tam [tam]" "the page is told"
+
+              let! (other: Page), _, (resolving: string list), _ = play [] "NO"
+              Expect.isTrue (other.Rolls |> List.exists _.IsContested) "another matter keeps its roll"
+              Expect.isFalse (resolving.Head.Contains "ASKED AGAIN TODAY") "and gets no note"
+
+              let! (tomorrow: Page), _, (resolving: string list), _ = play [ TimeAdvanced(24 * 60) ] "YES"
+              Expect.isTrue (tomorrow.Rolls |> List.exists _.IsContested) "the next day the dice decide again"
+              Expect.isFalse (resolving.Head.Contains "ASKED AGAIN TODAY") "and nothing is closed"
+          }
+
+          test "the schema asks for a reply only when somebody can answer, from a closed list" {
               let ids = Schema.Ids.ofWorld world
               let without = Schema.forType<Resolution> ids
               let withTam = Schema.forType<Resolution> { ids with Repliers = [ "tam" ] }
@@ -220,8 +269,8 @@ let tests =
                   "no marks, and it ends as speech does"
 
               Expect.equal (says world " ") (Some(Error Replies.NoWords)) "no words"
-              Expect.equal (Replies.check world (seen world) "" (Some(reply Replies.nobody ""))) None "nobody"
-              Expect.equal (Replies.check world (seen world) "" None) None "not asked for"
+              Expect.equal (Replies.check world (seen world) [] "" (Some(reply Replies.nobody ""))) None "nobody"
+              Expect.equal (Replies.check world (seen world) [] "" None) None "not asked for"
 
               let secret = "the warden sank the grain ship for gold"
               let plotted = notebook secret "keep the strangers away from the old well"
@@ -290,7 +339,7 @@ let tests =
                   "his own aim"
 
               let after beat =
-                  Replies.check secretive (seen secretive) beat (Some(reply "tam" "I hid it in a lobster pot."))
+                  Replies.check secretive (seen secretive) [] beat (Some(reply "tam" "I hid it in a lobster pot."))
 
               Expect.isTrue
                   (after "Tam owns that he hid it in a lobster pot." |> Option.exists _.IsOk)
@@ -369,7 +418,7 @@ let tests =
               let told = PlayersView.seen met "Ysmay steps out." hidden
 
               Expect.isTrue
-                  (Replies.check hidden told "" (Some(reply "tam" "Ysmay did it.")) |> Option.exists _.IsError)
+                  (Replies.check hidden told [] "" (Some(reply "tam" "Ysmay did it.")) |> Option.exists _.IsError)
                   "named in the beat, and still tagged hidden"
           }
 

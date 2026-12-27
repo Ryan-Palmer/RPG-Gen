@@ -321,47 +321,6 @@ let routesUser (about: string option) (world: World) (pages: Page list) (arc: Ar
           yield
               "Each route: Text, one sentence saying what the party could see, hear, find or be told that points toward the beat without stating it; Via, the cast name where the clue is, or anywhere for a rumour, a letter or a sign that can reach the party wherever they are. Put the three routes of a beat in different places, at least one of them anywhere or where the party already is." ]
 
-/// Jobs for the hub the party is in (#272, docs/design/side-quests-in-play.md section 5). Words only, until the party
-/// takes one.
-let hooksUser (world: World) (pages: Page list) =
-    let place = world.Locations[world.PartyLocation]
-
-    let people =
-        SideQuests.holders world
-        |> List.choose (fun holder ->
-            match holder with
-            | ContactPerson id -> World.tryCharacter id world
-            | ContactPlace _ -> None)
-
-    String.concat
-        "\n"
-        [ yield (Slice.stateSlice world pages).TrimEnd()
-          yield ""
-          yield "THE PARTY (never the ones who offer a job):"
-          yield! partyLines world
-          match world.Arc with
-          | Some arc ->
-              yield ""
-              yield "THE MAIN STORY:"
-              yield arcText (StoryArc.unshown arc pages) arc
-          | None -> ()
-          if not world.Hooks.IsEmpty then
-              yield ""
-              yield "JOBS OFFERED ALREADY (write other ones):"
-              yield! world.Hooks |> List.map (fun hook -> $"- {hook.Title}: {hook.Goal}")
-          yield ""
-          yield
-              $"WRITE NOW: two or three jobs that a stranger could hear of at {place.Name}. Each is a small adventure of its own near here, about local people and their trouble. None is the main story or a part of it: a job never needs its people, things or questions, and could be done if the main story did not exist. Make the jobs different kinds of trouble from each other."
-          yield "- Title: the job's name, two to five words."
-          yield
-              "- Goal: one sentence saying what is asked and what counts as done. Name whoever or whatever it is about, by name and never by id. Never say how to do it."
-          yield
-              $"- Holder: who has the job. {Id.location place.Id} for one that is common talk or on a notice here; or the id of a person here for a trouble of their own, at most one job each."
-          for person in people do
-              yield $"  - {Id.character person.Id}: {person.Name}, {person.Concept}"
-          yield
-              "- Pay: Unpaid (thanks or a favour), Small (an errand with little danger), Fair (some danger) or Rich (great danger, from someone who can pay it)." ]
-
 let private causeText (cause: Revision) (arc: Arc) =
     match cause with
     | BeatLost key ->
@@ -508,6 +467,42 @@ let takenQuestion (title: string) (goal: string) (holder: string) (input: string
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield $"""Answer with one word: {String.Join(", ", order)}.""" ]
 
+/// The answers of the choosing question for `count` jobs: a letter for each, in the note's order, or NONE.
+let chosenWords (count: int) = ([ "A"; "B"; "C" ] |> List.truncate count) @ [ "NONE" ]
+
+/// The choosing question (#272), after a page with several jobs in its note: which one did the party take? `jobs`: title,
+/// goal and holder, in the note's order. `read`: the page the player had read when they wrote, for "the first" or "the
+/// other one".
+let chosenQuestion
+    (jobs: (string * string * string) list)
+    (read: string)
+    (input: string)
+    (told: string)
+    (order: string list)
+    =
+    let lettered = List.zip (List.truncate jobs.Length (chosenWords jobs.Length)) jobs
+
+    let options =
+        Map
+            [ yield!
+                  lettered
+                  |> List.map (fun (letter, (title, _, _)) ->
+                      letter, $"the party agreed to do \"{title}\", or began to do it")
+              yield "NONE", "it took none of them, or not yet, or the job it wanted is no longer there to do" ]
+
+    String.concat
+        "\n"
+        [ yield "Jobs on offer:"
+          for letter, (title, goal, holder) in lettered do
+              yield $"{letter}. {title} ({holder}): {goal}"
+          yield $"What the player had just read: {read}"
+          yield $"The player wrote: {input}"
+          yield $"What happened: {told}"
+          yield
+              "Which of these jobs did the party take on this page? \"The first\" or \"the last\" means the order in what the player had just read. If the party wants more than one, answer the one it begins with, or else the one the player names first."
+          yield! order |> List.map (fun word -> $"{word}: {options[word]}")
+          yield $"""Answer with one word: {String.Join(", ", order)}.""" ]
+
 /// The safe-place question (§7), once for each new place.
 let safeRule =
     "You help run a D&D storybook game. A place is safe only when people can stop there without danger: rest, talk and trade. A place with enemies, wild beasts, traps or a threat close by is not safe."
@@ -580,20 +575,30 @@ let sequelOpening =
 
 // ---------- What the arc adds to the Resolver's note and the plotter's request (§6, §7) ----------
 
-/// The jobs on offer on the next page (#272). Whether the page took one is asked after it (`takenQuestion`).
+/// The jobs on offer here that the party knows of (#272). Whether the page took one is asked after it (`takenQuestion`).
+/// One that nobody has told yet is not among them: `JobOffer` says when it is told.
 let private jobLines (world: World) (page: int) =
-    match SideQuests.offered world page with
+    match SideQuests.known world page with
     | [] -> []
     | hooks ->
         [ yield
-              "JOBS ON OFFER HERE (the party's to ask about or leave: tell them of one only when they look for work or talk with whoever has it):"
+              "JOBS ON OFFER HERE (told already: the party's to take or leave; nobody tells of one again unless the party asks):"
           for hook in hooks do
               let holder =
                   match hook.Holder with
                   | ContactPerson id -> $"{world.Characters[id].Name} has it"
                   | ContactPlace _ -> "common talk or a notice here"
 
-              yield $"- \"{hook.Title}\" ({holder}): {hook.Goal}"
+              let why = hook.Place |> Option.map (fun place -> $" Why: {place.Why}") |> Option.defaultValue ""
+
+              let carried =
+                  hook.Place
+                  |> Option.bind _.Carried
+                  |> Option.bind world.Items.TryFind
+                  |> Option.map (fun item -> $" The party gets the {item.Name} to carry when it says yes.")
+                  |> Option.defaultValue ""
+
+              yield $"- \"{hook.Title}\" ({holder}): {hook.Goal}{why} {SideQuests.payWords world hook.Pay}{carried}"
           yield
               "When the party agrees to one, let the page show it plainly. The game writes that quest down itself: no StartQuest for a job of this list." ]
 

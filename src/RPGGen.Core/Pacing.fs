@@ -126,6 +126,7 @@ let substantive (event: Event) =
     | DeathSaveRolled _
     | MercyBegan
     | HeroSpared _
+    | FoeAimed _
     | ResourceGranted _
     | SpellsSet _
     | ConcentrationStarted _
@@ -161,6 +162,8 @@ let substantive (event: Event) =
     | HooksSeeded _
     | HookTaken _
     | GoalRefused _
+    | JobDoubted _
+    | JobTold _
     | SideQuestDrafted _
     | QuestServed _
     | SideQuestReturning _

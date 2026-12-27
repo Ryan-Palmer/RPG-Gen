@@ -55,6 +55,12 @@
     <Compile Include="Hunter.fs" />
     <Compile Include="JobSets.fs" />
     <Compile Include="JobSamples.fs" />
+    <Compile Include="JobLands.fs" />
+    <Compile Include="JobWork.fs" />
+    <Compile Include="JobClaims.fs" />
+    <Compile Include="JobReports.fs" />
+    <Compile Include="JobStories.fs" />
+    <Compile Include="JobTrials.fs" />
     <Compile Include="GiftSet.fs" />
     <Compile Include="Quiz.fs" />
     <Compile Include="Compare.fs" />
@@ -92,6 +98,9 @@
     <Compile Include="Commands\StrikesCommand.fs" />
     <Compile Include="Commands\CastsCommand.fs" />
     <Compile Include="Commands\JobsCommand.fs" />
+    <Compile Include="Commands\JobAsksCommand.fs" />
+    <Compile Include="Commands\JobStoriesCommand.fs" />
+    <Compile Include="Commands\JobTrialsCommand.fs" />
     <Compile Include="Commands\GearCommand.fs" />
     <Compile Include="HandedSet.fs" />
     <Compile Include="Commands\HandedCommand.fs" />
@@ -99,6 +108,8 @@
     <Compile Include="Commands\RulingsCommand.fs" />
     <Compile Include="Commands\EdgesCommand.fs" />
     <Compile Include="Commands\WonTriesCommand.fs" />
+    <Compile Include="Commands\AimsCommand.fs" />
+    <Compile Include="Commands\SheetsCommand.fs" />
     <Compile Include="Commands\SetPiecesCommand.fs" />
     <Compile Include="Commands\DangersCommand.fs" />
     <Compile Include="Commands\ShopsCommand.fs" />

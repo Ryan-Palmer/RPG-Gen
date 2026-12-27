@@ -15,7 +15,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - [ ] Play checkpoint: Ryan plays the full storybook (#155; it replaces checkpoint 1, #3).
 - [ ] A book can end: act 1 is almost never left (#288, with #335, #336, #337 and #339).
 - [ ] The world is made first, and the story woven through it (#327).
-- [ ] Side quests in play (#272, #334).
+- [x] Side quests in play (#272, #334): live 27 Dec, run `20261225-212334-334-after`, 9 of 9 honest jobs ended.
 - [ ] Long-story soak of 50 pages or more (#32), and the story judge calibrated on Ryan's scores (#33).
 
 ## Last done
@@ -30,7 +30,6 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - **#288, #469** acts in another shape (Ryan, 25 Dec): an act is a region, its event waits at a place, a condition may hold it back, and the players know only what the heroes know. Today act 1 ended in 0 of 6 stories. The aim in the journal is parked (`aim.md`); an added paragraph that tells the event failed two probes. Told by the next page's own writers it no longer goes against the story, but 25 of 30 told it (27 needed): `event-next-page-marks.md`. A check whether a page told it missed twice (`event-one-thing.md`). Given to one page, once, it is told on 24 and 25 of 30 (26 needed; about 5 without it), and 3 pages repeat it: not landed (`event-given-once.md`). **Next:** no more single pages; whole stories against v2 once #435's typed moves are in; then the region and the plan together (#514 fills it).
 - **Rehearsal** (25 Dec): six long stories on e137a9f7b beside six of 22 Dec, blind readers. No crash and no hero lost. 3 of 6 stop in one scene, 5 of 6 hold a danger that never comes, tries find nothing in all six, and two people die against the player's words. `docs/design/rehearsal.md` section 5.
 - **#435** (25 Dec): the map's button moves the party to a place near by in code: 21 of 24 presses, 14 before. A question for typed lines failed three tests and is gone (`where-the-line-goes.md`, section 14): about half of the typed lines that take the party away move it. **Next:** whole stories need a reason to go on (#469). One hero goes and all are moved: always so, about one page in two stories, rests (`one-goes.md`).
-- **#514** (25 Dec): 40 lands and 20 openings of ours (`Tables/Regions.fs`, `Openings.fs`), each land with ties to a story; one loader adds known worlds from the ignored `worlds/`; nothing in play reads them yet. **#469 step B** (`region-plan.md`): the spine as it is, a land that serves it, then act 1 written over that land. Matching a finished plan with a land failed twice (sections 8 and 9). **#516** is parked (`lore-in-play.md`). The land first, as a new story's world, was stopped by a reading of 72 saved plans before any run: plans use the places sent, but lose a reason elsewhere no more often (11 of 36 against 10; `land-first.md`). Step B ends there. `docs/design/regions.md`, `campaign-file.md`. **Next:** the 16 written lands as places to begin a new story, on paper.
 - **#480** (24 Dec): the second walk as a new player, desktop, phone and keyboard; `tests/e2e/walk.spec.ts`. The library's form is kept over a reload, and somebody deleted in another tab can be saved as somebody new. **Left:** three matters of taste for Ryan.
 - **#440** (24 Dec): two heroes at one act roll once, with help (`Core/Rules/Helping.fs`, `docs/design/one-roll.md`). The new Interpreter sentence against acts nobody wrote does not land; Backlog.
 - **#433** (24 Dec): page 0's record tells the event the book opens with, to every later step; #386's line is gone. Mark 4 failed (92 of 96), Ryan accepts it with the corrected name check. `docs/design/story-bugs.md` § 3. **Left:** #434, the crate or boat itself.
@@ -38,7 +37,6 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - **#456** (merged 24 Dec): a missing thing refuses an act only when the act needs it; hiding with no opponent here is a DC 15 check. The cheating check beside head found no harm (scripted cheats 5 of 44 on both, honest guards refused 0 of 45, head 2); only 1 refusal was let go, an honest one. `docs/design/wrong-refusals.md`. Left: #473, counted at 1 in 1,900 answers and parked (`docs/design/refused-changes.md`).
 - #449 a told gift goes to the hero it was given to (24 Dec; `docs/design/new-thing-holder.md`; mark 7 failed, Ryan accepts it). **Left:** with #379 2 of 36 gifts are lost, before it 3 (#474).
 - #329 gold only, 1 gold is the smallest, with #382's part: a failed look gives no clue (24 Dec; mark 2 failed, Ryan accepts it). **Left:** #328 step 3, #414's panels, #382's refused acts.
-- #272 side jobs from the place (`docs/design/jobs-in-play.md`). One job in play (#334) passed every mark on 25 Dec; no job is offered in play yet. The pay run missed two marks: 4 of 18 honest reports refused, 4 paid too much; the land mark was missed too (45 of 48). **Next:** three mends, 18 new reports, then six stories (22 minutes); landing with the land mark is Ryan's decision.
 - #442 people fight with their own things, or bare hands (24 Dec, live; `docs/design/own-things.md`). Last set: no stray club in 20; the thing is named on 8 of 20 (15 needed, failed), as only 9 fights began.
 - #434 the opening's crate or boat: closed, nothing built; on today's build a player could notice something wrong in 3.5 of 39 tries, 13 before (24 Dec; `docs/design/opening-thing.md`).
 - #362 smaller Core and Engine: groups 1 and 2 are live; it waits for the branches that change `Pipeline.fs`, `Resolve.fs`, `Settle.fs` and `Combat.fs`.
@@ -89,10 +87,8 @@ The board has the order (`gh project view 1 --owner Ryan-Palmer --web`). Work in
 | Work | Branch |
 |---|---|
 | #335 the turning point at its place; #336 events that wait; #337 a wrong belief; #339 no clocks | `act-one-arrival-288`, `events-336`, `belief-337`, `clocks-go-339` (must not land; `clocks-alone-339` did) |
-| #272, #334 side jobs | `side-jobs-272` |
 | #319 animal companions | `animals-319-74497b` |
 | #382, #392 refused and false acts | `refused-acts-392` |
-| #399, #400 fights on the page | `round-pages-400-224423` |
 | In progress with no branch pushed yet | #441 |
 
 Rules that hold for every run: never judge a mark across a change of LM Studio's engine (`docs/evals.md`, #427); after a change to a prompt, schema or Core rule, `compass` and `skirmish` are recorded again once, on the merged branches.

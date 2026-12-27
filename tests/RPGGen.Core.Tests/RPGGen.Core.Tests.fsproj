@@ -36,6 +36,7 @@
     <Compile Include="CompletionTests.fs" />
     <Compile Include="SlipsTests.fs" />
     <Compile Include="CommandsTests.fs" />
+    <Compile Include="SheetTalkTests.fs" />
     <Compile Include="AskTests.fs" />
     <Compile Include="DiceTests.fs" />
     <Compile Include="CreationTests.fs" />
@@ -59,6 +60,7 @@
     <Compile Include="ObstaclesTests.fs" />
     <Compile Include="ConditionTests.fs" />
     <Compile Include="FoeAiTests.fs" />
+    <Compile Include="AimsTests.fs" />
     <Compile Include="EdgeTests.fs" />
     <Compile Include="WonTriesTests.fs" />
     <Compile Include="SrdKeyTests.fs" />
@@ -77,7 +79,11 @@
     <Compile Include="BriefTests.fs" />
     <Compile Include="CharacterLibraryTests.fs" />
     <Compile Include="SideQuestTests.fs" />
+    <Compile Include="JobDealTests.fs" />
     <Compile Include="JobsTests.fs" />
+    <Compile Include="JobCoinTests.fs" />
+    <Compile Include="TakenBackTests.fs" />
+    <Compile Include="JobCoinCases.fs" />
     <Compile Include="RevealedLookTests.fs" />
     <Compile Include="SecretNamesTests.fs" />
     <Compile Include="PersonLookTests.fs" />

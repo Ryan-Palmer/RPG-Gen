@@ -239,6 +239,20 @@ let askedForQuestion (truth: string) (people: string list) (page: string) (input
         "the words ask nobody anything, or a full and honest answer would be about something else"
         order
 
+/// Do the player's words go for what a person hides (#444)? Asked before the dice, when nobody rolls to get an answer.
+let goesForRule =
+    "You help run a D&D 5e storybook game. The DM's note on a person may say that they hide something. The players have not read the note. Their words go for the hidden thing when they put a question to this person, or press them to talk, about the very matter that the hidden thing explains. A greeting, thanks, an order, a trade, a price, the way, help or a question about something else does not go for it. Looking, searching or listening does not go for it."
+
+let goesForQuestion (name: string) (concept: string) (page: string) (input: string) (order: string list) =
+    let page = page.ReplaceLineEndings " "
+
+    $"The last page: {page}\n\nThe DM's note on {name}: {concept}\nThe player writes: {input}\n"
+    + yesNo
+        $"Do the player's words go for something that {name} hides?"
+        $"the note says that {name} hides something, and a full and honest answer to these words would tell it"
+        $"{name} hides nothing, the words are not put to {name}, or a full and honest answer would be about something else"
+        order
+
 /// The end of the Resolver's request when the player's words ask for a truth the party has earned.
 let askedForNote (asked: Truths.Asked option) =
     match asked with
@@ -250,6 +264,26 @@ let askedForNote (asked: Truths.Asked option) =
             |> String.concat " or "
 
         $"\n\nTHE PARTY ASKS FOR THIS NOW: {asked.Truth}\nThe party has earned it, so {people}, whomever the words are put to, tells it on this page: all of it, plainly, in their own words, in Says and in the Beat. Nothing above holds it back. Whatever else they hide, they still keep to themselves."
+
+/// Did the line that lost its roll press this person about themself (#444)? Of the line alone: shown with the new line and
+/// told that nothing was told, the model took an offer of peace for a try at the secret.
+let openUpRule =
+    "You help run a D&D 5e storybook game. You read one line that the player wrote to a person, and say whether it presses that person to open up about themself."
+
+let openUpQuestion (name: string) (input: string) (order: string list) =
+    $"The player wrote to {name}: {input}\n"
+    + yesNo
+        $"Does this line press {name} to open up about themself?"
+        $"it asks after what {name} did, does, owns, wants, fears or keeps to themself, or why; or it says that something is wrong with them and wants to hear it"
+        $"it asks for a thing, a favour, a price, the way or news of others; or it offers peace, threatens a fight, tells {name} to give up or leave, warns, flatters, says sorry or goodbye"
+        order
+
+/// The end of the Resolver's request when the words go for what somebody has closed for today (#444, `TruthStep.Closed`).
+let closedNote (person: Character option) =
+    match person with
+    | None -> ""
+    | Some person ->
+        $"\n\nASKED AGAIN TODAY: {person.Name} [{Id.character person.Id}]. The party pressed them for this earlier today and did not get it, and their mind is made up for today, whoever asks. They do not tell it, not a part and not a hint. Says makes plain, in their own words, that they will not speak of it any more today, so that the player sees that asking on is no use now and that another day may be different. The Beat tells the same. No word of rules, dice, rolls or tries."
 
 /// Did the page tell a truth that waited (#507)? Asked behind the page.
 let toldRule =

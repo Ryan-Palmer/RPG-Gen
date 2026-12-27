@@ -7,6 +7,22 @@ open System.Text.RegularExpressions
 /// The Resolver's word for "the party speaks to none of them".
 let nobody = "nobody"
 
+/// The first whole sentences of the words that are `most` words long at most. A longer first sentence stays whole up to
+/// `longest` words; there are no words when it is longer still.
+let shortened (most: int) (longest: int) (reply: Reply) =
+    let sentences = Regex.Split(reply.Says.Trim(), @"(?<=[.!?…])\s+") |> Array.toList
+    let length (text: string) = text.Split(' ', System.StringSplitOptions.RemoveEmptyEntries).Length
+
+    let kept =
+        [ 1 .. sentences.Length ]
+        |> List.map (fun count -> sentences |> List.truncate count |> String.concat " ")
+        |> List.filter (fun text -> length text <= most)
+        |> List.tryLast
+        |> Option.orElse (sentences |> List.tryHead |> Option.filter (fun text -> length text <= longest))
+
+    { reply with
+        Says = Option.defaultValue "" kept }
+
 /// One person's words, checked.
 type Line = { Speaker: Character; Says: string }
 
@@ -70,8 +86,15 @@ let private written (world: World) (reply: Reply option) : Line option =
               Says = bare reply.Says }))
 
 /// The reply as the page may tell it, or why not; None for nobody. `told`: the page's own words without the reply;
-/// `seen`: the players' view of them, so a name of the arc's that the beat tells may be said.
-let check (world: World) (seen: PlayersView.Seen) (told: string) (reply: Reply option) : Result<Line, Drop> option =
+/// `seen`: the players' view of them, so a name of the arc's that the beat tells may be said; `won`: whom the party won over
+/// on this page (#444), who may say what their own line holds.
+let check
+    (world: World)
+    (seen: PlayersView.Seen)
+    (won: Character list)
+    (told: string)
+    (reply: Reply option)
+    : Result<Line, Drop> option =
     written world reply
     |> Option.map (fun line ->
         let runs = Copies.runs world
@@ -82,7 +105,10 @@ let check (world: World) (seen: PlayersView.Seen) (told: string) (reply: Reply o
         /// Nor is a truth the party has earned (#507), though somebody's `Concept` or aim says the same.
         let earned = world.Notebook.Secrets |> List.filter Notebook.earned |> List.map (_.Truth >> runs)
 
-        let own = Set.difference (runs line.Says) (Set.unionMany (runs told :: given @ earned))
+        let opened =
+            won |> List.filter (fun person -> person.Id = line.Speaker.Id) |> List.map (_.Concept >> runs)
+
+        let own = Set.difference (runs line.Says) (Set.unionMany (runs told :: given @ earned @ opened))
 
         if line.Says = "" then
             Error NoWords

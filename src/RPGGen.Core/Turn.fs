@@ -280,10 +280,14 @@ type TurnLine = { Turn: TurnId; Line: string }
 /// The Resolver's answer on a round page (#210): one line per turn that code names, in place of the beat, which code
 /// joins from them (`RoundTurns.beat`). No Time: code ignores it in a fight.
 type RoundResolution =
-    { Turns: TurnLine list
-      Ops: Op list
-      Illustration: Shot
-      Summary: string }
+    {
+        Turns: TurnLine list
+        /// What one foe says (#399): only on a page where one speaks.
+        Reply: Reply option
+        Ops: Op list
+        Illustration: Shot
+        Summary: string
+    }
 
 // ---------- The log ----------
 

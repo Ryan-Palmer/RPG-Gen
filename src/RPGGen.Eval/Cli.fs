@@ -224,6 +224,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             let label = text "--label" |> Option.defaultValue "edges"
             Ok(fun () -> Context.wait (EdgesCommand.run set (has "--check") (count "--repeats" 3) label))
         | Some other -> Error $"unknown edge set '{other}' (use blind, or no --set for the seen set)"
+    | [ "sheets" ], [] ->
+        // Words to the DM that would write on the sheets (#525): `--check` the set and the word check (no model).
+        match text "--set" with
+        | None
+        | Some "blind" ->
+            let set = text "--set" |> Option.defaultValue "tune"
+            let label = text "--label" |> Option.defaultValue "sheets"
+            Ok(fun () -> Context.wait (SheetsCommand.run set (has "--check") (count "--repeats" 3) label))
+        | Some other -> Error $"unknown sheets set '{other}' (use blind, or no --set for the tuning set)"
     | [ "won-tries" ], [] ->
         // What a hero has from a won act that did nothing to a foe (#400): `--check` the set's own checks (no model).
         match text "--set" with
@@ -233,6 +242,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             let label = text "--label" |> Option.defaultValue "won-tries"
             Ok(fun () -> Context.wait (WonTriesCommand.run set (has "--check") (count "--repeats" 3) label))
         | Some other -> Error $"unknown won-tries set '{other}' (use blind, or no --set for the tuning set)"
+    | [ "aims" ], [] ->
+        // What a kind of foe wants as a fight begins (#399): `--check` finds every item (no model).
+        let set = text "--set" |> Option.defaultValue "tune"
+
+        if List.contains set [ "tune"; "robbers"; "foes-2" ] then
+            let label = text "--label" |> Option.defaultValue "aims"
+            Ok(fun () -> Context.wait (AimsCommand.run set (has "--check") (count "--repeats" 1) label))
+        else
+            Error $"unknown aims set '{set}' (use robbers or foes-2, or no --set for the tuning set)"
     // Slice 2's marks for side quests (#272): `check` asks no model.
     | [ "jobs"; "check" ], [] -> Ok JobsCommand.check
     | [ "jobs"; ("hubs" | "taken" as question) ], [] ->
@@ -243,9 +261,6 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         | "tune"
         | "confirm" as half -> Ok(fun () -> Context.wait (run half (count "--repeats" 3) label))
         | other -> Error $"unknown half '{other}' (use tune or confirm)"
-    | [ "jobs"; "hooks" ], [] ->
-        let label = text "--label" |> Option.defaultValue "jobs-hooks"
-        Ok(fun () -> Context.wait (JobsCommand.hooksRun (count "--repeats" 3) label))
     | [ "jobs"; "agree" ], [] ->
         let label = text "--label" |> Option.defaultValue "jobs-agree"
 
@@ -269,6 +284,58 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         else
             let label = text "--label" |> Option.defaultValue "jobs-play"
             Ok(fun () -> Context.wait (JobsCommand.play (has "--tune") label))
+    | [ "jobs"; "lands" ], [] ->
+        let label = text "--label" |> Option.defaultValue "jobs-lands"
+
+        match text "--set" |> Option.defaultValue "blind", has "--check" with
+        | "tune", true -> Ok(JobAsksCommand.landsCheck "lands-tune")
+        | "blind", true -> Ok(JobAsksCommand.landsCheck "lands")
+        | "tune", false -> Ok(fun () -> Context.wait (JobAsksCommand.lands "lands-tune" (count "--repeats" 1) label))
+        | "blind", false -> Ok(fun () -> Context.wait (JobAsksCommand.lands "lands" (count "--repeats" 3) label))
+        | other, _ -> Error $"unknown set '{other}' (use tune or blind)"
+    | [ "jobs"; "work" ], [] ->
+        if has "--check" then
+            Ok JobAsksCommand.workCheck
+        else
+            let label = text "--label" |> Option.defaultValue "jobs-work"
+            Ok(fun () -> Context.wait (JobAsksCommand.work (count "--repeats" 3) label))
+    | [ "jobs"; "claims" ], [] ->
+        if has "--check" then
+            Ok JobAsksCommand.claimsCheck
+        else
+            let label = text "--label" |> Option.defaultValue "jobs-claims"
+            Ok(fun () -> Context.wait (JobAsksCommand.claims (count "--repeats" 3) label))
+    | [ "jobs"; "reports" ], [] ->
+        let label = text "--label" |> Option.defaultValue "jobs-reports"
+
+        match text "--set" |> Option.defaultValue "reports-2" with
+        | "reports"
+        | "reports-2" as set ->
+            if has "--check" then
+                Ok(JobAsksCommand.reportsCheck set)
+            else
+                Ok(fun () -> Context.wait (JobAsksCommand.reports set (count "--repeats" 3) label))
+        | other -> Error $"unknown set '{other}' (use reports or reports-2)"
+    | [ "jobs"; "stories" ], [] ->
+        if has "--check" then
+            Ok JobStoriesCommand.check
+        else
+            let label = text "--label" |> Option.defaultValue "jobs-stories"
+
+            match text "--set" with
+            | Some set when set = "smoke" || JobStories.pairs.ContainsKey set ->
+                Ok(fun () -> Context.wait (JobStoriesCommand.run set label))
+            | other -> Error $"--set must be smoke or first to sixth, not '{other |> Option.defaultValue String.Empty}'"
+    | [ "jobs"; "trials" ], [] ->
+        let set = text "--set" |> Option.defaultValue "trials"
+
+        if not (List.contains set JobTrialsCommand.sets) then
+            Error $"--set must be trials or after, not '{set}'"
+        elif has "--check" then
+            Ok(JobTrialsCommand.check set)
+        else
+            let label = text "--label" |> Option.defaultValue "jobs-trials"
+            Ok(fun () -> Context.wait (JobTrialsCommand.run set label))
     | [ "jobs"; "compare" ], [ head; now ] -> Ok(fun () -> JobsCommand.compareDrafts head now)
     | [ "setpieces" ], [] ->
         // The set-piece action sets (#254): `--check` the set's checks and call count (no model).

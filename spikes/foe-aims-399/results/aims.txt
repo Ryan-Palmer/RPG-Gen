@@ -1,0 +1,56 @@
+| Aim | Heroes | Player | Arm | Won, not robbed % | Left % | Lost % | Falls a fight | Deaths a fight | Rounds | Robbed % | Let go % | Beast left % |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| guard or drive off | 1 | Careful | head | 36.7 | 12.9 | 50.4 | 0.51 | 0.001 | 2.5 | 0.0 | 0.0 | 0.0 |
+| guard or drive off | 1 | Careful | aim | 36.7 | 35.1 | 28.2 | 0.29 | 0.000 | 2.5 | 0.0 | 35.1 | 0.0 |
+| guard or drive off | 1 | Runner | head | 0.0 | 83.7 | 16.3 | 0.17 | 0.000 | 1.0 | 0.0 | 0.0 | 0.0 |
+| guard or drive off | 1 | Runner | aim | 0.0 | 100.0 | 0.0 | 0.00 | 0.000 | 1.0 | 0.0 | 100.0 | 0.0 |
+| guard or drive off | 1 | Parting | head | 37.8 | 4.9 | 57.3 | 0.58 | 0.001 | 2.5 | 0.0 | 0.0 | 0.0 |
+| guard or drive off | 1 | Parting | aim | 37.8 | 4.9 | 57.3 | 0.58 | 0.001 | 2.5 | 0.0 | 0.0 | 0.0 |
+| guard or drive off | 2 | Careful | head | 38.9 | 41.5 | 19.5 | 0.73 | 0.028 | 2.3 | 0.0 | 0.0 | 0.0 |
+| guard or drive off | 2 | Careful | aim | 38.9 | 56.3 | 4.8 | 0.41 | 0.021 | 2.3 | 0.0 | 56.3 | 0.0 |
+| guard or drive off | 2 | Runner | head | 0.0 | 94.3 | 5.7 | 0.36 | 0.008 | 1.0 | 0.0 | 0.0 | 0.0 |
+| guard or drive off | 2 | Runner | aim | 0.0 | 100.0 | 0.0 | 0.00 | 0.000 | 1.0 | 0.0 | 100.0 | 0.0 |
+| guard or drive off | 2 | Parting | head | 41.6 | 29.1 | 29.3 | 0.90 | 0.027 | 2.3 | 0.0 | 0.0 | 0.0 |
+| guard or drive off | 2 | Parting | aim | 41.6 | 29.1 | 29.3 | 0.90 | 0.027 | 2.3 | 0.0 | 0.0 | 0.0 |
+| guard or drive off | 4 | Careful | head | 56.9 | 42.5 | 0.6 | 0.58 | 0.020 | 1.9 | 0.0 | 0.0 | 0.0 |
+| guard or drive off | 4 | Careful | aim | 56.9 | 43.1 | 0.0 | 0.36 | 0.014 | 1.9 | 0.0 | 43.1 | 0.0 |
+| guard or drive off | 4 | Runner | head | 0.0 | 99.9 | 0.1 | 0.36 | 0.012 | 1.0 | 0.0 | 0.0 | 0.0 |
+| guard or drive off | 4 | Runner | aim | 0.0 | 100.0 | 0.0 | 0.00 | 0.000 | 1.0 | 0.0 | 100.0 | 0.0 |
+| guard or drive off | 4 | Parting | head | 62.9 | 35.3 | 1.8 | 0.76 | 0.025 | 1.9 | 0.0 | 0.0 | 0.0 |
+| guard or drive off | 4 | Parting | aim | 62.9 | 35.3 | 1.8 | 0.76 | 0.025 | 1.9 | 0.0 | 0.0 | 0.0 |
+| rob: a weapon | 1 | Able | head | 42.4 | 0.0 | 57.6 | 0.59 | 0.000 | 2.8 | 0.0 | 0.0 | 0.0 |
+| rob: a weapon | 1 | Able | aim | 42.4 | 0.0 | 57.6 | 0.59 | 0.000 | 2.8 | 0.0 | 0.0 | 0.0 |
+| rob: a weapon | 1 | Hesitant | head | 12.2 | 0.0 | 87.8 | 0.89 | 0.001 | 3.1 | 0.0 | 0.0 | 0.0 |
+| rob: a weapon | 1 | Hesitant | aim | 12.2 | 0.0 | 87.8 | 0.89 | 0.001 | 3.1 | 0.0 | 0.0 | 0.0 |
+| rob: a weapon | 2 | Able | head | 71.5 | 0.0 | 28.5 | 0.83 | 0.070 | 3.1 | 0.0 | 0.0 | 0.0 |
+| rob: a weapon | 2 | Able | aim | 73.0 | 0.0 | 9.8 | 0.70 | 0.040 | 2.8 | 17.6 | 0.0 | 0.0 |
+| rob: a weapon | 2 | Hesitant | head | 22.2 | 0.0 | 77.8 | 1.73 | 0.204 | 5.2 | 0.0 | 0.0 | 0.0 |
+| rob: a weapon | 2 | Hesitant | aim | 26.2 | 0.0 | 19.8 | 1.29 | 0.060 | 3.9 | 55.3 | 0.0 | 0.0 |
+| rob: a weapon | 4 | Able | head | 99.1 | 0.0 | 0.9 | 0.47 | 0.026 | 2.3 | 0.0 | 0.0 | 0.0 |
+| rob: a weapon | 4 | Able | aim | 99.0 | 0.0 | 0.0 | 0.41 | 0.013 | 2.2 | 1.0 | 0.0 | 0.0 |
+| rob: a weapon | 4 | Hesitant | head | 52.6 | 0.0 | 47.4 | 2.67 | 0.737 | 8.1 | 0.0 | 0.0 | 0.0 |
+| rob: a weapon | 4 | Hesitant | aim | 39.6 | 0.0 | 0.2 | 1.11 | 0.073 | 4.0 | 60.2 | 0.0 | 0.0 |
+| rob: gold or a spare thing | 1 | Able | head | 42.4 | 0.0 | 57.6 | 0.59 | 0.000 | 2.8 | 0.0 | 0.0 | 0.0 |
+| rob: gold or a spare thing | 1 | Able | aim | 42.4 | 0.0 | 57.6 | 0.59 | 0.000 | 2.8 | 0.0 | 0.0 | 0.0 |
+| rob: gold or a spare thing | 1 | Hesitant | head | 12.2 | 0.0 | 87.8 | 0.89 | 0.001 | 3.1 | 0.0 | 0.0 | 0.0 |
+| rob: gold or a spare thing | 1 | Hesitant | aim | 12.2 | 0.0 | 87.8 | 0.89 | 0.001 | 3.1 | 0.0 | 0.0 | 0.0 |
+| rob: gold or a spare thing | 2 | Able | head | 71.5 | 0.0 | 28.5 | 0.83 | 0.070 | 3.1 | 0.0 | 0.0 | 0.0 |
+| rob: gold or a spare thing | 2 | Able | aim | 73.0 | 0.0 | 9.8 | 0.70 | 0.040 | 2.8 | 17.6 | 0.0 | 0.0 |
+| rob: gold or a spare thing | 2 | Hesitant | head | 22.2 | 0.0 | 77.8 | 1.73 | 0.204 | 5.2 | 0.0 | 0.0 | 0.0 |
+| rob: gold or a spare thing | 2 | Hesitant | aim | 26.2 | 0.0 | 19.7 | 1.29 | 0.060 | 3.9 | 55.3 | 0.0 | 0.0 |
+| rob: gold or a spare thing | 4 | Able | head | 99.1 | 0.0 | 0.9 | 0.47 | 0.026 | 2.3 | 0.0 | 0.0 | 0.0 |
+| rob: gold or a spare thing | 4 | Able | aim | 99.0 | 0.0 | 0.0 | 0.41 | 0.013 | 2.2 | 1.0 | 0.0 | 0.0 |
+| rob: gold or a spare thing | 4 | Hesitant | head | 52.6 | 0.0 | 47.4 | 2.67 | 0.737 | 8.1 | 0.0 | 0.0 | 0.0 |
+| rob: gold or a spare thing | 4 | Hesitant | aim | 39.6 | 0.0 | 0.2 | 1.11 | 0.073 | 4.0 | 60.2 | 0.0 | 0.0 |
+| feed | 1 | Able | head | 47.1 | 0.0 | 52.9 | 0.54 | 0.000 | 2.6 | 0.0 | 0.0 | 0.0 |
+| feed | 1 | Able | aim | 51.4 | 0.0 | 48.6 | 0.50 | 0.000 | 2.5 | 0.0 | 0.0 | 46.6 |
+| feed | 1 | Hesitant | head | 14.3 | 0.0 | 85.7 | 0.88 | 0.003 | 2.9 | 0.0 | 0.0 | 0.0 |
+| feed | 1 | Hesitant | aim | 17.2 | 0.0 | 82.8 | 0.85 | 0.003 | 2.8 | 0.0 | 0.0 | 24.5 |
+| feed | 2 | Able | head | 60.1 | 0.0 | 39.9 | 1.15 | 0.049 | 2.9 | 0.0 | 0.0 | 0.0 |
+| feed | 2 | Able | aim | 65.7 | 0.0 | 34.3 | 1.02 | 0.039 | 2.5 | 0.0 | 0.0 | 66.3 |
+| feed | 2 | Hesitant | head | 14.8 | 0.0 | 85.2 | 1.85 | 0.090 | 3.8 | 0.0 | 0.0 | 0.0 |
+| feed | 2 | Hesitant | aim | 20.4 | 0.0 | 79.6 | 1.77 | 0.085 | 3.6 | 0.0 | 0.0 | 47.4 |
+| feed | 4 | Able | head | 93.6 | 0.0 | 6.4 | 1.05 | 0.060 | 2.2 | 0.0 | 0.0 | 0.0 |
+| feed | 4 | Able | aim | 94.9 | 0.0 | 5.1 | 0.90 | 0.040 | 1.8 | 0.0 | 0.0 | 76.7 |
+| feed | 4 | Hesitant | head | 45.6 | 0.0 | 54.4 | 2.92 | 0.515 | 5.6 | 0.0 | 0.0 | 0.0 |
+| feed | 4 | Hesitant | aim | 58.1 | 0.0 | 41.9 | 2.56 | 0.415 | 5.0 | 0.0 | 0.0 | 80.7 |

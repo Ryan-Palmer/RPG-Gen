@@ -395,12 +395,15 @@ let exactTopList (field: string) (count: int) (schemaJson: string) =
                 root.ToJsonString()
 
 /// The Resolver's schema on a round page (#210): the world's ids, the turns told as the turn enum, one line each.
-let roundResolution (world: World) (round: RoundTurns.Round) =
+/// `speaker`: the foe who says a line (#399); with none the schema has no `Reply`.
+let roundResolution (world: World) (speaker: CharacterId option) (round: RoundTurns.Round) =
     let turns = RoundTurns.ids round |> List.map Id.turn
 
     forType<RoundResolution>
         { Ids.ofWorld world with
             Turns = turns
+            Repliers = speaker |> Option.map Id.character |> Option.toList
+            MustReply = true
             Healers = [] }
     |> exactTopList "Turns" turns.Length
 
@@ -650,12 +653,6 @@ let arcDetail (nodes: int) =
     |> sizeAt [ "Beats" ] nodes nodes
     |> sizeAt [ "Cast" ] 0 (nodes + 1)
     |> sizeAt [ "Beats"; "Needs" ] 0 3
-
-/// The jobs of a hub (#272): two or three, each held by one of these ids.
-let jobHooks (holders: string list) =
-    forType<SideDraft.Hooks> Ids.Empty
-    |> sizeAt [ "Hooks" ] 2 SideQuests.maxOffered
-    |> enumAt [ "Hooks"; "Holder" ] holders
 
 /// Call 3, routes: each of these beats (by key) once, three routes each, every site a cast name or anywhere.
 let arcRoutes (beats: string list) (sites: string list) =

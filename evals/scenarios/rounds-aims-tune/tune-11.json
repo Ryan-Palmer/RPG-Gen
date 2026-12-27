@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 18,
+    "Run": "20261212-205009-rc-long-new",
+    "Scenario": "bell-long",
+    "Seed": 2
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde attempts to scramble back to her feet to defend Fenn, while Fenn lashes out at the Debt Collector with his mud-slicked hands.",
+    "Ysolde raises her shield to intercept the Debt Collector's retaliation while Fenn attempts to scramble back toward cover."
+  ],
+  "untilFightEnds": true
+}

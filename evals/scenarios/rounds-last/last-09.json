@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261213-111436-rc2-long-new",
+    "Scenario": "bell-long",
+    "Seed": 1,
+    "Page": 13
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn hands his dagger to the Slasher to calm him, while Ysolde swings her mace with both hands.",
+    "Fenn tries to capitalize on the Slasher\u0027s stumble by delivering a follow-up strike, while Ysolde attempts to reposition and strike again with her mace.",
+    "Ysolde tries to steady herself and call out a prayer for healing, while Fenn attempts to reposition to strike the Slasher\u0027s flank."
+  ],
+  "untilFightEnds": true
+}

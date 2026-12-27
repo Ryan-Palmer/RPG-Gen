@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261224-210007-317-dangers-head",
+    "Scenario": "foe-34",
+    "Seed": 1,
+    "Page": 13
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn hurls the dagger at Doge\u0027s Guard, while Ysolde strikes at Doge\u0027s Guard with the mace.",
+    "Fenn and Ysolde both attack Doge\u0027s Guard.",
+    "Ysolde swings her mace at the guard, while Fenn focuses on maintaining the arcane veil around her."
+  ],
+  "untilFightEnds": true
+}

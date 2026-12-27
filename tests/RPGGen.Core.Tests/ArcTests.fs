@@ -420,6 +420,49 @@ let private playTests =
                   "kind"
           }
 
+          test "bind: the, a and an do not count in a person's or creature's name; numbers and other words do (#537)" {
+              let start = arcWorld ()
+              let oriel = keyOf "Oriel" start
+
+              /// The world with the plan's Oriel called `planned`, and a page that makes `made`.
+              let ties (kind: CastKind) (planned: string) (made: string) =
+                  let arc = arcOf start
+
+                  let named =
+                      arc.Cast
+                      |> List.map (fun entry ->
+                          if entry.Key = oriel then
+                              { entry with
+                                  Name = planned
+                                  Kind = kind }
+                          else
+                              entry)
+
+                  let world =
+                      { start with
+                          Arc = Some { arc with Cast = named } }
+
+                  let after, events = apply world [ npc made None ]
+                  let entry = named |> List.find (fun entry -> entry.Key = oriel)
+
+                  let isTied =
+                      StoryArc.bind after 3 events
+                      |> List.exists (function
+                          | CastBound(key, Character _, 3) -> key = oriel
+                          | _ -> false)
+
+                  // Made by a page, or in the world already: one rule.
+                  Expect.equal (StoryArc.namesake after entry).IsSome isTied $"{made} already there"
+                  isTied
+
+              for kind in [ CastPerson; CastCreature ] do
+                  Expect.isTrue (ties kind "The Iron Sentry" "Iron Sentry") "the plan's the"
+                  Expect.isTrue (ties kind "Iron Sentry" "The Iron Sentry") "the page's the"
+                  Expect.isTrue (ties kind "An Old Sailor" "The Old Sailor") "an, the"
+                  Expect.isFalse (ties kind "Smuggler 1" "Smuggler 2") "numbers count"
+                  Expect.isFalse (ties kind "The Iron Sentry" "Sentry") "the other words count"
+          }
+
           test "the aim: the node beat with the most found routes, then the turning point once two nodes are reached" {
               let start = arcWorld ()
               Expect.equal (StoryArc.aim start |> Option.map _.Key) (Some(BeatKey "a2")) "first of equals"

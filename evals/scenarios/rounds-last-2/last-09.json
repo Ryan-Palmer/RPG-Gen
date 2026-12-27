@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261222-154754-286-b-head",
+    "Scenario": "foe-19",
+    "Seed": 1,
+    "Page": 10
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn drops the dagger on the ground, while Ysolde strikes at Dockworkers with the mace.",
+    "Fenn and Ysolde both attack Dockworkers.",
+    "Fenn attempts to shove the nearest dockworker back to create space, while Ysolde tries to strike at the man with the scimitar."
+  ],
+  "untilFightEnds": true
+}

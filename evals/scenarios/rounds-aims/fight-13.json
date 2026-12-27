@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 9,
+    "Run": "20261216-101855-r5-nb-b",
+    "Scenario": "greyhollow-passive",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde brandishes her warhammer toward the sound of the clicking, and Pip desperately feels the ground for his blade.",
+    "Hilde and Pip react to the sound of the bones breaking and the sudden movement in the dark."
+  ],
+  "untilFightEnds": true
+}

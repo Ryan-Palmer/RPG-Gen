@@ -69,6 +69,9 @@ let party (level: int) (health: float) (classes: string list) =
                 if one.Level <> level || one.Hp.Current <> one.Hp.Max then failwithf "%A is not level %d at full health" id level
                 { one with Hp = { one.Hp with Current = max 1 (int (float one.Hp.Max * health)) } }) }
 
+/// Names with nothing in common: "bandit 0" and "bandit 1" would be the same bandit to `Decide`.
+let private foeNames = [ "Ash"; "Birch"; "Cedar"; "Dogwood"; "Elder"; "Fir"; "Gorse"; "Hazel" ]
+
 /// The party's place with these foes in it, Hostile.
 let withFoes (foes: string list) (world: World) =
     let context: Decide.Context =
@@ -77,7 +80,7 @@ let withFoes (foes: string list) (world: World) =
 
     let create index block =
         CreateCharacter
-            { Name = $"{block} {index}"; Pronouns = Some Pronouns.It; Concept = block; Visual = block; Description = block
+            { Name = foeNames[index]; Pronouns = Some Pronouns.It; Concept = block; Visual = block; Description = block
               StatBlock = Some block; Attitude = Hostile; Place = Place "here"; Carrying = [] }
 
     // Three at a time: a page may not create more.
@@ -104,6 +107,8 @@ type Player =
     | Careful
     /// The party leaves on the first round.
     | Runner
+    /// `Careful`, but every hero strikes as the party leaves (#399).
+    | Parting
 
 let private weaponOf (world: World) (who: Character) =
     World.itemsHeldBy who.Id world
@@ -211,7 +216,10 @@ let private orders player (mood: Rng) round (world: World) (foes: Character list
     match player with
     | Runner -> up |> List.map (fun who -> order who (Flee(LocationId "beyond")))
     | Careful when round > 1 && losing world -> up |> List.map (fun who -> order who (Flee(LocationId "beyond")))
+    | Parting when round > 1 && losing world ->
+        up |> List.collect (fun who -> [ order who (Attack(foes.Head.Id, weaponOf world who)); order who (Flee(LocationId "beyond")) ])
     | Careful
+    | Parting
     | Able -> up |> List.collect (fun who -> able world who foes |> List.map (order who))
     | Plain ->
         // The target of last round may have fallen: a new attack, as a player would write.
@@ -246,7 +254,10 @@ type Fight =
       /// Turns of heroes lost: down, or stood up and could only close in.
       Lost: int
       HeroTurns: int
-      Fallen: string list }
+      Fallen: string list
+      /// #399: rounds in which a foe let the party go; beasts that left to live.
+      LetGo: int
+      Hunted: int }
 
 let limit = 40
 
@@ -317,13 +328,21 @@ let playFrom (ambushed: bool) player (difficulty: StoryDifficulty option) (start
                            rolls |> List.exists (function Skipped _ | DeathSave _ | Closed _ -> true | _ -> false))
                        |> List.length)
                   HeroTurns = soFar.HeroTurns + turns.Length
-                  Fallen = soFar.Fallen @ (fell |> List.map (fun who -> start.Characters[who].Class.Value)) }
+                  Fallen = soFar.Fallen @ (fell |> List.map (fun who -> start.Characters[who].Class.Value))
+                  LetGo =
+                    soFar.LetGo
+                    + (if played.Orders |> List.exists (fun order -> order.Kind = Dodge "lets the party go") then 1 else 0)
+                  Hunted =
+                    soFar.Hunted
+                    + count (function
+                        | CombatantLeft(who, LeftHow.Fled) -> start.FoeAims.TryFind who = Some FoeAim.Feed
+                        | _ -> false) }
 
             if soFar.End.IsSome || round = limit then soFar else go after played.Orders (round + 1) soFar
 
     go begun [] 1
         { End = None; Rounds = 0; Downs = 0; Deaths = 0; Blank = 0; FromFull = false; WorstRound = 0.0; Left = 1.0; Broke = 0
-          Felled = 0; Refused = 0; Lost = 0; HeroTurns = 0; Fallen = [] }
+          Felled = 0; Refused = 0; Lost = 0; HeroTurns = 0; Fallen = []; LetGo = 0; Hunted = 0 }
 
 let play player difficulty start seed = playFrom false player difficulty start seed
 

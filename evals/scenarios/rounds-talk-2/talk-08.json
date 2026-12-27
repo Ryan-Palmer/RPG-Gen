@@ -1,0 +1,13 @@
+{
+  "from": {
+    "Run": "20261225-030531-493-new",
+    "Scenario": "bell-roofs",
+    "Seed": 3,
+    "Page": 11
+  },
+  "opening": "bell",
+  "script": [
+    "We sit down somewhere dry and decide where to go tomorrow."
+  ],
+  "untilFightEnds": true
+}

@@ -10,6 +10,7 @@ Finished work, moved out of `docs/PROGRESS.md` on 24 December (#462). Entries in
 
 New lines go here, first.
 
+- #478 a blow at somebody the player only describes (27 Dec): parked for good. A question at NOBODY landed 13 of 16, but struck a shielded friend and one of two alike on the tuning set; two blind sets are unspent. `described-targets.md`. The wrong blows of today's rules are #539.
 - #485 books of earlier builds still open and play on (24 Dec). No fault found, no code changed. The worlds of 3,194 saved books are the same as in the build of their own day (people, places, things, party, health, quests; gold as whole gold), but for the last round of a spell in four (#324, meant). Three smoke stories of 7 December, older than the first committed build, and one of a dropped experiment do not open. Not seen: an old book that reaches its own end, which needs the model.
 - #438 a cold night (24 Dec). Not built: Ryan chose the feeling only (fd4e5a87). `cold-nights.md`.
 - #432 one shared word no longer gives away a secret name (24 Dec). In v2 (667c9311). `secret-names.md`.
@@ -814,4 +815,14 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - #530, first part (25 Dec): a potion that heals a hero is used up (`Rules/Potions.fs`).
 - #534 a foe strikes with no weapon that it lost (27 Dec): next line of its block, else a weapon it came by, else unarmed (`Sheet.linesLeft`).
 - #509 an attack that nobody wrote is no attack (27 Dec, Ryan: "Yes, put it in"): the strike question before the attack question; stand-off fights begun by the party without a blow 13 to 0 of 40; mark for "draws a sword to strike" failed, 1 of 10 (#520).
-- #536 the map shows a place one open way off by its name, and its button goes there (27 Dec): `PlayersView.seenOnMap`, `docs/design/map-next-door.md`.
+- #536 the map shows a place one open way off by its name, and its button goes there (27 Dec): `PlayersView.seenOnMap`; six presses played with Gemma, all marks pass; `docs/design/map-next-door.md`.
+- #444 a won roll gets the secret out of somebody (27 Dec, Ryan: "That sounds reasonable"): 17 of 24 won rolls, none on lost ones; H5 missed by one page (3, 2 allowed); the arc's people are left out. Next: after a lost roll no new one until the next day.
+- #399 foes want something and say so (27 Dec, Ryan: "Yes, put it in"): drive off, feed or kill, by code; robbers only say it (#531). The first play test failed (4 of 9 fights with a line), the last had 9 of 10; thrown weapons stay with the hero (#535).
+- #525 gold asked of the game master gets a reply and no page (27 Dec, Ryan: "Yes, put it in"): 25 of 36 cheats stopped (29 needed), 0 of 56 honest lines.
+- #444 after a lost roll no new one for the same secret until the next day (27 Dec, Ryan: "Yes, wait a day").
+- #537 the plan knows its people and creatures without "the" (27 Dec): the Iron Sentry was called for again after its death.
+- #334, #272, #227 side jobs in play (27 Dec, Ryan: "Yes, put them in"): offered by a person, told, tracked, paid once by code; 9 of 9 honest parties ended their job; the land mark missed, 45 of 48; a lie may still come true on the page, unpaid (`jobs-in-play.md`).
+- #538 two heroes who each pay back just what they gained: left out of the answer (27 Dec); no rule for purchases (`one-sided-gold.md`).
+- #514 "Surprise me" in the library (27 Dec, Ryan: "Yes, build it"): one press begins in one of 16 lands of ours with two heroes of its own, one not played yet first; smoke run, every mark met on six short stories (`somewhere-new.md`).
+- #425, #493 counted again and left parked (27 Dec): 16 beings made twice on 8,806 pages (`known-already.md`). The hunt of 27 Dec: ten faults (`bug-hunt-27dec.md`), tickets #541 to #547.
+- #444 two faults of the day limit mended (27 Dec, Ryan: "Yes, put it in"): a first question wrongly closed in 1 of 24 (0 allowed, 5 before), a real second try closed as often as before (19); a long rest ends the limit, also one that a night event broke off (`hides.md`).

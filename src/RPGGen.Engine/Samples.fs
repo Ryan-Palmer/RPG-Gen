@@ -347,7 +347,10 @@ let ready =
           "greyhollow", { greyhollow with Nearby = gatePlaces } ]
 
 /// Every opening a scenario may name.
-let scenarioOpenings = ready |> Map.add "lone" { lone with Nearby = beachPlaces }
+let scenarioOpenings =
+    Lands.openings
+    |> Map.fold (fun all key spec -> Map.add key spec all) ready
+    |> Map.add "lone" { lone with Nearby = beachPlaces }
 
 /// The smoke-test script (recorded as the `compass` cassette; changing it needs a re-record).
 let smokeScript =

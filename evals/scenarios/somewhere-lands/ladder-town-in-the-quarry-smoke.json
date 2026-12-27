@@ -1,0 +1,8 @@
+{
+  "opening": "ladder-town-in-the-quarry",
+  "script": [
+    "We go to Rim Market.",
+    "We ask somebody here what is going on.",
+    "We leave here and go to the Cutting Face."
+  ]
+}
