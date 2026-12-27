@@ -42,17 +42,18 @@ In the runs that we know had #400 there are only 18 beaten foes with a later pag
 
 **#399** (`31c363dad`, read): no clash. It changes neither this list nor the making of characters, only pages of a running fight.
 
-## Marks, if it is to be measured
+## Marks (set 27 Dec, before the run)
 
-At 2 pages in 369, whole stories cannot show it: that takes thousands of pages. So one saved page, asked again and again: the Sentry's page 21, its Resolver call 20 times without the mark and 20 with it.
+At 2 pages in 369, whole stories cannot show it: that takes thousands of pages. So one saved page, asked again and again: the Sentry's page 21, its Resolver step 20 times without the mark and 20 with it, by turns, on the page's own dice (`sentry.fsx`).
 
 | | Mark | Needed |
 |---|---|---|
-| 1 | Without the mark, the Sentry is made again or rises | at least 5 of 20, or the test says nothing |
+| 1 | Without the mark, the Sentry comes back | at least 5 of 20, or the test says nothing |
 | 2 | With it | at most half as often |
-| 3 | Order errors or failed calls | no more than without |
+| 3 | Orders refused in the first answer, and failed calls | no more than without |
 
-About 5 GPU minutes, an estimate. **The coordinator decides.** It changes a prompt, so by the rule it needs an eval run. My advice is an exception: land it without one, since it only states a fact that the state holds and that the party's own place already shows.
+"Comes back": the answer that stands makes a new Iron Sentry (code counts), or its beat has the Sentry act or stand up. Two readers judge each beat without knowing the arm (`sentry-reader.md`), a third where they differ.
+If mark 1 fails, the coordinator takes the mark as a plain fact, with the run cited. About 5 GPU minutes.
 
 ## Limits
 
