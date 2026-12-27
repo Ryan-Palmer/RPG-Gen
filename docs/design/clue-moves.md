@@ -23,7 +23,7 @@ thing was destroyed. Five of the six had another clue to the same secret, or the
 An event with a place needs none of them since #469: a won look or question tells the way there, by a sight or by another
 person of the plan, whoever is dead. Every new act-1 event has a place; of the saved plans' events in acts 2 and 3, 83%.
 
-**Events: 24 in 16 of 1,181 stories with a plan; 9 of the 156 stories of 20 turns or more.** All were lost in a fight: 12 to a dead
+**Events: 24 in 16 of 1,181 stories with a plan; 9 of the 156 stories of 20 turns or more.** All were lost on a page of a fight or just after one (7% of all pages are): 12 to a dead
 person, 11 to a dead creature, 1 to a destroyed thing.
 
 - **Seven were the turning point of the act in play.** One got a successor from the reviser, 12 pages later. The other six stories
@@ -32,8 +32,8 @@ person, 11 to a dead creature, 1 to a destroyed thing.
   its choices, and Core refuses an edit of one. For a lost turning point it is asked again after every page (12 pages in each of two
   stories), and rewords other events each time.
 - Three more were the turning points of acts not begun.
-- Somebody whom an event needs turned hostile: 8 events in 4 stories. Fled: 3 in 1. None happened later. Nothing drops these: the
-  event waits for them for one visit (#469).
+- Somebody whom an event needs turned hostile: 8 events in 4 stories. Fled: 3 in 1. None of the 11 happened later, and of the 19 other events
+  that waited in the plans on those pages only 1 did. So the turn is not shown to be the cause. Nothing drops these: the event waits for them for one visit (#469).
 
 The players in these stories seldom kill anybody who matters. A real one may.
 
@@ -42,7 +42,8 @@ The players in these stories seldom kill anybody who matters. A real one may.
 **When the turning point of the act in play is lost and a smaller event of the act still waits, code makes that event the turning
 point at once.**
 
-- Which: the last one in the plan's order that has a place; if none has, the last one.
+- Which: the last one in the plan's order that has a place; if none has, the last one. (After the marks: one whose lead the party has not earned goes
+  before both, section 4.)
 - In the plot step, after lost events are marked and a new act is detailed, also after a page of a fight. So an act whose turning point was
   lost before it began gets another when its events are written, and a saved story that is stuck is mended on its next page.
 - It is recorded as the edit the reviser could have made (`MakeTurn`). No question, no words, no new prompt.
@@ -79,6 +80,9 @@ Reported, no bar: how many times the reviser is asked, before and after.
 - The reviser's asks about a loss in those seven stories, replayed with none of its edits kept: 65 today, 7 with the rule.
 - One more line was needed, found while building: the story now leans toward the turning point also when no smaller event waits any more. It asked
   for two that had **happened**, so with one lost and one told, a turning point without a place never came.
+- **Changed after the marks, from a review:** a turning point whose lead the party has already is in reach at once, before the act's other events.
+  The first pick took such an event on 453 of 18,024 planted losses. An event whose lead is not earned now goes first, which leaves 46, where there is no other. The marks were run again
+  and pass.
 - The seven are few, and the rule was written after reading them. Mark 3 plants the loss by hand: it shows that an act can end, not that it does in play.
 
 ## 5. Not built: it needs a model

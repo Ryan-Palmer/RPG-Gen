@@ -890,6 +890,9 @@ let private editTests =
               let placed = needing "a3" [ place ] unplaced
               Expect.equal (next (Evolve.fold placed gone)) [ "a3", "a1" ] "the last that has a place"
 
+              let opened = Evolve.fold placed (BeatOpened(BeatKey "a3", 3) :: gone)
+              Expect.equal (next opened) [ "a4", "a1" ] "not one whose lead the party has"
+
               let turned = Evolve.fold placed gone
               let turned = Evolve.fold turned (NewTurn.after turned)
               Expect.isEmpty (next turned) "once"

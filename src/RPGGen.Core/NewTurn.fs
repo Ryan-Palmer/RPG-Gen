@@ -3,7 +3,8 @@
 module RPGGen.Core.NewTurn
 
 /// The event that takes the place of the lost turning point of the act in play: a smaller one that waits, the last in the
-/// plan's order that has a place, else the last. None while the act has a turning point, or with no such event.
+/// plan's order. One whose lead the party has not earned goes first, since an opened turning point comes before the
+/// act's other events (`StoryArc.turnInReach`), then one that has a place. None while the act has a turning point.
 let after (world: World) : Event list =
     match world.Arc with
     | Some arc when arc.Closed.IsNone ->
@@ -11,12 +12,12 @@ let after (world: World) : Event list =
           | None -> ()
           | Some act ->
               let turns, smaller = StoryArc.beatsOf act.Number arc |> List.partition _.Turn
-              let waiting = smaller |> List.filter StoryArc.waiting
 
               let next =
-                  waiting
-                  |> List.tryFindBack (fun beat -> (StoryArc.placeNeed arc.Cast beat).IsSome)
-                  |> Option.orElse (List.tryLast waiting)
+                  smaller
+                  |> List.filter StoryArc.waiting
+                  |> List.sortBy (fun beat -> beat.Opened.IsNone, (StoryArc.placeNeed arc.Cast beat).IsSome)
+                  |> List.tryLast
 
               match List.tryLast turns, next with
               | Some lost, Some next when turns |> List.forall _.Lost.IsSome ->

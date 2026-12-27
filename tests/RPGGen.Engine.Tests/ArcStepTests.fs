@@ -1193,6 +1193,23 @@ let tests =
               Expect.contains result.Arc (ActBegan(2, 2)) "act 2 begins"
               Expect.isTrue (result.Arc |> List.exists (fun event -> event.IsActDetailed)) "act 2 detailed"
               Expect.contains (agents fake) "revise" "the act break revision is asked"
+              Expect.isFalse (result.Arc |> List.exists _.IsArcEdited) "with its own turning point"
+
+              // Act 2's own was lost while act 1 was in play (#486): it gets another once its events are written.
+              let lost =
+                  { ready with
+                      Arced = ready.Arced |> Option.map (fun events -> events @ [ BeatGone(BeatKey "b1", 1) ]) }
+
+              let result = step calls (opening @ [ lost; page ])
+
+              let steps =
+                  result.Arc
+                  |> List.choose (function
+                      | ActDetailed(number, _, _) -> Some $"detailed {number}"
+                      | ArcEdited(MakeTurn(BeatKey key), BeatLost(BeatKey "b1")) -> Some $"turn {key[0]}"
+                      | _ -> None)
+
+              Expect.equal steps [ "detailed 2"; "turn b" ] "one of act 2's new events"
           }
 
           test "after the last act's turning point the next turn page closes the book" {

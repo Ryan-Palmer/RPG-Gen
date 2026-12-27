@@ -93,3 +93,23 @@ let asks isNew (pages: Page list) =
     pages |> List.fold folder ([], 0) |> snd
 let affected = stories |> Array.filter (fun (_, pages) -> Pacing.worldsOf pages |> List.exists (fun world -> lostTurn world))
 printfn "reported: the reviser asked about a loss in these %d stories: %d times, with the rule %d" affected.Length (affected |> Array.sumBy (snd >> asks false)) (affected |> Array.sumBy (snd >> asks true))
+
+// After the marks: a picked event whose lead the party has already (`Opened`) is in reach at once, before the act's other events.
+let early =
+    stories
+    |> Array.Parallel.collect (fun (_, pages) ->
+        [| for world in Pacing.worldsOf pages do
+               match waitingTurn world with
+               | Some turn when not (smaller world).IsEmpty ->
+                   let lost = Evolve.fold world [ BeatGone(turn.Key, 0) ]
+                   let after = Evolve.fold lost (NewTurn.after lost)
+                   match waitingTurn after with
+                   | Some next ->
+                       let over = StoryArc.beatsOf next.Act world.Arc.Value |> List.filter (fun beat -> not beat.Turn && not (StoryArc.waiting beat)) |> List.length
+                       let tooSoon = next.Opened.IsSome && over < StoryArc.nodesForTurn world && not (smaller after).IsEmpty
+                       let offered = tooSoon && (StoryArc.nextTurn after |> Option.exists (fun beat -> beat.Key = next.Key)) && not (StoryArc.waitsAtPlace after next)
+                       tooSoon, offered, smaller world |> List.exists _.Opened.IsNone
+                   | None -> ()
+               | _ -> () |])
+let count test = early |> Array.filter test |> Array.length
+printfn "picked too soon: %d of %d; its line offered at once %d; with an unopened event there instead %d" (count (fun (soon, _, _) -> soon)) early.Length (count (fun (_, offered, _) -> offered)) (count (fun (soon, _, other) -> soon && other))
