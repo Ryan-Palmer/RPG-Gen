@@ -36,10 +36,20 @@ let private pairs (arm: string) (plans: JsonElement list) =
               | _ -> []
 
           for index, event in List.indexed (items plan "Events") do
+              // Arm L: an act 1 event's place is its stop's, by the schema, also where the plan's cast had the name as
+              // something that is not a place (the writer then found none).
+              let stop =
+                  if said plan "Arm" = "L" && actOf event = 1 then
+                      [ for one in items plan "Way" -> one.GetString() |> Option.ofObj |> Option.defaultValue "" ]
+                      |> List.tryItem index
+                  else
+                      None
+
               let place =
-                  match said event "Place" with
-                  | "" when arm = "J" -> said answers[index] "Place"
-                  | written -> written
+                  match stop, said event "Place" with
+                  | Some held, _ -> held
+                  | None, "" when arm = "J" -> said answers[index] "Place"
+                  | None, written -> written
 
               if place <> "" then
                   yield arm, plan, event, place ]
