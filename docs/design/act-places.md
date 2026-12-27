@@ -1,6 +1,44 @@
 # Every event of an act gets a place (#551, 27 December)
 
-No model was run for this page. Scripts: `spikes/act-places-551/`.
+No model of ours was run for this page. Scripts and labels: `spikes/act-places-551/`.
+
+## In short
+
+- **The push cannot go.** Not every event can get a place: for 10 of 72 events that the rule in code leaves, two blind readers say
+  that no place we have fits. Side jobs' events can be pushed too. It is rare: 1 push in 48 stories.
+- **A rule in code is right when it speaks (30 of 30), and it helps act 1 most.** Act 1's question lists only the start and the
+  plan's places. 5 of its 25 different events on 27 December are told at a place of the world that was not on the list
+  (the Fish Market, three times), and code put all 5 elsewhere, at the start.
+- **On acts 2 and 3 the rule says little:** 2 of the 8 placeless events, 37 of 565 placeless turning points.
+- **For the rest, "where the party stands" is not good enough:** 25 of 40, bar 36. A closed question is next, with marks set.
+
+## The count (stories since #469 landed, `count.fsx`)
+
+| Act | Events in the world | Without a place |
+|---|---|---|
+| 1 | 176 of 176 | 0 |
+| 2 | 36 of 52 | 16 |
+| 3 | 24 of 24 | 0 |
+
+- **Why:** all 16 have no place in the plan. None was refused and none was lost. They are 7 different events of 4 plans.
+- **Beside #339's 18 of 216:** its script on today's runs gives 17 with no place and 2 not yet made, of 268 in 48 stories.
+- **Few cases:** all saved runs hold only 36 different events of acts 2 and 3, 8 of them written by hand. 8 have no place.
+- **A place in the plan can be made late:** `unmadePlaces` works for act 1 only. 5 events of acts 2 and 3 began with an unmade
+  place: 2 were made after 5 pages, 3 never in 13 to 17 pages, in stories older than #469.
+- **Two other rules are dropped.** Where a needed person or thing stands agrees with the plan in 191 of 342; the place of
+  another event with the same need in 71 of 125.
+
+## What to build, and what to run
+
+1. **Code, no GPU:** the rule by words in every act, before the question, over the plan's and the world's places; a place of the
+   world gets an entry in the cast. `unmadePlaces` for the act that is on. The routes' prompt lists the cast, so a cassette whose
+   plan the rule changes must be recorded again. It touches `Arc.fs`: ask the session on #288 first.
+2. **GPU, about 2 minutes:** the question on the 40 cards for wording (two tries at most), then once on the blind 32.
+   72 events, two orders, about 0.2 s each. The script is not written yet; it follows `spikes/event-place-469/asked.fsx`.
+3. **If Q1 or Q2 fails:** build 1 alone. Those events stay as today, with the push.
+
+**Limit of the labels:** 66 of the 72 cards are turning points, with the party at the place of the story's last page. In play the act
+is written earlier. The two readers are one model.
 
 ## Mark for the rule in code, set before any reader saw it
 
@@ -13,7 +51,7 @@ Two blind readers, the brief `reader.md`.
 - **C2:** both say `PLACE` for at most 2 of the 12 changed ones; else the reading measures nothing.
 
 **C1 passes, 30 of 30; C2 passes, 0 of 12** (both readers, no card where they differ; one model twice). This is how often the rule is
-right when it speaks, on events of act 1 mostly. How seldom it speaks on acts 2 and 3 is below.
+right when it speaks, on events of act 1 mostly. How seldom it speaks on acts 2 and 3 is above.
 
 ## Mark for "where the party stands", set before any reader saw it
 
@@ -37,3 +75,6 @@ readers with the same brief, run once. Right means: `HERE` the party's place, `T
 - **Q1:** of the cards that both readers label alike and not `OPEN`, at least 4 of 5 are right, and more than "always the
   party's place" gets.
 - **Q2:** of the cards that both call `OPEN`, at least 3 of 4 get a place, any place.
+
+**The blind labels** (`blind.tsv`, read after the marks were committed): both `HERE` 11, `THERE` 1, `NOT` 5, `OPEN` 10; split 5.
+So Q1 asks for 14 of 17, where "always the party's place" gets 11, and Q2 for 8 of 10.
