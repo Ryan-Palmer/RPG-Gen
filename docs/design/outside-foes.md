@@ -86,6 +86,9 @@ A field for it in the schema costs the same, and changes the form that every pag
 If 1 or 2 fails, nothing is built. **GPU: about 5 minutes in all,** for up to three wordings on this count's pages and the one run (the last run, 95 pages with more questions each, took 2.2). The beats that say "coming" are the hard ones (4 next door, 4 with the heroes); they are reported apart.
 If they pass, a second look comes before landing: about 10 of the moved foes played one page on, read for a fight that the player did not ask for.
 
+**Agreed by the coordinator (27 December):** the 60 are the blind set. The tuning set (`tune.tsv`) is this count's foes, each page once, without all that is or looks like one of the 60. 85 different foes were there. 14 are out: 1 is the same page, 5 more share the opening and the foe's name with one of the 60, and 8 more have a beat like one of theirs (over half the same by `difflib`). **71 are left: 38 with the heroes, 24 next door, 9 not settled.** Wording 1 is in `stands.fsx`. The hunt's page is among the 71, so mark 3 is no blind mark.
+**To choose the wording:** tuned with one try each. The one with the fewest of the 24 moved is frozen; of equals, the one that moves the most of the 38. If none is at 1 of 24 or fewer, the blind set is not run.
+
 **Ways 2 and 3 have no marks for a run, since neither is picked.** If way 2 follows later: the fact is true on every one of the 103 pages (no model), and of the 5 foes that only the page brought near, at least 3 stay away when the page is written again. If way 3 is wanted: the labelled set of the Resolver no worse than its own noise, and the same harm and catch as above.
 
 ## Limits
