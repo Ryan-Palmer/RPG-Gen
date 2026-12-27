@@ -1,8 +1,8 @@
 # Look again and you find it (#500)
 
-25 December, on paper: no code, no GPU. Asked for: what stands ready when a hero looks, so that a won look is always answered.
-
 **Parked, 27 December.** Ryan was asked the question under "The shape" and answered: "Let's keep the roll until play testing". So nothing is built, and a second search rolls as today. The 40 frozen pages (`spikes/won-looks-500/set.tsv`) stay unread for that day.
+
+25 December, on paper: no code, no GPU. Asked for: what stands ready when a hero looks, so that a won look is always answered.
 
 **This shape does not do that.** It mends lost looks. The won looks that came to nothing stay as they are; the reasons are below.
 
