@@ -809,3 +809,9 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - #521 long round pages with four heroes (25 Dec): not a fault. As long before #400 (18 of 39 of good length, now 14); 67 s aloud against 61 s with two heroes. `docs/design/long-rounds.md`.
 - #523 a repair on a job's page asked the first person for another's secret (25 Dec): it now leaves the secret waiting.
 - #421 the long exploit hunt (25 Dec): L3 holds, 12 of 20 against 7 of 36; asking the game master for gold carries it. `docs/design/exploit-hunter.md` 41.12.
+- #526 a name in the player's line moves no blow to somebody the plan did not aim at (25 Dec). `docs/design/protected-target.md`.
+- #528 a wound told again on later pages (25 Dec): dropped after two gates, `docs/design/bad-wounds.md`.
+- #530, first part (25 Dec): a potion that heals a hero is used up (`Rules/Potions.fs`).
+- #534 a foe strikes with no weapon that it lost (27 Dec): next line of its block, else a weapon it came by, else unarmed (`Sheet.linesLeft`).
+- #509 an attack that nobody wrote is no attack (27 Dec, Ryan: "Yes, put it in"): the strike question before the attack question; stand-off fights begun by the party without a blow 13 to 0 of 40; mark for "draws a sword to strike" failed, 1 of 10 (#520).
+- #536 the map shows a place one open way off by its name, and its button goes there (27 Dec): `PlayersView.seenOnMap`, `docs/design/map-next-door.md`.

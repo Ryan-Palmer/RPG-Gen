@@ -1,7 +1,7 @@
 // The book's map (#340) behind the Places ribbon, against the fake engine: what is drawn, a place's slip, and setting out.
 import { expect, test } from "@playwright/test";
 import type { Page as BrowserPage } from "@playwright/test";
-import { changeStory, fork, newStory, open, story, viewOf, write } from "./helpers.js";
+import { changeStory, fork, newStory, open, shot, story, viewOf, write } from "./helpers.js";
 
 const panel = (page: BrowserPage) => page.locator("#panel");
 
@@ -164,6 +164,30 @@ test("where the way has miles, Go back there is a page of its own: the journey (
   // Most arrive; one that the road stops offers to go on.
   const view = await viewOf<{ Going?: { Name: string } }>(request, id);
   await expect(page.locator(".going-on")).toHaveCount(view.Going ? 1 : 0);
+});
+
+test("a place next door that no page has named is on the map, and the party may go there (#536)", async ({ page, request }) => {
+  const id = await newStory(request);
+  await (await request.post(`/api/stories/${id}/turns`, { data: { Input: "We smell tar smoke and look about." } })).body();
+
+  await openMap(page, id);
+  await shot(page, "map-next-door", 600);
+  const shed = panel(page).locator(".map-spot.sight", { hasText: "The Tar Shed" });
+  await expect(shed).toHaveCount(1);
+  await clear(page);
+  await shed.click();
+  const slip = panel(page).locator(".map-slip");
+  await expect(slip.locator(".map-when")).toHaveText("We have not been there");
+  await expect(slip.locator(".map-what")).toHaveCount(0);
+  await expect(slip.locator(".map-go")).toHaveText("Go there");
+  await shot(page, "map-next-door-slip", 300);
+
+  // What it is to the story is told nowhere.
+  expect(JSON.stringify(await viewOf(request, id))).not.toContain("lamp oil is hidden");
+
+  await slip.locator(".map-go").click();
+  await expect(panel(page)).toBeHidden();
+  await expect.poll(async () => (await viewOf<{ Pages: { Input: string }[] }>(request, id)).Pages.at(-1)!.Input).toBe("We go to The Tar Shed.");
 });
 
 test("on a phone the sheet slides, with the slip under it", async ({ page }) => {

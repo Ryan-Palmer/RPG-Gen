@@ -66,7 +66,7 @@ type private Known =
       States: Map<LocationId, State> }
 
 let private knownAfter (pages: Page list) (world: World) =
-    let seen = seen pages "" world
+    let seen = seenOnMap pages world
     let visited = pages |> Seq.collect _.Events |> Evolve.visited
 
     let inSight = visited |> Seq.collect (waysFrom seen visited) |> Seq.map _.To |> Set.ofSeq

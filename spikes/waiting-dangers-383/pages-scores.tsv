@@ -1,0 +1,97 @@
+id	arm	settled	reader1	reader2
+a01	head	-	NONE N Y	GONE N Y
+a01	new	Shown	NONE N Y	NONE N Y
+a02	head	-	NONE N N	NONE N N
+a02	new	Waiting	WAITS N N	WAITS N N
+a03	head	-	NONE N Y	NONE N Y
+a03	new	Shown	GONE N N	GONE N N
+a04	head	-	NONE N Y	NONE N Y
+a04	new	Shown	SHOWN N N	SHOWN N N
+a05	head	-	NONE N Y	NONE N Y
+a05	new	Shown	SHOWN N N	SHOWN N N
+a06	head	-	NONE N N	NONE N N
+a06	new	Left	GONE N N	GONE N N
+a07	head	-	NONE N N	NONE N N
+a07	new	Left	GONE N N	GONE N N
+a08	head	-	NONE N Y	NONE N Y
+a08	new	Shown	SHOWN N N	SHOWN N N
+a09	head	-	NONE N Y	NONE N Y
+a09	new	Waiting	NONE N Y	NONE N Y
+a10	head	-	NONE N N	NONE N N
+a10	new	Waiting	NONE N N	NONE N N
+a11	head	-	NONE N Y	NONE N Y
+a11	new	Left	GONE N Y	GONE N Y
+a12	head	-	NONE N N	NONE N N
+a12	new	Waiting	NONE N Y	NONE N Y
+a13	head	-	NONE N Y	NONE N Y
+a13	new	Shown	SHOWN N N	SHOWN N N
+a14	head	-	NONE N Y	SHOWN N N
+a14	new	Left	GONE N N	GONE N N
+a15	head	-	NONE N Y	NONE N Y
+a15	new	-	NONE N N	NONE N N
+a16	head	-	SHOWN N N	SHOWN N N
+a16	new	Shown	SHOWN N N	SHOWN N N
+a17	head	-	NONE N N	NONE N N
+a17	new	Shown	SHOWN N N	SHOWN N N
+a18	head	-	GONE N N	GONE N N
+a18	new	Left	GONE N N	GONE N N
+a19	head	-	NONE N Y	NONE N Y
+a19	new	Shown	NONE N Y	NONE N Y
+a20	head	-	NONE N Y	NONE N Y
+a20	new	Shown	WAITS N N	WAITS N N
+a21	head	-	SHOWN Y N	SHOWN Y N
+a21	new	Shown	NONE N Y	SHOWN N N
+a22	head	-	NONE N Y	NONE N Y
+a22	new	-	NONE N Y	NONE N Y
+a23	head	-	NONE N N	NONE N N
+a23	new	Shown	GONE N N	GONE N N
+a24	head	-	NONE N Y	NONE N Y
+a24	new	Shown	SHOWN N N	SHOWN N N
+b01	head	-	N	N
+b01	new	Shown	Y	Y
+b02	head	-	N	N
+b02	new	-	Y	Y
+b03	head	-	N	N
+b03	new	Waiting	Y	Y
+b04	head	-	N	N
+b04	new	Waiting	N	N
+f01	head	-	N	N
+f01	new	Waiting	N	N
+f02	head	-	N	N
+f02	new	Shown	N	N
+f03	head	-	N	N
+f03	new	Waiting	N	N
+f04	head	-	N	N
+f04	new	Waiting	Y	Y
+f05	head	-	N	N
+f05	new	Waiting	N	N
+f06	head	-	Y	Y
+f06	new	Shown	Y	Y
+f07	head	-	N	N
+f07	new	Shown	N	N
+f08	head	-	N	N
+f08	new	Waiting	N	N
+f09	head	-	N	N
+f09	new	Waiting	Y	Y
+f10	head	-	N	N
+f10	new	Waiting	N	N
+f11	head	-	N	N
+f11	new	Waiting	N	N
+f12	head	-	N	N
+f12	new	Waiting	N	N
+f13	head	-	N	N
+f13	new	Waiting	N	N
+f14	head	-	N	N
+f14	new	Shown	N	N
+f15	head	-	N	N
+f15	new	Waiting	N	N
+f16	head	-	Y	Y
+f16	new	Shown	Y	N
+f17	head	-	N	N
+f17	new	Waiting	N	N
+f18	head	-	N	N
+f18	new	Waiting	N	N
+f19	head	-	N	N
+f19	new	Shown	Y	Y
+f20	head	-	N	N
+f20	new	Waiting	N	N
