@@ -203,3 +203,9 @@ stories (4 stories none: older plans without places); on the four stopped runs, 
 **Not on this base:** #444 (a won roll brings out what a person hides) is on `v2` and not on `cce328b81`. At a landing its
 winners must count as "earned truth goes first". The names of places saved without "The" read without it ("toward Cave
 Mouth").
+
+### The third pair: the stop rule is passed
+
+`503203c71`, seed 1: Bell 1 event (`20261227-161840-way-new3-bell-1`, act 1 open); Compass 4, act 1 over on page 10
+(`-162711-way-new3-compass-1`). These two are the new arm's seed 1. The rest: new seeds 2 and 3 (`way-new3-…`), old
+seeds 1 to 3 (`way-old2-…`, `claude/event-469-old`), in two lanes.
