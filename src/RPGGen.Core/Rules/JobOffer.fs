@@ -73,6 +73,17 @@ let asked (players: World) (company: Character list) (offers: Offer list) (input
         | Addressed.Perhaps _
         | Addressed.AnyoneHere -> Perhaps named
 
+let private otherWork =
+    Regex(
+        @"\b(?:any(?:one|body)|some(?:one|body)|hir(?:e|ing)|(?:any|some)thing\b[^.?!]*\b(?:do|doing|done|help)"
+        + @"|(?:any|some|other|another|more|further|different|new|paid|odd|side)\s+(?:\w+\s+)?(?:work|jobs?|tasks?|errands?|labou?r)|for\s+(?:work|jobs|errands|labou?r))\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// The words may look for more work than a job that is on offer already. "What does it pay?" and "We will do it" are about
+/// that one, though the work question, which sees the words alone, says yes to both (#553).
+let maySeekOther (input: string) = otherWork.IsMatch input
+
 /// A page on which the party strikes or grapples is no talk about work.
 let isTalk (actions: PlannedAction list) =
     actions

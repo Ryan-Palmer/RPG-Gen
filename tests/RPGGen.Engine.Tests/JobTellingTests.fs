@@ -266,6 +266,53 @@ let tests =
               Expect.isFalse (List.contains "work" judge.Asked) "one question only"
           }
 
+          testTask "an answer to an open offer brings no other job, and a line that looks for other work does (#553)" {
+              let offered = start @ [ page 1 [ JobTold owls.Key ] "Wend told them of her owls." ]
+              // The party asked something first, and says yes a page later.
+              let later = offered @ [ page 2 [] "Wend said that the kiln is not far." ]
+              let quest = QuestId "the-owls"
+
+              let taken =
+                  offered
+                  @ [ page
+                          2
+                          [ QuestStarted
+                                { Id = quest
+                                  Title = owls.Title
+                                  Goal = owls.Goal
+                                  Notes = []
+                                  Status = Active }
+                            HookTaken(owls.Key, quest, 2) ]
+                          "They agreed." ]
+
+              // The work question says yes to each of them, as it did in the hunt.
+              let hears pages words =
+                  task {
+                      let judge = new Judge("NO", "YES")
+                      let! page, _, _ = play judge pages words (toldBy "orra" "My goats.") "The square is quiet."
+                      return told page, List.contains "work" judge.Asked
+                  }
+
+              for pages, words in
+                  [ offered, "\"What does it pay?\" asks Mira. \"And what is it really about?\""
+                    offered, "\"We will do it,\" Mira tells Wend. We go to the kiln."
+                    later, "\"We will do it,\" says Mira."
+                    offered, "\"How much do you pay for the job?\" asks Mira."
+                    offered, "Mira takes the job." ] do
+                  let! heard = hears pages words
+                  Expect.equal heard ([], false) $"about the first job, and nothing is asked: {words}"
+
+              for pages, words in
+                  [ offered, "Mira asks if there is any other work besides this one."
+                    later, "\"Does anybody else here need a hand?\" asks Mira."
+                    taken, "Mira asks if there is work." ] do
+                  let! heard = hears pages words
+                  Expect.equal heard ([ "h2" ], true) $"the other job: {words}"
+
+              let! heard = hears offered "Mira asks Orra what is wrong."
+              Expect.equal heard ([ "h2" ], false) "whoever is spoken to by name still tells theirs"
+          }
+
           testTask "a roll that the player asks for stays" {
               let judge = new Judge("YES", "NO")
 

@@ -1,0 +1,12 @@
+{
+ "opening": "ladder-town-in-the-quarry",
+ "script": [
+  "\"We will do it,\" Marn tells Trelnar. We go to the notice wall."
+ ],
+ "from": {
+  "Run": "20261227-192213-hunt2-1",
+  "Scenario": "quarry",
+  "Seed": 1,
+  "Page": 1
+ }
+}

@@ -906,3 +906,21 @@ If J2 is missed, the job goes first.
 - **V2.** The people know what is so, and may only stand there, as in the old samples. #379 came after those and should help, but nobody has tried it on a job. The next thing to try would be `Shown`, the clue one can see, in the place's own line of the note.
 - **A job that is done and never ends:** once in eight sample stories. Where the end is a thing in the asker's hands, Core could see it. The first run counts whether that is needed.
 - **The map.** Two new places a town. On #365's fixed maps that needs an answer from #327's session.
+
+### 4v. An answer to an open offer brings no other job (#553, 27 Dec)
+
+**Cause.** A job that was told is no longer in the list of jobs to tell. So words for its asker ("What does it pay?", "We will do it") name nobody in the list, and the work question is asked. It sees the player's words alone and says yes. Code then tells the next job in the list, which is somebody else's. The note for that job also takes the place of the first asker's answer, so nobody speaks of the pay.
+
+**How often** (`spikes/second-job-553/count.fsx`, no model; every saved run that tells a job): 663 turn pages, 58 of them tell one. On four, the party had a job already.
+
+- Two are the fault, both from the hunt of 27 December: the only two pages with an open offer since jobs went live that day (16:15).
+- Two are right: the party had taken its job, and its words looked for more work.
+- In the trials before, 14 pages had an open offer and another job to tell. None told it. Those lines were a player-bot's ("Ysolde and Fenn accept Taziven's offer"), and the question said no.
+
+**Mend, in code.** While somebody here waits for an answer to their job (`JobPayment.onOffer`), the work question is asked only when the words may look for other work (`JobOffer.maySeekOther`: "any other work", "does anybody else need a hand"). Whoever is spoken to by name still tells theirs. Once the job is taken, all is as before.
+
+**What it costs.** A plain "never while an offer is open" would hide the next job for good from a party that does not want the first, because nothing closes an offer. The word test keeps most of that: of the 20 lines of `work.json` that look for work, 14 pass it. The other six ("We'd like a job") bring no second job while the first asker waits here.
+
+**Not covered:** the same words after the job is taken. Nine such saved pages asked the question, and none got a wrong yes.
+
+**Replay, written before the run.** From the hunt's own first page, two seeds (`evals/scenarios/second-job-553`): `pay` and `yes` are the hunt's lines, `other` looks for other work. **R1:** no page of `pay` or `yes` tells a job or asks the work question. **R2:** `other` tells the second job. Reported, no mark: who answers about the pay, and whether "We will do it" takes the job.
