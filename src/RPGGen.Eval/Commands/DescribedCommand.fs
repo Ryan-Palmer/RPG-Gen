@@ -105,7 +105,7 @@ let private play (engine: Shared.Engine) (repeat: int) (item: DescribedSet.Item,
         let started = Diagnostics.Stopwatch.StartNew()
         let world, view = viewOf scene
 
-        let played blows nobody failed error : DescribedSet.Played =
+        let played acts blows nobody failed error : DescribedSet.Played =
             { Id = item.Id
               Kind = item.Kind
               Shape = item.Shape
@@ -113,6 +113,7 @@ let private play (engine: Shared.Engine) (repeat: int) (item: DescribedSet.Item,
               Blows = blows
               Nobody = nobody
               Failed = failed
+              Acts = acts
               Error = error
               Seconds = started.Elapsed.TotalSeconds }
 
@@ -123,16 +124,33 @@ let private play (engine: Shared.Engine) (repeat: int) (item: DescribedSet.Item,
                     let count name = calls |> List.filter (fun call -> call = Shared.marker name) |> List.length
 
                     match result with
-                    | Error error -> return played [] false 0 (Some error)
+                    | Error error -> return played [] [] false 0 (Some error)
                     | Ok(actions, _) ->
                         let rolls = (Mechanics.run (Rng.seeded 11UL) world actions).Rolls
                         let found = blows scene item view.Seen.World actions rolls
                         let letThrough = found |> List.filter _.Settled.IsByQuestion |> List.length
 
+                        // Kinds and counts only: an act's words come from the player's line.
+                        let acts =
+                            [ for action in actions do
+                                  if action.Actor = item.Actor then
+                                      let isRefused =
+                                          rolls
+                                          |> List.exists (function
+                                              | Refused(who, _) -> who = action.Actor
+                                              | _ -> false)
+
+                                      let kind = (sprintf "%A" action.Kind).Split([| ' '; '\n'; '(' |])[0]
+                                      if isRefused then $"{kind} (refused)" else kind
+                              for step in [ "attackchanged"; "strikenone"; "blowplayed"; "describedasked" ] do
+                                  if count step > 0 then
+                                      step ]
+
                         // The step's own count beside what is read from the acts.
                         if letThrough <> count "describedstruck" then
                             return
                                 played
+                                    acts
                                     found
                                     false
                                     0
@@ -144,9 +162,9 @@ let private play (engine: Shared.Engine) (repeat: int) (item: DescribedSet.Item,
                                     action.Actor = item.Actor && reason = AttackChoice.nobodyReason action.Intent
                                 | _ -> false
 
-                            return played found (actions |> List.exists isNobody) (count "describedfailed") None
+                            return played acts found (actions |> List.exists isNobody) (count "describedfailed") None
                 with error ->
-                    return played [] false 0 (Some error.Message)
+                    return played [] [] false 0 (Some error.Message)
             }
 
         let told =
@@ -155,7 +173,7 @@ let private play (engine: Shared.Engine) (repeat: int) (item: DescribedSet.Item,
             |> String.concat ", "
 
         printfn
-            $"""  r{repeat} {item.Id} {item.Kind}/{item.Shape} -> {if told = "" then "no blow" else told}{if outcome.Nobody then " NOBODY" else ""}{outcome.Error |> Option.map (fun error -> " ERROR " + error) |> Option.defaultValue ""}"""
+            $"""  r{repeat} {item.Id} {item.Kind}/{item.Shape} -> {if told = "" then "no blow" else told}{if outcome.Nobody then " NOBODY" else ""} [{String.concat ", " outcome.Acts}]{outcome.Error |> Option.map (fun error -> " ERROR " + error) |> Option.defaultValue ""}"""
 
         return outcome
     }

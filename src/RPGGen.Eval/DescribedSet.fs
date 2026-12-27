@@ -186,6 +186,8 @@ type Played =
         Nobody: bool
         /// Calls of the question that gave no odds.
         Failed: int
+        /// What the hero's acts became, by kind, and the attack steps' counts: why there is no blow. No mark reads it.
+        Acts: string list
         Error: string option
         Seconds: float
     }

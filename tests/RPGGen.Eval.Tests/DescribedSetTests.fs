@@ -57,6 +57,7 @@ let tests =
                               Settled = settled } ]
                     Nobody = false
                     Failed = 0
+                    Acts = []
                     Error = None
                     Seconds = 0.1 }
 
