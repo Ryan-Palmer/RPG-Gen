@@ -1,0 +1,94 @@
+# An armed hero strikes with a fist (#543)
+
+27 December. Built; marks 1, 3 and 4 hold, mark 2 says nothing (see Result). Scripts and data: `spikes/fist-543/` (`list.fsx`, `rule.fsx`, `labels.tsv`, `fresh.tsv`).
+
+## The count
+
+93 round pages since 22 December where a hero's written weapon became none. Many replay the same saved line, so there are only 55 different lines (hero and line). One reader (this session) labelled them, not blind.
+
+| What the player's line says of this hero | Pages | Lines | Hero holds the written weapon |
+|---|---|---|---|
+| A hand, foot or bite: right as it is | 25 | 7 | 18 |
+| **A blow, nothing named: the fault** | **26** | 19 | **24** |
+| A thing that is no weapon (a stone, a shield) | 7 | 2 | 2 |
+| Another weapon, or one that is hurled | 3 | 3 | 2 |
+| No blow at all (dodges, retreats, casts, guards) | 32 | 24 | 25 |
+
+- **So about a quarter is this fault, not half.** The largest group is a blow that nobody wrote. That is the strike question's work (#509).
+- **Where the strike question was asked:** 77 attacks with a held weapon, 7 lost it: 5 are the fault, 1 is a written punch, 1 a hurled bow, and none is a blow that nobody wrote. Small numbers, from 11 runs.
+- **Four of the 93 never met the attack question.** They are later rounds, where `ownWeapon` (#518) decides. Two are written punches and two are no blow, so `ownWeapon` needs no change here.
+
+## The odds: there are none
+
+The attack question is one structured call, asked in one order. Its answer is not saved, and the traces are gone. So the odds "in both orders" cannot be counted. It is also not known which pages answered UNARMED and which IMPROVISED: both give no weapon.
+
+## The cause
+
+The question sees the Interpreter's sentence for the hero, but not the weapon that the Interpreter chose.
+
+| The sentence | Weapon kept | Weapon lost |
+|---|---|---|
+| Names the weapon | 752 | 3 |
+| Does not name it | 51 | 75 |
+
+The prompt does not say what to answer when nothing is named. The same sentence ("Hilde lunges to intercept the Brute's descending strike") kept the hammer once and lost it twice.
+(Since 22 December, pages outside a round included; a loose match on weapon words, `rule.fsx`.)
+
+## A word list fails
+
+Tried first, because it costs no call: UNARMED wins only if the words name a punch, a kick, a bite and so on. It is right on all 18 saved body blows. But another writer, who had not seen the list, wrote 40 new ones, and **it reads only 21 of 40**. It misses "boots the wolf", "socks the ruffian", "chomps", "cuffs". Each miss could turn a written punch into a sword blow.
+
+## The rule
+
+**UNARMED beats a weapon that the Interpreter wrote and the hero holds only when the player's words may tell of a blow with the body.** One closed question decides, in both orders:
+
+> Does the player say that {hero} strikes with their own body?
+> BODY: the words tell of a part of {hero}'s own body that strikes, kicks, bites, shoves or holds, by its name or by the verb
+> OPEN: the words do not say what {hero} strikes with, or they name a weapon, whatever the others do
+
+- OPEN at 0.8 or more in both orders: the Interpreter's weapon stands. Any doubt, or a failed call: UNARMED, as today. Both words are one token for Gemma, so the odds can be read.
+- It is asked only after UNARMED against a held weapon: at most about 1 attack in 10, about 0.3 s.
+- IMPROVISED, a weapon that is not held, and later rounds stay as they are. After NOBODY it is asked too when the act stays an attack (changed while building, before any run).
+- It goes in `AttackChoice` and `askAttack`, beside `settle`. It touches no line of #535 (`ownWeapon`) or #509 (`settleStrike`).
+- **Known cost:** if a blow that nobody wrote passes the strike question, it now lands with the weapon and not with a fist. The same for a blow with a stone, if the question answered UNARMED and not IMPROVISED (2 pages at most).
+
+## Marks, before any run
+
+**Tuning:** the labelled lines and the 80 fresh ones (40 body, 40 plain; I have read some of them). The wording may change here only.
+
+**Gate:** 80 new lines of the same two kinds, by another writer, committed unread and run once. Each line runs through the Interpreter, the strike question, the attack question and the new one.
+
+1. The question alone, on the 40 body lines: OPEN wins on at most 1.
+2. The 40 plain lines, played: a fist on at most 2. If there would be fewer than 8 without the new question, the set is too easy and the mark says nothing.
+3. The 40 body lines, played: the new question gives a weapon to at most 1.
+4. Compass and skirmish replay with no new recording.
+
+**GPU:** about 1 minute for tuning and 5 for the gate, from saved call times (Interpreter 2.7 s, attack question 0.5 s, a closed question 0.13 s), without start-up.
+
+## Result
+
+One wording, never changed. Build of `fists`: the commit before `e03db0dd5`, which froze the gate lines. About 5 GPU minutes in all.
+
+**Tuning** (`20261227-174045-543-tune1`, the question alone): 47 of 47 body lines stay a fist; 56 of 59 plain lines are open.
+
+**Gate** (`20261227-174344-543-gate`, run once; a second reader who did not know the kinds agreed on all 102 lines written, and the first 40 of each kind were taken):
+
+| Mark | Result |
+|---|---|
+| 1. The question alone: OPEN wins on at most 1 of 40 body lines | **Holds: 0.** Six plain lines are not open, which leaves today's fist |
+| 2. Plain lines played: at most 2 fists of 40 | **Says nothing.** 2 fists, but only 4 without the question, and 8 were needed: the set was too easy |
+| 3. Body lines played: at most 1 gets a weapon from the question | **Holds: 0.** Only 17 of the 40 became an attack (most others are shoves and grapples, as contests or checks), and it was asked on 8 |
+| 4. Compass and skirmish replay with no new recording | **Holds**; a test fails if skirmish ever asks it |
+
+**Extra, planned after the gate, so no mark** (`saved.fsx`): the saved round blows that lost a held weapon, one of each act, put again through the strike, attack and fist questions. Their lines were seen in tuning.
+
+| Label | Blows | Weapon given back | Weapon not taken this time | Fist | No blow (strike question) |
+|---|---|---|---|---|---|
+| Plain: the fault | 18 | 12 | 3 | 3 | 0 |
+| Body | 12 | 0 | 0 | 12 | 0 |
+| No blow written | 21 | 0 | 0 | 4 | 17 |
+| A thing, or a hurled bow | 3 | 0 | 0 | 3 | 0 |
+
+So 15 of 18 faults are cured, no written punch is lost, and the known cost was not seen.
+
+**Not cured, and not from this change:** on 2 of the 17 gate body lines that became attacks (g15, g30) the attack question itself named the hero's weapon, so a written body blow is struck with it. The new question is asked only after UNARMED.

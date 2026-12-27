@@ -20,6 +20,7 @@ To open a name to the players, the words must mean this one (`opens`). To keep a
 
 - A place's or a thing's name of three words or more counts in any case ("the wreckage of the Gull"); a shorter one only as it is written, for "at low tide" is not the Low Tide.
 - **Only a person's own name has a first name.** A name that ends in a role, a trade or a group ("Saltmarsh Smugglers", "Shadowy Figure") does not: "They sail for Saltmarsh" opens no gang.
+- **A name that is only one role opens in small letters too** (#542, `self-roll.md`): "the smugglers" for The Smugglers, where they stand and nobody else there has that role.
 - **A name that is open stays open.** Each page is read against the names there were when it was written, so a second Silas who turns up later takes nothing back.
 - **`mayTell` is wider:** a shared word and a word of place count too. "Vane murdered the harbourmaster" stays out of the prompts while one Vane is a secret.
 
