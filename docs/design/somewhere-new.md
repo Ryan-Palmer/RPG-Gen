@@ -123,6 +123,8 @@ Runs `20261227-163452-somewhere-lands` and `20261227-163555-somewhere-tales`, ev
 
 **After the run, a fresh reviewer of the code found one fault in the words,** and it is mended: the question "is there any magic here?" says "In this world, magic is ..." before a land's line, and in 12 of 16 the line did not go on from it ("magic is belongs to fires"). Only those lines changed, in their grammar and not in what they say. Five of the six lands that played are among them, so their stories were told with the older line. The other ten are read with the mended ones.
 
+**The other ten,** run `20261227-165436-somewhere-rest`, their openings alone, in the mended words: 10 of 10 work and 10 of 10 keep to the world, one reader; 0 failed, 0 broken invariants. The closest call is Vellamy, where stage directions made by an illusion trip a man, and an illusion there cannot hurt.
+
 **Left as it is:** two tabs that press at the same moment may get the same land; then #482 gives the second story another trouble.
 
 **The card is in** (`Lands.draw`, `Surprise` in the new-story request, `tests/e2e/surprise.spec.ts`). Its name is Ryan's to pick; what stands there now is the first of three:
