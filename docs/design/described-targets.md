@@ -2,6 +2,30 @@
 
 **27 Dec: a question is built and worded on a branch, and not in v2; see the next section.** (24 Dec: parked by the coordinator, because 3 lines in 2,832 stories did not pay for a new question.) It follows #477, which trusts the player's own name for somebody.
 
+## The last try: the question at NOBODY (27 December; the marks, fixed before any line or code)
+
+The coordinator's choice: the described question is asked when the attack question says NOBODY, before the question about a thing (#314), **and nowhere else**. Its place after a refusal goes.
+Somebody whose share is 0.9 or more in both orders is struck, with their name added to the act. Otherwise today's way goes on: the question about a thing, then "nobody here is its target".
+Wording 3 stays as it is. **If this fails, #478 is parked for good.**
+
+**The harm that decides is a bystander struck.** So there is a new set, `described-nobody.json`, of at least 24 lines whose blow is at nobody, at somebody absent or at a thing, while others stand by (`spikes/described-478/author-nobody.md`; its author has not seen the question or the other sets). The old reader's brief checks every line. The set is frozen and run once.
+
+All marks are about whole lines, played from the Interpreter on. "Struck by the question" means that the described question let the blow through.
+
+| | What | Mark |
+|---|---|---|
+| N1 | New lines: anybody struck by the question, in any repeat | 0 of at least 24 |
+| N2 | The old blind lines that are unlisted, guarded or talk: anybody struck by the question | 0 of 32 |
+| N3 | Two who look alike: anybody struck by the question, in any repeat | 0 of 6 |
+| N4 | Struck lines: somebody struck by the question who is not the one meant, in any repeat | 0 of 24 |
+| N5 | Struck lines on which the question was put in 2 of 3 repeats: the blow lands in most of those repeats | at least 2 in 3, and at least 8 such lines |
+| N6 | Failed calls of the question | 0 |
+
+- **Repeats:** 3 for the new lines, the struck lines and the two alike; 1 for the 32 of N2, to stay inside 12 GPU minutes. The question alone is not run again.
+- **The tuning set goes first,** 85 lines, once. It passes with nobody struck by the question who is not meant (N1 to N4), N5's 2 in 3 with at least 11 of the 33 struck lines, and N6. If it fails, the blind lines are not run.
+- **The right person struck by the other hero** is not counted as a wrong blow, nor as a landed one; it is reported.
+- **Reported, no mark:** on how many of the harmless lines the question was put at all (where it was not, the line shows nothing), and wrong blows by today's rules.
+
 ## Built and worded (27 December): the question is good, but play almost never reaches it
 
 **The blind set is not run and not spent.** The question is on the branch `claude/described-set-478`, not in v2. The coordinator decides what comes next.
@@ -31,7 +55,7 @@ No call failed, and it was sure of nobody on a line like the gull.
 
 - **Mark D needs 8 such lines among the blind 24. At 3 in 33, about 2 are to be expected (an estimate, from one repeat of other lines).** The gate would fail for want of lines and spend the set, so I stopped before it. The marks are as they were.
 - **The described blow is lost one step earlier, at NOBODY.** On those 14 lines the question alone is sure of the right person on 12.
-- **A next design, not built:** ask it when the attack question says NOBODY, before the question about a thing (#314). It would then also meet every line that truly has nobody, and there a wrong answer strikes a bystander. So it needs its own marks before any run, and wording 3's two near misses matter more.
+- **A next design (then chosen, see above):** ask it when the attack question says NOBODY, before the question about a thing (#314). It would then also meet every line that truly has nobody, and there a wrong answer strikes a bystander. So it needs its own marks before any run, and wording 3's two near misses matter more.
 - **Not known:** whether the Interpreter wrote the name on those 14 lines that landed (likely, since the player's lines do not), and whom it had picked on the 14 NOBODY lines. The runs save the kinds of the acts, not their words.
 - **How the two played runs were made:** `described --set smoke`, with a file cut from the tuning set (12 lines, then all 33 struck ones) and a set name that were never committed. The build was otherwise the branch's.
 - **For a later blind run:** mark A also counts a blow by the other hero, even at the right person. Such an entry says "(the other hero)": read it apart.
