@@ -276,6 +276,12 @@ let edgeVerdict (odds: Map<string, float> option list) =
     verdict answerThreshold (List.map fst edgeWords) odds
     |> Option.bind (fun word -> edgeWords |> List.tryFind (fst >> (=) word) |> Option.map snd)
 
+/// The answer words of the question whether a hero gets out of the way (#547).
+let clearWords = [ "CLEAR"; "OTHER" ]
+
+/// Only when CLEAR has 0.8 in every order: in doubt the act gives nothing.
+let clearVerdict (odds: Map<string, float> option list) = verdict 0.8 clearWords odds = Some "CLEAR"
+
 /// Whether a hero goes with the party out of a fight (#397): only when GO is clear in every order. In doubt they stay, so
 /// that nobody is taken out of a fight unasked.
 let leaveVerdict (odds: Map<string, float> option list) = verdict answerThreshold [ "GO"; "STAY" ] odds = Some "GO"
