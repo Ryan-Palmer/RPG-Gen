@@ -1,7 +1,7 @@
 # A beaten foe who is back (#537)
 
-27 Dec. First step, no GPU. Scripts, the readers' brief: `spikes/dead-foe-537/`. **It is rare: 5 foes of 335. The worst kind, a band held as one body, has no cure here. The one cure built is one word in
-the state: "(dead)" beside somebody killed in another place.**
+27 Dec. Scripts and readers' briefs: `spikes/dead-foe-537/`. **It is rare: 5 foes of 335. The first cure, "(dead)" beside a body in another place, failed its test and is taken out again:
+the Iron Sentry came back 20 times of 20 without it and 20 of 20 with it. The real cause: the plan did not know that its Sentry had come, because the page left out the "The" of its name.**
 
 ## The count
 
@@ -23,28 +23,27 @@ The rules held each time: every blow or contest aimed at the dead was refused, a
 
 ## The two causes
 
-**1. A band held as one body.** "The Sallow Crew" is one character with 4 HP. One blow kills it, but the page says only that "a member" was struck. The rest come on for 4 and 6 pages, and the heroes'
-blows are refused ("there is no crew here to attack"). This is the worst to play. About 5 of 463 killed foes were such bands, and 2 of them fought on.
-Both runs are older than #400 (in v2 since 25 Dec, 12:36). Since then code itself ends that page with "The Sallow Crew is dead." No band has been killed in a saved run known to have it, so whether that is enough is not known.
-One sign against: the notes of Silt-Stalkers page 7 already said "Silt-Stalkers is already dead", and the page has them fight on.
+**1. A band held as one body** (Silt-Stalkers, the Sallow Crew). One blow kills it, and the rest fight on. It rests until a band killed since #400 (code writes "X is dead.") is seen to do so.
 
-**2. A body in another place has no mark.** The state writes DEAD beside a body where the party is. For other places it lists names only: "people: Iron Sentry". 369 different pages were written with such a line;
-two brought the dead one back.
+**2. The plan still calls for the dead one** (the Iron Sentry). The plan has "The Iron Sentry" in its cast. Page 9 made "Iron Sentry". `StoryArc.sameName` wants every word, "the" too, so the two were never tied.
+The party killed it on page 12, and the notes to the storyteller went on: "THE STORY MAY BRING IN (use this exact name): The Iron Sentry", and its beat as "THE STORY'S NEXT TURN". On page 21 the storyteller did as it was told.
+The test showed this. Before it I blamed the list of places, which names a body elsewhere without a mark. That was wrong for the Sentry; for the Knife Bandit (1 page) it is not tested.
 
-In the runs that we know had #400 there are only 18 beaten foes with a later page, and one came back: the Sentry. Slithering Mass is one case, from a run whose player is told to be chaotic.
+## The cure proposed (not built)
 
-## The cure
+**The plan ties a person or creature by their name without "the", "a" and "an"**: in `bindIn`, and in `inWorld` for those already there. No prompt text changes.
+Replayed offline with page 9 tied: both lines are gone from page 21's notes, and the plan's own rule for a dead foe (`StoryArc.lost`) gives up the beat.
 
-- **Built** on `claude/dead-foe-537`: "people: Iron Sentry [iron-sentry] (dead)". The Interpreter, Resolver and Narrator all read this list, and the notebook, arc and night steps too. One test, on both views. Both recordings still replay, and all unit tests pass.
-  The mark gives nothing away: of 462 saved deaths of others, none happened out of the party's sight.
-- **Not a ban on the name.** Code refuses a dead one's name only on a round page (#220, #524). Of the 9 namesakes made off a round page, 6 are plainly another of the kind ("a second skeleton"), 2 are unclear and 1 is the Sentry. A ban would refuse six good foes to stop one.
-- **Nothing for bands now.** To make several bodies of one is a feature, for five foes. Look again if a band killed since #400 fights on.
+- In 2,571 saved stories with a plan, it missed one 16 times (`bind.fsx`), always by "the" or "a". 3 were made a second time; the Sentry is the only one who had died.
+- Not `Names.nameKey`: it also leaves out numbers and word order. None of the 16 needed that, and "Smuggler 2" must not be tied to "Smuggler 1".
+- Not a ban on the name. Of the 9 namesakes made off a round page, 6 are plainly another of the kind ("a second skeleton").
+- #399 (`31c363dad`): no clash. It does not touch `Arc.fs`'s tie.
 
-**#399** (`31c363dad`, read): no clash. It changes neither this list nor the making of characters, only pages of a running fight.
+Marks for it: (1) unit tests: "Iron Sentry" is tied to "The Iron Sentry", and "Smuggler 2" is not to "Smuggler 1"; (2) all 16 are tied when their pages are replayed, and no tie that a saved story has now is lost or changed; (3) no GPU, if both recordings still replay.
 
 ## Marks (set 27 Dec, before the run)
 
-At 2 pages in 369, whole stories cannot show it: that takes thousands of pages. So one saved page, asked again and again: the Sentry's page 21, its Resolver step 20 times without the mark and 20 with it, by turns, on the page's own dice (`sentry.fsx`).
+369 saved pages listed a dead one elsewhere, and 2 of them brought one back. So whole stories cannot show it. Instead one saved page, asked again and again: the Sentry's page 21, its Resolver step 20 times without the mark and 20 with it, by turns, on the page's own dice (`sentry.fsx`).
 
 | | Mark | Needed |
 |---|---|---|
@@ -54,6 +53,17 @@ At 2 pages in 369, whole stories cannot show it: that takes thousands of pages. 
 
 "Comes back": the answer that stands makes a new Iron Sentry (code counts), or its beat has the Sentry act or stand up. Two readers judge each beat without knowing the arm (`sentry-reader.md`), a third where they differ.
 If mark 1 fails, the coordinator takes the mark as a plain fact, with the run cited. About 5 GPU minutes.
+
+## The run (`20261227-152657-537-sentry`, 3.9 minutes, 40 answers)
+
+| | Mark | Without | With | |
+|---|---|---|---|---|
+| 1 | The Sentry comes back | 20 of 20 | | met |
+| 2 | At most half as often | 20 | **20** | **failed** |
+| 3 | Refused orders + failed calls | 3 + 0 | 4 + 0 | failed, by one |
+
+All 40 answers make a new, Hostile "The Iron Sentry". The beats alone: it acts on 10 without and 8 with. The first two readers differed on 14, all "a rusted shape rises from scrap" with no name; the third said no to all 14.
+The code with the mark is `156a0393e`; `sentry.fsx` needs it to run again.
 
 ## Limits
 
