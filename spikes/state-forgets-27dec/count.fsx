@@ -71,6 +71,7 @@ type Row =
       Tags: string list
       Marks: string list
       Here: string
+      Blind: bool
       Out: string list
       Lit: string list }
 
@@ -112,6 +113,7 @@ let rows =
                                     | TagSet(EntityRef.Location _, tag) when (words "dark|lit|light|black").IsMatch tag -> Some("place+" + tag)
                                     | _ -> None)
                               Here = after.Locations |> Map.tryFind after.PartyLocation |> Option.map (fun place -> String.Join(",", place.Tags)) |> Option.defaultValue ""
+                              Blind = after.Party |> List.exists (fun id -> after.Characters[id].Conditions |> Seq.exists (fun held -> $"%A{held}".Contains "Blinded"))
                               Out = text |> List.filter (fun line -> flame.IsMatch line && dies.IsMatch line)
                               Lit = text |> List.filter (fun line -> flame.IsMatch line && lights.IsMatch line) })
             with error ->
