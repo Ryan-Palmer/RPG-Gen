@@ -103,15 +103,13 @@ let private stocked (name: string) (lots: int) =
       Quantity = lots * (Srd.listed name |> Option.map _.Lot |> Option.defaultValue 1)
       Tags = Set.empty }
 
-let private inSight (item: Item) = not (item.Tags.Contains "destroyed" || item.Tags.Contains "hidden")
-
 /// The plain goods on the shelf, each with its name in the stock.
 let stock (shop: Shop) = shop.Stock |> Map.toList |> List.map (fun (name, lots) -> name, good (stocked name lots))
 
 let private emptyFirst (world: World) (good: Good) =
     let full =
         world.Items.Values
-        |> Seq.exists (fun inside -> inside.Holder = InContainer good.Item.Id && inSight inside)
+        |> Seq.exists (fun inside -> inside.Holder = InContainer good.Item.Id && Lookup.inSight inside)
 
     if full then
         { good with
@@ -123,7 +121,7 @@ let private emptyFirst (world: World) (good: Good) =
 let shelf (world: World) (trader: CharacterId) (shop: Shop) =
     shop.Goods
     |> List.choose world.Items.TryFind
-    |> List.filter (fun item -> item.Holder = HeldBy trader && inSight item)
+    |> List.filter (fun item -> item.Holder = HeldBy trader && Lookup.inSight item)
     |> List.map (good >> emptyFirst world)
 
 /// The companion whose own thing it is, also when they have lent it to somebody else of the party. The dead never leave, so
@@ -144,7 +142,7 @@ let pack (world: World) (member': Character) =
            |> Seq.exists (fun quest -> quest.Status = Active && named.IsMatch $"{quest.Title} {quest.Goal}")
 
     world.Items.Values
-    |> Seq.filter (fun item -> inSight item && World.keeperOf world item = Some member'.Id)
+    |> Seq.filter (fun item -> Lookup.inSight item && World.keeperOf world item = Some member'.Id)
     |> Seq.map (fun item ->
         let good = good item |> emptyFirst world
 
@@ -396,7 +394,8 @@ let private ledger (receiver: Character) (deal: Deal) got given =
 /// `pieces` of a thing for `toward`: more of the same thing there (one that it `joins`), or a stack of its own.
 let private add (world: World) (toward: CharacterId) (joins: ItemId -> bool) (item: Item) (pieces: int) =
     World.itemsHeldBy toward world
-    |> List.tryFind (fun other -> inSight other && other.Name = item.Name && other.Kind = item.Kind && joins other.Id)
+    |> List.tryFind (fun other ->
+        Lookup.inSight other && other.Name = item.Name && other.Kind = item.Kind && joins other.Id)
     |> Option.map (fun other -> QuantitySet(other.Id, other.Quantity + pieces))
     |> Option.defaultWith (fun () ->
         ItemCreated

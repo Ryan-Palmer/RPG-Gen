@@ -544,16 +544,19 @@ let foes =
       "a road robber in patched leather, a cloth over the lower face",
       [ "Tall Bandit"; "Scarred Bandit"; "Young Bandit" ] ]
 
+/// How many foes stand at a roadside at most, and how often one is a threat, by the story's difficulty.
+let private threats (difficulty: StoryDifficulty option) =
+    match difficulty with
+    | Some StoryDifficulty.Gentle -> 1
+    | Some StoryDifficulty.Normal -> 2
+    | Some StoryDifficulty.Hard
+    | None -> 3
+
 /// The foes that a threat puts at a roadside, by #286's limits for a party that is warned; none when none is fair.
 let private threat (rng: Rng) (difficulty: StoryDifficulty option) (world: World) =
     let limit = Dangers.limit world
 
-    let most =
-        match difficulty with
-        | Some StoryDifficulty.Gentle -> 1
-        | Some StoryDifficulty.Normal -> 2
-        | Some StoryDifficulty.Hard
-        | None -> 3
+    let most = threats difficulty
 
     let fair =
         foes
@@ -651,12 +654,7 @@ let private weights
 
     // The other kinds count double, so that Gentle can halve the threat's share and Hard add half.
     let danger =
-        let byDifficulty =
-            match difficulty with
-            | Some StoryDifficulty.Gentle -> 1
-            | Some StoryDifficulty.Normal -> 2
-            | Some StoryDifficulty.Hard
-            | None -> 3
+        let byDifficulty = threats difficulty
 
         if not mayThreaten || (safe from && safe next) then 0
         elif enemyAtAnEnd world (from, next) then 2 * byDifficulty
@@ -737,15 +735,11 @@ let private stopped (rng: Rng) (world: World) (path: LocationId list) =
                steps world.PartyLocation path
                |> List.exists (fun way -> way = (stop.From, stop.Next) || way = (stop.Next, stop.From)))
 
-    let heroDown =
-        world.Party
-        |> List.exists (fun id -> world.Characters.TryFind id |> Option.exists (fun hero -> hero.Life = Down))
-
     let quiet (hit: Hit) =
         let at = clockAt world already hit.Marched
         last |> Option.exists (fun stop -> at - World.minutes stop.At < quietMinutes)
 
-    if marching < stroll || sameShortTrip || heroDown then
+    if marching < stroll || sameShortTrip || Dangers.heroDown world then
         None
     else
         // Every check draws its two dice, so that one check never moves another's.
@@ -1021,16 +1015,13 @@ let travel
 /// off. Half the time to one of `waiting`, the places where something waits that the party may miss, if it can be.
 let ride (rng: Rng) (pages: Page list) (waiting: Set<LocationId>) (world: World) : Event list =
     let known = known pages world
-    let came = List.tryLast pages |> Option.exists (_.Events >> List.exists _.IsPartyMoved)
+    let happened test = List.tryLast pages |> Option.exists (_.Events >> List.exists test)
+    let came = happened _.IsPartyMoved
 
     let metTraveller =
-        List.tryLast pages
-        |> Option.exists (
-            _.Events
-            >> List.exists (function
-                | RoadStopped stop -> stop.Kind = RoadKind.Traveller
-                | _ -> false)
-        )
+        happened (function
+            | RoadStopped stop -> stop.Kind = RoadKind.Traveller
+            | _ -> false)
 
     let oneIn =
         if metTraveller then Some rideFromTraveller

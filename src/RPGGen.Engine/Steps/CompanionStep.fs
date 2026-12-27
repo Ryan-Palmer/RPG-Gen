@@ -5,7 +5,6 @@
 module RPGGen.Engine.CompanionStep
 
 open System
-open System.Threading
 open RPGGen.Core
 open RPGGen.Engine.Shared
 open RPGGen.Engine.Resolve
@@ -155,18 +154,9 @@ let private parting (engine: Engine) (before: World) (held: Op list) (beat: stri
                 answer.Calls @ terms.Calls
     }
 
-/// The rules' context for the ops code writes.
-let context (rng: Rng) : Decide.Context =
-    { Rng = rng
-      AttackedThisPage = Set.empty
-      MayStopFighting = Set.empty
-      RoundPage = false
-      Budget = Decide.Budget.Unchecked
-      Denials = None }
-
 /// The answer with one more op, last, carried out or refused with the reasons.
 let private applied (rng: Rng) (resolved: Resolved) (op: Op) =
-    let outcome = Decide.applyInOrder (context rng) resolved.World [ op ]
+    let outcome = Decide.applyInOrder (Decide.unchecked rng) resolved.World [ op ]
 
     { resolved with
         World = outcome.World
