@@ -35,18 +35,26 @@
 
 **The 35 that stay:** given to a hero by name or into their pack, spellbook or lantern (about 21); piles ("Oars x2" and one man); the three scouts' weapons. **The 13:** the answer itself makes the thing twice over in the same hands.
 
-## Honest things lost
+## The harm
 
-**No honest second thing is taken away: 0.** I read the doubles by eye, one reader, not blind: samples of each shape, every one with a hero, several carriers or a pile, and all 138 (of 705) whose page has a word such as "drops", "lies" or "beside".
+**The holder is wrong in about 20 of the 705 doubles (3%).** The saved page shows the thing beside the person, and the state now has it with them: a nugget that slips from a man's hand, a helmet in the rubble, a crate next to a dockworker. Only the page says so, and it is written after the ops; the Resolver itself had said "carrying". v2 has it in both places. The storyteller is told that the thing exists, not who has it, so new pages will do the same.
 
-- In 12 answers a hero has one thing fewer. In each a new person carries it, and v2 had it "in Fenn's dagger" or "in Ysolde's shield".
+What that costs, counted on later saved pages (`later.fsx`): of 696 copies that the rule takes away, a later page gave that very copy to a hero **9** times.
+
+- In 7 the person was in the same place, and in 1 they were dead: the hero gets the thing, from them. No rule asks for a roll to take it.
+- In **1** the person was elsewhere, so the op would be refused: a walking stick in a cave (`compass-cave-heldout/1`, page 9).
+
+**No thing is taken away that was honestly a second one: 0 found.** I read the doubles by eye, one reader, not blind: samples of each shape, every one with a hero, several carriers or a pile, and all 138 (of 705) whose page has a word such as "drops", "lies" or "beside".
+
+- In 12 answers a hero has one thing fewer. I read all 12 pages: a new person has it in each (a keeper's keys, a watchman's halberd, a thief's sack). v2 had it inside a hero's dagger or shield.
+- In 1 a hero has one more: a map made "in Fenn's dagger", which he then put down. v2 left the map in the dagger; now Fenn has it.
 - One rule was left out because it did harm: a loose scimitar beside a bandit who has one by his stat block. In `bell-bandits` he had just dropped it.
 
-**What is not right yet: about 20 of the 705 doubles.** The thing is one, but the state has it with the person while the saved page shows it beside them: a nugget that slips from a man's hand, a helmet in the rubble, a crate next to a dockworker. Only the page says so, and it is written after the ops; the Resolver itself had said "carrying". v2 has it in both places. A hero who picks it up then takes it from that person. On new pages the storyteller reads the state first, so there may be fewer; that is not measured.
+What somebody wears or wields is never taken from them, nor made plain gear. On all saved pages no worn thing is missing after the rule.
 
 ## Checks
 
-Four test projects pass (`OneThingTests`, `OneThingPageTests` are new). Both recordings replay as they are. `exploits --check` prints the same in both builds on five sets. No story was played with it.
+Four test projects pass (`OneThingTests`, `OneThingPageTests` are new). Both recordings replay as they are. The 19 offline `--check` lists I ran (ten `exploits` sets and nine other commands) print the same in both builds. No story was played with it.
 
 ## Not done
 

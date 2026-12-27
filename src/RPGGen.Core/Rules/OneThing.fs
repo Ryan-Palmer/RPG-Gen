@@ -83,6 +83,8 @@ let private changes
               Some
                   { item with
                       Id = copy.Id
+                      // The stat block's own gear stays what it is.
+                      Kind = (if copy.Kind.IsGear then item.Kind else copy.Kind)
                       Holder = copy.Holder }
           // The same thing written once more goes too; one told otherwise is another.
           for index, item, _ in made do
@@ -129,11 +131,12 @@ let settle (start: World) (beat: string) (ops: Op list) (refused: Op list) (even
     let specOf (item: Item) =
         specs |> List.tryFind (fun spec -> spec.Name = item.Name && spec.Description = item.Description)
 
-    // What a commoner took up as their own (#442) keeps its id and is never taken from them.
+    // What a commoner took up as their own (#442), and what somebody wears or wields, keeps its id and is never taken from them.
     let inUse =
         events
         |> List.choose (function
-            | TookUp(_, OwnThing.Thing id) -> Some id
+            | TookUp(_, OwnThing.Thing id)
+            | Equipped(_, id) -> Some id
             | _ -> None)
         |> Set.ofList
 

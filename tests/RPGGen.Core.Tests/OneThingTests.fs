@@ -179,6 +179,32 @@ let tests =
                   | _ -> ()
           }
 
+          test "what a guard wears or wields is never taken from them, nor made plain gear" {
+              let whole (events: Event list, world: World) =
+                  for event in events do
+                      match event with
+                      | Equipped(who, id) ->
+                          Expect.equal world.Items[id].Holder (HeldBy who) "in their hands"
+                          Expect.isFalse world.Items[id].Kind.IsGear "still a weapon or armour"
+                      | _ -> ()
+
+              let dropped = gear "Scimitar" "A notched blade, dropped in the mud." "here"
+              let events, mud = after world "He drops his scimitar." [ dropped; thug "Porter" [ "scimitar" ] ]
+              whole (events, mud)
+              Expect.contains (things mud "Scimitar") (Id.location world.PartyLocation) "the loose one lies there"
+
+              let guard name = person name (Some "guard") "a guard" "a grey cloak" [ "shield" ]
+
+              let shield = gear "Shield" "The Doge's seal." "here"
+              let events, watch = after world "" [ shield; guard "Guard One"; guard "Guard Two" ]
+              whole (events, watch)
+
+              Expect.equal
+                  (things watch "Shield")
+                  (things world "Shield" @ [ "guard-one"; "guard-two" ] |> List.sort)
+                  "a shield each"
+          }
+
           test "their stat block's gear, named again, is the same gear" {
               Expect.equal
                   (where "" [ thug "Porter" [ "scimitar"; "Red Sash" ] ] "Scimitar")

@@ -20,7 +20,7 @@ for (;;) {
     const old = JSON.parse(one.value), now = JSON.parse(two.value); add("answers")
     if (old.Run !== now.Run || old.Page !== now.Page || old.Which !== now.Which) throw new Error("out of step")
     for (const [name, row] of [["old", old], ["new", now]]) { if (doubles(row).length) add(`answers with a double, ${name}`); if (ownTwice(row)) add(`answers with one person holding the same thing twice, ${name}`)
-        if (row.Made.some(line => / in (?!.* \|.* in )/.test(line)) && false) add("x") }
+         }
     if (JSON.stringify(old.Refused) !== JSON.stringify(now.Refused)) { add("refusals differ"); odd.push(["REFUSED", now, old.Refused, now.Refused]) }
     if (JSON.stringify(old.Idle) !== JSON.stringify(now.Idle)) { add("dropped ops differ"); odd.push(["IDLE", now, old.Idle, now.Idle]) }
     if (JSON.stringify(old.Events) === JSON.stringify(now.Events)) continue
