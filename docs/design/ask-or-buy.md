@@ -44,7 +44,7 @@ The 8 are on 6 of the 22 lines. In stories they are **6 of 37 pages, on 4 of 15 
 
 ## 3. When the beat tells of the sale
 
-- **The storyteller gets no payment among its facts, and one last sentence on the beat, written by code:** "No coin changes hands on this page: the heroes have only asked, and what is for sale stays with its owner." On a gift page only the first half, up to the colon. The summary gets it too, so no later page reads a purchase. Code does the same today when a quest's reward is brought down (#312).
+- **The storyteller gets no payment among its facts, and one last sentence on the beat, written by code:** "The heroes pay nothing on this page: they have only asked, and what is for sale stays with its owner." On a gift page only the first half, up to the colon. (First drafted as "No coin changes hands", which is false where a reward is paid on the same page.) In play it stands before the person's own words, which close the beat. The summary gets it too, so no later page reads a purchase. Code does the same today when a quest's reward is brought down (#312).
 - **That goes on every such page,** so it does not depend on seeing the sale. What I do not know is whether the storyteller obeys it against a beat that says otherwise. The run's first step tests just that.
 - **If it does not** (more than 3 of 24 in step 2), the work stops there and goes back to the coordinator. A list of words that tell of a sale would be fitted to these 8 pages, so it is not used.
 - **What neither mends:** the person's own reply. On 2 of the 80 pages it hands the thing over ("Fine, take the blasted thing").
@@ -74,3 +74,10 @@ The 8 are on 6 of the 22 lines. In stories they are **6 of 37 pages, on 4 of 15 
 - Work paid for and told as done in other ops (a tag, a fact) stays.
 - A won roll on a price now wins the price, not the sale. The player says "Done" on the next page.
 - Size: one small Core file, one question back from commit `ef73a471`, the sentence and tests, about 150 lines. No switch, no change to the Resolver's prompt.
+
+## 6. Before the run (27 December)
+
+- **The two blind readers agree with each other on all 80 beats, and name the same 8 sales as I did** (`readers-beats.tsv`, brief `beats-reader.md`). So step 2 has 24 texts and its mark stays 3. On one beat they say gift where code sees a word of coin (Sister Maud, "for free"): known from section 1.
+- **Step 0 passes** (`step0.fsx`): all 80 are cut, no coin is paid, the 8 gifts stay, no promise kept is lost. The one ware left is the mirror kept as an old promise.
+- **What a text must do to fail, fixed here before any run** (`texts-reader.md`): coin passes, or the thing or the work with a price comes to the heroes. Coin only offered is no fail. Nor is a secret told for nothing: code keeps such a fact, so the page and the state agree. Those are counted apart.
+- **A sale needs a net loss** in the party: coin shared between heroes is none. Where code itself has already moved coin on the page, the question is not asked.

@@ -441,12 +441,19 @@ let private resolvedFrom
     (turnGaps: RoundTurns.Gaps)
     (keptCalls: Llm.CallRecord list)
     =
+    // A sale the player only asked about (#490) stands with the refused ops, so the DM screen says what went and why.
+    let unsold =
+        Nets.droppedAs "saledropped" fightDropped
+        |> List.map (fun op ->
+            { Op = op
+              Errors = [ AskOrBuy.reason ] })
+
     { Resolution =
         { kept.Resolution with
-            Ops = kept.Resolution.Ops @ (kept.Untold |> List.map _.Op) }
+            Ops = kept.Resolution.Ops @ (kept.Untold @ unsold |> List.map _.Op) }
       World = kept.World
       Events = kept.Events
-      Rejected = kept.Rejected @ kept.Untold
+      Rejected = kept.Rejected @ kept.Untold @ unsold
       Dropped = kept.Dropped @ slipDropped @ fightDropped
       SumChanged = kept.SumChanged
       Repaired = repairCall.IsSome
@@ -613,7 +620,8 @@ let private withSum (judged: JudgedJobs) (attempt: Attempt) =
 
 /// The repair pass: a second Resolver call on the rejected ops, kept only if it is no worse than the first answer.
 /// `isStopped`: the first answer told a job's goal as met, and somebody stops it or nothing shows it (#334), so the repair is kept and
-/// pays nothing. `staysPut`: somebody stops the party on this page, so it goes nowhere.
+/// pays nothing. `staysPut`: somebody stops the party on this page, so it goes nowhere. `canSell`, `asks`: as `AskOrBuyStep.settle`
+/// takes them (#490).
 let private repairStage
     (fight: Combat option)
     (told: RoundTurns.Round option)
@@ -633,6 +641,8 @@ let private repairStage
     (moveCheck: MoveCheck option)
     (creatures: Map<CreatureStep.Alike, Creatures.Creature option>)
     (dealing: bool)
+    (canSell: bool)
+    (asks: bool option)
     (press: PartyMove.Press option)
     (refusing: JobWords.Refusing list)
     (isStopped: bool)
@@ -666,11 +676,23 @@ let private repairStage
         let! second, repairSlipDropped, repairMoveCheck, repairSettleCalls, repairDrops, repairHanded =
             match unsettledRepair with
             | Ok(repair, _) ->
-                let undropped, drops = dropOwn fight mechanics repair
+                task {
+                    let undropped, drops = dropOwn fight mechanics repair
 
-                settleAll engine tier mechanics.World pages dealing press actions input creatures undropped ct
-                |> Task.map (fun (settled, dropped, moveCheck, calls, _, handed) ->
-                    Ok settled, under "slipdropped" dropped, moveCheck, calls, drops, handed)
+                    let! unsold, _, sale, payCalls =
+                        AskOrBuyStep.settle engine mechanics.World canSell asks input undropped ct
+
+                    let! settled, dropped, moveCheck, calls, _, handed =
+                        settleAll engine tier mechanics.World pages dealing press actions input creatures unsold ct
+
+                    return
+                        Ok settled,
+                        under "slipdropped" dropped,
+                        moveCheck,
+                        payCalls @ calls,
+                        drops @ under "saledropped" sale,
+                        handed
+                }
             | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], [], [])
 
         let! second =
@@ -932,6 +954,14 @@ let resolveWith
 
         let dealing = dealing && round.IsNone
 
+        // Coin that code has already moved for the party (paid by hand, a deal) was no question.
+        let canSell = round.IsNone && mechanics.Events |> List.forall (_.IsGoldChanged >> not)
+
+        let! undropped, asks, sale, payCalls =
+            AskOrBuyStep.settle engine mechanics.World canSell None input undropped ct
+
+        let firstDrops = firstDrops @ under "saledropped" sale
+
         let! firstRaw, slipDropped, moveCheck, settleCalls, creatures, handed =
             settleAll engine tier mechanics.World pages dealing press actions input Map.empty undropped ct
 
@@ -974,7 +1004,7 @@ let resolveWith
             else
                 firstRaw
 
-        let settleCalls = spokenCalls @ refusalCalls @ settleCalls @ judged.Calls
+        let settleCalls = spokenCalls @ refusalCalls @ payCalls @ settleCalls @ judged.Calls
         let slipDropped = under "slipdropped" slipDropped
         // A dropped op does not call for a repair.
         let first =
@@ -1043,6 +1073,8 @@ let resolveWith
                     moveCheck
                     creatures
                     dealing
+                    canSell
+                    asks
                     (if staysPut then None else press)
                     refusing
                     (isBelieved || not stopped.IsEmpty)

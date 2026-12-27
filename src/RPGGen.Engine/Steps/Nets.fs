@@ -152,6 +152,8 @@ let all: Net list =
       acts "slip" (count "slipasked") (seconds "slipcheck") (kept "slipchanged")
       // #274, #280.
       acts "sale" (count "saleasked") (seconds "salecheck") (kept "saleturned")
+      // Do the player's words only ask what it costs (#490)? It fires when they do; the sale's ops go.
+      net "pay" (count "payasked") (seconds "paycheck") (count "onlyasked") (drops "saledropped")
       // A promise of coin for what the promiser does (#287).
       acts "who" (count "whoasked") (seconds "whocheck") (kept "whodropped")
       // A finished deal charged again (#328).
