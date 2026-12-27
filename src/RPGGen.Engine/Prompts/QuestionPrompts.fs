@@ -444,13 +444,13 @@ let whereQuestion (here: string) (input: string) (beat: string) (question: Party
 /// Has the whole party come to `place` when this ends (#552)? Asked of an answer with no move, for a place that the player's
 /// words name or lead to. Doubt is a no: they stay where they were.
 let reachedRule =
-    "You help run a D&D storybook game. The party always moves together. It has come to a place only when what happened shows all of its members in it or right at it. Going toward a place, drawing near it, looking at it, talking about it, slipping on the way, or one member going there alone is not coming to it."
+    "You help run a D&D storybook game. The party always moves together. You say where a scene plays. The party has come to a place when the scene ends in it, at its edge or at its door, even if one of them stumbled on the way or finds nothing there. It has not when they only look at it or speak of it, are still walking toward it, could not get there, or when one member went alone."
 
 let reachedQuestion (here: string) (place: string) (input: string) (beat: string) (order: string list) =
     let options =
         Map
-            [ PartyMove.yes, $"they have come to {place}: they are in it, or right at it, and act there"
-              PartyMove.no, $"they are still at {here}, still on the way, not all there, or somewhere else" ]
+            [ PartyMove.yes, $"yes, the party has come to {place}: in it, at its edge or at its door"
+              PartyMove.no, $"no, they are still at {here} or on the way, or only one of them went" ]
 
     String.Join(
         "\n",
