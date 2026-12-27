@@ -173,6 +173,13 @@ independent author, run once with the wording frozen; whoever words the question
 scores as HINDER, as play uses it. Live: `run acts --seeds 3` plays six fights whose scripts try clever acts
 (`evals/scenarios/acts/`). The simulation marks: `spikes/clever-acts-398/marks.fsx` (no model).
 
+### 1b2c. Won-tries sets (#400; written 25 Dec, before any run)
+
+What a hero has from a won act in a fight that did nothing to a foe (`docs/design/won-tries.md`): SEES, BREATH, BOUND,
+FOOTING, BESIDE, HAND or OTHER, out of what the state allows (`WonTries.offered`). `evals/won-tries/tune.json`: 30 acts from
+eval fights and 10 made up. `blind.json`: 60 by a fresh writer (`spikes/won-tries-400/writer.md`), run once with the wording
+frozen; whoever words the question does not read it (spent 25 Dec). `RPGGen.Eval won-tries [--set blind] --repeats 3 --label <name>`.
+
 ### 1b2a. Set-piece sets (#254; written 21 Dec, before any question was worded)
 
 `evals/setpieces/dev.json` (the two knights, 60 items, for tuning) and `blind.json` (the choir, 64 items by an
@@ -2250,6 +2257,8 @@ the clock question, which failed its gate and is not built.
 
 A scenario file may have `"from": {"Run", "Scenario", "Seed", "Page"}`: the story plays on from that saved page of a run in `evals/runs` instead of writing an opening. The page's own
 plot step is taken again, so each arm of an A/B takes it with its own build. `run dangers --seeds 1` plays the 40 cases. They need the local runs they name.
+Seed 1 rolls the saved story's own dice, so the player's own line rolls as it did there if the plan is the same; seeds 2 and up are other plays. Until 25 December every seed rolled other dice than the story:
+seed 1 of a set played before then does not pair with a new run, so play both arms again.
 
 ### The picture's setting (#373 to #375)
 

@@ -1,6 +1,35 @@
 # An attack on somebody the player only describes (#478)
 
-**24 Dec. Parked before any run (the coordinator): 3 lines in 2,832 stories do not pay for a new question. It opens again if Ryan meets it in play. Nothing is built and no model was run.** It follows #477, which trusts the player's own name for somebody.
+**24 Dec. Parked before any run (the coordinator): 3 lines in 2,832 stories do not pay for a new question. It opens again if Ryan meets it in play. No question is built and no model was run.** It follows #477, which trusts the player's own name for somebody.
+
+## New counts (25 December): less rare than this page thought
+
+#526 read every different blow outside a fight in the runs since 21 December (`protected-target.md`, two blind readers). 33 real blows were meant for somebody not hostile who was there. Eight were refused. **Six of the 33 are still refused by today's rules** (`spikes/protected-526/replay.fsx`, no model); the other two came before #477 and would land now.
+
+| The player's words | The name | Lines |
+|---|---|---|
+| "the lead dockworker", "the nearest dockworker", "the hulking dockworker" | Dockworkers | 3, all in one stand-off |
+| "the Watcher" | Watchers in the Dark | 1 |
+| "the wounded enforcer" | Syndicate Enforcer | 1 |
+| "the construct's joints" | Iron Scavenger | 1 |
+
+All 18 refusals of this kind in those runs, by what the words mean:
+
+| Meaning | Refusals | If the attack question alone were trusted |
+|---|---|---|
+| A blow at the one refused | 8 | Right |
+| No blow by this hero | 6 | A false attack; #509's question should take it away first (expected, not run) |
+| Something not in the list (a real gull, not the gang The Gulls) | 1 | Strikes the wrong one |
+| The readers differ: a noise with a ghost near by; one line, refused twice, with two scavengers there | 3 | Not known |
+
+- **Why more than the 3 lines of 24 December:** all six are from runs of 24 and 25 December, five of them stand-offs, where a foe is often not hostile yet. The two counts have different bases (2,832 stories; 33 blows).
+- **Met in a whole story:** the rehearsal's Greyhollow story, page 13, "the construct's joints". A bot wrote it; no person has met this yet.
+- **The attack question still cannot be trusted alone.** On page 15 of that story it answered the Silent Guard, whom the other hero protects.
+- **Code does one of the six (25 December, built).** `AttackChoice.givesName` takes a word of the name for one or many, written with the name's capital: "the Watcher" names Watchers in the Dark.
+  Of 4,160 saved attacks by the party, in fights and out, one changes: that line, a meant blow that was refused (`spikes/described-478/every-blow.fsx`).
+- **The three "dockworker" lines stay refused.** In lower case they look just like "the nearest gull", a real gull and not the gang The Gulls: a rule for any case strikes the wrong one there.
+  No rule on the words alone parts the two, so they wait for the question below. (The 24 December table below counts the gull as a blow at the one meant. The later reading stands: both readers of #526 say it is not in the list, and in another story the game played the same line as a stone thrown at a bird.)
+- **The proposal below stands.** Reopening it waits until #509 is settled.
 
 ## Can the attack question be trusted alone? No
 

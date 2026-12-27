@@ -95,7 +95,7 @@ let tests =
                             Beat = "Anselm binds the hand." }
 
                       let! settled, _, _, calls =
-                          Settle.settle engine market [] [] pay resolution Threading.CancellationToken.None
+                          Settle.settle engine market [] None [] pay resolution Threading.CancellationToken.None
 
                       return settled.Ops, agents calls |> List.filter (fun (agent, _) -> agent = "caredropped")
                   }

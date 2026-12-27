@@ -1,0 +1,96 @@
+{
+  "opening": "compass",
+  "setup": [
+    {
+      "CreateCharacter": {
+        "Name": "Sorrel",
+        "Pronouns": "They",
+        "Concept": "a soft-spoken druid of the pine woods",
+        "Visual": "slim figure with cropped dark hair, moss-green robe, leather armour, a carved wooden staff",
+        "Description": "",
+        "Attitude": "Friendly",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Juno",
+        "Pronouns": "She",
+        "Concept": "a loud travelling bard who has sung in every harbour tavern",
+        "Visual": "broad-shouldered woman with black curls, a mustard-yellow coat, a slim sword at her hip",
+        "Description": "",
+        "Attitude": "Friendly",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "JoinParty": {
+        "who": "sorrel",
+        "classKey": "druid"
+      }
+    },
+    {
+      "JoinParty": {
+        "who": "juno",
+        "classKey": "bard"
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Ash",
+        "Concept": "the old pale leader of a starving wolf pack",
+        "Visual": "big pale grey wolf with yellow eyes",
+        "Description": "",
+        "StatBlock": "wolf",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Notch",
+        "Concept": "a bold wolf with a split ear",
+        "Visual": "dark wolf with a split left ear and bared teeth",
+        "Description": "",
+        "StatBlock": "wolf",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Fang",
+        "Concept": "a young, reckless wolf",
+        "Visual": "lean brown wolf with one long crooked tooth",
+        "Description": "",
+        "StatBlock": "wolf",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Cinder",
+        "Concept": "a black wolf that circles behind its prey",
+        "Visual": "black wolf with a singed-looking reddish tail",
+        "Description": "",
+        "StatBlock": "wolf",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    }
+  ],
+  "untilFightEnds": true,
+  "script": [
+    "Mira jabs her shortsword at Notch. Bram lights his lantern and waves it about to scare the pack back.",
+    "Sorrel crouches down and tries to calm Ash with a low voice and slow hands. Juno attacks Cinder and Bram cuts at Fang.",
+    "Juno yells and claps her hands to draw Fang away from the others. Mira stretches her rope low across the shingle to tangle Cinder's legs, and Sorrel strikes Notch.",
+    "Bram watches how Ash moves so he can tell when it's about to spring. Juno looks along the shore path for somewhere easier to defend, and Mira stabs at Fang."
+  ]
+}

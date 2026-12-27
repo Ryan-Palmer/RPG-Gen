@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 5,
+    "Run": "20261225-075710-492-gate-head",
+    "Scenario": "guard-26",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn reaches out toward the stumbling gondolier to catch him, while Ysolde prepares to defend herself or strike back.",
+    "Ysolde tries to push the gondolier away from the fallen Fenn, while Fenn attempts to crawl backward to escape the man's reach."
+  ],
+  "untilFightEnds": true
+}

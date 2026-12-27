@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 5,
+    "Run": "20261212-222859-r2-new",
+    "Scenario": "bell-passive",
+    "Seed": 3
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn and Ysolde recoil from the edge of the canal and watch the water.",
+    "Fenn swings his fist at the water, and Ysolde stands rigid, trying to see through the mist.",
+    "Fenn and Ysolde brace for the creature's next move and watch the silhouette's silhouette rising from the water.",
+    "Ysolde prepares to swing her mace while Fenn holds his ground to face the corpse.",
+    "Ysolde stands her ground and prepares to swing again, while Fenn watches the corpse's movements and prepares a spell.",
+    "Fenn attempts to capitalize on the corpse's movement pattern to strike. Ysolde stays braced to defend or continue her assault."
+  ],
+  "untilFightEnds": true
+}

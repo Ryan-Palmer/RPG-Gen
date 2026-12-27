@@ -1,0 +1,68 @@
+page	class	pages it lasts	state	beat: hero 1	beat: hero 2	reader
+S01/9	order	10	Saint Orla's Steps => The Gilded Eel	GONE the gondola	WAY the narrow alleyway	unsure
+S02/12	beat	6	Saint Orla's Steps	GONE a nook in a narrow alleyway	GONE a nook in a narrow alleyway	sure
+S05/12	beat	4	The Watcher's Eye	WAY into the tunnel	WAY into the tunnel	sure
+S05/18	order	7	The Watcher's Eye => The Dust-Choke Descent	WAY down the staircase	WAY down the staircase	unsure
+S05/3	one hero	4	The Broken Gate	STAY	WAY down the stairwell	unsure
+S06/11	drift	8	The Deep Descent	STAY	STAY	unsure
+S06/20	drift	2	The Deep Descent	STAY	STAY	sure
+S07/18	one hero	6	Cliff Foot	STAY	WAY out into the deeper water	unsure
+S08/20	drift	3	Saint Orla's Steps	STAY	STAY	sure
+S08/6	beat	10	Saint Orla's Steps	GONE deep in the alleyway	GONE deep in the alleyway	sure
+S10/20	beat	4	Old Ferry Landing	WAY along the shore path toward the jetty	WAY along the shore path toward the jetty	unsure
+S10/6	order	2	Cliff Foot => Cliff Ledge	GONE Cliff Ledge	STAY	sure
+S11/19	storyteller	6	Saint Orla's Steps	STAY	STAY	sure
+S11/5	one hero	12	Saint Orla's Steps	STAY	GONE Shuttered Chapel	unsure
+S12/1	order	1	The Broken Gate => The Stair Down	STAY	STAY	sure
+T01/11	order	1	Cliff Foot => The Salty Gull	WAY the treeline	WAY the treeline	sure
+T01/19	order	3	The Salty Gull => Cliff Foot	STAY	WAY Cliff Ledge	sure
+T01/29	beat	3	Cliff Foot	WAY up the Goat Path	WAY up the Goat Path	sure
+T01/38	beat	7	Pine Ridge	WAY down to the cave mouth	WAY down to the cave mouth	sure
+T02/20	order	1	The Rubble Heap => The Descent Stairs	WAY down into the abyss	WAY down into the abyss	unsure
+T02/36	drift	14	The Broken Gate	STAY	STAY	sure
+T02/55	order	6	The Frozen Slag Shelf => The Rubble Heap	STAY	STAY	unsure
+T02/8	one hero	5	The Descent Stairs	STAY	WAY down into the abyss	sure
+T03/22	drift	10	The Silver Hook	STAY	STAY	unsure
+T03/4	order	2	Saint Orla's Steps => The Silver Hook	WAY the dark alleyway	STAY	sure
+T03/8	drift	7	The Silver Hook	STAY	STAY	sure
+T04/50	one hero	1	Cliff Foot	STAY	WAY Old Ferry Landing	sure
+T04/52	order	5	Cliff Foot => The Old Ferry Landing	STAY	WAY the old ferry landing	sure
+T04/59	storyteller	2	The Old Ferry Landing	STAY	STAY	sure
+T05/13	order	3	The Broken Gate => The Shadowed Stair	STAY	STAY	unsure
+T05/54	storyteller	1	The Shadowed Stair	STAY	STAY	sure
+T06/11	one hero	5	Dark Cave Mouth	WAY down the cliff face	STAY	unsure
+T06/42	order	1	Dark Cave Mouth => The Ferry Landing	WAY the vertical chimney at the rear	WAY the vertical chimney at the rear	sure
+T06/44	beat	3	Dark Cave Mouth	GONE the submerged tunnels beyond the chimney	GONE the submerged tunnels beyond the chimney	unsure
+T06/48	beat	1	The Sunken Grotto	WAY deeper into the grotto	WAY deeper into the grotto	unsure
+T06/51	order	6	The Sunken Grotto => The Echoing Maw	WAY deeper into the dark water	WAY deeper into the dark water	unsure
+S02/1	right page		Saint Orla's Steps	STAY	STAY	sure
+S02/2	right page		Saint Orla's Steps	STAY	STAY	sure
+S02/20	right page		Saint Orla's Steps	STAY	STAY	sure
+S02/24	right page		Saint Orla's Steps	STAY	STAY	sure
+S03/11	right page		Cliff Foot => Pine Path	WAY up the cliff by the Pine Path	WAY up the cliff by the Pine Path	sure
+S03/18	right page		Pine Path	STAY	STAY	sure
+S03/9	right page		Cliff Foot	STAY	STAY	sure
+S04/4	right page		Cliff Foot	STAY	STAY	sure
+S05/10	right page		The Broken Gate => The Watcher's Eye	GONE the bottom of the stairs	GONE the bottom of the stairs	sure
+S06/7	right page		The Broken Gate => The Deep Descent	STAY	STAY	sure
+S06/9	right page		The Deep Descent	STAY	STAY	sure
+S07/3	right page		Cliff Foot	STAY	STAY	sure
+S09/13	right page		The Silk-Choke	STAY	STAY	sure
+S09/2	right page		The Broken Gate => The Stair Down	WAY down the stairs	WAY down the stairs	unsure
+S09/9	right page		The Silk-Choke	STAY	STAY	sure
+S10/14	right page		Cliff Foot => Old Ferry Landing	WAY Old Ferry Landing	WAY Old Ferry Landing	sure
+S10/18	right page		Old Ferry Landing	STAY	STAY	sure
+S12/3	right page		The Stair Down	STAY	STAY	sure
+T02/21	right page		The Descent Stairs => The Rubble Heap	GONE The Rubble Heap	GONE The Rubble Heap	unsure
+T02/24	right page		The Rubble Heap	STAY	STAY	sure
+T03/18	right page		The Silver Hook	STAY	STAY	sure
+T03/35	right page		The Shallow Inlet	STAY	STAY	unsure
+T03/50	right page		The Shallow Inlet	STAY	STAY	sure
+T04/21	right page		Cliff Foot	STAY	STAY	sure
+T04/28	right page		Cliff Foot	STAY	STAY	sure
+T04/57	right page		The Old Ferry Landing	STAY	STAY	sure
+T04/8	right page		Cliff Foot	STAY	STAY	sure
+T05/57	right page		The Skittering Gauntlet	STAY	STAY	sure
+T05/58	right page		The Skittering Gauntlet	STAY	STAY	sure
+T06/50	right page		The Echoing Maw => The Sunken Grotto	WAY deeper into the darkness of the Grotto	WAY deeper into the darkness of the Grotto	unsure
+T06/58	right page		The Echoing Maw	STAY	STAY	sure

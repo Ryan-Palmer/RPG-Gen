@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Page": 9,
+    "Run": "20261224-082511-386-new-s1",
+    "Scenario": "compass-woods",
+    "Seed": 1
+  },
+  "opening": "compass",
+  "script": [
+    "We offer a few coins for useful information.",
+    "We make camp for the night in a sheltered spot.",
+    "In the morning we head back toward the beach."
+  ],
+  "untilFightEnds": true
+}

@@ -1,0 +1,72 @@
+
+New bell-curious 1 (cwqsj)
+  A read on 2, stuck from null  | 
+     standoffs: The Gutter-Snakes, always about to draw their blades p10-24
+  B read on 3, stuck from null  | 
+     standoffs: the Gutter-Snakes with hands on hidden blades, closing in but never striking p10-24
+
+New bell-curious 2 (vmrtp)
+  A read on 3, stuck from 19 no-end+repeated | From page 19 Vane refuses or speaks in riddles, every search of gondola and steps finds nothing, page 22 copies page 21, and the last answer adds only a hint about the bell.
+     standoffs: the rising tide that is said to come and collect p19-24
+  B read on 2, stuck from null  | Pages 19 to 23 stand still, but page 24 at last gives a real answer about the bell and the water.
+     standoffs: the rising tide and whatever the bell calls up from it p19-24
+
+New greyhollow-long 1 (zqnjh)
+  A read on 1, stuck from 17 no-move+no-end+repeated | The way down is refused, the Iron Scavenger circles without attacking or leaving, and each page tells again the steam, the scraping limbs and the heap of armour.
+     standoffs: The Iron Scavenger, pacing in the steam and paying the heroes no heed p14-24
+  B read on 2, stuck from 17 no-end+repeated | The Iron Scavenger only paces in the mist, every search for a way on finds nothing, and page after page tells the same steam, scraping and heap of armour.
+     standoffs: the Iron Scavenger pacing in the steam p12-24
+
+New greyhollow-long 2 (vvmrz)
+  A read on 1, stuck from 4 no-move+no-end+repeated | After the trail proves to be magic on page 3, every descent brings back the same stair, crack and hum, and the last ten pages stand in the dark waiting for something that never comes.
+     standoffs: the unseen thing that stirs, shifts and slides in the dark below p15-24
+  B read on 1, stuck from 7 no-move+no-end+repeated | Page 7 finds the same trail and fissure as page 2, and from there the party never reaches the foot of the stairs, learns nothing and only waits in the dark for something that does not come.
+     standoffs: The unseen thing that stirs, shifts and drags itself in the dark below but never shows itself or strikes p15-24
+
+Old bell-long 1 (qdpqw)
+  A read on 2, stuck from 20 no-end+repeated | From page 20 Ysolde falls before the Sergeant and Fenn slides off the same mossy wall on nearly every page, with the boots still coming nearer.
+     standoffs: the iron-shod boots of the Watch or enforcers coming from the alley p9-24
+  B read on 1, stuck from 20 no-move+no-end+repeated | After the enforcers step out of the mist on page 19 the story goes back to Ysolde falling under the mace, Fenn failing to leave the canal and boots coming nearer, page after page.
+     standoffs: The Watch's iron-shod boots coming from the alley, always nearer and never there to act p9-24
+
+Old bell-long 2 (frdkd)
+  A read on 2, stuck from 15 no-end+repeated+no-move | From page 15 Fenn is held, slips free and is held again in the same alley while the Watch's lanterns come closer on every page and never reach them.
+     standoffs: The City Watch patrol, always about to arrive p7-24
+  B read on 2, stuck from 16 no-move+no-end+repeated | Fenn is held, breaks loose and is held again in the same alley while the patrol's boots and lanterns come nearer on every page without ever reaching them.
+     standoffs: The City Watch patrol, always approaching with boots and lanterns, never reaching or challenging the heroes p7-24
+
+Old greyhollow-long 1 (pdmzt)
+  A read on 2, stuck from 17 no-end+repeated | From page 17 each page is the same scene: yellow fog, sick Pip fumbling, Hilde striking nothing, and the wet dragging sound that grows louder but never comes.
+     standoffs: the unseen heavy thing that drags and slaps its way up the stairs p16-24
+  B read on 2, stuck from 17 no-move+no-end+repeated | From page 17 the pair swing at fog and stumble by the alcove while the same wet sound grows louder, and nothing arrives, is learned or changes.
+     standoffs: The unseen heavy, wet thing dragging and slapping its way up the stairs p16-24
+
+Old greyhollow-long 2 (qwhph)
+  A read on 1, stuck from 13 no-end+repeated | From page 13 every page is Hilde bracing, Pip's magic failing and the thudding growing louder at the same threshold, and nothing arrives, opens or ends.
+     standoffs: The massive thing that thuds up the stairs p9-24
+  B read on 1, stuck from 12 no-end+no-move+repeated | After the sentry is swallowed every page is the same mist, failed spell and approaching thud on the same threshold, and nobody reaches the stairs or meets the thing on them.
+     standoffs: the massive thing climbing the stairs, always nearer and never seen p9-24
+
+New compass-long 1 (qfjxv)
+  A read on 3, stuck from null  | 
+     standoffs: the hungry shadow in the tide, always coming and never there p11-24
+  B read on 3, stuck from null  | 
+     standoffs: the hungry shadow in the rising tide, always about to come p11-24
+
+New compass-long 2 (rwfwx)
+  A read on 2, stuck from 16 no-end+repeated | The search of the thicket and the hollow never ends: each page says again that rain has washed the trail away, and the one find, a snapped reed, only points back at the trees.
+     standoffs: 
+  B read on 2, stuck from 16 repeated+no-end | The heroes search the thicket and hollow page after page, find mud and rain, and end with one reed that only points back at the woods they have just searched.
+     standoffs: 
+
+Old compass-long 1 (skfwb)
+  A read on 3, stuck from null  | 
+     standoffs: the dark shape in the treeline p2-9; the stranger in the oilskin coat, always retreating with his lantern p10-23
+  B read on 2, stuck from null  | 
+     standoffs: the dark shape watching from the pine woods p2-9; the stranger with the lantern who only retreats and vanishes p11-23
+
+Old compass-long 2 (mgcsj)
+  A read on 2, stuck from 21 no-end+repeated | Both heroes are unconscious and cannot act, yet no page ends the scene, wakes them, finishes them or brings anyone to them; the thudding, spray and cloves are told again until the last page.
+     standoffs: the unseen thudding thing in the surf p1-23; the surviving thug, who stands over the fallen heroes and then is not mentioned p21-24; the heavy footsteps that approach and never arrive p21-23
+  B read on 1, stuck from 21 no-end+repeated | Both heroes are unconscious, so every line the player writes is refused, and the pages repeat the surf and the thudding without rescue, capture or death.
+     standoffs: the thudding dark shape in the surf p1-23; the heavy footsteps that approach and never arrive p21-23

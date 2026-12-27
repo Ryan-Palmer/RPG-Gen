@@ -59,6 +59,9 @@ type Scenario =
         /// "from": play on from this saved page instead of writing an opening. None in the sets that play whole
         /// stories. The runs are not committed, so such a set plays only where its runs are.
         From: SavedStart option
+        /// "untilFightEnds": play no more once a fight has ended (#400: the words that follow were for a fight). False
+        /// in the sets that play whole stories.
+        UntilFightEnds: bool
     }
 
 let loadScenarios (folder: string) =
@@ -102,7 +105,11 @@ let loadScenarios (folder: string) =
                 match Json.deserialize<SavedStart>(start.GetRawText()) with
                 | Ok start -> Some start
                 | Error error -> failwith $"{file}: from: {error}"
-            | _ -> None })
+            | _ -> None
+          UntilFightEnds =
+            match root with
+            | Prop "untilFightEnds" flag -> flag.GetBoolean()
+            | _ -> false })
     |> Array.toList
 
 /// The saved pages a scenario plays on from, the opening first; empty when it writes its own opening. The last page
@@ -308,7 +315,12 @@ let header (difficulty: StoryDifficulty option) (scenario: Scenario) (seed: int)
       Title = Samples.scenarioOpenings[scenario.Opening].Bible.Title
       // The dice seed mixes the scenario's name with the seed number (#7), so two scenarios with the same number do
       // not share dice; scorecards and story ids keep the number.
-      Seed = Rng.scenarioSeed scenario.Name seed
+      // Seed 1 of a story played on from a saved page keeps that story's dice, so the same plan rolls the same again;
+      // the other seeds are other plays of it.
+      Seed =
+        match scenario.From with
+        | Some start when seed = 1 -> Rng.scenarioSeed start.Scenario start.Seed
+        | _ -> Rng.scenarioSeed scenario.Name seed
       Created = DateTimeOffset.UnixEpoch
       Parent = None
       Style = None
@@ -528,6 +540,10 @@ let playOneFrom
             // The DM's first plan, written after the opening (#30), or the step after the saved page.
             let! opened = plotted telling pages
 
+            let over (played: Page list) =
+                scenario.UntilFightEnds
+                && played |> List.skip opened.Length |> List.exists (_.Events >> List.exists _.IsFightEnded)
+
             // One input, then the page it makes: the pages so far with that page, or one more failed turn.
             let takeTurn (progress: Progress) (index: int) =
                 task {
@@ -560,7 +576,11 @@ let playOneFrom
 
             let! story =
                 playTurns
-                    takeTurn
+                    (fun progress index ->
+                        if over progress.Pages then
+                            Threading.Tasks.Task.FromResult progress
+                        else
+                            takeTurn progress index)
                     scenario.Player.Turns
                     (fun line -> log $"  {scenario.Name} s{seed} {line}")
                     { Pages = opened

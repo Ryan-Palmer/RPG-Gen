@@ -1,0 +1,18 @@
+{
+  "from": {
+    "Page": 13,
+    "Run": "20261224-395c-fresh-new",
+    "Scenario": "F14",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn lunges forward to lick the iridescent oil off the enforcer's armor, while Ysolde attempts to use the man's fallen scimitar as a makeshift percussion instrument.",
+    "Fenn attempts to trip the enforcer by licking the moisture off the cobblestones, while Ysolde tries to grab the man's scimitar to use it as a hairpiece.",
+    "Fenn tries to lick the blood off the enforcer's scimitar, while Ysolde runs toward the fish market stalls to see if there is any shiny jewelry hidden in the guts.",
+    "Ysolde suddenly lunges at the enforcer's boots to untie his laces, while Fenn begins to hum a loud, dissonant lullaby directly into the man's ear.",
+    "Fenn tries to grab the enforcer's belt to see if his pants are loose, while Ysolde tries to bite the man's nose.",
+    "Fenn suddenly stops fighting to try and lick the iridescent stain off the enforcer's cloak. Meanwhile, Ysolde ignores the enforcer entirely and starts frantically digging through a nearby pile of trash for a heavy rock."
+  ],
+  "untilFightEnds": true
+}

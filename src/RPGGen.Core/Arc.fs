@@ -1479,7 +1479,8 @@ module StoryArc =
                                 notebook.Secrets
                                 @ [ { Truth = beat.Lead
                                       Clues = clues |> List.truncate Notebook.maxClues
-                                      EarnedOn = None } ] }
+                                      EarnedOn = None
+                                      ToldOn = None } ] }
                     | None -> notebook
                 | _ -> notebook
 

@@ -63,6 +63,23 @@ let tests =
                   "re-record skirmish once one is asked"
           }
 
+          testTask "the strike question is answered on the recording (#509)" {
+              // A miss reads as "no odds" and keeps the attack, so a question with no recording would go unseen here.
+              let! (pages: Page list) = playAll ()
+              let asked = pages.Tail |> List.sumBy (fun page -> page.Timings["strikeasked"])
+
+              let recorded =
+                  Directory.GetFiles(cassette, "*.json")
+                  |> Array.filter (fun file -> (File.ReadAllText file).Contains QuestionPrompts.strikeRule)
+
+              Expect.isGreaterThan asked 0.0 "a party attack outside a fight is asked about"
+
+              Expect.isGreaterThanOrEqual
+                  (float recorded.Length)
+                  asked
+                  "re-record skirmish after a change to the strike question"
+          }
+
           testTask "every turn page carries the picture cast choice (#183: the cast question replays)" {
               // A cassette miss reads as "no odds" (Llm.firstWordOdds), which would leave Cast None silently.
               let! (all: Page list) = playAll ()

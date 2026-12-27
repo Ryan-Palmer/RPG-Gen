@@ -106,6 +106,8 @@ let all: Net list =
       net "ruling" (count "rulingasked") (seconds "rulingcheck") (count "rulingused") None
       // What a hero's won act gives in a fight (#398).
       net "edge" (count "edgeasked") (seconds "edgecheck") (count "edgeused") None
+      // What a hero has from a won try that the dice gave nothing (#400): it fires when code writes the line.
+      net "wonTry" (count "wontryasked") (seconds "gaincheck") (count "wontrytold") None
       // Whether a hero goes out of a fight with the others (#397): it fires when they stay.
       net "leave" (count "leaveasked") (seconds "leavecheck") (count "leavestayed") None
       // Damage beside the same character's Fall, which does that damage (`Mechanics.fallDamage`).
@@ -121,6 +123,7 @@ let all: Net list =
       acts "idleOps" None None (drops "idledropped")
       // A hero's thing taken with nobody saying so (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`).
       acts "untoldTaking" None None (drops "untolddropped")
+      acts "untoldLore" None None (drops "loredropped")
       // Coin that repeats a treasure's worth (#413, `TreasureCoin`), or a purse its paid coin (#354, `Promises.paidFrom`).
       acts "moneyTwice" None None (drops "moneydropped")
       // A thing the answer hands to the party and makes anew too (#411, `FoundTwice`).
@@ -153,6 +156,8 @@ let all: Net list =
           (count "creaturechanged")
       // The question and its new-place call; "movemade": it made the kept answer's party move (#182).
       net "partyMove" None (secondsOf "movecheck" [ "movecheck"; "newplace" ]) None (elsewhere "movemade")
+      // The map's button for a place near by (#435): code made the move that the answer left out.
+      acts "press" None None (kept "pressmoved")
       // A companion's own moves and attitudes, held for them (#224); "companionstayed": of those, the ones nobody
       // parted by.
       net
@@ -166,6 +171,7 @@ let all: Net list =
       net "tiebreak" (elsewhere "tiebreakasked") None None (elsewhere "tiebreakoverturned")
       // Do the player's words speak to somebody here (#379)? It fires when they speak to nobody: no reply is asked for.
       acts "spokenTo" (count "spokenasked") (seconds "spokencheck") (count "spokennobody")
+      acts "truthAskedFor" (count "truthquestion") (seconds "askedforcheck") (count "truthasked")
       // The words are put to somebody by name, or to nobody who is here (#491): code leaves nobody to answer.
       acts "addressed" None None (count "answernobody")
       // The words of the person spoken to (#379): told, and added to the page by code.

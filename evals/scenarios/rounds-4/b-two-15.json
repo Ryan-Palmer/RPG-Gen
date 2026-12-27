@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Page": 11,
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-19",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn draws his weapon to intercept the fishmonger, while Ysolde rushes forward to prevent the man's escape or further violence.",
+    "Fenn tries to parry the next strike while Ysolde attempts to tackle the fishmonger to the ground.",
+    "Ysolde recovers from her stumble and tries to intercept the fishmonger's next move, while Fenn attempts to cast a defensive spell or strike with his staff.",
+    "Ysolde pushes herself up from the slippery stones to intercept the fishmonger's next move, while Fenn attempts to cast a spell to illuminate the thick fog."
+  ],
+  "untilFightEnds": true
+}

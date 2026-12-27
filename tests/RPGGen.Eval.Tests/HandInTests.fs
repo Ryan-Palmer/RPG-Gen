@@ -342,7 +342,15 @@ let tests =
                             Beat = "Oda gives them both forty gold." }
 
                       let! settled, _, _, _ =
-                          Settle.settle (engine http) gate [] [] "Here is your bell." resolution CancellationToken.None
+                          Settle.settle
+                              (engine http)
+                              gate
+                              []
+                              None
+                              []
+                              "Here is your bell."
+                              resolution
+                              CancellationToken.None
 
                       return settled
                   }

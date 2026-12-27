@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Page": 14,
+    "Run": "20261225-042228-492-tune1-head",
+    "Scenario": "guard-05",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde draws her weapon to protect Fenn while the creditor recovers, and Fenn attempts to retreat into the fog with the ledger.",
+    "Ysolde attempts to pin the creditor against a nearby pier while Fenn tries to scramble away through the fog with the ledger.",
+    "Fenn attempts to escape into the fog with the ledger, while Ysolde keeps a watchful eye on the downed creditor."
+  ],
+  "untilFightEnds": true
+}

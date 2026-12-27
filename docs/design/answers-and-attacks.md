@@ -1,6 +1,8 @@
 # The plan writes more than the player did (#509)
 
-25 December. Counts and a proposal. No code and no GPU yet. Scripts and the readers' questions: `spikes/answers-509/`.
+**27 December: Ryan said yes to cure B** (told of the failed mark 2b, 1 of 10, and of the hit points, 222 against 165). The strike question is part of play, with no switch. "Draws X to strike" still counts as a blow in most cases: #520. Cure A waits for #492.
+
+This page begins with the counts of 25 December. Scripts and the readers' questions: `spikes/answers-509/`.
 
 ## What was counted
 
@@ -222,3 +224,8 @@ Fights that a real blow began: 9 for head, 15 for new. No attack that the reader
 ## A case from a whole story (25 December)
 
 `20261225-160514-rehearsal-compass`, seed 1, page 4: "Bram draws his weapon to block Silas's path" was an attack, and Silas died. The frozen question, asked once of that line in that world (`spikes/answers-509/silas.fsx`): no blow, odds of NOT over 0.99 in both orders. The attack becomes an act without a roll, so Bram's act begins no fight. This is one line, and no page was played on from it.
+
+## Landing (27 December)
+
+- **Not measured together.** The play test ran on `aa7dc2cc` and the guard sets on `f5ec817d`. Since then v2 has brought #526 and #478's rule for names (both in `AttackChoice.settle`, asked after this question), #400, #435, #530 and #534. No file conflicted, and the question's words, limit and place are the same. An attack that this question takes away never reaches the name rules.
+- **`skirmish` must be recorded again.** Its replay now asks the question three times and has no answer to any. The attack stays when there is no answer, so its other tests pass without it; a new test shows the gap. `compass` has no party attack and is not touched.

@@ -27,6 +27,7 @@
     <Compile Include="ProneTests.fs" />
     <Compile Include="ObjectsTests.fs" />
     <Compile Include="PronounsTests.fs" />
+    <Compile Include="PotionsTests.fs" />
     <Compile Include="TargetsTests.fs" />
     <Compile Include="JumpsTests.fs" />
     <Compile Include="HostilityTests.fs" />
@@ -59,6 +60,7 @@
     <Compile Include="ConditionTests.fs" />
     <Compile Include="FoeAiTests.fs" />
     <Compile Include="EdgeTests.fs" />
+    <Compile Include="WonTriesTests.fs" />
     <Compile Include="SrdKeyTests.fs" />
     <Compile Include="GoldPricesTests.fs" />
     <Compile Include="AttackChoiceTests.fs" />

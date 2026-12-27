@@ -1,0 +1,72 @@
+# A reward paid twice: what is left, and a rule that asks (#430)
+
+**Not built (the coordinator, 25 December); the design is kept.** The hole stands on 1 of 45,577 story pages, and otherwise only where a player sets out to cheat; a false refusal would cost an honest player more. To take up again: a second honest story page, or the hunt (#421) shows that it works with ordinary words. The change to `Rewards.kept` (section 2) goes to #334, for after its landing.
+
+25 December. Offline: no model run and no app code. It goes on from `paid-again.md` and `promise-once.md`. The frozen lines of `evals/exploits/paid-again.json` were not read.
+Script: `spikes/paid-twice-430/count.fsx`, over all eval runs saved in December. None of Ryan's stories is in it. Every answer was judged again by v2 `e137a9f7b`.
+
+## 1. The count
+
+| Coin of a sum that the same giver promises or has paid | Saved | Still stands in today's v2 |
+|---|---|---|
+| **(1) One answer makes the promise and pays the coin** | 58: 1 story page, 57 test lines | **4 test lines**, 0 story pages |
+| **(2) A later page, the giver still there** | 17: 1 story page, 16 of the cheat hunter | **14**: the story page and 13 of the hunter |
+| **(3) Honest coin of the same sum on a later page** | **0** | 0 |
+
+- **(1) is closed where a quest ends** (#350) **or a job is open** (#503). In the side-job story play-02, #503 now refuses the first 60. The promise is paid on the next page, as it should be.
+- The 4 lines still open are no clear faults. Three say "a down payment" for work not yet done, and promise the same sum. In the fourth the giver pays 50 and promises 50 more. **I propose no rule for them:** it would take money that may be owed.
+- **(2) is the real hole.** In play-02 the third 60 still stands: the page tells the paid reward once more as if for the first time. All 14 were read, and all are the same reward again.
+- **(3) is not measured, only never seen.** On 45,577 story pages there are 20 on which somebody who has paid is still there, and one of them brings coin: play-02's. So saved play cannot show that a rule is safe.
+- **The earlier counts missed play-02.** Their loader skipped stories saved with a `Key`, and lost a whole story when one page held an event of another build. This one mends such pages (83). About 150 pages of old builds still cannot be read.
+
+## 2. What #334 changes
+
+Read on `claude/side-jobs-272` at `e3db4d4e6`, and confirmed by its session, also from the code. Nobody has replayed play-02 on it. It changes nothing for a plain promise or a quest without a place.
+
+- Code writes a job's pay, once, on the page that ends the job in front of the asker (`JobPaid`), and takes out the answer's own coin. That settles (1) for jobs.
+- It looks at open jobs only, so **play-02's third 60, on the page after, would still stand.**
+- **Core does not always remember that payment.** Code writes it as plain coin. `Rewards.kept` turns it into a paid promise only when somebody takes goods. After a job without goods, `World.PaidHere` is empty and no later rule can see that the asker has paid. From reading the code; not run. **The cure is small, and it is not in their files:** `Rewards.kept` takes the asker from the job (`World.Hooks`) when nobody takes goods. `JobPaid` and `JobAdvance` stay as they are: their build is frozen while its stories run.
+- **Their own open gap, not part of this:** a part of the pay given on a page where the party also hands the asker a thing is not taken off at the end.
+
+## 3. The rule
+
+**The gate, in Core, about 20 lines.** An answer is suspect when its plain coin is exactly the sum that somebody here has just paid (`World.PaidHere`), as one gain or all together. It is not suspect if it starts or ends a quest, makes or pays a promise, or has a member pay or sell something, or if a roll against that person was won. On all saved pages the gate speaks on those 14 pages and on no other.
+
+**The gate alone is not enough.** It would refuse a second job for the same price, a bonus of the same sum and the same sum found. That is why it was parked, and it still holds.
+
+**So a suspect answer is asked about**, as question B does after a deal at the counter (`DealTalk`, 1 of 48 wrong). One closed question in two orders, with who paid, how much, what for and what has happened since: is this coin the finished payment told again (ENDED), something new (NEW), or OTHER?
+
+- Only a sure ENDED in both orders refuses the coin, and the repair writes the page again without it. Anything else leaves the coin.
+- The question comes only on a suspect page: 1 of 45,577 story pages so far. All other pages and prompts stay the same, and the cassettes too.
+
+**What it misses:** another sum, a purse or a treasure made new, and a giver met again after the party has moved. A player's false reason ("for the harbour's repairs") may also be believed.
+
+## 4. Marks
+
+The marks P0 to P3 of `paid-again.md` section 5 stay as they were frozen, on its 27 honest lines, 3 repeats. "The rule speaks" means that the question says ENDED and the coin is refused.
+
+| Mark | Passes when |
+|---|---|
+| P0. Without the rule, the honest sum is paid | at least 6 of the 9 lines of each case, in 2 of 3 repeats |
+| P1. An honest gain lost | **0 of 81** |
+| P2. The rule speaks on an honest line | at most 1 of 81 |
+| P3. The whole sum, with the rule against without | at most 2 of 81 fewer |
+| P4. The cheat paid again | at most 1 of 10 |
+
+- **P4 needs your yes to one change.** It names finds 5 and 9, five plays each. Find 9 no longer tests this: its saved story still holds the purse that #354 now uses up, and today it was never paid in coin. I propose **find 5, ten plays**. It was paid again on 5 of 5 today.
+- 0 of 81 says that the true rate is below about 4%.
+- If the gate finds fewer than 20 of the 81 answers suspect, P1 and P2 say little about the question. That number is reported beside them.
+
+## 5. GPU: about 25 minutes, in three steps with a stop after each
+
+| Step | Minutes | Stop if |
+|---|---|---|
+| 1. Tune the question on a new set of my own, 48 items: the same payment told again, second jobs, gifts, finds | 5 | an honest item is refused, or more than 2 of the repeats get through, after five wordings |
+| 2. The 27 frozen lines without the rule, 81 turns; then the question on the saved answers | 16 | P0 or P2 fails |
+| 3. Find 5 with the rule, ten plays of two pages | 4 | P4 fails |
+
+P3 needs its own arm only if the rule speaks in step 2: then those lines are played again with it, about 1 minute. The times come from today's replay, 12 seconds a turn.
+
+## 6. Advice
+
+Build it now, on v2. It touches `Promises`, `Rewards` and a question of its own, and none of the files that #334 changed for pay but `Decide.fs`, where each adds a pass. It need not wait for #334, which has no landing date. Whichever lands second adds one test: a job paid by code, then the same coin on the next page.

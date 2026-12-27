@@ -515,13 +515,41 @@ let private playTests =
               Expect.equal (StoryArc.feed start false start.Notebook).Secrets.Length 1 "two: added"
           }
 
+          test "a lead that is earned waits to be told only while its beat is ahead (#507)" {
+              let start = arcWorld ()
+              let fed = StoryArc.feed start false start.Notebook
+              let lead = (beat "a2" start).Lead
+
+              let earned =
+                  { start with
+                      Notebook =
+                          { fed with
+                              Secrets = fed.Secrets |> List.map (fun secret -> { secret with EarnedOn = Some 1 }) } }
+
+              let withArc change =
+                  Notebook.waiting
+                      { earned with
+                          Arc = earned.Arc |> Option.map change }
+
+              let withBeat change =
+                  withArc (fun arc ->
+                      { arc with
+                          Beats = arc.Beats |> List.map (fun beat -> if beat.Lead = lead then change beat else beat) })
+
+              Expect.equal (Notebook.waiting earned) [ lead ] "ahead"
+              Expect.isEmpty (withBeat (fun beat -> { beat with Reached = Some 3 })) "they have been there"
+              Expect.isEmpty (withBeat (fun beat -> { beat with Lost = Some 3 })) "it cannot happen"
+              Expect.isEmpty (withArc (fun arc -> { arc with Closed = Some 9 })) "the book is closed"
+          }
+
           test "feed waits when the notebook's slots are full" {
               let start = arcWorld ()
 
               let other =
                   { Truth = "x"
                     Clues = []
-                    EarnedOn = None }
+                    EarnedOn = None
+                    ToldOn = None }
 
               let full =
                   { start.Notebook with

@@ -250,6 +250,8 @@ type Secret =
         Clues: Clue list
         /// The page it was earned on.
         EarnedOn: int option
+        /// The page that told it to the player (#507); until then an earned truth waits.
+        ToldOn: int option
     }
 
 /// A countdown: someone's plan (or a danger) that moves on by itself, one step per segment.

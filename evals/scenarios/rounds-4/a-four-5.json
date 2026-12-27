@@ -1,0 +1,96 @@
+{
+  "opening": "greyhollow",
+  "setup": [
+    {
+      "CreateCharacter": {
+        "Name": "Niall",
+        "Pronouns": "He",
+        "Concept": "a fussy wizard who studies dwarf runes",
+        "Visual": "thin man with round spectacles, a ginger moustache, a long brown robe and a quarterstaff",
+        "Description": "",
+        "Attitude": "Friendly",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Cass",
+        "Pronouns": "She",
+        "Concept": "a monk who left her mountain cloister to see the world",
+        "Visual": "lithe woman with a shaved head, saffron wraps, bare arms, a calm face",
+        "Description": "",
+        "Attitude": "Friendly",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "JoinParty": {
+        "who": "niall",
+        "classKey": "wizard"
+      }
+    },
+    {
+      "JoinParty": {
+        "who": "cass",
+        "classKey": "monk"
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Varr",
+        "Concept": "a dead gate captain raised by the broken runes",
+        "Visual": "broad dwarf skeleton in a crested rusty helmet with a shortsword",
+        "Description": "",
+        "StatBlock": "skeleton",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Odrin",
+        "Concept": "a dead gate guard who still keeps his watch",
+        "Visual": "dwarf skeleton with scraps of a white beard and a shortsword",
+        "Description": "",
+        "StatBlock": "skeleton",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Skarn",
+        "Concept": "a dead archer of the hold",
+        "Visual": "dwarf skeleton in rotten leather with a shortbow",
+        "Description": "",
+        "StatBlock": "skeleton",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    },
+    {
+      "CreateCharacter": {
+        "Name": "Gorm",
+        "Concept": "a dead guard with a cracked skull",
+        "Visual": "dwarf skeleton with a cracked skull, tattered mail and a shortsword",
+        "Description": "",
+        "StatBlock": "skeleton",
+        "Attitude": "Hostile",
+        "Place": "here",
+        "Carrying": []
+      }
+    }
+  ],
+  "untilFightEnds": true,
+  "script": [
+    "Hilde brings her warhammer down on Varr. Niall studies the runes on the gate to work out which one is broken.",
+    "Pip shoots Skarn with his longbow. Cass drops low and sweeps Odrin's legs to trip him, and Hilde smashes at Varr.",
+    "Pip scrambles up onto the fallen half of the gate for a better view. Niall picks up a rusted helmet and throws it clattering down the stair so Gorm goes after the noise. Cass punches Odrin.",
+    "Hilde puts her shoulder to a big loose piece of rubble and tries to roll it across the top of the stair. Cass rummages through the bones for a blade that isn't rusted through, and Niall swings his staff at Gorm."
+  ]
+}

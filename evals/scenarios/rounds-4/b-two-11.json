@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 50,
+    "Run": "20261225-041917-492-tune1-new",
+    "Scenario": "guard-08",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde and Fenn comply with the command and drop to their knees.",
+    "Ysolde and Fenn do not move and wait for the guards to complete their actions."
+  ],
+  "untilFightEnds": true
+}

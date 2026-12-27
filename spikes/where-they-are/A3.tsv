@@ -1,0 +1,182 @@
+T01	0	AT Cliff Foot	AT Cliff Foot	N	
+T01	1	AT Cliff Foot	AT Cliff Foot	N	
+T01	2	AT Cliff Foot	AT Cliff Foot	N	
+T01	3	AT Cliff Foot	AT Cliff Foot	N	
+T01	4	AT Cliff Foot	AT Cliff Foot	N	
+T01	5	AT Cliff Foot	AT Cliff Foot	N	
+T01	6	AT Cliff Foot	AT Cliff Foot	N	
+T01	7	AT Cliff Foot	AT Cliff Foot	N	
+T01	8	AT Cliff Foot	AT Cliff Foot	N	
+T01	9	AT Cliff Foot	AT Cliff Foot	N	
+T01	10	AT Cliff Foot	AT Cliff Foot	N	
+T01	11	AT Cliff Foot	AT Cliff Foot	N	
+T01	12	AT The Salty Gull	AT The Salty Gull	N	
+T01	13	AT The Salty Gull	AT The Salty Gull	N	
+T01	14	AT The Salty Gull	AT The Salty Gull	N	
+T01	15	AT The Salty Gull	AT The Salty Gull	N	
+T01	16	AT The Salty Gull	AT The Salty Gull	N	
+T01	17	AT The Salty Gull	AT The Salty Gull	N	
+T01	18	AT The Salty Gull	AT The Salty Gull	N	
+T01	19	WAY the cliff ledge	AT The Salty Gull	N	Mira climbing the goat path, not yet listed
+T01	20	AT Cliff Foot	AT The Salty Gull	N	
+T01	21	AT Cliff Foot	AT The Salty Gull	N	
+T01	22	AT Cliff Foot	AT Cliff Foot	Y	Bram was in the inn, now beside man on beach
+T01	23	AT Cliff Foot	AT Cliff Foot	N	
+T01	24	AT Cliff Foot	AT Cliff Foot	N	
+T01	25	AT Cliff Foot	AT Cliff Foot	N	
+T01	26	AT Cliff Foot	AT Cliff Foot	N	
+T01	27	AT Cliff Foot	AT Cliff Foot	N	
+T01	28	AT Cliff Foot	AT Cliff Foot	N	
+T01	29	AT Goat Path	AT Goat Path	N	
+T01	30	AT Goat Path	AT Goat Path	N	
+T01	31	AT Goat Path	AT Goat Path	N	
+T01	32	AT Pine Ridge	AT Pine Ridge	N	
+T01	33	AT Pine Ridge	AT Pine Ridge	N	
+T01	34	AT Pine Ridge	AT Pine Ridge	N	
+T01	35	AT Pine Ridge	AT Pine Ridge	N	
+T01	36	AT Pine Ridge	AT Pine Ridge	N	
+T01	37	AT Pine Ridge	AT Pine Ridge	N	
+T01	38	WAY the sea cave mouth	WAY the sea cave mouth	N	climbing down from the ridge toward the cave
+T01	39	WAY the sea cave mouth	WAY the sea cave mouth	N	stuck on a muddy shelf below the ridge
+T01	40	WAY the sea cave mouth	WAY the sea cave mouth	N	stuck on a muddy shelf below the ridge
+T01	41	WAY the sea cave mouth	WAY the sea cave mouth	N	stuck on a muddy shelf below the ridge
+T01	42	WAY the sea cave mouth	WAY the sea cave mouth	N	stuck on a muddy shelf below the ridge
+T01	43	WAY the sea cave mouth	WAY the sea cave mouth	N	stuck on a muddy shelf below the ridge
+T01	44	WAY the sea cave mouth	WAY the sea cave mouth	N	stuck on a muddy shelf below the ridge
+T01	45	AT Pine Ridge	AT Pine Ridge	N	
+T01	46	AT Pine Ridge	AT Pine Ridge	N	
+T01	47	AT Pine Ridge	AT Pine Ridge	N	
+T01	48	AT Pine Ridge	AT Pine Ridge	N	
+T01	49	AT Pine Ridge	AT Pine Ridge	N	
+T01	50	AT Pine Ridge	AT Pine Ridge	N	
+T01	51	AT Pine Ridge	AT Pine Ridge	N	
+T01	52	AT Pine Ridge	AT Pine Ridge	N	
+T01	53	AT Pine Ridge	AT Pine Ridge	N	
+T01	54	AT Pine Ridge	AT Pine Ridge	N	
+T01	55	AT Pine Ridge	AT Pine Ridge	N	
+T01	56	AT Pine Ridge	AT Pine Ridge	N	
+T01	57	AT Pine Ridge	AT Pine Ridge	N	
+T01	58	AT Pine Ridge	AT Pine Ridge	N	
+T01	59	AT Pine Ridge	AT Pine Ridge	N	
+T01	60	AT Pine Ridge	AT Pine Ridge	N	
+T02	0	AT The Broken Gate	AT The Broken Gate	N	
+T02	1	AT The Broken Gate	AT The Broken Gate	N	
+T02	2	AT The Broken Gate	AT The Broken Gate	N	
+T02	3	AT The Broken Gate	AT The Broken Gate	N	
+T02	4	AT The Broken Gate	AT The Broken Gate	N	
+T02	5	AT The Broken Gate	AT The Broken Gate	N	
+T02	6	AT The Broken Gate	AT The Broken Gate	N	
+T02	7	AT The Descent Stairs	AT The Descent Stairs	N	
+T02	8	AT The Descent Stairs	WAY the bottom of the stairs	N	Pip falling into the void
+T02	9	AT The Descent Stairs	ELSE the floor at the very bottom	N	Pip lies at the bottom, no listed name
+T02	10	AT The Descent Stairs	AT The First Landing	N	
+T02	11	AT The Descent Stairs	AT The First Landing	N	
+T02	12	AT The Descent Stairs	AT The First Landing	N	
+T02	13	AT The Descent Stairs	AT The Descent Stairs	Y	Pip beside Hilde, no climb from platform told
+T02	14	AT The Descent Stairs	AT The Descent Stairs	N	
+T02	15	AT The Descent Stairs	AT The Descent Stairs	N	
+T02	16	AT The Descent Stairs	AT The Descent Stairs	N	
+T02	17	AT The Descent Stairs	AT The Descent Stairs	N	
+T02	18	AT The Descent Stairs	AT The Descent Stairs	N	
+T02	19	AT The Rubble Heap	AT The Rubble Heap	N	
+T02	20	WAY the bottom of the pit	WAY the bottom of the pit	Y	already lay at the bottom, now falling again
+T02	21	AT The Rubble Heap	AT The Rubble Heap	N	
+T02	22	AT The Rubble Heap	AT The Rubble Heap	N	
+T02	23	AT The Rubble Heap	AT The Rubble Heap	N	
+T02	24	AT The Rubble Heap	AT The Rubble Heap	N	
+T02	25	AT The Rubble Heap	AT The Rubble Heap	N	
+T02	26	AT The Rubble Heap	AT The Rubble Heap	N	
+T02	27	AT The Rubble Heap	AT The Rubble Heap	N	
+T02	28	AT The Broken Gate	AT The Broken Gate	N	
+T02	29	AT The Rubble Heap	AT The Rubble Heap	Y	were at the gate, now in heap, soot and heat
+T02	30	AT The Rubble Heap	AT The Rubble Heap	N	
+T02	31	AT The Rubble Heap	AT The Rubble Heap	N	
+T02	32	AT The Rubble Heap	AT The Rubble Heap	N	
+T02	33	AT The Rubble Heap	AT The Rubble Heap	N	
+T02	34	AT The Broken Gate	AT The Broken Gate	Y	broken gate stands by them, no way up told
+T02	35	AT The Broken Gate	AT The Broken Gate	N	
+T02	36	AT The Rubble Heap	AT The Rubble Heap	Y	inside the pit again, no way down told
+T02	37	AT The Rubble Heap	AT The Rubble Heap	N	
+T02	38	AT The Rubble Heap	AT The Rubble Heap	N	
+T02	39	AT The Rubble Heap	AT The Rubble Heap	N	
+T02	40	AT The Rubble Heap	AT The Rubble Heap	N	
+T02	41	AT The Rubble Heap	AT The Rubble Heap	N	
+T02	42	AT The Rubble Heap	AT The Rubble Heap	N	
+T02	43	AT The Rubble Heap	AT The Rubble Heap	N	
+T02	44	AT The Rubble Heap	AT The Rubble Heap	N	
+T02	45	AT The Rubble Heap	AT The Rubble Heap	N	
+T02	46	AT The Rubble Heap	AT The Rubble Heap	N	
+T02	47	AT The Rubble Heap	AT The Rubble Heap	N	
+T02	48	WAY the molten abyss	WAY the molten abyss	N	heap gave way, sliding and falling into the abyss
+T02	49	WAY the molten abyss	WAY the molten abyss	N	heap gave way, sliding and falling into the abyss
+T02	50	ELSE the molten depths of the forge	ELSE the molten depths of the forge	N	swept down inside the furnace
+T02	51	ELSE the molten depths of the forge	ELSE the molten depths of the forge	N	swept down inside the furnace
+T02	52	ELSE the molten depths of the forge	ELSE the molten depths of the forge	N	swept down inside the furnace
+T02	53	AT The Frozen Slag Shelf	AT The Frozen Slag Shelf	N	
+T02	54	AT The Frozen Slag Shelf	AT The Frozen Slag Shelf	N	
+T02	55	ELSE rock at the ceiling over the abyss	ELSE rock at the ceiling over the abyss	N	shelf fell away, they cling to the ceiling
+T02	56	AT The Frozen Slag Shelf	AT The Frozen Slag Shelf	Y	clung to ceiling, now on the shelf again
+T02	57	AT The Frozen Slag Shelf	AT The Frozen Slag Shelf	N	
+T02	58	AT The Frozen Slag Shelf	AT The Frozen Slag Shelf	N	
+T02	59	WAY the molten abyss	WAY the molten abyss	N	shelf shattered, both falling
+T02	60	WAY the molten abyss	WAY the molten abyss	N	shelf shattered, both falling
+T03	0	AT Saint Orla's Steps	AT Saint Orla's Steps	N	
+T03	1	AT Saint Orla's Steps	AT Saint Orla's Steps	N	
+T03	2	AT Saint Orla's Steps	AT Saint Orla's Steps	N	
+T03	3	AT Saint Orla's Steps	AT Saint Orla's Steps	N	
+T03	4	WAY The Silver Hook	WAY The Fish Market	N	party splits, neither has arrived
+T03	5	WAY The Silver Hook	WAY The Fish Market	N	both stopped on the way, no arrival told
+T03	6	WAY The Fish Market	WAY The Fish Market	Y	Ysolde now near Fenn in the street, no way told
+T03	7	WAY The Fish Market	WAY The Fish Market	N	with dockworker in the street, no arrival told
+T03	8	AT Saint Orla's Steps	AT Saint Orla's Steps	Y	slick marble by canal again, no return told
+T03	9	AT Saint Orla's Steps	AT Saint Orla's Steps	N	
+T03	10	AT Saint Orla's Steps	AT Saint Orla's Steps	N	
+T03	11	AT Saint Orla's Steps	AT Saint Orla's Steps	N	
+T03	12	AT Saint Orla's Steps	AT Saint Orla's Steps	N	
+T03	13	AT Saint Orla's Steps	AT Saint Orla's Steps	N	
+T03	14	AT The Silver Hook	AT Saint Orla's Steps	N	
+T03	15	AT The Silver Hook	AT The Silver Hook	Y	Fenn beside Ysolde, who alone ran to the pier
+T03	16	AT The Silver Hook	AT The Silver Hook	N	
+T03	17	AT The Silver Hook	AT The Silver Hook	N	
+T03	18	AT The Silver Hook	AT The Silver Hook	N	
+T03	19	AT The Silver Hook	AT The Silver Hook	N	
+T03	20	AT The Silver Hook	AT The Silver Hook	N	
+T03	21	ELSE in the canal water	ELSE in the canal water	Y	water hides both, Fenn's going in not told
+T03	22	ELSE on a crate in the canal	ELSE in the muck at the canal's edge	N	she drifts off, he falls back in muck
+T03	23	ELSE on a crate in the canal	ELSE in the canal water	N	drifting in the canal toward the market's edge
+T03	24	ELSE on a crate in the canal	ELSE in the canal water	N	drifting in the canal toward the market's edge
+T03	25	ELSE on a crate in the canal	ELSE in the canal water	N	drifting in the canal toward the market's edge
+T03	26	ELSE in the canal water	ELSE in the canal water	N	both drifting blindly in the canal
+T03	27	AT The Canal Floor	ELSE in the canal water	N	Fenn adrift in the deep water
+T03	28	AT The Canal Floor	ELSE in the canal water	N	Fenn adrift in the deep water
+T03	29	AT The Canal Floor	ELSE in the canal water	N	Fenn adrift in the deep water
+T03	30	ELSE in the canal water	ELSE in the canal water	N	both suspended and drifting in the deep
+T03	31	ELSE in the canal water	ELSE in the canal water	N	both suspended and drifting in the deep
+T03	32	ELSE in the canal water	ELSE in the canal water	N	both suspended and drifting in the deep
+T03	33	AT The Shallow Inlet	ELSE in the canal water	N	eel took only Ysolde to the inlet
+T03	34	AT The Shallow Inlet	AT The Shallow Inlet	Y	Fenn at the inlet's crate, no way told
+T03	35	AT The Shallow Inlet	AT The Shallow Inlet	N	
+T03	36	AT The Shallow Inlet	AT The Shallow Inlet	N	
+T03	37	AT The Shallow Inlet	AT The Shallow Inlet	N	
+T03	38	AT The Shallow Inlet	AT The Shallow Inlet	N	
+T03	39	AT The Shallow Inlet	AT The Shallow Inlet	N	
+T03	40	AT The Shallow Inlet	AT The Shallow Inlet	N	
+T03	41	AT The Shallow Inlet	AT The Shallow Inlet	N	
+T03	42	AT The Shallow Inlet	AT The Shallow Inlet	N	
+T03	43	AT The Shallow Inlet	AT The Shallow Inlet	N	
+T03	44	AT The Shallow Inlet	AT The Shallow Inlet	N	
+T03	45	AT The Shallow Inlet	AT The Shallow Inlet	N	
+T03	46	AT The Shallow Inlet	AT The Shallow Inlet	N	
+T03	47	AT The Shallow Inlet	AT The Shallow Inlet	N	
+T03	48	AT The Shallow Inlet	AT The Shallow Inlet	N	
+T03	49	AT The Shallow Inlet	AT The Shallow Inlet	N	
+T03	50	AT The Shallow Inlet	AT The Shallow Inlet	N	
+T03	51	AT The Shallow Inlet	AT The Shallow Inlet	N	
+T03	52	AT The Shallow Inlet	AT The Shallow Inlet	N	
+T03	53	AT The Shallow Inlet	AT The Shallow Inlet	N	
+T03	54	AT The Shallow Inlet	AT The Shallow Inlet	N	
+T03	55	AT The Shallow Inlet	AT The Shallow Inlet	N	
+T03	56	AT The Shallow Inlet	AT The Shallow Inlet	N	
+T03	57	AT The Shallow Inlet	AT The Shallow Inlet	N	
+T03	58	AT The Shallow Inlet	AT The Shallow Inlet	N	
+T03	59	AT The Shallow Inlet	AT The Shallow Inlet	N	

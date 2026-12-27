@@ -1,6 +1,6 @@
 # Regions and openings to begin a story from (#514)
 
-25 December 2026. **Two tables of 20 rows and a loader. Nothing in play reads them yet**, and no model was asked anything. #469 (an act as a region) is the reader, and agreed the shape on 25 December.
+25 December 2026. **A table of 40 lands, one of 20 rows, and a loader. Nothing in play reads them yet**, and no model was asked anything. #469 (an act as a region) is the reader, and agreed the shape on 25 December.
 
 ## Two sources, one shape
 
