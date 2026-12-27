@@ -57,6 +57,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #455, #450 what a hero picks up or puts down | `picked-up-put-down.md` § 8: 4 of 16 let-go things leave the hero | finds go missing in play; then a yes/no question and a wider trigger |
 | #493, #497 somebody arrives twice; talk pages built alike | `arrives-again.md`: two forms each | #493: a way to show the last page that cannot be copied |
 | #425 a creature made twice | `made-twice.md` | none seen so far |
+| #495 a torch burns again; #527 who left is still there | `state-forgets.md`, `gone-people.md`: 11 of 34 lights, 2 since 24 Dec; 4 people in 24 stories | #495: step 1's marks (30 GPU minutes); #527: a person whom Ryan sends away and who stays |
 | #428 a shot after a lure | `blow-at-thing.md` § 7 | seen in Ryan's own play |
 | #371, #372 the shot line from the page | `picture-moment.md` | another design, on new pages; #372 alone perhaps |
 | #376, #377, #378 portraits | `portraits.md` | a shot line that knows who does what (#371 failed) |
