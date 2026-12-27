@@ -263,6 +263,25 @@ let tests =
               Expect.isLessThan (withTam.IndexOf "\"Reply\"") (withTam.IndexOf "\"Ops\"") "before the ops"
           }
 
+          test "the schema asks where the page ends only when a place is near by, from a closed list (#552)" {
+              let ids = Schema.Ids.ofWorld world
+              Expect.isFalse ((Schema.forType<Resolution> ids).Contains "\"EndsAt\"") "nowhere near: no field"
+
+              let asked =
+                  Schema.forType<Resolution>
+                      { ids with
+                          Ends = PartyMove.endWords world [ LocationId "ledge-cave" ] }
+
+              Expect.stringContains
+                  asked
+                  $"\"EndsAt\":{{\"type\":\"string\",\"enum\":[\"{Id.location world.PartyLocation}\",\"ledge-cave\",\"on-the-way\",\"elsewhere\"]}}"
+                  "where they stand first, never null"
+
+              Expect.isLessThan (asked.IndexOf "\"Beat\"") (asked.IndexOf "\"EndsAt\"") "after the beat"
+              Expect.isLessThan (asked.IndexOf "\"EndsAt\"") (asked.IndexOf "\"Ops\"") "before the ops"
+              Expect.equal (Prompts.endsNote world []) "" "and no note"
+          }
+
           test "code keeps plain words and drops what nobody may say" {
               Expect.equal
                   (says world "“High by noon”")

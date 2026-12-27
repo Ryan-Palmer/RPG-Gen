@@ -126,8 +126,8 @@ let private playedOn pages seed (narration: string) =
 let private played seed narration = playedOn (pagesWith [ road 8 ]) seed narration
 
 /// The button for the cave above the beach (#435), with these answers of the Resolver: the page, where they are after it,
-/// and what the Resolver and the side questions were asked.
-let private pressedAfter (isArcs: bool) (events: Event list) toward (answers: Op list list) =
+/// and what the Resolver and the side questions were asked. `heroes`: who climbs. `endsAt`: what each answer says of the page's end (#552).
+let private ledgePage (isArcs: bool) (events: Event list) toward heroes endsAt (answers: Op list list) =
     task {
         let cave = LocationId "ledge-cave"
 
@@ -157,14 +157,14 @@ let private pressedAfter (isArcs: bool) (events: Event list) toward (answers: Op
             else
                 pagesWith (made @ events)
 
-        let climb: PlannedAction =
-            { Actor = world.Party.Head
+        let climb hero : PlannedAction =
+            { Actor = hero
               Intent = "climbs the rock"
               Kind = Check("slick rock", SkillCheck Athletics, Hard, Normal, None) }
 
         let answer ops () =
             Json.serialize
-                { EndsAt = None
+                { EndsAt = endsAt |> Option.map EndPlace
                   Beat = "They climb."
                   Time = Moments 6
                   Ops = ops
@@ -182,7 +182,9 @@ let private pressedAfter (isArcs: bool) (events: Event list) toward (answers: Op
                 Interpreter =
                     agent
                         "interpreter"
-                        (new AskPersonTests.Scripted([ fun () -> Json.serialize { Actions = [ climb ] } ]))
+                        (new AskPersonTests.Scripted(
+                            [ fun () -> Json.serialize { Actions = heroes |> List.map climb } ]
+                        ))
                 Resolver = agent "resolver" resolver
                 Narrator = agent "narrator" (new NarrationTests.StubChat([ "The cave is dry." ])) }
 
@@ -202,7 +204,12 @@ let private pressedAfter (isArcs: bool) (events: Event list) toward (answers: Op
         | other -> return failtest $"no page: {other}"
     }
 
+let private pressedAfter isArcs events toward answers = ledgePage isArcs events toward [ world.Party.Head ] None answers
+
 let private pressed = pressedAfter false []
+
+/// The same walk in typed words, with what the answer says of where the page ends (#552).
+let private typed heroes endsAt answers = ledgePage false [] false heroes (Some endsAt) answers
 
 [<Tests>]
 let tests =
@@ -638,6 +645,32 @@ let tests =
               Expect.isTrue isThere "the answer's own move"
               Expect.equal page.Timings["pressmoved"] 0.0 "is left alone"
               Expect.equal page.Beat "They climb." "in its words"
+          }
+
+          testTask
+              "typed words: a page that ends at a place near by moves them there, though the answer wrote no move (#552)" {
+              let! (page: Page), isThere, (requests: string list), (asked: string list) =
+                  typed world.Party "ledge-cave" [ [] ]
+
+              Expect.isTrue isThere "there"
+              Expect.equal requests.Length 1 "no repair"
+              Expect.stringContains requests.Head "- ledge-cave: Ledge Cave" "the choices are told"
+              Expect.isFalse (asked |> List.exists _.Contains("any member of the party still at")) "nothing to ask"
+              Expect.equal page.Timings["reachmoved"] 1.0 "counted"
+
+              for endsAt in [ Id.location here; PartyMove.onTheWay; PartyMove.elsewhere ] do
+                  let! (page: Page), isThere, _, _ = typed world.Party endsAt [ [] ]
+                  Expect.isFalse isThere endsAt
+                  Expect.equal page.Timings["reachmoved"] 0.0 "no move"
+
+              let! _, isThere, _, _ = typed [ world.Party.Head ] "ledge-cave" [ [] ]
+              Expect.isFalse isThere "one goes alone"
+
+              let! (page: Page), isThere, _, _ =
+                  typed world.Party (Id.location here) [ [ MoveParty(LocationId "ledge-cave") ] ]
+
+              Expect.isTrue isThere "the op stands"
+              Expect.equal page.Timings["reachapart"] 1.0 "and it is counted"
           }
 
           testTask "the button for a place next door that no page has named takes them there too (#536)" {
