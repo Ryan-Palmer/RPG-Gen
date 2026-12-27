@@ -265,6 +265,13 @@ let askedForNote (asked: Truths.Asked option) =
 
         $"\n\nTHE PARTY ASKS FOR THIS NOW: {asked.Truth}\nThe party has earned it, so {people}, whomever the words are put to, tells it on this page: all of it, plainly, in their own words, in Says and in the Beat. Nothing above holds it back. Whatever else they hide, they still keep to themselves."
 
+/// The end of the Resolver's request when the words go for what somebody has closed for today (#444, `TruthStep.Closed`).
+let closedNote (person: Character option) =
+    match person with
+    | None -> ""
+    | Some person ->
+        $"\n\nASKED AGAIN TODAY: {person.Name} [{Id.character person.Id}]. The party pressed them for this earlier today and did not get it, and their mind is made up for today, whoever asks. They do not tell it, not a part and not a hint. Show it in Says and in the Beat, in their own way: they have had enough of this for today, and another day may find them readier. The player should see that asking on today is no use. No word of rules, dice, rolls or tries."
+
 /// Did the page tell a truth that waited (#507)? Asked behind the page.
 let toldRule =
     "You help run a D&D 5e storybook game. The player knows only what the pages say. A page tells a hidden truth when a reader who did not know it now does: somebody says it, or the telling states it, in any words. A hint, a sign or a part of it does not tell it."

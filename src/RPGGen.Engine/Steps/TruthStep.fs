@@ -81,9 +81,19 @@ let ask
 /// Of several people here, no more than these are asked about.
 let private mostAsked = 3
 
-/// Somebody here whose hidden thing the words go for, though nobody rolls to get an answer out of them (#444,
-/// docs/design/hides.md): then the dice decide. No question when such a roll is there, nor about the arc's people. Nor about a person who was rolled
-/// against on the page before: the same matter is not opened by a roll of code's a page.
+/// Of today's lost rolls against one person, no more than these are asked about, the newest first.
+let private mostLost = 3
+
+/// What the dice do when the words go for what somebody here hides (#444, docs/design/hides.md).
+type Pressed =
+    /// Nobody rolls for it yet: one roll.
+    | Rolls of Character
+    /// A roll for it was lost today: none until the next day, whoever asks.
+    | Closed of Character
+
+/// Whom the words press for what they hide, and whether that is closed for today. No question about the arc's people, nor
+/// when a roll for an answer is there, unless it is against somebody whom the party lost such a roll to today. The line that lost it may
+/// have been about a price or the way: it is asked about too, so another matter closes nothing.
 let goesFor
     (odds:
         string
@@ -99,49 +109,79 @@ let goesFor
     (said: string)
     (ct: CancellationToken)
     =
-    let page = pages |> List.tryLast
-    let narration = page |> Option.map _.Narration |> Option.defaultValue ""
-    let lastActions = page |> Option.map _.Actions |> Option.defaultValue []
+    let lastActions = pages |> List.tryLast |> Option.map _.Actions |> Option.defaultValue []
 
-    let rec first (people: Character list) (calls: Llm.CallRecord list) =
+    let isAbout (person: Character) (before: Page list) (said: string) =
+        task {
+            let narration = before |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
+
+            let! answers =
+                QuestionPrompts.yesNoOrders
+                |> untilShort Notebook.yes (fun order ->
+                    odds
+                        "hidescheck"
+                        NotebookPrompts.goesForRule
+                        (NotebookPrompts.goesForQuestion person.Name person.Concept narration said order)
+                        [ "YES"; "NO" ]
+                        ct)
+
+            return answers |> List.map fst |> Notebook.yes, answers |> List.map snd
+        }
+
+    let rec isClosed (person: Character) (lost: Page list) (calls: Llm.CallRecord list) =
+        task {
+            match lost with
+            | [] -> return false, calls
+            | page :: earlier ->
+                let before = pages |> List.takeWhile (fun other -> other.Number < page.Number)
+                let! wasAbout, asked = isAbout person before page.Input
+
+                if wasAbout then return true, calls @ asked else return! isClosed person earlier (calls @ asked)
+        }
+
+    let rec first (people: (Character * Page list * bool) list) (calls: Llm.CallRecord list) =
         task {
             match people with
             | [] -> return None, calls
-            | person :: others ->
-                let! answers =
-                    QuestionPrompts.yesNoOrders
-                    |> untilShort Notebook.yes (fun order ->
-                        odds
-                            "hidescheck"
-                            NotebookPrompts.goesForRule
-                            (NotebookPrompts.goesForQuestion person.Name person.Concept narration said order)
-                            [ "YES"; "NO" ]
-                            ct)
+            | (person, lost, isRolling) :: others ->
+                let! goes, asked = isAbout person pages said
+                let calls = calls @ asked
 
-                let calls = calls @ List.map snd answers
-
-                if answers |> List.map fst |> Notebook.yes then
-                    return Some person, calls @ [ marker "hidesrolled" ]
-                else
+                if not goes then
                     return! first others calls
+                else
+                    let! closed, calls = isClosed person (List.truncate mostLost lost) calls
+
+                    if closed then return Some(Closed person), calls
+                    elif isRolling then return! first others calls
+                    else return Some(Rolls person), calls
         }
 
     task {
         let players = PlayersView.world pages world
         let company = Asked.company players
+        let rolling = Truths.pressed world company actions
 
-        if not (Truths.pressed world company actions).IsEmpty then
+        let people =
+            (if rolling.IsEmpty then spokenTo world players company answer actions said else rolling)
+            |> Truths.mayTell pages
+            |> List.map (fun person -> person, Truths.lostToday world pages person, not rolling.IsEmpty)
+            // Nobody is asked about who was won over on the page before.
+            |> List.filter (fun (person, lost, isRolling) ->
+                not lost.IsEmpty || (not isRolling && Truths.pressed world [ person ] lastActions |> List.isEmpty))
+            |> List.truncate mostAsked
+
+        if people.IsEmpty then
             return None, []
         else
-            let people =
-                spokenTo world players company answer actions said
-                |> Truths.mayTell pages
-                |> List.filter (fun person -> Truths.pressed world [ person ] lastActions |> List.isEmpty)
-                |> List.truncate mostAsked
+            let! pressed, calls = first people []
 
-            if people.IsEmpty then
-                return None, []
-            else
-                let! person, calls = first people []
-                return person, calls @ [ marker "hidesasked" ]
+            let counts =
+                [ marker "hidesasked"
+                  match pressed with
+                  | Some(Rolls _) -> marker "hidesrolled"
+                  | Some(Closed _) -> marker "hidesclosed"
+                  | None -> () ]
+
+            return pressed, calls @ counts
     }

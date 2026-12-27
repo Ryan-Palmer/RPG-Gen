@@ -564,7 +564,7 @@ let private repairStage
 /// note and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropResolverProne, #117)
 /// before the side questions; None on every other page, where nothing differs. `answer`: what the person asked said
 /// (#263), a fact for the request's end and for the rules. `gift`: whose gift the player's words told (#261), for the rules. `joining`: what came of an ask to join the party (#224), the
-/// same way. `truth`: the earned truth the words ask for (#507), and who tells it. `dealing`: the party wants something of a
+/// same way. `truth`: the earned truth the words ask for (#507), and who tells it. `closed`: who will not tell what the words go for until tomorrow (#444). `dealing`: the party wants something of a
 /// person here (#449), who may hand them a thing. `press`: what the map's button for a place near by comes to (#435).
 let resolveWith
     (round: RoundPlay option)
@@ -572,6 +572,7 @@ let resolveWith
     (gift: CharacterId option)
     (joining: Recruit.Answer option)
     (truth: Truths.Asked option)
+    (closed: Character option)
     (dealing: bool)
     (press: PartyMove.Press option)
     (tier: XpAward)
@@ -673,12 +674,19 @@ let resolveWith
         // Whom the dice won over tells what they hide (#444).
         let won = if fight.IsSome then [] else Truths.wonOver before pages repliers actions mechanics.Rolls
 
+        // Whoever answers for today's refusal is one who may answer.
+        let closedNote (mayAnswer: Character list) =
+            closed
+            |> Option.filter (fun person -> mayAnswer |> List.exists (fun other -> other.Id = person.Id))
+            |> NotebookPrompts.closedNote
+
         let request = requestWith won
 
         let prompt =
             request
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
             + NotebookPrompts.askedForNote truth
+            + closedNote repliers
             + Prompts.goingNote mechanics.World press
 
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining
@@ -742,6 +750,7 @@ let resolveWith
             | Some person when repliers <> [ person ] ->
                 requestWith (won |> List.filter (fun other -> other.Id = person.Id))
                 + NotebookPrompts.askedForNote (truth |> Option.bind (Truths.whoStillTells [ person ]))
+                + closedNote [ person ]
                 + standsNote person
                 + Prompts.goingNote mechanics.World press
             | _ -> prompt
@@ -840,6 +849,7 @@ let aftermath
 /// worlds with forced dice.
 let resolveStep engine before mechanics pages input actions rng emit ct =
     resolveWith
+        None
         None
         None
         None
