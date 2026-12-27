@@ -635,13 +635,12 @@ let private sizeAt (path: string list) (least: int) (most: int) =
         node["maxItems"] <- JsonValue.Create(min most maxItems))
 
 
-/// Call 1, the spine: three acts, each front with 3 to 5 steps, a few cast entries.
+/// Call 1, the spine: three acts, a few cast entries.
 let arcSpine =
     forType<ArcDraft.Spine> Ids.Empty
     |> sizeAt [ "Acts" ] StoryArc.actCount StoryArc.actCount
     |> sizeAt [ "Cast" ] 1 8
     |> sizeAt [ "Opening"; "Present" ] 0 3
-    |> sizeAt [ "Acts"; "Front"; "Steps" ] StoryArc.minSteps StoryArc.maxSteps
     |> sizeAt [ "Acts"; "TurningPoint"; "Needs" ] 0 3
 
 /// The places a sequel may start at (#223).

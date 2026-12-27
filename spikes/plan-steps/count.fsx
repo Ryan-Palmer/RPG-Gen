@@ -1,7 +1,7 @@
 // What the steps and the pace of clocks cost: how often the plotter writes a clock, how long the parts that nothing
 // reads are, in the replies of the plotter and of the arc's writer, and in the plotter's request. No model. Tokens by
 // the rate of the recorded replies (`rate`).
-// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/clock-steps/count.fsx <first run stamp>
+// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/plan-steps/count.fsx <first run stamp>
 #load "../refs.fsx"
 
 open System

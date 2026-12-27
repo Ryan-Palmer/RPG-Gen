@@ -83,6 +83,8 @@ function unwrittenCard(unwritten) {
 const onPage = (number) => (number === 0 ? "the opening" : `page ${number}`);
 /** The model's words as a sentence: a full stop where they end without one, so the next sentence does not run on. */
 const sentence = (text) => (/[.!?…]["'’”)]*$/.test(text) ? text : `${text}.`);
+/** A front of a story from before #561, when its plan had steps. */
+const hasSteps = (front) => front.Filled !== undefined && front.Steps.length > 0;
 /** Where the story is now: the act in play, the beat it leans toward, how far its front has run, and the place. */
 function whereNow(arc) {
     if (arc.Closed !== undefined)
@@ -93,7 +95,7 @@ function whereNow(arc) {
     if (!act)
         return "No act is in play.";
     const aim = act.Beats.find((beat) => beat.Aim);
-    const front = act.Front.Filled === undefined ? "" : ` The front is at step ${act.Front.Filled} of ${act.Front.Steps.length}.`;
+    const front = !hasSteps(act.Front) ? "" : ` The front is at step ${act.Front.Filled} of ${act.Front.Steps.length}.`;
     const place = arc.Safe ? "a safe place, so nothing presses" : "not a safe place";
     return `Act ${act.Number} of ${arc.Acts.length}. ${aim ? `Leaning toward: ${sentence(aim.What)}` : "No beat to lean toward."}${front} The party is in ${place}.`;
 }
@@ -106,8 +108,8 @@ function actBlock(act) {
     const front = act.Front;
     return el("section", { class: "screen-section arc-act", "data-act": act.Number, "data-state": act.State }, el("h4", { text: `Act ${act.Number}: ${act.State}${act.Sketch ? " (a sketch: its turning point only)" : ""}` }), el("p", { class: "arc-question", text: act.Question }), el("p", {
         class: "arc-front",
-        text: `Front: ${front.Name}${front.Owner ? ` (${front.Owner})` : ""}.${front.Wants ? ` Wants: ${sentence(front.Wants)}` : ""}${front.Filled === undefined ? "" : ` Step ${front.Filled} of ${front.Steps.length}.`}`,
-    }), lines(front.Steps), el("ul", { class: "arc-beats" }, ...act.Beats.map(beatItem)));
+        text: `Front: ${front.Name}${front.Owner ? ` (${front.Owner})` : ""}.${front.Wants ? ` Wants: ${sentence(front.Wants)}` : ""}${!hasSteps(front) ? "" : ` Step ${front.Filled} of ${front.Steps.length}.`}`,
+    }), ...(front.Steps.length ? [lines(front.Steps)] : []), el("ul", { class: "arc-beats" }, ...act.Beats.map(beatItem)));
 }
 function castItem(entry) {
     const where = entry.Bound === undefined ? "not in the world yet" : `in the world from ${onPage(entry.Bound)}`;

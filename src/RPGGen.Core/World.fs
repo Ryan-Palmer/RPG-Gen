@@ -260,7 +260,7 @@ type ProgressClock =
         Name: string
         /// Whose plan it is; it stops when they die.
         Owner: CharacterId option
-        /// In order; the last is the outcome.
+        /// In order, the last the outcome: only in stories from before #561.
         Steps: string list
         /// Steps done: only in stories from before #339, when a count of pages moved it.
         Filled: int
@@ -321,14 +321,6 @@ type DmNotebook =
           Scene = None
           Pending = []
           Danger = None }
-
-/// How fast a clock would move, in the drafts of the plotter's clocks and the arc's fronts (#211). Asked for still, since
-/// the prompts and schemas are as they were, and not kept: no clock moves (#339).
-[<RequireQualifiedAccess>]
-type ClockPace =
-    | Fast
-    | Steady
-    | Slow
 
 // ---------- The quest builder's brief (#222, docs/design/quest-builder.md) ----------
 
@@ -457,7 +449,7 @@ type Front =
         Name: string
         Owner: CastKey option
         Wants: string
-        /// The last step is the outcome.
+        /// In order, the last the outcome: only in stories from before #561.
         Steps: string list
     }
 

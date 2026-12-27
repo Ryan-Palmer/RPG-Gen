@@ -46,8 +46,6 @@ module ArcDraft =
             /// A cast name, or "nobody".
             Owner: string
             Wants: string
-            Steps: string list
-            Pace: ClockPace
         }
 
     type TurningPoint =
@@ -199,11 +197,6 @@ module StoryArc =
     let callbackMet = 8
 
     let callbackUnseen = 5
-
-    /// The fewest and most steps a front may have.
-    let minSteps = 3
-
-    let maxSteps = 5
 
     /// The longest beat (`What`): page-sized (§10).
     let maxWhat = 200
@@ -807,7 +800,6 @@ module StoryArc =
             |> List.map (fun (index, draft) ->
                 let number = index + 1
                 let front = draft.Front
-                let steps = front.Steps |> List.map tidy |> List.filter ((<>) "") |> List.truncate maxSteps
 
                 let owner, ownerProblems =
                     match tidy front.Owner with
@@ -843,7 +835,7 @@ module StoryArc =
                         { Name = tidy front.Name
                           Owner = owner
                           Wants = tidy front.Wants
-                          Steps = steps }
+                          Steps = [] }
                       Began = if number = 1 then Some page else None
                       Ended = None
                       Detailed = false }
@@ -856,10 +848,6 @@ module StoryArc =
                            []
                        else
                            lineProblems $"act {number}'s front's wants" maxLine front.Wants)
-                    @ (if steps.Length < minSteps then
-                           [ $"act {number}'s front has {steps.Length} steps; it needs {minSteps} to {maxSteps}" ]
-                       else
-                           [])
                     @ lineProblems $"act {number}'s turning point" maxLine draft.TurningPoint.What
                     @ beatLength $"act {number}'s turning point" draft.TurningPoint.What
                     @ lineProblems $"act {number}'s turning point's lead" maxLine draft.TurningPoint.Lead

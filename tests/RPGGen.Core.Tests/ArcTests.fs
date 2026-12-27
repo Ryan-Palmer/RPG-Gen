@@ -57,9 +57,7 @@ let private act question front owner what needs : ArcDraft.Act =
       Front =
         { Name = front
           Owner = owner
-          Wants = "to get away with it"
-          Steps = [ "step one"; "step two"; "the outcome" ]
-          Pace = ClockPace.Steady }
+          Wants = "to get away with it" }
       TurningPoint =
         { What = what
           Lead = $"the way to: {what}"
@@ -292,8 +290,7 @@ let private spineTests =
                           [ { spine.Acts.Head with
                                 Front =
                                     { spine.Acts.Head.Front with
-                                        Owner = "Nobody Known"
-                                        Steps = [ "one" ] }
+                                        Owner = "Nobody Known" }
                                 TurningPoint =
                                     { spine.Acts.Head.TurningPoint with
                                         What = String.replicate 30 "too long " } } ] }
@@ -301,7 +298,6 @@ let private spineTests =
               let problems = Expect.wantError (StoryArc.ofSpine world here 0 bad) "fails"
               let has (part: string) = problems |> List.exists (fun line -> line.Contains part)
               Expect.isTrue (has "1 acts") "three acts"
-              Expect.isTrue (has "steps") "steps"
               Expect.isTrue (has "page-sized") "length"
           }
 

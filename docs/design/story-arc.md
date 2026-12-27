@@ -170,7 +170,7 @@ type Front =
     { Name: string
       Owner: CastKey option
       Wants: string
-      Steps: string list               // the last step is the outcome
+      Steps: string list               // gone from the draft with Pace (#561, plan-steps.md)
       Pace: Plot.Pace }                // turn pages per step, as the plotter's clocks
 
 /// Act 1's strong start: the opening page is written from it.
