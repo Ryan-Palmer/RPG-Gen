@@ -725,6 +725,32 @@ let evolve (world: World) (event: Event) : World =
         { world with
             Due = None
             Tellings = (key, page) :: world.Tellings }
+    | WordGiven(key, page, _, _) ->
+        // Its lead has been told: earned and told, so no clue and no later page brings it again.
+        match world.Arc |> Option.bind (fun arc -> arc.Beats |> List.tryFind (fun beat -> beat.Key = key)) with
+        | None -> world
+        | Some beat ->
+            let told (secret: Secret) =
+                { secret with
+                    EarnedOn = secret.EarnedOn |> Option.orElse (Some page)
+                    ToldOn = secret.ToldOn |> Option.orElse (Some page) }
+
+            let held = world.Notebook.Secrets |> List.exists (fun secret -> secret.Truth = beat.Lead)
+
+            let fresh =
+                told
+                    { Truth = beat.Lead
+                      Clues = []
+                      EarnedOn = None
+                      ToldOn = None }
+
+            { world with
+                Notebook.Secrets =
+                    if held then
+                        world.Notebook.Secrets
+                        |> List.map (fun secret -> if secret.Truth = beat.Lead then told secret else secret)
+                    else
+                        world.Notebook.Secrets @ [ fresh ] }
     | SideQuestReturning(key, page) -> world |> updateSide key (fun side -> { side with Stage = SideReturning page })
     | SideQuestEnded(key, how, page) ->
         world

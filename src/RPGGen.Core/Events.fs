@@ -201,6 +201,9 @@ type Event =
     | BeatDue of beat: BeatKey * page: int
     /// This page's writer was given the beat to tell.
     | BeatGiven of beat: BeatKey * page: int
+    /// A person on the spot brought word of the place where the beat waits (#469, docs/design/way-on.md), so the party
+    /// has its lead. `sentence`: code's own words for it, for a page that does not name the place.
+    | WordGiven of beat: BeatKey * page: int * place: LocationId * sentence: string
     /// Told on this page, by the long rest that ends (or would) at `morning`.
     | NightTold of night: NightKey * morning: GameTime
     // The web of links (#226, docs/design/story-arc.md section 14). Made by Links.change.
