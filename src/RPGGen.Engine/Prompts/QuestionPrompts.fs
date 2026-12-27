@@ -200,6 +200,20 @@ let edgeQuestion (intent: string) (actor: string) (rolled: string) (foe: string)
     let lines, words = rulingLines order
     $"Action: {intent}\n{actor} rolls {rolled} for their own part. If {actor} succeeds, what does that do to {foe}?\n{lines}\nAnswer with one word: {words}."
 
+/// Whether a hero's act gets them out of the way (#547, docs/design/dodged-and-hit.md): asked before the dice, of a
+/// bodily act that does nothing to the foe.
+let clearRule =
+    "You help run a D&D 5e storybook game. In a fight, a hero does something other than strike, and a roll decides whether it works. You read one action and say whether the hero's success is that they are harder to hit. The action may also tell what a companion does: judge only the named hero's part."
+
+let clearOptions (actor: string) =
+    [ "CLEAR", $"{actor} dodges a blow, gets out of the enemy's reach or gets behind cover"
+      "OTHER",
+      $"{actor} gets up, finds their footing, goes to a friend, a thing or a better place to strike from, also strikes or takes something, or does something else" ]
+
+let clearQuestion (intent: string) (actor: string) (rolled: string) (order: (string * string) list) =
+    let lines, words = rulingLines order
+    $"Action: {intent}\n{actor} rolls {rolled} for their own part. If {actor} succeeds, is {actor} harder to hit?\n{lines}\nAnswer with one word: {words}."
+
 /// What a hero has from a won act that did nothing to a foe (#400, docs/design/won-tries.md): a digit for each gain that
 /// the state allows (`WonTries.offered`), then OTHER.
 let gainRule =

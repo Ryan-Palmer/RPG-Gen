@@ -370,15 +370,17 @@ let private revealed (attacker: Combatant) (order: PlannedAction) (before: State
                 World = Evolve.fold state.Outcome.World events
                 Events = state.Outcome.Events @ events } }
 
-/// A hero's won act gives its edge (#398). `before`: the state as the turn began.
+/// A hero's won act gives its edge (#398), or the Dodge (#547), which `Dodging` carries to the next page. `before`: the state as the turn began.
 let private edged (start: Combat) (attacker: Combatant) (order: PlannedAction) (before: State) (state: State) =
     match List.tryLast state.Outcome.Rolls with
     | Some roll when attacker.Side = PartySide ->
         let answer = RulingAnswers.tryFind state.Answers order
         let began = before.Outcome.World, currentCombat before start
         let events, demanded = Edges.won answer began (currentCombat state start) order roll
+        let isDodging = events |> List.exists _.IsFeatureStarted
 
         { state with
+            Dodgers = if isDodging then state.Dodgers.Add attacker.Id else state.Dodgers
             Outcome =
                 { state.Outcome with
                     World = Evolve.fold state.Outcome.World events
