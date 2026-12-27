@@ -60,3 +60,12 @@ for reader, file in [ 1, "thread-1.tsv"; 2, "thread-2.tsv" ] do
         let yes = plans |> List.filter (fun row -> fst found[int row[0]] = "YES")
         let lost = plans |> List.filter (fun row -> fst found[int row[0]] <> "YES") |> List.map (fun row -> row[2])
         printfn "reader %d, %s: one story %d of %d; not: %A" reader arm yes.Length plans.Length lost
+
+// K5: is the ending told early (retold-key.tsv: number, arm, world). Round 2's folder holds the brief's trial.
+if File.Exists(Path.Combine(folder, "retold-key.tsv")) then
+    for reader, file in [ 1, "retold-1.tsv"; 2, "retold-2.tsv" ] do
+        let found = answers file
+
+        for arm, plans in rows "retold-key.tsv" |> List.groupBy (fun row -> row[1]) do
+            let early = plans |> List.filter (fun row -> fst found[int row[0]] = "YES") |> List.map (fun row -> row[2])
+            printfn "reader %d, %s: ending told early %d of %d: %A" reader arm early.Length plans.Length early
