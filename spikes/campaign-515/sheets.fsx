@@ -58,9 +58,11 @@ let rows =
           [ $"{code}\t{arm}\t{seed}\tpages {pages.Length}\tended {arc.Acts |> List.choose _.Ended}"
             for number, beat in List.indexed events do
                 let place =
-                    StoryArc.placeOf arc beat |> Option.map _.Name |> Option.defaultValue "-"
+                    StoryArc.placeOf arc beat |> Option.map (placeName world) |> Option.defaultValue "-"
 
-                $"\t{number + 1}\t{(if beat.Turn then "big" else "small")}\tat {place}\tlog page {beat.Reached |> Option.map string |> Option.defaultValue "-"}"
+                let kind = if beat.Turn then "big" else "small"
+                let page = beat.Reached |> Option.map string |> Option.defaultValue "-"
+                $"\t{number + 1}\t{kind}\tat {place}\tlog page {page}"
             String.Join(" ", where |> List.map (fun (number, name) -> $"{number}:{name}")) ] ]
 
 File.WriteAllText(Path.Combine(out, "key.json"), "{" + String.concat ",\n " (rows |> List.map fst) + "}")
@@ -91,7 +93,8 @@ stories
           for beat in StoryArc.beatsOf act.Number arc do
               $"- Event: {beat.What} It is learned by: {beat.Lead}"
               for route in beat.Routes do
-                  $"  - Clue at {route.Via |> Option.map name |> Option.defaultValue "anywhere"}: {route.Text}" ]
+                  let at = route.Via |> Option.map name |> Option.defaultValue "anywhere"
+                  $"  - Clue at {at}: {route.Text}" ]
     |> fun lines -> File.WriteAllLines(Path.Combine(out, "truth.md"), lines))
 
 printfn $"{stories.Length} stories in {out}"
