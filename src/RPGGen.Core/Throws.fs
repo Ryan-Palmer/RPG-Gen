@@ -8,8 +8,8 @@ module RPGGen.Core.Throws
 open System.Text.RegularExpressions
 
 /// The order says that the hero throws this weapon at something: the one fact that no plan holds. A verb that heads a clause,
-/// the weapon itself, "at". Other words leave it in hand.
-let private isThrown (actor: Character) (order: PlannedAction) (item: Item) =
+/// the weapon itself, "at". Other words leave it in hand. `isOneOfMany`: "a javelin" may be one of the Javelins.
+let private isThrown (isOneOfMany: bool) (actor: Character) (order: PlannedAction) (item: Item) =
     let name = (Cues.ownName item).Split " of " |> Array.head
 
     match Cues.namingWords name |> List.tryLast with
@@ -20,7 +20,8 @@ let private isThrown (actor: Character) (order: PlannedAction) (item: Item) =
             [ "sword"; "bow"; "axe"; "hammer"; "staff" ]
             |> List.filter (fun ending -> word.ToLowerInvariant().EndsWith ending)
 
-        let noun = word :: short |> List.map Regex.Escape |> String.concat "|"
+        let one = if isOneOfMany && word.EndsWith 's' then [ word.TrimEnd 's' ] else []
+        let noun = word :: one @ short |> List.map Regex.Escape |> String.concat "|"
         let hero = actor.Name.Split ' ' |> Array.map Regex.Escape |> String.concat "|"
 
         Regex.IsMatch(
@@ -31,24 +32,50 @@ let private isThrown (actor: Character) (order: PlannedAction) (item: Item) =
             RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
         )
 
-/// The weapon that this order throws. One of a stack is not moved: eight javelins stay eight.
-let thrown (world: World) (actor: Character) (order: PlannedAction) : Item option =
+let private flung isOneOfMany (world: World) (actor: Character) (order: PlannedAction) : Item list =
     World.itemsHeldBy actor.Id world
     |> List.filter (fun item ->
-        item.Kind.IsWeapon
-        && item.Quantity = 1
-        && not (item.Tags.Contains "destroyed")
-        && isThrown actor order item)
+        item.Kind.IsWeapon && not (item.Tags.Contains "destroyed") && isThrown isOneOfMany actor order item)
     // Of two daggers, the one that the blow is made with.
     |> List.sortBy (fun item ->
         match order.Kind with
         | Attack(_, Some weapon) -> weapon <> item.Id
         | _ -> true)
-    |> List.tryHead
+
+/// The weapon that leaves the hand with this order. One of a stack is not moved: eight javelins stay eight.
+let thrown (world: World) (actor: Character) (order: PlannedAction) : Item option =
+    flung false world actor order |> List.tryFind (fun item -> item.Quantity = 1)
+
+/// What an attack is made with: a weapon, else an Unarmed Strike or the attacker's first line.
+type Blow =
+    { Weapon: ItemId option
+      IsThrown: bool }
+
+let inHand weapon = { Weapon = weapon; IsThrown = false }
+
+/// The order's blow (#540): thrown when its words throw this very weapon, one of a stack too. An attack planned with no weapon
+/// is made with the one its words throw.
+let blowOf (world: World) (order: PlannedAction) (weapon: ItemId option) : Blow =
+    let thrown =
+        world.Characters.TryFind order.Actor
+        |> Option.map (fun actor -> flung true world actor order |> List.map _.Id)
+        |> Option.defaultValue []
+
+    match weapon, thrown with
+    | None, first :: _ when order.Kind.IsAttack -> { Weapon = Some first; IsThrown = true }
+    | Some id, _ when List.contains id thrown -> { Weapon = weapon; IsThrown = true }
+    | _ -> inHand weapon
+
+/// The attack line of a blow. A thrown weapon's is ranged: no closing in, and Disadvantage at Far or with a foe Close.
+let lineOf (world: World) (actor: Character) (blow: Blow) : AttackProfile =
+    match blow with
+    | { Weapon = Some weapon
+        IsThrown = true } -> Sheet.thrownWith world actor weapon
+    | _ -> Sheet.attackWith world actor blow.Weapon
 
 /// The events of a hero's turn after which the thrown weapon lies on the ground. `rolls`: the turn's own.
 let letGo (world: World) (order: PlannedAction) (rolls: RollResult list) : Event list =
-    // Refused, lost, or spent on closing in from too far off: nothing was thrown.
+    // Refused, lost, or spent on closing in for another blow: nothing was thrown.
     let isPlayed =
         rolls |> List.exists (fun roll -> not (roll.IsRefused || roll.IsSkipped))
         && not (rolls |> List.exists _.IsClosed)

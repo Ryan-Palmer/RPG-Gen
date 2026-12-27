@@ -21,6 +21,9 @@ let findLocation (world: World) id = find "location" world.Locations.TryFind Id.
 
 let findQuest (world: World) id = find "quest" world.Quests.TryFind Id.quest id
 
+/// Neither destroyed nor hidden: the players can see it where it is.
+let inSight (item: Item) = not (item.Tags.Contains "destroyed" || item.Tags.Contains "hidden")
+
 /// What is inside a thing that is destroyed or used up stays in the world: it falls to whoever or wherever held the thing.
 let spilled (world: World) (container: Item) =
     world.Items.Values
@@ -28,6 +31,7 @@ let spilled (world: World) (container: Item) =
     |> Seq.map (fun content -> ItemTransferred(content.Id, container.Holder))
     |> Seq.toList
 
+/// Ok if every rule holds, else what each broken one says.
 let require (rules: (bool * string) list) : Checked<unit> =
     match rules |> List.filter (fst >> not) |> List.map snd with
     | [] -> Ok()

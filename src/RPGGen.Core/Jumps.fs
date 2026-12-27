@@ -103,19 +103,13 @@ let beyondReach (world: World) (input: string) (actors: CharacterId list) =
         let otherAt = lastOf others before |> Option.map fst |> Option.defaultValue -1
         lastWord = Some "it" || otherAt > partyAt
 
-    let soleActor =
-        match actors |> List.filter (fun actor -> List.contains actor world.Party) |> List.distinct with
-        | [ actor ] -> world.Characters.TryFind actor
-        | _ -> None
-
-    (Cues.outsideQuotes input).Split([| '.'; '!'; '?'; ';' |])
-    |> List.ofArray
+    Spellcasting.sentences input
     |> List.choose jumpsIn
     |> List.filter (fun (before, _, _) -> not (someoneElse before))
     |> List.choose (fun (before, length, high) ->
         lastOf party before
         |> Option.map snd
-        |> Option.orElse soleActor
+        |> Option.orElse (Spellcasting.soleActor world actors)
         |> Option.filter (fun jumper -> not (jumper.Spells |> Option.exists (Set.contains "jump")))
         |> Option.filter (fun jumper -> length > limit jumper high)
         |> Option.map (fun jumper ->

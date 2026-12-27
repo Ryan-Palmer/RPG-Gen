@@ -1,7 +1,6 @@
 /// Small things with a past (#364).
 module RPGGen.Core.Tables.Things
 
-open RPGGen.Core
 open RPGGen.Core.Tables.Rows
 
 let things: Thing list =

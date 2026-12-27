@@ -1,7 +1,6 @@
 /// The troubles that a story can turn on, and what drives whoever is behind them (#364).
 module RPGGen.Core.Tables.Threats
 
-open RPGGen.Core
 open RPGGen.Core.Tables.Rows
 
 let threats: Threat list =
