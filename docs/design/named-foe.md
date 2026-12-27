@@ -4,6 +4,8 @@
 
 **Parked 27 December:** no question to the model for 14 acts. The cause, that nobody can join a running fight, goes on in `foes-companions.md`.
 
+**27 December, second look: no rule in code to build.** Where the words name or number a foe in the fight, the act already falls on that one. See the last section.
+
 **In short:** the scout was never in the fight, and the orders call can only choose from those who are. Code can find the person the words name. It cannot tell a hold from a rescue, or a blow from "turns his attention to". So it needs a question.
 
 ## The five pages
@@ -84,3 +86,41 @@ It needs GPU time, to be asked for with its length once the set exists.
 ## Files
 
 `spikes/named-foe-533/`: `count.fsx` (the count and the readers' sheet), `reader.md` (their brief), `labels.tsv` (their answers), `rule.patch` (the rule, the joining, and the replay added to `count.fsx`).
+
+## Second look: do the words settle it? (27 December, v2 5d850e9f2)
+
+Asked: where is the target chosen, and is there a rule in code for acts whose words name or number the foe? The first count could not see three things: number words, acts with no target of their own, and foes who had left the fight. No model.
+
+**Where a foe is chosen in a fight**
+
+| Place | Which acts | How |
+|---|---|---|
+| The orders call | Blows, holds, spells | Picks an id from a list that holds only the foes who still stand |
+| `Edges.aimedAt` | Checks that may win an edge ("distract him") | The foe whose name the act's words say the most of; if none, the nearest. The edge question itself never picks a foe |
+| `AttackChoice` | None in a fight | Its question is asked outside a fight only. In a fight it settles the weapon, not the target |
+
+**The count.** The first count run again: 3,360 acts now, 261 more than before, and **no new line** (4 acts name another foe in the fight, 26 somebody outside it, as before). Then `numbered.fsx`: 1,200 different acts that fall on a foe while two or more stand, checks included.
+
+| What the words say | Acts | Falls on the wrong foe |
+|---|---|---|
+| The act's words name another standing foe more than the one it falls on | 0 | 0 |
+| Foes of one name, and the act says first, second or third | 24 | 0: always the id made in that order |
+| Foes of one name, and only the player's line has the number | 5 lines that number the hero's own foe | 1: a check, "ward off the second smuggler", counted for the first |
+| Foes of one name, no number for this hero | the rest of 117 | The words do not say |
+| A check that names nobody | 105 | None found: they rise, look round, pray, untie a boat, or act on the whole pack |
+| An attack that names nobody, foes of different names | 26 lines | None found but one: the third kind, below |
+
+The last two rows, and the 5 lines, are my own reading, not blind.
+
+**A third kind, new:** the words name a foe who **stands no more**, and the blow falls on one who does (`gone.fsx`): 6 acts, 3 lines. On 2 lines the foe named is dead, on 1 he has given up. The cause is the same as for the scout: he is not in the list, so another is forced.
+
+**So:**
+
+- **A rule for words that name or number a foe in the fight has nothing to mend:** 1 act in 1,200, a check from before edges existed.
+- **What is left of the ticket is people outside the fight,** as on its five pages. There the words do name the person, but on none of the 21 lines was anybody named hostile (indifferent or friendly, all). So sending the act to them makes an enemy, and names cannot tell a hold from a rescue. That rule was tried above and dropped.
+- **#509's strike question does not reopen it.** It would settle blows, and only 1 of the 14 lines is a blow by both readers.
+- Nothing in v2 brings anybody into a running fight yet.
+
+**Advice: close #533.** The marks for joining, if a player meets it again, are in `foes-companions.md`. The third kind could get a rule of its own (a blow at a dead foe by name is refused, not moved), but 3 lines do not call for one now.
+
+New files: `numbered.fsx`, `gone.fsx`.

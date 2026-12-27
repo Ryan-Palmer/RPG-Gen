@@ -1,0 +1,10 @@
+n	run	story	page	creature	refused_before	reader1	reader2
+1	20261225-152554-rehearsal-greyhollow	greyhollow-long/1	13	Iron Scavenger	True	Iron Scavenger/yes	Iron Scavenger/yes
+2	20261212-162417-nb-smoke	greyhollow-passive/1	14	Rusted Sentinel	True	Rusted Sentinel/ready	Rusted Sentinel/ready
+3	20261222-092249-288-head2	bell-long/1	21	Shadowy Thug	False	else/no	else/no
+4	20261212-205009-rc-long-new	bell-long/2	5	Debt Collector	True	Debt Collector/ready	Debt Collector/ready
+5	20261225-014425-400-head2	fight-23/1	11	The Brine-Stained Brute	True	The Brine-Stained Brute/yes	The Brine-Stained Brute/yes
+6	20261222-173735-286-b-new-s3	foe-30/3	8	Scavenger	True	unclear/yes	unclear/yes
+7	20261222-154046-286-b-new	foe-30/1	8	Scavenger	True	unclear/yes	unclear/yes
+8	20261218-161907-arc-fix-smoke	compass-long/1	10	The Brine-Stained Brute	True	The Brine-Stained Brute/yes	The Brine-Stained Brute/yes
+9	20261212-230314-r2-ff	greyhollow-passive/1	9	Ogre	False	Ogre/ready	Ogre/ready
