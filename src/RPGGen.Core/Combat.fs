@@ -71,6 +71,17 @@ module Combat =
             let hand = tried |> List.filter (fun action -> not (fromRange world action)) |> struckBy
             struckBy tried |> List.map (fun id -> id, (if List.contains id hand then Close else Near))
 
+    /// The page's actions, where a refused blow at a creature that only the encounter budget made Indifferent lands
+    /// (#529, `AttackChoice.atCalmed`). A creature that somebody strikes as it is needs no help: it turns Hostile by itself.
+    let atCalmed (storySeed: uint64) (page: int) (pages: Page list) (world: World) (actions: PlannedAction list) =
+        let calmed = Encounter.calmed pages
+
+        if calmed.IsEmpty then
+            actions
+        else
+            let struck = partyAttacks storySeed page world actions |> List.map fst |> Set.ofList
+            actions |> List.map (AttackChoice.atCalmed (Set.difference calmed struck) world)
+
     /// Whether a turn page made this foe in the place where it stands, and no later page moved it or the party.
     let private standsWhereMade (pages: Page list) (foe: Character) =
         let made (page: Page) =

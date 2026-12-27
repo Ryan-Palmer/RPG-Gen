@@ -101,6 +101,9 @@ let alternatives (refused: string) (left: int) =
 
     kin @ others |> List.truncate 4
 
+/// How every refusal by the budget begins (`refusal`): Eval's rejection kinds and `calmed` read it on a saved page.
+let private refusedFor = "over the encounter budget"
+
 /// What the Resolver is told when the budget refuses a Hostile arrival (#169): built from the numbers. Line 1 is fixed
 /// (Eval's rejection kinds read it); line 2 names the XP left and each way out as an edit to the op (a stat block that
 /// fits, the same creature not Hostile, or leaving them out of the page and its beat), and says the same op is refused
@@ -141,7 +144,7 @@ let refusal (oneOver: bool) (refused: Refused) (over: Over) =
         else
             $"the chapter's one foe over the budget may take the foes here to {ceiling over.Budget} XP at most, and with {name} they would total {over.Spent + over.Xp} XP"
 
-    [ $"over the encounter budget: the party's Hostile foes in one place may total {over.Budget} XP, {over.Spent} XP are there already, and this one is {over.Xp} XP"
+    [ $"{refusedFor}: the party's Hostile foes in one place may total {over.Budget} XP, {over.Spent} XP are there already, and this one is {over.Xp} XP"
       advice
       limit ]
 
@@ -228,3 +231,40 @@ let allowanceUsed (tier: XpAward) (pages: Page list) =
         List.zip pages befores
         |> List.exists (fun (page, before) ->
             page.Number > 0 && page.Number >= chapter.First && not (overBudgetArrivals tier before page).IsEmpty)
+
+/// The creatures of a page that its first answer made Hostile and the budget refused, and that its repair then made
+/// Indifferent under the same name.
+let private calmedOn (page: Page) =
+    let refused =
+        page.FirstRejected
+        |> Option.defaultValue []
+        |> List.choose (fun rejection ->
+            match rejection.Op with
+            | CreateCharacter spec when
+                spec.Attitude = Hostile && rejection.Errors |> List.exists _.StartsWith(refusedFor)
+                ->
+                Some(Names.nameKey spec.Name)
+            | _ -> None)
+        |> Set.ofList
+
+    page.Events
+    |> List.choose (function
+        | CharacterCreated made when made.Attitude = Indifferent && refused.Contains(Names.nameKey made.Name) ->
+            Some made.Id
+        | _ -> None)
+
+/// The creatures that only the budget made Indifferent (#529, docs/design/striker-529.md), and whose attitude nothing has
+/// changed since: the storyteller meant an enemy, and the page often tells one.
+let calmed (pages: Page list) =
+    pages
+    |> List.fold
+        (fun (found: Set<CharacterId>) page ->
+            let changed =
+                Evolve.pageEvents page
+                |> List.choose (function
+                    | AttitudeChanged(who, _) -> Some who
+                    | CompanionJoined who -> Some who.Id
+                    | _ -> None)
+
+            Set.difference (Set.union found (calmedOn page |> Set.ofList)) (Set.ofList changed))
+        Set.empty

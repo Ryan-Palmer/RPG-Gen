@@ -774,6 +774,17 @@ let private writeTurn
             | Some toward -> PartyMove.withoutRolls pages before toward actions
             | None -> actions
 
+        // A blow at a creature that only the encounter budget made Indifferent is one at an enemy (#529).
+        let struck = Combat.atCalmed header.Seed number pages before actions
+
+        let extraCalls =
+            extraCalls
+            @ markers
+                "calmedstruck"
+                (List.zip actions struck |> List.filter (fun (was, now) -> was <> now) |> List.length)
+
+        let actions = struck
+
         // A foe that a page made next door, and that a hero strikes at, is here (#541): from now on the page is played so.
         let drawnIn = Combat.drawnIn header.Seed number pages before actions
         let before = Evolve.fold before drawnIn
