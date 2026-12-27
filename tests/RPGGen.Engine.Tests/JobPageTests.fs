@@ -472,6 +472,39 @@ let tests =
               Expect.stringContains both "so Orra [orra], whomever" "put to them both: she alone tells it"
           }
 
+          testTask "a whole page: the repair she steps into tells nobody else that they were won over (#444)" {
+              let press who =
+                  task {
+                      let! (played: Page), _, (resolving: string list), _ =
+                          ReplyTests.playWith
+                              (new Cassette.Handler(Cassette.Replay "no-such-folder"))
+                              [ taken true; walkIn 1; page 2 [] ]
+                              // A won check brings her in before the first answer; a won contest does not.
+                              { talk with
+                                  Kind = Contest(SkillCheck Persuasion, CharacterId who, AbilityCheck Strength) }
+                              { ReplyTests.resolutionWith None with
+                                  Ops = [ CompleteQuest(quest, "done") ] }
+                              "Mira looks round the kiln."
+
+                      Expect.isTrue
+                          (played.Rolls
+                           |> List.exists (function
+                               | Contested(_, _, _, _, actorWins) -> actorWins
+                               | _ -> false))
+                          "won, with the story's own dice"
+
+                      Expect.hasLength resolving 2 "the answer and the repair"
+                      Expect.stringContains resolving[0] "WON OVER ON THIS PAGE" "in the first request"
+                      Expect.stringContains resolving[1] "IN THE WAY: Orra [orra]" "she steps in"
+                      return resolving[1]
+                  }
+
+              let! (pells: string) = press "pell"
+              Expect.isFalse (pells.Contains "WON OVER ON THIS PAGE") "Pell may not answer now"
+              let! (orras: string) = press "orra"
+              Expect.stringContains orras "WON OVER ON THIS PAGE:\n- Orra [orra]" "she was won over herself"
+          }
+
           testTask "a whole page: a won roll brings her in before anything is told, and she says why" {
               let pages = [ taken true; walkIn 1; page 2 []; page 3 [] ]
 

@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Fenn shoots a ray of frost at the Watchman on the steps."
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-38",
+    "Seed": 1,
+    "Page": 5
+  }
+}

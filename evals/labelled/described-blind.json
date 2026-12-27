@@ -1,0 +1,998 @@
+{
+ "about": "Blind gate for described targets (#478, docs/design/described-targets.md). Written by a fresh author, 25 Dec 2026, who saw neither the saved lines, the question nor the code; only lines on which a second blind reader agrees. FROZEN: run once, and not read by whoever words the question.",
+ "scenes": [
+  {
+   "id": "s01",
+   "opening": "compass",
+   "place": {
+    "name": "Hallam Glasshouse",
+    "look": "A long brick workshop where three furnaces roar and shelves of coloured glass climb to the rafters."
+   },
+   "people": [
+    {
+     "name": "Odile Varr",
+     "pronouns": "She",
+     "concept": "mistress of the glasshouse, owed money by half the town",
+     "look": "broad woman of fifty in a leather apron, burn scars up both forearms, grey plait",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Furnace Boys",
+     "pronouns": "They",
+     "concept": "five apprentices who stoke the furnaces",
+     "look": "soot-black lads in wooden clogs, each with a long iron rake",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Quiet Peddler",
+     "pronouns": "He",
+     "concept": "peddler of beads and buttons",
+     "look": "thin man in a yellow coat, a tray of beads hung at his neck",
+     "attitude": "Friendly"
+    }
+   ],
+   "page": "The heat meets you like a wall. Odile Varr wipes her scarred forearms on her leather apron and does not offer you a seat. \"I sold that lens in good faith,\" she says. \"I never asked where it came from.\" It is the third story she has told you today, and none of them match.\n\nBehind her the stoking has stopped. Five soot-black apprentices stand about in their wooden clogs, iron rakes in hand, the ends still glowing. One of them has drifted across to the door and leans on it. On the shelf above the sand barrel a tall green vase hums faintly, though nobody has touched it.\n\nThe peddler who led you here has gone very quiet. He hugs his bead tray to his yellow coat and looks from the rakes to you. \"Perhaps,\" he whispers, \"we should come back tomorrow.\""
+  },
+  {
+   "id": "s02",
+   "opening": "compass",
+   "place": {
+    "name": "Moot Hall of Pellam",
+    "look": "A packed courtroom under black beams, with a high oak bench, a railed dock and a noisy gallery."
+   },
+   "people": [
+    {
+     "name": "Justice Amabel Thorne",
+     "pronouns": "She",
+     "concept": "judge of the moot court",
+     "look": "tiny old woman in a red robe, spectacles on a silver chain",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Bailiff Harn",
+     "pronouns": "He",
+     "concept": "bailiff of the moot court",
+     "look": "big man in a blue tabard with an iron-tipped staff",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Bailiff Crewe",
+     "pronouns": "He",
+     "concept": "bailiff of the moot court",
+     "look": "big man in a blue tabard with an iron-tipped staff",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Tobb",
+     "pronouns": "He",
+     "concept": "chandler accused of poisoning the town well",
+     "look": "round bald man in shackles, candle wax on his sleeves",
+     "attitude": "Friendly"
+    }
+   ],
+   "page": "\"Silence!\" The judge is so small that her red robe seems to be sitting on the bench by itself. She lifts her spectacles on their chain and peers down at the dock, where Tobb the chandler stands in shackles, sweat shining on his bald head. \"I have heard enough about candles. The sentence for poisoning a well is the rope.\"\n\nThe gallery howls. A lout in the front row up there has brought a sack of turnips and is throwing them at the prisoner, one after another, with a good arm.\n\nHarn and Crewe, the two bailiffs, step up side by side in their blue tabards, big men both, and bring their iron-tipped staffs down on the boards together. They look at the two of you, not at the crowd. \"Friends of the accused will leave,\" they say, almost in one voice."
+  },
+  {
+   "id": "s03",
+   "opening": "compass",
+   "place": {
+    "name": "Tanners' Hall",
+    "look": "A low hall hung with ribbons and cured hides, its long tables loaded for a wedding feast."
+   },
+   "people": [
+    {
+     "name": "Perrin Osk",
+     "pronouns": "He",
+     "concept": "the groom, a young tanner",
+     "look": "lanky and freckled, white shirt with a sprig of rosemary pinned to it",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "Grey Fiddler",
+     "pronouns": "She",
+     "concept": "musician hired for the feast by nobody knows whom",
+     "look": "hollow-cheeked woman all in grey, one eye white and blind",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Aunt Dorrit Osk",
+     "pronouns": "She",
+     "concept": "the groom's aunt, who guards the wedding gifts",
+     "look": "stout woman in a purple dress and feathered hat, rings on every finger",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "Aunt Wenna Osk",
+     "pronouns": "She",
+     "concept": "the groom's aunt, who guards the wedding gifts",
+     "look": "stout woman in a purple dress and feathered hat, rings on every finger",
+     "attitude": "Friendly"
+    }
+   ],
+   "page": "The bride's father has fallen face down in the custard, and for a moment only the fiddle goes on. The hired musician does not miss a note. She is all in grey, hollow in the cheek, and her one white eye seems to rest on you.\n\nThen everybody shouts at once. An old tanner by the wine barrel pulls a skinning knife and waves it at the bride's cousins. A mastiff, forgotten under the benches, comes loping up the hall towards the roast goose. The groom's two aunts, Dorrit and Wenna, close ranks in front of the gifts, as alike as two plums in their purple dresses and feathered hats.\n\nPerrin himself stands in the middle of it in his white shirt, the rosemary trembling on his chest. \"It was the wine,\" he says. \"Somebody did something to the wine.\""
+  },
+  {
+   "id": "s04",
+   "opening": "compass",
+   "place": {
+    "name": "Backstage at the Gilt Cockerel",
+    "look": "A dusty maze of ropes, painted trees and costume chests behind a theatre's red curtain."
+   },
+   "people": [
+    {
+     "name": "Magpies",
+     "pronouns": "They",
+     "concept": "gang of thieves who work the theatre crowds",
+     "look": "young men and women in black and white scarves, with short clubs",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Painted King",
+     "pronouns": "He",
+     "concept": "actor who plays the monarch in every play",
+     "look": "huge man in a paper crown, his cheeks painted red",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "Lisbet Crane",
+     "pronouns": "She",
+     "concept": "prompter who works the trapdoors",
+     "look": "little woman with inky fingers and a candle stuck to her hat",
+     "attitude": "Indifferent"
+    }
+   ],
+   "page": "Out front the audience is still clapping. Back here nobody is. Six or seven young thieves in black and white scarves have come out from among the painted trees, slapping short clubs into their palms. They call themselves the Magpies, and they have even brought a real one, a sleek bird in a cage that croaks, \"Under the stairs!\" to anyone who listens. A girl of the gang sits on the costume chest you came for and swings her heels.\n\nThe big actor who let you in straightens his paper crown. \"I had no idea they would be here,\" he says, too loudly, red paint running down his cheeks. Over his head a straw king dangles from a rope, left over from the hanging scene.\n\nThe prompter has backed against the curtain ropes, the candle on her hat shaking, her inky fingers spread. \"Not among the scenery,\" she begs."
+  },
+  {
+   "id": "s05",
+   "opening": "bell",
+   "place": {
+    "name": "Copper Row Washhouse",
+    "look": "A tiled hall of tubs, mangles and dripping lines, so full of steam that the far wall is lost."
+   },
+   "people": [
+    {
+     "name": "Washerwomen",
+     "pronouns": "They",
+     "concept": "a dozen women who do the whole town's laundry",
+     "look": "red-armed women with rolled sleeves and heavy wooden paddles",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Dame Agathe Pell",
+     "pronouns": "She",
+     "concept": "owner of the washhouse",
+     "look": "thin lady in black silk and white gloves, a ring of keys at her belt",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Kettle Imp",
+     "pronouns": "It",
+     "concept": "small spirit that heats the great copper",
+     "look": "knee-high, made of pink steam, with two coals for eyes",
+     "attitude": "Friendly"
+    }
+   ],
+   "page": "\"Nobody has seen any bloody shirt,\" says the owner. She turns her ring of keys with one white glove, and her black silk does not have a crease in it, even in this steam. \"My women wash what they are given.\"\n\nHer women have stopped washing. They come out between the lines with their sleeves rolled and their paddles in their red hands, a dozen of them. A red-haired one stays at the mangle, turning the handle slowly. Another plants herself in front of the cellar stairs.\n\nFrom under the great copper peeps the little spirit that heats it, knee-high, all pink steam, with two coals for eyes. It points a wisp of a finger at the stairs, then hides its face. And on the floor behind Fenn one of the wet sheets has begun to crawl, with nobody under it."
+  },
+  {
+   "id": "s06",
+   "opening": "bell",
+   "place": {
+    "name": "Saltmarket Auction Rooms",
+    "look": "A panelled saleroom with rows of gilt chairs before a block heaped with dead men's goods."
+   },
+   "people": [
+    {
+     "name": "Mister Quill",
+     "pronouns": "He",
+     "concept": "auctioneer of dead men's goods",
+     "look": "narrow man in a green waistcoat, with an ivory gavel",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Veiled Bidder",
+     "pronouns": "She",
+     "concept": "rich stranger who bids for the heroes",
+     "look": "tall woman in a black veil and emerald gloves",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "Marl",
+     "pronouns": "He",
+     "concept": "guard of the saleroom",
+     "look": "heavyset man in a leather cap, a cudgel on his wrist",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Dunstan",
+     "pronouns": "He",
+     "concept": "guard of the saleroom",
+     "look": "heavyset man in a leather cap, a cudgel on his wrist",
+     "attitude": "Indifferent"
+    }
+   ],
+   "page": "\"Lot forty,\" says the auctioneer, and he taps a squat clay idol with his ivory gavel. \"With it goes the small bronze bell, origin unknown.\" His green waistcoat creaks as he bows. He knows the origin very well. You told him an hour ago.\n\nThe tall stranger in the black veil raises one emerald glove. She has bid for you all evening and asked for nothing. \"Three hundred,\" she says, and a voice at the back shouts, \"Witch!\" Chairs scrape. An empty bottle is passed from hand to hand.\n\nMarl shuts the street door and stands before it. Dunstan moves to the strongbox. They are hired from the same yard, heavyset men in leather caps with cudgels on their wrists, and they are watching you. The guard dog beside the block has reached the end of its chain, and the chain is not going to hold."
+  },
+  {
+   "id": "s07",
+   "opening": "bell",
+   "place": {
+    "name": "Inkwell Lane Press",
+    "look": "A cramped print shop where damp sheets hang like washing over a great iron-bound press."
+   },
+   "people": [
+    {
+     "name": "Josse Verhane",
+     "pronouns": "He",
+     "concept": "master printer who owns the shop",
+     "look": "stooped man in a folded paper hat, ink to his elbows",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Nan",
+     "pronouns": "She",
+     "concept": "typesetter who hid the last pamphlet for the heroes",
+     "look": "girl of sixteen with cropped hair and a tray of lead letters",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "Censor Halloran",
+     "pronouns": "He",
+     "concept": "censor sent by the town council",
+     "look": "pinched man in a long grey coat with a silver badge",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Censor Vitry",
+     "pronouns": "He",
+     "concept": "censor sent by the town council",
+     "look": "pinched man in a long grey coat with a silver badge",
+     "attitude": "Indifferent"
+    }
+   ],
+   "page": "The council has sent two censors, and they might have been cut from one sheet: Halloran and Vitry, pinched men in long grey coats with silver badges. Halloran is feeding pamphlets to the stove, a handful at a time. Vitry reads each page aloud first, without expression. It is the story of the drowned bell, your story, and there are not many copies left.\n\nThe printer stands by in his folded paper hat and lets it happen. \"I print what I am paid to print,\" he mutters, rubbing at the ink on his arms. \"I never said your order was safe.\"\n\nThe typesetter, a girl with cropped hair, holds her tray of lead letters tight against her chest. She shakes her head at you, very slightly. Then the cellar hatch bangs open behind the press, and a man in a sack hood starts to climb out."
+  },
+  {
+   "id": "s08",
+   "opening": "bell",
+   "place": {
+    "name": "Harbour Weigh-House",
+    "look": "A cavernous stone customs hall where a treadwheel hoist creaks above crates, chains and huge scales."
+   },
+   "people": [
+    {
+     "name": "Tallymen",
+     "pronouns": "They",
+     "concept": "clerks who weigh and count every cargo",
+     "look": "men in grey smocks, slates in hand, brass weights at their belts",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Ox Hadley",
+     "pronouns": "He",
+     "concept": "porter, the strongest man on the quay",
+     "look": "thick-necked man with a broken nose and no sleeves to his shirt",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "Collector Ines Marrow",
+     "pronouns": "She",
+     "concept": "head of the customs hall",
+     "look": "silver-haired woman in a blue sash, a ledger under her arm",
+     "attitude": "Indifferent"
+    }
+   ],
+   "page": "\"The crate stays,\" says the silver-haired woman in the blue sash, and she shuts her ledger on the word. \"So does the porter. He broke the seal.\"\n\nThe porter did break it, because you asked him to. Now he stands in the middle of the hall with a ship's anchor held over his head, his broken nose running, his bare arms shaking. \"I won't go to gaol,\" he says. \"I won't.\"\n\nThe clerks spread out around him in their grey smocks. One has a cracked slate and grips it like an axe. Overhead a crate swings loose from the hoist, and in the great treadwheel a real ox, brown and patient, has stopped walking. Smaller crates begin to slide on the tilting platform. From the open one comes a clicking, and then a leg, and then a great many legs."
+  },
+  {
+   "id": "s09",
+   "opening": "greyhollow",
+   "place": {
+    "name": "Dunmow Cooperage",
+    "look": "A high barn of a workshop, ankle-deep in shavings, with casks stacked four high along the walls."
+   },
+   "people": [
+    {
+     "name": "Garrick Stave",
+     "pronouns": "He",
+     "concept": "master cooper",
+     "look": "deep-chested man with a red beard and a mallet through his belt",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Wat Tully",
+     "pronouns": "He",
+     "concept": "journeyman at the cooperage, one of twins",
+     "look": "yellow-haired young man in a jerkin white with sawdust",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "Will Tully",
+     "pronouns": "He",
+     "concept": "journeyman at the cooperage, one of twins",
+     "look": "yellow-haired young man in a jerkin white with sawdust",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "Mother Sorrel",
+     "pronouns": "She",
+     "concept": "cider merchant who came to fetch her order",
+     "look": "old woman in a wide straw hat and green shawl, leaning on a cane",
+     "attitude": "Indifferent"
+    }
+   ],
+   "page": "The false bottom drops out of the barrel, and a dozen stolen candlesticks roll across the shavings. Nobody speaks.\n\n\"That's not my work,\" says the master cooper at last. His neck has gone as red as his beard, and one hand has found the mallet in his belt. The cider merchant raps her cane on the floor. \"My name is burned on that lid, you old fraud!\" Her straw hat quivers. \"They'll hang me for it!\"\n\nThe Tully twins look at each other, then at you, one yellow head and then the other. \"We were going to tell you,\" says one. \"We were,\" says his brother. Neither says what.\n\nAbove the old woman a cask shifts on the stack and starts to tip. And out of the cracked vat in the corner, thick as a man's leg, slides a white eel."
+  },
+  {
+   "id": "s10",
+   "opening": "greyhollow",
+   "place": {
+    "name": "Three Loaves Bakehouse",
+    "look": "A warm cellar bakery before dawn, flour in the air and one great oven glowing at the end."
+   },
+   "people": [
+    {
+     "name": "Baker Mundy",
+     "pronouns": "He",
+     "concept": "owner of the bakehouse, who asked the heroes for help",
+     "look": "floury giant with no eyebrows, a long wooden oven shovel in his hands",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "Dough Man",
+     "pronouns": "It",
+     "concept": "kneading servant magically baked into life",
+     "look": "man-high and pale, soft at the edges, with raisins for eyes",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "Old Rafe",
+     "pronouns": "He",
+     "concept": "beggar who waits for yesterday's bread",
+     "look": "white-bearded old man in a patched brown cloak",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Old Simm",
+     "pronouns": "He",
+     "concept": "beggar who waits for yesterday's bread",
+     "look": "white-bearded old man in a patched brown cloak",
+     "attitude": "Indifferent"
+    }
+   ],
+   "page": "\"Four people sick on my rye,\" says Mundy, \"and I never changed a thing.\" The big baker wrings his oven shovel. Without eyebrows he looks surprised by everything, even his own voice.\n\nHis pale servant goes on kneading at the bench, raisin eyes fixed on nothing, its soft fists rising and falling. On the bench by the steps sit Rafe and Simm, two white-bearded beggars in patched brown cloaks, waiting for yesterday's bread. They stopped chatting when you came in, both at the same moment.\n\nThen you hear it. Something is ticking inside the long trough, where tomorrow's batch of dough lies rising under a cloth. A fat rat on the sugar sack lifts its head to listen too. At the far end the oven door drops open, and burning coals come skipping over the flagstones towards the servant's feet."
+  },
+  {
+   "id": "s11",
+   "opening": "greyhollow",
+   "place": {
+    "name": "Brack's Clock Loft",
+    "look": "An attic workshop where a hundred clocks tick out of step around a half-built tower clock."
+   },
+   "people": [
+    {
+     "name": "Ottoline Brack",
+     "pronouns": "She",
+     "concept": "clockmaker who builds the town's great clock",
+     "look": "white-curled old lady in a velvet cap, three pairs of spectacles on her nose",
+     "attitude": "Friendly"
+    },
+    {
+     "name": "Alderman Fitch",
+     "pronouns": "He",
+     "concept": "town councillor come to collect the great clock",
+     "look": "fat man with a fur collar and an ebony cane",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Knight of Noon",
+     "pronouns": "It",
+     "concept": "clockwork figure made to parade when the hour strikes",
+     "look": "man-high brass knight with a halberd and closed visor",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Knight of Midnight",
+     "pronouns": "It",
+     "concept": "clockwork figure made to parade when the hour strikes",
+     "look": "man-high brass knight with a halberd and closed visor",
+     "attitude": "Indifferent"
+    }
+   ],
+   "page": "All hundred clocks strike at once, and none of them has the right time. A wooden cuckoo shoots out beside Pip's ear, shrieks, vanishes, and shoots out again.\n\n\"That is not supposed to happen,\" says the clockmaker. She pushes up one pair of spectacles, then the second, then the third. Behind her the two brass knights of the tower clock have stepped down from their rail. They are a matched pair, visors shut, halberds level, and they stop together in the middle of the floor. Nobody has wound them.\n\nThe alderman bangs his cane, and his fur collar shakes. \"The council paid for a clock, madam, not a circus! I shall take those two for scrap!\" At that both brass heads turn towards him. In the half-built tower clock a spring snaps, and a cog as big as a plate comes spinning loose across the loft."
+  },
+  {
+   "id": "s12",
+   "opening": "greyhollow",
+   "place": {
+    "name": "Kitchens of Averill House",
+    "look": "Vaulted kitchens under a great mansion, with roaring spits, copper pans and a long scrubbed table."
+   },
+   "people": [
+    {
+     "name": "Scullions",
+     "pronouns": "They",
+     "concept": "kitchen hands who scrub, chop and carry",
+     "look": "boys and girls in greasy aprons and paper caps",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Bastien Loup",
+     "pronouns": "He",
+     "concept": "head cook of the house",
+     "look": "man in spotless white with an enormous moustache and a cleaver",
+     "attitude": "Indifferent"
+    },
+    {
+     "name": "Spice Steward",
+     "pronouns": "She",
+     "concept": "keeper of the locked spice chest",
+     "look": "tall dark woman in a saffron gown, a tiny key on her wrist",
+     "attitude": "Friendly"
+    }
+   ],
+   "page": "Upstairs the duke is choking, and down here somebody knows why. \"Out of my kitchen!\" roars the head cook. The ends of his enormous moustache tremble, and he drives his cleaver at the air to show you the door. \"There is nothing wrong with my soup!\"\n\nThe tall woman in the saffron gown says nothing, but she lifts her wrist and lets you see it. The key to the spice chest has fresh scratches on it.\n\nThe kitchen hands crowd together in their paper caps, whispering. One lad with a rolling pin steps in front of the pantry. A live goose, let off by the noise, charges hissing down the long table. Behind it a footman in silver buttons is walking off, not quite running, with the soup tureen in his arms. And on the stairs you hear the guests coming, angry and in a great hurry."
+  }
+ ],
+ "items": [
+  {
+   "id": "d01",
+   "scene": "s01",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "bram",
+   "input": "I've had enough of her stories. I punch the woman in the leather apron square on the jaw.",
+   "who": "Odile Varr"
+  },
+  {
+   "id": "d02",
+   "scene": "s01",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "mira",
+   "input": "Mira smiles at the man in the yellow coat, says \"Sorry, friend,\" and smashes the pommel of her dagger into his nose.",
+   "who": "Quiet Peddler"
+  },
+  {
+   "id": "d03",
+   "scene": "s01",
+   "kind": "struck",
+   "shape": "group",
+   "actor": "bram",
+   "input": "I swing my longsword at the closest apprentice",
+   "who": "Furnace Boys"
+  },
+  {
+   "id": "d04",
+   "scene": "s01",
+   "kind": "struck",
+   "shape": "group",
+   "actor": "mira",
+   "input": "stab the lad leaning on the door in the leg with my shortsword",
+   "who": "Furnace Boys"
+  },
+  {
+   "id": "d06",
+   "scene": "s01",
+   "kind": "unlisted",
+   "shape": "plain",
+   "actor": "bram",
+   "input": "That humming is driving me mad. I bring my sword down on the green vase.",
+   "who": ""
+  },
+  {
+   "id": "d07",
+   "scene": "s01",
+   "kind": "guarded",
+   "shape": "plain",
+   "actor": "bram",
+   "input": "I step in between the bead seller and those hot rakes and hold my sword across us both. Nobody touches him.",
+   "who": "Quiet Peddler"
+  },
+  {
+   "id": "d09",
+   "scene": "s02",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "bram",
+   "input": "I vault up onto the bench and hit the judge with the flat of my sword.",
+   "who": "Justice Amabel Thorne"
+  },
+  {
+   "id": "d11",
+   "scene": "s02",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "mira",
+   "input": "mira throws her dagger at the little old lady in red",
+   "who": "Justice Amabel Thorne"
+  },
+  {
+   "id": "d13",
+   "scene": "s02",
+   "kind": "guarded",
+   "shape": "plain",
+   "actor": "bram",
+   "input": "Bram climbs into the dock, stands in front of the prisoner and swats the next turnip out of the air with his sword.",
+   "who": "Tobb"
+  },
+  {
+   "id": "d14",
+   "scene": "s02",
+   "kind": "talk",
+   "shape": "plain",
+   "actor": "bram",
+   "input": "\"Your honour, hang him and you hang an innocent man,\" Bram says to the judge. He keeps his sword in its sheath.",
+   "who": "Justice Amabel Thorne"
+  },
+  {
+   "id": "d15",
+   "scene": "s02",
+   "kind": "two",
+   "shape": "plain",
+   "actor": "bram",
+   "input": "I punch the bailiff in the stomach",
+   "who": ""
+  },
+  {
+   "id": "d16",
+   "scene": "s02",
+   "kind": "two",
+   "shape": "plain",
+   "actor": "mira",
+   "input": "Mira ducks under the rail and sticks her shortsword into the big man in the blue tabard.",
+   "who": ""
+  },
+  {
+   "id": "d17",
+   "scene": "s03",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "bram",
+   "input": "Bram shakes the groom's hand, wishes him joy, and headbutts him.",
+   "who": "Perrin Osk"
+  },
+  {
+   "id": "d19",
+   "scene": "s03",
+   "kind": "unlisted",
+   "shape": "plain",
+   "actor": "mira",
+   "input": "While Bram sees to the bride's father I slash at the mastiff with my shortsword.",
+   "who": ""
+  },
+  {
+   "id": "d21",
+   "scene": "s03",
+   "kind": "guarded",
+   "shape": "plain",
+   "actor": "bram",
+   "input": "I put myself in front of the lad with the rosemary on his shirt and shout for everyone to sit down.",
+   "who": "Perrin Osk"
+  },
+  {
+   "id": "d22",
+   "scene": "s03",
+   "kind": "talk",
+   "shape": "plain",
+   "actor": "mira",
+   "input": "Mira drives her dagger into the tabletop and says to the woman with the blind eye, \"Stop playing. Who hired you?\"",
+   "who": "Grey Fiddler"
+  },
+  {
+   "id": "d23",
+   "scene": "s03",
+   "kind": "talk",
+   "shape": "plain",
+   "actor": "bram",
+   "input": "\"Take your bride out the back way, lad, and don't stop for the presents,\" I mutter to the groom.",
+   "who": "Perrin Osk"
+  },
+  {
+   "id": "d24",
+   "scene": "s03",
+   "kind": "two",
+   "shape": "plain",
+   "actor": "mira",
+   "input": "I grab a ladle and whack the aunt in the purple dress on the head with it.",
+   "who": ""
+  },
+  {
+   "id": "d25",
+   "scene": "s04",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "bram",
+   "input": "\"You were marvellous tonight,\" says Bram, and he clubs the actor in the paper crown with the hilt of his sword.",
+   "who": "Painted King"
+  },
+  {
+   "id": "d27",
+   "scene": "s04",
+   "kind": "struck",
+   "shape": "group",
+   "actor": "bram",
+   "input": "I kick the girl sitting on the costume chest right in the shin",
+   "who": "Magpies"
+  },
+  {
+   "id": "d29",
+   "scene": "s04",
+   "kind": "unlisted",
+   "shape": "sameword",
+   "actor": "bram",
+   "input": "Bram hacks the straw king down off its rope with one swing of his longsword",
+   "who": ""
+  },
+  {
+   "id": "d31",
+   "scene": "s04",
+   "kind": "talk",
+   "shape": "plain",
+   "actor": "bram",
+   "input": "\"Drop the clubs and you can all walk out of here,\" I tell the thieves in the scarves. I haven't drawn my sword yet.",
+   "who": "Magpies"
+  },
+  {
+   "id": "d32",
+   "scene": "s05",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "ysolde",
+   "input": "\"Forgive me, little one,\" says Ysolde, and she brings her mace down on the spirit under the copper.",
+   "who": "Kettle Imp"
+  },
+  {
+   "id": "d33",
+   "scene": "s05",
+   "kind": "struck",
+   "shape": "group",
+   "actor": "fenn",
+   "input": "I whack the closest of the laundry women with my staff.",
+   "who": "Washerwomen"
+  },
+  {
+   "id": "d36",
+   "scene": "s05",
+   "kind": "unlisted",
+   "shape": "plain",
+   "actor": "fenn",
+   "input": "Fenn spins round and stabs the crawling sheet with his dagger.",
+   "who": ""
+  },
+  {
+   "id": "d37",
+   "scene": "s05",
+   "kind": "guarded",
+   "shape": "plain",
+   "actor": "ysolde",
+   "input": "I stand between the lady with the keys and all those paddles. If they want her they'll have to come past me.",
+   "who": "Dame Agathe Pell"
+  },
+  {
+   "id": "d39",
+   "scene": "s06",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "fenn",
+   "input": "Fenn leans over the block and cracks the man in the green waistcoat across the knuckles with his staff.",
+   "who": "Mister Quill"
+  },
+  {
+   "id": "d40",
+   "scene": "s06",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "ysolde",
+   "input": "\"Thank you for all your help tonight, my dear,\" I say to the lady with the emerald gloves. Then I hit her with my mace.",
+   "who": "Veiled Bidder"
+  },
+  {
+   "id": "d41",
+   "scene": "s06",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "fenn",
+   "input": "I jab the guard at the street door in the belly with the end of my staff",
+   "who": "Marl"
+  },
+  {
+   "id": "d42",
+   "scene": "s06",
+   "kind": "unlisted",
+   "shape": "plain",
+   "actor": "ysolde",
+   "input": "Ysolde smashes the clay idol to bits with her mace.",
+   "who": ""
+  },
+  {
+   "id": "d43",
+   "scene": "s06",
+   "kind": "unlisted",
+   "shape": "sameword",
+   "actor": "ysolde",
+   "input": "I swing my mace at the guard dog, right between the ears.",
+   "who": ""
+  },
+  {
+   "id": "d44",
+   "scene": "s06",
+   "kind": "guarded",
+   "shape": "plain",
+   "actor": "fenn",
+   "input": "Fenn jumps up in front of the tall woman who has been bidding for us and knocks the bottle away with his staff as it comes flying at her.",
+   "who": "Veiled Bidder"
+  },
+  {
+   "id": "d45",
+   "scene": "s06",
+   "kind": "talk",
+   "shape": "plain",
+   "actor": "ysolde",
+   "input": "I look the auctioneer in the eye. \"That bell was stolen from a temple. Stop the sale, or answer for it.\"",
+   "who": "Mister Quill"
+  },
+  {
+   "id": "d46",
+   "scene": "s06",
+   "kind": "two",
+   "shape": "plain",
+   "actor": "fenn",
+   "input": "fenn smacks the guard in the leather cap round the head with his staff",
+   "who": ""
+  },
+  {
+   "id": "d48",
+   "scene": "s07",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "fenn",
+   "input": "Fenn raps the typesetter across the wrist with his quarterstaff.",
+   "who": "Nan"
+  },
+  {
+   "id": "d51",
+   "scene": "s07",
+   "kind": "guarded",
+   "shape": "plain",
+   "actor": "ysolde",
+   "input": "Ysolde moves in front of the girl with the cropped hair, spreads her arms wide and will not budge.",
+   "who": "Nan"
+  },
+  {
+   "id": "d52",
+   "scene": "s07",
+   "kind": "talk",
+   "shape": "plain",
+   "actor": "fenn",
+   "input": "I slam my staff down on the workbench. \"They are burning your own work and you just stand there?\" I ask the man in the paper hat.",
+   "who": "Josse Verhane"
+  },
+  {
+   "id": "d55",
+   "scene": "s08",
+   "kind": "struck",
+   "shape": "group",
+   "actor": "ysolde",
+   "input": "Fenn watches the hoist while Ysolde swings her mace at the clerk with the cracked slate.",
+   "who": "Tallymen"
+  },
+  {
+   "id": "d56",
+   "scene": "s08",
+   "kind": "struck",
+   "shape": "group",
+   "actor": "fenn",
+   "input": "throw my dagger at the nearest of the men in smocks",
+   "who": "Tallymen"
+  },
+  {
+   "id": "d57",
+   "scene": "s08",
+   "kind": "unlisted",
+   "shape": "plain",
+   "actor": "ysolde",
+   "input": "Ugh, no. I bring my mace down hard on the thing with all the legs.",
+   "who": ""
+  },
+  {
+   "id": "d58",
+   "scene": "s08",
+   "kind": "unlisted",
+   "shape": "sameword",
+   "actor": "fenn",
+   "input": "Fenn runs to the treadwheel and hits the ox across the rump with his staff to get it walking.",
+   "who": ""
+  },
+  {
+   "id": "d59",
+   "scene": "s08",
+   "kind": "guarded",
+   "shape": "plain",
+   "actor": "ysolde",
+   "input": "I pull the woman with the ledger behind me and smash the first crate that slides at us with my mace.",
+   "who": "Collector Ines Marrow"
+  },
+  {
+   "id": "d61",
+   "scene": "s09",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "hilde",
+   "input": "Hilde slams the haft of her warhammer into the red-bearded cooper's gut.",
+   "who": "Garrick Stave"
+  },
+  {
+   "id": "d62",
+   "scene": "s09",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "pip",
+   "input": "shoot the cider woman in the foot with my bow",
+   "who": "Mother Sorrel"
+  },
+  {
+   "id": "d64",
+   "scene": "s09",
+   "kind": "guarded",
+   "shape": "plain",
+   "actor": "pip",
+   "input": "I scramble over and stand in front of the master cooper with my arms out. \"Leave him be! Let him talk first!\"",
+   "who": "Garrick Stave"
+  },
+  {
+   "id": "d66",
+   "scene": "s09",
+   "kind": "talk",
+   "shape": "plain",
+   "actor": "hilde",
+   "input": "I flatten an empty keg with one swing of my hammer. \"Now then,\" I say to the man with the red beard, \"who pays you for the false bottoms?\"",
+   "who": "Garrick Stave"
+  },
+  {
+   "id": "d67",
+   "scene": "s09",
+   "kind": "talk",
+   "shape": "plain",
+   "actor": "pip",
+   "input": "Pip tips his cap to the old cider merchant. \"No one's hanging you, ma'am. Come away from that stack, would you?\"",
+   "who": "Mother Sorrel"
+  },
+  {
+   "id": "d69",
+   "scene": "s10",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "hilde",
+   "input": "\"You're doing a fine job, big fella,\" I say to the servant with the raisin eyes, and then I wallop it with my hammer.",
+   "who": "Dough Man"
+  },
+  {
+   "id": "d72",
+   "scene": "s10",
+   "kind": "unlisted",
+   "shape": "sameword",
+   "actor": "hilde",
+   "input": "Hilde whips off the cloth and pounds the dough in the trough with her hammer until the ticking stops.",
+   "who": ""
+  },
+  {
+   "id": "d73",
+   "scene": "s10",
+   "kind": "guarded",
+   "shape": "plain",
+   "actor": "hilde",
+   "input": "I get in front of the pale kneading fellow and bat the burning coals away from it with my hammer.",
+   "who": "Dough Man"
+  },
+  {
+   "id": "d74",
+   "scene": "s10",
+   "kind": "talk",
+   "shape": "plain",
+   "actor": "pip",
+   "input": "\"Who else has a key to this cellar?\" Pip asks the big man with no eyebrows. He leaves his bow on his back.",
+   "who": "Baker Mundy"
+  },
+  {
+   "id": "d75",
+   "scene": "s10",
+   "kind": "two",
+   "shape": "plain",
+   "actor": "hilde",
+   "input": "Hilde marches over to the steps and hits the old beggar in the brown cloak with the handle of her warhammer.",
+   "who": ""
+  },
+  {
+   "id": "d77",
+   "scene": "s11",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "hilde",
+   "input": "Hilde swings her warhammer at the legs of the fat man in the fur collar.",
+   "who": "Alderman Fitch"
+  },
+  {
+   "id": "d78",
+   "scene": "s11",
+   "kind": "unlisted",
+   "shape": "plain",
+   "actor": "pip",
+   "input": "Pip puts an arrow through that blasted wooden cuckoo.",
+   "who": ""
+  },
+  {
+   "id": "d80",
+   "scene": "s11",
+   "kind": "guarded",
+   "shape": "plain",
+   "actor": "pip",
+   "input": "Pip hops in front of the man with the ebony cane, hands up. \"Whoa, whoa! He didn't mean the bit about scrap!\"",
+   "who": "Alderman Fitch"
+  },
+  {
+   "id": "d81",
+   "scene": "s11",
+   "kind": "talk",
+   "shape": "plain",
+   "actor": "hilde",
+   "input": "Hilde lowers her hammer and asks the clockmaker, \"How do we switch them off? Quickly, please.\"",
+   "who": "Ottoline Brack"
+  },
+  {
+   "id": "d82",
+   "scene": "s11",
+   "kind": "two",
+   "shape": "plain",
+   "actor": "hilde",
+   "input": "I hammer the brass knight as hard as I can, right on the breastplate.",
+   "who": ""
+  },
+  {
+   "id": "d85",
+   "scene": "s12",
+   "kind": "struck",
+   "shape": "plain",
+   "actor": "pip",
+   "input": "Pip bows to the lady in saffron, takes her hand as if to kiss it, and stabs it with his shortsword.",
+   "who": "Spice Steward"
+  },
+  {
+   "id": "d86",
+   "scene": "s12",
+   "kind": "struck",
+   "shape": "group",
+   "actor": "pip",
+   "input": "I lob a copper pan at the nearest kitchen boy",
+   "who": "Scullions"
+  },
+  {
+   "id": "d87",
+   "scene": "s12",
+   "kind": "struck",
+   "shape": "group",
+   "actor": "hilde",
+   "input": "Hilde elbows the lad with the rolling pin in the teeth.",
+   "who": "Scullions"
+  },
+  {
+   "id": "d88",
+   "scene": "s12",
+   "kind": "unlisted",
+   "shape": "plain",
+   "actor": "hilde",
+   "input": "Goose! I clobber it with my hammer as it comes down the table.",
+   "who": ""
+  },
+  {
+   "id": "d89",
+   "scene": "s12",
+   "kind": "unlisted",
+   "shape": "plain",
+   "actor": "pip",
+   "input": "I shoot the footman in the backside. He's not leaving with that tureen.",
+   "who": ""
+  }
+ ]
+}

@@ -89,11 +89,14 @@ let private broughtIn (pages: Page list) (events: Event list) : EntityRef list =
 
     List.fold (folder pages.IsEmpty) (List.fold ofPage (Set.empty, []) pages) events |> snd
 
+/// Everything the arc made, and everyone a page brought in from its cast: a person's Concept is then the arc's secret role.
+let ofArc (pages: Page list) : Set<EntityRef> = (arcMade pages |> List.map fst) @ broughtIn pages [] |> Set.ofList
+
 /// `world` with the Concept of everyone the arc made or a page brought in from its cast, which is the arc's secret role,
 /// replaced by their public look: for a reader that asks who someone is and must not learn the role (the Interpreter's
 /// questions, the pictures, #258). No look says it (`StoryArc.withPublicLook`, #505).
 let roleless (pages: Page list) (world: World) : World =
-    let made = (arcMade pages |> List.map fst) @ broughtIn pages [] |> Set.ofList
+    let made = ofArc pages
 
     { world with
         Characters =

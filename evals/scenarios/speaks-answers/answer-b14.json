@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "\"As you wish.\" They leave the boatman to his business and go off on foot to find another way."
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-27",
+    "Seed": 1,
+    "Page": 7
+  }
+}
