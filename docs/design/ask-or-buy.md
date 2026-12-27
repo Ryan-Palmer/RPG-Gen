@@ -1,6 +1,6 @@
 # Asking what something costs does not buy it (#490, second design)
 
-27 December 2026. **A proposal: nothing is built, no GPU used.** The first design ([ask-or-pay.md](ask-or-pay.md)) asked the Resolver again, and it then made things of its own. Here the first answer stands and code takes the sale out of it. Counts: `spikes/ask-or-buy-490/`.
+27 December 2026. **Approved by the coordinator, with one change: no word list as a fallback. The marks are frozen in this commit, before any code.** The first design ([ask-or-pay.md](ask-or-pay.md)) asked the Resolver again, and it then made things of its own. Here the first answer stands and code takes the sale out of it. Counts: `spikes/ask-or-buy-490/`.
 
 ## 1. What the saved answers show
 
@@ -46,7 +46,7 @@ The 8 are on 6 of the 22 lines. In stories they are **6 of 37 pages, on 4 of 15 
 
 - **The storyteller gets no payment among its facts, and one last sentence on the beat, written by code:** "No coin changes hands on this page: the heroes have only asked, and what is for sale stays with its owner." On a gift page only the first half, up to the colon. The summary gets it too, so no later page reads a purchase. Code does the same today when a quest's reward is brought down (#312).
 - **That goes on every such page,** so it does not depend on seeing the sale. What I do not know is whether the storyteller obeys it against a beat that says otherwise. The run's first step tests just that.
-- **If it does not,** code also cuts the sentences that tell of a sale, found by words ("accepts the coins", "the transaction is quick"). My list finds all 8, with 1 false find in the other 72, but I wrote it after reading them, so that proves little. It is the second choice.
+- **If it does not** (more than 3 of 24 in step 2), the work stops there and goes back to the coordinator. A list of words that tell of a sale would be fitted to these 8 pages, so it is not used.
 - **What neither mends:** the person's own reply. On 2 of the 80 pages it hands the thing over ("Fine, take the blasted thing").
 
 ## 4. Marks, written before any code
@@ -55,14 +55,15 @@ The 8 are on 6 of the 22 lines. In stories they are **6 of 37 pages, on 4 of 15 
 |---|---|---|---|
 | 0. Saved pages, no model | the 80 answers through the real code | no coin paid on any; no ware made or handed over on the 72 where coin is spoken of; the gift kept on the other 8; every promise kept stays. **The word check was written on these pages, so this tests the code, not the words** | 0 |
 | **1. The question on 40 new purchase lines** ("Done.", "asks the price and pays it"), by a fresh author who does not see this page; first two blind readers must both call each a purchase, else it is replaced | judged NOT | **0 of 40** (so far 0 of 122) | under 1 min |
-| 2. The storyteller alone on the 8 beats that tell of a sale, 3 tries | the text still tells of coin or the ware changing hands | at most 3 of 24; one change allowed, the cut of section 3, and a pass by that change counts for seen pages only | 1 min, 2 with the change |
+| 2. The storyteller alone on the 8 beats that tell of a sale, 3 tries | the text still tells of coin or the ware changing hands | at most 3 of 24; no change allowed, a fail stops the work | 1 min |
 | 3. Whole pages: the 5 asking lines and the 6 purchases, 3 tries, new build only | | | about 7 min |
 | 3a. | set can judge: the question took a sale out | on at least 5 of 15 asking pages, else no verdict | |
 | 3b. | a member pays, or gets the ware, on the asking pages | at most 1 of 15 | |
 | **3c.** | **purchases refused by the question** | **0 of 18**; paid at least 14 (v2's count then) | |
 | 3d. | the text of an asking page tells of coin paid or the ware handed over | at most 1 of 15 | |
 
-- Two blind readers judge steps 2 and 3d. A failed mark stays failed, and the first failure stops the run.
+- **Two blind readers judge the 80 beats before step 2,** and theirs is the ground truth: step 2 takes the pages that both say tell of a sale (section 1 says 8, by my reading). With another number the mark is one text in 8, rounded down. Where they differ, the page is shown and not counted.
+- Two blind readers judge steps 2 and 3d. A text counts as telling of a sale only if both say so; where they differ it is shown. A failed mark stays failed, and the first failure stops the run.
 - **No head arm:** the build saves the first answer beside what code left, so each page shows what v2 would have charged. "At least 14" compares with a build of 25 December, so it is a floor, not an A/B.
 - The runs need Gemma in eval mode, as step 2 of 25 December had. Longest case about 10 minutes. The last three runs of step 3's kind took 6 to 9 minutes for 39 turns; this one has 33.
 
