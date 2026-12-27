@@ -7,6 +7,7 @@
 module RPGGen.Core.AttackChoice
 
 open System.Text.RegularExpressions
+open FsToolkit.ErrorHandling
 
 /// The target answer for an attack at no one listed: scenery, a thing, the dark.
 [<Literal>]
@@ -159,17 +160,42 @@ let described (world: World) (settled: PlannedAction) =
             not (lawful world actor settled.Intent other) && lawful world actor (withName settled other) other)
     | _ -> None
 
-let describedWords = [ "YES"; "NO" ]
+/// Everybody here who is no companion: whom the described question lists. It answers with a number of one figure
+/// (`AnswerWords`), so a longer list is not asked about.
+let describedPeople (world: World) (hero: Character) =
+    let people = offeredTargets world hero |> List.filter (companion world >> not)
+    if people.Length > 9 then [] else people
 
-/// The share of YES, in every order, that lets the blow through. Fixed before any run.
+/// The answer for a blow at nobody listed, and the one for words that fit two of them alike.
+[<Literal>]
+let NoneOfThem = "NONE"
+
+[<Literal>]
+let Unclear = "UNCLEAR"
+
+/// The answers for people in this order: a number for each, then the two others.
+let describedWords (people: Character list) =
+    (people |> List.mapi (fun index _ -> string (index + 1))) @ [ NoneOfThem; Unclear ]
+
+/// The share of one person, in every order, that lets the blow through. Fixed before any run.
 let describedThreshold = 0.9
 
-/// The player means this person, by every order's odds. In doubt, and when an order has no odds, the blow is refused as before.
-let isDescribed (odds: Map<string, float> option list) = Odds.allAtLeast describedThreshold describedWords "YES" odds
+/// This person's share in one order's odds, whose numbers stand for `people`; None without odds.
+let describedShare (people: Character list) (who: CharacterId) (odds: Map<string, float> option) =
+    option {
+        let! index = people |> List.tryFindIndex (fun one -> one.Id = who)
+        let! orders = Odds.sharesInEveryOrder (describedWords people) [ odds ]
+        return orders.Head(string (index + 1))
+    }
 
-/// The described question's odds applied: the attack is given the person's name, as when the player's line has it (#477).
-let settleDescribed (settled: PlannedAction) (who: Character) (odds: Map<string, float> option list) =
-    if isDescribed odds then
+/// The player means this person, by every order's share. In doubt, and when an order has no odds, the blow is refused as before.
+let isDescribed (shares: float option list) =
+    not shares.IsEmpty
+    && shares |> List.forall (Option.exists (fun share -> share >= describedThreshold))
+
+/// The described question's shares applied: the attack is given the person's name, as when the player's line has it (#477).
+let settleDescribed (settled: PlannedAction) (who: Character) (shares: float option list) =
+    if isDescribed shares then
         { settled with
             Intent = withName settled who }
     else

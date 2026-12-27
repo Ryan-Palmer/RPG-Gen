@@ -706,34 +706,44 @@ let askStrike (engine: Engine) (world: World) (input: string) (action: PlannedAc
                 @ markers "strikefailed" (answers |> List.filter (fst >> Option.isNone) |> List.length)
     }
 
-/// The described question (#478, docs/design/described-targets.md) about one person: does the player's description mean them?
-/// Asked again in the other order only when the first is sure. The odds of each order, and the calls.
-let askDescribed (engine: Engine) (world: World) before input (hero: Character) (who: Character) holds ct =
-    let people =
-        AttackChoice.offeredTargets world hero
-        |> List.filter (fun other -> not (other.Kind = PlayerCharacter || List.contains other.Id world.Party))
+/// The described question (#478, docs/design/described-targets.md): whom of the people here do the player's words mean? Asked
+/// with them in both orders, the second only when the first `holds`. For each order the people as they were numbered, with the
+/// odds, and the call.
+let askDescribed (engine: Engine) (world: World) before input (hero: Character) holds ct =
+    let people = AttackChoice.describedPeople world hero
 
-    askClosed
-        engine
-        "describedcheck"
-        QuestionPrompts.describedRule
-        AttackChoice.describedWords
-        holds
-        (QuestionPrompts.describedQuestion before input hero.Name people who)
-        QuestionPrompts.yesNoOrders
-        ct
+    [ people; List.rev people ]
+    |> untilShort holds (fun order ->
+        task {
+            let! odds, call =
+                askOdds
+                    engine
+                    "describedcheck"
+                    QuestionPrompts.describedRule
+                    (QuestionPrompts.describedQuestion before input hero.Name order)
+                    (AttackChoice.describedWords order)
+                    ct
+
+            return (order, odds), call
+        })
+
+/// One person's share in each order.
+let describedShares (who: CharacterId) answers =
+    answers |> List.map (fun (people, odds) -> AttackChoice.describedShare people who odds)
 
 /// An attack that the attack question settled on somebody whom code would refuse, asked about (`AttackChoice.described`);
 /// any other is returned as it is, with no call.
 let private settleOnDescribed (engine: Engine) (world: World) before input (settled: PlannedAction) ct =
     task {
         match AttackChoice.described world settled with
-        | None -> return settled, []
-        | Some who ->
-            let! answers =
-                askDescribed engine world before input world.Characters[settled.Actor] who AttackChoice.isDescribed ct
-
-            let final = AttackChoice.settleDescribed settled who (answers |> List.map fst)
+        | Some who when
+            AttackChoice.describedPeople world world.Characters[settled.Actor]
+            |> List.exists (fun other -> other.Id = who.Id)
+            ->
+            let hero = world.Characters[settled.Actor]
+            let isSure answers = AttackChoice.isDescribed (describedShares who.Id answers)
+            let! answers = askDescribed engine world before input hero isSure ct
+            let final = AttackChoice.settleDescribed settled who (describedShares who.Id (List.map fst answers))
 
             // Counted in the page timings (#259): asked, and the blow let through.
             return
@@ -741,7 +751,8 @@ let private settleOnDescribed (engine: Engine) (world: World) before input (sett
                 (answers |> List.map snd)
                 @ [ marker "describedasked" ]
                 @ markers "describedstruck" (if final <> settled then 1 else 0)
-                @ markers "describedfailed" (answers |> List.filter (fst >> Option.isNone) |> List.length)
+                @ markers "describedfailed" (answers |> List.filter (fst >> snd >> Option.isNone) |> List.length)
+        | _ -> return settled, []
     }
 
 /// The attack question (#180, docs/design/attack-questions.md) for one action: for a party member's attack

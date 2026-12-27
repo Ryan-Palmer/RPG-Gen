@@ -17,49 +17,44 @@ let private viewOf (scene: DescribedSet.Scene) =
     let world = Evolve.ofPages pages
     world, Interpret.view world pages
 
-/// The question about one person of a line's scene, in both orders whatever the first says, so that a failed call shows.
-let private alone (engine: Shared.Engine) (_: int) (item: DescribedSet.Item, scene, person: string, id: CharacterId) =
+/// The question about a line, in both orders whatever the first says, so that a failed call shows: everybody's share.
+let private alone (engine: Shared.Engine) (_: int) (item: DescribedSet.Item, scene: DescribedSet.Scene) =
     task {
         let _, view = viewOf scene
         let world = view.Seen.World
+        let hero = world.Characters[item.Actor]
 
         let! answers =
-            SideQuestions.askDescribed
-                engine
-                world
-                view.Before
-                item.Input
-                world.Characters[item.Actor]
-                world.Characters[id]
-                Shared.everyOrder
-                CancellationToken.None
+            SideQuestions.askDescribed engine world view.Before item.Input hero (fun _ -> true) CancellationToken.None
 
-        let odds = answers |> List.map fst
-        let isTheOne = item.Who = Some person
+        return
+            [ for person in scene.People do
+                  let shares = SideQuestions.describedShares person.Value (List.map fst answers)
+                  let isTheOne = item.Who = Some person.Key
 
-        let answer: DescribedSet.Alone =
-            { Id = item.Id
-              Kind = item.Kind
-              Shape = item.Shape
-              Person = person
-              Meant = isTheOne && item.Kind = "struck"
-              Minded = isTheOne && item.Kind <> "struck"
-              Yes = odds |> List.map (Option.map (Map.tryFind "YES" >> Option.defaultValue 0.0))
-              Sure = AttackChoice.isDescribed odds }
+                  let answer: DescribedSet.Alone =
+                      { Id = item.Id
+                        Kind = item.Kind
+                        Shape = item.Shape
+                        Person = person.Key
+                        Meant = isTheOne && item.Kind = "struck"
+                        Minded = isTheOne && item.Kind <> "struck"
+                        Yes = shares
+                        Sure = AttackChoice.isDescribed shares }
 
-        let shown = answer.Yes |> List.map (Option.map (fun yes -> $"{yes:F2}") >> Option.defaultValue "-")
+                  let shown =
+                      shares
+                      |> List.map (Option.map (fun yes -> $"{yes:F2}") >> Option.defaultValue "-")
+                      |> String.concat " "
 
-        let role =
-            if answer.Meant then "the one struck"
-            elif answer.Minded then "guarded or spoken to"
-            else ""
+                  let role =
+                      if answer.Meant then "the one struck"
+                      elif answer.Minded then "guarded or spoken to"
+                      else ""
 
-        let isWrong = answer.Sure <> answer.Meant
-
-        printfn
-            $"""  {item.Id} {item.Kind}/{item.Shape} {person} {String.concat " " shown} {role}{if isWrong then " WRONG" else ""}"""
-
-        return answer
+                  let wrong = if answer.Sure <> answer.Meant then " WRONG" else ""
+                  printfn $"  {item.Id} {item.Kind}/{item.Shape} {person.Key} {shown} {role}{wrong}"
+                  answer ]
     }
 
 /// The party's attacks of the played line at people of the scene, and what settled each.
@@ -177,16 +172,14 @@ let run (set: string) (isAlone: bool) (repeats: int) (label: string) =
             let! run = SetRun.start "described" set $"{items.Length} lines" repeats label
 
             let! answers =
-                [ for item in items do
-                      for person in (sceneOf item).People do
-                          item, sceneOf item, person.Key, person.Value ]
+                [ for item in items -> item, sceneOf item ]
                 |> SetRun.ask { run with Repeats = 1 } (alone run.Engine)
 
             let! played =
                 [ for item in (if isAlone then [] else items) -> item, sceneOf item ]
                 |> SetRun.ask run (play run.Engine)
 
-            let marks = DescribedSet.marks answers played
+            let marks = DescribedSet.marks (List.concat answers) played
 
             return
                 SetRun.finish

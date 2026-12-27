@@ -564,43 +564,36 @@ let strikeQuestion (input: string) (hero: string) (order: string list) =
     )
 
 // ---------- The described question (#478, docs/design/described-targets.md) ----------
-// Asked only where code would refuse a blow at somebody not hostile whom nobody names: does the player's description mean
-// this one? Asked in both orders; odds from the first word; verdict in Core (AttackChoice.settleDescribed). Worded from the
-// tuning set alone, without sight of the blind one.
+// Asked only where code would refuse a blow at somebody not hostile whom nobody names: whom do the player's words mean?
+// Everybody here is an answer, so two who fit alike share the odds. Asked with the people in both orders; odds from the first
+// word; verdict in Core (AttackChoice.settleDescribed). Worded from the tuning set alone, without sight of the blind one.
 
 let describedRule =
     "You help run a D&D 5e storybook game. You say whom one hero strikes, by what the player writes."
 
-/// `people`: everybody here who is no companion, `who` too: a word may fit another of them better.
-let describedQuestion (before: string) (input: string) (hero: string) (people: Character list) (who: Character) order =
+/// `people`: everybody here who is no companion, in the order asked.
+let describedQuestion (before: string) (input: string) (hero: string) (people: Character list) =
     let look (person: Character) =
-        [ person.Concept; person.Visual ]
-        |> List.filter (fun words -> words <> "" && words <> person.Name)
-        |> List.distinct
-        |> String.concat "; "
-
-    let line (person: Character) =
-        match look person with
-        | "" -> $"- {person.Name}"
-        | words -> $"- {person.Name}: {words}"
-
-    let options =
-        Map
-            [ "YES", $"the blow is at {who.Name}, or at one of them, and the words fit nobody else here as well"
-              "NO",
-              $"the blow is at somebody or something else, listed or not; or {hero} only guards, warns or speaks to {who.Name}; or the words fit another one here just as well" ]
+        match
+            [ person.Concept; person.Visual ]
+            |> List.filter (fun words -> words <> "" && words <> person.Name)
+            |> List.distinct
+        with
+        | [] -> person.Name
+        | words -> $"""{person.Name}: {String.concat "; " words}"""
 
     String.Join(
         "\n",
         [ if before <> "" then
               yield $"The page before: {before}"
-          yield "Who is here:"
-          yield! people |> List.map line
           yield $"The player writes: {input}"
           yield $"If the player writes I or my, that is {hero}."
-          yield $"Does {hero} strike {who.Name}?"
-          yield! optionLines options order
-          yield oneWord order ]
+          yield $"Whom does {hero} strike?"
+          yield! people |> List.mapi (fun index person -> $"{index + 1}: {look person}")
+          yield
+              $"{AttackChoice.NoneOfThem}: somebody or something else, or nobody. Whom {hero} only guards, warns or speaks to is not struck"
+          yield $"{AttackChoice.Unclear}: the words fit two of these people equally well, and nothing tells which"
+          yield oneWord (AttackChoice.describedWords people) ]
     )
 
 // ---------- The sale question (#274, docs/design/sale-direction.md section 7) ----------

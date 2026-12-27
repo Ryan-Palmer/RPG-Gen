@@ -186,14 +186,14 @@ let tests =
 
           testTask "a blow at somebody only described lands when both orders are sure (#478)" {
               let! (settled: PlannedAction), (calls: Llm.CallRecord list), (asked: string list) =
-                  askTarget "YES" "YES" "Bram swings his fist."
+                  askTarget "2" "1" "Bram swings his fist."
 
               Expect.equal settled.Intent "Bram swings his fist (at Porters)" "their name, for the later guards"
               Expect.equal (count "describedasked" calls, count "describedstruck" calls) (1, 1) "counted"
               Expect.stringContains asked[1] "Porters crowd the jetty." "the page before"
               Expect.stringContains asked[1] "a thin man with a ledger" "who else is here"
 
-              for first, later in [ "NO", "YES"; "YES", "NO"; "YES", "" ] do
+              for first, later in [ "NONE", "1"; "2", "2"; "2", "UNCLEAR"; "2", "" ] do
                   let! (doubted: PlannedAction), (calls: Llm.CallRecord list), _ =
                       askTarget first later "Bram swings his fist."
 
@@ -203,7 +203,7 @@ let tests =
 
           testTask "somebody named already is not asked about (#478)" {
               let! (settled: PlannedAction), (calls: Llm.CallRecord list), _ =
-                  askTarget "NO" "NO" "Bram punches one of the Porters."
+                  askTarget "NONE" "NONE" "Bram punches one of the Porters."
 
               Expect.equal settled.Kind (Attack(CharacterId "porters", None)) "struck"
               Expect.equal (count "describedasked" calls) 0 "not asked"
