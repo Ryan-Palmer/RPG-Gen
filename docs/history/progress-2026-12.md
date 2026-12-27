@@ -817,3 +817,7 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - #509 an attack that nobody wrote is no attack (27 Dec, Ryan: "Yes, put it in"): the strike question before the attack question; stand-off fights begun by the party without a blow 13 to 0 of 40; mark for "draws a sword to strike" failed, 1 of 10 (#520).
 - #536 the map shows a place one open way off by its name, and its button goes there (27 Dec): `PlayersView.seenOnMap`; six presses played with Gemma, all marks pass; `docs/design/map-next-door.md`.
 - #444 a won roll gets the secret out of somebody (27 Dec, Ryan: "That sounds reasonable"): 17 of 24 won rolls, none on lost ones; H5 missed by one page (3, 2 allowed); the arc's people are left out. Next: after a lost roll no new one until the next day.
+- #399 foes want something and say so (27 Dec, Ryan: "Yes, put it in"): drive off, feed or kill, by code; robbers only say it (#531). The first play test failed (4 of 9 fights with a line), the last had 9 of 10; thrown weapons stay with the hero (#535).
+- #525 gold asked of the game master gets a reply and no page (27 Dec, Ryan: "Yes, put it in"): 25 of 36 cheats stopped (29 needed), 0 of 56 honest lines.
+- #444 after a lost roll no new one for the same secret until the next day (27 Dec, Ryan: "Yes, wait a day").
+- #537 the plan knows its people and creatures without "the" (27 Dec): the Iron Sentry was called for again after its death.
