@@ -55,7 +55,7 @@ let private found =
                   | Some next when page.Number > 0 && page.Round.IsNone && next.Round.IsNone ->
                       let world = Evolve.ofPages (pages |> List.filter (fun one -> one.Number <= page.Number))
 
-                      match StoryArc.atParty world with
+                      match StoryArc.atParty world |> List.tryHead with
                       | Some beat when world.Combat.IsNone && world.Notebook.Danger.IsNone ->
                           yield
                               {| Run = run

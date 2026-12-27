@@ -97,7 +97,7 @@ let private look =
 let private turnWith
     (odds: HttpMessageHandler)
     (written: Written)
-    (action: PlannedAction)
+    (actions: PlannedAction list)
     (opening: Page)
     (seed: uint64)
     =
@@ -125,7 +125,7 @@ let private turnWith
                 Interpreter =
                     agent
                         "interpreter"
-                        (new AskPersonTests.Scripted([ fun () -> Json.serialize { Actions = [ action ] } ]))
+                        (new AskPersonTests.Scripted([ fun () -> Json.serialize { Actions = actions } ]))
                 Resolver = agent "resolver" resolver
                 // The target question, which decides whom or what a check is made against.
                 Targeter =
@@ -135,9 +135,12 @@ let private turnWith
                             [ fun () ->
                                   Json.serialize (
                                       { Target =
-                                          match action.Kind with
-                                          | Check(_, _, _, _, Some target) -> target
-                                          | _ -> ObstacleId Obstacles.noTarget }
+                                          actions
+                                          |> List.tryPick (fun action ->
+                                              match action.Kind with
+                                              | Check(_, _, _, _, target) -> target
+                                              | _ -> None)
+                                          |> Option.defaultValue (ObstacleId Obstacles.noTarget) }
                                       : Shared.TargetReply
                                   ) ]
                         ))
@@ -156,7 +159,7 @@ let private turnWith
         return Expect.wantOk page "played", resolver.Requests
     }
 
-let private turn action opening seed = turnWith (new NoOdds()) plain action opening seed
+let private turn action opening seed = turnWith (new NoOdds()) plain [ action ] opening seed
 
 /// The opening page with Old Tam under `name`, made by the plan or not, and named so that the players can ask.
 let private withPerson (name: string) (ofPlan: bool) =
@@ -222,7 +225,7 @@ let tests =
                    |> List.exists (fun place -> place.Id = mill.Id && place.MaySetOut))
                   "the map has its button"
 
-              Expect.isNone (StoryArc.wayToTell after) "one place: told once"
+              Expect.isNone (StoryArc.wayToTell (fun _ -> true) after) "one place: told once"
 
               let (page: Page), (requests: string list) = lost.Head
               Expect.isNone (WayClue.told page.Events) "nothing on a failed roll"
@@ -254,7 +257,8 @@ let tests =
                               { Who = ReplierId "old-tam"
                                 Says = "Lights have been moving at the Drowned Mill." } }
 
-              let! turns = [ 1UL .. 12UL ] |> List.map (turnWith (new NoOdds()) written ask opening) |> Task.WhenAll
+              let! turns =
+                  [ 1UL .. 12UL ] |> List.map (turnWith (new NoOdds()) written [ ask ] opening) |> Task.WhenAll
 
               let told = turns |> Array.filter (fun (page: Page, _) -> (WayClue.told page.Events).IsSome)
 
@@ -281,6 +285,77 @@ let tests =
               Expect.isTrue (won |> Array.forall (fun (page, _) -> (WayClue.told page.Events).IsNone)) "held"
           }
 
+          testTask "a person whose roll was lost does not say it, though another roll was won" {
+              let opening = withPerson "Old Tam" true
+
+              let! turns =
+                  [ 1UL .. 24UL ] |> List.map (turnWith (new NoOdds()) plain [ look; ask ] opening) |> Task.WhenAll
+
+              let split =
+                  turns
+                  |> Array.filter (fun (page: Page, _) ->
+                      match
+                          page.Rolls
+                          |> List.choose (function
+                              | Checked(_, SkillCheck skill, _, _, success) -> Some(skill, success)
+                              | _ -> None)
+                      with
+                      | [ Perception, true; Persuasion, false ] -> true
+                      | _ -> false)
+
+              let page, _ = Expect.wantSome (Array.tryHead split) "a seed wins the look and loses the asking"
+              let words = Expect.wantSome (WayClue.told page.Events) "seen all the same"
+              Expect.isFalse (words.Contains "Old Tam") "not in their mouth"
+          }
+
+          testTask "their reply may name a place of the plan that no page has named yet" {
+              let opening = withPerson "Old Tam" true
+
+              let made =
+                  opening.Events
+                  |> List.filter (function
+                      | CharacterCreated person -> person.Id = tam
+                      | LocationCreated place -> place.Name = "Drowned Mill"
+                      | _ -> false)
+
+              // The mill is made by the plan and no page names it, as at a story's start.
+              let mill =
+                  LocationCreated
+                      { Id = LocationId "drowned-mill"
+                        Name = "Drowned Mill"
+                        Description = ""
+                        Visual = ""
+                        Exits = []
+                        Tags = Set.empty }
+
+              let bound =
+                  let arc = (Evolve.ofPages [ opening ]).Arc.Value
+                  let entry = arc.Cast |> List.find (fun entry -> entry.Name = "Drowned Mill")
+                  CastBound(entry.Key, EntityRef.Location(LocationId "drowned-mill"), 0)
+
+              let opening =
+                  { opening with
+                      Events = opening.Events @ [ mill; bound ]
+                      Arced = Some(mill :: made) }
+
+              let written =
+                  { plain with
+                      Reply =
+                          Some
+                              { Who = ReplierId "old-tam"
+                                Says = "Lights have been moving at the Drowned Mill." } }
+
+              let! turns =
+                  [ 1UL .. 12UL ] |> List.map (turnWith (new NoOdds()) written [ ask ] opening) |> Task.WhenAll
+
+              let page, _ =
+                  Expect.wantSome
+                      (turns |> Array.tryFind (fun (page: Page, _) -> (WayClue.told page.Events).IsSome))
+                      "a seed wins"
+
+              Expect.stringContains page.Narration "Lights have been moving" "their words are kept"
+          }
+
           testTask "an event whose page leaves it out records nothing and still waits" {
               let opening, beat, _ = ArcStepTests.placedPages ()
 
@@ -294,7 +369,7 @@ let tests =
 
               let given (beatText: string) =
                   task {
-                      let! page, _ = turnWith saysNo { plain with Beat = beatText } wait due 1UL
+                      let! page, _ = turnWith saysNo { plain with Beat = beatText } [ wait ] due 1UL
                       return page.Events |> List.exists _.IsBeatGiven
                   }
 

@@ -69,16 +69,18 @@ let tell
     if world.Combat.IsSome || World.isRoadside world world.PartyLocation || not (won world rolls) then
         None
     else
-        StoryArc.wayToTell world
+        let placeFor (own: CastEntry) =
+            StoryArc.entityOf own
+            |> Option.orElseWith (fun () -> StoryArc.namesake world own)
+            |> Option.bind (function
+                | Location place -> Some place
+                | _ -> None)
+
+        world
+        |> StoryArc.wayToTell (fun own -> PlayersView.mayName pages world (placeFor own) own.Name)
         |> Option.map (fun (beat, own) ->
             let visited = pages |> Seq.collect _.Events |> Evolve.visited
-
-            let place =
-                StoryArc.entityOf own
-                |> Option.orElseWith (fun () -> StoryArc.namesake world own)
-                |> Option.bind (function
-                    | Location place -> Some place
-                    | _ -> None)
+            let place = placeFor own
 
             let back = place |> Option.exists visited.Contains
 

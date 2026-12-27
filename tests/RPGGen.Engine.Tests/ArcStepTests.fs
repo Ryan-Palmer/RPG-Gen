@@ -393,6 +393,53 @@ let arrivalTests =
               Expect.isTrue (StoryArc.takenUp arc beat opening.Narration beat.What) "taken up"
           }
 
+          test "an event that awaits somebody does not hold back another at the same place" {
+              let world, first = waitingHere ()
+              let arc = world.Arc.Value
+              let place = (arc.Beats |> List.find (fun beat -> beat.Key = first.Key)).Needs
+
+              let second =
+                  arc.Beats |> List.find (fun beat -> beat.Act = first.Act && not beat.Turn && beat.Key <> first.Key)
+
+              let tam = arc.Cast |> List.find (fun entry -> entry.Kind = CastPerson && entry.Bound.IsSome)
+
+              let away =
+                  match tam.Bound with
+                  | Some(EntityRef.Character id, _) -> Evolve.fold world [ CharacterMoved(id, LocationId "far-off") ]
+                  | _ -> failwith "bound"
+
+              let shaped =
+                  { away with
+                      Arc =
+                          Some
+                              { away.Arc.Value with
+                                  Beats =
+                                      away.Arc.Value.Beats
+                                      |> List.map (fun beat ->
+                                          if beat.Key = first.Key then
+                                              { beat with
+                                                  Needs = tam.Key :: place
+                                                  Turn = false }
+                                          elif beat.Key = second.Key then
+                                              { beat with Needs = place }
+                                          else
+                                              beat) } }
+
+              // A page has named them, so it is known that they are elsewhere.
+              let pages =
+                  [ { blank 3 with
+                        Narration = $"{tam.Name} has gone." } ]
+
+              Expect.isNonEmpty (StoryArc.awaited shaped pages (StoryArc.atParty shaped).Head) "the first waits"
+
+              let calls: ArcStep.Calls =
+                  { Ask = fun _ _ _ -> failwith "both questions are asked for sure"
+                    Sure = fun _ rule _ -> Task.FromResult(rule <> ArrivalPrompts.shownRule)
+                    Writer = (fakeWriter [ spine ]).Writer }
+
+              Expect.equal (run (ArcStep.arrival calls shaped pages)) [ BeatDue(second.Key, 3) ] "the second is given"
+          }
+
           test "a given page: it has happened, and the party has the way to the next one" {
               let opening, beat, other = placedPages ()
               let arc = (Evolve.ofPages [ opening ]).Arc.Value
@@ -402,7 +449,7 @@ let arrivalTests =
                       Events = StoryArc.givenTo arc 1 beat }
 
               let world = Evolve.ofPages [ opening; given ]
-              Expect.isNone (StoryArc.atParty world) "nothing more waits here"
+              Expect.isEmpty (StoryArc.atParty world) "nothing more waits here"
               let _, notebook = ArcStep.after [ opening; given ] world.Notebook
 
               Expect.equal

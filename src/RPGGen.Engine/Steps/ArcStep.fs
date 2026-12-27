@@ -725,7 +725,15 @@ let arrival (calls: Calls) (world: World) (pages: Page list) : Task<Event list> 
     task {
         let last = List.last pages
 
-        match world.Arc, StoryArc.atParty world with
+        // The first here that waits for nobody: one that does must not hold the others back.
+        let here =
+            let beats = StoryArc.atParty world
+
+            beats
+            |> List.tryFind (StoryArc.awaited world pages >> List.isEmpty)
+            |> Option.orElse (List.tryHead beats)
+
+        match world.Arc, here with
         | Some arc, Some beat when
             world.Combat.IsNone
             && world.Notebook.Danger.IsNone

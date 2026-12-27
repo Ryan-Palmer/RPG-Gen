@@ -909,7 +909,9 @@ let private writeTurn
                     mechanics.World
                     pages
                     mechanics.Rolls
-                    (Truths.pressed before company actions |> List.tryHead)
+                    // Only who was pressed and whose own rolls were won says it; else it is seen.
+                    (Truths.pressed before company actions
+                     |> List.tryFind (Truths.wonFrom before actions mechanics.Rolls))
 
         let mechanics =
             match way with
@@ -1027,7 +1029,12 @@ let private writeTurn
         // The words of the person spoken to (#379), checked against what the page tells without them.
         let reply =
             // What a job's asker tells of it is no secret, though no page has named its place yet.
-            let told = String.concat " " (writing answered :: (offer |> Option.map JobOffer.words |> Option.toList))
+            // Nor is the place that code's way names on this page (#469).
+            let told =
+                String.concat
+                    " "
+                    (writing answered :: (offer |> Option.map JobOffer.words |> Option.toList)
+                     @ (way |> Option.map snd |> Option.toList))
 
             let won =
                 if play.IsSome then

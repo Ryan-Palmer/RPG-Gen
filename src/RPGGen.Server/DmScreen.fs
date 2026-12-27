@@ -484,10 +484,11 @@ let ofPage (spoilers: bool) (before: World) (page: Page) (calls: Call list) : Pa
       FirstOps = page.FirstOps |> Option.defaultValue [] |> List.map Json.serialize
       FirstRejected = page.FirstRejected |> Option.map rejected |> Option.defaultValue []
       Events =
-        // That an event was given to this page, or happened on it, is left out whole without spoilers: it would say where
-        // one waited (#469).
-        [ for event in
-              page.Events |> List.filter (fun event -> spoilers || not (event.IsBeatGiven || event.IsBeatReached)) do
+        // Without spoilers, that an event of the plan was given to this page, happened on it or ended an act is left
+        // out whole: it would say where one waited (#469).
+        let plan (event: Event) = event.IsBeatGiven || event.IsBeatReached || event.IsActEnded || event.IsActBegan
+
+        [ for event in page.Events |> List.filter (fun event -> spoilers || not (plan event)) do
               let told = words after event
 
               if not spoilers && (PlayersView.makesForArc page event || unknown |> List.exists told.Contains) then
