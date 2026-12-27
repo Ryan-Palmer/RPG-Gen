@@ -17,8 +17,17 @@ type private NoOdds() =
     override _.SendAsync(_, _) =
         Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound, Content = new StringContent "no odds"))
 
+let private cast name kind role : ArcDraft.Cast =
+    { Name = name
+      Pronouns = None
+      Kind = kind
+      Role = role
+      Wants = ""
+      Safety = ArcDraft.Dangerous
+      Hub = ArcDraft.NotHub }
+
 /// The opening page of an arc whose events wait at the Drowned Mill, away from the party.
-let private opening () =
+let private opening (people: ArcDraft.Cast list) =
     let fake = ArcStepTests.fakeWriter [ ArcStepTests.spine ]
 
     let writer =
@@ -32,14 +41,7 @@ let private opening () =
                             drafted
                             |> Result.map (fun detail ->
                                 { detail with
-                                    Cast =
-                                        [ { Name = "Drowned Mill"
-                                            Pronouns = None
-                                            Kind = ArcDraft.Place
-                                            Role = "where it waits"
-                                            Wants = ""
-                                            Safety = ArcDraft.Dangerous
-                                            Hub = ArcDraft.NotHub } ] })
+                                    Cast = people @ [ cast "Drowned Mill" ArcDraft.Place "where it waits" ] })
                     }
             Where =
                 fun question _ _ ->
@@ -54,7 +56,18 @@ let private opening () =
         |> Result.defaultWith (fun error -> failwithf "%A" error)
 
     { blank 0 with
-        Events = setupEvents @ events @ ArcStep.openingPeople (Evolve.fold world events) }
+        // Old Tam as play makes a person: with a stat block.
+        Events =
+            (setupEvents
+             |> List.map (function
+                 | CharacterCreated character when character.Id = tam ->
+                     CharacterCreated
+                         { character with
+                             StatBlock = Some "commoner"
+                             Attitude = Indifferent }
+                 | event -> event))
+            @ events
+            @ ArcStep.openingPeople (Evolve.fold world events) }
 
 let private look =
     { Actor = world.Party.Head
@@ -62,7 +75,7 @@ let private look =
       Kind = Check("to see", SkillCheck Perception, Easy, Normal, None) }
 
 /// One turn that looks about, under the story's `seed`: the page and the Resolver's requests.
-let private turn (opening: Page) (seed: uint64) =
+let private turn (action: PlannedAction) (opening: Page) (seed: uint64) =
     task {
         let engine = Shared.create (new HttpClient(new NoOdds())) Llm.defaults
         let agent name (client: Microsoft.Extensions.AI.IChatClient) = Llm.agent client name "" 0.0f
@@ -87,8 +100,22 @@ let private turn (opening: Page) (seed: uint64) =
                 Interpreter =
                     agent
                         "interpreter"
-                        (new AskPersonTests.Scripted([ fun () -> Json.serialize { Actions = [ look ] } ]))
+                        (new AskPersonTests.Scripted([ fun () -> Json.serialize { Actions = [ action ] } ]))
                 Resolver = agent "resolver" resolver
+                // The target question, which decides whom or what a check is made against.
+                Targeter =
+                    agent
+                        "targeter"
+                        (new AskPersonTests.Scripted(
+                            [ fun () ->
+                                  Json.serialize (
+                                      { Target =
+                                          match action.Kind with
+                                          | Check(_, _, _, _, Some target) -> target
+                                          | _ -> ObstacleId Obstacles.noTarget }
+                                      : Shared.TargetReply
+                                  ) ]
+                        ))
                 Narrator = agent "narrator" (new NarrationTests.StubChat([ "The tide turns." ])) }
 
         let! page =
@@ -109,9 +136,9 @@ let tests =
     testList
         "a won look tells the way to an event (#469)"
         [ testTask "won: found by code, told to both writers and on the page; lost: nothing" {
-              let opening = opening ()
+              let opening = opening []
 
-              let! turns = [ 1UL .. 12UL ] |> List.map (turn opening) |> Task.WhenAll
+              let! turns = [ 1UL .. 12UL ] |> List.map (turn look opening) |> Task.WhenAll
 
               let won, lost =
                   turns
@@ -145,4 +172,38 @@ let tests =
               let (page: Page), (requests: string list) = lost.Head
               Expect.isNone (WayClue.told page.Events) "nothing on a failed roll"
               Expect.isFalse (requests.Head.Contains "THE PARTY FINDS THIS") "and no note"
+          }
+
+          testTask "a person of the plan who is asked says it, in their own mouth" {
+              let ask =
+                  { look with
+                      Intent = "asks Tam what he has heard"
+                      Kind = Check("to hear it", SkillCheck Persuasion, Easy, Normal, Some(ObstacleId "old-tam")) }
+
+              // Made by the plan: a won roll on anybody else goes to what they hide (#444).
+              let opening =
+                  let page = opening []
+
+                  { page with
+                      // Named, so that the players can ask him.
+                      Narration = "Old Tam waits on the shingle."
+                      Arced =
+                          Some(
+                              page.Events
+                              |> List.filter (function
+                                  | CharacterCreated person -> person.Id = tam
+                                  | _ -> false)
+                          ) }
+
+              let! turns = [ 1UL .. 12UL ] |> List.map (turn ask opening) |> Task.WhenAll
+
+              let told =
+                  turns
+                  |> Array.choose (fun (page: Page, _) ->
+                      WayClue.told page.Events |> Option.map (fun words -> page, words))
+
+              let page, words = Expect.wantSome (Array.tryHead told) "a seed wins"
+              Expect.stringContains words "Old Tam" "said by the one asked"
+              Expect.stringContains words "Drowned Mill" "by its name"
+              Expect.stringContains page.Narration words "on the page"
           } ]

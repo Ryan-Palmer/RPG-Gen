@@ -1204,7 +1204,8 @@ let private wayTests =
                       Name = "Oriel"
                       Kind = NonPlayer
                       Attitude = Friendly
-                      StatBlock = None
+                      // People in play have a stat block too.
+                      StatBlock = Some "commoner"
                       Location = moor }
 
               let world = Evolve.fold (onMoor ()) [ CharacterCreated friend ]

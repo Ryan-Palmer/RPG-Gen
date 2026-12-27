@@ -82,7 +82,7 @@ let tell
                     person.Life <> Dead
                     && person.Location = world.PartyLocation
                     && person.Attitude <> Hostile
-                    && person.StatBlock.IsNone
+                    && Srd.talks person.StatBlock
                     && not (List.contains person.Id world.Party))
                 |> Option.map _.Name
 
