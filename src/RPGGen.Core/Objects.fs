@@ -335,6 +335,9 @@ let private shooting =
         RegexOptions.IgnoreCase
     )
 
+/// A thing whose name says that it gives light.
+let private lightWords = Regex(@"\b(torch(es)?|lanterns?|lamps?|candles?)\b", RegexOptions.IgnoreCase)
+
 /// A general word for what the actor holds, alone, is met by the thing and not by its name (#278): "Bram reaches for his
 /// weapon" with a Longsword at his side. So is an everyday name for a weapon the SRD calls something else (#416): a dagger
 /// is a knife, and a rapier or a scimitar is a sword. With an adjective ("her enchanted blade") it claims more, and is
@@ -357,6 +360,22 @@ let private heldAs (world: World) (actor: Character) (objectWords: string) =
     | "sword"
     | "swords" -> holds (fun item -> item.Kind = Weapon "rapier" || item.Kind = Weapon "scimitar")
     | "gear" -> holds (fun _ -> true)
+    | _ -> false
+
+/// A bare word for a light is met by a torch, lantern, lamp or candle that anybody of the party who is here holds (#392,
+/// docs/design/false-claims.md): it passes from hand to hand on the page and not on the sheet. With an adjective ("her
+/// enchanted light") it claims more, and a torch is still no lantern.
+let private partyLight (world: World) (actor: Character) (objectWords: string) =
+    match (bare objectWords).ToLowerInvariant() with
+    | "light"
+    | "lights"
+    | "light source"
+    | "light sources" ->
+        world.Party
+        |> List.choose world.Characters.TryFind
+        |> List.filter (fun hero -> hero.Location = actor.Location)
+        |> List.collect (fun hero -> World.itemsHeldBy hero.Id world)
+        |> List.exists (fun item -> live item && lightWords.IsMatch item.Name)
     | _ -> false
 
 /// Some reason when the action should be refused because the actor lacks the object the player gave them. `cued`
@@ -405,7 +424,7 @@ let private checkCued
 
         if wordsGiven.IsEmpty || not (isCued given) then
             None
-        elif wordsGiven |> Set.exists matches || heldAs world actor given then
+        elif wordsGiven |> Set.exists matches || heldAs world actor given || partyLight world actor given then
             None
         else
             match head with
