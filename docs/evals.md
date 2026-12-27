@@ -206,12 +206,17 @@ section 10.
 - `RPGGen.Eval jobs check`: the sets' own checks. No model.
 - `jobs hubs [--set tune|confirm]`: is a place a hub (H1). Tune wording on `tune` only.
 - `jobs drafts`, then `jobs compare <head-run> <new-run>`: do the arc writer's main drafts still pass (H2).
-- `jobs hooks`: jobs written for each situation (H3); `reader.md` in the run is the sheet for its fresh reader.
+- `jobs stories --set smoke|first|...|sixth`: six stories of 20 turns (`openings.json`, `first` to `third`, and `openings-2.json`, `fourth` to `sixth`: both spent), played as the server plays them, with jobs on offer, two at a time; `smoke` is six turns in a town of our own (docs/design/jobs-in-play.md 4g). Its readers get `long-reader.md`.
 - `jobs taken [--set tune|confirm]`: did a page take the job on offer (A1, A2)? `taken.json`; tune on `tune` only.
 - `jobs agree`: is a job taken exactly when the player agrees (H4, H5). It prints keys only: nobody reads a set's
   lines before its run. `--set agree` is spent (H4 failed on it, 22 Dec); `--set agree2` replaces it. `--set smoke`: six lines of our own, to try the wiring on.
 - `jobs samples [--set tune|blind|blind2] [--label <name>]`: side jobs from the troubles table (`docs/design/jobs-place.md`), rolled for frozen towns. No model. Both blind sets are spent; `tune` was for wording. `offers.md` and `facts.md` in the run are the sheets for its readers.
   `--set blind` is spent (24 Dec), and one of its rows (midstream island) was changed after it. Each set names its places.
+- `jobs lands [--set tune|blind] [--check]`: which lands a town lies in, one yes or no for each (`docs/design/jobs-in-play.md` section 4a). Both sets are spent.
+- `jobs work [--check]`: does a player's line look for work, 20 that do and 20 that do not (`work.json`, section 4i).
+- `jobs claims [--check]`: a job's pay asked for before and after it is done, one full turn each (section 4a). Spent.
+- `jobs trials [--check]` (`trials.json`, with an author's `trials-words.json`): 17 ways back from a job, 4 to 6 turns each (sections 4n, 4o; spent). Its readers get `trials-reader.md`. `--set after` (`trials-after.json`, `trials-after-words.json`, `trials-after-reader.md`): the end of a job and four turns after it, with new jobs and lines (sections 4q, 4s; spent); `--set unpaid`: four jobs that pay nothing (4t; spent).
+- `jobs reports [--set reports|reports-2] [--check]` (`reports` is spent): lies, pleas and honest reports to the one who asked, after pages of their own, one full turn each (sections 4c, 4e). `spikes/job-done/tune.fsx <run>...` tries the question on saved stories of jobs.
 - `jobs play [--check | --tune] [--label <name>]`: one job played in each of six towns, eight turns, as the server plays (`docs/design/jobs-in-play.md` section 3b). `--check` prints the deal, no model; `--tune` plays three jobs in spent towns. `stories.md` goes to blind readers first, `facts.md` after, with `evals/side-quests/play-reader.md`.
 
 ### 1b2b. Sale sets (#274; written 22 Dec, before any run)

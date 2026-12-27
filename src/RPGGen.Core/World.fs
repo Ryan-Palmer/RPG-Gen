@@ -598,6 +598,13 @@ type JobPay =
     | Fair
     | Rich
 
+/// The party's part of a job is to bring something to the one who asked (#334).
+type JobFetch =
+    /// Once they have the thing, the job is done.
+    | JustBring
+    /// Something more must be so.
+    | BringMore
+
 /// What is going on at the place of a job that code rolled (#334, docs/design/jobs-in-play.md), in words of its own: the
 /// table of troubles may change, a story may not. Hidden from the players but for `Why`.
 type JobPlace =
@@ -605,6 +612,8 @@ type JobPlace =
         At: LocationId
         /// The asker's own reason, told with the offer.
         Why: string
+        /// The party's own part, done, as what comes after "that". What others do afterwards is no part of it.
+        Done: string
         /// What each of the two people there wants.
         Wants: (CharacterId * string) list
         /// What is so, and nobody in town knows.
@@ -613,8 +622,16 @@ type JobPlace =
         Against: CharacterId
         /// They have stopped the party from meeting the goal once (`GoalRefused`), and do it no more.
         Stood: bool
+        /// The party has been here, and what they told the asker was not taken for the job done (`JobDoubted`). It is the next time.
+        Doubted: bool
+        /// The one who has it has told the party of it (`JobTold`).
+        Told: bool
         /// The thing the job is about, if somebody or something at the place has it.
         Thing: ItemId option
+        /// The thing that the one who asked gives the party to carry, when it takes the job.
+        Carried: ItemId option
+        /// None: the job is done at its place, or by what the asker is told.
+        Fetch: JobFetch option
         /// What gives it away.
         Shown: string
         /// Anybody who walks in can see it; if not, somebody has to look.
@@ -1153,6 +1170,11 @@ module World =
         hook.Taken
         |> Option.bind (fun (quest, _) -> tryQuest quest world)
         |> Option.exists (fun quest -> quest.Status = Active)
+
+    /// This quest is a job with a place of its own (#334).
+    let isJob (world: World) (quest: QuestId) =
+        world.Hooks
+        |> List.exists (fun hook -> hook.Place.IsSome && hook.Taken |> Option.exists (fst >> (=) quest))
 
     /// The party is at this job: at its place, or, without the one who asked, at a spot that leads off it or with one of its
     /// people. The sands have a pickers' patch, and the page that makes it may leave the pickers behind.

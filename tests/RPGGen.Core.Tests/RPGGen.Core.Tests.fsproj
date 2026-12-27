@@ -80,7 +80,11 @@
     <Compile Include="BriefTests.fs" />
     <Compile Include="CharacterLibraryTests.fs" />
     <Compile Include="SideQuestTests.fs" />
+    <Compile Include="JobDealTests.fs" />
     <Compile Include="JobsTests.fs" />
+    <Compile Include="JobCoinTests.fs" />
+    <Compile Include="TakenBackTests.fs" />
+    <Compile Include="JobCoinCases.fs" />
     <Compile Include="RevealedLookTests.fs" />
     <Compile Include="SecretNamesTests.fs" />
     <Compile Include="PersonLookTests.fs" />

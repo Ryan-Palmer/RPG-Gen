@@ -21,6 +21,8 @@
     <Compile Include="Prompts\CompanionPrompts.fs" />
     <Compile Include="Prompts\SetPiecePrompts.fs" />
     <Compile Include="Prompts\ArcPrompts.fs" />
+    <Compile Include="Prompts\LandPrompts.fs" />
+    <Compile Include="Prompts\WorkPrompts.fs" />
     <Compile Include="Prompts\BriefPrompts.fs" />
     <Compile Include="Prompts\NightPrompts.fs" />
     <Compile Include="Prompts\LookPrompts.fs" />
@@ -47,6 +49,9 @@
     <Compile Include="Steps\Interpret.fs" />
     <Compile Include="Steps\AskPerson.fs" />
     <Compile Include="Steps\Settle.fs" />
+    <Compile Include="Steps\JobDone.fs" />
+    <Compile Include="Steps\JobWords.fs" />
+    <Compile Include="Steps\JobTelling.fs" />
     <Compile Include="Steps\PricedPromiseStep.fs" />
     <Compile Include="Steps\CreatureStep.fs" />
     <Compile Include="Steps\HandedStep.fs" />

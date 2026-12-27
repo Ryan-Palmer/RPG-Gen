@@ -1,0 +1,169 @@
+/// Gold the heroes have just been given, taken from them again (#538, docs/design/one-sided-gold.md).
+module RPGGen.Core.Tests.TakenBackTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Core.Tests.Fixture
+
+let private miraId, bramId = CharacterId "mira", CharacterId "bram"
+let private vance = CharacterId "vance"
+
+let private person: Character =
+    { world.Characters[miraId] with
+        Id = vance
+        Name = "Vance"
+        Kind = NonPlayer
+        Attitude = Indifferent }
+
+let private page number events : Page =
+    { ArcTests.blank with
+        Number = number
+        Events = events }
+
+let private pay mira bram = [ GoldChanged(miraId, mira); GoldChanged(bramId, bram) ]
+
+let private setup =
+    page 0 (setupEvents @ [ CharacterCreated person; GoldChanged(vance, 100) ] @ pay 50 50)
+
+/// A story in which the heroes were given these sums on page 1, then nothing on so many pages.
+let private given mira bram later =
+    [ setup; page 1 (pay mira bram) ] @ [ for number in 1..later -> page (number + 1) [] ]
+
+let private minus mira bram = [ ChangeGold(miraId, -mira); ChangeGold(bramId, -bram) ]
+
+let private thing name category worth =
+    CreateItem
+        { Name = name
+          Description = name
+          Category = category
+          SrdKey = None
+          Worth = worth
+          Destination = Destination "mira"
+          Quantity = 1 }
+
+/// What the two of them have less after the answer, and what the rules refused, dropped or not.
+let private play pages said ops =
+    let world = Evolve.ofPages pages
+
+    let context: Decide.Context =
+        { Rng = Rng.seeded 7UL
+          AttackedThisPage = Set.empty
+          Denials =
+            Some
+                { Denials.ofPage world [] with
+                    Said = said
+                    Recent = TakenBack.recent pages }
+          MayStopFighting = Set.empty
+          RoundPage = false
+          Budget = Decide.Budget.Unchecked }
+
+    let applied = Decide.applyInOrder context world ops
+    let purses (world: World) = [ miraId; bramId ] |> List.sumBy (fun who -> world.Characters[who].Purse)
+    purses world - purses applied.World, applied
+
+let private isDropped pages said ops =
+    let lost, applied = play pages said ops
+    Expect.equal lost 0 $"nothing goes: {said}"
+    Expect.isEmpty applied.Rejected $"no repair: {said}"
+    Expect.equal (applied.Idle |> List.map (snd >> _.Errors) |> List.distinct) [ [ TakenBack.reason ] ] said
+
+let private isPaid pages said ops cost =
+    let lost, applied = play pages said ops
+    Expect.equal lost cost $"it is paid: {said}"
+    Expect.isEmpty applied.Idle $"nothing is dropped: {said}"
+
+[<Tests>]
+let tests =
+    testList
+        "the heroes' new gold is not taken back (#538)"
+        [ test "the five saved pages" {
+              isDropped
+                  (given 15 15 2)
+                  "Hilde and Pip receive the fifteen gold pieces of stolen silver as their share of the loot from the bandit strongbox."
+                  (minus 15 15)
+
+              isDropped
+                  (given 5 5 0)
+                  "Hilde and Pip take their gold from Vance and then ask him if there is any other work to be done in the shop."
+                  (minus 5 5)
+
+              isDropped (given 23 22 2) "Juniper grins and holds out a hand. \"So, can we have our pay?\"" (minus 23 22)
+
+              isDropped
+                  (given 20 20 0)
+                  "Piers shows him the brick dust on his boots. \"I walked that boat out lying on my back, sir. The way is open for your sand.\""
+                  (minus 20 20)
+
+              isDropped
+                  (given 23 22 0)
+                  "Bram does his impression of the bear running away, with the pot and everything. And we give her the key to the lock!"
+                  (minus 23 22)
+          }
+
+          test "words that ask for pay part with nothing" {
+              for said in
+                  [ "Give us our pay."
+                    "Pay us what you owe."
+                    "\"Pay up, Vance!\""
+                    "We would like our pay now, please."
+                    "Mira thanks him for the pay and leaves." ] do
+                  isDropped (given 10 10 0) said (minus 10 10)
+          }
+
+          test "a price in the same shares is paid" {
+              for said in
+                  [ "Mira and Bram buy everyone a round of drinks."
+                    "We order the best supper in the house."
+                    "We pay the toll, each for themselves."
+                    "We pay the ferryman."
+                    "Each of us pays two gold to cross."
+                    "They give all their gold to the widow."
+                    "We hand our shares to the beggar."
+                    "Mira and Bram give Vance all the gold back."
+                    "They return their shares."
+                    "Mira and Bram put their coins in the poor box."
+                    "We leave our reward on the grave."
+                    "Let's pool our money and get the cart."
+                    "We chip in for the boat together."
+                    "Mira and Bram split the cost of the boat."
+                    "We hire a gondola to the customs house."
+                    "We spend it on the masks."
+                    "\"Keep your gold,\" says Mira." ] do
+                  isPaid (given 10 10 0) said (minus 10 10) 20
+          }
+
+          test "a thing that comes to them may be what it buys, whatever the words" {
+              isPaid (given 10 10 0) "We take the cart." (thing "Handcart" ItemCategory.Gear None :: minus 10 10) 20
+          }
+
+          test "one gold each is a drink or a bridge, whatever the words" {
+              isPaid (given 1 1 0) "We sit down by the fire." (minus 1 1) 2
+              isPaid (given 1 1 0) "We cross the bridge." (minus 1 1) 2
+          }
+
+          test "it takes two heroes, their own sums, and three pages at most" {
+              let said = "We nod to Vance."
+              isPaid (given 10 10 0) said [ ChangeGold(miraId, -10) ] 10
+              isPaid (given 10 0 0) said [ ChangeGold(miraId, -10) ] 10
+              isPaid (given 10 10 0) said (minus 10 9) 19
+              isPaid (given 12 8 0) said (minus 8 12) 20
+              isDropped (given 10 10 2) said (minus 10 10)
+              isPaid (given 10 10 3) said (minus 10 10) 20
+          }
+
+          test "where somebody gains it, it is a payment" {
+              isPaid (given 10 10 0) "We nod to Vance." (minus 10 10 @ [ ChangeGold(vance, 20) ]) 20
+          }
+
+          test "a paid job's coin is refused by its own rule first, so the page is written again (#334)" {
+              let start = JobCoinTests.town [ JobCoinTests.jobOf "h1" JobCoinTests.wend Small JobCoinTests.first ]
+              let sum = SideQuests.gold (Evolve.ofPages [ start ]) Small
+              let mira, bram = sum - sum / 2, sum / 2
+
+              let ended = page 2 (QuestEnded(JobCoinTests.first, Completed "done") :: pay mira bram)
+
+              let _, applied = play [ start; ended ] "Mira nods to Wend." (minus mira bram)
+              Expect.hasLength applied.Rejected 2 "both are refused"
+              Expect.isTrue (applied.Rejected |> List.forall JobClosed.isRefusal) "by the job's rule"
+              Expect.isEmpty applied.Idle "none is dropped in silence"
+          } ]

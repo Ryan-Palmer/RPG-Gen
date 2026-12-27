@@ -48,10 +48,18 @@ let tests =
           test "every trouble keeps to the brief: lengths, slots, no dash, an end that has its thing" {
               for trouble in troubles do
                   let short = [ trouble.Title; trouble.First.Wants; trouble.Second.Wants; trouble.Shown ]
-                  let all = trouble.Why :: trouble.Goal :: trouble.Really :: short
+                  let all = trouble.Why :: trouble.Goal :: trouble.Done :: trouble.Really :: short
 
                   for text in short do
                       Expect.isLessThanOrEqual (wordCount text) 30 text
+
+                  Expect.isLessThanOrEqual (wordCount trouble.Done) 25 trouble.Done
+
+                  Expect.isTrue
+                      (Regex.IsMatch(trouble.Done, @"^[a-z{].*[^.]$"))
+                      $"reads on after 'that': {trouble.Done}"
+                  // What others do afterwards is no part of it.
+                  Expect.isFalse (Regex.IsMatch(trouble.Done, @"\b(so that|will read|can (?!not))\b")) trouble.Done
 
                   for text in [ trouble.Why; trouble.Goal ] do
                       Expect.isLessThanOrEqual (wordCount text) 45 text
@@ -67,8 +75,13 @@ let tests =
                       for slot in Regex.Matches(text, @"\{[^}]*\}?") do
                           Expect.contains [ "{asker}"; "{first}"; "{second}"; "{place}" ] slot.Value text
 
-                  if trouble.End = Rows.TroubleEnd.Thing then
+                  if trouble.End.IsThing || trouble.End.IsBrought then
                       Expect.isSome trouble.Thing trouble.Place
+
+                  // Such a job ends only in front of the asker (#334), so its row must say that something is brought to them.
+                  let isBrought = trouble.End.IsBrought || trouble.End.IsBroughtSo
+                  let says = trouble.Done.Contains "brought" && not (trouble.Done.Contains "to {second}")
+                  Expect.equal isBrought says trouble.Place
           }
 
           test "at most one trouble in three ends with an answer" {
@@ -94,7 +107,11 @@ let tests =
                           let item = made.Items.Values |> Seq.find (fun item -> item.Name = thing)
 
                           match holder, item.Holder with
-                          | Rows.ThingAt.Party, HeldBy who -> Expect.equal who world.Party.Head "carried"
+                          | Rows.ThingAt.Party, HeldBy who ->
+                              Expect.equal
+                                  made.Characters[who].Name
+                                  roll.Asker
+                                  "the asker's, until the party takes the job"
                           | Rows.ThingAt.First, HeldBy who ->
                               Expect.equal made.Characters[who].Name roll.First "the first person has it"
                           | Rows.ThingAt.Place, InLocation place -> Expect.equal place (at roll.First) "lying there"
@@ -122,7 +139,9 @@ let tests =
                       (ContactPerson (made.Characters.Values |> Seq.find (fun who -> who.Name = roll.Asker)).Id)
                       "the asker"
 
-                  for text in [ hook.Title; hook.Goal; place.Why; place.Really; place.Shown ] @ List.map snd place.Wants do
+                  for text in
+                      [ hook.Title; hook.Goal; place.Why; place.Done; place.Really; place.Shown ]
+                      @ List.map snd place.Wants do
                       Expect.isFalse (text.Contains '{') text
 
                   Expect.isFalse ([ hook.Title; hook.Goal; place.Why ] |> List.exists _.Contains(place.Really)) "hidden"
