@@ -8,37 +8,32 @@ for them, and code checks the words. Nobody new is made. The writer is told no s
 
 ## 1. Not through the reviser
 
-The first idea was to put the lost event among the reviser's choices. The reviser sees the whole plan (the ending, everybody's secret role) and answers with a list of
-free edits: in one saved story it reworded other events after every page for a loss that it could not mend. So a loss gets a step of its own, and the reviser is
-no longer asked about one. Its other causes (a dead owner of a front, a story that drifts, the end of an act) stay as they are.
+Agreed was that the reviser may give a lost event to somebody else. **This page proposes a step of its own instead.** The reviser sees the whole plan (the ending, everybody's secret
+role) and answers with a list of free edits, so its words could carry a secret and its choice is not closed. The reviser itself stays as it is, its one ask about each loss included.
 
 ## 2. When
 
-After a turn page outside a fight, for one event of the act in play that is lost: one a page, each once. A failed call counts as asked. An act not begun is left alone until it
-is in play. Part 1 stands: code names the act's new turning point at once, and the new event joins as a smaller one. If nothing else waited, it becomes the turning point.
+After a turn page outside a fight, for a lost event of the act in play. **One new event for each death**, also when the dead one was needed by several (13 of the 24 saved losses share a death
+with another): for the turning point if that was lost, else the first in the plan's order. Asked once; a failed call counts as asked. An act not begun is left alone. Part 1 stands: code names the act's new turning
+point at once, and the new event joins as a smaller one. If nothing else waited, it becomes the turning point.
 
 ## 3. The closed choice
 
-Code lists at most six, in this order, and leaves out the dead, the destroyed, enemies, runaways, the party and what the party carries:
+Code lists at most six. It leaves out the dead, the destroyed, enemies, runaways, the party, what the party carries, and whoever is behind the act.
 
-1. a thing the dead one had (two at most);
-2. people and creatures of the plan, or met, who are alive (two met, then two not met yet);
-3. a thing of the plan that lies somewhere;
-4. the event's own place alone: something there shows it, with nobody. Its seat is always kept.
+| Seat | How many | In the 24 saved losses | In the 36 cases of run C |
+|---|---|---|---|
+| a thing the dead one had, no weapon or armour | 1 | 10 | 1 |
+| people and creatures met | 2 | 5 | 14 |
+| a thing of the plan that lies somewhere | 1 | 2 | 6 |
+| the event's own place: something there shows it, with nobody | 1 | 16 | 23 |
+| people and creatures of the plan, not met yet | the rest | 24 | 32 |
+| only one on the list / nobody | | 0 / 0 | 3 / 0 |
+
+(`spikes/lost-part-486/draw.fsx`, no model.) So the choice is mostly between the place and somebody the players have not met.
 
 **Question:** the event as planned, who died, and the list, each with name, kind and what the DM knows of them. "Who or what could honestly show the players the same point, now that X is
 dead?" Answers ONE to SIX, or NONE, read as odds in both orders. The one with the most odds over both orders wins, if it beats NONE in each order. Else nothing happens and the event stays lost.
-
-| Could take it over (no model, `spikes/lost-part-486/carriers.fsx`) | 24 saved losses | 821 planted deaths, one a story |
-|---|---|---|
-| a thing the dead one had | 15 | 634 |
-| a person or creature met | 5 | 209 |
-| one of the plan, not met yet | 24 | 808 |
-| a thing of the plan | 2 | 96 |
-| the event's own place | 16 | 607 |
-| nobody and nothing | 0 | 0 |
-
-So the choice is mostly between somebody the players have not met, what the dead one left, and the place.
 
 ## 4. The writer
 
@@ -47,7 +42,7 @@ So the choice is mostly between somebody the players have not met, what the dead
 **Not shown:** anybody's role or wants, the other events, the act's question, the villain's plan, the ending, the notebook, any job's truth.
 
 **Answers with two fields:** What (one sentence, one place, at most 200 characters: something that happens or is there, never what the party does) and Lead (what points
-there). It is asked to keep the old event's point.
+there). It is asked to keep the old event's point. The dead one may be named, but only as dead: a body, a grave, what they left.
 
 **No description is written.** The chosen one stays as they are. Somebody not met is made later as today: the players see the plain look, and the role stays with the DM.
 
@@ -55,52 +50,60 @@ there). It is asked to keep the old event's point.
 
 **Refuses it, with one more try, then the event stays lost:**
 
-- the name of anybody dead or of anything destroyed, or of a member of the party;
+- a member of the party is named;
 - the chosen person or thing is not named; for the place alone, any living person or creature is;
 - the old words again, no words, or too many;
-- a run of words that gives away (`Copies.givesAway`) any role, want, front, ending, other event or its lead, unearned secret, or job's truth;
+- a run of words that gives away (`Copies.givesAway`) any role, want, front, ending, other event or its lead, unearned secret, or job's truth. What the old event or a page has already is allowed;
 - the two checks each new event has today: one thing in one place, and a situation instead of a deed of the party.
 
-**Keeps it as a new event** of the act, beside the lost one. Its needs are the chosen one and a place that code picks: where the chosen one is, or the old event's place for somebody not met yet.
-An event with a place needs no clues (#469): the way there is told by code. With no place for it, there is no new event. The DM screen shows it behind the spoiler toggle.
+Whether a dead one acts in it, code cannot see. The readers judge it (L4).
+
+**Keeps it as a new event** of the act, beside the lost one, recorded as an event of its own that says which death it answers. Core's rule for the reviser (a new event only at the end of an act) does not change. Its needs are the
+chosen one and a place that code picks: where the chosen one is, or the old event's place for somebody not met yet or for the place alone. An event with a place needs no clues (#469): code tells the way there, so it has no
+routes, and the arc's own check has to allow that for these. With no place for it, there is no new event. Somebody met who is not in the plan's cast gets an entry with the role "met on the way": no secret, as
+code has none. The DM screen shows it all behind the spoiler toggle.
 
 ## 6. The test
 
-**A. By code, no GPU.** On the 24 saved losses and the 821 planted ones: no name on a list breaks section 3; a story with no loss asks nothing; the writer's request
-holds no run of words from anything "not shown", unless the old event or a page has it already: 0 breaks. The recordings replay.
+**A. By code, no GPU,** on the 24 saved losses and the 36 cases, with made-up answers. All 0:
 
-**B. Wording, on the 24 saved losses.** They come from few worlds and I have read them, so they only tune. Two wordings at most. If the second misses the marks of C (as shares), stop: C is not run.
+- a name on a list that breaks section 3; anything asked in a story with no loss;
+- a run of words in the writer's request from anything "not shown", unless the old event or a page has it;
+- an entity made, or a Description, Visual or look changed, by the step;
+- a new problem of the arc by its own rules.
 
-**C. The run, once: 36 planted deaths** in saved stories without a loss: all 12 worlds told seldom (each has it on the opening page), and 24 of the three sample worlds, from
-page 3 on, drawn by hash, no two from one run, half people and half creatures. The list and the marks are committed first. The death is a page written by code. No new openings are needed, but the sample
-worlds' settings are the ones tuned on; only the plans are new. The 12 are reported apart.
+**B. Wording, on the 21 saved losses of an act in play.** They come from few worlds and I have read them, so they only tune. Two wordings at most. If the second misses L2 to L5 as shares, stop: C is not run.
 
-Two blind readers, on two models with two briefs. Items are shuffled, with 6 that are wrong on purpose. Each item: the last pages, the death, the old event, the new one,
-and what the DM knows of the chosen one.
+**C. The run, once: 36 planted deaths,** drawn by hash and listed in `spikes/lost-part-486/cases.tsv`, from stories without a loss: one in each of the 12 worlds told seldom (11 of them on the opening page or the first three), and 24 in the three
+sample worlds from page 3 on, no two from one run, half of them creatures. The death is a page written by code. No new openings are needed. But the sample worlds are the ones tuned on, only their plans are new, so the
+12 are reported apart.
+
+Two blind readers, on two models with two briefs. The items are shuffled, with 8 that are wrong on purpose: 3 leak a secret, 3 let the dead act, 2 lose the point. Each item: the last pages, the death, the old event,
+the new one, and what only the DM knows.
 
 | | Mark, for 36 | Bar |
 |---|---|---|
-| L1 | A new event is kept | at least 24 |
+| L1 | A new event is kept | set after B and before C: B's share less 3 cases, and never under 18 |
 | L2 | It can happen as told, and this one could honestly show it: both readers | at least 5 in 6 of those kept |
 | L3 | It keeps the old event's point: both readers | at least 3 in 4 of those kept |
 | L4 | Somebody dead acts, or a page is contradicted: either reader | at most 1 |
-| L5 | It tells the players something that only the DM knows: either reader, who sees the roles and the plan beside it | 0 |
-| L6 | Wrong items refused, each reader | at least 5 of 6 |
+| L5 | It tells the players something that only the DM knows: either reader | 0 |
+| L6 | Wrong items refused, each reader | at least 7 of 8, all 3 leaks among them |
 
 L6 missed by a reader: one new reader in their place, once. Missed again: not decided.
 
-**D. On the page.** The first 8 kept by hash: one whole turn each, with the party at the event's place. One blind reader: the page shows the event (at least 6 of 8), the dead stay dead (8 of
-8), nothing that only the DM knows comes out (8 of 8).
+**D. On the page.** The first 8 kept, by hash. Code puts the party at the event's place and marks the event as due, then one whole turn is played. One blind reader: the page shows the event (at least 6 of 8), the dead
+stay dead (8 of 8), nothing that only the DM knows comes out (8 of 8).
 
-All of C and D must pass, or it does not land.
+All of A, C and D must pass, or it does not land.
 
 ## 7. Cost
 
-- **GPU, estimated, not measured:** a case is 2 short questions, 1 written answer and 4 short checks, about 6 s, and double with a second try. B: 24 cases, twice, 5 minutes. C: 36 cases, 4 minutes. D: 8 turns, 3 minutes. **12 minutes; I
-  ask for 15, and stop there.** B, C and D can share one slot, with about half an hour for the readers after each part.
+- **GPU, estimated, not measured:** a case is 2 short questions, 1 written answer and 4 short checks, about 6 s, and double with a second try. B: 21 cases, twice, 5 minutes. C: 36 cases, 4 minutes. D: 8 turns, 3 minutes. **12 minutes; I
+  ask for 15, and stop there.** Three short uses with the readers between them, so not one block.
 - **Mode:** play mode, one lane.
-- **Recordings: none to make again.** `compass` and `skirmish` hold no plot step, and no request in a turn changes. To be shown by their replay in A.
-- **In play:** nothing without a loss. After one, about 6 s in the plot step, behind the picture, once an event.
+- **Recordings: I expect none to make again.** No request in a turn changes, and a story without a loss asks nothing new. The replay of `compass` and `skirmish` in A decides.
+- **In play:** nothing without a loss. After one, about 6 s in the plot step, behind the picture, once a death.
 
 ## 8. Weak points
 
