@@ -54,4 +54,57 @@ If it is built, it belongs beside `JobClosed`, after #334 is in. It touches no g
 
 ## Scripts
 
-`spikes/one-sided-538/`: `gold.mjs` (the count) and `mirror.mjs` read the JSON, because this build cannot read the runs of other branches; `count.fsx` is the same count through Core on all runs it can read, old money too.
+`spikes/one-sided-538/`: `gold.mjs` (the count) and `mirror.mjs` read the JSON, because this build cannot read the runs of other branches; `count.fsx` is the same count through Core on all runs it can read, old money too. `sources.mjs` counts what stands beside a hero's gain, and the promises; `guess.fsx` runs #334's `JobCoin` on its saved pages.
+
+## A source on the order itself (asked by the coordinator, 27 Dec)
+
+The idea: `ChangeGold` also says who is on the other side, and what the coin is for, from a closed list (ware, job's pay, reward, found, gift, toll). Then #334's `JobCoin` need not work out where a hero's coin came from.
+
+**Advice: do not build it now.** The guess is rarely needed, the field would come from the answer that makes the mistakes, and today's rules would have to stay behind it.
+
+### How often Core guesses
+
+`JobCoin` of `013d8b944` was run on the saved #334 runs that load (`guess.fsx`; 7 older ones do not): 764 different pages.
+
+| | Pages |
+|---|---|
+| A hero gains coin, with a job taken | 34 |
+| Nothing else could explain the coin, so there is no choice to make | 30 |
+| Something else could: a thing sold, found, or another payment | **4** |
+
+So Core chooses on 4 of 764 pages. #334's own replay found one page of 985 where the old guess was wrong, and it is mended. The cases from the two reviews were built by thought: no saved page ends two jobs, or plainly sells a thing as a job ends. This counts coin that got through; gains that the rules refused are not in it.
+
+### What it would cost
+
+| | |
+|---|---|
+| Schema | Two fields on the op. They cost no prompt tokens: the schema is not in the prompt (15,000 characters of it, and 2,619 tokens for 9,708 characters of text). So the model does not see what the words mean unless the prompt says it |
+| Prompt | About 80 tokens more on every page (an estimate), on about 2,600. 213 of 8,919 pages (2%) have a `ChangeGold` at all |
+| Answer | About 15 tokens for each `ChangeGold` (an estimate) |
+| Recordings | Both again. Every Resolver request changes, and so do the calls after it |
+| Old logs | Read as None. `JobCoin` reads saved pages too, so the event needs the field as well, and old pages need a rule for None: in doubt it is the party's |
+| Code | The op is named on 80 lines of `src` and 369 of `tests`, the event on 31 and 48. Most are patterns to widen, not rules to think about |
+
+### Which guesses would go
+
+- **Would go, if the field is right:** the search for somebody else in the player's words by name or trade, "won by hand", and the sums split among sources. That is about half of `JobCoin`.
+- **Would stay:** a part of the pay or the whole; a promise paid twice; a treasure and its worth in coin; list prices; the page's limit; all of `Denials`. A cheating line names its own reason ("as payment for the fight"), so a word from the model may sort coin but never allow it.
+- **It would help #538 a little.** With the giver named, code could write the other side. But the same answer named the wrong person on 4 pages and the wrong sign on 5.
+
+### Would Gemma fill it rightly?
+
+What we have measured points both ways.
+
+- **Against:** a cause field on conditions said "Setback" on all 100 (#281), after a prompt line that named that word. Extra fields in the Interpreter moved its other choices twice (8 Dec, #232).
+- **For:** `KeepPromise` is already a source on an order. Where a promise was owed and heroes got coin, 13 of 15 pages used it alone. On the other 2 plain coin stood beside it. But there the prompt lists the promise and its sum.
+
+### The cheap measure, if it is wanted
+
+1. **No GPU:** 40 of the 145 different inputs with a `ChangeGold`, labelled by two readers, each alone, with who gives and what for. No kind has more than a third, so that one word for everything fails. Half are kept blind.
+2. **About 2 minutes:** the Resolver alone on the 20 open ones, twice (3 s an answer). Stop if fewer than 17 of 20 are right, or if one word is on more than half.
+3. **About 6 minutes:** the 20 blind ones, three times, old and new prompt. Marks: 54 of 60 right; a job's pay is never called something else, and nothing else is called a job's pay; and the sums, signs and people are no worse than with the old prompt.
+4. **Only then the usual price of a Resolver change:** the main and confirm sets, the dev stories, both recordings.
+
+### If a real page shows the guess wrong
+
+Ask one closed question after the answer, only when `JobCoin` finds another source: is this coin the asker's pay for the job, yes or no, in both orders. That is 4 pages of 764. The Resolver's prompt and old logs stay as they are, and a recording changes only if one of its pages asks. It would replace the same half of `JobCoin`. Until then a doubt goes to the party, which costs a few gold.
