@@ -15,7 +15,7 @@ let isCheck = fsi.CommandLineArgs.Length > 3
 let engine = Shared.create (new HttpClient(Timeout = TimeSpan.FromMinutes 5.0)) Llm.defaults
 let ct = CancellationToken.None
 let clock = Diagnostics.Stopwatch.StartNew()
-let within = Seq.takeWhile (fun _ -> clock.Elapsed.TotalMinutes < cap)
+let within items = items |> Seq.takeWhile (fun _ -> clock.Elapsed.TotalMinutes < cap)
 let write (cells: string list) = File.AppendAllText(out, String.Join('\t', cells |> List.map _.Replace('\t', ' ').Replace('\n', ' ')) + "\n")
 let clean (odds: Map<string, float> option) = odds |> Option.map (fun odds -> $"%.2f{odds |> Map.tryFind AttackChoice.Body |> Option.defaultValue 0.0}") |> Option.defaultValue "-"
 
