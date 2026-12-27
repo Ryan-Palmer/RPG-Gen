@@ -476,3 +476,29 @@ stand-off goes on.
 **Next, if it is taken up again.** Leave out the rule about Stealth, Deception and Sleight of Hand, and let the question judge: it refused all 20 blind lines
 that trick or hold back, whatever the plan would have made of them. That mends `answer-b05`'s kind, by its own odds. It does not mend `answer-b15`'s. All these lines are now
 spent, so a new gate needs new ones: about 40 lines and 28 pages, 8 GPU minutes.
+
+## 17. Does what #509 put into play mend section 15? No (27 Dec, offline)
+
+**The question.** Section 15 was to be looked at again when #509 was mended, and #509's strike question is live. Does it save the 3 of 11 plain answers?
+
+**No: it is never asked about them.** `SideQuestions.askStrike` returns every act that is not an attack as it is, with no call. The three answers
+that were struck (`guard-04`, `guard-29`, `guard-34`) and the two unclear ones (`guard-10`, `guard-33`) hold no attack at all in their plans, from the warning
+to the page of the fight. Each fight began on a page with a failed Persuasion check.
+
+**How it was read.** `spikes/speaks-again-492/strike-reach.fsx`, on v2 `5d850e9f2`, runs the real function on the saved plans of
+`20261225-075548-492-gate-new`: every hero's act outside a fight while a danger waits. No model was used. The page numbers of the 11 were not
+kept, so this is all such acts, with the 11 among them.
+
+| Acts | Asked by #509's question |
+|---|---|
+| 11 attacks, none in the five stories above | 11 |
+| 21 Persuasion checks | 0 |
+| 112 other acts | 0 |
+
+**So no new set was frozen and no GPU was used.** What would mend them is #509's cure A (no roll for an answer). That is section 16: built, and it failed three of
+six marks the same day. Its own run on that day's build shows the fault is still there: `answer-b15` was a Persuasion check that failed, and the foe struck.
+
+**Not shown.** The plans are those of 25 December. The Interpreter was not asked again for these lines on today's build.
+
+**What reopens it.** Section 16's next step, not #509. The branch `claude/speaks-first-492` no longer merges cleanly (`Pipeline.fs`, `Nets.fs`,
+`Resolve.fs`, the Core project file and this page). Neither cassette holds a danger, so none would be recorded again.
