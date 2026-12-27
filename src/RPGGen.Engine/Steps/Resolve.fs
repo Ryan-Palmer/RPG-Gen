@@ -384,6 +384,7 @@ let private contextFor
                     Told = gift
                     Held = JobVisit.held before pages
                     Jobs = JobPayment.terms pages
+                    Recent = TakenBack.recent pages
                     Outside =
                         joining
                         |> Option.filter (fun answer -> answer.Reply.IsRefuses || answer.Reply.IsNotAsked)

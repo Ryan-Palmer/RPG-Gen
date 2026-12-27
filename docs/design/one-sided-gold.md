@@ -1,6 +1,6 @@
 # Gold that moves on one side only (#538)
 
-27 Dec. A count and advice. Nothing is built. No model was used.
+27 Dec. A count and advice. One small rule is built, for pay that is taken back; none for purchases. No model was used.
 
 **The page it comes from.** Juniper counts out 3 gold for a supper. The cook's purse gains 3 and hers loses nothing (`20261225-212334-334-after`, 05, page 7). The answer wrote the cook's plus and left out the minus.
 
@@ -50,11 +50,26 @@ On 5 pages the page tells the heroes that they get their pay or their share, and
 
 **The smallest rule for those:** two or more heroes each pay exactly what each gained on one of the three pages before, and nobody gains it: leave those payments out. In all saved runs that is 5 of 452 pages where only heroes pay, and all 5 are this fault. Honest pages refused: none seen. A lone hero is not covered: the one such page is an honest 1 gold for a mirror.
 
-If it is built, it belongs beside `JobClosed`, after #334 is in. It touches no gain, so `JobCoin` reads the same coin as before.
+### Built (27 Dec, asked for by the coordinator): `Rules/TakenBack.fs`
+
+The payments are dropped, not repaired, so the page keeps its words. They are counted in the page's timings under "moneydropped".
+
+An honest purchase can have the same sums: 10 gold each earned, 10 each spent on a boat. So the rule is narrower than the one above. It leaves alone:
+
+- **Any words with which the player parts with something:** pay, buy, hire, give, hand over, leave, split the cost. A word too many here only lets a slip through.
+- **An answer that brings a hero a thing that is no treasure, or care.** That may be what they paid for.
+- **1 gold each,** whatever the words: so much a drink or a bridge costs.
+- A lone hero, sums that differ, and gains more than three pages back.
+
+On the saved runs that this build reads (41 are not read), a hero pays on 135 different pages. It catches the 5 and no other (`taken-back.fsx`). None of the 135 is an honest payment with those sums, so the narrowing rests on tests, not on play.
+
+**What it can still get wrong:** 10 gold each earned, then 10 each paid within three pages, where the player's words name no payment ("we go aboard") and the answer writes neither the thing nor the taker's gain. Then the heroes keep 20 gold.
+
+It stands just after `JobClosed`, which speaks first where a job is over: there the coin is refused and the page is written again, for a page that tells of pay taken back counts against #334's mark U10. Of the 5 pages that rule has 3; this one has the kept promise and the share of loot.
 
 ## Scripts
 
-`spikes/one-sided-538/`: `gold.mjs` (the count) and `mirror.mjs` read the JSON, because this build cannot read the runs of other branches; `count.fsx` is the same count through Core on all runs it can read, old money too. `sources.mjs` counts what stands beside a hero's gain, and the promises; `guess.fsx` runs #334's `JobCoin` on its saved pages.
+`spikes/one-sided-538/`: `gold.mjs` (the count) and `mirror.mjs` read the JSON, because this build cannot read the runs of other branches; `count.fsx` is the same count through Core on all runs it can read, old money too. `sources.mjs` counts what stands beside a hero's gain, and the promises; `guess.fsx` runs #334's `JobCoin` on its saved pages; `taken-back.fsx` runs the new rule on all of them.
 
 ## A source on the order itself (asked by the coordinator, 27 Dec)
 
