@@ -10,7 +10,7 @@ open FsToolkit.ErrorHandling
 /// The SRD's Standard Array.
 let standardArray = [ 15; 14; 13; 12; 10; 8 ]
 
-let private scores str dex con int wis cha =
+let scores str dex con int wis cha =
     { Str = str
       Dex = dex
       Con = con
@@ -40,19 +40,19 @@ type Kit =
     { Gear: Setup.GearSpec list
       GoldGp: int }
 
-let private weapon name key equip : Setup.GearSpec =
+let weapon name key equip : Setup.GearSpec =
     { Name = name
       Kind = Weapon key
       Count = 1
       Equip = equip }
 
-let private armor name key : Setup.GearSpec =
+let armor name key : Setup.GearSpec =
     { Name = name
       Kind = Armor key
       Count = 1
       Equip = true }
 
-let private gear name : Setup.GearSpec =
+let gear name : Setup.GearSpec =
     { Name = name
       Kind = Gear
       Count = 1
@@ -224,25 +224,8 @@ let private values (abilities: AbilityScores) =
 
 /// The scores with `amount` added to one ability.
 let increase (ability: Ability) (amount: int) (abilities: AbilityScores) =
-    match ability with
-    | Strength ->
-        { abilities with
-            Str = abilities.Str + amount }
-    | Dexterity ->
-        { abilities with
-            Dex = abilities.Dex + amount }
-    | Constitution ->
-        { abilities with
-            Con = abilities.Con + amount }
-    | Intelligence ->
-        { abilities with
-            Int = abilities.Int + amount }
-    | Wisdom ->
-        { abilities with
-            Wis = abilities.Wis + amount }
-    | Charisma ->
-        { abilities with
-            Cha = abilities.Cha + amount }
+    let on one = Sheet.score abilities one + (if one = ability then amount else 0)
+    scores (on Strength) (on Dexterity) (on Constitution) (on Intelligence) (on Wisdom) (on Charisma)
 
 let private text (label: string) (limit: int) (value: string) =
     [ value.Trim() <> "", $"{label} is empty"
