@@ -1473,6 +1473,91 @@ let private wayTests =
               Expect.isEmpty (StoryArc.awaited dead named beat) "not the dead"
           }
 
+          test "an event's own words put it at a place, not where something goes, comes from or belongs (#551)" {
+              let places = [ "Fish Market"; "Fish Market Stall"; "The Customs House"; "Pine Woods" ]
+
+              for words, place in
+                  [ "A boy hides in the Fish Market.", Some "Fish Market"
+                    "A guard sleeps behind the Fish Market Stall.", Some "Fish Market Stall"
+                    "Coins glint at the edge of the Pine Woods.", Some "Pine Woods"
+                    "The Customs House burns.", Some "The Customs House"
+                    "A thief runs, chased through the fish market.", Some "Fish Market"
+                    "A trail of slime leads toward the Pine Woods.", None
+                    "A trail leads toward the edge of the Pine Woods.", None
+                    "A crate bears the crest of the Customs House.", None
+                    "A bell rings, stolen from a stall in the Fish Market.", Some "Fish Market"
+                    "A messenger collapses, gasping about a meeting in the Fish Market.", None
+                    "The Fish Market's oldest trader weeps.", None ] do
+                  Expect.equal (StoryArc.placeByWords places words) place words
+          }
+
+          test "an event with no place waits where its words put it, in the plan or only in the world (#551)" {
+              let world = arcWorld ()
+              let cast = (arcOf world).Cast
+
+              let told what =
+                  { beat "a3" world with
+                      What = what
+                      Needs = [] }
+
+              let placeOf cast beat = StoryArc.placeNeed cast beat |> Option.map _.Name
+
+              let inPlan, more = StoryArc.placedByWords world 4 cast (told "Oriel waits near the Tallow Foundry.")
+              Expect.isEmpty more "the plan has it"
+              Expect.equal (placeOf cast inPlan) (Some "Tallow Foundry") "the plan's place"
+
+              let name = world.Locations[here].Name
+              let inWorld, more = StoryArc.placedByWords world 4 cast (told $"A gull falls dead at {name}.")
+              Expect.equal (placeOf (cast @ more) inWorld) (Some name) "the world's place"
+
+              for entry in more do
+                  Expect.equal entry.Bound (Some(Location here, 4)) "bound at once"
+                  Expect.isFalse (cast |> List.exists (fun held -> held.Key = entry.Key)) "a key of its own"
+
+              // The next event there takes the same entry.
+              let again, none = StoryArc.placedByWords world 4 (cast @ more) (told $"A bell rings at {name}.")
+              Expect.isEmpty none "not cast twice"
+              Expect.equal again.Needs inWorld.Needs "the same place"
+
+              let silent = told "A bell rings."
+              Expect.equal (StoryArc.placedByWords world 4 cast silent) (silent, []) "no place, no change"
+
+              let planned = beat "a1" world
+
+              Expect.equal
+                  (StoryArc.placedByWords
+                      world
+                      4
+                      cast
+                      { planned with
+                          What = $"It breaks at {name}." }
+                   |> fst
+                   |> _.Needs)
+                  planned.Needs
+                  "the plan's own place stays"
+          }
+
+          test "the places of the act that is on are made, whichever act it is (#551)" {
+              let world = arcWorld ()
+              let arc = arcOf world
+              let names world = StoryArc.unmadePlaces world |> List.map _.Name
+              Expect.equal (names world) [ "Tallow Foundry" ] "act 1's"
+
+              let third =
+                  { world with
+                      Arc =
+                          Some
+                              { arc with
+                                  Acts =
+                                      arc.Acts
+                                      |> List.map (fun act ->
+                                          { act with
+                                              Began = Some 0
+                                              Ended = if act.Number < 3 then Some 0 else None }) } }
+
+              Expect.equal (names third) [ "The Gull Inn" ] "act 3's"
+          }
+
           test "a thing and a place of one name are both cast, and a route there is at the place" {
               let drafted: ArcDraft.Cast list =
                   [ cast "Bell Vault" ArcDraft.Thing "a locked chest so named"

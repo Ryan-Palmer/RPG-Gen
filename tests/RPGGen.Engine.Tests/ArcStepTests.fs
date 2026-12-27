@@ -554,6 +554,39 @@ let private wayTests =
               Expect.isSome
                   (StoryArc.tryCast mill.Key sited.Arc.Value |> Option.bind _.Bound)
                   "the place is made and bound"
+          }
+
+          test "an event whose words name a place of the world is not asked for one (#551)" {
+              let fake = fakeWriter [ spine ]
+              let place = world.Locations[world.PartyLocation].Name
+
+              let writer =
+                  { fake.Writer with
+                      Detail =
+                          fun _ _ _ ->
+                              Task.FromResult(
+                                  Ok
+                                      { detail with
+                                          Beats =
+                                              detail.Beats
+                                              |> List.map (fun draft ->
+                                                  { draft with
+                                                      What = $"A stranger waits at {place}." }) }
+                              )
+                      Where =
+                          fun question _ _ ->
+                              Expect.isFalse (question.Contains "A stranger waits") "not asked"
+                              Task.FromResult(Error "no odds") }
+
+              let events, _ =
+                  Expect.wantOk
+                      (run (ArcStep.draft writer world [] world.PartyLocation 0 CancellationToken.None))
+                      "drafted"
+
+              let arc = (Evolve.fold world events).Arc.Value
+
+              for beat in StoryArc.beatsOf 1 arc |> List.filter (fun beat -> not beat.Turn) do
+                  Expect.equal (StoryArc.placeOf arc beat) (Some world.PartyLocation) "it waits there"
           } ]
 
 [<Tests>]
