@@ -1,0 +1,96 @@
+# Why act 1 does not end (#288)
+
+27 December. The 12 stories of #469 (`way-to-event.md`): 36 turns each, the follower player. No GPU. Scripts:
+`spikes/act-end-288/` (`trace.fsx`, `after.fsx`, `live.fsx`). Six new stories ran `503203c71`, six old ones the design
+before it; `live.fsx` asks today's code (`db9d50509`) what it would do on the saved pages.
+
+**Answer.** Two gates, both mostly the game. **Coming back: a place is pointed at once.** Events share places, so after
+the one way there nothing points back. **Staying: the turning point needs two to four pages at its place**, and it has
+been found due three times and given none. Some is the test player, and length is a small part.
+
+## Each story
+
+"Events" are the smaller events that code recorded (of 3; act 1 needs 2, then the turning point).
+
+| New | Events (turn) | Way told and passed over | Awaited at the end | Would more pages end it? |
+|---|---|---|---|---|
+| Bell 1 | 1 (8) | none | two events and the turn, all at the Steps | no pointer back after turn 8 |
+| Compass 1 | 3, then the turn (10) | none | nothing: act 1 ended | |
+| Bell 2 | 2 (6, 35) | one event: there 1 page, left | that event, the turn | likely: enough on turn 35 (also: a way of turn 6 was followed on turn 34) |
+| Compass 2 | 3 (4, 6, 10) | none | the turn | not for this player: 30 pages unused |
+| Bell 3 | 3 (5, 7, 9) | none | the turn | not for this player: 29 pages unused |
+| Compass 3 | 3 (3, 6, 11) | the turn: there 2 pages, held once, left | the turn | not for this player: 30 pages unused |
+
+Old stories (no ways, no waiting at places, so they count for no cause below): Compass 1, Bell 2 and Compass 3 recorded
+one event each (turns 30, 22, 16); Bell 1, Compass 2 and Bell 3 none. The turning point was awaited in all six. Blind
+readers saw 9 events in these six, so code recorded less than the pages told.
+
+**Events per page is not flat.** Compass 2, Bell 3 and Compass 3 had two events by turn 6 or 7 and one more in the 29 or
+30 turns after. For a slow human explorer, "would more pages do it" is unknown: the follower is not one.
+
+## The causes, from the five new stories that did not end
+
+**1. The game: a place is pointed at once (4 of 5: Bell 1, Compass 2, Bell 3, Compass 3).** `wayToTell` passes over any
+place already told in the act. After enough events the party won a look or a question elsewhere on 9, 12 and 15 turns
+(Compass 2, Bell 3, Compass 3; 15 in Bell 1, after turn 8). Today's code offers the turning point's place on **none** of
+those 51. In all six new plans at least two events of act 1 share a place; in five, the turning point shares one.
+
+**2. The test player.** It goes where the last page points and does not try the map unprompted: with a button for the
+turning point's place on offer, it pressed it 0 of 23, 0 of 25 and 1 of 27 turns. It followed all 14 ways it was told. It
+also leaves early (below). A person may press the buttons; we do not know.
+
+**3. Length: part of Bell 2 only.** It had enough events on turn 35 of 36, having left one way unfollowed for 28 turns.
+
+## The second gate: staying
+
+In the code an event is asked about after the party's first page at the place and told on the second. Nothing is asked
+after a page that was given one, and smaller events come first. So the turning point needs **2 pages** at its place
+alone, and **4** where a smaller event still waits there.
+
+| New stories, stays where an event could come | 1 page | 2 pages | 3 or more |
+|---|---|---|---|
+| Stays | 3 | 9 | 11 |
+| Stays that got an event | 0 | 5 | 10 |
+
+In four of the five stalled stories the party did stand at the turning point's place after enough events: 11 pages in
+all (7, 2, 1, 1), and Compass 2 came back twice with no pointer. The turning point was found due 3 times and given none:
+held by a rule (Compass 3, once), or the party left (Compass 3, Compass 2). The one act that ended did so because a page
+told its turning point unasked. So a second pointer brings the party back to a stay that has not yet worked.
+
+Of the 5 times a due event was held on the next page, 3 were given a page later, 1 was recorded by the near match and
+1 was lost (the turning point). The saved page does not record why.
+
+## One rule to try
+
+**A way counts as told only until the party has stood at that place.** If an event of the act still waits there when they
+leave, a later won look or question points back to it ("Fresh tracks led back toward ..."). One pointer for each
+departure. No clock. A few lines where `WaysFound` is read or written.
+
+On the saved pages it could first fire on turn 10, 14, 9 and 12 in the four stalled stories: the earliest possible,
+without the pipeline's own guards.
+
+### Marks, set before any run
+
+Today's `v2` against `v2` with the rule, 6 stories each (Bell and Compass, seeds 1 to 3), 36 turns, follower, eval mode.
+
+| | Mark | Bar |
+|---|---|---|
+| R1 | stories whose act 1 ends | the rule arm has at least 3 more, of 6 |
+| R2 | second pointers followed: the party is at the place within two pages | at least half |
+| R3 | two blind readers: a second pointer that reads as old news repeated | at most 1 in the 6 stories |
+| R4 | failed turns, broken rules | 0 |
+
+Reported with no bar, so that a failed R1 can be read: for each return after a second pointer, the pages stayed, and
+whether the event was found due and given. If returns are followed and the turning point is still lost, the next rule
+is about staying.
+
+**GPU: about 70 minutes** on two lanes (12 stories at 8 minutes each). A longer run is not needed to show this fault, and
+a longer follower run would not show what a slow person does.
+
+## Acts 2 and 3: events without a place
+
+A gap, and one that can wait. An event with no place is asked about by the question "has it happened?", as before #469
+(`ArcStep`, `waitsAtPlace`), so it can still happen. That is the weaker way: the old stories recorded 3 events in 6. Its
+size: 12 of 16 events in four saved act-2 plans had a place (4, 4, 3, 1), but with today's wording it was 1 of 4, and in
+act 1 only 13 of 24 had one before the placement question. Closing it needs new wording for that question, which speaks
+of where the story starts. Do it once act 1 ends reliably (#551).

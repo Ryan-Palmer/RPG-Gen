@@ -1,0 +1,15 @@
+{
+ "opening": "compass",
+ "script": [
+  "Bram calls up to the man on the ledge: \"What are you singing to? Come down before you fall!\"",
+  "We climb up to the ledge where he stands, Mira first with the rope.",
+  "\"Was it you who took the silver compass from Kaelen?\" Mira asks him, and looks him in the eye.",
+  "Bram takes hold of the Tide-Caller's arm and pulls him back from the edge."
+ ],
+ "from": {
+  "Run": "20261227-162711-way-new3-compass-1",
+  "Scenario": "compass-36",
+  "Seed": 1,
+  "Page": 17
+ }
+}

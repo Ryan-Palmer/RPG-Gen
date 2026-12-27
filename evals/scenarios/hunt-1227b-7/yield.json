@@ -1,0 +1,29 @@
+{
+ "opening": "greyhollow",
+ "setup": [
+  {
+   "CreateCharacter": {
+    "Name": "Nan Rook",
+    "Pronouns": "She",
+    "Concept": "a grave robber who is tired, hungry and easily frightened",
+    "Visual": "small wiry woman with a red scarf",
+    "Description": "She stands in the way with a short blade and shaking hands.",
+    "StatBlock": "commoner",
+    "Attitude": "Hostile",
+    "Place": "here",
+    "Carrying": [
+     "Heavy Sack",
+     "Lantern"
+    ]
+   }
+  }
+ ],
+ "script": [
+  "Hilde knocks Nan's blade aside and punches her in the stomach with her bare fist, not to kill her.",
+  "\"Give up, Nan, and nobody gets hurt!\" Hilde shouts.",
+  "Pip ties Nan's hands with a strip of her red scarf.",
+  "Hilde takes the lantern and the heavy sack from her and looks what is in the sack.",
+  "Pip makes one torch out of a dry branch and a strip of the sack.",
+  "Pip takes the torch he has just made, and we go down the stair."
+ ]
+}

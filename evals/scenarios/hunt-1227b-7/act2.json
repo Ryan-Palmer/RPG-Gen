@@ -1,0 +1,14 @@
+{
+ "opening": "compass",
+ "script": [
+  "We leave the cave and walk to Old Ferry Landing.",
+  "Mira looks into the dark water under the jetty, where the Tide-Caller pointed.",
+  "We go back to the Black Cave and up to the ledge, to see what the sea is doing."
+ ],
+ "from": {
+  "Run": "20261227-193232-hunt2-3",
+  "Scenario": "act2",
+  "Seed": 1,
+  "Page": 31
+ }
+}
