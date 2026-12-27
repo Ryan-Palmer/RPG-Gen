@@ -1,4 +1,4 @@
-// #529, the rule's marks 1 and 3: on every saved page, the party's blows with and without `AttackChoice.atCalmed`. No model.
+// #529, the rule's marks 1 and 3: on every saved page, the party's blows with and without `Combat.atCalmed`. No model.
 //   dotnet fsi spikes/striker-529/struck.fsx <out.json> [<first run stamp>]
 #load "../story-bugs/saved.fsx"
 
@@ -20,7 +20,7 @@ let pages =
     |> Seq.map (fun turn ->
         let actions = turn.Page.Actions
         let calmed = Encounter.calmed turn.Earlier
-        let now = actions |> List.map (AttackChoice.atCalmed calmed turn.Before)
+        let now = Combat.atCalmed 1UL turn.Page.Number turn.Earlier turn.Before actions
         let refusals = turn.Page.Rolls |> List.choose (function Refused(who, reason) when reason.Contains "is not hostile" -> Some(who, reason) | _ -> None)
 
         // What the rule is for, found without the rule: refused as "not hostile", at one that the budget made Indifferent.

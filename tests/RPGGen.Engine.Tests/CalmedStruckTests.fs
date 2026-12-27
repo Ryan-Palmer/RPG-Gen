@@ -75,7 +75,11 @@ let private turn isCalmed =
             { Shared.create http Llm.defaults with
                 Notebook = false
                 Interpreter = DrawnInTests.agent "interpreter" (Json.serialize { Actions = [ stab ] })
-                Resolver = DrawnInTests.agent "resolver" (Json.serialize resolution)
+                // A page with no fight has the plain answer's shape.
+                Resolver =
+                    DrawnInTests.agent
+                        "resolver"
+                        (if isCalmed then Json.serialize resolution else Json.serialize ResolveTests.resolution)
                 Narrator = DrawnInTests.agent "narrator" "Steel meets grey hide." }
 
         return!
@@ -111,11 +115,14 @@ let tests =
 
           testTask "one that the storyteller made Indifferent is refused as before" {
               let! written = turn false
+              let written: Page = Expect.wantOk written "played"
+              Expect.isNone written.Round "no fight"
+              Expect.equal written.Timings["calmedstruck"] 0.0 "not counted"
 
-              match written with
-              | Ok page ->
-                  Expect.isNone page.Round "no fight"
-                  Expect.isFalse (page.Timings.ContainsKey "calmedstruck") "not counted"
-              // The stub's answer is a round's, which a page outside a fight cannot use.
-              | Error _ -> ()
+              Expect.isTrue
+                  (written.Rolls
+                   |> List.exists (function
+                       | Refused(who, reason) -> who = miraId && reason.Contains "not hostile"
+                       | _ -> false))
+                  "refused"
           } ]

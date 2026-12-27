@@ -1,6 +1,7 @@
 # Somebody strikes at a hero and stays not hostile (#529)
 
-**27 December: counted again, by the refused blows. The cause of the ticket's own case is found: the storyteller made the creature Hostile, and the encounter budget made it Indifferent. That is in the log, so there is a rule in code. #541 does not mend this case. Nothing is built. See "The second count".**
+**27 December: the rule is built. A blow at a creature that only the encounter budget made Indifferent lands. Marks 1 and 3 are met. Mark 2 was missed by one line of 9 in the first build; the rule was then narrowed, and no longer touches that line. See "Built".**
+**The cause of the ticket's own case:** the storyteller made the creature Hostile, and the encounter budget made it Indifferent. That is in the log. #541 does not mend it.
 
 **25 December. Counted, nothing built, no model run.** Only the page's prose tells such a strike. Code cannot see it, so the work stops here.
 
@@ -79,3 +80,25 @@ The Brute (two builds, one scene) is the same. So of the 4, 3 are the budget's; 
 **Weak point:** the lines are few (at most 13 different ones) and I have read them. So a counter should show each time the rule fires, as for #541.
 
 **Limits:** bots wrote the lines; the readers are one model with one brief; a scene played by two builds counts twice. A blow is counted only when the game took it as an attack. `refused.fsx` needs a build with #541 (`Combat.drawnIn`), so this branch's script runs only after that lands.
+
+## Built (27 December)
+
+**The rule, exactly.** After the attack question, a party member's `Attack` at a creature that is here, that the budget refused as Hostile and its repair made Indifferent under the same name (`Encounter.calmed`), and whose attitude nothing has changed since: if the blow would be refused only because nobody named the creature, it is given the name ("... (at The Brine-Stained Brute)"), as #477 does with a name from the player's words. From there on it is the blow that lands today when the name is written. So there is no second way to begin a fight, and nothing new in the saved state.
+
+- **"Nobody here is its target" stays refused,** the dive for cover with it. That is narrower than my proposal, which let the plan's choice win there: of those 6 blows most only get ready.
+- **A creature that somebody already strikes on that page is left alone:** it turns Hostile by itself.
+- **The budget afterwards:** a strike is the party's choice, so the creature becomes Hostile with no question to the budget, on that page or later. It does not use up the chapter's one foe over the budget. Its XP does count for new foes who would join it, as for any foe. (Tested in `CalmedTests`.)
+- **Counted** as `calmedstruck` in the page timings, and as the net `calmed`.
+
+| Mark | Needed | Found | |
+|---|---|---|---|
+| 1. Blows refused as "not hostile" at such a creature are rolled | all | 25 of 25 (12 different pages, 7 different lines) | met |
+| 2. Meant for somebody else, by two blind readers | 0 | **first build: 1 of 9 lines.** After the change that line is not touched: 0 of 7 | **missed, then mended** |
+| 3. Nothing else changes, on every saved page since 1 December (`struck.fsx`) | 0 | 0 blows that were not refused so | met |
+
+**Mark 2's one line:** a hero runs after another man, and the game took it as a blow at the thug. That blow was rolled already before the rule, since the other hero had struck the thug first. The first build only wrote the thug's name into it. I narrowed the rule after I had seen this, so the 0 of 7 is a check and no fresh proof.
+**The 7 lines, by both readers:** 3 are blows at the creature. 2 are aimed at it, but the hero only gets ready (#509's question should take those away; not run). On the other 2, both blows, they cannot tell "Scavenger" from "The Scavenger": the storyteller made the same goblin twice, Friendly on one page and as an enemy on the next, and the page tells of one who charges. The blow falls on the one made as an enemy.
+
+**Requests to the model:** the Interpreter's and the attack question's are untouched, since the rule comes after them. On a page where it fires, the later ones tell of the fight. The two recorded stories replay as they were: no new recording.
+**Not covered:** a spell or a feature at such a creature; one that was renamed in the repair; stories saved without the first answer.
+**Limit:** if the hostile question (calm pages) and the budget both worked on one creature, the rule reads it as the budget's. None of the 42 saved ones with that counter is such a case.

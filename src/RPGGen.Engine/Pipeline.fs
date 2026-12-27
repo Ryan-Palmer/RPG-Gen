@@ -772,7 +772,7 @@ let private writeTurn
             | None -> actions
 
         // A blow at a creature that only the encounter budget made Indifferent is one at an enemy (#529).
-        let struck = actions |> List.map (AttackChoice.atCalmed (Encounter.calmed pages) before)
+        let struck = Combat.atCalmed header.Seed number pages before actions
 
         let extraCalls =
             extraCalls

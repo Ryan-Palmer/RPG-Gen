@@ -1,5 +1,5 @@
 /// A blow at a creature that only the encounter budget made Indifferent lands (#529, docs/design/striker-529.md):
-/// `Encounter.calmed` and `AttackChoice.atCalmed`.
+/// `Encounter.calmed` and `Combat.atCalmed`.
 module RPGGen.Core.Tests.CalmedTests
 
 open Expecto
@@ -61,7 +61,9 @@ let private strike: PlannedAction =
       Intent = "Bram lunges at the creature's flank."
       Kind = Attack(bruteId, None) }
 
-let private settled pages action = AttackChoice.atCalmed (Encounter.calmed pages) (Evolve.ofPages pages) action
+let private settle pages actions = Combat.atCalmed 7UL (List.length pages) pages (Evolve.ofPages pages) actions
+
+let private settled pages action = settle pages [ action ] |> List.head
 
 let private attacks pages action = Combat.partyAttacks 7UL (List.length pages) (Evolve.ofPages pages) [ action ]
 
@@ -144,6 +146,19 @@ let tests =
 
               stays yielded strike "it fought and yielded"
               stays [ opening; made; page 2 [ AttitudeChanged(bruteId, Friendly) ] ] strike "it was won over"
+          }
+
+          test "a blow that lands beside another's is left as it is" {
+              let pages = [ opening; made ]
+
+              let named =
+                  { strike with
+                      Actor = CharacterId "mira"
+                      Intent = "Mira stabs the Brute" }
+
+              let both = [ named; strike ]
+              Expect.equal (settle pages both) both "the Brute turns on them at Mira's blow"
+              Expect.notEqual (settle pages [ strike ]) [ strike ] "alone, Bram's is given the name"
           }
 
           test "only a blow that nothing else refuses, and one that names it stays as it is" {
