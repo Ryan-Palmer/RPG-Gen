@@ -90,7 +90,8 @@ The storyteller's answer makes the inside or the edge of a known place as a new 
 
 - **Part 1 is apart from it:** another file, and another fault (#552 is about a page that tells a walk and writes no move).
 - **Part 2 waits for it.** It would change the same words and `PartyMove.ended`. If #552's marks fail, part 2 has nothing to read, and stops there.
-- Cheapest of all: #552's next run already notes the `Apart` answers. Reading the ones that make a new place would show, with no extra GPU time, whether part 2 is worth its gate.
+- **Its wording is frozen for its own marks** (`EndsAt`, `docs/design/walk-stays.md` section 9 on its branch), so the new words for "here" come after its gate, as a change of their own.
+- **First step of part 2, no GPU:** #552's gate saves the field and the orders of 180 pages (`evals/runs/20261227-552-ends/`, not run yet). Count there how often "where they are now" comes with a new place that is entered, and read those. If it is rare, part 2 is not worth a gate.
 - #515's branch changes `Arc.fs` and `World.fs`. Neither part here does.
 
 ## 7. Not in this design
