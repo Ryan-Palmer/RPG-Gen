@@ -240,7 +240,12 @@ let private sideBeat key reached : Beat =
       Reached = reached
       Lost = None }
 
-let private agents (fake: Fake) = fake.Asked |> Seq.map fst |> Seq.filter ((<>) "arccheck") |> Seq.toList
+/// The calls made, without the notes of the checks and the place question (#469), which has its own tests.
+let private agents (fake: Fake) =
+    fake.Asked
+    |> Seq.map fst
+    |> Seq.filter (fun agent -> agent <> "arccheck" && agent <> "wherecheck")
+    |> Seq.toList
 
 /// The opening's world with the party at a place that the first smaller beat waits at.
 let private waitingHere () =
@@ -422,7 +427,6 @@ let arrivalTests =
                   "not offered as the next turn"
           } ]
 
-[<Tests>]
 let private wayTests =
     testList
         "the way to an event"
@@ -474,8 +478,59 @@ let private wayTests =
               Expect.isSome
                   (StoryArc.tryCast mill.Key sited.Arc.Value |> Option.bind _.Bound)
                   "the place is made and bound"
+          }
+
+          test "through the plot step: the clue is on offer on page 1, and a page that names the place gives a button" {
+              let fake = fakeWriter [ spine ]
+
+              let writer =
+                  { fake.Writer with
+                      Detail =
+                          fun _ _ _ ->
+                              Task.FromResult(
+                                  Ok
+                                      { detail with
+                                          Cast = [ castDraft "Drowned Mill" ArcDraft.Place "where it waits" ] }
+                              )
+                      Where =
+                          fun question _ _ ->
+                              let line = question.Split '\n' |> Array.find (fun line -> line.EndsWith ": Drowned Mill")
+
+                              Task.FromResult(Some(Map [ line.Split(':').[0], 1.0 ])) }
+
+              let events, _ =
+                  Expect.wantOk
+                      (run (ArcStep.draft writer world [] world.PartyLocation 0 CancellationToken.None))
+                      "drafted"
+
+              let arced = Evolve.fold world events
+
+              let opening =
+                  { blank 0 with
+                      Events = setupEvents @ events @ ArcStep.openingPeople arced }
+
+              let calls = plotter (fun _ -> false) { fake with Writer = writer }
+              let pages = recorded (step calls [ opening ]) [ opening ]
+              let after = Evolve.ofPages pages
+              let offered = StoryArc.wayOnOffer after 1
+              Expect.isSome offered "a clue at the start"
+
+              let mill = after.Locations.Values |> Seq.find (fun place -> place.Name = "Drowned Mill")
+
+              let button (pages: Page list) =
+                  (Chart.ofPages pages (Evolve.ofPages pages)).Places
+                  |> List.exists (fun place -> place.Id = mill.Id && place.MaySetOut)
+
+              Expect.isFalse (button pages) "not on the map before a page names it"
+
+              let told =
+                  { blank 1 with
+                      Narration = (snd offered.Value).Text }
+
+              Expect.isTrue (button (pages @ [ told ])) "the clue's page gives the map's button"
           } ]
 
+[<Tests>]
 let tests =
     testList
         "arc step"

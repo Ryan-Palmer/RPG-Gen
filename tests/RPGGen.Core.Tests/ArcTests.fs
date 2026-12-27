@@ -920,7 +920,6 @@ let private keyTests =
                   "named"
           } ]
 
-[<Tests>]
 /// Act 1 with the party at Cliff Foot: the foundry is bound there and the inn elsewhere. The first two smaller beats
 /// wait at the foundry and at the inn; the turning point needs the foundry.
 let private placed () =
@@ -934,8 +933,8 @@ let private placed () =
               CastBound(inn, EntityRef.Location(LocationId "gull-inn"), 0) ]
 
     let needing (key: BeatKey) (beat: Beat) =
-        if key = BeatKey "a1" then { beat with Needs = [ foundry ] }
-        elif key = BeatKey "a2" then { beat with Needs = [ inn ] }
+        if key = BeatKey "a2" then { beat with Needs = [ foundry ] }
+        elif key = BeatKey "a3" then { beat with Needs = [ inn ] }
         else beat
 
     let arc = arcOf world
@@ -951,14 +950,14 @@ let private arrivalTests =
         "an event told at its place"
         [ test "the waiting beat where the party stands, and none where nothing waits" {
               let world = placed ()
-              Expect.equal (StoryArc.atParty world |> Option.map _.Key) (Some(BeatKey "a1")) "at the foundry"
-              let reached = Evolve.fold world [ BeatReached(BeatKey "a1", 2) ]
+              Expect.equal (StoryArc.atParty world |> Option.map _.Key) (Some(BeatKey "a2")) "at the foundry"
+              let reached = Evolve.fold world [ BeatReached(BeatKey "a2", 2) ]
               Expect.isNone (StoryArc.atParty reached) "told: nothing left here while the turning point waits"
           }
 
           test "the turning point comes only when two smaller events have happened" {
-              let one = Evolve.fold (placed ()) [ BeatReached(BeatKey "a1", 2) ]
-              let two = Evolve.fold one [ BeatReached(BeatKey "a2", 3) ]
+              let one = Evolve.fold (placed ()) [ BeatReached(BeatKey "a2", 2) ]
+              let two = Evolve.fold one [ BeatReached(BeatKey "a3", 3) ]
               Expect.isTrue (StoryArc.atParty two |> Option.exists _.Turn) "the turning point"
           }
 
@@ -986,15 +985,15 @@ let private arrivalTests =
           }
 
           test "found due after a page, it may be told on the next one only" {
-              let world = Evolve.fold (placed ()) [ BeatDue(BeatKey "a1", 3) ]
+              let world = Evolve.fold (placed ()) [ BeatDue(BeatKey "a2", 3) ]
               Expect.isSome (StoryArc.dueOn world 3) "the next page"
               Expect.isNone (StoryArc.dueOn world 4) "a page later it is asked again"
-              Expect.isNone (StoryArc.dueOn (Evolve.fold world [ BeatGiven(BeatKey "a1", 4) ]) 3) "given"
+              Expect.isNone (StoryArc.dueOn (Evolve.fold world [ BeatGiven(BeatKey "a2", 4) ]) 3) "given"
           }
 
           test "a lost smaller event counts as over for the turning point" {
-              let one = Evolve.fold (placed ()) [ BeatReached(BeatKey "a1", 2) ]
-              let two = Evolve.fold one [ BeatGone(BeatKey "a2", 3) ]
+              let one = Evolve.fold (placed ()) [ BeatReached(BeatKey "a2", 2) ]
+              let two = Evolve.fold one [ BeatGone(BeatKey "a3", 3) ]
               Expect.isTrue (StoryArc.atParty two |> Option.exists _.Turn) "the turning point"
           }
 
@@ -1097,6 +1096,27 @@ let private wayTests =
               Expect.isNone (StoryArc.wayOnOffer elsewhere 3) "the clue lies at the start only"
           }
 
+          test "a found clue is not given to the notebook when its event is the aim" {
+              let world = wayWorld ()
+              let arc = arcOf world
+
+              // Only that beat still waits in act 1, so it is the aim.
+              let gone =
+                  StoryArc.beatsOf 1 arc
+                  |> List.filter (fun beat -> beat.Key <> BeatKey "a3")
+                  |> List.map (fun beat -> BeatGone(beat.Key, 2))
+
+              let world = Evolve.fold world (WayFound(BeatKey "a3", 2) :: gone)
+              Expect.equal (StoryArc.aim world |> Option.map _.Key) (Some(BeatKey "a3")) "the aim"
+              let fed = StoryArc.feed world false world.Notebook
+
+              Expect.isFalse
+                  (fed.Secrets
+                   |> List.collect _.Clues
+                   |> List.exists (fun clue -> clue.Text = "A carter is heading to the Tallow Foundry."))
+                  "not again"
+          }
+
           test "a lacking clue is written by code, at the start, naming the place" {
               let world = wayWorld ()
               let arc = arcOf world
@@ -1129,5 +1149,6 @@ let private wayTests =
               Expect.equal (StoryArc.keyOfName entries "Bell Vault") (Some entries[1].Key) "the place"
           } ]
 
+[<Tests>]
 let tests =
     testList "story arc" [ spineTests; playTests; safeTests; editTests; keyTests; arrivalTests; wayTests ]

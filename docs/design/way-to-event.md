@@ -61,3 +61,9 @@ do/sight/none for 9 of 10; both "do" for 2. The brief's last paragraph was added
 - With no odds (the call failed) the event is put at the start.
 - A clue at an earlier place is on offer outside combat whatever the aim, so a page can hold it beside the aim's clue.
 - The compass and skirmish recordings replay, but hold no answer to the new question (a miss is taken as no odds).
+- A clue found this way is not given to the notebook again when its event becomes the aim.
+- A pushed event comes to the party wherever it is, so the beat question is asked about it like any other.
+- Core's arc tests had not run on this branch since the arrival tests were added (their `[<Tests>]` mark had moved to a
+  private list). Four of them took `a1` for a smaller event; it is the turning point. All run and pass now.
+- Not tried: the map's way to a further place when the party stands at an earlier event's place (the places are made
+  with a way from the start).

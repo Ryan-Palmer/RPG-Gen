@@ -1714,6 +1714,20 @@ module StoryArc =
             let withSecret =
                 match serving world with
                 | Some({ Aim = Some beat } as thread) when beat.Opened.IsNone ->
+                    // A clue that the party found on its way here (#469) is not given to the notebook again.
+                    let found =
+                        match placeNeed thread.Cast beat with
+                        | Some own when world.WaysFound.Contains beat.Key ->
+                            beat.Routes
+                            |> List.filter (fun route -> route.Via.IsSome && namesPlace own route.Text)
+                            |> List.map _.Text
+                            |> Set.ofList
+                        | _ -> Set.empty
+
+                    let beat =
+                        { beat with
+                            Routes = beat.Routes |> List.filter (fun route -> not (found.Contains route.Text)) }
+
                     let clues = beat.Routes |> List.choose (clueOf world thread.Cast)
 
                     let clues =
@@ -1731,6 +1745,7 @@ module StoryArc =
                     | Some secret ->
                         let kept =
                             secret.Clues
+                            |> List.filter (fun clue -> clue.FoundOn.IsSome || not (found.Contains clue.Text))
                             |> List.map (fun clue ->
                                 if pushed && clue.FoundOn.IsNone then { clue with Site = Anywhere "" } else clue)
 

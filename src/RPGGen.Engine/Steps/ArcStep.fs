@@ -334,7 +334,7 @@ let private routesWithWays
                 match StoryArc.lackingWays start cast first with
                 | [] -> return Ok first
                 | lacking ->
-                    let! again = ask (prompt + ArcPrompts.wayAgain cast lacking)
+                    let! again = ask (prompt + ArcPrompts.wayNote cast way + ArcPrompts.wayAgain cast lacking)
 
                     return Ok(StoryArc.withWays start cast (again |> Result.defaultValue first))
     }
@@ -392,7 +392,8 @@ let private detailWith
                         Task.FromResult drafted
 
                 let keys = beats |> List.map (_.Key >> StoryArc.beatKey)
-                let sites = cast |> List.map _.Name
+                // A place and a thing may share a name.
+                let sites = cast |> List.map _.Name |> List.distinct
 
                 let shown =
                     { arc with
@@ -750,7 +751,10 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 // A page that was given an event (#469) had that as the story's turn.
                 match shown.Arc, StoryArc.nextTurn shown with
                 | Some arc, Some beat when
-                    turnPage && not (last.Events |> List.exists _.IsBeatGiven) && not (StoryArc.waitsAtPlace shown beat)
+                    turnPage
+                    && not (last.Events |> List.exists _.IsBeatGiven)
+                    // One that was pushed comes to the party wherever it is: it is asked about like any other.
+                    && (beat.Pushed.IsSome || not (StoryArc.waitsAtPlace shown beat))
                     ->
                     task {
                         let! happened =
