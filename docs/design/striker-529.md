@@ -54,7 +54,7 @@ So 22 are left. #541 can never mend the ticket's own case: it is about hostile f
 
 **A blow at somebody `Indifferent` with a fighter's stat block (not `commoner`) lands, when the Interpreter and the attack question both chose that one.** It says nothing of a strike; it only trusts the choice more often.
 
-- **What it gives:** of the 25 blows refused as "not hostile" on 43,045 pages since 1 December it lets 12 through, 8 of them since 24 December. Of those 8 the readers call 7 a real blow; one is unclear. It mends 4 of the 22, and the three "dockworker" lines of #478.
+- **What it gives:** of the 25 blows refused as "not hostile" on 43,045 pages since 1 December it lets 11 through, 7 of them since 24 December (for the 4 older ones the Interpreter's own choice is not saved). Of those 7 the readers call 6 a real blow; one is unclear. It mends 4 of the 22, and the three "dockworker" lines of #478.
 - **Why not:** it was drawn from these same lines. That both choices agree does not protect anybody: for "the source of the thudding sounds" both chose the ghost who stood by. Only the word `Friendly` saved her there, and the mouse as well (`described-targets.md`). An armed bystander who is `Indifferent`, such as a guard whom a hero shields, would be struck. That is the harm for which #478 is parked for good.
 
 **Marks, if it is wanted all the same.** Fixed here, before any code:
