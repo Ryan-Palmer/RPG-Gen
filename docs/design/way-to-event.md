@@ -163,3 +163,20 @@ Compass 11.5. Events that get one: 0.9 and 2.0 a story; the replay cannot find a
 
 **The second run.** New arm: the branch at the tip that holds this text, labels `way-new2-…`. The two stories stopped
 above are not counted. Old arm: `claude/event-469-old`. Both on `v2` at `cce328b81`. The stop rule is as before.
+
+### The second pair: stopped again
+
+New build `09f4ff77c`, seed 1, 36 turns: `20261227-155022-way-new2-bell-1`, `20261227-155042-way-new2-compass-1`.
+
+| | Places stood at | Won looks or questions | of them with the build's clue on offer | Ways found | Events happened |
+|---|---|---|---|---|---|
+| Bell | 2 | 13 | 11 | 0 | **0** |
+| Compass | 8 | 16 | 5 | 2 | 2 |
+
+**Bell: the stop rule again.** The party left the start on page 1 for the Customs House and stayed there to page 36. The
+two nearer events wait at the start. The moved clue ("Word of Saint Orla's Steps, and of the way there: ...") was on
+offer on 11 won looks and never told: an offered clue is the Resolver's to give or not. The map had a button back on 24
+pages; the player that follows did not press it, having nothing that told it to. The event at the start and a party that
+walks away from it is a case where the clue's words (the way to where they came from) say nothing new.
+
+No old story was played. About 15 GPU minutes of the 98 are used.
