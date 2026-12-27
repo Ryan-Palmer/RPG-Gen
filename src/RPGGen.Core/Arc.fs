@@ -1211,46 +1211,6 @@ module StoryArc =
 
         text.Contains(name, StringComparison.OrdinalIgnoreCase)
 
-    /// Each event after the first that waits away from the start, with its place and the places a clue to it may lie at:
-    /// the start and the places of the events before it. `beats`: the act's, in their order.
-    let ways (start: CastKey) (cast: CastEntry list) (beats: Beat list) : (Beat * CastEntry * CastKey list) list =
-        [ for index, beat in List.indexed beats do
-              match placeNeed cast beat with
-              | Some own when index > 0 && own.Key <> start ->
-                  let earlier =
-                      start :: (beats |> List.truncate index |> List.choose (placeNeed cast >> Option.map _.Key))
-                      |> List.distinct
-                      |> List.filter (fun key -> key <> own.Key)
-
-                  yield beat, own, earlier
-              | _ -> () ]
-
-    let private isWay (own: CastEntry) (earlier: CastKey list) (route: Route) =
-        route.Via |> Option.exists (fun via -> List.contains via earlier) && namesPlace own route.Text
-
-    /// Those of `ways` that have no clue at an earlier place that names their own.
-    let lackingWays (start: CastKey) (cast: CastEntry list) (beats: Beat list) =
-        ways start cast beats
-        |> List.filter (fun (beat, own, earlier) -> not (beat.Routes |> List.exists (isWay own earlier)))
-
-    /// The beats with a clue written by code where one is still lacking: at the start, in place of the last route.
-    let withWays (start: CastKey) (cast: CastEntry list) (beats: Beat list) : Beat list =
-        let written =
-            lackingWays start cast beats
-            |> List.map (fun (beat, own, _) ->
-                beat.Key,
-                { Text = $"Word of {own.Name}: {beat.Lead}"
-                  Via = Some start })
-            |> Map.ofList
-
-        beats
-        |> List.map (fun beat ->
-            match written.TryFind beat.Key with
-            | Some route ->
-                { beat with
-                    Routes = (beat.Routes |> List.truncate (max 0 (beat.Routes.Length - 1))) @ [ route ] }
-            | None -> beat)
-
     /// The event of act 1 that the party can be told of next (#469), with its place: one whose lead it has earned and
     /// has no way to, then the one the story leans toward, then any other that waits. Never one at the party's own place,
     /// nor one it has been told the way to.
@@ -1267,7 +1227,7 @@ module StoryArc =
             // Told once: two events may wait at one place.
             let toldOf =
                 arc.Beats
-                |> List.filter (fun beat -> world.WaysFound.ContainsKey beat.Key)
+                |> List.filter (fun beat -> world.WaysFound.Contains beat.Key)
                 |> List.choose (placeNeed arc.Cast >> Option.map _.Key)
 
             (smaller |> List.filter _.Opened.IsSome) @ Option.toList (mainAim world) @ smaller
@@ -1278,19 +1238,13 @@ module StoryArc =
                 | _ -> None)
         | _ -> None
 
-    /// The clues at earlier places that are not made yet: each event's place and the place its clue lies at.
-    let unsitedWays (world: World) : CastEntry list =
+    /// The places of act 1's waiting events that are not made yet (#469): the map has them from the start.
+    let unmadePlaces (world: World) : CastEntry list =
         match world.Arc with
         | Some arc when arc.Closed.IsNone && (current arc |> Option.exists (fun act -> act.Number = 1)) ->
-            ways arc.Opening.Place arc.Cast (beatsOf 1 arc |> List.sortBy _.Turn)
-            |> List.collect (fun (beat, own, earlier) ->
-                if not (waiting beat) then
-                    []
-                else
-                    own
-                    :: (beat.Routes
-                        |> List.filter (isWay own earlier)
-                        |> List.choose (fun route -> route.Via |> Option.bind (fun via -> tryCast via arc))))
+            beatsOf 1 arc
+            |> List.filter waiting
+            |> List.choose (placeNeed arc.Cast)
             |> List.distinctBy _.Key
             |> List.filter (fun entry -> entry.Bound.IsNone)
         | _ -> []
@@ -1409,26 +1363,13 @@ module StoryArc =
         |> Seq.map _.TrimEnd('s')
         |> Set.ofSeq
 
-    /// Events given to a page whose beat took up nothing of them (#469): the arc's writers must not build on them as
-    /// shown. Read by words alone: of the event's words that neither the place's name nor the page before has, the beat
-    /// has less than one in five. Chosen on 30 pages that readers had judged (docs/design/event-given-once.md).
-    let unshown (arc: Arc) (pages: Page list) : Set<BeatKey> =
-        pages
-        |> List.pairwise
-        |> List.collect (fun (before, page) ->
-            page.Events
-            |> List.choose (fun event ->
-                match event with
-                | BeatGiven(key, _) ->
-                    tryBeat key arc
-                    |> Option.filter (fun beat ->
-                        let place = placeName arc beat |> Option.defaultValue ""
-                        let own = contentWords beat.What - contentWords place - contentWords before.Narration
-                        let taken = Set.intersect own (contentWords page.Beat)
-                        not own.IsEmpty && 5 * taken.Count < own.Count)
-                    |> Option.map _.Key
-                | _ -> None))
-        |> Set.ofList
+    /// Whether a page's beat took up the event it was given (#469); one it did not take up has not happened and waits.
+    /// Read by words alone: of the event's words that neither the place's name nor the page before has, the beat has one
+    /// in five or more. Chosen on 30 pages that readers had judged (docs/design/event-given-once.md).
+    let takenUp (arc: Arc) (beat: Beat) (before: string) (told: string) : bool =
+        let place = placeName arc beat |> Option.defaultValue ""
+        let own = contentWords beat.What - contentWords place - contentWords before
+        own.IsEmpty || 5 * (Set.intersect own (contentWords told)).Count >= own.Count
 
     /// An earned truth as the writers and the questions read it: a placed beat's lead with the name of its place, which
     /// few leads say themselves (#469).
@@ -1731,13 +1672,6 @@ module StoryArc =
             let withSecret =
                 match serving world with
                 | Some({ Aim = Some beat } as thread) when beat.Opened.IsNone ->
-                    // A clue that the party found on its way here (#469) is not given to the notebook again.
-                    let found = world.WaysFound.TryFind beat.Key |> Option.toList |> Set.ofList
-
-                    let beat =
-                        { beat with
-                            Routes = beat.Routes |> List.filter (fun route -> not (found.Contains route.Text)) }
-
                     let clues = beat.Routes |> List.choose (clueOf world thread.Cast)
 
                     let clues =
@@ -1755,7 +1689,6 @@ module StoryArc =
                     | Some secret ->
                         let kept =
                             secret.Clues
-                            |> List.filter (fun clue -> clue.FoundOn.IsSome || not (found.Contains clue.Text))
                             |> List.map (fun clue ->
                                 if pushed && clue.FoundOn.IsNone then { clue with Site = Anywhere "" } else clue)
 

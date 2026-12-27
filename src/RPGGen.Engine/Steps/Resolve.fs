@@ -1063,9 +1063,12 @@ let resolveWith
             { written with
                 Events =
                     written.Events
-                    // Given once: it has happened (#469).
+                    // Given once: it has happened (#469), unless the page's beat left it out.
                     @ (match event, before.Arc with
-                       | Some(beat, _), Some arc -> StoryArc.givenTo arc pages.Length beat
+                       | Some(beat, _), Some arc when
+                           StoryArc.takenUp arc beat (List.last pages).Narration written.Resolution.Beat
+                           ->
+                           StoryArc.givenTo arc pages.Length beat
                        | _ -> [])
                 InTheWay = speaker |> Option.map _.Id |> Option.orElse (stopped |> List.tryHead |> Option.map _.By)
                 // Their first page is not the stop, and a repair that failed has told of none.

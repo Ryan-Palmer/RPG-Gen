@@ -385,17 +385,12 @@ let arrivalTests =
               Expect.contains events (BeatDue(beat.Key, 1)) "due"
           }
 
-          test "a given page whose beat took up nothing of the event: nothing may build on it" {
+          test "a given event is taken up only when the beat has some of its words" {
               let opening, beat, _ = placedPages ()
               let arc = (Evolve.ofPages [ opening ]).Arc.Value
 
-              let page (text: string) =
-                  { blank 1 with
-                      Events = StoryArc.givenTo arc 1 beat
-                      Beat = text }
-
-              Expect.equal (StoryArc.unshown arc [ opening; page "They wait." ]) (Set.ofList [ beat.Key ]) "dropped"
-              Expect.isEmpty (StoryArc.unshown arc [ opening; page beat.What ]) "taken up"
+              Expect.isFalse (StoryArc.takenUp arc beat opening.Narration "They wait.") "left out"
+              Expect.isTrue (StoryArc.takenUp arc beat opening.Narration beat.What) "taken up"
           }
 
           test "a given page: it has happened, and the party has the way to the next one" {
@@ -471,7 +466,7 @@ let arrivalTests =
 let private wayTests =
     testList
         "the way to an event"
-        [ test "an event with no place is asked for one, and a way that names it is written, then made" {
+        [ test "an event with no place is asked for one, and the place is made" {
               let fake = fakeWriter [ spine ]
 
               let writer =
@@ -504,14 +499,7 @@ let private wayTests =
                   (beats |> List.forall (fun beat -> List.contains mill.Key beat.Needs))
                   "every event of act 1 has the place"
 
-              Expect.isEmpty
-                  (StoryArc.lackingWays arc.Opening.Place arc.Cast (beats |> List.sortBy _.Turn))
-                  "every later one has a way"
-
-              Expect.equal
-                  (fake.Asked |> Seq.filter (fst >> (=) "routes") |> Seq.length)
-                  2
-                  "the writer is asked once more before code writes"
+              Expect.equal (fake.Asked |> Seq.filter (fst >> (=) "routes") |> Seq.length) 1 "the routes once"
 
               let made = ArcStep.siteRoutes after 1
               let sited = Evolve.fold after made

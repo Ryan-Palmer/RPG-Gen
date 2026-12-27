@@ -1050,8 +1050,8 @@ type World =
         Serving: SideKey option
         /// The events in the night written for each act, by its number (#338); an empty list is an answer too.
         Nights: Map<int, NightEvent list>
-        /// The clue at an earlier place that the party has found, by its event (#469): no other is offered for it.
-        WaysFound: Map<BeatKey, string>
+        /// The events that code has told the party the way to (#469): no other way is told to them.
+        WaysFound: Set<BeatKey>
         /// The beat that may be told on the page after the one named (#469).
         Due: (BeatKey * int) option
         /// Each time a beat was given to a page's writer to tell (#469), the newest first.

@@ -339,41 +339,6 @@ let private placed
                 problems
     }
 
-/// The routes with a clue at an earlier place for each later event of act 1 (#469): the writer is told so and asked
-/// once again for those still lacking; what it does not write, code does.
-let private routesWithWays
-    (calls: ArcWriter)
-    (start: CastKey)
-    (cast: CastEntry list)
-    (beats: Beat list)
-    (keys: string list)
-    (sites: string list)
-    (prompt: string)
-    (ct: CancellationToken)
-    =
-    task {
-        let ask (prompt: string) = twice (calls.Routes keys sites) (StoryArc.withRoutes cast beats) prompt ct
-
-        let way = StoryArc.ways start cast beats
-
-        if way.IsEmpty then
-            let! asked = ask prompt
-            return asked |> Result.map (fun routed -> routed, [])
-        else
-            match! ask (prompt + ArcPrompts.wayNote cast way) with
-            | Error error -> return Error error
-            | Ok first ->
-                match StoryArc.lackingWays start cast first with
-                | [] -> return Ok(first, [])
-                | lacking ->
-                    let! again = ask (prompt + ArcPrompts.wayNote cast way + ArcPrompts.wayAgain cast lacking)
-
-                    return
-                        match again with
-                        | Ok again -> Ok(StoryArc.withWays start cast again, [])
-                        | Error error -> Ok(StoryArc.withWays start cast first, [ $"the routes asked again: {error}" ])
-    }
-
 /// An act's node beats and routes (calls 2 and 3), as one `ActDetailed`. `about`: what a sequel's opening tells the
 /// writer in place of the world's state (ArcPrompts.sequelAbout).
 let private detailWith
@@ -440,18 +405,11 @@ let private detailWith
 
                 let prompt = ArcPrompts.routesUser about world pages shown beats
 
-                let! routed =
-                    if number = 1 then
-                        routesWithWays calls arc.Opening.Place cast beats keys sites prompt ct
-                    else
-                        task {
-                            let! asked = twice (calls.Routes keys sites) (StoryArc.withRoutes cast beats) prompt ct
-                            return asked |> Result.map (fun routed -> routed, [])
-                        }
+                let! routed = twice (calls.Routes keys sites) (StoryArc.withRoutes cast beats) prompt ct
 
                 match routed with
                 | Error error -> return Error $"act {number}'s routes: {error}"
-                | Ok(beats, wayProblems) -> return Ok(ActDetailed(number, beats, added), placeProblems @ wayProblems)
+                | Ok beats -> return Ok(ActDetailed(number, beats, added), placeProblems)
     }
 
 let detailAct (calls: ArcWriter) = detailWith None calls
@@ -637,12 +595,12 @@ let openingPeople (world: World) : Event list =
             let after = Evolve.fold world events
             events @ StoryArc.bind after 0 events @ openingArrivals world arc
 
-/// The aim's unsited route entries, and the places of the events and of the clues that lead to them (#469), made or
+/// The aim's unsited route entries, and the places of the events (#469), made or
 /// picked now (Ryan, 17 Dec: "Site clues at once"), with their binds: an
 /// entry whose namesake is in the world is bound to it; a person or thing is made where the party is, a place with an
 /// exit from it. Decided like the setup's ops. Page `page`.
 let siteRoutes (world: World) (page: int) : Event list =
-    let entries = StoryArc.unsited world @ StoryArc.unsitedWays world |> List.distinctBy _.Key
+    let entries = StoryArc.unsited world @ StoryArc.unmadePlaces world |> List.distinctBy _.Key
 
     let picked =
         entries

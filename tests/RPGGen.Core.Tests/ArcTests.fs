@@ -1280,26 +1280,6 @@ let private wayTests =
               Expect.isEmpty (StoryArc.awaited dead named beat) "not the dead"
           }
 
-          test "a lacking clue is written by code, at the start, naming the place" {
-              let world = wayWorld ()
-              let arc = arcOf world
-
-              let beats =
-                  StoryArc.beatsOf 1 arc
-                  |> List.sortBy _.Turn
-                  |> List.map (fun beat ->
-                      { beat with
-                          Routes = [ { Text = "nothing"; Via = None } ] })
-
-              Expect.equal
-                  (StoryArc.lackingWays arc.Opening.Place arc.Cast beats |> List.map (fun (beat, _, _) -> beat.Key))
-                  [ BeatKey "a3" ]
-                  "the second waits away from the start; the first is the start of the way"
-
-              let written = StoryArc.withWays arc.Opening.Place arc.Cast beats
-              Expect.isEmpty (StoryArc.lackingWays arc.Opening.Place arc.Cast written) "all have one"
-          }
-
           test "a thing and a place of one name are both cast, and a route there is at the place" {
               let drafted: ArcDraft.Cast list =
                   [ cast "Bell Vault" ArcDraft.Thing "a locked chest so named"

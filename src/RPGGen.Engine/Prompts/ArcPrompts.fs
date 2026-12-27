@@ -186,14 +186,10 @@ let private castLines (arc: Arc) =
         let wants = entry.Wants |> Option.map (fun wants -> $" Wants: {wants}") |> Option.defaultValue ""
         $"- {entry.Name} ({kind}{pronouns}{met}): {entry.Role}{wants}")
 
-let private actLine (unshown: Set<BeatKey>) (arc: Arc) (act: Act) =
+let private actLine (arc: Arc) (act: Act) =
     let turn =
         StoryArc.turnOf act.Number arc
-        |> Option.map (fun beat ->
-            if unshown.Contains beat.Key then
-                $" Turning point (no page showed it, so nothing may build on it): {beat.What}"
-            else
-                $" Turning point: {beat.What}")
+        |> Option.map (fun beat -> $" Turning point: {beat.What}")
         |> Option.defaultValue ""
 
     let state =
@@ -205,11 +201,9 @@ let private actLine (unshown: Set<BeatKey>) (arc: Arc) (act: Act) =
     let wanting = if act.Front.Wants = "" then "" else $", wanting {act.Front.Wants}"
     $"- Act {act.Number}{state}: {act.Question} Front: {act.Front.Name}{wanting}.{turn}"
 
-/// `unshown`: the events that are over without a page having shown them (#469).
-let private beatLine (unshown: Set<BeatKey>) (beat: Beat) =
+let private beatLine (beat: Beat) =
     let state =
         match beat.Reached, beat.Lost with
-        | Some _, _ when unshown.Contains beat.Key -> " (over: no page showed it, so nothing may build on it)"
         | Some page, _ -> $" (happened on page {page})"
         | _, Some page -> $" (lost on page {page})"
         | None, None -> ""
@@ -218,15 +212,15 @@ let private beatLine (unshown: Set<BeatKey>) (beat: Beat) =
     $"- [{StoryArc.beatKey beat.Key}] act {beat.Act}{turn}: {beat.What}{state}"
 
 /// The arc so far, for the arc writer and the reviser.
-let arcText (unshown: Set<BeatKey>) (arc: Arc) =
+let arcText (arc: Arc) =
     String.concat
         "\n"
         [ yield $"THROUGHLINE: {arc.Throughline}"
           yield $"ENDING QUESTION: {arc.Ending}"
           yield "ACTS:"
-          yield! arc.Acts |> List.map (actLine unshown arc)
+          yield! arc.Acts |> List.map (actLine arc)
           yield "BEATS:"
-          yield! arc.Beats |> List.map (beatLine unshown)
+          yield! arc.Beats |> List.map beatLine
           yield "CAST:"
           yield! castLines arc ]
 
@@ -246,7 +240,7 @@ let detailUser (about: string option) (world: World) (pages: Page list) (arc: Ar
         [ yield! knownWithParty about world pages
           yield ""
           yield "THE STORY'S SHAPE:"
-          yield arcText (StoryArc.unshown arc pages) arc
+          yield arcText arc
           yield ""
           yield $"WRITE NOW: act {act.Number} in detail. Its question: {act.Question} Its turning point: {turn}"
           yield
@@ -287,26 +281,6 @@ let whereQuestion
           yield $"{whereNone}: at none of these places"
           yield "" ]
 
-let private wayLines (cast: CastEntry list) (ways: (Beat * CastEntry * CastKey list) list) =
-    [ for beat, own, earlier in ways ->
-          let places =
-              earlier
-              |> List.choose (fun key -> cast |> List.tryFind (fun entry -> entry.Key = key))
-              |> List.map _.Name
-              |> String.concat " or "
-
-          $"- [{StoryArc.beatKey beat.Key}]: one route's Via is {places}, and its Text names {own.Name}." ]
-
-/// Added to the routes request (#469, docs/design/way-to-event.md): each later event's clue at an earlier place.
-let wayNote (cast: CastEntry list) (ways: (Beat * CastEntry * CastKey list) list) =
-    "\n\nTHE WAY THERE, a clue that sends the party on from an earlier place:\n"
-    + String.concat "\n" (wayLines cast ways)
-
-/// Asked once more, for those that the first answer left out.
-let wayAgain (cast: CastEntry list) (ways: (Beat * CastEntry * CastKey list) list) =
-    "\n\nThese are still missing. Write all the routes again:\n"
-    + String.concat "\n" (wayLines cast ways)
-
 /// Call 3, routes: three for each of these beats, each sited on a cast name or anywhere.
 let routesUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (beats: Beat list) =
     String.concat
@@ -314,7 +288,7 @@ let routesUser (about: string option) (world: World) (pages: Page list) (arc: Ar
         [ yield known about world pages
           yield ""
           yield "THE STORY'S SHAPE:"
-          yield arcText (StoryArc.unshown arc pages) arc
+          yield arcText arc
           yield ""
           yield "WRITE NOW: three routes for each of these beats:"
           yield! beats |> List.map (fun beat -> $"- [{StoryArc.beatKey beat.Key}] {beat.What} (lead: {beat.Lead})")
@@ -338,13 +312,8 @@ let private causeText (cause: Revision) (arc: Arc) =
 
 /// The reviser's request (§8): the trigger, the arc's future, what is already true, the story so far.
 let reviseUser (world: World) (pages: Page list) (arc: Arc) (cause: Revision) =
-    let unshown = StoryArc.unshown arc pages
-
     let fixedLines =
-        [ yield!
-              arc.Beats
-              |> List.filter (fun beat -> beat.Reached.IsSome && not (unshown.Contains beat.Key))
-              |> List.map (fun beat -> $"- {beat.What}")
+        [ yield! arc.Beats |> List.filter _.Reached.IsSome |> List.map (fun beat -> $"- {beat.What}")
           yield!
               arc.Cast
               |> List.filter _.Bound.IsSome
@@ -361,7 +330,7 @@ let reviseUser (world: World) (pages: Page list) (arc: Arc) (cause: Revision) =
         [ yield (Slice.stateSlice world pages).TrimEnd()
           yield ""
           yield "THE STORY'S SHAPE:"
-          yield arcText unshown arc
+          yield arcText arc
           yield "CAST KEYS:"
           yield! keyed
           yield ""

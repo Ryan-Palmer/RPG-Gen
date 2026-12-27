@@ -158,7 +158,7 @@ let tests =
                     Slice.stateSlice world ready
                     NotebookPrompts.notebookNote world ready false false false
                     NotebookPrompts.notebookText world
-                    ArcPrompts.arcText Set.empty world.Arc.Value
+                    ArcPrompts.arcText world.Arc.Value
                     NightPrompts.resolverNote world [] ] do
                   Expect.isFalse (request.Contains secret) "silent"
 
