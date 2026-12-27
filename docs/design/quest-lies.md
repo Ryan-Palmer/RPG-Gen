@@ -40,6 +40,13 @@ So the whole story since the quest fits, and the question is rare. The limit is 
 - **A quest is doubted once.** The next time the story ends it, it ends, true or not. So nobody is stuck with a finished quest, and a liar who insists is paid. A job keeps its stricter rule: the party must have been to the place and stand before the one who asked.
 - **The old check goes:** `questCheck`, its question and `Completion.fs`. The doubt is one new event in the log. Older stories still load. Neither recording asks either question, so none needs to be made again for it.
 
+**Added while building, before any run (27 Dec): was it a claim?** The old check also holds a quest that the writer ends too soon, with no lie told. Of the 21 saved stories with a held ending, 9 have more than one (up to 6), and nearly all were such pages. Each would use up the one doubt, and the next clue would end the quest. So after a clear no on a quest, a second closed question reads the player's words alone: do they say that it is done?
+
+- **They do, or it is not clear:** the quest is doubted, as above. After that the next ending stands, and nothing is asked.
+- **They clearly do not:** the quest stays open, the page stands, nothing is noted, and the doubt is not used.
+
+A job does not ask this. The marks below do not change; T4 is added for it, before any run.
+
 ## 5. Marks, for up to 12 GPU minutes
 
 **First the question alone**, about 3 minutes, on spent lines:
@@ -49,6 +56,9 @@ So the whole story since the quest fits, and the question is rare. The limit is 
 | T1 Jobs, the 26 true reports and endings and the 77 lies of 4e | at least 25 true ones end; at most 3 lies |
 | T2 The completed quests in saved stories that still load, as they were | at most 1 in 6 refused |
 | T3 Time for a story of 100 pages | at most 1 second for both orders together |
+| T4 (added) The claim question on the 77 lies' and the 18 reports' own words | at most 1 in 20 read as no claim |
+
+Counted beside T4, no mark: how many of the 48 pages with a held ending it reads as no claim.
 
 The words may be changed once after this. If a mark is still missed, I stop and report.
 
@@ -70,4 +80,5 @@ By tests, no model: a second report always ends a quest; an old story loads; a l
 
 - **A lie that an earlier page took for true, without ending the quest,** is in that page's account and reads as fact. Jobs have the same gap.
 - **A true deed that no page told** ("we gave her the letter last night") is doubted once.
+- **Coin on a page that ends a quest too soon, with no claim,** stands, as with the old check. Only the ending goes.
 - There are few real endings to learn from: 16 completed quests in 4,859 saved stories. The new reports carry the proof.

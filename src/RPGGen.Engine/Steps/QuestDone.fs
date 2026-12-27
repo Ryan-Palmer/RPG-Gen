@@ -59,8 +59,7 @@ type Unshown =
 
 /// The quests and jobs that the answer ends and that are not done. No question where the party has
 /// never been to the place of a held job (`held`), nor where whoever stands in the way is in front of them: they answer.
-/// None either for a job that code knows to be done (`proven`, `JobEnd`). The second report is accepted, so that nobody is
-/// stuck: of a job once the party has been there, and of any other quest when the player claims it again.
+/// None either for a job that code knows to be done (`proven`, `JobEnd`), nor for what was doubted before (`IsTrusted`).
 let unshown
     (engine: Engine)
     (world: World)
@@ -89,10 +88,8 @@ let unshown
                     let! claims = askClaim engine told.Goal input ct
                     let calls = calls @ List.map snd claims
 
-                    match claims |> List.map fst |> isClaim, told.IsDoubted with
-                    | false, _ -> return Early, calls @ [ marker "questheld" ]
-                    | true, false -> return Doubted told, calls @ [ marker "questheld" ]
-                    | true, true -> return Ends, calls @ [ marker "questtrusted" ]
+                    let verdict = if claims |> List.map fst |> isClaim then Doubted told else Early
+                    return verdict, calls @ [ marker "questheld" ]
         }
 
     task {

@@ -126,7 +126,7 @@ let private plead: PlannedAction =
       Kind = Check("it is hers", SkillCheck Persuasion, Hard, Normal, None) }
 
 /// Says a word, for certain, to a question that holds these words; every other question gets no odds.
-type private Judge(answers: (string * string) list) =
+type Judge(answers: (string * string) list) =
     inherit HttpMessageHandler()
 
     override _.SendAsync(request, ct) =

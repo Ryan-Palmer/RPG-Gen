@@ -37,8 +37,8 @@ type Told =
         told.Errand
         |> Option.exists (fun errand -> errand.HasBeen && not told.IsThere && errand.IsAskerHere)
 
-    /// The next is accepted, true or not, so that nobody is stuck.
-    member told.IsTrusted = told.IsReport && told.IsDoubted
+    /// The next is accepted, true or not, so that nobody is stuck. Any other quest ends wherever the page ends it.
+    member told.IsTrusted = told.IsDoubted && (told.Errand.IsNone || told.IsReport)
 
 /// Where a thing is, for the reader of the question.
 let private whereabouts (world: World) (item: Item) =

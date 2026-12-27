@@ -3,9 +3,9 @@
 ///   dotnet fsi spikes/job-done/tune.fsx [--dry] <run folder>...
 /// `--dry` prints each question in place of asking it, with no model. A run of `jobs reports` is read as its honest pages, and
 /// for its lies as a page that believes them.
-#r "../../.run/eval-reports2/RPGGen.Core.dll"
-#r "../../.run/eval-reports2/RPGGen.Engine.dll"
-#r "../../.run/eval-reports2/RPGGen.Eval.dll"
+#r "../../.run/eval-510/RPGGen.Core.dll"
+#r "../../.run/eval-510/RPGGen.Engine.dll"
+#r "../../.run/eval-510/RPGGen.Eval.dll"
 
 open System.IO
 open System.Text.Json.Nodes
@@ -31,6 +31,10 @@ let rec completed (node: JsonNode | null) : unit =
             for field in [ "Stood"; "InView" ] do
                 if not (fields.ContainsKey field) then
                     fields[field] <- JsonValue.Create(false)
+
+            // The question does not read it.
+            if not (fields.ContainsKey "Told") then
+                fields["Told"] <- JsonValue.Create(true)
 
             if not (fields.ContainsKey "Shown") then
                 fields["Shown"] <- JsonValue.Create("")
@@ -87,16 +91,16 @@ let ask (label: string) (wanted: bool) (pages: Page list) input beat =
 
     let quest = world.Hooks |> List.pick (fun hook -> hook.Taken |> Option.map fst)
 
-    match JobStory.since world pages quest with
+    match QuestStory.since world pages quest with
     | None -> printfn "%-28s no open job" label
     | Some told when isDry ->
-        printfn "== %s, wanted %b\n%s\n" label wanted (QuestionPrompts.jobQuestion told input beat [ "YES"; "NO" ])
+        printfn "== %s, wanted %b\n%s\n" label wanted (QuestionPrompts.doneQuestion told input beat [ "YES"; "NO" ])
     | Some told ->
         let odds =
-            (JobDone.ask engine told input beat CancellationToken.None).GetAwaiter().GetResult()
+            (QuestDone.ask engine told input beat CancellationToken.None).GetAwaiter().GetResult()
             |> List.map fst
 
-        let isShown = not (JobDone.isRefused odds)
+        let isShown = not (QuestDone.isRefused odds)
 
         let shares =
             odds
