@@ -1162,6 +1162,11 @@ module World =
     /// healing reaches the dying). A world with no party is not over.
     let partyDead (world: World) = not world.Party.IsEmpty && heroes world |> List.forall (fun hero -> hero.Life = Dead)
 
+    /// Whether somebody of the party lives, and every living hero is Down. An animal still up cannot help them (#319).
+    let allDown (world: World) =
+        let living = heroes world |> List.filter (fun hero -> hero.Life <> Dead)
+        not living.IsEmpty && living |> List.forall (fun hero -> hero.Life = Down)
+
     /// The party took this job, and its quest is not over.
     let isOpenJob (world: World) (hook: Hook) =
         hook.Taken
