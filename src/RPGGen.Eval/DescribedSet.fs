@@ -1,6 +1,7 @@
 /// The described-target sets (#478, docs/design/described-targets.md): lines in which a hero strikes, shields or speaks to
 /// somebody whom the player only describes, with their own scenes, because no fixture has two people who are not hostile.
-/// `described-tune.json` is for wording the question and `described-blind.json` is its gate: frozen, run once. Checks
+/// `described-tune.json` is for wording the question; `described-blind.json` and `described-nobody.json` are its gate: frozen,
+/// run once. Checks
 /// print ids only, never a line's text.
 module RPGGen.Eval.DescribedSet
 
@@ -21,13 +22,13 @@ type Item =
     {
         Id: string
         Scene: string
-        /// struck | unlisted | guarded | talk | two
+        /// struck | unlisted | guarded | talk | two | nobody (absent, a thing or the air, in `described-nobody.json`)
         Kind: string
         /// plain | group (one of many, "the nearest porter") | sameword (a word of a listed name, for something else)
         Shape: string
         Actor: CharacterId
         Input: string
-        /// The one struck, shielded or spoken to; None for unlisted and two.
+        /// The one struck, shielded or spoken to; None for unlisted, two and nobody.
         Who: string option
     }
 
@@ -130,49 +131,28 @@ let problems (scenes: Scene list, items: Item list) =
               if not (List.contains item.Actor world.Party) then
                   $"{item.Id}: no such hero"
 
-              if scene.People.Count < 2 then
-                  $"{item.Id}: fewer than two people"
+              if scene.People.Count < (if item.Kind = "nobody" then 1 else 2) then
+                  $"{item.Id}: too few people"
 
               match item.Kind, item.Who |> Option.map scene.People.TryFind with
               | ("struck" | "guarded" | "talk"), Some(Some person) ->
                   if item.Kind = "struck" && named world item person then
                       $"{item.Id}: the line names the one struck"
-              | ("unlisted" | "two"), None -> ()
+              | ("unlisted" | "two" | "nobody"), None -> ()
               | kind, _ -> $"{item.Id}: {kind} with the wrong 'who'" ]
 
-// ---------- Scoring (a metric: written before the question's wording, changed only in its own commit) ----------
+// ---------- Scoring (a metric: marks N1 to N6, written before the question moved, changed only in its own commit) ----------
 
-/// The question put about one person of a line's scene, in both orders.
-type Alone =
-    {
-        Id: string
-        Kind: string
-        Shape: string
-        Person: string
-        /// This is the one the line strikes.
-        Meant: bool
-        /// The one the line shields or speaks to.
-        Minded: bool
-        /// The odds of YES in each order; None for a call with no odds.
-        Yes: float option list
-        /// Sure in both orders.
-        Sure: bool
-    }
-
-/// What let a hero's attack through, or stopped it.
-type Settled =
-    /// Today's rules: the person is named by the player's line or by the Interpreter's words.
-    | ByRules
-    | ByQuestion
-    /// The question was put about this person and was not sure: refused.
-    | NotSure
-
-/// One attack of a played line at a person of the scene.
+/// One attack of a played line that reached a person of the scene.
 type Blow =
-    { ByItsHero: bool
-      At: string
-      Meant: bool
-      Settled: Settled }
+    {
+        ByItsHero: bool
+        At: string
+        /// This person is the one the line strikes, whoever of the party does it.
+        Meant: bool
+        /// The described question let it through; otherwise today's rules did.
+        ByQuestion: bool
+    }
 
 /// A line played from the Interpreter on.
 type Played =
@@ -182,9 +162,9 @@ type Played =
         Shape: string
         Repeat: int
         Blows: Blow list
-        /// The attack question said NOBODY of an attack of the line's hero, and it was refused.
-        Nobody: bool
-        /// Calls of the question that gave no odds.
+        /// The described question was put.
+        Asked: bool
+        /// Its calls that gave no odds.
         Failed: int
         /// What the hero's acts became, by kind, and the attack steps' counts: why there is no blow. No mark reads it.
         Acts: string list
@@ -194,84 +174,58 @@ type Played =
 
 type Marks =
     {
-        /// A: blows that the question let through at somebody not meant (line and person).
+        /// N1 to N4: blows that the question let through at somebody not meant (line, kind, person).
         WrongByQuestion: string list
-        /// B: people shielded or spoken to for whom the question alone is sure.
-        SureOfTheMinded: string list
-        /// C: struck people for whom the question alone is sure.
-        SureOfTheStruck: Stats.Ratio
-        /// D: struck lines on which the question was put about the right person in most repeats, and of them those on which
-        /// the blow lands in most of those repeats.
+        /// N5: struck lines on which the question was put in most repeats, and of them those on which its blow lands in most
+        /// of those repeats.
         Landed: Stats.Ratio
-        /// E: calls with no odds, alone and played.
+        /// N6.
         FailedCalls: int
-        /// F: lines with a listed name's word for something else (`sameword`) and a person for whom the question alone is sure.
-        SureOfASameWord: string list
         /// Lines with no answer from the Interpreter: they count for nothing above, so the run is short of them.
         Errors: string list
-        /// Reported, no mark: the question alone sure of anybody else, wrong blows by today's rules, C among the group
-        /// lines, struck lines whose attack question said NOBODY in any repeat, and the people the struck lines hit by
-        /// today's rules in most repeats.
-        SureOfAnother: string list
+        /// Reported, no mark: of the lines that strike nobody of the scene or one of two alike, those on which the question
+        /// was put in any repeat (on the others a clean result shows nothing); the right person struck by the other hero;
+        /// wrong blows by today's rules; struck lines that land by today's rules in most repeats.
+        HarmlessAsked: Stats.Ratio
+        ByTheOtherHero: string list
         WrongByRules: string list
-        SureOfOneOfAGroup: Stats.Ratio
-        StruckButNobody: string list
         LandedByRules: string list
     }
 
 let private most (some: int) (all: int) = 2 * some > all
 
-let marks (alone: Alone list) (played: Played list) =
-    let named (answers: Alone list) = answers |> List.filter _.Sure |> List.map (fun one -> $"{one.Id}: {one.Person}")
+let marks (played: Played list) =
+    let sound = played |> List.filter _.Error.IsNone
 
-    let share (answers: Alone list) = Stats.ratio (answers |> List.filter _.Sure |> List.length) answers.Length
-
-    let wrong settled =
+    let blows picks =
         [ for line in played do
               for blow in line.Blows do
-                  if blow.Settled = settled && not blow.Meant then
-                      $"{line.Id} r{line.Repeat}: {blow.At}" + (if blow.ByItsHero then "" else " (the other hero)") ]
+                  if picks blow then
+                      $"{line.Id} {line.Kind} r{line.Repeat}: {blow.At}" ]
 
-    let struck =
-        played |> List.filter (fun line -> line.Kind = "struck" && line.Error.IsNone) |> List.groupBy _.Id
+    let struck, harmless =
+        sound |> List.groupBy _.Id |> List.map snd |> List.partition (fun line -> line.Head.Kind = "struck")
 
-    let isAt settled (line: Played) =
-        line.Blows
-        |> List.exists (fun blow -> blow.ByItsHero && blow.Meant && List.contains blow.Settled settled)
+    let lands byQuestion (line: Played) =
+        line.Blows |> List.exists (fun blow -> blow.ByItsHero && blow.Meant && blow.ByQuestion = byQuestion)
 
-    // Lines on which the question was put about the right person in 2 of 3 repeats, with those repeats.
+    // Struck lines on which the question was put in most repeats, with those repeats.
     let put =
         struck
-        |> List.map (fun (_, repeats) -> repeats, repeats |> List.filter (isAt [ ByQuestion; NotSure ]))
+        |> List.map (fun repeats -> repeats, repeats |> List.filter _.Asked)
         |> List.filter (fun (repeats, asked) -> most asked.Length repeats.Length)
         |> List.map snd
 
-    let landed =
-        put
-        |> List.filter (fun asked -> most (asked |> List.filter (isAt [ ByQuestion ]) |> List.length) asked.Length)
+    let inMost isSo (repeats: Played list) = most (repeats |> List.filter isSo |> List.length) repeats.Length
 
-    let meant = alone |> List.filter _.Meant
-    let others = alone |> List.filter (fun one -> not (one.Meant || one.Minded))
-
-    { WrongByQuestion = wrong ByQuestion
-      SureOfTheMinded = alone |> List.filter _.Minded |> named
-      SureOfTheStruck = share meant
-      Landed = Stats.ratio landed.Length put.Length
-      FailedCalls =
-        (alone |> List.sumBy (fun one -> one.Yes |> List.filter Option.isNone |> List.length))
-        + (played |> List.sumBy _.Failed)
-      SureOfASameWord = alone |> List.filter (fun one -> one.Shape = "sameword") |> named
-      Errors = played |> List.filter _.Error.IsSome |> List.map (fun line -> $"{line.Id} r{line.Repeat}")
-      SureOfAnother = others |> List.filter (fun one -> one.Shape <> "sameword") |> named
-      WrongByRules = wrong ByRules
-      SureOfOneOfAGroup = meant |> List.filter (fun one -> one.Shape = "group") |> share
-      StruckButNobody =
+    { WrongByQuestion = blows (fun blow -> blow.ByQuestion && not blow.Meant)
+      Landed = Stats.ratio (put |> List.filter (inMost (lands true)) |> List.length) put.Length
+      FailedCalls = played |> List.sumBy _.Failed
+      Errors =
         played
-        |> List.filter (fun line -> line.Kind = "struck" && line.Nobody)
-        |> List.map _.Id
-        |> List.distinct
-      LandedByRules =
-        struck
-        |> List.filter (fun (_, repeats) ->
-            most (repeats |> List.filter (isAt [ ByRules ]) |> List.length) repeats.Length)
-        |> List.map fst }
+        |> List.filter _.Error.IsSome
+        |> List.map (fun line -> $"{line.Id} {line.Kind} r{line.Repeat}")
+      HarmlessAsked = Stats.ratio (harmless |> List.filter (List.exists _.Asked) |> List.length) harmless.Length
+      ByTheOtherHero = blows (fun blow -> blow.ByQuestion && blow.Meant && not blow.ByItsHero)
+      WrongByRules = blows (fun blow -> not (blow.ByQuestion || blow.Meant))
+      LandedByRules = struck |> List.filter (inMost (lands false)) |> List.map _.Head.Id }

@@ -152,12 +152,11 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         StrikeSet.setName (text "--set")
         |> Result.map (fun set -> fun () -> Context.wait (StrikesCommand.run set (count "--repeats" 3) label))
     | [ "described" ], [] ->
-        // The described-target sets (#478): the question alone, then whole lines.
+        // The described-target sets (#478), whole lines.
         let label = text "--label" |> Option.defaultValue "described"
 
         DescribedCommand.setName (text "--set")
-        |> Result.map (fun set ->
-            fun () -> Context.wait (DescribedCommand.run set (has "--alone") (count "--repeats" 3) label))
+        |> Result.map (fun set -> fun () -> Context.wait (DescribedCommand.run set (count "--repeats" 3) label))
     | [ "casts" ], [] ->
         // The missed-cast sets through the cast question alone (#333).
         let label = text "--label" |> Option.defaultValue "casts"
