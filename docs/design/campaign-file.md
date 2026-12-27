@@ -144,14 +144,14 @@ Three stories an arm show only a large fault. C3 is one: every story has it. C1 
 
 ## What is really so: the second try (27 December, marks before the run)
 
-A campaign file gets one more field, `Truth`: one to three sentences that say what is really so behind the mystery. Only the Resolver reads it, on every page, with these rules:
+A campaign file gets one more field, `Truth`: one to three sentences, 400 letters at most, that say what is really so behind the mystery. A file without it is refused. The note adds about 1,000 letters to each of the Resolver's requests. Only the Resolver reads it, on every page, with these rules:
 
 - Never tell it, in the Beat, in what anybody says, or in a fact, a line of lore or a thing. Only what the notes give for this page may tell a part of it: a clue, what the party has earned or finds, what a person they won over tells, an event, or the story's close. That also holds for the secret roles of people, where the early page came from.
-- Never write anything against it, and give no other cause for what the heroes meet. When they look into it and nothing in the notes answers them, the page tells what they see and hear, and the cause stays open.
+- Never write anything against it, and give no other cause for what the heroes meet. Where a note goes against it, the `Truth` holds. When they look into it and nothing in the notes answers them, the page tells what they see and hear, and the cause stays open.
 
-The storyteller, the browser and every other reader are not sent it. An ordinary story has no such line, and its requests stay the same byte for byte: on 39,856 saved pages of ordinary and older campaign stories, what the reviser and the night step are sent, the Resolver's state and the world are as on v2, and none of 43,715 pages gets the new note. The two cassettes replay unchanged.
+The storyteller, the browser and every other reader are not sent it. An ordinary story has no such line, and its requests stay the same byte for byte: on 39,856 saved pages of ordinary and older campaign stories, what the reviser and the night step are sent and the world are as on v2, and none of 43,715 pages gets the new note, the only thing added to the Resolver's request. The two cassettes replay unchanged.
 
-**The run:** `campaign-515-file` alone, seeds 4 to 6 (new dice), 36 turns, normal difficulty, eval mode, two lanes; about 15 GPU minutes. Read as before: two readers with `truth-reader.md`, two blind ones with `reader.md`. The plan that the first two get now has the `Truth` in it, for it is a part of the file.
+**The run:** `campaign-515-file` alone, seeds 4 to 6 (new dice), 36 turns, normal difficulty, eval mode, two lanes; about 15 GPU minutes. Read as before: two readers with `truth-reader.md`, two blind ones with `reader.md`. The plan that the first two get is the one of the first run, without the `Truth`, so that the two runs compare.
 
 | | Mark | Bar |
 |---|---|---|
@@ -160,7 +160,7 @@ The storyteller, the browser and every other reader are not sent it. An ordinary
 | C4 | Pages that tell what is so too early, given by both readers | 0 |
 | C6 | Failed turns, broken rules | 0 |
 
-If C3 or C4 fails, it stops here, and landing is Ryan's decision. No wording is tuned on these stories. **Known before it:** the line answers three of the six pages of C3. The two that were told and not kept, and the storyteller's one, it can help only by its second rule. An early page can also come by chance: the first run had 1 in 111.
+If C3 or C4 fails, it stops here, and landing is Ryan's decision. No wording is tuned on these stories. **Known before it:** the storyline step writes secrets of its own and is not sent the `Truth`. In the three saved stories that was 2 of 16 secrets: one of them leans to another cause, and one comes near to what is so. Neither was in the notes of the six pages of C3. The line answers three of the six pages of C3. The two that were told and not kept, and the storyteller's one, it can help only by its second rule. An early page can also come by chance: the first run had 1 in 111.
 
 ## To choose
 
