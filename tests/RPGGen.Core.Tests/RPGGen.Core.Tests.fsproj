@@ -17,6 +17,7 @@
     <Compile Include="GiftsTests.fs" />
     <Compile Include="HelpingTests.fs" />
     <Compile Include="FoundTwiceTests.fs" />
+    <Compile Include="OneThingTests.fs" />
     <Compile Include="LetGoTests.fs" />
     <Compile Include="BetweenHeroesTests.fs" />
     <Compile Include="TreasureCoinTests.fs" />

@@ -137,7 +137,20 @@ let attempt
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
     let time = Clock.pageTime world rested raw.Time
     let timed = Evolve.fold world time
-    let paid = Rulings.applyPaying context before timed mechanics.Rolls ops
+    let judged = Rulings.applyPaying context before timed mechanics.Rolls ops
+
+    // A thing a new person carries that the answer also makes by itself is one thing (#545).
+    let paid =
+        let refused = (judged.Rejected @ List.map snd judged.Idle) |> List.map _.Op
+        let events = OneThing.settle timed raw.Beat ops refused judged.Events
+
+        if events = judged.Events then
+            judged
+        else
+            { judged with
+                Events = events
+                World = Evolve.fold timed (events @ judged.OvercomeXp) }
+
     let lateDropped = paid.XpDropped |> List.map _.Op
     let xpDropped = xpDropped @ paid.XpDropped
 
