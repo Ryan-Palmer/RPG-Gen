@@ -428,20 +428,23 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
             Title = title
             Genre = "the canned story (fake engine)"
             Party = party } ]
+      Lands = Backend.lands
       Opening =
         fun beginning _ _ emit cancel ->
             task {
                 use _opening = Telemetry.span "opening"
                 do! pause pauses.Interpret cancel
 
+                // The canned words, over a world and party that are not the canned ones.
+                let over spec =
+                    { canned.Head with
+                        Events = Setup.opening spec |> Result.defaultValue canned.Head.Events }
+
                 let page =
                     match beginning with
                     | NextBook(sequel, _) -> sequelOpening canned sequel
-                    | FromTale _ -> canned.Head
-                    // The canned words, over the world and party that were written.
-                    | Written(spec, _) ->
-                        { canned.Head with
-                            Events = Setup.opening spec |> Result.defaultValue canned.Head.Events }
+                    | FromTale key -> Lands.openings.TryFind key |> Option.map over |> Option.defaultValue canned.Head
+                    | Written(spec, _) -> over spec
 
                 return!
                     narrate

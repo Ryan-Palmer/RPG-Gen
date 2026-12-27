@@ -21,6 +21,24 @@ let tests =
               Expect.equal compass.Party (Samples.compass.Party |> List.map _.Name) "party"
           }
 
+          test "a surprise begins in the land that is drawn, and no list of the page's names a land" {
+              let backend, _, _ = Backend.live ()
+              let land = backend.Lands.Head
+              Expect.equal backend.Lands.Length Lands.openings.Count "every land"
+
+              Expect.equal
+                  (Program.newStoryOf
+                      (fun _ -> Error "nobody")
+                      (fun () -> Some land)
+                      backend.Tales
+                      "{\"Surprise\":true}")
+                  (Ok(land.Title, Backend.FromTale land.Key, None))
+                  "the drawn land"
+
+              let titles = backend.Tales |> List.map _.Title
+              Expect.isFalse (backend.Lands |> List.exists (fun land -> List.contains land.Title titles)) "none told"
+          }
+
           testTask "a tale the library does not have is refused before any call" {
               let backend, _, _ = Backend.live ()
 

@@ -68,4 +68,22 @@ let tests =
           test "a third live there, a third have just come, a third sit in an inn or a market" {
               Expect.equal (Lands.starts |> List.map (snd >> List.length)) [ 6; 5; 5 ] "6, 5 and 5"
               Expect.equal Lands.openings.Count 16 "no Id twice"
+          }
+
+          test "a surprise is a land not told yet, and when all are told, the one told longest ago" {
+              let title key = Lands.openings[key].Bible.Title
+              let draw seed told = Lands.draw (Rng.seeded seed) told
+              let first = [ for seed in 1UL .. 200UL -> draw seed [] ]
+              Expect.equal (first |> List.distinct |> List.length) 16 "any of them"
+
+              let all = lands |> List.map (fst >> title)
+
+              for left in lands |> List.map fst do
+                  let told = all |> List.filter ((<>) (title left))
+                  Expect.equal (draw 7UL told) left "the only one left"
+
+              // Newest first: a land told twice counts from its last telling.
+              let told = [ all[3]; "The Silver Compass"; yield! all ]
+              Expect.equal (title (draw 7UL told)) (List.last all) "the oldest"
+              Expect.equal (title (draw 7UL (told @ [ List.last all; all[3] ]))) (List.last all) "by its last telling"
           } ]

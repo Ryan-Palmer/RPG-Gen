@@ -835,3 +835,15 @@ let starts: (Start * (string * Setup.OpeningSpec) list) list =
 
 /// The 16 openings, by the Id of their row in `Tables.Regions`.
 let openings: Map<string, Setup.OpeningSpec> = starts |> List.collect snd |> Map.ofList
+
+/// The land that a surprise begins in, given the titles of the worlds already told, the newest first: any that has not been
+/// told, and once all have been, the one told longest ago.
+let draw (rng: Rng) (told: string list) : string =
+    let lastTold (spec: Setup.OpeningSpec) =
+        told |> List.tryFindIndex (fun title -> Slug.ofName title = Slug.ofName spec.Bible.Title)
+
+    let ages = openings |> Map.toList |> List.map (fun (key, spec) -> key, lastTold spec)
+
+    match ages |> List.filter (snd >> Option.isNone) with
+    | [] -> ages |> List.maxBy snd |> fst
+    | untold -> fst untold[rng.Next untold.Length - 1]

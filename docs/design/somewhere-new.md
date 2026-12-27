@@ -100,3 +100,31 @@ Ryan said yes to both questions. Section 4 stands. This fixes what it left open;
 - **N6** also counts broken invariants of every page.
 - **The readers' brief and the scorer** are `spikes/somewhere-new/brief.md` and `read.fsx`. The readers finish the openings before they open the plans, which are in another order.
 - **After a failed mark** section 4 says what follows, and no land's words change between the run and the score.
+
+## 7. The smoke run, 27 December: every mark passes
+
+Runs `20261227-163452-somewhere-lands` and `20261227-163555-somewhere-tales`, eval mode, 12 stories, 0 failed; build of the commit before the run. Two blind readers.
+
+| | Lands | Tales | |
+|---|---|---|---|
+| N1 the opening works (5) | 6 and 6 of 6 | 4 and 4 | pass |
+| N2 it keeps to the world (6) | 6 and 6 | 6 and 6 | pass |
+| N3 page and state both right (6, and at most 2 fewer) | **12 of 12** | 9 of 12 | pass |
+| N4 the state goes elsewhere (1) | 0 | 1 | pass |
+| N5 hangs together (4, and at most 1 fewer) | 6 and 6 | 5 and 5 | pass |
+| N6 failed, broken invariants (0) | 0 | 0 | pass |
+| R would go on playing | 6 and 5 | 5 and 6 | |
+
+- **What it does not show:** that lands are better than tales. Six stories show only a large fault, and there was none.
+- **"On the way" counts as right in N3,** as in #484. On 7 of the 12 land moves the page ends before the party arrives, while the state has them there already (tales: 5 of the 9 that count). That is how play is today, and not a matter of the lands.
+- **The openings are alike in kind.** Two of the six open on an unnatural silence, one on unnatural soot, one on water gone wrong, one on knocking from below. The planner picks them, and nothing here changes that; the tales have the same leaning (noise below, a stolen relic).
+- **The start** took 50 to 81 s in the lands and 57 to 93 s in the tales, two at a time.
+- **The writing was read once by a fresh editor before the run.** What it found was mended first: a hero whose magic broke his land's own rule, a hero too close to a famous one, a title that a book series has, and jokes and numbers used again and again.
+
+**The card is in** (`Lands.draw`, `Surprise` in the new-story request, `tests/e2e/surprise.spec.ts`). Its name is Ryan's to pick; what stands there now is the first of three:
+
+| Title | Line | Button |
+|---|---|---|
+| **A tale you do not know yet** | The book picks the land and the two heroes. | Surprise me |
+| Let the book choose | A land and two heroes that you have not met. | Surprise me |
+| Surprise me | The book picks the land and the two heroes. | Open the book |
