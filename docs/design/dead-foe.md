@@ -34,6 +34,7 @@ Since #400 there are only 29 beaten foes with a later page, and one came back: t
 ## The cure
 
 - **Built** on `claude/dead-foe-537`: "people: Iron Sentry [iron-sentry] (dead)". The Interpreter, Resolver and Narrator read the same list. One test. No recording changes, and all unit tests pass.
+  The mark gives nothing away: of 462 saved deaths of others, none happened out of the party's sight.
 - **Not a ban on the name.** Code refuses a dead one's name only on a round page (#220, #524). Of the 9 namesakes made off a round page, 6 are plainly another of the kind ("a second skeleton"), 2 are unclear and 1 is the Sentry. A ban would refuse six good foes to stop one.
 - **Nothing for bands now.** To make several bodies of one is a feature, for five foes. Look again if a band killed since #400 fights on.
 
