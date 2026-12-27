@@ -84,7 +84,10 @@ module Notebook =
 
     let isEmpty (notebook: DmNotebook) = notebook = DmNotebook.Empty
 
-    let running (clock: ProgressClock) = not clock.Stopped && clock.Filled < clock.Steps.Length
+    /// Every step was done, in a story from before #339. An aim with no steps (#561) is never done.
+    let isDone (clock: ProgressClock) = not clock.Steps.IsEmpty && clock.Filled >= clock.Steps.Length
+
+    let running (clock: ProgressClock) = not clock.Stopped && not (isDone clock)
 
     let earned (secret: Secret) = secret.EarnedOn.IsSome
 
