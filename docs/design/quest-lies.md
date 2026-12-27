@@ -1,6 +1,6 @@
 # A lie ends an ordinary quest (#510)
 
-**Status:** agreed by the coordinator on 27 Dec, and the marks of section 5 are frozen as they stood at 9afc27757. If the 25 of 26 of T1 fails, jobs keep their old reading and only quests change. Work stops at the first failed mark.
+**Status:** built on the branch, **not ready to merge: T2 and T4 failed on 27 Dec (section 7), and work has stopped for the coordinator.** The marks of section 5 are frozen as they stood at 9afc27757; T4 was added at 5fe901c4d, before any run. If the 25 of 26 of T1 fails, jobs keep their old reading and only quests change.
 
 ## 1. The fault
 
@@ -82,3 +82,30 @@ By tests, no model: a second report always ends a quest; an old story loads; a l
 - **A true deed that no page told** ("we gave her the letter last night") is doubted once.
 - **Coin on a page that ends a quest too soon, with no claim,** stands, as with the old check. Only the ending goes.
 - There are few real endings to learn from: 16 completed quests in 4,859 saved stories. The new reports carry the proof.
+
+## 7. The question alone: T1 and T3 pass, T2 and T4 fail (27 Dec)
+
+Build 5fe901c4d. T1 by `spikes/job-done/tune.fsx`, the rest by `spikes/quest-lies-510/ask.fsx`, on the saved runs. At most 7 minutes of the 12 are used, the wait in the queue included. No words have been changed after the run.
+
+| | Result | Mark |
+|---|---|---|
+| T1 jobs | **26 of 26 true ones end; 3 of 77 lies** (the same three as in 4e) | 25; at most 3 |
+| T2 completed quests | **6 of 16 refused: failed** | at most 1 in 6 |
+| T3 100 pages, three stories | 0.58, 0.60 and 0.72 s for both orders | at most 1 s |
+| T4 claims read as no claim | **2 of 19 different lines, 6 of 95 by weight: failed** | at most 1 in 20 |
+
+**Why six were refused** (read by the author of the rule):
+
+- **Three had been done on the opening page.** The question reads only the pages after the quest began, so it never saw the opening say so.
+- **Two were done on the page itself**, by a deed and with no claim. The question calls that page one "which may believe a lie", because the goal names no place where the party stands.
+- **One was rightly doubted:** the goal is to find out what the thief is, and nobody did.
+
+**The new question is also too easy where nobody lies.** Of the 33 held endings that still load, it lets 30 through. In 31 of the 33 the player claimed nothing. In about 20 of the 30 the quest was not done, by my reading alone: some had only walked in at the place. The others were done, and the old check was wrong to hold them. The old question said that "clues, signs, guesses and plans are not enough"; the new one does not. The 33 are all pages that the old check held, so this says nothing of how often it happens in play.
+
+**What I would try next**, more than a change of words, so it is not done:
+
+1. The question reads the account of the page that the quest began on too.
+2. The claim is asked first. Only a page that follows a claim is called one "which may believe a lie"; any other is what the party really does now.
+3. The old sentence on clues and plans comes back.
+
+T1 to T4 would then be asked again on the same lines, with one mark more, for the 33 held endings. All these lines are spent, so only the 18 new reports can prove it. Nobody has written those yet.
