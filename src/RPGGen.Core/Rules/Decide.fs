@@ -1332,7 +1332,7 @@ let private changesNothing (world: World) (accepted: Op list) (op: Op) =
     | _ -> false
 
 /// Of the ops in `Applied.Idle`, those that are the same money twice: `TreasureCoin`'s (`changesNothing` never takes a sum
-/// of coin or an item made), and the purse whose coin paid (#354).
+/// of coin or an item made), the heroes' new gold taken back (`TakenBack`, #538), and the purse whose coin paid (#354).
 let sameMoney (idle: Op) =
     match idle with
     | ChangeGold(_, gold) -> gold <> 0
@@ -1347,7 +1347,7 @@ type Applied =
         Events: Event list
         Rejected: Rejection list
         /// Refused ops the answer is right without, each with its position in it: those that would have changed nothing
-        /// (`changesNothing`, #325), the same money twice (`TreasureCoin`, #413), a thing made twice (`FoundTwice`, #411) and a paid
+        /// (`changesNothing`, #325), the same money twice (`TreasureCoin`, #413) or taken back (`TakenBack`, #538), a thing made twice (`FoundTwice`, #411) and a paid
         /// reward's own promise (`Rewards.paidHere`, #350). Not in Rejected, so not repaired.
         Idle: (int * Rejection) list
         Accepted: (Op * World) list
@@ -1362,7 +1362,7 @@ type private Verdict =
     | Unjudged
     | Refused of reasons: string list
     /// The same money as a treasure in the answer (`TreasureCoin`), or a thing it hands over made again (`FoundTwice`):
-    /// dropped, not repaired. So is a paid reward's own promise (`Rewards.paidHere`, #350).
+    /// dropped, not repaired. So are a paid reward's own promise (`Rewards.paidHere`, #350) and new gold taken back (`TakenBack`, #538).
     | Repeats of reason: string
 
 /// A new thing found where the answer has taken the party, a place it made (#519, docs/design/new-place-finds.md). That
@@ -1502,7 +1502,7 @@ let private refusedExcuses (world: World) (judged: (Op * Verdict) list) (applied
 
 /// Reject what only the whole answer shows to be wrong and apply the answer again, until a pass finds nothing new: a
 /// quest's end or a payment the rules refused (`refusedExcuses`), the reward of a quest that so did not end (`Rewards.unfinished`, #503), too
-/// much of a job's pay, or any once it is over (`JobAdvance`, `JobClosed`, #334), the duplicates of a payment, then the gifts nothing stands behind (`Gifts`, #261), then a treasure paid as coin too
+/// much of a job's pay, or any once it is over (`JobAdvance`, `JobClosed`, #334; between them the heroes' new gold taken back, `TakenBack`, #538: dropped, not repaired), the duplicates of a payment, then the gifts nothing stands behind (`Gifts`, #261), then a treasure paid as coin too
 /// (`TreasureCoin`, #353; not after a sum was lowered, for that can make two sums alike), then a thing handed over that is made again
 /// too (`FoundTwice`, #411), all on an exploration page, then a finished quest's reward promised beside its payment
 /// (`Rewards.repeated`, #350: dropped, not repaired; nor this after a sum was lowered), then the gains over the page's limit (`PageLimit.over`, #271), so a
@@ -1528,6 +1528,7 @@ let rec private settled
         [ fun () -> refuse (refusedExcuses world judged applied accepted)
           fun () -> refuse (Rewards.unfinished accepted applied.Rejected applied.World)
           fun () -> onPage (fun denials -> refuse (JobAdvance.refused denials accepted applied.World))
+          fun () -> onPage (fun denials -> TakenBack.payments denials accepted |> repeats TakenBack.reason)
           fun () -> onPage (fun denials -> refuse (JobClosed.refused denials accepted applied.World))
           fun () -> onPage (fun _ -> refuse (Promises.duplicates accepted))
           fun () -> onPage (fun denials -> refuse (Gifts.unearned denials accepted (applied.Rejected |> List.map _.Op)))
