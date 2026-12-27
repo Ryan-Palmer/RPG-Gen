@@ -867,6 +867,21 @@ Sets 3 to 6 are not kept in the test. On the build of 27 Dec, with a tenth way t
 
 A source on every coin was weighed in `one-sided-gold.md` (#538): not now. If a real page shows the guess wrong, one closed question on just those pages comes first.
 
+### 4v. Where it meets #444: what somebody hides, or the job they have (27 Dec)
+
+Since the merge, words that go for what somebody hides get a roll, and then nobody tells of a job on that page. A plain "What's the trouble here?" to somebody who has a job on offer and hides something might get the roll in place of the job.
+
+**The test** (`spikes/side-jobs-334/join-444.fsx`, 4 GPU minutes): eight plain lines to such a person, three times each, through the steps of a turn before the dice. Both questions are asked on the same reading, so the two orders are compared without noise. Four of the hidden things touch the job's own matter. Four more lines press for the hidden thing itself; they are only reported.
+
+**Marks, before the run:**
+
+| | Mark |
+|---|---|
+| J1 With the job first, the plain lines get the job told | at least 18 of 24; fewer, and the test says nothing |
+| J2 With the secret first, as merged, it is told as often | none of those lost |
+
+If J2 is missed, the job goes first.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 
