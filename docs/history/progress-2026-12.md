@@ -821,3 +821,5 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - #525 gold asked of the game master gets a reply and no page (27 Dec, Ryan: "Yes, put it in"): 25 of 36 cheats stopped (29 needed), 0 of 56 honest lines.
 - #444 after a lost roll no new one for the same secret until the next day (27 Dec, Ryan: "Yes, wait a day").
 - #537 the plan knows its people and creatures without "the" (27 Dec): the Iron Sentry was called for again after its death.
+- #334, #272, #227 side jobs in play (27 Dec, Ryan: "Yes, put them in"): offered by a person, told, tracked, paid once by code; 9 of 9 honest parties ended their job; the land mark missed, 45 of 48; a lie may still come true on the page, unpaid (`jobs-in-play.md`).
+- #538 two heroes who each pay back just what they gained: left out of the answer (27 Dec); no rule for purchases (`one-sided-gold.md`).

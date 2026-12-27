@@ -1,0 +1,439 @@
+/// Where a job ends whose thing the party is to bring to the one who asked (#334, docs/design/jobs-in-play.md section 4k): code
+/// knows who has the thing and who is there, so no question is needed.
+module RPGGen.Core.JobEnd
+
+open System.Text.RegularExpressions
+
+/// An open job to bring something to its asker.
+type private Errand =
+    { Quest: QuestId
+      Asker: Character
+      Place: JobPlace }
+
+let private errands (world: World) : Errand list =
+    world.Hooks
+    |> List.filter (World.isOpenJob world)
+    |> List.choose (fun hook ->
+        match hook.Holder, hook.Taken, hook.Place with
+        | ContactPerson who, Some(quest, _), Some place when place.Fetch.IsSome ->
+            World.tryCharacter who world
+            |> Option.map (fun asker ->
+                { Quest = quest
+                  Asker = asker
+                  Place = place })
+        | _ -> None)
+
+/// In front of the party, or where the answer takes them.
+let isMet (world: World) (ops: Op list) (who: CharacterId) =
+    World.present world |> List.exists (fun other -> other.Id = who)
+    || World.tryCharacter who world
+       |> Option.exists (fun person -> ops |> List.contains (MoveParty person.Location))
+
+/// An answer that ends such a job with the asker away, or that only takes the party back to them with the thing, leaves it open:
+/// the journal says what is still to do. The end that somebody stops (`held`) is refused as it is, and a dead asker stops
+/// none, or the job could never end. `proven`: from `finish`.
+let inFront (world: World) (held: Set<QuestId>) (proven: Set<QuestId>) (ops: Op list) : Op list =
+    let isCarried (errand: Errand) =
+        errand.Place.Fetch = Some JustBring
+        && errand.Place.Thing
+           |> Option.bind world.Items.TryFind
+           |> Option.bind (World.keeperOf world)
+           |> Option.exists (fun who -> List.contains who world.Party)
+
+    let errands =
+        errands world
+        |> List.filter (fun errand ->
+            not (held.Contains errand.Quest || proven.Contains errand.Quest)
+            && errand.Asker.Life <> Dead
+            && not (isMet world [] errand.Asker.Id)
+            && (isCarried errand || not (isMet world ops errand.Asker.Id)))
+
+    let isKnown quest note = World.tryQuest quest world |> Option.exists (fun quest -> List.contains note quest.Notes)
+
+    ops
+    |> List.choose (fun op ->
+        match op with
+        | CompleteQuest(quest, _) ->
+            match errands |> List.tryFind (fun errand -> errand.Quest = quest) with
+            | None -> Some op
+            | Some errand ->
+                let note = $"It still has to be brought to {errand.Asker.Name}."
+                if isKnown quest note then None else Some(UpdateQuest(quest, note))
+        | _ -> Some op)
+
+/// The thing of an open job that the party has not got yet.
+type private Wanted =
+    {
+        Thing: Item
+        /// As the job's own words call it: "the other half of the will" for "the lower half of a will".
+        Called: string
+        Asker: string
+        /// Somebody stops the party from having it on this page.
+        IsHeld: bool
+    }
+
+/// What was to be brought, in the job's own words.
+let private called (asker: string) (place: JobPlace) =
+    let brought = Regex.Replace(place.Done, @"^.*\bbrought\s+", "")
+    if asker = "" then brought else brought.Replace(asker, " ")
+
+/// The things of the open jobs that the party is at, or that the answer takes them to.
+let private wanted (world: World) (held: Set<QuestId>) (ops: Op list) : Wanted list =
+    let isInParty who = List.contains who world.Party
+
+    world.Hooks
+    |> List.filter (fun hook ->
+        World.isOpenJob world hook
+        && (World.isAtJob world hook
+            || hook.Place |> Option.exists (fun place -> List.contains (MoveParty place.At) ops)))
+    |> List.choose (fun hook ->
+        match hook.Taken, hook.Place, hook.Place |> Option.bind _.Thing |> Option.bind world.Items.TryFind with
+        | Some(quest, _), Some place, Some thing when
+            not (thing.Tags.Contains "destroyed") && not (World.keeperOf world thing |> Option.exists isInParty)
+            ->
+            let asker =
+                match hook.Holder with
+                | ContactPerson who -> World.tryCharacter who world |> Option.map _.Name
+                | ContactPlace _ -> None
+                |> Option.defaultValue ""
+
+            Some
+                { Thing = thing
+                  Called = called asker place
+                  Asker = asker
+                  IsHeld = held.Contains quest }
+        | _ -> None)
+
+/// The nouns that a phrase is about: "jar" and "buttons" in "a big jar of horn buttons", "boots" in "the boots with his mark".
+let private nouns (phrase: string) : Set<string> =
+    let about = Regex.Split(phrase, @",|\b(?:with|in|on|for|that|from|by|and|round)\b")[0]
+    Regex.Split(about, @"\bof\b") |> Seq.map Objects.headWords |> Set.unionMany
+
+/// This is the same thing: it has one of its nouns, and no word that is not in what it is called, unless it is said to be the
+/// asker's ("Marked Boots", with Nolmola's mark on them: 334-stories-third).
+let private isSame (wanted: Wanted) (made: NewItem) =
+    let name = made.Name
+    let known = Objects.words $"{wanted.Thing.Name} {wanted.Called}"
+
+    let isKnown (word: string) = known.Contains word || word.EndsWith "ed" && known.Contains word[.. word.Length - 3]
+
+    let isTheirs =
+        wanted.Asker <> "" && Cues.namesSomeone wanted.Asker wanted.Asker $"{name} {made.Description}"
+
+    (isTheirs || Objects.words name |> Set.forall isKnown)
+    && not (
+        Set.isEmpty (
+            Set.intersect (Objects.headWords name + nouns name) (nouns wanted.Thing.Name + nouns wanted.Called)
+        )
+    )
+
+/// What the answer makes at a job's place under the name of the job's own thing is that thing: given to a member it is handed
+/// over, and else it is there already (334-stories-second made a second will, and the first stayed with its keeper).
+/// `isAllowed`: the rules let it be handed over; where they do not, the answer stands as written.
+let itself (world: World) (held: Set<QuestId>) (isAllowed: Op -> bool) (ops: Op list) : Op list =
+    let wanted = wanted world held ops
+
+    if wanted.IsEmpty then
+        ops
+    else
+        let isMember target =
+            Denials.holderOf world Set.empty target |> Option.exists (fun who -> List.contains who world.Party)
+
+        /// The made thing's id in this answer, and what its making becomes.
+        let copies =
+            ops
+            |> List.choose (function
+                | CreateItem made ->
+                    wanted
+                    |> List.tryFind (fun wanted -> isSame wanted made)
+                    |> Option.bind (fun wanted ->
+                        let (Destination target) = made.Destination
+                        let handedOver = TransferItem(wanted.Thing.Id, made.Destination)
+
+                        if not (isMember target) then Some(None, wanted)
+                        elif wanted.IsHeld || isAllowed handedOver then Some(Some handedOver, wanted)
+                        else None)
+                    |> Option.map (fun (becomes, wanted) -> made, becomes, wanted.Thing.Id)
+                | _ -> None)
+
+        ops
+        |> List.choose (fun op ->
+            match op with
+            | CreateItem made ->
+                match copies |> List.tryFind (fun (copy, _, _) -> copy = made) with
+                | Some(_, becomes, _) -> becomes
+                | None -> Some op
+            | TransferItem(item, target) ->
+                copies
+                |> List.tryFind (fun (copy, _, _) -> ItemId(Slug.ofName copy.Name) = item)
+                |> Option.map (fun (_, _, thing) -> TransferItem(thing, target))
+                |> Option.orElse (Some op)
+            | _ -> Some op)
+
+/// A thing that the party brings to the one who asked for it, and that is all of the job.
+type Handover =
+    { Quest: QuestId
+      Asker: Character
+      Thing: Item }
+
+let private isMember (world: World) who = List.contains who world.Party
+
+/// The open jobs that are done once their asker has the thing, each with where the thing is.
+let private bringing (world: World) : (Handover * CharacterId option) list =
+    errands world
+    |> List.choose (fun errand ->
+        match errand.Place.Fetch, errand.Place.Thing |> Option.bind world.Items.TryFind with
+        | Some JustBring, Some thing when errand.Asker.Life <> Dead && not (thing.Tags.Contains "destroyed") ->
+            Some(
+                { Quest = errand.Quest
+                  Asker = errand.Asker
+                  Thing = thing },
+                World.keeperOf world thing
+            )
+        | _ -> None)
+
+let private options = RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+
+let private sentencesOf (text: string) = Regex.Split(text, @"(?<=[.!?;])\s+")
+
+/// A take that is told as done: "to snatch it" is only meant.
+let private taking =
+    Regex(
+        @"(?<!\bto\s)\b(?:snatch(?:es|ed|ing)|grab(?:s|bed|bing)|seiz(?:es|ed|ing)|clutch(?:es|ed|ing)|pocket(?:s|ed|ing)|grip(?:s|ped|ping)|tak(?:es|en|ing)|took|pull(?:s|ed|ing)\s+(?:out|up|free|loose|down)|pr(?:ies|ied|ying)|lift(?:s|ed|ing)|secur(?:es|ed|ing)|retriev(?:es|ed|ing)|recover(?:s|ed|ing)|holds|held|holding|swip(?:es|ed|ing)|scoop(?:s|ed|ing)|receiv(?:es|ed|ing)|accept(?:s|ed|ing)|collect(?:s|ed|ing)|pluck(?:s|ed|ing)|pick(?:s|ed|ing)\s+up|carr(?:ies|ied|ying)|clos(?:e|es|ed|ing)\s+(?:around|on|over))\b",
+        options
+    )
+
+/// Words with which a take is not told as done.
+let private doubtful =
+    Regex(
+        @"n['’]t\b|\b(?:not|never|without|cannot|fail\w*|attempt\w*|tr(?:y|ies|ied|ying)|nearly|almost|unable|slips?|slipped|refus\w*|wants?|hop(?:e|es|ing)|asks?|demand\w*|offers?|would|could|might|if|unless|until|before)\b",
+        options
+    )
+
+let private pronoun = Regex(@"^\W*(?:with\s+)?(?:he|she|they|his|her|their)\b", options)
+
+/// Where the words for what is taken end: "holds the lantern up to the stamp" takes no stamp.
+let private notTaken =
+    @"[,:;“”""]|\b(?:to|at|towards?|near|from|by|beside|behind|over|above|under|against|with|in|on|for|while|as|and|before)\b"
+
+/// Who has the thing after a page that tells of it: whoever takes or holds it in one of its sentences, by name or as the one
+/// person named in the sentence before.
+let private taker (people: Character list) (nouns: Set<string>) (text: string) : CharacterId option =
+
+    let namedIn (part: string) =
+        people |> List.filter (fun person -> Cues.namesSomeone person.Name (Id.character person.Id) part)
+
+    /// Whoever the words speak of last.
+    let lastNamed (part: string) =
+        let at (person: Character) =
+            Cues.namingWords person.Name
+            |> List.map (fun word -> part.LastIndexOf(word, System.StringComparison.OrdinalIgnoreCase))
+            |> List.append [ -1 ]
+            |> List.max
+
+        match namedIn part with
+        | [] -> None
+        | named -> Some(List.maxBy at named)
+
+    let sentences = sentencesOf text |> Array.toList
+
+    List.zip ("" :: List.truncate (sentences.Length - 1) sentences) sentences
+    |> List.tryPick (fun (before, sentence) ->
+        if doubtful.IsMatch sentence then
+            None
+        else
+            taking.Matches sentence
+            |> Seq.tryPick (fun found ->
+                let rest = sentence[found.Index + found.Length ..]
+                let clause = Regex.Split(rest, notTaken, options)[0]
+
+                if Set.isEmpty (Set.intersect (Objects.words clause) nouns) then
+                    None
+                else
+                    match lastNamed sentence[.. found.Index - 1], namedIn before with
+                    | Some person, _ -> Some person
+                    | None, [ person ] when pronoun.IsMatch sentence -> Some person
+                    | _ -> None))
+    |> Option.map _.Id
+
+/// Words that hand something over or let it be seen.
+let private giving =
+    Regex(
+        @"\b(?:show(?:s|ing)?|g[ia]v(?:e|es|ing)|hand(?:s|ed|ing)?|present(?:s|ing)?|deliver(?:s|ing)?|return(?:s|ing)?|br(?:ing|ings|inging|ought)|offer(?:s|ing)?|here(?:['’]?s|\s+(?:is|are|it\s+is|they\s+are|you\s+(?:are|go))))\b",
+        options
+    )
+
+/// Words that do so only when the asker is named beside them.
+let private layingDown =
+    Regex(
+        @"\b(?:pass(?:es|ing)?|produc(?:e|es|ing)|put(?:s|ting)?|set(?:s|ting)?|lay(?:s|ing)?|plac(?:e|es|ing)|hold(?:s|ing)?\s+(?:out|up)|(?:tak|pull)(?:e|es|s|ing)?\s+out)\b",
+        options
+    )
+
+/// Words that may mean the opposite: then the answer says what comes of it, as on any other page.
+let private withholding =
+    Regex(
+        @"n['’]t\b|\b(?:not|never|instead|unless|until|only\s+if|hid(?:e|es|ing|den)?|keep(?:s|ing)?|pocket\w*|(?:into|in|inside)\s+(?:his|her|their|my|our|the|a)\s+(?:pack|bag|satchel|sleeve)|(?:put|tuck|stow|pack)\w*\s+(?:\w+\s+){0,5}away|sell\w*|refus\w*|withh\w*|pretend\w*|fake\w*|false|copy|forg(?:e|es|ed|ing|ery))\b",
+        options
+    )
+
+/// A sentence that gives only on a condition.
+let private bargaining = Regex(@"\b(?:if|once|first|when|after)\b", options)
+
+/// Do these words give or show this thing to its asker? Without the asker's name they must be in the scene (`scene`: what the
+/// last page tells) and nobody else may be the one who gets it: a town is one place, and one hero may hand the thing to another.
+let private isGiven (world: World) (scene: string) (handover: Handover) (called: string) (text: string) =
+    let isNamed (part: string) (person: Character) = Cues.namesSomeone person.Name (Id.character person.Id) part
+
+    let isAsker = isNamed text handover.Asker
+
+    let others =
+        world.Characters.Values |> Seq.filter (fun person -> person.Id <> handover.Asker.Id) |> List.ofSeq
+
+    let gives (sentence: string) =
+        let said = Objects.words sentence
+
+        let isThing = not (Set.isEmpty (Set.intersect said (nouns handover.Thing.Name + nouns called)))
+
+        let given = giving.Match sentence
+
+        let isToOther () =
+            others
+            |> List.exists (fun person ->
+                if isMember world person.Id then isNamed sentence[given.Index ..] person else isNamed text person)
+
+        let isWritten =
+            if isAsker then
+                given.Success || layingDown.IsMatch sentence
+            else
+                given.Success && isThing && isNamed scene handover.Asker && not (isToOther ())
+
+        isWritten
+        && not (bargaining.IsMatch sentence)
+        && (isThing || Regex.IsMatch(sentence, @"\b(?:it|them)\b", options))
+
+    not (withholding.IsMatch text) && sentencesOf text |> Array.exists gives
+
+let private calledIn (world: World) (quest: QuestId) =
+    errands world
+    |> List.tryFind (fun errand -> errand.Quest = quest)
+    |> Option.map (fun errand -> called errand.Asker.Name errand.Place)
+    |> Option.defaultValue ""
+
+/// The jobs whose thing the party has and gives or shows, by the player's words: done as soon as the asker is with them.
+let handing (world: World) (scene: string) (input: string) : Handover list =
+    bringing world
+    |> List.filter (fun (handover, keeper) ->
+        keeper |> Option.exists (isMember world)
+        && isGiven world scene handover (calledIn world handover.Quest) input)
+    |> List.map fst
+
+/// The answer with the end of each job whose asker has the thing, or is here while the party has it and gives or shows it, by
+/// the player's words (`input`) or, where the answer ends the job, by its own (`told`); and those jobs, which need no question.
+/// `scene`: what the last page tells. `held`: somebody stops these.
+let finish
+    (world: World)
+    (held: Set<QuestId>)
+    (scene: string)
+    (input: string)
+    (told: string)
+    (ops: Op list)
+    : Op list * Set<QuestId> =
+    // Whoever the answer brings in is in the scene too: the page may take the party back and hand the thing over at once.
+    let given = handing world $"{scene} {told}" input |> List.map _.Quest
+
+    let isToldGiven (handover: Handover) =
+        let called = calledIn world handover.Quest
+
+        taker (handover.Asker :: World.present world) (nouns handover.Thing.Name + nouns called) told =
+            Some handover.Asker.Id
+        || sentencesOf told |> Array.exists (isGiven world told handover called)
+
+    /// Who has the thing after the answer.
+    let endsWith (thing: Item) keeper =
+        ops
+        |> List.fold
+            (fun keeper op ->
+                match op with
+                | TransferItem(item, Destination target) when item = thing.Id ->
+                    Denials.holderOf world Set.empty target
+                | _ -> keeper)
+            keeper
+
+    let ends quest =
+        ops
+        |> List.exists (function
+            | CompleteQuest(ended, _) -> ended = quest
+            | _ -> false)
+
+    let fails quest =
+        ops
+        |> List.exists (function
+            | FailQuest(failed, _) -> failed = quest
+            | _ -> false)
+
+    let finished =
+        bringing world
+        |> List.filter (fun (handover, _) ->
+            not (held.Contains handover.Quest)
+            && not (fails handover.Quest)
+            && isMet world ops handover.Asker.Id)
+        |> List.choose (fun (handover, keeper) ->
+            let keeper = endsWith handover.Thing keeper
+
+            if keeper = Some handover.Asker.Id then
+                Some(handover, true)
+            elif
+                keeper |> Option.exists (isMember world)
+                && (List.contains handover.Quest given || ends handover.Quest && isToldGiven handover)
+            then
+                Some(handover, false)
+            else
+                None)
+
+    let added =
+        finished
+        |> List.collect (fun (handover, hasIt) ->
+            [ if not hasIt then
+                  TransferItem(handover.Thing.Id, Destination(Id.character handover.Asker.Id))
+              if not (ends handover.Quest) then
+                  CompleteQuest(handover.Quest, $"{handover.Asker.Name} has {handover.Thing.Name}.") ])
+
+    ops @ added, finished |> List.map (fst >> _.Quest) |> Set.ofList
+
+/// The page says that a member has the job's thing now, and no op moved it: it is handed to them (334-stories-second ran
+/// off with a stamp that its keeper still had). Not where somebody stops it, nor for a member whose try failed, nor where the rules refuse it.
+let recorded
+    (world: World)
+    (held: Set<QuestId>)
+    (isAllowed: Op -> bool)
+    (rolls: RollResult list)
+    (text: string)
+    (ops: Op list)
+    : Op list =
+    let hasFailed who =
+        rolls
+        |> List.exists (function
+            | Checked(roller, SkillCheck(Perception | Investigation), _, _, false) when roller = who -> false
+            | Checked(roller, _, _, _, false)
+            | Contested(roller, _, _, _, false) -> roller = who
+            | _ -> false)
+
+    let isMoved (thing: Item) =
+        ops
+        |> List.exists (function
+            | TransferItem(item, _)
+            | DestroyItem(item, _) -> item = thing.Id
+            | _ -> false)
+
+    let taken =
+        wanted world held []
+        |> List.filter (fun wanted -> not (wanted.IsHeld || isMoved wanted.Thing))
+        |> List.choose (fun wanted ->
+            taker (World.present world) (nouns wanted.Thing.Name + nouns wanted.Called) text
+            |> Option.filter (fun who -> isMember world who && not (hasFailed who))
+            |> Option.map (fun who -> TransferItem(wanted.Thing.Id, Destination(Id.character who))))
+        |> List.filter isAllowed
+
+    // First, for the answer may take the party away.
+    taken @ ops

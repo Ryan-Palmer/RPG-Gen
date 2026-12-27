@@ -193,8 +193,7 @@ let words (text: string) =
 let private live (item: Item) = not (item.Tags.Contains "destroyed")
 
 /// What the head noun is: the last content word, in its spellings. "Two silver" is money, a "silver dagger" is not.
-let private headWords (text: string) =
-    contentWords text |> Seq.tryLast |> Option.map words |> Option.defaultValue Set.empty
+let headWords (text: string) = contentWords text |> Seq.tryLast |> Option.map words |> Option.defaultValue Set.empty
 
 /// Where `thing` stands in `text` as a whole word or phrase (both lower case), or -1: "oil" is not in "soil" (#157).
 let private indexOfWord (text: string) (thing: string) =

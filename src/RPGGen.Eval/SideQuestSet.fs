@@ -231,21 +231,17 @@ let opening (situation: Situation) : Event list =
 let hook (world: World) (situation: Situation) : Hook =
     let holder =
         if situation.Job.Holder = situation.Place.Name then
-            Id.location world.PartyLocation
+            ContactPlace world.PartyLocation
         else
             World.present world
             |> List.tryFind (fun person -> person.Name = situation.Job.Holder)
-            |> Option.map (_.Id >> Id.character)
+            |> Option.map (_.Id >> ContactPerson)
             |> Option.defaultWith (fun () -> failwith $"{situation.Key}: {situation.Job.Holder} is not there")
 
-    match
-        SideQuests.ofHooks
-            world
-            { Hooks =
-                [ { Title = situation.Job.Title
-                    Goal = situation.Job.Goal
-                    Holder = holder
-                    Pay = Fair } ] }
-    with
-    | [ hook ] -> hook
-    | hooks -> failwithf "%s: %A" situation.Key hooks
+    { Key = HookKey $"h{world.Hooks.Length + 1}"
+      Title = Notebook.tidy situation.Job.Title
+      Goal = Notebook.tidy situation.Job.Goal
+      Holder = holder
+      Pay = Fair
+      Taken = None
+      Place = None }

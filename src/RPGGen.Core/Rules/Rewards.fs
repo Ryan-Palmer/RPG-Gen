@@ -45,25 +45,37 @@ let private rewarded (start: World) (accepted: (int * Op * World) list) : (Quest
 
 /// What each payment of the answer brings a member, in gold, with the position of its op: coin, treasure made in their hands, or a purse somebody living
 /// outside the party hands them. A promise paid by code (`PayPromise`) is judged by `Promises`.
-let private paying (accepted: (int * Op * World) list) =
+let private payingWhom (accepted: (int * Op * World) list) =
     accepted
     |> List.choose (fun (index, op, world) ->
         let holder target = Denials.holderOf world Set.empty target
-        let toMember target = holder target |> Option.exists (inParty world)
+        let member' target = holder target |> Option.filter (inParty world)
 
         let isGiver who =
             not (inParty world who)
             && world.Characters.TryFind who |> Option.exists (fun person -> person.Life <> Dead)
 
         match op with
-        | ChangeGold(who, gold) when gold > 0 && inParty world who -> Some gold
+        | ChangeGold(who, gold) when gold > 0 && inParty world who -> Some(who, gold)
         | CreateItem({ Category = ItemCategory.Treasure
                        Worth = Some value
-                       Destination = Destination target }) when value > 0 && toMember target -> Some value
-        | TransferItem(item, Destination target) when toMember target && holder (Id.item item) |> Option.exists isGiver ->
-            world.Items.TryFind item |> Option.map Promises.worth |> Option.filter (fun gold -> gold > 0)
+                       Destination = Destination target }) when value > 0 ->
+            member' target |> Option.map (fun who -> who, value)
+        | TransferItem(item, Destination target) when holder (Id.item item) |> Option.exists isGiver ->
+            Option.map2 (fun who item -> who, Promises.worth item) (member' target) (world.Items.TryFind item)
+            |> Option.filter (fun (_, gold) -> gold > 0)
         | _ -> None
-        |> Option.map (fun gold -> index, gold))
+        |> Option.map (fun (who, gold) -> index, who, gold))
+
+let private paying accepted = payingWhom accepted |> List.map (fun (index, _, gold) -> index, gold)
+
+/// What each payment brings a member, by position.
+let gains (accepted: (int * Op * World) list) : JobCoin.Gain list =
+    payingWhom accepted
+    |> List.map (fun (index, who, gold) ->
+        { At = index
+          Who = who
+          Gold = int64 gold })
 
 let private payments accepted = paying accepted |> List.map snd
 
@@ -74,20 +86,13 @@ let private isPaid (payments: int list) (gold: int) =
 /// The end of the reason `unfinished` gives.
 let private onlyAtItsEnd = "its reward is paid only when it ends: leave this out unless the quest ends"
 
+/// Why the reward of a quest that is still open is refused.
+let notEnded (title: string) = $"'{title}' did not end here, and {onlyAtItsEnd}"
+
 /// Is this a reward refused because its quest did not end?
 let isUnfinished (refused: Rejection) = refused.Errors |> List.exists _.EndsWith(onlyAtItsEnd)
 
-/// The open side jobs with a place of their own (#334), whether or not the answer asks to end them. The model may write
-/// "success" in the job's notes and pay. Not when somebody other than the asker takes goods: the coin may be their price.
-let private openJobs (accepted: (int * Op * World) list) (after: World) : Quest list =
-    let takers = snd (goods accepted) |> List.map ContactPerson
-
-    after.Hooks
-    |> List.filter (fun hook ->
-        hook.Place.IsSome && World.isOpenJob after hook && takers |> List.forall ((=) hook.Holder))
-    |> List.choose (fun hook -> hook.Taken |> Option.bind (fun (quest, _) -> after.Quests.TryFind quest))
-
-/// The reward of a quest whose ending the rules refused and that is still open (#503), or of an open side job (`openJobs`), by position, each with its reason:
+/// The reward of a quest whose ending the rules refused and that is still open (#503), by position, each with its reason:
 /// the quest still owes it, and it would be paid twice. It is what the answer pays when that comes to a sum the quest's own
 /// goal and notes name, and else each payment of such a sum (each hero given the whole). Any other gain is from elsewhere
 /// and stands, and so does a sum the members themselves pay out in the answer. Goods handed over change nothing: they are
@@ -105,7 +110,6 @@ let unfinished (accepted: (int * Op * World) list) (rejected: Rejection list) (a
         |> List.choose (function
             | CompleteQuest(id, _) -> after.Quests.TryFind id |> Option.filter _.Status.IsActive
             | _ -> None)
-        |> List.append (openJobs accepted after)
         |> List.collect (fun quest ->
             quest.Goal :: quest.Notes
             |> List.collect (Text.sums >> Set.toList)
@@ -118,8 +122,7 @@ let unfinished (accepted: (int * Op * World) list) (rejected: Rejection list) (a
             | ChangeGold(who, gold) when gold < 0 && inParty world who -> -(int64 gold)
             | _ -> 0L)
 
-    let gains =
-        (if isJudged then [] else paying accepted) |> List.map (fun (index, gold) -> index, int64 gold)
+    let gains = if isJudged then [] else gains accepted
 
     let named gold =
         if gold <= paidOut then
@@ -127,13 +130,11 @@ let unfinished (accepted: (int * Op * World) list) (rejected: Rejection list) (a
         else
             owed |> List.tryFind (fun (_, sum) -> sum = gold) |> Option.map fst
 
-    let whole = named (gains |> List.sumBy snd)
+    let whole = named (JobCoin.total gains)
 
     gains
-    |> List.choose (fun (index, gold) ->
-        whole
-        |> Option.orElse (named gold)
-        |> Option.map (fun quest -> index, $"'{quest.Title}' did not end here, and {onlyAtItsEnd}"))
+    |> List.choose (fun gain ->
+        whole |> Option.orElse (named gain.Gold) |> Option.map (fun quest -> gain.At, notEnded quest.Title))
 
 /// The promises of an answer that finishes a quest which are no reward of their own, by position, each with its reason: one
 /// of the sum the answer pays, from the one who took the goods or, with no goods, from anybody (`paidHere`); and one of the
@@ -167,7 +168,7 @@ let repeated (accepted: (int * Op * World) list) : (int * string) list =
 /// that was open before the answer is kept: that of the one who took the goods or, with no goods, the only one owed by
 /// somebody here. Else one is recorded as made and kept, by whoever wrote the dropped promise (`dropped`: the ops that
 /// `repeated` took out as `paidHere`) or by the one who took the goods. Nothing when code cannot tell whose the reward is
-/// (`rewarded`) or none is paid. `after`: the world the answer leaves.
+/// (`rewarded`) or none is paid. A job's payer is its asker. `after`: the world the answer leaves.
 let kept (accepted: (Op * World) list) (dropped: Op list) (after: World) : Event list =
     let accepted = accepted |> List.mapi (fun index (op, world) -> index, op, world)
     let payments = payments accepted
@@ -184,13 +185,26 @@ let kept (accepted: (Op * World) list) (dropped: Op list) (after: World) : Event
     with
     | None -> []
     | Some(start, (quest, taker)) ->
+        // A job is paid by the one who asked for it (#334), whoever took the goods; if they were not here or could not act, code
+        // did not pay it (`JobPaid`), and they still owe it.
+        let asker =
+            start.Hooks
+            |> List.tryPick (fun hook ->
+                match hook.Holder, hook.Taken with
+                | ContactPerson who, Some(taken, _) when taken = quest.Id && hook.Place.IsSome -> Some who
+                | _ -> None)
+            |> Option.filter (fun who ->
+                not (inParty start who)
+                && World.present after |> List.exists (fun person -> person.Id = who)
+                && World.present start |> List.exists (fun person -> person.Id = who && Sheet.canAct person))
+
         let promised =
             dropped
             |> List.tryPick (function
                 | PromiseReward(who, gold, None, _) -> Some(who, gold)
                 | _ -> None)
 
-        let from = promised |> Option.map fst |> Option.orElse taker
+        let from = asker |> Option.orElse (promised |> Option.map fst) |> Option.orElse taker
         let open' = Promises.opened after
 
         let isHere who =
@@ -200,7 +214,8 @@ let kept (accepted: (Op * World) list) (dropped: Op list) (after: World) : Event
         let debts =
             Promises.opened start
             |> List.filter (fun promise ->
-                open' |> List.exists (fun left -> left.Id = promise.Id)
+                asker.IsNone
+                && open' |> List.exists (fun left -> left.Id = promise.Id)
                 && isPaid payments promise.Amount
                 && from |> Option.map (fun who -> promise.From = who) |> Option.defaultValue (isHere promise.From))
 

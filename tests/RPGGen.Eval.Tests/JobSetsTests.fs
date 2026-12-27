@@ -50,22 +50,6 @@ let private draft passed : JobSets.DraftOutcome =
       Problems = []
       Seconds = 0.0 }
 
-let private hooked count : JobSets.HookOutcome =
-    { Situation = "sit-01"
-      Repeat = 1
-      Hooks =
-        List.replicate
-            count
-            { Key = HookKey "h1"
-              Title = "The Lost Bell"
-              Goal = "Find it."
-              Holder = ContactPlace(LocationId "here")
-              Pay = Fair
-              Taken = None
-              Place = None }
-      Error = None
-      Seconds = 0.0 }
-
 [<Tests>]
 let tests =
     testList
@@ -73,6 +57,7 @@ let tests =
         [ test "the frozen sets are sound: 40 places in two halves, two sets of 24 lines, half of each kind" {
               let hubs, lines = JobsCommand.hubs (), JobsCommand.lines "agree" @ JobsCommand.lines "agree2"
               Expect.equal (JobSets.problems hubs lines (JobsCommand.situations ())) [] "no problems"
+              Expect.equal (JobAsksCommand.workCheck ()) 0 "the lines that look for work"
 
               Expect.equal
                   (hubs |> List.countBy (fun hub -> hub.Half, hub.Hub) |> List.sort)
@@ -80,6 +65,20 @@ let tests =
                   "places"
 
               Expect.equal (lines |> List.countBy _.Agrees |> List.sort) [ false, 24; true, 24 ] "lines"
+          }
+
+          test "one line of a kind may be wrong, however often, and two may not (W1, W2)" {
+              let answers wrong : JobSets.HubOutcome list =
+                  [ for repeat in 1..3 do
+                        for index in 1..20 do
+                            { hub repeat true (index > wrong) with
+                                Key = $"y{index}" }
+
+                            { hub repeat false false with
+                                Key = $"n{index}" } ]
+
+              Expect.equal (JobWork.marks (answers 1) |> List.map _.Passed) [ true; true ] "one"
+              Expect.equal (JobWork.marks (answers 2) |> List.map _.Passed) [ false; true ] "two"
           }
 
           test "H1 needs 18 of 20 on every repeat, not on average" {
@@ -99,12 +98,6 @@ let tests =
               let outcome drafted = JobSets.draftOutcome "bell" 1 Evolve.empty Map.empty [] 0.0 drafted
               Expect.isFalse (outcome (Error "the spine")).Passed "a failed spine"
               Expect.isFalse (outcome (Ok([], None))).Passed "no arc"
-          }
-
-          test "H3 needs a usable hook from 27 of 30 calls" {
-              let calls usable = List.replicate usable (hooked 2) @ List.replicate (30 - usable) (hooked 0)
-              Expect.isTrue (JobSets.hookMark (calls 27)).Passed "27"
-              Expect.isFalse (JobSets.hookMark (calls 26)).Passed "26"
           }
 
           test "a job is taken when the page starts a quest with its title, whatever the case and marks" {

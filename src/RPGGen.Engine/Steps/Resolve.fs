@@ -271,6 +271,8 @@ type Resolved =
         InTheWay: CharacterId option
         /// The jobs whose goal somebody stopped the party from meeting.
         Stopped: HookKey list
+        /// The jobs that an answer ended though they are not done (`JobDone`): the first answer's and the repair's.
+        Doubts: JobStory.Told list
     }
 
 /// The Resolver's request for a page. The refused acts of members who could not act, and their refusals, are the page's,
@@ -381,6 +383,8 @@ let private contextFor
                     Answer = answer
                     Told = gift
                     Held = JobVisit.held before pages
+                    Jobs = JobPayment.terms pages
+                    Recent = TakenBack.recent pages
                     Outside =
                         joining
                         |> Option.filter (fun answer -> answer.Reply.IsRefuses || answer.Reply.IsNotAsked)
@@ -457,7 +461,8 @@ let private resolvedFrom
       TurnGaps = turnGaps
       KeptSettleCalls = keptCalls
       InTheWay = None
-      Stopped = [] }
+      Stopped = []
+      Doubts = [] }
 
 /// Whether each promise of coin is a price (#287), `Settle.settle`, then the stat block of each new creature by its look
 /// (#406) and who was handed each new thing (#449, `dealing`). The first answer and the repair's alike. `known`: the
@@ -466,7 +471,7 @@ let private settleAll
     (engine: Engine)
     (tier: XpAward)
     (world: World)
-    deals
+    pages
     dealing
     press
     actions
@@ -477,7 +482,13 @@ let private settleAll
     =
     task {
         let! owed, whoCalls = PricedPromiseStep.judgePromises engine world input undropped ct
-        let! settled, dropped, moveCheck, calls = settle engine world deals press actions input owed ct
+
+        let! settled, dropped, moveCheck, calls =
+            settle engine world (Trade.settledSince pages) press actions input owed ct
+        // After the move question, which would ask about a place the party is kept out of (#334).
+        let ops, stayed = JobVisit.stay world pages input settled.Ops
+        let settled = { settled with Ops = ops }
+        let calls = calls @ markers "jobstayed" stayed
         let! settled, known, creatureCalls = CreatureStep.settle engine tier world known settled ct
         let! settled, handed, handedCalls = HandedStep.settle engine world dealing actions input settled ct
         return settled, dropped, moveCheck, whoCalls @ calls @ creatureCalls @ handedCalls, known, handed
@@ -495,9 +506,114 @@ let private applied (tryOut: Resolution -> Attempt) (handed: HandedStep.Change l
         { again with
             Dropped = again.Dropped @ under "handedback" (written.Ops |> List.except raw.Ops) }
 
+/// An answer once its jobs are judged: what it may end, and what code pays for that (`JobPaid`).
+type private JudgedJobs =
+    {
+        Context: Decide.Context
+        Answer: Resolution
+        /// The jobs it ends that are not done.
+        Doubts: JobStory.Told list
+        /// It takes the party to a job's place that the player's words only speak of.
+        IsClaim: bool
+        /// Its words may name another sum than code pays.
+        IsSumChanged: bool
+        Calls: Llm.CallRecord list
+    }
+
+/// What the last page told: who is in the scene.
+let private lastBeat (pages: Page list) =
+    pages
+    |> List.tryLast
+    |> Option.map (fun page -> $"{page.Input} {page.Beat} {page.Narration}")
+    |> Option.defaultValue ""
+
+/// `now`: the world as the answer finds it. The jobs that the answer ends though they are not done are refused it (`JobDone`), and code pays those that end. A round
+/// page has no such rules, so there the ending goes from the answer.
+let private judgedJobs
+    engine
+    (before: World)
+    (now: World)
+    (pages: Page list)
+    input
+    (refusing: JobWords.Refusing list)
+    (isPressed: bool)
+    (context: Decide.Context)
+    (rolls: RollResult list)
+    (raw: Resolution)
+    ct
+    =
+    task {
+        let! claimed, goingCalls =
+            if context.Denials.IsSome then
+                JobWords.onlyTold engine now pages isPressed input raw.Ops ct
+            else
+                Threading.Tasks.Task.FromResult(None, [])
+
+        let raw =
+            { raw with
+                Ops = JobWords.ended now refusing raw.Ops }
+
+        let held = context.Denials |> Option.map _.Held |> Option.defaultValue []
+        let heldQuests = held |> List.map _.Quest |> Set.ofList
+
+        let isAllowed op =
+            let _, _, rejected = Decide.applyOps context now [ op ]
+            rejected.IsEmpty
+
+        let ops, proven =
+            if context.Denials.IsSome then
+                raw.Ops
+                |> JobEnd.itself now heldQuests isAllowed
+                |> JobEnd.recorded now heldQuests isAllowed rolls $"{raw.Beat} {raw.Summary}"
+                |> JobEnd.finish now heldQuests (lastBeat pages) input raw.Beat
+            else
+                raw.Ops, Set.empty
+
+        let raw =
+            { raw with
+                Ops = JobEnd.inFront now heldQuests proven ops }
+
+        let! unshown, calls = JobDone.unshown engine before pages held proven input raw ct
+
+        let ops =
+            if context.Denials.IsSome then
+                raw.Ops
+            else
+                raw.Ops |> List.filter (Completion.completes >> Option.exists (fst >> unshown.ContainsKey) >> not)
+
+        let refused = Set.ofSeq unshown.Keys + heldQuests
+
+        let paid =
+            JobPaid.settle now (JobPayment.terms pages) refused input (JobCoin.isWonByHand now.Party rolls) ops
+
+        return
+            { Context =
+                { context with
+                    Denials =
+                        context.Denials
+                        |> Option.map (fun denials ->
+                            { denials with
+                                Unshown = unshown
+                                Claimed = claimed }) }
+              Answer =
+                { raw with
+                    Ops = paid.Ops
+                    Beat = (if paid.IsChanged then $"{raw.Beat} {HandIn.told}" else raw.Beat)
+                    Summary = (if paid.IsChanged then $"{raw.Summary} {HandIn.told}" else raw.Summary) }
+              Doubts = unshown.Values |> Seq.toList
+              IsClaim = claimed.IsSome
+              IsSumChanged = paid.IsChanged && raw.Reply |> Option.exists (_.Says >> Replies.namesSum)
+              Calls = goingCalls @ calls }
+    }
+
+/// The attempt, with a reply that names another sum than code paid left out.
+let private withSum (judged: JudgedJobs) (attempt: Attempt) =
+    { attempt with
+        SumChanged = attempt.SumChanged || judged.IsSumChanged }
+
 /// The repair pass: a second Resolver call on the rejected ops, kept only if it is no worse than the first answer.
-/// `isStopped`: the first answer told a job's goal as met, and somebody stops it (#334), so the repair is kept and pays
-/// nothing.
+/// `isStopped`: the first answer told a job's goal as met, and somebody stops it or nothing shows it (#334), so the repair is kept and
+/// pays nothing. `staysPut`: somebody stops the party on this page, so it goes nowhere.
 let private repairStage
     (fight: Combat option)
     (told: RoundTurns.Round option)
@@ -518,7 +634,9 @@ let private repairStage
     (creatures: Map<CreatureStep.Alike, Creatures.Creature option>)
     (dealing: bool)
     (press: PartyMove.Press option)
+    (refusing: JobWords.Refusing list)
     (isStopped: bool)
+    (staysPut: bool)
     (emit: TurnEvent -> unit)
     ct
     =
@@ -550,34 +668,62 @@ let private repairStage
             | Ok(repair, _) ->
                 let undropped, drops = dropOwn fight mechanics repair
 
-                settleAll
-                    engine
-                    tier
-                    mechanics.World
-                    (Trade.settledSince pages)
-                    dealing
-                    press
-                    actions
-                    input
-                    creatures
-                    undropped
-                    ct
+                settleAll engine tier mechanics.World pages dealing press actions input creatures undropped ct
                 |> Task.map (fun (settled, dropped, moveCheck, calls, _, handed) ->
                     Ok settled, under "slipdropped" dropped, moveCheck, calls, drops, handed)
             | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], [], [])
 
+        let! second =
+            match second with
+            | Ok repair ->
+                // Its own pay goes first: code pays for what the repair truly ends.
+                let repair =
+                    if isStopped then
+                        { repair with
+                            Ops = JobVisit.withoutPay mechanics.World repair.Ops }
+                    else
+                        repair
+
+                let repair =
+                    if staysPut then
+                        { repair with
+                            Ops = JobVisit.stopped mechanics.World repair.Ops }
+                    else
+                        repair
+
+                // Coin refused in the first answer does not come back with a minus.
+                let repair =
+                    { repair with
+                        Ops = JobClosed.withoutTurnedBack (first.Rejected |> List.map _.Op) repair.Ops }
+
+                judgedJobs
+                    engine
+                    before
+                    mechanics.World
+                    pages
+                    input
+                    refusing
+                    press.IsSome
+                    context
+                    mechanics.Rolls
+                    repair
+                    ct
+                |> Task.map Ok
+            | Error error -> Threading.Tasks.Task.FromResult(Error error)
+
+        let jobs = Result.toOption second
+
+        let repairSettleCalls = repairSettleCalls @ (jobs |> Option.map _.Calls |> Option.defaultValue [])
+
         // A repair that fails keeps the first.
         let kept =
             match second with
-            | Ok repair ->
-                let tryOut = applied (attempt context before mechanics pages actions input) repairHanded
+            | Ok judged ->
+                let tryOut =
+                    applied (attempt judged.Context before mechanics pages actions input) repairHanded >> withSum judged
 
-                if isStopped then
-                    tryOut
-                        { repair with
-                            Ops = JobVisit.withoutPay mechanics.World repair.Ops }
-                else
-                    better first (tryOut repair)
+                let repair = tryOut judged.Answer
+                if isStopped then repair else better first repair
             | Error _ -> first
 
         let keptRepair = obj.ReferenceEquals(kept, first) |> not
@@ -586,7 +732,8 @@ let private repairStage
         let drops = if keptRepair then repairDrops else firstDrops
         let moveMade = moved (if keptRepair then repairMoveCheck else moveCheck)
 
-        return kept, repairCall, repairSlipDropped, repairSettleCalls, repairMoveCheck, moveMade, drops
+        let doubts = jobs |> Option.map _.Doubts |> Option.defaultValue []
+        return kept, repairCall, repairSlipDropped, repairSettleCalls, repairMoveCheck, moveMade, drops, doubts
     }
 
 /// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops. `round`: the
@@ -594,8 +741,10 @@ let private repairStage
 /// note and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropResolverProne, #117)
 /// before the side questions; None on every other page, where nothing differs. `answer`: what the person asked said
 /// (#263), a fact for the request's end and for the rules. `gift`: whose gift the player's words told (#261), for the rules. `joining`: what came of an ask to join the party (#224), the
-/// same way. `truth`: the earned truth the words ask for (#507), and who tells it. `closed`: who will not tell what the words go for until tomorrow (#444). `dealing`: the party wants something of a
-/// person here (#449), who may hand them a thing. `press`: what the map's button for a place near by comes to (#435).
+/// same way. `truth`: the earned truth the words ask for (#507), and who tells it. `closed`: who will not tell what the
+/// words go for until tomorrow (#444). `dealing`: the party wants something of a person here (#449), who may hand them a
+/// thing. `telling`: the job that somebody here tells the party of (#334); at a job's place whoever stands in the way goes
+/// first. `press`: what the map's button for a place near by comes to (#435).
 let resolveWith
     (round: RoundPlay option)
     (answer: Asked.Answer option)
@@ -604,6 +753,7 @@ let resolveWith
     (truth: Truths.Asked option)
     (closed: Character option)
     (dealing: bool)
+    (telling: JobOffer.Offer option)
     (press: PartyMove.Press option)
     (tier: XpAward)
     (engine: Engine)
@@ -662,6 +812,12 @@ let resolveWith
 
         let speaker = standing |> Option.bind (_.Person >> person)
 
+        let telling = if speaker.IsSome then None else telling
+
+        // Whoever stops the party keeps it here, wherever the map's button points (#435).
+        let isLast = standing |> Option.exists _.IsLast
+        let press = if isLast then None else press
+
         // On a round page, the foe who says a line (#399).
         let foe = round |> Option.bind _.Speaks |> Option.map (fun (foe, _) -> mechanics.World.Characters[foe])
 
@@ -686,10 +842,12 @@ let resolveWith
                     SideQuestions.spokenTo perhaps (askOdds engine "spokencheck") mechanics.World pages said people ct
 
                 let addressed =
-                    match speaker, truth with
-                    | Some person, _ -> Addressed.Only [ person ]
-                    | None, Some asked -> Addressed.Only asked.People
-                    | None, None -> Addressed.onPage players company answer joining said
+                    match speaker, truth, telling with
+                    | Some person, _, _ -> Addressed.Only [ person ]
+                    | None, Some asked, _ -> Addressed.Only asked.People
+                    // Seen before or not: the page brings them forward.
+                    | None, None, Some offer -> Addressed.Only [ offer.Asker ]
+                    | None, None, None -> Addressed.onPage players company answer joining said
 
                 match addressed with
                 | Addressed.Only people ->
@@ -704,6 +862,34 @@ let resolveWith
                     )
                 | Addressed.Perhaps people -> ask true people
                 | Addressed.AnyoneHere -> ask false company
+
+        // The party gives or shows what a job asked for, so the job is done as soon as its asker is there (#334).
+        let handing =
+            if round.IsSome || speaker.IsSome || telling.IsSome then
+                []
+            else
+                JobEnd.handing mechanics.World (lastBeat pages) said
+
+        // Whoever asked for a job hears that the party will not do it (#334): code ends it.
+        let! refusing, refusalCalls =
+            if round.IsSome || speaker.IsSome || telling.IsSome || not handing.IsEmpty then
+                Threading.Tasks.Task.FromResult([], [])
+            else
+                JobWords.refusing engine mechanics.World (lastBeat pages) said ct
+
+        // A job that is over is paid once: whoever asked for it says no to more (`JobClosed`).
+        let jobsOver = JobClosed.settledWith mechanics.World company
+
+        let answer =
+            match answer with
+            | Some({ Ask = { Person = who
+                             Favour = Asked.Favour.Reward }
+                     Yes = true } as answer) when
+                jobsOver |> List.exists (fun job -> job.Asker = who && not job.Pay.IsFree)
+                || refusing |> List.exists (fun job -> job.Asker.Id = who)
+                ->
+                Some { answer with Yes = false }
+            | _ -> answer
 
         let requestWith =
             requestFor fight told engine before mechanics pages said actions answer joining repliers
@@ -726,11 +912,20 @@ let resolveWith
             + (round |> Option.map (speaksNote before mechanics) |> Option.defaultValue "")
             + closedNote repliers
             + Prompts.goingNote mechanics.World press
+            + (telling |> Option.map WorkPrompts.tellingNote |> Option.defaultValue "")
+            + (handing |> List.map WorkPrompts.handingNote |> String.concat "")
+            + (refusing |> List.map (fun job -> WorkPrompts.refusingNote job.Asker job.Goal) |> String.concat "")
+            + (jobsOver
+               |> List.choose (fun job ->
+                   person job.Asker |> Option.map (fun asker -> WorkPrompts.closedNote asker job))
+               |> String.concat "")
+
+        let mustReply = speaker.IsSome || telling.IsSome
 
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining
 
         let! (unsettled, turnGaps), _, resolveCall =
-            resolve engine mechanics.World repliers speaker.IsSome told prompt ct |> Task.map withExtras
+            resolve engine mechanics.World repliers mustReply told prompt ct |> Task.map withExtras
 
         span.Tag("rpggen.turngaps", $"{turnGaps.Missing} {turnGaps.Dropped} {turnGaps.Doubled}")
         let undropped, firstDrops = dropOwn fight mechanics unsettled
@@ -738,43 +933,65 @@ let resolveWith
         let dealing = dealing && round.IsNone
 
         let! firstRaw, slipDropped, moveCheck, settleCalls, creatures, handed =
-            settleAll
+            settleAll engine tier mechanics.World pages dealing press actions input Map.empty undropped ct
+
+        let! judged =
+            judgedJobs
                 engine
-                tier
+                before
                 mechanics.World
-                (Trade.settledSince pages)
-                dealing
-                press
-                actions
+                pages
                 input
-                Map.empty
-                undropped
+                refusing
+                press.IsSome
+                context
+                mechanics.Rolls
+                firstRaw
                 ct
+
+        let firstRaw = judged.Answer
+
+        // The page took a lie about a job for true, so its repair is kept whatever else it holds.
+        let isBelieved = not judged.Doubts.IsEmpty || judged.IsClaim
 
         let stoppedBy op = JobVisit.stopping (Denials.holderOf mechanics.World Set.empty) mechanics.World held op
 
         // If the repair fails, the first answer stands, and it pays nothing either.
         let firstRaw =
-            if firstRaw.Ops |> List.forall (stoppedBy >> List.isEmpty) then
+            if not isBelieved && firstRaw.Ops |> List.forall (stoppedBy >> List.isEmpty) then
                 firstRaw
             else
                 { firstRaw with
                     Ops = JobVisit.withoutPay mechanics.World firstRaw.Ops }
 
-        let settleCalls = spokenCalls @ settleCalls
+        // Whoever stops the party does it here: nobody is on the way home while they stand in front of them.
+        let staysPut = isLast || firstRaw.Ops |> List.exists (stoppedBy >> List.isEmpty >> not)
+
+        let firstRaw =
+            if staysPut then
+                { firstRaw with
+                    Ops = JobVisit.stopped mechanics.World firstRaw.Ops }
+            else
+                firstRaw
+
+        let settleCalls = spokenCalls @ refusalCalls @ settleCalls @ judged.Calls
         let slipDropped = under "slipdropped" slipDropped
         // A dropped op does not call for a repair.
-        let first = applied (attempt context before mechanics pages actions input) handed firstRaw
+        let first =
+            applied (attempt judged.Context before mechanics pages actions input) handed firstRaw
+            |> withSum judged
 
         tagFirst span first slipDropped
 
         // A try for a job's goal in front of whoever is against it: they stop it, so the repair is theirs to answer.
         let stopped = first.Rejected |> List.collect (_.Op >> stoppedBy) |> List.distinct
 
+        let stoodAtFirst = speaker.IsSome
         let speaker = speaker |> Option.orElse (stopped |> List.tryHead |> Option.bind (_.By >> person))
 
         let resolved kept repairCall slips calls checks drops gaps keptCalls =
             { resolvedFrom firstRaw first resolveCall kept repairCall slips calls checks drops gaps keptCalls with
+                Doubts = judged.Doubts
                 InTheWay = speaker |> Option.map _.Id |> Option.orElse (stopped |> List.tryHead |> Option.map _.By)
                 // Their first page is not the stop, and a repair that failed has told of none.
                 Stopped =
@@ -783,15 +1000,15 @@ let resolveWith
                     | None when obj.ReferenceEquals(kept, first) -> []
                     | None -> stopped |> List.map _.Job }
 
-        // Who steps in only now answers alone, so nobody else is told to tell the truth (#523): it goes on waiting.
+        // Who steps in only now answers alone, so nobody else is told to tell the truth (#523): it goes on waiting. Nor is
+        // the party told to go where the map's button points (#435): they are stopped.
         let repairPrompt =
             match speaker with
-            | Some person when repliers <> [ person ] ->
+            | Some person when not stoodAtFirst ->
                 requestWith (won |> List.filter (fun other -> other.Id = person.Id))
                 + NotebookPrompts.askedForNote (truth |> Option.bind (Truths.whoStillTells [ person ]))
                 + closedNote [ person ]
                 + standsNote person
-                + Prompts.goingNote mechanics.World press
             | _ -> prompt
 
         if first.Rejected.IsEmpty then
@@ -806,7 +1023,7 @@ let resolveWith
                     turnGaps
                     settleCalls
         else
-            let! (kept, repairCall, repairSlipDropped, repairSettleCalls, repairMoveCheck, moveMade, drops) =
+            let! (kept, repairCall, repairSlipDropped, repairSettleCalls, repairMoveCheck, moveMade, drops, doubts) =
                 repairStage
                     fight
                     told
@@ -815,7 +1032,7 @@ let resolveWith
                     before
                     mechanics
                     (speaker |> Option.map List.singleton |> Option.defaultValue repliers)
-                    speaker.IsSome
+                    (speaker.IsSome || telling.IsSome)
                     pages
                     actions
                     input
@@ -826,12 +1043,14 @@ let resolveWith
                     moveCheck
                     creatures
                     dealing
-                    press
-                    (not stopped.IsEmpty)
+                    (if staysPut then None else press)
+                    refusing
+                    (isBelieved || not stopped.IsEmpty)
+                    staysPut
                     emit
                     ct
 
-            return
+            let page =
                 resolved
                     kept
                     (Some repairCall)
@@ -841,6 +1060,10 @@ let resolveWith
                     drops
                     turnGaps
                     (if obj.ReferenceEquals(kept, first) then settleCalls else repairSettleCalls)
+
+            return
+                { page with
+                    Doubts = page.Doubts @ doubts |> List.distinctBy _.Job }
     }
 
 /// The page after the whole party falls (#389): code has made its events, so the Resolver writes only the beat, the
@@ -895,6 +1118,7 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
         None
         None
         false
+        None
         None
         Encounter.defaultTier
         engine
