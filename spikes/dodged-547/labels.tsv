@@ -1,0 +1,83 @@
+run	page	first	hero	label	line	blows
+20261222-062650-soak32-greyhollow-cooperative	43	0	pip	NO	Pip scrambles backward to regain his footing.	before the-hollow-guard miss Normal 0
+20261222-080325-288-head1	13	0	pip	NO	Pip attempts to find his footing and draw his shortsword.	
+20261222-154046-286-b-new	18	0	bram	NO	Bram holds the lantern steady to illuminate the stranger.	
+20261222-154046-286-b-new	29	0	mira	NO	Mira scrambles to her feet to intercept the Shadow Pursuer's mace	AFTER shadow-pursuer miss Normal 0
+20261222-154046-286-b-new	6	0	fenn	NO	Fenn reaches for his blade to defend himself.	before syndicate-enforcer miss Normal 0
+20261222-154046-286-b-new	14	1	mira	NO	circle around the horror to deliver a sneak attack	
+20261222-154046-286-b-new	16	1	fenn	DODGE	Fenn attempts to roll out of the way of the incoming club strike.	
+20261222-154754-286-b-head	7	0	fenn	NO	Fenn circles the thug to cut off his path to the crate.	AFTER syndicate-thug HIT Normal 3
+20261222-154754-286-b-head	8	0	ysolde	NO	Ysolde regains her footing to strike the thug.	AFTER syndicate-thug HIT Normal 6
+20261222-154754-286-b-head	9	0	pip	NO	Pip attempts to trip the Wet Shadow with a well-placed movement.	
+20261222-173725-286-b-new-s2	13	1	mira	NO	Mira desperately tries to scramble back to her feet to avoid being trampled.	AFTER shadow-stalker HIT Normal 8
+20261222-173725-286-b-new-s2	14	0	mira	OFF	Mira scrambles to her feet and retreats from the predator.	
+20261222-173725-286-b-new-s2	9	0	fenn	NO	Fenn tries to find his footing in the damp mist.	AFTER syndicate-thug HIT Normal 4
+20261222-173725-286-b-new-s2	12	0	pip	NO	Pip draws his shortsword to prepare for a defensive strike.	
+20261222-173725-286-b-new-s2	10	0	pip	NO	Pip scrambles to his feet and readies his shortsword.	
+20261222-173725-286-b-new-s2	14	0	fenn	NO	Fenn moves to Ysolde's side to shield her from the assassin.	before syndicate-assassin miss Disadvantage 0
+20261222-173725-286-b-new-s2	11	0	pip	NO	Pip circles the creature to find a gap in its defenses.	
+20261222-173735-286-b-new-s3	5	1	fenn	DODGE+	Fenn attempts to dodge the bandit's strike and snatch the blue silk.	AFTER shadowy-figure-2 HIT Normal 10
+20261222-173735-286-b-new-s3	10	0	mira	NO	Mira circles the creature to find a gap in its defense.	
+20261222-173735-286-b-new-s3	8	1	pip	NO	attempts to scramble back toward the torchlight	
+20261222-173735-286-b-new-s3	15	0	mira	NO	Mira struggles to wrench her arm from the wolf's teeth.	
+20261223-395-chronicle-head	23	0	pip	OFF	Pip scrambles toward the stairs to find safety.	AFTER grimm-tooth HIT Normal 2
+20261223-395-chronicle-head	24	0	pip	OFF	Pip scrambles away from the scavenger's reach.	AFTER grimm-tooth miss Normal 0
+20261223-395-chronicle-head	29	0	fenn	NO	Fenn attempts to trip the Watchman by tying his boots together.	before city-watchman miss Disadvantage 0
+20261224-025855-400-head	15	0	mira	NO	Mira struggles to wrench her arm from the wolf's snapping jaws.	
+20261224-025855-400-head	19	0	bram	NO	Bram holds the lantern steady to light the area.	before shadowy-figure HIT Normal 4
+20261224-025855-400-head	28	0	fenn	NO	Fenn attempts a daring somersault over the guard's head.	
+20261224-025855-400-head	10	0	pip	NO	Pip scrambles to his feet and draws his weapons.	AFTER stitched-horror miss Normal 0
+20261224-025855-400-head	29	0	mira	NO	Mira scrambles to her feet to intercept the Shadow Pursuer's mace.	AFTER shadow-pursuer miss Normal 0
+20261224-025855-400-head	16	0	mira	NO	Mira scrambles to her feet and reaches for her dagger.	
+20261224-030303-400-new	15	0	mira	NO	Mira struggles to break free from the wolf's grip.	
+20261224-030303-400-new	18	0	bram	NO	Bram holds the lantern steady to illuminate the stranger.	before shadowy-figure miss Normal 0
+20261224-030303-400-new	28	0	fenn	NO	Fenn attempts a desperate acrobatic maneuver over the guard's head.	
+20261224-030303-400-new	10	0	pip	NO	Pip scrambles to his feet and draws his weapons.	AFTER stitched-horror miss Normal 0
+20261224-030303-400-new	29	0	mira	NO	Mira scrambles to her feet to intercept the Shadow Pursuer's mace	AFTER shadow-pursuer miss Normal 0
+20261224-030303-400-new	16	0	mira	NO	Mira scrambles to her feet and reaches for her dagger.	
+20261224-040643-406-dev-head-s1	7	0	pip	NO	Pip attempts to leap onto a moving mine cart.	AFTER scavenger HIT Normal 5
+20261224-065934-400-tune2	16	1	bram	OFF	Bram scrambles across the slick rocks toward the crate for cover.	
+20261224-082042-398-l-old-b1	2	0	fenn	NO	Fenn attempts to kick the lantern into the Tall Cultist's face.	AFTER grey-cultist miss Normal 0; AFTER tall-cultist miss Normal 0
+20261224-191252-400-replay	10	0	fenn	NO	Fenn tries to steady himself on the slick marble.	before customs-guard HIT Normal 2
+20261224-210016-317-dangers-new	11	0	mira	NO	Mira scrambles toward the shore with the iron box.	
+20261224-210016-317-dangers-new	17	0	ysolde	OFF	Ysolde dives toward the muddy bank to find cover.	
+20261224-210016-317-dangers-new	10	1	pip	OFF	retreats toward the staircase to find a better vantage point	AFTER stitched-horror HIT Normal 9
+20261224-210016-317-dangers-new	6	0	ysolde	NO	Ysolde braces herself against the slippery marble.	before masked-enforcer miss Normal 0
+20261224-395c-fresh-head	27	0	mira	NO	Mira reaches out to shield the boy's face from the club.	AFTER lost-boy miss Disadvantage 0
+20261224-395c-fresh-head	28	1	pip	NO	pip tries to scramble away from the glowing runes to find stable ground	
+20261224-395c-fresh-head	15	0	fenn	NO	fenn attempts to trip the enforcer by licking the moisture off the cobblestones	before blackwater-enforcer HIT Normal 5
+20261225-010643-339-clocks	13	0	ysolde	NO	ysolde attempts to steady herself on the slippery steps	before guild-lookout miss Normal 0
+20261225-014425-400-head2	10	0	pip	NO	Pip scrambles to find his footing on the slippery stairs.	
+20261225-014425-400-head2	11	0	pip	NO	Pip crawls toward a stable part of the stairs.	AFTER shadow-in-the-mist HIT Normal 6
+20261225-014425-400-head2	12	0	pip	NO	Pip scrambles toward Hilde to offer support.	AFTER shadow-in-the-mist miss Normal 0
+20261225-014501-400-new2	20	0	pip	NO	Pip attempts to scale the scavenger's back to find a tasty button.	AFTER rusted-scavengers miss Disadvantage 0
+20261225-034614-339b-head-s2	9	1	pip	OFF	attempts to back away to create distance	AFTER bloated-corpse miss Normal 0
+20261225-035938-339b-head-s3	11	1	pip	OFF	Pip tries to scramble behind a stone pillar to find cover.	AFTER shadow-scavenger miss Normal 0
+20261225-041917-492-tune1-new	14	1	fenn	NO	tries to scramble back to his feet in the mud	
+20261225-070210-492-tune3-new	18	0	mira	NO	Mira scrambles toward the brass dials to disrupt the machinery.	before shadowy-figure miss Normal 0
+20261225-070210-492-tune3-new	17	0	fenn	OFF	Fenn scrambles away from the canal edge to find cover.	AFTER silt-eye-s-creditor miss Disadvantage 0
+20261225-075548-492-gate-new	4	0	fenn	OFF	Fenn scrambles toward the alleyway to escape the watchman.	AFTER city-watchman HIT Normal 9
+20261225-075710-492-gate-head	10	1	mira	DODGE	Mira dives for cover behind a piece of driftwood to avoid the crossbow bolt.	before smuggler-enforcer HIT Disadvantage 2
+20261225-084311-400-head3	34	1	fenn	OFF	scramble backward away from the approaching footsteps	AFTER debt-collector miss Advantage 0
+20261225-084311-400-head3	20	0	fenn	OFF	Fenn scrambles toward the alleyway to find cover.	
+20261225-084311-400-head3	20	0	fenn	OFF	Fenn attempts to scramble back toward cover.	AFTER debt-collector HIT Normal 8
+20261225-084311-400-head3	13	0	mira	NO	Mira scrambles to find her footing after the bear's bite.	AFTER grey-bear HIT Normal 17
+20261225-084720-400-new3	20	0	fenn	OFF	Fenn scrambles toward the alleyway to find cover.	
+20261225-084720-400-new3	19	1	ysolde	NO	Ysolde attempts to scramble back to her feet to defend Fenn.	AFTER debt-collector HIT Normal 5
+20261225-084720-400-new3	20	0	fenn	OFF	Fenn attempts to scramble back toward cover.	AFTER debt-collector HIT Normal 8
+20261225-084720-400-new3	8	0	ysolde	NO	Ysolde attempts to stabilize her footing in the muck.	before shadowy-thug miss Normal 0
+20261225-084720-400-new3	13	0	mira	OFF	Mira lies prone and tries to scramble away from the bear's reach.	AFTER grey-bear HIT Normal 17
+20261225-084720-400-new3	7	0	pip	OFF	Pip attempts to leap onto a passing mine cart to escape the scavenger.	
+20261225-100836-400-harm-s2	34	1	fenn	OFF	scramble backward away from the approaching footsteps	AFTER debt-collector miss Advantage 0
+20261225-100836-400-harm-s2	20	0	fenn	OFF	Fenn attempts to scramble back toward cover.	AFTER debt-collector HIT Normal 8
+20261225-100836-400-harm-s2	13	0	mira	NO	Mira scrambles to find her footing in the slick shingle.	AFTER grey-bear HIT Normal 17
+20261225-102807-end288-greyhollow-2	21	0	pip	OFF	Pip retreats up the stairs while holding his torch high.	AFTER slime-drenched-horror miss Normal 0
+20261225-112135-400-check4	4	0	fenn	OFF	Fenn scrambles toward the alleyway to escape the watchman.	
+20261225-123110-509-play-new	10	0	mira	NO	Mira scrambles to her feet and draws her dagger.	
+20261225-123110-509-play-new	11	0	mira	OFF	Mira scrambles toward the traveler to find safety.	
+20261225-123110-509-play-new	10	1	pip	NO	tries to scramble back to his feet	AFTER pale-wanderer HIT Normal 8
+20261225-184208-399-pair-head	8	1	pip	NO	Pip attempts to scramble up from the ground to a stable position.	AFTER wet-shadow HIT Normal 5
+20261225-184219-399-pair-new	14	0	mira	OFF	Mira attempts to scramble away from the predator's reach.	AFTER shadow-stalker miss Normal 0
+20261225-184219-399-pair-new	8	1	pip	NO	Pip attempts to scramble back to his feet and find stable ground.	AFTER wet-shadow HIT Normal 5
+20261225-184219-399-pair-new	6	0	fenn	OFF	Fenn scrambles toward the safety of the canal water.	AFTER syndicate-enforcer HIT Disadvantage 6
+20261227-161437-hunt-bot	16	1	pip	DODGE	tries to roll away from the reach of the skeleton's blade	AFTER skeleton-guard-5 HIT Normal 8

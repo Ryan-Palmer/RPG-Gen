@@ -128,6 +128,11 @@ let commands =
           []
           [ set; "--words", Switch; repeats; label ]
           "[--set blind] [--words] [--repeats N] [--label L]"
+      spec
+          [ "dodges" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set blind] [--check] [--repeats N] [--label L]"
       spec [ "edges" ] [] [ set; "--check", Switch; repeats; label ] "[--set blind] [--check] [--repeats N] [--label L]"
       spec
           [ "aims" ]

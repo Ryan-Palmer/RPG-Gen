@@ -516,6 +516,39 @@ offer. That was seen in an eval, where `Pipeline.turn` always clicks Ask.
 - **One gap, by reading the code, never seen:** when the person cannot join now (the party is full, or their no still holds) there is no card, and
   a line misread then loses its roll.
 
+### An ordinary question (#557, 27 Dec): the same fault as #548, no rule proposed
+
+Counted without a model on the runs since 22 December, 15:00 (`spikes/give-up-548/joins.fsx`, `spikes/join-misread-557/steps.fsx`): 17,555 different
+pages, of which 1,431 had the join question.
+
+| Typed line read as an ask to join | Different pages | What it is |
+|---|---|---|
+| "sorry about the gull, Elias. is there a tavern near here? [...] you look like you could too" | 3 | false |
+| "We'll help you. Is there an easier way up to that cave [...]?" (a hand on Silas's shoulder) | 3 | false |
+| "Why won't you dig? [...] What is it you are not telling us?" | 1 | false, and about the wrong person: it is said to Istoldry, and Grundar was asked about |
+| "Marn says she will take the first turn beside him, if he signs for all five." | 1 | false |
+| "Ysolde tries to find a way to appeal to Velorvay's practical side [...] to win his trust." | 1 | false |
+| "Rusk, put the blade down and give up. [...]" (#548) | 1 | false |
+| "Hilde asks Captain Holt to come down the stair with us." | 8 | in between: come along, for this |
+| "[...] and if she wants company along the shore path." | 7 | in between: company for a while |
+| A plain invitation to join | **0** | none was ever typed in a saved story |
+
+- **How often:** 10 of 17,555 pages, about 1 in 1,750, on 6 different lines. Where the calls are saved, 5 of 584 different lines asked about (1 in 100)
+  were read falsely. Ryan's own stories (200 pages with a typed line) have no page with this question at all.
+- **So false against true is 10 to 0, and that says nothing about the question's worth:** the scripts never invite anybody. What it finds is known
+  only from its blind set (13 of 16).
+- **Why it says yes:** no roll is unclear here; the odds are 0.82 to 1.00 in both orders. The question sees the names and the typed line only, not the talk before
+  it. The false lines are warm or offer something to the person (help, a drink, a turn beside him, kindness), and the answer NO lists help, a
+  price and company, but not a question that wants an answer. That is read from the lines, not tested.
+- **In the app** the card asks first, so nobody is asked and no page is written until the player clicks.
+- **What Carry on skips** (the four steps named under #548): on the five false lines whose worlds can be read (9 pages), one page had
+  anything for them to ask about, and that is #548's. So a mend there would have changed nothing for #557's lines. The Velorvay page's run cannot be read.
+- **In doubt, there is no card:** 16 different lines, 20 pages, were read as neither. The page is told that the person has not joined, and the same
+  steps are skipped. Of the 8 lines whose worlds can be read, 4 had something to ask about. Seen in the count; not looked into.
+- **Proposed: no mend.** A new wording needs a new blind set and GPU time, and risks true asks at a mark that passed exactly at its limit, to save a click
+  in about 1,750 pages. A rule by code would need to tell "will you come?" from "will you tell me?" by a list of words.
+  Open it again if Ryan meets the card on an ordinary line in their own play.
+
 ### Run 2 (22 Dec, play mode, on `080a5979`)
 
 - **Mark 4 passes, 24 of 24** (`20261222-172744-224-pages-people`; 12 won, 12 lost; read by a reader who was not told). No refuser goes

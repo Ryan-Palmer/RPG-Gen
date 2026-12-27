@@ -153,6 +153,86 @@ let wonActs =
               Expect.equal (play hinder [ miraId, [ 20 ] ] fallen orders |> _.Events |> won) [] "not the other foe"
           }
 
+          test "a won try to get out of the way is a Dodge until the hero's next turn (#547)" {
+              let away = order miraId "rolls away from the blade" (check (SkillCheck Acrobatics))
+              let clear = answered away (EdgeAnswer(banditId, Clear))
+              let strike = order banditId "strikes" (Attack(miraId, None))
+
+              let round answers rolled current mirasOrder =
+                  play
+                      answers
+                      [ miraId, [ rolled; rolled ]; banditId, [ 2; 3 ] ]
+                      current
+                      [ mirasOrder; dodge bramId; strike ]
+
+              let first = round clear 20 oneBandit away
+              Expect.equal (advantageOf banditId first) Disadvantage "won"
+
+              Expect.equal
+                  (first.Rolls |> List.filter _.IsAttacked)
+                  ((round RulingAnswers.none 20 oneBandit (dodge miraId)).Rolls |> List.filter _.IsAttacked)
+                  "the same blow as at a Dodge"
+
+              Expect.equal (advantageOf banditId (round clear 1 oneBandit away)) Normal "lost"
+
+              Expect.equal
+                  (advantageOf banditId (round (answered away (EdgeAnswer(banditId, NoEdge))) 20 oneBandit away))
+                  Normal
+                  "no answer that says so"
+
+              let held =
+                  oneBandit
+                  |> update miraId (fun mira ->
+                      { mira with
+                          Conditions = mira.Conditions.Add(Grappled, None) })
+
+              Expect.equal (advantageOf banditId (round clear 20 held away)) Normal "she broke free, and did only that"
+          }
+
+          test "a try won after the foe's blow counts against its next one, and no longer (#547)" {
+              let foeFirst =
+                  oneBandit
+                  |> fun current ->
+                      { current with
+                          Combat =
+                              current.Combat
+                              |> Option.map (fun fight ->
+                                  { fight with
+                                      Order =
+                                          fight.Order |> List.sortBy (fun one -> if one.Side = FoeSide then 0 else 1) }) }
+
+              let away = order miraId "rolls away from the blade" (check (SkillCheck Acrobatics))
+              let strike = order banditId "strikes" (Attack(miraId, None))
+              let dice = [ miraId, [ 20 ]; banditId, [ 2; 3 ] ]
+
+              let one =
+                  play (answered away (EdgeAnswer(banditId, Clear))) dice foeFirst [ strike; away; dodge bramId ]
+
+              Expect.equal (advantageOf banditId one) Normal "it struck first"
+
+              let next = Evolve.fold one.World (Round.endRound one.World)
+
+              let two =
+                  play RulingAnswers.none dice next [ strike; order miraId "waits" (NoRoll "waits"); dodge bramId ]
+
+              Expect.equal (advantageOf banditId two) Disadvantage "its next blow"
+              Expect.isFalse (Active.has Dodging two.World.Characters[miraId]) "over as her turn began"
+          }
+
+          test "a hero in hiding who gets out of the way is not seen (#547)" {
+              let away = order miraId "rolls away from the blade" (check (SkillCheck Acrobatics))
+              let hidden = oneBandit |> give [ miraId, EdgeKind.Hidden ]
+
+              let outcome =
+                  play
+                      (answered away (EdgeAnswer(banditId, Clear)))
+                      [ miraId, [ 20 ] ]
+                      hidden
+                      [ away; dodge bramId; dodge banditId ]
+
+              Expect.equal (ended outcome.Events) [] "still hidden"
+          }
+
           test "the act is aimed at the foe whose name it says the most of, else the nearest" {
               let foes = [ zombieId; banditId; thugId ]
 

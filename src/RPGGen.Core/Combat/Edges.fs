@@ -66,6 +66,14 @@ let private read (answer: RulingAnswer option) (world: World) (foes: CharacterId
     | Check _ -> asks ()
     | _ -> Settled
 
+/// Whether an act rolled so may get its hero out of the way (#547): the question is asked when the act does nothing to the
+/// foe.
+let isBodily (check: CheckKind) =
+    match check with
+    | SkillCheck(Acrobatics | Athletics)
+    | AbilityCheck(Dexterity | Strength) -> true
+    | _ -> false
+
 /// Whether the edge question is asked for this action, before the dice: the actor and the foe it is aimed at. `foes`: the
 /// foes of the round, the nearest first. `answer`: the contest question's answer, if it was asked and clear.
 let asked (answer: RulingAnswer option) (world: World) (foes: CharacterId list) (action: PlannedAction) =
@@ -133,6 +141,7 @@ let won
             | Opening -> [ edge foe EdgeKind.Open ], None
             | Hinder -> [ edge foe EdgeKind.Hindered ], None
             | GiveUp -> [ edge foe EdgeKind.Unbalanced ], Some foe
+            | Clear -> [ UseFeature.dodging before combat action.Actor ], None
             | NoEdge -> [], None
         | (Settled | Asks _), _ -> [], None
 
@@ -172,7 +181,7 @@ let shown (answer: RulingAnswer option) (world: World) (action: PlannedAction) (
             | Check(_, SkillCheck Stealth, _, _, _) -> false
             | Check _ ->
                 match answer with
-                | Some(EdgeAnswer(_, given)) -> given <> NoEdge
+                | Some(EdgeAnswer(_, given)) -> given <> NoEdge && given <> Clear
                 | _ -> false
             // Divine Spark, Turn Undead: the foe rolls against it.
             | UseFeature _ ->
