@@ -32,7 +32,7 @@ Written down before the readers answered (`d40465b54`), with the mark that 9 in 
 
 | Rule | Moves | With | Apart | Not settled | Mark |
 |---|---|---|---|---|---|
-| R1: made in the place the party leaves on that page: made where they arrive | 17 | 11 | 2 | 4 | failed |
+| R1: made in the place the party leaves on that page: made where they arrive | 17 | 10 | 2 | 5 | failed |
 | R2: made next door, nobody moved since, a hero strikes: it comes in | 37 blows | 29 | 3 | 5 | failed |
 | R3: any foe one way off that a hero strikes | 72 blows | 46 | 18 | 8 | failed |
 
