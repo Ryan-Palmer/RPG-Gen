@@ -314,6 +314,32 @@ let private spineTests =
               Expect.isFalse (beats |> List.exists _.Turn) "nodes"
           }
 
+          test "a part that the plan has by its name is made (#560)" {
+              let entry: CastEntry =
+                  { Key = CastKey "k1"
+                    Kind = CastPlace
+                    Name = "Ledge Cave Interior"
+                    Role = "where the bell is hidden"
+                    Wants = None
+                    Bound = None
+                    Safe = false
+                    Hub = None
+                    Pronouns = None }
+
+              let start = arcWorld ()
+
+              let isMade (cast: CastEntry list) =
+                  CastMade.made
+                      1UL
+                      { start with
+                          Arc = Some { arcOf start with Cast = cast } }
+                      [ entry ]
+                  |> List.exists _.IsLocationCreated
+
+              Expect.isTrue (isMade [ entry ]) "the plan's own place"
+              Expect.isFalse (isMade []) "with no such place in the plan it is the cave"
+          }
+
           test "an act that names a companion again keeps the entry they have (#224)" {
               let arc = Expect.wantOk (StoryArc.ofSpine world here 0 spine) "passes"
 

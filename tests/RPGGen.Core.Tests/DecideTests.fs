@@ -782,6 +782,48 @@ let tests =
               Expect.isTrue (second.Locations.ContainsKey(LocationId "ledge-cave-2")) "a numbered name is another place"
           }
 
+          test "the inside or the edge of a place is that place, here or next door (#560)" {
+              let place name connectTo enters =
+                  CreateLocation
+                      { Name = name
+                        Description = "told"
+                        Visual = "v"
+                        ConnectTo = Some(Place connectTo)
+                        WayThere = "in"
+                        WayBack = "out"
+                        PartyEntersNow = enters }
+
+              let gull = LocationId "the-gull"
+              let outside, _ = apply world [ place "The Gull" "here" false ]
+
+              for name in
+                  [ "The Gull Interior"
+                    "Inside the Gull"
+                    "Gull doorway"
+                    "Entrance to the Gull"
+                    "Edge of the Gull" ] do
+                  let _, events = apply outside [ place name "here" true ]
+                  Expect.equal events [ PartyMoved(gull, world.Party) ] $"next door: {name}"
+
+              let inside, _ = apply outside [ MoveParty gull ]
+
+              let stayed, events = apply inside [ place "The Gull Interior" "here" true ]
+              Expect.equal (stayed, events) (inside, []) "in it already"
+
+              for name in
+                  [ "The Gull Cellar"
+                    "The Gull Threshold"
+                    "Gull Alley Entrance"
+                    "Interior"
+                    "The Gull" + " 2 Interior" ] do
+                  let made, _ = apply inside [ place name "here" true ]
+                  Expect.isFalse (inside.Locations.ContainsKey made.PartyLocation) $"its own place: {name}"
+
+              let far, _ = apply inside [ place "The Yard" "here" true; place "The Lane" "here" true ]
+              let made, _ = apply far [ place "The Gull Interior" "here" true ]
+              Expect.isFalse (far.Locations.ContainsKey made.PartyLocation) "two places off, it is not taken for it"
+          }
+
           test "two inns each have a Common Room; the far one is not taken for the near one (#368)" {
               let place name description connectTo enters =
                   CreateLocation

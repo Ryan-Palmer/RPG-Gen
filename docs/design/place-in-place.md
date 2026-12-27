@@ -1,8 +1,8 @@
 # A place made inside a place (#560)
 
-27 December. A count and one design, with its marks. **Nothing is built and no model was used.** Labels are by one reader, the author.
+27 December. A count and one design, with its marks. **Part 1 is built (section 4); part 2 waits for #552.** No model was used. Labels are by one reader, the author.
 
-**In short:** about one new place in four is a part of the place that the party is already in. Code can stop the plain ones by their names. The rest can be read from the field that #552 is building now, so no new question is needed.
+**In short:** about one new place in four is a part of the place that the party is already in. Code stops the plain ones by their names. The rest can be read from the field that #552 is building now, so no new question is needed.
 
 ## 1. The fault
 
@@ -53,9 +53,13 @@ The storyteller's answer makes the inside or the edge of a known place as a new 
 
 ## 4. The design
 
-**Part 1, code, by names. It can be built now.** A new place whose name is a known place's name and one word for a part of it (interior, inside, within, entrance, doorway, threshold, edge) is that place, if the known one is here or next door. It goes beside `placeNamed` in `Decide.fs`, which #552 does not change.
+**Part 1, code, by names. Built, 27 December** (`Slug.isPartOf`, `placeNamed`). A new place whose name is a known place's name and one word for a part of it (interior, inside, entrance, doorway, edge) is that place, if the known one is here or next door. It is in `Decide.fs`, which #552 does not change.
 
 - On 4,958 places that pages made since 8 December it speaks on 33. I found none wrong and one in doubt (the inside of a "Customs House Side Door"; `names.fsx`). It catches 6 of the 7 insides above, and few of the spots.
+- **"Within" and "threshold" are left out:** none of the 33 has them. I read the pages behind each edge, entrance and doorway (6): all are a part.
+- **A place that the plan has by such a name is still made**, until it is made once. Without that, the plan's place would never be there, nor its events.
+- **The count again, through `Decide` itself:** the same 33 of 4,966.
+- **Nothing in an answer can point at the place that is not made:** the storyteller chooses places by id from those that are there, or "here".
 - I took out a looser form after reading those 33, so they are not a test of it. The looser form was wrong: "Cave Interior" for the Cave Mouth, "Chapel Interior" for the Chapel Alcove.
 - A cellar, a parlour or an upstairs room is never touched: their words are not on the list.
 

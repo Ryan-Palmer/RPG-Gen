@@ -538,6 +538,8 @@ let private decideCreateItem (world: World) (spec: NewItem) : Checked<Event list
 /// The place a CreateLocation names that is already there (#368): the same name but for case and "the". Two inns may
 /// each have a Common Room, so the name is enough only for the place it is to be joined to (the party's when it names
 /// none) or one right beside that; farther off the description must be word for word the same too.
+/// So is the inside or the edge of the joint or of one beside it (#560, docs/design/place-in-place.md): "The Gull Interior" is
+/// the Gull, where what waits for the party waits. But a place that the plan has by that name is made.
 let private placeNamed (world: World) (spec: NewLocation) (connect: LocationId option) =
     let joint = connect |> Option.defaultValue world.PartyLocation
 
@@ -554,8 +556,20 @@ let private placeNamed (world: World) (spec: NewLocation) (connect: LocationId o
         |> Seq.filter (fun location -> Slug.samePlace spec.Name location.Name)
         |> Seq.toList
 
+    let isPlanned () =
+        [ yield! world.Arc |> Option.map _.Cast |> Option.defaultValue []
+          yield! world.Sides |> List.collect _.Cast ]
+        |> List.exists (fun entry ->
+            entry.Kind = CastPlace && entry.Bound.IsNone && Slug.samePlace entry.Name spec.Name)
+
+    let whole () =
+        world.Locations.Values
+        |> Seq.tryFind (fun location ->
+            (location.Id = joint || beside location) && Slug.isPartOf location.Name spec.Name)
+
     [ (fun (location: Location) -> location.Id = joint); beside; toldTheSame ]
     |> List.tryPick (fun isIt -> named |> List.tryFind isIt)
+    |> Option.orElseWith (fun () -> if isPlanned () then None else whole ())
 
 let private decideCreateLocation (world: World) (spec: NewLocation) : Checked<Event list> =
     validation {

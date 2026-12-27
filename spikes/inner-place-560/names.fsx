@@ -6,17 +6,24 @@ open System.Text.RegularExpressions
 open RPGGen.Core
 let from = fsi.CommandLineArgs |> Array.tryItem 1 |> Option.defaultValue "20261208"
 let part = Regex(@"\b(?:interior|inside|within|entrance|doorway|threshold|edge)\b", RegexOptions.IgnoreCase)
-let small = set [ "the"; "of"; "a"; "an"; "in"; "at"; "to"; "and" ]
-let words (name: string) = Regex.Matches(name.ToLowerInvariant(), @"[a-z']+") |> Seq.map _.Value |> Set.ofSeq |> fun all -> all - small
 
-/// The known place it is a part of, here or next door: the same words without the word for a part. (With only some of its words a rule
-/// is wrong: it takes "Cave Interior" for a part of the Cave Mouth, and "Chapel Interior" for a part of the Chapel Alcove.)
-let whole (world: World) (made: string) =
-    if not (part.IsMatch made) then None
-    else
-        let rest = words (part.Replace(made, " "))
-        let near = world.Locations.TryFind world.PartyLocation |> Option.map (fun here -> here :: (here.Exits |> List.choose (fun way -> world.Locations.TryFind way.To))) |> Option.defaultValue []
-        near |> List.tryFind (fun place -> not rest.IsEmpty && rest = words place.Name)
+let context: Decide.Context =
+    { Rng = Rng.seeded 1UL
+      AttackedThisPage = Set.empty
+      Denials = None
+      MayStopFighting = Set.empty
+      RoundPage = false
+      Budget = Decide.Budget.Unchecked }
+
+/// The known place that the rules take the new one for, asked of `Decide` itself in the world before the page. Entering, joined as
+/// the page joined it where that place was there already; else to the party's place. Without a fight, which would refuse it.
+let whole (world: World) (made: Location) =
+    let world = { world with Combat = None }
+    let joint = made.Exits |> List.tryPick (fun way -> world.Locations.TryFind way.To) |> Option.map (fun place -> Id.location place.Id) |> Option.defaultValue "here"
+    let make name enters = CreateLocation { Name = name; Description = made.Description; Visual = "v"; ConnectTo = Some(Place joint); WayThere = "on"; WayBack = "back"; PartyEntersNow = enters }
+    let _, events, _ = Decide.applyOps context world [ make made.Name false ]
+    if events |> List.exists _.IsLocationCreated then None
+    else world.Locations.Values |> Seq.tryFind (fun place -> Slug.isPartOf place.Name made.Name)
 
 let turns =
     Directory.GetDirectories "I:/Repos/RPGGen/evals/runs"
@@ -31,7 +38,7 @@ let made = [ for turn in turns do for event in turn.Page.Events do match event w
 let entered = made |> List.filter (fun (turn, place) -> turn.After.PartyLocation = place.Id)
 printfn "%d turn pages; %d places made by a page, %d entered on it; before 24 December: %d entered" turns.Length made.Length entered.Length (entered |> List.filter (fun (turn, _) -> turn.Run < "20261224") |> List.length)
 printfn "%d have a word for a part in their name" (made |> List.filter (fun (_, place) -> part.IsMatch place.Name) |> List.length)
-let hits = made |> List.filter (fun (turn, place) -> (whole turn.Before place.Name).IsSome)
+let hits = made |> List.filter (fun (turn, place) -> (whole turn.Before place).IsSome)
 printfn "the rule speaks on %d, %d of them entered" hits.Length (hits |> List.filter (fun (turn, place) -> turn.After.PartyLocation = place.Id) |> List.length)
-for (from, name), some in made |> List.choose (fun (turn, place) -> whole turn.Before place.Name |> Option.map (fun whole -> (whole.Name + (if whole.Id = turn.Before.PartyLocation then "" else " (next door)"), place.Name), turn)) |> List.groupBy fst do
+for (from, name), some in made |> List.choose (fun (turn, place) -> whole turn.Before place |> Option.map (fun whole -> (whole.Name + (if whole.Id = turn.Before.PartyLocation then "" else " (next door)"), place.Name), turn)) |> List.groupBy fst do
     printfn "%3d  %s > %s | e.g. %s %s p%d" some.Length from name (snd some.Head).Run (snd some.Head).Story (snd some.Head).Page.Number
