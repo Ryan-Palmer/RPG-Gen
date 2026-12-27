@@ -141,3 +141,30 @@ A gap, and one that can wait. An event with no place is asked about by the quest
 size: 12 of 16 events in four saved act-2 plans had a place (4, 4, 3, 1), but with today's wording it was 1 of 4, and in
 act 1 only 13 of 24 had one before the placement question. Closing it needs new wording for that question, which speaks
 of where the story starts. Do it once act 1 ends reliably (#551).
+
+## The run (27 December, 12 stories of 36 turns): the rule fails
+
+`v2` at `34ba94dba` against `b83031600`, counted by `spikes/act-end-288/count.fsx`.
+
+| | Mark | Bar | Result |
+|---|---|---|---|
+| R1 | Act 1 ends | 3 more of 6 | **1 of 6 in each build: fail** |
+| R2 | Second pointers followed within two pages | half | **5 of 15: fail** |
+| R3 | Second pointers that both readers call old news | 1 in 6 stories | **8 of 15, in 5 of 6 stories: fail** |
+| R4 | Failed turns, broken rules | 0 | 0: pass |
+
+- **After the 5 returns** the party stayed 1, 3, 6, 20 and 5 pages; the events there were found due 9 times and given 2
+  times, both in one story (Bell 2).
+- **The turning point** was found due on one story's turn in each build.
+- **The readers judged the sentence that code planned.** The Narrator words it anew on the page in 13 of the 15.
+- **A pointer often pulls away from an event that waits** (counted after the marks): 4 of the 15 second pointers, 9 of
+  the 14 first ones in the same build and 7 of 16 in `v2` were told while an event waited where the party stood. A rule
+  for that would be: tell no way while an event waits here. It is not measured.
+- **#552's cost** (both readers say the page has the party at a place where an event waits, and the log has them
+  elsewhere): 15 of 93 pages asked, on which the readers agree for 91. By story: Bell 1 `v2` 4, Compass 2 `v2` 1, Bell 3
+  rule 9, Compass 3 rule 1, the other eight 0. In Bell 3 the log has the party at "Customs House Quay" or "Fishing Net
+  Pile" while the event is at the Customs House, and in Bell 1 at "the sunken crate": a spot by the place, so these may
+  be #560's fault (a second place for one spot) and not a move that was lost.
+
+**Verdict:** the rule does not go in. The code stays on `claude/point-again-288`.
+
