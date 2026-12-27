@@ -302,3 +302,10 @@ early 0 of 7 for each reader (today's own count is reported beside it); the endi
 | dealt events missed: another place named, place not told | 1, 1 | 3, 2 | 1, 6 |
 | the ending fits and is away from the start | 0 of 7 | 2 of 7 | 2 of 7 |
 
+## The coordinator's reading of the seven plans (27 December, for the page; no mark moves)
+
+The rounds on the plan's wording end here: four of them, and today's plan travelled as far as ours on the last worlds
+(10 and 10; 27 against 15 over all). Most missed fits are "does not say where" for a place that the object itself held,
+so that mark asked about words where play would have had the id. And the events are still pictures ("a canteen lies",
+"a dog is encased") that give nobody a reason to go on. No place field mends that second thing. It is what the clue at
+an earlier place is for: `way-to-event.md`.

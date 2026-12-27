@@ -47,3 +47,17 @@ replay says about one further event a story can get a clue on offer. E2 has litt
 stories one reader found a reason for 9 of 10 moves, most of them a sight (7), so only more moves can raise it.
 Reported, no bar: clues at an earlier place offered and found; whether the party went there next. Stop rule as before: a
 story with under 3 places stood at stops the arm.
+
+**The brief, tried on the 3 old stories** (two readers, before the build): a reason for 9 of 10 moves, both; the same
+do/sight/none for 9 of 10; both "do" for 2. The brief's last paragraph was added after the trial.
+
+## As built (before the review)
+
+- `StoryArc.ways`, `withWays`, `wayOnOffer`, `unsitedWays` (`Arc.fs`); the question and the second routes call in
+  `ArcStep.detailWith`; `WayFound` when the clue check reads the page as giving the clue.
+- A found clue does not earn the event's lead: the clue's own words name the place.
+- **Every act-1 event now has a place, so the beat question ("has it happened?") is no longer asked for act 1.** An event
+  is told at its place (`event-given-once.md`) or not at all: one that the party meets elsewhere is not noticed.
+- With no odds (the call failed) the event is put at the start.
+- A clue at an earlier place is on offer outside combat whatever the aim, so a page can hold it beside the aim's clue.
+- The compass and skirmish recordings replay, but hold no answer to the new question (a miss is taken as no odds).
