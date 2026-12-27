@@ -154,6 +154,17 @@ let attempt
                 Events = events
                 World = Evolve.fold timed (events @ judged.OvercomeXp) }
 
+    // A weapon thrown with no fight on is in hand again as the next page begins (#554).
+    let paid =
+        let events = Throws.marked timed actions paid.Events
+
+        if events = paid.Events then
+            paid
+        else
+            { paid with
+                Events = events
+                World = Evolve.fold timed (events @ paid.OvercomeXp) }
+
     let lateDropped = paid.XpDropped |> List.map _.Op
     let xpDropped = xpDropped @ paid.XpDropped
 
