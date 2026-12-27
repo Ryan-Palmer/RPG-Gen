@@ -197,7 +197,7 @@ Runs in `evals/runs/20261227-552-ends/` (`gate.jsonl` once, `head.jsonl`), the f
 
 **F5.** The same 80 pages as first saved, by older builds, made 13 things and 6 places. So 14 things is within what these pages do. 10 places may be real: 8 pages made more than v2 and 2 fewer. #182's questions follow from places that are made and not entered. The marks stay missed.
 
-**The move op is wrong far more often than the field.** On 21 of the 180 pages an op moved the party and the readers do not have them there, 17 of them still on the way. On 11 the field disagreed (10 times "on the way"). That is #435's old finding, and the field sees half of it at no extra cost.
+**The move op is wrong far more often than the field.** On 21 of the 180 pages an op moved the party and the readers do not have them there, 17 of them still on the way. On 13 of them the field disagreed (11 times "on the way"). That is #435's old finding, and the field sees more than half of it at no extra cost.
 
 **GPU:** 27.1 minutes (2.9, 3.6, 13.2, 7.4), 2.1 more than allowed: v2's pages took longer than I had reckoned.
 
