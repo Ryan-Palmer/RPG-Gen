@@ -832,7 +832,7 @@ let private writeTurn
             |> Option.defaultValue actions
 
         // What somebody here hides, asked for with no roll planned or left: the dice decide (#444). What the party has earned
-        // goes first.
+        // goes first. After a lost roll today it stays closed until tomorrow: no roll at all.
         let! pressedFor, hidesCalls =
             match joining.Asking, truth with
             | JoinStep.Nobody, None when
@@ -845,15 +845,17 @@ let private writeTurn
                 TruthStep.goesFor (askSecretOdds engine) before pages asked.Answer actions said ct
             | _ -> Threading.Tasks.Task.FromResult(None, [])
 
-        let actions =
-            pressedFor
-            |> Option.map (fun person ->
+        let actions, closed =
+            match pressedFor with
+            | None -> actions, None
+            | Some(TruthStep.Closed person) -> Truths.withClosed before person actions, Some person
+            | Some(TruthStep.Rolls person) ->
                 let planned = interpreted |> Option.map _.Answer |> Option.defaultValue []
 
                 Truths.withRoll before person planned actions
                 |> List.map (fun action ->
-                    if List.contains action actions then action else Mechanics.biasDc header.Difficulty before action))
-            |> Option.defaultValue actions
+                    if List.contains action actions then action else Mechanics.biasDc header.Difficulty before action),
+                None
 
         let extraCalls = extraCalls @ truthCalls @ hidesCalls
         emit (Interpreted actions)
@@ -902,6 +904,7 @@ let private writeTurn
                     asked.Told
                     joinAnswer
                     truth
+                    closed
                     (AskPerson.dealing before asked)
                     press
                     (Encounter.tierFor header.Difficulty)
