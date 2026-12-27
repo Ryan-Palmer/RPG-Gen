@@ -16,3 +16,34 @@ further event: a waiting act-1 event after the first, at a place other than wher
 Above the coordinator's line of about one a story, but not by much: **about one further event a story can be helped.**
 Events with no place (1.1 of 3.0 a story) are not counted. A won look puts a clue on offer; it does not make the writer
 give it (the way-on count: 13 pages on offer with 3 wins, 1 found).
+
+## The build
+
+1. The plan's request is unchanged. An act-1 event or turning point with no place gets the closed question of
+   `event-place.md` (arm Q) over the start and the cast's places. When NONE wins, the place with the best odds is taken,
+   so an event always has a place.
+2. Each act-1 event after the first has a clue at an earlier place (the start, or an earlier event's) whose words name its
+   own place. The routes call is told so and asked again once (the check of `plans.fsx`); what is still missing, code
+   writes: "Word of <place>: <lead>".
+3. Such a clue is on offer whenever the party stands at its place, whatever the aim is, one a page, until found.
+4. The event is told once (`event-given-once.md`).
+5. A place and a thing of one name are both kept in the cast.
+
+## Marks, set before the build code and before any run
+
+Bell and Compass, the follower player, 36 turns, normal, eval mode, two lanes. **Old:** `v2` at `3f03464ee` with the
+follower, the 3 stories made today and 3 more (Compass 2, Bell 3, Compass 3). **New:** this branch with the same player,
+6 stories (seeds 1 to 3 of both). `v2` has since added one question in fights, which the old arm lacks.
+
+| | Mark (over 6 stories) | Bar |
+|---|---|---|
+| E1 | Two blind readers (`spikes/event-stories-469/reader.md`): act-1 events shown, counted when both say so (4 a story) | new at least 4 more than old |
+| E2 | Places the party came to with a reason on an earlier page (`spikes/clue-ahead-469/reader-why.md`, both say do or sight) | new at least 6 more than old |
+| E3 | The same, where both say **do** (why did they go on) | new at least 5 more than old, and at least twice |
+| E4 | Failed turns, broken rules, act-1 events with no place in the new plans | 0 |
+
+The bars are mine; the coordinator named the three things. **Only a large change can show:** 6 stories a side, and the
+replay says about one further event a story can get a clue on offer. E2 has little room for its share: on the 3 old
+stories one reader found a reason for 9 of 10 moves, most of them a sight (7), so only more moves can raise it.
+Reported, no bar: clues at an earlier place offered and found; whether the party went there next. Stop rule as before: a
+story with under 3 places stood at stops the arm.

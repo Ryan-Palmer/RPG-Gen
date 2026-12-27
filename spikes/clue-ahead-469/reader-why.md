@@ -15,3 +15,6 @@ to that place?
 Answer one line for each move, in the list's order, tab-separated, and nothing else:
 
 `move<TAB>do|sight|none<TAB>page of the reason, or 0<TAB>a quote of at most 12 words, or -`
+
+"Move" is the number in the list of moves, not the page. A page that hints at a secret or a threat and does not say what
+it is gives a **sight**, not a **do**. A plea or a loss that no page ties to the place gives nothing for that place.
