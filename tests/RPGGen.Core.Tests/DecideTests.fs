@@ -846,6 +846,28 @@ let tests =
               Expect.isFalse (far.Locations.ContainsKey made.PartyLocation) "two places off, it is not taken for it"
           }
 
+          test "a thing or a person is no place, unless the party goes into it now (#560)" {
+              let make name enters =
+                  CreateLocation
+                      { Name = name
+                        Description = "told"
+                        Visual = "v"
+                        ConnectTo = Some(Place "here")
+                        WayThere = "on"
+                        WayBack = "back"
+                        PartyEntersNow = enters }
+
+              for name in [ "Customs House Ledger"; "The Shadowy Figure"; "Discarded Crate"; "City Watch Patrol" ] do
+                  decide [ 1 ] world (make name false) |> rejectedWith 1
+
+              for name in
+                  [ "Behind the Crate"; "Alcove behind the crates"; "The Guard Post"; "Crate Yard"; "Corpse Alley" ] do
+                  Expect.isTrue (Result.isOk (decide [ 1 ] world (make name false))) $"a place: {name}"
+
+              let made, _ = apply world [ make "The King's Guard" true ]
+              Expect.isFalse (world.Locations.ContainsKey made.PartyLocation) "an inn they walk into"
+          }
+
           test "two inns each have a Common Room; the far one is not taken for the near one (#368)" {
               let place name description connectTo enters =
                   CreateLocation

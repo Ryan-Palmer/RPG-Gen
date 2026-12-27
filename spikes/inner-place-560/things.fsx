@@ -38,6 +38,7 @@ for one in made |> List.filter (fun one -> one.Kind = "thing") do
 
 let rules =
     [ "same name", (fun world (place: Location) -> named world |> List.exists (fun entry -> bare (bareOf entry) = bare place.Name))
+      "Slug.isThing, the rule in play", (fun _ (place: Location) -> Slug.isThing place.Name)
       "the place's last word is the thing's last word", (fun world place -> named world |> List.exists (fun entry -> last (bareOf entry) = last place.Name))
       "every word of the thing's name is in the place's", (fun world place -> named world |> List.exists (fun entry -> let thing = words (bareOf entry) in not thing.IsEmpty && thing |> List.forall (fun word -> List.contains word (words place.Name))))
       "every word of the place's name is in the thing's", (fun world place -> named world |> List.exists (fun entry -> let thing = words (bareOf entry) in not (words place.Name).IsEmpty && words place.Name |> List.forall (fun word -> List.contains word thing))) ]
@@ -46,5 +47,6 @@ for name, rule in rules do
     for stage, world in [ "as made", (fun (one: {| At: World; In: World; Entered: bool; Kind: string; Place: Location; Turn: Saved.Turn |}) -> one.At); "by the time they go in", _.In ] do
         let hits = distinct |> List.filter (fun one -> rule (world one) one.Place)
         printfn "\n%s, %s: %d of %d places; labelled %A" name stage hits.Length distinct.Length (hits |> List.filter (fun one -> one.Kind <> "") |> List.countBy _.Kind)
+        if name.StartsWith "Slug" then printfn "  gone into on the page itself, so still made: %d" (hits |> List.filter (fun one -> one.At.PartyLocation = one.Place.Id) |> List.length)
         for place, some in hits |> List.countBy (fun one -> bare one.Place.Name) |> List.sortByDescending snd |> List.truncate 45 do printf "%s %d; " place some
 printfn ""

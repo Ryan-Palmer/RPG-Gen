@@ -535,6 +535,12 @@ let private decideCreateItem (world: World) (spec: NewItem) : Checked<Event list
                     Tags = Set.empty } ]
     }
 
+/// Does the arc or a side story have a place of this name that no page has made yet?
+let private isPlannedPlace (world: World) (name: string) =
+    [ yield! world.Arc |> Option.map _.Cast |> Option.defaultValue []
+      yield! world.Sides |> List.collect _.Cast ]
+    |> List.exists (fun entry -> entry.Kind = CastPlace && entry.Bound.IsNone && Slug.samePlace entry.Name name)
+
 /// The place a CreateLocation names that is already there (#368): the same name but for case and "the". Two inns may
 /// each have a Common Room, so the name is enough only for the place it is to be joined to (the party's when it names
 /// none) or one right beside that; farther off the description must be word for word the same too.
@@ -557,12 +563,6 @@ let private placeNamed (world: World) (spec: NewLocation) (connect: LocationId o
         |> Seq.filter (fun location -> Slug.samePlace spec.Name location.Name)
         |> Seq.toList
 
-    let isPlanned () =
-        [ yield! world.Arc |> Option.map _.Cast |> Option.defaultValue []
-          yield! world.Sides |> List.collect _.Cast ]
-        |> List.exists (fun entry ->
-            entry.Kind = CastPlace && entry.Bound.IsNone && Slug.samePlace entry.Name spec.Name)
-
     let whole () =
         world.Locations.Values
         |> Seq.tryFind (fun location ->
@@ -572,7 +572,7 @@ let private placeNamed (world: World) (spec: NewLocation) (connect: LocationId o
 
     [ (fun (location: Location) -> location.Id = joint); beside; toldTheSame ]
     |> List.tryPick (fun isIt -> named |> List.tryFind isIt)
-    |> Option.orElseWith (fun () -> if isPlanned () then None else whole ())
+    |> Option.orElseWith (fun () -> if isPlannedPlace world spec.Name then None else whole ())
 
 let private decideCreateLocation (world: World) (spec: NewLocation) : Checked<Event list> =
     validation {
@@ -587,6 +587,15 @@ let private decideCreateLocation (world: World) (spec: NewLocation) : Checked<Ev
         and! connect = joint
 
         and! () = require [ notBlank "Name" spec.Name; notBlank "Visual" spec.Visual ]
+
+        // It would get a button on the map, and the party would go into it (#560). A place that they enter now is taken as one.
+        and! () =
+            require
+                [ known.IsSome
+                  || spec.PartyEntersNow
+                  || isPlannedPlace world spec.Name
+                  || not (Slug.isThing spec.Name),
+                  "this is a thing or a person, not a place: make it with CreateItem or CreateCharacter, or leave it out" ]
 
         let enters = spec.PartyEntersNow && id <> world.PartyLocation
 

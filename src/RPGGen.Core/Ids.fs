@@ -151,6 +151,38 @@ module Slug =
     /// "Edge of the Pine Woods": a part of the Pine Woods to somebody who stands in them.
     let isEdgeOf = isWith [ "edge"; "entrance"; "doorway" ]
 
+    /// Names of things and people that pages made as places, by their last word (#560). Each was read on the saved places;
+    /// a word that could be an inn's name (lantern, key, barrel) is left out.
+    let private things =
+        set
+            [ "crate"
+              "crates"
+              "satchel"
+              "ledger"
+              "chest"
+              "corpse"
+              "body"
+              "footprint"
+              "footprints"
+              "guard"
+              "sentry"
+              "patrol"
+              "messenger"
+              "figure"
+              "creature"
+              "stalker" ]
+
+    /// "Customs House Ledger", "The Shadowy Figure": no place. "Behind the Crate" is one.
+    let isThing (name: string) =
+        let words = (ofName name).Split '-' |> List.ofArray
+
+        things.Contains(List.last words)
+        && not (
+            words
+            |> List.exists (fun word ->
+                List.contains word [ "behind"; "under"; "beneath"; "beside"; "inside"; "near"; "by" ])
+        )
+
     /// A valid id: non-empty, at most 40 chars, [a-z0-9] runs joined by single hyphens.
     /// The longest id allowed.
     let maxLength = 40
