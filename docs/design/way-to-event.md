@@ -125,3 +125,27 @@ Landing was found on page 8 in the Pine Woods, whose one way leads back to Cliff
 Landing, which holds 2 of the 4 events, the turning point among them, so act 1 could not end.
 
 No old story was played. The old arm is built (`claude/event-469-old`).
+
+## The mend: a clue follows the party (written before any new run)
+
+Coordinator, 27 December: a clue that lies where the party no longer is, is no clue; a clue belongs to its event.
+
+- Where no unfound clue of the event the story leans toward lies where the party stands, one lies there: with a friendly
+  person if one is there, else as a thing or sign. Code's words ("Word of the place, and of the way there: the lead").
+  Not at the event's own place, not in a fight or on the road, not once a way to it is found. No page count, no push: it
+  is told only as any clue is, on a look or a question that wins it.
+- It is worked out from the world each turn, so it follows the party on arrival and a dead friend blocks nothing. The
+  clues made at the start go first.
+- Found, a way opens from that spot to the event's place, so the map has a button.
+
+| Pages a story with its clue on offer and a won look | Stories | Before | With the mend |
+|---|---|---|---|
+| Saved whole stories (rehearsal, old arm) | 15 | today 0.5; earlier design, best case 3.5 | **6.4** (events that get one: 1.1) |
+| New Bell 1 | 1 | 0 | 12 (3 events) |
+| New Compass 1 | 1 | | 4 (2 events) |
+
+(`spikes/clue-ahead-469/replay.fsx`. Saved pages were not played with the clue, so this counts chances, not finds.)
+
+**Not met by this:** a found clue's way starts where it was found. If the party walks on before pressing it, the place is
+named and can be typed for, and has no button from elsewhere. The recordings (`compass`, `skirmish`) miss since the clue
+now shows in the Resolver's request; to be re-recorded at a landing.

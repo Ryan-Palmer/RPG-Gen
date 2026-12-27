@@ -1091,13 +1091,82 @@ let private wayTests =
               let found =
                   Evolve.fold world [ WayFound(BeatKey "a3", "A carter is heading to the Tallow Foundry.", 3) ]
 
-              Expect.isNone (StoryArc.wayOnOffer found 4) "found once"
+              Expect.equal
+                  (StoryArc.wayOnOffer found 4 |> Option.map (fun (beat, _) -> beat.Key))
+                  (Some(BeatKey "a2"))
+                  "found once: what comes next is the clue of the event the story leans toward"
 
               let elsewhere =
                   { world with
                       PartyLocation = LocationId "gull-inn" }
 
               Expect.isNone (StoryArc.wayOnOffer elsewhere 3) "the clue lies at the start only"
+          }
+
+          test "a clue comes after a party that moved on: with a friend if one is there, else at the place (#469)" {
+              let moor = LocationId "moor"
+
+              let place (id: LocationId) (tags: Set<string>) =
+                  LocationCreated
+                      { Id = id
+                        Name = Id.location id
+                        Description = ""
+                        Visual = ""
+                        Exits = []
+                        Tags = tags }
+
+              let world =
+                  { Evolve.fold (wayWorld ()) [ place moor Set.empty; place (LocationId "gull-inn") Set.empty ] with
+                      PartyLocation = moor }
+
+              let offered = StoryArc.wayOnOffer world 3
+
+              Expect.equal
+                  (offered |> Option.map (fun (beat, clue) -> beat.Key, clue.Site))
+                  (Some(BeatKey "a2", AtPlace moor))
+                  "the aim's event, here"
+
+              Expect.stringStarts (snd offered.Value).Text "Word of The Gull Inn" "code's words name the place"
+
+              let friend =
+                  { (world.Characters[tam]) with
+                      Id = CharacterId "oriel"
+                      Name = "Oriel"
+                      Attitude = Friendly
+                      Location = moor }
+
+              let met = Evolve.fold world [ CharacterCreated { friend with Kind = NonPlayer } ]
+
+              let site (world: World) = StoryArc.wayOnOffer world 3 |> Option.map (snd >> _.Site)
+
+              Expect.equal (site met) (Some(WithPerson friend.Id)) "with the friend"
+              let dead = Evolve.fold met [ LifeChanged(friend.Id, Dead) ]
+              Expect.equal (site dead) (Some(AtPlace moor)) "and on, without them"
+
+              Expect.isNone
+                  (StoryArc.wayOnOffer
+                      { world with
+                          PartyLocation = LocationId "gull-inn" }
+                      3)
+                  "not at the event's own place"
+
+              let road =
+                  { Evolve.fold world [ place (LocationId "verge") (Set [ World.roadside ]) ] with
+                      PartyLocation = LocationId "verge" }
+
+              Expect.isNone (StoryArc.wayOnOffer road 3) "not on the road"
+
+              let found = Evolve.fold world [ WayFound(BeatKey "a2", (snd offered.Value).Text, 3) ]
+              Expect.isNone (StoryArc.wayOnOffer found 4) "found once"
+
+              let opened = CastMade.wayTo world moor 3 (fst offered.Value)
+              let after = Evolve.fold world opened
+
+              Expect.isTrue
+                  (after.Locations[moor].Exits |> List.exists (fun exit -> exit.To = LocationId "gull-inn"))
+                  "a way from where it was found"
+
+              Expect.isEmpty (CastMade.wayTo after moor 4 (fst offered.Value)) "made once"
           }
 
           test "a found clue is not given to the notebook when its event is the aim" {

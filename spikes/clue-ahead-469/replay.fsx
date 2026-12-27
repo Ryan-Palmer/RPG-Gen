@@ -31,6 +31,9 @@ type private Count =
       Held: int
       Start: int
       Any: int
+      // What the build now offers (`StoryArc.wayOnOffer`, the clue that comes after the party too).
+      Built: int
+      BuiltEvents: int
       // Events with at least one such page: a clue is found once.
       TodayEvents: int
       HeldEvents: int
@@ -94,6 +97,13 @@ let private count (name: string) (pages: Page list) =
                                   | _ -> ()
                               | _ -> () ]
 
+        let built =
+            [ for number in 1 .. pages.Length - 1 do
+                  if won worlds[number - 1] pages[number].Rolls then
+                      match StoryArc.wayOnOffer worlds[number - 1] number with
+                      | Some(beat, _) -> yield number, beat.Key
+                      | None -> () ]
+
         let pagesWith pick =
             hits |> List.filter (fun (_, _, flags) -> pick flags) |> List.map (fun (number, _, _) -> number) |> List.distinct |> List.length
 
@@ -112,6 +122,8 @@ let private count (name: string) (pages: Page list) =
               Held = pagesWith (fun (_, b, _, _) -> b)
               Start = pagesWith (fun (_, _, c, _) -> c)
               Any = pagesWith (fun (_, _, _, d) -> d)
+              Built = built.Length
+              BuiltEvents = built |> List.map snd |> List.distinct |> List.length
               TodayEvents = eventsWith (fun (a, _, _, _) -> a)
               HeldEvents = eventsWith (fun (_, b, _, _) -> b)
               StartEvents = eventsWith (fun (_, _, c, _) -> c)
@@ -141,3 +153,5 @@ let private mean (pick: Count -> int) =
 printfn "stories %d; per story: later events %.1f (no place %.1f), pages with a won look or question %.1f" rows.Length (mean _.Later) (mean _.Placeless) (mean _.Won)
 printfn "pages with a further clue on offer and a won look, per story: today %.1f, clues as written %.1f, one at the start %.1f, one at any earlier place %.1f" (mean _.Today) (mean _.Held) (mean _.Start) (mean _.Any)
 printfn "further events that get such a page, per story (a clue is found once): today %.1f, as written %.1f, at the start %.1f, any earlier place %.1f" (mean _.TodayEvents) (mean _.HeldEvents) (mean _.StartEvents) (mean _.AnyEvents)
+
+printfn "the build as it is: pages with its clue on offer and a won look, per story %.1f; events that get one %.1f" (mean _.Built) (mean _.BuiltEvents)

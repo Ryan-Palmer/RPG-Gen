@@ -1240,10 +1240,9 @@ module StoryArc =
                     Routes = (beat.Routes |> List.truncate (max 0 (beat.Routes.Length - 1))) @ [ route ] }
             | None -> beat)
 
-    /// The clue that sends the party on from where it stands, whatever the story's aim is: of the first event of act 1,
-    /// in their order, that waits elsewhere and whose clue here is not found. Not one that the notebook offers or has
-    /// had found.
-    let wayOnOffer (world: World) (number: int) : (Beat * Clue) option =
+    /// Of the clues made at the start: of the first event of act 1, in their order, that waits elsewhere and whose clue
+    /// here is not found. Not one that the notebook offers or has had found.
+    let private plannedWay (world: World) (number: int) : (Beat * Clue) option =
         match world.Arc with
         | Some arc when
             arc.Closed.IsNone
@@ -1284,6 +1283,79 @@ module StoryArc =
                                 None)
                     | _ -> None)
         | _ -> None
+
+    /// A clue belongs to its event, not to a place (#469): where no unfound clue of the event the story leans toward lies
+    /// where the party stands, one lies here now, with a friendly person if one is here, else as a thing or sign. Its
+    /// words are code's, so they are true anywhere. Not at the event's own place, not in a fight or on the road, and not
+    /// once a way to it is found.
+    let private movedWay (world: World) (number: int) : (Beat * Clue) option =
+        let here = world.PartyLocation
+
+        match world.Arc with
+        | Some arc when
+            arc.Closed.IsNone
+            && world.Serving.IsNone
+            && world.Combat.IsNone
+            && not (World.isRoadside world here)
+            && (current arc |> Option.exists (fun act -> act.Number = 1))
+            ->
+            mainAim world
+            |> Option.filter (fun beat -> not (world.WaysFound.ContainsKey beat.Key))
+            |> Option.bind (fun beat ->
+                match placeNeed arc.Cast beat with
+                | Some own when placeOf arc beat <> Some here ->
+                    let liesHere (site: ClueSite) =
+                        match site with
+                        | Anywhere _ -> false
+                        | _ -> Notebook.reachable world site
+
+                    let routeHere (route: Route) =
+                        route.Via
+                        |> Option.bind (fun via -> tryCast via arc)
+                        |> Option.bind entityOf
+                        |> Option.exists (function
+                            | EntityRef.Location place -> place = here
+                            | EntityRef.Character person ->
+                                World.tryCharacter person world
+                                |> Option.exists (fun character -> character.Life <> Dead && character.Location = here)
+                            | EntityRef.Item item -> liesHere (OnThing item)
+                            | _ -> false)
+
+                    let clues = secretOf world.Notebook beat |> Option.map _.Clues |> Option.defaultValue []
+
+                    let found = clues |> List.filter _.FoundOn.IsSome |> List.map _.Text |> Set.ofList
+
+                    let lies =
+                        beat.Routes |> List.exists (fun route -> routeHere route && not (found.Contains route.Text))
+                        || clues |> List.exists (fun clue -> clue.FoundOn.IsNone && liesHere clue.Site)
+
+                    if lies then
+                        None
+                    else
+                        let friend =
+                            world.Characters.Values
+                            |> Seq.tryFind (fun character ->
+                                character.Location = here
+                                && character.Life <> Dead
+                                && character.Attitude = Friendly
+                                && not (List.contains character.Id world.Party))
+
+                        Some(
+                            beat,
+                            { Text = $"Word of {own.Name}, and of the way there: {beat.Lead}"
+                              Site =
+                                match friend with
+                                | Some character -> WithPerson character.Id
+                                | None -> AtPlace here
+                              FoundOn = None }
+                        )
+                | _ -> None)
+        | _ -> None
+
+    /// The clue that sends the party on from where it stands, whatever the story's aim is: one made at the start that lies
+    /// here, else the one that has come after the party.
+    let wayOnOffer (world: World) (number: int) : (Beat * Clue) option =
+        plannedWay world number |> Option.orElseWith (fun () -> movedWay world number)
 
     /// The clues at earlier places that are not made yet: each event's place and the place its clue lies at.
     let unsitedWays (world: World) : CastEntry list =
