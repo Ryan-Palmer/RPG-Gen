@@ -612,6 +612,50 @@ let tests =
                   "she does it once"
           }
 
+          testTask "a whole page: a stop names no place that the players do not know (#552)" {
+              let start = taken true
+              let vault = LocationId "the-drowned-vault"
+
+              let start =
+                  { start with
+                      Events =
+                          start.Events
+                          @ [ wayBack
+                              LocationCreated
+                                  { somewhere with
+                                      Id = vault
+                                      Name = "The Drowned Vault"
+                                      Exits = [] }
+                              ExitAdded(
+                                  kiln,
+                                  { To = vault
+                                    Label = "a door behind the shelf"
+                                    Tags = Set.ofList [ "hidden" ] }
+                              ) ] }
+
+              let pages = [ start; walkIn 1; page 2 [] ]
+
+              for op in [ MoveParty vault; MoveCharacter(miraId, Place "up-the-hill-path") ] do
+                  let answer =
+                      { ReplyTests.resolutionWith None with
+                          Ops = [ CompleteQuest(quest, "done"); op ] }
+
+                  let! (stopped: Page), _, _, _ =
+                      ReplyTests.playRepaired
+                          (new Cassette.Handler(Cassette.Replay "no-such-folder"))
+                          pages
+                          talk
+                          answer
+                          answer
+                          "Mira turned away."
+
+                  Expect.contains stopped.Events (GoalRefused(HookKey "h1")) "stopped"
+
+                  for told in [ stopped.Beat; stopped.Summary ] do
+                      Expect.isFalse (told.Contains "Drowned Vault") $"a place they do not know: {told}"
+                      Expect.isFalse (told.Contains "up-the-hill-path") $"an id: {told}"
+          }
+
           testTask "a whole page: they walk in, and the storyteller is told what is to be seen" {
               let! (page: Page), _, _, (narrating: string list) =
                   play [ taken true ] talk (fun resolution ->

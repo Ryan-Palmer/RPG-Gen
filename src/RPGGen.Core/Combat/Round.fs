@@ -383,10 +383,23 @@ let private takenUp (order: PlannedAction) (state: State) =
                 World = Evolve.fold state.Outcome.World events
                 Events = state.Outcome.Events @ events } }
 
-/// A weapon thrown lies on the ground (#535). `before`: the state as the turn began.
-let private letGo (order: PlannedAction) (before: State) (state: State) =
+/// A weapon thrown lies on the ground (#535), but not when the blow with it was refused beside this act (#517). `before`: the
+/// state as the turn began.
+let private letGo (orders: PlannedAction list) (order: PlannedAction) (before: State) (state: State) =
     let rolls = state.Outcome.Rolls |> List.skip before.Outcome.Rolls.Length
-    let events = Throws.letGo state.Outcome.World order rolls
+
+    let isRefused id =
+        not order.Kind.IsAttack
+        && orders
+           |> List.exists (fun other ->
+               match other.Kind with
+               | Attack(_, weapon) -> other.Actor = order.Actor && weapon = Some id
+               | _ -> false)
+
+    let events =
+        match Throws.letGo state.Outcome.World order rolls with
+        | ItemTransferred(id, _) :: _ when isRefused id -> []
+        | events -> events
 
     { state with
         Outcome =
@@ -669,7 +682,6 @@ let private turn
         takeTurn streamOf start standingAtStart leaving surrender (takenUp order state) attacker order
         |> revealed attacker order state
         |> edged start attacker order state
-        |> letGo order state
     | standing ->
         let stood =
             { state with
@@ -683,7 +695,6 @@ let private turn
             takeTurn streamOf start standingAtStart leaving surrender (takenUp order stood) attacker order
             |> revealed attacker order stood
             |> edged start attacker order stood
-            |> letGo order stood
 
         match List.tryLast taken.Outcome.Rolls with
         | Some(Refused(who, _) as refused) when who = attacker.Id -> add state refused []
@@ -868,6 +879,7 @@ let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
         |> List.fold
             (fun state order ->
                 turn plan.StreamOf plan.Start plan.StandingAtStart plan.Leaving plan.Surrender state combatant order
+                |> letGo plan.Orders order state
                 |> fortitude (plan.StreamOf combatant.Id) state)
             { state with
                 Outcome =
