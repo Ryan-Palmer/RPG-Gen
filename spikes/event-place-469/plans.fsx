@@ -1,0 +1,462 @@
+// Events that have places (#469, docs/design/event-place.md): plans only, no page. Arm T is today's plan, arm F the plan
+// with a place chosen for every event and a clue laid at an earlier place. Needs Gemma.
+// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/event-place-469/plans.fsx <T|F> <set> <from> <to> <out.jsonl>
+// <set>: `tune` (spikes/act-journey/play-worlds.json) or `run` (the reserve worlds of act-journey/shut, in draw order).
+#load "../refs.fsx"
+#load "../act-journey/openings.fsx"
+
+open System
+open System.Diagnostics
+open System.IO
+open System.Net.Http
+open System.Text.Json
+open System.Text.Json.Nodes
+open System.Threading
+open System.Threading.Tasks
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Engine.Shared
+open Openings
+
+let private args = fsi.CommandLineArgs |> Array.skip 1
+let private journey = Path.Combine(__SOURCE_DIRECTORY__, "..", "act-journey")
+
+let private read (file: string) =
+    [ for world in JsonDocument.Parse(File.ReadAllText(Path.Combine(journey, file))).RootElement.EnumerateArray() ->
+          written world ]
+
+let private worlds (set: string) =
+    match set with
+    | "tune" -> read "play-worlds.json"
+    | _ ->
+        let all = read (Path.Combine("shut", "worlds.json")) |> Map.ofList
+
+        [ for line in File.ReadAllLines(Path.Combine(journey, "shut", "draw.tsv")) do
+              match line.Split '\t' with
+              | [| id; "reserve" |] -> yield id, all[id]
+              | _ -> () ]
+
+// ---------- The field ----------
+
+let private parse (text: string) = (JsonNode.Parse text).AsObject()
+let private text (node: JsonNode) = node.GetValue<string>()
+
+let private strings (values: string list) =
+    JsonArray [| for value in values -> JsonValue.Create value :> JsonNode |]
+
+/// The properties of an object schema with `name` put before `before` (the order the model writes them in).
+let private putBefore (before: string) (name: string) (schema: JsonNode) (node: JsonObject) =
+    let properties = node["properties"].AsObject()
+    let entries = [ for pair in properties -> pair.Key, pair.Value.DeepClone() ]
+    let rebuilt = JsonObject()
+
+    for key, value in entries do
+        if key = before then
+            rebuilt[name] <- schema
+
+        rebuilt[key] <- value
+
+    node["properties"] <- rebuilt
+    node["required"].AsArray().Add(JsonValue.Create name)
+
+let private placeList (ids: string list) (least: int) =
+    parse
+        $"""{{"type":"array","minItems":{least},"maxItems":{ids.Length},"items":{{"type":"object","properties":{{"Id":{{"type":"string","enum":{JsonSerializer.Serialize ids}}},"Name":{{"type":"string"}},"Role":{{"type":"string"}},"Safety":{{"type":"string","enum":["Safe","Dangerous"]}},"Hub":{{"type":"string","enum":["Hub","NotHub"]}}}},"required":["Id","Name","Role","Safety","Hub"],"additionalProperties":false}}}}"""
+
+let private addPlace (ids: string list) (node: JsonNode) =
+    let item = node.AsObject()
+    item["properties"].AsObject()["Place"] <- parse $"""{{"type":"string","enum":{JsonSerializer.Serialize ids}}}"""
+    item["required"].AsArray().Add(JsonValue.Create "Place")
+
+let private start = "START"
+let private spineIds = [ "P1"; "P2"; "P3"; "P4"; "P5" ]
+let private newIds = [ "N1"; "N2" ]
+
+let private spineSchema =
+    let root = parse Schema.arcSpine
+    root |> putBefore "Cast" "Places" (placeList spineIds 1)
+    addPlace (start :: spineIds) root["properties"].["Acts"].["items"].["properties"].["TurningPoint"]
+    root.ToJsonString()
+
+let private detailSchema (nodes: int) (known: string list) =
+    let root = parse (Schema.arcDetail nodes)
+    root |> putBefore "Cast" "NewPlaces" (placeList newIds 0)
+    addPlace (start :: known @ newIds) root["properties"].["Beats"].["items"]
+    root.ToJsonString()
+
+let private spineAsk (startName: string) =
+    String.concat
+        "\n"
+        [ ""
+          ""
+          $"Before the Cast, write Places: the places the story's events happen at, besides {startName}. Each has an Id (P1, then P2 and so on), a Name, a Role (one line), Safety and Hub. A place is somewhere a person can walk to and stand in, never a person or a thing. Do not list them under Cast too."
+          $"Each TurningPoint also has Place: the id of the place where it happens, or START for {startName}. What says nothing that could only happen elsewhere." ]
+
+let private placeLines (places: (string * string) list) =
+    places |> List.map (fun (id, name) -> $"  {id} = {name}") |> String.concat "\n"
+
+let private detailAsk (places: (string * string) list) =
+    String.concat
+        "\n"
+        [ ""
+          ""
+          "THE PLACES:"
+          placeLines places
+          "Each beat also has Place: the id of the place where it happens. If a beat must happen at a place that is not listed, write it first in NewPlaces (Id N1 or N2, Name, Role, Safety, Hub); else NewPlaces is an empty list." ]
+
+/// The places of one world's plan as the calls go.
+type private Held =
+    { mutable Places: (string * string) list
+      /// The place name of each beat of act 1, the turning point last; None: none.
+      mutable Turn: string option
+      mutable Nodes: string option list
+      mutable Misses: string list }
+
+/// The places written, put into the cast; the cast's own entry wins where both have a name.
+let private intoCast (root: JsonObject) (field: string) (held: Held) =
+    let cast = root["Cast"].AsArray()
+
+    let known =
+        [ for entry in cast -> (text entry["Name"]).Trim().ToLowerInvariant() ]
+
+    for place in root[field].AsArray() do
+        let name = (text place["Name"]).Trim()
+        held.Places <- held.Places @ [ text place["Id"], name ]
+
+        if not (List.contains (name.ToLowerInvariant()) known) then
+            cast.Add(
+                parse
+                    $"""{{"Name":{JsonSerializer.Serialize name},"Role":{JsonSerializer.Serialize(text place["Role"])},"Kind":"Place","Wants":"","Safety":"{text place["Safety"]}","Hub":"{text place["Hub"]}","Pronouns":"It"}}"""
+            )
+
+    root.Remove field |> ignore
+
+/// The chosen place, first among the needs and the only place there. The name, if the id is one.
+let private choose (held: Held) (placeNames: string list) (node: JsonObject) : string option =
+    let id = text node["Place"]
+
+    let name =
+        held.Places |> List.tryFind (fun (known, _) -> known = id) |> Option.map snd
+
+    let isPlace (need: string) =
+        placeNames |> List.exists (fun other -> String.Equals(other, need, StringComparison.OrdinalIgnoreCase))
+
+    let others = [ for need in node["Needs"].AsArray() -> text need ] |> List.filter (isPlace >> not)
+    node.Remove "Place" |> ignore
+    node["Needs"] <- strings (Option.toList name @ others)
+    name
+
+let private unknownIds (held: Held) (nodes: JsonNode seq) =
+    let ids = held.Places |> List.map fst
+    [ for node in nodes -> text node["Place"] ] |> List.filter (fun id -> not (List.contains id ids))
+
+let private back<'T> (node: JsonObject) : Result<'T, string> =
+    let value = node.Deserialize<'T>(Json.options)
+    if isNull (box value) then Error "empty" else Ok value
+
+let private ask (engine: Engine) (name: string) (schema: string) (prompt: string) (ct: CancellationToken) =
+    task {
+        let! result, _, _ = Llm.runJson<JsonObject> engine.ArcWriter name schema prompt ct
+        return result
+    }
+
+let private bare (name: string) =
+    if name.StartsWith("The ", StringComparison.OrdinalIgnoreCase) then name.Substring 4 else name
+
+/// The places an event may have a clue laid at before it: the start and the places of those listed before it.
+let private earlierPlaces (startName: string) (places: string option list) (index: int) =
+    startName :: (places |> List.truncate index |> List.choose id)
+    |> List.distinct
+    |> List.filter (fun name -> Some name <> places[index])
+
+/// The events (by index) with no clue at an earlier place that names their own place.
+let private lacking (startName: string) (places: string option list) (routes: (string * string) list list) =
+    [ for index in 1 .. places.Length - 1 do
+          match places[index] with
+          | Some own when own <> startName ->
+              let earlier = earlierPlaces startName places index
+
+              let laid =
+                  routes[index]
+                  |> List.exists (fun (via, clue: string) ->
+                      List.contains via earlier && clue.Contains(bare own, StringComparison.OrdinalIgnoreCase))
+
+              if not laid then
+                  yield index
+          | _ -> () ]
+
+let private wayLines (startName: string) (keys: string list) (places: string option list) (indices: int list) =
+    [ for index in indices do
+          match places[index] with
+          | Some own ->
+              let earlier = String.concat " or " (earlierPlaces startName places index)
+              yield $"- [{keys[index]}]: one route's Via is {earlier}, and its Text names {own}."
+          | None -> () ]
+
+let private draftedRoutes (keys: string list) (drafted: ArcDraft.Routes) =
+    keys
+    |> List.map (fun key ->
+        drafted.Beats
+        |> List.filter (fun entry -> entry.Beat = key)
+        |> List.collect _.Routes
+        |> List.map (fun route -> route.Via.Trim(), route.Text))
+
+let private fieldWriter (engine: Engine) (startName: string) (held: Held) (writer: ArcStep.ArcWriter) =
+    let spine (prompt: string) (ct: CancellationToken) =
+        task {
+            held.Places <- [ start, startName ]
+            let prompt = prompt + spineAsk startName
+            let turns (root: JsonObject) = [ for act in root["Acts"].AsArray() -> act["TurningPoint"] ]
+
+            let tidy (root: JsonObject) =
+                held.Places <- [ start, startName ]
+                intoCast root "Places" held
+
+            match! ask engine "spine" spineSchema prompt ct with
+            | Error error -> return Error error
+            | Ok first ->
+                tidy first
+                let missed = unknownIds held (turns first)
+
+                let! final =
+                    if missed.IsEmpty then
+                        Task.FromResult(Ok first)
+                    else
+                        task {
+                            held.Misses <- held.Misses @ [ "spine asked again" ]
+                            let written = held.Places |> List.map fst |> String.concat ", "
+                            let note = $"\n\nA TurningPoint chose a place that Places does not hold. Places held only {written}. List every place first."
+
+                            match! ask engine "spine" spineSchema (prompt + note) ct with
+                            | Error error -> return Error error
+                            | Ok again ->
+                                tidy again
+                                return Ok again
+                        }
+
+                match final with
+                | Error error -> return Error error
+                | Ok root ->
+                    for miss in unknownIds held (turns root) do
+                        held.Misses <- held.Misses @ [ $"turning point with no place ({miss})" ]
+
+                    let castPlaces = held.Places |> List.map snd
+
+                    let chosen =
+                        [ for turn in turns root -> choose held castPlaces (turn.AsObject()) ]
+
+                    held.Turn <- List.head chosen
+                    return back<ArcDraft.Spine> root
+        }
+
+    let detail (nodes: int) (prompt: string) (ct: CancellationToken) =
+        task {
+            let spinePlaces = held.Places |> List.filter (fun (id, _) -> not (List.contains id newIds))
+            held.Places <- spinePlaces
+            let ids = spinePlaces |> List.map fst |> List.filter ((<>) start)
+
+            let request = prompt + detailAsk spinePlaces
+
+            let write (request: string) =
+                task {
+                    held.Places <- spinePlaces
+
+                    match! ask engine "detail" (detailSchema nodes ids) request ct with
+                    | Error error -> return Error error
+                    | Ok root ->
+                        intoCast root "NewPlaces" held
+                        return Ok root
+                }
+
+            let beatsOf (root: JsonObject) = [ for beat in root["Beats"].AsArray() -> beat.AsObject() ]
+
+            let! written =
+                task {
+                    match! write request with
+                    | Ok first when not (unknownIds held (beatsOf first |> Seq.cast<JsonNode>)).IsEmpty ->
+                        held.Misses <- held.Misses @ [ "detail asked again" ]
+
+                        return!
+                            write (
+                                request
+                                + "\n\nA beat chose N1 or N2 without writing it in NewPlaces. Write every new place there first."
+                            )
+                    | first -> return first
+                }
+
+            match written with
+            | Error error -> return Error error
+            | Ok root ->
+                let beats = beatsOf root
+
+                for miss in unknownIds held (beats |> Seq.cast<JsonNode>) do
+                    held.Misses <- held.Misses @ [ $"event with no place ({miss})" ]
+
+                let castPlaces = held.Places |> List.map snd
+                held.Nodes <- [ for beat in beats -> choose held castPlaces beat ]
+                return back<ArcDraft.Detail> root
+        }
+
+    let routes (keys: string list) (sites: string list) (prompt: string) (ct: CancellationToken) =
+        task {
+            let places = held.Nodes @ [ held.Turn ]
+            let all = [ 1 .. places.Length - 1 ]
+
+            let way = wayLines startName keys places all
+
+            let prompt =
+                if way.IsEmpty then
+                    prompt
+                else
+                    prompt
+                    + "\n\nTHE WAY THERE, a clue that sends the party on from an earlier place:\n"
+                    + String.concat "\n" way
+
+            match! writer.Routes keys sites prompt ct with
+            | Error error -> return Error error
+            | Ok first ->
+                let missed = lacking startName places (draftedRoutes keys first)
+
+                if missed.IsEmpty then
+                    return Ok first
+                else
+                    held.Misses <- held.Misses @ [ $"routes asked again ({missed.Length})" ]
+
+                    let note =
+                        "\n\nThese are still missing. Write all the routes again:\n"
+                        + String.concat "\n" (wayLines startName keys places missed)
+
+                    match! writer.Routes keys sites (prompt + note) ct with
+                    | Error _ -> return Ok first
+                    | Ok again -> return Ok again
+        }
+
+    { writer with
+        Spine = spine
+        Detail = detail
+        Routes = routes }
+
+// ---------- One plan ----------
+
+let private placeOfBeat (arc: Arc) (beat: Beat) =
+    beat.Needs
+    |> List.tryPick (fun key ->
+        StoryArc.tryCast key arc
+        |> Option.filter (fun entry -> entry.Kind = CastPlace)
+        |> Option.map _.Name)
+
+let private plan (engine: Engine) (arm: string) (id: string) (spec: Setup.OpeningSpec) =
+    task {
+        let events =
+            match Setup.opening spec with
+            | Ok events -> events
+            | Error problems -> failwithf "%A" problems
+
+        let world = Evolve.fold Evolve.empty events
+        let startName = world.Locations[world.PartyLocation].Name
+
+        let held =
+            { Places = []
+              Turn = None
+              Nodes = []
+              Misses = [] }
+
+        let writer =
+            let today = ArcStep.writer engine
+
+            if arm = "F" then
+                fieldWriter engine startName held today
+            else
+                today
+
+        let clock = Stopwatch.StartNew()
+        let! drafted = ArcStep.draft writer world [] world.PartyLocation 0 CancellationToken.None
+
+        match drafted with
+        | Error error ->
+            printfn "%s %s: FAILED %s" arm id error
+            return None
+        | Ok(made, problem) ->
+            let arc = (Evolve.fold world made).Arc.Value
+            let act1 = StoryArc.beatsOf 1 arc |> List.sortBy _.Turn
+            let places = act1 |> List.map (placeOfBeat arc)
+
+            let castName (key: CastKey) =
+                StoryArc.tryCast key arc |> Option.map _.Name |> Option.defaultValue "anywhere"
+
+            let routes =
+                act1
+                |> List.map (fun beat ->
+                    beat.Routes
+                    |> List.map (fun route ->
+                        (route.Via |> Option.map castName |> Option.defaultValue "anywhere"), route.Text))
+
+            let event (beat: Beat) =
+                {| Act = beat.Act
+                   Turn = beat.Turn
+                   What = beat.What
+                   Lead = beat.Lead
+                   Place = placeOfBeat arc beat
+                   Routes =
+                    [ for route in beat.Routes ->
+                          {| Via = route.Via |> Option.map castName |> Option.defaultValue "anywhere"
+                             Text = route.Text |} ] |}
+
+            let later =
+                [ 1 .. places.Length - 1 ]
+                |> List.filter (fun index -> places[index] |> Option.exists ((<>) startName))
+
+            let missing = lacking startName places routes
+            let seconds = clock.Elapsed.TotalSeconds
+
+            let events =
+                (act1 |> List.map event)
+                @ (arc.Beats |> List.filter (fun beat -> beat.Turn && beat.Act > 1) |> List.map event)
+
+            printfn
+                "%s %s: %.0f s; events %d, with a place %d; later %d, without a way %d; %A"
+                arm
+                id
+                seconds
+                events.Length
+                (events |> List.filter _.Place.IsSome |> List.length)
+                later.Length
+                missing.Length
+                held.Misses
+
+            return
+                Some(
+                    Json.serialize
+                        {| Arm = arm
+                           World = id
+                           Problem = Option.defaultValue "" problem
+                           Start = startName
+                           StartText = spec.StartDescription
+                           Title = spec.Bible.Title
+                           Throughline = arc.Throughline
+                           Situation = arc.Opening.Situation
+                           Present = arc.Opening.Present |> List.map castName
+                           Question = arc.Acts.Head.Question
+                           Cast =
+                            [ for entry in arc.Cast ->
+                                  {| Name = entry.Name
+                                     Kind = string entry.Kind
+                                     Role = entry.Role |} ]
+                           Events = events
+                           Later = later.Length
+                           WithoutWay = missing.Length
+                           Misses = held.Misses
+                           Seconds = seconds |}
+                )
+    }
+
+let private run () =
+    let arm, set, from, upTo, out = args[0], args[1], int args[2], int args[3], args[4]
+    let engine = Shared.create (new HttpClient(Timeout = TimeSpan.FromMinutes 5.0)) Llm.defaults
+
+    for id, spec in (worlds set)[from .. upTo - 1] do
+        match (plan engine arm id spec).Result with
+        | Some line -> File.AppendAllText(out, line + "\n")
+        | None -> ()
+
+run ()
