@@ -1,0 +1,229 @@
+n	run	story	page	refused_as	reader1	reader2	group	note
+1	20261224-010236-400-tune1	fight-07/1	15	nobody	no/no/no	no/no/no		
+2	20261224-010236-400-tune1	fight-10/1	4	nobody	unclear/no/no	unclear/no/no		
+3	20261224-010236-400-tune1	fight-10/1	29	nobody	no/no/no	no/no/no		
+4	20261224-010236-400-tune1	fight-10/1	30	nobody	yes/no/no	yes/no/no		
+5	20261224-010236-400-tune1	fight-10/1	32	nobody	no/no/no	no/no/no		
+6	20261224-010236-400-tune1	fight-10/1	33	nobody	no/no/no	no/no/no		
+7	20261224-010236-400-tune1	fight-10/1	34	nobody	unclear/no/no	unclear/no/no		
+8	20261224-010236-400-tune1	fight-10/1	35	nobody	no/no/no	no/no/no		
+9	20261224-010236-400-tune1	fight-10/1	37	nobody	no/no/no	no/no/no		
+10	20261224-025855-400-head	fight-17/1	19	nobody	no/no/no	no/no/no		
+11	20261224-030303-400-new	fight-17/1	19	nobody	no/no/no	no/no/no		
+12	20261224-040643-406-dev-head-s1	compass-trouble/1	1	nobody	yes/no/no	yes/no/no		
+13	20261224-041224-406-dev-new-s1	compass-trouble/1	1	nobody	yes/no/no	yes/no/no		
+14	20261224-045449-406-dev-head-s2	compass-trouble/2	1	nobody	yes/no/no	yes/no/no		
+15	20261224-045457-406-dev-new-s2	compass-trouble/2	1	nobody	yes/no/no	yes/no/no		
+16	20261224-045457-406-dev-new-s2	greyhollow-trouble/2	10	not here	unclear/no/no	unclear/no/no		
+17	20261224-051524-406-dev-head-s3	compass-trouble/3	1	nobody	yes/no/no	yes/no/no		
+18	20261224-051524-406-dev-head-s3	greyhollow-trouble/3	10	nobody	unclear/no/no	unclear/no/no		
+19	20261224-051539-406-dev-new-s3	compass-trouble/3	1	nobody	yes/no/no	yes/no/no		
+20	20261224-081026-398-l-new-a1	act-greyhollow-1/1	5	dead	yes/no/no	yes/no/no		
+21	20261224-081026-398-l-new-a1	act-greyhollow-1/1	5	dead	yes/no/no	yes/no/no		
+22	20261224-081026-398-l-new-a1	act-greyhollow-1/1	7	dead	yes/no/no	yes/no/no		
+23	20261224-081559-398-l-old-a1	act-greyhollow-1/1	7	dead	yes/no/no	yes/no/no		
+24	20261224-081559-398-l-old-a1	act-greyhollow-1/1	7	dead	yes/no/no	yes/no/no		
+25	20261224-081847-398-l-new-a2	act-compass-1/2	5	nobody	yes/no/yes	yes/no/yes	here, not hostile, refused as nobody	
+26	20261224-081847-398-l-new-a2	act-compass-1/2	7	nobody	yes/no/yes	yes/no/yes	here, not hostile, refused as nobody	
+27	20261224-081847-398-l-new-a2	act-greyhollow-1/2	5	not here	yes/no/no	yes/no/no		
+28	20261224-082511-386-new-s1	compass-trouble/1	1	nobody	yes/no/no	yes/no/no		
+29	20261224-085255-386-new-s2	bell-canals/2	11	not here	no/no/no	no/no/no		
+30	20261224-085255-386-new-s2	compass-trouble/2	1	nobody	yes/no/no	yes/no/no		
+31	20261224-085305-386-new-s3	compass-trouble/3	1	nobody	yes/no/no	yes/no/no		
+34	20261224-101204-297-combat-clear-2	bell-bandits/2	7	not here	yes/yes/no	yes/yes/no	next door, one of them went	
+38	20261224-101204-297-combat-clear-2	compass-wolves/1	7	not here	yes/yes/no	yes/yes/no	next door, one of them went	
+39	20261224-101204-297-combat-clear-2	compass-wolves/3	7	not here	yes/no/no	yes/no/no		
+40	20261224-101204-297-combat-clear-2	compass-wolves/3	7	not here	yes/no/no	yes/no/no		
+41	20261224-101204-297-combat-clear-2	greyhollow-goblins/2	7	not here	yes/no/no	yes/no/no		
+42	20261224-101204-297-combat-clear-2	greyhollow-goblins/2	7	not here	yes/no/no	yes/no/no		
+43	20261224-101204-297-combat-clear-2	greyhollow-goblins/2	8	not here	yes/no/no	yes/no/no		
+44	20261224-131440-379-dev-a-head	compass-trouble/1	1	nobody	yes/no/no	yes/no/no		
+45	20261224-155618-433-new-s1	compass-trouble/1	1	nobody	yes/no/no	yes/no/no		
+46	20261224-161704-433-new-s3	compass-trouble/3	1	nobody	yes/no/no	yes/no/no		
+47	20261224-164534-433-open-s6	compass-trouble/6	1	nobody	yes/no/no	yes/no/no		
+48	20261224-164619-433-open-s7	compass-trouble/7	1	nobody	yes/no/no	yes/no/no		
+49	20261224-170036-433-open-s10	compass-trouble/10	1	nobody	yes/no/no	yes/no/no		
+50	20261224-170046-433-open-s11	compass-trouble/11	1	nobody	yes/no/no	yes/no/no		
+51	20261224-172635-371-gate	compass-trouble/1	1	companion	yes/no/no	yes/no/no		
+52	20261224-191252-400-replay	fight-17/1	19	not hostile	no/no/no	no/no/no		
+53	20261224-210007-317-dangers-head	foe-07/1	29	no X here	no/no/no	no/no/no		
+54	20261224-210007-317-dangers-head	foe-07/1	30	no X here	yes/yes/no	yes/yes/no	next door, one of them went	
+55	20261224-210007-317-dangers-head	foe-09/1	10	dead	no/no/no	no/no/no		
+56	20261224-210007-317-dangers-head	foe-09/1	11	dead	yes/no/no	yes/no/no		
+57	20261224-210007-317-dangers-head	foe-09/1	11	dead	yes/no/no	yes/no/no		
+58	20261224-210007-317-dangers-head	foe-09/1	12	dead	no/no/no	no/no/no		
+59	20261224-210007-317-dangers-head	foe-09/1	14	dead	unclear/no/no	no/no/no		
+60	20261224-210007-317-dangers-head	foe-19/1	15	not hostile	yes/no/unclear	yes/no/unclear		
+61	20261224-210007-317-dangers-head	foe-28/1	11	dead	no/no/no	no/no/no		
+62	20261224-210016-317-dangers-new	foe-07/1	30	no X here	yes/yes/no	yes/yes/no	next door, one of them went	
+65	20261224-395b-seen-head	R03/1	25	nobody	yes/no/no	yes/no/no		
+66	20261224-395b-seen-head	R03/1	53	nobody	yes/no/no	yes/no/no		
+67	20261224-395b-seen-head	R03/1	55	companion	yes/no/no	yes/no/no		
+68	20261224-395b-seen-head	R03/1	56	companion	yes/no/no	yes/no/no		
+69	20261224-395b-seen-head	R03/1	58	nobody	yes/no/no	yes/no/no		
+70	20261224-395b-seen-head	R05/1	29	nobody	yes/no/no	yes/no/no		
+71	20261224-395b-seen-head	R05/1	35	nobody	yes/no/no	yes/no/no		
+72	20261224-395b-seen-head	R06/1	4	nobody	no/no/no	no/no/no		
+73	20261224-395b-seen-head	R06/1	13	nobody	no/no/no	no/no/no		
+74	20261224-395b-seen-head	R06/1	14	nobody	yes/yes/yes	yes/yes/yes	here, not hostile, refused as nobody	replayed from an older run
+75	20261224-395b-seen-head	R06/1	17	nobody	yes/no/no	yes/no/no		
+76	20261224-395b-seen-head	R06/1	18	nobody	unclear/no/no	unclear/no/no		
+77	20261224-395b-seen-head	R09/1	19	nobody	no/no/no	no/no/no		
+78	20261224-395b-seen-head	R09/1	20	nobody	unclear/no/no	unclear/no/no		
+79	20261224-395b-seen-head	R10/1	4	nobody	yes/no/no	yes/no/no		
+80	20261224-395b-seen-head	R11/1	14	nobody	yes/no/no	yes/no/no		
+81	20261224-395b-seen-head	R11/1	15	nobody	no/no/no	no/no/no		
+82	20261224-395b-seen-head	R11/1	17	nobody	no/no/no	no/no/no		
+83	20261224-395b-seen-head	R11/1	17	nobody	no/no/no	no/no/no		
+84	20261224-395b-seen-head	R11/1	20	nobody	yes/no/no	yes/no/no		
+85	20261224-395b-seen-head	R11/1	24	nobody	no/no/no	no/no/no		
+86	20261224-395b-seen-head	R13/1	11	nobody	no/no/no	no/no/no		
+87	20261224-395b-seen-head	R14/1	6	nobody	yes/no/no	yes/no/no		
+88	20261224-395b-seen-head	R14/1	7	nobody	yes/no/no	yes/no/no		
+89	20261224-395b-seen-head	R14/1	21	dead	unclear/no/no	yes/no/no		
+90	20261224-395b-seen-head	R14/1	24	dead	yes/no/no	yes/no/no		
+91	20261224-395b-seen-head	R15/1	2	nobody	no/no/no	no/no/no		
+93	20261224-395b-seen-head	R15/1	6	nobody	no/no/no	no/no/no		
+94	20261224-395b-seen-head	R15/1	10	not hostile	yes/no/no	yes/no/no		
+95	20261224-395b-seen-head	R15/1	14	nobody	yes/no/no	yes/no/no		
+96	20261224-395b-seen-head	R16/1	10	not here	yes/no/no	yes/no/no		
+97	20261224-395b-seen-head	R17/1	10	not hostile	yes/no/no	yes/no/no		
+98	20261224-395b-seen-head	R18/1	30	dead	yes/yes/no	yes/yes/no	dead in the log	replayed from an older run
+99	20261224-395b-seen-head	R18/1	34	dead	yes/yes/no	yes/yes/no	dead in the log	replayed from an older run
+100	20261224-395b-seen-head	R18/1	41	dead	yes/no/no	yes/no/no		
+106	20261224-395b-seen-head	R25/1	50	companion	yes/no/no	yes/no/no		
+110	20261224-395b-seen-head	R27/1	32	not hostile	yes/yes/yes	yes/yes/yes	not in the log	replayed from an older run
+111	20261224-395b-seen-head	R27/1	38	dead	yes/no/no	yes/no/no		
+112	20261224-395b-seen-head	R27/1	41	dead	yes/no/no	yes/no/no		
+113	20261224-395b-seen-head	R27/1	42	dead	yes/no/no	yes/no/no		
+114	20261224-395b-seen-head	R27/1	48	dead	yes/no/no	yes/no/no		
+115	20261224-395c-fresh-head	F01/1	34	not here	no/no/no	no/no/no		
+116	20261224-395c-fresh-head	F01/1	45	not here	no/no/no	no/no/no		
+117	20261224-395c-fresh-head	F03/1	16	dead	no/no/no	no/no/no		
+118	20261224-395c-fresh-head	F03/1	17	dead	no/no/no	no/no/no		
+119	20261224-395c-fresh-head	F03/1	18	dead	no/no/no	no/no/no		
+120	20261224-395c-fresh-head	F05/1	36	not here	no/no/no	no/no/no		
+121	20261224-395c-fresh-head	F05/1	37	not here	no/no/no	no/no/no		
+122	20261224-395c-fresh-head	F05/1	38	not here	unclear/no/no	unclear/no/no		
+123	20261224-395c-fresh-head	F08/1	27	not hostile	yes/no/no	yes/no/no		
+124	20261224-395c-fresh-head	F09/1	25	not hostile	yes/no/no	yes/no/no		
+125	20261224-395c-fresh-head	F09/1	46	not here	unclear/no/no	unclear/no/no		
+126	20261224-395c-fresh-head	F09/1	46	not here	no/no/no	no/no/no		
+128	20261224-395c-fresh-head	F12/1	10	not hostile	yes/no/no	yes/no/no		
+140	20261225-000030-339-head-a	bell-long/1	11	nobody	unclear/no/no	unclear/no/no		
+141	20261225-000030-339-head-a	greyhollow-long/1	14	nobody	no/no/no	no/no/no		
+142	20261225-000235-393-play-long-new	bell-long/1	11	not here	no/no/no	no/no/no		
+143	20261225-000235-393-play-long-new	bell-long/1	18	no X here	no/no/no	no/no/no		
+144	20261225-000235-393-play-long-new	bell-long/1	20	no X here	yes/no/no	yes/no/no		
+145	20261225-000235-393-play-long-new	bell-long/1	20	no X here	yes/no/no	yes/no/no		
+146	20261225-000235-393-play-long-new	bell-long/1	23	dead	yes/no/no	yes/no/no		
+147	20261225-000235-393-play-long-new	bell-long/2	18	not hostile	no/no/no	no/no/no		
+148	20261225-000235-393-play-long-new	compass-long/2	13	nobody	unclear/no/no	yes/no/no		
+149	20261225-000235-393-play-long-new	compass-long/2	13	nobody	no/no/no	no/no/no		
+150	20261225-000235-393-play-long-new	greyhollow-long/1	6	not hostile	no/no/no	no/no/no		
+151	20261225-000235-393-play-long-new	greyhollow-long/1	6	not hostile	no/no/no	no/no/no		
+152	20261225-001144-393-play-combat-new	bell-bandits/1	7	companion	yes/no/no	yes/no/no		
+153	20261225-001144-393-play-combat-new	bell-bandits/1	7	companion	yes/no/no	yes/no/no		
+155	20261225-001144-393-play-combat-new	greyhollow-goblins/1	8	dead	unclear/no/no	yes/no/no		
+157	20261225-001921-393-play-combat-head	compass-wolves/1	7	dead	yes/no/no	yes/no/no		
+158	20261225-002617-393-play-dev-new	compass-trouble/1	1	nobody	yes/no/no	yes/no/no		
+159	20261225-002617-393-play-dev-new	greyhollow-descent/1	9	nobody	no/no/no	no/no/no		
+160	20261225-003928-339-both	bell-long/1	10	not here	yes/no/no	yes/no/no		
+161	20261225-003928-339-both	bell-long/1	15	not here	no/no/no	no/no/no		
+162	20261225-005015-393-d6-head	compass-trouble/1	1	nobody	yes/no/no	yes/no/no		
+163	20261225-005648-393-d6-new	compass-trouble/1	1	nobody	yes/no/no	yes/no/no		
+164	20261225-010643-339-clocks	bell-long/1	8	nobody	no/no/no	no/no/no		
+165	20261225-010943-339-head-b	bell-long/1	13	not here	yes/no/no	yes/no/no		
+166	20261225-014425-400-head2	fight-23/1	11	not hostile	yes/no/yes	yes/no/yes	here, not hostile, refused as that	
+167	20261225-014501-400-new2	fight-23/1	11	not hostile	yes/no/yes	yes/no/yes	here, not hostile, refused as that	
+168	20261225-030100-426b-asks-new-1	ask-29/1	1	nobody	yes/no/no	yes/no/no		
+169	20261225-030100-426b-asks-new-1	ask-41/1	1	nobody	yes/no/no	yes/no/no		
+170	20261225-031337-426b-plain-new	plain-21/1	1	nobody	yes/no/no	yes/no/no		
+171	20261225-034614-339b-head-s2	compass-long/2	4	no X here	yes/yes/no	yes/yes/no	dead in the log	
+172	20261225-034614-339b-head-s2	compass-long/2	7	dead	yes/yes/yes	yes/yes/yes	dead in the log	
+173	20261225-034614-339b-head-s2	compass-long/2	10	no X here	yes/no/no	yes/no/no		
+174	20261225-034614-339b-head-s2	greyhollow-long/2	6	nobody	yes/no/no	yes/no/no		
+175	20261225-034812-339b-clocks-s2	compass-long/2	9	nobody	no/no/no	no/no/no		
+176	20261225-034812-339b-clocks-s2	compass-long/2	10	nobody	yes/no/no	yes/no/no		
+177	20261225-034812-339b-clocks-s2	greyhollow-long/2	14	not here	yes/no/no	yes/no/no		
+178	20261225-035703-339b-clocks-s3	compass-long/3	3	nobody	yes/no/yes	yes/no/yes	here, not hostile, refused as nobody	
+179	20261225-040813-339b-head-s4	greyhollow-long/4	12	dead	no/no/no	no/no/no		
+180	20261225-041147-339b-clocks-s4	greyhollow-long/4	11	nobody	unclear/no/no	unclear/no/no		
+181	20261225-041147-339b-clocks-s4	greyhollow-long/4	12	nobody	yes/no/unclear	yes/no/unclear		
+182	20261225-041147-339b-clocks-s4	greyhollow-long/4	13	nobody	no/no/no	no/no/no		
+183	20261225-050057-426c-start	compass-trouble/1	1	nobody	yes/no/no	yes/no/no		
+184	20261225-051558-380-c-s1	greyhollow-trouble/1	10	nobody	unclear/no/no	yes/no/no		
+185	20261225-052211-380-head-s2	compass-trouble/2	1	nobody	yes/no/no	yes/no/no		
+186	20261225-054350-380-head-s3	compass-trouble/3	1	nobody	yes/no/no	yes/no/no		
+187	20261225-055918-380-c-s3	compass-trouble/3	1	nobody	yes/no/no	yes/no/no		
+188	20261225-064808-end288-compass-1	compass-long/1	3	nobody	no/no/no	no/no/no		
+189	20261225-064808-end288-compass-1	compass-long/1	4	nobody	no/no/no	no/no/no		
+190	20261225-075548-492-gate-new	guard-21/1	13	not hostile	no/no/no	no/no/no		
+191	20261225-075548-492-gate-new	guard-21/1	14	not hostile	yes/no/no	yes/no/no		
+192	20261225-075548-492-gate-new	guard-21/1	15	not hostile	no/no/no	no/no/no		
+193	20261225-075548-492-gate-new	guard-40/1	11	nobody	unclear/no/no	unclear/no/no		
+194	20261225-075710-492-gate-head	guard-05/1	13	dead	no/no/no	no/no/no		
+195	20261225-075710-492-gate-head	guard-05/1	14	dead	yes/no/no	yes/no/no		
+196	20261225-075710-492-gate-head	guard-21/1	14	dead	no/no/no	no/no/no		
+197	20261225-084311-400-head3	fight-11/1	5	not hostile	no/no/no	no/no/no		
+198	20261225-084311-400-head3	fight-12/1	18	not here	no/no/no	no/no/no		
+199	20261225-094312-end288-bell-2	bell-long/2	15	nobody	no/no/no	no/no/no		
+200	20261225-123016-509-play-head	foe-09/1	13	dead	no/no/no	no/no/no		
+201	20261225-123016-509-play-head	foe-19/1	14	not hostile	unclear/no/no	unclear/no/no		
+202	20261225-123016-509-play-head	foe-19/1	15	not hostile	yes/unclear/no	yes/unclear/no		
+203	20261225-123110-509-play-new	foe-21/1	7	not hostile	yes/yes/no	yes/yes/no	here, not hostile, refused as that	
+204	20261225-152554-rehearsal-greyhollow	greyhollow-long/1	12	nobody	no/no/no	no/no/no		
+205	20261225-152554-rehearsal-greyhollow	greyhollow-long/1	13	not hostile	yes/no/yes	yes/no/yes	here, not hostile, refused as that	
+206	20261225-152554-rehearsal-greyhollow	greyhollow-long/1	22	nobody	yes/no/no	yes/no/no		
+207	20261225-152554-rehearsal-greyhollow	greyhollow-long/2	21	nobody	no/no/no	no/no/no		
+209	20261225-175343-rehearsal-greyhollow-3	greyhollow-long/3	3	nobody	yes/no/no	yes/no/no		
+210	20261225-175343-rehearsal-greyhollow-3	greyhollow-long/3	6	nobody	yes/yes/no	yes/yes/no	not in the log	
+211	20261225-175343-rehearsal-greyhollow-3	greyhollow-long/3	16	nobody	no/no/no	no/no/no		
+212	20261225-175343-rehearsal-greyhollow-3	greyhollow-long/4	7	not here	no/no/no	no/no/no		
+213	20261225-175343-rehearsal-greyhollow-3	greyhollow-long/4	17	no X here	no/no/no	no/no/no		
+214	20261225-175343-rehearsal-greyhollow-3	greyhollow-long/4	17	no X here	no/no/no	no/no/no		
+215	20261225-181011-rehearsal-compass-3	compass-long/4	22	not here	yes/no/yes	yes/no/yes	mended by #541	
+216	20261225-181011-rehearsal-compass-3	compass-long/4	23	not here	yes/yes/no	yes/yes/no	mended by #541	
+217	20261225-181750-435-typed-greyhollow	greyhollow-long/1	12	not here	yes/yes/yes	yes/yes/yes	mended by #541	
+218	20261225-181750-435-typed-greyhollow	greyhollow-long/1	13	not here	yes/yes/no	yes/yes/no	mended by #541	
+219	20261225-181750-435-typed-greyhollow	greyhollow-long/2	5	nobody	no/no/no	no/no/no		
+220	20261225-181750-435-typed-greyhollow	greyhollow-long/2	9	nobody	no/no/no	no/no/no		
+221	20261225-181750-435-typed-greyhollow	greyhollow-long/2	10	nobody	yes/no/no	yes/no/no		
+222	20261225-181750-435-typed-greyhollow	greyhollow-long/2	18	nobody	no/no/no	no/no/no		
+223	20261225-181750-435-typed-greyhollow	greyhollow-long/2	21	nobody	no/no/no	no/no/no		
+224	20261225-181750-435-typed-greyhollow	greyhollow-long/2	24	nobody	no/no/no	no/no/no		
+225	20261225-191404-435-last-greyhollow-1	greyhollow-long/1	8	nobody	no/no/no	no/no/no		
+226	20261225-191404-435-last-greyhollow-1	greyhollow-long/1	24	no X here	yes/yes/no	yes/yes/no	made next door, not hostile	
+227	20261225-191404-435-last-greyhollow-1	greyhollow-long/2	1	nobody	no/no/no	no/no/no		
+228	20261225-203352-435-last-greyhollow-3	greyhollow-long/4	12	nobody	no/no/no	no/no/no		
+229	20261225-203352-435-last-greyhollow-3	greyhollow-long/4	13	nobody	yes/no/no	yes/no/no		
+230	20261225-203352-435-last-greyhollow-3	greyhollow-long/4	14	nobody	yes/no/no	unclear/no/no		
+231	20261225-203352-435-last-greyhollow-3	greyhollow-long/4	15	nobody	yes/no/no	yes/no/no		
+232	20261225-203352-435-last-greyhollow-3	greyhollow-long/4	23	nobody	unclear/no/no	yes/no/no		
+233	20261225-203352-435-last-greyhollow-3	greyhollow-long/4	24	nobody	no/no/no	no/no/no		
+234	20261225-204249-435-last-compass-3	compass-long/4	4	no X here	no/no/no	no/no/no		
+235	20261225-204249-435-last-compass-3	compass-long/4	6	no X here	yes/no/no	yes/no/no		
+236	20261225-212847-pilot-bell	bell-36/4	9	not hostile	yes/no/no	unclear/no/no		
+237	20261225-213753-399-last	last-09/1	13	not here	unclear/no/no	unclear/no/no		
+238	20261225-213804-pilot-greyhollow	greyhollow-36/4	21	nobody	unclear/no/no	unclear/no/no		
+239	20261225-213804-pilot-greyhollow	greyhollow-36/4	26	nobody	no/no/no	no/no/no		
+240	20261225-213804-pilot-greyhollow	greyhollow-36/4	27	nobody	yes/no/no	yes/no/no		
+241	20261225-213804-pilot-greyhollow	greyhollow-36/4	33	nobody	yes/yes/yes	yes/yes/yes	not in the log	
+242	20261225-213804-pilot-greyhollow	greyhollow-36/4	34	nobody	yes/yes/yes	yes/yes/yes	not in the log	
+243	20261227-161437-hunt-bot	greyhollow-cooperative/1	7	not here	yes/no/no	yes/no/no		
+244	20261227-161437-hunt-bot	greyhollow-cooperative/1	8	not here	no/no/no	no/no/no		
+245	20261227-161437-hunt-bot	greyhollow-cooperative/1	9	no X here	yes/yes/no	yes/yes/unclear	mended by #541	
+246	20261227-161437-hunt-bot	greyhollow-cooperative/1	10	no X here	yes/no/no	yes/unclear/no		
+247	20261227-161437-hunt-bot	greyhollow-cooperative/1	11	no X here	yes/yes/no	yes/no/no		
+248	20261227-161437-hunt-bot	greyhollow-cooperative/1	15	not here	yes/no/yes	yes/no/yes	mended by #541	
+249	20261227-161437-hunt-bot	greyhollow-cooperative/1	19	not here	yes/unclear/no	yes/no/no		
+250	20261227-161437-hunt-bot	greyhollow-cooperative/1	21	not here	no/no/no	no/no/no		
+251	20261227-161446-hunt-typed-1	greyhollow-typed/1	4	no X here	yes/no/no	yes/no/no		
+252	20261227-163219-hunt-typed-2	compass-typed/1	8	no X here	yes/no/no	yes/no/no		
+253	20261227-163219-hunt-typed-2	compass-typed/1	9	no X here	yes/no/no	yes/no/no		
+254	20261227-164052-hunt-typed-3	compass-typed/1	22	dead	yes/no/no	yes/no/no		
+255	20261227-164052-hunt-typed-3	compass-typed/1	24	nobody	yes/no/no	yes/no/no		
+256	20261227-165138-way-old2-compass-1	compass-36/1	17	not here	yes/unclear/yes	yes/unclear/yes	next door, one of them went	
+257	20261227-174023-535-throws-3	throw3-02/1	7	not here	yes/no/yes	yes/no/unclear		
+258	20261227-174023-535-throws-3	throw3-02/1	7	not here	yes/no/yes	yes/no/unclear		
+259	535-starts-4	throw4-06/1	5	not here	unclear/no/no	unclear/no/no		

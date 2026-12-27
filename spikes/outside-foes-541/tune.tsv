@@ -1,0 +1,72 @@
+set	n	run	story	page	foe	where	beat
+tune	2	20261208-210821-questnote	bell-canals/3	9	Dockworker	with	near
+tune	3	20261210-113627-passive-a	compass-passive/1	9	Cave Rat	with	near
+tune	5	20261210-152731-long-base	compass-long/2	4	Wet Sludge-Thing	with	near
+tune	6	20261212-124100-184s-dev-head-b	greyhollow-descent/2	8	Skeletal Warrior	with	near
+tune	7	20261212-170354-nb-head-b	compass-passive/2	11	Shadowed Figure	with	away
+tune	8	20261212-184303-nb-long-new	bell-long/2	6	Smelter's Thug	with	near
+tune	9	20261212-205009-rc-long-new	greyhollow-long/2	4	Shadowy Lurker	with	away
+tune	10	20261212-222859-r2-new	greyhollow-passive/3	14	Slithering Corpse	with	split
+tune	11	20261212-231823-r2-head-b	compass-passive/2	10	Shadow Lurker	with	away
+tune	12	20261213-111436-rc2-long-new	bell-long/1	11	Shadowy Figure	with	away
+tune	14	20261213-141100-r3-dev-new	greyhollow-descent/1	8	Rusted Skeleton	with	near
+tune	15	20261213-161531-r4-nb-b	greyhollow-passive/3	5	Shadow Skitterer	with	split
+tune	17	20261217-225249-arc-smoke5	bell-long/1	19	Man in Grey	with	near
+tune	19	20261218-111932-arc-soak-new	greyhollow-chaotic/1	15	Rusted Scavenger	with	away
+tune	20	20261225-181011-rehearsal-compass-3	compass-long/4	21	Scout	with	near
+tune	21	20261225-181750-435-typed-greyhollow	greyhollow-long/1	11	Drenched Corpse	with	attacks
+tune	22	20261227-161437-hunt-bot	greyhollow-cooperative/1	6	Skeleton Guard	with	attacks
+tune	24	20261224-025855-400-head	fight-27/1	7	Market Thugs	with	away
+tune	27	20261224-082511-386-new-s1	bell-night/1	11	The Fish Market Guard	apart	away
+tune	29	20261224-085255-386-new-s2	bell-canals/2	7	Shadowy Figures	apart	away
+tune	31	20261224-085305-386-new-s3	bell-canals/3	2	Shadowy Watcher	apart	away
+tune	32	20261224-085305-386-new-s3	bell-trouble/3	9	Guard Patrol	apart	away
+tune	34	20261224-101204-297-combat-clear-2	bell-bandits/2	9	Shadowy Figure	apart	away
+tune	35	20261224-161621-433-new-s2	bell-canals/2	7	Frantic Fishmonger	unclear/with	split
+tune	36	20261224-161621-433-new-s2	bell-canals/2	10	Canal Guard	with	near
+tune	37	20261224-161704-433-new-s3	compass-trouble/3	12	Shadowy Figure	apart	away
+tune	38	20261224-164534-433-open-s6	greyhollow-descent/6	2	Shadowy Lurker	apart	split
+tune	39	20261224-172635-371-gate	bell-night/1	10	Shadowy Figure	apart	away
+tune	40	20261224-191252-400-replay	fight-17/1	21	Shadow Lurker	apart	away
+tune	41	20261224-210007-317-dangers-head	foe-40/1	6	Shadowy Figure	apart	away
+tune	42	20261224-224535-481-night-4	greyhollow-below/481	5	Grim-Sliver	with	away
+tune	43	20261224-395b-seen-head	R16/1	2	Debt Collector	apart	away
+tune	44	20261224-395b-seen-head	R25/1	10	Sentinel	with	near
+tune	45	20261224-395c-fresh-head	F01/1	2	Cloaked Figure	apart	away
+tune	46	20261224-395c-fresh-head	F16/1	52	Shadow Predator	with	attacks
+tune	47	20261225-000030-339-head-a	greyhollow-long/1	13	Skitter-Claw	with	near
+tune	48	20261225-005015-393-d6-head	compass-trouble/1	12	Saltmarsh Enforcers	apart	away
+tune	49	20261225-034812-339b-clocks-s2	greyhollow-long/2	13	Skeletal Sentry	with	near
+tune	50	20261225-035703-339b-clocks-s3	greyhollow-long/3	13	Rune-Shattered Soldier	unclear/with	away
+tune	51	20261225-041147-339b-clocks-s4	greyhollow-long/4	11	Skeleton	with	near
+tune	52	20261225-041147-339b-clocks-s4	greyhollow-long/4	12	Skeleton	with	near
+tune	54	20261225-053754-380-c-s2	compass-trouble/2	12	Watcher	apart	away
+tune	55	20261225-054350-380-head-s3	compass-shore/3	11	Smugglers	apart	away
+tune	56	20261225-054350-380-head-s3	compass-trouble/3	7	Shadow Stalker	apart	away
+tune	57	20261225-084311-400-head3	fight-12/1	11	Shady Figure	apart	away
+tune	58	20261225-111252-511-stories2-head	greyhollow-valley/512	8	Shadowed Husk	with	split
+tune	59	20261225-123016-509-play-head	foe-32/1	15	Thug	with	near
+tune	60	20261225-123016-509-play-head	foe-40/1	6	Hooded Watcher	apart	away
+tune	61	20261225-123110-509-play-new	foe-08/1	16	The Silent Observer	apart	away
+tune	62	20261225-123110-509-play-new	foe-13/1	6	Customs Watchman	apart	away
+tune	63	20261225-123110-509-play-new	foe-32/1	15	Debt Collector	with	near
+tune	64	20261225-123110-509-play-new	foe-38/1	12	The Silent Watcher	apart	away
+tune	65	20261225-123110-509-play-new	foe-40/1	7	Shadowy Lookout	apart	away
+tune	66	20261225-123110-509-play-new	foe-40/1	8	Cloaked Watcher	with	split
+tune	67	20261225-144023-rehearsal-bell	bell-curious/1	9	The Gutter-Snakes	apart/with	near
+tune	68	20261225-144023-rehearsal-bell	bell-curious/1	10	Gutter-Snake Lookout	with	near
+tune	69	20261225-174007-rehearsal-bell-3	bell-curious/3	10	Silken Knot Lookout	unclear/with	away
+tune	70	20261225-181011-rehearsal-compass-3	compass-long/4	20	Shadowy Figure	unclear/with	away
+tune	73	20261225-181750-435-typed-greyhollow	greyhollow-long/2	24	Sludge Horror	with	away
+tune	75	20261225-192857-383-a-head	a12/1	6	The Weeping Sentry	with	away
+tune	76	20261225-213753-399-last	last-03/1	2	Shadowy Figure	apart	away
+tune	79	20261225-213753-399-last	last-12/1	6	Shadowy Figure	with	away
+tune	80	20261227-130651-399-last2	last-08/1	9	Man in Dark Tunic	apart/with	split
+tune	81	20261227-161437-hunt-bot	bell-curious/1	2	Shadowy Figure	apart/with	away
+tune	83	20261227-161437-hunt-bot	greyhollow-cooperative/1	8	Skeleton Guard	with	attacks
+tune	84	20261227-161437-hunt-bot	greyhollow-cooperative/1	14	Skeleton Guard	with	attacks
+tune	85	20261227-161437-hunt-bot	greyhollow-cooperative/1	24	Skeleton Guard	with	near
+tune	86	20261227-162722-535-throws	throw-04/1	7	The Risen Hand	unclear/with	near
+tune	87	20261227-162722-535-throws	throw-04/1	8	The Pale Face	apart	split
+tune	88	20261227-162722-535-throws	throw-04/1	10	The Risen Hand	with	away
+tune	89	20261227-165138-way-old2-compass-1	compass-36/1	13	Shadow Stalkers	unclear/with	away
