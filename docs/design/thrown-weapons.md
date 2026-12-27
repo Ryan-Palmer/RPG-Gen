@@ -3,7 +3,7 @@
 In a fight a hero throws a dagger, the page has it fly, and the sheet still has it: the Resolver asked an op for 11 of 54 such
 weapons, and for 0 of 11 in the last two runs of #399. Code now moves it. The model is asked nothing new, and no prompt changes.
 
-## 1. What the saved fights show (no model)
+## 1. What the saved fights show (no model; counts of the first rule, before the review)
 
 `spikes/thrown-535/replay.fsx`: 7,338 orders of heroes on saved round pages, 4,853 different.
 
@@ -30,7 +30,7 @@ So the words are needed for that one fact. **In doubt nothing leaves the hand:**
 
 **A closed question instead?** "Does this weapon leave their hand for good?", asked only when an order has such a verb and names a weapon the hero holds. It would know more phrasings. It
 costs a call on about 1 in 80 orders in fights, a labelled set, a blind set and about 15 minutes of GPU. The saved orders do not need it: of 79 that let go of a weapon, the narrow words miss
-none that we saw. Not proposed now. If play shows throws that are missed, this is the next step, not more patterns.
+none that we saw. 11 of the 79 are the first test's own fights, written with such words, so this leans partly on ourselves. Not proposed now. If play shows throws that are missed, this is the next step, not more patterns.
 
 `Throws.letsGo`, `Throws.letGo`.
 
