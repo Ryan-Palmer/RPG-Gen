@@ -218,7 +218,7 @@ let tests =
 
               let play events word =
                   playWith
-                      (new Spoken(word, "go for something that Tam hides?"))
+                      (new Spoken(word, "The player writes"))
                       (met @ [ lost; page 2 events "Tam mends his net." ])
                       // Persuasion would first ask whether he is asked to join, which has no odds here.
                       { press with

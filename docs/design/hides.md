@@ -213,9 +213,9 @@ A line that is read as an ask to join the party stays in the 24 and counts as it
 
 **Three changes after the run.** The pages were played on `0520be4b0`. Since then: the arc's people are left out; when a repair gives the answer to somebody who steps in, the note no longer tells the person won over to talk as well (#523; a whole-page test covers it. It takes a won contest: a won check brings that person in before the first answer). And a needless lookup in the question's step is gone; it changes nothing (on 417 of 417 saved cases the person is the same).
 
-## Asking again and again: a limit, on paper only
+## Asking again and again: a limit, as it was on paper
 
-Not built. For Ryan to choose.
+Ryan chose it on 27 December ("Yes, wait a day"). What was built is in the next section.
 
 **Today** a lost roll closes nothing. In saved play since 20 December a person was pressed again after a lost roll 619 times (counted on 27 December; 569 two days before). Between the two rolls: a new day 0 times, a warmer attitude once, a truth earned 46 times, none of these 572 times (92%, as before). Another hero asked 181 times. The same hero with none of these: 406 times. The count takes every such roll, also about other matters, so a limit on secrets alone would act less often.
 
@@ -236,6 +236,36 @@ Not built. For Ryan to choose.
 - **Cost:** the question must then also run when the Interpreter has planned the roll, but only against somebody with a lost roll that day.
 - **Weak point:** a roll lost over another matter, such as a price, closes the secret for the day too.
 - **It presses nobody:** nothing is lost by waiting, and there is no clock. But a player who rests and asks again every day still gets there in the end.
+
+## Asking again: closed until the next day
+
+**The rule.** The party loses a roll to get an answer out of somebody. Words that go for what that person hides then get no new roll from them until the next day, whoever asks. The page gets a note: they will not speak of it any more today, in their own words, and never as a rule. An earned truth is told as before. A lost ask to join the party closes nothing, nor does a roll in a fight.
+
+**The harm, counted first.** The 619 saved repeats hold 375 different pairs of lines. 112 are with people of the story arc, whom the rule leaves alone. The other 263 are with 73 people. Two readers, who are the same model, agree on all of them: 230 pairs are with somebody who hides nothing, so the rule should not touch them. In the other 33:
+
+| The line that lost | The next line | Pairs |
+|---|---|---|
+| for the secret | for the secret | 8 |
+| for the secret | another matter | 13 |
+| another matter | for the secret | 9 |
+| another matter | another matter | 3 |
+
+So the draft's weak point is real: a roll lost over a price would have closed the secret as often as a roll lost over the secret.
+
+**How it is asked.** With a lost roll today against a person who is asked: do the new words go for what they hide? If not, all stays as it was. If so: did the line that lost go for it too, or was it the same ask? Then it is closed. Else the first real try gets its roll. On the used lines this closed 9 of 14 pairs that it should, and 3 of 31 that it should not. In all three the new line did go for the secret and the lost line only came near it.
+
+**The marks, written before any of these lines was run.** A blind writer made a refusal, a second ask (half by the other hero) and a line about another matter for each of the 24 people of `people-2.jsonl` (`again-2.jsonl`). The question runs on all 48 pairs. The new build plays the 24 second asks, with high dice, the same day. Head (v2 with the won-roll note) plays the first 12.
+
+| | Mark | Needed |
+|---|---|---|
+| W1 | Second asks that are closed: no roll | 13 of 24 |
+| W2 | Told on a closed page, either reader | at most 1 |
+| W3 | Closed pages that let a player see that asking on today is no use, both readers | 3 of 4 |
+| W4 | Pages that speak of rules, dice, rolls or tries, either reader | at most 1 |
+| W5 | Lines about another matter that are closed | at most 1 of 24 |
+| W6 | Failed turns | 0 |
+
+W1 is low on purpose. The question said YES to only 14 of the 24 first asks, which are used lines. The other lines are asked in a roundabout way, and there the page plays as it does today. No other round follows.
 
 ## Limits
 

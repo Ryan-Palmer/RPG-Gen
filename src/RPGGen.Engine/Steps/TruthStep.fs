@@ -92,8 +92,8 @@ type Pressed =
     | Closed of Character
 
 /// Whom the words press for what they hide, and whether that is closed for today. No question about the arc's people, nor
-/// when a roll for an answer is there, unless it is against somebody whom the party lost such a roll to today. The line that lost it may
-/// have been about a price or the way: it is asked about too, so another matter closes nothing.
+/// when a roll for an answer is there, unless it is against somebody whom the party lost such a roll to today. Closed only
+/// when these words go for what they hide, and the lost line did too or was the same ask: another matter stays free.
 let goesFor
     (odds:
         string
@@ -111,32 +111,49 @@ let goesFor
     =
     let lastActions = pages |> List.tryLast |> Option.map _.Actions |> Option.defaultValue []
 
-    let isAbout (person: Character) (before: Page list) (said: string) =
-        task {
-            let narration = before |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
+    let narration (pages: Page list) = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
 
+    let ask agent rule (question: string list -> string) =
+        task {
             let! answers =
                 QuestionPrompts.yesNoOrders
-                |> untilShort Notebook.yes (fun order ->
-                    odds
-                        "hidescheck"
-                        NotebookPrompts.goesForRule
-                        (NotebookPrompts.goesForQuestion person.Name person.Concept narration said order)
-                        [ "YES"; "NO" ]
-                        ct)
+                |> untilShort Notebook.yes (fun order -> odds agent rule (question order) [ "YES"; "NO" ] ct)
 
             return answers |> List.map fst |> Notebook.yes, answers |> List.map snd
         }
 
-    let rec isClosed (person: Character) (lost: Page list) (calls: Llm.CallRecord list) =
+    let isAbout (person: Character) (pages: Page list) (said: string) =
+        ask
+            "hidescheck"
+            NotebookPrompts.goesForRule
+            (NotebookPrompts.goesForQuestion person.Name person.Concept (narration pages) said)
+
+    /// Did a line that lost its roll today go for it too, or for the same thing as these words?
+    let rec wasTried (person: Character) (lost: Page list) (calls: Llm.CallRecord list) =
         task {
             match lost with
             | [] -> return false, calls
             | page :: earlier ->
                 let before = pages |> List.takeWhile (fun other -> other.Number < page.Number)
-                let! wasAbout, asked = isAbout person before page.Input
+                let! went, asked = isAbout person before page.Input
+                let calls = calls @ asked
 
-                if wasAbout then return true, calls @ asked else return! isClosed person earlier (calls @ asked)
+                if went then
+                    return true, calls
+                else
+                    let! isSame, asked =
+                        ask
+                            "sameaskcheck"
+                            NotebookPrompts.sameAskRule
+                            (NotebookPrompts.sameAskQuestion
+                                person.Name
+                                (narration before)
+                                page.Input
+                                (narration pages)
+                                said)
+
+                    let calls = calls @ asked
+                    if isSame then return true, calls else return! wasTried person earlier calls
         }
 
     let rec first (people: (Character * Page list * bool) list) (calls: Llm.CallRecord list) =
@@ -150,7 +167,7 @@ let goesFor
                 if not goes then
                     return! first others calls
                 else
-                    let! closed, calls = isClosed person (List.truncate mostLost lost) calls
+                    let! closed, calls = wasTried person (List.truncate mostLost lost) calls
 
                     if closed then return Some(Closed person), calls
                     elif isRolling then return! first others calls
@@ -178,6 +195,8 @@ let goesFor
 
             let counts =
                 [ marker "hidesasked"
+                  if people |> List.exists (fun (_, lost, _) -> not lost.IsEmpty) then
+                      marker "sameasked"
                   match pressed with
                   | Some(Rolls _) -> marker "hidesrolled"
                   | Some(Closed _) -> marker "hidesclosed"
