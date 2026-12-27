@@ -29,7 +29,7 @@ The rules held each time: every blow or contest aimed at the dead was refused, a
 The party killed it on page 12, and the notes to the storyteller went on: "THE STORY MAY BRING IN (use this exact name): The Iron Sentry", and its beat as "THE STORY'S NEXT TURN". On page 21 the storyteller did as it was told.
 The test showed this. Before it I blamed the list of places, which names a body elsewhere without a mark. That was wrong for the Sentry; for the Knife Bandit (1 page) it is not tested.
 
-## The cure proposed (not built)
+## The cure (built, 27 Dec)
 
 **The plan ties a person or creature by their name without "the", "a" and "an"**: in `bindIn`, and in `inWorld` for those already there. No prompt text changes.
 Replayed offline with page 9 tied: both lines are gone from page 21's notes, and the plan's own rule for a dead foe (`StoryArc.lost`) gives up the beat.
@@ -39,9 +39,15 @@ Replayed offline with page 9 tied: both lines are gone from page 21's notes, and
 - Not a ban on the name. Of the 9 namesakes made off a round page, 6 are plainly another of the kind ("a second skeleton").
 - #399 (`31c363dad`): no clash. It does not touch `Arc.fs`'s tie.
 
-Marks for it: (1) unit tests: "Iron Sentry" is tied to "The Iron Sentry", and "Smuggler 2" is not to "Smuggler 1"; (2) all 16 are tied when their pages are replayed, and no tie that a saved story has now is lost or changed; (3) no GPU, if both recordings still replay.
+Its marks, set before it was built, and the result (`ties.fsx`, no model):
 
-## Marks (set 27 Dec, before the run)
+| | Mark | Result |
+|---|---|---|
+| 1 | Tests: "Iron Sentry" is tied to "The Iron Sentry"; "Smuggler 2" is not to "Smuggler 1" | met |
+| 2 | All 16 are tied when their pages are replayed; no tie that a saved story has is lost or changed | met: all 16 and one on an opening page; 117 kept, 0 lost or changed |
+| 3 | Both recordings still replay, so no GPU | met |
+
+## The first cure, "(dead)": marks (set 27 Dec, before the run)
 
 369 saved pages listed a dead one elsewhere, and 2 of them brought one back. So whole stories cannot show it. Instead one saved page, asked again and again: the Sentry's page 21, its Resolver step 20 times without the mark and 20 with it, by turns, on the page's own dice (`sentry.fsx`).
 
