@@ -521,7 +521,7 @@ let private wayTests =
                   "the place is made and bound"
           }
 
-          test "through the plot step: the clue is on offer on page 1, and a page that names the place gives a button" {
+          test "through the plot step: the clue is on offer on page 1, and the place next door has a button (#536)" {
               let fake = fakeWriter [ spine ]
 
               let writer =
@@ -562,13 +562,13 @@ let private wayTests =
                   (Chart.ofPages pages (Evolve.ofPages pages)).Places
                   |> List.exists (fun place -> place.Id = mill.Id && place.MaySetOut)
 
-              Expect.isFalse (button pages) "not on the map before a page names it"
+              Expect.isTrue (button pages) "next door: on the map before a page names it"
 
               let told =
                   { blank 1 with
                       Narration = (snd offered.Value).Text }
 
-              Expect.isTrue (button (pages @ [ told ])) "the clue's page gives the map's button"
+              Expect.isTrue (button (pages @ [ told ])) "and after the clue's page"
           } ]
 
 [<Tests>]
