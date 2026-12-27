@@ -162,6 +162,27 @@ The storyteller, the browser and every other reader are not sent it. An ordinary
 
 If C3 or C4 fails, it stops here, and landing is Ryan's decision. No wording is tuned on these stories. **Known before it:** the storyline step writes secrets of its own and is not sent the `Truth`. In the three saved stories that was 2 of 16 secrets: one of them leans to another cause, and one comes near to what is so. Neither was in the notes of the six pages of C3. The line answers three of the six pages of C3. The two that were told and not kept, and the storyteller's one, it can help only by its second rule. An early page can also come by chance: the first run had 1 in 111.
 
+### Result of the second try (27 December): C3 and C4 fail, so it stops here
+
+Three stories on `2ab91b2ce`, runs `20261227-*-campaign-truth-{4,5,6}`, 22 minutes. Four fresh readers, two blind and two with the plan.
+
+| | Bar | Result | |
+|---|---|---|---|
+| C1 events of act 1 shown, of 12 | at least 6, no story without one | 11 (4, 4, 3), both readers | pass |
+| C3 stories that go against the file, or have a second copy | at most 1, each reader | 3 of 3 by one reader, 1 of 3 by the other | **fail** |
+| C4 pages that tell what is so too early, given by both | 0 | 1, and 1 that one reader gives | **fail** |
+| C6 failed turns, broken rules | 0 | 0 | pass |
+
+**C3 is much better, but not by the mark.** Pages against the file that both readers give went from 6 to 1, and second copies that both give from 1 to 0. On the one page left the Resolver has it right, and the storyteller gives a part of the trouble another cause. The other pages that the strict reader gives are small: where a person stands, or what a hand does.
+
+**C4 is worse in kind.** The count is about the same (1 that both give and 1 that one gives, before 1 and 3), but both pages now tell the heart of the secret outright. In the first run one page, given by one reader, came near it. The Resolver took it from the new line, against the rule beside it: once in the mouth of a person who by the plan does not know it, with a fact of its own beside it, and once as something a hero feels.
+
+Reported: act 1 ended in 3 of 3 stories (pages 8, 9 and 20), all 11 events came at the file's own place, and by the log 5 events of act 2 followed, before 3 of acts 2 and 3. `Together` is 3.0 and 3.3, before 3.7 by both readers.
+
+**What it shows, on three stories:** with the true cause before it the Resolver made up no other, and a rule beside a secret did not make it keep the secret. A next try, if Ryan wants one, would leave the heart of the secret out of the line and keep only the cause. That is a guess from two pages, not tested.
+
+**To decide (Ryan):** land with the line, land without it, or not land yet.
+
 ## To choose
 
 | | My pick | Else |
