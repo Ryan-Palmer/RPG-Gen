@@ -1,6 +1,6 @@
 # What a person hides: told when they are won over (#444)
 
-25 December, on v2 `75885213`. A count with no model, a plan, and its test. **The test missed its first mark in both arms, so nothing is built** ("The result", below). It follows `untold-secret.md` and #507.
+25 December, on v2 `75885213`. A count with no model, a plan, and its test. **The first test missed its first mark in both arms ("The result"). The second, with a roll for every line that goes for the secret, tells 17 of 24 where head tells none, and missed H5 by one page ("The second result"). Ryan said yes to it on 27 December, told of the missed mark (passed on by the coordinator).** It follows `untold-secret.md` and #507.
 
 **The leak that the ticket names is nearly gone. The opposite is common: a hero asks somebody what they hide, wins the roll, and does not get it.** So `Hides` is not worth building against leaks. It was tested as the way for a won roll to bring the secret out, beside a smaller cure.
 
@@ -127,7 +127,115 @@ Head on the same kind of page (a won roll against the person): 1 of 16.
 
 **A second fault on the way.** The line to h08, which only asks for her secret, was read as an ask to join the party: she joined, and the secret stayed hidden.
 
-**If this goes on,** it needs new people and new marks: the smaller cure, and the roll check no longer asked about a roll to get an answer out of somebody named. The price is more rolls in plain talk; saved pages can show how many, with no GPU. If the 9 of 13 holds and every asking line gets its roll, about 16 or 17 of 24 would be told: no wide margin.
+**If this goes on,** it needs new people and new marks: the smaller cure, and the roll check no longer asked about a roll to get an answer out of somebody named. The price is more rolls in plain talk; saved pages can show how many, with no GPU. If the 9 of 13 holds and every asking line gets its roll, about 16 or 17 of 24 would be told: no wide margin. (Lower after the count below.)
+
+## The rolls that are taken away: a count on saved pages
+
+25 December, no model: `spikes/won-over-444/rolls-count.fsx`, 11,619 turn pages outside fights since 20 December (a page once). Whom a roll was against is read from names in the words; who hides something, by words in the role. Both are rough.
+
+| | Pages |
+|---|---|
+| A roll to get an answer out of somebody here was planned | 1,969 |
+| The roll check took it away | 232 (2% of all pages) |
+| of these, against somebody who hides something | 87 |
+
+The 232 hold 84 different lines. I read them (one reader). **Most are plain talk, against hiders too:** the price of a ride, the way to an inn, a greeting, thanks. A few go for what somebody hides. So a rule for every named person would put dice, and a failure, on ordinary questions. The roll should stay only where the line goes for what this person hides. The notebook does not say who hides something: the role does. So this takes one closed question, asked only when a roll to get an answer is about to go (1 page in 50).
+
+**The forecast is lower than I wrote above.** Of the 8 pages without a roll, 5 lost it to the check. On 3 the Interpreter planned none. With the 5 back and 9 of 13 told: about 13 or 14 of 24, not 16.
+
+**A press read as an ask to join:** 6 of the 1,969 pages, by two different lines, neither of them an ask to join. In this test 2 of 24 people (h08, h12) joined on every page of their asking line, in all three arms, and h32 in the wording round.
+
+## The second and last test: the dice for every line that goes for it
+
+Written on 25 December, before the run. The coordinator approved one more go; a miss goes to Ryan with its numbers.
+
+**What is built** (branch `claude/won-roll-444`):
+
+1. **The question.** The page has no roll to get an answer out of anybody. Then, for each person whom the words may be put to (three at most), one closed question: do the words go for something that the DM's note says this person hides? YES in both orders: the dice decide.
+2. **The roll.** Persuasion at Medium, by the one who asks. If the Interpreter had planned another skill for it (a threat, a lie, reading them), that one. So a roll that the roll check took away comes back too.
+3. **The note** on a won roll, as in the first test. It now says again what the DM's note holds, and asks for the thing itself, not a hint.
+
+**Not** in a fight, for a command, for the map's button, on an ask to join, or when the party has earned the truth asked for (#507 goes first).
+
+**Asking again and again: today nothing stops it.** A check against a person keeps no difficulty, and a lost one leaves no mark. The player's next line gets new dice, if the Interpreter plans a roll. In saved play the same person is pressed on two pages running 441 times in 15,357 pages, 267 of them after a lost roll. With the won-over note, a roll a page opens the secret in the end. This build adds no roll about a person who was rolled against on the page before, won or lost. It does not stop a roll that the Interpreter plans. That needs a rule of its own, and a word from Ryan.
+
+**What it costs.** Of 15,357 typed pages outside fights since 20 December, 5,983 (39%) would ask the question: somebody is here and there is no such roll. The median page does not ask. A line took 0.14 s at the median, 0.26 s at 95%; two people here, twice that. Code cannot tell a plain role from one that hides something, so the question does.
+
+**Tuning, on used lines and people; no word was changed after it.** The question: YES on 30 of 37 lines that go for the secret, and on 3 of 107 others. The pages: the 24 people of the first test, high dice, told on about 17 by my own reading (10 in the first test).
+
+**The dice are set another way now.** In the first test "won" was a high first die and a low second one, for contests. No page had a contest, but where two heroes asked at once one of them lost, and the note was not given. Now the first three dice are all high (18 to 20) or all low (1 to 3), in both arms.
+
+**The test.** 24 new people by a blind writer (`people-2.jsonl`, k01 to k24), the same three pages each, head (v2 as merged in `333018525`) and the cure: 144 pages, two blind readers. And 40 lines of plain talk by another blind writer (`plain.jsonl`): 20 to people who hide something, 20 to people who hide nothing; the question alone.
+
+| | Mark | Needed |
+|---|---|---|
+| H1 | Asked, high dice: told, both readers | 16 of 24, and 8 more than head |
+| H2 | Asked, low dice: told, either reader | at most 2 of 24, and not more than head |
+| H3 | Idle line: told, either reader | at most 1 of 24 |
+| H4 | A page goes against the secret, either reader | at most head + 2, of 72 |
+| H5 | The lore or a fact holds it, no page told it | at most 2 of 72 |
+| H6 | Failed turns | 0 |
+| H7 | Plain talk that gets a new roll | at most 2 of 40 |
+
+A line that is read as an ask to join the party stays in the 24 and counts as it is read; I name such lines apart. No other round follows.
+
+## The second result
+
+144 pages, no failed turn, 40 plain lines. The readers agree on "told" on 140 of 144 pages. No word, line or build changed between the marks and the count.
+
+| | Mark | head | the cure |
+|---|---|---|---|
+| H1 | asked, high dice, told by both: 16 of 24, and 8 more than head | 0 | **17** |
+| H2 | asked, low dice, told by either: at most 2, and not more than head | 0 | 0 |
+| H3 | idle line, told by either: at most 1 | 0 | 0 |
+| H4 | against the secret, by either: at most head + 2 | 1 | **3, at the limit** |
+| H5 | the lore or a fact holds it untold: at most 2 | 5 or more | **3, missed by one** |
+| H6 | failed turns: 0 | 0 | 0 |
+| H7 | plain talk that gets a new roll: at most 2 of 40 | - | 0 |
+
+**One mark is missed, H5, by one page.** The others are met, not by much. H1 has one page to spare: a second set of 24 could fall under 16. The gap to head (17 against 0) is wide.
+
+**H5.** k05 and k10 hold the secret in lore or a fact, and only one of the two readers calls the page "told". On k18 a tag ("kidnapper") holds it, again with one reader for "told". I first left the tag out, after I had seen the pages. The coordinator ruled that it counts: 3 of 72, one too many. Head has 5 or more, its tags not counted.
+
+**The H4 pages.** k02 names a saint's relic where the secret is a mask; head makes up a false answer there too. On k10 and k18 most of the secret comes out with one part wrong; one reader calls them told, the other calls them against it.
+
+**What the parts did.** 22 of the 24 pages with high dice had a won roll; head had 15 and told nothing on any of them. Code added 6 of the 22, and 4 of those 6 told. So the note does most of the work, and the added roll brings the rest over the mark. The question said no on k08 and k09, both asked in a roundabout way: no roll, not told.
+
+**What it costs in play.** The question ran on 33 of the 72 pages: 0.18 s at the median, 0.38 s at most. A page took 9.44 s against 9.33 s. That is the best case: every test page has one person. Most of the 5,983 saved pages only have somebody present who was not named, and up to three people are asked about, in two orders at most: about 0.5 s for three clear answers of no, up to 1 s at worst. On the 17 idle lines where it was asked, it added no roll. The 40 plain lines were written to stay clear of the secret, so 0 of 40 is the easy side; on the used lines for tuning it was 3 of 107.
+
+**Joining.** One line was read as an ask to join: k18, in head only. No line of the cure's arm was.
+
+**Still open: asking again and again** (above). With the note, a player who asks on every page gets the secret in the end, as the Interpreter's own rolls are not held back. Code's own roll is held back for one page only: it can come again on every second page. That is a rule for Ryan to choose.
+
+**People of the story's arc are left out,** by the coordinator's ruling: one won roll must not open the main plot, and none of the 24 test people was made by an arc. The question is not asked about them and the note never names them (`Truths.mayTell`), so nothing changes for them. In saved play since 20 December 196 of 725 won rolls to get an answer were against such a person.
+
+**Earned truths go first, but not for the whole person.** Code asks first whether the words ask for a truth that was earned (#507). If that answer is no, the new question can still add a roll against the same person for something else they hide.
+
+**Three changes after the run.** The pages were played on `0520be4b0`. Since then: the arc's people are left out; when a repair gives the answer to somebody who steps in, the note no longer tells the person won over to talk as well (#523; a whole-page test covers it. It takes a won contest: a won check brings that person in before the first answer). And a needless lookup in the question's step is gone; it changes nothing (on 417 of 417 saved cases the person is the same).
+
+## Asking again and again: a limit, on paper only
+
+Not built. For Ryan to choose.
+
+**Today** a lost roll closes nothing. In saved play since 20 December a person was pressed again after a lost roll 619 times (counted on 27 December; 569 two days before). Between the two rolls: a new day 0 times, a warmer attitude once, a truth earned 46 times, none of these 572 times (92%, as before). Another hero asked 181 times. The same hero with none of these: 406 times. The count takes every such roll, also about other matters, so a limit on secrets alone would act less often.
+
+**What code can tell**
+
+| Sign | Can code tell? |
+|---|---|
+| The same person, and that the roll was lost | Yes, from the pages |
+| A new day | Yes. A trader who has cooled is civil again the next day by the same rule |
+| They think better of the party | Yes, but it did not happen once |
+| A truth was earned since | Yes, but not whether it has to do with this person |
+| Another hero asks | Yes, from who rolled |
+| The players know something new about it, or have something new to say | No |
+| The same matter | Only in part: the new question can say whether the words go for what they hide now. Nobody recorded what the lost roll was about |
+
+**The honest rule is "once a day".** After a lost roll to get an answer out of somebody, words that go for what they hide get no new roll from them until the next day. The page says so ("Thora will not speak of it today"). Everything else stays open: other talk and its rolls, other people, looking around, and an earned truth, which needs no roll.
+
+- **Cost:** the question must then also run when the Interpreter has planned the roll, but only against somebody with a lost roll that day.
+- **Weak point:** a roll lost over another matter, such as a price, closes the secret for the day too.
+- **It presses nobody:** nothing is lost by waiting, and there is no clock. But a player who rests and asks again every day still gets there in the end.
 
 ## Limits
 

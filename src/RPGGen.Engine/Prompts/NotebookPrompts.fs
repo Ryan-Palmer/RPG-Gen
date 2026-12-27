@@ -239,6 +239,20 @@ let askedForQuestion (truth: string) (people: string list) (page: string) (input
         "the words ask nobody anything, or a full and honest answer would be about something else"
         order
 
+/// Do the player's words go for what a person hides (#444)? Asked before the dice, when nobody rolls to get an answer.
+let goesForRule =
+    "You help run a D&D 5e storybook game. The DM's note on a person may say that they hide something. The players have not read the note. Their words go for the hidden thing when they put a question to this person, or press them to talk, about the very matter that the hidden thing explains. A greeting, thanks, an order, a trade, a price, the way, help or a question about something else does not go for it. Looking, searching or listening does not go for it."
+
+let goesForQuestion (name: string) (concept: string) (page: string) (input: string) (order: string list) =
+    let page = page.ReplaceLineEndings " "
+
+    $"The last page: {page}\n\nThe DM's note on {name}: {concept}\nThe player writes: {input}\n"
+    + yesNo
+        $"Do the player's words go for something that {name} hides?"
+        $"the note says that {name} hides something, and a full and honest answer to these words would tell it"
+        $"{name} hides nothing, the words are not put to {name}, or a full and honest answer would be about something else"
+        order
+
 /// The end of the Resolver's request when the player's words ask for a truth the party has earned.
 let askedForNote (asked: Truths.Asked option) =
     match asked with

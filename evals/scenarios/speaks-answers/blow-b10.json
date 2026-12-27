@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Mira throws the wet hat in his face and stabs him with her shortsword"
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-22",
+    "Seed": 1,
+    "Page": 12
+  }
+}

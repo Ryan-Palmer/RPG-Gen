@@ -165,6 +165,24 @@ let nextPage (canned: Page list) (pages: Page list) (input: string) : Page =
 /// The words that close the book (#223).
 let closes (input: string) = input.Contains("happily ever after", StringComparison.OrdinalIgnoreCase)
 
+/// The words after which the arc makes a place next to the party that no page names (#536).
+let sites (input: string) = input.Contains("tar smoke", StringComparison.OrdinalIgnoreCase)
+
+/// That place, as a real arc step makes one.
+let private site (world: World) =
+    CastMade.made
+        1UL
+        world
+        [ { Key = CastKey "k1"
+            Kind = CastPlace
+            Name = "The Tar Shed"
+            Role = "The fake engine's secret: the lamp oil is hidden here."
+            Wants = None
+            Bound = None
+            Safe = false
+            Hub = None
+            Pronouns = None } ]
+
 /// A story arc that has run its course, so the fake engine can close a book. Its words are never shown to the reader.
 let finishedArc: Arc =
     { Throughline = "The fake engine's throughline: the lamp oil was sold."
@@ -624,8 +642,8 @@ let load (folder: string) : Result<Store.Story, string> =
             else
                 Ok story)
 
-/// `plotter`'s step after each page, but after the last page (`closes`) the step that closes the book (#223), recorded
-/// where the plot step records it.
+/// `plotter`'s step after each page, but after the last page (`closes`) the step that closes the book (#223), and after
+/// `sites` the step that makes a place of the arc's: recorded where the plot step records it.
 let closing
     (root: Store.StoriesRoot)
     (step: StoryHeader -> Page list -> Task<unit>)
@@ -633,13 +651,16 @@ let closing
     (pages: Page list)
     =
     task {
-        match List.tryLast pages with
-        | Some last when closes last.Input ->
-            let events = [ ArcDrafted finishedArc; BookClosed last.Number ]
+        let world = Evolve.ofPages pages
 
-            match Store.appendPlot root header.Id last.Number (Evolve.ofPages pages).Notebook events with
+        let record (last: Page) events =
+            match Store.appendPlot root header.Id last.Number world.Notebook events with
             | Ok() -> ()
-            | Error error -> Log.write "Fake engine" (Log.because "the book did not close" error)
+            | Error error -> Log.write "Fake engine" (Log.because "the plot step was not kept" error)
+
+        match List.tryLast pages with
+        | Some last when closes last.Input -> record last [ ArcDrafted finishedArc; BookClosed last.Number ]
+        | Some last when sites last.Input -> record last (site world)
         | _ -> do! step header pages
     }
 

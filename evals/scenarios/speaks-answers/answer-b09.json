@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Mira and Bram turn round and hurry back up to the cave. They leave the cargo alone."
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-18",
+    "Seed": 1,
+    "Page": 13
+  }
+}

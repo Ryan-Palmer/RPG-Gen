@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "Ysolde says no more. The two of them turn their eyes to the water and ask nothing else."
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-13",
+    "Seed": 1,
+    "Page": 14
+  }
+}

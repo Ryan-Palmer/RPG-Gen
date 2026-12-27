@@ -1,0 +1,12 @@
+{
+  "opening": "bell",
+  "script": [
+    "We're not drunk. There's a wax seal down in the canal and we wanted to know what it is. I'm Fenn, this is Ysolde."
+  ],
+  "from": {
+    "Run": "20261225-075548-492-gate-new",
+    "Scenario": "guard-06",
+    "Seed": 1,
+    "Page": 14
+  }
+}
