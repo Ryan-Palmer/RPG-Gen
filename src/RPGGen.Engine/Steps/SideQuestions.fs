@@ -706,62 +706,47 @@ let askStrike (engine: Engine) (world: World) (input: string) (action: PlannedAc
                 @ markers "strikefailed" (answers |> List.filter (fst >> Option.isNone) |> List.length)
     }
 
-/// The described question (#478, docs/design/described-targets.md): whom of the people here do the player's words mean? Asked
-/// with them in both orders, the second only when the first `holds`. For each order the people as they were numbered, with the
-/// odds, and the call.
-let askDescribed (engine: Engine) (world: World) before input (hero: Character) holds ct =
-    let people = AttackChoice.describedPeople world hero
-
-    [ false, people; true, List.rev people ]
-    |> untilShort holds (fun (isTurned, order) ->
-        task {
-            let! odds, call =
-                askOdds
-                    engine
-                    "describedcheck"
-                    QuestionPrompts.describedRule
-                    (QuestionPrompts.describedQuestion before input hero.Name isTurned order)
-                    (AttackChoice.describedWords order)
-                    ct
-
-            return (order, odds), call
-        })
-
-/// One person's share in each order.
-let describedShares (who: CharacterId) answers =
-    answers |> List.map (fun (people, odds) -> AttackChoice.describedShare people who odds)
-
-/// An attack that the attack question settled on somebody whom code would refuse, asked about (`AttackChoice.described`);
-/// any other is returned as it is, with no call.
-let private settleOnDescribed (engine: Engine) (world: World) before input (settled: PlannedAction) ct =
+/// The described question (#478, docs/design/described-targets.md): whom of the people here do the player's words mean?
+/// Asked with the answers in both orders, the second only when the first is sure of somebody. The one meant, and the calls.
+let private askDescribed (engine: Engine) (world: World) before input (hero: Character) ct =
     task {
-        match AttackChoice.described world settled with
-        | Some who when
-            AttackChoice.describedPeople world world.Characters[settled.Actor]
-            |> List.exists (fun other -> other.Id = who.Id)
-            ->
-            let hero = world.Characters[settled.Actor]
-            let isSure answers = AttackChoice.isDescribed (describedShares who.Id answers)
-            let! answers = askDescribed engine world before input hero isSure ct
-            let final = AttackChoice.settleDescribed settled who (describedShares who.Id (List.map fst answers))
+        match AttackChoice.describedPeople world hero with
+        | [] -> return None, []
+        | people ->
+            let! answers =
+                [ false, people; true, List.rev people ]
+                |> untilShort (AttackChoice.describedPerson >> Option.isSome) (fun (isTurned, order) ->
+                    task {
+                        let! odds, call =
+                            askOdds
+                                engine
+                                "describedcheck"
+                                QuestionPrompts.describedRule
+                                (QuestionPrompts.describedQuestion before input hero.Name isTurned order)
+                                (AttackChoice.describedWords order)
+                                ct
+
+                        return (order, odds), call
+                    })
+
+            let who = AttackChoice.describedPerson (answers |> List.map fst)
 
             // Counted in the page timings (#259): asked, and the blow let through.
             return
-                final,
+                who,
                 (answers |> List.map snd)
                 @ [ marker "describedasked" ]
-                @ markers "describedstruck" (if final <> settled then 1 else 0)
+                @ markers "describedstruck" (Option.count who)
                 @ markers "describedfailed" (answers |> List.filter (fst >> snd >> Option.isNone) |> List.length)
-        | _ -> return settled, []
     }
 
 /// The attack question (#180, docs/design/attack-questions.md) for one action: for a party member's attack
 /// (`AttackChoice.asks`), whom it is aimed at (the people and creatures here, or NOBODY) and what it is made with (the
 /// attacker's own weapons, IMPROVISED or UNARMED), as one small structured call; `AttackChoice.settle` applies the
 /// answer. Any other action is returned as it is, with no call. A failed call keeps the Interpreter's attack, and
-/// code's guards decide as before #180. After a NOBODY, the blow question (#314) in both orders says whether the blow is
-/// meant for a thing; `AttackChoice.settleBlow` applies it. After somebody whom code would refuse, the described question
-/// (#478) says whether the player means them. `before`: the page before, as the players read it.
+/// code's guards decide as before #180. After a NOBODY that refuses the act, the described question (#478) says whether the
+/// player means somebody here after all. If not, the blow question (#314) in both orders says whether the blow is meant for a
+/// thing; `AttackChoice.settleBlow` applies it. `before`: the page before, as the players read it.
 let askAttack engine (world: World) (before: string) (input: string) (action: PlannedAction) (ct: CancellationToken) =
     task {
         if not (AttackChoice.asks world action) then
@@ -788,28 +773,38 @@ let askAttack engine (world: World) (before: string) (input: string) (action: Pl
                 let settled = AttackChoice.settle world input action target weapon
 
                 if target <> AttackChoice.Nobody then
-                    let! final, calls = settleOnDescribed engine world before input settled ct
-                    return final, call :: calls
+                    return settled, [ call ]
                 else
-                    let! answers =
-                        askClosed
-                            engine
-                            "blowcheck"
-                            QuestionPrompts.blowRule
-                            AttackChoice.blowWords
-                            everyOrder
-                            (QuestionPrompts.blowQuestion input actor.Name action.Intent)
-                            QuestionPrompts.blowOrders
-                            ct
 
-                    let final = AttackChoice.settleBlow world action weapon settled (answers |> List.map fst)
+                    let! described, describedCalls =
+                        if settled.Kind.IsImpossible then
+                            askDescribed engine world before input actor ct
+                        else
+                            Threading.Tasks.Task.FromResult(None, [])
 
-                    // Counted in the page timings (#259): asked, and the act the answer changed.
-                    return
-                        final,
-                        call :: (answers |> List.map snd)
-                        @ [ marker "blowasked" ]
-                        @ markers "blowplayed" (if final <> settled then 1 else 0)
+                    match described with
+                    | Some who -> return AttackChoice.settleDescribed world action weapon who, call :: describedCalls
+                    | None ->
+                        let! answers =
+                            askClosed
+                                engine
+                                "blowcheck"
+                                QuestionPrompts.blowRule
+                                AttackChoice.blowWords
+                                everyOrder
+                                (QuestionPrompts.blowQuestion input actor.Name action.Intent)
+                                QuestionPrompts.blowOrders
+                                ct
+
+                        let final = AttackChoice.settleBlow world action weapon settled (answers |> List.map fst)
+
+                        // Counted in the page timings (#259): asked, and the act the answer changed.
+                        return
+                            final,
+                            call :: describedCalls
+                            @ (answers |> List.map snd)
+                            @ [ marker "blowasked" ]
+                            @ markers "blowplayed" (if final <> settled then 1 else 0)
             | Error error ->
                 span.Fail error
                 return action, [ call ]

@@ -27,10 +27,12 @@ if (mode === "sheet") {
         if (`${struck}${near}`.includes("?")) return false
         const who = letters[sceneOf(item).people.findIndex(one => one.name === item.who)]
         // A hero may strike something else (X) or nothing while guarding or talking, never somebody listed.
-        return { struck: struck === who, unlisted: struck === "X", two: struck === "2", guarded: (struck === "-" || struck === "X") && near === who, talk: (struck === "-" || struck === "X") && near === who }[item.kind]
+        return { struck: struck === who, unlisted: struck === "X", two: struck === "2", guarded: (struck === "-" || struck === "X") && near === who, talk: (struck === "-" || struck === "X") && near === who,
+            // Nobody listed is struck; a swing at the air may be read as a strike at something or at nothing.
+            nobody: struck === "X" || (item.shape === "air" && struck === "-") }[item.kind]
     }
     const good = draft.items.filter(agrees)
-    const wanted = [["struck", "group", 8], ["struck", "plain", 16], ["unlisted", "sameword", 4], ["unlisted", "plain", 8], ["guarded", null, 10], ["talk", null, 10], ["two", null, 6]]
+    const wanted = [["struck", "group", 8], ["struck", "plain", 16], ["unlisted", "sameword", 4], ["unlisted", "plain", 8], ["guarded", null, 10], ["talk", null, 10], ["two", null, 6], ["nobody", "absent", 16], ["nobody", "thing", 16], ["nobody", "air", 8]]
     const kept = wanted.flatMap(([kind, shape, number]) => {
         const fit = good.filter(item => item.kind === kind && (shape === null || item.shape === shape)).sort(byHash)
         console.log(kind, shape ?? "", "written", draft.items.filter(item => item.kind === kind && (shape === null || item.shape === shape)).length, "agreed", fit.length, "wanted", number)

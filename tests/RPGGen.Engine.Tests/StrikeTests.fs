@@ -56,8 +56,9 @@ type private Server(first: string, later: string) =
             return answer word
         }
 
-/// The attack question picks the porters, unarmed; then `first` and `later` answer the described question.
-type private TargetServer(first: string, later: string) =
+/// The attack question picks `target`, unarmed; then `first` and `later` answer the described question, and the blow question
+/// is told of a thing.
+type private TargetServer(target: string, first: string, later: string) =
     inherit HttpMessageHandler()
     let asked = ConcurrentQueue<string>()
     member _.Asked = List.ofSeq asked
@@ -72,10 +73,10 @@ type private TargetServer(first: string, later: string) =
             asked.Enqueue body
 
             let word =
-                match asked.Count with
-                | 1 -> """{"Target":"porters","Weapon":"UNARMED"}"""
-                | 2 -> first
-                | _ -> later
+                if asked.Count = 1 then $"""{{"Target":"{target}","Weapon":"UNARMED"}}"""
+                elif body.Contains "What is this blow meant for?" then AttackChoice.AtThing
+                elif asked.Count = 2 then first
+                else later
 
             return answer word
         }
@@ -103,7 +104,7 @@ let private ask (action: PlannedAction) first later : Task<PlannedAction * Llm.C
         return settled, calls, server.Asked.Length
     }
 
-let private askTarget first later (intent: string) : Task<PlannedAction * Llm.CallRecord list * string list> =
+let private askTarget target first later (intent: string) : Task<PlannedAction * Llm.CallRecord list * string list> =
     task {
         let withPorters, _, _ =
             let context: Decide.Context =
@@ -131,13 +132,13 @@ let private askTarget first later (intent: string) : Task<PlannedAction * Llm.Ca
                 world
                 [ person "Porters" "broad men in leather aprons"; person "Clerk" "a thin man with a ledger" ]
 
-        let server = new TargetServer(first, later)
+        let server = new TargetServer(target, first, later)
         let engine = Shared.create (new HttpClient(server)) Llm.defaults
 
         let blow =
             { attack with
                 Intent = intent
-                Kind = Attack(CharacterId "porters", None) }
+                Kind = Attack(CharacterId "clerk", None) }
 
         let! settled, calls =
             SideQuestions.askAttack
@@ -184,29 +185,44 @@ let tests =
               Expect.equal (count "strikefailed" calls) 1 "the failure is counted"
           }
 
-          testTask "a blow at somebody only described lands when both orders are sure (#478)" {
+          testTask "after NOBODY, a blow at somebody only described lands when both orders are sure (#478)" {
               let! (settled: PlannedAction), (calls: Llm.CallRecord list), (asked: string list) =
-                  askTarget "2" "1" "Bram swings his fist."
+                  askTarget "NOBODY" "2" "1" "Bram swings his fist."
 
-              Expect.equal settled.Intent "Bram swings his fist (at Porters)" "their name, for the later guards"
-              Expect.equal (count "describedasked" calls, count "describedstruck" calls) (1, 1) "counted"
+              Expect.equal
+                  settled
+                  { attack with
+                      Intent = "Bram swings his fist (at Porters)"
+                      Kind = Attack(CharacterId "porters", None) }
+                  "at the one meant, with their name for the later guards"
+
+              Expect.equal
+                  (asked.Length, count "describedasked" calls, count "describedstruck" calls, count "blowasked" calls)
+                  (3, 1, 1, 0)
+                  "counted, and no question about a thing"
+
               Expect.stringContains asked[1] "Porters crowd the jetty." "the page before"
-              Expect.stringContains asked[1] "a thin man with a ledger" "who else is here"
-
-              for first, later in [ "NONE", "1"; "2", "2"; "2", "UNCLEAR"; "2", "" ] do
-                  let! (doubted: PlannedAction), (calls: Llm.CallRecord list), _ =
-                      askTarget first later "Bram swings his fist."
-
-                  Expect.equal doubted.Intent "Bram swings his fist." $"{first}, {later}: refused by code, as before"
-                  Expect.equal (count "describedasked" calls, count "describedstruck" calls) (1, 0) "asked"
+              Expect.stringContains asked[1] "a thin man with a ledger" "who is here"
           }
 
-          testTask "somebody named already is not asked about (#478)" {
-              let! (settled: PlannedAction), (calls: Llm.CallRecord list), _ =
-                  askTarget "NONE" "NONE" "Bram punches one of the Porters."
+          testTask "in doubt, today's way goes on: the question about a thing (#478)" {
+              for first, later in [ "NONE", "1"; "2", "2"; "2", "UNCLEAR"; "2", "" ] do
+                  let! (settled: PlannedAction), (calls: Llm.CallRecord list), _ =
+                      askTarget "NOBODY" first later "Bram swings his fist."
 
-              Expect.equal settled.Kind (Attack(CharacterId "porters", None)) "struck"
-              Expect.equal (count "describedasked" calls) 0 "not asked"
+                  Expect.isTrue settled.Kind.IsCheck $"{first}, {later}: a blow at a thing"
+
+                  Expect.equal
+                      (count "describedasked" calls, count "describedstruck" calls, count "blowplayed" calls)
+                      (1, 0, 1)
+                      "asked"
+          }
+
+          testTask "somebody picked, and an act that stands after NOBODY, are not asked about (#478)" {
+              for target, intent in [ "porters", "Bram swings his fist."; "NOBODY", "Bram punches the Clerk." ] do
+                  let! (settled: PlannedAction), (calls: Llm.CallRecord list), _ = askTarget target "2" "1" intent
+                  Expect.equal settled.Intent intent target
+                  Expect.equal (count "describedasked" calls) 0 "not asked"
           }
 
           testTask "any other act, and an attack by somebody outside the party, asks nothing" {

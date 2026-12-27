@@ -564,7 +564,7 @@ let strikeQuestion (input: string) (hero: string) (order: string list) =
     )
 
 // ---------- The described question (#478, docs/design/described-targets.md) ----------
-// Asked only where code would refuse a blow at somebody not hostile whom nobody names: whom do the player's words mean?
+// Asked when the attack question says NOBODY and the act would be refused: whom do the player's words mean, if anybody here?
 // Everybody here is an answer, so two who fit alike share the odds. Asked with the answers in both orders; odds from the first
 // word; verdict in Core (AttackChoice.settleDescribed). Worded from the tuning set alone, without sight of the blind one.
 

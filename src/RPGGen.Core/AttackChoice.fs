@@ -113,7 +113,7 @@ let private withName (action: PlannedAction) (other: Character) =
 ///   somebody else: the words may name them for another reason, such as to protect them (#526).
 /// - NOBODY: when the Interpreter's target is here and alive but code would refuse them (the attacker, a companion, or
 ///   someone not hostile and not named), the id enum forced it: the act is refused with a true reason (Impossible,
-///   `nobodyReason`), and the blow question is asked next (`settleBlow`). Otherwise the Interpreter's target stays, and
+///   `nobodyReason`), and the described and the blow question are asked next (`settleDescribed`, `settleBlow`). Otherwise the Interpreter's target stays, and
 ///   code's guards decide (someone elsewhere or dead is refused; a lawful target is struck).
 /// - Any other answer keeps the Interpreter's target.
 /// The weapon answer is applied in every case that stays an attack (`weaponOf`).
@@ -147,18 +147,8 @@ let settle (world: World) (input: string) (action: PlannedAction) (target: strin
     | _ -> action
 
 // ---------- The described question (#478, docs/design/described-targets.md) ----------
-// Asked where code would refuse the attack question's answer: somebody here who is not hostile, and whom neither the player
-// nor the Interpreter names. The player may only describe them ("the nearest dockworker").
-
-/// The one whom this settled attack would be refused for, though they may be who the player describes: here, alive, no
-/// companion, not hostile and not named.
-let described (world: World) (settled: PlannedAction) =
-    match settled.Kind, world.Characters.TryFind settled.Actor with
-    | Attack(target, _), Some actor when asks world settled ->
-        world.Characters.TryFind target
-        |> Option.filter (fun other ->
-            not (lawful world actor settled.Intent other) && lawful world actor (withName settled other) other)
-    | _ -> None
+// Asked when the attack question says NOBODY and the act would be refused, before the blow question: the player may only
+// describe somebody who is here ("the nearest dockworker").
 
 /// Everybody here who is no companion: whom the described question lists. It answers with a number of one figure
 /// (`AnswerWords`), so a longer list is not asked about.
@@ -180,26 +170,30 @@ let describedWords (people: Character list) =
 /// The share of one person, in every order, that lets the blow through. Fixed before any run.
 let describedThreshold = 0.9
 
-/// This person's share in one order's odds, whose numbers stand for `people`; None without odds.
-let describedShare (people: Character list) (who: CharacterId) (odds: Map<string, float> option) =
-    option {
-        let! index = people |> List.tryFindIndex (fun one -> one.Id = who)
-        let! orders = Odds.sharesInEveryOrder (describedWords people) [ odds ]
-        return orders.Head(string (index + 1))
-    }
+/// The one whom the player means, by every order's odds; each order has its people as they were numbered. None in doubt, and
+/// when an order has no odds.
+let describedPerson (answers: (Character list * Map<string, float> option) list) =
+    let isSure (who: Character) (people: Character list, odds) =
+        option {
+            let! index = people |> List.tryFindIndex (fun one -> one.Id = who.Id)
+            let! orders = Odds.sharesInEveryOrder (describedWords people) [ odds ]
+            return orders.Head(string (index + 1)) >= describedThreshold
+        }
+        |> Option.defaultValue false
 
-/// The player means this person, by every order's share. In doubt, and when an order has no odds, the blow is refused as before.
-let isDescribed (shares: float option list) =
-    not shares.IsEmpty
-    && shares |> List.forall (Option.exists (fun share -> share >= describedThreshold))
+    answers
+    |> List.tryHead
+    |> Option.bind (fun (people, _) -> people |> List.tryFind (fun who -> answers |> List.forall (isSure who)))
 
-/// The described question's shares applied: the attack is given the person's name, as when the player's line has it (#477).
-let settleDescribed (settled: PlannedAction) (who: Character) (shares: float option list) =
-    if isDescribed shares then
-        { settled with
-            Intent = withName settled who }
-    else
-        settled
+/// The refused attack made on the one whom the player means, with their name, as when the player's line has it (#477).
+/// `weapon` is the attack question's answer.
+let settleDescribed (world: World) (action: PlannedAction) (weapon: string) (who: Character) =
+    match action.Kind, world.Characters.TryFind action.Actor with
+    | Attack(_, held), Some actor ->
+        { action with
+            Intent = withName action who
+            Kind = Attack(who.Id, weaponOf world actor held weapon) }
+    | _ -> action
 
 /// The blow question's answers (#314): what a blow with no target in the list is meant for.
 [<Literal>]
