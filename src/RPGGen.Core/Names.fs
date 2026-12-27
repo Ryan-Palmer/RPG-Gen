@@ -5,12 +5,15 @@ module RPGGen.Core.Names
 
 open System.Text.RegularExpressions
 
-/// "Mira and Bram", "Ysolde, Fenn and Tam".
-let joinAnd (list: string list) =
+/// "Mira or Bram", "Ysolde, Fenn or Tam".
+let joinWith (word: string) (list: string list) =
     match List.rev list with
     | [] -> ""
     | [ one ] -> one
-    | last :: rest -> $"""{rest |> List.rev |> String.concat ", "} and {last}"""
+    | last :: rest -> $"""{rest |> List.rev |> String.concat ", "} {word} {last}"""
+
+/// "Mira and Bram", "Ysolde, Fenn and Tam".
+let joinAnd = joinWith "and"
 
 let private fillers = set [ "the"; "a"; "an" ]
 

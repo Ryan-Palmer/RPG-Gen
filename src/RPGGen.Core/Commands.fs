@@ -89,60 +89,28 @@ let private withArticle (phrase: string) =
     elif lowered.Length > 0 && "aeiou".Contains lowered[0] then $"an {trimmed}"
     else $"a {trimmed}"
 
-let private either (names: string list) =
-    match List.rev names with
-    | [] -> ""
-    | [ one ] -> one
-    | last :: rest -> (rest |> List.rev |> String.concat ", ") + $" or {last}"
-
 /// A match as a result, with the reason for a miss.
 let private required (missing: string) (phrase: string) (found: Match<'a>) =
     match found with
     | Found value -> Ok value
     | NotFound -> Error missing
-    | Ambiguous names -> Error $"\"{phrase.Trim()}\" could be {either names}; say which"
+    | Ambiguous names ->
+        let choices = Names.joinWith "or" names
+        Error $"\"{phrase.Trim()}\" could be {choices}; say which"
 
 // ---------- What the players can see ----------
-
-/// What the players can see: nothing destroyed and nothing hidden (the party has not found it).
-let private live (item: Item) = not (item.Tags.Contains "destroyed" || item.Tags.Contains "hidden")
 
 let private name (world: World) (id: CharacterId) =
     world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
 
 /// "SleightOfHand" -> "Sleight of Hand".
 let skillName (skill: Skill) =
-    let text = string skill
+    let words =
+        string skill
+        |> Seq.mapi (fun index letter -> if index > 0 && Char.IsUpper letter then $" {letter}" else string letter)
+        |> String.concat ""
 
-    text
-    |> Seq.mapi (fun index letter ->
-        if index > 0 && Char.IsUpper letter then
-            let word = string (Char.ToLowerInvariant letter)
-            // "of" stays lower case; other words keep their capital.
-            if text.Substring(index).StartsWith "Of" then $" {word}" else $" {letter}"
-        else
-            string letter)
-    |> String.concat ""
-
-let private allSkills =
-    [ Acrobatics
-      AnimalHandling
-      Arcana
-      Athletics
-      Deception
-      History
-      Insight
-      Intimidation
-      Investigation
-      Medicine
-      Nature
-      Perception
-      Performance
-      Persuasion
-      Religion
-      SleightOfHand
-      Stealth
-      Survival ]
+    words.Replace(" Of ", " of ") // "of" stays lower case; other words keep their capital
 
 let private characterCandidate (character: Character) =
     { Value = character.Id
@@ -175,10 +143,10 @@ let private others (world: World) (actor: CharacterId) =
 /// What the actor holds (live items only), weapons first.
 let private held (world: World) (actor: CharacterId) =
     World.itemsHeldBy actor world
-    |> List.filter live
+    |> List.filter Lookup.inSight
     |> List.sortBy (fun item -> if item.Kind.IsWeapon then 0 else 1)
 
-let private lyingHere (world: World) = World.itemsAt world.PartyLocation world |> List.filter live
+let private lyingHere (world: World) = World.itemsAt world.PartyLocation world |> List.filter Lookup.inSight
 
 /// The party member who acts when a command names nobody: the first, in sheet order, who can act.
 let defaultActor (world: World) =
@@ -259,6 +227,18 @@ let private firstSplit (keyword: string) (phrase: string) (parse: string * strin
     | [] -> None
     | results -> Some(results |> List.tryFind Result.isOk |> Option.defaultValue results.Head)
 
+/// The first split that parses, else the whole phrase ("Man with the Hat"); when neither does, the split's reason.
+let private splitOr
+    keyword
+    phrase
+    (parse: string * string -> Result<'a, string>)
+    (whole: string -> Result<'a, string>)
+    =
+    match firstSplit keyword phrase parse with
+    | Some(Ok parsed) -> Ok parsed
+    | Some(Error reason) -> whole phrase |> Result.mapError (fun _ -> reason)
+    | None -> whole phrase
+
 let private action (actor: CharacterId) intent kind =
     [ { Actor = actor
         Intent = intent
@@ -267,6 +247,19 @@ let private action (actor: CharacterId) intent kind =
 let private present (world: World) (actor: CharacterId) (phrase: string) =
     find phrase (others world actor |> List.map characterCandidate)
     |> required $"there is no {phrase.Trim()} here" phrase
+
+let private heldItem (world: World) (actor: Character) (said: string) =
+    find said (held world actor.Id |> List.map itemCandidate)
+    |> required $"{actor.Name} does not hold {withArticle said}" said
+    |> Result.map (fun id -> world.Items[id])
+
+/// A member of the party, by the words that name them.
+let private memberNamed (world: World) (said: string) =
+    find said (world.Party |> List.choose world.Characters.TryFind |> List.map characterCandidate)
+    |> required $"{said.Trim()} is not in the party" said
+    |> Result.map (fun id -> world.Characters[id])
+
+let private able (who: Character) = if Sheet.canAct who then Ok who else Error $"{who.Name} cannot act right now"
 
 let private rest (world: World) (argument: string) =
     let kind =
@@ -285,13 +278,16 @@ let private rest (world: World) (argument: string) =
             | None -> Ok rest
         | _ -> Error "nobody in the party can rest")
 
-let private go (world: World) (actor: Character) (phrase: string) =
+/// The exit a phrase names, and the name of the place it leads to.
+let private wayOut (world: World) (phrase: string) =
     find phrase (exits world |> List.map (exitCandidate world))
     |> required $"there is no way {phrase.Trim()} from here" phrase
     |> Result.map (fun exit ->
-        let destination =
-            world.Locations.TryFind exit.To |> Option.map _.Name |> Option.defaultValue (Id.location exit.To)
+        exit, world.Locations.TryFind exit.To |> Option.map _.Name |> Option.defaultValue (Id.location exit.To))
 
+let private go (world: World) (actor: Character) (phrase: string) =
+    wayOut world phrase
+    |> Result.map (fun (exit, destination) ->
         action
             actor.Id
             $"{actor.Name} leads the party to {destination}, {exit.Label}"
@@ -324,11 +320,6 @@ let private attack (world: World) (actor: Character) (phrase: string) =
                 else
                     Error $"{actor.Name} will not attack {target.Name}, a companion")
 
-    let weapon (said: string) =
-        find said (held world actor.Id |> List.map itemCandidate)
-        |> required $"{actor.Name} does not hold {withArticle said}" said
-        |> Result.map (fun id -> world.Items[id])
-
     let attackWith (target: Character) (weapon: Item option) =
         let intent =
             match weapon with
@@ -337,18 +328,18 @@ let private attack (world: World) (actor: Character) (phrase: string) =
 
         action actor.Id intent (Attack(target.Id, weapon |> Option.map _.Id))
 
-    let armed =
-        firstSplit "with" phrase (fun (targetSaid, weaponSaid) ->
-            Result.map2 attackWith (target targetSaid) (weapon weaponSaid |> Result.map Some))
+    splitOr
+        "with"
+        phrase
+        (fun (targetSaid, weaponSaid) ->
+            Result.map2 attackWith (target targetSaid) (heldItem world actor weaponSaid |> Result.map Some))
+        (target >> Result.map (fun target -> attackWith target None))
 
-    match armed with
-    | Some(Ok actions) -> Ok actions
-    | Some(Error reason) ->
-        // A name with "with" in it ("Man with the Hat") still works without a weapon.
-        target phrase
-        |> Result.map (fun target -> attackWith target None)
-        |> Result.mapError (fun _ -> reason)
-    | None -> target phrase |> Result.map (fun target -> attackWith target None)
+/// The candidate for the name shown, not the thing itself.
+let private shownAs (candidate: Candidate<'a>) =
+    { Value = candidate.Shown
+      Shown = candidate.Shown
+      Names = candidate.Names }
 
 let private useItem (world: World) (actor: Character) (phrase: string) =
     let reachable = held world actor.Id @ lyingHere world
@@ -361,53 +352,31 @@ let private useItem (world: World) (actor: Character) (phrase: string) =
     // People first, the actor among them (by name or a self word; #149): the actor's item ids start with the
     // actor's name ("mira-rope"), so "on mira" would otherwise match their items.
     let target (said: string) =
-        let people =
-            { Value = actor.Name
-              Shown = actor.Name
-              Names =
-                [ Id.character actor.Id
-                  actor.Name
-                  "me"
-                  "myself"
-                  "herself"
-                  "himself"
-                  "themself"
-                  "themselves"
-                  "self" ] }
-            :: (others world actor.Id
-                |> List.map (fun character ->
-                    { Value = character.Name
-                      Shown = character.Name
-                      Names = [ Id.character character.Id; character.Name ] }))
+        let self = shownAs (characterCandidate actor)
 
-        let things =
-            reachable
-            |> List.map (fun item ->
-                { Value = item.Name
-                  Shown = item.Name
-                  Names = [ Id.item item.Id; item.Name ] })
+        let people =
+            { self with
+                Names = self.Names @ [ "me"; "myself"; "herself"; "himself"; "themself"; "themselves"; "self" ] }
+            :: (others world actor.Id |> List.map (characterCandidate >> shownAs))
+
+        let things = reachable |> List.map (itemCandidate >> shownAs)
 
         match find said people with
         | NotFound -> find said things
         | found -> found
         |> required $"there is no {said.Trim()} here" said
 
-    let onTarget =
-        firstSplit "on" phrase (fun (itemSaid, targetSaid) ->
+    splitOr
+        "on"
+        phrase
+        (fun (itemSaid, targetSaid) ->
             Result.map2
                 (fun (used: Item) target ->
                     action actor.Id $"{actor.Name} uses {used.Name} on {target}" (NoRoll "using an item"))
                 (item itemSaid)
                 (target targetSaid))
-
-    let alone () =
-        item phrase
-        |> Result.map (fun used -> action actor.Id $"{actor.Name} uses {used.Name}" (NoRoll "using an item"))
-
-    match onTarget with
-    | Some(Ok actions) -> Ok actions
-    | Some(Error reason) -> alone () |> Result.mapError (fun _ -> reason)
-    | None -> alone ()
+        (item
+         >> Result.map (fun used -> action actor.Id $"{actor.Name} uses {used.Name}" (NoRoll "using an item")))
 
 let private give (world: World) (actor: Character) (phrase: string) =
     // Only the living take things: not the dead, not the downed (#156).
@@ -417,11 +386,6 @@ let private give (world: World) (actor: Character) (phrase: string) =
         | Down -> Error $"{name world id} is down"
         | Dead -> Error $"{name world id} is dead"
 
-    let item (said: string) =
-        find said (held world actor.Id |> List.map itemCandidate)
-        |> required $"{actor.Name} does not hold {withArticle said}" said
-        |> Result.map (fun id -> world.Items[id])
-
     firstSplit "to" phrase (fun (itemSaid, whoSaid) ->
         Result.map2
             (fun (given: Item) receiver ->
@@ -429,26 +393,16 @@ let private give (world: World) (actor: Character) (phrase: string) =
                     actor.Id
                     $"{actor.Name} gives {given.Name} to {name world receiver}"
                     (NoRoll "handing something over"))
-            (item itemSaid)
+            (heldItem world actor itemSaid)
             (present world actor.Id whoSaid |> Result.bind receiver))
     |> Option.defaultValue (Error "say who gets it: /give <item> to <character>")
 
 let private skillCandidates =
-    allSkills
+    Srd.allSkills
     |> List.map (fun skill ->
         { Value = skill
           Shown = skillName skill
           Names = [ string skill; skillName skill ] })
-
-/// A member of the party who can act.
-let private partyMember (world: World) (said: string) =
-    let party = world.Party |> List.choose world.Characters.TryFind
-
-    find said (party |> List.map characterCandidate)
-    |> required $"{said.Trim()} is not in the party" said
-    |> Result.bind (fun id ->
-        let who = world.Characters[id]
-        if Sheet.canAct who then Ok who else Error $"{who.Name} cannot act right now")
 
 let private check (world: World) (actor: Character) (phrase: string) =
     let skill (said: string) = find said skillCandidates |> required $"there is no skill called {said.Trim()}" said
@@ -460,30 +414,18 @@ let private check (world: World) (actor: Character) (phrase: string) =
             $"{who.Name} makes a {skillName skill} check"
             (Check($"the player asked for a {skillName skill} check", SkillCheck skill, Medium, Normal, None))
 
-    let forSomeone =
-        firstSplit "for" phrase (fun (skillSaid, whoSaid) ->
-            Result.map2 checkFor (skill skillSaid) (partyMember world whoSaid))
-
-    let forActor () =
-        if Sheet.canAct actor then
-            skill phrase |> Result.map (fun skill -> checkFor skill actor)
-        else
-            Error $"{actor.Name} cannot act right now"
-
-    match forSomeone with
-    | Some(Ok actions) -> Ok actions
-    | Some(Error reason) -> forActor () |> Result.mapError (fun _ -> reason)
-    | None -> forActor ()
+    splitOr
+        "for"
+        phrase
+        (fun (skillSaid, whoSaid) ->
+            Result.map2 checkFor (skill skillSaid) (memberNamed world whoSaid |> Result.bind able))
+        (fun phrase -> Result.map2 (fun who skill -> checkFor skill who) (able actor) (skill phrase))
 
 let private dodge (actor: Character) = action actor.Id $"{actor.Name} dodges" (Dodge "the player ordered a dodge")
 
 let private flee (world: World) (actor: Character) (phrase: string) =
-    find phrase (exits world |> List.map (exitCandidate world))
-    |> required $"there is no way {phrase.Trim()} from here" phrase
-    |> Result.map (fun exit ->
-        let destination =
-            world.Locations.TryFind exit.To |> Option.map _.Name |> Option.defaultValue (Id.location exit.To)
-
+    wayOut world phrase
+    |> Result.map (fun (exit, destination) ->
         action actor.Id $"the party flees to {destination}, {exit.Label}" (Flee exit.To))
 
 let private yieldFight (actor: Character) (words: string) =
@@ -548,17 +490,22 @@ let private recruiting (world: World) (actor: Character) (phrase: string) =
             |> Result.bind (fun way -> ask way by whoSaid))
         |> Option.defaultWith (fun () -> ask (snd recruitWays.Head) by phrase)
 
-    firstSplit "by" phrase (fun (said, bySaid) -> partyMember world bySaid |> Result.bind (fun by -> withSkill by said))
-    |> Option.defaultWith (fun () ->
-        if Sheet.canAct actor then withSkill actor phrase else Error $"{actor.Name} cannot act right now")
+    firstSplit "by" phrase (fun (said, bySaid) ->
+        memberNamed world bySaid |> Result.bind able |> Result.bind (fun by -> withSkill by said))
+    |> Option.defaultWith (fun () -> able actor |> Result.bind (fun actor -> withSkill actor phrase))
+
+/// A command line's verb, in lower case, and what follows it.
+let private verbAndArgument (input: string) =
+    let text = input.Trim().TrimStart('/')
+
+    match text.IndexOf ' ' with
+    | -1 -> text.ToLowerInvariant(), ""
+    | space -> text.Substring(0, space).ToLowerInvariant(), text.Substring(space + 1).Trim()
 
 /// Parse a command for `actor` (a party member). `/check ... for <character>` acts for someone else; a rest is the
 /// whole party's. Ok: the actions, as the Interpreter would give them; Error: why the command does not fit.
 let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAction list, string> =
-    let text = input.Trim().TrimStart('/')
-    let space = text.IndexOf ' '
-    let verb = (if space < 0 then text else text.Substring(0, space)).ToLowerInvariant()
-    let argument = if space < 0 then "" else text.Substring(space + 1).Trim()
+    let verb, argument = verbAndArgument input
     let available = verbsFor world
     let known = available |> List.map (fun verb -> $"/{verb.Verb}") |> String.concat ", "
 
@@ -612,18 +559,10 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
 /// A line's parts: split at each semicolon that is not inside quotes, so `/say bram "wait; listen"` stays one.
 let private parts (line: string) =
     let step (parts: string list, quoted: bool) (letter: char) =
-        if Array.contains letter quotes then
-            (match parts with
-             | current :: rest -> (current + string letter) :: rest
-             | [] -> [ string letter ]),
-            not quoted
-        elif letter = ';' && not quoted then
+        if letter = ';' && not quoted then
             "" :: parts, quoted
         else
-            (match parts with
-             | current :: rest -> (current + string letter) :: rest
-             | [] -> [ string letter ]),
-            quoted
+            parts.Head + string letter :: parts.Tail, quoted <> Array.contains letter quotes
 
     line
     |> Seq.fold step ([ "" ], false)
@@ -638,12 +577,8 @@ let private order (world: World) (defaultActor: CharacterId) (part: string) =
     let slash = part.IndexOf '/'
 
     if colon > 0 && (slash < 0 || colon < slash) then
-        let said = part.Substring(0, colon)
-        let party = world.Party |> List.choose world.Characters.TryFind
-
-        find said (party |> List.map characterCandidate)
-        |> required $"{said.Trim()} is not in the party" said
-        |> Result.bind (fun who -> parse world who (part.Substring(colon + 1)))
+        memberNamed world (part.Substring(0, colon))
+        |> Result.bind (fun who -> parse world who.Id (part.Substring(colon + 1)))
     else
         parse world defaultActor part
 
@@ -660,34 +595,19 @@ let private wholeParty (world: World) (order: PlannedAction) =
 /// A fight line (#104): several orders, one per party member, joined by semicolons: `/attack wolf; mira: /dodge`.
 /// A refused part refuses the whole line. `/flee` and `/yield` are the whole party's, so they stand alone.
 let private fightLine (world: World) (defaultActor: CharacterId) (input: string) =
-    let results = parts (input.Trim()) |> List.map (order world defaultActor)
+    result {
+        let! orders = parts (input.Trim()) |> List.traverseResultM (order world defaultActor)
+        let actions = List.concat orders
 
-    match
-        results
-        |> List.tryPick (function
-            | Error reason -> Some reason
-            | Ok _ -> None)
-    with
-    | Some reason -> Error reason
-    | None ->
-        let actions =
-            results
-            |> List.collect (function
-                | Ok actions -> actions
-                | Error _ -> [])
-
-        let named (character: CharacterId) = name world character
-
-        match actions |> List.tryFind (fun action -> action.Kind.IsFlee || action.Kind.IsYield), actions with
-        | Some _, _ :: _ :: _ -> Error "fleeing or yielding is the whole party's order; give it alone"
-        | Some order, _ -> Ok(wholeParty world order)
-        | None, _ ->
-            actions
-            |> List.countBy _.Actor
-            |> List.tryFind (fun (_, count) -> count > 1)
-            |> function
-                | Some(character, _) -> Error $"{named character} has two orders; one for each member"
+        return!
+            match actions |> List.tryFind (fun action -> action.Kind.IsFlee || action.Kind.IsYield), actions with
+            | Some _, _ :: _ :: _ -> Error "fleeing or yielding is the whole party's order; give it alone"
+            | Some order, _ -> Ok(wholeParty world order)
+            | None, _ ->
+                match actions |> List.countBy _.Actor |> List.tryFind (fun (_, count) -> count > 1) with
+                | Some(character, _) -> Error $"{name world character} has two orders; one for each member"
                 | None -> Ok actions
+    }
 
 /// A turn's input as actions, when it is a command: None for free text (the Interpreter reads it); Some Error when
 /// the command does not fit the world or nobody can act. The actor is `defaultActor` (part B may let the quill pick).
@@ -706,11 +626,9 @@ let ofInput (world: World) (input: string) : Result<PlannedAction list, string> 
 
 /// The ask of a `/recruit` turn (#224), when it is one and fits.
 let recruit (world: World) (input: string) : Recruit.Ask option =
-    let text = input.Trim().TrimStart('/')
-
-    match text.IndexOf ' ', defaultActor world |> Option.map (fun id -> world.Characters[id]) with
-    | space, Some actor when isCommand input && space > 0 && text.Substring(0, space).ToLowerInvariant() = "recruit" ->
-        recruiting world actor (text.Substring(space + 1).Trim()) |> Result.toOption
+    match verbAndArgument input, defaultActor world with
+    | ("recruit", argument), Some actor when isCommand input ->
+        recruiting world world.Characters[actor] argument |> Result.toOption
     | _ -> None
 
 /// The words the Resolver and Narrator read for a command turn: the actions' intents, as prose.
@@ -811,6 +729,11 @@ let private choice (value: string) (id: string) =
       Id = Some id
       Note = None }
 
+let private plain (value: string) =
+    { Value = value
+      Id = None
+      Note = None }
+
 let private argument name keyword optional choices =
     { Name = name
       Keyword = keyword
@@ -851,22 +774,19 @@ let private forActor (world: World) (actor: Character) =
     let party = world.Party |> List.choose world.Characters.TryFind
 
     let skills =
-        allSkills
+        Srd.allSkills
         |> List.sortBy (fun skill -> if actor.SkillProficiencies.Contains skill then 0 else 1)
         |> List.map (fun skill ->
-            { Value = skillName skill
-              Id = None
-              Note = if actor.SkillProficiencies.Contains skill then Some "proficient" else None })
+            { plain (skillName skill) with
+                Note = if actor.SkillProficiencies.Contains skill then Some "proficient" else None })
 
     let arguments verb =
         match verb with
-        | "rest" ->
-            [ argument "kind" None false [ for kind in [ "short"; "long" ] -> { Value = kind; Id = None; Note = None } ] ]
-        | "go" ->
-            [ argument "exit" None false (exits world |> List.map (fun exit -> choice exit.Label (Id.location exit.To))) ]
-        | "dodge" -> []
+        | "rest" -> [ argument "kind" None false [ plain "short"; plain "long" ] ]
+        | "go"
         | "flee" ->
             [ argument "exit" None false (exits world |> List.map (fun exit -> choice exit.Label (Id.location exit.To))) ]
+        | "dodge" -> []
         | "yield" -> [ argument "words" None true [] ]
         | "attack" ->
             [ argument
@@ -891,11 +811,7 @@ let private forActor (world: World) (actor: Character) =
                   None
                   false
                   (characters (targets |> List.filter (fun character -> (Recruit.problems world character).IsEmpty)))
-              argument
-                  "skill"
-                  (Some "with")
-                  true
-                  [ for way, _ in recruitWays -> { Value = way; Id = None; Note = None } ]
+              argument "skill" (Some "with") true (recruitWays |> List.map (fst >> plain))
               argument "party member" (Some "by") true (characters (party |> List.filter (World.isAnimal >> not))) ]
         | "check" -> [ argument "skill" None false skills; argument "character" (Some "for") true (characters party) ]
         | _ -> [ argument "character" None false (characters present) ]
