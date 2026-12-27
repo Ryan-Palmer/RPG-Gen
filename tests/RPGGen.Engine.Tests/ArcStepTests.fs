@@ -850,7 +850,10 @@ let tests =
 
               Expect.equal
                   (after Dead |> List.filter (fun event -> event.IsBeatGone || event.IsArcEdited))
-                  [ BeatGone(turn.Key, 1); ArcEdited(MakeTurn far.Key, BeatLost turn.Key) ]
+                  [ // Act 3 needs her for its own: that waits until the act is in play.
+                    BeatGone(BeatKey "c1", 1)
+                    BeatGone(turn.Key, 1)
+                    ArcEdited(MakeTurn far.Key, BeatLost turn.Key) ]
                   "the last event with a place ends the act"
           }
 
