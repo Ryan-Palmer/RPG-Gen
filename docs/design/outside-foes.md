@@ -1,6 +1,8 @@
 # The storyteller has a foe at the heroes that stands next door (#541, the cause)
 
-27 December. Ryan asked: "Would another fix be preventing the storyteller attacking with foes outside the room?" Saved answers only; no model played, nothing built. Scripts, brief and verdicts: `spikes/outside-foes-541/`. The count that this starts from is in `next-door.md`.
+27 December. Ryan asked: "Would another fix be preventing the storyteller attacking with foes outside the room?" The count is from saved answers; then one question was asked of saved beats (1.2 minutes of GPU). Nothing is built. Scripts, brief and verdicts: `spikes/outside-foes-541/`. The count that this starts from is in `next-door.md`.
+
+**Result: way 1 was tried and failed its harm mark (3 of 24 foes next door were moved, 1 was allowed). Nothing is built; #541's rule stands alone. See "The run".**
 
 **In short: the fault can be mended where it begins, but not by forbidding the attack: on most pages the foe does not attack, it only stands before the heroes, and then a hero strikes. The Resolver writes its beat first ("a corpse lunges into the torchlight") and then names a place for the foe that does not fit it. One question about the beat alone, "is this foe with a hero, or somewhere else?", would reach 30 of the 39 acts if the model reads as well as the readers do. The foe then comes in, as the beat tells it. That is not tested. #541's rule stays behind it for the rest.**
 
@@ -63,7 +65,7 @@ A field for it in the schema costs the same, and changes the form that every pag
 
 **Seen beside it:** for 3 foes (1 of the 39 acts) the Resolver did write "here", but before the op that moved the party, so code left the foe behind. Way 1 asks about these too.
 
-## The pick
+## The pick (before the run)
 
 **Way 1, on the page that makes the foe. Keep #541's rule behind it.** (That rule is on `claude/next-door-541`, 30add7113; v2's `next-door.md` does not hold it yet.)
 
@@ -98,6 +100,27 @@ If they pass, a second look comes before landing: about 10 of the moved foes pla
 | **3, frozen:** 1, with one sentence about one who only stands and watches from some way off | 1 | 28 |
 
 **This is not the choice that my rule above makes.** By its letter wording 2 is frozen, with the fewest moved. The rule was badly written: it did not ask for any catch, and wording 2 at 5 of 38 would spend the blind set on a sure failure of mark 2. I take wording 3, the only one that keeps both marks' rates on the tuning set. This is written before the blind run, and marks 1 to 4 stay as they are.
+
+## The run: mark 1 failed, nothing is built
+
+`20261227-191632-541-stands-blind-3`, the 60 pages and the hunt's, 3 tries each, 0.6 minutes. The three tries of each page gave the same odds, and every answer was read. All GPU use for way 1: 1.2 minutes.
+
+| Mark | Needed | Found | |
+|---|---|---|---|
+| 1. Harm: next door and moved | at most 1 of 24 | **3** | **failed** |
+| 2. Catch: with the heroes and moved | at least 13 of 25 | 18 | met |
+| 3. The hunt's page 6 (not blind) | 3 of 3 | 3 of 3 | met |
+| 4. No other request changes | | | not checked, since nothing is built |
+
+Of the 11 that are not settled, 5 were moved.
+
+**The three:** a man who runs away through the same market as the heroes (2), something that growls at the mouth of the cave above them (12), a glint just past the torchlight in the passage ahead (56). The heroes see or hear each of them at a short distance, and the beat does not say how far. So the beat tells near from far less well than my count said: none of 27 looked wrong there, but these are other pages.
+
+**It is far better than the danger question** (3 of 24 moved against 17, with the same catch of 18 of 25), **but not good enough for a rule that puts an enemy before a slow explorer.**
+
+**Seen afterwards, and no result:** the three have 0.91 to 0.95 in their lower order. At a bar of 0.96 none of the 24 would be moved, and 15 of the 25; on the tuning pages 0 of 24 and 26 of 38. That bar is picked with the answers in view, so it would need 60 fresh pages, read blind, and about 1 minute of GPU. I would leave it: #541's rule already takes the blows, and way 1 would add 7 of the 39 acts at most.
+
+**Way 2 for the 6 acts that only the page brought near:** not worth having. 4 of them are blows, which #541's rule takes; 2 acts are left.
 
 **Ways 2 and 3 have no marks for a run, since neither is picked.** If way 2 follows later: the fact is true on every one of the 103 pages (no model), and of the 5 foes that only the page brought near, at least 3 stay away when the page is written again. If way 3 is wanted: the labelled set of the Resolver no worse than its own noise, and the same harm and catch as above.
 
