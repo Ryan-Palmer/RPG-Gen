@@ -20,7 +20,7 @@
    {
     "Name": "Brannoc Hale",
     "Pronouns": "He",
-    "Class": "bard",
+    "Class": "rogue",
     "Concept": "A foreign mapmaker who sings for his supper and keeps getting the names of places wrong."
    }
   ],
@@ -42,7 +42,7 @@
    {
     "Name": "Idris Quell",
     "Pronouns": "He",
-    "Class": "artificer",
+    "Class": "wizard",
     "Concept": "A pipe fitter who talks to the machines and is worried that one has started answering."
    },
    {
@@ -70,7 +70,7 @@
    {
     "Name": "Cecily Marchbanks",
     "Pronouns": "She",
-    "Class": "warlock",
+    "Class": "wizard",
     "Concept": "A hired companion to a rich widow, who made a private bargain with something in the mirror."
    },
    {
@@ -98,7 +98,7 @@
    {
     "Name": "Moss",
     "Pronouns": "She",
-    "Class": "druid",
+    "Class": "cleric",
     "Concept": "a small girl with twigs in her hair who is best friends with a toad."
    },
    {
@@ -126,13 +126,13 @@
    {
     "Name": "Josephine Crane",
     "Pronouns": "She",
-    "Class": "sorcerer",
+    "Class": "wizard",
     "Concept": "A card sharp whose luck turned real after a lightning strike and who doesn't trust it."
    },
    {
     "Name": "Elias Boone",
     "Pronouns": "He",
-    "Class": "barbarian",
+    "Class": "fighter",
     "Concept": "A retired prize fighter trying very hard to keep his temper and pay off a farm."
    }
   ],
@@ -154,13 +154,13 @@
    {
     "Name": "Hobb Mallory",
     "Pronouns": "He",
-    "Class": "monk",
+    "Class": "rogue",
     "Concept": "A quiet prisoner who has counted every guard's footstep for three years."
    },
    {
     "Name": "Ysolde Fane",
     "Pronouns": "She",
-    "Class": "bard",
+    "Class": "rogue",
     "Concept": "A forger jailed last week who can copy any voice or signature and talks far too much."
    }
   ],
