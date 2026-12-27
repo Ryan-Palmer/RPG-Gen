@@ -1,9 +1,9 @@
 # A foe that attacks but stands next door (#541)
 
 27 Dec. Scripts and the readers' brief: `spikes/next-door-541/`.
-**Result: the first rule failed and is out; the second is in.**
+**Result: the first rule failed and is out. The second is built on the branch; it missed one of its three marks by one page, and waits for the coordinator.**
 **First rule (the danger step asks about such a foe): failed its first mark, harm. It brought in 17 of 24 foes that truly were next door, where 1 was allowed. Built in `b94994de0`, taken out again. See "The run".**
-**Second rule (a hero's own blow brings the foe in): in play. No model. All 24 saved first blows are now rolled. See "The second rule".**
+**Second rule (a hero's own blow brings the foe in): marks 1 and 2 met (all 24 first blows are rolled, none of the 35 others moves anybody), mark 3 missed: one page differs that my list did not hold. See "The second rule".**
 **In short: #286's danger step was made to bring such a foe in, but it hardly ever asks about one that the page has just made. It looks for the foe's name, and the page says "a skeleton", not "Skeleton Guard". One condition lets it ask. No new question. It can reach at most 15 more of the 28 such foes since 24 December.**
 
 ## The count
@@ -98,7 +98,7 @@ Agreed by the coordinator on 27 Dec, after the run. **When a hero strikes at a f
 2. **The 35 other saved blows** at a foe one way off (it fled, the party went on, it was there from the start) stay refused: nobody moves.
 3. **Nothing else changes:** on every saved page since 1 December, round pages too, the fight's start is worked out with and without the rule. It may differ only on the 24 pages of mark 1 and on the 13 later blows at the same foes (in play these do not come up: the foe is in by then).
 
-**Added while building, before the code was changed for it:** a test of a whole turn showed that a blow at the foe *by its name* never reached the rule. The older named-target check (#132) refused it first ("there is no skeleton here to attack"), so the page holds no blow and `blows.fsx` could not see it. Since 20 December, when pages began to keep the Interpreter's own answer, there are 3 such blows, all in the hunt's story, pages 9 to 11 (`named.fsx`). That check now counts such a foe as here, for a blow at it and for nothing else. All 3 must be let through.
+**Added while building, not part of the frozen marks:** a test of a whole turn showed that a blow at the foe *by its name* never reached the rule. The older named-target check (#132) refused it first ("there is no skeleton here to attack"), so the page holds no blow and `blows.fsx` could not see it. Since 20 December, when pages began to keep the Interpreter's own answer, there are 3 such blows, all in the hunt's story, pages 9 to 11 (`named.fsx`). That check now counts such a foe as here, for a blow at it and for nothing else. All 3 are let through. This paragraph and the code came in the same commit, so it is a check, not a mark. The change can be left out on its own (`Interpret.refuseAbsent`). Old against new on the 22,155 pages that keep the answer (`check.fsx`): only these 3 differ. The evidence for it is thin: in play that guard would have been in since page 7. Without it a first blow that uses the foe's name would be refused.
 
 ### Result (`drawn.fsx`, 66,266 saved pages)
 
@@ -106,10 +106,10 @@ Agreed by the coordinator on 27 Dec, after the run. **When a hero strikes at a f
 |---|---|---|---|
 | 1. First blows that come in, begin the fight and are rolled | 24 of 24 | 24 | met |
 | 2. Other blows that move somebody | 0 of 35 | 0 | met |
-| 3. Pages that differ and are not listed | 0 | **1** | **missed by one, a fault in my list** |
-| Added: blows by the foe's name let through | 3 of 3 | 3 | met |
+| 3. Pages that differ and are not listed | 0 | **1** | **missed** |
+| Beside the marks: blows by the foe's name let through | 3 | 3 | |
 
-**The one page** (`20261210-113627-passive-a` compass-passive/1, page 11): Bram shoves a rat with his shield and Mira strikes at it. `blows.fsx` kept one act for each foe, the first, so it filed the page under "contest" and lost the blow. It is a hero's blow at a foe that a page made next door, and both blind readers had put that rat with the heroes. So the rule does what it says; the list was one short, 25 first blows and not 24.
+**The one page** (`20261210-113627-passive-a` compass-passive/1, page 11): Bram shoves a rat with his shield and Mira strikes at it. `blows.fsx` kept one act for each foe, the first, so it filed the page under "contest" and lost the blow. It is a hero's blow at a foe that a page made next door, and both blind readers had put that rat with the heroes. So the rule did what it says and the list was one short: 25 first blows, 20 with the heroes, none apart, 5 not settled. The mark was frozen with the list as it was, so it counts as missed.
 The other pages that differ are the 37 listed and 2 copies of them in other runs.
 
 **To watch, not a gate:** foes that the rule brings in, and of those the ones truly next door; at most 1 in 10 is the aim. At 5 foes in 14,147 pages no story is played for it. The page timings count each one (`nextdoor`), so `rescore` and the nets report show when there are enough to read.
@@ -120,7 +120,9 @@ The other pages that differ are the 37 listed and 2 copies of them in other runs
 
 - Only a blow counts (`Attack`). A shove, a grapple or a spell at such a foe is refused as before: not measured.
 - Other foes made with the struck one stay next door until a hero strikes at them, and nobody comes in while a fight runs.
-- The `/attack` command still offers only who is here.
+- The `/attack` command still offers only who is here. So does the attack question (#180): with another foe here it can move the blow to that one.
+- The whole-turn test leaves every side question unanswered, so what a model says to them there is not tested.
+- The page's facts now say "Skeleton Guard goes to <this place>" to the writers. How they tell it is not read.
 
 **Of the first**
 

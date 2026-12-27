@@ -57,6 +57,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #455, #450 what a hero picks up or puts down | `picked-up-put-down.md` § 8: 4 of 16 let-go things leave the hero | finds go missing in play; then a yes/no question and a wider trigger |
 | #493, #497 somebody arrives twice; talk pages built alike | `arrives-again.md`: two forms each | #493: a way to show the last page that cannot be copied |
 | #425 a creature made twice | `made-twice.md` | none seen so far |
+| #541 a foe attacks from next door | `next-door.md` | built (`claude/next-door-541`): a hero's blow brings it in; mark 3 missed by one page, the coordinator decides |
 | #428 a shot after a lure | `blow-at-thing.md` § 7 | seen in Ryan's own play |
 | #371, #372 the shot line from the page | `picture-moment.md` | another design, on new pages; #372 alone perhaps |
 | #376, #377, #378 portraits | `portraits.md` | a shot line that knows who does what (#371 failed) |
