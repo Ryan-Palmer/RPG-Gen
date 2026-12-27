@@ -59,3 +59,24 @@ stay. Code's own holds stay as they are.
 A line "goes on" when NO ("they stay") has 0.8 in both orders, as the code asks. All four marks, or the old words stay.
 
 It needs about 10 GPU minutes. It goes in after the point-again run of `act-end.md`, not into it.
+
+## Tuned and dropped (27 December)
+
+`spikes/act-end-288/away.fsx` on the 92 tuning lines (59 STAY, 33 GO; `away-tune.json`). A line "goes on" when the
+question lets the event be told.
+
+| Wording | STAY lines that go on (need 9 in 10) | GO lines that go on (at most 1 in 10) |
+|---|---|---|
+| Built (today) | 25 of 59 | 3 of 33 |
+| "out of the place", and what staying is (the rule above) | 54 | 13 |
+| Built, and one sentence more | 43, then 42 | 4, then 6 |
+| Built question, the answers say more | 49, then 49 | 6, then 7 |
+| "When they have done it, have they gone?" | 46, then 45 | 5, then 5 |
+| The answers name the ways of leaving | 40 | 5 |
+| "somewhere outside" | 39 | 6 |
+
+**No wording meets both, so the old words stay.** What lets more staying lines on also lets more leaving lines on, and a
+party that walks off must not be held by an event. The same words moved by 1 or 2 lines between two runs. The blind set
+(`away-blind.json`, 80 lines) was not asked and is still good for another design. Most tuning STAY labels of the 21 held
+lines are by the writer of the rule.
+

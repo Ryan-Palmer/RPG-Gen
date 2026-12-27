@@ -10,6 +10,7 @@ open System.IO
 open System.Net.Http
 open System.Text.Json
 open System.Threading
+open RPGGen.Core
 open RPGGen.Engine
 
 let private here = __SOURCE_DIRECTORY__
@@ -17,8 +18,8 @@ let private http = new HttpClient(Timeout = TimeSpan.FromMinutes 5.0)
 let private engine = Shared.create http Llm.defaults
 
 /// A wording to try, in the shape of ArrivalPrompts' questions.
-let private candidate (question: string -> string) (yes: string) (no: string) (place: string) (input: string) (order: string list) =
-    let options = Map [ "YES", yes; "NO", no ]
+let private candidate (question: string -> string) (yes: string) (no: string -> string) (place: string) (input: string) (order: string list) =
+    let options = Map [ "YES", yes; "NO", no place ]
     let answers = order |> List.map (fun word -> $"{word}: {options[word]}")
     let words = String.Join(", ", order)
 
@@ -35,7 +36,40 @@ let private wordings =
           (fun place ->
               $"Do these words take the heroes out of {place} to another place, or set them to fight, to flee or to sleep? To go further in, to climb, to search or to go up to somebody or something there is to stay.")
           "they leave it for another place, fight, flee or sleep"
-          "they stay at it and do something there" ]
+          (fun _ -> "they stay at it and do something there")
+      // The built words with one sentence more.
+      "added",
+      candidate
+          (fun place ->
+              $"Do these words take the heroes away from {place}, or set them to fight, to flee or to sleep? To move about, to search or to climb at {place} does not take them away.")
+          "they leave, set out for somewhere else, fight, flee or sleep"
+          (fun _ -> "the heroes stay where they are and do something there")
+      // The built question, and only the answers say more.
+      "answers",
+      candidate
+          (fun place -> $"Do these words take the heroes away from {place}, or set them to fight, to flee or to sleep?")
+          "they go to another place, or fight, flee or sleep"
+          (fun place -> $"they are still at {place} after it, even if they move about, climb or go further in")
+      // Where are they when it is done?
+      "still",
+      candidate
+          (fun place ->
+              $"When the heroes have done what these words say, have they gone from {place}, or are they fighting, fleeing or asleep?")
+          "gone to another place, or fighting, fleeing or asleep"
+          (fun place -> $"still at {place}, awake and not fighting")
+      // "answers", with the ways of leaving named.
+      "named",
+      candidate
+          (fun place -> $"Do these words take the heroes away from {place}, or set them to fight, to flee or to sleep?")
+          "they go to another place (home, back, into a building, after somebody), or hide, fight, flee or sleep"
+          (fun place -> $"they are still at {place} after it, even if they move about, climb or go further in")
+      // "answers", asked of somewhere outside.
+      "outside",
+      candidate
+          (fun place ->
+              $"Do these words take the heroes somewhere outside {place}, or set them to fight, to flee or to sleep?")
+          "they go somewhere outside it, or fight, flee or sleep"
+          (fun place -> $"they are still at {place} after it, even if they move about, climb or go further in") ]
 
 type private Item =
     { Place: string
