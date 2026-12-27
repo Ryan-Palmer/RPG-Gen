@@ -274,8 +274,12 @@ early 0 of 7 for each reader (today's own count is reported beside it); the endi
 | L6 | the ending fits its place, both | 5 of 7 | | at least 6 | fails |
 
 - **Fit:** dealt events 14 of 21 (today 14 of 16). Of the 7 missed, 6 have a reader saying the plan does not say where, and
-  1 names another place. An event written inside its place's object often does not say where it is. In play code would
-  know; on the sheet a reader cannot tell. The mark stands as frozen.
+  1 names another place (round 2's J: 1 and 1; round 3's K: 2 and 3). So the object held each event to its place better than
+  a sentence did, and the event's words then often leave the place out. That code would know the place in play is my
+  reading, not measured. The mark stands as frozen.
+- **How a stop is reached** from the one before was written (the schema has `Reached`) and not kept: nothing saved it.
+- **A fault a build must handle:** where the plan's cast already held a stop's name as a thing, no place was made of it (m1,
+  two stops). Without those two events fit is 17 of 28 and away 8; no verdict changes. GPU left: about 3 minutes.
 - **Travel is no gain on these worlds:** today's plans also have 10. The three rounds read 8 against 2, 9 against 3, 10
   against 10: today's number depends on the worlds far more than we saw.
 - **The ending** is at the start in 3 of 7 (m5, m6, m7), as allowed where the spine's sentence says so. Misses: m1 (the
@@ -295,4 +299,6 @@ early 0 of 7 for each reader (today's own count is reported beside it); the endi
 | act 1 events away that fit | 8 (2) | 9 (3) | 10 (10) |
 | one story, two readers | 6, 6 (7, 6) | 5, 4 (6, 6) | 5, 6 (5, 5) |
 | ending told early | 5 (1) | 2 (1) | 0 (0) |
+| dealt events missed: another place named, place not told | 1, 1 | 3, 2 | 1, 6 |
+| the ending fits and is away from the start | 0 of 7 | 2 of 7 | 2 of 7 |
 

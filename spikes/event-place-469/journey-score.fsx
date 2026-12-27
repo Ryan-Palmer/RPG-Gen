@@ -69,3 +69,27 @@ if File.Exists(Path.Combine(folder, "retold-key.tsv")) then
         for arm, plans in rows "retold-key.tsv" |> List.groupBy (fun row -> row[1]) do
             let early = plans |> List.filter (fun row -> fst found[int row[0]] = "YES") |> List.map (fun row -> row[2])
             printfn "reader %d, %s: ending told early %d of %d: %A" reader arm early.Length plans.Length early
+
+// Added after round 4, no mark: how a dealt event of act 1 was missed, and the endings that fit and are AWAY.
+for arm in [ "J"; "T" ] do
+    let actOne = key |> List.filter (fun row -> row[1] = arm && row[3] = "1")
+    let missed = actOne |> List.filter (fun row -> row[4] = "False" && not (fits row))
+
+    let elsewhere =
+        missed
+        |> List.filter (fun row ->
+            readers
+            |> List.exists (fun reader ->
+                let where, _ = reader[int row[0]]
+                where = "OTHER" || (where = "START" && not (atStart row))))
+
+    let ends = actOne |> List.filter (fun row -> row[4] = "True")
+
+    printfn
+        "%s: dealt events missed %d, another place named %d, place not told %d; endings that fit and are AWAY %d of %d"
+        arm
+        missed.Length
+        elsewhere.Length
+        (missed.Length - elsewhere.Length)
+        (ends |> List.filter (fun row -> fits row && saidAway row) |> List.length)
+        ends.Length
