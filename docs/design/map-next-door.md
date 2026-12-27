@@ -21,7 +21,7 @@ Counted with `spikes/next-door-536/count.fsx` on the runs since 24 December that
 The 17 are eight taverns, a part of a market, four times the town of Saltmarsh, a vent, a pit, a scrap heap and a passage. Two were entered, and 15 were never named to the end of the story.
 
 **What would spoil something:** the name is all that is new, so only a name can. Of the 1,173:
-- 7 are "The Sentinel's Hallway", where the plan holds a Silent Sentinel that nobody has met. 25 more are held back by the same rule, such as Saltmarsh and The Fish Market: most only share a word with somebody or something not met.
+- 7 are "The Sentinel's Hallway", where the plan holds a Silent Sentinel that nobody has met. The same rule holds back 25 more: Saltmarsh (11), The Fish Market (9), The Gilded Eel (4) and The Deep Stair (1). Those names look harmless; the rule is wide on purpose.
 - About 25 say what kind of place it is ("The Scavenger's Cache", "The Bone Pit"). An open way leads there, so the heroes can see that much.
 - What the place is for (its role, its event) is not in its name. It was never sent, and is not now.
 
@@ -42,7 +42,7 @@ The rule was: to a new place, only when a way there leaves from where the party 
 - The slip would say "We cannot set out for it now", which is false: the same words typed are played.
 - Of two places side by side, the one without a button would be the plan's.
 
-So the button goes there too, by the same code as for any place near by (#435), and the page then names it. A test with a scripted model holds this. **It has not been played with Gemma.**
+So the button goes there too, by the same code as for any place near by (#435), and the page then names it. A test with a scripted model holds this, and the Resolver's request for such a turn lists the place among the ways out and the places. **It has not been played with Gemma.**
 
 ## 5. What is left
 

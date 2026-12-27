@@ -55,7 +55,7 @@ Dated one-line entries: what was decided, why, and the evidence (eval run id or 
 - Speaking for themselves: #253 (parked) → #263. Companions #224, animals #319. Library #330, #331. Pronouns #311, #310, #323. Everyday look #243, #258. The arc's own person #356. People the state does not hold #415.
 
 **Places and travel**
-- Entering, leaving and moving: #83, #182, #188, #384, #391. A place's new look #325, a place made twice #368 (it changed part of #182). Map #340, #349, #365. Travel #348.
+- Entering, leaving and moving: #83, #182, #188, #384, #391. A place's new look #325, a place made twice #368 (it changed part of #182). Map #340, #349, #365, #536. Travel #348.
 
 **What the players may know**
 - #77, #40, #91, #238 → #432, #239, #255, #121. Ask the DM #120, #124.
