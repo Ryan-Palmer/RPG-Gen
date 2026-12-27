@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261212-164527-nb-new",
+    "Scenario": "greyhollow-passive",
+    "Seed": 2,
+    "Page": 13
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Pip tosses the longbow at The Risen Hand, while Hilde strikes at The Risen Hand with the warhammer.",
+    "Pip and Hilde both attack The Risen Hand.",
+    "Pip and Hilde both attack The Risen Hand."
+  ],
+  "untilFightEnds": true
+}

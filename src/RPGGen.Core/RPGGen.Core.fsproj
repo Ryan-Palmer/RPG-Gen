@@ -57,6 +57,7 @@
     <Compile Include="Travel.fs" />
     <Compile Include="Sheet.fs" />
     <Compile Include="Dangers.fs" />
+    <Compile Include="Throws.fs" />
     <Compile Include="AttackChoice.fs" />
     <Compile Include="Checks.fs" />
     <Compile Include="Spellcasting.fs" />
@@ -95,6 +96,8 @@
     <Compile Include="Rules/JobClosed.fs" />
     <Compile Include="Rules/TakenBack.fs" />
     <Compile Include="Rules/Decide.fs" />
+    <Compile Include="Rules/OneThing.fs" />
+    <Compile Include="Rules/Arrival.fs" />
     <Compile Include="Creatures.fs" />
     <Compile Include="Rules/Handed.fs" />
     <Compile Include="Rules/Trade.fs" />
@@ -104,6 +107,7 @@
     <Compile Include="Rules/CastSpell.fs" />
     <Compile Include="Rules/UseFeature.fs" />
     <Compile Include="CastMade.fs" />
+    <Compile Include="WayClue.fs" />
     <Compile Include="Night.fs" />
     <Compile Include="Rulings.fs" />
     <Compile Include="CastChoice.fs" />

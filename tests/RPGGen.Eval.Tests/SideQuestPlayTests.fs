@@ -57,6 +57,7 @@ let private listening (asked: string -> unit) (yes: string -> bool) : PlotStep.P
               Spine = fun _ _ -> refused ()
               Detail = fun _ _ _ -> refused ()
               Routes = fun _ _ _ _ -> refused ()
+              Where = fun _ _ _ -> Task.FromResult(Error "no odds")
               Revise = fun _ _ _ -> refused ()
               Odds = fun _ _ _ _ -> Task.FromResult []
               Nights = fun _ _ _ _ -> Task.FromResult(Ok { Nights = [] })
@@ -263,7 +264,7 @@ let private wordsOf (cast: CastEntry list) (beats: Beat list) =
 
 let private sideIn (index: int) (pages: Page list) = (Evolve.ofPages pages).Sides[index]
 
-let private noteOf (pages: Page list) = NotebookPrompts.notebookNote (Evolve.ofPages pages) pages false false
+let private noteOf (pages: Page list) = NotebookPrompts.notebookNote (Evolve.ofPages pages) pages false false false
 
 /// The side quests (by place in the world) whose words are in the next page's note.
 let private toldIn (pages: Page list) =

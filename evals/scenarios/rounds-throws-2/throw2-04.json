@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "20261224-210007-317-dangers-head",
+    "Scenario": "foe-06",
+    "Seed": 1,
+    "Page": 50
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn grabs a rock and hurls it at Customs Enforcer, while Ysolde strikes at Customs Enforcer with the mace.",
+    "Fenn strikes at Customs Enforcer with the dagger, and Ysolde strikes at Customs Enforcer with the mace."
+  ],
+  "untilFightEnds": true
+}

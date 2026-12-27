@@ -1,0 +1,9 @@
+bell-curious 1 20261225-144023-rehearsal-bell: 24 pages, won 13; of those: not hostile 2, friendly speaker 0, no clue on offer 4, quiet 4; words 0
+bell-curious 2 20261225-144023-rehearsal-bell: 24 pages, won 18; of those: not hostile 16, friendly speaker 0, no clue on offer 4, quiet 4; words 0
+greyhollow-long 1 20261225-152554-rehearsal-greyhollow: 24 pages, won 8; of those: not hostile 6, friendly speaker 0, no clue on offer 1, quiet 1; words 0
+greyhollow-long 2 20261225-152554-rehearsal-greyhollow: 24 pages, won 11; of those: not hostile 0, friendly speaker 0, no clue on offer 2, quiet 2; words 0
+compass-long 1 20261225-160514-rehearsal-compass: 24 pages, won 13; of those: not hostile 12, friendly speaker 7, no clue on offer 7, quiet 7; words 0
+compass-long 2 20261225-160514-rehearsal-compass: 24 pages, won 13; of those: not hostile 4, friendly speaker 0, no clue on offer 1, quiet 1; words 0
+bell-36 4 20261225-212847-pilot-bell: 36 pages, won 20; of those: not hostile 13, friendly speaker 13, no clue on offer 11, quiet 11; words 1
+    page 3: Drenched Thief on Fish Market (InSight, may set out False)
+greyhollow-36 4 20261225-213804-pilot-greyhollow: 36 pages, won 13; of those: not hostile 3, friendly speaker 0, no clue on offer 4, quiet 2; words 0

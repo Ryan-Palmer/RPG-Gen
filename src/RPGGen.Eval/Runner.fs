@@ -236,7 +236,7 @@ let leftSheets (error: string) = error.Contains SheetTalk.unchanged
 /// What a player-bot sees of the pages so far (the opening first), from what the players know: the party's
 /// names, the non-players with them, the pages' one-line summaries and the latest page's words. Never the state
 /// slice (hidden exits, facts, lore, the notebook).
-let playersView (pages: Page list) =
+let private known (pages: Page list) =
     let world =
         pages |> List.fold (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
 
@@ -250,7 +250,59 @@ let playersView (pages: Page list) =
 
     let summaries = pages |> List.map _.Summary |> List.filter (String.IsNullOrWhiteSpace >> not)
     let latest = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
-    EvalPrompts.playersView (named world.Party) people summaries latest
+    named world.Party, people, summaries, latest
+
+let playersView (pages: Page list) =
+    let party, people, summaries, latest = known pages
+    EvalPrompts.playersView party people summaries latest
+
+/// The places that the map has a button for after these pages (`web/src/map.ts`: the party may set out for it, and is
+/// not there), near ones and far.
+let mapPlaces (pages: Page list) =
+    let world = Evolve.ofPages pages
+
+    (Chart.ofPages pages world).Places
+    |> List.filter (fun place -> place.MaySetOut && not place.Here && not (World.isRoadside world place.Id))
+
+/// The places that the map shows and has no button for here, each with what its slip says (`web/src/map.ts`).
+let mapOthers (pages: Page list) =
+    let places = (Chart.ofPages pages (Evolve.ofPages pages)).Places
+
+    let from (id: LocationId) = places |> List.filter (fun other -> other.Ways |> List.exists (fun way -> way.To = id))
+
+    places
+    |> List.filter (fun place -> not place.Here && not place.MaySetOut)
+    |> List.map (fun place ->
+        let what =
+            match place.State, from place.Id with
+            | Chart.HeardOf, _ -> "the way there is not known yet"
+            | Chart.InSight, (_ :: _ as sources) when not (sources |> List.exists _.Here) ->
+                let names = sources |> List.map _.Name |> String.concat " or "
+                $"the way there leaves from {names}"
+            | _ -> "you cannot set out for it now"
+
+        place.Name, what)
+
+/// The follower's user turn (#469).
+let followerPrompt (pages: Page list) =
+    let party, people, summaries, latest = known pages
+    let places = mapPlaces pages |> List.map (fun place -> place.Name, place.State.IsVisited)
+    EvalPrompts.followerUser party people summaries latest places (mapOthers pages)
+
+/// The follower's move as the page would send it: the button's words and place when it chose one on the map, else its
+/// own words. None: it wrote nothing.
+let followerTurn (places: Chart.Place list) (move: Schema.FollowerMove) : Shared.PlayerTurn option =
+    match places |> List.tryFind (fun place -> place.Name = move.Go) with
+    | Some place ->
+        let words = if place.State.IsVisited then "We go back to" else "We go to"
+
+        Some
+            { Shared.PlayerTurn.first $"{words} {place.Name}." with
+                Toward = Some place.Id }
+    | None ->
+        match move.Input.Trim() with
+        | "" -> None
+        | input -> Some(Shared.PlayerTurn.first input)
 
 /// The player-bot's user turn: the players' view, then the question.
 let botPrompt (pages: Page list) = EvalPrompts.playerBotUser (playersView pages)
@@ -495,6 +547,48 @@ let playOneFrom
                             Shared.PlayerTurn.first otherwise
                     |> Ok
                     |> Threading.Tasks.Task.FromResult
+            | Bot(EvalPrompts.Follower, _) ->
+                let bot =
+                    Llm.agent
+                        (Llm.chatClient engine.Http engine.Settings)
+                        "playerbot"
+                        (EvalPrompts.playerBot EvalPrompts.Follower)
+                        0.9f
+
+                fun pages _ ->
+                    task {
+                        let places = mapPlaces pages
+                        let names = places |> List.map _.Name
+
+                        try
+                            let! result, _, _ =
+                                Llm.runJson<Schema.FollowerMove>
+                                    bot
+                                    "followermove"
+                                    (Schema.followerMove names)
+                                    (followerPrompt pages)
+                                    CancellationToken.None
+
+                            return
+                                result
+                                |> Result.bind (fun move ->
+                                    let offered = String.concat ", " names
+
+                                    let also =
+                                        mapOthers pages
+                                        |> List.map (fun (name, what) -> $"{name}: {what}")
+                                        |> String.concat "; "
+
+                                    telling.Log
+                                        pages.Length
+                                        $"MAP offers [{offered}], shows [{also}]; the follower chose {move.Go}; typed: {move.Input}"
+
+                                    match followerTurn places move with
+                                    | Some sent -> Ok sent
+                                    | None -> Error "the player-bot wrote nothing")
+                        with error ->
+                            return Error $"transport: {error.Message}"
+                    }
             | Bot(persona, _) ->
                 let bot =
                     Llm.agent

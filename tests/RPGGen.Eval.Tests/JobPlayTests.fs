@@ -53,6 +53,7 @@ let private plotter: PlotStep.Plotter =
               Spine = fun _ _ -> refused ()
               Detail = fun _ _ _ -> refused ()
               Routes = fun _ _ _ _ -> refused ()
+              Where = fun _ _ _ -> Task.FromResult(Error "no odds")
               Revise = fun _ _ _ -> refused ()
               Odds = fun _ _ _ _ -> Task.FromResult []
               Nights = fun _ _ _ _ -> Task.FromResult(Ok { Nights = [] })
@@ -94,7 +95,7 @@ let private goTo place (pages: Page list) = play [ PartyMoved(place, (world page
 let private town = lazy (world start.Value).PartyLocation
 let private there (pages: Page list) = goTo (job pages).Place.Value.At pages
 let private quiet count pages = Seq.fold (fun pages _ -> play [] pages) pages (seq { 1..count })
-let private note (pages: Page list) = NotebookPrompts.notebookNote (world pages) pages false false
+let private note (pages: Page list) = NotebookPrompts.notebookNote (world pages) pages false false false
 let private ended status (pages: Page list) = QuestEnded(quest pages, status)
 
 let private pay (pages: Page list) = (world pages).Promises |> List.filter (fun promise -> promise.From = asker pages)

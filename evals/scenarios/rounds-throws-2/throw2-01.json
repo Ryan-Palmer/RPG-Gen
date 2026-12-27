@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "20261225-014501-400-new2",
+    "Scenario": "fight-06",
+    "Seed": 1,
+    "Page": 6
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde hurls the warhammer at Shadow Skulker, while Pip strikes at Shadow Skulker with the longbow.",
+    "Hilde and Pip both attack Shadow Skulker."
+  ],
+  "untilFightEnds": true
+}

@@ -1,0 +1,198 @@
+[
+ {
+  "Id": "m1",
+  "Title": "Seed Vault Road",
+  "Genre": "Hopeful post-apocalypse road journey",
+  "Tone": "Gentle and weathered, with real danger but a stubborn streak of hope.",
+  "Magic": "A few people can coax plants to grow in moments, and it costs them hours of deep sleep afterwards.",
+  "Limits": "No zombies and no working guns. The old world is never explained in full.",
+  "StartName": "Mile Forty Filling Station",
+  "StartDescription": "A collapsed petrol station beside a cracked motorway, with bean vines climbing the pumps and a water tank patched with road signs. The land runs flat and wide in every direction, dotted with dead pylons.",
+  "Weather": "Warm wind carrying yellow dust",
+  "Hour": 7,
+  "Party": [
+   {
+    "Name": "Dell Arkwright",
+    "Pronouns": "She",
+    "Class": "ranger",
+    "Concept": "A scavenger who maps wells on the back of old cereal boxes and trusts her mule more than people."
+   },
+   {
+    "Name": "Brother Amos Pike",
+    "Pronouns": "He",
+    "Class": "cleric",
+    "Concept": "A travelling grower who carries a tin of the last known pear seeds sewn into his coat."
+   }
+  ],
+  "Premise": "The settlements along the road have had two failed harvests, and a radio voice says there is a seed vault somewhere beyond the salt flats that is still cold.",
+  "MainQuest": "Find the seed vault and bring something back that will grow."
+ },
+ {
+  "Id": "m2",
+  "Title": "what the ice kept",
+  "Genre": "Polar expedition horror",
+  "Tone": "Quiet, cold and creeping. Scary without much gore.",
+  "Magic": "Warmth is the only magic. A spell draws heat from the caster's own body, so casting out here is dangerous.",
+  "Limits": "The thing under the ice is never fully seen, and nobody can leave before the thaw except on foot.",
+  "StartName": "Hollin's Camp",
+  "StartDescription": "Five canvas tents and a timber supply hut on a shelf of blue ice. The sled dogs are all facing the same way, out toward the pressure ridges, and will not lie down.",
+  "Weather": "Bitter cold with blowing snow",
+  "Hour": 15,
+  "Party": [
+   {
+    "Name": "Sunniva Krag",
+    "Pronouns": "She",
+    "Class": "fighter",
+    "Concept": "A hired dog-handler and ice guide who has lost two fingers to frost and does not intend to lose more."
+   },
+   {
+    "Name": "Professor Ambrose Vell",
+    "Pronouns": "He",
+    "Class": "wizard",
+    "Concept": "A naturalist who talked his university into funding this trip and is starting to suspect his sources lied."
+   }
+  ],
+  "Premise": "An earlier expedition's camp has been found with the stoves still set and the tables laid, and one of their journals is dated next week.",
+  "MainQuest": "Learn what happened to the first expedition and get back to the coast alive."
+ },
+ {
+  "Id": "m3",
+  "Title": "The Understudy",
+  "Genre": "Gothic theatre mystery",
+  "Tone": "Lush, melodramatic and a bit camp, with a genuine chill underneath.",
+  "Magic": "Words spoken on stage with full conviction can briefly come true.",
+  "Limits": "The whole story stays inside the opera house, from the fly tower to the flooded cellars. No one is a vampire.",
+  "StartName": "The Green Room",
+  "StartDescription": "A cramped backstage parlour with sagging velvet chairs, a cracked mirror ringed in candles and costume rails pushed against every wall. Through the door comes the noise of the orchestra tuning.",
+  "Weather": "A thunderstorm heard faintly through the roof",
+  "Hour": 19,
+  "Party": [
+   {
+    "Name": "Celestine Duvray",
+    "Pronouns": "She",
+    "Class": "rogue",
+    "Concept": "A wardrobe mistress who knows every trapdoor and borrows jewellery she means to return."
+   },
+   {
+    "Name": "Sir Percival Mott",
+    "Pronouns": "He",
+    "Class": "paladin",
+    "Concept": "An ageing leading man who once played a holy knight so often that the vows stuck."
+   }
+  ],
+  "Premise": "The soprano has vanished between the first and second acts, and her understudy already knows lines that were cut before she was hired.",
+  "MainQuest": "Find the soprano before the final curtain."
+ },
+ {
+  "Id": "m4",
+  "Title": "Station Nine is Listening",
+  "Genre": "Deep-sea science fiction thriller",
+  "Tone": "Tense and claustrophobic, practical people under pressure.",
+  "Magic": "There is no magic as such. Spells are implant and tool tricks that run on limited battery charge.",
+  "Limits": "No aliens from space, and no one can swim outside without a pressure suit.",
+  "StartName": "Moon Pool Deck",
+  "StartDescription": "A steel chamber at the bottom of the research station where black water laps at a square opening in the floor. Suits hang on hooks, one of them still dripping.",
+  "Weather": "Still recycled air, cold and damp, with the hull creaking",
+  "Hour": 2,
+  "Party": [
+   {
+    "Name": "Imani Okafor",
+    "Pronouns": "She",
+    "Class": "wizard",
+    "Concept": "A systems engineer who talks to the station computer more kindly than she talks to the crew."
+   },
+   {
+    "Name": "Reyes",
+    "Pronouns": "They",
+    "Class": "fighter",
+    "Concept": "A salvage diver on a short contract, big, calm and owed three months of pay."
+   }
+  ],
+  "Premise": "The surface ship has stopped answering, the air has about four days left, and something is tapping on the hull in the station's own maintenance code.",
+  "MainQuest": "Restore contact with the surface or find another way up."
+ },
+ {
+  "Id": "m5",
+  "Title": "The Green Stair",
+  "Genre": "Pulp jungle adventure",
+  "Tone": "Bright, fast and swashbuckling, with cliffhangers and banter.",
+  "Magic": "Old carved stones wake when sunlight hits them in the right order.",
+  "Limits": "The people who live in the valley are never treated as savages or monsters.",
+  "StartName": "Kettu Landing",
+  "StartDescription": "A bamboo jetty and a trading post on a brown river, with crates of tinned peaches and a parrot that swears. Beyond it the forest climbs in terraces toward a plateau hidden in cloud.",
+  "Weather": "Hot and steaming, rain on the way",
+  "Hour": 10,
+  "Party": [
+   {
+    "Name": "Kit Marlowe-Sato",
+    "Pronouns": "She",
+    "Class": "rogue",
+    "Concept": "A magazine photographer who has faked one lost city already and badly wants a real one."
+   },
+   {
+    "Name": "Tavi Orun",
+    "Pronouns": "He",
+    "Class": "ranger",
+    "Concept": "A river pilot raised in the valley who is coming along mostly to stop foreigners breaking things."
+   }
+  ],
+  "Premise": "A rival company has set off upriver with dynamite and half of an old map, and Tavi's aunt holds the other half.",
+  "MainQuest": "Reach the city on the plateau before the company blows it open."
+ },
+ {
+  "Id": "m6",
+  "Title": "Department of Unfinished Business",
+  "Genre": "Afterlife comedy",
+  "Tone": "Dry, absurd and kind, with the odd moment that catches in the throat.",
+  "Magic": "Anything properly stamped becomes true. Forms have real power and rubber stamps are fiercely guarded.",
+  "Limits": "Everyone is already dead, there is no hell and no torture, and nobody is restored to life.",
+  "StartName": "Waiting Hall C",
+  "StartDescription": "an endless beige hall with benches, a ticket machine and a tea urn that has been empty since roughly the Bronze Age. The queue number on the board is 4.",
+  "Weather": "No weather, only flickering lamps",
+  "Hour": 12,
+  "Party": [
+   {
+    "Name": "Mavis Plumtree",
+    "Pronouns": "She",
+    "Class": "cleric",
+    "Concept": "a retired dinner lady who died mid-sentence and is determined to finish it to the right person."
+   },
+   {
+    "Name": "Sir Gorran the Adequate",
+    "Pronouns": "He",
+    "Class": "paladin",
+    "Concept": "a medieval knight who has been queuing for seven hundred years and knows all the shortcuts."
+   }
+  ],
+  "Premise": null,
+  "MainQuest": null
+ },
+ {
+  "Id": "m7",
+  "Title": "The Ninth Bell",
+  "Genre": "Clockwork city heist",
+  "Tone": "Stylish and nervy, with loyalty tested and sharp talk.",
+  "Magic": "Rare alchemists can bottle a minute of time and spend it later.",
+  "Limits": "Time can be paused or saved but never turned back.",
+  "StartName": "The Gearwright's Loft",
+  "StartDescription": "A rented attic above a clock shop, its floor chalked with a plan of the Mint. Below the window the city's bridges, markets and tram lines spread out under brass street lamps.",
+  "Weather": "Foggy and mild",
+  "Hour": 22,
+  "Party": [
+   {
+    "Name": "Lucan Ferrow",
+    "Pronouns": "He",
+    "Class": "rogue",
+    "Concept": "A locksmith who swore off jobs until his sister's debts were sold to the Mint."
+   },
+   {
+    "Name": "Vesper Holloway",
+    "Pronouns": "They",
+    "Class": "wizard",
+    "Concept": "An expelled time alchemist carrying their last three bottled minutes and a grudge against the guild."
+   }
+  ],
+  "Premise": "The Mint's vault opens only while the great tower strikes nine, and someone on the crew has already sold the plan.",
+  "MainQuest": "Steal the debt ledgers from the Mint and find the traitor."
+ }
+]

@@ -775,6 +775,16 @@ type FoeAim =
     /// To eat, or to have at the living.
     | Feed
 
+/// A hero's weapon that lies on the ground since they let go of it in this fight (#535).
+type LeftWeapon =
+    {
+        Owner: CharacterId
+        /// It was equipped as it left the hand.
+        WasReady: bool
+        /// Thrown (`WeaponThrown`): in hand again as the next round begins. Else laid down.
+        IsThrown: bool
+    }
+
 /// A fight in progress.
 type Combat =
     {
@@ -1007,6 +1017,9 @@ type World =
         Mercy: bool
         /// What each foe of the fight wants (#399). Empty outside a fight.
         FoeAims: Map<CharacterId, FoeAim>
+        /// The heroes' weapons that lie on the ground since somebody let go of them in this fight (#535), each with who held
+        /// it. Folded from `ItemTransferred` and `WeaponThrown`; empty outside a fight.
+        Lying: Map<ItemId, LeftWeapon>
         /// The DCs set so far (#135): at most one for an obstacle and a kind of check.
         Dcs: SetDc list
         /// The story arc (#211). None: no arc yet, and every log written before it.
@@ -1050,6 +1063,12 @@ type World =
         Serving: SideKey option
         /// The events in the night written for each act, by its number (#338); an empty list is an answer too.
         Nights: Map<int, NightEvent list>
+        /// The events that code has told the party the way to (#469): no other way is told to them.
+        WaysFound: Set<BeatKey>
+        /// The beat that may be told on the page after the one named (#469).
+        Due: (BeatKey * int) option
+        /// Each time a beat was given to a page's writer to tell (#469), the newest first.
+        Tellings: (BeatKey * int) list
         /// Factions by id (#226).
         Factions: Map<FactionId, Faction>
         /// The web of links (#226), oldest first, one record for each link ever made or told of.

@@ -146,4 +146,33 @@ let tests =
               Expect.isFalse (prompt.Contains "stole the compass") "no facts"
               Expect.isFalse (prompt.Contains "secret beat") "no Resolver beat"
               Expect.isFalse (prompt.Contains(Slice.stateSlice world [])) "no state slice"
+          }
+          test "the follower: a place on the map is the button's turn, else its own words" {
+              let place: Chart.Place =
+                  { Id = LocationId "mill"
+                    Name = "The Mill"
+                    State = Chart.Visited
+                    Here = false
+                    Kind = None
+                    Spot = None
+                    Description = ""
+                    Ways = []
+                    Pages = []
+                    MaySetOut = true
+                    FarOff = None
+                    Leaf = None }
+
+              let turn go input = Runner.followerTurn [ place ] { Go = go; Input = input }
+
+              Expect.equal
+                  (turn "The Mill" "ignored" |> Option.map (fun sent -> sent.Input, sent.Toward))
+                  (Some("We go back to The Mill.", Some place.Id))
+                  "pressed"
+
+              Expect.equal
+                  (turn Schema.nowhere " We wait. " |> Option.map (fun sent -> sent.Input, sent.Toward))
+                  (Some("We wait.", None))
+                  "typed"
+
+              Expect.isNone (turn Schema.nowhere " ") "nothing"
           } ]

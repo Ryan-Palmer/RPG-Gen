@@ -41,6 +41,7 @@
     <Compile Include="NotebookPromptTests.fs" />
     <Compile Include="OwnThingTests.fs" />
     <Compile Include="AgreedPriceTests.fs" />
+    <Compile Include="OneThingPageTests.fs" />
     <Compile Include="NotebookStepTests.fs" />
     <Compile Include="ArcStepTests.fs" />
     <Compile Include="ToldPlacesTests.fs" />
@@ -52,6 +53,7 @@
     <Compile Include="StoreSharingTests.fs" />
     <Compile Include="NoMagicPromptTests.fs" />
     <Compile Include="AskPersonTests.fs" />
+    <Compile Include="WayClueTests.fs" />
     <Compile Include="BlowTests.fs" />
     <Compile Include="LackTests.fs" />
     <Compile Include="StrikeTests.fs" />
@@ -65,6 +67,7 @@
     <Compile Include="OutcomeTests.fs" />
     <Compile Include="DeathsTests.fs" />
     <Compile Include="ReplyTests.fs" />
+    <Compile Include="DrawnInTests.fs" />
     <Compile Include="JobPageTests.fs" />
     <Compile Include="TakenBackPageTests.fs" />
     <Compile Include="JobTellingTests.fs" />

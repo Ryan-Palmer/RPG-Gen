@@ -963,5 +963,428 @@ let private keyTests =
                   "named"
           } ]
 
+/// Act 1 with the party at Cliff Foot: the foundry is bound there and the inn elsewhere. The first two smaller beats
+/// wait at the foundry and at the inn; the turning point needs the foundry.
+let private placed () =
+    let world = arcWorld ()
+    let foundry, inn = keyOf "Tallow Foundry" world, keyOf "The Gull Inn" world
+
+    let world =
+        Evolve.fold
+            world
+            [ CastBound(foundry, EntityRef.Location here, 0)
+              CastBound(inn, EntityRef.Location(LocationId "gull-inn"), 0) ]
+
+    let needing (key: BeatKey) (beat: Beat) =
+        if key = BeatKey "a2" then { beat with Needs = [ foundry ] }
+        elif key = BeatKey "a3" then { beat with Needs = [ inn ] }
+        else beat
+
+    let arc = arcOf world
+
+    { world with
+        Arc =
+            Some
+                { arc with
+                    Beats = arc.Beats |> List.map (fun beat -> needing beat.Key beat) } }
+
+let private arrivalTests =
+    testList
+        "an event told at its place"
+        [ test "the waiting beat where the party stands, and none where nothing waits" {
+              let world = placed ()
+
+              Expect.equal
+                  (StoryArc.atParty world |> List.tryHead |> Option.map _.Key)
+                  (Some(BeatKey "a2"))
+                  "at the foundry"
+
+              let reached = Evolve.fold world [ BeatReached(BeatKey "a2", 2) ]
+              Expect.isEmpty (StoryArc.atParty reached) "told: nothing left here while the turning point waits"
+          }
+
+          test "the turning point comes only when two smaller events have happened" {
+              let one = Evolve.fold (placed ()) [ BeatReached(BeatKey "a2", 2) ]
+              let two = Evolve.fold one [ BeatReached(BeatKey "a3", 3) ]
+              Expect.isTrue (StoryArc.atParty two |> List.tryHead |> Option.exists _.Turn) "the turning point"
+          }
+
+          test "it points to another waiting beat's place" {
+              let world = placed ()
+              let first = (StoryArc.atParty world).Head
+              let next = (StoryArc.nextFrom world first).Value
+
+              Expect.equal
+                  (StoryArc.withPlace world next.Lead)
+                  $"{next.Lead} It points to The Gull Inn."
+                  "its lead names its place"
+
+              Expect.equal (StoryArc.withPlace world "Another truth.") "Another truth." "other truths stay"
+          }
+
+          test "an earned lead waits as a truth, whether or not a clue was found" {
+              let notebook = (placed ()).Notebook |> Notebook.earn 3 "the lead"
+              let again = notebook |> Notebook.earn 5 "the lead"
+
+              Expect.equal
+                  (again.Secrets |> List.map (fun secret -> secret.Truth, secret.EarnedOn, secret.ToldOn))
+                  [ "the lead", Some 3, None ]
+                  "once"
+          }
+
+          test "found due after a page, it may be told on the next one only" {
+              let world = Evolve.fold (placed ()) [ BeatDue(BeatKey "a2", 3) ]
+              Expect.isSome (StoryArc.dueOn world 3) "the next page"
+              Expect.isNone (StoryArc.dueOn world 4) "a page later it is asked again"
+              Expect.isNone (StoryArc.dueOn (Evolve.fold world [ BeatGiven(BeatKey "a2", 4) ]) 3) "given"
+          }
+
+          test "a lost smaller event counts as over for the turning point" {
+              let one = Evolve.fold (placed ()) [ BeatReached(BeatKey "a2", 2) ]
+              let two = Evolve.fold one [ BeatGone(BeatKey "a3", 3) ]
+              Expect.isTrue (StoryArc.atParty two |> List.tryHead |> Option.exists _.Turn) "the turning point"
+          }
+
+          test "nothing bigger is going on: the event follows talk and the party's own acts" {
+              let world = placed ()
+
+              let look =
+                  { Actor = tam
+                    Intent = "look"
+                    Kind = NoRoll "looking" }
+
+              let nothing: Arrival.Moment =
+                  { Answered = false
+                    Joining = false
+                    InTheWay = false
+                    SpokenTo = [ tam ]
+                    Offered = []
+                    Asked = false }
+
+              let waits (world: World) events actions moment = Arrival.waits world events actions 4 moment
+              Expect.isFalse (waits world [] [ look ] nothing) "talk and looking"
+
+              let rest = { look with Kind = TakeRest ShortRest }
+              let attack = { look with Kind = Attack(tam, None) }
+              let fled = { look with Kind = Flee here }
+              Expect.isTrue (waits world [] [ rest ] nothing) "a rest"
+              Expect.isTrue (waits world [] [ attack ] nothing) "an attack"
+              Expect.isTrue (waits world [] [ fled ] nothing) "flight"
+              Expect.isTrue (waits world [ PartyMoved(here, []) ] [ look ] nothing) "leaving"
+              Expect.isTrue (waits world [] [ look ] { nothing with Answered = true }) "an answer of its own"
+              Expect.isTrue (waits world [] [ look ] { nothing with Joining = true }) "an ask to join"
+              Expect.isTrue (waits world [] [ look ] { nothing with Asked = true }) "a truth asked for"
+              Expect.isTrue (waits world [] [ look ] { nothing with InTheWay = true }) "somebody in the way"
+
+              let complicated =
+                  { world with
+                      Notebook =
+                          { world.Notebook with
+                              Pending = [ Complication None ] } }
+
+              Expect.isTrue (waits complicated [] [ look ] nothing) "a complication due"
+          } ]
+
+/// Act 1's first node beat waits at the inn, its second at the foundry, with a clue at the start that names it. Only
+/// the inn and the foundry are bound, the foundry away from the party.
+let private wayWorld () =
+    let world = arcWorld ()
+    let foundry, inn = keyOf "Tallow Foundry" world, keyOf "The Gull Inn" world
+
+    let world =
+        Evolve.fold
+            world
+            [ CastBound(foundry, EntityRef.Location(LocationId "foundry"), 0)
+              CastBound(inn, EntityRef.Location(LocationId "gull-inn"), 0) ]
+
+    let arc = arcOf world
+
+    let shaped (beat: Beat) =
+        if beat.Key = BeatKey "a2" then
+            { beat with
+                Needs = [ inn ]
+                Routes = [] }
+        elif beat.Key = BeatKey "a3" then
+            { beat with
+                Needs = [ foundry ]
+                Routes =
+                    [ { Text = "Smoke, they say."
+                        Via = Some arc.Opening.Place }
+                      { Text = "A carter is heading to the Tallow Foundry."
+                        Via = Some arc.Opening.Place }
+                      { Text = "The Tallow Foundry smoke is black."
+                        Via = Some arc.Opening.Place } ] }
+        else
+            { beat with Needs = [] }
+
+    { world with
+        Arc =
+            Some
+                { arc with
+                    Beats = arc.Beats |> List.map shaped } }
+
+let private moor = LocationId "moor"
+
+let private place (id: LocationId) (tags: Set<string>) =
+    LocationCreated
+        { Id = id
+          Name = Id.location id
+          Description = ""
+          Visual = ""
+          Exits = []
+          Tags = tags }
+
+/// The way world with the party at a place where no event waits.
+let private onMoor () =
+    { Evolve.fold (wayWorld ()) [ place moor Set.empty; place (LocationId "gull-inn") Set.empty ] with
+        PartyLocation = moor }
+
+let private looked (success: bool) =
+    let roll =
+        { Faces = [ 12 ]
+          Kept = 12
+          Modifier = 0
+          Total = 12
+          Advantage = Normal }
+
+    [ Checked((arcWorld ()).Party.Head, SkillCheck Perception, 10, roll, success) ]
+
+let private wayTests =
+    testList
+        "the way to an event"
+        [ test "a won look tells the way to an event elsewhere, once, in code's words (#469)" {
+              let world = onMoor ()
+
+              let events, words = Expect.wantSome (WayClue.tell world [ blank ] (looked true) None) "told"
+
+              Expect.stringContains words "the Gull Inn" "the aim's event, by its place"
+              let after = Evolve.fold world events
+              Expect.equal (WayClue.told events) (Some words) "in the log"
+
+              Expect.isTrue
+                  (after.Locations[moor].Exits |> List.exists (fun exit -> exit.To = LocationId "gull-inn"))
+                  "a way from where it was found"
+
+              Expect.equal
+                  (StoryArc.wayToTell (fun _ -> true) after |> Option.map (fun (beat, _) -> beat.Key))
+                  (Some(BeatKey "a3"))
+                  "then another event's"
+          }
+
+          test "nothing on a failed roll, at the event's own place or on the road (#469)" {
+              let world = onMoor ()
+              Expect.isNone (WayClue.tell world [ blank ] (looked false) None) "a failed roll"
+
+              let there =
+                  { world with
+                      PartyLocation = LocationId "gull-inn" }
+
+              Expect.equal
+                  (StoryArc.wayToTell (fun _ -> true) there |> Option.map (fun (beat, _) -> beat.Key))
+                  (Some(BeatKey "a3"))
+                  "not the one here"
+
+              let road =
+                  { Evolve.fold world [ place (LocationId "verge") (Set [ World.roadside ]) ] with
+                      PartyLocation = LocationId "verge" }
+
+              Expect.isNone (WayClue.tell road [ blank ] (looked true) None) "on the road"
+          }
+
+          test "an event whose lead is earned and has no way yet comes before the aim (#469)" {
+              let world = Evolve.fold (onMoor ()) [ BeatOpened(BeatKey "a3", 2) ]
+
+              Expect.equal (StoryArc.aim world |> Option.map _.Key) (Some(BeatKey "a2")) "the story leans elsewhere"
+
+              Expect.equal
+                  (StoryArc.wayToTell (fun _ -> true) world |> Option.map (fun (beat, _) -> beat.Key))
+                  (Some(BeatKey "a3"))
+                  "the earned one first"
+
+              // A place that may not be named is passed over for the next event's.
+              Expect.equal
+                  (StoryArc.wayToTell (fun own -> own.Name <> "Tallow Foundry") world
+                   |> Option.map (fun (beat, _) -> beat.Key))
+                  (Some(BeatKey "a2"))
+                  "the next"
+          }
+
+          test "every act: the way to each of the act's events is told, the turning point's when the others are over" {
+              let start = onMoor ()
+              let arc = arcOf start
+
+              let inn = arc.Cast |> List.find (fun entry -> entry.Name = "The Gull Inn")
+
+              let entry =
+                  { inn with
+                      Key = CastKey "far-tower"
+                      Name = "Far Tower"
+                      Bound = None }
+
+              for number in [ 1; 2; 3 ] do
+                  let template = beat "a2" start
+
+                  let event (key: string) (turn: bool) (order: int) : Beat =
+                      { template with
+                          Key = BeatKey key
+                          Act = number
+                          Turn = turn
+                          Needs = [ entry.Key ]
+                          Opened = None
+                          Reached = None
+                          Routes = []
+                          What = key }
+
+                  let world (beats: Beat list) =
+                      { start with
+                          Arc =
+                              Some
+                                  { arc with
+                                      Cast = arc.Cast @ [ entry ]
+                                      Beats = beats
+                                      Acts =
+                                          arc.Acts
+                                          |> List.map (fun act ->
+                                              { act with
+                                                  Began = if act.Number <= number then Some 0 else None
+                                                  Ended = if act.Number < number then Some 0 else None }) } }
+
+                  let told (world: World) =
+                      StoryArc.wayToTell (fun _ -> true) world |> Option.map (fun (beat, _) -> beat.Key)
+
+                  let smaller = event "n" false 1
+                  let turning = event "t" true 2
+
+                  Expect.equal (told (world [ smaller; turning ])) (Some(BeatKey "n")) $"act {number}: smaller first"
+
+                  Expect.equal
+                      (told (world [ { smaller with Reached = Some 3 }; turning ]))
+                      (Some(BeatKey "t"))
+                      $"act {number}: then the turning point"
+          }
+
+          test "a place whose name gives away somebody unmet is not told by it" {
+              let world = onMoor ()
+
+              let secret =
+                  { (arcOf world).Cast.Head with
+                      Key = CastKey "hidden-one"
+                      Name = "Oriel"
+                      Kind = CastPerson
+                      Bound = None }
+
+              let world =
+                  { world with
+                      Arc =
+                          Some
+                              { arcOf world with
+                                  Cast = secret :: (arcOf world).Cast } }
+
+              Expect.isFalse (PlayersView.mayName [] world None "Oriel's Cellar") "it would name them"
+              Expect.isTrue (PlayersView.mayName [] world None "Salt Cellar") "an ordinary name"
+          }
+
+          test "a name with The takes a small letter after the quoted words" {
+              let words = WayClue.sentence false (Some "The Gutter-Rat") "Fish Market" 0
+              Expect.stringContains words "\" the Gutter-Rat said." "small"
+          }
+
+          test "a person asked says it; a place the party has been to is named as back there, with no new way (#469)" {
+              let friend =
+                  { (arcWorld().Characters[tam]) with
+                      Id = CharacterId "oriel"
+                      Name = "Oriel"
+                      Kind = NonPlayer
+                      Attitude = Friendly
+                      // People in play have a stat block too.
+                      StatBlock = Some "commoner"
+                      Location = moor }
+
+              let world = Evolve.fold (onMoor ()) [ CharacterCreated friend ]
+
+              let been =
+                  { blank with
+                      Events = [ PartyMoved(LocationId "gull-inn", [ (arcWorld ()).Party.Head ]) ] }
+
+              let events, words = Expect.wantSome (WayClue.tell world [ been ] (looked true) (Some friend)) "told"
+
+              Expect.stringContains words "Oriel" "said by the one asked"
+              Expect.stringContains words "back" "a place behind them"
+              Expect.isFalse (events |> List.exists _.IsExitAdded) "the map offers it already"
+
+              let dead = { friend with Life = Dead }
+
+              let _, words = Expect.wantSome (WayClue.tell world [ been ] (looked true) (Some dead)) "told"
+
+              Expect.isFalse (words.Contains "Oriel") "the dead say nothing"
+          }
+
+          test "an opened event that waits at a place is no longer what the story leans on" {
+              let world = wayWorld ()
+              Expect.equal (StoryArc.aim world |> Option.map _.Key) (Some(BeatKey "a2")) "the first"
+              let opened = Evolve.fold world [ BeatOpened(BeatKey "a2", 1) ]
+              Expect.equal (StoryArc.aim opened |> Option.map _.Key) (Some(BeatKey "a3")) "the next"
+          }
+
+          test "a smaller number of smaller events brings the turning point of a short story" {
+              let world = placed ()
+
+              let one =
+                  Evolve.fold
+                      { world with
+                          Scale = Some StoryScale.Short }
+                      [ BeatReached(BeatKey "a2", 2) ]
+
+              Expect.isTrue (StoryArc.atParty one |> List.tryHead |> Option.exists _.Turn) "one is enough"
+          }
+
+          test "after a turning point the way is to the new act's events, not the old one's" {
+              let world = placed ()
+              let turn = (StoryArc.turnOf 1 (arcOf world)).Value
+              let after = Evolve.fold world (StoryArc.reached (arcOf world) 3 turn)
+
+              Expect.isNone (StoryArc.nextFrom after turn) "the second act has no placed event yet"
+          }
+
+          test "a person a page has named and who is elsewhere is waited for; the dead and the unmet are not" {
+              let world = placed ()
+              let arc = arcOf world
+              let oriel = arc.Cast |> List.find (fun entry -> entry.Name = "Oriel")
+
+              let person =
+                  { (world.Characters[tam]) with
+                      Id = CharacterId "oriel"
+                      Name = "Oriel"
+                      Location = LocationId "gull-inn" }
+
+              let beat =
+                  { (beat "a2" world) with
+                      Needs = [ oriel.Key ] }
+
+              let world = Evolve.fold world [ CharacterCreated person; CastBound(oriel.Key, Character person.Id, 0) ]
+
+              let named =
+                  [ { blank with
+                        Narration = "Oriel watches." } ]
+
+              Expect.isEmpty (StoryArc.awaited world [] beat) "nobody has heard of them"
+              Expect.equal (StoryArc.awaited world named beat |> List.map _.Name) [ "Oriel" ] "waited for"
+              let dead = Evolve.fold world [ LifeChanged(person.Id, Dead) ]
+              Expect.isEmpty (StoryArc.awaited dead named beat) "not the dead"
+          }
+
+          test "a thing and a place of one name are both cast, and a route there is at the place" {
+              let drafted: ArcDraft.Cast list =
+                  [ cast "Bell Vault" ArcDraft.Thing "a locked chest so named"
+                    cast "Bell Vault" ArcDraft.Place "where the bell lies" ]
+
+              let entries, problems = StoryArc.castOf "k" world 0 [] drafted
+              Expect.isEmpty problems "no problem"
+              Expect.equal entries.Length 2 "both"
+
+              Expect.equal (StoryArc.keyOfName entries "Bell Vault") (Some entries[1].Key) "the place"
+          } ]
+
 [<Tests>]
-let tests = testList "story arc" [ spineTests; playTests; safeTests; editTests; keyTests ]
+let tests =
+    testList "story arc" [ spineTests; playTests; safeTests; editTests; keyTests; arrivalTests; wayTests ]

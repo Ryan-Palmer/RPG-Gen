@@ -157,6 +157,8 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                 calls.Arc
                 |> Option.map (fun writer ->
                     { Ask = fun agent rule question -> ask Notebook.yes agent rule question
+                      Sure =
+                        fun agent rule question -> ask (Odds.allAtLeast 0.9 [ "YES"; "NO" ] "YES") agent rule question
                       Writer = writer })
 
             let! arcBefore, arcProblems =
@@ -195,8 +197,9 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                                     (NotebookPrompts.sceneQuestion scene last.Input last.Beat)
                             | None -> Threading.Tasks.Task.FromResult false
 
+                        // A page on which code told a way (#469) gave no other clue.
                         let! found =
-                            Notebook.cluesOnOffer shown last.Number
+                            (if (WayClue.told last.Events).IsSome then [] else Notebook.cluesOnOffer shown last.Number)
                             |> inOrder (fun (place, clue) ->
                                 task {
                                     let! got =
@@ -230,14 +233,17 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                                     Notebook.yes
                                     "toldcheck"
                                     NotebookPrompts.toldRule
-                                    (NotebookPrompts.toldQuestion truth last.Input last.Narration)
+                                    (NotebookPrompts.toldQuestion
+                                        (StoryArc.withPlace world truth)
+                                        last.Input
+                                        last.Narration)
 
                             return if told then Some truth else None
                         })
                     |> Task.map (List.choose id)
 
             let advanced = Notebook.told last.Number toldNow advanced
-            let toldLore = toldNow |> List.map LoreAdded
+            let toldLore = toldNow |> List.map (StoryArc.withPlace world >> LoreAdded)
             let pages = withArc toldLore pages
 
             // After the notebook moved: the aim opened, the notebook fed from the arc (§7), then the revision code calls
@@ -246,8 +252,9 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let pages = withArc arcAfter pages
 
+            // A turning point given to the page (#469) ended its act in the page's own events.
             let actEnded =
-                arcBefore
+                arcBefore @ last.Events
                 |> List.tryPick (fun event ->
                     match event with
                     | ActBegan(number, _) -> Some(number - 1)
@@ -332,7 +339,9 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                 | _ -> Threading.Tasks.Task.FromResult([], None)
 
             let pages = withArc (ways @ shops) pages
+
             let arcEvents = arcBefore @ toldLore @ arcAfter @ revised @ nights @ dangerEvents @ ways @ shops
+
             let world = Evolve.ofPages pages
             let wanted = Notebook.needs (World.parked world) advanced
 

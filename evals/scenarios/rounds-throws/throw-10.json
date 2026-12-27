@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261225-014501-400-new2",
+    "Scenario": "fight-03",
+    "Seed": 1,
+    "Page": 23
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn drops the dagger on the ground, while Ysolde strikes at City Watchman with the mace.",
+    "Fenn and Ysolde both attack City Watchman.",
+    "Fenn and Ysolde both attack City Watchman."
+  ],
+  "untilFightEnds": true
+}

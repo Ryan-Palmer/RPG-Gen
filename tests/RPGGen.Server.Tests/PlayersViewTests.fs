@@ -619,6 +619,33 @@ let tests =
                   "the party's own events still show"
           }
 
+          test "an event that happened, and the question of it, show on the DM screen to spoilers only (#469)" {
+              let page =
+                  { List.head story.Pages with
+                      Events = [ BeatReached(BeatKey "a1", 1) ] }
+
+              let events spoilers = (DmScreen.ofPage spoilers Evolve.empty page []).Events
+
+              Expect.isEmpty (events false) "not without spoilers"
+              Expect.equal (events true).Length 1 "with them"
+
+              let line: Store.CallLine =
+                  { Number = 1
+                    Run = "r"
+                    Stage = "eventcheck"
+                    Started = System.DateTimeOffset.UnixEpoch
+                    Seconds = 0.1
+                    Trace = "t"
+                    Span = "s"
+                    Question = None
+                    Odds = None
+                    Failed = None
+                    Spoiler = None }
+
+              Expect.isEmpty (DmScreen.callsOf false [ line ] 1) "no question"
+              Expect.equal (DmScreen.callsOf true [ line ] 1).Length 1 "with them"
+          }
+
           test "the table's sheet is the players' summary" {
               let sheet = (StoryView.ofStory story).TableSheet
               Expect.stringContains sheet "PARTY:" "the party heading"
