@@ -441,7 +441,7 @@ let facts (before: World) (after: World) (events: Event list) =
           | CompanionLeft(who, Hostile, _) -> $"{characterName who} turns on the party and is no longer one of them"
           | CompanionLeft(who, _, _) -> $"{characterName who} parts from the party and no longer goes with them"
           | JoinRefused(who, _) -> $"{characterName who} will not join the party"
-          // Thrown or dropped in a fight (#535): "left at" would leave it behind.
+          // Thrown or laid down in a fight (#535): "left at" would leave it behind.
           | ItemTransferred(item, InLocation _) when isFight && letGo item ->
               $"{itemName item}: now on the ground here, out of their hand"
           | ItemTransferred(item, toward) -> $"{itemName item}: {holder toward}"

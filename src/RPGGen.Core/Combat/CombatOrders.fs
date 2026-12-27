@@ -274,9 +274,7 @@ let defaultsToward
             ({ Actor = combatant.Id
                Intent = fst act
                Kind = snd act }
-            : PlannedAction)
-            // The weapon thrown last round is not in hand (#535).
-            |> Throws.settlePickUp world)
+            : PlannedAction))
 
     orders @ defaults, defaults |> List.map _.Actor
 

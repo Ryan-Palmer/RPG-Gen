@@ -309,7 +309,8 @@ module Combat =
         =
         let started =
             match world.Combat, foes with
-            | Some _, _ -> Some([], [])
+            // What was thrown last round is in hand again (#535).
+            | Some _, _ -> Some(Throws.returned world, [])
             | None, [] -> None
             | None, foes ->
                 // The attacked turn Hostile as the fight begins (a named bystander, §3.1), so none starts yielded.

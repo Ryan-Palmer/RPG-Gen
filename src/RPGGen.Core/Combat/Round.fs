@@ -370,18 +370,17 @@ let private revealed (attacker: Combatant) (order: PlannedAction) (before: State
                 World = Evolve.fold state.Outcome.World events
                 Events = state.Outcome.Events @ events } }
 
-/// A hero's own weapon that lies here is in hand again before the blow made with it (#535).
+/// A hero's own weapon, laid down, is in hand again before the blow made with it (#535).
 let private takenUp (order: PlannedAction) (state: State) =
-    let events, order = Throws.pickUp state.Outcome.World order
+    let events = Throws.takenUp state.Outcome.World order
 
     { state with
         Outcome =
             { state.Outcome with
                 World = Evolve.fold state.Outcome.World events
-                Events = state.Outcome.Events @ events } },
-    order
+                Events = state.Outcome.Events @ events } }
 
-/// A weapon thrown or dropped lies on the ground (#535). `before`: the state as the turn began.
+/// A weapon thrown lies on the ground (#535). `before`: the state as the turn began.
 let private letGo (order: PlannedAction) (before: State) (state: State) =
     let rolls = state.Outcome.Rolls |> List.skip before.Outcome.Rolls.Length
     let events = Throws.letGo state.Outcome.World order rolls
@@ -664,9 +663,7 @@ let private turn
 
     match Mechanics.standUp world.Characters[attacker.Id] order.Kind with
     | [] ->
-        let ready, played = takenUp order state
-
-        takeTurn streamOf start standingAtStart leaving surrender ready attacker played
+        takeTurn streamOf start standingAtStart leaving surrender (takenUp order state) attacker order
         |> revealed attacker order state
         |> edged start attacker order state
         |> letGo order state
@@ -680,9 +677,7 @@ let private turn
                 Stood = state.Stood.Add attacker.Id }
 
         let taken =
-            let ready, played = takenUp order stood
-
-            takeTurn streamOf start standingAtStart leaving surrender ready attacker played
+            takeTurn streamOf start standingAtStart leaving surrender (takenUp order stood) attacker order
             |> revealed attacker order stood
             |> edged start attacker order stood
             |> letGo order stood

@@ -502,7 +502,7 @@ let fights =
               Expect.equal (endings hands) 1 "a spell is spoken"
           }
 
-          test "a weapon thrown last round lies there, and the blow with the spell is made with it (#535)" {
+          test "a weapon thrown last round is in hand again, and the blow with the spell is made with it (#535)" {
               let owned who name (current: World) =
                   World.itemsHeldBy who current |> List.find (fun item -> item.Name = name) |> _.Id
 
@@ -513,7 +513,7 @@ let fights =
                       | _ -> None)
 
               for who, name, words, spell in
-                  [ pell, "Longsword", "Pell smites the ogre with his longsword", "divine-smite"
+                  [ pell, "Longsword", "Pell smites the ogre with a heavy blow from his longsword", "divine-smite"
                     pell, "Longsword", "Pell smites the ogre", "divine-smite"
                     wren, "Dagger", "Wren strikes the ogre truly", "true-strike" ] do
                   let fight = fighting Close party
@@ -540,6 +540,8 @@ let fights =
                           .World
 
                   Expect.isTrue (thrown.Lying.ContainsKey item) $"{name} lies there"
+                  // As a round page begins.
+                  let thrown = Evolve.fold thrown (Throws.returned thrown)
 
                   let orders =
                       if spell = "divine-smite" then

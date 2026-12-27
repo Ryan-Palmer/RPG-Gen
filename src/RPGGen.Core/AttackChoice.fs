@@ -251,8 +251,7 @@ let settleStrike (action: PlannedAction) (odds: Map<string, float> option list) 
 /// A round's attack with a thing that its hero does not hold (#518, docs/design/wrong-weapon.md). The orders call picks
 /// the weapon from every item in sight, and at times takes the foe's own, or a crate for "a heavy stone". Code settles
 /// it from the order's words and what the hero holds:
-/// - the thing is the hero's own weapon that lies here since they threw or dropped it (#535): as it is, for the blow picks
-///   it up; the rules below count it as the hero's own, after those in hand;
+/// - the thing is the hero's own weapon that they laid down here (#535): as it is, for the blow picks it up;
 /// - the words name a weapon of the hero's own: that one (of several, the one in hand first);
 /// - the thing is another of a weapon that the hero holds (the foe's Shortsword): the hero's own;
 /// - the order's words name the thing, or the player's do and it is no companion's, and somebody else holds it: as it is,
@@ -265,15 +264,13 @@ let ownWeapon (world: World) (input: string) (action: PlannedAction) =
     | Attack(target, Some thing), Some actor when asks world action ->
         let item = world.Items.TryFind thing
         let isHolder one = item |> Option.exists (fun item -> item.Holder = HeldBy one)
-        let lying = Throws.lying world actor
+        let isLaidDown = world.Lying.TryFind thing |> Option.exists (fun left -> left.Owner = actor.Id)
 
-        if isHolder actor.Id || lying |> List.exists (fun one -> one.Id = thing) then
+        if isHolder actor.Id || isLaidDown then
             action
         else
             // The one in hand first: the sort keeps the order of the rest.
-            let own =
-                (offeredWeapons world actor |> List.sortBy (fun one -> not (actor.Equipped.Contains one.Id)))
-                @ lying
+            let own = offeredWeapons world actor |> List.sortBy (fun one -> not (actor.Equipped.Contains one.Id))
 
             let named = own |> List.tryFind (Cues.namesThing action.Intent)
             let alike = own |> List.tryFind (fun one -> item |> Option.exists (fun item -> item.Kind = one.Kind))

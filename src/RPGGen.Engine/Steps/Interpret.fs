@@ -115,7 +115,7 @@ let private answerSteps (world: World) (view: View) (input: string) : Check list
       "partyOnly", List.map (partyOnly world) ]
 
 /// The same checks on the orders call's actions (`Orders.toActions`), with `dropForTheFallen` (#116) after
-/// `dropUnasked`, the weapon check (#518), the picking up of a weapon let go (#535) and the smites (#405) after the named-target check, and `settleTrivial` last.
+/// `dropUnasked`, the weapon check (#518) and the smites (#405) after the named-target check, and `settleTrivial` last.
 let private orderSteps (world: World) (view: View) (input: string) : Check list =
     [ "dropUnasked", Mechanics.dropUnasked world input
       "dropForTheFallen", Mechanics.dropForTheFallen world input
@@ -123,7 +123,6 @@ let private orderSteps (world: World) (view: View) (input: string) : Check list 
       "refuseBeyond", Jumps.refuseBeyond world input
       absentGuard, Targets.refuseAbsent view.Seen.World view.Slice input
       "ownWeapon", List.map (AttackChoice.ownWeapon world input)
-      "pickUp", List.map (Throws.settlePickUp world)
       "smites", CastChoice.smites world input
       "againstSelf", List.map Mechanics.notAgainstSelf
       "partyOnly", List.map (partyOnly world)

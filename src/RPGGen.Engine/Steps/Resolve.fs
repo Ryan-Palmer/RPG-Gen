@@ -121,7 +121,7 @@ let attempt
         if context.RoundPage && not isGivenUp then
             let told, kept = LetGo.dropWeapons world actions [ raw.Beat ] told
             // What code has moved itself (#535).
-            let told, again, moved = Throws.dropMoved world mechanics.Events told
+            let told, again, moved = Throws.dropMoved world told
             told, again, kept @ moved
         else
             told, [], []

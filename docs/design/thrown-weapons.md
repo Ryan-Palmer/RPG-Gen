@@ -13,57 +13,41 @@ weapons, and for 0 of 11 in the last two runs of #399. Code now moves it. The mo
   Code leaves all nine alone. The rule was written with these orders in sight, so this is no blind test.
 - After a throw the player goes on as if the weapon were there: "strikes at the guard with his dagger" in the next round.
 
-## 2. Which throws code knows
+## 2. The rule
 
-By the order's words, read narrowly. The plan names the weapon of a blow, never that it is thrown: "stabs with her dagger" and "hurls her dagger" are the same plan.
-So the words are needed for that one fact. **In doubt nothing leaves the hand:** a weapon that stays though it was thrown is the old, small fault, and one lost by an honest order is a new, large one.
+- **Thrown:** the weapon lies on the ground after the hero's turn, hit or miss, and never goes to the foe. **As the next round begins it is in hand again,** ready if it was, whatever the hero does then.
+- **Laid down on purpose:** it stays there until its owner makes a blow with it, at no cost (SRD: picking up a weapon is part of the attack), or until the fight ends.
+- **When the party holds the field** (`Won`, `Routed`), every weapon that still lies there is with its owner. When the party flees, yields or falls, it stays.
 
-- **Thrown:** throw, hurl, fling, toss, lob or chuck, then the weapon itself, then "at". "Throws up her sword to parry", "throws the weight of her sword at him" and "tosses it from hand to hand" do not fit.
-- **"Hurls it at him"** is the weapon only when the plan makes the blow with that weapon, and the clause before names it and nothing else ("draws her dagger and hurls it at him"). After "grabs a rock" it is the rock.
-- **Dropped:** drop, discard, let go of, lay or put down, then the weapon itself, and there the clause ends, or goes on with "on the ground" or "to show ...". "Drops the tip of her sword" does not fit.
-- The verb must be the hero's own deed: it heads a clause ("orders him to yield and drop his dagger" does not count).
-- An order with if, until, catch, juggle, feint, pretend or threaten lets go of nothing.
-- The turn must be played. A refused or lost turn throws nothing. A hero who is too far away spends the turn closing in, and throws nothing.
-- What the words leave unclear stays as it is on v2: the Resolver may ask its op.
+The thrown weapon comes back before anybody plans the round (`Pipeline.writeTurn` plans on that world, and the round's first events record it). So the plan, the default orders and the smites
+see a hero with a weapon, as on v2. No words are read for the way back. A dagger back too early harms nobody.
 
-**Patterns that went after the review:** "it" for a hero's only weapon; "launch"; a throw with no "at" ("throws the dagger"); an adverb before the verb or after the weapon; "her weapon" for any weapon.
+`Core/Throws.fs`; the state is `World.Lying`, folded from `ItemTransferred` and `WeaponThrown`.
 
-**A closed question instead?** "Does this weapon leave their hand for good?", asked only when an order has such a verb and names a weapon the hero holds. It would know more phrasings. It
-costs a call on about 1 in 80 orders in fights, a labelled set, a blind set and about 15 minutes of GPU. The saved orders do not need it: of 79 that let go of a weapon, the narrow words miss
-none that we saw. 11 of the 79 are the first test's own fights, written with such words, so this leans partly on ourselves. Not proposed now. If play shows throws that are missed, this is the next step, not more patterns.
+## 3. Which throws code knows
 
-`Throws.letsGo`, `Throws.letGo`.
+One pattern: throw, hurl, fling, toss, lob or chuck at the head of a clause, then the weapon itself, then "at". The plan names the weapon of a blow, never that it is thrown, so the words are needed for that
+one fact. In doubt the weapon stays in hand. The turn must be played: a refused or lost turn throws nothing, nor one spent on closing in.
 
-## 3. Where it lands
+**Cut, since a weapon is away for one round only:** "hurls it at him" after "draws her dagger"; the list of doubtful words (if, catch, feint); all patterns for picking up, for blows with something else and for
+smites; and all patterns for dropping. A weapon laid down is the Resolver's op: it asked one both times in the first run, and there are 5 such orders in 7,443.
 
-On the ground where they fight, hit or miss. Never with the foe: a foe who runs would carry it off, and a foe with no weapon would strike with it (#534).
-The page may have it stick in a shoulder. The state remembers who held it (`World.Lying`, folded from the events) until the fight ends.
+`replay.fsx` over 7,443 saved orders: 89 throw a weapon, 40 different ones, each read by eye. The pattern misses no throw that we saw. 24 of the 89 come from our own test fights.
+
+## 4. The stack
 
 One of a stack is not moved: of eight javelins, eight stay on the sheet, as they are gathered after the fight.
 
-## 4. How the hero has it again
-
-- **The next blow with it picks it up, and costs nothing.** The SRD says so: a weapon is picked up as part of the attack. This holds for the player's words
-  ("strikes with her dagger") and for the default order that repeats the last blow.
-- **A blow that names nothing to strike with** is made with it, when the hero holds no other weapon. A punch, a kick or a blow with a stone stays one.
-- **A blow that carries a spell** (a smite) is made with it too, when the words name it or the hero has no other weapon for a blow in reach.
-- **An act that only picks it up needs no dice.** It is the hero's act for the round, as the player said. An act that does more ("snatches up her dagger and leaps across the chasm") keeps its
-  dice, and the weapon is in hand before it.
-- **An act done "with" it** ("lunges past the bandit with her dagger") picks it up too, whatever the act is.
-- **It is ready again** if it was ready when it left the hand, or if no other weapon is.
-- **When the party holds the field** (`Won`, `Routed`), every weapon that still lies there is with its owner again, with no word needed.
-- **When the party flees, yields or falls**, it stays where it lies, in the place's list, and can be picked up there.
-- Another hero may take it up. Then it is theirs until they give it back.
-
 ## 5. The Resolver
 
-Its op for such a weapon on the same page is left out, with no repair: code has already said where the weapon is. Another hero may still catch it. On later pages the
-owner may be handed it, but no foe. When the party surrenders, all ops pass, as before.
+Its ops on a weapon that lies on the ground: to say again that it lies there counts as already applied; to give it to a foe, or break it, is left out with no repair. A hero may take it. When the party surrenders, all
+ops pass, as before.
 
 ## 6. Not changed
 
-A throw is still played as a blow in reach: from a move away the hero closes in first, and from far off cannot throw at all. The SRD gives a
-dagger a range of 20/60 feet. To change that changes the dice of fights, so it is a ticket of its own.
+A throw is still played as a blow in reach (#540). A weapon that code did not see thrown, and that the Resolver hands to a foe, stays with the foe.
+
+*Sections 7 to 9 are the tests of the earlier rule, which read words for the way back.*
 
 ## 7. The play test (marks written before any run)
 
@@ -175,11 +159,19 @@ Eleven of 12 pages: `throw3-02` was won in its first round, so the second smite 
   Code reads the plan's words, so no pattern on them can find what is not there.
 - **The smite.** The plan had named the hammer. A cast has no weapon, so `smites` leaves it in the words, here "with a heavy blow from her warhammer", and the pattern wants "with her warhammer".
 
-### Proposed, not built: no words for the way back
+The rule of section 2 came from this: stop reading words for the way back (the coordinator agreed on 27 December).
 
-**A weapon that a hero threw is in hand again as their next played turn begins, whatever they do.** Section 4 already gives it back at no cost for a blow. This drops the patterns for picking up, for blows
-with something else and for smites (`picked`, `struckWith`, `otherBlow`), and the plan's words no longer matter. On the logs of the three runs it would have given back the weapon in all five misses.
+## 10. The rule as it is now (marks written before any run)
 
-- **What it costs:** a hero who throws a dagger and then only shouts has the dagger again, though nobody said so. The page may still have it on the ground for that turn.
-- **A weapon laid down on purpose** ("to show she means no harm") should stay until a blow is made with it or the fight ends. `World.Lying` would keep which of the two it was.
-- It needs tests and a short run. `rounds-throws-3` is spent.
+`evals/scenarios/rounds-throws-4` (`fights-4.fsx`): six new fights of two rounds, made easier as in section 9 (level 3, foes of 60 hit points), up to 5 minutes of GPU. Round 1: ten throws, one mace laid down. Round 2: seven blows
+with those weapons (two smites, three that name no weapon, two that name it) and four acts that do something else. By the log (`score-4.fsx`, written before the run):
+
+| Mark | Limit |
+|---|---|
+| Thrown in round 1, if the turn was played: on the ground after the act | at most 1 missed |
+| A thrown weapon is in hand as the next round begins | none missed, at least 6 measured |
+| Later blows, the smites among them: struck with that weapon, not refused, not unarmed | none missed, at least 4 measured |
+| Fights that the party wins or the foes run from: the weapon is with its owner at the end | all |
+| Pages against the log, by both blind readers (same brief) | at most 2 |
+
+Reported: whether the Resolver lays the mace down, and pages wrong by either reader.

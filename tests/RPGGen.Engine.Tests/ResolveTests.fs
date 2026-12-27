@@ -308,9 +308,21 @@ let tests =
               let sword =
                   tams.Items.Values |> Seq.find (fun item -> item.Name = "Shortsword" && item.Holder = HeldBy mira)
 
-              let thrown = [ Unequipped(mira, sword.Id); ItemTransferred(sword.Id, InLocation tams.PartyLocation) ]
+              let thrown =
+                  [ ItemTransferred(sword.Id, InLocation tams.PartyLocation)
+                    WeaponThrown sword.Id
+                    Unequipped(mira, sword.Id) ]
 
-              let after = Evolve.fold tams thrown
+              let began =
+                  FightBegan
+                      { Round = 1
+                        Order = []
+                        Timers = []
+                        StartedOnPage = 3
+                        Fled = None
+                        Edges = None }
+
+              let after = Evolve.fold tams (began :: thrown)
 
               let order: PlannedAction =
                   { Actor = mira
@@ -332,15 +344,6 @@ let tests =
 
               let told events = Slice.facts { tams with Combat = None } after events |> String.concat "; "
               Expect.stringContains (told thrown) "left at" "put down off a fight"
-
-              let began =
-                  FightBegan
-                      { Round = 1
-                        Order = []
-                        Timers = []
-                        StartedOnPage = 3
-                        Fled = None
-                        Edges = None }
 
               Expect.stringContains (told (began :: thrown)) "Shortsword: now on the ground here" "thrown in one"
           }
