@@ -158,3 +158,28 @@ By the log (`score-3.fsx`, also written before the run). An act or a blow counts
 | Pages against the log, by both blind readers (same brief) | at most 2 |
 
 A mark missed goes to the coordinator with its count. There is no third mend here.
+
+### The result (run `20261227-174023-535-throws-3`, build of `5327c6d39`): two marks missed
+
+| Mark | Limit | Result |
+|---|---|---|
+| Acts that pick the weapon up and do more | at most 1 missed, 4 measured | **missed: 3 of 5** left it on the ground |
+| Later blows struck with that weapon | none missed, 4 measured | **missed: 1 of 4** (the smite) was struck with bare hands |
+| Thrown in round 1 | at most 1 missed | met: 11 of 12. The other was refused by the plan: "throwing a longsword is not a standard action" |
+| Fights held: the weapon is with its owner | all | met: 4 of 4 weapons, 2 fights |
+| Pages against the log, both readers | at most 2 | met: 0 of 11 |
+
+Eleven of 12 pages: `throw3-02` was won in its first round, so the second smite was not measured.
+
+- **The acts.** The plan keeps one act of an order and drops the picking up: "Mira leaps over the wolf to find a better position", "shouts at the Drowned Lurker to surrender". In the two that passed it kept a word of it.
+  Code reads the plan's words, so no pattern on them can find what is not there.
+- **The smite.** The plan had named the hammer. A cast has no weapon, so `smites` leaves it in the words, here "with a heavy blow from her warhammer", and the pattern wants "with her warhammer".
+
+### Proposed, not built: no words for the way back
+
+**A weapon that a hero threw is in hand again as their next played turn begins, whatever they do.** Section 4 already gives it back at no cost for a blow. This drops the patterns for picking up, for blows
+with something else and for smites (`picked`, `struckWith`, `otherBlow`), and the plan's words no longer matter. On the logs of the three runs it would have given back the weapon in all five misses.
+
+- **What it costs:** a hero who throws a dagger and then only shouts has the dagger again, though nobody said so. The page may still have it on the ground for that turn.
+- **A weapon laid down on purpose** ("to show she means no harm") should stay until a blow is made with it or the fight ends. `World.Lying` would keep which of the two it was.
+- It needs tests and a short run. `rounds-throws-3` is spent.

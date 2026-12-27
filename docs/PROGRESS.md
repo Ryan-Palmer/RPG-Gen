@@ -90,7 +90,7 @@ The board has the order (`gh project view 1 --owner Ryan-Palmer --web`). Work in
 | #319 animal companions | `animals-319-74497b` |
 | #382, #392 refused and false acts | `refused-acts-392` |
 | #399, #400 fights on the page | `round-pages-400-224423` |
-| #535 code moves a thrown or dropped weapon and gives it back: mended after the review, one mark of the second run failed and mended; to do by the coordinator: review, gate. Then #531 | `thrown-weapons-535` |
+| #535 code moves a thrown or dropped weapon and gives it back: mended after the review; the third run missed two marks (a pick-up inside a bigger act 3 of 5, a smite 1 of 4). Waits for the coordinator: the proposal in `docs/design/thrown-weapons.md` section 9, or land as it is. Then #531 | `thrown-weapons-535` |
 | In progress with no branch pushed yet | #441 |
 
 Rules that hold for every run: never judge a mark across a change of LM Studio's engine (`docs/evals.md`, #427); after a change to a prompt, schema or Core rule, `compass` and `skirmish` are recorded again once, on the merged branches.
