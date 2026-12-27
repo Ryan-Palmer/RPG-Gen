@@ -425,7 +425,7 @@ let met: OnRoad list =
         Choice = "The farmer trusts the notary, and nobody has warned her."
         People =
           [ { Look = "a notary with a travelling inkwell and a quick smile"
-              Pronouns = Pronouns.He }
+              Pronouns = Pronouns.They }
             { Look = "a farmer wiping her hands clean to sign"
               Pronouns = Pronouns.She } ]
         Ride = false
@@ -552,14 +552,14 @@ let met: OnRoad list =
         Land = None
         Ends = []
         Text =
-          "Between here and {place}, an eel catcher says, somebody has been emptying other people's traps and leaving a fair price in each. He wants to know who pays so well and never asks."
+          "Between here and {place}, an eel catcher says, somebody has been emptying other people's traps and leaving a fair price in each. The puzzle is who pays so well and never asks."
         Told =
           Some
-              "An eel catcher with wet sleeves sat puzzling aloud: somewhere between that spot and {place}, somebody had been emptying other people's traps and leaving a fair price in each. He wanted to know who paid so well and never asked."
+              "An eel catcher with wet sleeves sat puzzling aloud: somewhere between that spot and {place}, somebody had been emptying other people's traps and leaving a fair price in each. The puzzle was who paid so well and never asked."
         Choice = "Who pays a fair price for eels and will not ask first?"
         People =
           [ { Look = "an eel catcher with wet sleeves and a full purse"
-              Pronouns = Pronouns.He } ]
+              Pronouns = Pronouns.They } ]
         Ride = false
         Risk = false
         Foe = None
@@ -774,14 +774,14 @@ let met: OnRoad list =
         Land = Some Terrain.Open
         Ends = []
         Text =
-          "A horse doctor says that horses are coughing in three inns, and all three bought hay at {place}. She wants to know what other travellers' beasts have been eating before she accuses anybody."
+          "A horse doctor says that horses are coughing in three inns, and all three bought hay at {place}. The doctor wants to know what other travellers' beasts have been eating before accusing anybody."
         Told =
           Some
-              "A horse doctor was stopping travellers, with hay seeds in a paper. Horses were coughing in three inns, and all three had bought hay at {place}; before she accused anybody, she wanted to know what other travellers' beasts had been eating."
+              "A horse doctor was stopping travellers, with hay seeds in a paper. Horses were coughing in three inns, and all three had bought hay at {place}; before accusing anybody, the doctor wanted to know what other travellers' beasts had been eating."
         Choice = "A wrong guess would ruin an honest hay seller."
         People =
           [ { Look = "a horse doctor with hay seeds in a paper"
-              Pronouns = Pronouns.She } ]
+              Pronouns = Pronouns.They } ]
         Ride = false
         Risk = true
         Foe = None
@@ -1280,14 +1280,14 @@ let met: OnRoad list =
         Land = None
         Ends = []
         Text =
-          "A loom mender heard at {place} that the weavers of the district have agreed to cut every bolt of cloth a hand short. He is asking travellers to let him measure their shirts."
+          "A loom mender heard at {place} that the weavers of the district have agreed to cut every bolt of cloth a hand short. The mender is asking travellers for leave to measure their shirts."
         Told =
           Some
-              "A loom mender with a measuring stick was stopping travellers, and asking them to let him measure their shirts. He had heard at {place} that the weavers of the district had agreed to cut every bolt of cloth a hand short."
+              "A loom mender with a measuring stick was stopping travellers, and asking for leave to measure their shirts. The news from {place} was that the weavers of the district had agreed to cut every bolt of cloth a hand short."
         Choice = "Buyers would get honest cloth, but every weaver in the district would be angry."
         People =
           [ { Look = "a loom mender with a measuring stick"
-              Pronouns = Pronouns.He } ]
+              Pronouns = Pronouns.They } ]
         Ride = false
         Risk = true
         Foe = None
@@ -1297,14 +1297,14 @@ let met: OnRoad list =
         Land = None
         Ends = []
         Text =
-          "A horse slaughterer drives an empty cart with a healthy old plough horse tied behind. She has been paid to kill it, and offers a lift to anybody who can give her a reason not to."
+          "A horse slaughterer drives an empty cart with a healthy old plough horse tied behind. The slaughterer has been paid to kill it, and offers a lift to anybody with a reason not to."
         Told =
           Some
-              "A horse slaughterer in a scrubbed leather apron was driving an empty cart, with a healthy old plough horse tied behind. She had been paid to kill it, and offered a lift to anybody who could give her a reason not to."
+              "A horse slaughterer in a scrubbed leather apron was driving an empty cart, with a healthy old plough horse tied behind. The slaughterer had been paid to kill it, and offered a lift to anybody with a reason not to."
         Choice = "Can a healthy horse be saved without cheating the farmer who paid?"
         People =
           [ { Look = "a horse slaughterer in a scrubbed leather apron"
-              Pronouns = Pronouns.She } ]
+              Pronouns = Pronouns.They } ]
         Ride = true
         Risk = false
         Foe = None
@@ -1809,14 +1809,14 @@ let met: OnRoad list =
         Land = Some Terrain.Open
         Ends = []
         Text =
-          "Thunder is rolling round the hills, and a quarry carter is hauling twelve barrels of blasting powder under a wet sheet. He offers seats to anybody who will hold down the corners."
+          "Thunder is rolling round the hills, and a quarry carter is hauling twelve barrels of blasting powder under a wet sheet. There are seats for anybody who will hold down the corners."
         Told =
           Some
-              "A quarry carter with no eyebrows was hauling twelve barrels of blasting powder under a wet sheet, with an ear open for thunder. In a very gentle voice, he offered seats to anybody who would hold down the corners."
+              "A quarry carter with no eyebrows was hauling twelve barrels of blasting powder under a wet sheet, with an ear open for thunder. In a very gentle voice, the carter offered seats to anybody who would hold down the corners."
         Choice = "The seats are free, and lightning has already split a tree."
         People =
           [ { Look = "a carter with no eyebrows and a very gentle voice"
-              Pronouns = Pronouns.He } ]
+              Pronouns = Pronouns.They } ]
         Ride = true
         Risk = true
         Foe = None
@@ -1961,7 +1961,7 @@ let met: OnRoad list =
         Choice = "A steady walk gives them their tune, and a playful one makes another."
         People =
           [ { Look = "a singing teacher with a pitch pipe on a string"
-              Pronouns = Pronouns.She } ]
+              Pronouns = Pronouns.They } ]
         Ride = false
         Risk = false
         Foe = None
@@ -2028,14 +2028,14 @@ let met: OnRoad list =
         Land = Some Terrain.Rough
         Ends = []
         Text =
-          "A stone nose as big as a cow is going uphill on an ox cart, for a statue that somebody else carved. The carver rides in the left nostril and offers the right one to anybody going her way."
+          "A stone nose as big as a cow is going uphill on an ox cart, for a statue that somebody else carved. The carver rides in the left nostril and offers the right one to anybody going the same way."
         Told =
           Some
-              "A stone nose as big as a cow was going uphill on an ox cart, to be fixed to a statue that somebody else had carved. The nose's maker rode in the left nostril, and offered the right one to anybody going her way."
-        Choice = "A snug seat, with a carver who has just begun to doubt her measurements."
+              "A stone nose as big as a cow was going uphill on an ox cart, to be fixed to a statue that somebody else had carved. The nose's maker rode in the left nostril, and offered the right one to anybody going the same way."
+        Choice = "A snug seat, with a carver who has just begun to doubt the measurements."
         People =
           [ { Look = "a stone carver with a folding rule"
-              Pronouns = Pronouns.She } ]
+              Pronouns = Pronouns.They } ]
         Ride = true
         Risk = false
         Foe = None
@@ -2103,7 +2103,7 @@ let met: OnRoad list =
         Choice = "People are waiting for those letters, and the goose is settled on her eggs."
         People =
           [ { Look = "a letter carrier with a pecked hand"
-              Pronouns = Pronouns.She } ]
+              Pronouns = Pronouns.They } ]
         Ride = false
         Risk = true
         Foe = None
@@ -2120,7 +2120,7 @@ let met: OnRoad list =
         Choice = "One clear voice could turn the roof, and one wrong word could drop it."
         People =
           [ { Look = "a carpenter with a pole on each shoulder"
-              Pronouns = Pronouns.He } ]
+              Pronouns = Pronouns.They } ]
         Ride = false
         Risk = true
         Foe = None
@@ -2646,7 +2646,7 @@ let met: OnRoad list =
           [ { Look = "a mayor with her chain tucked in"
               Pronouns = Pronouns.She }
             { Look = "a town councillor with a spade"
-              Pronouns = Pronouns.He } ]
+              Pronouns = Pronouns.They } ]
         Ride = false
         Risk = true
         Foe = None
@@ -2716,7 +2716,7 @@ let met: OnRoad list =
           [ { Look = "a drover with half a beard"
               Pronouns = Pronouns.He }
             { Look = "a barber with the hiccups"
-              Pronouns = Pronouns.She } ]
+              Pronouns = Pronouns.They } ]
         Ride = false
         Risk = true
         Foe = None
@@ -2906,11 +2906,11 @@ let met: OnRoad list =
           "Four hired mourners are practising their weeping beside the road, and can be heard a long way off. The youngest cannot squeeze out one tear, and asks everybody who passes for the saddest thing they know."
         Told =
           Some
-              "Four hired mourners were practising beside the road, and three of them howled so well that birds left the trees. The youngest could not squeeze out one tear, and she asked everybody who passed for the saddest thing they knew."
-        Choice = "A true sorrow would help her, but she will use it at work."
+              "Four hired mourners were practising beside the road, and three of them howled so well that birds left the trees. The youngest could not squeeze out one tear, and asked everybody who passed for the saddest thing they knew."
+        Choice = "A true sorrow would help, but it will be used at work."
         People =
           [ { Look = "an apprentice mourner with a dry handkerchief"
-              Pronouns = Pronouns.She } ]
+              Pronouns = Pronouns.They } ]
         Ride = false
         Risk = false
         Foe = None
@@ -3223,7 +3223,7 @@ let met: OnRoad list =
           [ { Look = "a retired baker with rolled sleeves"
               Pronouns = Pronouns.She }
             { Look = "a retired baker with a lunch basket"
-              Pronouns = Pronouns.He } ]
+              Pronouns = Pronouns.They } ]
         Ride = false
         Risk = false
         Foe = None
