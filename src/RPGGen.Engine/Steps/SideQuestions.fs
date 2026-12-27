@@ -712,15 +712,15 @@ let askStrike (engine: Engine) (world: World) (input: string) (action: PlannedAc
 let askDescribed (engine: Engine) (world: World) before input (hero: Character) holds ct =
     let people = AttackChoice.describedPeople world hero
 
-    [ people; List.rev people ]
-    |> untilShort holds (fun order ->
+    [ false, people; true, List.rev people ]
+    |> untilShort holds (fun (isTurned, order) ->
         task {
             let! odds, call =
                 askOdds
                     engine
                     "describedcheck"
                     QuestionPrompts.describedRule
-                    (QuestionPrompts.describedQuestion before input hero.Name order)
+                    (QuestionPrompts.describedQuestion before input hero.Name isTurned order)
                     (AttackChoice.describedWords order)
                     ct
 

@@ -565,14 +565,14 @@ let strikeQuestion (input: string) (hero: string) (order: string list) =
 
 // ---------- The described question (#478, docs/design/described-targets.md) ----------
 // Asked only where code would refuse a blow at somebody not hostile whom nobody names: whom do the player's words mean?
-// Everybody here is an answer, so two who fit alike share the odds. Asked with the people in both orders; odds from the first
+// Everybody here is an answer, so two who fit alike share the odds. Asked with the answers in both orders; odds from the first
 // word; verdict in Core (AttackChoice.settleDescribed). Worded from the tuning set alone, without sight of the blind one.
 
 let describedRule =
     "You help run a D&D 5e storybook game. You say whom one hero strikes, by what the player writes."
 
-/// `people`: everybody here who is no companion, in the order asked.
-let describedQuestion (before: string) (input: string) (hero: string) (people: Character list) =
+/// `people`: everybody here who is no companion, in the order asked. `isTurned`: the two other answers stand first.
+let describedQuestion (before: string) (input: string) (hero: string) (isTurned: bool) (people: Character list) =
     let look (person: Character) =
         match
             [ person.Concept; person.Visual ]
@@ -582,6 +582,12 @@ let describedQuestion (before: string) (input: string) (hero: string) (people: C
         | [] -> person.Name
         | words -> $"""{person.Name}: {String.concat "; " words}"""
 
+    let listed = people |> List.mapi (fun index person -> $"{index + 1}: {look person}")
+
+    let others =
+        [ $"{AttackChoice.NoneOfThem}: the blow lands on a thing, a beast or somebody not in this list, also on what one of these people holds, wears or keeps; or {hero} only guards, warns or speaks to one of them"
+          $"{AttackChoice.Unclear}: the player's words for the one struck are true of two of these people, and nothing in the text tells which" ]
+
     String.Join(
         "\n",
         [ if before <> "" then
@@ -589,10 +595,7 @@ let describedQuestion (before: string) (input: string) (hero: string) (people: C
           yield $"The player writes: {input}"
           yield $"If the player writes I or my, that is {hero}."
           yield $"Whom does {hero} strike?"
-          yield! people |> List.mapi (fun index person -> $"{index + 1}: {look person}")
-          yield
-              $"{AttackChoice.NoneOfThem}: somebody or something else, or nobody. Whom {hero} only guards, warns or speaks to is not struck"
-          yield $"{AttackChoice.Unclear}: the words fit two of these people equally well, and nothing tells which"
+          yield! (if isTurned then others @ listed else listed @ others)
           yield oneWord (AttackChoice.describedWords people) ]
     )
 
