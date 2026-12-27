@@ -263,6 +263,14 @@ let tests =
               Expect.equal (Recruit.invited [ says "YES"; says "NO" ]) Recruit.Doubt "split"
               Expect.equal (Recruit.invited [ says "CLAIM" ]) Recruit.Doubt "a claim"
               Expect.equal (Recruit.invited [ None ]) Recruit.Doubt "no odds"
+
+              let shares yes no claim = Some(Map [ "YES", yes; "NO", no; "CLAIM", claim ])
+              // Odds of saved lines (#559).
+              Expect.equal (Recruit.invited [ shares 0.49 0.51 0.0 ]) Recruit.AsksNot "more likely no than all else"
+              Expect.equal (Recruit.invited [ shares 0.35 0.65 0.0 ]) Recruit.AsksNot "likely no"
+              Expect.equal (Recruit.invited [ shares 0.49 0.41 0.1 ]) Recruit.Doubt "a likely ask"
+              Expect.equal (Recruit.invited [ shares 0.75 0.01 0.24 ]) Recruit.Doubt "a claim read as an ask"
+              Expect.equal (Recruit.invited [ says "YES"; shares 0.45 0.55 0.0 ]) Recruit.Doubt "a split"
           }
 
           test "a typed ask takes the place of the check it was read from, or of the asker's only act" {
