@@ -117,3 +117,7 @@ Offline, the same counter, runs started from 22 December to 21:20 on the 24th. P
 - **Another name:** since midday, the counter found 4 pairs whose first one was rewritten on the same page (some copied by replays). I read them: none is one being made twice.
 
 **Advice: leave it parked.** The rule needs no GPU time, and its marks above still stand. But it would act about 4 times in 10,000 pages, and not on the case the ticket was filed for.
+
+## 27 December
+
+Counted again on every run since 24 December, with blind readers: 16 doubles and 18 real others in 8,806 pages. Still parked: `known-already.md`.
