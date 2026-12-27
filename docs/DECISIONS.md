@@ -55,7 +55,7 @@ Dated one-line entries: what was decided, why, and the evidence (eval run id or 
 - Speaking for themselves: #253 (parked) → #263. Companions #224, animals #319. Library #330, #331. Pronouns #311, #310, #323. Everyday look #243, #258. The arc's own person #356. People the state does not hold #415.
 
 **Places and travel**
-- Entering, leaving and moving: #83, #182, #188, #384, #391. A place's new look #325, a place made twice #368 (it changed part of #182). Map #340, #349, #365. Travel #348.
+- Entering, leaving and moving: #83, #182, #188, #384, #391. A place's new look #325, a place made twice #368 (it changed part of #182). Map #340, #349, #365, #536. Travel #348.
 
 **What the players may know**
 - #77, #40, #91, #238 → #432, #239, #255, #121. Ask the DM #120, #124.
@@ -873,3 +873,4 @@ The audit's "fixPrices 0 in story play" holds only because stories rarely buy an
 - 2026-12-25 — **#530: a hero's potion that a `Heal` was poured from is used up by code.** The Resolver writes the `Heal` and leaves the potion whole, so it healed for ever (4 of 4 such pages on builds without a rule for it). The `Heal`'s own reason must name the potion; the player's words do not count, since they may leave it in the pack (one saved page does). No refusal, repair or question. `Core/Rules/Potions.fs`.
 - 2026-12-25 — **#534: a foe strikes only with a weapon it still holds.** Core used the first line of the stat block whoever had the weapon: 18 of 4,529 saved blows (12 without replays, by 6 foes). Now its next line, else a weapon it came by, else an Unarmed Strike. The hampered edge of a won disarm stays: it adds at most 2.3 points of lost fights to what the lost weapon does. `docs/design/lost-weapons.md`.
 - 2026-12-27 — **#509: the strike question is part of play** (Ryan, relayed by the coordinator: "Yes, put it in", after hearing that one mark failed, 1 of 10, and that the party lost 222 hit points against 165 in the play test). A hero who only readies or guards no longer begins the fight: 13 of 23 such fights to 0 of 15. No switch. "Draws X to strike" is still read as a blow (#520). `docs/design/answers-and-attacks.md`.
+- 2026-12-27 — **#536: the map shows a place next door by its name, before a page names it, and its button goes there.** Ryan, 23 Dec: shrouded "apart from the places adjoining where you are". No plain word instead: 635 of 987 places in sight already show a name that no page gave in full, so a nameless mark would point at the plan's own places. A name that may tell of somebody the party has not met stays hidden (32 of 1,173). Only the map and the button read the new rule (`PlayersView.seenOnMap`); both cassettes replay unchanged. `docs/design/map-next-door.md`.
