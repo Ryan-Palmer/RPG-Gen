@@ -1,0 +1,56 @@
+# The party is at the place and the event does not come (#288, 27 December)
+
+#560's control (`spikes/inner-place-560/control.fsx`): in 17 stories of the builds with #469, 48 of 91 waits with the
+party at the right place ended with no event. `spikes/act-end-288/waits.fsx` (no model) reads each of them.
+
+**The count first.** The `hunt2` stories replay one saved story, so the same waits are in them up to four times. **39 of
+the 48 are different waits.** #560's 43 of 91, and 43 of 213 pages, hold the same copies.
+
+## What stood in the way
+
+Each different wait by its first lost chance:
+
+| Waits of 39 | First lost chance |
+|---|---|
+| 12 | Another event of the place had the page (one event a page): 6 given to the other, 6 found due or asked first |
+| 9 | Due, and the going-away question held it |
+| 6 | The "are the heroes there" question was not sure (0.9 in both orders) |
+| 5 | Due, and the party left with that very page |
+| 4 | It awaits a person who is elsewhere |
+| 3 | Other |
+
+Of the 21 waits that were ever found due, the first page after that: **going-away question 11**, party left 9, other 1.
+18 were never found due.
+
+- **A page never dropped an event it was given:** 0 pages.
+- **"Given on arriving only" is not so:** an event is found due again on later pages of a stay.
+- **A way or a job took none of these pages** (1 page held for a favour asked).
+- **What is not recorded:** the saved page does not keep which rule of `Arrival.waits` held. The page's marks and events
+  rebuild it for every held page here, so no record was added. One wait (`campaign-file-2`, another branch's build,
+  8 pages) asked no question at all, and why is not known.
+
+## One rule, not built: the going-away question
+
+"One event a page" covers more waits, but each of those pages did bring an event, which is the rule working; what would
+help there is not to place two at one spot (#551, #560). The going-away question is the largest wrong hold.
+
+It asks: "Do these words take the heroes away from {place}, or set them to fight, to flee or to sleep?" The 20 lines it
+held in these waits are mostly a step inside the place: climb further up, search the shoreline, step deeper into the
+cave, pull the other one out of the sludge. By my reading (no labels yet) one plainly heads off ("toward the deep
+quarry"). It was measured before it was built: 15 of 39 talking, searching and looking lines waited
+(`event-next-page-marks.md`).
+
+**The rule:** the question asks only whether the words take them **out of** the place to another one, or set them to
+fight, flee or sleep, and says that to go further in, to climb, to search or to go up to somebody or something there is to
+stay. Code's own holds stay as they are.
+
+**Marks, frozen before any answer.**
+
+- **Tuning set:** the 71 lines of `spikes/event-next-469/lines.json` and the 20 above.
+- **Blind set, run once:** 80 other lines from saved pages at a waiting place, drawn by code, each labelled STAY or GO by
+  two blind readers before the model sees it; a line they differ on is dropped.
+- **W1:** STAY lines go on: at least 9 in 10.
+- **W2:** GO lines that go on: at most 1 in 10 (the 71 lines had 3 of 32).
+- **W3:** the old wording is asked over the same blind set, so that the gain is read against it.
+
+It needs about 10 GPU minutes. It goes in after the point-again run of `act-end.md`, not into it.
