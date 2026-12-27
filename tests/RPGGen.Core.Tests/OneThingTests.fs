@@ -31,11 +31,43 @@ let private person name block concept visual carrying =
 
 let private thug name carrying = person name (Some "bandit") "a thug" "a broad man" carrying
 
+/// Every thing's id that a value holds, however deep: no kind of event is forgotten.
+let rec private idsIn (value: objnull) : ItemId list =
+    match value with
+    | null -> []
+    | :? ItemId as id -> [ id ]
+    | :? string -> []
+    | :? System.Collections.IEnumerable as many ->
+        [ for one in many do
+              yield! idsIn one ]
+    | value ->
+        let shape = value.GetType()
+
+        if Reflection.FSharpType.IsUnion shape then
+            Reflection.FSharpValue.GetUnionFields(value, shape) |> snd |> List.ofArray |> List.collect idsIn
+        elif Reflection.FSharpType.IsRecord shape then
+            Reflection.FSharpValue.GetRecordFields value |> List.ofArray |> List.collect idsIn
+        else
+            []
+
+/// Nothing speaks of a thing that is not there, and the world breaks no rule that it kept before.
+let private isWhole (start: World) (before: Event list) (events: Event list) =
+    let world = Evolve.fold start events
+
+    Expect.isEmpty
+        (events |> List.collect idsIn |> List.filter (world.Items.ContainsKey >> not))
+        "every event names a thing that is there"
+
+    Expect.isEmpty
+        (Invariants.check start world |> List.except (Invariants.check start (Evolve.fold start before)))
+        "no invariant broken"
+
 /// The world after an answer with this beat: each live thing of the name with who has it, or the place it lies in.
 let private after (start: World) beat ops =
     let applied = Decide.applyInOrder (ctx [ 4 ]) start ops
     Expect.isEmpty applied.Rejected "no op is refused"
     let events = OneThing.settle start beat ops [] applied.Events
+    isWhole start applied.Events events
     events, Evolve.fold start events
 
 let private things (world: World) (name: string) =
@@ -177,6 +209,32 @@ let tests =
                   | TookUp(_, OwnThing.Thing id) ->
                       Expect.isTrue (world.Items.ContainsKey id) "their own thing is there"
                   | _ -> ()
+          }
+
+          test "a thing that another op of the answer names is left as it was made" {
+              let key = gear "Iron Key" "A rusty key." "here"
+              let keeper = person "Keeper" None "a keeper" "a bent man" [ "iron-key" ]
+              let handed = TransferItem(ItemId "iron-key", Destination "mira")
+
+              for ops in [ [ key; keeper; handed ]; [ keeper; key; handed ]; [ key; handed; keeper ] ] do
+                  Expect.contains (where "He hands Mira the key." ops "Iron Key") "mira" "Mira has it"
+
+              let _, broken = after world "" [ key; keeper; DestroyItem(ItemId "iron-key", "it snaps") ]
+              Expect.isTrue (broken.Items[ItemId "iron-key"].Tags.Contains "destroyed") "it snapped"
+
+              let promised = PromiseReward(CharacterId "keeper", 0, Some(ItemId "iron-key"), "help")
+              let applied = Decide.applyInOrder (ctx [ 4 ]) world [ key; keeper; promised ]
+              let refused = applied.Rejected |> List.map _.Op
+              isWhole world applied.Events (OneThing.settle world "" [ key; keeper; promised ] refused applied.Events)
+          }
+
+          test "what lies in a thing keeps the thing it lies in" {
+              let satchel = gear "Leather Satchel" "Worn." "here"
+              let courier = person "Courier" None "a courier" "a thin man" [ "leather-satchel" ]
+              let letter = gear "Sealed Letter" "Red wax." "leather-satchel"
+              let _, world = after world "" [ satchel; courier; letter ]
+              Expect.equal (things world "Sealed Letter") [ "in leather-satchel" ] "the letter"
+              Expect.isTrue (world.Items.ContainsKey(ItemId "leather-satchel")) "its satchel"
           }
 
           test "what a guard wears or wields is never taken from them, nor made plain gear" {

@@ -41,6 +41,26 @@ let private toHero (start: World) (spec: NewItem) =
     not holdsNothing
     && Denials.holderOf start Set.empty target |> Option.exists (fun who -> List.contains who start.Party)
 
+/// The things that an event speaks of, beside the one it makes and those that somebody wears, wields or takes up.
+let private named (event: Event) : ItemId list =
+    match event with
+    | ItemCreated { Holder = InContainer box } -> [ box ]
+    | ItemTransferred(id, InContainer box) -> [ id; box ]
+    | ItemTransferred(id, _)
+    | ItemDestroyed(id, _)
+    | QuantitySet(id, _)
+    | Unequipped(_, id)
+    | TagSet(EntityRef.Item id, _)
+    | TagRemoved(EntityRef.Item id, _)
+    | DescriptionUpdated(EntityRef.Item id, _)
+    | LookWritten(EntityRef.Item id, _, _)
+    | DcSet { Against = Obstacle.Thing id }
+    | DcsForgotten(Obstacle.Thing id) -> [ id ]
+    | BroughtGiven(_, ids) -> ids
+    | ShopSet(_, shop) -> shop.Goods
+    | PromiseMade promise -> Option.toList promise.Item
+    | _ -> []
+
 /// What becomes of the items of one name: those made anew by the event's place in the list, None for one that goes.
 type private Change = (int * Item option) list
 
@@ -94,8 +114,9 @@ let private changes
               yield! copies |> List.skip paired.Length |> gone ]
 
 /// The page's events with each such thing made once, with the one who carries it: as the `CreateItem` tells it. It stays where it was
-/// made, and in nobody's hands, when nobody could carry it or the answer itself says that it fell. Left alone: a thing that the answer gives a hero, and a
-/// pile of another size than the hands. `start`: the world before the ops; `beat`: the answer's own words; `refused`: the ops of it that
+/// made, and in nobody's hands, when nobody could carry it or the answer itself says that it fell. Left alone: a thing that the answer gives a hero, a
+/// pile of another size than the hands, and a name of which the one to go is spoken of by another event (handed over, broken, promised, with
+/// something in it). `start`: the world before the ops; `beat`: the answer's own words; `refused`: the ops of it that
 /// the rules did not take.
 let settle (start: World) (beat: string) (ops: Op list) (refused: Op list) (events: Event list) : Event list =
     let slug = Slug.ofName
@@ -140,6 +161,8 @@ let settle (start: World) (beat: string) (ops: Op list) (refused: Op list) (even
             | _ -> None)
         |> Set.ofList
 
+    let spokenOf = events |> List.collect named |> Set.ofList
+
     let changed =
         items
         |> List.groupBy (snd >> _.Name >> slug)
@@ -156,7 +179,13 @@ let settle (start: World) (beat: string) (ops: Op list) (refused: Op list) (even
                        | HeldBy who -> not (List.contains who start.Party)
                        | _ -> false)
 
-            changes start beat made copies)
+            let found = changes start beat made copies
+
+            let isNeeded =
+                group
+                |> List.exists (fun (index, item) -> spokenOf.Contains item.Id && List.contains (index, None) found)
+
+            if isNeeded then [] else found)
         |> List.filter (fun (index, change) ->
             match events[index], change with
             | ItemCreated item, None -> not (inUse.Contains item.Id)

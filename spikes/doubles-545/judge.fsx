@@ -10,6 +10,8 @@ open RPGGen.Engine
 type Row =
     { Run: string; Story: string; Page: int; Which: string; Refused: string list; Idle: string list
       Events: Event list
+      /// Ids of things that an event names and that are not there, and rules of the world broken: none is right.
+      Broken: string list
       /// Every thing made on the page: its name, how many, its kind, where it is, and who or what that is.
       Made: string list
       /// Each hero's things by name at the end, those in their things too.
@@ -17,6 +19,19 @@ type Row =
       /// Things in the world by name at the end.
       Things: string list
       Ops: string list; Input: string; Beat: string; Narration: string }
+
+/// Every thing's id that a value holds, however deep.
+let rec idsIn (value: obj) : ItemId list =
+    match value with
+    | null -> []
+    | :? ItemId as id -> [ id ]
+    | :? string -> []
+    | :? System.Collections.IEnumerable as many -> [ for one in many do yield! idsIn one ]
+    | _ ->
+        let shape = value.GetType()
+        if Reflection.FSharpType.IsUnion shape then Reflection.FSharpValue.GetUnionFields(value, shape) |> snd |> List.ofArray |> List.collect idsIn
+        elif Reflection.FSharpType.IsRecord shape then Reflection.FSharpValue.GetRecordFields value |> List.ofArray |> List.collect idsIn
+        else []
 
 let from = fsi.CommandLineArgs |> Array.tryItem 2 |> Option.defaultValue "20261201"
 
@@ -69,6 +84,10 @@ let judge (turn: Saved.Turn) which (ops: Op list) =
       Refused = applied.Rejected |> List.map Json.serialize
       Idle = applied.Idle |> List.map (snd >> Json.serialize)
       Events = events
+      Broken =
+        [ for id in events |> List.collect idsIn |> List.distinct do
+              if not (world.Items.ContainsKey id) then $"no thing {Id.item id}"
+          yield! Invariants.check turn.Before world |> List.except (Invariants.check turn.Before (Evolve.fold turn.Before applied.Events)) ]
       Made = events |> List.choose (function ItemCreated item -> Some $"{item.Name} x{item.Quantity} {(string item.Kind).Split(' ')[0]} {place item} | {item.Description}" | _ -> None)
       Held =
         live |> List.choose (fun item ->

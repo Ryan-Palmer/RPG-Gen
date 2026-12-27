@@ -15,7 +15,7 @@
 1. A thing that a new person carries and the answer also makes by itself (the same name) is one thing: theirs, with the look, kind and worth of the `CreateItem`.
 2. It stays where it was made, and in nobody's hands, when nobody could carry it (a boat, a cart, a fire), or when the Beat or its description says that it fell.
 3. One crate and two carriers is one crate. Weapons and armour are one each, and nobody loses one.
-4. Left alone: a crate each with no `CreateItem`; a thing given to a hero by name; a pile of another size than the hands.
+4. Left alone: a crate each with no `CreateItem`; a thing given to a hero by name; a pile of another size than the hands; and a name of which the one to go is spoken of by another op of the answer (handed over, broken, promised, or with something in it), so that no op names a thing that is gone.
 5. The stat block's own gear, named again in `Carrying`, is not made again (`Decide.newNpc`).
 6. A weapon or armour holds nothing (`Decide.inside`): the thing is with whoever has the weapon, or lies beside it. A dagger in a boot is fine.
 
@@ -53,6 +53,8 @@ What that costs, counted on later saved pages (`later.fsx`): of 696 copies that 
 What somebody wears or wields is never taken from them, nor made plain gear. On all saved pages no worn thing is missing after the rule.
 
 ## Checks
+
+An outside review (27 December) found that a key made "here", carried by a new keeper and handed to Mira by the same answer, was lost to her. Cured by rule 4. On the 11,355 saved answers nothing is newly broken: every event names a thing that is there, and `Invariants.check` finds nothing new. None of them had the fault, so all 713 gains stay.
 
 Four test projects pass (`OneThingTests`, `OneThingPageTests` are new). Both recordings replay as they are. The 19 offline `--check` lists I ran (ten `exploits` sets and nine other commands) print the same in both builds. No story was played with it.
 
