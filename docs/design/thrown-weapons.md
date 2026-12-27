@@ -8,7 +8,7 @@ weapons, and for 0 of 11 in the last two runs of #399. Code now moves it. The mo
 `spikes/thrown-535/replay.fsx`: 7,338 orders of heroes on saved round pages, 4,853 different.
 
 - 68 let go of a weapon by their words: 65 throws and 3 drops. On 52 the turn was played. On the others the hero had fallen, or the act was refused.
-- Nearly all are one act: 46 of the 68 are Fenn's dagger at the same crossbow bandit. There are 19 different orders.
+- Nearly all are one act: 53 of the 68 are Fenn's dagger at the same crossbow bandit. There are 19 different orders.
 - Nine different orders have such a verb and the name of a weapon, but let go of none ("swings her mace at the enforcer to throw him off balance").
   Code leaves all nine alone. The rule was written with these orders in sight, so this is no blind test.
 - After a throw the player goes on as if the weapon were there: "strikes at the guard with his dagger" in the next round.
@@ -36,6 +36,7 @@ One of a stack is not moved: of eight javelins, eight stay on the sheet, as they
 
 - **The next blow with it picks it up, and costs nothing.** The SRD says so: a weapon is picked up as part of the attack. This holds for the player's words
   ("strikes with her dagger") and for the default order that repeats the last blow.
+- **A blow that names nothing to strike with** is made with it, when the hero holds no other weapon. A punch, a kick or a blow with a stone stays one.
 - **An act that only picks it up needs no dice.** It is the hero's act for the round, as the player said.
 - **When the party holds the field** (`Won`, `Routed`), every weapon that still lies there is with its owner again, with no word needed.
 - **When the party flees, yields or falls**, it stays where it lies, in the place's list, and can be picked up there.
@@ -84,4 +85,7 @@ Reported: pages wrong by either reader, ops left out, failed turns.
   is not shown as refused. Prompts and state are the same, so nothing was played again.
 - No turn failed.
 - Two throws of a longbow were played as a check, not as a blow, and one as an unarmed strike. That is as before.
+- **Added after the run, not played:** the blow that names nothing (section 4). Until then a hero whose only weapon lay on the ground could strike with bare hands. No fight of the run
+  showed this case. Core tests cover it. The merge of v2 at `2afd647b7` came after the run too.
+- **What this does not cover:** a weapon that the Resolver hands to a foe when no words that code knows let go of it, such as a throw from far off, stays with the foe after the fight, as before.
 - `rounds-throws` is spent.

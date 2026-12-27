@@ -223,6 +223,48 @@ let played =
               Expect.equal (Throws.settlePickUp fight (check "grabs her dagger")).Kind (check "").Kind "she has it"
           }
 
+          test "a hero whose only weapon lies there strikes with it, though no words name it" {
+              let bare = Evolve.fold fight [ ItemDestroyed(daggerId, "it broke") ]
+              let thrown = (play [ 2 ] bare [ blow (Some sword.Id) "hurls her shortsword at the bandit" ]).World
+              let settled intent = (Throws.settlePickUp thrown (blow None intent)).Kind
+              let own = Attack(banditId, Some sword.Id)
+              Expect.equal (settled "Mira attacks the bandit.") own "her own"
+
+              for intent in [ "punches the bandit"; "attacks him with a stone"; "strikes with her bare hands" ] do
+                  Expect.equal (settled intent) (Attack(banditId, None)) intent
+
+              Expect.equal
+                  (Throws.settlePickUp bare (blow None "attacks")).Kind
+                  (Attack(banditId, None))
+                  "nothing lies there"
+
+              let armed = (play [ 2 ] fight [ throwing ]).World
+
+              Expect.equal
+                  (Throws.settlePickUp armed (blow None "attacks")).Kind
+                  (Attack(banditId, None))
+                  "she has a sword"
+
+              // A throw that the plan had as a blow with nothing.
+              let orders, _ =
+                  CombatOrders.withDefaults
+                      thrown
+                      thrown.Combat.Value
+                      [ blow None "hurls the shortsword at the bandit" ]
+                      []
+
+              let mine = orders |> List.find (fun action -> action.Actor = miraId)
+              Expect.equal mine.Kind own "with no order too"
+
+              let struck =
+                  (play [ 2 ] thrown [ mine ]).Rolls
+                  |> List.exists (function
+                      | Attacked(who, _, name, _, _, _, _, _) -> who = miraId && name = "Shortsword"
+                      | _ -> false)
+
+              Expect.isTrue struck "and the blow is made with it"
+          }
+
           test "a hero ready with nothing has the weapon ready again" {
               let thrown = (play [ 2 ] fight [ blow (Some sword.Id) "hurls her shortsword at the bandit" ]).World
               let next = play [ 2 ] thrown [ blow (Some sword.Id) "strikes with her shortsword" ]

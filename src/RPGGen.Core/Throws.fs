@@ -206,9 +206,25 @@ let pickUp (world: World) (order: PlannedAction) : Event list =
         struck |> Option.orElse said |> Option.map (regain world actor) |> Option.defaultValue []
     | None -> []
 
-/// No dice for picking up one's own weapon.
+/// A blow with the body, or with something named that is no weapon of theirs.
+let private otherBlow =
+    matcher
+        @"\b(?:punch\w*|kick\w*|fists?|knuckles|head-?butt\w*|elbow\w*|knee\w*|bit(?:e|es|ing)|claw\w*|tackl\w*|slap\w*|shoulder\w*|wrestl\w*|strangl\w*|unarmed|bare|with (?:an?|the|his|her|their|my|both|some)\b)"
+
+/// An order that has to do with the hero's own weapon that lies here: no dice for picking it up, and a blow that names nothing
+/// to strike with, by a hero with no other weapon, is made with it.
 let settlePickUp (world: World) (order: PlannedAction) =
     match order.Kind, world.Characters.TryFind order.Actor with
+    | Attack(target, None), Some actor when not (otherBlow.IsMatch order.Intent) ->
+        let isArmed =
+            World.itemsHeldBy actor.Id world
+            |> List.exists (fun item -> item.Kind.IsWeapon && not (item.Tags.Contains "destroyed"))
+
+        match lying world actor with
+        | item :: _ when not isArmed ->
+            { order with
+                Kind = Attack(target, Some item.Id) }
+        | _ -> order
     | Check _, Some actor when (picked world actor order).IsSome ->
         { order with
             Kind = NoRoll "their own weapon lies here" }
