@@ -886,6 +886,15 @@ If J2 is missed, the job goes first.
 
 **A second run**, in what is left of the 4 minutes: eight new lines that name the person (`join-444-2.json`), three times each, the same marks. It also notes whether the question of #444 was asked, and whether the Interpreter had planned a roll.
 
+| | Mark | Second run (53 s) |
+|---|---|---|
+| J1 | at least 18 of 24 | **22 of 24** |
+| J2 | none lost | **none lost** |
+
+**So the order stays as merged.** The question of #444 was asked on 11 of the 24 and said no each time. On the other 13 the Interpreter had planned a roll, so it was not asked; the job is told there, and that roll goes, as before.
+
+**What it does not show.** Whole pages were not written. And of the four lines that press for the hidden thing (first run, reported only), one went for it by the question, three times of three, and rolls before the job is told. On the other three the job is told on that page and nothing is rolled for the secret, unless the player's words themselves press (`JobOffer.settled`). The player has to ask again, once.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 
