@@ -81,6 +81,25 @@ let ofJob (sum: int) (before: int) (moves: Moves) : (int * int64) list =
         |> Option.map List.concat
         |> Option.defaultValue []
 
+/// The same on the page that ends the job, where code writes the pay itself (`JobPaid`), so the answer's must not stand beside it: a
+/// payment of what the job still owes, or a coin a head less, is its pay whatever else is there. Only the very price of a thing
+/// sold stays its price.
+let atEnd (sum: int) (before: int) (moves: Moves) : (int * int64) list =
+    match ofJob sum before moves with
+    | [] ->
+        let left = int64 (sum - before)
+
+        let isPay (payment: (int * int64) list) =
+            let gold = total payment
+
+            left > 0L
+            && not (List.contains (Worth(Some gold)) moves.Sources)
+            && (gold <= left && gold >= max 1L (left - int64 moves.Party)
+                || payment |> List.forall (snd >> (=) left))
+
+        payments moves.Gains |> List.tryFind isPay |> Option.defaultValue []
+    | pay -> pay
+
 /// The gold of them that counts as given for the job before it is done: a part of any size, over what the other sources bring.
 let given (sum: int) (moves: Moves) : int =
     let known =
@@ -99,8 +118,25 @@ let given (sum: int) (moves: Moves) : int =
 
 // ---------- Who else ----------
 
-/// Words of a look that name no trade ("the only one who can help").
-let private nobody = set [ "one"; "person"; "man"; "woman"; "somebody"; "someone"; "figure" ]
+/// Last words of a look that name no trade ("the only one who can help"), or that stand in any sentence ("the other hand").
+let private nobody =
+    set
+        [ "one"
+          "person"
+          "man"
+          "woman"
+          "somebody"
+          "someone"
+          "figure"
+          "hand"
+          "head"
+          "last"
+          "luck"
+          "eldest"
+          "bun"
+          "coffin"
+          "brush"
+          "wine" ]
 
 /// "a weaver with red hands" is a weaver.
 let private trades (person: Character) =

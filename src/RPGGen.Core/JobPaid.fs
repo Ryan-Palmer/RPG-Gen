@@ -66,50 +66,44 @@ let settle
     let payable, away = ended |> List.partition (fun terms -> canPay world ops terms.Asker)
     let accepted = ops |> List.mapi (fun index op -> index, op, world)
 
-    /// The gains that are the pay of these jobs, all of them together or each by its own sum.
-    let payOf (jobs: JobPayment.Terms list) =
-        if jobs.IsEmpty then
-            [], false
-        else
-            let moves =
-                JobAnswer.moves
-                    (fun _ -> false)
-                    (jobs |> List.map _.Quest)
-                    (jobs |> List.map _.Asker)
-                    (World.present world)
-                    said
-                    false
-                    accepted
-                    world
-
-            let sum = jobs |> List.sumBy _.Sum
-            let given = jobs |> List.sumBy _.Given
-
-            match JobCoin.ofJob sum given moves with
-            | [] ->
-                ((moves, []), jobs)
-                ||> List.fold (fun (moves, found) terms ->
-                    let pay = JobCoin.ofJob terms.Sum terms.Given moves
-
-                    { moves with
-                        Gains = moves.Gains |> List.except pay },
-                    found @ pay)
-                |> snd,
+    /// The gains that are the pay of these jobs, all of them together or each by its own sum, but none of those `taken`.
+    let payOf (taken: (int * int64) list) (jobs: JobPayment.Terms list) =
+        let moves =
+            JobAnswer.moves
+                (fun _ -> false)
+                (jobs |> List.map _.Quest)
+                (jobs |> List.map _.Asker)
+                (World.present world)
+                said
                 false
-            | pay -> pay, moves.Sources.IsEmpty
+                accepted
+                world
 
-    let pay, isAll = payOf payable
+        let without pay (moves: JobCoin.Moves) =
+            { moves with
+                Gains = moves.Gains |> List.except pay }
+
+        let moves = moves |> without taken
+
+        match JobCoin.atEnd (jobs |> List.sumBy _.Sum) (jobs |> List.sumBy _.Given) moves with
+        | [] ->
+            ([], jobs)
+            ||> List.fold (fun found terms -> found @ JobCoin.atEnd terms.Sum terms.Given (moves |> without found)),
+            false
+        | pay -> pay, moves.Sources.IsEmpty
+
+    let pay, isAll = if payable.IsEmpty then [], false else payOf [] payable
 
     // Not there to pay it, so code makes their promise after the page.
     let owed =
-        away
-        |> List.collect (fun terms ->
-            let pay = payOf [ terms ] |> fst
+        ([], away)
+        ||> List.fold (fun owed terms ->
+            let found = payOf (pay @ owed) [ terms ] |> fst
 
-            if payable.IsEmpty && JobCoin.isWhole world.Party.Length terms.Sum terms.Given (pay |> List.sumBy snd) then
-                pay
+            if JobCoin.isWhole world.Party.Length terms.Sum terms.Given (found |> List.sumBy snd) then
+                owed @ found
             else
-                [])
+                owed)
 
     let isPay = isWritten world (payable |> List.map _.Asker) pay isAll
     let isOwed = isWritten world [] owed false

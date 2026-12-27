@@ -68,6 +68,7 @@ let private town (hooks: Hook list) : Page =
             @ [ CharacterCreated(someone wend "Wend" "a potter")
                 CharacterCreated(someone orla "Orla" "a weaver with red hands")
                 CharacterCreated(someone pell "Pell" "an innkeeper, broad and slow")
+                CharacterCreated(someone (CharacterId "nan") "Nan" "the ladder hand, an old woman")
                 ItemCreated shield
                 GoldChanged(pell, 100)
                 started main
@@ -107,7 +108,7 @@ let private play pages said ops =
     { ArcTests.blank with
         Number = pages.Length + 1
         Input = said
-        Beat = said
+        Beat = $"{said} Wend and Orla look on."
         Events = events },
     rejected
 
@@ -137,6 +138,47 @@ let tests =
                       Expect.isEmpty rejected $"%A{written}"
                       Expect.equal (coin paid) (one + two) $"{pay}, %A{written}"
                       Expect.equal (owed [ start; paid ]) 0 "and nothing is owed"
+          }
+
+          test "the pay that the answer writes is never beside code's, whatever else is on the page that ends the job" {
+              let start = town [ jobOf "h1" wend Fair first ]
+              let sum = sumOf Fair
+
+              for said, ops in
+                  [ "Mira nods to the innkeeper. It is done.", shares sum
+                    "Mira tells Pell that it is done.", [ gold sum; ChangeGold(bramId, sum) ]
+                    "It is all done.", ending main :: shares sum
+                    "It is done, and will you buy this shield?", sold :: shares sum ] do
+                  let paid, rejected = play [ start ] said (ending first :: ops)
+                  Expect.isEmpty rejected said
+                  Expect.equal (coin paid) sum said
+                  Expect.equal (owed [ start; paid ]) 0 said
+
+              // Wend is away, and still owes it all.
+              let away =
+                  { start with
+                      Events = start.Events @ [ CharacterMoved(wend, LocationId "ledge-cave") ] }
+
+              for said in [ "It is done."; "Mira tells the innkeeper that it is done." ] do
+                  let ended, _ = play [ away ] said (ending first :: shares sum)
+                  Expect.equal (coin ended + owed [ away; ended ]) sum $"away: {said}"
+
+              // One asker here and one away: she is paid, and he still owes his.
+              let two =
+                  let page = both Fair
+
+                  { page with
+                      Events = page.Events @ [ CharacterMoved(wend, LocationId "ledge-cave") ] }
+
+              let small = sumOf Small
+
+              let ended, _ = play [ two ] "We did both." (ending first :: ending second :: shares small @ shares sum)
+
+              Expect.equal (coin ended) sum "Orla's pay alone"
+              Expect.equal (owed [ two; ended ]) small "and Wend's promise"
+
+              let gift, _ = play [ start ] "It is done. Mira asks Pell for a coin." (ending first :: shares 3)
+              Expect.equal (coin gift) (sum + 3) "a small gift of somebody named stands"
           }
 
           test "nor does it matter which asker the player names, or that their purses are written" {
@@ -243,6 +285,7 @@ let tests =
                   [ "Mira asks for the pay."
                     "Mira asks the potter for the pay."
                     "That trade of an innkeeper is a hard one. Mira asks for the pay."
+                    "Mira holds out the other hand and asks for the pay."
                     "Mira asks Wend for the pay, and nods to the innkeeper." ] do
                   let again, _ = play pages said (shares sum)
                   Expect.equal (coin again) 0 said

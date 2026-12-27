@@ -65,9 +65,6 @@ let private paying (accepted: (int * Op * World) list) =
         | _ -> None
         |> Option.map (fun gold -> index, gold))
 
-/// Does the op bring a member coin, a treasure, or somebody's purse?
-let isGain (world: World) (op: Op) = not (paying [ 0, op, world ]).IsEmpty
-
 /// What each payment brings a member, by position.
 let gains (accepted: (int * Op * World) list) : (int * int64) list =
     paying accepted |> List.map (fun (index, gold) -> index, int64 gold)
