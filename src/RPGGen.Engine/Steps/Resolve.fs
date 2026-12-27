@@ -293,11 +293,18 @@ let private requestFor
         | Some _ -> ""
         | None ->
             if engine.Notebook then
+                let obeyed = Dangers.obeyed actions
+
                 NotebookPrompts.notebookNote
-                    before
+                    (if obeyed then
+                         { before with
+                             Notebook = { before.Notebook with Danger = None } }
+                     else
+                         before)
                     pages
-                    (Dangers.strikes pages mechanics.World mechanics.Rolls)
+                    (Dangers.strikes pages mechanics.World actions mechanics.Rolls)
                     (Denials.foundNothing before mechanics.Rolls)
+                + (if obeyed then NotebookPrompts.obeyedNote before else "")
             else
                 ""
 

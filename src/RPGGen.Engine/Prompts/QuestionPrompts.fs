@@ -541,6 +541,32 @@ let blowQuestion (input: string) (actor: string) (intent: string) (order: string
 // now? Asked in both orders; odds from the first word; verdict in Core (AttackChoice.settleStrike). The Interpreter's intent
 // is not shown: it is what is in doubt. Worded after the sets were committed, without sight of the blind one.
 
+/// Whether a hero does what a threatening foe asked, or answers it plainly (#492).
+let obeyRule =
+    "You help run a D&D 5e storybook game. Somebody threatens the heroes and may have asked something of them. You say whether one hero now does what was asked, or answers it plainly, by what the player writes."
+
+let obeyOrders = [ Dangers.obeyWords; List.rev Dangers.obeyWords ]
+
+/// `page`: the page the player has just read.
+let obeyQuestion (page: string) (foe: string) (input: string) (hero: string) (order: string list) =
+    let options =
+        Map
+            [ "YES",
+              $"{hero} does it (hands it over, goes, stays or stands as told), or says openly who they are, what they do here or what they know"
+              "NO",
+              $"{foe} asked for nothing, or the player's words refuse, bargain, plead, lie, hide something, threaten, get a weapon ready, or do something else, even in part" ]
+
+    String.Join(
+        "\n",
+        [ yield $"Page: {page.ReplaceLineEndings(string ' ')}"
+          yield $"{foe} threatens the heroes."
+          yield $"The player writes: {input}"
+          yield $"If the player writes I or my, that is {hero}."
+          yield $"Does {hero} now do what {foe} asked, or answer it plainly?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 let strikeRule =
     "You help run a D&D 5e storybook game. You say whether one hero strikes a blow now, by what the player writes."
 

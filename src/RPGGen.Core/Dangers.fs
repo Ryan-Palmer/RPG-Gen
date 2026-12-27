@@ -125,6 +125,53 @@ let private standing (page: Page) (world: World) =
     (here |> List.sortByDescending Encounter.xp) @ (named |> List.sortByDescending Encounter.xp)
     |> List.tryFind (fun foe -> fair world [ foe ])
 
+// ---------- Doing what the foe asked (#492, #509's cure A) ----------
+
+/// The answer question's words.
+let obeyWords = [ "YES"; "NO" ]
+
+/// The share of YES, in every order, that makes an act an answer. In doubt the act keeps its roll. Fixed before any run.
+let obeyThreshold = 0.9
+
+let obeys (odds: Map<string, float> option list) = Odds.allAtLeast obeyThreshold obeyWords "YES" odds
+
+/// The reason on an act that does what the foe asked, or answers it plainly.
+[<Literal>]
+let ObeyedReason = "does what was asked, or answers it plainly"
+
+let private isSly =
+    function
+    | SkillCheck(Stealth | Deception | SleightOfHand) -> true
+    | _ -> false
+
+/// The party strikes, or tries a trick, on this page: then no act of it is an answer, whoever else obeys.
+let hostileOrSly (actions: PlannedAction list) =
+    actions
+    |> List.exists (fun action ->
+        match action.Kind with
+        | Attack _ -> true
+        | Check(_, check, _, _, _)
+        | Contest(check, _, _) -> isSly check
+        | kind -> (ActionKinds.harmfulCast kind).IsSome)
+
+/// Whether this hero's act may be an answer to the foe: a roll, or an act that needs none.
+let mayObey (world: World) (foe: CharacterId) (action: PlannedAction) =
+    List.contains action.Actor world.Party
+    && (match action.Kind with
+        | Check _ -> true
+        | Contest(_, opponent, _) -> opponent = foe
+        | NoRoll reason -> reason <> AttackChoice.NoBlowReason
+        | _ -> false)
+
+/// An act that answers the foe needs no roll. The intent says so: the Interpreter's often says "tries to persuade".
+let settleObeyed (action: PlannedAction) =
+    { action with
+        Intent = $"{action.Intent.TrimEnd().TrimEnd('.')} ({ObeyedReason})"
+        Kind = NoRoll ObeyedReason }
+
+/// The party did what the foe asked on a page with these acts. That ends the danger: the foe has its answer.
+let obeyed (actions: PlannedAction list) = actions |> List.exists (fun action -> action.Kind = NoRoll ObeyedReason)
+
 /// What the plot step must ask about the last page.
 type Question =
     /// Did the page show this foe, an enemy, threatening or closing in on the party?
@@ -132,10 +179,11 @@ type Question =
     /// Did the party deal with this foe, or get away from it?
     | Answered of Character
 
-/// The question about the last of `pages`, if there is one to ask. None after the opening or a round page.
+/// The question about the last of `pages`, if there is one to ask. None after the opening or a round page, and none on a
+/// page that did what the foe asked: `after` then ends the danger.
 let question (pages: Page list) : Question option =
     match List.tryLast pages with
-    | Some page when page.Number > 0 && page.Round.IsNone ->
+    | Some page when page.Number > 0 && page.Round.IsNone && not (obeyed page.Actions) ->
         let world = Evolve.ofPages pages
 
         match current world.Notebook with
@@ -210,7 +258,13 @@ let after (pages: Page list) (asked: Question option) (sure: bool) : Danger opti
         | None, _ -> before, []
         | Some danger, _ ->
             // A long rest that ended on the page lets it go: the foe left them a whole night.
-            match (live pages world).IsSome && not (page.Events |> List.exists _.IsLongRestEnded), danger.Stage with
+            // So does an answer that did what it asked (#492).
+            let holds =
+                (live pages world).IsSome
+                && not (page.Events |> List.exists _.IsLongRestEnded)
+                && not (obeyed page.Actions)
+
+            match holds, danger.Stage with
             | true, DangerStage.Warned on when sure && not (wonAnswer world danger.Foe page) ->
                 at (DangerStage.Striking(on, 0)) danger, []
             | true, DangerStage.Striking(on, waits) when sure && waits + 1 < maxWaits ->
@@ -229,14 +283,15 @@ let private won (world: World) (rolls: RollResult list) =
 
 /// Whether the page being written ends with the danger's attack: its player did not answer the warning, and on this
 /// page no hero is down, none has won a roll (that too may be an answer; the page after the question decides) and no
-/// long rest ended. The last of `pages` must be the one whose answer was judged: if a plot step was lost, nothing
+/// long rest ended, and none of its `actions` did what the foe asked. The last of `pages` must be the one whose answer was judged: if a plot step was lost, nothing
 /// strikes. `world`: the state after the page's dice, before the Resolver, so the Resolver can be told.
-let strikes (pages: Page list) (world: World) (rolls: RollResult list) =
+let strikes (pages: Page list) (world: World) (actions: PlannedAction list) (rolls: RollResult list) =
     match live pages world |> Option.map _.Stage, List.tryLast pages with
     | Some(DangerStage.Striking(on, waits)), Some last ->
         last.Number = on + 1 + waits
         && not (heroDown world)
         && not (won world rolls)
+        && not (obeyed actions)
         && (let before = Evolve.ofPages pages
             world.LastLongRest = before.LastLongRest && World.nightLeft world = World.nightLeft before)
     | _ -> false

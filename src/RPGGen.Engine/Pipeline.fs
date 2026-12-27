@@ -336,6 +336,29 @@ type private Unwritten =
     | Asks of question: string * invites: CharacterId option
     | Broke of error: string
 
+/// The answer question (`askObeyed`, #492) on the Interpreter's acts, while a foe who can speak waits for an answer.
+let private settleAnswer
+    (engine: Engine)
+    (before: World)
+    (players: World)
+    (pages: Page list)
+    (input: string)
+    ct
+    interpreted
+    =
+    let waiting =
+        Dangers.live pages before
+        |> Option.bind (fun danger -> players.Characters.TryFind danger.Foe)
+        |> Option.filter Creatures.isPerson
+
+    match interpreted, waiting, List.tryLast pages with
+    | Ok((actions, trace), call, extra), Some foe, Some page ->
+        task {
+            let! settled, calls = askObeyed engine foe page.Narration players input actions ct
+            return Ok((settled, trace), call, extra @ calls)
+        }
+    | _ -> Threading.Tasks.Task.FromResult interpreted
+
 /// Stage 1, Interpret; a slash command (Core/Commands.fs, #89) is parsed by code instead, with no model call, and a
 /// command that does not fit the world fails the turn with its reason. The Resolver and Narrator read a
 /// command as its actions' intents; the page keeps what was typed. While a fight runs (#99), the player's
@@ -349,6 +372,7 @@ type private Unwritten =
 let private interpretStage
     (engine: Engine)
     (header: StoryHeader)
+    (pages: Page list)
     (before: World)
     (players: World)
     (view: Interpret.View)
@@ -365,10 +389,11 @@ let private interpretStage
         task {
             emit (Stage "interpreting")
             let! interpreted = interpret engine before view input ct
+            // A foe who waits for an answer (#492): doing what they asked needs no roll.
+            let! interpreted = settleAnswer engine before players pages input ct (withExtras interpreted)
 
             return
                 interpreted
-                |> withExtras
                 |> Result.map (fun ((actions, trace), call, extra) -> biased actions, call, extra, input, Some trace)
                 |> Result.mapError Broke
         }
@@ -540,6 +565,7 @@ let private closeStage
     (header: StoryHeader)
     (number: int)
     (pages: Page list)
+    (actions: PlannedAction list)
     (before: World)
     (resolved: World)
     (resolverStep: Resolved)
@@ -557,7 +583,7 @@ let private closeStage
 
             // A danger the party was warned of and did not answer attacks now (#286), as the Resolver was told.
             let struck =
-                if Dangers.strikes pages mechanics.World mechanics.Rolls then
+                if Dangers.strikes pages mechanics.World actions mechanics.Rolls then
                     Dangers.attack resolved (mechanics.Events @ resolverStep.Events)
                 else
                     []
@@ -690,7 +716,7 @@ let private writeTurn
         let! actions, interpretCall, extraCalls, said, interpreted =
             match fallen with
             | Some _ -> TaskResult.ok ([], marker "aftermath", [], input, None)
-            | None -> interpretStage engine header before players view sent span emit ct
+            | None -> interpretStage engine header pages before players view sent span emit ct
 
         let actions =
             match sent.Toward with
@@ -784,7 +810,7 @@ let private writeTurn
             if play.IsSome then
                 None
             else
-                sent.Toward |> Option.bind (PartyMove.press pages mechanics.World mechanics.Rolls)
+                sent.Toward |> Option.bind (PartyMove.press pages mechanics.World actions mechanics.Rolls)
 
         // 3. Resolve, with one repair pass
         let! resolverStep =
@@ -832,7 +858,7 @@ let private writeTurn
             if fallen.IsSome then
                 [], []
             else
-                closeStage header number pages before resolved resolverStep mechanics play
+                closeStage header number pages actions before resolved resolverStep mechanics play
 
         // The first page to walk a way as a journey gives it its length (#348).
         let closing =

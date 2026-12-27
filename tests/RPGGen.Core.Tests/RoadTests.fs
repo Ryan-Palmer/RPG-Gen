@@ -471,7 +471,9 @@ let tests =
                     let isFree events why = Expect.isSome (alone (story (held @ [ events ]))) why
                     isFree [ LifeChanged(captor, Dead) ] "he is dead"
 
-                    let goes pages = (PartyMove.press pages (Evolve.ofPages pages) [] (LocationId "ledge-cave")).IsSome
+                    let goes pages =
+                        (PartyMove.press pages (Evolve.ofPages pages) [] [] (LocationId "ledge-cave")).IsSome
+
                     Expect.isFalse (goes (story held)) "nor to a place near by (#435)"
                     Expect.isTrue (goes (story (held @ [ [ LifeChanged(captor, Dead) ] ]))) "until he is dead"
 

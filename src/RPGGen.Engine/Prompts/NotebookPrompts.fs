@@ -332,6 +332,14 @@ let private dangerLines (world: World) (pages: Page list) (strikes: bool) =
 
             [ $"DANGER: {foe} is about to attack the party. Show it in the beat, close and ready.{asks} No blow lands on this page: this is the party's moment to answer. If what they do works against {foe}, let it work, and say so plainly." ]
 
+/// In place of the danger's line on a page where the party does what the foe asked, or answers it plainly (#492).
+let obeyedNote (world: World) =
+    match Dangers.current world.Notebook with
+    | Some danger ->
+        let foe = $"{Slice.name world danger.Foe} [{Id.character danger.Foe}]"
+        $"\n\nDANGER OVER: the party does what {foe} asked, or answers it plainly. It works: {foe} takes it and does not attack. Show that in the beat, with the ops for what changes hands or who goes."
+    | None -> ""
+
 /// The Resolver's note from the DM's notebook, appended after its request on a turn page (never in a fight, never in
 /// the state slice, which the Interpreter and Narrator also read). `world` and `pages`: before the page being written.
 /// Code decides every line: the scene and whether it has run long, the clues on offer (Notebook.cluesOnOffer: one for

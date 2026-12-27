@@ -676,6 +676,48 @@ let partyOnly (world: World) (action: PlannedAction) =
     else
         action
 
+/// The answer question (#492, docs/design/dangers.md section 16): while somebody who can speak threatens the party, whether
+/// each hero does what was asked of them, or answers it plainly. Such an act needs no roll, and the danger is over
+/// (`Dangers.obeyed`). Not asked on a page where a hero attacks or tries a trick. In doubt, or on a failed call, an act stays as it is.
+let askObeyed (engine: Engine) (foe: Character) (page: string) (world: World) (input: string) actions ct =
+    task {
+        if Dangers.hostileOrSly actions then
+            return actions, []
+        else
+            let! answered =
+                actions
+                |> inOrder (fun action ->
+                    task {
+                        if not (Dangers.mayObey world foe.Id action) then
+                            return action, []
+                        else
+                            let! answers =
+                                askClosed
+                                    engine
+                                    "obeycheck"
+                                    QuestionPrompts.obeyRule
+                                    Dangers.obeyWords
+                                    Dangers.obeys
+                                    (QuestionPrompts.obeyQuestion
+                                        page
+                                        foe.Name
+                                        input
+                                        world.Characters[action.Actor].Name)
+                                    QuestionPrompts.obeyOrders
+                                    ct
+
+                            let isAnswer = answers |> List.map fst |> Dangers.obeys
+
+                            return
+                                (if isAnswer then Dangers.settleObeyed action else action),
+                                (answers |> List.map snd)
+                                @ [ marker "obeyasked" ]
+                                @ markers "obeyed" (if isAnswer then 1 else 0)
+                    })
+
+            return answered |> List.map fst, answered |> List.collect snd
+    }
+
 /// The strike question (#317, docs/design/ready-question.md) for one action: for a party member's attack
 /// (`AttackChoice.asks`), whether the player's words have that hero strike now. Asked again in the other order only when the
 /// first says no blow; `AttackChoice.settleStrike` applies the odds. Any other action is returned as it is, with no call.

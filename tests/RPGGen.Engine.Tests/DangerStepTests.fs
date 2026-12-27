@@ -112,7 +112,7 @@ let private answering (asked: ConcurrentQueue<string>) (reply: string) =
         member _.Dispose() = () }
 
 /// A turn under this notebook: the page, and all the Resolver was asked.
-let private turn (plotted: DmNotebook) ops =
+let private turnWith kind (plotted: DmNotebook) ops =
     task {
         // Every side question fails (no server there), which keeps its default.
         use http = new HttpClient(new Cassette.Handler(Cassette.Replay "no-such-folder"))
@@ -139,7 +139,7 @@ let private turn (plotted: DmNotebook) ops =
                                 { Actions =
                                     [ { Actor = CharacterId "bram"
                                         Intent = "wait"
-                                        Kind = NoRoll "waiting" } ] }))
+                                        Kind = kind } ] }))
                 Resolver = agent "resolver" (answering resolverAsked (Json.serialize resolution))
                 Narrator = agent "narrator" (new NarrationTests.StubChat([ "The rain falls." ])) }
 
@@ -154,6 +154,8 @@ let private turn (plotted: DmNotebook) ops =
 
         return Expect.wantOk page "played", String.concat "\n" resolverAsked
     }
+
+let private turn plotted ops = turnWith (NoRoll "waiting") plotted ops
 
 [<Tests>]
 let tests =
@@ -215,6 +217,16 @@ let tests =
               Expect.isTrue (fight.Order |> List.exists (fun one -> one.Id = foeId)) "with the wolf"
               Expect.isNone page.Round "round 1 is the next page"
               Expect.isEmpty (page.Events |> List.filter _.IsDamaged) "no blow has landed"
+          }
+
+          testTask "a strike page on which the party does what was asked ends in no fight (#492)" {
+              let! (page: Page), (asked: string) =
+                  turnWith (NoRoll Dangers.ObeyedReason) (withDanger (DangerStage.Striking(0, 0))) []
+
+              Expect.stringContains asked "DANGER OVER" "the Resolver is told"
+              Expect.isFalse (asked.Contains "attacks as this page ends") "and not of an attack"
+              Expect.isFalse (page.Events |> List.exists _.IsFightBegan) "no fight"
+              Expect.isTrue (Dangers.obeyed page.Actions) "the page keeps it"
           }
 
           test "a foe who can speak says what they want before they strike, and a wolf does not (#492)" {
