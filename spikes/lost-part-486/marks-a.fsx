@@ -18,7 +18,7 @@ let check name (cases: Case list) =
                        | Some(Character id) ->
                            let who = world.Characters[id]
                            who.Life = Dead || who.Attitude = Hostile || List.contains id world.Party || who.Tags.Contains "fled"
-                       | Some(Item id) -> world.Items[id].Tags.Contains "destroyed" || (World.keeperOf world world.Items[id] |> Option.exists (fun who -> List.contains who world.Party))
+                       | Some(Item id) -> world.Items[id].Tags.Contains "destroyed" || (World.keeperOf world world.Items[id] |> Option.exists (fun who -> world.Characters[who].Life <> Dead))
                        | _ -> false)
                       || (carrier.Entry.IsSome && carrier.Entry = owner && carrier.Kind <> CastPlace)
                       || carrier.Entity = Some gone

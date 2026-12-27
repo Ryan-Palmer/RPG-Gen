@@ -21,7 +21,10 @@ let private kind (carrier: Carrier) =
 let private isGone (gone: CastEntry) = if StoryArc.canAct gone.Kind then "is dead" else "is destroyed"
 
 /// Which of `carriers`, in the order asked, one answer word each.
-let choiceQuestion (beat: Beat) (gone: CastEntry) (carriers: Carrier list) =
+/// `noneFirst`: NONE stands before them.
+let choiceQuestion (world: World) (beat: Beat) (gone: CastEntry) (carriers: Carrier list) (noneFirst: bool) =
+    let nobody = $"{none}: none of these could honestly show it"
+
     String.concat
         "\n"
         [ yield $"THE EVENT AS PLANNED: {beat.What}"
@@ -29,24 +32,25 @@ let choiceQuestion (beat: Beat) (gone: CastEntry) (carriers: Carrier list) =
           yield $"{gone.Name} {isGone gone}, so it cannot happen like that."
           yield ""
           yield $"Who or what could honestly show the players the same point, now that {gone.Name} {isGone gone}?"
+          if noneFirst then
+              yield nobody
           for word, carrier in List.zip (List.truncate carriers.Length words) carriers do
               match carrier.Kind with
               | CastPlace ->
                   yield $"{word}: something that is there to see at {carrier.Name}, with nobody. {carrier.Known}"
-              | _ -> yield $"{word}: {carrier.Name}, {kind carrier}. {carrier.Known}"
-          yield $"{none}: none of these could honestly show it"
+              | _ -> yield $"{word}: {carrier.Name}, {kind carrier}, at {siteName world carrier}. {carrier.Known}"
+          if not noneFirst then
+              yield nobody
           yield "" ]
 
 /// The event written anew for the one chosen. It holds what the players may know and the old event, and no secret.
 let writeUser (world: World) (pages: Page list) (beat: Beat) (gone: CastEntry) (carrier: Carrier) =
-    let place, there =
+    let place = siteName world carrier
+
+    let there =
         match carrier.Site with
-        | Stands id ->
-            match world.Locations.TryFind id with
-            | Some place -> place.Name, placeLook pages id
-            | None -> Id.location id, ""
-        | Planned key ->
-            world.Arc |> Option.bind (StoryArc.tryCast key) |> Option.map _.Name |> Option.defaultValue "", ""
+        | Stands id -> placeLook pages id
+        | Planned _ -> ""
 
     let line (name: string) (words: string) = if words.Trim() = "" then name else $"{name} {words.Trim()}"
 

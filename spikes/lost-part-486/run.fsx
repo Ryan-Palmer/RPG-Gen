@@ -15,6 +15,11 @@ let set, label = fsi.CommandLineArgs[1], fsi.CommandLineArgs[2]
 let cases = if set = "b" then saved () else planted ()
 let folder = Path.Combine(__SOURCE_DIRECTORY__, "../../.run/lost-part", label)
 Directory.CreateDirectory folder |> ignore
+let live = (RPGGen.Eval.ModelGuard.detect "before the run").GetAwaiter().GetResult()
+let commit = Process.Start(ProcessStartInfo("git", "rev-parse HEAD", RedirectStandardOutput = true, UseShellExecute = false, WorkingDirectory = __SOURCE_DIRECTORY__)).StandardOutput.ReadToEnd().Trim()
+File.WriteAllText(Path.Combine(folder, "settings.json"), Json.serialize (RPGGen.Eval.ModelGuard.recorded live))
+File.WriteAllText(Path.Combine(folder, "commit.txt"), commit)
+printfn "build %s" commit
 let engine = Shared.create (new HttpClient(Timeout = TimeSpan.FromMinutes 2.0)) Llm.defaults
 let real = PartStep.calls engine
 let writer = ArcStep.writer engine

@@ -167,6 +167,68 @@ let tests =
               Expect.equal (faults "") 1 "no words"
           }
 
+          test
+              "somebody met who is not in the plan gets a place in it, with no secret; the event is the turning point if none waits" {
+              let pages, far = lossAt Dead
+              let world = Evolve.ofPages pages
+              let beat, _, _ = (LostPart.wanted pages).Value
+
+              let bram: LostPart.Carrier =
+                  { Name = "Bram Hollis"
+                    Kind = CastPerson
+                    Entity = Some(Character(CharacterId "bram-hollis"))
+                    Entry = None
+                    Known = ""
+                    Look = "a carter"
+                    Pronouns = None
+                    Site = LostPart.Stands world.PartyLocation }
+
+              let made, cast = (LostPart.made world 1 beat bram marks).Value
+
+              Expect.equal
+                  (cast |> List.map (fun entry -> entry.Name, entry.Role))
+                  [ "Bram Hollis", LostPart.metRole ]
+                  "Bram alone"
+
+              Expect.equal made.Needs.Head cast.Head.Key "it needs Bram"
+              let moved = PartMoved(beat.Key, Character(CharacterId "x"), 1, Some made, cast)
+              let after = Evolve.fold world [ moved ]
+              Expect.equal (StoryArc.placeOf after.Arc.Value made) (Some world.PartyLocation) "where Bram is"
+
+              let turnless =
+                  Evolve.fold
+                      world
+                      [ for other in StoryArc.beatsOf far.Act world.Arc.Value do
+                            if other.Turn then
+                                BeatGone(other.Key, 1) ]
+
+              let turn, _ = (LostPart.made turnless 1 beat bram marks).Value
+              Expect.isTrue turn.Turn "the act can end"
+          }
+
+          test "chosen: it must beat NONE in both orders, and a failed order chooses nobody" {
+              let pages, _ = lossAt Dead
+              let beat, _, _ = (LostPart.wanted pages).Value
+              let one = LostPart.carriers pages beat |> List.head
+              let two = { one with Name = "Somebody else" }
+              let order first second none = Some([ one, first; two, second ], none)
+              Expect.equal (LostPart.chosen [ order 0.6 0.3 0.1; order 0.5 0.4 0.1 ]) (Some one) "both"
+              Expect.isNone (LostPart.chosen [ order 0.9 0.0 0.1; order 0.3 0.1 0.6 ]) "one order only"
+              Expect.isNone (LostPart.chosen [ order 0.9 0.0 0.1; None ]) "a failed order"
+              Expect.equal (LostPart.chosen [ order 0.7 0.2 0.1; order 0.2 0.6 0.1 ]) (Some one) "the most over both"
+              Expect.isNone (LostPart.chosen [ order 0.8 0.0 0.2; order 0.0 0.9 0.1 ]) "the most loses to NONE in one"
+          }
+
+          test "the event is stored and read back, made or not" {
+              let pages, far = lossAt Dead
+              let gone = Character(CharacterId "netta-crane")
+              let cast = (Evolve.ofPages pages).Arc.Value.Cast |> List.truncate 1
+
+              for event in [ PartMoved(far.Key, gone, 1, Some far, cast); PartMoved(far.Key, gone, 1, None, []) ] do
+                  let text = System.Text.Json.JsonSerializer.Serialize<Event>(event, Json.options)
+                  Expect.equal (System.Text.Json.JsonSerializer.Deserialize<Event>(text, Json.options)) event "the same"
+          }
+
           test "nobody dead, hostile or of the party is on the list" {
               let pages, _ = lossAt Dead
               let world = Evolve.ofPages pages

@@ -128,4 +128,8 @@ would have read the look of a place or thing that no page has shown. It now gets
 - **7 of the 49 deaths have nobody to ask about.** Their event has no place in the plan, and nobody the players met is left. The table in section 3 counted people not met yet there too, who have nowhere to be.
   So at most 30 of the 36 in C can be kept. The bars stay.
 - **The cases of C were drawn again** by the same rule without the stories from campaign files: the coordinator wants none of this there (#515).
+- **NONE stands last in one order and first in the other.** Somebody who beats NONE in only one order is not chosen.
+- **The choice says where each one is**, since the event goes to them.
+- **Of the people met, those of the plan come first,** then those at the event's place or with the party.
+- **The arc's own check** (three clues for each event) now lets any event with a place and no clues pass, not only these. Nothing else makes such events.
 - **Not in campaign stories:** v2 has no such stories yet. When #515 is in, `LostPart.wanted` gets the same line as `NewTurn.after`.

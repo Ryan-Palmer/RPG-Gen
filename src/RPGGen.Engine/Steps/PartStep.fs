@@ -31,17 +31,20 @@ let calls (engine: Shared.Engine) : Calls =
                 return result |> Result.mapError Shared.firstLine
             } }
 
-/// Who shows the event: the question in both orders of the list.
-let choose (calls: Calls) (beat: Beat) (gone: CastEntry) (list: Carrier list) (ct: CancellationToken) =
+/// Who shows the event: the question in both orders, NONE last and then first.
+let choose (calls: Calls) (world: World) (beat: Beat) (gone: CastEntry) (list: Carrier list) (ct: CancellationToken) =
     task {
         let words = List.truncate list.Length PartPrompts.words
 
         let! answers =
-            [ list; List.rev list ]
-            |> Shared.inOrder (fun order ->
+            [ list, false; List.rev list, true ]
+            |> Shared.inOrder (fun (order, noneFirst) ->
                 task {
-                    let question = PartPrompts.choiceQuestion beat gone order
-                    let! odds = calls.Choose question (words @ [ PartPrompts.none ]) ct
+                    let question = PartPrompts.choiceQuestion world beat gone order noneFirst
+
+                    let answers = if noneFirst then PartPrompts.none :: words else words @ [ PartPrompts.none ]
+
+                    let! odds = calls.Choose question answers ct
 
                     return
                         odds
@@ -118,7 +121,7 @@ let step (calls: Calls) (writer: ArcStep.ArcWriter) (pages: Page list) (ct: Canc
                 match carriers pages beat with
                 | [] -> return moved None, None
                 | list ->
-                    match! choose calls beat entry list ct with
+                    match! choose calls world beat entry list ct with
                     | None -> return moved None, None
                     | Some carrier ->
                         match! write calls writer pages beat entry carrier ct with

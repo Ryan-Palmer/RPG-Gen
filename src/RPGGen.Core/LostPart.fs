@@ -30,6 +30,12 @@ type Carrier =
 /// The event written anew. What before Lead: the lead points to it.
 type Draft = { What: string; Lead: string }
 
+/// The name of the place where the event would wait for this one.
+let siteName (world: World) (carrier: Carrier) : string =
+    match carrier.Site with
+    | Stands id -> World.placeName world id
+    | Planned key -> world.Arc |> Option.bind (StoryArc.tryCast key) |> Option.map _.Name |> Option.defaultValue ""
+
 /// The most on the list: as many as there are answer words.
 let most = 6
 
@@ -148,6 +154,10 @@ let carriers (pages: Page list) (beat: Beat) : Carrier list =
                 && not (inParty who.Id)
                 && Some(Character who.Id) <> behind
                 && PlayersView.showsCharacter seen who.Id)
+            // Those of the plan first, then whoever is where the event was to be or where the party is.
+            |> Seq.sortBy (fun who ->
+                (entryOf (Character who.Id)).IsNone,
+                Some who.Location <> StoryArc.placeOf arc beat && who.Location <> world.PartyLocation)
             |> Seq.choose (fun who ->
                 site who.Location
                 |> Option.map (fun site ->
@@ -174,7 +184,8 @@ let carriers (pages: Page list) (beat: Beat) : Carrier list =
                 | Some(Item id) -> world.Items.TryFind id
                 | _ -> None)
             |> List.filter (fun item ->
-                whole item && not (held item) && World.keeperOf world item |> Option.forall (inParty >> not))
+                // It lies somewhere: nobody has it.
+                whole item && (World.keeperOf world item).IsNone)
             |> List.choose ofItem
             |> List.truncate 1
 
@@ -421,15 +432,16 @@ let made (world: World) (page: int) (beat: Beat) (carrier: Carrier) (draft: Draf
         let turnWaits =
             StoryArc.beatsOf beat.Act arc |> List.exists (fun other -> other.Turn && StoryArc.waiting other)
 
-        { beat with
-            Key = Seq.head (StoryArc.beatKeys beat.Act arc)
-            What = StoryArc.unkey world (arc.Cast @ cast) (Notebook.tidy draft.What)
-            Lead = StoryArc.unkey world (arc.Cast @ cast) (Notebook.tidy draft.Lead)
-            Turn = not turnWaits
-            Needs = own @ [ place ]
-            Routes = []
-            Opened = None
-            Pushed = None
-            Reached = None
-            Lost = None },
+        // Whole, not `with`: nothing else of the dead one's event may come along unseen.
+        { Key = Seq.head (StoryArc.beatKeys beat.Act arc)
+          Act = beat.Act
+          What = StoryArc.unkey world (arc.Cast @ cast) (Notebook.tidy draft.What)
+          Lead = StoryArc.unkey world (arc.Cast @ cast) (Notebook.tidy draft.Lead)
+          Turn = not turnWaits
+          Needs = own @ [ place ]
+          Routes = []
+          Opened = None
+          Pushed = None
+          Reached = None
+          Lost = None },
         cast)
