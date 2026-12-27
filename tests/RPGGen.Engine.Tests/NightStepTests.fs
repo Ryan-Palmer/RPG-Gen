@@ -90,7 +90,8 @@ let private pages =
               cast "k2" "Wenna Reed" CastPerson None
               cast "k3" "The Salt Mill" CastPlace None
               cast "k4" "Pell" CastPerson None ]
-          Closed = None }
+          Closed = None
+          Truth = None }
 
     [ { blank 0 with
           Events = setupEvents @ [ ArcDrafted arc ] }

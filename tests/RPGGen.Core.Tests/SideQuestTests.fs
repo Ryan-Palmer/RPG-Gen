@@ -77,7 +77,8 @@ let private arc: Arc =
       Cast =
         [ castEntry "k1" CastPlace "Cliff Foot" (Some(Location here, 0))
           castEntry "k2" CastPerson "Netta Crane" None ]
-      Closed = None }
+      Closed = None
+      Truth = None }
 
 let private page number events : Page =
     { Number = number

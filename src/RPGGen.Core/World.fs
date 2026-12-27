@@ -507,6 +507,8 @@ type Arc =
         Cast: CastEntry list
         /// The page after which the book closed (§6): it takes no more turns.
         Closed: int option
+        /// What is really so behind it all, from a campaign file (#515). Only the Resolver is sent it.
+        Truth: string option
     }
 
 /// A small typed change to the arc's future (§8). Core refuses any that touches what a page has shown (Arc.fs).

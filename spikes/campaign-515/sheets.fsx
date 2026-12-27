@@ -78,6 +78,7 @@ stories
 
     [ "# The plan"
       arc.Throughline
+      yield! arc.Truth |> Option.toList |> List.map (fun truth -> $"What is really so: {truth}")
       ""
       "## Who, what and where"
       for entry in arc.Cast do

@@ -146,10 +146,10 @@ Three stories an arm show only a large fault. C3 is one: every story has it. C1 
 
 A campaign file gets one more field, `Truth`: one to three sentences that say what is really so behind the mystery. Only the Resolver reads it, on every page, with these rules:
 
-- Never tell it, in the Beat, in what anybody says, or in a fact, a line of lore or a thing. Only the clues, what the party has earned and the event of this page may tell a part of it. That also holds for the secret roles of people, where the early page came from.
+- Never tell it, in the Beat, in what anybody says, or in a fact, a line of lore or a thing. Only what the notes give for this page may tell a part of it: a clue, what the party has earned or finds, what a person they won over tells, an event, or the story's close. That also holds for the secret roles of people, where the early page came from.
 - Never write anything against it, and give no other cause for what the heroes meet. When they look into it and nothing in the notes answers them, the page tells what they see and hear, and the cause stays open.
 
-The storyteller, the browser and every other reader are not sent it. An ordinary story has no such line, and its requests stay the same byte for byte.
+The storyteller, the browser and every other reader are not sent it. An ordinary story has no such line, and its requests stay the same byte for byte: on 39,856 saved pages of ordinary and older campaign stories, what the reviser and the night step are sent, the Resolver's state and the world are as on v2, and none of 43,715 pages gets the new note. The two cassettes replay unchanged.
 
 **The run:** `campaign-515-file` alone, seeds 4 to 6 (new dice), 36 turns, normal difficulty, eval mode, two lanes; about 15 GPU minutes. Read as before: two readers with `truth-reader.md`, two blind ones with `reader.md`. The plan that the first two get now has the `Truth` in it, for it is a part of the file.
 

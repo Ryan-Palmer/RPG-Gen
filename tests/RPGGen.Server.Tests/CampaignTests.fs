@@ -138,6 +138,7 @@ let private spoiled: (string * string * string) list =
                       { campaign.Things.Head with
                           Name = $"Peg {number}" } ] },
       "Things, more than 8"
+      "no word of what is really so", { campaign with Truth = "" }, "the Truth is empty"
       "an act too few",
       { campaign with
           Acts = campaign.Acts.Tail },
@@ -260,7 +261,7 @@ let tests =
           }
 
           test "L2: each spoiled copy is refused for its own reason" {
-              Expect.equal spoiled.Length 16 "the twelve of the mark, and four"
+              Expect.equal spoiled.Length 17 "the twelve of the mark, and five"
 
               for what, text, reason in spoiled do
                   match CampaignStore.read text with
@@ -403,6 +404,7 @@ let tests =
                         thing.Name
                         thing.Role
                     campaign.Throughline
+                    campaign.Truth
                     campaign.Ending
                     for act in campaign.Acts do
                         act.Question

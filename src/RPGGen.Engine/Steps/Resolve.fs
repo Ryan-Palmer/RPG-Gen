@@ -358,6 +358,7 @@ let private requestFor
     + Prompts.questNote mechanics.World
     + care
     + note
+    + ArcPrompts.truthNote before
     + pacing
     + AskedPrompts.resolverNote mechanics.World answer
     + CompanionPrompts.joinNote mechanics.World joining
@@ -1193,6 +1194,7 @@ let aftermath
                 (Slice.rolls mechanics.World mechanics.Rolls)
                 (Slice.facts before mechanics.World mechanics.Events)
             + note
+            + ArcPrompts.truthNote before
 
         let! (raw, turnGaps), _, resolveCall =
             resolve engine mechanics.World [] false None prompt ct |> Task.map withExtras

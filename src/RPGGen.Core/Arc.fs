@@ -921,7 +921,8 @@ module StoryArc =
                   Acts = List.map fst acts
                   Beats = List.map snd acts
                   Cast = cast
-                  Closed = None }
+                  Closed = None
+                  Truth = None }
         | _ -> Error problems
 
     /// The next free beat keys of an act ("a2", "a3", ...), never reused.

@@ -120,7 +120,8 @@ let arc (page: int) (here: LocationId) : Arc =
       Cast =
         [ entry "c1" CastPerson "Old Keeper" (Some(mark "to be paid and left alone.")) None
           entry "c2" CastPlace "The Lamp Room" None (Some(EntityRef.Location here, page)) ]
-      Closed = None }
+      Closed = None
+      Truth = None }
 
 /// The story so far follows the canned log page for page (so the canned page's events apply cleanly).
 let private followsCanned (canned: Page list) (pages: Page list) =
@@ -196,7 +197,8 @@ let finishedArc: Arc =
       Acts = []
       Beats = []
       Cast = []
-      Closed = None }
+      Closed = None
+      Truth = None }
 
 /// The canned last page (#223). The book closes in the step after it (`closing`), as in play.
 let lastPage (canned: Page list) (number: int) (input: string) : Page =

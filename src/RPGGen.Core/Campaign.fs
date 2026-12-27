@@ -108,6 +108,9 @@ type Campaign =
         Line: string
         Start: Start
         Throughline: string
+        /// Secret: what is really so behind the mystery, in one to three sentences. Only the Resolver reads it, so that it
+        /// makes up no other cause.
+        Truth: string
         /// The question the story ends on.
         Ending: string
         /// What goes on as the book opens. Whoever lives at the start is there.
@@ -135,7 +138,7 @@ let private mostGear = 20
 let private longestName = 40
 let private longestLook = 160
 let private longestWay = 80
-let private longestStart = 400
+let private longestStart = 400 // the start's description, and the Truth
 
 let private eventsOf (campaign: Campaign) =
     campaign.Acts
@@ -237,6 +240,7 @@ let private faults (spec: Setup.OpeningSpec) (campaign: Campaign) : string list 
       for name in everything @ (spec.Party |> List.map _.Name) do
           yield! short $"the name '{name}'" longestName name
 
+      yield! line "the Truth" longestStart campaign.Truth
       yield! line "the start's description" longestStart spec.StartDescription
       yield! line "the start's look" longestLook spec.StartVisual
       yield! line "the weather" longestLook spec.Weather
@@ -489,6 +493,7 @@ let private planned (world: World) (campaign: Campaign) : Result<Event list, str
     | Ok arc ->
         let arc =
             { arc with
+                Truth = Some campaign.Truth
                 Acts =
                     List.map2
                         (fun (planned: RPGGen.Core.Act) (act: Act) ->

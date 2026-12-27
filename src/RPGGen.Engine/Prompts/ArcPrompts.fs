@@ -601,6 +601,19 @@ let noteLines (world: World) (page: int) =
 
               yield! jobLines world page ]
 
+/// What is really so, for the Resolver of a campaign file's story, on every page (#515). "" for any other story. The
+/// storyteller is never sent it.
+let truthNote (world: World) =
+    match world.Arc |> Option.bind _.Truth with
+    | None -> ""
+    | Some truth ->
+        $"""
+
+WHAT IS REALLY SO (secret: the players must find it out for themselves):
+{truth}
+- Never tell it: not in the Beat, not in what anybody says, not in a fact, a line of lore or a thing. The same holds for what the state says of a person that the party has not been told. Only what the notes give for this page may tell a part of it, and no more than their own words say: a clue, what the party has earned or finds, what a person they won over tells, an event, or the story's close.
+- Never write anything against it, and give no other cause for what the party meets. When they look into it and the notes give no answer, tell what they see and hear, and leave the cause open."""
+
 let private pressureWords (pressure: StoryArc.Pressure) =
     match pressure with
     | StoryArc.Low -> "the front far from its end"

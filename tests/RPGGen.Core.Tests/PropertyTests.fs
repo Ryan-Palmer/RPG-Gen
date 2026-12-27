@@ -40,7 +40,8 @@ let world =
                   Acts = []
                   Beats = []
                   Cast = [ entry "k1" "Old Tam" "old-tam"; entry "k2" "Wolf" "wolf" ]
-                  Closed = None } }
+                  Closed = None
+                  Truth = None } }
 
 let genOp (current: World) : Gen<Op> =
     let anyCharacter = Gen.elements characterIds
