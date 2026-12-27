@@ -84,3 +84,11 @@ A fresh reviewer read it; the coordinator sent eleven points. Ten are mended, ea
   turning point given to a page gets its act's revision; a failed place question and a failed second routes ask are
   problem lines; a found clue removes itself only; the DM screen keeps the arrival question and what happened for
   spoilers.
+
+## The old arm is played anew (written before any old story of it was run or read)
+
+`v2`'s map now shows the places next door before a page names them (#536, `cce328b81`), which the new arm has merged.
+The 3 old stories of this morning ran without it, so a move by the map's button would differ by that alone. So: **6 old
+and 6 new, both on `v2` at `cce328b81`** (frozen for the whole run), the same follower, the same seeds, one old and one
+new side by side in the two lanes. The 3 earlier old stories are not counted. The marks and bars stand as set. 96 GPU
+minutes (coordinator, 27 December).
