@@ -35,7 +35,7 @@ let private plainSight (seen: PlayersView.Seen) (clues: Set<string> list) =
     let place = world.Locations.TryFind here |> Option.map _.Name |> Option.toList
     place @ people @ things @ ways |> List.distinct |> String.concat "; "
 
-/// The party's failed looks, as they were meant.
+/// The party's failed looks: the hero, and the act as it was meant.
 let private failedLooks (before: World) (mechanics: Mechanics.Outcome) =
     mechanics.Played
     |> List.choose (fun (action, rolls) ->
@@ -43,8 +43,33 @@ let private failedLooks (before: World) (mechanics: Mechanics.Outcome) =
         | Some actor, Check _ when Sheet.canAct actor && Denials.failedLook before.Party actor.Id rolls ->
             // Told of by name: some intents leave the actor out ("looks under the boat").
             let said = action.Intent.Trim().TrimEnd '.'
-            Some(if (Spellcasting.namedAt actor said).IsSome then said else $"{actor.Name}: {said}")
+            Some(actor, (if (Spellcasting.namedAt actor said).IsSome then said else $"{actor.Name}: {said}"))
         | _ -> None)
+
+/// The things here or carried that a look's own words name and that a page has told of (#499): the writers may not spoil
+/// them to explain why the look failed ("the ink has run").
+let private knownThings (seen: PlayersView.Seen) (pages: Page list) (look: string) =
+    let world = seen.World
+    let looked = Objects.words look
+    let told = lazy (pages |> List.map (fun page -> Objects.words page.Narration) |> Set.unionMany)
+
+    World.itemsAt world.PartyLocation world
+    @ (world.Party |> List.collect (fun member' -> World.itemsHeldBy member' world))
+    |> List.filter (fun item ->
+        let head = Objects.headWords item.Name
+
+        not (item.Tags.Contains "destroyed")
+        && PlayersView.showsItem seen item.Id
+        && not (Set.intersect head looked).IsEmpty
+        && not (Set.intersect head told.Value).IsEmpty)
+    |> List.map _.Name
+    |> List.distinct
+
+/// True whatever the look was at: it only says that the thing did not change.
+let private asItWas (hero: Character) (thing: string) =
+    let thing = if thing.StartsWith "The " || thing.Contains "'s " then thing else $"The {thing}"
+
+    $"{thing} itself is as it was, and what the party has seen or read of it still stands. {hero.Name} only learns nothing more from it now. Never give damage, blur, loss or emptiness as the reason."
 
 /// The note, at the end of the Resolver's request and of the storyteller's. `now`: the world its reader is shown (after
 /// the dice, and for the storyteller after the page's ops too), which says what is in plain sight.
@@ -55,7 +80,8 @@ let private lookNote (before: World) (now: World) (mechanics: Mechanics.Outcome)
         let clues =
             Notebook.cluesOnOffer before pages.Length |> List.map (fun (_, clue) -> Objects.words clue.Text)
 
-        let sight = plainSight (PlayersView.seen pages "" now) clues
+        let seen = PlayersView.seen pages "" now
+        let sight = plainSight seen clues
 
         // With something won on the page, a clue may still come of that.
         let noClue =
@@ -64,7 +90,9 @@ let private lookNote (before: World) (now: World) (mechanics: Mechanics.Outcome)
             else
                 "This look itself gives no clue, and no hint that there is something to find."
 
-        [ yield! looks |> List.map (fun look -> $"FOUND NOTHING: {look}.")
+        [ for hero, look in looks do
+              $"FOUND NOTHING: {look}."
+              yield! knownThings seen pages look |> List.map (asItWas hero)
           $"In plain sight here: {sight}."
           $"Tell something of what is in plain sight. {noClue}"
           // What a job's place shows (#334) is no find: the players have been told of it.

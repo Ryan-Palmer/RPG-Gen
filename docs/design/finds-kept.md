@@ -192,3 +192,11 @@ After a lost Perception or Investigation look outside a fight, code compares the
 - Both recordings are looked at; one that holds such a look is made again.
 
 **My guess that it passes: about 1 in 2.** The 8 of 11 rest on few stories, and head may do better on the unread ten.
+
+### Before the run (27 December, evening; #469 is in)
+
+- **Built as written above**, in `OutcomePrompts.knownThings` and `asItWas`. Two small things: a name that has its own "The" or "Bram's" gets no second "The", and a thing that the players' view may not show is never named.
+- **The set** (`spikes/known-look-499/set.tsv`): the 10 unread writings, twice, and the first 20 other things in a drawing fixed by hash whose saved dice lose the look again (4 before the 20th do not, and were passed over). On one writing the saved dice do not lose the look by today's rules, so it has a dice seed of its own, the same for both arms.
+- **A warning about K1:** only 4 or 5 of the 10 looks are at the writing itself. The others look at something else and the words happen to name it. So head may well stay below 8.
+- **K5 is met:** `OutcomeTests`, and on the 44 offline requests nothing but the new sentence differs from head. Both recordings replay unchanged, so none has to be made again.
+- **Readers:** `test-brief.md`, both arms in one shuffled sheet, two models.
