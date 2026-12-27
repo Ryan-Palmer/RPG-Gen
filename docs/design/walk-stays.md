@@ -1,6 +1,6 @@
 # The page has them there, the log does not (#552)
 
-27 December. Found by the second bug hunt (`bug-hunt-2-27dec.md`). **Result: the cause is known, one question was measured, and it missed its harm mark (7 wrong moves, 3 allowed). Nothing is in play. The code is at `b8cb58e77`.**
+27 December. Found by the second bug hunt (`bug-hunt-2-27dec.md`). **Result: the cause is known. A question on the beat missed its harm mark (7 wrong moves, 3 allowed; code at `b8cb58e77`). A field in the storyteller's answer did no harm on 165 pages, but its gain is not shown and three smaller marks were missed (sections 9 to 11; code at `c7b3b415f`). In play: only that a page on which somebody stops the party says so.**
 
 ## 1. The cause, page by page
 
@@ -172,3 +172,42 @@ No gate line is in the tuning or in an old set of this ticket. The runs lie only
 **The rule added after it, by code:** the field moves them only to a place that the player's words or the beat name. With it, on the saved answers of both rounds: 6 moves, 6 right by my reading. It was made to fit these two pages, so only the gate can judge it. Its price: a page that names only a person (quarry 15) stays as it is today.
 
 **Frozen for the gate:** the values and their order, the note, this rule. The marks are as written above.
+
+## 10. The field's gate: no harm, but not proven, so it is not in play
+
+Runs in `evals/runs/20261227-552-ends/` (`gate.jsonl` once, `head.jsonl`), the field at `c7b3b415f`. Scored by `ends-score.cjs`. The two blind readers agree on 179 of 180.
+
+| | Needed | Came out | |
+|---|---|---|---|
+| F1. Harm, near and moved | at most 2 of 127 | **0** | met |
+| F1. Harm, plain | 0 of 38 | **0** | met |
+| F2. There and no op: moved by the field | 60% | 1 of 2 | **not shown: two cases** |
+| F3. Moved pages that move (30 in the list, 25 played in both) | v2's 22, less 2 | 23 | met |
+| F4. Resolver call, median | v2 + 0.2 s | 3.81 s against 4.47 | met, but see below |
+| F5. Repaired; pages with a refused op | v2 + 4 | 2 and 2, against 3 and 3 | met |
+| F5. Ops a page; words of the beat | within 15%; 10% | 1.32 against 1.21; 67.7 against 69.1 | met |
+| F5. People made | within 3 | 5 against 5 | met |
+| F5. Things made | within 3 | **14 against 6** | **missed** |
+| F5. Places made | within 3 | **10 against 4** | **missed** |
+| F5. #182's questions | not more | **5 against 3** | **missed** |
+
+**F2.** My lines were poor in arrivals: the readers have the party at a place near by on 14 of 180 pages. On 12 of them the storyteller wrote the move itself. One of the other two was mended (e73, a walk back to Trelnar, the kind of page the ticket is about), one was not (e154, the field itself was wrong). Whether the field makes the storyteller write more moves I cannot say: v2's pages were not read.
+
+**F4.** V2 ran after the field, and the GPU gave it 73 tokens a second against 92, so the seconds do not compare. The field adds about 16 tokens to an answer, some 0.17 s at the faster rate.
+
+**F5.** The same 80 pages as first saved, by older builds, made 13 things and 6 places. So 14 things is within what these pages do. 10 places may be real: 8 pages made more than v2 and 2 fewer. #182's questions follow from places that are made and not entered. The marks stay missed.
+
+**The move op is wrong far more often than the field.** On 21 of the 180 pages an op moved the party and the readers do not have them there, 17 of them still on the way. On 11 the field disagreed (10 times "on the way"). That is #435's old finding, and the field sees half of it at no extra cost.
+
+**GPU:** 27.1 minutes (2.9, 3.6, 13.2, 7.4), 2.1 more than allowed: v2's pages took longer than I had reckoned.
+
+## 11. What is in play, and what is next
+
+**In play from this ticket: the page of a stop says so (quarry 8).** When somebody stops the party and the answer had taken it to a known place, the beat and the summary get "They do not get to X: Istoldry stops them." (`PartyMove.stoppedBy`). Code only. No request changes until such a page exists, so the recordings stand.
+
+**The field waits for a decision.** Its harm is the lowest of anything tried here. To settle the two open marks takes a new run with its own marks, written first:
+
+1. The ticket's 13 pages, three times each with the field and with v2, read blind: does the log then agree with the page more often? About 6 minutes.
+2. V2 on the 100 gate pages that it has not played, for places and things made: about 8 minutes.
+
+`ends-sets.fsx` needs the field's build; `ends-play.fsx` runs in any.

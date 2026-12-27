@@ -60,7 +60,6 @@ let private answer ops : Resolution =
       Time = Moments 5
       Illustration = { Shot = "shot"; Mood = "mood" }
       Summary = "Maud gave them cake."
-      EndsAt = None
       Beat = "Sister Maud holds out a seedcake." }
 
 let private settle dealing (words: string) ops =

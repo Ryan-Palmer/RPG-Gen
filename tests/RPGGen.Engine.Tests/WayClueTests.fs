@@ -109,8 +109,7 @@ let private turnWith
             new AskPersonTests.Scripted(
                 [ fun () ->
                       Json.serialize (
-                          { EndsAt = None
-                            Beat = written.Beat
+                          { Beat = written.Beat
                             Time = Moments 6
                             Ops = []
                             Reply = written.Reply

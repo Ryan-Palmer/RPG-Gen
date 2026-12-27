@@ -243,59 +243,6 @@ let tests =
               Expect.equal known.PartyLocation cave "the cave there is, never a second one (#368)"
           }
 
-          test "a page that ends at a place near by, with no move written (#552)" {
-              let act hero : PlannedAction =
-                  { Actor = hero
-                    Intent = "goes"
-                    Kind = NoRoll "an easy walk" }
-
-              let answer said ops : Resolution =
-                  { Beat = "They climb."
-                    EndsAt = Some(EndPlace said)
-                    Reply = None
-                    Time = Moments 30
-                    Ops = ops
-                    Illustration = { Shot = ""; Mood = "" }
-                    Summary = "" }
-
-              let ended said ops =
-                  PartyMove.ended
-                      world
-                      [ cave ]
-                      (world.Party |> List.map act)
-                      "We go up to the ledge cave."
-                      (answer said ops)
-
-              let ledge = Id.location cave
-              Expect.equal (ended ledge []) (PartyMove.Reached cave) "code makes the move"
-
-              Expect.equal
-                  (ended ledge [ MoveParty beach ])
-                  (PartyMove.Reached cave)
-                  "a move to where they stand is none"
-
-              Expect.equal (ended ledge [ MoveParty cave ]) PartyMove.AsWritten "the answer's own"
-              Expect.equal (ended (Id.location beach) [ MoveParty cave ]) PartyMove.Apart "the op stands"
-              Expect.equal (ended PartyMove.onTheWay []) PartyMove.AsWritten "on the way"
-              Expect.equal (ended PartyMove.elsewhere [ seen "Old Ferry" true ]) PartyMove.AsWritten "a new place"
-              Expect.equal (ended "nowhere" []) PartyMove.AsWritten "not offered"
-
-              Expect.equal
-                  (PartyMove.ended world [ cave ] [ act mira ] "We go up to the ledge cave." (answer ledge []))
-                  PartyMove.AsWritten
-                  "a hero with no act stays behind"
-
-              Expect.equal
-                  (PartyMove.ended world [ cave ] (world.Party |> List.map act) "We listen." (answer ledge []))
-                  PartyMove.AsWritten
-                  "nothing on the page speaks of the place"
-
-              Expect.isEmpty (PartyMove.endWords world []) "nowhere near: not asked"
-
-              let there, _ = apply world (PartyMove.reach world cave [ SetFact("tide", "rising") ])
-              Expect.equal there.PartyLocation cave "the rules take it"
-          }
-
           test "the button for a place near by takes them there, unless something stops them (#435)" {
               let page number events : Page =
                   { NotebookTests.blank with

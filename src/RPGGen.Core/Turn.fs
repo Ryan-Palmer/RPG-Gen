@@ -266,8 +266,6 @@ type Reply = { Who: ReplierId; Says: string }
 type Resolution =
     {
         Beat: string // what happened, plainly, for the narrator
-        /// Where the party is when the beat ends (#552). Asked for only where a place is near by (`Schema.Ids.Ends`).
-        EndsAt: EndPlace option
         /// Asked for only when somebody here can answer (`Schema.Ids.Repliers`).
         Reply: Reply option
         /// How long the page takes, picked every page like a tabletop DM (#1); code works out the clock

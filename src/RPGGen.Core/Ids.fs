@@ -48,11 +48,6 @@ type OwnerId = OwnerId of string
 [<Struct>]
 type ReplierId = ReplierId of string
 
-/// Where the whole party is when a page ends, as the Resolver says it (#552, `PartyMove`): the id of the place where it stands or of
-/// one near by, or one of two words of code's. Its own type, so its enum is not every place.
-[<Struct>]
-type EndPlace = EndPlace of string
-
 /// Whom an attack is aimed at, in the attack question (#180, `AttackChoice`): the id of someone here other than the
 /// attacker, or "NOBODY". Its own type, so its enum is not the Interpreter's every-character list.
 [<Struct>]

@@ -179,9 +179,6 @@ let all: Net list =
       net "partyMove" None (secondsOf "movecheck" [ "movecheck"; "newplace" ]) None (elsewhere "movemade")
       // The map's button for a place near by (#435): code made the move that the answer left out.
       acts "press" None None (kept "pressmoved")
-      // The answer says that the page ends at a place near by, and holds no move (#552); or it moves them to another.
-      acts "reach" None None (kept "reachmoved")
-      acts "reachApart" None None (kept "reachapart")
       // A companion's own moves and attitudes, held for them (#224); "companionstayed": of those, the ones nobody
       // parted by.
       net

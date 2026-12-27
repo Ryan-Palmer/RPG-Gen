@@ -235,102 +235,17 @@ let goTo (world: World) (toward: LocationId) (ops: Op list) =
         let here, there = List.splitAt first ops
         Some(here @ [ MoveParty toward ] @ stay world there)
 
-// ---------- Where the page ends (#552, docs/design/walk-stays.md) ----------
-
-/// The two answers of `EndsAt` that are no place: still going (or not all of them there), and a place that is not offered.
-let onTheWay = "on-the-way"
-
-let elsewhere = "elsewhere"
-
-/// The places near by where this page may end, as the players know them. None, and then it is not asked: in a fight, with
-/// captors, or when a danger strikes on this page. `now`: after the dice.
-let endings (pages: Page list) (now: World) (rolls: RollResult list) : LocationId list =
-    if now.Combat.IsSome || not (Road.captors pages).IsEmpty || Dangers.strikes pages now rolls then
-        []
-    else
-        (PlayersView.world pages now).Locations.Keys
-        |> Seq.filter (fun place -> place <> now.PartyLocation && Road.isNear pages now place)
-        |> List.ofSeq
-
-/// The words that `EndsAt` chooses from: where they stand first, as the safe one. None when nowhere is near.
-let endWords (world: World) (ends: LocationId list) =
-    if ends.IsEmpty then
-        []
-    else
-        (world.PartyLocation :: ends |> List.map Id.location) @ [ onTheWay; elsewhere ]
-
-/// Where the answer's ops take the party, if they do: the last move that lands, or a new place (None inside).
-let private landing (world: World) (ops: Op list) =
-    let shaped, _, _ = Mechanics.shapeMoves world ops
-
-    shaped
-    |> List.tryFindBack (fun op -> op.IsMoveParty || enters op)
-    |> Option.map (function
-        | MoveParty toward -> Some toward
-        | _ -> None)
-
-/// What the answer says of where the page ends, beside what its ops do.
-type Ended =
-    /// Its ops say the same, or nothing that code can act on.
-    | AsWritten
-    /// The party is told into this place, and no op takes it there.
-    | Reached of LocationId
-    /// An op takes the party to another place than the answer says. The op stands.
-    | Apart
-
-/// Do these words name the place: by its whole name in any case, or by one of its own words as the name writes it? Not by who
-/// stands there: the answer took a gang that the state has at the market for the party being there.
-let private isNamedIn (words: string) (name: string) =
-    let whole = name.ToLowerInvariant()
-    let bare = if whole.StartsWith "the " then whole.Substring 4 else whole
-    Cues.hasWord bare (words.ToLowerInvariant()) || PlayersView.named name words
-
-/// `ends`: what was offered; `input`: the player's words. The ops go first: only a missing move is made. Not when a fight begins, nor when a living hero
-/// has no act on the page, since then one goes alone; and only to a place that the words or the beat name.
-let ended (world: World) (ends: LocationId list) (actions: PlannedAction list) (input: string) (answer: Resolution) =
-    let isIdle (hero: Character) =
-        hero.Life <> Dead && not (actions |> List.exists (fun action -> action.Actor = hero.Id))
-
-    match answer.EndsAt, landing world answer.Ops with
-    | Some(EndPlace said), landing when List.contains said (endWords world ends) ->
-        let place = ends |> List.tryFind (fun place -> Id.location place = said)
-
-        match landing with
-        | Some toward when said <> elsewhere && toward <> place -> Apart
-        | Some _ -> AsWritten
-        | None when answer.Ops |> List.exists _.IsStartFight || World.heroes world |> List.exists isIdle -> AsWritten
-        | None ->
-            place
-            |> Option.filter (fun place -> World.placeName world place |> isNamedIn $"{input}\n{answer.Beat}")
-            |> Option.map Reached
-            |> Option.defaultValue AsWritten
-    | _ -> AsWritten
-
-/// The answer's ops with the party there from the start: what the page tells, it tells of that place. After an op that needs
-/// somebody who stands here, which the rules would refuse from there.
-let reach (world: World) (toward: LocationId) (ops: Op list) =
-    let isHere (who: CharacterId) =
-        world.Characters.TryFind who |> Option.exists (fun person -> person.Location = world.PartyLocation)
-
-    let needsHere =
-        function
-        | PromiseReward(who, _, _, _)
-        | JoinParty(who, _) -> isHere who
-        | PayPromise(id, _, _, _) ->
-            world.Promises |> List.exists (fun promise -> promise.Id = id && isHere promise.From)
-        | _ -> false
-
-    let first = ops |> List.tryFindIndexBack needsHere |> Option.map ((+) 1) |> Option.defaultValue 0
-    let here, there = List.splitAt first ops
-    here @ MoveParty toward :: there
-
 /// The answer of a page on which `who` stops the party (#334): nobody goes anywhere, and when the answer took them to a known
-/// place, the page is told that they do not get there.
+/// place, the page is told that they do not get there (#552: a repair told them away while the log kept them).
 let stoppedBy (who: string) (world: World) (answer: Resolution) : Resolution =
+    let shaped, _, _ = Mechanics.shapeMoves world answer.Ops
+
     let kept =
-        landing world answer.Ops
-        |> Option.flatten
-        |> Option.map (fun toward -> $" They do not get to {World.placeName world toward}: {who} stops them.")
+        shaped
+        |> List.tryFindBack (fun op -> op.IsMoveParty || enters op)
+        |> Option.bind (function
+            | MoveParty toward -> Some $" They do not get to {World.placeName world toward}: {who} stops them."
+            | _ -> None)
         |> Option.defaultValue ""
 
     { answer with

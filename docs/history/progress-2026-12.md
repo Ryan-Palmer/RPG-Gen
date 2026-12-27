@@ -844,3 +844,4 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - #554 a weapon thrown with no fight on is in hand again as the next page begins (27 Dec, `thrown-weapons.md` § 11): tests only; a gift, a surrender or a thing thrown away stays gone.
 - #553 an answer to an open offer brings no second job (27 Dec, `jobs-in-play.md` § 4w): replay 0 of 6 wrong, 2 of 2 real requests kept; the word rule was narrowed after that.
 - #560 part 1: "The Gull Interior" is the Gull, by code (27 Dec, `place-in-place.md`): it speaks on 32 of 4,970 saved new places, one in doubt; part 2 waits for #552. #558 two rules measured, parked (`fist-for-weapon.md`).
+- #552, the field for where a page ends (27 Dec, `walk-stays.md` 9 to 11): no harm on 165 pages, gain not shown, three small marks missed; not in play. A page on which somebody stops the party now says so.
