@@ -92,6 +92,29 @@ in Bell and 1.0 in Compass, so expect about 6 places per build: **only a large c
 - **Tests:** a failed look brings nothing; a place already named brings nothing; no word on a fight or danger page.
 - `new` runs only when the coordinator has read the build and the 21 lines.
 
+## The rule seldom fires (27 December, no model)
+
+The rule as frozen is in Core (`Rules/WordOfPlace.fs`, not wired into play). Run on the eight saved stories, each word put
+into its story (`spikes/event-leads-469/fires.fsx`):
+
+| | Words in 8 stories |
+|---|---|
+| **As frozen** (friendly person, no clue on offer, place not yet named) | **1** (Fish Market) |
+| Any person not hostile | 2 |
+| Friendly person, clue or not | 1 |
+| Any person not hostile, clue or not | 4 |
+| Also a hero's own find when nobody is there, and "not yet stood there" for "not yet named" | 3 with no clue on offer, 5 with |
+
+Of 109 pages with a won look, 20 had a friendly person who could speak and 34 had no clue on offer. The Pine Woods is
+never worded as frozen: the opening names it in passing. A story has about 1 place this can act on, so even the loosest
+rule gives `new` about 4 cases.
+
+**Events with no place (11 of 24):** 10 list no cast place in `needs`, and 1 lists a place that was never made. So the
+plan loses it: nothing asks an event for a place. 7 of the 11 name a place in their own words ("near the Customs
+House"). Code could read it from there, but placing events by their words passed only 17 of 30 before (bar 24,
+`claude/lead-486`). The fix would be the plan's request and schema asking each event for one of its places, with its own
+eval.
+
 ## Open
 
 - The follower is a model that stays where the page is busy. D2 measures it, not Ryan.
