@@ -115,3 +115,23 @@ One wording, #543's; nothing is tuned. `live.fsx`: at most 3 GPU minutes. The 40
 4. **Cure, #543's 40 blind body lines, the question alone:** BODY is clear on at least 36.
 5. **The two seen faults** become a fist.
 6. Compass replays unchanged. **Skirmish needs a new recording:** its later rounds now ask the question.
+
+### Result: marks 1 and 4 missed, so it is not ready to go in
+
+One run, 2.6 GPU minutes (`answers.tsv`: ids and odds).
+
+| Mark | Needed | Found | |
+|---|---|---|---|
+| 1. Harm, fresh: the question takes the weapon | at most 1 of 20 | **3** | **missed** |
+| 2. Harm, saved | at most 3 of 511 | 0 | met |
+| 3. Cure, fresh: a written body blow struck with a weapon | at most 2 | 1 of 11 attacks | met |
+| 4. #543's blind body lines, BODY clear | at least 36 of 40 | **35** | **missed by one** |
+| 5. The two seen faults | both | both | met |
+| 6. Compass replays; skirmish needs a new recording | | | as said |
+
+- **The three harms:** the hero elbows through brambles and then shoots; kicks a stone away and then hits with the hammer; leans a shoulder on the gate and then swings the hammer. The question reads any body part that moves, although it asks for one that strikes.
+- **Mark 2 needed no readers:** only two saved blows lost the weapon, and both are the seen faults ("Cass punches Odrin", "Hilde punches Cob").
+- **Of the 20 fresh body lines, 9 became no attack at all** in the orders call. All 11 attacks were first written with a weapon, and the question mended 10. So it is needed: without it no written body blow in this set was made with the body.
+- Mark 4's misses leave the weapon, as today.
+
+**A second rule, not built (no new wording):** ask only when the order's own sentence does not name its weapon. That sentence tells of this hero alone, and in both seen faults it says "with her bare fist" and "with her fists". In the saved orders it names the weapon in 377 of 477 (`intents.fsx`), so the question would also be asked about a fifth as often. Whether it stops the three harms is not known: the run did not save those sentences. It was thought of after the run, so it needs 40 new lines and marks 1 and 3 again: about 3 GPU minutes.
