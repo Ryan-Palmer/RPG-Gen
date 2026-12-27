@@ -76,7 +76,7 @@ type Attempt =
         /// or a sale brought down (#329) while the reply names one; or a shop did not take a thing sold (#328).
         SumChanged: bool
         /// The ops that take a hero's thing nobody spoke of (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`), or a hero's weapon in a
-        /// fight (`LetGo.dropWeapons`), left out before the rules see them. No repair is asked for them; on the page they stand with the rejected ops, so the DM screen says which and why.
+        /// fight (`LetGo.dropWeapons`; #535, `Throws.dropMoved`), left out before the rules see them. No repair is asked for them; on the page they stand with the rejected ops, so the DM screen says which and why.
         Untold: Rejection list
     }
 
@@ -114,14 +114,17 @@ let attempt
     let told, taken = LetGo.dropUntold world input plan raw.Ops
     let told, handedOver = BetweenHeroes.dropUntold world input plan told
 
-    let told, held =
+    let told, thrownAgain, held =
         // A party that gives up may lose its arms.
         let isGivenUp = mechanics.Events |> List.contains (FightEnded FightEnd.Surrendered)
 
         if context.RoundPage && not isGivenUp then
-            LetGo.dropWeapons world actions [ raw.Beat ] told
+            let told, kept = LetGo.dropWeapons world actions [ raw.Beat ] told
+            // What code has moved itself (#535).
+            let told, again, moved = Throws.dropMoved world told
+            told, again, kept @ moved
         else
-            told, []
+            told, [], []
 
     let untold = taken @ handedOver @ held
     let unstarted, startsDropped = SideQuests.dropStarts world told
@@ -137,7 +140,20 @@ let attempt
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
     let time = Clock.pageTime world rested raw.Time
     let timed = Evolve.fold world time
-    let paid = Rulings.applyPaying context before timed mechanics.Rolls ops
+    let judged = Rulings.applyPaying context before timed mechanics.Rolls ops
+
+    // A thing a new person carries that the answer also makes by itself is one thing (#545).
+    let paid =
+        let refused = (judged.Rejected @ List.map snd judged.Idle) |> List.map _.Op
+        let events = OneThing.settle timed raw.Beat ops refused judged.Events
+
+        if events = judged.Events then
+            judged
+        else
+            { judged with
+                Events = events
+                World = Evolve.fold timed (events @ judged.OvercomeXp) }
+
     let lateDropped = paid.XpDropped |> List.map _.Op
     let xpDropped = xpDropped @ paid.XpDropped
 
@@ -211,7 +227,9 @@ let attempt
         under "falldropped" (fallDropped |> List.map _.Op)
         @ under "shapedropped" (shapeDropped |> List.map _.Op)
         @ under "companionheld" companionHeld
-        @ under "ruledropped" (startsDropped @ (conditionsDropped @ appliedDropped @ xpDropped |> List.map _.Op))
+        @ under
+            "ruledropped"
+            (startsDropped @ thrownAgain @ (conditionsDropped @ appliedDropped @ xpDropped |> List.map _.Op))
         @ under "pricefixed" (priceFixed @ resold)
         @ under "idledropped" idle
         @ under "moneydropped" twice

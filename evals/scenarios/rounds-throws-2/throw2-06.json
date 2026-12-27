@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "20261212-230314-r2-ff",
+    "Scenario": "compass-passive",
+    "Seed": 3,
+    "Page": 4
+  },
+  "opening": "compass",
+  "script": [
+    "Mira pretends to throw the dagger at Bandit, while Bram strikes at Bandit with the longsword.",
+    "Mira and Bram both attack Bandit."
+  ],
+  "untilFightEnds": true
+}

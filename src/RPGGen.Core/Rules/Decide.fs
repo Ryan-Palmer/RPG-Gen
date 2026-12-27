@@ -106,6 +106,18 @@ let private containerChain (world: World) (id: ItemId) =
             | _ -> current, None)
     )
 
+/// Where a thing put in `box` comes to be. A weapon or armour holds nothing (#545): what the answer puts "in Fenn's dagger" is with
+/// Fenn, and beside a dagger that lies somewhere.
+[<TailCall>]
+let rec private inside (world: World) (box: Item) =
+    match box.Kind, box.Holder with
+    | (Weapon _ | Armor _), InContainer outer ->
+        match world.Items.TryFind outer with
+        | Some outer -> inside world outer
+        | None -> InContainer outer
+    | (Weapon _ | Armor _), holder -> holder
+    | _ -> InContainer box.Id
+
 /// Resolve a destination string: "here", or a location, character or container-item id.
 let private holder (world: World) (itemId: ItemId option) (Destination text) =
     match text with
@@ -126,7 +138,7 @@ let private holder (world: World) (itemId: ItemId option) (Destination text) =
                        | _ -> true),
                       "that would put a container inside itself" ]
 
-            return InContainer box.Id
+            return inside world box
         }
 
 /// The place a holder is in: the place itself, where the holding person stands, or where the container is.
@@ -289,17 +301,24 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
           Pronouns = given |> Option.bind _.Pronouns |> Option.orElse cast |> Option.orElse spec.Pronouns
           FightsWith = None }
 
-    let wanted =
+    let gear =
         [ for key in statBlock.Gear do
               match Srd.tryWeapon key, Srd.tryArmor key with
               | Some weaponData, _ -> weaponData.Name, Weapon key, true
               | None, Some armorData -> armorData.Name, Armor key, true
-              | None, None -> ()
+              | None, None -> () ]
+
+    let own = gear |> List.map (fun (name, _, _) -> Slug.ofName name)
+
+    let wanted =
+        [ yield! gear
           match Arms.withLook character spec.Carrying with
           | Some(name, kind) -> name, kind, kind.IsWeapon
           | None -> ()
+          // Their stat block's own gear, named again (#545), is the same gear.
           for name in spec.Carrying do
-              name, Gear, false ]
+              if not (List.contains (Slug.ofName name) own) then
+                  name, Gear, false ]
 
     let made = CharacterCreated(StoryArc.withPublicLook world character) :: madeFor world id wanted
     made @ Arms.settled (Evolve.fold world made) id
@@ -698,7 +717,14 @@ let private decideTransferItem (start: World) (world: World) (id, toward) : Chec
                   if character.Equipped.Contains item.Id && newHolder <> HeldBy character.Id then
                       Unequipped(character.Id, item.Id) ]
 
-        let events = unequip @ [ ItemTransferred(item.Id, newHolder) ]
+        let transfer = [ ItemTransferred(item.Id, newHolder) ]
+
+        let events =
+            // Laid down in a fight: it leaves the hand first, so that the log knows whether it was ready (#535).
+            if world.Combat.IsSome && item.Kind.IsWeapon && newHolder.IsInLocation then
+                transfer @ unequip
+            else
+                unequip @ transfer
 
         // The one who let go of it may have lost armour: recompute their AC.
         let previousHolder =

@@ -128,7 +128,7 @@ let all: Net list =
       acts "fixPrices" None None (drops "pricefixed")
       acts "idleOps" None None (drops "idledropped")
       // A hero's thing taken with nobody saying so (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`), or a
-      // hero's weapon in a fight (#399, `LetGo.dropWeapons`).
+      // hero's weapon in a fight (#399, `LetGo.dropWeapons`; #535, `Throws.dropMoved`).
       acts "untoldTaking" None None (drops "untolddropped")
       acts "untoldLore" None None (drops "loredropped")
       // Coin that repeats a treasure's worth (#413, `TreasureCoin`), or a purse its paid coin (#354, `Promises.paidFrom`).

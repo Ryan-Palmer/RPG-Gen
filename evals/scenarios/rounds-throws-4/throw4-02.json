@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "535-starts-4",
+    "Scenario": "throw4-02",
+    "Seed": 1,
+    "Page": 8
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde flings the warhammer at Pale Wanderer, while Pip shoots at Pale Wanderer with the longbow.",
+    "Hilde calls on her oath and smites Pale Wanderer, while Pip shoots at Pale Wanderer again."
+  ],
+  "untilFightEnds": true
+}

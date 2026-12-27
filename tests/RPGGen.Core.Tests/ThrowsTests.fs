@@ -1,0 +1,388 @@
+/// A weapon that a hero throws or drops in a fight (#535, docs/design/thrown-weapons.md).
+module RPGGen.Core.Tests.ThrowsTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Core.Tests.Fixture
+
+let private miraId = CharacterId "mira"
+let private bramId = CharacterId "bram"
+let private banditId = CharacterId "bandit"
+let private daggerId = ItemId "dagger"
+let private here = world.PartyLocation
+
+let private weapon id name key count : Event =
+    ItemCreated
+        { Id = ItemId id
+          Name = name
+          Kind = Weapon key
+          Description = ""
+          Holder = HeldBy miraId
+          Quantity = count
+          Tags = Set.empty }
+
+let private sword = world.Items.Values |> Seq.find (fun item -> item.Kind = Weapon "shortsword")
+
+/// Mira with a shortsword ready, and a dagger at her belt; Bram; a bandit within reach.
+let private fightAt zone =
+    let built, _ = apply world [ npc "Bandit" (Some "bandit") ]
+
+    let combatant id side initiative zone =
+        { Id = id
+          Side = side
+          Initiative = initiative
+          Zone = zone }
+
+    Evolve.fold
+        built
+        [ AttitudeChanged(banditId, Hostile)
+          weapon "dagger" "Dagger" "dagger" 1
+          FightBegan
+              { Round = 1
+                Order =
+                  [ combatant miraId PartySide 20 None
+                    combatant bramId PartySide 15 None
+                    combatant banditId FoeSide 5 (Some zone) ]
+                Timers = []
+                StartedOnPage = 3
+                Fled = None
+                Edges = None } ]
+
+let private fight = fightAt Close
+
+let private order actor intent kind : PlannedAction =
+    { Actor = actor
+      Intent = intent
+      Kind = kind }
+
+let private said intent = order miraId intent (NoRoll "a small thing")
+let private blow weapon intent = order miraId intent (Attack(banditId, weapon))
+let private throwing = blow (Some daggerId) "Mira hurls her dagger at the bandit."
+let private guards actor = order actor "keeps on guard" (Dodge "on guard")
+
+/// One round, Mira's dice given.
+let private play rolls (current: World) orders =
+    let streams id = Rng.fixedRolls (if id = miraId then rolls else [])
+    Round.round streams Set.empty current (orders @ [ guards bramId; guards banditId ])
+
+let private holder (current: World) = current.Items[daggerId].Holder
+let private ready (current: World) = current.Characters[miraId].Equipped
+
+let private struckName (outcome: RoundOutcome) =
+    outcome.Rolls
+    |> List.tryPick (function
+        | Attacked(who, _, name, _, _, _, _, _) when who = miraId -> Some name
+        | _ -> None)
+
+/// The dagger thrown last round, as the next one begins.
+let private afterThrow = lazy (play [ 2 ] fight [ throwing ]).World
+let private back (current: World) = Evolve.fold current (Throws.returned current)
+
+/// The Resolver's op that lays a weapon down, as a round page applies it.
+let private layDown current id =
+    let applied =
+        Decide.applyInOrder { ctx [ 4 ] with RoundPage = true } current [ TransferItem(id, Destination "here") ]
+
+    Expect.isEmpty applied.Rejected "the op is taken"
+    applied
+
+let private laidDown = lazy (layDown fight daggerId).World
+
+
+[<Tests>]
+let words =
+    let thrown current (action: PlannedAction) =
+        Throws.thrown current current.Characters[miraId] action |> Option.map _.Name
+
+    testList
+        "the words that throw a weapon (#535)"
+        [ test "thrown at something" {
+              for intent in
+                  [ "Mira hurls her dagger at the bandit."
+                    "throws a dagger at the bandit"
+                    "lob the dagger at the bandit"
+                    "flings the small dagger at him"
+                    "tries to throw her dagger at his shoulder"
+                    "ducks low, then throws the dagger at him" ] do
+                  Expect.equal (thrown fight (blow (Some daggerId) intent)) (Some "Dagger") intent
+
+              Expect.equal
+                  (thrown fight (blow None "hurls her sword at the bandit"))
+                  (Some "Shortsword")
+                  "a short name, not in the plan"
+          }
+
+          test "in doubt it stays in hand" {
+              for intent in
+                  [ "Mira grabs a rock and hurls it at the bandit"
+                    "picks up a stone and throws it at the bandit"
+                    "lights a flask of oil and throws it at the bandit"
+                    "takes off her cloak and throws it over the bandit"
+                    "snatches a torch from the wall and tosses it into the hay"
+                    "conjures a bolt of fire and hurls it at the bandit"
+                    "sheathes her shortsword, grabs a rock and hurls it at the bandit"
+                    "throws up her shortsword to parry the blow"
+                    "throws her shortsword up to block"
+                    "tosses her shortsword from hand to hand"
+                    "tosses her shortsword up and catches it"
+                    "throws the weight of her shortsword at the bandit"
+                    "launches a thrust of her shortsword at the bandit"
+                    "drops the tip of her shortsword and waits"
+                    "drops the point of her sword"
+                    "throws herself at the bandit"
+                    "throws open the door with her shortsword"
+                    "drops to one knee, shortsword raised"
+                    "drops back"
+                    "lets go of the rope"
+                    "drops the rope and draws her shortsword"
+                    "throws a feint with her shortsword"
+                    "drops her guard"
+                    "sets her shortsword down on the bandit's skull"
+                    "pretends to throw her shortsword at the bandit"
+                    "threatens to throw her shortsword at the bandit"
+                    "readies to throw her shortsword at the bandit"
+                    "does not drop her shortsword"
+                    "tosses her shortsword to Bram"
+                    "stabs the bandit with her shortsword"
+                    "throws her hat at the bandit and strikes with her shortsword"
+                    "throws the bandit's shortsword back at him"
+                    "drops her shortsword to show that she means no harm" ] do
+                  for kind in
+                      [ Attack(banditId, Some sword.Id)
+                        Attack(banditId, None)
+                        Cast(SpellId "fire-bolt", [ banditId ])
+                        Dodge "on guard"
+                        NoRoll "a small thing" ] do
+                      Expect.isNone (thrown fight (order miraId intent kind)) $"{intent}, {kind}"
+          }
+
+          test "of two daggers, the one that the blow is made with" {
+              let two = Evolve.fold fight [ weapon "other" "Silvered Dagger" "dagger" 1 ]
+              let id = ItemId "other"
+              let intent = "hurls her dagger at the bandit"
+              Expect.equal (thrown two (blow (Some id) intent)) (Some "Silvered Dagger") "by the plan"
+              Expect.equal (thrown two (blow (Some daggerId) intent)) (Some "Dagger") "and the other"
+          }
+
+          test "one of a stack is not moved" {
+              let many = Evolve.fold fight [ weapon "javelins" "Javelins" "javelin" 8 ]
+
+              Expect.isNone
+                  (thrown many (blow (Some(ItemId "javelins")) "throws the javelins at the bandit"))
+                  "eight stay"
+          } ]
+
+[<Tests>]
+let played =
+    testList
+        "a weapon thrown in a round (#535)"
+        [ test "a throw, hit or miss, leaves it on the ground, and never with the foe" {
+              for roll in [ 2; 18 ] do
+                  let outcome = play [ roll; 1 ] fight [ throwing ]
+                  Expect.equal (holder outcome.World) (InLocation here) $"on the ground, rolled {roll}"
+
+                  Expect.equal
+                      (outcome.World.Lying.TryFind daggerId)
+                      (Some
+                          { Owner = miraId
+                            WasReady = false
+                            IsThrown = true })
+                      "hers still"
+
+                  Expect.equal (Evolve.fold fight outcome.Events) outcome.World "the log folds to the same state"
+                  Expect.isEmpty (Invariants.check fight outcome.World) "the state is sound"
+          }
+
+          test "a weapon in hand is out of hand" {
+              let outcome = play [ 2 ] fight [ blow (Some sword.Id) "hurls her shortsword at the bandit" ]
+              Expect.isFalse ((ready outcome.World).Contains sword.Id) "no longer ready"
+              Expect.isEmpty (Invariants.check fight outcome.World) "the state is sound"
+          }
+
+          test "nothing is thrown when the turn goes to closing in, or the blow is refused" {
+              let far = play [] (fightAt Far) [ throwing ]
+              Expect.isTrue (far.Rolls |> List.exists _.IsClosed) "she closes in"
+              Expect.equal (holder far.World) (HeldBy miraId) "in hand"
+
+              let refused = play [] fight [ order miraId throwing.Intent (Attack(bramId, Some daggerId)) ]
+              Expect.isTrue (refused.Rolls |> List.exists _.IsRefused) "refused"
+              Expect.equal (holder refused.World) (HeldBy miraId) "in hand"
+          }
+
+          test "as the next round begins it is in hand again, whatever she does" {
+              for next in
+                  [ blow (Some daggerId) "stabs the bandit with her dagger"
+                    blow (Some sword.Id) "strikes with a heavy blow from her shortsword"
+                    order miraId "leaps over the bandit" (Check("a leap", SkillCheck Acrobatics, Medium, Normal, None))
+                    said "shouts at the bandit to yield" ] do
+                  let page =
+                      Combat.playRoundWith None 7UL 5 afterThrow.Value [] [] [ next; guards bramId ]
+                      |> Option.defaultWith (fun () -> failtest "a round")
+
+                  Expect.equal (List.head page.Outcome.Events) (ItemTransferred(daggerId, HeldBy miraId)) next.Intent
+                  Expect.equal (holder page.Outcome.World) (HeldBy miraId) next.Intent
+                  Expect.isEmpty page.Outcome.World.Lying next.Intent
+
+                  Expect.equal
+                      (Evolve.fold afterThrow.Value page.Outcome.Events)
+                      page.Outcome.World
+                      $"the log folds to the same state: {next.Intent}"
+          }
+
+          test "of two weapons ready, the thrown one comes back ready" {
+              let both = Evolve.fold fight [ Equipped(miraId, daggerId) ]
+
+              for thrower in [ throwing; blow (Some sword.Id) "hurls her shortsword at the bandit" ] do
+                  let thrown = (play [ 2 ] both [ thrower ]).World
+                  Expect.notEqual (ready thrown) (ready both) "one is out of hand"
+                  Expect.equal (ready (back thrown)) (ready both) "the next round"
+
+                  Expect.equal
+                      (ready (Evolve.fold thrown (Clock.endFight thrown FightEnd.Won)))
+                      (ready both)
+                      "after the fight"
+          } ]
+
+[<Tests>]
+let laid =
+    testList
+        "a weapon laid down in a fight (#535)"
+        [ test "it stays there while its owner does something else" {
+              Expect.equal (holder (back laidDown.Value)) (InLocation here) "as the round begins"
+
+              for next in
+                  [ blow None "punches the bandit"
+                    blow (Some sword.Id) "strikes with her shortsword"
+                    said "keeps her hands up" ] do
+                  Expect.equal (holder (play [ 2 ] laidDown.Value [ next ]).World) (InLocation here) next.Intent
+          }
+
+          test "a ready one is ready again, by a blow with it or after the fight" {
+              let laid = layDown fight sword.Id
+              Expect.isFalse ((ready laid.World).Contains sword.Id) "out of hand"
+              Expect.equal (Evolve.fold fight laid.Events) laid.World "the log folds to the same state"
+              Expect.isEmpty (Invariants.check fight laid.World) "the state is sound"
+
+              let struck = play [ 2 ] laid.World [ blow (Some sword.Id) "strikes the bandit with her shortsword" ]
+              Expect.equal (ready struck.World) (ready fight) "by a blow"
+
+              let won = Evolve.fold laid.World (Clock.endFight laid.World FightEnd.Won)
+              Expect.equal (ready won) (ready fight) "after the fight"
+          }
+
+          test "a blow with it picks it up, at no cost" {
+              let outcome = play [ 18; 1 ] laidDown.Value [ blow (Some daggerId) "stabs him" ]
+              Expect.equal (struckName outcome) (Some "Dagger") "she strikes with it"
+              Expect.equal (holder outcome.World) (HeldBy miraId) "in hand"
+              Expect.isEmpty outcome.World.Lying "nothing lies there"
+          }
+
+          test "a blow that carries a spell picks up the weapon that its words name" {
+              let smite intent = order miraId intent (Cast(SpellId "divine-smite", [ banditId ]))
+
+              Expect.contains
+                  (Throws.takenUp laidDown.Value (smite "strikes with a heavy blow from her dagger"))
+                  (ItemTransferred(daggerId, HeldBy miraId))
+                  "her dagger"
+
+              Expect.isEmpty (Throws.takenUp laidDown.Value (smite "strikes him with the Shortsword")) "the sword"
+          }
+
+          test "the weapon check leaves a blow with it" {
+              let again = blow (Some daggerId) "strikes at the bandit"
+              Expect.equal (AttackChoice.ownWeapon laidDown.Value "" again) again "as it is"
+          } ]
+
+[<Tests>]
+let after =
+    let thrown = afterThrow.Value
+    let ended ending = Evolve.fold thrown (Clock.endFight thrown ending)
+
+    testList
+        "a weapon after the fight (#535)"
+        [ test "it is with its owner again when the party holds the field" {
+              for ending in [ FightEnd.Won; FightEnd.Routed ] do
+                  let laid = Evolve.fold laidDown.Value (Clock.endFight laidDown.Value ending)
+                  Expect.equal (holder laid) (HeldBy miraId) $"laid down, {ending}"
+                  let world = ended ending
+                  Expect.equal (holder world) (HeldBy miraId) $"{ending}"
+                  Expect.isEmpty world.Lying "nothing is kept in mind"
+                  Expect.isEmpty (Invariants.check thrown world) "the state is sound"
+          }
+
+          test "it stays where it lies when the party does not" {
+              for ending in [ FightEnd.Fled; FightEnd.Surrendered; FightEnd.PartyFell ] do
+                  Expect.equal (holder (ended ending)) (InLocation here) $"{ending}"
+          }
+
+          test "the throw that fells the last foe" {
+              let weak =
+                  { fight with
+                      Characters =
+                          fight.Characters.Change(
+                              banditId,
+                              Option.map (fun foe ->
+                                  { foe with
+                                      Hp = { foe.Hp with Current = 1 } })
+                          ) }
+
+              let felling =
+                  [ 1UL .. 20UL ]
+                  |> List.choose (fun seed ->
+                      Combat.playRoundWith None seed 4 weak [] [] [ throwing; guards bramId ]
+                      |> Option.map (fun page ->
+                          let closing = Combat.close page.Outcome.World
+
+                          { page.Outcome with
+                              World = Evolve.fold page.Outcome.World closing })
+                      |> Option.filter (fun outcome -> outcome.World.Combat.IsNone))
+
+              Expect.isNonEmpty felling "some throws fell it"
+
+              for outcome in felling do
+                  Expect.contains outcome.Events (ItemTransferred(daggerId, InLocation here)) "it flew"
+                  Expect.equal (holder outcome.World) (HeldBy miraId) "and is hers"
+          }
+
+          test "a hero who is down has it too, and one who took it up keeps it" {
+              let down = Evolve.fold thrown (LifeChanged(miraId, Down) :: Clock.endFight thrown FightEnd.Won)
+
+              Expect.equal (holder down) (HeldBy miraId) "hers"
+              let taken = Evolve.fold thrown [ ItemTransferred(daggerId, HeldBy bramId) ]
+              Expect.isEmpty taken.Lying "no longer lying"
+              Expect.equal (holder (Evolve.fold taken (Clock.endFight taken FightEnd.Won))) (HeldBy bramId) "his now"
+          } ]
+
+[<Tests>]
+let guard =
+    let judged current op =
+        match Throws.dropMoved current [ op ] with
+        | [ _ ], [], [] -> "kept"
+        | [], [ _ ], [] -> "again"
+        | [], [], [ _ ] -> "refused"
+        | other -> failtest $"{other}"
+
+    let toward target = TransferItem(daggerId, Destination target)
+
+    testList
+        "the Resolver and a weapon on the ground (#535)"
+        [ test "no foe has it, and it does not break" {
+              for current in [ afterThrow.Value; laidDown.Value ] do
+                  for op in [ toward "bandit"; DestroyItem(daggerId, "it breaks") ] do
+                      Expect.equal (judged current op) "refused" $"{op}"
+          }
+
+          test "to say again that it lies there is no fault" {
+              for place in [ "here"; Id.location here ] do
+                  Expect.equal (judged afterThrow.Value (toward place)) "again" place
+          }
+
+          test "a hero may take it" {
+              for hero in [ "mira"; "bram" ] do
+                  Expect.equal (judged afterThrow.Value (toward hero)) "kept" hero
+          }
+
+          test "other things are none of its business" {
+              Expect.equal (judged fight (toward "bandit")) "kept" "a dagger in hand"
+              Expect.equal (judged afterThrow.Value (TransferItem(sword.Id, Destination "bram"))) "kept" "a sword"
+          } ]

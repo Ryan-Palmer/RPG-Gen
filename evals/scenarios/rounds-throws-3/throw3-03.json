@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "535-starts",
+    "Scenario": "throw3-03",
+    "Seed": 1,
+    "Page": 5
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde throws the mace at The Alley Lurker, and Fenn hurls the dagger at The Alley Lurker.",
+    "Ysolde attacks The Alley Lurker, while Fenn takes the dagger back and hides in the shadows."
+  ],
+  "untilFightEnds": true
+}

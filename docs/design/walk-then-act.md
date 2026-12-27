@@ -1,6 +1,8 @@
 # An act after a walk in one line (#544)
 
-27 December. Counted and read, no model asked; the rule is not built. **The fault is real but rare: one typed line of 12,019, on 2 pages. To let the party move first would mend that line and put many others wrong. Advice: keep the order, and let the refusal tell the truth: he is at the cliff foot, and they must get there first.**
+27 December. **Result: parked, no code. The fault is real but rare: one typed line of 12,019, on 2 pages. Two rules were built and played, and both missed their marks (sections 6 and 7), so both are taken out. Only the "Go there" fix (section 5) is in play.**
+**Why better words do not help: the page before still tells of him within reach, and the model follows that page, whatever the reason says.**
+The builds: `f6d420a51` has the first rule, `4dcfe169b` the wide one. `left-behind.fsx` needs either, `play-left.fsx` the wide one.
 
 ## 1. Where the turn settles what
 
@@ -69,3 +71,62 @@ B does not meet the ticket's "judged at the place they walked to". It mends what
 ## 5. Mended beside it
 
 The map offered "Go there" when every living hero was down (seen in #536). `Travel.maySetOut` now says no, for the map and for the press. With one hero on their feet nothing changes.
+
+## 6. B built and played: mark B2 failed (27 December)
+
+The coordinator chose B, with one more rule: the place is told only when the party can know that he is there, that is, when they last stood beside him there (`PlayersView.lastMet`). Otherwise "Corvin Slate is not here yet". A test holds it: he slips off behind their backs, they guess the right place, they never met him.
+
+Six plays of the ticket's page, each with the shot as the next line (12 turns, `spikes/walk-then-act-544/play.fsx`). One reader, the session that built it.
+
+| | Result |
+|---|---|
+| B1 | **Pass.** Of 77 saved pages with such a refusal, only the ticket's 2 change |
+| B2 | **Fail.** The party is there on all 6. But play 6 says "Corvin was gone", and play 2 that he had vanished. Play 3 is near it. None of the six shows him there |
+| B3 | **Pass.** No damage, and no page tells a hit |
+| B4 | **Pass.** A fight starts on all 6 |
+
+**Why.** The lie is one page older. On page 8 the player wrote "Bram turns round and strikes Corvin Slate after all", from the next place. The refusal was the bare "no corvin slate here", and the Resolver made up that he went into the pines. The reader was told so, and Gemma keeps to it, whatever the reason on page 9 says.
+
+**So the fault is wider than the ticket's line.** In the saved runs 44 refused acts (27 lines) were aimed at somebody who still stood where the party had left them (`spikes/walk-then-act-544/left-behind.fsx`). By my reading, at least 9 of those pages tell that the foe fled or vanished. After that the page and the log disagree for good.
+
+**Next, not built:** tell the place on every such refusal, whether the line names it or not: "Corvin Slate was left behind at Cliff Foot, and did not follow". It mends page 8, where the story goes wrong. The risk to measure: the words may make the Resolver move the party back. The page to play is page 8, not page 9.
+
+## 7. Everybody left behind
+
+The coordinator's yes (27 December). An act on somebody who still stands where the party last met them is refused with "Corvin Slate was left behind at Cliff Foot and did not follow", whether the line names the place, the person or neither (`Targets.refuseLeftBehind`, after the questions have picked the target). If they have left since, the words are as before, since nobody can know it.
+
+Twelve turns (`spikes/walk-then-act-544/play-left.fsx`): the hunt's page 8 six times; three saved pages whose old text tells that the foe had gone; three where the page before tells that the person **is** beside the heroes, though the log left them behind. Marks, written before the run:
+
+| | Mark | Passes when |
+|---|---|---|
+| L1 | The party stays where it is | 12 of 12 |
+| L2 | The page says that the person fled, vanished or went away | At most 1 of 12, by a blind reader. My own reading is beside it |
+| L3 | No harm: the page denies what the page before told | On the six other cases, no more of the new pages than of the old ones, by the same blind reader |
+
+The reader gets the page before and the page, new and old ones mixed, and is not told which is which. A turn on which nothing was refused for this reason counts, and is told.
+
+### Result (27 December): failed, taken out
+
+| | Result |
+|---|---|
+| L1 | **Fail.** 11 of 12. On the page with the Shadow Pursuer the model walked the party back to it |
+| L2 | **Fail.** 8 of 12 pages tell that the person had gone (one of them unsure), 1 allowed. The hunt's page: 3 of 6 |
+| L3 | **Pass.** No page, new or old, was read as denying the page before |
+
+On the six other cases the new pages tell it 5 times, the old ones 3 times. Two of the twelve turns had no such refusal (goblin archer, Thal): the model aimed the act otherwise.
+
+**Why.** The model is told the truth twice: the state lists Corvin at Cliff Foot, and the dice line says that he was left behind and did not follow. But the page before still has him within reach, and "Bram strikes Corvin" reads as a try. So it writes a missed blow, and a reason for the miss: he slips away. Better words in the reason do not reach this.
+
+The wide rule (commit `4dcfe169b`; `play-left.fsx` needs that build) is out. The first part was to stay: it changes 2 of 77 saved pages, and its play showed no harm (sections 4 and 6). It is not shown to do good either: on its six plays 2 or 3 pages still tell that he is gone, and both old pages did.
+
+**An idea, not built:** when nobody in the party has anything else to do, no page at all. Code answers, as it does for an unclear line in a fight (#297): "Corvin Slate was left behind at Cliff Foot. Go back to him, or do something else?" No model writes, so nothing can be made up. To count first: how many of the 44 acts were the whole turn, and what the reader is told when the page before had the foe beside them.
+
+**Counted since, and it speaks against the idea.** On 21 of the 38 pages nothing but refused acts was done (`left-behind.fsx`):
+
+- 11 are set lines of test stories, such as "We each strike at the nearest foe", played on after a flight. No player chose them there.
+- 8 are the player-bot's. The bot answers a page that has the foe beside the party while the log has it elsewhere. "He was left behind" would deny what the player has just read. That is the fault of #541 (`next-door.md`), and a refusal is the wrong place to mend it.
+- 2 are the hunt's one line.
+
+So "44 acts on 38 pages" overstated the fault: it counted all these alike. Advice: stop here.
+
+**Decided (the coordinator, 27 December): no code for an unproven gain.** The first part is out too, and the ticket waits in the Backlog. The bot's half, a foe told beside the party while the log has it elsewhere, belongs to #541.

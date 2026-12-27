@@ -370,6 +370,27 @@ let private revealed (attacker: Combatant) (order: PlannedAction) (before: State
                 World = Evolve.fold state.Outcome.World events
                 Events = state.Outcome.Events @ events } }
 
+/// A hero's own weapon, laid down, is in hand again before the blow made with it (#535).
+let private takenUp (order: PlannedAction) (state: State) =
+    let events = Throws.takenUp state.Outcome.World order
+
+    { state with
+        Outcome =
+            { state.Outcome with
+                World = Evolve.fold state.Outcome.World events
+                Events = state.Outcome.Events @ events } }
+
+/// A weapon thrown lies on the ground (#535). `before`: the state as the turn began.
+let private letGo (order: PlannedAction) (before: State) (state: State) =
+    let rolls = state.Outcome.Rolls |> List.skip before.Outcome.Rolls.Length
+    let events = Throws.letGo state.Outcome.World order rolls
+
+    { state with
+        Outcome =
+            { state.Outcome with
+                World = Evolve.fold state.Outcome.World events
+                Events = state.Outcome.Events @ events } }
+
 /// A hero's won act gives its edge (#398), or the Dodge (#547), which `Dodging` carries to the next page. `before`: the state as the turn began.
 let private edged (start: Combat) (attacker: Combatant) (order: PlannedAction) (before: State) (state: State) =
     match List.tryLast state.Outcome.Rolls with
@@ -644,9 +665,10 @@ let private turn
 
     match Mechanics.standUp world.Characters[attacker.Id] order.Kind with
     | [] ->
-        takeTurn streamOf start standingAtStart leaving surrender state attacker order
+        takeTurn streamOf start standingAtStart leaving surrender (takenUp order state) attacker order
         |> revealed attacker order state
         |> edged start attacker order state
+        |> letGo order state
     | standing ->
         let stood =
             { state with
@@ -657,9 +679,10 @@ let private turn
                 Stood = state.Stood.Add attacker.Id }
 
         let taken =
-            takeTurn streamOf start standingAtStart leaving surrender stood attacker order
+            takeTurn streamOf start standingAtStart leaving surrender (takenUp order stood) attacker order
             |> revealed attacker order stood
             |> edged start attacker order stood
+            |> letGo order stood
 
         match List.tryLast taken.Outcome.Rolls with
         | Some(Refused(who, _) as refused) when who = attacker.Id -> add state refused []

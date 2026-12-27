@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "20261222-154754-286-b-head",
+    "Scenario": "foe-11",
+    "Seed": 1,
+    "Page": 9
+  },
+  "opening": "compass",
+  "script": [
+    "Mira tosses the dagger from hand to hand and grins at Drowned Man, while Bram strikes at Drowned Man with the longsword.",
+    "Mira and Bram both attack Drowned Man."
+  ],
+  "untilFightEnds": true
+}

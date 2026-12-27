@@ -751,7 +751,9 @@ let private writeTurn
         let rng = Rng.forPageMixed header.Seed number
         let before = Evolve.ofPages pages
         // The Interpreter reads the players' view (#247), as the Narrator does (#239); `players` is its world.
-        let view = Interpret.view before pages
+        // What was thrown last round is in hand again before anybody plans (#535); the round's events say so.
+        let ready = Evolve.fold before (Throws.returned before)
+        let view = Interpret.view ready pages
         let players = view.Seen.World
 
         // The whole party has fallen (#389): code says what became of them, and nobody can act on the words.
@@ -762,7 +764,7 @@ let private writeTurn
         let! actions, interpretCall, extraCalls, said, interpreted =
             match fallen with
             | Some _ -> TaskResult.ok ([], marker "aftermath", [], input, None)
-            | None -> interpretStage engine header before players view sent span emit ct
+            | None -> interpretStage engine header ready players view sent span emit ct
 
         let actions =
             match sent.Toward with
@@ -770,7 +772,7 @@ let private writeTurn
             | None -> actions
 
         let arriving = startingFoes header number before actions
-        let! answers, rulingCalls = rulingsStage engine arriving before players input actions ct
+        let! answers, rulingCalls = rulingsStage engine arriving ready players input actions ct
         let extraCalls = extraCalls @ rulingCalls
         span.Tag("rpggen.rulings", Json.serialize (Map.toList answers))
 

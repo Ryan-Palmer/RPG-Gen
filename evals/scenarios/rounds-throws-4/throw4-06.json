@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "535-starts-4",
+    "Scenario": "throw4-06",
+    "Seed": 1,
+    "Page": 11
+  },
+  "opening": "compass",
+  "script": [
+    "Mira hurls the dagger at Smuggler, and Bram hurls the longsword at Smuggler.",
+    "Bram swings at Smuggler, while Mira stabs Smuggler with the dagger."
+  ],
+  "untilFightEnds": true
+}

@@ -1,6 +1,6 @@
 # A hero gets out of the way and is still hit (#547)
 
-27 December. **Decided (the coordinating session): way A, in the wide form.** The list: `spikes/dodged-547/list.fsx`; each line with its label: `labels.tsv` beside it.
+27 December. **Decided (the coordinating session): way A, in the wide form. Built; marks 1, 3 and 4 hold, mark 2 fails (see Result).** The list: `spikes/dodged-547/list.fsx`; each line with its label: `labels.tsv` beside it.
 
 ## The count
 
@@ -59,7 +59,7 @@ Something must tell such a try from standing up or running to a friend. **This i
 The question of A, in both orders:
 
 > If {hero} succeeds, is {hero} harder to hit?
-> CLEAR: {hero} dodges a blow, gets out of the enemy's reach or gets behind cover
+> CLEAR: {hero} dodges a blow, backs away or runs from the enemy, gets out of its reach or gets behind cover
 > OTHER: {hero} gets up, finds their footing, goes to a friend, a thing or a better place to strike from, also strikes or takes something, or does something else
 
 Gemma writes both words as one token (`tokens.fsx`, #417). CLEAR at 0.8 or more in both orders gives the Dodge. Any doubt, or a failed call, gives nothing, as today. When CLEAR is won, code's own line tells it and the won-tries question is not asked.
@@ -78,3 +78,28 @@ Gemma writes both words as one token (`tokens.fsx`, #417). CLEAR at 0.8 or more 
 4. Compass and skirmish replay with no new recording.
 
 If mark 1 fails, it is not built. If only mark 2 fails, the coordinator decides: a missed line is as today.
+
+## Result
+
+About 2 GPU minutes. The sets are `evals/dodges/seen.json` and `blind.json` (now spent); the command is `dodges`. A second reader who had not seen the writer's labels agreed on all 80 lines written; the first of each kind, in a shuffled order, were taken.
+
+**Tuning**, two wordings, once each. The one with fewer mistakes was kept:
+
+| Wording | Gets away: Dodge, of 22 | Does not: Dodge, of 50 |
+|---|---|---|
+| "gets out of the enemy's reach" (`20261227-190715-547-tune1`) | 16 | 0 |
+| **"backs away or runs from the enemy" too** (`20261227-190803-547-tune2`) | **21** | **2** |
+
+**Gate** (`20261227-190857-547-gate`, commit `33ef344e9`, run once):
+
+| Mark | Result |
+|---|---|
+| 1. Lines that do not get away: at most 2 of 30 get the Dodge | **Holds: 0** |
+| 2. Lines that get away: at least 24 of 30 get the Dodge | **Fails: 19** |
+| 3. By tests, the same blow as after `/dodge` | Holds |
+| 4. Compass and skirmish replay | Holds: no new recording |
+| No mark: lines with a second act | 0 of 5 get the Dodge |
+
+**Why mark 2 fails.** The new question was right on every line that reached it (19 of 19). The other 11 never reached it, because the edge question had not said a clear OTHER: 4 times a clear WEAK, 7 times unclear odds, which hinder the foe by the rule of #398. So those heroes are not left with nothing: the foe's blows have Disadvantage, as before this change. That is more than a Dodge, and not new.
+
+**Not done:** to ask the new question after unclear odds too. It would give the plain Dodge to some of those 7, in place of the longer hindrance. It needs a new blind set.
