@@ -235,7 +235,7 @@ let tests =
               Expect.isSome story.World.Arc "the arc is in the world (#211)"
           }
 
-          test "people and places the arc made stay hidden until a page names them (#211)" {
+          test "people the arc made stay hidden until a page names them (#211); a place next door is on the map (#536)" {
               let made = arcMade [ wennaMade "a smuggler" "a smuggler"; foundryMade ]
               let withPage narration = withArcPage narration made
 
@@ -245,7 +245,7 @@ let tests =
                   |> List.exists (fun place -> place.Ways |> List.exists (fun exit -> exit.ToName = "Tallow Foundry")),
                   view.People |> List.exists (fun person -> person.Name = "Wenna Saltgrave")
 
-              Expect.equal (shows (StoryView.ofStory (withPage "The rain goes on."))) (false, false, false) "hidden"
+              Expect.equal (shows (StoryView.ofStory (withPage "The rain goes on."))) (true, true, false) "one way off"
 
               Expect.equal
                   (shows (StoryView.ofStory (withPage "Wenna Saltgrave points toward the Tallow Foundry.")))
@@ -410,7 +410,12 @@ let tests =
               for name in names do
                   Expect.isFalse (commands.Contains name) $"the quill offers no '{name}'"
                   Expect.isFalse (asker.Contains name) $"the asker is told no '{name}'"
-                  Expect.isFalse (book.Contains name) $"the book holds no '{name}'"
+
+                  // The place is one open way off, so the map has its name (#536).
+                  if name <> "Tallow" then
+                      Expect.isFalse (book.Contains name) $"the book holds no '{name}'"
+
+              Expect.isFalse (book.Contains "bell is broken up") "nor what the place is"
 
               Expect.equal check 400 "the quill refuses the way there"
 
