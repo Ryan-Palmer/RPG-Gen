@@ -315,7 +315,12 @@ let header (difficulty: StoryDifficulty option) (scenario: Scenario) (seed: int)
       Title = Samples.scenarioOpenings[scenario.Opening].Bible.Title
       // The dice seed mixes the scenario's name with the seed number (#7), so two scenarios with the same number do
       // not share dice; scorecards and story ids keep the number.
-      Seed = Rng.scenarioSeed scenario.Name seed
+      // Seed 1 of a story played on from a saved page keeps that story's dice, so the same plan rolls the same again;
+      // the other seeds are other plays of it.
+      Seed =
+        match scenario.From with
+        | Some start when seed = 1 -> Rng.scenarioSeed start.Scenario start.Seed
+        | _ -> Rng.scenarioSeed scenario.Name seed
       Created = DateTimeOffset.UnixEpoch
       Parent = None
       Style = None
