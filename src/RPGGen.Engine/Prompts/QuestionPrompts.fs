@@ -449,14 +449,16 @@ let reachedRule =
 let reachedQuestion (party: string) (here: string) (place: string) (input: string) (beat: string) (order: string list) =
     let options =
         Map
-            [ PartyMove.yes, $"yes, {party} have come to {place}: in it, at its edge or at its door"
-              PartyMove.no, $"no, they are still at {here}, still going toward it, or only one of them went" ]
+            [ PartyMove.allThere, $"{party} have come to {place}: in it, at its edge or at its door"
+              PartyMove.someThere, $"only one of them has gone to {place}, or looks into it; the other is busy with something else"
+              PartyMove.onTheWay, $"they are still going toward {place}, or drawing near it"
+              PartyMove.notThere, $"they are still at {here}, or somewhere else" ]
 
     String.Join(
         "\n",
         [ yield $"The party is {party}."
           yield! moveLines here input beat
-          yield $"When this ends, is the whole party at {place}?"
+          yield "Where are they when this ends?"
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield answerLine order ]
     )

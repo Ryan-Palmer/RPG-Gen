@@ -312,10 +312,10 @@ let askReached (engine: Engine) (party: string) (hereName: string) (input: strin
                         engine
                         "reachcheck"
                         QuestionPrompts.reachedRule
-                        PartyMove.stillWords
+                        PartyMove.reachedWords
                         everyOrder
                         (QuestionPrompts.reachedQuestion party hereName name input beat)
-                        QuestionPrompts.yesNoOrders
+                        (QuestionPrompts.moveOrders PartyMove.reachedWords)
                         ct
 
                 let found = answers |> List.map fst

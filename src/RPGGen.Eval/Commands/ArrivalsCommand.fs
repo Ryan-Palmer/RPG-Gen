@@ -60,9 +60,11 @@ let check (set: string) =
     printfn "%s: %A" set counted
     if counted |> List.exists (fst >> _.StartsWith("none")) then 2 else 0
 
-let run (set: string) (repeats: int) (label: string) =
+let run (set: string) (isNamedOnly: bool) (repeats: int) (label: string) =
     task {
         let items, labels = load set, labels set
+        // The lines that name the place itself: a round of wording that costs less.
+        let items = if isNamedOnly then items |> List.filter (fun item -> item.Who = "") else items
         let! run = SetRun.start "arrivals" set $"{items.Length} items" repeats label
 
         let! outcomes =
@@ -82,8 +84,8 @@ let run (set: string) (repeats: int) (label: string) =
                             CancellationToken.None
 
                     let yesOf (order: Map<string, float> option) =
-                        Odds.sharesInEveryOrder PartyMove.stillWords [ order ]
-                        |> Option.map (fun orders -> orders.Head PartyMove.yes)
+                        Odds.sharesInEveryOrder PartyMove.reachedWords [ order ]
+                        |> Option.map (fun orders -> orders.Head PartyMove.allThere)
                         |> Option.defaultValue -1.0
 
                     return

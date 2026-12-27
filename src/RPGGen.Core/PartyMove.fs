@@ -286,8 +286,17 @@ let asksReached (world: World) (ops: Op list) =
     not (shaped |> List.exists (fun op -> op.IsMoveParty || op.IsStartFight || enters op))
     && (question world ops).IsNone
 
-/// YES in both orders by at least this: a wrong move costs more than a missed one.
-let hasReached (odds: Map<string, float> option list) = Odds.allAtLeast 0.8 [ yes; no ] yes odds
+/// Where they are when the beat ends (#552): all at the place, one of them, on the way, or not there. The two in the middle are
+/// answers of their own, since a plain yes or no took them for a yes.
+let allThere = "1"
+
+let someThere = "2"
+let onTheWay = "3"
+let notThere = "4"
+let reachedWords = [ allThere; someThere; onTheWay; notThere ]
+
+/// All there, in both orders, by at least this: a wrong move costs more than a missed one.
+let hasReached (odds: Map<string, float> option list) = Odds.allAtLeast 0.8 reachedWords allThere odds
 
 /// The answer's ops with the party there from the start: what the page tells, it tells of that place. After an op that needs
 /// somebody who stands here, which the rules would refuse from there.

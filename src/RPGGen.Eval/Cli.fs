@@ -162,7 +162,7 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
                 fun () -> ArrivalsCommand.check set
             else
                 let label = text "--label" |> Option.defaultValue "arrivals"
-                fun () -> Context.wait (ArrivalsCommand.run set (count "--repeats" 1) label))
+                fun () -> Context.wait (ArrivalsCommand.run set (has "--named") (count "--repeats" 1) label))
     | [ "fists" ], [] ->
         // The fist sets through the fist question, and played (#543): `--check` the set's lines (no model).
         FistSet.setName (text "--set")
