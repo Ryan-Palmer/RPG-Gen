@@ -118,7 +118,9 @@ printfn $"runs {file.Length}, not readable {read |> Array.filter _.IsError |> Ar
 printfn $"beaten foes {beaten.Length}, with a later page {beaten |> List.filter (fun (_, _, later, _) -> later) |> List.length}"
 
 // #400 is in v2 since 25 December, 12:36: code writes "X is dead." on the page. Runs of other branches may lack it.
-let since = beaten |> List.filter (fun (_, _, later, run) -> later && run >= "20261225-1237")
+// Not counted: the two "before" builds, and runs (#334, the #421 hunts) that did not record their build.
+let without = [ "521-before"; "-334-"; "421-hunt" ]
+let since = beaten |> List.filter (fun (_, _, later, run) -> later && run >= "20261225-1237" && not (without |> List.exists (fun (part: string) -> run.Contains part)))
 printfn $"of these in runs since #400: {since.Length}"
 
 for (how, life, here, round), rows in rows |> List.groupBy (fun row -> row.How, row.Life, row.Here, row.Round) |> List.sortBy fst do

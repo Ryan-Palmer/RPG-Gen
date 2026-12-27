@@ -1,6 +1,6 @@
 # A beaten foe who is back (#537)
 
-27 Dec. First step, no GPU. Scripts, the readers' brief: `spikes/dead-foe-537/`. **It is rare, and #400 may already have cured the largest kind. The one cure built is one word in
+27 Dec. First step, no GPU. Scripts, the readers' brief: `spikes/dead-foe-537/`. **It is rare: 5 foes of 335. The worst kind, a band held as one body, has no cure here. The one cure built is one word in
 the state: "(dead)" beside somebody killed in another place.**
 
 ## The count
@@ -9,6 +9,7 @@ the state: "(dead)" beside somebody killed in another place.**
 namesake or name the dead one while nobody living has that name. Three blind readers judged a third each; I read all 19 pages they called "acts" or "unsure".
 
 **5 foes of 335 come back, on 14 pages** (one more, a "Rising Skeleton", was another skeleton).
+The rules held each time: every blow or contest aimed at the dead was refused, and no dice were rolled. So a stricter rule for targets would cure nothing.
 
 | Foe | Pages | Dead in the state | What the page's notes said | Who brings them back |
 |---|---|---|---|---|
@@ -24,16 +25,17 @@ namesake or name the dead one while nobody living has that name. Three blind rea
 
 **1. A band held as one body.** "The Sallow Crew" is one character with 4 HP. One blow kills it, but the page says only that "a member" was struck. The rest come on for 4 and 6 pages, and the heroes'
 blows are refused ("there is no crew here to attack"). This is the worst to play. About 5 of 463 killed foes were such bands, and 2 of them fought on.
-Both runs are older than #400 (in v2 since 25 Dec, 12:36). Since then code itself ends that page with "The Sallow Crew is dead." No band has been killed in a saved run since, so whether that is enough is not known.
+Both runs are older than #400 (in v2 since 25 Dec, 12:36). Since then code itself ends that page with "The Sallow Crew is dead." No band has been killed in a saved run known to have it, so whether that is enough is not known.
+One sign against: the notes of Silt-Stalkers page 7 already said "Silt-Stalkers is already dead", and the page has them fight on.
 
 **2. A body in another place has no mark.** The state writes DEAD beside a body where the party is. For other places it lists names only: "people: Iron Sentry". 369 different pages were written with such a line;
 two brought the dead one back.
 
-Since #400 there are only 29 beaten foes with a later page, and one came back: the Sentry. Slithering Mass is one case, from a run whose player is told to be chaotic.
+In the runs that we know had #400 there are only 18 beaten foes with a later page, and one came back: the Sentry. Slithering Mass is one case, from a run whose player is told to be chaotic.
 
 ## The cure
 
-- **Built** on `claude/dead-foe-537`: "people: Iron Sentry [iron-sentry] (dead)". The Interpreter, Resolver and Narrator read the same list. One test. No recording changes, and all unit tests pass.
+- **Built** on `claude/dead-foe-537`: "people: Iron Sentry [iron-sentry] (dead)". The Interpreter, Resolver and Narrator all read this list, and the notebook, arc and night steps too. One test, on both views. Both recordings still replay, and all unit tests pass.
   The mark gives nothing away: of 462 saved deaths of others, none happened out of the party's sight.
 - **Not a ban on the name.** Code refuses a dead one's name only on a round page (#220, #524). Of the 9 namesakes made off a round page, 6 are plainly another of the kind ("a second skeleton"), 2 are unclear and 1 is the Sentry. A ban would refuse six good foes to stop one.
 - **Nothing for bands now.** To make several bodies of one is a feature, for five foes. Look again if a band killed since #400 fights on.
@@ -50,10 +52,11 @@ At 2 pages in 369, whole stories cannot show it: that takes thousands of pages. 
 | 2 | With it | at most half as often |
 | 3 | Order errors or failed calls | no more than without |
 
-About 5 GPU minutes, an estimate. **My advice: land it without.** It states a fact that the state already holds, and it is the same mark that the list for the party's own place has.
+About 5 GPU minutes, an estimate. **The coordinator decides.** It changes a prompt, so by the rule it needs an eval run. My advice is an exception: land it without one, since it only states a fact that the state holds and that the party's own place already shows.
 
 ## Limits
 
+- The totals 497, 463 and 462 come from three scripts that drop copied stories in different ways.
 - 56 runs cannot be read by this build. The players are bots.
 - Each page had one reader. A dead foe told only as "it", or whose name a living one shares, is not seen.
 - Foes who fled, gave up or were knocked out are not counted: only the dead. No saved foe is Down on a later page.
