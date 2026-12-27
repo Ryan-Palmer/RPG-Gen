@@ -8,11 +8,11 @@ I read again the walks of the hunt's count that did not move the party: 47 pages
 
 | Asked by the ticket | Pages |
 |---|---|
-| A move was written, and refused or dropped | **0** |
-| No move in the answer at all | **47** |
+| A move was written, and the rules refused it or a counter shows it dropped | **0** |
+| No move among the ops that the page keeps | **47** |
 | The place is not known to the log | 0: every one is on the map |
 
-So nothing is lost on the way. The storyteller tells the arrival in its beat and forgets the op. No code sees it: #182's questions are asked only when an answer shows a move that does not land.
+One rule takes a move out and leaves no mark: when somebody stops the party at a job, it stays there (`JobVisit.stopped`, #334). I looked for it on the arrival pages below (`stopped.fsx`): it was at work on **one, quarry 8**. There the repair was told that Istoldry stops them, and its beat walked them away all the same. Whether that answer had a move, the saved page cannot tell. On the 12 others nothing took a move out: the storyteller tells the arrival in its beat and forgets the op. No code sees it: #182's questions are asked only when an answer shows a move that does not land.
 
 By my reading the beat has the whole party there on 13 of the 47:
 
@@ -53,7 +53,7 @@ Saved beats, not new ones, by the rule of section 3 (`spikes/walk-stays-552/sets
 | tune | runs since 20 December; I have read some of them | 296 | 37 | 226 | 33 |
 | gate | runs before 20 December, unread by me; two blind readers | 175 | 18 | 141 | 16 |
 
-The readers of the gate agree on 167 of 175; the 8 others are unsure. They are one model. The lines of the test stories come back in both sets; the beats do not.
+The readers of the gate agree on 167 of 175; the 8 others are unsure. They are one model. The lines of the test stories come back in both sets. **So do 39 of the gate's beats**, which I saw only after the run: some runs since 20 December play older stories again (`395c-fresh` and others). Section 7 counts without them too.
 
 ## 5. Marks, written before any answer
 
@@ -71,12 +71,12 @@ The unsure ones are told and not marked. If 1 or 2 is missed it does not land, a
 
 Four wordings on the tuning set, 4.9 GPU minutes.
 
-| Run | What it asks | There (37) | Not there (226) |
+| Run | What it asks | There | Not there |
 |---|---|---|---|
-| `20261227-200655-552-tune1` | YES or NO; "all in it or right at it, and act there" | 11 | 5 |
-| `20261227-200856-552-tune2` | "in it, at its edge or at its door" | 25 | 16 |
-| `20261227-201140-552-tune3` | the same, and the heroes are named | 32 | 23 |
-| `20261227-201351-552-tune4` | four answers: both there, one there, on the way, not there | 32 | 14 |
+| `20261227-200655-552-tune1` | YES or NO; "in it or right at it, and act there" | 11 of 37 | 5 of 226 |
+| `20261227-200856-552-tune2` | "in it, at its edge or at its door" | 25 of 37 | 16 of 226 |
+| `20261227-201140-552-tune3` | the same, and the heroes are named | 32 of 37 | 23 of 226 |
+| `20261227-201351-552-tune4` | four answers: both there, one there, on the way, not there | 32 of 36 | 14 of 163 |
 
 All at 0.8. The last asked only the 226 items that name the place, since those that name a person gave 1 wrong yes in 189 answers.
 
@@ -95,7 +95,7 @@ Run `20261227-201712-552-gate`, 175 items, once. The gate is spent. All runs tog
 | 2. There, moved | at least 11 of 18 | 13 | met |
 | 3. Time, p95 | at most 1 s | 0.29 s | met |
 
-Of the 16 unsure ones 3 were moved. No limit helps: at 0.98 the seven stand at 0.99 to 1.00.
+Without the 39 beats that were in the tuning set too: 6 of 116 not there, 8 of 12 there. The mark is missed either way. Of the 16 unsure ones 3 were moved. No limit helps: at 0.98 the seven stand at 0.99 to 1.00.
 
 **The seven, read afterwards by me:**
 
@@ -112,8 +112,9 @@ So in play it would be 6, still twice what is allowed. By the same reading only 
 
 ## 8. What this leaves
 
-- **Known now:** the storyteller forgets the op. It is not refused and not lost. Naming the heroes in a question about "the whole party" matters a good deal (11 of 37 to 32 of 37, with the wider words).
+- **Known now:** the storyteller forgets the op, on 12 of the 13 arrival pages. Naming the heroes in a question about "the whole party" matters a good deal (11 of 37 to 32 of 37, with the wider words).
+- **Quarry 8 is another fault,** seen once: somebody stops the party, the log keeps it there, and the page walks it away. A sentence from code, as for the button ("They do not get to X"), could mend it with no model. Not counted, not built.
 - **Still true:** the map's button moves them for sure.
 - **Not tried, my advice for a next step:** let the storyteller itself say where the page ends, as a closed field in its answer that it must fill in: here, on the way, or one of the places near by. Today a move is an op that it may leave out, and a missing op looks the same as "they stay". `on-the-way-cause.md` weighed a choice on a move that is already written; this one is asked when none is. It changes the schema, so both cassettes, and it can shift other answers (#137). It needs its own marks, a new set (both sets here are read), and more than 6 GPU minutes.
 
-**Repeat it:** build `b8cb58e77`, then `RPGGen.Eval arrivals [--set gate] [--named]`. `spikes/walk-stays-552/`: `list.fsx` (the 47 pages), `trigger.fsx` (how often it would be asked), `sets.fsx`, `alone.fsx`.
+**Repeat it:** build `b8cb58e77`, then `RPGGen.Eval arrivals [--set gate] [--named]`. `spikes/walk-stays-552/`: `list.fsx` (the 47 pages), `trigger.fsx` (how often it would be asked), `sets.fsx`, `alone.fsx`, `stopped.fsx`.
