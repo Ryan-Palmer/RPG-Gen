@@ -194,7 +194,10 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
         world.Characters.Values
         |> Seq.filter (fun character ->
             character.Location = location.Id && character.Kind = NonPlayer && showsCharacter character.Id)
-        |> Seq.map (fun character -> $"{character.Name} [{Id.character character.Id}]")
+        // Without the mark, a page brought back one whom the party had killed in another place (#537).
+        |> Seq.map (fun character ->
+            let dead = if character.Life = Dead then " (dead)" else ""
+            $"{character.Name} [{Id.character character.Id}]{dead}")
         |> Seq.toList
 
     let questLine (quest: Quest) =

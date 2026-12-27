@@ -120,11 +120,35 @@ let private seedWhere wanted =
 
 let private times (part: string) (text: string) = text.Split(part).Length - 1
 
+/// A guard killed in a place the party is not in.
+let private deadElsewhere life =
+    let world = Evolve.fold Evolve.empty setup
+
+    let away =
+        { world.Locations[world.PartyLocation] with
+            Id = LocationId "away"
+            Name = "Away" }
+
+    let guard =
+        { world.Characters[bramId] with
+            Id = CharacterId "guard"
+            Name = "Guard"
+            Kind = NonPlayer
+            Location = away.Id }
+
+    let events = setup @ [ LocationCreated away; CharacterCreated guard; LifeChanged(guard.Id, life) ]
+    sliceOf [ page 0 "They came to the beach." events ]
+
 [<Tests>]
 let tests =
     testList
         "a party member's death is told (#290)"
-        [ testTask "the save that kills comes after the Resolver: the page, its watchers and the next page all say so" {
+        [ test "somebody dead in another place is marked there, and the living are not (#537)" {
+              Expect.stringContains (deadElsewhere Dead) "people: Guard [guard] (dead)" "marked"
+              Expect.isFalse ((deadElsewhere Alive).Contains "(dead)") "alive: as before"
+          }
+
+          testTask "the save that kills comes after the Resolver: the page, its watchers and the next page all say so" {
               let! (page: Page), (events: Shared.TurnEvent list) = turn (seedWhere Dead) []
 
               Expect.equal page.Summary "Bram watches over the unconscious Mira. Mira is dead." "the summary"
