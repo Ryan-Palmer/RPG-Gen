@@ -17,8 +17,8 @@ let private situations () =
     [ "situations-play"; "situations-play2"; "situations-blind"; "situations-blind2" ]
     |> List.collect (file >> SideQuestSet.load)
 
-/// `trials` (section 4n, spent) or `after` (section 4q), which plays on after the end.
-let sets = [ "trials"; "after" ]
+/// `trials` (section 4n, spent); `after` (section 4q) and `unpaid` (section 4t, jobs without pay), which play on after the end.
+let sets = [ "trials"; "after"; "unpaid" ]
 
 let private load (set: string) = JobTrials.load (file (if set = "trials" then set else $"trials-{set}"))
 
@@ -134,7 +134,12 @@ let run (set: string) (label: string) =
                     })
 
             let outcomes = List.choose id outcomes
-            let marks = if trials.After.IsSome then JobTrials.marksAfter outcomes else JobTrials.marks outcomes
+
+            let marks =
+                match set with
+                | "unpaid" -> JobTrials.marksUnpaid outcomes
+                | "after" -> JobTrials.marksAfter outcomes
+                | _ -> JobTrials.marks outcomes
 
             for mark in marks do
                 printfn "%s %s: %s" (if mark.Passed then "PASS" else "MISS") mark.Name mark.Found

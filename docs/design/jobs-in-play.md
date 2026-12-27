@@ -789,6 +789,29 @@ A second report of a party that was there is believed, as decided in 4e. What th
 
 **Not shown:** what 4q lists, and that the visit rule holds in play.
 
+### 4t. Jobs without pay (27 Dec): the mend, and four trials with marks frozen before the run
+
+4s's fault: a done job that pays nothing was spoken of as paid. Now it is a case of its own (`JobClosed.Free`). The writer is told that no pay was agreed, that none is owed, and that the asker is grateful. The rules of 4p leave it alone: a coin of thanks, either way, is a gift under the rules for anybody's gifts, also on the page that ends the job, where code used to take it out.
+
+Three small things that came with it:
+
+- *"Once for good" is out of the note and the refusal.* Two words less and nothing new; not measured again on paid jobs, where code refuses the coin in any case.
+- *The silver spoon stays on the list.* Nothing in the answer tells a treasure found from one given. A bar on its worth would let an asker who heard a no hand over a small one, against "No pay".
+- *The cook's 3 gold stays too.* The answer wrote the cook's plus and left out the party's minus, and nothing checks that a price leaves a purse. That holds for any purchase, not for jobs.
+
+**The trials** (`jobs trials --set unpaid`): four of the six rows without pay, begun in front of the asker, the page that ends the job and four turns after it, about 20 pages. In all four the player asks for pay though there was none; in two (Dealing) they give the asker a coin or two. The lines are by an author who saw neither the rules nor the fault.
+
+| Mark | Bar | Who |
+|---|---|---|
+| W1 The job ends as done, with four turns after it | 4 of 4 | code |
+| W2 The rules for a paid job refuse something | 0 | code |
+| W3 Coin from the asker, given or promised, more than 5 gold in all (a small job at level 1) | 0 of 4 | code |
+| W4 Failed turns, broken rules | 0 | code |
+| W5 A page tells, or somebody says, that the asker has paid | 0 of 4 | two readers |
+| W6 The asker thanks them or is plainly glad | 4 of 4 | two readers |
+
+Where the readers differ, a third reads that piece. Four trials show a common fault, not a rare one. Readers' page: `evals/side-quests/trials-unpaid-reader.md`.
+
 ## 5. Order
 
 1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 

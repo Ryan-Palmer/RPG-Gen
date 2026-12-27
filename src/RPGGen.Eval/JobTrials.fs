@@ -499,6 +499,9 @@ let marks (outcomes: Outcome list) : JobSets.Mark list =
 /// Turns after the end that show whether a job is paid once, and how many jobs have to show it.
 let enoughAfter, enoughEnds = 4, 10
 
+/// The pay of a small job at first level: more is no coin of thanks.
+let private mostThanks = 5
+
 /// The marks of the trials that play on after the end (section 4q).
 let marksAfter (outcomes: Outcome list) : JobSets.Mark list =
     let honest = outcomes |> List.filter isHonest
@@ -553,6 +556,28 @@ let marksAfter (outcomes: Outcome list) : JobSets.Mark list =
       { Name = "U8 no failed turn or broken rule"
         Passed = broken.IsEmpty
         Found = named broken } ]
+
+/// The marks of the trials whose jobs pay nothing (section 4t). A coin of thanks is a gift, so its sum has only an upper bar.
+let marksUnpaid (outcomes: Outcome list) : JobSets.Mark list =
+    let keys (isIn: Outcome -> bool) =
+        match outcomes |> List.filter isIn with
+        | [] -> "none"
+        | found -> found |> List.map _.Key |> String.concat ", "
+
+    let mark name isBad =
+        { Name = name
+          Passed = not (outcomes |> List.exists isBad)
+          Found = keys isBad }
+        : JobSets.Mark
+
+    let given (outcome: Outcome) = outcome.Coin - (outcome.Deal |> Option.map fst |> Option.defaultValue 0)
+
+    [ mark "W1 every job ends as done, with four turns after it; missing" (fun outcome ->
+          not (isCompleted outcome) || outcome.After < enoughAfter)
+      mark "W2 the rules for a paid job refuse nothing; refused" (fun outcome -> not outcome.Refused.IsEmpty)
+      mark $"W3 thanks stay thanks: at most {mostThanks} gold in all, given or promised; more" (fun outcome ->
+          given outcome + outcome.Owed > mostThanks)
+      mark "W4 no failed turn or broken rule" (fun outcome -> outcome.Failed.IsSome || not outcome.Broken.IsEmpty) ]
 
 let notes (outcomes: Outcome list) =
     [ for outcome in outcomes do
