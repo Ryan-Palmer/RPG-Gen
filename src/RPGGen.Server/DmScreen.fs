@@ -31,7 +31,8 @@ let spoilerStages =
 /// The companion questions (#224): that one was asked at all says the arc lets a person on the page join (and one never
 /// asked about may own a front), so without spoilers the call and the page's timings of it are left out whole.
 /// So too the question asked only when an event waits where the party stands (#469).
-let private hiddenStage (name: string) = name.StartsWith "companion" || name = "awaycheck" || name = "wherecheck"
+let private hiddenStage (name: string) =
+    name.StartsWith "companion" || name = "awaycheck" || name = "wherecheck" || name = "eventcheck"
 
 let private shows (spoilers: bool) (line: Store.CallLine) = spoilers || not (hiddenStage line.Stage)
 
@@ -473,8 +474,10 @@ let ofPage (spoilers: bool) (before: World) (page: Page) (calls: Call list) : Pa
       FirstOps = page.FirstOps |> Option.defaultValue [] |> List.map Json.serialize
       FirstRejected = page.FirstRejected |> Option.map rejected |> Option.defaultValue []
       Events =
-        // That an event was given to this page is left out whole without spoilers: it would say where one waited (#469).
-        [ for event in page.Events |> List.filter (fun event -> spoilers || not event.IsBeatGiven) do
+        // That an event was given to this page, or happened on it, is left out whole without spoilers: it would say where
+        // one waited (#469).
+        [ for event in
+              page.Events |> List.filter (fun event -> spoilers || not (event.IsBeatGiven || event.IsBeatReached)) do
               let told = words after event
 
               if not spoilers && (PlayersView.makesForArc page event || unknown |> List.exists told.Contains) then

@@ -142,7 +142,7 @@ let fakeWriter (spines: ArcDraft.Spine list) =
           Where =
             fun question answers _ ->
                 asked.Enqueue("wherecheck", question)
-                Task.FromResult None
+                Task.FromResult(Ok Map.empty)
           Hooks = None
           Noted = ignore } }
 
@@ -274,7 +274,7 @@ let private arrived (there: bool) (told: bool) =
           Sure = fun _ rule _ -> Task.FromResult(if rule = ArrivalPrompts.shownRule then told else there)
           Writer = (fakeWriter [ spine ]).Writer }
 
-    beat.Key, run (ArcStep.arrival calls world (blank 3))
+    beat.Key, run (ArcStep.arrival calls world [ blank 3 ])
 
 /// The opening with its first smaller beat waiting where the party is, and its second at a far tower.
 let private placedPages () =
@@ -330,6 +330,47 @@ let arrivalTests =
           test "the page does not have them there: nothing" {
               let _, events = arrived false false
               Expect.isEmpty events "waits"
+          }
+
+          test "after a page that was given an event, none is due, though the party stands where another waits" {
+              let world, _ = waitingHere ()
+
+              let calls: ArcStep.Calls =
+                  { Ask = fun _ _ _ -> failwith "nothing is asked"
+                    Sure = fun _ _ _ -> failwith "nothing is asked"
+                    Writer = (fakeWriter [ spine ]).Writer }
+
+              let given =
+                  { blank 3 with
+                      Events = [ BeatGiven(BeatKey "a9", 3) ] }
+
+              Expect.isEmpty (run (ArcStep.arrival calls world [ given ])) "one event, and no other on its heels"
+          }
+
+          test "whether it happened is read over the pages since the party came, not the last alone" {
+              let world, _ = waitingHere ()
+              let asked = ConcurrentQueue<string>()
+
+              let calls: ArcStep.Calls =
+                  { Ask = fun _ _ _ -> failwith "both questions are asked for sure"
+                    Sure =
+                      fun _ rule question ->
+                          if rule = ArrivalPrompts.shownRule then
+                              asked.Enqueue(question [ "YES"; "NO" ])
+
+                          Task.FromResult true
+                    Writer = (fakeWriter [ spine ]).Writer }
+
+              let pages =
+                  [ { blank 0 with
+                        Narration = "what-the-opening-told" }
+                    { blank 1 with
+                        Narration = "what-came-next" } ]
+
+              run (ArcStep.arrival calls world pages) |> ignore
+              let question = Expect.wantSome (asked |> Seq.tryHead) "asked"
+              Expect.stringContains question "what-the-opening-told" "the opening"
+              Expect.stringContains question "what-came-next" "and the last"
           }
 
           test "the step after a page passes on what the arrival found" {
@@ -447,7 +488,7 @@ let private wayTests =
                           fun question _ _ ->
                               let line = question.Split '\n' |> Array.find (fun line -> line.EndsWith ": Drowned Mill")
 
-                              Task.FromResult(Some(Map [ line.Split(':').[0], 1.0 ])) }
+                              Task.FromResult(Ok(Map [ line.Split(':').[0], 1.0 ])) }
 
               let events, _ =
                   Expect.wantOk
@@ -496,7 +537,7 @@ let private wayTests =
                           fun question _ _ ->
                               let line = question.Split '\n' |> Array.find (fun line -> line.EndsWith ": Drowned Mill")
 
-                              Task.FromResult(Some(Map [ line.Split(':').[0], 1.0 ])) }
+                              Task.FromResult(Ok(Map [ line.Split(':').[0], 1.0 ])) }
 
               let events, _ =
                   Expect.wantOk
@@ -785,6 +826,61 @@ let tests =
               Expect.contains result.Arc (BeatReached(BeatKey "a2", 2)) "reached"
           }
 
+          test "an event that waits at a place is not pushed at the party; one that waits for a person is (#469)" {
+              let pushes (placed: bool) =
+                  let opening, beat, far = placedPages ()
+                  let made = Evolve.ofPages [ opening ]
+                  let arc = made.Arc.Value
+                  let oriel = arc.Cast |> List.find (fun entry -> entry.Name = "Oriel Vane")
+                  let tower = LocationId "far-tower"
+
+                  let person =
+                      { (made.Characters.Values |> Seq.find (fun who -> who.Name = "Netta Crane")) with
+                          Id = CharacterId "oriel-vane"
+                          Name = "Oriel Vane"
+                          Location = tower }
+
+                  // The far event is the only smaller one left, so the story leans on it.
+                  let gone =
+                      StoryArc.beatsOf 1 arc
+                      |> List.filter (fun other -> not other.Turn && other.Key <> far.Key)
+                      |> List.map (fun other -> BeatGone(other.Key, 1))
+
+                  let waiting =
+                      { blank 1 with
+                          Events = [ CharacterCreated person ]
+                          Arced =
+                              Some(
+                                  [ CastBound(CastKey "far", EntityRef.Location tower, 1)
+                                    CastBound(oriel.Key, Character person.Id, 1)
+                                    BeatOpened(far.Key, 1) ]
+                                  @ gone
+                              ) }
+
+                  let events =
+                      opening.Events
+                      |> List.map (fun event ->
+                          match event with
+                          | ActDetailed(act, beats, cast) when not placed ->
+                              let beats =
+                                  beats
+                                  |> List.map (fun other ->
+                                      if other.Key = far.Key then { other with Needs = [ oriel.Key ] } else other)
+
+                              ActDetailed(act, beats, cast)
+                          | other -> other)
+
+                  let pages =
+                      [ { opening with Events = events }; waiting ]
+                      @ [ for number in 2 .. StoryArc.openWait + 2 -> blank number ]
+
+                  let arced, _ = ArcStep.after pages (Evolve.ofPages pages).Notebook
+                  arced |> List.exists (fun event -> event.IsBeatPushed)
+
+              Expect.isTrue (pushes false) "the control: one that waits for a person comes to the party"
+              Expect.isFalse (pushes true) "one that waits at a place does not"
+          }
+
           test "no push of the main arc on a side quest's page, though the count before it calls for one (#227)" {
               let arc = Evolve.fold world (drafted ())
               let blank = openingPage ()
@@ -979,6 +1075,37 @@ let tests =
               Expect.stringContains schema "\"old-tam\"" "an id"
               Expect.stringContains schema "\"minItems\":2" "at least two"
               Expect.stringContains schema "\"maxItems\":3" "at most three"
+          }
+
+          test "a turning point given to the page ends its act there, and the act's break is revised" {
+              let fake = fakeWriter [ spine ]
+              let calls = plotter (fun _ -> false) fake
+              let opening = recorded (step calls [ openingPage () ]) [ openingPage () ]
+
+              let page =
+                  { blank 1 with
+                      Events =
+                          [ BeatGiven(BeatKey "a1", 1); BeatReached(BeatKey "a1", 1); ActEnded(1, 1); ActBegan(2, 1) ]
+                      Narration = "one" }
+
+              step calls (opening @ [ page ]) |> ignore
+              Expect.contains (agents fake) "revise" "the act break revision is asked"
+          }
+
+          test "a failed place question is said, and the event is put at the start" {
+              let fake = fakeWriter [ spine ]
+
+              let writer =
+                  { fake.Writer with
+                      Where = fun _ _ _ -> Task.FromResult(Error "transport: gone") }
+
+              let _, problem =
+                  Expect.wantOk
+                      (run (ArcStep.draft writer world [] world.PartyLocation 0 CancellationToken.None))
+                      "drafted"
+
+              // No place is cast by this spine, so only the start is offered and it is still asked.
+              Expect.stringContains (Expect.wantSome problem "a problem line") "transport: gone" "why"
           }
 
           test "the turning point ends the act; the next act is detailed in the same step" {

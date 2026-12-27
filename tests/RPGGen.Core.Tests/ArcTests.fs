@@ -1063,6 +1063,8 @@ let private wayWorld () =
                     [ { Text = "Smoke, they say."
                         Via = Some arc.Opening.Place }
                       { Text = "A carter is heading to the Tallow Foundry."
+                        Via = Some arc.Opening.Place }
+                      { Text = "The Tallow Foundry smoke is black."
                         Via = Some arc.Opening.Place } ] }
         else
             { beat with Needs = [] }
@@ -1086,7 +1088,9 @@ let private wayTests =
                   (Some(BeatKey "a3", "A carter is heading to the Tallow Foundry."))
                   "the clue that names the place"
 
-              let found = Evolve.fold world [ WayFound(BeatKey "a3", 3) ]
+              let found =
+                  Evolve.fold world [ WayFound(BeatKey "a3", "A carter is heading to the Tallow Foundry.", 3) ]
+
               Expect.isNone (StoryArc.wayOnOffer found 4) "found once"
 
               let elsewhere =
@@ -1106,7 +1110,9 @@ let private wayTests =
                   |> List.filter (fun beat -> beat.Key <> BeatKey "a3")
                   |> List.map (fun beat -> BeatGone(beat.Key, 2))
 
-              let world = Evolve.fold world (WayFound(BeatKey "a3", 2) :: gone)
+              let world =
+                  Evolve.fold world (WayFound(BeatKey "a3", "A carter is heading to the Tallow Foundry.", 2) :: gone)
+
               Expect.equal (StoryArc.aim world |> Option.map _.Key) (Some(BeatKey "a3")) "the aim"
               let fed = StoryArc.feed world false world.Notebook
 
@@ -1115,6 +1121,66 @@ let private wayTests =
                    |> List.collect _.Clues
                    |> List.exists (fun clue -> clue.Text = "A carter is heading to the Tallow Foundry."))
                   "not again"
+
+              Expect.isTrue
+                  (fed.Secrets
+                   |> List.collect _.Clues
+                   |> List.exists (fun clue -> clue.Text = "The Tallow Foundry smoke is black."))
+                  "the other way there stays"
+          }
+
+          test "an opened event that waits at a place is no longer what the story leans on" {
+              let world = wayWorld ()
+              Expect.equal (StoryArc.aim world |> Option.map _.Key) (Some(BeatKey "a2")) "the first"
+              let opened = Evolve.fold world [ BeatOpened(BeatKey "a2", 1) ]
+              Expect.equal (StoryArc.aim opened |> Option.map _.Key) (Some(BeatKey "a3")) "the next"
+          }
+
+          test "a smaller number of smaller events brings the turning point of a short story" {
+              let world = placed ()
+
+              let one =
+                  Evolve.fold
+                      { world with
+                          Scale = Some StoryScale.Short }
+                      [ BeatReached(BeatKey "a2", 2) ]
+
+              Expect.isTrue (StoryArc.atParty one |> Option.exists _.Turn) "one is enough"
+          }
+
+          test "after a turning point the way is to the new act's events, not the old one's" {
+              let world = placed ()
+              let turn = (StoryArc.turnOf 1 (arcOf world)).Value
+              let after = Evolve.fold world (StoryArc.reached (arcOf world) 3 turn)
+
+              Expect.isNone (StoryArc.nextFrom after turn) "the second act has no placed event yet"
+          }
+
+          test "a person a page has named and who is elsewhere is waited for; the dead and the unmet are not" {
+              let world = placed ()
+              let arc = arcOf world
+              let oriel = arc.Cast |> List.find (fun entry -> entry.Name = "Oriel")
+
+              let person =
+                  { (world.Characters[tam]) with
+                      Id = CharacterId "oriel"
+                      Name = "Oriel"
+                      Location = LocationId "gull-inn" }
+
+              let beat =
+                  { (beat "a2" world) with
+                      Needs = [ oriel.Key ] }
+
+              let world = Evolve.fold world [ CharacterCreated person; CastBound(oriel.Key, Character person.Id, 0) ]
+
+              let named =
+                  [ { blank with
+                        Narration = "Oriel watches." } ]
+
+              Expect.isEmpty (StoryArc.awaited world [] beat) "nobody has heard of them"
+              Expect.equal (StoryArc.awaited world named beat |> List.map _.Name) [ "Oriel" ] "waited for"
+              let dead = Evolve.fold world [ LifeChanged(person.Id, Dead) ]
+              Expect.isEmpty (StoryArc.awaited dead named beat) "not the dead"
           }
 
           test "a lacking clue is written by code, at the start, naming the place" {

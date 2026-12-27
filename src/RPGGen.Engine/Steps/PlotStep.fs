@@ -236,7 +236,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                                     NotebookPrompts.clueRule
                                     (NotebookPrompts.clueQuestion clue last.Input last.Beat last.Narration)
 
-                            return if got then [ WayFound(beat.Key, last.Number) ] else []
+                            return if got then [ WayFound(beat.Key, clue.Text, last.Number) ] else []
                         }
 
             // The truths the party has earned that this page told (#507), one earned on this page too: they wait no more, and
@@ -272,8 +272,9 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let pages = withArc arcAfter pages
 
+            // A turning point given to the page (#469) ended its act in the page's own events.
             let actEnded =
-                arcBefore
+                arcBefore @ last.Events
                 |> List.tryPick (fun event ->
                     match event with
                     | ActBegan(number, _) -> Some(number - 1)

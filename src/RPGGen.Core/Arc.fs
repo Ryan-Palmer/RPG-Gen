@@ -310,6 +310,11 @@ module StoryArc =
         |> Option.map (fun secret -> secret.Clues |> List.filter _.FoundOn.IsSome |> List.length)
         |> Option.defaultValue 0
 
+    /// The cast place among a beat's needs, made or not.
+    let placeNeed (cast: CastEntry list) (beat: Beat) : CastEntry option =
+        beat.Needs
+        |> List.tryPick (fun key -> cast |> List.tryFind (fun entry -> entry.Key = key && entry.Kind = CastPlace))
+
     /// The main arc's beat that the story leans toward (§7): the turning point when it is in reach, else the waiting
     /// node beat with the most found routes (the first of equals). One beat at a time. None outside an act, or with no
     /// arc.
@@ -324,7 +329,10 @@ module StoryArc =
                     beatsOf act.Number arc
                     |> List.filter (fun beat -> not beat.Turn && waiting beat)
                     |> List.indexed
-                    |> List.sortBy (fun (index, beat) -> -(foundRoutes world beat), index)
+                    // One whose lead the party has and that waits at a place (#469) asks nothing more of the story,
+                    // so the story leans on another meanwhile.
+                    |> List.sortBy (fun (index, beat) ->
+                        (beat.Opened.IsSome && (placeNeed arc.Cast beat).IsSome), -(foundRoutes world beat), index)
                     |> List.tryHead
                     |> Option.map snd))
 
@@ -1176,11 +1184,6 @@ module StoryArc =
 
     // ---------- The way to an event (#469, docs/design/way-to-event.md) ----------
 
-    /// The cast place among a beat's needs, made or not.
-    let placeNeed (cast: CastEntry list) (beat: Beat) : CastEntry option =
-        beat.Needs
-        |> List.tryPick (fun key -> cast |> List.tryFind (fun entry -> entry.Key = key && entry.Kind = CastPlace))
-
     /// The places an event may be given: where the story starts, then the cast's places, as many as have answer words.
     let eventPlaces (start: CastKey) (cast: CastEntry list) : CastEntry list =
         (cast |> List.filter (fun entry -> entry.Key = start))
@@ -1259,7 +1262,7 @@ module StoryArc =
 
             ways arc.Opening.Place arc.Cast beats
             |> List.tryPick (fun (beat, own, earlier) ->
-                if not (waiting beat) || world.WaysFound.Contains beat.Key then
+                if not (waiting beat) || world.WaysFound.ContainsKey beat.Key then
                     None
                 else
                     match placeOf arc beat with
@@ -1300,8 +1303,8 @@ module StoryArc =
         | _ -> []
 
     /// The current act's waiting beats in the order they may come: the smaller ones, then the turning point, which
-    /// waits until two of the smaller ones have happened, or until fewer than two are left to happen.
-    let private comingBeats (arc: Arc) : Beat list =
+    /// waits until `nodesForTurn` of the smaller ones have happened, or until none of them is left.
+    let private comingBeats (world: World) (arc: Arc) : Beat list =
         match current arc with
         | None -> []
         | Some act ->
@@ -1312,13 +1315,16 @@ module StoryArc =
             let over = smaller.Length - waitingSmaller.Length
             let turns = beats |> List.filter (fun beat -> beat.Turn && waiting beat)
 
-            if over >= 2 || waitingSmaller.IsEmpty then waitingSmaller @ turns else waitingSmaller
+            if over >= nodesForTurn world || waitingSmaller.IsEmpty then
+                waitingSmaller @ turns
+            else
+                waitingSmaller
 
     /// The beat that waits where the party stands. None while a side story is served, or once the book is closed.
     let atParty (world: World) : Beat option =
         match world.Arc with
         | Some arc when arc.Closed.IsNone && world.Serving.IsNone && not (closing world) ->
-            comingBeats arc |> List.tryFind (fun beat -> placeOf arc beat = Some world.PartyLocation)
+            comingBeats world arc |> List.tryFind (fun beat -> placeOf arc beat = Some world.PartyLocation)
         | _ -> None
 
     /// The name the arc gave a beat's place.
@@ -1335,14 +1341,12 @@ module StoryArc =
         | Some arc ->
             let here = world.Locations.TryFind world.PartyLocation |> Option.map _.Name
 
-            // The act's turning point ends it: the way then leads into the next one.
-            let after =
-                current arc
-                |> Option.filter (fun act -> act.Number <> beat.Act)
-                |> Option.map (fun act -> beatsOf act.Number arc)
-                |> Option.defaultValue []
+            // The act's turning point ends it: the way then leads into the next one, and nothing comes of what the
+            // old one left.
+            let number = current arc |> Option.map _.Number |> Option.defaultValue beat.Act
 
-            (beatsOf beat.Act arc |> List.sortBy _.Turn) @ (after |> List.sortBy _.Turn)
+            beatsOf number arc
+            |> List.sortBy _.Turn
             |> List.filter (fun other -> other.Key <> beat.Key && waiting other)
             |> List.tryFind (fun other -> placeName arc other |> Option.exists (fun name -> Some name <> here))
 
@@ -1352,6 +1356,26 @@ module StoryArc =
     /// A beat of the main arc that waits at a place: a page there is given it, and it happens no other way (#469).
     let waitsAtPlace (world: World) (beat: Beat) =
         world.Serving.IsNone && world.Arc |> Option.exists (fun arc -> (placeOf arc beat).IsSome)
+
+    /// The people a beat needs whom a page has named and who live elsewhere: the event waits for them. The dead are not
+    /// waited for (their beat is lost and revised), and nor is one whom no page has named: nobody knows where they are.
+    let awaited (world: World) (pages: Page list) (beat: Beat) : CastEntry list =
+        match world.Arc with
+        | None -> []
+        | Some arc ->
+            beat.Needs
+            |> List.choose (fun key -> tryCast key arc)
+            |> List.filter (fun entry ->
+                match entityOf entry with
+                | Some(Character id) ->
+                    World.tryCharacter id world
+                    |> Option.exists (fun character ->
+                        character.Life <> Dead
+                        && character.Location <> world.PartyLocation
+                        && pages
+                           |> List.exists (fun page ->
+                               page.Narration.Contains(character.Name, StringComparison.OrdinalIgnoreCase)))
+                | _ -> false)
 
     /// Words of three letters or more, without a plural s, and without those that any sentence has.
     let private contentWords (text: string) : Set<string> =
@@ -1715,14 +1739,7 @@ module StoryArc =
                 match serving world with
                 | Some({ Aim = Some beat } as thread) when beat.Opened.IsNone ->
                     // A clue that the party found on its way here (#469) is not given to the notebook again.
-                    let found =
-                        match placeNeed thread.Cast beat with
-                        | Some own when world.WaysFound.Contains beat.Key ->
-                            beat.Routes
-                            |> List.filter (fun route -> route.Via.IsSome && namesPlace own route.Text)
-                            |> List.map _.Text
-                            |> Set.ofList
-                        | _ -> Set.empty
+                    let found = world.WaysFound.TryFind beat.Key |> Option.toList |> Set.ofList
 
                     let beat =
                         { beat with

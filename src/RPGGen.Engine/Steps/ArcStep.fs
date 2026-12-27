@@ -29,7 +29,7 @@ type ArcWriter =
         /// no job is written (#272: play has none until slice 4, when this is no longer an option).
         Hooks: (string list -> string -> CancellationToken -> Task<Result<SideDraft.Hooks, string>>) option
         /// "Where does this event happen?" (#469): the question and its answer words; the odds of each.
-        Where: string -> string list -> CancellationToken -> Task<Map<string, float> option>
+        Where: string -> string list -> CancellationToken -> Task<Result<Map<string, float>, string>>
         /// A yes/no question on the draft (the agent's name, the rule, the question for an option order): the odds in
         /// each order (QuestionPrompts.yesNoOrders).
         Odds: string -> string -> (string list -> string) -> CancellationToken -> Task<Map<string, float> option list>
@@ -76,12 +76,17 @@ let writer (engine: Engine) : ArcWriter =
       Where =
         fun question answers ct ->
             task {
-                // With no odds the event is put where the story starts.
+                // With no odds the event is put where the story starts, and the step says why.
                 try
                     let! odds, _ = askSecretOdds engine "wherecheck" ArcPrompts.whereRule question answers ct
-                    return odds
-                with _ ->
-                    return None
+
+                    return
+                        match odds with
+                        | Some odds -> Ok odds
+                        | None -> Error "the model gave no odds"
+                with
+                | :? OperationCanceledException -> return Error "the call was cancelled"
+                | error -> return Error $"transport: {error.Message}"
             }
       Odds =
         fun agent rule question ct ->
@@ -279,7 +284,7 @@ let private placed
         let places = StoryArc.eventPlaces arc.Opening.Place cast |> List.truncate placeWords.Length
 
         if (StoryArc.placeNeed cast beat).IsSome || places.IsEmpty then
-            return beat
+            return beat, []
         else
             let words = List.truncate places.Length placeWords
 
@@ -290,7 +295,7 @@ let private placed
 
                     return
                         odds
-                        |> Option.map (fun found ->
+                        |> Result.map (fun found ->
                             [ for word, place in List.zip words order ->
                                   place.Key, found.TryFind word |> Option.defaultValue 0.0 ])
                 }
@@ -299,13 +304,22 @@ let private placed
             let! second = ask (List.rev places)
 
             let best =
-                match List.choose id [ first; second ] |> List.concat with
+                match [ first; second ] |> List.collect (Result.defaultValue []) with
                 | [] -> places.Head.Key
                 | odds -> odds |> List.groupBy fst |> List.maxBy (snd >> List.sumBy snd) |> fst
 
+            let problems =
+                [ first; second ]
+                |> List.choose (fun answer ->
+                    match answer with
+                    | Error error -> Some $"the place of {StoryArc.beatKey beat.Key}: {error}"
+                    | Ok _ -> None)
+                |> List.distinct
+
             return
                 { beat with
-                    Needs = beat.Needs @ [ best ] }
+                    Needs = beat.Needs @ [ best ] },
+                problems
     }
 
 /// The routes with a clue at an earlier place for each later event of act 1 (#469): the writer is told so and asked
@@ -326,17 +340,21 @@ let private routesWithWays
         let way = StoryArc.ways start cast beats
 
         if way.IsEmpty then
-            return! ask prompt
+            let! asked = ask prompt
+            return asked |> Result.map (fun routed -> routed, [])
         else
             match! ask (prompt + ArcPrompts.wayNote cast way) with
             | Error error -> return Error error
             | Ok first ->
                 match StoryArc.lackingWays start cast first with
-                | [] -> return Ok first
+                | [] -> return Ok(first, [])
                 | lacking ->
                     let! again = ask (prompt + ArcPrompts.wayNote cast way + ArcPrompts.wayAgain cast lacking)
 
-                    return Ok(StoryArc.withWays start cast (again |> Result.defaultValue first))
+                    return
+                        match again with
+                        | Ok again -> Ok(StoryArc.withWays start cast again, [])
+                        | Error error -> Ok(StoryArc.withWays start cast first, [ $"the routes asked again: {error}" ])
     }
 
 /// An act's node beats and routes (calls 2 and 3), as one `ActDetailed`. `about`: what a sequel's opening tells the
@@ -382,14 +400,17 @@ let private detailWith
                 let drafted = nodes @ (StoryArc.turnOf number arc |> Option.filter StoryArc.waiting |> Option.toList)
 
                 // Act 1 only: the question and the way there speak of where the party starts.
-                let! beats =
+                let! withPlaces =
                     if number = 1 then
                         drafted
                         |> TaskSeq.ofList
                         |> TaskSeq.mapAsync (placed calls world arc cast ct)
                         |> TaskSeq.toListAsync
                     else
-                        Task.FromResult drafted
+                        Task.FromResult(drafted |> List.map (fun beat -> beat, []))
+
+                let beats = List.map fst withPlaces
+                let placeProblems = List.collect snd withPlaces
 
                 let keys = beats |> List.map (_.Key >> StoryArc.beatKey)
                 // A place and a thing may share a name.
@@ -406,11 +427,14 @@ let private detailWith
                     if number = 1 then
                         routesWithWays calls arc.Opening.Place cast beats keys sites prompt ct
                     else
-                        twice (calls.Routes keys sites) (StoryArc.withRoutes cast beats) prompt ct
+                        task {
+                            let! asked = twice (calls.Routes keys sites) (StoryArc.withRoutes cast beats) prompt ct
+                            return asked |> Result.map (fun routed -> routed, [])
+                        }
 
                 match routed with
                 | Error error -> return Error $"act {number}'s routes: {error}"
-                | Ok beats -> return Ok(ActDetailed(number, beats, added))
+                | Ok(beats, wayProblems) -> return Ok(ActDetailed(number, beats, added), placeProblems @ wayProblems)
     }
 
 let detailAct (calls: ArcWriter) = detailWith None calls
@@ -463,7 +487,12 @@ let draftWith
                 let! detail = detailWith about calls drafted pages 1 page ct
 
                 match detail with
-                | Ok(ActDetailed(number, beats, added)) ->
+                | Ok(ActDetailed(number, beats, added), problems) ->
+                    let problem =
+                        match problems with
+                        | [] -> None
+                        | some -> Some(String.concat "; " some)
+
                     // Extras the writer named that nothing uses are dropped (StoryArc.unused).
                     let unused = StoryArc.unused (Evolve.fold drafted [ ActDetailed(number, beats, added) ]).Arc.Value
                     let keep (entry: CastEntry) = not (unused.Contains entry.Key) || StoryArc.askedFor world entry
@@ -476,9 +505,10 @@ let draftWith
                             [ ArcDrafted { arc with Cast = cast }
                               ActDetailed(number, beats, added)
                               yield! StoryArc.hubsHeld world (cast @ added) ],
-                            None
+                            problem
                         )
-                | Ok detailed -> return Ok([ ArcDrafted arc; detailed; yield! StoryArc.hubsHeld world arc.Cast ], None)
+                | Ok(detailed, _) ->
+                    return Ok([ ArcDrafted arc; detailed; yield! StoryArc.hubsHeld world arc.Cast ], None)
                 | Error error -> return Ok([ ArcDrafted arc; yield! StoryArc.hubsHeld world arc.Cast ], Some error)
     }
 
@@ -665,13 +695,37 @@ let taking (ask: string -> string -> (string list -> string) -> Task<bool>) (sho
 
 let private turnPage (pages: Page list) = (List.last pages).Number > 0 && not (Aftermath.outsidePlot pages)
 
+/// The most pages of a stay that are read for an event that has happened already.
+let private stayPages = 8
+
+/// The pages since the party came to where it stands, the one that brought them and the opening included, and whether
+/// they had stood here before that and gone away.
+let private stay (pages: Page list) : Page list * bool =
+    let places =
+        pages
+        |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
+        |> List.tail
+        |> List.map _.PartyLocation
+
+    let here = List.last places
+    let since = places |> List.rev |> List.takeWhile ((=) here) |> List.length
+    let before = List.truncate (places.Length - since) places
+    List.skip (places.Length - since) pages, List.contains here before
+
 /// The event that waits where the party stands, after a turn page (#469, docs/design/event-given-once.md): when the page
-/// has the heroes at the place and does not tell it already, the next page may be given it. Nothing is asked of a page
-/// that was given one: it has had it. `world`: after the page.
-let arrival (calls: Calls) (world: World) (last: Page) : Task<Event list> =
+/// has the heroes at the place and no page of their stay tells it already, the next page may be given it. Nothing is
+/// asked after a page that was given one: one event a page, and never one on the heels of another. While a person it
+/// needs is elsewhere it waits, until the party comes back and finds them still gone. `world`: after `pages`.
+let arrival (calls: Calls) (world: World) (pages: Page list) : Task<Event list> =
     task {
+        let last = List.last pages
+
         match world.Arc, StoryArc.atParty world with
-        | Some arc, Some beat when world.Combat.IsNone && world.Notebook.Danger.IsNone ->
+        | Some arc, Some beat when
+            world.Combat.IsNone
+            && world.Notebook.Danger.IsNone
+            && not (last.Events |> List.exists _.IsBeatGiven)
+            ->
             let place = world.Locations[world.PartyLocation].Name
 
             let! there =
@@ -683,13 +737,24 @@ let arrival (calls: Calls) (world: World) (last: Page) : Task<Event list> =
             if not there then
                 return []
             else
+                let here, returned = stay pages
+                let read = here |> List.skip (max 0 (here.Length - stayPages))
+
                 let! already =
                     calls.Sure
                         "eventcheck"
                         ArrivalPrompts.shownRule
-                        (ArrivalPrompts.shownQuestion beat.What last.Input last.Narration)
+                        (ArrivalPrompts.shownQuestion
+                            beat.What
+                            (read |> List.map _.Input |> List.filter ((<>) "") |> String.concat " ")
+                            (read |> List.map _.Narration |> String.concat "\n\n"))
 
-                return if already then StoryArc.reached arc last.Number beat else [ BeatDue(beat.Key, last.Number) ]
+                if already then
+                    return StoryArc.reached arc last.Number beat
+                elif returned || (StoryArc.awaited world pages beat).IsEmpty then
+                    return [ BeatDue(beat.Key, last.Number) ]
+                else
+                    return []
         | _ -> return []
     }
 
@@ -751,10 +816,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 // A page that was given an event (#469) had that as the story's turn.
                 match shown.Arc, StoryArc.nextTurn shown with
                 | Some arc, Some beat when
-                    turnPage
-                    && not (last.Events |> List.exists _.IsBeatGiven)
-                    // One that was pushed comes to the party wherever it is: it is asked about like any other.
-                    && (beat.Pushed.IsSome || not (StoryArc.waitsAtPlace shown beat))
+                    turnPage && not (last.Events |> List.exists _.IsBeatGiven) && not (StoryArc.waitsAtPlace shown beat)
                     ->
                     task {
                         let! happened =
@@ -773,7 +835,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
 
             let world = Evolve.fold world reached
 
-            let! arrived = if turnPage then arrival calls world last else Task.FromResult []
+            let! arrived = if turnPage then arrival calls world pages else Task.FromResult []
 
             let world = Evolve.fold world arrived
 
@@ -792,7 +854,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
 
                         return
                             match result with
-                            | Ok event -> [ event ], []
+                            | Ok(event, problems) -> [ event ], problems
                             | Error error -> [], [ error ]
                     }
                 | _ -> Task.FromResult([], [])
@@ -865,17 +927,21 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
             let home = turnPage && outside && drift >= 2 * StoryArc.driftAfter
 
             let opened =
-                StoryArc.toOpen world home
+                StoryArc.toOpen world (home && not (StoryArc.aim world |> Option.exists (StoryArc.waitsAtPlace world)))
                 |> Option.map (fun beat -> BeatOpened(beat.Key, last.Number))
                 |> Option.toList
 
             // The push brings the aim to the party (§7), opened before or now: its line no longer waits for its cast. Also
             // an opened beat that has waited `openWait` pages for its cast (StoryArc.comesHome).
+            // An event that waits at a place is never pushed at the party (#469).
+            let pushable (beat: Beat) = beat.Pushed.IsNone && not (StoryArc.waitsAtPlace world beat)
+
             let pushedHome =
                 match home, StoryArc.aim world with
-                | true, Some beat when beat.Pushed.IsNone -> [ BeatPushed(beat.Key, last.Number) ]
+                | true, Some beat when pushable beat -> [ BeatPushed(beat.Key, last.Number) ]
                 | _ ->
                     StoryArc.comesHome pages
+                    |> Option.filter pushable
                     |> Option.map (fun beat -> BeatPushed(beat.Key, last.Number))
                     |> Option.toList
 

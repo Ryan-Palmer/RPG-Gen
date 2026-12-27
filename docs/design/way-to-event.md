@@ -67,3 +67,20 @@ do/sight/none for 9 of 10; both "do" for 2. The brief's last paragraph was added
   private list). Four of them took `a1` for a smaller event; it is the turning point. All run and pass now.
 - Not tried: the map's way to a further place when the party stands at an earlier event's place (the places are made
   with a way from the start).
+
+## After the review of `144dcc8a5` (before any story)
+
+A fresh reviewer read it; the coordinator sent eleven points. Ten are mended, each with a test or an existing one
+(number 7, "given" counts though the page drops it, stays as known).
+
+- One event a page: after a page that was given one, no other is made due.
+- A placed event is never pushed at the party, and once its lead is earned the story's aim moves to another. The old
+  "next turn" line stays off for it. An event met elsewhere may so come once more; no question is asked for that.
+- "Has it happened?" is read over the pages since the party came (the last 8 at most), the opening included.
+- **An event waits for the people it needs** whom a page has named and who live elsewhere. The dead are not waited for
+  (the beat is lost and revised), nor is one whom no page has named. **So that nothing blocks for good:** when the party
+  has left the place and come back, the event comes without them. A person who stays away holds it for that one visit.
+- The turning point's count follows the story's length; after a turning point the way leads into the new act only; a
+  turning point given to a page gets its act's revision; a failed place question and a failed second routes ask are
+  problem lines; a found clue removes itself only; the DM screen keeps the arrival question and what happened for
+  spoilers.
