@@ -109,6 +109,7 @@ The rule is one function, `Travel.maySetOut`.
 
 - A story from before this is laid out when it is opened, page by page, and stored with its next page. So tearing out a page or a fork moves nothing.
 - A hidden way shows only when no open ways lead to the same place. The log says where a move ended, not which way it took.
+- A place one open way off shows by its name though no page named it (#536, `map-next-door.md`).
 - "Heard of" needs the whole name on a page; one word of it is not enough, as the map shows the whole name.
 - **Ask the DM and the suggestions still read more than the page does:** the description and ways of a place in sight, as before. Changing it changes a prompt, so it needs an eval run.
 - A new book after a closed one begins with its own places; the earlier book's sheet is not carried over.

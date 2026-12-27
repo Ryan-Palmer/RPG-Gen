@@ -747,6 +747,53 @@ let private hiddenNames (seen: Seen) =
 /// by the wider reading of a name (`mayTell`), but a line about "iron" stays though the Iron Sentinel is secret.
 let namesHidden (seen: Seen) (text: string) = hiddenNames seen |> List.exists (fun hidden -> mayTell hidden text)
 
+/// `seen` as the book's map has it (#536, docs/design/map-next-door.md): a place that an open way leads to from where the
+/// party has been is known, also one that the arc made and no page named. Only for the map and its button, never for a
+/// prompt. A name that may tell of somebody or something of the arc's that the players have not met stays hidden, but what
+/// the map has drawn once stays on it.
+let seenOnMap (pages: Page list) (world: World) : Seen =
+    let seen = seen pages "" world
+    let visited = pages |> Seq.collect _.Events |> Evolve.visited |> Set.add world.PartyLocation
+
+    let drawn =
+        pages
+        |> Seq.collect Evolve.pageEvents
+        |> Seq.collect (function
+            | MapDrawn(spots, _) -> spots |> List.map (fun (place, _, _) -> place)
+            | _ -> [])
+        |> Set.ofSeq
+
+    // Whoever and whatever is in the world, then the casts' people and things that are not made yet, by an id that nobody has.
+    let secrets =
+        [ yield! hiddenNames seen |> List.filter (fun (entity, _) -> not entity.IsLocation)
+          for entry in (world.Arc |> Option.toList |> List.collect _.Cast) @ (world.Sides |> List.collect _.Cast) do
+              match entry.Bound, entry.Kind with
+              | Some _, _
+              | None, CastPlace -> ()
+              | None, CastThing -> EntityRef.Item(ItemId ""), entry.Name
+              | None, _ -> EntityRef.Character(CharacterId ""), entry.Name ]
+
+    let tells (place: LocationId) = secrets |> List.exists (fun secret -> mayTell secret world.Locations[place].Name)
+
+    let nextDoor =
+        visited
+        |> Seq.choose world.Locations.TryFind
+        |> Seq.collect _.Exits
+        |> Seq.filter (fun way -> not (way.Tags.Contains "hidden"))
+        |> Seq.map _.To
+        |> Seq.filter (fun place ->
+            seen.Unknown.Contains place
+            && world.Locations.ContainsKey place
+            && (drawn.Contains place || not (tells place)))
+        |> Set.ofSeq
+
+    { seen with
+        Unknown = seen.Unknown - nextDoor
+        // Its ways without the tags that `worldWith` puts on them: `showsExit` leaves out those to an unknown place.
+        World =
+            { seen.World with
+                Locations = world.Locations } }
+
 // ---------- The revealed look (#243, docs/design/revealed-look.md) ----------
 
 /// How an arc-made person looks until their look is written (#238): nothing of their secret role.
