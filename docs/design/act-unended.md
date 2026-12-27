@@ -66,9 +66,10 @@ event, which helps where the model was only unsure, and not where the event wait
 
 ## One proposal, not built: a pressed way brings the event with it
 
-**When the party presses the map for a place where an event waits, that page tells the event.** Today a pressed page is
-told nothing (`arriving` returns at once on a press). The destination is known to code before the Resolver is asked, so
-the note need not be conditional and no question is asked of the player's words. Walking into a place and finding it
+**When the party presses the map for a place where an event waits, that page tells the event.** Today no arriving page
+does: an event is found due only after a page at its place, and a page that moves the party holds it
+(`Arrival.waits`). On a press the destination is known to code before the Resolver is asked (`PartyMove.press`), so the
+note need not be conditional and no question is asked of the player's words. Walking into a place and finding it
 under way is what an event that waits there should do; nothing chases the party.
 
 - **Ceiling: 11 of 13**, the same as telling on every arriving page, against 8 for today's shape never held. Of 163
