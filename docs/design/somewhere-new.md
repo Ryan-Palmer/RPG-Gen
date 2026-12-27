@@ -1,6 +1,6 @@
 # Take me somewhere new: our lands as places to begin
 
-25 December 2026. On paper: nothing built, no model asked. **Ryan decides before the button goes in.**
+25 December 2026. On paper: nothing built, no model asked. **Ryan decides before the button goes in.** Ryan's answer, 27 December: build it, and put it in if its test passes.
 
 Today a new story of ours begins from one of three tales, or from a world that the player types. The 16 lands of `spikes/region-469/lands.txt` could be tales too, a new one each time. Ryan: "it's an adventure to be discovered", "we might start at home when an attack happens, or on the road at an inn, whatever!"
 
@@ -82,3 +82,21 @@ Next week they press it again and it is a valley of cider cellars.
 
 1. Does the button go in, if the smoke run passes?
 2. Are heroes who come with the land right for the first version, or must one bring one's own from the start? *Our advice: let them come with the land. It keeps the button to one press.*
+
+## 6. Frozen before any land was written (27 December)
+
+Ryan said yes to both questions. Section 4 stands. This fixes what it left open; the commit has no land and no run.
+
+- **One change to N3.** Under Greyhollow tells of one place only, so the tales could not make 12 moves. Its second move goes back to the start, The Broken Gate, which the page also tells of. All other stories go to the first and then the second place of their list.
+- **Which start a land gets, and which six play,** by one rule: the 16 Ids in the order of SHA-256 of `somewhere-new` and the Id. The kinds go round that list: they live there, they have just come, they sit in an inn or a market. The first six play, so there are two of each kind.
+
+| | They live there | They have just come | An inn or a market |
+|---|---|---|---|
+| **These play** | berry-bogs-of-the-one-sluice, ladder-town-in-the-quarry | city-on-the-bridge, cheese-caves-and-herd-lift | charcoal-forest, valley-of-the-long-bones |
+| The other ten | ship-breakers-port, raft-town-on-the-kelp, tide-farms-and-drowned-lane, cider-valley-cellars | college-warm-tunnels, slate-mountain-cartway, hanging-houses-cave | caravan-that-never-left, mushroom-terraces-rented-light, city-of-painted-streets |
+
+- **The three lines** come from one template (`read.fsx lines`): "We go to {first}.", "We ask somebody here what is going on.", "We leave here and go to {second}." Lands: seed 1. Tales: seeds 1 and 2.
+- **N3 counts a page** as #484 did: the party is there or on the way, for both readers. The state must be at the place. A second move goes through the start, as no nearby place leads to another; it is the same for the tales.
+- **N6** also counts broken invariants of every page.
+- **The readers' brief and the scorer** are `spikes/somewhere-new/brief.md` and `read.fsx`. The readers finish the openings before they open the plans, which are in another order.
+- **After a failed mark** section 4 says what follows, and no land's words change between the run and the score.
