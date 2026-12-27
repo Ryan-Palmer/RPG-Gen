@@ -7,7 +7,7 @@ in one's bag. So this page weighs a way out: the party hands over what the robbe
 
 - Robbers (bandit, bandit captain, pirate, goblin, goblin boss) want the party's money and say so (#399). They take nothing, and they fight like any foe.
 - **They may not ask.** The prompt for their line says: "They never ask for it or tell the party to hand it over, and make no bargain". Nothing in the rules could answer a yes.
-- **So nobody offers.** Of 4,076 saved round pages, 1,779 have a foe of a robber's kind. The player's words speak of money on 14 of them (3 different lines, one of them an offer of coins for news, none to be let go), and no page asked an op for gold.
+- **So nobody offers.** Of 4,086 saved round pages, 1,673 have a hostile foe of a robber's kind. The player's words speak of money on 13 of them (2 different lines, one of them an offer of coins for news, none to be let go), and no page asked an op for gold.
   Most of these pages are our own scripts, so this says little of what Ryan would do.
 - The party can yield. Then the Resolver writes what the foes do with captives. That is a defeat, and not a price.
 
