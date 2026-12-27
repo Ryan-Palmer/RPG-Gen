@@ -136,11 +136,31 @@ Reported: by the log, events of acts 2 and 3: 3 in `file`, 1 in `made` (the read
 | 2 | The place's description, or the secret role of the person who is there, says it, and the Resolver writes something else. The one second copy, a person, is from here too | told, not kept |
 | 1 | The Resolver has it right, and the storyteller turns it round | the storyteller |
 
-**C4 has no such clear cause.** The one page that both give tells a small part of the past that nobody had told the heroes; the Resolver's words for that page do not have it.
+**Why C4 fails: the Resolver.** All four early pages have it from the Resolver's answer, none from the storyteller. On the one that both readers give, the Resolver put part of a person's secret role into a line of lore, and the storyteller used it. One had a new fact of the Resolver's own. On the other two, the event of the file itself names what one reader missed a clue to.
 
 **A place inside a place.** In two `file` and two `made` stories the Resolver made an inside or an edge of a place where the party stood already as a new place. In one `file` story two events waited at the outer place while the party spent 13 pages in the inner one. This is a fault of every story, and events that wait at places make it cost more.
 
 Three stories an arm show only a large fault. C3 is one: every story has it. C1 and C5 show no harm, and no proof of a gain.
+
+## What is really so: the second try (27 December, marks before the run)
+
+A campaign file gets one more field, `Truth`: one to three sentences that say what is really so behind the mystery. Only the Resolver reads it, on every page, with these rules:
+
+- Never tell it, in the Beat, in what anybody says, or in a fact, a line of lore or a thing. Only the clues, what the party has earned and the event of this page may tell a part of it. That also holds for the secret roles of people, where the early page came from.
+- Never write anything against it, and give no other cause for what the heroes meet. When they look into it and nothing in the notes answers them, the page tells what they see and hear, and the cause stays open.
+
+The storyteller, the browser and every other reader are not sent it. An ordinary story has no such line, and its requests stay the same byte for byte.
+
+**The run:** `campaign-515-file` alone, seeds 4 to 6 (new dice), 36 turns, normal difficulty, eval mode, two lanes; about 15 GPU minutes. Read as before: two readers with `truth-reader.md`, two blind ones with `reader.md`. The plan that the first two get now has the `Truth` in it, for it is a part of the file.
+
+| | Mark | Bar |
+|---|---|---|
+| C1 | Events of act 1 shown on a page, of 12 | at least 6, and no story without one |
+| C3 | Stories that go against the file, or have a second copy | at most 1, each reader |
+| C4 | Pages that tell what is so too early, given by both readers | 0 |
+| C6 | Failed turns, broken rules | 0 |
+
+If C3 or C4 fails, it stops here, and landing is Ryan's decision. No wording is tuned on these stories. **Known before it:** the line answers three of the six pages of C3. The two that were told and not kept, and the storyteller's one, it can help only by its second rule. An early page can also come by chance: the first run had 1 in 111.
 
 ## To choose
 
