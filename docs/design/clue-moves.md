@@ -12,7 +12,7 @@ turning point, nothing takes its place, so the act cannot end. The rule below mo
 `spikes/clue-moves-486/count.fsx` and `beats.fsx`, over the saved eval stories.
 
 **Clues: 6 in 3,217 stories** (41,255 turn pages; 9 more were on the party's own things). Two holders died, three turned hostile, one
-thing was destroyed. Four of the six stood with another clue to the same secret, or their secret was earned later.
+thing was destroyed. Five of the six had another clue to the same secret, or their secret was earned later.
 
 | The holder | What happens to the clue today |
 |---|---|
@@ -27,7 +27,7 @@ person of the plan, whoever is dead. Every new act-1 event has a place; of the s
 person, 11 to a dead creature, 1 to a destroyed thing.
 
 - **Seven were the turning point of the act in play.** One got a successor from the reviser, 12 pages later. The other six stories
-  had none at their end: act 1 could not end, whatever the players did. Five of the six still had other events that waited.
+  had none at their end: act 1 could not end, whatever the players did.
 - **Why the reviser does not mend it:** its request says to give the lost event to somebody else, but a lost event is not among
   its choices, and Core refuses an edit of one. For a lost turning point it is asked again after every page (12 pages in each of two
   stories), and rewords other events each time.
@@ -63,3 +63,33 @@ From saved pages, no model.
 Reported, no bar: how many times the reviser is asked, before and after.
 
 **Not tested by this:** whether an act reads well when a smaller event ends it. That needs play.
+
+## 4. Built, and the marks (27 December, no GPU)
+
+`Core/NewTurn.fs`, called in `ArcStep.before`. `spikes/clue-moves-486/marks.fsx`:
+
+| Mark | Result | |
+|---|---|---|
+| 1. A turning point again on the page of the loss | **7 of 7** | passed |
+| 2. The rule acts on a page whose act has one | 0 of 18,079 pages | passed |
+| 3. Planted losses that leave the act without an end | 0 of 17,950 | passed |
+| 4. The recordings and all tests | as they are | passed |
+
+- Section 1 said six stories with another event waiting. On the page of the loss all seven had one; one of them had none left at its end.
+- The reviser's asks about a loss in those seven stories, replayed with none of its edits kept: 65 today, 7 with the rule.
+- One more line was needed, found while building: the story now leans toward the turning point also when no smaller event waits any more. It asked
+  for two that had **happened**, so with one lost and one told, a turning point without a place never came.
+- The seven are few, and the rule was written after reading them. Mark 3 plants the loss by hand: it shows that an act can end, not that it does in play.
+
+## 5. Not built: it needs a model
+
+**What the dead one had to say or do is still gone.** The act goes on without it. To give it to somebody else needs one of these, and each needs a trial:
+
+1. **Let the reviser do what it is asked.** Offer it the lost event among its choices, to give to somebody else or to write anew, and let Core keep that
+   edit. This is the nearest to Ryan's words, and it mends a request that cannot be answered now. A trial: the 24 saved losses for tuning, planted deaths in new worlds for the gate; blind
+   readers say whether the new event can happen and still has the old one's point. **Proposed first.**
+2. **Ask whether the event needs the dead one at all.** Of the 24 lost events 11 do not name them, and some of those could happen as they are. By words alone code
+   gets this wrong: an event may show the dead one without the name.
+3. **Ask whether the fight was the event.** In 9 of 24 the party fought at the event's own place. No page of a fight is asked "has it happened?".
+
+A plain clue in the notebook stays as it is: 6 in 3,217 stories do not pay for a design that failed twice.

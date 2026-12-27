@@ -294,9 +294,14 @@ module StoryArc =
     let reachedNodes (number: int) (arc: Arc) =
         beatsOf number arc |> List.filter (fun beat -> not beat.Turn && beat.Reached.IsSome) |> List.length
 
-    /// The turning point is in reach after `nodesForTurn` node beats, or once it has been opened (the push).
+    /// The turning point is in reach after `nodesForTurn` node beats, once it has been opened (the push), or when the act's
+    /// node beats are written and none of them waits any more (some were lost, #486).
     let turnInReach (world: World) (number: int) (arc: Arc) =
-        reachedNodes number arc >= nodesForTurn world || turnOf number arc |> Option.exists _.Opened.IsSome
+        let nodes = beatsOf number arc |> List.filter (fun beat -> not beat.Turn)
+
+        reachedNodes number arc >= nodesForTurn world
+        || turnOf number arc |> Option.exists _.Opened.IsSome
+        || (not nodes.IsEmpty && not (List.exists waiting nodes))
 
     /// The party stands in a place where nothing presses them: judged safe, or an open job's (#334).
     let isSafe (world: World) = World.isCalm world
@@ -2117,6 +2122,8 @@ module StoryArc =
             eventsOf page
             |> List.exists (fun event ->
                 match event with
+                // Code's own new turning point (#486, `NewTurn`) asked the reviser nothing.
+                | ArcEdited(MakeTurn _, _) -> false
                 | ArcEdited(_, cause)
                 | ArcRevised(cause, _) -> not cause.IsActBreak
                 | _ -> false))
@@ -2128,6 +2135,7 @@ module StoryArc =
             eventsOf page
             |> List.exists (fun event ->
                 match event with
+                | ArcEdited(MakeTurn _, _) -> false
                 | ArcEdited(_, held)
                 | ArcRevised(held, _) -> held = cause
                 | _ -> false))

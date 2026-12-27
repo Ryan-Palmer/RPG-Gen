@@ -811,6 +811,49 @@ let tests =
               Expect.contains result.Arc (BeatReached(BeatKey "a2", 2)) "reached"
           }
 
+          test "a fight kills whom the turning point needs: the act has another after the same page (#486)" {
+              let opening, _, far = placedPages ()
+              let world = Evolve.ofPages [ opening ]
+              let netta = world.Characters.Values |> Seq.find (fun who -> who.Name = "Netta Crane")
+
+              let entry =
+                  { world.Arc.Value.Cast.Head with
+                      Key = CastKey "holder"
+                      Name = netta.Name
+                      Kind = CastPerson
+                      Bound = Some(Character netta.Id, 0) }
+
+              // The turning point needs Netta.
+              let events =
+                  opening.Events
+                  |> List.map (fun event ->
+                      match event with
+                      | ActDetailed(act, beats, cast) ->
+                          let beats =
+                              beats
+                              |> List.map (fun beat -> if beat.Turn then { beat with Needs = [ entry.Key ] } else beat)
+
+                          ActDetailed(act, beats, cast @ [ entry ])
+                      | other -> other)
+
+              let round life =
+                  [ { opening with Events = events }
+                    { blank 1 with
+                        Round = Some 1
+                        Events = [ LifeChanged(netta.Id, life) ] } ]
+
+              let turn = StoryArc.turnOf 1 world.Arc.Value |> Option.get
+
+              let after life = (step (plotter (fun _ -> false) (fakeWriter [ spine ])) (round life)).Arc
+
+              Expect.isFalse (after Alive |> List.exists _.IsArcEdited) "she lives: nothing"
+
+              Expect.equal
+                  (after Dead |> List.filter (fun event -> event.IsBeatGone || event.IsArcEdited))
+                  [ BeatGone(turn.Key, 1); ArcEdited(MakeTurn far.Key, BeatLost turn.Key) ]
+                  "the last event with a place ends the act"
+          }
+
           test "an event that waits at a place is not pushed at the party; one that waits for a person is (#469)" {
               let pushes (placed: bool) =
                   let opening, beat, far = placedPages ()
