@@ -135,6 +135,18 @@ let all: Net list =
       acts "madeTaken" None None (drops "madetaken")
       acts "hostile" (count "hostileasked") (seconds "hostilecheck") (kept "hostiledemoted")
       acts "quest" (count "questasked") (seconds "questcheck") (kept "questheld")
+      // A job with a place, ended on the party's word alone (#334, `JobDone`).
+      acts "job" (count "jobasked") (seconds "jobcheck") (kept "jobunshown")
+      // The player's words turn a job down, or only speak of its place (#334, `JobWords`).
+      acts "refusal" (count "refusalasked") (seconds "refusalcheck") (count "jobrefused")
+      acts "going" (count "goingasked") (seconds "goingcheck") (count "goingtold")
+      // Do the player's words look for work (#334)? It fires when a job is told, by the question or by code.
+      acts "work" (count "workasked") (seconds "workcheck") (count "worktold")
+      // The party kept at a job's place, out of a place the page made (#334, `JobVisit.stay`).
+      acts "jobStayed" None None (kept "jobstayed")
+      net "jobTold" None None (elsewhere "jobtold") (elsewhere "jobadded")
+      // A second report of it, accepted without a question.
+      acts "jobTrusted" None None (kept "jobtrusted")
       // A reward given whole to each member (#350).
       acts "reward" None None (kept "rewardshared")
       acts "slip" (count "slipasked") (seconds "slipcheck") (kept "slipchanged")

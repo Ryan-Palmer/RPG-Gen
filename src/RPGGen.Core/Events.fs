@@ -186,6 +186,10 @@ type Event =
     | HookTaken of hook: HookKey * quest: QuestId * page: int
     /// Somebody at the job's place stopped the party from meeting its goal (#334, `JobVisit`): they do so once.
     | GoalRefused of HookKey
+    /// The party has been at the job's place, and their report was not taken for the job done (#334, `JobStory`): once.
+    | JobDoubted of HookKey
+    /// Whoever has the job has told the party of it (#334, `JobOffer`): once.
+    | JobTold of HookKey
     | SideQuestDrafted of SideQuest
     /// The story this page served, when it is another than the page before's: a side quest, or None for the main arc.
     /// A side quest's beats and cast move by the arc's own events (BeatOpened, CastBound and the like).

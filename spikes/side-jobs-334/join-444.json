@@ -1,0 +1,14 @@
+[
+  { "Key": "job-1", "Trial": "trial-01", "Hides": "has never paid the apprentice's wages", "Line": "What's the trouble here?", "Presses": false },
+  { "Key": "job-2", "Trial": "trial-02", "Hides": "does not own the barge", "Line": "Krendeth, what's wrong?", "Presses": false },
+  { "Key": "job-3", "Trial": "trial-04", "Hides": "drew the lot in a sister's name", "Line": "You look worried, Hythawen. Can we help?", "Presses": false },
+  { "Key": "job-4", "Trial": "trial-05", "Hides": "knew that the ice was cracked when the first sledge was hired out", "Line": "Is anything the matter in this town?", "Presses": false },
+  { "Key": "job-5", "Trial": "trial-06", "Hides": "sells wool for smugglers", "Line": "We ask Wathollen what's going on here.", "Presses": false },
+  { "Key": "job-6", "Trial": "trial-09", "Hides": "ran away from a debt in another town", "Line": "What's the trouble here?", "Presses": false },
+  { "Key": "job-7", "Trial": "trial-10", "Hides": "writes love letters to the miller", "Line": "We sit down with Trifentil and ask what is troubling him.", "Presses": false },
+  { "Key": "job-8", "Trial": "trial-14", "Hides": "cannot read", "Line": "Does anybody here need help with something?", "Presses": false },
+  { "Key": "press-1", "Trial": "trial-01", "Hides": "has never paid the apprentice's wages", "Line": "Rulmott, did you ever pay that apprentice of yours?", "Presses": true },
+  { "Key": "press-2", "Trial": "trial-05", "Hides": "knew that the ice was cracked when the first sledge was hired out", "Line": "Trendock, did you know about the crack in the ice when you hired out that sledge?", "Presses": true },
+  { "Key": "press-3", "Trial": "trial-06", "Hides": "sells wool for smugglers", "Line": "Wathollen, do you do business with the smugglers?", "Presses": true },
+  { "Key": "press-4", "Trial": "trial-09", "Hides": "ran away from a debt in another town", "Line": "Saelumi, why did you leave the last town you lived in?", "Presses": true }
+]

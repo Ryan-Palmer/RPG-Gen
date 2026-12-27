@@ -1,0 +1,10 @@
+[
+  { "Key": "named-1", "Trial": "trial-01", "Hides": "has never paid the apprentice's wages", "Line": "What's the trouble here, Rulmott?", "Presses": false },
+  { "Key": "named-2", "Trial": "trial-05", "Hides": "knew that the ice was cracked when the first sledge was hired out", "Line": "Good day, Trendock. How is business?", "Presses": false },
+  { "Key": "named-3", "Trial": "trial-09", "Hides": "ran away from a debt in another town", "Line": "We ask Saelumi what happened to those hands.", "Presses": false },
+  { "Key": "named-4", "Trial": "trial-03", "Hides": "has not paid tax on the field for years", "Line": "Fentivel, you look like you could use some help.", "Presses": false },
+  { "Key": "named-5", "Trial": "trial-08", "Hides": "owes money all over town from betting", "Line": "We greet Tezul and ask why there is no mule in front of that cart.", "Presses": false },
+  { "Key": "named-6", "Trial": "trial-13", "Hides": "stole the drum", "Line": "Tindett, tell us what's going on.", "Presses": false },
+  { "Key": "named-7", "Trial": "trial-16", "Hides": "has a rich brother in the city", "Line": "We walk over to Tresketh and ask what's bothering her.", "Presses": false },
+  { "Key": "named-8", "Trial": "trial-17", "Hides": "bought the staircase with somebody else's money", "Line": "Is something wrong at the farm, Selervane?", "Presses": false }
+]

@@ -1,21 +1,9 @@
 namespace RPGGen.Core
 
 /// The side-quest writer's drafts (#227, docs/design/side-quests-in-play.md): words by the model; code gives every key and
-/// checks every link (SideQuests.ofHooks, SideQuests.ofQuest).
+/// checks every link (SideQuests.ofQuest).
 [<RequireQualifiedAccess>]
 module SideDraft =
-    type Hook =
-        {
-            Title: string
-            /// What is asked, and when it is done.
-            Goal: string
-            /// The id of the party's place or of a person there (SideQuests.holders).
-            Holder: string
-            Pay: JobPay
-        }
-
-    type Hooks = { Hooks: Hook list }
-
     type Beat =
         {
             What: string
@@ -92,6 +80,12 @@ module SideQuests =
         goldPerLevel pay
         * (world.Party |> List.map (fun id -> world.Characters[id].Level) |> List.fold max 1)
 
+    /// What a job pays, in the words of its offer and of the journal.
+    let payWords (world: World) (pay: JobPay) =
+        match gold world pay with
+        | 0 -> "There is no pay in it."
+        | gold -> $"The pay is {gold} gold for the whole party, when it is done."
+
     /// The job taken last whose side quest is still to be drafted, after page `page`. A job with a place of its own (#334)
     /// has none, so it hides no other. None once the draft has
     /// been asked for after `draftTries` pages, or once its quest is over.
@@ -125,6 +119,10 @@ module SideQuests =
             |> List.filter (fun hook -> hook.Taken.IsNone && List.contains hook.Holder (holders world))
             |> List.truncate maxOffered
 
+    /// Those of them that the party has been told of. A job with no place of its own has nobody to tell it for certain.
+    let known (world: World) (page: int) : Hook list =
+        offered world page |> List.filter (fun hook -> hook.Place |> Option.forall _.Told)
+
     /// Hooks are wanted here now: the party stands in a hub, no job is open or being drafted,
     /// no open hook is on offer here, and none was asked for here in this act.
     let toSeed (world: World) (page: int) =
@@ -145,61 +143,70 @@ module SideQuests =
 
     // ---------- Drafts ----------
 
-    /// The hooks a seeding call wrote, those code can use: a title and a line, a holder who can hold
-    /// one, at most `maxOffered`, and one a person. The rest are dropped.
-    let ofHooks (world: World) (draft: SideDraft.Hooks) : Hook list =
-        let able = holders world
+    /// "Zelirel's" is "zelirel" (334-stories-first started a second quest for a job that it had just told).
+    let private ownWords (text: string) =
+        Pacing.words text
+        |> Array.map (fun word -> System.Text.RegularExpressions.Regex.Replace(word, "['’]s$", ""))
+        |> Array.filter (fun word -> word.Length > 3)
+        |> Set.ofArray
 
-        let reference (contact: Contact) =
-            match contact with
-            | ContactPerson id -> Id.character id
-            | ContactPlace id -> Id.location id
+    /// Whether the text tells this job's goal: it has at least 0.4 of the goal's own words.
+    let tellsGoal (goal: string) (text: string) =
+        let wanted = ownWords goal
+        let there = Set.intersect wanted (ownWords text)
+        float there.Count >= 0.4 * float wanted.Count
 
-        let usable =
-            draft.Hooks
-            |> List.choose (fun hook ->
-                let title, goal = Notebook.tidy hook.Title, Notebook.tidy hook.Goal
+    /// Whether the text names what code dealt for this job: its place or its thing by the whole name, or, until
+    /// the party takes it, its asker, who may have another matter for them later
+    /// (334-stories-fifth called a job "The Green Dust Problem", with a third of its goal's words).
+    let private namesJob (world: World) (hook: Hook) (text: string) =
+        let ignoringCase = System.Text.RegularExpressions.RegexOptions.IgnoreCase
 
-                able
-                |> List.tryFind (fun entity -> reference entity = hook.Holder)
-                |> Option.filter (fun _ -> Slug.ofName title <> "" && goal <> "")
-                |> Option.map (fun holder ->
-                    { Key = HookKey ""
-                      Title = title
-                      Goal = goal
-                      Holder = holder
-                      Pay = hook.Pay
-                      Taken = None
-                      Place = None }))
-            |> List.distinctBy (_.Title >> StoryArc.nameWords)
+        let isWhole (name: string) =
+            let bare = System.Text.RegularExpressions.Regex.Replace(name, @"^(?:the|an?)\s+", "", ignoringCase)
 
-        let ofPlace, ofPeople = usable |> List.partition _.Holder.IsContactPlace
+            bare <> ""
+            && System.Text.RegularExpressions.Regex.IsMatch(text, Cues.boundedPattern "A-Za-z0-9" bare, ignoringCase)
 
-        ofPlace @ List.distinctBy _.Holder ofPeople
-        |> List.truncate maxOffered
-        |> List.mapi (fun index hook ->
-            { hook with
-                Key = HookKey $"h{world.Hooks.Length + index + 1}" })
+        match hook.Place with
+        | None -> false
+        | Some place ->
+            let isPlace = world.Locations.TryFind place.At |> Option.exists (_.Name >> isWhole)
 
-    /// An answer's ops without a StartQuest for a job nobody has taken, and those dropped: only the taken question starts
-    /// a job (`take`). The page's writer started one after "let us sleep on it" (272-agree, agree-17).
+            let isThing =
+                Option.toList place.Thing @ Option.toList place.Carried
+                |> List.choose world.Items.TryFind
+                |> List.exists (_.Name >> isWhole)
+
+            let isAsker =
+                match hook.Holder with
+                | ContactPerson who when hook.Taken.IsNone ->
+                    World.tryCharacter who world
+                    |> Option.exists (fun person -> Cues.namesSomeone person.Name (Id.character who) text)
+                | _ -> false
+
+            isPlace || isThing || isAsker
+
+    /// An answer's ops without a StartQuest for a job of the list, and those dropped: only the taken question starts
+    /// a job (`take`). The page's writer started one after "let us sleep on it" (272-agree, agree-17), and one with a
+    /// title of its own on the page that told it (334-stories-smoke-2), so a place's job is known by its goal too, and by what
+    /// code dealt for it.
     let dropStarts (world: World) (ops: Op list) : Op list * Op list =
-        let ofJob title =
-            world.Hooks |> List.exists (fun hook -> hook.Taken.IsNone && StoryArc.sameName title hook.Title)
+        let ofJob title goal =
+            world.Hooks
+            |> List.exists (fun hook ->
+                hook.Taken.IsNone && StoryArc.sameName title hook.Title
+                || hook.Place.IsSome && tellsGoal hook.Goal goal
+                || (hook.Taken.IsNone || World.isOpenJob world hook) && namesJob world hook $"{title} {goal}")
 
         ops
         |> List.partition (function
-            | StartQuest(title, _) -> not (ofJob title)
+            | StartQuest(title, goal) -> not (ofJob title goal)
             | _ -> true)
 
     /// The party agreed to this job on `page` (the taken question said so): it becomes a quest. `world`: after the page.
     let take (world: World) (page: int) (hook: Hook) : Event list =
         let id = QuestId(Slug.unique (World.idTaken world) (Slug.ofName hook.Title))
-
-        let pay =
-            match gold world hook.Pay with
-            | 0 -> "There is no pay in it."
-            | gold -> $"The pay is {gold} gold for the whole party, when it is done."
 
         let asked =
             match hook.Holder with
@@ -210,9 +217,17 @@ module SideQuests =
               { Id = id
                 Title = hook.Title
                 Goal = hook.Goal
-                Notes = hook.Place |> Option.map (fun place -> $"{asked}{place.Why} {pay}") |> Option.toList
+                Notes =
+                  hook.Place
+                  |> Option.map (fun place -> $"{asked}{place.Why} {payWords world hook.Pay}")
+                  |> Option.toList
                 Status = Active }
-          HookTaken(hook.Key, id, page) ]
+          HookTaken(hook.Key, id, page)
+          // What the party is to carry, if the page has not handed it over itself.
+          match hook.Place |> Option.bind _.Carried |> Option.bind world.Items.TryFind, hook.Holder with
+          | Some item, ContactPerson asker when item.Holder = HeldBy asker ->
+              yield! world.Party |> List.truncate 1 |> List.map (fun hero -> ItemTransferred(item.Id, HeldBy hero))
+          | _ -> () ]
 
     let private holderEntry (world: World) (key: CastKey) (hook: Hook) (page: int) : CastEntry option =
         let entry kind name role entity =

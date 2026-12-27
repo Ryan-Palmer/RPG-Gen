@@ -858,6 +858,20 @@ let private writeTurn
                 None
 
         let extraCalls = extraCalls @ truthCalls @ hidesCalls
+
+        // Somebody here tells the party of a job (#334): decided before the dice, since asking for work needs none. A truth
+        // that the words ask for, or go for (#444), goes first (#507): the player asked something, and the job waits for a later page.
+        let! telling =
+            // Nobody tells a job to those who cannot act.
+            let isSilent = not actions.IsEmpty && actions |> List.forall cannotAct
+
+            match joining.Asking with
+            | JoinStep.Nobody when truth.IsNone && pressedFor.IsNone && play.IsNone && fallen.IsNone && not isSilent ->
+                JobTelling.find engine before pages said actions asked.Answer ct
+            | _ -> Threading.Tasks.Task.FromResult JobTelling.nothing
+
+        let actions = if telling.Offer.IsSome then JobOffer.settled input actions else actions
+
         emit (Interpreted actions)
 
         // 2. Mechanics
@@ -870,7 +884,7 @@ let private writeTurn
         let play = play |> Option.map (withSpeaker before pages mechanics)
         let extraCalls = extraCalls @ tryCalls
         let! mechanics, joinAnswer, joinCalls = JoinStep.settle engine rng joining.Asking mechanics ct
-        let extraCalls = extraCalls @ asked.Calls @ joining.Calls @ joinCalls
+        let extraCalls = extraCalls @ asked.Calls @ joining.Calls @ telling.Calls @ joinCalls
 
         // A round page's actions are every order played, the defaults included, in initiative order.
         let played = play |> Option.map _.Orders |> Option.defaultValue actions
@@ -900,12 +914,13 @@ let private writeTurn
             | None ->
                 resolveWith
                     play
-                    asked.Answer
+                    (JobTelling.answerBeside telling.Offer asked.Answer)
                     asked.Told
                     joinAnswer
                     truth
                     closed
                     (AskPerson.dealing before asked)
+                    telling.Offer
                     press
                     (Encounter.tierFor header.Difficulty)
                     engine
@@ -952,6 +967,25 @@ let private writeTurn
         // Whoever stopped the party from meeting a job's goal (#334) does so once.
         let closing = closing @ (resolverStep.Stopped |> List.map GoalRefused)
 
+        // A job that is not done though the page would have ended it (#334): the page says what is missing. A report is
+        // doubted once.
+        let doubts =
+            let isOpen (told: JobStory.Told) =
+                resolved.Hooks |> List.exists (fun hook -> hook.Key = told.Job && World.isOpenJob resolved hook)
+
+            resolverStep.Doubts |> List.filter isOpen
+
+        // The page may have brought the party to the asker.
+        let isReport (told: JobStory.Told) =
+            told.IsReport
+            || told.HasBeen && World.present resolved |> List.exists (fun person -> person.Name = told.Asker)
+
+        let closing = closing @ (doubts |> List.filter isReport |> List.map (_.Job >> JobDoubted))
+
+        // The job this page tells, unless whoever stands in the way had the page. Code adds what the page leaves out.
+        let offer = telling.Offer |> Option.filter (fun _ -> resolverStep.InTheWay.IsNone)
+        let closing = closing @ (offer |> Option.map (_.Job >> JobTold) |> Option.toList)
+
         let after = Evolve.fold resolved closing
 
         // A party member's death may come after the Resolver wrote (the page's death save, a fall's damage), so code adds
@@ -962,7 +996,8 @@ let private writeTurn
 
         // The words of the person spoken to (#379), checked against what the page tells without them.
         let reply =
-            let told = writing answered
+            // What a job's asker tells of it is no secret, though no page has named its place yet.
+            let told = String.concat " " (writing answered :: (offer |> Option.map JobOffer.words |> Option.toList))
 
             let won =
                 if play.IsSome then
@@ -982,14 +1017,34 @@ let private writeTurn
         let sights =
             if play.IsSome || fallen.IsSome then [] else JobVisit.told before pages after mechanics.Rolls
 
+        // Whom the party finds at the place, so that they can answer on the next page.
+        let met text =
+            if play.IsSome || fallen.IsSome then
+                []
+            else
+                JobVisit.unmet pages after text |> List.map JobVisit.meets
+
+        let undone =
+            doubts
+            |> List.map (fun told ->
+                let isHere = World.present after |> List.exists (fun person -> person.Name = told.Asker)
+                JobStory.missing isHere told)
+
         let atJob =
             [ match resolverStep.InTheWay |> Option.bind (fun who -> World.tryCharacter who after) with
               | Some person when line |> Option.forall (fun line -> line.Speaker.Id <> person.Id) ->
                   $"{person.Name} stands in the party's way, and will not have it."
               | _ -> ()
-              yield! sights |> List.map _.Says ]
+              yield! met (writing answered)
+              yield! sights |> List.map _.Says
+              yield! undone ]
 
-        let withJob text = String.concat " " (text :: atJob)
+        // What the page still leaves out of the job it tells.
+        let untold text = offer |> Option.bind (fun offer -> JobOffer.missing offer text)
+
+        let withJob text =
+            let text = String.concat " " (text :: atJob)
+            String.concat " " (text :: Option.toList (untold text))
 
         // Whoever fell, died, gave up or ran in the round, one sentence each (#400).
         let lost =
@@ -1018,7 +1073,15 @@ let private writeTurn
                     |> withJob
                     |> fun beat -> String.concat " " (beat :: lost)
                     |> Deaths.toldAfter died
-                Summary = answered.Summary |> withJob |> Deaths.toldAfter died }
+                Summary =
+                    String.concat
+                        " "
+                        [ yield answered.Summary
+                          yield! atJob
+                          match offer with
+                          | Some offer -> yield $"{offer.Asker.Name} told the party of a job: {offer.Goal}"
+                          | None -> () ]
+                    |> Deaths.toldAfter died }
 
         emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length, Some resolution.Illustration))
 
@@ -1070,9 +1133,17 @@ let private writeTurn
 
         missing |> Option.iter (NarrationDelta >> emit)
         let narration = narration + Option.defaultValue "" missing
+        let narrated = narration
 
         // So does what gives a job's trouble away (#334): later pages take it as told.
-        let unseen = JobVisit.leftOut narration sights |> List.map ((+) "\n\n") |> String.concat ""
+        // What a job still wants is there word for word: a page that repeats the party's claim has most of its words.
+        let unseen =
+            met narration
+            @ JobVisit.leftOut narration sights
+            @ (undone |> List.filter (narration.Contains >> not))
+            @ Option.toList (untold narration)
+            |> List.map ((+) "\n\n")
+            |> String.concat ""
 
         if unseen <> "" then
             emit (NarrationDelta unseen)
@@ -1119,6 +1190,9 @@ let private writeTurn
             |> Map.add "replied" (if line.IsSome then 1.0 else 0.0)
             |> Map.add "replydropped" (if reply |> Option.exists _.IsError then 1.0 else 0.0)
             |> Map.add "replyadded" (if missing.IsSome then 1.0 else 0.0)
+            // A job told, and what code had to add of it (#334).
+            |> Map.add "jobtold" (if offer.IsSome then 1.0 else 0.0)
+            |> Map.add "jobadded" (if (untold narrated).IsSome then 1.0 else 0.0)
 
         let page =
             { Number = number

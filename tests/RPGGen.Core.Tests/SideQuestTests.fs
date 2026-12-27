@@ -111,12 +111,6 @@ let private quiet first last = [ for number in first..last -> page number [] ]
 
 // ---------- The job ----------
 
-let private hookDraft title holder : SideDraft.Hook =
-    { Title = title
-      Goal = "Bring Pell home from the salt mill."
-      Holder = holder
-      Pay = Fair }
-
 let private beat what needs : SideDraft.Beat =
     { What = what
       Lead = $"the way to: {what}"
@@ -163,9 +157,16 @@ let private draft: SideDraft.Quest =
         { What = "Tam gives up his boat's silver."
           Needs = [] } }
 
-let private opened = Evolve.fold world [ ArcDrafted arc; HubJudged(here, true) ]
+let internal opened = Evolve.fold world [ ArcDrafted arc; HubJudged(here, true) ]
 
-let private hooks = SideQuests.ofHooks opened { Hooks = [ hookDraft "The Salt Mill" "old-tam" ] }
+let private hooks: Hook list =
+    [ { Key = HookKey "h1"
+        Title = "The Salt Mill"
+        Goal = "Bring Pell home from the salt mill."
+        Holder = ContactPerson(CharacterId "old-tam")
+        Pay = Fair
+        Taken = None
+        Place = None } ]
 
 let private hook = hooks.Head
 
@@ -263,27 +264,6 @@ let private hookTests =
               Expect.isTrue (SideQuests.toSeed nextAct 9) "a new act"
           }
 
-          test "code keeps usable drafts: a title, a line, an able holder, one a person, three in all" {
-              let drafts =
-                  [ hookDraft "One" "cliff-foot"
-                    hookDraft "ONE!" "cliff-foot"
-                    hookDraft "Two" "cliff-foot"
-                    hookDraft "Three" "cliff-foot"
-                    hookDraft "Four" "old-tam"
-                    hookDraft "Five" "old-tam"
-                    hookDraft "Six" "mira"
-                    hookDraft "Seven" "nobody-here"
-                    hookDraft "!" "old-tam"
-                    { hookDraft "Eight" "old-tam" with
-                        Goal = " " } ]
-
-              let made = SideQuests.ofHooks opened { Hooks = drafts }
-              Expect.equal (made |> List.map _.Title) [ "One"; "Two"; "Three" ] "kept"
-              Expect.equal (made |> List.map _.Key) [ HookKey "h1"; HookKey "h2"; HookKey "h3" ] "code's keys"
-              let people = SideQuests.ofHooks opened { Hooks = List.skip 3 drafts }
-              Expect.equal (people |> List.map _.Title) [ "Three"; "Four" ] "one of Tam's"
-          }
-
           test "a hostile, dead or hidden person offers nothing" {
               let refused events =
                   Expect.isFalse
@@ -305,6 +285,66 @@ let private hookTests =
                   (SideQuests.take known 2 hook)
                   (HookTaken(hook.Key, QuestId "the-salt-mill-2", 2))
                   "never another quest's id"
+          }
+
+          test "a possessive hides no name from a job's goal (334-stories-first)" {
+              let goal =
+                  "Go to the pawned cheese cellar, tell Marrow that Zelirel can pay off his loan, and bring back the cheese."
+
+              for text in
+                  [ "Retrieve Zelirel's cheese from the pawned cheese cellar."
+                    "Retrieve Zelirel’s cheese from the pawned cheese cellar." ] do
+                  Expect.isTrue (SideQuests.tellsGoal goal text) text
+
+              Expect.isFalse (SideQuests.tellsGoal goal "Find Zelirel's missing brother.") "another matter"
+          }
+
+          test "a quest that names a job's place, thing or asker is that job (334-stories-fifth)" {
+              let asker = opened.Characters[tam]
+              let place = opened.Locations[here]
+              let thing = opened.Items.Values |> Seq.head
+
+              let job =
+                  { hook with
+                      Goal = "See the walls scrubbed down to bare brick, so that no green dust is left to blow about."
+                      Holder = ContactPerson tam
+                      Taken = None
+                      Place =
+                          Some
+                              { At = here
+                                Why = ""
+                                Done = ""
+                                Wants = []
+                                Really = ""
+                                Against = tam
+                                Stood = false
+                                Doubted = false
+                                Told = false
+                                Thing = Some thing.Id
+                                Carried = None
+                                Fetch = None
+                                Shown = ""
+                                InView = true } }
+
+              let world = { opened with Hooks = [ job ] }
+              let start goal = StartQuest("The Problem", goal)
+              let dropped world goal = SideQuests.dropStarts world [ start goal ] = ([], [ start goal ])
+              Expect.isTrue (dropped world $"Get rid of the dust at {place.Name.ToLowerInvariant()}.") "its place"
+              Expect.isTrue (dropped world $"Find {thing.Name}.") "its thing"
+              Expect.isTrue (dropped world $"Do {asker.Name}'s cleaning.") "its asker"
+              Expect.isFalse (dropped world "Find the stolen chapel bell.") "another matter"
+
+              let quest = started "The Problem"
+
+              let taken =
+                  { job with
+                      Taken = Some(QuestId "the-salt-mill", 1) }
+
+              let playing = Evolve.fold { world with Hooks = [ taken ] } [ quest ]
+              Expect.isTrue (dropped playing $"Find {thing.Name}.") "while it is open"
+              Expect.isFalse (dropped playing $"Find {asker.Name}'s lost brother.") "its asker may have another matter"
+              let over = Evolve.fold playing [ QuestEnded(QuestId "the-salt-mill", Completed "done") ]
+              Expect.isFalse (dropped over $"Find {thing.Name}.") "not once it is over"
           }
 
           test "a page cannot start a job on offer itself (272-agree, agree-17)" {

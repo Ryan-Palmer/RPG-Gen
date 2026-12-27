@@ -1,0 +1,8 @@
+{"Seed":502,"Situations":"situations-blind","Jobs":1,"Towns":[
+{"Situation":"blind-01","Settings":["Water"],"Places":["log raft camp"]},
+{"Situation":"blind-02","Settings":["Farm"],"Places":["saffron field"]},
+{"Situation":"blind-03","Settings":["City"],"Places":["burnt record office"]},
+{"Situation":"blind-04","Settings":["Mountain","Under"],"Places":["white clay diggings"]},
+{"Situation":"blind-05","Settings":["Coast"],"Places":["notice wall"]},
+{"Situation":"blind-06","Settings":["Wild","Farm"],"Places":["bat dung pit"]}
+]}

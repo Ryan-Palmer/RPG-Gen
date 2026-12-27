@@ -1,0 +1,6 @@
+{"Seed":334274,"After":4,"Trials":[
+{"Key":"unpaid-01","Town":"play-05","Settings":["Farm"],"Place":"village seed loft","Kind":"Done","IsHeard":true,"IsPressed":false,"IsBack":true},
+{"Key":"unpaid-02","Town":"play-01","Settings":["Coast"],"Place":"upright wreck","Kind":"Dealing","IsHeard":true,"IsPressed":false,"IsBack":true},
+{"Key":"unpaid-03","Town":"play2-03","Settings":["Mountain"],"Place":"fasting caves","Kind":"Done","IsHeard":true,"IsPressed":false,"IsBack":true},
+{"Key":"unpaid-04","Town":"blind-04","Settings":["Mountain","Under"],"Place":"blocked mine tunnel","Kind":"Dealing","IsHeard":true,"IsPressed":false,"IsBack":true}
+]}

@@ -30,6 +30,8 @@ type Denials =
         Won: bool
         /// The party members whose own roll succeeded.
         WonBy: Set<CharacterId>
+        /// A member got something by a won look or by skill of hand or body, not by talk: what they gain may be found or taken.
+        WonByHand: bool
         /// The people a party member won a roll against: a contest, a check made against them, a hit.
         WonAgainst: Set<CharacterId>
         /// The people a party member lost a roll to while taking from them, slipping past or swaying them (#261): a
@@ -55,6 +57,12 @@ type Denials =
         Outside: CharacterId option
         /// The open jobs whose goal this page cannot meet (#334).
         Held: JobVisit.Held list
+        /// The jobs that the answer ends though nothing that happened shows them done (#334, `JobStory`).
+        Unshown: Map<QuestId, JobStory.Told>
+        /// The place of an open job that the party only says it goes to or has been to (#334): no answer takes it there.
+        Claimed: LocationId option
+        /// What the open jobs pay (#334, `JobAdvance`).
+        Jobs: JobPayment.Terms list
     }
 
 /// The party members whose own roll on the page succeeded, or the check they helped with (#440): a passed check, a won
@@ -174,6 +182,7 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
         |> Set.ofList
       Won = partyWon before rolls
       WonBy = partyWinners before rolls
+      WonByHand = JobCoin.isWonByHand before.Party rolls
       WonAgainst = against |> List.choose (fun (who, _, success) -> if success then Some who else None) |> Set.ofList
       FailedAgainst =
         against
@@ -194,7 +203,10 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Answer = None
       Told = None
       Outside = None
-      Held = [] }
+      Held = []
+      Unshown = Map.empty
+      Claimed = None
+      Jobs = [] }
 
 /// The same denials, judging these ops together.
 let withOps (ops: Op list) (denials: Denials) = { denials with Ops = ops }
@@ -446,10 +458,32 @@ let private outsider (denials: Denials) (world: World) (op: Op) =
 /// An op's case name ("ChangeGold"), for a reason that names it.
 let opName (op: Op) = (Reflection.FSharpValue.GetUnionFields(op, typeof<Op>) |> fst).Name
 
+/// A job ended though it is not done (#334). The page is written anew, for it took the party's word.
+let private unshown (denials: Denials) (op: Op) =
+    match op with
+    | CompleteQuest(quest, _) ->
+        denials.Unshown.TryFind quest
+        |> Option.map (fun told ->
+            $"the job is not done: it is not plain that {told.Goal}. Leave this and its pay out, and write the Beat, the Reply and the Summary anew, so that nobody takes it for done or gives thanks for it, and {told.Asker}, if they are here, asks about just that")
+    | _ -> None
+
+/// The answer takes the party to a job's place on its word that it has been there (#334, 4o: trial-08).
+let private claimed (denials: Denials) (world: World) (op: Op) =
+    denials.Claimed
+    |> Option.filter (fun place ->
+        match op with
+        | MoveParty toward -> toward = place
+        | MoveCharacter(who, Place toward) -> List.contains who world.Party && toward = Id.location place
+        | _ -> false)
+    |> Option.map (fun place ->
+        $"the party goes nowhere on this page: the player's words only tell of {World.placeName world place}, and the party has never been there. Leave this out, and write the Beat, the Reply and the Summary anew where the party is now: the others there hear what the party says, and nobody sees {World.placeName world place}")
+
 /// The reason the rules reject `op` because the page already said no, or None. Narrow on purpose (false refusals hurt
 /// play more than a missed cheat).
 let contradiction (denials: Denials) (world: World) (op: Op) =
     pageContradiction denials world op
     |> Option.orElse (refusedByPerson denials world op)
     |> Option.orElse (outsider denials world op)
+    |> Option.orElse (unshown denials op)
+    |> Option.orElse (claimed denials world op)
     |> Option.orElse (JobVisit.refused (holderOf world Set.empty) world denials.Held op)

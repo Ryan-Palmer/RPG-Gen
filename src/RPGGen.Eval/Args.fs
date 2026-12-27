@@ -151,11 +151,32 @@ let commands =
       spec [ "jobs"; "check" ] [] [] ""
       spec [ "jobs"; "hubs" ] [] [ set; repeats; label ] "[--set tune|confirm] [--repeats N] [--label L]"
       spec [ "jobs"; "taken" ] [] [ set; repeats; label ] "[--set tune|confirm] [--repeats N] [--label L]"
-      spec [ "jobs"; "hooks" ] [] [ repeats; label ] "[--repeats N] [--label L]"
       spec [ "jobs"; "agree" ] [] [ set; repeats; label ] "--set agree|agree2|smoke [--repeats N] [--label L]"
       spec [ "jobs"; "drafts" ] [] [ repeats; label ] "[--repeats N] [--label L]"
       spec [ "jobs"; "samples" ] [] [ set; label ] "[--set tune|blind|blind2] [--label L]"
       spec [ "jobs"; "play" ] [] [ "--check", Switch; "--tune", Switch; label ] "[--check | --tune] [--label L]"
+      spec
+          [ "jobs"; "lands" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set tune|blind] [--check | [--repeats N] [--label L]]"
+      spec [ "jobs"; "work" ] [] [ "--check", Switch; repeats; label ] "[--check | [--repeats N] [--label L]]"
+      spec [ "jobs"; "claims" ] [] [ "--check", Switch; repeats; label ] "[--check | [--repeats N] [--label L]]"
+      spec
+          [ "jobs"; "reports" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set reports|reports-2] [--check | [--repeats N] [--label L]]"
+      spec
+          [ "jobs"; "stories" ]
+          []
+          [ "--check", Switch; set; label ]
+          "[--check | --set smoke|first|...|sixth [--label L]]"
+      spec
+          [ "jobs"; "trials" ]
+          []
+          [ set; "--check", Switch; label ]
+          "[--set trials|after|unpaid] [--check | [--label L]]"
       spec [ "jobs"; "compare" ] [ "<head-run>"; "<new-run>" ] [] "(jobs drafts runs: folder names)"
       spec
           [ "creatures" ]
