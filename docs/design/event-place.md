@@ -195,3 +195,39 @@ reader finds at least 3 of those 4 and at most 1 of today's 7.
 
 **GPU:** the 6.5 minutes left and 8 more.
 
+## Result of round 3 (27 December): arm K fails four of its marks
+
+7 new worlds, K and today side by side, clue call left out in both. Files: `spikes/event-place-469/run3/`; counted by
+`journey-score.fsx` (its J is this arm K). The author's classes were mapped to the six the sample heroes have.
+
+| | Mark | K | Today, same worlds | Bar | |
+|---|---|---|---|---|---|
+| K1 | fit, both readers | 22 of 30 | 20 of 27 | 24 of 30 | fails |
+| K2 | fit and both say AWAY, act 1 | 9 | 3 | at least 6 | passes |
+| K3 | one story, each reader | 5 and 4 of 7 | 6 and 6 of 7 | at least today's less 1 | fails |
+| K5 | ending told early, each reader | 2 of 7 | 1 of 7 | 0 of 7 | fails |
+| K6 | the ending fits its last place, both | 5 of 7 | | at least 6 | fails |
+
+- **The dealt events did worst:** 16 of 21 fit (today 12 of 12; round 2's J 19 of 21). The model is not held to the places:
+  in k7 each event is written for the place after its own, and in k5 one happens at a rail junction that is on no list.
+  Code gives an event its place by its number, so nothing checks it.
+- **Told early:** k4 and k7, the same two for both readers. In k7 the third event is the ending, word for word.
+- **Not a paired test of the change:** J and K ran on different worlds, so these numbers cannot say whether the new shape or
+  the new worlds made it worse. J on these 7 worlds would (about 3 GPU minutes; not run).
+- **What might hold it, not tried:** each place and its event written as one object, so the schema keeps them together.
+
+No build page: the round did not pass. **GPU:** about 5.5 of 14.5 minutes.
+
+## The map: which of today's rules shroud a place (read, not tried)
+
+Ryan, 23 December (`player-paced.md`): "The party sees where it has been and the places adjoining where it is, and more as
+it explores."
+
+- `PlayersView.seenOn`: a place that the arc made and no page has named is `Unknown`, with its ways. It is on no map and in
+  no page writer's prompt. This holds for what is bound on page 0 and for what the plot step makes later (`page.Arced`).
+- `Chart`: a known place shows as Visited, InSight (a known way leads to it from a place the party has been) or HeardOf (a
+  page named it; its name on the cloud).
+- **So places made the arc's way stay shrouded.** Made as players' places (a sample world's `Nearby`), they show at once.
+- **Missing:** a place next to where the party has been that no page has named is not seen at all. Ryan's words have it
+  seen. For way places, code would have to show the adjoining one by name.
+
