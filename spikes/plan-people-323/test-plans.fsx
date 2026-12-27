@@ -1,6 +1,6 @@
-// The five marks that need no model, on the plans of #561's run (docs/design/plan-people.md). Its runner saved the names, kinds, roles and
-// pronouns of the cast, the fronts' wants and the events; not the cast's wants, the leads or the routes.
-// Run: dotnet fsi spikes/plan-people-323/test-plans.fsx <folder of N.jsonl, T1.jsonl, T2.jsonl> <folder for the readers' sheets>
+// The five marks that need no model, on the plans of #561's run (docs/design/plan-people.md). Only the files whose lines
+// have the whole `Arc` will do. Its clues are stand-ins, so names in clues are not checked here.
+// Run: dotnet fsi spikes/plan-people-323/test-plans.fsx <folder> <folder for the readers' sheets> <file.jsonl>...
 #load "../refs.fsx"
 #load "../act-journey/openings.fsx"
 #load "checks.fsx"
@@ -9,6 +9,7 @@ open System
 open System.IO
 open System.Text.Json
 open RPGGen.Core
+open RPGGen.Engine
 open Openings
 
 let folder, sheets = fsi.CommandLineArgs[1], fsi.CommandLineArgs[2]
@@ -25,76 +26,9 @@ let text (name: string) (node: JsonElement) =
     | true, value when value.ValueKind = JsonValueKind.String -> string (value.GetString())
     | _ -> ""
 
-let list (name: string) (node: JsonElement) =
-    match node.TryGetProperty name with
-    | true, value when value.ValueKind = JsonValueKind.Array -> List.ofSeq (value.EnumerateArray())
-    | _ -> []
-
-let kinds = Map [ "CastPerson", CastPerson; "CastCreature", CastCreature; "CastPlace", CastPlace; "CastThing", CastThing ]
-let pronouns = Map [ "She", Pronouns.She; "He", Pronouns.He; "They", Pronouns.They; "It", Pronouns.It ]
-
-let planOf (world: World) (node: JsonElement) : Event list =
-    let start = world.Locations[world.PartyLocation].Name
-
-    let cast =
-        list "Cast" node
-        |> List.mapi (fun index entry ->
-            let name, kind = text "Name" entry, kinds[text "Kind" entry]
-            let met = world.Characters.Values |> Seq.tryFind (fun someone -> StoryArc.sameName someone.Name name)
-
-            { Key = CastKey $"k{index + 1}"
-              Kind = kind
-              Name = name
-              Role = text "Role" entry
-              Wants = None
-              Bound =
-                if name = start then Some(Location world.PartyLocation, 0)
-                else met |> Option.map (fun someone -> Character someone.Id, 0)
-              Safe = false
-              Hub = None
-              Pronouns = pronouns.TryFind(text "Pronouns" entry) })
-
-    let keyOf name = cast |> List.tryFind (fun entry -> entry.Name = name) |> Option.map _.Key
-
-    [ ArcDrafted
-          { Throughline = text "Throughline" node
-            Ending = text "Ending" node
-            Opening = { Place = CastKey "k1"; Situation = text "Situation" node; Present = [] }
-            Acts =
-              list "Fronts" node
-              |> List.mapi (fun index front ->
-                  { Number = index + 1
-                    Question = if index = 0 then text "Question" node else ""
-                    Front =
-                      { Name = text "Name" front
-                        Owner = keyOf (text "Owner" front)
-                        Wants = text "Wants" front
-                        Steps = []
-                        Pace = ClockPace.Steady
-                        TimeBound = false }
-                    Began = None
-                    Ended = None
-                    Detailed = false })
-            Beats =
-              list "Events" node
-              |> List.mapi (fun index event ->
-                  { Key = BeatKey $"a{index + 1}"
-                    Act = event.GetProperty("Act").GetInt32()
-                    What = text "What" event
-                    Lead = ""
-                    Turn = event.GetProperty("Turn").GetBoolean()
-                    Needs = []
-                    Routes = []
-                    Opened = None
-                    Pushed = None
-                    Reached = None
-                    Lost = None })
-            Cast = cast
-            Closed = None } ]
-
 let results =
-    [ for arm in [ "T1"; "T2"; "N" ] do
-          for line in File.ReadAllLines(Path.Combine(folder, arm + ".jsonl")) do
+    [ for file in fsi.CommandLineArgs[3..] do
+          for line in File.ReadAllLines(Path.Combine(folder, file)) do
               let node = JsonDocument.Parse(line).RootElement
 
               if text "Failed" node = "" then
@@ -105,7 +39,12 @@ let results =
                       | Ok events -> Evolve.fold Evolve.empty events
                       | Error problems -> failwithf "%A" problems
 
-                  let plan = planOf world node
+                  let arc =
+                      match Json.deserialize<Arc> (node.GetProperty("Arc").GetRawText()) with
+                      | Ok arc -> arc
+                      | Error problem -> failwith $"{file} {id}: {problem}"
+
+                  let plan = [ ArcDrafted arc ]
                   id, world, plan, Recast.people world [] plan ]
 
 let plain = results |> List.map (fun (_, world, before, after) -> world, before, after)

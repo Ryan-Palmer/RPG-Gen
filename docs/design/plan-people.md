@@ -77,7 +77,8 @@ One in nine is dealt to they. Where a line says "he", they would need another ve
 |---|---|---|
 | 7 | No plan where somebody has two names or mixed pronouns: by code on every test plan, and by the readers of mark 3 on their sample | none |
 
-**The test plans** (#561's run) hold no wants of the cast and no leads, as its runner was already going. Those lines are checked on the tuning plans only.
+**The test plans.** Of #561's three arms only the last, T2 (29 plans), holds whole plans with pronouns; the other two were already running. That is about 30 single people, too few for mark 1's bars. So T2 is not opened until it is settled
+whether two more arms of today's plan are made on the same worlds (58 plans, about 12 minutes of GPU). Their clues are stand-ins: names in clues are checked on the tuning plans only.
 
 ## 6. The strict rules on the tuning plans, and mark 1's bars (before any test plan is read)
 
