@@ -1562,17 +1562,7 @@ module StoryArc =
             | _ -> None
         | _ -> None
 
-    /// How full a front is (§7): low, rising or close to its end.
-    type Pressure =
-        | Low
-        | Rising
-        | Close
-
-    type Tension =
-        { Act: int
-          Of: int
-          Safe: bool
-          Front: Pressure option }
+    type Tension = { Act: int; Of: int; Safe: bool }
 
     /// Code's tension level, for the plotter and the reviser, never the Resolver.
     let tension (world: World) : Tension option =
@@ -1582,16 +1572,7 @@ module StoryArc =
             |> Option.map (fun act ->
                 { Act = act.Number
                   Of = arc.Acts.Length
-                  Safe = isSafe world
-                  Front =
-                    clockOf world.Notebook act.Front
-                    |> Option.filter Notebook.running
-                    |> Option.map (fun clock ->
-                        let share = float clock.Filled / float clock.Steps.Length
-
-                        if share < 1.0 / 3.0 then Low
-                        elif share < 2.0 / 3.0 then Rising
-                        else Close) }))
+                  Safe = isSafe world }))
 
     /// When the party first met each person or place: the first page after which they were together.
     let met (pages: Page list) : (EntityRef * int) list =
