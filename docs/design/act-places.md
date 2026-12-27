@@ -94,3 +94,11 @@ digits 1 to 9, which `AnswerWords.fs` already holds, and NONE. A tenth place is 
 mostly `HERE` against NONE. The 6 `THERE` cards of the wording set are the only other look at a place elsewhere.
 
 The labels in `here.tsv` and `blind.tsv` were copied from the readers' replies.
+
+## Built (28 December): the rule by words, in every act
+
+- `StoryArc.placedByWords`, called in `ArcStep.detailWith` before act 1's question. The question is asked only for an event that
+  the words leave, and its list is as before. A place that only the world has gets a cast entry, bound at once.
+- `unmadePlaces` makes the places of the act that is on, not of act 1 alone.
+- The app's rule and the one the readers judged agree on all 5,832 events of the saved plans (`same.fsx`).
+- Both cassettes replay as they are. No story was played with it yet.
