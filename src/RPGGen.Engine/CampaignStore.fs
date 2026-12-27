@@ -4,6 +4,7 @@
 module RPGGen.Engine.CampaignStore
 
 open System.IO
+open System.Text.Json
 open System.Text.Json.Nodes
 open RPGGen.Core
 
@@ -33,12 +34,23 @@ let rec private unknown (path: string) (written: JsonNode | null) (kept: JsonNod
               yield! unknown $"{path}[{index + 1}]" written[index] kept[index] ]
     | _ -> []
 
+/// These words as JSON. One field written twice in one place is refused.
+let private tree (text: string) =
+    try
+        Ok(JsonNode.Parse(text, documentOptions = JsonDocumentOptions(AllowDuplicateProperties = false)))
+    with :? JsonException as error ->
+        Error error.Message
+
 /// The campaign that these words are, ready to begin, or every reason why they are none.
 let read (text: string) : Result<Ready, string list> =
-    match Json.deserialize<Campaign.Campaign> text with
+    match
+        tree text
+        |> Result.bind (fun tree ->
+            Json.deserialize<Campaign.Campaign> text |> Result.map (fun campaign -> tree, campaign))
+    with
     | Error error -> Error [ $"it is not a campaign: {error}" ]
-    | Ok campaign ->
-        match unknown "" (JsonNode.Parse text) (JsonNode.Parse(Json.serialize campaign)) with
+    | Ok(tree, campaign) ->
+        match unknown "" tree (JsonNode.Parse(Json.serialize campaign)) with
         | [] ->
             let start =
                 match campaign.Start with

@@ -59,6 +59,14 @@ let private firstPlace change =
     { campaign with
         Places = change campaign.Places.Head :: campaign.Places.Tail }
 
+let private withThing name at =
+    { campaign with
+        Things =
+            { campaign.Things.Head with
+                Name = name
+                At = at }
+            :: campaign.Things }
+
 /// Copies of our file, each spoiled in one way, and words of the reason it must be refused for.
 let private spoiled: (string * string * string) list =
     [ "a name nobody has",
@@ -75,7 +83,16 @@ let private spoiled: (string * string * string) list =
       "a fourth event",
       firstAct (fun act ->
           { act with
-              Events = act.Events @ [ act.Events.Head ] }),
+              Events =
+                  act.Events
+                  @ [ { act.Events.Head with
+                          What = "One more."
+                          Lead = "One more, at the Splitting Sheds."
+                          Clues =
+                              act.Events.Head.Clues
+                              |> List.map (fun clue ->
+                                  { clue with
+                                      Text = clue.Text + " Again." }) } ] }),
       "act 1 has 4 events before its big one, not 3"
       "an act too few",
       { campaign with
@@ -94,14 +111,14 @@ let private spoiled: (string * string * string) list =
       firstEvent (fun event ->
           { event with
               Clues = event.Clues |> List.map (fun clue -> { clue with At = "Railfoot" }) }),
-      "all its clues are at one place"
+      "its clues lie at fewer than two other places"
       "two of one name",
       { campaign with
           People =
               { campaign.People.Head with
                   Name = "Linnet" }
               :: campaign.People },
-      "'linnet' names more than one thing"
+      "'Linnet' names more than one thing"
       "a place that tells of somebody",
       firstPlace (fun place -> { place with Name = "Morwenna's Rest" }),
       "the name of Morwenna's Rest tells of Morwenna Pask"
@@ -138,13 +155,31 @@ let tests =
                       (moments act |> List.collect _.Clues |> List.map (fun clue -> clue.Text, clue.At) |> Set.ofList)
                       "clues"
 
+                  let owner = if act.Danger.Owner = StoryArc.nobody then None else Some act.Danger.Owner
+
+                  Expect.equal
+                      (arc.Acts[number].Front.Owner |> Option.map (fun key -> names[Some key]))
+                      owner
+                      "whose danger it is"
+
+              Expect.equal
+                  (arc.Opening.Present |> List.map (fun key -> names[Some key]))
+                  [ "Harl Dunnock"; "Pim Mossop" ]
+                  "who is there as the book opens"
+
               Expect.isEmpty (Campaign.missing campaign arc) "nothing is lost"
               Expect.isEmpty (Invariants.check Evolve.empty world) "the rules hold"
           }
 
           test "L1: every place, way, person and thing is in the world, where the file has it, and tied to the plan" {
               for place in campaign.Places do
-                  Expect.equal (placeOf place.Name).Description place.Description place.Name
+                  let made = placeOf place.Name
+                  Expect.equal (made.Description, made.Visual) (place.Description, place.Visual) place.Name
+
+                  Expect.equal
+                      (world.Judged.TryFind made.Id, world.Hubs.TryFind made.Id)
+                      (Some place.Safe, Some place.Hub)
+                      place.Name
 
               for way in campaign.Ways do
                   let leads from toward label =
@@ -161,9 +196,23 @@ let tests =
                   Expect.equal made.Location (placeOf person.Home).Id person.Name
                   Expect.equal (made.Visual, made.Concept) (person.Look, person.Role) person.Name
 
+                  Expect.equal
+                      (made.Attitude, made.Pronouns, made.StatBlock)
+                      (person.Attitude, Some person.Pronouns, Some(person.StatBlock |> Option.defaultValue "commoner"))
+                      person.Name
+
               Expect.equal (thingOf "Part Book").Holder (InLocation (placeOf "The Company House").Id) "lies there"
               Expect.equal (thingOf "Listening Stone").Holder (HeldBy (personOf "Morwenna Pask").Id) "is hers"
-              Expect.isTrue (arc.Cast |> List.forall _.Bound.IsSome) "nobody is left to be made a second time"
+
+              for entry in arc.Cast do
+                  let name =
+                      match entry.Bound with
+                      | Some(EntityRef.Location id, _) -> world.Locations[id].Name
+                      | Some(EntityRef.Character id, _) -> world.Characters[id].Name
+                      | Some(EntityRef.Item id, _) -> world.Items[id].Name
+                      | _ -> "nothing"
+
+                  Expect.equal name entry.Name "nobody is left to be made a second time"
           }
 
           test "L2: each spoiled copy is refused for its own reason" {
@@ -177,6 +226,109 @@ let tests =
                           reasons
                           (fun line -> line.Contains reason)
                           $"""{what}: {String.concat "; " reasons}"""
+          }
+
+          test "what the notebook would mix up, and a field written twice, are refused too" {
+              let secondLead =
+                  firstEvent (fun event ->
+                      { event with
+                          Lead = campaign.Acts.Head.Events[1].Lead + " The Splitting Sheds." })
+
+              let sameLead =
+                  { secondLead with
+                      Acts =
+                          { secondLead.Acts.Head with
+                              Events =
+                                  secondLead.Acts.Head.Events
+                                  |> List.map (fun event ->
+                                      { event with
+                                          Lead = secondLead.Acts.Head.Events.Head.Lead }) }
+                          :: secondLead.Acts.Tail }
+
+              let sameDanger =
+                  { campaign with
+                      Acts =
+                          campaign.Acts
+                          |> List.map (fun act ->
+                              { act with
+                                  Danger = campaign.Acts.Head.Danger }) }
+
+              let secondWay =
+                  { campaign with
+                      Ways =
+                          { campaign.Ways.Head with
+                              From = "Railfoot"
+                              To = "Bess's Incline" }
+                          :: campaign.Ways }
+
+              for text, reason in
+                  [ Json.serialize sameLead, "is the Lead of more than one event"
+                    Json.serialize sameDanger, "is the danger of more than one act"
+                    Json.serialize secondWay, "more than one way joins"
+                    ours.Replace("\"Ending\"", "\"Ending\": \"Why?\", \"Ending\""), "Ending" ] do
+                  match CampaignStore.read text with
+                  | Ok _ -> failtest $"let through: {reason}"
+                  | Error reasons ->
+                      Expect.exists reasons (fun line -> line.Contains reason) (String.concat "; " reasons)
+          }
+
+          test "a thing with the name of a guard's weapon is the file's own, not the guard's" {
+              match CampaignStore.read (Json.serialize (withThing "Mace" "Railfoot")) with
+              | Error reasons -> failtestf "%A" reasons
+              | Ok ready ->
+                  let world = Evolve.fold Evolve.empty ready.Events
+                  let mace = world.Arc.Value.Cast |> List.find (fun entry -> entry.Name = "Mace")
+
+                  match StoryArc.entityOf mace with
+                  | Some(EntityRef.Item id) ->
+                      Expect.equal world.Items[id].Holder (InLocation (placeOf "Railfoot").Id) "where the file has it"
+                  | other -> failtestf "%A" other
+          }
+
+          test "nobody is met before the party has been with them on a page that names them" {
+              let sheds = (placeOf "The Splitting Sheds").Id
+
+              let turn words =
+                  { opening with
+                      Number = 1
+                      Narration = words
+                      Summary = words
+                      Events = [ PartyMoved(sheds, world.Party) ] }
+
+              let met pages =
+                  (PlayersView.arcAsMet pages (Evolve.ofPages pages) arc).Cast
+                  |> List.filter (fun entry -> entry.Bound.IsSome)
+                  |> List.map _.Name
+
+              // This page 0 names nobody, so only the start's own places are known.
+              let first = met [ opening ]
+
+              Expect.equal
+                  first
+                  [ "Railfoot"; "Bess's Incline"; "Four Hundred Hall"; "The Splitting Sheds" ]
+                  "at the start"
+
+              let named = met [ opening; turn "Gwenna Slee looks up. She speaks of Morwenna Pask." ]
+              Expect.equal (List.except first named) [ "Gwenna Slee" ] "her, and not whom she speaks of"
+              let act = arc.Acts.Head
+              let asMet = PlayersView.arcAsMet [ opening ] world arc
+              let coming = Night.people world asMet act |> List.map _.Name
+              Expect.isFalse (List.contains "Morwenna Pask" coming) "nor does she come in the night"
+
+              let afters = Night.afters [ opening ] world asMet act |> List.map fst
+              Expect.isFalse (afters |> List.exists _.Contains("Tobias Nock")) "nor is an event to wait for him"
+          }
+
+          test "the DM Screen tells of nothing far off without its spoiler toggle" {
+              let shown spoilers = (DmScreen.ofPage spoilers Evolve.empty opening []).Events |> String.concat "\n"
+
+              for name in
+                  (campaign.Places |> List.map _.Name)
+                  @ (campaign.People |> List.map _.Name)
+                  @ (campaign.Things |> List.map _.Name) do
+                  Expect.isFalse ((shown false).Contains name) name
+
+              Expect.stringContains (shown true) "The Great Chamber" "with it, all"
           }
 
           test "L3: the browser and the storyteller are sent nothing of the plot, nor of who is farther off" {
@@ -227,6 +379,18 @@ let tests =
               Expect.stringContains told "Harl Dunnock" "who is there"
           }
 
+          test "somebody at home is there when the heroes come, with no event to bring them" {
+              let sheds = (placeOf "The Splitting Sheds").Id
+              let visit = Evolve.fold world [ PartyMoved(sheds, world.Party) ]
+              let told words = Slice.narratorsState false (PlayersView.seen [ opening ] words visit) [ opening ]
+              let resolver = Slice.resolversState false visit [ opening ]
+              Expect.stringContains resolver (personOf "Gwenna Slee").Concept "the DM's side knows her, and her secret"
+              Expect.isFalse ((told "").Contains "Gwenna") "a page that does not name her does not show her"
+              let named = told "Gwenna Slee looks up from her chisel."
+              Expect.stringContains named (personOf "Gwenna Slee").Visual "one that names her shows her look"
+              Expect.isFalse (named.Contains (personOf "Gwenna Slee").Concept) "and never her secret"
+          }
+
           test "an event waits at its place, and the big one until the heroes bring what it needs" {
               let started, others = arc.Acts |> List.partition (fun act -> act.Number = 2)
 
@@ -273,7 +437,16 @@ let tests =
                                   Holder = HeldBy atFarm.Party.Head }
                           ) }
 
-              Expect.isNone (due inAct2) "not in the town"
+              let inTown =
+                  { inAct2 with
+                      Items =
+                          inAct2.Items.Add(
+                              book.Id,
+                              { book with
+                                  Holder = HeldBy inAct2.Party.Head }
+                          ) }
+
+              Expect.isNone (due inTown) "not in the town, with the book"
               Expect.isNone (due atFarm) "not without the book"
               Expect.equal (due withBook) (Some campaign.Acts[1].Big.What) "with the book, at the farm"
           }
@@ -288,6 +461,8 @@ let tests =
               let found, unread = CampaignStore.all [ folder; own; Path.Combine(own, "nowhere") ]
               Expect.equal (found |> List.map _.Campaign.Id) [ "the-quiet-part" ] "one"
               Expect.equal (unread |> List.map _.File) [ "again.json"; "broken.json" ] "two are none"
+              Expect.equal unread.Head.Reasons [ "another campaign has the Id the-quiet-part" ] "why"
+              Expect.stringContains unread[1].Reasons.Head "it is not a campaign" "why"
               Expect.isEmpty (CampaignStore.all [ folder ] |> snd) "every file of ours reads"
           }
 

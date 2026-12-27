@@ -279,6 +279,8 @@ let private causeText (cause: Revision) (arc: Arc) =
 
 /// The reviser's request (§8): the trigger, the arc's future, what is already true, the story so far.
 let reviseUser (world: World) (pages: Page list) (arc: Arc) (cause: Revision) =
+    let arc = PlayersView.arcAsMet pages world arc
+
     let fixedLines =
         [ yield! arc.Beats |> List.filter _.Reached.IsSome |> List.map (fun beat -> $"- {beat.What}")
           yield!

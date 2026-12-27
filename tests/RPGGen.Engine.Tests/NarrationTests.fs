@@ -122,6 +122,25 @@ let tests =
               Expect.isTrue stub.Disposed "the stream (the HTTP response) was disposed"
           }
 
+          testTask "a campaign's page 0 is told with its own plan, and no other is asked for (#515)" {
+              let root = RepoRoot.find (IO.DirectoryInfo __SOURCE_DIRECTORY__)
+              let text = IO.File.ReadAllText(IO.Path.Combine(root, "campaigns", "the-quiet-part.json"))
+              let ready = Expect.wantOk (CampaignStore.read text) "reads"
+              let stub = new StubChat([ "It rained on the rails." ])
+
+              // Any call but the storyteller's fails: the plan's, the look's or a question's.
+              let engine = { engineWith stub with Notebook = true }
+
+              let! (outcome: Result<RPGGen.Core.Page, string>) =
+                  Pipeline.campaign engine ready.Events ignore CancellationToken.None
+
+              let page = Expect.wantOk outcome "told"
+              Expect.equal (List.truncate ready.Events.Length page.Events) ready.Events "the file's page 0"
+              let drafts = page.Events |> List.filter _.IsArcDrafted
+              Expect.equal drafts.Length 1 "one plan"
+              Expect.equal page.Narration "It rained on the rails." "in the storyteller's words"
+          }
+
           test "the cap leaves clear headroom over the longest recorded narration" {
               let longest = recordedNarrations () |> List.max
               Expect.isGreaterThan longest 100 "the cassette's narrations were found"

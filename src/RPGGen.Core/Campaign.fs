@@ -159,6 +159,12 @@ let private faults (spec: Setup.OpeningSpec) (campaign: Campaign) : string list 
         [ if text.Trim() = "" then
               $"{what} is empty" ]
 
+    /// The first of each of `texts` that stand twice, by their `key`.
+    let twice what (key: string -> string) (texts: string list) =
+        texts
+        |> List.groupBy key
+        |> List.choose (fun (_, same) -> if same.Length > 1 then Some $"'{same.Head}' {what}" else None)
+
     /// The places that ways of the file, and the start's own, lead to.
     let rec reached (found: Set<string>) =
         let next =
@@ -185,12 +191,36 @@ let private faults (spec: Setup.OpeningSpec) (campaign: Campaign) : string list 
       if campaign.Acts.Length <> StoryArc.actCount then
           $"there are {campaign.Acts.Length} acts, not {StoryArc.actCount}"
 
-      // One name, one thing: a hero's too.
-      for name, count in
-          (spec.Party |> List.map _.Name) @ everything
-          |> List.countBy (StoryArc.nameWords >> List.filter ((<>) "the") >> String.concat " ") do
-          if count > 1 then
-              $"'{name}' names more than one thing"
+      yield! blank "the start's description" spec.StartDescription
+      yield! blank "the start's look" spec.StartVisual
+      yield! blank "the weather" spec.Weather
+
+      // One name, one thing, a hero's too: the ids are made of them.
+      yield!
+          twice
+              "names more than one thing"
+              (fun name -> (Slug.ofName name: string).Split '-' |> Array.except [ "the" ] |> String.concat "-")
+              ((spec.Party |> List.map _.Name) @ everything)
+
+      // The notebook knows an event by its Lead and a danger by its Name.
+      yield! twice "is the Lead of more than one event" Slug.ofName (events |> List.map (fun (_, event) -> event.Lead))
+      yield!
+          twice "is what happens at more than one event" Slug.ofName (events |> List.map (fun (_, event) -> event.What))
+      yield! twice "is the danger of more than one act" Slug.ofName (campaign.Acts |> List.map _.Danger.Name)
+
+      yield!
+          twice
+              "is written as a clue more than once"
+              Slug.ofName
+              (events |> List.collect (fun (_, event) -> event.Clues |> List.map _.Text))
+
+      // The start has its ways to what is next door already.
+      for (one, other), ways in
+          (nextDoor |> List.map (fun name -> start, name))
+          @ (campaign.Ways |> List.map (fun way -> way.From, way.To))
+          |> List.countBy (fun (one, other) -> min one other, max one other) do
+          if ways > 1 then
+              $"more than one way joins {one} and {other}"
 
       for place in campaign.Places do
           yield! blank $"{place.Name}'s Description" place.Description
@@ -255,11 +285,15 @@ let private faults (spec: Setup.OpeningSpec) (campaign: Campaign) : string list 
           for clue in event.Clues do
               yield! known $"{what}, a clue" everything "place, person or thing" clue.At
 
-          // One clue may be missed or its holder lost, so another lies elsewhere.
-          let sites = event.Clues |> List.map (fun clue -> siteOf campaign clue.At) |> List.distinct
+          // A clue at the event's own place leads nobody there, and one elsewhere may be missed.
+          let elsewhere =
+              event.Clues
+              |> List.map (fun clue -> siteOf campaign clue.At)
+              |> List.distinct
+              |> List.except [ event.Place ]
 
-          if sites.Length < 2 then
-              $"{what}: all its clues are at one place" ]
+          if elsewhere.Length < 2 then
+              $"{what}: its clues lie at fewer than two other places" ]
 
 /// The file's plan as the planner's drafts, and then as its arc, by the rules of every plan.
 let private planned (world: World) (campaign: Campaign) : Result<Event list, string list> =
@@ -437,7 +471,7 @@ let private made (planned: World) (campaign: Campaign) : Event list =
 
     let slug (world: World) name = Slug.unique (World.idTaken world) (Slug.ofName name)
 
-    let world, events =
+    let peopled, people =
         [ for place in campaign.Places do
               fun world ->
                   [ LocationCreated
@@ -479,8 +513,11 @@ let private made (planned: World) (campaign: Campaign) : Event list =
                         Place = Place(Id.location home)
                         Carrying = [] }
                       home
-                      (CharacterId(slug world person.Name))
-          for thing in campaign.Things do
+                      (CharacterId(slug world person.Name)) ]
+        |> List.fold add (planned, [])
+
+    let world, things =
+        [ for thing in campaign.Things do
               fun world ->
                   let holder =
                       world.Characters.Values
@@ -496,9 +533,11 @@ let private made (planned: World) (campaign: Campaign) : Event list =
                           Holder = holder
                           Quantity = 1
                           Tags = Set.empty } ] ]
-        |> List.fold add (planned, [])
+        |> List.fold add (peopled, [])
 
-    events @ StoryArc.bind world 0 events
+    // Not what people carry by their stat block: a guard's Mace is not the file's.
+    let named = people |> List.filter (fun event -> not event.IsItemCreated)
+    people @ things @ StoryArc.bind world 0 (named @ things)
 
 /// The names of the plan that are tied to nothing the file made: a second person would be made for each in play.
 let private loose (before: World) (after: World) : string list =
@@ -532,7 +571,9 @@ let opening (spec: Setup.OpeningSpec) (campaign: Campaign) : Result<Event list, 
                 | [] ->
                     let made = made world campaign
 
-                    match loose world (Evolve.fold world made) with
+                    let whole = Evolve.fold world made
+
+                    match loose world whole @ Invariants.check Evolve.empty whole with
                     | [] -> Ok(setup @ plan @ made)
                     | problems -> Error problems
                 | problems -> Error problems))

@@ -27,7 +27,7 @@ People and places that code makes on page 0, after the plan, stay off every page
 2. **The whole plan goes into the story on page 0**, all three acts, by code. No planning call and no trouble picked. The story never needs the file again, so a changed file cannot break a saved story.
 3. **The map and the people are made on page 0** too: each place with its own words and ways, each person at home.
 4. **A card in the library** with the campaign's name, one line about the land, and "Begin this tale". Nothing about the plot.
-5. **One campaign of our own**, public: 8 to 10 places, 6 to 8 people, 3 acts of 3 events and a big one. Private files are read from `worlds/campaigns/`, which git ignores.
+5. **One campaign of our own**, public: 8 to 10 places, 6 to 8 people (ours has 9 and 11: the wider cast is for lives beside the story), 3 acts of 3 events and a big one. Private files are read from `worlds/campaigns/`, which git ignores.
 
 After page 0 it is an ordinary story. When an act ends, the reviser may reword or move what has not happened, as in every story; it cannot swap a person of the file for another, since all of them are in the world already.
 
@@ -46,12 +46,22 @@ Our campaign is `campaigns/the-quiet-part.json`, set on the slate hill of Harrow
 A file is an ordinary JSON file: copy ours to begin one. Its start is a land of ours (`{"Land": {"key": "..."}}`) or its own (`{"Own": ...}`, an `OpeningSpec`). An event has three lists of names:
 
 - **Needs**: people and things that are at its place already.
-- **Waits**: people and things from elsewhere. The event waits until the heroes bring them. Two of our three big events do. On v2 the wait is short: after 4 pages outside safe places with the event known, it comes anyway, as every event does. #469's branch has no such push.
-- **Clues**: three, each with the place, person or thing that has it. They must lie at two places or more, so each event has a second way to be found.
+- **Waits**: people and things from elsewhere. The event waits until the heroes bring them. Two of our three big events wait, each for a thing. **Neither build keeps this wait whole.** On v2 it is short: after 4 pages outside safe places with the event known, the event comes anyway, wherever they are. #469's branch never brings it to them, but there it waits only for people, not for things.
+- **Clues**: three, each with the place, person or thing that has it. At least two places other than the event's own must have one, so each event has a second way to be found. As in every story, only the clues of the one event that the story leans toward can be found at a time: heroes who go to Fern Farm first find Morwenna Pask there, and no clue.
 
 The server reads the files when it starts, and logs why one is left out. The fake engine reads only ours.
 
-**Marks without a model:** L1 all; L2 12 of 12; L3 0 (`CampaignTests.fs`, 7 tests). L2 found one fault first: an event too many stopped the reader with an error, where it should refuse the file.
+**People at home** need no event to meet the heroes. When the party comes to the Splitting Sheds, the DM's side has Gwenna Slee there with her secret. The storyteller sees her look once the page is to name her, and never the secret (tested).
+
+**Size.** The Resolver's state grows from about 800 tokens to at most 1,500 at the start of the story, by letters divided by four. The whole plan, which the reviser reads, is about 2,100. The window is 12,288. A late page was not measured.
+
+**Tied is not met.** Everybody of the file is tied to the plan on page 0, and two readers took "tied" as "met": the reviser at an act's end, and the events in the night. Both now read the arc as the party has met it (`PlayersView.arcAsMet`). The DM Screen hides the file's far places until its spoiler toggle is on.
+
+**What the DM's side sees.** The Resolver reads every place of the file, with who lives there, from page 1, as it does in every story. It could send the party far off early. Mark C2 will show it.
+
+**Not run yet:** the opening with the real storyteller. It is tested with a stand-in for the model; the browser test uses the fake engine.
+
+**Marks without a model:** L1 all; L2 12 of 12; L3 0 (`CampaignTests.fs`, 12 tests). L2 found one fault first: an event too many stopped the reader with an error, where it should refuse the file. A fresh reviewer found more, all with a test now: two events with one Lead, two acts with one danger, a field written twice, and a file's Mace that became a guard's.
 
 ## Acts of uneven length: a proposal, not built
 

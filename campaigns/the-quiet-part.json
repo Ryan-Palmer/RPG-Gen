@@ -17,7 +17,7 @@
           "The roofs hum all night and nobody in Railfoot sleeps",
           "Every new slate splits along the same crooked line",
           "Cracks run up the walls of the houses by the rails",
-          "Four Hundred Hall is locked and the choir is sent home"
+          "The choir is sent home, and nobody in Railfoot dares to sing"
         ]
       },
       "Events": [
@@ -34,13 +34,13 @@
           ]
         },
         {
-          "What": "The last cart rolls out of the cloud to the brake hut, with fresh chalk marks on it. Dilys Cragg stands in front of them with a wet cloth in her hand, and does not wipe.",
+          "What": "The last cart rolls out of the cloud to the brake hut, with fresh chalk marks on it. Dilys Cragg lifts the sheet off them, wet cloth in hand, and lets them be.",
           "Lead": "Somebody up the hill chalks the carts, and Dilys Cragg lets them through at Bess's Incline.",
           "Place": "Bess's Incline",
           "Needs": ["Dilys Cragg"],
           "Waits": [],
           "Clues": [
-            { "Text": "The chalk is dry in all this rain, so it was written under a roof. The only one on the rails is the brake hut on Bess's Incline.", "At": "Chalked Tailboard" },
+            { "Text": "The chalk is dry in all this rain. Somebody has kept a sheet over it, and the sheet is marked: brake hut, Bess's Incline.", "At": "Chalked Tailboard" },
             { "Text": "Pim keeps a list of the marked carts. Each was let go from Bess's Incline by Dilys Cragg herself.", "At": "Pim Mossop" },
             { "Text": "From the yard a lantern can be seen at the top of Bess's Incline. It swings twice before each marked cart.", "At": "The Splitting Sheds" }
           ]
@@ -80,26 +80,26 @@
         "Steps": [
           "The Company hires singers away from the hall at double pay",
           "Company men go from house to house and buy up old song books",
-          "A lock and chain appear on the rails, for all but Company carts",
+          "Company guards stand at the foot of the rails and turn all other carts away",
           "The hired singers are taken down into the hill to practise"
         ]
       },
       "Events": [
         {
-          "What": "Forty hired singers fill the front parlour, learning the old song from the Part Book. Lucan Harke asks every visitor with a voice what they would charge.",
+          "What": "Forty hired singers fill the front parlour, learning the old song by heart in three parts. Lucan Harke asks every visitor with a voice what they would charge.",
           "Lead": "The old song is written down in a book at the Company House, and singers are paid to learn it there.",
           "Place": "The Company House",
-          "Needs": ["Lucan Harke", "Part Book"],
+          "Needs": ["Lucan Harke"],
           "Waits": [],
           "Clues": [
             { "Text": "A bill on a wall offers singers double pay at the Company House. Bring dry shoes and ask no questions, it says.", "At": "Railfoot" },
             { "Text": "Dilys has let forty singers up the rails to the Company House this week, and has not let one of them down again.", "At": "Dilys Cragg" },
-            { "Text": "Pim has read a letter that was not for them: the Company House has bought the last copy of an old song.", "At": "Pim Mossop" }
+            { "Text": "Pim has read somebody else's letter, and is ashamed of it: the Company House has bought the last copy of an old song.", "At": "Pim Mossop" }
           ]
         },
         {
-          "What": "The broken slate slides, and a hundred stone seats come out from under it in a half ring. They all face the hill. Wick was using one as a table, and would like it back.",
-          "Lead": "The fourth choir had seats of its own, out on the Sliding Tips.",
+          "What": "The broken slate slides again, and the last of a hundred stone seats come out in a half ring, facing the hill. Wick was using one as a table, and would like it back.",
+          "Lead": "When the old song was sung in earnest, the fourth choir sat outside, out on the Sliding Tips.",
           "Place": "The Sliding Tips",
           "Needs": ["Wick"],
           "Waits": [],
@@ -131,7 +131,7 @@
         "Clues": [
           { "Text": "Wick is paid in eggs from Fern Farm to look after the stone seats. The woman there knows who sat in each.", "At": "Wick" },
           { "Text": "Dilys says who chalks the carts: Morwenna Pask of Fern Farm. She has asked for years to see the Company's Part Book.", "At": "Dilys Cragg" },
-          { "Text": "A letter lies open on a desk: Fern Farm will not sell, and asks once more for one look at the Part Book.", "At": "The Company House" }
+          { "Text": "A letter lies open on a desk: Fern Farm will not sell, and asks once more for one look at the Part Book. Under it is written: yes, if somebody will carry it.", "At": "The Company House" }
         ]
       }
     },
@@ -162,7 +162,7 @@
           ]
         },
         {
-          "What": "At every bar that is practised above, the black water sinks by a hand. Behind it stands blue slate as tall as a church, cracked from end to end, with the whole town on top.",
+          "What": "Each time the singers practise above, the black water sinks a little. Behind it stands blue slate as tall as a church, cracked from end to end, with the whole town on top.",
           "Lead": "What the three parts do to the hill can be seen down on the Black Level.",
           "Place": "The Black Level",
           "Needs": [],
@@ -181,20 +181,20 @@
           "Waits": [],
           "Clues": [
             { "Text": "The singers have been told to wait. Lucan Harke has gone up to the Company House by himself, and has sent no word.", "At": "The Great Chamber" },
-            { "Text": "Pim has read the bank's letter. The Company House has nothing left to pay anybody with.", "At": "Pim Mossop" },
+            { "Text": "Pim has carried a letter from the bank to the Company House. It was short, and Lucan Harke sat down to read it.", "At": "Pim Mossop" },
             { "Text": "Rudd has been sent out of the room. He has never before heard Lucan Harke ask to be left alone.", "At": "Rudd Kettler" }
           ]
         }
       ],
       "Big": {
-        "What": "Under the chains the hired choir begins the old song, and a seam opens in the roof at every bar. Then the Listening Stone rings by itself: here is the empty bar, if anybody will keep it.",
+        "What": "Under the chains the hired choir begins the old song, and a seam opens in the roof at every bar. Then the Listening Stone rings by itself. Here is the place to be silent, if anybody will.",
         "Lead": "The song will be sung in the Great Chamber, and the Listening Stone can show the singers where to be quiet.",
         "Place": "The Great Chamber",
         "Needs": ["Tobias Nock"],
         "Waits": ["Listening Stone"],
         "Clues": [
-          { "Text": "Morwenna takes the Listening Stone down from the shelf. In the Great Chamber it will ring just where the singers must stop.", "At": "Morwenna Pask" },
-          { "Text": "Tobias had a stone once that rang before the hill did. He gave it to a girl who sang nothing, beautifully. She farms ferns now.", "At": "Tobias Nock" },
+          { "Text": "Morwenna takes the Listening Stone down from the shelf. It belongs in the Great Chamber, she says, and it knows when to speak.", "At": "Morwenna Pask" },
+          { "Text": "Tobias had a stone once that rang before the hill did. He gave it to a girl in the fourth choir, who has a farm full of ferns now.", "At": "Tobias Nock" },
           { "Text": "A list is pinned to the door: all singers to the Great Chamber, with scarves. Under it is written in pencil: and who keeps quiet?", "At": "The Company House" }
         ]
       }
