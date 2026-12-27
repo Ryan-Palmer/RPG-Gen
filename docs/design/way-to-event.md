@@ -103,11 +103,25 @@ Read from the logs; no reader.
 | Bell | 7 | 0 | **0** | open |
 | Compass | 3 | 3 (pages 2, 4, 8) | 2 (pages 6 and 24) | open |
 
-**Bell trips the stop rule** (no event at all). The party left the start on page 1 by the map's button and did not come
-back. Every clue to a further event lay at the start or at an event's place that the party never reached, so one was on
-offer on the opening page only, which nobody can act on. The places of the events have their ways from the start only, so
-their buttons went when the party left. The event at the start itself needs a turn page there.
+**Bell trips the stop rule** (no event at all). This morning's old Bell 1, on an older `v2`, had no event either (5 places,
+36 pages), so Bell shows no loss against today: it shows that the build added nothing there.
 
-In Compass the clue found on page 2 names Cave Mouth, and the party pressed the button there on page 3.
+**Why, from the logs** (`spikes/clue-ahead-469/acts.fsx`, `trail.fsx`):
+- The only clue to a further event at the start (Fish Market) was on offer for page 1, the page on which the player
+  pressed the button away. It was on offer on no later page, and no page names the Fish Market.
+- The places are a star round the start. Once the party had gone on, the map had no button for the Shuttered Chapel.
+- The party **was** told of the Chapel: the story's aim worked as before (clues on pages 8 and 10, a second lead earned
+  on page 20), and page 8 names "chapel". It could not go there from where it was.
+- Every act-1 event now has a place, nothing is pushed and the beat question is off, so nothing can happen away from
+  the event's own place.
+- **The first-listed event gets no clue at an earlier place.** "Each later event" was read as "after the first in the
+  plan's list", which is an order of play in the spike's plan and not in today's. Bell's Chapel and Compass's Ferry
+  Landing, 2 of the 5 smaller events away from the start, had none. A fix would give one to every event away from the
+  start.
 
-No old story was played. The build does not reach a party that leaves the start and goes on.
+**Compass** works where it can: the clue found on page 2 names Cave Mouth and the party pressed the button there on
+page 3. Page 6 shows the second event (three men with lanterns in the Pine Woods). Its miss: the clue to the Ferry
+Landing was found on page 8 in the Pine Woods, whose one way leads back to Cliff Foot. The party never stood at the
+Landing, which holds 2 of the 4 events, the turning point among them, so act 1 could not end.
+
+No old story was played. The old arm is built (`claude/event-469-old`).
