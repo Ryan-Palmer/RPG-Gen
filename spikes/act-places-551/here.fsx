@@ -37,7 +37,12 @@ for run in Directory.GetDirectories "I:/Repos/RPGGen/evals/runs" |> Array.sort d
 let first (what, _, _) = what
 let ofPlay = played |> List.distinctBy first
 let rest = turns |> List.distinctBy first |> List.filter (fun row -> not (ofPlay |> List.exists (fun other -> first other = first row))) |> List.sortBy (first >> hash)
-let cards = ofPlay @ List.truncate (40 - ofPlay.Length) rest |> List.sortBy (fun row -> hash ("s" + first row))
-File.WriteAllText(".run/551/here.txt", cards |> List.mapi (fun index (_, _, text) -> $"##### CARD {index + 1}\n{text}\n") |> String.concat "\n")
-File.WriteAllLines(".run/551/here-key.tsv", cards |> List.mapi (fun index (what, kind, _) -> $"{index + 1}\t{kind}\t{what}"))
+let shuffled = List.sortBy (fun row -> hash ("s" + first row))
+let cards = ofPlay @ List.truncate (40 - ofPlay.Length) rest |> shuffled
+/// The turning points that no reader has seen: the blind set for the question.
+let blind = rest |> List.skip (40 - ofPlay.Length) |> shuffled
+for name, some in [ "here", cards; "blind", blind ] do
+    File.WriteAllText($".run/551/{name}.txt", some |> List.mapi (fun index (_, _, text) -> $"##### CARD {index + 1}\n{text}\n") |> String.concat "\n")
+    File.WriteAllLines($".run/551/{name}-key.tsv", some |> List.mapi (fun index (what, kind, _) -> $"{index + 1}\t{kind}\t{what}"))
 printfn "played %d, turning points %d, cards %d" ofPlay.Length rest.Length cards.Length
+printfn "blind %d" blind.Length
