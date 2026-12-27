@@ -40,7 +40,7 @@ The strong evidence for #552 is one world, with ladders between its places. It i
 | Day limit (#444): lost, asked again the same day, slept, asked next morning | Good, once: closed the same day; open and told in the morning (night 5 to 7) |
 | A won look tells a way (#469), in act 1 and act 2 | Good on five pages, one of them a night watch |
 | An event waits at its place (#469) | Not seen to come. In the quarry #552 kept the party away. On the stair it did not come on any page; on most of them the party struck, fought or lay fallen, and these make it wait, but not on pages 9, 16 and 19. The cause there is not known |
-| Thrown warhammer, then used in the next round (#535) | Good, three times in fights |
+| Thrown warhammer, then used in the next round (#535) | Good, twice (stair 10 and 11, brawl 1 and 2) |
 | Offer to give up (#542), roll lost | Good: refused, and the fight goes on. The won roll was not played |
 | A foe at low health gives up alone | Good (charge 3) |
 | One thing made once (#545): a torch, then "takes the torch he has just made" | Good: one torch |
