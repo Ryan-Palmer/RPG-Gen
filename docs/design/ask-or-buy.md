@@ -90,8 +90,10 @@ The 8 are on 6 of the 22 lines. In stories they are **6 of 37 pages, on 4 of 15 
 | 2. Texts that still tell of the sale, `20261227-171228-490-buy-step2` | at most 3 of 24 | **10 of 24** | **fails** |
 
 - Step 1's 40 lines: the first reader could not place one, so its author replaced it. Both readers call the final 40 purchases. The nearest to a refusal has NOT at 0.105 in its lower order; it takes 0.9 in both.
-- Step 2: the two readers agree on all 24 texts (`readers-texts2.tsv`): 10 tell of the sale, 6 only of a secret told, 6 of neither, 2 unclear.
+- Step 2: the two readers agree on all 24 texts (`readers-texts2.tsv`): 10 tell of the sale, 6 only of a secret told (counted apart, as fixed before the run; with them it would be 16), 6 of neither, 2 unclear.
 - **By beat, three tries each:** the eel seller who "accepts the coins" 3 of 3, the horn 3 of 3 and 1 of 3, the second bundle 2 of 3, the twine 1 of 3; the rope, the guard and the other talk with the eel seller 0 of 3.
-- **My reading of why:** the storyteller tells what the beat tells, and one sentence after it does not undo that. In the four texts with the horn the person's own reply also hands it over ("Fine, take the blasted thing"), the limit named in section 3. Without those four it is still 6.
+- **My reading of why:** the storyteller tells what the beat tells, and one sentence after it does not undo that. On one horn beat the person's own reply also hands it over ("Fine, take the blasted thing"), the limit named in section 3. Without its three texts it is still 7.
 - **What this does not show:** there was no arm without the sentence, so I cannot say how much it helps. The 8 beats were picked because they tell of a sale; the other 72 of the 80 were not played.
-- **Step 3 could not have cleared this.** None of the 8 charged pages of its 5 asking lines had a beat that tells of a sale (section 1).
+- **It is 0 of 9 on the three beats that only offer coin or name a price** (the rope, the guard, the other talk with the eel seller). All 10 are where the beat tells the hand-over as done. This was seen after the score and does not move the mark.
+- The request was built in the spike as play builds it, because the pipeline's own function is private.
+- **Step 3 would not have tested this.** None of the 8 charged pages of its 5 asking lines had a beat that tells of a sale (section 1).
