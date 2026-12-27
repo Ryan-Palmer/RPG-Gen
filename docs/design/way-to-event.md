@@ -316,36 +316,43 @@ a way to a place already made in another region would draw a road straight to it
 
 Code dropped its own sentence when the page, or the reply of the person asked, named the place for any reason, and the
 way still counted as told. **Counted first** (`spikes/told-549/ways.fsx`, no model): 81 different pages tell a way, and
-**on none of them** is the place named and the way left out. So this is a guard, not a cure for something seen.
+**on none of them** is the place named and the way left out (my reading). So this is a guard, not a cure for something
+seen; closing the ticket without it is the other choice.
 
-**The rule** (`WayClue.tells`): the page tells the way when a sentence that names the place has a word of direction, and
-it or the sentence before has a sign (tracks, sounds, lights ...). Otherwise code's sentence follows. The same for a reply.
+**The rule** (`WayClue.tells`): the page tells the way when a sentence that names the place has a sign (tracks, sounds,
+lights ...) and a word of direction. Otherwise code's sentence follows. The same for a reply.
 
-| | |
-|---|---|
-| Pages that told the way and are left alone | 78 of 81; the other 3 get code's sentence as well |
-| Pages with no way of code's that name a waiting event's place and would still pass | 137 of 745 (18%); before, all of them |
+| | Built: the sign in the same sentence | Also in the sentence before |
+|---|---|---|
+| Pages that told the way and get code's sentence as well | 5 of 81 | 3 of 81 |
+| Pages with no way of code's that name a waiting event's place and would pass | 82 of 745 (11%) | 139 (19%) |
 
-The words were chosen on these same pages. The person who "jerked a thumb back toward" a place now names it in what they
-say, as the other sentences do. No story has played it.
+Before, all 745 would have passed. The narrower one is built: a wrong "told" costs the event, a wrong "not told" a second
+pointer. The 5 say it in other words ("splashing", "a hollow thud"). The words were chosen on these same pages.
+**Known:** about 5 saved pages have a person say the way, all in code's own words. A reply in other words now gets code's
+sentence too, which is the double telling that S3 mended. The person who "jerked a thumb back toward" a place now names it
+in what they say. No story has played any of this.
 
-## A near match counted as the event (#549, 27 December): counted, no rule
+## A near match counted as the event (#549, 27 December): counted, no rule built
 
 182 times in the saved stories the question "does the page show the event?" was asked of a finished page; 18 were a yes.
-Two blind readers (`spikes/told-549/reader.md`) read those 18 and 14 of the others, mixed: they agree on all 32.
+Two blind readers (`spikes/told-549/reader.md`, `read.tsv`) read those 18 and 14 of the others, mixed. They agree on all
+32, but are one model, so that is weak.
 
+- **The ticket's own page (Vane by the empty crate) both read as shown,** against the readers of the 12 stories.
 - **4 of the 18 yeses are not the event:** an adrift gondola (a sunken crate), Rats who fish something out (a giggle), a
-  cart that slides back (it only shudders), shingle that dances (a thrumming). In the last two the page has its beginning.
-- The case of the ticket (Vane by the empty crate) both read as shown, against the earlier readers. None of the 14 noes
-  was shown.
+  cart that slides back (it only shudders), shingle that dances (a thrumming). With the ticket's page, 5 of 18. The last
+  two pages have a beginning of it. None of the 14 noes was shown.
 
-**No rule in code tells them apart.** With the 78 and 59 pages that readers had labelled before (`event-one-thing.md`):
+**No rule holds on both sets** (`names.mjs`, `words.fsx`; the labelled pages are those of `event-one-thing.md`):
 
 | Rule | Wrong yeses stopped | Right yeses lost |
 |---|---|---|
-| A higher limit than 0.9 (0.98) | play 2 of 4, labelled 0 of 3 | play 1 of 14, labelled 3 of 83 |
-| The names in the event must be on the page | 6 of 7 | at least 13 of 97: pages say "the messenger", "a sea bird" |
-| A share of the event's words, 0.4 or more (play; wrong 0.36 to 0.57, right 0.40 to 0.82) | 1 of 4 | 0 of 14 |
+| The limit at 0.98, not 0.9 | play 2 of 4, labelled **0 of 3** | play 1 of 14, labelled 3 of 83 |
+| The names in the event must be on the page | play 3 of 4, labelled 2 of 3 | play 3 of 14, labelled 22 of 83 |
+| A share of the event's words, 0.4 or more | play 1 of 4 | play 0 of 14 |
 
-A right yes that is lost has the event told again as new. What is left is the question's wording ("or its start" lets the
-beginnings in), which needs the GPU and unseen pages, or to accept the rate: 2 of 18 with nothing of the event, 4 of 18 in all.
+In play the only three yeses under 0.98 are the two pages with nothing of the event and the ticket's page; every other is
+0.99 or more. So the limit is a candidate, since a wrong yes costs the event and a lost right yes only tells it again.
+It is not built because it was read off these 18 pages and stops none on the labelled ones. The other two choices: a new
+wording ("or its start" lets the beginnings in; needs the GPU and unseen pages), or accept the rate.

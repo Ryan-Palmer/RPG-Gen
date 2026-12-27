@@ -12,7 +12,7 @@ let hasSign (place: CastEntry) (text: string) =
 let toward (text: string) = Text.RegularExpressions.Regex.IsMatch(text, @"\b(toward|towards|direction|back|led|leads|leading|way|path|from)\b", Text.RegularExpressions.RegexOptions.IgnoreCase)
 let rows =
     Directory.GetDirectories "I:/Repos/RPGGen/evals/runs"
-    |> Seq.filter (fun folder -> Path.GetFileName folder >= "20261227") |> Seq.sort
+    |> Seq.filter (fun folder -> Path.GetFileName folder >= "20261227" && Path.GetFileName folder < "20261227-2159") |> Seq.sort
     |> Seq.collect (fun folder -> match RPGGen.Eval.StoryJudge.readStories folder with Ok found -> found |> List.map (fun story -> Path.GetFileName folder, story) | Error _ -> [])
     |> Seq.collect (fun (run, story) -> Saved.turns (run, story))
     |> Seq.collect (fun turn ->
@@ -38,7 +38,7 @@ for turn, words, place in distinct do
 // How often would a page that code told no way on pass the same test? Pages of the same runs that name the place of an event that waits elsewhere.
 let plain =
     Directory.GetDirectories "I:/Repos/RPGGen/evals/runs"
-    |> Seq.filter (fun folder -> Path.GetFileName folder >= "20261225") |> Seq.sort
+    |> Seq.filter (fun folder -> Path.GetFileName folder >= "20261225" && Path.GetFileName folder < "20261227-2159") |> Seq.sort
     |> Seq.collect (fun folder -> match RPGGen.Eval.StoryJudge.readStories folder with Ok found -> found |> List.map (fun story -> Path.GetFileName folder, story) | Error _ -> [])
     |> Seq.collect (fun (run, story) -> Saved.turns (run, story))
     |> Seq.filter (fun turn -> (WayClue.told turn.Page.Events).IsNone && not (turn.Page.Events |> List.exists _.IsPartyMoved))
@@ -62,8 +62,12 @@ for name, test in
     [ "A: sign and direction in the naming sentence", (fun place (_, own) -> hasSign place own && toward own)
       "B: direction there, sign there or in the one before", (fun place (before, own) -> (hasSign place own || hasSign place before) && toward own) ] do
     printfn "%s: told ways %d of %d, pages told none %d of %d" name (found test) distinct.Length (pass test) plain.Length
+let private along (text: string) = toward text || Text.RegularExpressions.Regex.IsMatch(text, @"\bat\b", Text.RegularExpressions.RegexOptions.IgnoreCase)
+let strict place (_, own) = hasSign place own && along own
+printfn "A with 'at': told ways %d of %d, pages told none %d of %d" (found strict) distinct.Length (pass strict) plain.Length
 let tells place (before, own) = WayClue.tells place $"{before} {own}"
 printfn "As built (WayClue.tells): told ways %d of %d, pages told none %d of %d" (found tells) distinct.Length (pass tells) plain.Length
 for turn, words, place in distinct do
     if not (WayClue.tells place turn.Page.Narration) then
         printfn "a second telling: %s p%d %s" turn.Run turn.Page.Number words
+        for before, own in naming place turn.Page.Narration do printfn "    > [%s] %s" before own

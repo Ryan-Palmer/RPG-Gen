@@ -141,8 +141,8 @@ let private signs =
 let private directions =
     set [ "toward"; "towards"; "from"; "direction"; "back"; "led"; "leads"; "leading"; "way"; "path"; "at" ]
 
-/// Whether the text tells of a way to the place, not only of the place (#550): a sentence that names it points along a
-/// way, and it or the one before has a sign of one. Chosen on the saved pages that told a way (docs/design/way-to-event.md).
+/// Whether the text tells of a way to the place, not only of the place (#550): a sentence that names it has a sign of a way
+/// and points along it. Chosen on the saved pages that told a way (docs/design/way-to-event.md).
 let tells (place: CastEntry) (text: string) =
     let name =
         if place.Name.StartsWith("The ", StringComparison.OrdinalIgnoreCase) then
@@ -157,7 +157,6 @@ let tells (place: CastEntry) (text: string) =
         Text.RegularExpressions.Regex.Matches(own, "[a-z]+")
         |> Seq.exists (fun word -> words.Contains word.Value)
 
-    "" :: List.ofArray (Text.RegularExpressions.Regex.Split(text, "(?<=[.!?][\"\u201D']?)\\s+"))
-    |> List.pairwise
-    |> List.exists (fun (before, own) ->
-        StoryArc.namesPlace place own && holds directions own && (holds signs own || holds signs before))
+    Text.RegularExpressions.Regex.Split(text, "(?<=[.!?][\"\u201D']?)\\s+")
+    |> Array.exists (fun sentence ->
+        StoryArc.namesPlace place sentence && holds directions sentence && holds signs sentence)
