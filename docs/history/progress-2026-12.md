@@ -10,6 +10,7 @@ Finished work, moved out of `docs/PROGRESS.md` on 24 December (#462). Entries in
 
 New lines go here, first.
 
+- #478 a blow at somebody the player only describes (27 Dec): parked for good. A question at NOBODY landed 13 of 16, but struck a shielded friend and one of two alike on the tuning set; two blind sets are unspent. `described-targets.md`. The wrong blows of today's rules are #539.
 - #485 books of earlier builds still open and play on (24 Dec). No fault found, no code changed. The worlds of 3,194 saved books are the same as in the build of their own day (people, places, things, party, health, quests; gold as whole gold), but for the last round of a spell in four (#324, meant). Three smoke stories of 7 December, older than the first committed build, and one of a dropped experiment do not open. Not seen: an old book that reaches its own end, which needs the model.
 - #438 a cold night (24 Dec). Not built: Ryan chose the feeling only (fd4e5a87). `cold-nights.md`.
 - #432 one shared word no longer gives away a secret name (24 Dec). In v2 (667c9311). `secret-names.md`.
