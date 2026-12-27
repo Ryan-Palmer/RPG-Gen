@@ -698,7 +698,14 @@ let private decideTransferItem (start: World) (world: World) (id, toward) : Chec
                   if character.Equipped.Contains item.Id && newHolder <> HeldBy character.Id then
                       Unequipped(character.Id, item.Id) ]
 
-        let events = unequip @ [ ItemTransferred(item.Id, newHolder) ]
+        let transfer = [ ItemTransferred(item.Id, newHolder) ]
+
+        let events =
+            // Laid down in a fight: it leaves the hand first, so that the log knows whether it was ready (#535).
+            if world.Combat.IsSome && item.Kind.IsWeapon && newHolder.IsInLocation then
+                transfer @ unequip
+            else
+                unequip @ transfer
 
         // The one who let go of it may have lost armour: recompute their AC.
         let previousHolder =

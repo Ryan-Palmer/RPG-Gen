@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "20261212-192721-nb-dev-new",
+    "Scenario": "bell-canals",
+    "Seed": 2,
+    "Page": 10
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn hurls the dagger at Drowned Figure, while Ysolde strikes at Drowned Figure with the mace.",
+    "Fenn and Ysolde both attack Drowned Figure."
+  ],
+  "untilFightEnds": true
+}

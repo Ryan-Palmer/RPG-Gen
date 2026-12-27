@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261217-221926-arc-smoke3",
+    "Scenario": "greyhollow-long",
+    "Seed": 1,
+    "Page": 21
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Pip hurls the longbow at Sludge Horror, while Hilde strikes at Sludge Horror with the warhammer.",
+    "Pip and Hilde both attack Sludge Horror.",
+    "Pip and Hilde both attack Sludge Horror."
+  ],
+  "untilFightEnds": true
+}

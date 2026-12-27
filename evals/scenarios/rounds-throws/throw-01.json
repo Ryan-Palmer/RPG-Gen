@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261222-173725-286-b-new-s2",
+    "Scenario": "foe-13",
+    "Seed": 2,
+    "Page": 6
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn throws the dagger at Gondolier, while Ysolde strikes at Gondolier with the mace.",
+    "Fenn strikes at Gondolier with the dagger, and Ysolde attacks with the mace.",
+    "Fenn throws the dagger at Gondolier, and Ysolde strikes."
+  ],
+  "untilFightEnds": true
+}

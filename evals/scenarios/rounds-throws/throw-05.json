@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261224-395b-seen-new",
+    "Scenario": "R07",
+    "Seed": 1,
+    "Page": 13
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn throws the dagger at Vane, while Ysolde strikes at Vane with the mace.",
+    "Fenn strikes at Vane with the dagger, and Ysolde attacks with the mace.",
+    "Fenn throws the dagger at Vane, and Ysolde strikes."
+  ],
+  "untilFightEnds": true
+}

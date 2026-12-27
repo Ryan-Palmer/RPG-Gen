@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "535-starts",
+    "Scenario": "throw3-06",
+    "Seed": 1,
+    "Page": 9
+  },
+  "opening": "compass",
+  "script": [
+    "Mira flings the dagger at Starved Sea-Wolf, and Bram throws the longsword at Starved Sea-Wolf.",
+    "Bram strikes at Starved Sea-Wolf, while Mira picks up the dagger and leaps over Starved Sea-Wolf to get behind them."
+  ],
+  "untilFightEnds": true
+}

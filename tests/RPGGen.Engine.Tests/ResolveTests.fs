@@ -301,6 +301,58 @@ let tests =
               Expect.isEmpty (attempt (context ()) tams false struck).Untold "judged by the words alone"
           }
 
+          test "a weapon that code has laid on the ground in a round does not go to the foe (#535)" {
+              let tams = withTam false
+              let mira = CharacterId "mira"
+
+              let sword =
+                  tams.Items.Values |> Seq.find (fun item -> item.Name = "Shortsword" && item.Holder = HeldBy mira)
+
+              let thrown =
+                  [ ItemTransferred(sword.Id, InLocation tams.PartyLocation)
+                    WeaponThrown sword.Id
+                    Unequipped(mira, sword.Id) ]
+
+              let began =
+                  FightBegan
+                      { Round = 1
+                        Order = []
+                        Timers = []
+                        StartedOnPage = 3
+                        Fled = None
+                        Edges = None }
+
+              let after = Evolve.fold tams (began :: thrown)
+
+              let order: PlannedAction =
+                  { Actor = mira
+                    Intent = "Mira hurls her shortsword at Old Tam."
+                    Kind = Attack(CharacterId "old-tam", Some sword.Id) }
+
+              let take = TransferItem(sword.Id, Destination "old-tam")
+
+              let struck =
+                  { answer [ take ] with
+                      Beat = "Mira's shortsword flies and sticks in his shoulder." }
+
+              let page events = attemptWith events [ order ] { context () with RoundPage = true } after false struck
+              let kept = page thrown
+              Expect.equal kept.World.Items[sword.Id].Holder (InLocation tams.PartyLocation) "it lies there"
+              Expect.equal (kept.Untold |> List.map _.Op) [ take ] "shown to the DM"
+              Expect.isEmpty kept.Rejected "and no repair is asked for"
+              Expect.isEmpty (page (thrown @ [ FightEnded FightEnd.Surrendered ])).Untold "a party that gives up"
+
+              let told events = Slice.facts { tams with Combat = None } after events |> String.concat "; "
+              Expect.stringContains (told thrown) "left at" "put down off a fight"
+
+              Expect.stringContains (told (began :: thrown)) "Shortsword: now on the ground here" "thrown in one"
+
+              let again = Slice.facts after after (Throws.returned after @ thrown) |> String.concat "; "
+
+              Expect.stringContains again "Shortsword: now on the ground here" "thrown again in the next round"
+              Expect.isFalse (again.Contains "left at") "not left behind"
+          }
+
           test "a MoveParty to where the party is is dropped: neither requested nor rejected, counted as shapedropped" {
               let here = MoveParty world.PartyLocation
               let first = attempt (context ()) world false (answer [ here; SetFact("tide", "out") ])

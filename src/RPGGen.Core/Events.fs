@@ -105,6 +105,8 @@ type Event =
     | FightEnded of ending: FightEnd // Combat -> None
     /// A fight began at Gentle (#402): its first blow that would fell a party member will not.
     | MercyBegan
+    /// The weapon that this page has just moved to the ground was thrown there by its hero (#535).
+    | WeaponThrown of item: ItemId
     /// That blow came, and left them at 1 hit point (the `Damaged` before this): the next one fells as usual.
     | HeroSpared of who: CharacterId
     /// What this foe wants in the fight (#399). It holds until the fight ends.

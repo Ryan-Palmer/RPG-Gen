@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261222-173725-286-b-new-s2",
+    "Scenario": "foe-17",
+    "Seed": 2,
+    "Page": 9
+  },
+  "opening": "compass",
+  "script": [
+    "Mira flings the dagger at Shadow Stalker, while Bram strikes at Shadow Stalker with the longsword.",
+    "Mira strikes at Shadow Stalker with the dagger, and Bram attacks with the longsword.",
+    "Mira and Bram both attack Shadow Stalker."
+  ],
+  "untilFightEnds": true
+}

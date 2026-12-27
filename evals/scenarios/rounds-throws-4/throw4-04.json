@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "535-starts-4",
+    "Scenario": "throw4-04",
+    "Seed": 1,
+    "Page": 8
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde hurls the mace at Drowned Hand, and Fenn throws the dagger at Drowned Hand.",
+    "Ysolde hits Drowned Hand, while Fenn grabs the dagger and shouts at Drowned Hand to yield."
+  ],
+  "untilFightEnds": true
+}

@@ -28,6 +28,7 @@ let empty: World =
       Combat = None
       Mercy = false
       FoeAims = Map.empty
+      Lying = Map.empty
       Dcs = []
       Arc = None
       Judged = Map.empty
@@ -347,7 +348,25 @@ let evolve (world: World) (event: Event) : World =
         |> updateCharacter id (fun character ->
             { character with
                 Brought = character.Brought |> Option.map (fun brought -> brought - Set.ofList items) })
-    | ItemTransferred(id, holder) -> world |> updateItem id (fun item -> { item with Holder = holder })
+    | ItemTransferred(id, holder) ->
+        let lying =
+            match world.Combat, holder, world.Items.TryFind id with
+            | Some _, InLocation _, Some({ Holder = HeldBy owner } as item) when
+                item.Kind.IsWeapon && List.contains owner world.Party
+                ->
+                let wasReady = world.Characters.TryFind owner |> Option.exists _.Equipped.Contains(id)
+
+                world.Lying.Add(
+                    id,
+                    { Owner = owner
+                      WasReady = wasReady
+                      IsThrown = false }
+                )
+            // Moved about on the ground, it is still theirs.
+            | Some _, InLocation _, _ -> world.Lying
+            | _ -> world.Lying.Remove id
+
+        { world with Lying = lying } |> updateItem id (fun item -> { item with Holder = holder })
     | ItemDestroyed(id, _) ->
         world
         |> updateItem id (fun item ->
@@ -610,9 +629,13 @@ let evolve (world: World) (event: Event) : World =
                 Combat = None
                 Mercy = false
                 FoeAims = Map.empty
+                Lying = Map.empty
                 Characters = world.Characters |> Map.map (fun _ -> carryRounds combat.Round) }
         | None -> world
     | MercyBegan -> { world with Mercy = true }
+    | WeaponThrown id ->
+        { world with
+            Lying = world.Lying.Change(id, Option.map (fun left -> { left with IsThrown = true })) }
     | HeroSpared _ -> { world with Mercy = false }
     | FoeAimed(who, aim) ->
         { world with
