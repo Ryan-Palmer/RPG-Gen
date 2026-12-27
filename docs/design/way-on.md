@@ -1,6 +1,6 @@
 # The way on: a party is told why to go on (#469, #380)
 
-27 December. A proposal: nothing is built and no model was run. From saved stories (`spikes/event-leads-469/`).
+27 December. **Go** (coordinator, 27 December; landing is Ryan's). Marks frozen before any run. From saved stories (`spikes/event-leads-469/`).
 
 ## Where the four leads were lost
 
@@ -77,6 +77,20 @@ in Bell and 1.0 in Compass, so expect about 6 places per build: **only a large c
 1. **`old` first,** 6 stories, about 48 GPU minutes. The follower's view has changed and is not piloted, so the pilot's
    stop rule stands: under 3 places stood at in a story, stop.
 2. **`new`,** after the build, 6 stories, about 48 GPU minutes.
+
+## As agreed with the go
+
+- **`old`** is `v2` at `3f03464ee` with the follower, and `new` is `claude/event-469` with the same `v2`.
+- **Stop rule:** after the first two stories (Bell and Compass, seed 1) and in each one: under 3 places stood at, stop;
+  then the player is the fault.
+- **D1 has about 6 places:** the counts are reported, and the answer is "a large change" (the bar met) or "none",
+  nothing between.
+- **Who can bring word** must be able to have heard: not a child too young to speak, not an animal, not a captive of the
+  party, not somebody just arrived from elsewhere.
+- **Code's sentence reads as somebody speaking.** Its frames are written by hand and every lead at hand is read through
+  them before a run; a lead that sounds wrong as news is counted, and the frame stays one that fits a sight.
+- **Tests:** a failed look brings nothing; a place already named brings nothing; no word on a fight or danger page.
+- `new` runs only when the coordinator has read the build and the 21 lines.
 
 ## Open
 
