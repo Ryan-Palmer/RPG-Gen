@@ -850,7 +850,6 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - #540 a thrown weapon is a ranged attack by the SRD: no closing in, Disadvantage at Far or with a foe Close (27 Dec; `thrown-weapons.md` § 12). Not played with the model.
 - #517 a blow, shove or spell refused beside another act is told as not done: 3 of the 10 newer wrong tellings (27 Dec; `refused-told.md`). The lost blow itself has its own ticket.
 - #339 done: the clock fields nothing read are gone; what still pushes an event with no place is #551; the plan's unread steps are #561.
-- #486 part 1: an act whose turning point is lost to a death gets another (27 Dec; `clue-moves.md`; 7 of 7 saved losses). Part 2, a lost event given to somebody else, needs the model.
 - #365 Ryan: "Yes, road stays open"; "No summary": the leaf is gone, the slip tells the days and that anything may happen (27 Dec; `map-acts-build.md`).
 - #362 group 3: 333 fewer lines (27 Dec). Left: Pipeline, Resolve, Settle, Combat.
 - #323 one in nine of the job and road tables' people is they; the model's own people are still nearly all men (`fair-mix.md`).
