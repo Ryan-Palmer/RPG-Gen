@@ -231,3 +231,22 @@ sheet; a count stands when both say so. No failed turn and no broken rule in the
   were sights: no person spoke one. The follower is built to follow what it learns, so a person may go less.
 - Not measured: whether the sentences read well on their pages, or clash with them.
 - About 90 GPU minutes in all, stopped runs included.
+
+### Checks on the result (same day)
+
+- **Seed 1 of the new arm was played three times, with mends between, past a gate the old arm never faced.** Seeds 2 and 3
+  alone: events 12 against 8 (of 16). Seed 1: 5 against 1.
+- **Two logged events that no page shows** (readers right, log wrong). New Compass 2, page 6: the event was given (a
+  half-eaten meal in the hut) and the page says the hut held nothing: the known point that "given" counts when the page
+  drops it. New Bell 1, page 8: "has it happened?" read a shaken Vane by an empty crate as the event. So the third pair's
+  note overstates Bell 1: the event on page 8 is not the one as planned; the readers see another on page 25.
+- From the readers' pages: an event was shown at the told place later for 12 of the 14 ways.
+- Winning rolls behind the 14 ways: Perception, Investigation, Survival, Stealth beside one. **No social win**, so the
+  "a person says it" sentence has never run in play, and no whole-turn test covers it.
+- Events told again as new: old 2 (both readers), new 0.
+- The two event readers agree on 47 of 48 lines: two readings by one model, not independent views.
+- Stories played: 16 (4 of them stopped arms), 128 minutes at 8 a story, about 90 of wall time on two lanes.
+- Readings and keys: `evals/runs/469-marks/` (not committed).
+
+**For the landing decision, left in the measured build:** the second routes ask and the code-written "Word of ..." route;
+`feed`'s filter on `WaysFound`, which now compares a route's words with code's sentence and matches nothing.
