@@ -34,7 +34,7 @@ There are two faults, and neither is mended by a region: **a page asked to tell 
 | Point | In v2 today | Missing |
 |---|---|---|
 | **1. Aim** | A throughline, an ending question and a question for each act, all hidden. The journal shows only quests that play happened to start: and there may be none | `Aim`, `Why` (which hero, what they lose), shown. `Truth` beside it, hidden, so the belief can change (#337, built on a branch, not in v2) |
-| **2. Region** | `World.Regions` with a name and places, the event `RegionOpened`, the sheet, the road out and the leaf before crossing (#365): **built, and nothing writes them**. 151 hand-written place rows with something to see and to ask about (#364). Jobs that start at a place (#272, samples passed, not in play) | Somebody to roll a region. An act that has one. A part below or beside |
+| **2. Region** | `World.Regions` with a name and places, the event `RegionOpened`, the sheet, the road out (#365): **built, and nothing writes them**. 151 hand-written place rows with something to see and to ask about (#364). Jobs that start at a place (#272, samples passed, not in play) | Somebody to roll a region. An act that has one. A part below or beside |
 | **3. Intro** | `Opening`: a place, a situation, who is there | The intro has no end, and nothing leads from it into a region |
 | **4. Event at a place** | A turning point is one sentence and the cast it needs. It has no place. It opens only after enough of the act's discoveries, then comes to the party | A place. A condition the player can see. Clues that lie in the region |
 | **5. Adapting** | When an act ends the reviser may make 6 edits: reword or move events, add them, change people nobody has met, the villain of a front, the throughline and the ending. It reads the world as it is: the summaries, quests and how they ended, promises, lore, what was reached, who was met. The next act's smaller events are written when it begins | It cannot change an act's question, what its villain wants, or its steps. Acts 2 and 3 have their big event from page 0. Nothing hands it what was left undone, and the dead are marked only where the party stands: elsewhere they are listed like anyone |
@@ -161,3 +161,17 @@ Acts 2 and 3 cannot be reached often enough to count: they are played from a sav
 ## 8. Answered
 
 The aim is what the heroes believe and may prove wrong. Missed things may stay missed. The big event waits for its condition where it has one. The players know only what the heroes know.
+
+## 9. What is left of #337 (27 December, read in the code, no model)
+
+| The ticket asks | In v2 |
+|---|---|
+| The map shows only what the party knows | yes, by other work: a place the plan made and no page has named is not on it, and no mark says that an event waits (`PlayersView.seenOn`, `Chart`) |
+| The journal shows a goal the party believes | **no**: it shows the pages' summaries, and no goal. The aim card (step A) is parked: with its last wording, a line in 6 of 21 cuts where the heroes had no aim |
+| Events correct a wrong belief | **no**: v2 holds no belief to correct |
+| A wrong belief is never a dead end | nothing to check yet |
+
+- **No code for it is in v2,** so there is nothing to take out.
+- **`claude/belief-337` cannot land as it is.** It stands on `claude/events-336` and `act-one-arrival-288`, which #469 replaced, and its belief points at their events.
+- **Its first use is served another way:** the way to an act's event is now told by a find or a person (#469), not by a goal in the journal.
+- **Still waiting for it:** `Truth` in a campaign file (`campaign-file.md`).

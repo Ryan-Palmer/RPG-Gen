@@ -845,4 +845,12 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 - #553 an answer to an open offer brings no second job (27 Dec, `jobs-in-play.md` § 4w): replay 0 of 6 wrong, 2 of 2 real requests kept; the word rule was narrowed after that.
 - #560 part 1: "The Gull Interior" is the Gull, by code (27 Dec, `place-in-place.md`): it speaks on 32 of 4,970 saved new places, one in doubt; part 2 waits for #552. #558 two rules measured, parked (`fist-for-weapon.md`).
 - #486 when a fight kills whom the act's turning point needs, code makes another event the turning point (27 Dec, `clue-moves.md`): saved and planted losses only, not played. **Left:** the dead one's part given to somebody else, by the reviser.
+- #552, the field for where a page ends (27 Dec, `walk-stays.md` 9 to 11): the field was wrong on 18 of 180 pages, held back by a rule in code; gain and three small marks missed; not in play. A page on which somebody stops the party says so when the answer wrote the move (not played).
 - #529 a blow at a creature that only the encounter budget made Indifferent is rolled (Ryan: "Yes, put it in.", 27 Dec; `striker-529.md`): it reaches 10 of 25 saved refused blows; mark 2 missed by one line in the first build, then narrowed; not played in a new story. #541 moving the foe before the page is written failed its harm mark (`outside-foes.md`).
+- #540 a thrown weapon is a ranged attack by the SRD: no closing in, Disadvantage at Far or with a foe Close (27 Dec; `thrown-weapons.md` § 12). Not played with the model.
+- #517 a blow, shove or spell refused beside another act is told as not done: 3 of the 10 newer wrong tellings (27 Dec; `refused-told.md`). The lost blow itself has its own ticket.
+- #339 done: the clock fields nothing read are gone; what still pushes an event with no place is #551; the plan's unread steps are #561.
+- #365 Ryan: "Yes, road stays open"; "No summary": the leaf is gone, the slip tells the days and that anything may happen (27 Dec; `map-acts-build.md`).
+- #362 group 3: 333 fewer lines (27 Dec). Left: Pipeline, Resolve, Settle, Combat.
+- #323 one in nine of the job and road tables' people is they; the model's own people are still nearly all men (`fair-mix.md`).
+- #549, #550 counted and closed: 4 of 18 events counted too soon, no clean rule; a place only named was on 0 of 81 pages (`way-to-event.md`).

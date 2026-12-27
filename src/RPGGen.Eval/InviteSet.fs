@@ -69,7 +69,7 @@ let private animal = being (Some Pronouns.It)
 let private pageAt (scene: Setup.OpeningSpec) (people: Op list) (summary: string) (narration: string) =
     let setup = Setup.opening scene |> Result.defaultWith (failwithf "the scene: %A")
 
-    let context = CompanionStep.context (Rng.seeded 7UL)
+    let context = Decide.unchecked (Rng.seeded 7UL)
 
     match Decide.applyOps context (Evolve.fold Evolve.empty setup) people with
     | _, events, [] ->

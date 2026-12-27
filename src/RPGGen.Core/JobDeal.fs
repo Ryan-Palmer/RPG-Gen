@@ -39,15 +39,7 @@ let private rng (world: World) (page: int) =
 
 /// One job's parts and its hook in the world. None if the rules refuse a part.
 let private made (rng: Rng) (world: World, events: Event list, hooks: Hook list) (roll: JobRoll) =
-    let context: Decide.Context =
-        { Rng = rng
-          AttackedThisPage = Set.empty
-          Denials = None
-          MayStopFighting = Set.empty
-          RoundPage = false
-          Budget = Decide.Budget.Unchecked }
-
-    match Decide.applyOps context world (Jobs.parts world roll) with
+    match Decide.applyOps (Decide.unchecked rng) world (Jobs.parts world roll) with
     | after, parts, [] ->
         let key = HookKey $"h{world.Hooks.Length + hooks.Length + 1}"
         after, events @ parts, hooks @ [ Jobs.hook after key roll ]

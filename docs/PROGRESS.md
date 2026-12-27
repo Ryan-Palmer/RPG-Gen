@@ -68,7 +68,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #383 a danger neither comes nor goes | `waiting-dangers.md`: the page answers on 16 of 22 (head 3, 80% needed), but quiet pages get an unasked danger on 8 of 24 | A new idea on paper; "it waits" was the answer that failed |
 | #436 small acts no page tells | `lost-acts.md` § 9: the note leaves 6 of 57 against 8 | A count that head loses enough of them now (4 of 47 pages); the unseen set is unread |
 | #426 people point to places that are nowhere | `local-names.md` § 10: 7 of 33 against 11 of 28, 4 secrets told; only the one rule for the same place landed | A design that chooses the place first, as a closed choice, by a writer who does not see what the DM hides |
-| #486 a clue whose holder is lost moves to a new one | `clue-moves.md`: a lost turning point gets another, by code; the older designs moved the clue (`claude/heal-clues-486`) | A trial of § 5: the reviser may give the lost event to somebody else |
+| #486 a clue whose holder is lost moves to a new one | `clue-healing.md`, `clue-facts.md` § 6 (code on `claude/heal-clues-486`) | #380's arm C lands: a beat then has a cause for a clue to tell |
 | #492 a foe who can speak says what they want | `dangers.md` § 15: 31 of 39 against 8 of 38, but 3 of 11 plain answers were struck | #509 is mended: an answer needs no roll |
 | #502 the page goes to another place than the one named | `swapped-place.md` § 7: a question on the move sends back 1 of 43 wrong ones | A design that knows how the ways run, or play shows it often (1 in 22 of the moves asked about in saved play) |
 | #472 beats that end on a noise | `docs/design/beat-noise.md` § 4: shorter beats end on a noise as often | A design that is not about length, with a mark on the page's own ending; 120 unread pages wait in `gate-pages.json` |
@@ -77,6 +77,12 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #435 moved, but still on the way | `on-the-way.md` § 7, `on-the-way-cause.md`, `page-place.md` § 8 | three questions failed; as #384 |
 | #506 people on the road hold one thing back | `travellers-tell.md` | they fit 13 of 24 slow pages (20 needed); places that come with their kind and people (#327, #514) |
 | #498 a thing told is missing on arrival | `told-places.md` § 4 | the question found 24 of 24, but named a line on 3 of 24 plain pages (2 allowed); a different question and new pages |
+| #552 the page walks the party on, the log does not | `walk-stays.md` § 11: a place field named a wrong place on 18 of 180 pages | A new design; #435 is the same fault |
+| #495, #527 a torch burns again; somebody who left is there | `state-forgets.md`: 1 case since 24 Dec; 4 people in 24 stories | Seen in Ryan’s own play |
+| #513, #487 a hero spoken to acts; quiet words played as the deed | `talk-acts.md`: 17 of 11,291 pages, nearly all scripted lines | One question with fixed marks, not run |
+| #453 a journey by typed words | `typed-journeys.md`: an offer under the page would be useful on 1 page in 350 | Ryan types a journey and the page does not go |
+| #528 a bad wound never mentioned again | `bad-wounds.md`: told on 10 of 181 later pages; two tries failed | Ryan misses it in play |
+| #288 point to the event again; going-away words | `act-end.md`, `event-waits.md`: both failed | 80 blind lines are unread, for another design |
 
 ## Next step
 

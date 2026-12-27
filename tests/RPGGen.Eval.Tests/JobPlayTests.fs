@@ -100,8 +100,7 @@ let private ended status (pages: Page list) = QuestEnded(quest pages, status)
 
 let private pay (pages: Page list) = (world pages).Promises |> List.filter (fun promise -> promise.From = asker pages)
 
-let private filled (pages: Page list) =
-    (world pages).Notebook.Clocks |> List.sumBy (fun clock -> clock.Filled + clock.Waited)
+let private filled (pages: Page list) = (world pages).Notebook.Clocks |> List.sumBy (fun clock -> clock.Filled)
 
 [<Tests>]
 let tests =

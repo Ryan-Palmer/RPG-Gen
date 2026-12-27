@@ -1,5 +1,7 @@
 # Words to a companion played as the deed (#487)
 
+**Counted again on 27 December, on newer runs and with the pages read too: `talk-acts.md`.**
+
 **Parked 25 Dec, nothing in play.** One closed question ("only said, or done now?") was built and tried. It lost no real act of 150, but left 6 of 15 wrong talk plans (5 allowed), and the player's words were on
 9 of 12 of the corrected pages (section 5). The code is on `claude/word-as-deed-487`; `spikes/word-as-deed-487/words.fsx` needs it and does not compile without it. What the hero *spoken to* does unasked is #513.
 

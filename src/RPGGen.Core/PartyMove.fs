@@ -235,6 +235,24 @@ let goTo (world: World) (toward: LocationId) (ops: Op list) =
         let here, there = List.splitAt first ops
         Some(here @ [ MoveParty toward ] @ stay world there)
 
+/// The answer of a page on which `who` stops the party (#334): nobody goes anywhere, and when the answer took them to a known
+/// place, the page is told that they do not get there (#552: a repair told them away while the log kept them).
+let stoppedBy (who: string) (world: World) (answer: Resolution) : Resolution =
+    let shaped, _, _ = Mechanics.shapeMoves world answer.Ops
+
+    let kept =
+        shaped
+        |> List.tryFindBack (fun op -> op.IsMoveParty || enters op)
+        |> Option.bind (function
+            | MoveParty toward -> Some $" They do not get to {World.placeName world toward}: {who} stops them."
+            | _ -> None)
+        |> Option.defaultValue ""
+
+    { answer with
+        Ops = JobVisit.stopped world answer.Ops
+        Beat = answer.Beat + kept
+        Summary = answer.Summary + kept }
+
 /// The sketch as a CreateLocation that enters, joined to the party's place; None when Decide would refuse it (a
 /// blank name or visual, or a name that gives no id), so a code-made place never causes a repair.
 let newPlace (sketch: Sketch) =

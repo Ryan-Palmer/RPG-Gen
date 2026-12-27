@@ -29,8 +29,6 @@ let private clock name filled stopped : ProgressClock =
       Owner = None
       Steps = [ "one"; "two" ]
       Filled = filled
-      Every = 2
-      Waited = 0
       Stopped = stopped }
 
 let private quest id : Quest =
