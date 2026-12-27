@@ -44,8 +44,10 @@ let closedNote (person: Character) (job: JobClosed.Closed) =
     match job.Pay with
     | JobClosed.Nothing ->
         $"{what} The party did not do it, and that is settled. {person.Name} pays nothing for it and promises nothing, not even for their trouble; if the party asks, {person.Name} says so in their own way. No coin for it goes either way on this page."
+    | JobClosed.Free ->
+        $"{what} It is done. No pay was agreed for it, so none was given and none is owed. {person.Name} is grateful. If the party speaks of the job, {person.Name} thanks them; if they ask for pay, {person.Name} says in their own way that there was none in it."
     | _ ->
-        $"{what} It is done, and {person.Name} has paid the whole of it on an earlier page. If the party speaks of the job or asks for its pay, {person.Name} answers in words: they have paid already, once for good. No coin for it goes either way on this page: the Beat hands none over, and nobody gives it back."
+        $"{what} It is done, and {person.Name} has paid the whole of it on an earlier page. If the party speaks of the job or asks for its pay, {person.Name} answers in words: they have paid already. No coin for it goes either way on this page: the Beat hands none over, and nobody gives it back."
 
 // ---------- The party says no ----------
 

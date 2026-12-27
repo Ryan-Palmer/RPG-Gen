@@ -1165,6 +1165,56 @@ let tests =
               Expect.equal (coin gift) 3 "coin from somebody else who is there"
           }
 
+          testTask "a whole page: a job without pay is never spoken of as paid, and a coin of thanks is a gift (4t)" {
+              let stub = ReplyTests.resolutionWith None
+
+              let unpaid (page: Page) =
+                  { page with
+                      Events =
+                          page.Events
+                          |> List.map (function
+                              | HooksSeeded(place, number, hooks) ->
+                                  HooksSeeded(place, number, hooks |> List.map (fun hook -> { hook with Pay = Unpaid }))
+                              | event -> event) }
+
+              let back =
+                  [ unpaid (taken true)
+                    walkIn 1
+                    page 2 [ GoalRefused(HookKey "h1"); wayBack ]
+                    page 3 [ ItemTransferred(stamp.Id, HeldBy miraId); PartyMoved(town, opened.Party) ] ]
+
+              let playSaying (input: string) pages ops =
+                  ReplyTests.playOn
+                      input
+                      (new JobJudge("NO"))
+                      pages
+                      talk
+                      { stub with Ops = ops }
+                      { stub with Ops = [] }
+                      "They talk."
+
+              let coin (page: Page) =
+                  Evolve.pageEvents page
+                  |> List.sumBy (function
+                      | GoldChanged(_, gold) -> gold
+                      | _ -> 0)
+
+              let! (ending: Page), _, _, _ = playSaying "Mira gives Wend the owl stamp." back [ ChangeGold(miraId, 2) ]
+
+              Expect.equal (coin ending) 2 "a coin of thanks as the job ends"
+              let later = back @ [ { ending with Number = 4 } ]
+
+              for input, gold in [ "Mira asks Wend for their pay.", 1; "Mira sits down with Wend.", -1 ] do
+                  let! (page: Page), _, (resolving: string list), _ =
+                      playSaying input later [ ChangeGold(miraId, gold) ]
+
+                  Expect.equal (coin page) gold input
+                  Expect.isEmpty page.Rejected "nothing is refused"
+                  Expect.stringContains resolving[0] "A JOB IS OVER" "the writer knows that it is done"
+                  Expect.stringContains resolving[0] "No pay was agreed" "and that there was no pay"
+                  Expect.isFalse (resolving[0].Contains "paid already") "nobody has paid"
+          }
+
           testTask "a whole page: a party that tells the asker no has ended the job, and gets nothing for it (4p)" {
               let stub = ReplyTests.resolutionWith None
               let bram = CharacterId "bram"

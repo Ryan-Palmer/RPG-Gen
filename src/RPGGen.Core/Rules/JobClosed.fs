@@ -10,6 +10,8 @@ type Pay =
     | Paid
     /// Still promised: the promise pays it.
     | Owed
+    /// Done, and no pay was ever offered: coin between them is a gift, as with anybody.
+    | Free
     | Nothing
 
 /// A job whose quest is over.
@@ -30,6 +32,7 @@ let private closed (world: World) : Closed list =
                 | Active -> None
                 | Failed _ -> Some Nothing
                 | Completed _ when JobPayment.isOwed world who hook -> Some Owed
+                | Completed _ when hook.Pay.IsUnpaid -> Some Free
                 | Completed _ -> Some Paid)
             |> Option.map (fun pay ->
                 { Job = hook
@@ -63,7 +66,7 @@ let private isBought (world: World) (op: Op) =
     | _ -> false
 
 let private paidOnce =
-    "the job is over and has been paid, once for good: nobody pays or promises coin for it again. Leave this out, and write the Beat, the Reply and the Summary anew, so that the one who asked answers in words only"
+    "the job is over and has been paid: nobody pays or promises coin for it again. Leave this out, and write the Beat, the Reply and the Summary anew, so that the one who asked answers in words only"
 
 let private noPay =
     "the party did not do the job, so the one who asked pays nothing and promises nothing, not even for their trouble. Leave this out, and write the Beat, the Reply and the Summary anew, without any coin"
@@ -89,7 +92,8 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
 
         // A job that this answer completes is paid by code (`JobPaid`); one that it fails pays nothing at once.
         let isOver (job: Closed) =
-            job.Pay.IsNothing || World.tryQuest job.Quest start |> Option.exists _.Status.IsCompleted
+            not job.Pay.IsFree
+            && (job.Pay.IsNothing || World.tryQuest job.Quest start |> Option.exists _.Status.IsCompleted)
 
         let jobs = closed after |> List.filter isOver
         let ofJobs = after.Hooks |> List.choose (_.Place >> Option.bind _.Thing)
@@ -119,7 +123,8 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
                     | _, ChangeGold(who, gold), world when gold > 0 && isMember world who -> int64 gold
                     | _ -> 0L)
 
-            let isPay = JobPayment.isWhole after (SideQuests.gold start job.Job.Pay) 0 gained
+            let sum = SideQuests.gold start job.Job.Pay
+            let isPay = JobPayment.isWhole after sum 0 gained
 
             /// Goods are the coin's reason, but not where it comes to just the job's pay for a thing worth less: the job's own thing may
             /// have another name by now.
@@ -152,7 +157,8 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
             let isTakenBack =
                 // Half the pay or more: a drink or a bed costs less.
                 gone > 0L
-                && gone * 2L >= int64 (SideQuests.gold start job.Job.Pay)
+                && sum > 0
+                && gone * 2L >= int64 sum
                 && not (parting.IsMatch denials.Said)
                 && not (accepted |> List.exists (fun (_, op, world) -> isBought world op))
 
@@ -171,7 +177,8 @@ let refused (denials: Denials.Denials) (accepted: (int * Op * World) list) (afte
                         Some(
                             index,
                             match job.Pay with
-                            | Paid -> paidOnce
+                            | Paid
+                            | Free -> paidOnce
                             | Owed -> owed
                             | Nothing -> noPay
                         )

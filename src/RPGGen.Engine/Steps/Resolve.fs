@@ -843,7 +843,7 @@ let resolveWith
             | Some({ Ask = { Person = who
                              Favour = Asked.Favour.Reward }
                      Yes = true } as answer) when
-                closed |> List.exists (fun job -> job.Asker = who)
+                closed |> List.exists (fun job -> job.Asker = who && not job.Pay.IsFree)
                 || refusing |> List.exists (fun job -> job.Asker.Id = who)
                 ->
                 Some { answer with Yes = false }

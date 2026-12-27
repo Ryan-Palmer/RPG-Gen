@@ -56,7 +56,10 @@ let private settleOne (world: World) (refused: Set<QuestId>) (settled: Settled) 
     let pay, others = ops |> List.partition (isPay world terms.Asker ops)
     let sum = pay |> List.sumBy (written world)
 
-    if isEnded && canPay world ops terms.Asker then
+    // A job with no pay: a coin of thanks is the asker's own, as any gift.
+    if terms.Sum = 0 then
+        settled
+    elif isEnded && canPay world ops terms.Asker then
         let left = max 0 (terms.Sum - terms.Given)
 
         let shares =
