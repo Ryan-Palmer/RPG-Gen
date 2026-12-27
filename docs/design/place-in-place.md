@@ -53,13 +53,15 @@ The storyteller's answer makes the inside or the edge of a known place as a new 
 
 ## 4. The design
 
-**Part 1, code, by names. Built, 27 December** (`Slug.isPartOf`, `placeNamed`). A new place whose name is a known place's name and one word for a part of it (interior, inside, entrance, doorway, edge) is that place, if the known one is here or next door. It is in `Decide.fs`, which #552 does not change.
+**Part 1, code, by names. Built, 27 December** (`Slug.isInsideOf`, `Slug.isEdgeOf`, `placeNamed`). A new place whose name is a known place's name and one word for its inside (interior, inside) is that place, if the known one is here or next door. With a word for its edge (edge, entrance, doorway) it is that place only where the party stands in it. It is in `Decide.fs`, which #552 does not change.
 
-- On 4,958 places that pages made since 8 December it speaks on 33. I found none wrong and one in doubt (the inside of a "Customs House Side Door"; `names.fsx`). It catches 6 of the 7 insides above, and few of the spots.
-- **"Within" and "threshold" are left out:** none of the 33 has them. I read the pages behind each edge, entrance and doorway (6): all are a part.
+- On 4,958 places that pages made since 8 December it spoke on 33 in its first form. I found none wrong and one in doubt (the inside of a "Customs House Side Door"; `names.fsx`). It catches 6 of the 7 insides above, and few of the spots.
+- **"Within" and "threshold" are left out:** no saved name has them. I read the pages behind each edge, entrance and doorway. The 4 where the party stood there are right. The 2 next door were never entered, so they show nothing, and at the edge of a wood you are not yet in it: those are made as before.
 - **A place that the plan has by such a name is still made**, until it is made once. Without that, the plan's place would never be there, nor its events.
-- **The count again, through `Decide` itself:** the same 33 of 4,966.
-- **Nothing in an answer can point at the place that is not made:** the storyteller chooses places by id from those that are there, or "here".
+- **The count again, through `Decide` itself, with the party and the joint as on the page:** 32 of 4,970, 22 of them entered.
+- **An order that then changes nothing** (the party is in the place already) is accepted, not refused: no repair is called.
+- **Things:** a new thing that the answer puts, by id, in the place they left goes with the party, as for a really new place (#519).
+- **Nothing in an answer can point at the place that is not made:** its schema offers only the ids of places that are there, and "here".
 - I took out a looser form after reading those 33, so they are not a test of it. The looser form was wrong: "Cave Interior" for the Cave Mouth, "Chapel Interior" for the Chapel Alcove.
 - A cellar, a parlour or an upstairs room is never touched: their words are not on the list.
 

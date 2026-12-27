@@ -538,8 +538,9 @@ let private decideCreateItem (world: World) (spec: NewItem) : Checked<Event list
 /// The place a CreateLocation names that is already there (#368): the same name but for case and "the". Two inns may
 /// each have a Common Room, so the name is enough only for the place it is to be joined to (the party's when it names
 /// none) or one right beside that; farther off the description must be word for word the same too.
-/// So is the inside or the edge of the joint or of one beside it (#560, docs/design/place-in-place.md): "The Gull Interior" is
-/// the Gull, where what waits for the party waits. But a place that the plan has by that name is made.
+/// So is the inside of the joint or of one beside it (#560, docs/design/place-in-place.md): "The Gull Interior" is the Gull,
+/// where what waits for the party waits. The edge or the doorway only of the place where the party is. But a place that the
+/// plan has by that name is made.
 let private placeNamed (world: World) (spec: NewLocation) (connect: LocationId option) =
     let joint = connect |> Option.defaultValue world.PartyLocation
 
@@ -565,7 +566,9 @@ let private placeNamed (world: World) (spec: NewLocation) (connect: LocationId o
     let whole () =
         world.Locations.Values
         |> Seq.tryFind (fun location ->
-            (location.Id = joint || beside location) && Slug.isPartOf location.Name spec.Name)
+            (location.Id = joint || beside location)
+            && (Slug.isInsideOf location.Name spec.Name
+                || location.Id = world.PartyLocation && Slug.isEdgeOf location.Name spec.Name))
 
     [ (fun (location: Location) -> location.Id = joint); beside; toldTheSame ]
     |> List.tryPick (fun isIt -> named |> List.tryFind isIt)
@@ -1407,18 +1410,22 @@ type private Verdict =
 
 /// A new thing found where the answer has taken the party, a place it made (#519, docs/design/new-place-finds.md). That
 /// place has no id the answer could write, so the thing is often put, by id, in a place from before the page (`start`):
-/// it is decided as made "here". Not when a `later` op moves the party again: then the id says where they went.
-let private foundHere (start: World) (world: World) (later: Op list) (op: Op) =
+/// it is decided as made "here". So too when the place it made was there already (`placeNamed`), by the `earlier` ops that
+/// stood. Not when a `later` op moves the party again: then the id says where they went.
+let private foundHere (start: World) (world: World) (earlier: Op list) (later: Op list) (op: Op) =
     let moves op =
         match op with
         | MoveParty _ -> true
         | CreateLocation place -> place.PartyEntersNow
         | _ -> false
 
+    let isMade =
+        not (start.Locations.ContainsKey world.PartyLocation)
+        || world.PartyLocation <> start.PartyLocation
+           && earlier |> List.tryFindBack moves |> Option.exists _.IsCreateLocation
+
     match op with
-    | CreateItem({ Destination = Destination(PlaceIn start _) } as spec) when
-        not (start.Locations.ContainsKey world.PartyLocation || List.exists moves later)
-        ->
+    | CreateItem({ Destination = Destination(PlaceIn start _) } as spec) when isMade && not (List.exists moves later) ->
         CreateItem
             { spec with
                 Destination = Destination "here" }
@@ -1470,7 +1477,8 @@ let private applyPass (ctx: Context) (world: World) (judged: (Op * Verdict) list
             match verdict with
             | Unjudged ->
                 let later = judged |> List.skip (index + 1) |> List.map fst
-                decideFrom start ctx world (foundHere start world later op)
+                let earlier = accepted |> List.map (fun (_, op, _) -> op)
+                decideFrom start ctx world (foundHere start world earlier later op)
             | Refused reasons -> Error reasons
             | Repeats reason -> Error [ reason ]
 

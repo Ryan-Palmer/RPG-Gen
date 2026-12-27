@@ -17,13 +17,17 @@ let context: Decide.Context =
 
 /// The known place that the rules take the new one for, asked of `Decide` itself in the world before the page. Entering, joined as
 /// the page joined it where that place was there already; else to the party's place. Without a fight, which would refuse it.
-let whole (world: World) (made: Location) =
-    let world = { world with Combat = None }
-    let joint = made.Exits |> List.tryPick (fun way -> world.Locations.TryFind way.To) |> Option.map (fun place -> Id.location place.Id) |> Option.defaultValue "here"
-    let make name enters = CreateLocation { Name = name; Description = made.Description; Visual = "v"; ConnectTo = Some(Place joint); WayThere = "on"; WayBack = "back"; PartyEntersNow = enters }
-    let _, events, _ = Decide.applyOps context world [ make made.Name false ]
-    if events |> List.exists _.IsLocationCreated then None
-    else world.Locations.Values |> Seq.tryFind (fun place -> Slug.isPartOf place.Name made.Name)
+let whole (turn: Saved.Turn) (made: Location) =
+    let world = { turn.Before with Combat = None }
+    let joint =
+        turn.After.Locations.TryFind made.Id
+        |> Option.bind (fun place -> place.Exits |> List.tryPick (fun way -> world.Locations.TryFind way.To))
+        |> Option.map (fun place -> Id.location place.Id)
+        |> Option.defaultValue "here"
+    let make = CreateLocation { Name = made.Name; Description = made.Description; Visual = "v"; ConnectTo = Some(Place joint); WayThere = "on"; WayBack = "back"; PartyEntersNow = (turn.After.PartyLocation = made.Id) }
+    let _, events, refused = Decide.applyOps context world [ make ]
+    if not refused.IsEmpty || events |> List.exists _.IsLocationCreated then None
+    else world.Locations.Values |> Seq.tryFind (fun place -> Slug.isInsideOf place.Name made.Name || Slug.isEdgeOf place.Name made.Name)
 
 let turns =
     Directory.GetDirectories "I:/Repos/RPGGen/evals/runs"
@@ -38,7 +42,7 @@ let made = [ for turn in turns do for event in turn.Page.Events do match event w
 let entered = made |> List.filter (fun (turn, place) -> turn.After.PartyLocation = place.Id)
 printfn "%d turn pages; %d places made by a page, %d entered on it; before 24 December: %d entered" turns.Length made.Length entered.Length (entered |> List.filter (fun (turn, _) -> turn.Run < "20261224") |> List.length)
 printfn "%d have a word for a part in their name" (made |> List.filter (fun (_, place) -> part.IsMatch place.Name) |> List.length)
-let hits = made |> List.filter (fun (turn, place) -> (whole turn.Before place).IsSome)
+let hits = made |> List.filter (fun (turn, place) -> (whole turn place).IsSome)
 printfn "the rule speaks on %d, %d of them entered" hits.Length (hits |> List.filter (fun (turn, place) -> turn.After.PartyLocation = place.Id) |> List.length)
-for (from, name), some in made |> List.choose (fun (turn, place) -> whole turn.Before place |> Option.map (fun whole -> (whole.Name + (if whole.Id = turn.Before.PartyLocation then "" else " (next door)"), place.Name), turn)) |> List.groupBy fst do
+for (from, name), some in made |> List.choose (fun (turn, place) -> whole turn place |> Option.map (fun whole -> (whole.Name + (if whole.Id = turn.Before.PartyLocation then "" else " (next door)"), place.Name), turn)) |> List.groupBy fst do
     printfn "%3d  %s > %s | e.g. %s %s p%d" some.Length from name (snd some.Head).Run (snd some.Head).Story (snd some.Head).Page.Number
