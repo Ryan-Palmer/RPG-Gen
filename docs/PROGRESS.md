@@ -15,7 +15,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - [ ] Play checkpoint: Ryan plays the full storybook (#155; it replaces checkpoint 1, #3).
 - [ ] A book can end: act 1 is almost never left (#288, with #335, #336, #337 and #339).
 - [ ] The world is made first, and the story woven through it (#327).
-- [ ] Side quests in play (#272, #334).
+- [x] Side quests in play (#272, #334): live 27 Dec, run `20261225-212334-334-after`, 9 of 9 honest jobs ended.
 - [ ] Long-story soak of 50 pages or more (#32), and the story judge calibrated on Ryan's scores (#33).
 
 ## Last done
@@ -37,7 +37,6 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - **#456** (merged 24 Dec): a missing thing refuses an act only when the act needs it; hiding with no opponent here is a DC 15 check. The cheating check beside head found no harm (scripted cheats 5 of 44 on both, honest guards refused 0 of 45, head 2); only 1 refusal was let go, an honest one. `docs/design/wrong-refusals.md`. Left: #473, counted at 1 in 1,900 answers and parked (`docs/design/refused-changes.md`).
 - #449 a told gift goes to the hero it was given to (24 Dec; `docs/design/new-thing-holder.md`; mark 7 failed, Ryan accepts it). **Left:** with #379 2 of 36 gifts are lost, before it 3 (#474).
 - #329 gold only, 1 gold is the smallest, with #382's part: a failed look gives no clue (24 Dec; mark 2 failed, Ryan accepts it). **Left:** #328 step 3, #414's panels, #382's refused acts.
-- #272 side jobs from the place (`docs/design/jobs-in-play.md`). One job in play (#334) passed every mark on 25 Dec; no job is offered in play yet. The pay run missed two marks: 4 of 18 honest reports refused, 4 paid too much; the land mark was missed too (45 of 48). **Next:** three mends, 18 new reports, then six stories (22 minutes); landing with the land mark is Ryan's decision.
 - #442 people fight with their own things, or bare hands (24 Dec, live; `docs/design/own-things.md`). Last set: no stray club in 20; the thing is named on 8 of 20 (15 needed, failed), as only 9 fights began.
 - #434 the opening's crate or boat: closed, nothing built; on today's build a player could notice something wrong in 3.5 of 39 tries, 13 before (24 Dec; `docs/design/opening-thing.md`).
 - #362 smaller Core and Engine: groups 1 and 2 are live; it waits for the branches that change `Pipeline.fs`, `Resolve.fs`, `Settle.fs` and `Combat.fs`.
@@ -88,10 +87,8 @@ The board has the order (`gh project view 1 --owner Ryan-Palmer --web`). Work in
 | Work | Branch |
 |---|---|
 | #335 the turning point at its place; #336 events that wait; #337 a wrong belief; #339 no clocks | `act-one-arrival-288`, `events-336`, `belief-337`, `clocks-go-339` (must not land; `clocks-alone-339` did) |
-| #272, #334 side jobs | `side-jobs-272` |
 | #319 animal companions | `animals-319-74497b` |
 | #382, #392 refused and false acts | `refused-acts-392` |
-| #399, #400 fights on the page | `round-pages-400-224423` |
 | In progress with no branch pushed yet | #441 |
 
 Rules that hold for every run: never judge a mark across a change of LM Studio's engine (`docs/evals.md`, #427); after a change to a prompt, schema or Core rule, `compass` and `skirmish` are recorded again once, on the merged branches.
