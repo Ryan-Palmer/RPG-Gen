@@ -135,7 +135,8 @@ let dropUntold (world: World) (input: string) (texts: string list) (ops: Op list
 
 /// Somebody lets go of what the words after it name, up to the next preposition: "hurls his dagger at the thug", "throws at the wolf
 /// her spear", never "throws herself at him with her dagger". To put or slide a thing is so only when it goes down or away: "puts
-/// her sword through him" is a blow. A hand is no giving: "with both hands", "her off-hand dagger".
+/// her sword through him" is a blow. A hand is no giving: "with both hands", "her off-hand dagger",
+/// "passes her sword to her other hand".
 let private letsGoOf =
     let word =
         @"(?!(?:with|at|and|then|to|in|into|for|against|from|by|on|onto|across|through|as|while|using)\b)[\w'’-]+"
@@ -143,17 +144,20 @@ let private letsGoOf =
     let throws =
         $@"(?:throw(?:s|ing)?|threw|hurl\w*|toss\w*|fling\w*|flung|lob(?:s|bed|bing)?|chuck\w*|launch\w*)(?: (?:at|to|towards?) {word}(?: {word}){{0,2}})?"
 
+    let toOwnHand =
+        @"[^.,;]* (?:to|into) (?:his|her|their|my|your|the) (?:other|left|right|off|free)[ -]hand\b"
+
     let gives =
         @"drop\w*|giv(?:es?|ing)|gave|pass(?:es|ed|ing)?|offer\w*|surrender\w*|yield\w*|discard\w*|leav(?:es?|ing)|let(?:s|ting)? go of|cast(?:s|ing)? (?=down|aside|away)"
 
     let hands =
-        @"(?<!\b(?:both|his|her|their|my|your|two|one|off|free|left|right|other|main|bare|own|each|the|a|in|by) )hand(?:s|ed|ing)?"
+        @"(?<!\b(?:both|his|her|their|my|your|two|one|off|free|left|right|other|main|bare|own|each|the|a|in|by|\w+['’]s?) )hand(?:s|ed|ing)?"
 
     let puts =
         @"(?:lay(?:s|ing)?|laid|put(?:s|ting)?|set(?:s|ting)?|slid(?:es?|ing)?)(?=(?: [\w'’-]+){0,3} (?:down|aside|away|across|on|onto)\b)"
 
     Regex(
-        $@"(?<!-)\b(?:{throws}|{gives}|{hands}|{puts})((?:(?: |(?<= )){word}){{1,6}})",
+        $@"(?<!-)\b(?!(?:pass|toss|throw){toOwnHand})(?:{throws}|{gives}|{hands}|{puts})((?:(?: |(?<= )){word}){{1,6}})",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 

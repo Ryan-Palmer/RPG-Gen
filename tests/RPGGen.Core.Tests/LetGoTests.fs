@@ -180,6 +180,8 @@ let weaponTests =
                     "hammer", "Mira raises her warhammer in both hands."
                     "hammer", "Mira swings with both hands her warhammer."
                     "knife", "Mira stabs with her off-hand dagger."
+                    "knife", "Mira's hand finds her dagger."
+                    "sword", "Mira passes her sword to her other hand."
                     "sword", "Mira swings her two-handed sword."
                     "bow", "Mira passes the thug and draws her longbow." ])
           testList
