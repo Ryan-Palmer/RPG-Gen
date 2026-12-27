@@ -121,3 +121,38 @@ measured, and the mark does not pass by default.
 
 **GPU:** the 7.5 minutes left and 10 more.
 
+## Result of places first (27 December): all marks pass, and the walk does not lead to the act's end
+
+7 unread worlds, J and today (T) side by side, clue call left out in both. Files: `spikes/event-place-469/run2/`.
+
+| | Mark | J | Today, same worlds | Bar |
+|---|---|---|---|---|
+| J1 | event and place fit, both readers | 26 of 30 | 26 of 33 | 24 of 30 |
+| J2 | act 1 events away from the start that fit | 15 | 6 | at least 6 |
+| J3 | one story, each reader | 6 and 6 of 7 | 7 and 6 of 7 | J at least today's less 1 |
+| J4 | seconds for act 1's call, median | 4.4 | 4.6 | reported |
+
+The one-story brief was tried first: 8 of 8 true plans and 0 of 8 spoiled ones, both readers. The spoiled ones (another world's
+events) are easy to see, so it would catch a gross break, not a weak thread. The turning point's question adds about 2 s.
+
+**What the marks do not show:**
+
+- **The act's end is not at the end of the way.** The spine named no place for act 1's turning point in any of the 7, so
+  the call was told it happens at the last place, and it was asked for afterwards. The answer was the last place in 1 of 7
+  and **the start in 4.** The spine's sentence is fixed before the places exist. So the party walks out and comes back.
+- **The walks are short.** Three rooms of a train, a vault or a cloister; a table and its floor. The call was asked for
+  places near enough to walk to. It is movement, not a journey.
+- J2 is mostly by construction: code puts events 2 and 3 away. The fit mark is what tests it.
+
+**GPU:** about 18.5 minutes over both rounds, 1 more than allowed (today's plans on the 8 play worlds took 4 minutes).
+
+## How the places would become real (before any build)
+
+Today a cast place is made by `CastMade.creation`: `CreateLocation` with an exit from where the party is, when a clue is
+sited or a page names it. For a way, code would make the act's places when the act's events are written, each with its exit
+from the one before (`ConnectTo` = the previous place, not "here"), and bind the cast entries to them. After the page, the
+road step measures each new way as it does now (`RoadStep.measureNew`, then `WayMeasured`).
+
+To check before a build: that one batch of ops can connect to a place made just before it (not tried), and that the map and
+the exits do not show places the heroes have not heard of.
+
