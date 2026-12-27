@@ -24,10 +24,10 @@ Normal difficulty, eval mode, notebook and chronicle on, no pictures. Do not tun
 bash spikes/rehearsal/go.sh <commit> <label> 6        # about 35 GPU minutes; 12 takes about 70
 ```
 
-It builds the commit in a worktree of its own, stops if the frozen sets have changed or the build cannot read the old stories, plays, checks each job, counts the acts that end (`acts.fsx`) in the new and the old stories, and draws the readers' files. With `CHECK=1` in front it stops before the first story.
+It builds the commit in a worktree of its own, stops if the frozen sets or the players' prompts have changed, if one of the scripts does not run on this build, or if Gemma is not in eval mode (the switch is the coordinator's), plays, checks each job, counts the acts that end (`acts.fsx`) in the new and the old stories, and draws the readers' files. With `CHECK=1` in front it stops before the first story.
 
 1. **Before play,** write down which of the three faults the change should lower, and how many stories.
-2. **Build and play,** about 29 GPU minutes for six stories, on the coordinator's yes. Each job is checked at once for a failed story, a dead hero and a repeated page.
+2. **Build and play,** about 35 GPU minutes for six stories (29 on 25 December), on the coordinator's yes. Each job is checked at once for a failed story, a dead hero and a repeated page.
    ```
    dotnet build src/RPGGen.Eval -o .run/eval-new
    bash spikes/rehearsal/play.sh <label> .run/eval-new        # seeds 1 and 2; a third argument 3 plays seeds 3 and 4
@@ -69,7 +69,7 @@ From the noise of reading 2 (`score.fsx plan`; mended 27 December, the first tab
 | 3. A danger that never comes (12 pages) | 6 | 8.1 | 7: 41%; 11: 79% |
 | | 12 | 6.3 | 7: 61%; 9: 82% |
 
-- **The smallest run that tells a real fall is six new stories beside the twelve old ones:** one a seed, two a world, which is the least the sheet can count. It shows only a big step: fault 1 down by 1, fault 2 down by 1.5 to 2 (from "weakened the whole story" to "I noticed it"), fault 3 all but gone. A "not shown" from six says little.
+- **The smallest run that tells a real fall is six new stories beside the twelve old ones:** two a world, which is the least the sheet can count. It shows only a big step: fault 1 down by 1, fault 2 down by 1.5 to 2 (from "weakened the whole story" to "I noticed it"), fault 3 all but gone. A "not shown" from six says little.
 - **Twelve new ones** cost 35 GPU minutes more and find a fall of 1.5 in fault 2 on 93 of 100 readings, not 75.
 - Readers: 27 for six new stories, 36 for twelve.
 

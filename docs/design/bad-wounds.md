@@ -154,10 +154,11 @@ The coordinator asked again, for heroes below half. Sections 2 to 5 are a quarte
 | Later pages, the player's words speak of the wound, care or rest | 6 | 4 |
 | **Later pages, the player's words do not** | **80** | **6 (8%)** |
 
+- **Both counts together, all heroes below half:** the old wound is told on 10 of 181 later pages (6%) on which the player does not speak of it.
 - By my reading one of the 6 is a new knock, so the old wound is told on **5 of 80, all in two stories**, and all by the fourth page. On pages 7 to 12 of a stretch: 0 of 33.
 - No page of the 110 says that the hero is sound or fresh. So a line that says they are hurt would not have stood against any of these pages.
 
-**Is the writer given it?** Only as a number, as section 1 says: `HP 4/10` in the sheet of every page. In words ("and is badly hurt") only on the page of the blow. Nothing later says what the number means.
+**Is the writer given it?** Only as a number, as section 1 says, and so on v2 of today (`5d850e9f2`): `HP 4/10` in the sheet of every page. In words ("and is badly hurt") only on the page of the blow. Nothing later says what the number means.
 
 ## 8. A proposal: the line is code's own, on the page (not built; waits for a yes)
 
@@ -165,18 +166,18 @@ Both tries of sections 3 to 5 asked the *Narrator* to tell the wound. The trade 
 
 - **What:** one short sentence that is a feeling and nothing else, from a table of about 20. It holds in every scene: whether they walk, talk, sit or hide, in any light and weather. No place on the body, no thing done, no wish, no "worse" or "better". Drafts: "The wound still hurt Mira." "Mira had not forgotten the wound; it did not let her."
 - **"Wound" only after a blow.** Hit points also go by cold, poison, fire or a fall. The log has the kind of damage, so the table has rows for a blow or a fall, for fire, and for the rest ("Mira still felt weak and ill").
-- **Whom and when:** as section 4 left it: the worst-off hero who can act, below half; the first two pages after the blow, then every fifth; never on a page with a new hurt or a cure, a round page, a journey page, or when the player's words speak of the wound. It would be due on at most 143 of the 464 hero-pages, and 86 of the 247 below.
+- **Whom and when:** as section 4 left it: the worst-off hero who can act, below half; the first two pages after the blow, then every fifth; never on a page with a new hurt or a cure, a round page, a journey page, or when the player's words speak of the wound. It would be due on about 143 of the 464 hero-pages, and 86 of the 247 below: some fall away for a cure or a new hurt, and the first page after a fight, which the script does not count, comes on top.
 - **Where:** a paragraph of its own above the storyteller's, as `Prompts.undone` stands now. At the end it would spoil the page's last line.
 - **No rule effect:** no op, no condition, no dice. The Resolver and the Narrator read the last page, so the next page could make something of it; mark 4 looks at that.
-- **No sentence twice in a story** until all of its row are used.
+- **No sentence twice in a story** until all of its row are used. The table goes beside `Tables/Journeys.fs` (#461), which is the case we have of sentences that are true whatever the state is, with a check in `TablesTests`: no place on the body, no "they", no deed.
 
 | # | Mark | Needed |
 |---|---|---|
 | 1 | The line set above 60 saved pages where it is due, by code, no model: a blind reader finds it false beside the page (two readers, both) | at most 1 of 60 |
 | 2 | The same pages: the line has the hero do, want or decide something | 0 |
-| 3 | The same pages, among 60 without it: the reader names the first paragraph as one that does not belong | at most 6 of 60 |
+| 3 | The same pages, among 60 others without it: the reader names the first paragraph as one that does not belong | at most 6 more of 60 than without |
 | 4 | 40 next pages told twice, with and without the line on the page before: a new damage, condition, DC, refusal or lost act because of the wound (both readers) | at most 1 more than without |
 | 5 | The same 40: the Narrator says the line's words again | at most 2 |
 | 6 | Tests: the days, the kinds of damage, no sentence twice; both cassettes replay | all |
 
-Marks 1 to 3 need no GPU and come first: a miss there ends it. Mark 4 and 5 need about 10 GPU minutes. The 92 pages of the two gates are spent; the pages must be new.
+Marks 1 to 3 need no GPU and come first: a miss there ends it. Mark 4 and 5 need about 10 GPU minutes. The 92 pages of the two gates and the 110 of section 7 are spent; the pages must be new.
