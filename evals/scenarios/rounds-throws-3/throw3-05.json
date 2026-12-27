@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "535-starts",
+    "Scenario": "throw3-05",
+    "Seed": 1,
+    "Page": 0
+  },
+  "opening": "compass",
+  "script": [
+    "Bram hurls the longsword at Grey Wolf, and Mira throws the dagger at Grey Wolf.",
+    "Bram attacks Grey Wolf, while Mira scoops up the dagger and tumbles past Grey Wolf."
+  ],
+  "untilFightEnds": true
+}

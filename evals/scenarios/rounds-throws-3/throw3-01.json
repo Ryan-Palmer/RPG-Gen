@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Run": "535-starts",
+    "Scenario": "throw3-01",
+    "Seed": 1,
+    "Page": 9
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde hurls the warhammer at Pale Wanderer, and Pip throws the shortsword at Pale Wanderer.",
+    "Hilde smites Pale Wanderer, while Pip snatches up the shortsword and dives behind cover."
+  ],
+  "untilFightEnds": true
+}

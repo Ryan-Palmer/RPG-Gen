@@ -138,3 +138,23 @@ The time limit stopped the run in the last fight, which left no page. Seven figh
 - **The other wrong page:** a hero whose hammer lies on the ground falls, and "her hammer clattered against the ground". Both readers call it borderline.
 - A hurled rock is still an unarmed strike in the dice, as before.
 - `rounds-throws-2` is spent.
+
+## 9. Six fights that last (marks written before any run)
+
+`evals/scenarios/rounds-throws-3` (`fights-3.fsx`), for the failed mark of section 8 and what it could not measure. Two rounds each, up to 5 minutes of GPU. In round 1 both heroes throw a weapon. In
+round 2 six acts pick a weapon up and do more, and six blows follow: three name no weapon, two are smites (one names the hammer), one names the dagger.
+
+**The setting is made easier, not the code:** the starts are saved pages with events of ours on the last one. The heroes have level 3 (Hilde the paladin can smite from level 2), each foe has 40 hit points. So the heroes
+stand in round 2, and the foe too.
+
+By the log (`score-3.fsx`, also written before the run). An act or a blow counts as measured when the weapon lay on the ground as the round began and the hero's turn was played.
+
+| Mark | Limit |
+|---|---|
+| Acts that pick the weapon up and do more: it is in hand after the act, and a check or contest in the plan is rolled | at most 1 missed, at least 4 measured |
+| Later blows, the smites among them: struck with that weapon, not refused, not unarmed | none missed, at least 4 measured |
+| Thrown in round 1, if the turn was played: on the ground after the act | at most 1 missed |
+| Fights that the party wins or the foes run from: the weapon is with its owner at the end | all |
+| Pages against the log, by both blind readers (same brief) | at most 2 |
+
+A mark missed goes to the coordinator with its count. There is no third mend here.
