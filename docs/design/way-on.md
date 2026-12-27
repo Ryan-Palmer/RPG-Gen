@@ -44,7 +44,7 @@ such successes later.
 
 The trigger is not rare: in the eight stories, 8 to 20 pages in 24 (or 36) had such a success, the first on pages 1 to 4.
 
-**Not chosen:** better clue sites in the plan alone (the 57% that are never the aim stay unheard); a line on a quiet page
+**Not chosen:** better clue sites in the plan alone (the 43% that are never the aim stay unheard); a line on a quiet page
 (a count of pages, which Ryan refused); proofs.
 
 ## Marks, set now
