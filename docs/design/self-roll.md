@@ -33,7 +33,7 @@ This rule is for "somebody the page has named can be aimed at". It takes away on
 
 **Today** (`PlayersView.opens`, #432): a person's name opens by the whole name as it is written, or by a last word or first name with its capital. Small letters are kept out on purpose: "at low tide" is not the Low Tide, and "the Saltmarsh guild" is not the Saltmarsh Smugglers. A name of two words may end in small letters ("the Saltmarsh messenger"). A name of **one** word has no such way, so "the smugglers" never opens The Smugglers.
 
-**Proposed:** a person whose whole name is one role word (`isRole`: The Smugglers, The Messenger) also opens when a page writes "the smugglers" in small letters, with at most two describing words between, **and** they stand where that page plays, **and** nobody else there has that role. The same number only: "the smuggler" does not open The Smugglers.
+**Proposed:** a person whose whole name is one role word (`isRole`: The Smugglers, The Messenger) also opens when a page writes "the smugglers" in small letters, with at most two describing words between, **and** they stand where that page plays, **and** nobody else there has that role. A few roles are things as well (hand, voice, shadow, cloak, watch, debt, company, customs) and stay as they are; no saved name is one of them. The same number only: "the smuggler" does not open The Smugglers.
 
 **Where:** in `PlayersView.unrevealedOn`, which reads each page with the names of its time. It needs one thing more, where the person and the party were on that page, and only for a secret whose name is one role word. The two conditions on place are a guard for Ryan's rule: no saved story tests them (0 elsewhere, 0 shared), so only the unit tests do.
 
@@ -55,6 +55,8 @@ So the wider rule breaks Ryan's rule, and I leave it out.
 **Not reached by either rule.** Rusk was in view and named. The question whether the line invites him said yes (0.97, 0.99). It needs its own ticket or a place in #224's.
 
 ## Marks
+
+Both rules said yes to by the coordinator, 27 December. The marks were frozen before the first run of the new code.
 
 | | Offline, before it lands | Mark |
 |---|---|---|
