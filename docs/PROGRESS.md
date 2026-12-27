@@ -80,6 +80,8 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #552 the page walks the party on, the log does not | `walk-stays.md` § 11: a place field named a wrong place on 18 of 180 pages | A new design; #435 is the same fault |
 | #495, #527 a torch burns again; somebody who left is there | `state-forgets.md`: 1 case since 24 Dec; 4 people in 24 stories | Seen in Ryan’s own play |
 | #513, #487 a hero spoken to acts; quiet words played as the deed | `talk-acts.md`: 17 of 11,291 pages, nearly all scripted lines | One question with fixed marks, not run |
+| #453 a journey by typed words | `typed-journeys.md`: an offer under the page would be useful on 1 page in 350 | Ryan types a journey and the page does not go |
+| #528 a bad wound never mentioned again | `bad-wounds.md`: told on 10 of 181 later pages; two tries failed | Ryan misses it in play |
 | #288 point to the event again; going-away words | `act-end.md`, `event-waits.md`: both failed | 80 blind lines are unread, for another design |
 
 ## Next step
