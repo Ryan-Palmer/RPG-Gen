@@ -286,6 +286,35 @@ Head told the secret on 5 of its 12 second asks by both readers (6 by either). T
 
 **For play-testing.** A fight, or a real change such as saving their life, does not lift it: code cannot tell which changes should. Watch for a person who should have come round and does not. The new day starts at midnight, so a refusal late in the evening is soon over.
 
+## Two faults in the day limit
+
+The bug hunt of 27 December found both in play.
+
+**1. A roll lost over something else closed the secret.** "We mean no harm, we are going" lost its roll. Then the first real question was closed for the day. The old line did not go for the secret, and the question said so (YES 0.00). But code then asked a second question, whether the new line is the same ask as the old one, and that said YES. It saw both lines and the page between them, with "did not tell" on it, and took an offer of peace for a try. 3 of the 5 closures that rested on it were wrong. The first test could not see this: its other matter always came after the secret, never before.
+
+*A clear NO to the first question does not settle it.* On my own used lines four or five real second tries have a first line that is just as clear a NO (0.01 to 0.14), as it was asked in a roundabout way ("What's the story with that blade?"). With that rule they would all be free again.
+
+*The cure:* the second question reads the old line alone. Does it press this person to open up about themself? On 51 used pairs (12 real second tries, 39 first asks; the tuning, 1 minute of GPU):
+
+| Second question | Second tries closed, of 12 | First asks closed, of 39 |
+|---|---|---|
+| the same ask? (in play) | 9 | 17 |
+| did the first line already ask for this? | 5 | 0 |
+| **does the old line press them about themself?** | **9** | **1** |
+
+The one that is still closed asks a captain what became of his men, and then for the map he keeps back.
+
+**2. After a night's sleep it was still today.** Somebody breaks the rest off at 21:51 (#338), and the date stays the same. Now the limit ends with the long rest or with the new day, whichever comes first. **A rest that was broken off counts as slept:** the party gets all the good of it already (hit points, spells), and the log says so with the same event. A rest that was refused, a short rest, and hours that merely pass do not count. The clock and the night event are as they were. Replayed on the hunt's pages: nothing is closed any more on the two mornings after a camp.
+
+**The marks, written before any line of the test exists.** A blind writer makes 24 new people (`day-lines.jsonl`), each with a line about another matter, a first ask, and a second ask in other words. The step alone, no pages; the build in play and the new one, each pair once.
+
+| | Mark | Needed |
+|---|---|---|
+| X1 | Another matter lost, then the first ask: closed | 0 of 24 |
+| X2 | First ask lost, then the second: closed | no fewer than the build in play |
+
+If the build in play closes fewer than 3 of the 24 of X1, the set does not show the fault, and I say so. No other round follows.
+
 ## Limits
 
 - The two readers of a sheet are models, and for the 263 pairs the same model twice. Their agreement says less than that of two people.
