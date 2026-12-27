@@ -10,7 +10,7 @@ module Plot =
     /// Field order is the reasoning order: the truth, then the ways to it.
     type Secret = { Truth: string; Clues: Clue list }
 
-    /// Someone's plan (or a danger) as a countdown: what they want, then the steps in order, the outcome last.
+    /// Someone's plan (or a danger): what they want, then the steps in order, the outcome last.
     type Clock =
         { Name: string
           Owner: OwnerId
@@ -32,8 +32,8 @@ module Plot =
     type NextScene = { Scene: Scene }
 
 /// The DM's notebook in motion (#30, docs/design/dm-notebook.md). Pure and with no dice: after each page, `advance`
-/// applies what the page earned and ticks the clocks; `needs` says what the plotter must write; `merge` checks its
-/// drafts. Code owns every tick, trigger and reveal; the model only writes words and answers narrow questions.
+/// applies what the page earned; `needs` says what the plotter must write; `merge` checks its
+/// drafts. Code owns every trigger and reveal; the model only writes words and answers narrow questions.
 module Notebook =
     open FsToolkit.ErrorHandling
 
@@ -79,12 +79,6 @@ module Notebook =
     /// are done or stopped. Older ones stay in the notebook and leave the prompt, so the prompt does not grow with
     /// the story.
     let pastShown = 3
-
-    let pagesPerStep (pace: ClockPace) =
-        match pace with
-        | ClockPace.Fast -> 2
-        | ClockPace.Steady -> 3
-        | ClockPace.Slow -> 5
 
     // ---------- Reading the notebook ----------
 
@@ -478,8 +472,6 @@ module Notebook =
                   Owner = ownerOf world draft.Owner
                   Steps = steps
                   Filled = 0
-                  Every = pagesPerStep draft.Pace
-                  Waited = 0
                   Stopped = false },
                 tidy draft.Wants
             )

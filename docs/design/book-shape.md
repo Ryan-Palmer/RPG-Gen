@@ -161,3 +161,17 @@ Acts 2 and 3 cannot be reached often enough to count: they are played from a sav
 ## 8. Answered
 
 The aim is what the heroes believe and may prove wrong. Missed things may stay missed. The big event waits for its condition where it has one. The players know only what the heroes know.
+
+## 9. What is left of #337 (27 December, read in the code, no model)
+
+| The ticket asks | In v2 |
+|---|---|
+| The map shows only what the party knows | yes, by other work: a place the plan made and no page has named is not on it, and no mark says that an event waits (`PlayersView.seenOn`, `Chart`) |
+| The journal shows a goal the party believes | **no**: it shows the pages' summaries, and no goal. The aim card (step A) is parked: with its last wording, a line in 6 of 21 cuts where the heroes had no aim |
+| Events correct a wrong belief | **no**: v2 holds no belief to correct |
+| A wrong belief is never a dead end | nothing to check yet |
+
+- **No code for it is in v2,** so there is nothing to take out.
+- **`claude/belief-337` cannot land as it is.** It stands on `claude/events-336` and `act-one-arrival-288`, which #469 replaced, and its belief points at their events.
+- **Its first use is served another way:** the way to an act's event is now told by a find or a person (#469), not by a goal in the journal.
+- **Still waiting for it:** `Truth` in a campaign file (`campaign-file.md`).
