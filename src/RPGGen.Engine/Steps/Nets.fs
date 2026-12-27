@@ -87,6 +87,8 @@ let all: Net list =
       acts "strike" (count "strikeasked") (seconds "strikecheck") (count "strikenone")
       // A blow at a foe that a page made next door, which comes in (#541, `Combat.drawnIn`).
       acts "nextDoor" None None (count "nextdoor")
+      // A blow at a creature that only the encounter budget made Indifferent, which lands (#529, `AttackChoice.atCalmed`).
+      acts "calmed" None None (count "calmedstruck")
       // A held weapon that the attack question took with no word of a hand or foot (#543).
       acts "fist" (count "fistasked") (seconds "fistcheck") (count "fistarmed")
       // A blow at a thing (#314).
