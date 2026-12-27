@@ -31,7 +31,7 @@ let spoilerStages =
 /// The companion questions (#224): that one was asked at all says the arc lets a person on the page join (and one never
 /// asked about may own a front), so without spoilers the call and the page's timings of it are left out whole.
 /// So too the question asked only when an event waits where the party stands (#469).
-let private hiddenStage (name: string) = name.StartsWith "companion" || name = "awaycheck"
+let private hiddenStage (name: string) = name.StartsWith "companion" || name = "awaycheck" || name = "wherecheck"
 
 let private shows (spoilers: bool) (line: Store.CallLine) = spoilers || not (hiddenStage line.Stage)
 
@@ -271,6 +271,7 @@ let words (world: World) (event: Event) : string =
     | NightReady _ -> "the DM's plans for the nights change"
     | NightTold _ -> "an event in the night is told"
     // Which event, and where, is the story's secret until a page tells it (#469).
+    | WayFound _
     | BeatDue _
     | BeatGiven _ -> "the DM's plans for the story change"
     // It may hold the spots of places that no page has shown yet (#327).

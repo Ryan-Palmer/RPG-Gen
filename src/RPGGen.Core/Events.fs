@@ -199,6 +199,8 @@ type Event =
     // A planned event told at its place (#469, docs/design/event-next-page.md).
     /// After this page the party stands where the beat waits, and the page does not tell it: the next page may.
     | BeatDue of beat: BeatKey * page: int
+    /// The party found, on this page, the clue at an earlier place that sends them on to where the beat waits.
+    | WayFound of beat: BeatKey * page: int
     /// This page's writer was given the beat to tell.
     | BeatGiven of beat: BeatKey * page: int
     /// Told on this page, by the long rest that ends (or would) at `morning`.

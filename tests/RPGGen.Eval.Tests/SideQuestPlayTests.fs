@@ -57,6 +57,7 @@ let private listening (asked: string -> unit) (yes: string -> bool) : PlotStep.P
               Spine = fun _ _ -> refused ()
               Detail = fun _ _ _ -> refused ()
               Routes = fun _ _ _ _ -> refused ()
+              Where = fun _ _ _ -> Task.FromResult None
               Revise = fun _ _ _ -> refused ()
               Odds = fun _ _ _ _ -> Task.FromResult []
               Nights = fun _ _ _ _ -> Task.FromResult(Ok { Nights = [] })

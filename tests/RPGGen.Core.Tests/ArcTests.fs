@@ -1038,4 +1038,96 @@ let private arrivalTests =
               Expect.isTrue (waits complicated [] [ look ] nothing) "a complication due"
           } ]
 
-let tests = testList "story arc" [ spineTests; playTests; safeTests; editTests; keyTests; arrivalTests ]
+/// Act 1's first node beat waits at the inn, its second at the foundry, with a clue at the start that names it. Only
+/// the inn and the foundry are bound, the foundry away from the party.
+let private wayWorld () =
+    let world = arcWorld ()
+    let foundry, inn = keyOf "Tallow Foundry" world, keyOf "The Gull Inn" world
+
+    let world =
+        Evolve.fold
+            world
+            [ CastBound(foundry, EntityRef.Location(LocationId "foundry"), 0)
+              CastBound(inn, EntityRef.Location(LocationId "gull-inn"), 0) ]
+
+    let arc = arcOf world
+
+    let shaped (beat: Beat) =
+        if beat.Key = BeatKey "a2" then
+            { beat with
+                Needs = [ inn ]
+                Routes = [] }
+        elif beat.Key = BeatKey "a3" then
+            { beat with
+                Needs = [ foundry ]
+                Routes =
+                    [ { Text = "Smoke, they say."
+                        Via = Some arc.Opening.Place }
+                      { Text = "A carter is heading to the Tallow Foundry."
+                        Via = Some arc.Opening.Place } ] }
+        else
+            { beat with Needs = [] }
+
+    { world with
+        Arc =
+            Some
+                { arc with
+                    Beats = arc.Beats |> List.map shaped } }
+
+let private wayTests =
+    testList
+        "the way to an event"
+        [ test "a later event's clue at the start is on offer until it is found" {
+              let world = wayWorld ()
+
+              let offered = StoryArc.wayOnOffer world 3
+
+              Expect.equal
+                  (offered |> Option.map (fun (beat, clue) -> beat.Key, clue.Text))
+                  (Some(BeatKey "a3", "A carter is heading to the Tallow Foundry."))
+                  "the clue that names the place"
+
+              let found = Evolve.fold world [ WayFound(BeatKey "a3", 3) ]
+              Expect.isNone (StoryArc.wayOnOffer found 4) "found once"
+
+              let elsewhere =
+                  { world with
+                      PartyLocation = LocationId "gull-inn" }
+
+              Expect.isNone (StoryArc.wayOnOffer elsewhere 3) "the clue lies at the start only"
+          }
+
+          test "a lacking clue is written by code, at the start, naming the place" {
+              let world = wayWorld ()
+              let arc = arcOf world
+
+              let beats =
+                  StoryArc.beatsOf 1 arc
+                  |> List.sortBy _.Turn
+                  |> List.map (fun beat ->
+                      { beat with
+                          Routes = [ { Text = "nothing"; Via = None } ] })
+
+              Expect.equal
+                  (StoryArc.lackingWays arc.Opening.Place arc.Cast beats |> List.map (fun (beat, _, _) -> beat.Key))
+                  [ BeatKey "a3" ]
+                  "the second waits away from the start; the first is the start of the way"
+
+              let written = StoryArc.withWays arc.Opening.Place arc.Cast beats
+              Expect.isEmpty (StoryArc.lackingWays arc.Opening.Place arc.Cast written) "all have one"
+          }
+
+          test "a thing and a place of one name are both cast, and a route there is at the place" {
+              let drafted: ArcDraft.Cast list =
+                  [ cast "Bell Vault" ArcDraft.Thing "a locked chest so named"
+                    cast "Bell Vault" ArcDraft.Place "where the bell lies" ]
+
+              let entries, problems = StoryArc.castOf "k" world 0 [] drafted
+              Expect.isEmpty problems "no problem"
+              Expect.equal entries.Length 2 "both"
+
+              Expect.equal (StoryArc.keyOfName entries "Bell Vault") (Some entries[1].Key) "the place"
+          } ]
+
+let tests =
+    testList "story arc" [ spineTests; playTests; safeTests; editTests; keyTests; arrivalTests; wayTests ]

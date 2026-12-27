@@ -254,6 +254,59 @@ let detailUser (about: string option) (world: World) (pages: Page list) (arc: Ar
           yield
               "- Cast: only new people, creatures, places and things the beats need that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub, Pronouns as before); an empty list if none." ]
 
+/// Where an event with no place happens (#469, docs/design/event-place.md, arm Q): a closed question.
+let whereRule =
+    "You read the plan of a story and say where one of its events happens. You answer with one word."
+
+let whereNone = "NONE"
+
+/// `places`: in the order asked, one answer word each. `start`: the start's name and what is there.
+let whereQuestion
+    (arc: Arc)
+    (start: string * string)
+    (cast: CastEntry list)
+    (places: CastEntry list)
+    (words: string list)
+    (event: string)
+    =
+    let name, there = start
+
+    String.concat
+        "\n"
+        [ yield $"THE STORY: {arc.Throughline}"
+          yield $"THE START, where the party stands: {name}. {there}"
+          yield "THE CAST:"
+          for entry in cast |> List.filter (fun entry -> entry.Key <> arc.Opening.Place) do
+              yield $"- {entry.Name}: {entry.Role}"
+          yield ""
+          yield $"THE EVENT: {event}"
+          yield ""
+          yield "Where does this event happen?"
+          for word, place in List.zip words places do
+              yield $"{word}: {place.Name}"
+          yield $"{whereNone}: at none of these places"
+          yield "" ]
+
+let private wayLines (cast: CastEntry list) (ways: (Beat * CastEntry * CastKey list) list) =
+    [ for beat, own, earlier in ways ->
+          let places =
+              earlier
+              |> List.choose (fun key -> cast |> List.tryFind (fun entry -> entry.Key = key))
+              |> List.map _.Name
+              |> String.concat " or "
+
+          $"- [{StoryArc.beatKey beat.Key}]: one route's Via is {places}, and its Text names {own.Name}." ]
+
+/// Added to the routes request (#469, docs/design/way-to-event.md): each later event's clue at an earlier place.
+let wayNote (cast: CastEntry list) (ways: (Beat * CastEntry * CastKey list) list) =
+    "\n\nTHE WAY THERE, a clue that sends the party on from an earlier place:\n"
+    + String.concat "\n" (wayLines cast ways)
+
+/// Asked once more, for those that the first answer left out.
+let wayAgain (cast: CastEntry list) (ways: (Beat * CastEntry * CastKey list) list) =
+    "\n\nThese are still missing. Write all the routes again:\n"
+    + String.concat "\n" (wayLines cast ways)
+
 /// Call 3, routes: three for each of these beats, each sited on a cast name or anywhere.
 let routesUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (beats: Beat list) =
     String.concat

@@ -28,6 +28,8 @@ type ArcWriter =
         /// Jobs for the hub the party is in, held by one of these ids. None: no place is asked whether it is a hub, and
         /// no job is written (#272: play has none until slice 4, when this is no longer an option).
         Hooks: (string list -> string -> CancellationToken -> Task<Result<SideDraft.Hooks, string>>) option
+        /// "Where does this event happen?" (#469): the question and its answer words; the odds of each.
+        Where: string -> string list -> CancellationToken -> Task<Map<string, float> option>
         /// A yes/no question on the draft (the agent's name, the rule, the question for an option order): the odds in
         /// each order (QuestionPrompts.yesNoOrders).
         Odds: string -> string -> (string list -> string) -> CancellationToken -> Task<Map<string, float> option list>
@@ -71,6 +73,16 @@ let writer (engine: Engine) : ArcWriter =
         fun afters people prompt ct ->
             run<Night.NightDraft.Nights> engine "nights" (Schema.nights afters people) prompt ct
       Hooks = None
+      Where =
+        fun question answers ct ->
+            task {
+                // With no odds the event is put where the story starts.
+                try
+                    let! odds, _ = askSecretOdds engine "wherecheck" ArcPrompts.whereRule question answers ct
+                    return odds
+                with _ ->
+                    return None
+            }
       Odds =
         fun agent rule question ct ->
             task {
@@ -242,6 +254,91 @@ let private checkedDraft
                 return remade
     }
 
+let private placeWords = [ "ONE"; "TWO"; "THREE"; "FOUR"; "FIVE"; "SIX" ]
+
+/// The beat with a place among its needs (#469, docs/design/way-to-event.md): one that has none is asked about, over
+/// where the story starts and the cast's places, in both orders. NONE is not taken: the place with the best odds is.
+let private placed
+    (calls: ArcWriter)
+    (world: World)
+    (arc: Arc)
+    (cast: CastEntry list)
+    (ct: CancellationToken)
+    (beat: Beat)
+    =
+    task {
+        // The start's name, and what is there.
+        let start =
+            match StoryArc.tryCast arc.Opening.Place arc with
+            | Some entry ->
+                match StoryArc.entityOf entry with
+                | Some(Location id) when world.Locations.ContainsKey id -> entry.Name, world.Locations[id].Description
+                | _ -> entry.Name, entry.Role
+            | None -> "", ""
+
+        let places = StoryArc.eventPlaces arc.Opening.Place cast |> List.truncate placeWords.Length
+
+        if (StoryArc.placeNeed cast beat).IsSome || places.IsEmpty then
+            return beat
+        else
+            let words = List.truncate places.Length placeWords
+
+            let ask (order: CastEntry list) =
+                task {
+                    let question = ArcPrompts.whereQuestion arc start cast order words beat.What
+                    let! odds = calls.Where question (words @ [ ArcPrompts.whereNone ]) ct
+
+                    return
+                        odds
+                        |> Option.map (fun found ->
+                            [ for word, place in List.zip words order ->
+                                  place.Key, found.TryFind word |> Option.defaultValue 0.0 ])
+                }
+
+            let! first = ask places
+            let! second = ask (List.rev places)
+
+            let best =
+                match List.choose id [ first; second ] |> List.concat with
+                | [] -> places.Head.Key
+                | odds -> odds |> List.groupBy fst |> List.maxBy (snd >> List.sumBy snd) |> fst
+
+            return
+                { beat with
+                    Needs = beat.Needs @ [ best ] }
+    }
+
+/// The routes with a clue at an earlier place for each later event of act 1 (#469): the writer is told so and asked
+/// once again for those still lacking; what it does not write, code does.
+let private routesWithWays
+    (calls: ArcWriter)
+    (start: CastKey)
+    (cast: CastEntry list)
+    (beats: Beat list)
+    (keys: string list)
+    (sites: string list)
+    (prompt: string)
+    (ct: CancellationToken)
+    =
+    task {
+        let ask (prompt: string) = twice (calls.Routes keys sites) (StoryArc.withRoutes cast beats) prompt ct
+
+        let way = StoryArc.ways start cast beats
+
+        if way.IsEmpty then
+            return! ask prompt
+        else
+            match! ask (prompt + ArcPrompts.wayNote cast way) with
+            | Error error -> return Error error
+            | Ok first ->
+                match StoryArc.lackingWays start cast first with
+                | [] -> return Ok first
+                | lacking ->
+                    let! again = ask (prompt + ArcPrompts.wayAgain cast lacking)
+
+                    return Ok(StoryArc.withWays start cast (again |> Result.defaultValue first))
+    }
+
 /// An act's node beats and routes (calls 2 and 3), as one `ActDetailed`. `about`: what a sequel's opening tells the
 /// writer in place of the world's state (ArcPrompts.sequelAbout).
 let private detailWith
@@ -282,7 +379,18 @@ let private detailWith
             | Error error -> return Error $"act {number}'s beats: {error}"
             | Ok(nodes, added) ->
                 let cast = arc.Cast @ added
-                let beats = nodes @ (StoryArc.turnOf number arc |> Option.filter StoryArc.waiting |> Option.toList)
+                let drafted = nodes @ (StoryArc.turnOf number arc |> Option.filter StoryArc.waiting |> Option.toList)
+
+                // Act 1 only: the question and the way there speak of where the party starts.
+                let! beats =
+                    if number = 1 then
+                        drafted
+                        |> TaskSeq.ofList
+                        |> TaskSeq.mapAsync (placed calls world arc cast ct)
+                        |> TaskSeq.toListAsync
+                    else
+                        Task.FromResult drafted
+
                 let keys = beats |> List.map (_.Key >> StoryArc.beatKey)
                 let sites = cast |> List.map _.Name
 
@@ -291,12 +399,13 @@ let private detailWith
                         Cast = cast
                         Beats = arc.Beats @ nodes }
 
+                let prompt = ArcPrompts.routesUser about world pages shown beats
+
                 let! routed =
-                    twice
-                        (calls.Routes keys sites)
-                        (StoryArc.withRoutes cast beats)
-                        (ArcPrompts.routesUser about world pages shown beats)
-                        ct
+                    if number = 1 then
+                        routesWithWays calls arc.Opening.Place cast beats keys sites prompt ct
+                    else
+                        twice (calls.Routes keys sites) (StoryArc.withRoutes cast beats) prompt ct
 
                 match routed with
                 | Error error -> return Error $"act {number}'s routes: {error}"
@@ -480,11 +589,12 @@ let openingPeople (world: World) : Event list =
             let after = Evolve.fold world events
             events @ StoryArc.bind after 0 events @ openingArrivals world arc
 
-/// The aim's unsited route entries made or picked now (Ryan, 17 Dec: "Site clues at once"), with their binds: an
+/// The aim's unsited route entries, and the places of the events and of the clues that lead to them (#469), made or
+/// picked now (Ryan, 17 Dec: "Site clues at once"), with their binds: an
 /// entry whose namesake is in the world is bound to it; a person or thing is made where the party is, a place with an
 /// exit from it. Decided like the setup's ops. Page `page`.
 let siteRoutes (world: World) (page: int) : Event list =
-    let entries = StoryArc.unsited world
+    let entries = StoryArc.unsited world @ StoryArc.unsitedWays world |> List.distinctBy _.Key
 
     let picked =
         entries

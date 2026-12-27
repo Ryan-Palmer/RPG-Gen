@@ -53,7 +53,9 @@ let note (before: World) (now: World) (mechanics: Mechanics.Outcome) (pages: Pag
     | [] -> ""
     | looks ->
         let clues =
-            Notebook.cluesOnOffer before pages.Length |> List.map (fun (_, clue) -> Objects.words clue.Text)
+            (Notebook.cluesOnOffer before pages.Length |> List.map snd)
+            @ (StoryArc.wayOnOffer before pages.Length |> Option.map snd |> Option.toList)
+            |> List.map (fun clue -> Objects.words clue.Text)
 
         let sight = plainSight (PlayersView.seen pages "" now) clues
 

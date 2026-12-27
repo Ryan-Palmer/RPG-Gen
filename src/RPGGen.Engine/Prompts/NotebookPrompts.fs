@@ -363,13 +363,17 @@ let notebookNote (world: World) (pages: Page list) (strikes: bool) (foundNothing
                 | Complication None ->
                     "COMPLICATION: the scene has stalled. Something happens now that the party must answer: a new danger, an arrival or a turn for the worse that bears on the scene question.")
 
+        let onOffer =
+            (Notebook.cluesOnOffer world number |> List.map snd)
+            @ (StoryArc.wayOnOffer world number |> Option.map snd |> Option.toList)
+
         let clues =
-            match Notebook.cluesOnOffer world number with
+            match onOffer with
             | _ when foundNothing -> []
             | [] -> []
             | offered ->
                 "CLUES THE PARTY CAN FIND HERE (give one only when the action earns it: a search, a question, a success; on a failed roll a clue can still come, at a cost. When you give one, say plainly in the beat what the party learns):"
-                :: [ for _, clue in offered -> $"- {clue.Text} ({siteWords world clue.Site})" ]
+                :: [ for clue in offered -> $"- {clue.Text} ({siteWords world clue.Site})" ]
 
         let earned =
             match Notebook.waiting world with

@@ -604,7 +604,11 @@ module StoryArc =
                 // Dropped, not refused: the retry often cast them again, and a sequel lost its whole arc for it (#223). A need
                 // or front that names them is then nobody's, and the party is always there.
                 entries, problems
-            elif (known @ entries) |> List.exists (fun entry -> sameName entry.Name name) then
+            // A place and a thing or person may share a name (#469: a thing by a place's name took the place out).
+            elif
+                (known @ entries)
+                |> List.exists (fun entry -> sameName entry.Name name && (entry.Kind = CastPlace) = (kind = CastPlace))
+            then
                 entries, problems
             elif tidy draft.Role = "" then
                 entries, problems @ [ $"{name} has no role" ]
@@ -727,13 +731,21 @@ module StoryArc =
             arc.Cast |> List.tryFind (fun entry -> canAct entry.Kind && sameName entry.Name name))
         |> Option.bind _.Pronouns
 
+    /// The entry of this name; a place before a namesake that is none.
     let keyOfName (cast: CastEntry list) (name: string) =
-        cast |> List.tryFind (fun entry -> sameName entry.Name name) |> Option.map _.Key
+        cast
+        |> List.filter (fun entry -> sameName entry.Name name)
+        |> List.sortBy (fun entry -> entry.Kind <> CastPlace)
+        |> List.tryHead
+        |> Option.map _.Key
 
     /// Cast names into keys, each once. A name not in the cast is dropped (step 1 spike, 17 Dec: 3 of 9 spines named
     /// a place they never cast, and the retry often repeated it), so the list never fails the draft.
     let private needsOf (cast: CastEntry list) (_what: string) (names: string list) : CastKey list * string list =
-        names |> List.choose (keyOfName cast) |> List.distinct, []
+        names
+        |> List.collect (fun name -> cast |> List.filter (fun entry -> sameName entry.Name name) |> List.map _.Key)
+        |> List.distinct,
+        []
 
     let lineProblems (what: string) (limit: int) (text: string) =
         match tidy text with
@@ -1161,6 +1173,131 @@ module StoryArc =
             match tryCast key arc |> Option.bind _.Bound with
             | Some(EntityRef.Location place, _) -> Some place
             | _ -> None)
+
+    // ---------- The way to an event (#469, docs/design/way-to-event.md) ----------
+
+    /// The cast place among a beat's needs, made or not.
+    let placeNeed (cast: CastEntry list) (beat: Beat) : CastEntry option =
+        beat.Needs
+        |> List.tryPick (fun key -> cast |> List.tryFind (fun entry -> entry.Key = key && entry.Kind = CastPlace))
+
+    /// The places an event may be given: where the story starts, then the cast's places, as many as have answer words.
+    let eventPlaces (start: CastKey) (cast: CastEntry list) : CastEntry list =
+        (cast |> List.filter (fun entry -> entry.Key = start))
+        @ (cast |> List.filter (fun entry -> entry.Kind = CastPlace && entry.Key <> start))
+        |> List.truncate 6
+
+    /// Whether the words name the place (its name without a leading "The").
+    let namesPlace (place: CastEntry) (text: string) =
+        let name =
+            if place.Name.StartsWith("The ", StringComparison.OrdinalIgnoreCase) then
+                place.Name.Substring 4
+            else
+                place.Name
+
+        text.Contains(name, StringComparison.OrdinalIgnoreCase)
+
+    /// Each event after the first that waits away from the start, with its place and the places a clue to it may lie at:
+    /// the start and the places of the events before it. `beats`: the act's, in their order.
+    let ways (start: CastKey) (cast: CastEntry list) (beats: Beat list) : (Beat * CastEntry * CastKey list) list =
+        [ for index, beat in List.indexed beats do
+              match placeNeed cast beat with
+              | Some own when index > 0 && own.Key <> start ->
+                  let earlier =
+                      start :: (beats |> List.truncate index |> List.choose (placeNeed cast >> Option.map _.Key))
+                      |> List.distinct
+                      |> List.filter (fun key -> key <> own.Key)
+
+                  yield beat, own, earlier
+              | _ -> () ]
+
+    let private isWay (own: CastEntry) (earlier: CastKey list) (route: Route) =
+        route.Via |> Option.exists (fun via -> List.contains via earlier) && namesPlace own route.Text
+
+    /// Those of `ways` that have no clue at an earlier place that names their own.
+    let lackingWays (start: CastKey) (cast: CastEntry list) (beats: Beat list) =
+        ways start cast beats
+        |> List.filter (fun (beat, own, earlier) -> not (beat.Routes |> List.exists (isWay own earlier)))
+
+    /// The beats with a clue written by code where one is still lacking: at the start, in place of the last route.
+    let withWays (start: CastKey) (cast: CastEntry list) (beats: Beat list) : Beat list =
+        let written =
+            lackingWays start cast beats
+            |> List.map (fun (beat, own, _) ->
+                beat.Key,
+                { Text = $"Word of {own.Name}: {beat.Lead}"
+                  Via = Some start })
+            |> Map.ofList
+
+        beats
+        |> List.map (fun beat ->
+            match written.TryFind beat.Key with
+            | Some route ->
+                { beat with
+                    Routes = (beat.Routes |> List.truncate (max 0 (beat.Routes.Length - 1))) @ [ route ] }
+            | None -> beat)
+
+    /// The clue that sends the party on from where it stands, whatever the story's aim is: of the first event of act 1,
+    /// in their order, that waits elsewhere and whose clue here is not found. Not one that the notebook offers or has
+    /// had found.
+    let wayOnOffer (world: World) (number: int) : (Beat * Clue) option =
+        match world.Arc with
+        | Some arc when
+            arc.Closed.IsNone
+            && world.Serving.IsNone
+            && (current arc |> Option.exists (fun act -> act.Number = 1))
+            ->
+            let beats = beatsOf 1 arc |> List.sortBy _.Turn
+
+            let held =
+                Set.ofList
+                    [ yield! Notebook.cluesOnOffer world number |> List.map (fun (_, clue) -> clue.Text)
+                      for secret in world.Notebook.Secrets do
+                          for clue in secret.Clues do
+                              if clue.FoundOn.IsSome then
+                                  yield clue.Text ]
+
+            ways arc.Opening.Place arc.Cast beats
+            |> List.tryPick (fun (beat, own, earlier) ->
+                if not (waiting beat) || world.WaysFound.Contains beat.Key then
+                    None
+                else
+                    match placeOf arc beat with
+                    | Some place when place <> world.PartyLocation ->
+                        beat.Routes
+                        |> List.tryPick (fun route ->
+                            let here =
+                                route.Via |> Option.bind (fun via -> tryCast via arc) |> Option.bind entityOf =
+                                    Some(EntityRef.Location world.PartyLocation)
+
+                            if here && isWay own earlier route && not (held.Contains route.Text) then
+                                Some(
+                                    beat,
+                                    { Text = route.Text
+                                      Site = AtPlace world.PartyLocation
+                                      FoundOn = None }
+                                )
+                            else
+                                None)
+                    | _ -> None)
+        | _ -> None
+
+    /// The clues at earlier places that are not made yet: each event's place and the place its clue lies at.
+    let unsitedWays (world: World) : CastEntry list =
+        match world.Arc with
+        | Some arc when arc.Closed.IsNone && (current arc |> Option.exists (fun act -> act.Number = 1)) ->
+            ways arc.Opening.Place arc.Cast (beatsOf 1 arc |> List.sortBy _.Turn)
+            |> List.collect (fun (beat, own, earlier) ->
+                if not (waiting beat) then
+                    []
+                else
+                    own
+                    :: (beat.Routes
+                        |> List.filter (isWay own earlier)
+                        |> List.choose (fun route -> route.Via |> Option.bind (fun via -> tryCast via arc))))
+            |> List.distinctBy _.Key
+            |> List.filter (fun entry -> entry.Bound.IsNone)
+        | _ -> []
 
     /// The current act's waiting beats in the order they may come: the smaller ones, then the turning point, which
     /// waits until two of the smaller ones have happened, or until fewer than two are left to happen.

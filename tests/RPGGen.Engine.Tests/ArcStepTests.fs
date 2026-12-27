@@ -139,10 +139,36 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                 let yes = Some(Map [ "YES", 1.0; "NO", 0.0 ])
                 Task.FromResult [ yes; yes ]
           Nights = fun _ _ _ _ -> Task.FromResult(Ok { Nights = [] })
+          Where =
+            fun question answers _ ->
+                asked.Enqueue("wherecheck", question)
+                Task.FromResult None
           Hooks = None
           Noted = ignore } }
 
 let private run (work: Task<'result>) = work.GetAwaiter().GetResult()
+
+/// A draft's events without the place that each event with none of its own is given (#469): where the story starts.
+let placeless (events: Event list) =
+    let start =
+        events
+        |> List.pick (fun event ->
+            match event with
+            | ArcDrafted arc -> Some arc.Opening.Place
+            | _ -> None)
+
+    events
+    |> List.map (fun event ->
+        match event with
+        | ActDetailed(number, beats, cast) ->
+            let without =
+                beats
+                |> List.map (fun beat ->
+                    { beat with
+                        Needs = beat.Needs |> List.filter ((<>) start) })
+
+            ActDetailed(number, without, cast)
+        | other -> other)
 
 let private drafted () =
     let fake = fakeWriter [ spine ]
@@ -151,6 +177,8 @@ let private drafted () =
         Expect.wantOk (run (ArcStep.draft fake.Writer world [] world.PartyLocation 0 CancellationToken.None)) "drafted"
 
     Expect.isNone problem "whole"
+
+    let events = placeless events
     let arcWorld = Evolve.fold world events
     let people = ArcStep.openingPeople arcWorld
     events @ people
@@ -395,10 +423,64 @@ let arrivalTests =
           } ]
 
 [<Tests>]
+let private wayTests =
+    testList
+        "the way to an event"
+        [ test "an event with no place is asked for one, and a way that names it is written, then made" {
+              let fake = fakeWriter [ spine ]
+
+              let writer =
+                  { fake.Writer with
+                      Detail =
+                          fun _ _ _ ->
+                              Task.FromResult(
+                                  Ok
+                                      { detail with
+                                          Cast = [ castDraft "Drowned Mill" ArcDraft.Place "where it waits" ] }
+                              )
+                      // The mill, whichever word it stands at.
+                      Where =
+                          fun question _ _ ->
+                              let line = question.Split '\n' |> Array.find (fun line -> line.EndsWith ": Drowned Mill")
+
+                              Task.FromResult(Some(Map [ line.Split(':').[0], 1.0 ])) }
+
+              let events, _ =
+                  Expect.wantOk
+                      (run (ArcStep.draft writer world [] world.PartyLocation 0 CancellationToken.None))
+                      "drafted"
+
+              let after = Evolve.fold world events
+              let arc = after.Arc.Value
+              let mill = arc.Cast |> List.find (fun entry -> entry.Name = "Drowned Mill")
+              let beats = StoryArc.beatsOf 1 arc
+
+              Expect.isTrue
+                  (beats |> List.forall (fun beat -> List.contains mill.Key beat.Needs))
+                  "every event of act 1 has the place"
+
+              Expect.isEmpty
+                  (StoryArc.lackingWays arc.Opening.Place arc.Cast (beats |> List.sortBy _.Turn))
+                  "every later one has a way"
+
+              Expect.equal
+                  (fake.Asked |> Seq.filter (fst >> (=) "routes") |> Seq.length)
+                  2
+                  "the writer is asked once more before code writes"
+
+              let made = ArcStep.siteRoutes after 1
+              let sited = Evolve.fold after made
+
+              Expect.isSome
+                  (StoryArc.tryCast mill.Key sited.Arc.Value |> Option.bind _.Bound)
+                  "the place is made and bound"
+          } ]
+
 let tests =
     testList
         "arc step"
-        [ test "the draft: the spine, act 1's beats and their routes, as ArcDrafted and ActDetailed" {
+        [ wayTests
+          test "the draft: the spine, act 1's beats and their routes, as ArcDrafted and ActDetailed" {
               let fake = fakeWriter [ spine ]
 
               let events, problem =
