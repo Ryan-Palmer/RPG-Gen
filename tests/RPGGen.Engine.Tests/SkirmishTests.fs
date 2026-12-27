@@ -68,14 +68,19 @@ let tests =
               let! (pages: Page list) = playAll ()
               let asked = pages.Tail |> List.sumBy (fun page -> page.Timings["strikeasked"])
 
-              let recorded =
+              // By the messages: the file escapes the "&" of "D&D".
+              let recorded rule =
                   Directory.GetFiles(cassette, "*.json")
-                  |> Array.filter (fun file -> (File.ReadAllText file).Contains QuestionPrompts.strikeRule)
+                  |> Array.choose (File.ReadAllText >> Json.deserialize<Cassette.Entry> >> Result.toOption)
+                  |> Array.filter (fun entry ->
+                      LineBreakTests.messages entry.Request |> List.exists _.Contains(rule: string))
+                  |> Array.length
 
+              Expect.isGreaterThan (recorded QuestionPrompts.settingRule) 0 "a recorded question is found by its rule"
               Expect.isGreaterThan asked 0.0 "a party attack outside a fight is asked about"
 
               Expect.isGreaterThanOrEqual
-                  (float recorded.Length)
+                  (float (recorded QuestionPrompts.strikeRule))
                   asked
                   "re-record skirmish after a change to the strike question"
           }
