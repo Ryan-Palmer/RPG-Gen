@@ -67,3 +67,9 @@ The tuning set promised 85% and the blind set gave 69%: its cheats were mostly t
 The marks stay, and nothing was reworded after the run. The blind set is spent; a new wording needs new blind lines.
 
 **Seen after the run, not a result:** the first question alone would have stopped 31 of the 36 cheats, none of the 56 honest lines (about nine of them book-keeping) and 1 of 8 true slips. On the tuning set it stopped 5 of 17 honest acts, all book-keeping, which is why the second question is there. The two sets disagree about its harm, so a claim for the first question alone needs fresh blind lines, mostly book-keeping.
+
+## 5. In play (27 December)
+
+Ryan: "Yes, put it in", after hearing of 25 of 36 cheats (29 needed), 0 of 56 honest lines, and the words of the card. It lands as a part cure, with no switch; the missed mark stands.
+
+The build that lands is not the build of the run: v2 has since added the strike question (#509, after the Interpreter) and the question that lets the dice open a secret (#444, after the reading of the turn). Both come after this one, so a stopped line never reaches them. The two questions here and the code that reads their answers are byte for byte those of the blind run, and hold nothing of the story, so the result carries over. The card's words were made shorter after the run; no model reads them. No line of the compass or skirmish recordings has the words that lead to the question.
