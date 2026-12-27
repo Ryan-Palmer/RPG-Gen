@@ -84,6 +84,14 @@ Reported with no bar, so that a failed R1 can be read: for each return after a s
 whether the event was found due and given. If returns are followed and the turning point is still lost, the next rule
 is about staying.
 
+**Added before any story was played (27 December, night).** #552's mend failed its harm mark, so the run goes without it
+in both arms: `v2` at `34ba94dba` against `b83031600`, side by side, seeds 1 to 3 of each scenario (`event-469-bell`,
+`event-469-compass`), difficulty normal. Fixed now: a *second pointer* is a way to a place that the story was already
+pointed to; R2's two pages are the two after its page. R3 reads every second pointer (brief A in
+`spikes/act-end-288/reader.md`; `OLD` counts when both readers say it). #552's cost, reported for each story: pages where
+the player's line or the page names a place where an event of act 1 waits, the log has the party elsewhere after the
+page, and both readers (brief B) say the page has them there.
+
 **GPU: about 70 minutes** on two lanes (12 stories at 8 minutes each). A longer run is not needed to show this fault, and
 a longer follower run would not show what a slow person does.
 
