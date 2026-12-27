@@ -137,7 +137,9 @@ Mark 5 may well stop it: since #393 only 2 of the 10 known looks were taken back
 
 **Limits.** The readers are models and saw the answering page in the same block. 160 looks give 14 faults, so the shares are rough.
 
-## 7. Counted again on 27 December: it is mostly writings, and code can name them (a proposal, nothing built, no GPU)
+## 7. Counted again on 27 December: it is mostly writings, and code can name them (built and tested: failed, not in play)
+
+**Result: failed, and #499 is closed as measured. With the sentence a writing was still ruined on 6 of 20 pages, without it on 5 (at the end of this section).**
 
 **In short:** when a hero studies a ledger, note or map and loses the roll, the page ruins it: 8 of 11 times "the ink has run". The state never changes; only the words do. The roll stays. The cure is one true sentence from code about that very thing.
 
@@ -200,3 +202,20 @@ After a lost Perception or Investigation look outside a fight, code compares the
 - **A warning about K1:** only 4 or 5 of the 10 looks are at the writing itself. The others look at something else and the words happen to name it. So head may well stay below 8.
 - **K5 is met:** `OutcomeTests`, and on the 44 offline requests nothing but the new sentence differs from head. Both recordings replay unchanged, so none has to be made again.
 - **Readers:** `test-brief.md`, both arms in one shuffled sheet, two models.
+
+### The result (27 December): K1 failed, the rule is taken out
+
+80 pages, about 5 minutes with both arms side by side. All 40 new pages had the sentence in the Resolver's request. The code is in `4690b45a9`.
+
+| | Mark | Needed | Head | New | |
+|---|---|---|---|---|---|
+| K1 | A writing is taken back, of 20 | at most 4, and 6 fewer than head | 5 | **6** | **failed** |
+| K2 | Another named thing is taken back, of 20 | no more than head | 2 | 1 | met |
+| K3 | Something new, of 40 | at most head + 1 | 5 | 6 | met |
+| K4 | Reads as won, of 40 | at most 1 | 1 | 0 | met |
+| K5 | The request is as before elsewhere | all | | | met |
+
+- **The stop rule holds as well:** head is below 8. Only 3 of the 10 looks ever spoil the writing (a logbook, a ledger, a scrap with a sign), and those do it nearly every time: 5 of 6 plays on head, 6 of 6 with the sentence.
+- **The two readers agree** on every page of K1.
+- **Why (my reading):** the logbook is stored as "a water-damaged book", the ledger as "water-logged", the sign as "faded". The writer takes the damage from there, and a "never" in the request does not stop it: "the ink has run into illegible blots" stands right after it. So this is no fault of naming the thing.
+- **Three wordings have now failed** (two in #500, this one). Another idea would have to change what the writer is asked for, not tell it more.

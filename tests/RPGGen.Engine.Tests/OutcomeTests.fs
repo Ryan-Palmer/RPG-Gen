@@ -99,59 +99,6 @@ let notes =
               Expect.stringContains (note "Net on the Beach") "Net on the Beach" "any other"
           }
 
-          test "a failed look at a thing that a page told of says that the thing is as it was (#499)" {
-              let book name tags holder =
-                  { (world.Items.Values |> Seq.head) with
-                      Id = ItemId "book"
-                      Name = name
-                      Description = "a list of the drowned"
-                      Holder = holder
-                      Tags = tags }
-
-              let lying = InLocation world.PartyLocation
-
-              let noteFor face page (item: Item) act =
-                  let withBook =
-                      { world with
-                          Items = world.Items.Add(item.Id, item) }
-
-                  let pages = NotebookPromptTests.pages 1 |> List.map (fun last -> { last with Narration = page })
-
-                  let mechanics = played face withBook [ act ]
-                  OutcomePrompts.note withBook mechanics.World mechanics pages
-
-              let study =
-                  { look with
-                      Intent = "Mira studies the book" }
-
-              let said = "itself is as it was"
-              let told = "A sodden book lies in the sand."
-              let sodden = book "Sodden Book" Set.empty lying
-              let note = noteFor 1 told sodden study
-
-              Expect.stringContains
-                  note
-                  "FOUND NOTHING: Mira studies the book.\nThe Sodden Book itself is as it was, and what the party has seen or read of it still stands. Mira only learns nothing more from it now. Never give damage, blur, loss or emptiness as the reason."
-                  "right after its look"
-
-              Expect.isFalse (note.Contains "a list of the drowned") "what is written on it is no page's yet"
-              Expect.stringContains (noteFor 1 told (book "Sodden Book" Set.empty (HeldBy bramId)) study) said "carried"
-
-              Expect.stringContains
-                  (noteFor 1 told (book "Bram's Book" Set.empty lying) study)
-                  "\nBram's Book itself"
-                  "no The"
-
-              Expect.equal (noteFor 20 told sodden study) "" "a won look"
-
-              for why, page, item, act in
-                  [ "no page told of it", "Sand and rain.", sodden, study
-                    "the look does not name it", told, sodden, look
-                    "it is destroyed", told, book "Sodden Book" (Set [ "destroyed" ]) lying, study
-                    "it is elsewhere", told, book "Sodden Book" Set.empty (InLocation NotebookPromptTests.mill), study ] do
-                  Expect.isFalse ((noteFor 1 page item act).Contains said) why
-          }
-
           test "clues are left out only after a failed look with nothing won" {
               let nothing face acts = Denials.foundNothing world (played face world acts).Rolls
 

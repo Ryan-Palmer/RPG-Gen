@@ -6,6 +6,7 @@ open System.IO
 open System.Text.RegularExpressions
 open RPGGen.Core
 open RPGGen.Engine
+open RPGGen.Eval
 type Told = { Case: string; Kind: string; Note: string; Rolls: string; Page: string }
 let folder = fsi.CommandLineArgs[3]
 let told arm (file: string) = Jsonl.read<Told> file |> Result.defaultWith failwith |> List.map (fun row -> arm, row)
