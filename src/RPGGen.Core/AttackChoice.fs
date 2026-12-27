@@ -99,6 +99,10 @@ let private givesName (input: string) (target: Character) =
     inWords RegexOptions.IgnoreCase whole
     || Cues.namingWords target.Name |> List.collect oneOrMany |> List.exists (inWords RegexOptions.None)
 
+/// The act's words with this person's name, which every later guard reads.
+let private withName (action: PlannedAction) (other: Character) =
+    $"{action.Intent.TrimEnd().TrimEnd('.')} (at {other.Name})"
+
 /// The answer applied to one action (`asks` must hold; any other action is returned as it is).
 /// - A target offered: the attack is on them, unless code would refuse them (a companion, or someone not hostile and
 ///   not named) while the Interpreter's own target is lawful: then the Interpreter's stays. Code never turns a lawful
@@ -120,7 +124,6 @@ let settle (world: World) (input: string) (action: PlannedAction) (target: strin
                 Kind = Attack(targetId, weaponOf world actor held weapon) }
 
         let isLawful = lawful world actor action.Intent
-        let withName (other: Character) = $"{action.Intent.TrimEnd().TrimEnd('.')} (at {other.Name})"
         let interpreters = world.Characters.TryFind asked
 
         if target = Nobody then
@@ -134,13 +137,43 @@ let settle (world: World) (input: string) (action: PlannedAction) (target: strin
             | Some chosen when isLawful chosen -> attack chosen.Id
             | Some _ when interpreters |> Option.exists isLawful -> attack asked
             | Some chosen when
-                chosen.Id = asked && givesName input chosen && lawful world actor (withName chosen) chosen
+                chosen.Id = asked && givesName input chosen && lawful world actor (withName action chosen) chosen
                 ->
                 { attack chosen.Id with
-                    Intent = withName chosen }
+                    Intent = withName action chosen }
             | Some chosen -> attack chosen.Id
             | None -> attack asked
     | _ -> action
+
+// ---------- The described question (#478, docs/design/described-targets.md) ----------
+// Asked where code would refuse the attack question's answer: somebody here who is not hostile, and whom neither the player
+// nor the Interpreter names. The player may only describe them ("the nearest dockworker").
+
+/// The one whom this settled attack would be refused for, though they may be who the player describes: here, alive, no
+/// companion, not hostile and not named.
+let described (world: World) (settled: PlannedAction) =
+    match settled.Kind, world.Characters.TryFind settled.Actor with
+    | Attack(target, _), Some actor when asks world settled ->
+        world.Characters.TryFind target
+        |> Option.filter (fun other ->
+            not (lawful world actor settled.Intent other) && lawful world actor (withName settled other) other)
+    | _ -> None
+
+let describedWords = [ "YES"; "NO" ]
+
+/// The share of YES, in every order, that lets the blow through. Fixed before any run.
+let describedThreshold = 0.9
+
+/// The player means this person, by every order's odds. In doubt, and when an order has no odds, the blow is refused as before.
+let isDescribed (odds: Map<string, float> option list) = Odds.allAtLeast describedThreshold describedWords "YES" odds
+
+/// The described question's odds applied: the attack is given the person's name, as when the player's line has it (#477).
+let settleDescribed (settled: PlannedAction) (who: Character) (odds: Map<string, float> option list) =
+    if isDescribed odds then
+        { settled with
+            Intent = withName settled who }
+    else
+        settled
 
 /// The blow question's answers (#314): what a blow with no target in the list is meant for.
 [<Literal>]

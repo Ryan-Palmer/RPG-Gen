@@ -1,4 +1,4 @@
-/// The strike question (#317, docs/design/ready-question.md) with a fake server: when it is asked, and what its answer does.
+/// The strike question (#317, docs/design/ready-question.md) and the described question (#478) with a fake server: when it is asked, and what its answer does.
 module RPGGen.Engine.Tests.StrikeTests
 
 open System.Collections.Concurrent
@@ -9,6 +9,33 @@ open System.Threading.Tasks
 open Expecto
 open RPGGen.Core
 open RPGGen.Engine
+
+/// A reply of this one word, with its odds; an empty word comes back with no odds.
+let private answer (word: string) =
+    let odds =
+        if word = "" then
+            []
+        else
+            [ {| token = word
+                 logprob = 0.0
+                 top_logprobs = [ {| token = word; logprob = 0.0 |} ] |} ]
+
+    let reply =
+        Json.serialize
+            {| id = "strike"
+               ``object`` = "chat.completion"
+               created = 0
+               model = Llm.defaults.Model
+               choices =
+                [ {| index = 0
+                     finish_reason = "stop"
+                     message = {| role = "assistant"; content = word |}
+                     logprobs = {| content = odds |} |} ] |}
+
+    new HttpResponseMessage(
+        HttpStatusCode.OK,
+        Content = new StringContent(reply, System.Text.Encoding.UTF8, "application/json")
+    )
 
 /// Answers the first question with `first` and every later one with `later`; an empty word comes back with no odds.
 type private Server(first: string, later: string) =
@@ -26,31 +53,31 @@ type private Server(first: string, later: string) =
             asked.Enqueue body
             let word = if asked.Count = 1 then first else later
 
-            let odds =
-                if word = "" then
-                    []
-                else
-                    [ {| token = word
-                         logprob = 0.0
-                         top_logprobs = [ {| token = word; logprob = 0.0 |} ] |} ]
+            return answer word
+        }
 
-            let reply =
-                Json.serialize
-                    {| id = "strike"
-                       ``object`` = "chat.completion"
-                       created = 0
-                       model = Llm.defaults.Model
-                       choices =
-                        [ {| index = 0
-                             finish_reason = "stop"
-                             message = {| role = "assistant"; content = word |}
-                             logprobs = {| content = odds |} |} ] |}
+/// The attack question picks the porters, unarmed; then `first` and `later` answer the described question.
+type private TargetServer(first: string, later: string) =
+    inherit HttpMessageHandler()
+    let asked = ConcurrentQueue<string>()
+    member _.Asked = List.ofSeq asked
 
-            return
-                new HttpResponseMessage(
-                    HttpStatusCode.OK,
-                    Content = new StringContent(reply, System.Text.Encoding.UTF8, "application/json")
-                )
+    override _.SendAsync(request, ct) =
+        task {
+            let! body =
+                match request.Content with
+                | null -> Task.FromResult ""
+                | content -> content.ReadAsStringAsync ct
+
+            asked.Enqueue body
+
+            let word =
+                match asked.Count with
+                | 1 -> """{"Target":"porters","Weapon":"UNARMED"}"""
+                | 2 -> first
+                | _ -> later
+
+            return answer word
         }
 
 let private world =
@@ -74,6 +101,54 @@ let private ask (action: PlannedAction) first later : Task<PlannedAction * Llm.C
             SideQuestions.askStrike engine world "Bram draws his longsword." action CancellationToken.None
 
         return settled, calls, server.Asked.Length
+    }
+
+let private askTarget first later (intent: string) : Task<PlannedAction * Llm.CallRecord list * string list> =
+    task {
+        let withPorters, _, _ =
+            let context: Decide.Context =
+                { Rng = Rng.seeded 7UL
+                  AttackedThisPage = Set.empty
+                  Denials = None
+                  MayStopFighting = Set.empty
+                  RoundPage = false
+                  Budget = Decide.Budget.Unchecked }
+
+            let person name look : Op =
+                CreateCharacter
+                    { Name = name
+                      Pronouns = Some Pronouns.They
+                      Concept = look
+                      Visual = look
+                      Description = ""
+                      StatBlock = None
+                      Attitude = Indifferent
+                      Place = Place "here"
+                      Carrying = [] }
+
+            Decide.applyOps
+                context
+                world
+                [ person "Porters" "broad men in leather aprons"; person "Clerk" "a thin man with a ledger" ]
+
+        let server = new TargetServer(first, later)
+        let engine = Shared.create (new HttpClient(server)) Llm.defaults
+
+        let blow =
+            { attack with
+                Intent = intent
+                Kind = Attack(CharacterId "porters", None) }
+
+        let! settled, calls =
+            SideQuestions.askAttack
+                engine
+                withPorters
+                "Porters crowd the jetty."
+                "Bram punches the nearest porter."
+                blow
+                CancellationToken.None
+
+        return settled, calls, server.Asked
     }
 
 let private count agent (calls: Llm.CallRecord list) =
@@ -107,6 +182,31 @@ let tests =
               let! (failed: PlannedAction), (calls: Llm.CallRecord list), _ = ask attack "NOT" ""
               Expect.equal failed attack "no odds"
               Expect.equal (count "strikefailed" calls) 1 "the failure is counted"
+          }
+
+          testTask "a blow at somebody only described lands when both orders are sure (#478)" {
+              let! (settled: PlannedAction), (calls: Llm.CallRecord list), (asked: string list) =
+                  askTarget "YES" "YES" "Bram swings his fist."
+
+              Expect.equal settled.Intent "Bram swings his fist (at Porters)" "their name, for the later guards"
+              Expect.equal (count "describedasked" calls, count "describedstruck" calls) (1, 1) "counted"
+              Expect.stringContains asked[1] "Porters crowd the jetty." "the page before"
+              Expect.stringContains asked[1] "a thin man with a ledger" "who else is here"
+
+              for first, later in [ "NO", "YES"; "YES", "NO"; "YES", "" ] do
+                  let! (doubted: PlannedAction), (calls: Llm.CallRecord list), _ =
+                      askTarget first later "Bram swings his fist."
+
+                  Expect.equal doubted.Intent "Bram swings his fist." $"{first}, {later}: refused by code, as before"
+                  Expect.equal (count "describedasked" calls, count "describedstruck" calls) (1, 0) "asked"
+          }
+
+          testTask "somebody named already is not asked about (#478)" {
+              let! (settled: PlannedAction), (calls: Llm.CallRecord list), _ =
+                  askTarget "NO" "NO" "Bram punches one of the Porters."
+
+              Expect.equal settled.Kind (Attack(CharacterId "porters", None)) "struck"
+              Expect.equal (count "describedasked" calls) 0 "not asked"
           }
 
           testTask "any other act, and an attack by somebody outside the party, asks nothing" {

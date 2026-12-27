@@ -85,6 +85,8 @@ let all: Net list =
       acts "missedCast" (count "spellasked") (seconds "caster") (count "spellmade")
       // An attack with no blow in the player's words (#317).
       acts "strike" (count "strikeasked") (seconds "strikecheck") (count "strikenone")
+      // A blow at somebody the player only describes (#478).
+      acts "described" (count "describedasked") (seconds "describedcheck") (count "describedstruck")
       // A blow at a thing (#314).
       acts "blow" (count "blowasked") (seconds "blowcheck") (count "blowplayed")
       net "target" (countOf "targetasked" "targets") (seconds "targets") None None

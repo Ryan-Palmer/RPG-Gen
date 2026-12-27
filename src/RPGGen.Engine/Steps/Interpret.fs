@@ -15,8 +15,12 @@ open RPGGen.Engine.SideQuestions
 /// a place the arc made that no page has named. `Slice`: `Slice.playersSlice` over it; the grammar's ids come from it
 /// too (`Schema.Ids.ofSeen`). Only for what the call reads and may name: every code check reads the real world.
 type View =
-    { Seen: PlayersView.Seen
-      Slice: string }
+    {
+        Seen: PlayersView.Seen
+        Slice: string
+        /// The newest page as it was read; empty before the first.
+        Before: string
+    }
 
 /// The Interpreter's view of `world` after `pages`. In the view's world an arc-made person's Concept (the arc's secret
 /// role) is their public look, so no question asked from it (the target question's labels, the named-target check's
@@ -29,7 +33,8 @@ let view (world: World) (pages: Page list) =
             World = PlayersView.roleless pages seen.World }
 
     { Seen = seen'
-      Slice = Slice.playersSlice seen' pages }
+      Slice = Slice.playersSlice seen' pages
+      Before = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue "" }
 
 /// The Interpreter's request for these words: its schema and its user prompt. The cast kind and the spell note (#119)
 /// are there only for the casters `Spellcasting.offeredCasters` picks, the feature kind and its note (#27) only for the
@@ -177,7 +182,9 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             // The attack question (#180): whom and what with, from enums. The attack and target questions offer only
             // what the players can see (#247: the view's world, where what the arc made and no page named is tagged hidden,
             // as these questions skip).
-            let! asked = interpreted |> inOrder (fun action -> askAttack engine view.Seen.World input action ct)
+            let! asked =
+                interpreted |> inOrder (fun action -> askAttack engine view.Seen.World view.Before input action ct)
+
             let answeredAttacks = asked |> List.map fst
             // Counted in the page timings (#259): attacks the question moved to another target or weapon.
             let attackChanged =

@@ -135,7 +135,7 @@ let summarise (outcomes: Outcome list) =
 let ask (engine: Shared.Engine) (repeat: int) (item: Item, forced: Forced, action: PlannedAction) =
     task {
         let started = Diagnostics.Stopwatch.StartNew()
-        let! settled, _ = SideQuestions.askAttack engine (world item) item.Input action CancellationToken.None
+        let! settled, _ = SideQuestions.askAttack engine (world item) "" item.Input action CancellationToken.None
         let made = outcomeOf settled
 
         let outcome =

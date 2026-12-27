@@ -73,7 +73,7 @@ let private ask (action: PlannedAction) target word : Task<PlannedAction * Llm.C
         let engine = Shared.create (new HttpClient(server)) Llm.defaults
 
         let! settled, calls =
-            SideQuestions.askAttack engine world "Bram strikes the boathouse door." action CancellationToken.None
+            SideQuestions.askAttack engine world "" "Bram strikes the boathouse door." action CancellationToken.None
 
         return settled, calls, server.Asked
     }

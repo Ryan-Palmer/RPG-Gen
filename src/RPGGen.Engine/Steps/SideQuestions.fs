@@ -706,13 +706,52 @@ let askStrike (engine: Engine) (world: World) (input: string) (action: PlannedAc
                 @ markers "strikefailed" (answers |> List.filter (fst >> Option.isNone) |> List.length)
     }
 
+/// The described question (#478, docs/design/described-targets.md) about one person: does the player's description mean them?
+/// Asked again in the other order only when the first is sure. The odds of each order, and the calls.
+let askDescribed (engine: Engine) (world: World) before input (hero: Character) (who: Character) holds ct =
+    let people =
+        AttackChoice.offeredTargets world hero
+        |> List.filter (fun other -> not (other.Kind = PlayerCharacter || List.contains other.Id world.Party))
+
+    askClosed
+        engine
+        "describedcheck"
+        QuestionPrompts.describedRule
+        AttackChoice.describedWords
+        holds
+        (QuestionPrompts.describedQuestion before input hero.Name people who)
+        QuestionPrompts.yesNoOrders
+        ct
+
+/// An attack that the attack question settled on somebody whom code would refuse, asked about (`AttackChoice.described`);
+/// any other is returned as it is, with no call.
+let private settleOnDescribed (engine: Engine) (world: World) before input (settled: PlannedAction) ct =
+    task {
+        match AttackChoice.described world settled with
+        | None -> return settled, []
+        | Some who ->
+            let! answers =
+                askDescribed engine world before input world.Characters[settled.Actor] who AttackChoice.isDescribed ct
+
+            let final = AttackChoice.settleDescribed settled who (answers |> List.map fst)
+
+            // Counted in the page timings (#259): asked, and the blow let through.
+            return
+                final,
+                (answers |> List.map snd)
+                @ [ marker "describedasked" ]
+                @ markers "describedstruck" (if final <> settled then 1 else 0)
+                @ markers "describedfailed" (answers |> List.filter (fst >> Option.isNone) |> List.length)
+    }
+
 /// The attack question (#180, docs/design/attack-questions.md) for one action: for a party member's attack
 /// (`AttackChoice.asks`), whom it is aimed at (the people and creatures here, or NOBODY) and what it is made with (the
 /// attacker's own weapons, IMPROVISED or UNARMED), as one small structured call; `AttackChoice.settle` applies the
 /// answer. Any other action is returned as it is, with no call. A failed call keeps the Interpreter's attack, and
 /// code's guards decide as before #180. After a NOBODY, the blow question (#314) in both orders says whether the blow is
-/// meant for a thing; `AttackChoice.settleBlow` applies it.
-let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
+/// meant for a thing; `AttackChoice.settleBlow` applies it. After somebody whom code would refuse, the described question
+/// (#478) says whether the player means them. `before`: the page before, as the players read it.
+let askAttack engine (world: World) (before: string) (input: string) (action: PlannedAction) (ct: CancellationToken) =
     task {
         if not (AttackChoice.asks world action) then
             return action, []
@@ -738,7 +777,8 @@ let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAc
                 let settled = AttackChoice.settle world input action target weapon
 
                 if target <> AttackChoice.Nobody then
-                    return settled, [ call ]
+                    let! final, calls = settleOnDescribed engine world before input settled ct
+                    return final, call :: calls
                 else
                     let! answers =
                         askClosed
