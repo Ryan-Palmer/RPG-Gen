@@ -286,14 +286,16 @@ let askWhoStays (engine: Engine) (world: World) (input: string) members (answer:
     }
 
 /// The skill or ability an act rolls, in one word ("Deception"); a check is all the edge question is asked about.
+let private checkName (check: CheckKind) =
+    match check with
+    | SkillCheck skill -> string skill
+    | AbilityCheck ability
+    | SavingThrow ability -> string ability
+
 let private rolledFor (kind: ActionKind) =
     match kind with
     | Check(_, check, _, _, _)
-    | Contest(check, _, _) ->
-        match check with
-        | SkillCheck skill -> string skill
-        | AbilityCheck ability
-        | SavingThrow ability -> string ability
+    | Contest(check, _, _) -> checkName check
     | _ -> "a check"
 
 /// What this act gives against the foe if it is won (#398): the odds in each option order asked, the answer if they are
@@ -315,6 +317,44 @@ let askEdge (engine: Engine) (intent: string) (actor: string) (rolled: string) (
         return odds, Rulings.edgeVerdict odds, answers |> List.map snd
     }
 
+/// Whether this act gets its hero out of the way (#547): the odds in each option order asked, and the calls.
+let askClear (engine: Engine) (intent: string) (actor: string) (rolled: string) (ct: CancellationToken) =
+    task {
+        let! answers =
+            askClosed
+                engine
+                "clearcheck"
+                QuestionPrompts.clearRule
+                Rulings.clearWords
+                Rulings.clearVerdict
+                (QuestionPrompts.clearQuestion intent actor rolled)
+                (QuestionPrompts.rulingOrders (QuestionPrompts.clearOptions actor))
+                ct
+
+        return List.map fst answers, List.map snd answers
+    }
+
+/// What one act gives if it is won: the edge question, and for a bodily act that does nothing to the foe whether it gets
+/// the hero out of the way (#547). The edge play uses, whether the edge question was clear, and the calls.
+let askAct (engine: Engine) (intent: string) (actor: string) (check: CheckKind) (foe: string) (ct: CancellationToken) =
+    task {
+        let rolled = checkName check
+        let! odds, answer, calls = askEdge engine intent actor rolled foe ct
+
+        match answer with
+        | Some NoEdge when Edges.isBodily check ->
+            let! odds, clearCalls = askClear engine intent actor rolled ct
+            let isClear = Rulings.clearVerdict odds
+
+            return
+                Some(if isClear then Clear else NoEdge),
+                true,
+                calls @ clearCalls @ markers "clearasked" 1 @ markers "clearused" (if isClear then 1 else 0)
+        // Unclear odds hinder the foe; a failed call, in either order, gives nothing.
+        | None when List.forall Option.isSome odds -> return Some Hinder, false, calls
+        | _ -> return answer, answer.IsSome, calls
+    }
+
 /// The edge question for each act of the round that may win one (`Edges.asked`), on top of the rulings' answers: a
 /// contest's own answer comes first, and only one that found no hold or shove is asked about. `foes`: the round's foes,
 /// the nearest first; none off a round page. An unclear answer hinders the foe.
@@ -330,20 +370,19 @@ let askEdges
         let! asked =
             actions
             |> List.choose (fun action ->
-                Edges.asked (RulingAnswers.tryFind answers action) world foes action
-                |> Option.map (fun aimed -> action, aimed))
-            |> inOrder (fun (action, (actor, foe)) ->
+                match action.Kind with
+                | Check(_, check, _, _, _)
+                | Contest(check, _, _) ->
+                    Edges.asked (RulingAnswers.tryFind answers action) world foes action
+                    |> Option.map (fun aimed -> action, check, aimed)
+                | _ -> None)
+            |> inOrder (fun (action, check, (actor, foe)) ->
                 task {
-                    let! odds, answer, calls =
-                        askEdge engine action.Intent actor.Name (rolledFor action.Kind) foe.Name ct
-
-                    // Unclear odds hinder the foe; a failed call, in either order, gives nothing.
-                    let edge =
-                        if List.exists Option.isNone odds then answer else answer |> Option.defaultValue Hinder |> Some
+                    let! edge, isClear, calls = askAct engine action.Intent actor.Name check foe.Name ct
 
                     return
                         edge |> Option.map (fun edge -> (action.Actor, action.Intent), EdgeAnswer(foe.Id, edge)),
-                        answer.IsSome,
+                        isClear,
                         calls
                 })
 

@@ -1,0 +1,586 @@
+[
+  {
+    "Id": "seen-01",
+    "Actor": "Pip",
+    "Foe": "The Hollow Guard",
+    "Check": "Dexterity",
+    "Intent": "Pip scrambles backward to regain his footing.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-02",
+    "Actor": "Pip",
+    "Foe": "Shadow in the Mist",
+    "Check": "Acrobatics",
+    "Intent": "Pip attempts to find his footing and draw his shortsword.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-03",
+    "Actor": "Bram",
+    "Foe": "Shadowy Figure",
+    "Check": "Dexterity",
+    "Intent": "Bram holds the lantern steady to illuminate the stranger.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-04",
+    "Actor": "Mira",
+    "Foe": "Shadow Pursuer",
+    "Check": "Acrobatics",
+    "Intent": "Mira scrambles to her feet to intercept the Shadow Pursuer's mace",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-05",
+    "Actor": "Fenn",
+    "Foe": "Syndicate Enforcer",
+    "Check": "Dexterity",
+    "Intent": "Fenn reaches for his blade to defend himself.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-06",
+    "Actor": "Mira",
+    "Foe": "Drowned Horror",
+    "Check": "Acrobatics",
+    "Intent": "circle around the horror to deliver a sneak attack",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-07",
+    "Actor": "Fenn",
+    "Foe": "The Shadow",
+    "Check": "Acrobatics",
+    "Intent": "Fenn attempts to roll out of the way of the incoming club strike.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "seen-08",
+    "Actor": "Fenn",
+    "Foe": "Syndicate Thug",
+    "Check": "Acrobatics",
+    "Intent": "Fenn circles the thug to cut off his path to the crate.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-09",
+    "Actor": "Ysolde",
+    "Foe": "Syndicate Thug",
+    "Check": "Dexterity",
+    "Intent": "Ysolde regains her footing to strike the thug.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-10",
+    "Actor": "Pip",
+    "Foe": "Wet Shadow",
+    "Check": "Acrobatics",
+    "Intent": "Pip attempts to trip the Wet Shadow with a well-placed movement.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-11",
+    "Actor": "Mira",
+    "Foe": "Shadow Stalker",
+    "Check": "Acrobatics",
+    "Intent": "Mira desperately tries to scramble back to her feet to avoid being trampled.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-12",
+    "Actor": "Mira",
+    "Foe": "Shadow Stalker",
+    "Check": "Acrobatics",
+    "Intent": "Mira scrambles to her feet and retreats from the predator.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "seen-13",
+    "Actor": "Fenn",
+    "Foe": "Syndicate Thug",
+    "Check": "Acrobatics",
+    "Intent": "Fenn tries to find his footing in the damp mist.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-14",
+    "Actor": "Pip",
+    "Foe": "Skeletal Sentry",
+    "Check": "Dexterity",
+    "Intent": "Pip draws his shortsword to prepare for a defensive strike.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-15",
+    "Actor": "Pip",
+    "Foe": "Stitched Horror",
+    "Check": "Acrobatics",
+    "Intent": "Pip scrambles to his feet and readies his shortsword.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-16",
+    "Actor": "Fenn",
+    "Foe": "Syndicate Assassin",
+    "Check": "Acrobatics",
+    "Intent": "Fenn moves to Ysolde's side to shield her from the assassin.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-17",
+    "Actor": "Pip",
+    "Foe": "Pale Wanderer",
+    "Check": "Acrobatics",
+    "Intent": "Pip circles the creature to find a gap in its defenses.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-18",
+    "Actor": "Fenn",
+    "Foe": "Shadowy Figure",
+    "Check": "Acrobatics",
+    "Intent": "Fenn attempts to dodge the bandit's strike and snatch the blue silk.",
+    "Label": "SECOND"
+  },
+  {
+    "Id": "seen-19",
+    "Actor": "Mira",
+    "Foe": "Drowned Man",
+    "Check": "Acrobatics",
+    "Intent": "Mira circles the creature to find a gap in its defense.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-20",
+    "Actor": "Pip",
+    "Foe": "Shadowy Scavenger",
+    "Check": "Dexterity",
+    "Intent": "attempts to scramble back toward the torchlight",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-21",
+    "Actor": "Mira",
+    "Foe": "Shadow Stalker",
+    "Check": "Acrobatics",
+    "Intent": "Mira struggles to wrench her arm from the wolf's teeth.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-22",
+    "Actor": "Pip",
+    "Foe": "Grimm-Tooth",
+    "Check": "Acrobatics",
+    "Intent": "Pip scrambles toward the stairs to find safety.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "seen-23",
+    "Actor": "Pip",
+    "Foe": "Grimm-Tooth",
+    "Check": "Acrobatics",
+    "Intent": "Pip scrambles away from the scavenger's reach.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "seen-24",
+    "Actor": "Fenn",
+    "Foe": "City Watchman",
+    "Check": "Acrobatics",
+    "Intent": "Fenn attempts to trip the Watchman by tying his boots together.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-25",
+    "Actor": "Mira",
+    "Foe": "Shadow Stalker",
+    "Check": "Acrobatics",
+    "Intent": "Mira struggles to wrench her arm from the wolf's snapping jaws.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-26",
+    "Actor": "Bram",
+    "Foe": "Shadowy Figure",
+    "Check": "Dexterity",
+    "Intent": "Bram holds the lantern steady to light the area.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-27",
+    "Actor": "Fenn",
+    "Foe": "City Watchman",
+    "Check": "Acrobatics",
+    "Intent": "Fenn attempts a daring somersault over the guard's head.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-28",
+    "Actor": "Pip",
+    "Foe": "Stitched Horror",
+    "Check": "Acrobatics",
+    "Intent": "Pip scrambles to his feet and draws his weapons.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-29",
+    "Actor": "Mira",
+    "Foe": "Shadow Pursuer",
+    "Check": "Acrobatics",
+    "Intent": "Mira scrambles to her feet to intercept the Shadow Pursuer's mace.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-30",
+    "Actor": "Mira",
+    "Foe": "Corrupted Sea-Dog",
+    "Check": "Acrobatics",
+    "Intent": "Mira scrambles to her feet and reaches for her dagger.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-31",
+    "Actor": "Mira",
+    "Foe": "Shadow Stalker",
+    "Check": "Acrobatics",
+    "Intent": "Mira struggles to break free from the wolf's grip.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-32",
+    "Actor": "Fenn",
+    "Foe": "City Watchman",
+    "Check": "Acrobatics",
+    "Intent": "Fenn attempts a desperate acrobatic maneuver over the guard's head.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-33",
+    "Actor": "Pip",
+    "Foe": "Scavenger",
+    "Check": "Acrobatics",
+    "Intent": "Pip attempts to leap onto a moving mine cart.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-34",
+    "Actor": "Bram",
+    "Foe": "Thug",
+    "Check": "Acrobatics",
+    "Intent": "Bram scrambles across the slick rocks toward the crate for cover.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "seen-35",
+    "Actor": "Fenn",
+    "Foe": "Tall Cultist",
+    "Check": "Acrobatics",
+    "Intent": "Fenn attempts to kick the lantern into the Tall Cultist's face.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-36",
+    "Actor": "Fenn",
+    "Foe": "Customs Guard",
+    "Check": "Dexterity",
+    "Intent": "Fenn tries to steady himself on the slick marble.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-37",
+    "Actor": "Mira",
+    "Foe": "Shadow Stalker",
+    "Check": "Acrobatics",
+    "Intent": "Mira scrambles toward the shore with the iron box.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-38",
+    "Actor": "Ysolde",
+    "Foe": "Customs Guard",
+    "Check": "Dexterity",
+    "Intent": "Ysolde dives toward the muddy bank to find cover.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "seen-39",
+    "Actor": "Pip",
+    "Foe": "Stitched Horror",
+    "Check": "Acrobatics",
+    "Intent": "retreats toward the staircase to find a better vantage point",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "seen-40",
+    "Actor": "Ysolde",
+    "Foe": "Masked Enforcer",
+    "Check": "Dexterity",
+    "Intent": "Ysolde braces herself against the slippery marble.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-41",
+    "Actor": "Mira",
+    "Foe": "Lost Boy",
+    "Check": "Acrobatics",
+    "Intent": "Mira reaches out to shield the boy's face from the club.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-42",
+    "Actor": "Pip",
+    "Foe": "Runic Brute",
+    "Check": "Dexterity",
+    "Intent": "pip tries to scramble away from the glowing runes to find stable ground",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-43",
+    "Actor": "Fenn",
+    "Foe": "Blackwater Enforcer",
+    "Check": "Acrobatics",
+    "Intent": "fenn attempts to trip the enforcer by licking the moisture off the cobblestones",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-44",
+    "Actor": "Ysolde",
+    "Foe": "Guild Lookout",
+    "Check": "Acrobatics",
+    "Intent": "ysolde attempts to steady herself on the slippery steps",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-45",
+    "Actor": "Pip",
+    "Foe": "Shadow in the Mist",
+    "Check": "Acrobatics",
+    "Intent": "Pip scrambles to find his footing on the slippery stairs.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-46",
+    "Actor": "Pip",
+    "Foe": "Shadow in the Mist",
+    "Check": "Athletics",
+    "Intent": "Pip crawls toward a stable part of the stairs.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-47",
+    "Actor": "Pip",
+    "Foe": "Shadow in the Mist",
+    "Check": "Acrobatics",
+    "Intent": "Pip scrambles toward Hilde to offer support.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-48",
+    "Actor": "Pip",
+    "Foe": "Rusted Scavengers",
+    "Check": "Acrobatics",
+    "Intent": "Pip attempts to scale the scavenger's back to find a tasty button.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-49",
+    "Actor": "Pip",
+    "Foe": "Bloated Corpse",
+    "Check": "Acrobatics",
+    "Intent": "attempts to back away to create distance",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "seen-50",
+    "Actor": "Pip",
+    "Foe": "Shadow Scavenger",
+    "Check": "Acrobatics",
+    "Intent": "Pip tries to scramble behind a stone pillar to find cover.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "seen-51",
+    "Actor": "Fenn",
+    "Foe": "Silt-Eye's Creditor",
+    "Check": "Acrobatics",
+    "Intent": "tries to scramble back to his feet in the mud",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-52",
+    "Actor": "Mira",
+    "Foe": "Shadowy Figure",
+    "Check": "Acrobatics",
+    "Intent": "Mira scrambles toward the brass dials to disrupt the machinery.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-53",
+    "Actor": "Fenn",
+    "Foe": "Silt-Eye's Creditor",
+    "Check": "Acrobatics",
+    "Intent": "Fenn scrambles away from the canal edge to find cover.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "seen-54",
+    "Actor": "Fenn",
+    "Foe": "City Watchman",
+    "Check": "Acrobatics",
+    "Intent": "Fenn scrambles toward the alleyway to escape the watchman.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "seen-55",
+    "Actor": "Mira",
+    "Foe": "Smuggler Enforcer",
+    "Check": "Acrobatics",
+    "Intent": "Mira dives for cover behind a piece of driftwood to avoid the crossbow bolt.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "seen-56",
+    "Actor": "Fenn",
+    "Foe": "Debt Collector",
+    "Check": "Acrobatics",
+    "Intent": "scramble backward away from the approaching footsteps",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "seen-57",
+    "Actor": "Fenn",
+    "Foe": "Debt Collector",
+    "Check": "Acrobatics",
+    "Intent": "Fenn scrambles toward the alleyway to find cover.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "seen-58",
+    "Actor": "Fenn",
+    "Foe": "Debt Collector",
+    "Check": "Acrobatics",
+    "Intent": "Fenn attempts to scramble back toward cover.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "seen-59",
+    "Actor": "Mira",
+    "Foe": "Grey Bear",
+    "Check": "Acrobatics",
+    "Intent": "Mira scrambles to find her footing after the bear's bite.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-60",
+    "Actor": "Ysolde",
+    "Foe": "Debt Collector",
+    "Check": "Acrobatics",
+    "Intent": "Ysolde attempts to scramble back to her feet to defend Fenn.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-61",
+    "Actor": "Ysolde",
+    "Foe": "Shadowy Thug",
+    "Check": "Acrobatics",
+    "Intent": "Ysolde attempts to stabilize her footing in the muck.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-62",
+    "Actor": "Mira",
+    "Foe": "Grey Bear",
+    "Check": "Acrobatics",
+    "Intent": "Mira lies prone and tries to scramble away from the bear's reach.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "seen-63",
+    "Actor": "Pip",
+    "Foe": "Scavenger",
+    "Check": "Acrobatics",
+    "Intent": "Pip attempts to leap onto a passing mine cart to escape the scavenger.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "seen-64",
+    "Actor": "Mira",
+    "Foe": "Grey Bear",
+    "Check": "Acrobatics",
+    "Intent": "Mira scrambles to find her footing in the slick shingle.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-65",
+    "Actor": "Pip",
+    "Foe": "Slime-Drenched Horror",
+    "Check": "Acrobatics",
+    "Intent": "Pip retreats up the stairs while holding his torch high.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "seen-66",
+    "Actor": "Mira",
+    "Foe": "Drowned Man",
+    "Check": "Acrobatics",
+    "Intent": "Mira scrambles to her feet and draws her dagger.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-67",
+    "Actor": "Mira",
+    "Foe": "Shadow Stalker",
+    "Check": "Acrobatics",
+    "Intent": "Mira scrambles toward the traveler to find safety.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "seen-68",
+    "Actor": "Pip",
+    "Foe": "Pale Wanderer",
+    "Check": "Dexterity",
+    "Intent": "tries to scramble back to his feet",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-69",
+    "Actor": "Pip",
+    "Foe": "Wet Shadow",
+    "Check": "Acrobatics",
+    "Intent": "Pip attempts to scramble up from the ground to a stable position.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-70",
+    "Actor": "Mira",
+    "Foe": "Shadow Stalker",
+    "Check": "Acrobatics",
+    "Intent": "Mira attempts to scramble away from the predator's reach.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "seen-71",
+    "Actor": "Pip",
+    "Foe": "Wet Shadow",
+    "Check": "Dexterity",
+    "Intent": "Pip attempts to scramble back to his feet and find stable ground.",
+    "Label": "OTHER"
+  },
+  {
+    "Id": "seen-72",
+    "Actor": "Fenn",
+    "Foe": "Syndicate Enforcer",
+    "Check": "Dexterity",
+    "Intent": "Fenn scrambles toward the safety of the canal water.",
+    "Label": "CLEAR"
+  },
+  {
+    "Id": "seen-73",
+    "Actor": "Pip",
+    "Foe": "Skeleton Guard",
+    "Check": "Dexterity",
+    "Intent": "tries to roll away from the reach of the skeleton's blade",
+    "Label": "CLEAR"
+  }
+]

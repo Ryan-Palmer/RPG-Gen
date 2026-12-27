@@ -224,6 +224,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let words = has "--words"
         let repeats = count "--repeats" 3
         Ok(fun () -> Context.wait (RulingsCommand.run setFile words repeats label))
+    | [ "dodges" ], [] ->
+        // Whether a won act gets its hero out of the way (#547): `--check` the set's own checks (no model).
+        DodgeSet.setName (text "--set")
+        |> Result.map (fun set ->
+            let label = text "--label" |> Option.defaultValue "dodges"
+            fun () -> Context.wait (DodgesCommand.run set (has "--check") (count "--repeats" 3) label))
     | [ "edges" ], [] ->
         // What a won act in a fight gives (#398): `--check` the set's own checks (no model).
         match text "--set" with
