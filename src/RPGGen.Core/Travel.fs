@@ -9,6 +9,8 @@ type Bar =
     | InAFight
     /// The party is dead or the book has closed.
     | TaleOver
+    /// Every living hero is down.
+    | NobodyStands
     /// Never visited, and no way there leaves from where the party is.
     | NotNextToHere
     /// Visited once, but the ways the party knows do not lead back.
@@ -29,6 +31,8 @@ let maySetOut (seen: Seen) (visited: Set<LocationId>) (toward: LocationId) : Res
         Error TaleOver
     elif seen.World.Combat.IsSome then
         Error InAFight
+    elif World.allDown seen.World then
+        Error NobodyStands
     elif visited.Contains toward then
         if mayGoBack toward then Ok() else Error NoWayBack
     elif

@@ -263,7 +263,9 @@ function library(stories, tales, currentId, actions) {
     return [
         title("The Library", icons.book),
         el("h3", { class: "library-heading", text: "Begin a new tale" }),
-        el("ul", { class: "tales" }, ...tales.map((tale) => taleCard(false, tale.Title, tale.Genre, tale.Party, button({ class: "begin", "data-tale": tale.Key, "aria-label": `Begin this tale: ${tale.Title}` }, () => actions.newStory(tale.Key), quill(), "Begin this tale"))), 
+        el("ul", { class: "tales" }, 
+        // A land of ours that code draws: the card names neither it nor its heroes.
+        taleCard(false, "A tale you do not know yet", "The book picks the land and the two heroes.", [], button({ class: "begin", "data-surprise": "" }, () => actions.surprise(), quill(), "Surprise me")), ...tales.map((tale) => taleCard(false, tale.Title, tale.Genre, tale.Party, button({ class: "begin", "data-tale": tale.Key, "aria-label": `Begin this tale: ${tale.Title}` }, () => actions.newStory(tale.Key), quill(), "Begin this tale"))), 
         // The last card: a world and party of the reader's own (the wizard).
         taleCard(true, "A tale of your own", "Your world, your place, your party of one to four.", [], button({ class: "begin", "data-own": "" }, () => actions.writeOwn(), quill(), "Write your own"))),
         el("h3", { class: "library-heading", text: "Your characters" }),

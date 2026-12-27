@@ -36,6 +36,9 @@ type Backend =
     {
         /// The tales a new story can begin from; the first is the default.
         Tales: Tale list
+        /// Our lands (docs/design/somewhere-new.md), one of which a surprise begins in. Never sent to the page: their names
+        /// are first read as the book opens.
+        Lands: Tale list
         /// Write the opening page (page 0) of a new story, given the stories already told in its world (#482; a next book
         /// has its own way) and the story's header.
         Opening: Beginning -> Sequel.Told -> StoryHeader -> Emit -> CancellationToken -> Task<Result<Page, string>>
@@ -74,6 +77,21 @@ let tale (key: string) (spec: Setup.OpeningSpec) =
 let private samples =
     [ "compass"; "bell"; "greyhollow" ] |> List.map (fun key -> key, Samples.ready[key])
 
+/// Our lands as tales, by their keys in `Lands.openings`.
+let lands = Lands.openings |> Map.toList |> List.map (fun (key, spec) -> tale key spec)
+
+/// The opening of a tale or a land, by its key.
+let openingOf (key: string) : Result<Setup.OpeningSpec, string> =
+    samples @ Map.toList Lands.openings
+    |> List.tryFind (fun (candidate, _) -> candidate = key)
+    |> Option.map (fun (_, spec) -> Ok spec)
+    |> Option.defaultValue (Error $"no tale '{key}'")
+
+/// The land that a surprise begins in: one that no saved story is told in, else the one told longest ago.
+let surprise (rng: Rng) (stories: Store.StoriesRoot) (lands: Tale list) : Tale option =
+    let key = Lands.draw rng (Store.worldTitles stories)
+    lands |> List.tryFind (fun land -> land.Key = key)
+
 /// The real pipeline against LM Studio, its plot step's calls (#30: the DM's notebook, always on in play) and who speaks a
 /// page's quotes (#46).
 let live () =
@@ -84,15 +102,16 @@ let live () =
     let titler = TableCalls.titleChapter engine
 
     { Tales = samples |> List.map (fun (key, spec) -> tale key spec)
+      Lands = lands
       Opening =
         ChapterTitles.opening titler (fun beginning told header emit ct ->
             match beginning with
             | Written(spec, _) -> Pipeline.openingAfter engine header.Seed told spec emit ct
             | NextBook(sequel, _) -> Pipeline.sequel engine header.Seed sequel emit ct
             | FromTale key ->
-                match samples |> List.tryFind (fun (candidate, _) -> candidate = key) with
-                | Some(_, spec) -> Pipeline.openingAfter engine header.Seed told spec emit ct
-                | None -> Task.FromResult(Error $"no tale '{key}'"))
+                match openingOf key with
+                | Ok spec -> Pipeline.openingAfter engine header.Seed told spec emit ct
+                | Error error -> Task.FromResult(Error error))
       Turn = ChapterTitles.turn titler (Pipeline.turnOrAsk engine)
       Suggest = TableCalls.suggest engine
       Ask = TableCalls.ask engine

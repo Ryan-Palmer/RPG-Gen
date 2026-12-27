@@ -1,0 +1,43 @@
+{
+ "opening": "greyhollow",
+ "setup": [
+  {
+   "CreateCharacter": {
+    "Name": "Dagna Roe",
+    "Pronouns": "She",
+    "Concept": "a charcoal burner who saw who carried the lantern into the hollow and is afraid to say it; she will not tell unless she is won over",
+    "Visual": "broad woman with soot in every line of her face, a leather hood, burnt fingers",
+    "Description": "She sits on a sack and counts something in her lap.",
+    "StatBlock": "commoner",
+    "Attitude": "Indifferent",
+    "Place": "here",
+    "Carrying": [
+     "Sack of Charcoal"
+    ]
+   }
+  },
+  {
+   "CreateCharacter": {
+    "Name": "Rusk Tolley",
+    "Pronouns": "He",
+    "Concept": "a robber who wants everybody out of this place, and hides that his brother is trapped farther in",
+    "Visual": "stocky man in a patched sheepskin, a red beard, a notched blade",
+    "Description": "He stands in the way with his blade drawn and tells everybody to turn back.",
+    "StatBlock": "bandit",
+    "Attitude": "Hostile",
+    "Place": "here",
+    "Carrying": [
+     "Notched Scimitar"
+    ]
+   }
+  }
+ ],
+ "script": [
+  "Hilde lifts her empty hand. \"We mean no harm, Rusk. We are going,\" she says, and we both back away from him.",
+  "\"Wait,\" says Pip, and shoots Rusk with his bow after all.",
+  "We keep fighting.",
+  "Hilde hits Rusk with her hammer and shouts at him to give up.",
+  "Hilde holds her hammer over Rusk. \"What are you hiding back there? Tell us!\"",
+  "Pip takes the notched scimitar out of Rusk's hand and puts it in his own belt."
+ ]
+}
