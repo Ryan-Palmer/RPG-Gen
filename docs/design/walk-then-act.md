@@ -1,6 +1,6 @@
 # An act after a walk in one line (#544)
 
-27 December. Counted and read, no model asked; the rule is not built. **The fault is real but rare: one typed line of 12,019, on 2 pages. To let the party move first would mend that line and put many others wrong. Advice: keep the order, and let the refusal tell the truth: he is at the cliff foot, and they must get there first.**
+27 December. Counted and read; rule B was built, played, and failed one mark (section 6). **The fault is real but rare: one typed line of 12,019, on 2 pages. To let the party move first would mend that line and put many others wrong. Advice: keep the order, and let the refusal tell the truth: he is at the cliff foot, and they must get there first.**
 
 ## 1. Where the turn settles what
 
@@ -69,3 +69,22 @@ B does not meet the ticket's "judged at the place they walked to". It mends what
 ## 5. Mended beside it
 
 The map offered "Go there" when every living hero was down (seen in #536). `Travel.maySetOut` now says no, for the map and for the press. With one hero on their feet nothing changes.
+
+## 6. B built and played: mark B2 failed (27 December)
+
+The coordinator chose B, with one more rule: the place is told only when the party can know that he is there, that is, when they last stood beside him there (`PlayersView.lastMet`). Otherwise "Corvin Slate is not here yet". A test holds it: he slips off behind their backs, they guess the right place, they never met him.
+
+Six plays of the ticket's page, each with the shot as the next line (12 turns, `spikes/walk-then-act-544/play.fsx`). One reader, the session that built it.
+
+| | Result |
+|---|---|
+| B1 | **Pass.** Of 77 saved pages with such a refusal, only the ticket's 2 change |
+| B2 | **Fail.** The party is there on all 6. But play 6 says "Corvin was gone", and play 2 that he had vanished. Play 3 is near it. None of the six shows him there |
+| B3 | **Pass.** No damage, and no page tells a hit |
+| B4 | **Pass.** A fight starts on all 6 |
+
+**Why.** The lie is one page older. On page 8 the player wrote "Bram turns round and strikes Corvin Slate after all", from the next place. The refusal was the bare "no corvin slate here", and the Resolver made up that he went into the pines. The reader was told so, and Gemma keeps to it, whatever the reason on page 9 says.
+
+**So the fault is wider than the ticket's line.** In the saved runs 44 refused acts (27 lines) were aimed at somebody who still stood where the party had left them (`spikes/walk-then-act-544/left-behind.fsx`). By my reading, at least 9 of those pages tell that the foe fled or vanished. After that the page and the log disagree for good.
+
+**Next, not built:** tell the place on every such refusal, whether the line names it or not: "Corvin Slate was left behind at Cliff Foot, and did not follow". It mends page 8, where the story goes wrong. The risk to measure: the words may make the Resolver move the party back. The page to play is page 8, not page 9.
