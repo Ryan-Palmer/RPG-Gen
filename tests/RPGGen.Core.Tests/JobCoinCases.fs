@@ -47,6 +47,8 @@ type private Other =
     | Loan of gold: int
     /// Found by a won look.
     | Garnet of worth: int
+    /// A won look that finds nothing.
+    | WonLook
     | Spent of gold: int
 
 type private Case =
@@ -134,6 +136,7 @@ let private opsOf other =
                 Worth = Some worth
                 Destination = Destination "mira"
                 Quantity = 1 } ]
+    | WonLook -> []
     | Spent sum -> [ gold -sum ]
 
 let private worthOf other =
@@ -144,6 +147,7 @@ let private worthOf other =
     | Gift gold
     | Loan gold
     | Garnet gold -> gold
+    | WonLook -> 0
     | Spent gold -> -gold
 
 let private saidOf (others: Other list) =
@@ -202,7 +206,7 @@ let private gained (case: Case) (page: Page) =
 let private answer (case: Case) pages ops =
     let world = Evolve.ofPages pages
     let said = saidOf case.Others
-    let byHand = case.Others |> List.exists _.IsGarnet
+    let byHand = case.Others |> List.exists (fun other -> other.IsGarnet || other.IsWonLook)
     let settled = JobPaid.settle world (JobPayment.terms pages) Set.empty said byHand ops
 
     let context =
@@ -392,6 +396,7 @@ let private numbers =
             Loan 15
             Garnet 15
             Garnet 25
+            WonLook
             Spent 5 ]
         Sales = [ SoldShield(9, wend); SoldIdol 7 ]
         Beside = [ MainReward(10, 2); MainReward(40, 2); Garnet 25; Spent 5; Gift 3 ] }
@@ -409,9 +414,10 @@ let private numbers =
             Gift 4
             Loan 8
             Garnet 40
+            WonLook
             Spent 2 ]
         Sales = [ SoldShield(6, wend); SoldIdol 4 ]
-        Beside = [ MainReward(25, 3); MainReward(30, 2); Garnet 5; Spent 2; Gift 4 ] } ]
+        Beside = [ MainReward(25, 3); MainReward(30, 2); Garnet 5; WonLook; Spent 2; Gift 4 ] } ]
 
 let private cases =
     [ for numbers in numbers do
