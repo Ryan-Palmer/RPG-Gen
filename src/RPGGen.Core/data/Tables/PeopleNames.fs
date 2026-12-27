@@ -1,7 +1,6 @@
 /// First names in eight sounds, in two parts (#364). None is meant for one sex only.
 module RPGGen.Core.Tables.PeopleNames
 
-open RPGGen.Core
 open RPGGen.Core.Tables.Rows
 
 let families: NameFamily list =

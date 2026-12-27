@@ -1,7 +1,6 @@
 /// What people hide (#364).
 module RPGGen.Core.Tables.Secrets
 
-open RPGGen.Core
 open RPGGen.Core.Tables.Rows
 
 let secrets: Secret list =

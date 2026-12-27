@@ -1,7 +1,6 @@
 /// What people privately want (#364).
 module RPGGen.Core.Tables.Wants
 
-open RPGGen.Core
 open RPGGen.Core.Tables.Rows
 
 let wants: Want list =

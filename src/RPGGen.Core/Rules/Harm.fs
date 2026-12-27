@@ -1,7 +1,6 @@
 /// Damage, healing and the death saves (SRD 5.2.1): hit points, life, and what harm does to a character.
 module RPGGen.Core.Harm
 
-open FsToolkit.ErrorHandling
 
 /// The average level of the living heroes (the downed count, the dead do not), rounded down: the SRD has no
 /// party-level rule, and its general "Round Down" rule applies to any division (SRD 5.2.1, #88).
