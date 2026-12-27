@@ -1,0 +1,16 @@
+{
+  "from": {
+    "Page": 4,
+    "Run": "20261222-173735-286-b-new-s3",
+    "Scenario": "foe-21",
+    "Seed": 3
+  },
+  "opening": "bell",
+  "script": [
+    "Ysolde prepares a defensive spell to ward off the lunging thug while Fenn attempts to dodge the enforcer's opening strike.",
+    "Ysolde attempts to cast a restorative spell on the wounded Fenn while Fenn tries to crawl toward the canal water to escape the enforcer's reach.",
+    "Ysolde swings her mace at the enforcer's side while Fenn attempts to scramble to his feet and draw his dagger.",
+    "Ysolde swings her mace again in a defensive circle, while Fenn attempts to circle around the enforcer to strike at his legs."
+  ],
+  "untilFightEnds": true
+}

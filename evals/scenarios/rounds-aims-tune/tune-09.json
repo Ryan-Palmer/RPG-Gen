@@ -1,0 +1,14 @@
+{
+  "from": {
+    "Page": 0,
+    "Run": "20261224-081559-398-l-old-a1",
+    "Scenario": "act-greyhollow-1",
+    "Seed": 1
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde strikes the stiff zombie with her warhammer.",
+    "Pip runs a line of rope between two stones to foul the zombie's feet."
+  ],
+  "untilFightEnds": true
+}

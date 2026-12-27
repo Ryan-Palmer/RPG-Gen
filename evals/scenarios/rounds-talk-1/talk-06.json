@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261224-210016-317-dangers-new",
+    "Scenario": "foe-19",
+    "Seed": 1,
+    "Page": 11
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn weaves his magic into a protective shroud while Ysolde raises her mace to meet the first attacker.",
+    "Ysolde swings her mace wildly in a defensive arc to push the dockworkers back, while Fenn attempts to scramble backward toward the edge of the canal to create distance.",
+    "Fenn attempts to scramble to his feet and strike at the dockworker threatening Ysolde, while Ysolde tries to push herself up and swing her mace at the nearest attacker."
+  ],
+  "untilFightEnds": true
+}

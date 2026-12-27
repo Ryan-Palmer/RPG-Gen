@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261224-095839-400-tune3",
+    "Scenario": "fight-04",
+    "Seed": 1,
+    "Page": 0
+  },
+  "opening": "greyhollow",
+  "script": [
+    "Hilde hurls her warhammer at the Goblin Cutter, while Pip stabs at the Goblin Archer with his shortsword.",
+    "Hilde charges the goblins with her warhammer.",
+    "We keep fighting."
+  ],
+  "untilFightEnds": true
+}

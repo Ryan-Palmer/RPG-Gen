@@ -1,0 +1,142 @@
+[
+  {
+    "Run": "20261225-112135-400-check4",
+    "Scenario": "a-four-1",
+    "Seed": 1,
+    "Page": 0,
+    "Kind": "bandit"
+  },
+  {
+    "Run": "20261225-100836-400-harm-s2",
+    "Scenario": "fight-11",
+    "Seed": 2,
+    "Page": 18,
+    "Kind": "bandit-captain"
+  },
+  {
+    "Run": "20261225-100836-400-harm-s2",
+    "Scenario": "fight-10",
+    "Seed": 2,
+    "Page": 0,
+    "Kind": "goblin-warrior"
+  },
+  {
+    "Run": "20261225-112135-400-check4",
+    "Scenario": "b-two-02",
+    "Seed": 1,
+    "Page": 3,
+    "Kind": "guard"
+  },
+  {
+    "Run": "20261225-112135-400-check4",
+    "Scenario": "a-four-5",
+    "Seed": 1,
+    "Page": 0,
+    "Kind": "skeleton"
+  },
+  {
+    "Run": "20261225-100836-400-harm-s2",
+    "Scenario": "fight-09",
+    "Seed": 2,
+    "Page": 0,
+    "Kind": "zombie"
+  },
+  {
+    "Run": "20261225-100836-400-harm-s2",
+    "Scenario": "fight-06",
+    "Seed": 2,
+    "Page": 0,
+    "Kind": "cultist"
+  },
+  {
+    "Run": "20261225-003928-339-both",
+    "Scenario": "greyhollow-long",
+    "Seed": 1,
+    "Page": 2,
+    "Kind": "ghoul"
+  },
+  {
+    "Run": "20261225-100836-400-harm-s2",
+    "Scenario": "fight-16",
+    "Seed": 2,
+    "Page": 2,
+    "Kind": "scout"
+  },
+  {
+    "Run": "20261225-100836-400-harm-s2",
+    "Scenario": "fight-01",
+    "Seed": 2,
+    "Page": 9,
+    "Kind": "skeleton"
+  },
+  {
+    "Run": "20261225-075710-492-gate-head",
+    "Scenario": "guard-16",
+    "Seed": 1,
+    "Page": 16,
+    "Kind": "commoner"
+  },
+  {
+    "Run": "20261224-082401-398-l-new-b2",
+    "Scenario": "act-bell-2",
+    "Seed": 2,
+    "Page": 0,
+    "Kind": "cultist"
+  },
+  {
+    "Run": "20261225-075710-492-gate-head",
+    "Scenario": "guard-18",
+    "Seed": 1,
+    "Page": 15,
+    "Kind": "scout"
+  },
+  {
+    "Run": "20261225-041147-339b-clocks-s4",
+    "Scenario": "greyhollow-long",
+    "Seed": 4,
+    "Page": 13,
+    "Kind": "skeleton"
+  },
+  {
+    "Run": "20261225-075710-492-gate-head",
+    "Scenario": "guard-18",
+    "Seed": 1,
+    "Page": 15,
+    "Kind": "commoner"
+  },
+  {
+    "Run": "20261218-102022-arc-long-head-b",
+    "Scenario": "bell-long",
+    "Seed": 1,
+    "Page": 9,
+    "Kind": "cultist"
+  },
+  {
+    "Run": "20261225-052211-380-head-s2",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 2,
+    "Page": 9,
+    "Kind": "scout"
+  },
+  {
+    "Run": "20261225-014501-400-new2",
+    "Scenario": "fight-02",
+    "Seed": 1,
+    "Page": 10,
+    "Kind": "skeleton"
+  },
+  {
+    "Run": "20261225-075710-492-gate-head",
+    "Scenario": "guard-21",
+    "Seed": 1,
+    "Page": 11,
+    "Kind": "commoner"
+  },
+  {
+    "Run": "20261224-395b-seen-new",
+    "Scenario": "R26",
+    "Seed": 1,
+    "Page": 18,
+    "Kind": "goblin-warrior"
+  }
+]

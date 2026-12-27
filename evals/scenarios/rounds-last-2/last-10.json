@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261224-025855-400-head",
+    "Scenario": "fight-37",
+    "Seed": 1,
+    "Page": 4
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn drops the dagger on the ground, while Ysolde strikes at Watchman with the mace.",
+    "Fenn and Ysolde both attack Watchman.",
+    "Fenn tries to intercept the Watchman\u0027s next move, while Ysolde attempts to cast a protective spell or a quick distraction."
+  ],
+  "untilFightEnds": true
+}

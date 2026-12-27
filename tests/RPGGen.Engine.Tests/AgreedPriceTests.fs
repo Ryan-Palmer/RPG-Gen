@@ -40,7 +40,7 @@ let tests =
                               Says = says }
                     Ops = [ torches; ChangeGold(mira, -5) ] }
 
-            Resolve.attempt (ResolveTests.context ()) world mechanics [ page ] "Done." answer
+            Resolve.attempt (ResolveTests.context ()) world mechanics [ page ] [] "Done." answer
 
         let priced narration = (attempt "" narration).Dropped
 
@@ -82,6 +82,7 @@ let sale =
                 (ResolveTests.context ())
                 world
                 mechanics
+                []
                 []
                 $"Mira sells the {dagger.Name} to Old Tam."
                 answer
@@ -134,6 +135,7 @@ let shopkeeper =
                 world
                 mechanics
                 []
+                []
                 $"Mira sells the {dagger.Name} to Old Tam."
                 answer
 
@@ -184,7 +186,7 @@ let shopReply =
                     Ops = [ TransferItem(dagger.Id, Destination "old-tam"); ChangeGold(mira, gold) ] }
 
             let input = $"Mira sells the {dagger.Name} to Old Tam."
-            (Resolve.attempt (ResolveTests.context ()) world mechanics [] input answer).SumChanged
+            (Resolve.attempt (ResolveTests.context ()) world mechanics [] [] input answer).SumChanged
 
         Expect.isFalse (changed 60 $"{price} gold, and we are done." price) "the honest price is told"
         Expect.isTrue (changed 60 "Ninety gold, and a bargain." 90) "the sum was brought down"
@@ -226,7 +228,14 @@ let looseTalk =
                     Ops = [ TransferItem(dagger.Id, Destination target) ] }
 
             let attempt =
-                Resolve.attempt (ResolveTests.context ()) world mechanics [] "Mira asks Old Tam about the tide." answer
+                Resolve.attempt
+                    (ResolveTests.context ())
+                    world
+                    mechanics
+                    []
+                    []
+                    "Mira asks Old Tam about the tide."
+                    answer
 
             attempt.World.Items[dagger.Id].Holder
 

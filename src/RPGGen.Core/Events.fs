@@ -107,6 +107,8 @@ type Event =
     | MercyBegan
     /// That blow came, and left them at 1 hit point (the `Damaged` before this): the next one fells as usual.
     | HeroSpared of who: CharacterId
+    /// What this foe wants in the fight (#399). It holds until the fight ends.
+    | FoeAimed of who: CharacterId * aim: FoeAim
     // Spellcasting (#24). Slots are Resources: ResourceSet spends and refills them; ResourceGranted sets a whole pool
     // (new slots at a level-up).
     | ResourceGranted of who: CharacterId * resource: string * pool: Resource

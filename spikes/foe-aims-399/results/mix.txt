@@ -1,0 +1,74 @@
+| Heroes | Difficulty | Player | Arm | Won, not robbed % | Left % | Lost % | Falls a fight | Deaths a fight | Rounds | Robbed % | Let go % | Beast left % |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2 | Gentle | Able | head | 82.7 | 0.0 | 17.3 | 0.51 | 0.003 | 2.8 | 0.0 | 0.0 | 0.0 |
+| 2 | Gentle | Able | head, other dice | 86.7 | 0.0 | 13.3 | 0.38 | 0.005 | 2.6 | 0.0 | 0.0 | 0.0 |
+| 2 | Gentle | Able | aims, nothing taken | 84.7 | 0.0 | 15.3 | 0.45 | 0.003 | 2.6 | 0.0 | 0.0 | 28.0 |
+| 2 | Gentle | Able | aims, robbers take | 84.9 | 0.0 | 12.4 | 0.43 | 0.002 | 2.5 | 2.9 | 0.0 | 28.0 |
+| 2 | Gentle | Hesitant | head | 30.8 | 0.0 | 69.2 | 1.46 | 0.008 | 5.3 | 0.0 | 0.0 | 0.0 |
+| 2 | Gentle | Hesitant | head, other dice | 23.8 | 0.0 | 76.2 | 1.58 | 0.016 | 5.6 | 0.0 | 0.0 | 0.0 |
+| 2 | Gentle | Hesitant | aims, nothing taken | 36.4 | 0.0 | 63.6 | 1.37 | 0.008 | 5.1 | 0.0 | 0.0 | 27.4 |
+| 2 | Gentle | Hesitant | aims, robbers take | 36.7 | 0.0 | 53.1 | 1.31 | 0.008 | 5.0 | 11.7 | 0.0 | 27.4 |
+| 2 | Gentle | Careful | head | 52.3 | 42.3 | 5.4 | 0.33 | 0.002 | 2.0 | 0.0 | 0.0 | 0.0 |
+| 2 | Gentle | Careful | head, other dice | 58.5 | 37.8 | 3.6 | 0.23 | 0.006 | 2.0 | 0.0 | 0.0 | 0.0 |
+| 2 | Gentle | Careful | aims, nothing taken | 59.1 | 37.6 | 3.3 | 0.22 | 0.001 | 1.9 | 0.0 | 17.0 | 25.1 |
+| 2 | Gentle | Careful | aims, robbers take | 59.2 | 37.7 | 2.3 | 0.22 | 0.001 | 1.9 | 0.8 | 17.0 | 25.1 |
+| 2 | Normal | Able | head | 58.2 | 0.0 | 41.8 | 1.23 | 0.109 | 3.9 | 0.0 | 0.0 | 0.0 |
+| 2 | Normal | Able | head, other dice | 62.9 | 0.0 | 37.1 | 1.08 | 0.116 | 3.7 | 0.0 | 0.0 | 0.0 |
+| 2 | Normal | Able | aims, nothing taken | 61.5 | 0.0 | 38.5 | 1.15 | 0.103 | 3.8 | 0.0 | 0.0 | 24.4 |
+| 2 | Normal | Able | aims, robbers take | 61.5 | 0.0 | 33.6 | 1.12 | 0.098 | 3.7 | 5.1 | 0.0 | 24.3 |
+| 2 | Normal | Hesitant | head | 11.0 | 0.0 | 89.0 | 1.92 | 0.202 | 4.6 | 0.0 | 0.0 | 0.0 |
+| 2 | Normal | Hesitant | head, other dice | 6.8 | 0.0 | 93.2 | 2.02 | 0.268 | 4.6 | 0.0 | 0.0 | 0.0 |
+| 2 | Normal | Hesitant | aims, nothing taken | 12.1 | 0.0 | 87.9 | 1.91 | 0.200 | 4.6 | 0.0 | 0.0 | 14.0 |
+| 2 | Normal | Hesitant | aims, robbers take | 12.3 | 0.0 | 77.1 | 1.84 | 0.187 | 4.4 | 11.5 | 0.0 | 14.1 |
+| 2 | Normal | Careful | head | 25.2 | 56.1 | 18.7 | 0.86 | 0.043 | 2.4 | 0.0 | 0.0 | 0.0 |
+| 2 | Normal | Careful | head, other dice | 32.3 | 51.2 | 16.5 | 0.74 | 0.038 | 2.4 | 0.0 | 0.0 | 0.0 |
+| 2 | Normal | Careful | aims, nothing taken | 28.2 | 59.3 | 12.5 | 0.69 | 0.042 | 2.3 | 0.0 | 24.4 | 17.7 |
+| 2 | Normal | Careful | aims, robbers take | 28.8 | 59.0 | 10.6 | 0.68 | 0.042 | 2.3 | 1.5 | 24.4 | 17.7 |
+| 2 | Hard | Able | head | 21.5 | 0.0 | 78.5 | 2.01 | 0.157 | 3.4 | 0.0 | 0.0 | 0.0 |
+| 2 | Hard | Able | head, other dice | 22.8 | 0.0 | 77.2 | 1.94 | 0.189 | 3.4 | 0.0 | 0.0 | 0.0 |
+| 2 | Hard | Able | aims, nothing taken | 22.3 | 0.0 | 77.7 | 2.00 | 0.155 | 3.4 | 0.0 | 0.0 | 7.7 |
+| 2 | Hard | Able | aims, robbers take | 22.9 | 0.0 | 70.2 | 1.96 | 0.152 | 3.3 | 8.8 | 0.0 | 7.7 |
+| 2 | Hard | Hesitant | head | 4.7 | 0.0 | 95.3 | 2.00 | 0.202 | 3.0 | 0.0 | 0.0 | 0.0 |
+| 2 | Hard | Hesitant | head, other dice | 2.2 | 0.0 | 97.8 | 2.07 | 0.200 | 3.0 | 0.0 | 0.0 | 0.0 |
+| 2 | Hard | Hesitant | aims, nothing taken | 4.9 | 0.0 | 95.1 | 2.00 | 0.201 | 3.0 | 0.0 | 0.0 | 2.5 |
+| 2 | Hard | Hesitant | aims, robbers take | 4.9 | 0.0 | 85.9 | 1.95 | 0.198 | 3.0 | 12.1 | 0.0 | 2.5 |
+| 2 | Hard | Careful | head | 6.2 | 45.0 | 48.8 | 1.44 | 0.100 | 2.1 | 0.0 | 0.0 | 0.0 |
+| 2 | Hard | Careful | head, other dice | 7.9 | 47.4 | 44.7 | 1.35 | 0.087 | 2.2 | 0.0 | 0.0 | 0.0 |
+| 2 | Hard | Careful | aims, nothing taken | 6.5 | 59.5 | 34.0 | 1.19 | 0.098 | 2.1 | 0.0 | 29.2 | 4.0 |
+| 2 | Hard | Careful | aims, robbers take | 7.1 | 61.0 | 29.1 | 1.17 | 0.097 | 2.1 | 3.7 | 29.2 | 4.0 |
+| 4 | Gentle | Able | head | 99.6 | 0.0 | 0.4 | 0.18 | 0.009 | 1.7 | 0.0 | 0.0 | 0.0 |
+| 4 | Gentle | Able | head, other dice | 99.6 | 0.0 | 0.4 | 0.11 | 0.001 | 1.5 | 0.0 | 0.0 | 0.0 |
+| 4 | Gentle | Able | aims, nothing taken | 99.7 | 0.0 | 0.3 | 0.13 | 0.009 | 1.5 | 0.0 | 0.0 | 24.9 |
+| 4 | Gentle | Able | aims, robbers take | 99.7 | 0.0 | 0.3 | 0.12 | 0.009 | 1.5 | 0.0 | 0.0 | 24.9 |
+| 4 | Gentle | Hesitant | head | 63.1 | 0.0 | 36.9 | 1.88 | 0.038 | 6.6 | 0.0 | 0.0 | 0.0 |
+| 4 | Gentle | Hesitant | head, other dice | 57.5 | 0.0 | 42.5 | 2.07 | 0.044 | 7.2 | 0.0 | 0.0 | 0.0 |
+| 4 | Gentle | Hesitant | aims, nothing taken | 68.7 | 0.0 | 31.3 | 1.69 | 0.032 | 6.3 | 0.0 | 0.0 | 29.1 |
+| 4 | Gentle | Hesitant | aims, robbers take | 67.4 | 0.0 | 26.8 | 1.55 | 0.031 | 6.0 | 6.0 | 0.0 | 29.2 |
+| 4 | Gentle | Careful | head | 76.5 | 23.2 | 0.3 | 0.16 | 0.009 | 1.5 | 0.0 | 0.0 | 0.0 |
+| 4 | Gentle | Careful | head, other dice | 78.0 | 21.8 | 0.2 | 0.12 | 0.002 | 1.4 | 0.0 | 0.0 | 0.0 |
+| 4 | Gentle | Careful | aims, nothing taken | 83.5 | 16.3 | 0.3 | 0.10 | 0.009 | 1.4 | 0.0 | 8.4 | 24.3 |
+| 4 | Gentle | Careful | aims, robbers take | 83.6 | 16.1 | 0.3 | 0.10 | 0.009 | 1.4 | 0.0 | 8.4 | 24.3 |
+| 4 | Normal | Able | head | 96.3 | 0.0 | 3.7 | 0.87 | 0.071 | 2.8 | 0.0 | 0.0 | 0.0 |
+| 4 | Normal | Able | head, other dice | 97.9 | 0.0 | 2.1 | 0.65 | 0.050 | 2.5 | 0.0 | 0.0 | 0.0 |
+| 4 | Normal | Able | aims, nothing taken | 96.4 | 0.0 | 3.6 | 0.82 | 0.067 | 2.7 | 0.0 | 0.0 | 26.3 |
+| 4 | Normal | Able | aims, robbers take | 96.1 | 0.0 | 3.0 | 0.79 | 0.061 | 2.6 | 0.9 | 0.0 | 26.3 |
+| 4 | Normal | Hesitant | head | 41.3 | 0.0 | 58.7 | 3.03 | 0.767 | 7.3 | 0.0 | 0.0 | 0.0 |
+| 4 | Normal | Hesitant | head, other dice | 34.7 | 0.0 | 65.3 | 3.46 | 0.886 | 7.7 | 0.0 | 0.0 | 0.0 |
+| 4 | Normal | Hesitant | aims, nothing taken | 44.8 | 0.0 | 55.2 | 2.92 | 0.735 | 7.1 | 0.0 | 0.0 | 25.0 |
+| 4 | Normal | Hesitant | aims, robbers take | 43.3 | 0.0 | 47.4 | 2.68 | 0.666 | 6.7 | 9.6 | 0.0 | 25.1 |
+| 4 | Normal | Careful | head | 51.9 | 47.5 | 0.7 | 0.64 | 0.037 | 2.0 | 0.0 | 0.0 | 0.0 |
+| 4 | Normal | Careful | head, other dice | 53.9 | 45.9 | 0.2 | 0.55 | 0.034 | 1.9 | 0.0 | 0.0 | 0.0 |
+| 4 | Normal | Careful | aims, nothing taken | 54.6 | 44.8 | 0.6 | 0.53 | 0.033 | 1.9 | 0.0 | 18.1 | 21.6 |
+| 4 | Normal | Careful | aims, robbers take | 54.8 | 44.6 | 0.6 | 0.53 | 0.033 | 1.9 | 0.0 | 18.1 | 21.6 |
+| 4 | Hard | Able | head | 69.9 | 0.0 | 30.1 | 3.25 | 0.398 | 5.2 | 0.0 | 0.0 | 0.0 |
+| 4 | Hard | Able | head, other dice | 74.5 | 0.0 | 25.5 | 3.13 | 0.398 | 5.2 | 0.0 | 0.0 | 0.0 |
+| 4 | Hard | Able | aims, nothing taken | 70.8 | 0.0 | 29.2 | 3.19 | 0.383 | 5.1 | 0.0 | 0.0 | 19.7 |
+| 4 | Hard | Able | aims, robbers take | 71.5 | 0.0 | 26.0 | 3.09 | 0.350 | 5.0 | 2.6 | 0.0 | 19.7 |
+| 4 | Hard | Hesitant | head | 7.4 | 0.0 | 92.6 | 4.11 | 1.060 | 5.5 | 0.0 | 0.0 | 0.0 |
+| 4 | Hard | Hesitant | head, other dice | 5.1 | 0.0 | 94.9 | 4.30 | 0.968 | 5.3 | 0.0 | 0.0 | 0.0 |
+| 4 | Hard | Hesitant | aims, nothing taken | 8.4 | 0.0 | 91.6 | 4.10 | 1.048 | 5.5 | 0.0 | 0.0 | 8.2 |
+| 4 | Hard | Hesitant | aims, robbers take | 9.2 | 0.0 | 82.4 | 3.88 | 0.985 | 5.2 | 8.4 | 0.0 | 8.2 |
+| 4 | Hard | Careful | head | 9.4 | 87.7 | 2.9 | 1.61 | 0.157 | 2.2 | 0.0 | 0.0 | 0.0 |
+| 4 | Hard | Careful | head, other dice | 9.1 | 88.9 | 2.1 | 1.58 | 0.108 | 2.1 | 0.0 | 0.0 | 0.0 |
+| 4 | Hard | Careful | aims, nothing taken | 10.3 | 89.4 | 0.3 | 1.27 | 0.154 | 2.2 | 0.0 | 36.2 | 7.7 |
+| 4 | Hard | Careful | aims, robbers take | 11.6 | 88.4 | 0.0 | 1.25 | 0.156 | 2.2 | 0.0 | 36.2 | 7.7 |

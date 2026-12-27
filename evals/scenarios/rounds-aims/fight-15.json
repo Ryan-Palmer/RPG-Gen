@@ -1,0 +1,17 @@
+{
+  "from": {
+    "Page": 15,
+    "Run": "20261222-173735-286-b-new-s3",
+    "Scenario": "foe-39",
+    "Seed": 3
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn lunges toward the Shadow to confront it, while Ysolde tries to break her trance and find a way to reach Pike for help.",
+    "Ysolde attempts to scramble to her feet and pull Pike away from the chaos, while Fenn gathers the fallen shadow's weapon and scans for an escape route before the patrol arrives.",
+    "Fenn scrambles to his feet and attempts to find a way to disengage from Pike, while Ysolde tries to push past the man to find a hidden exit or a place to hide. Pike attempts to keep the others at bay as the footsteps draw closer.",
+    "Fenn tries to scramble to his feet to defend Ysolde while Ysolde attempts to crawl toward the darkness of the alleyway.",
+    "Fenn tries to pull Ysolde to her feet while Ysolde attempts to scramble toward a dark crevice for cover."
+  ],
+  "untilFightEnds": true
+}

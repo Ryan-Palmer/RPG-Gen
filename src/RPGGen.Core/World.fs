@@ -748,6 +748,16 @@ type Edge =
       By: CharacterId
       EndsAfterRound: int }
 
+/// What a foe wants in a fight (#399). Set by a `FoeAimed` event; a foe without one fights to the end.
+[<RequireQualifiedAccess>]
+type FoeAim =
+    /// To have the party's money. It shows in the words alone: nothing is taken yet (#399).
+    | Rob
+    /// To have the party gone, kept out or stopped.
+    | DriveOff
+    /// To eat, or to have at the living.
+    | Feed
+
 /// A fight in progress.
 type Combat =
     {
@@ -978,6 +988,8 @@ type World =
         /// The next blow of this fight that would fell a party member leaves them at 1 hit point (#402): set as a fight
         /// begins at Gentle, gone once used or when the fight ends.
         Mercy: bool
+        /// What each foe of the fight wants (#399). Empty outside a fight.
+        FoeAims: Map<CharacterId, FoeAim>
         /// The DCs set so far (#135): at most one for an obstacle and a kind of check.
         Dcs: SetDc list
         /// The story arc (#211). None: no arc yet, and every log written before it.

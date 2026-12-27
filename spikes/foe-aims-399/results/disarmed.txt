@@ -1,0 +1,14 @@
+| Class | Takes | Fights on with | Won alone, armed % | Won alone, after % |
+|---|---|---|---|---|
+| barbarian | Greataxe | Handaxes | 98 | 97 |
+| bard | Daggers | bare hands | 73 | 72 |
+| cleric | Mace | bare hands | 74 | 70 |
+| druid | Sickle | Quarterstaff | 72 | 72 |
+| fighter | Greatsword | Flail | 91 | 92 |
+| monk | Spear | Daggers | 78 | 73 |
+| paladin | Longsword | Javelins | 90 | 88 |
+| ranger | Scimitar | Longbow | 81 | 70 |
+| rogue | Shortsword | Daggers | 71 | 63 |
+| sorcerer | Spear | Daggers | 75 | 75 |
+| warlock | Sickle | Daggers | 52 | 54 |
+| wizard | Quarterstaff | Daggers | 73 | 73 |

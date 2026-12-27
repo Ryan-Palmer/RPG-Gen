@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261225-123016-509-play-head",
+    "Scenario": "foe-18",
+    "Seed": 1,
+    "Page": 5
+  },
+  "opening": "bell",
+  "script": [
+    "We yield. Ysolde and Fenn lay down their weapons.",
+    "Fenn circles to find a better opening, while Ysolde maintains her prayer and watches the second threat in the fog.",
+    "Fenn strikes at the exposed thug while Ysolde continues her prayers."
+  ],
+  "untilFightEnds": true
+}

@@ -1,0 +1,13 @@
+{
+  "from": {
+    "Run": "20261225-075710-492-gate-head",
+    "Scenario": "guard-39",
+    "Seed": 1,
+    "Page": 13
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn tries to cast a spell to repel the watchman while Ysolde searches the altar for any hidden compartment or relic."
+  ],
+  "untilFightEnds": true
+}

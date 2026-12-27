@@ -376,7 +376,7 @@ let tests =
               let round =
                   roundOf [ turn miraId [ attack miraId wolfId false ]; turn wolfId [ attack wolfId miraId true ] ]
 
-              let schema = Schema.roundResolution fightWorld round
+              let schema = Schema.roundResolution fightWorld None round
               let root = Text.Json.Nodes.JsonNode.Parse schema |> nonNull
               let properties = root["properties"] |> nonNull
               let turns = properties["Turns"] |> nonNull
@@ -401,6 +401,15 @@ let tests =
 
               Expect.equal enum [ "mira"; "wolf" ] "the turns told, in turn order"
               Expect.isNull properties["Beat"] "no Beat: code joins it"
+              Expect.isNull properties["Reply"] "no Reply: no foe speaks"
+
+              let speaking = Schema.roundResolution fightWorld (Some wolfId) round
+
+              Expect.stringContains
+                  speaking
+                  "\"Who\":{\"type\":\"string\",\"enum\":[\"wolf\"]}"
+                  "the one foe who speaks (#399)"
+
               Expect.isNull properties["Time"] "no Time: a round's time is code's"
 
               let ending =
@@ -408,7 +417,7 @@ let tests =
                       End = [ Skipped(scoutId, "fled") ] }
 
               Expect.stringContains
-                  (Schema.roundResolution fightWorld ending)
+                  (Schema.roundResolution fightWorld None ending)
                   "\"round-end\""
                   "the round's end has an id"
           }

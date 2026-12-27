@@ -1,0 +1,212 @@
+[
+  {
+    "Run": "20261217-125518-210-new-2",
+    "Scenario": "compass-wolves",
+    "Seed": 3,
+    "Page": 0,
+    "Kind": "wolf"
+  },
+  {
+    "Run": "20261224-210007-317-dangers-head",
+    "Scenario": "foe-11",
+    "Seed": 1,
+    "Page": 8,
+    "Kind": "zombie"
+  },
+  {
+    "Run": "20261212-190206-nb-dev-head",
+    "Scenario": "greyhollow-descent",
+    "Seed": 2,
+    "Page": 8,
+    "Kind": "zombie"
+  },
+  {
+    "Run": "20261225-123110-509-play-new",
+    "Scenario": "foe-12",
+    "Seed": 1,
+    "Page": 5,
+    "Kind": "skeleton"
+  },
+  {
+    "Run": "20261213-173638-r4-ff",
+    "Scenario": "greyhollow-passive",
+    "Seed": 2,
+    "Page": 4,
+    "Kind": "skeleton"
+  },
+  {
+    "Run": "20261213-125034-r3-nb-a",
+    "Scenario": "greyhollow-passive",
+    "Seed": 2,
+    "Page": 10,
+    "Kind": "zombie"
+  },
+  {
+    "Run": "20261222-154046-286-b-new",
+    "Scenario": "foe-25",
+    "Seed": 1,
+    "Page": 17,
+    "Kind": "zombie"
+  },
+  {
+    "Run": "20261224-191252-400-replay",
+    "Scenario": "fight-02",
+    "Seed": 1,
+    "Page": 13,
+    "Kind": "zombie"
+  },
+  {
+    "Run": "20261225-014425-400-head2",
+    "Scenario": "fight-34",
+    "Seed": 1,
+    "Page": 9,
+    "Kind": "zombie"
+  },
+  {
+    "Run": "20261225-123016-509-play-head",
+    "Scenario": "foe-30",
+    "Seed": 1,
+    "Page": 7,
+    "Kind": "skeleton"
+  },
+  {
+    "Run": "20261212-224556-r2-nb",
+    "Scenario": "greyhollow-passive",
+    "Seed": 2,
+    "Page": 10,
+    "Kind": "zombie"
+  },
+  {
+    "Run": "20261225-014501-400-new2",
+    "Scenario": "fight-35",
+    "Seed": 1,
+    "Page": 13,
+    "Kind": "zombie"
+  },
+  {
+    "Run": "20261212-124100-184s-dev-new-b",
+    "Scenario": "greyhollow-descent",
+    "Seed": 2,
+    "Page": 8,
+    "Kind": "skeleton"
+  },
+  {
+    "Run": "20261210-115111-passive-b",
+    "Scenario": "compass-passive",
+    "Seed": 1,
+    "Page": 3,
+    "Kind": "scout"
+  },
+  {
+    "Run": "20261224-210007-317-dangers-head",
+    "Scenario": "foe-34",
+    "Seed": 1,
+    "Page": 13,
+    "Kind": "guard"
+  },
+  {
+    "Run": "20261212-222859-r2-new",
+    "Scenario": "bell-passive",
+    "Seed": 2,
+    "Page": 6,
+    "Kind": "commoner"
+  },
+  {
+    "Run": "20261223-095123-286-c2-new",
+    "Scenario": "greyhollow-descent",
+    "Seed": 2,
+    "Page": 11,
+    "Kind": "zombie"
+  },
+  {
+    "Run": "20261225-014501-400-new2",
+    "Scenario": "fight-29",
+    "Seed": 1,
+    "Page": 5,
+    "Kind": "bandit"
+  },
+  {
+    "Run": "20261224-395c-fresh-new",
+    "Scenario": "F13",
+    "Seed": 1,
+    "Page": 28,
+    "Kind": "guard"
+  },
+  {
+    "Run": "20261224-191252-400-replay",
+    "Scenario": "fight-10",
+    "Seed": 1,
+    "Page": 4,
+    "Kind": "bandit"
+  },
+  {
+    "Run": "20261225-123110-509-play-new",
+    "Scenario": "foe-07",
+    "Seed": 1,
+    "Page": 27,
+    "Kind": "bandit"
+  },
+  {
+    "Run": "20261225-014501-400-new2",
+    "Scenario": "fight-27",
+    "Seed": 1,
+    "Page": 12,
+    "Kind": "bandit"
+  },
+  {
+    "Run": "20261212-184303-nb-long-new",
+    "Scenario": "compass-long",
+    "Seed": 2,
+    "Page": 11,
+    "Kind": "bandit"
+  },
+  {
+    "Run": "20261225-112135-400-check4",
+    "Scenario": "b-two-08",
+    "Seed": 1,
+    "Page": 6,
+    "Kind": "bandit"
+  },
+  {
+    "Run": "20261225-010643-339-clocks",
+    "Scenario": "bell-long",
+    "Seed": 1,
+    "Page": 11,
+    "Kind": "bandit"
+  },
+  {
+    "Run": "20261224-095839-400-tune3",
+    "Scenario": "fight-07",
+    "Seed": 1,
+    "Page": 15,
+    "Kind": "bandit"
+  },
+  {
+    "Run": "20261210-115111-passive-b",
+    "Scenario": "compass-passive",
+    "Seed": 2,
+    "Page": 7,
+    "Kind": "goblin-warrior"
+  },
+  {
+    "Run": "20261217-215034-arc-smoke",
+    "Scenario": "compass-long",
+    "Seed": 1,
+    "Page": 9,
+    "Kind": "goblin-warrior"
+  },
+  {
+    "Run": "20261210-154227-long-chron",
+    "Scenario": "bell-long",
+    "Seed": 2,
+    "Page": 14,
+    "Kind": "bandit"
+  },
+  {
+    "Run": "20261225-112135-400-check4",
+    "Scenario": "b-two-06",
+    "Seed": 1,
+    "Page": 13,
+    "Kind": "bandit"
+  }
+]

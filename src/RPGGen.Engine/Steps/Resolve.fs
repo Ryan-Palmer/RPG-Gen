@@ -35,14 +35,22 @@ let private resolve
             let! result, raw, call = Llm.runJson<Resolution> engine.Resolver "Resolution" schema prompt ct
             return result |> Result.map (fun resolution -> resolution, RoundTurns.Gaps.None), raw, call
         | Some round ->
-            let schema = Schema.roundResolution world round
+            let schema = Schema.roundResolution world (repliers |> List.tryHead |> Option.map _.Id) round
             let! result, raw, call = Llm.runJson<RoundResolution> engine.Resolver "Resolution" schema prompt ct
 
             let joined (answer: RoundResolution) =
                 let beat, gaps = RoundTurns.beat (Slice.name world) (Prompts.plainTurn world round) round answer.Turns
 
+                let reply =
+                    answer.Reply |> Option.map (Replies.shortened AimPrompts.mostWords AimPrompts.longestSentence)
+
+                // Cut to nothing, its own words are kept in the calls.
+                match reply with
+                | Some { Says = "" } -> Nets.replyDropped "TooLong" answer.Reply
+                | _ -> ()
+
                 { Beat = beat
-                  Reply = None
+                  Reply = reply
                   Time = Moments 6
                   Ops = answer.Ops
                   Illustration = answer.Illustration
@@ -67,8 +75,8 @@ type Attempt =
         /// Code changed a sum the reply (#379) may speak of: a quest's reward brought down (#312), or a price put right
         /// or a sale brought down (#329) while the reply names one; or a shop did not take a thing sold (#328).
         SumChanged: bool
-        /// The ops that take a hero's thing nobody spoke of (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`), left out before the rules see them. No repair is
-        /// asked for them; on the page they stand with the rejected ops, so the DM screen says which and why.
+        /// The ops that take a hero's thing nobody spoke of (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`), or a hero's weapon in a
+        /// fight (`LetGo.dropWeapons`), left out before the rules see them. No repair is asked for them; on the page they stand with the rejected ops, so the DM screen says which and why.
         Untold: Rejection list
     }
 
@@ -90,11 +98,13 @@ let private under (name: string) (ops: Op list) = ops |> List.map (fun op -> nam
 /// When a finished quest's reward was brought down (#312, PageLimit.lowered), the beat is followed by the sum that was paid,
 /// and code writes the summary, so no later page reads the larger one.
 /// `before`: the world before the page's mechanics; `pages`: the story before the page (an agreed price, #324).
+/// `actions`: the page's; on a round page every order played, where `mechanics.Played` is empty.
 let attempt
     (context: Decide.Context)
     (before: World)
     (mechanics: Mechanics.Outcome)
     (pages: Page list)
+    (actions: PlannedAction list)
     (input: string)
     (raw: Resolution)
     =
@@ -103,7 +113,17 @@ let attempt
     let plan = raw.Beat :: Replies.named world raw @ intents
     let told, taken = LetGo.dropUntold world input plan raw.Ops
     let told, handedOver = BetweenHeroes.dropUntold world input plan told
-    let untold = taken @ handedOver
+
+    let told, held =
+        // A party that gives up may lose its arms.
+        let isGivenUp = mechanics.Events |> List.contains (FightEnded FightEnd.Surrendered)
+
+        if context.RoundPage && not isGivenUp then
+            LetGo.dropWeapons world actions [ raw.Beat ] told
+        else
+            told, []
+
+    let untold = taken @ handedOver @ held
     let unstarted, startsDropped = SideQuests.dropStarts world told
     let afterFall, fallDropped = Mechanics.fallDamage unstarted
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
@@ -321,7 +341,17 @@ let private requestFor
     + AskedPrompts.resolverNote mechanics.World answer
     + CompanionPrompts.joinNote mechanics.World joining
     + NightPrompts.resolverNote mechanics.World mechanics.Events
-    + Prompts.replyNote won (repliers |> List.map (fun person -> person, AskPerson.aim mechanics.World person.Id))
+    + (if fight.IsSome then
+           ""
+       else
+           Prompts.replyNote won (repliers |> List.map (fun person -> person, AskPerson.aim mechanics.World person.Id)))
+
+/// What a round's request says of the foe who speaks (#399).
+let private speaksNote (before: World) (mechanics: Mechanics.Outcome) (play: RoundPlay) =
+    match play.Speaks with
+    | Some(foe, aim) ->
+        AimPrompts.lineNote before mechanics.World.Characters[foe] aim (Aims.quits play.Fight mechanics.Events foe)
+    | None -> ""
 
 /// What the rules need to judge an answer.
 let private contextFor
@@ -540,7 +570,7 @@ let private repairStage
         let kept =
             match second with
             | Ok repair ->
-                let tryOut = applied (attempt context before mechanics pages input) repairHanded
+                let tryOut = applied (attempt context before mechanics pages actions input) repairHanded
 
                 if isStopped then
                     tryOut
@@ -631,6 +661,9 @@ let resolveWith
 
         let speaker = standing |> Option.bind (_.Person >> person)
 
+        // On a round page, the foe who says a line (#399).
+        let foe = round |> Option.bind _.Speaks |> Option.map (fun (foe, _) -> mechanics.World.Characters[foe])
+
         let standsNote =
             match standing with
             | Some { IsLast = true } -> NotebookPrompts.standsLastNote
@@ -644,28 +677,32 @@ let resolveWith
 
         // Nobody answers in place of the one who was asked (#491): code says who may, where it can.
         let! repliers, _, spokenCalls =
-            let ask perhaps people =
-                SideQuestions.spokenTo perhaps (askOdds engine "spokencheck") mechanics.World pages said people ct
+            if round.IsSome then
+                Threading.Tasks.Task.FromResult(Option.toList foe, [], [])
+            else
 
-            let addressed =
-                match speaker, truth with
-                | Some person, _ -> Addressed.Only [ person ]
-                | None, Some asked -> Addressed.Only asked.People
-                | None, None -> Addressed.onPage players company answer joining said
+                let ask perhaps people =
+                    SideQuestions.spokenTo perhaps (askOdds engine "spokencheck") mechanics.World pages said people ct
 
-            match addressed with
-            | Addressed.Only people ->
-                // Counted, so that play shows how often code leaves nobody to answer.
-                let silenced = people.IsEmpty && not company.IsEmpty
+                let addressed =
+                    match speaker, truth with
+                    | Some person, _ -> Addressed.Only [ person ]
+                    | None, Some asked -> Addressed.Only asked.People
+                    | None, None -> Addressed.onPage players company answer joining said
 
-                Threading.Tasks.Task.FromResult(
-                    (people,
-                     [],
-                     [ if silenced then
-                           marker "answernobody" ])
-                )
-            | Addressed.Perhaps people -> ask true people
-            | Addressed.AnyoneHere -> ask false company
+                match addressed with
+                | Addressed.Only people ->
+                    // Counted, so that play shows how often code leaves nobody to answer.
+                    let silenced = people.IsEmpty && not company.IsEmpty
+
+                    Threading.Tasks.Task.FromResult(
+                        (people,
+                         [],
+                         [ if silenced then
+                               marker "answernobody" ])
+                    )
+                | Addressed.Perhaps people -> ask true people
+                | Addressed.AnyoneHere -> ask false company
 
         let requestWith =
             requestFor fight told engine before mechanics pages said actions answer joining repliers
@@ -679,6 +716,7 @@ let resolveWith
             request
             + (speaker |> Option.map standsNote |> Option.defaultValue "")
             + NotebookPrompts.askedForNote truth
+            + (round |> Option.map (speaksNote before mechanics) |> Option.defaultValue "")
             + Prompts.goingNote mechanics.World press
 
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining
@@ -718,7 +756,8 @@ let resolveWith
         let settleCalls = spokenCalls @ settleCalls
         let slipDropped = under "slipdropped" slipDropped
         // A dropped op does not call for a repair.
-        let first = applied (attempt context before mechanics pages input) handed firstRaw
+        let first = applied (attempt context before mechanics pages actions input) handed firstRaw
+
         tagFirst span first slipDropped
 
         // A try for a job's goal in front of whoever is against it: they stop it, so the repair is theirs to answer.

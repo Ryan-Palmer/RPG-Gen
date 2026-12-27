@@ -1,0 +1,15 @@
+{
+  "from": {
+    "Run": "20261222-154046-286-b-new",
+    "Scenario": "foe-36",
+    "Seed": 1,
+    "Page": 11
+  },
+  "opening": "bell",
+  "script": [
+    "Fenn releases his spell at the assassin, while Ysolde remains unconscious.",
+    "Fenn tries to cast a spell against the assassin while Ysolde remains unconscious.",
+    "Fenn attempts to dodge the scimitar\u0027s arc and prepares to strike back at the assassin."
+  ],
+  "untilFightEnds": true
+}

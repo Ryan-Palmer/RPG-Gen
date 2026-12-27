@@ -63,13 +63,12 @@ let private endsName (spoken: Set<string>) (word: string) =
         && (said.Length >= 4 || said = "bow" || said = "axe")
         && word.EndsWith(said, StringComparison.Ordinal))
 
-/// Do these words speak of the thing as one that could leave its owner: by its name, by a word that takes it in, or as what is in a bag
-/// that is lost?
-let tells (texts: string list) (item: Item) =
+/// Do these words name the thing, or take it in?
+let private named (item: Item) =
     let own =
         Cues.namingWords (Cues.ownName item) |> List.map (fun word -> word.ToLowerInvariant().TrimEnd 's')
 
-    let named (text: string) =
+    fun (text: string) ->
         let spoken = Cues.words text
 
         Cues.namesThing text item
@@ -79,12 +78,18 @@ let tells (texts: string list) (item: Item) =
         || (item.Kind.IsWeapon && arms.IsMatch text)
         || (item.Kind.IsArmor && armour.IsMatch text)
 
+/// Do these words speak of the thing as one that could leave its owner: by its name, by a word that takes it in, or as what is in a bag
+/// that is lost?
+let tells (texts: string list) (item: Item) =
+    let own =
+        Cues.namingWords (Cues.ownName item) |> List.map (fun word -> word.ToLowerInvariant().TrimEnd 's')
+
     let hinted (sentence: string) =
         (fitsBag item && lost.IsMatch sentence && ownBag.IsMatch sentence)
         || (leaves sentence
             && others |> List.exists (fun (name, words) -> List.contains name own && words.IsMatch sentence))
 
-    texts |> List.exists named
+    texts |> List.exists (named item)
     || texts
        |> List.collect (fun text -> Regex.Split(text, @"(?<=[.!?;])\s+") |> List.ofArray)
        |> List.exists hinted
@@ -127,3 +132,47 @@ let dropUntold (world: World) (input: string) (texts: string list) (ops: Op list
         | _ -> None
 
     ops |> List.filter (untold >> Option.isNone), ops |> List.choose untold
+
+/// A blow and nothing else, by its words. A verb that is not here makes the order unclear.
+let private strikes =
+    wordOf
+        @"attack\w*|str(?:ikes?|iking|uck)|swing\w*|swung|stab\w*|slash\w*|shoot\w*|shot|fir(?:es?|ed|ing)|loos(?:es?|ed|ing)|lung(?:es?|ed|ing)|thrust\w*|hack\w*|chop\w*|smash\w*|slam\w*|bash\w*|jab\w*|hits?|hitting"
+
+/// A word that may tell of a weapon let go, thrown or lost, whatever else it may mean: "with both hands" is unclear, too.
+let private mayPart =
+    wordOf (
+        @"throw\w*|threw|hurl\w*|toss\w*|fling\w*|flung|lob\w*|chuck\w*|launch\w*|sling\w*|slung|cast\w*|releas\w*|let\w*|drop\w*|giv\w*|gave"
+        + @"|(?<!-)hand(?:s|ed|ing)?|pass\w*|offer\w*|surrender\w*|yield\w*|discard\w*|abandon\w*|leav\w*|lay\w*|laid|puts?|putting|sets?|setting|slid\w*|trad\w*|swap\w*|los\w*"
+    )
+
+/// The page's own plan has the weapon out of the hero's grip.
+let private isLost =
+    wordOf
+        @"drop\w*|slip\w*|fall\w*|fell|clatter\w*|skitter\w*|tumbl\w*|knock\w*|wrest\w*|wrench\w*|snatch\w*|disarm\w*|los(?:es?|ing|t)|flies|flew|spin\w*|spun"
+
+/// In a fight a hero's weapon does not leave them on a plain blow (#399): the Resolver gives the foe the sword that has just struck
+/// it, and no rule disarms a hero. The ops that take one from a hero whose own orders of the round are blows and nothing else, each
+/// with its reason, and the others. Whatever is unclear goes through: a weapon lost now and then is better than one kept against
+/// the player's word. `orders`: those of the round; `lines`: the Resolver's own lines for the page.
+let dropWeapons (world: World) (orders: PlannedAction list) (lines: string list) (ops: Op list) =
+    let isPlainBlow (order: PlannedAction) =
+        order.Kind.IsAttack && strikes.IsMatch order.Intent && not (mayPart.IsMatch order.Intent)
+
+    let sentences = lines |> List.collect (fun line -> Regex.Split(line, @"(?<=[.!?;])\s+") |> List.ofArray)
+
+    let refused op =
+        match op, taken world op with
+        | TransferItem _, Some(owner, item) when item.Kind.IsWeapon ->
+            let own = orders |> List.filter (fun order -> order.Actor = owner.Id)
+            let isTold = sentences |> List.exists (fun sentence -> named item sentence && isLost.IsMatch sentence)
+
+            if not own.IsEmpty && List.forall isPlainBlow own && not isTold then
+                Some
+                    { Op = op
+                      Errors =
+                        [ $"{owner.Name} only strikes in this round and does not let go of {item.Name}; it stays with them" ] }
+            else
+                None
+        | _ -> None
+
+    ops |> List.filter (refused >> Option.isNone), ops |> List.choose refused

@@ -172,7 +172,7 @@ let roundTests =
 
               let play answered seed =
                   let foes = Combat.partyAttacks seed 3 arena orders |> Combat.startingFoes arena
-                  Combat.playRoundAnswered answered None seed 3 arena foes [] orders |> Option.get
+                  Combat.playRoundAnswered [] answered None seed 3 arena foes [] orders |> Option.get
 
               let won (round: RoundPlay) =
                   round.Outcome.Rolls

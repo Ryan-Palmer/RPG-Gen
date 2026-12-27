@@ -135,3 +135,70 @@ let tests =
               let ops = [ TransferItem(ItemId "bow", Destination "here") ]
               Expect.equal (LetGo.dropUntold tams "They wait." [] ops) (ops, []) "Tam's own"
           } ]
+
+/// #399, a hero's weapon in a fight.
+[<Tests>]
+let weaponTests =
+    let blow = Attack(CharacterId "old-tam", Some(ItemId "sword"))
+
+    let order who kind intent : PlannedAction =
+        { Actor = who
+          Intent = intent
+          Kind = kind }
+
+    let leaves orders lines id = LetGo.dropWeapons carrying orders lines [ take id ] |> snd |> List.isEmpty
+
+    let all expected kind lines =
+        [ for id, act in lines do
+              test $"{id}: {act}" { Expect.equal (leaves [ order owner kind act ] [] id) expected "" } ]
+
+    testList
+        "LetGo in a fight (#399)"
+        [ testList
+              "a plain blow: it stays"
+              (all
+                  false
+                  blow
+                  [ "sword", "Mira strikes at the man with her shortsword."
+                    "bow", "Mira fires a longbow arrow at the archer."
+                    "bow", "Mira looses an arrow at the archer."
+                    "sword", "Mira swings her two-handed sword."
+                    "sword", "Mira strikes with her handaxe."
+                    "sword", "Mira keeps attacking the thug." ])
+          testList
+              "the hero lets go of it, or may do: it leaves"
+              (all
+                  true
+                  blow
+                  [ "knife", "Mira hurls her dagger at the bandit."
+                    "knife", "Mira draws her dagger and throws it at the bandit."
+                    "knife", "Mira lunges and lobs the dagger at him."
+                    "knife", "Mira attacks by launching at the wolf her dagger."
+                    "knife", "Mira whips her dagger through the air at the wolf."
+                    "sword", "Mira strikes once and drops the sword."
+                    "hammer", "Mira swings with both hands her warhammer." ])
+          testList
+              "no blow: the page judges it, as before"
+              (all
+                  true
+                  (Dodge "")
+                  [ "sword", "Mira lays down her weapons and yields."
+                    "bow", "Mira hands Tam her longbow."
+                    "sword", "Mira sees to it that he gets her shortsword." ])
+
+          test "with a second order, no order, or a page that tells of the loss, it leaves" {
+              let strike = order owner blow "Mira strikes at the man with her shortsword."
+              let shove = order owner (Dodge "") "Mira steps back."
+              let tams = order (CharacterId "old-tam") blow "Tam throws his sword away."
+              Expect.isTrue (leaves [ strike; shove ] [] "sword") "not only a blow"
+              Expect.isTrue (leaves [ tams ] [] "sword") "she has no order"
+              Expect.isFalse (leaves [ strike; tams ] [] "sword") "Tam's own order says nothing of hers"
+
+              Expect.isTrue (leaves [ strike ] [ "Mira falls. Her shortsword slips from her grip." ] "sword") "told"
+
+              Expect.isFalse
+                  (leaves [ strike ] [ "Mira strikes with her shortsword. The man falls." ] "sword")
+                  "not of the sword"
+
+              Expect.isTrue (leaves [ strike ] [] "ledger") "no weapon: judged elsewhere"
+          } ]
