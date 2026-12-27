@@ -183,6 +183,32 @@ Reported: act 1 ended in 3 of 3 stories (pages 8, 9 and 20), all 11 events came 
 
 **To decide (Ryan):** land with the line, land without it (a commit that takes `f810a6d18` and what follows it back out), or not land yet. With the line, a campaign file without `Truth` is refused.
 
+## The cause alone: the third and last try (27 December, marks before the run)
+
+`Truth` now gives only the cause of what the heroes meet, and leaves out the heart of the secret, where both early pages of the second try came from. The rules beside it, who reads it and the checks stay as they are. Nothing else of the campaign changes.
+
+**The run:** as the second one, with seeds 7 to 9: `campaign-515-file`, three stories of 36 turns, normal difficulty, eval mode, two lanes, at most 25 GPU minutes. Four fresh readers, the same briefs, the same plan without the `Truth`.
+
+| | Mark | Bar |
+|---|---|---|
+| C1 | Events of act 1 shown on a page, of 12, as both readers say | at least 6, and no story without one |
+| C3 | Stories that go against the file, or have a second copy | at most 1, each reader |
+| C4 | Pages that tell what is so too early, given by both readers | 0 |
+| C6 | Failed turns, broken rules | 0 |
+
+**What follows, set now:**
+
+| C3 | C4 | |
+|---|---|---|
+| pass | pass | With C1 and C6 passed too: ready for the gate, with the line |
+| pass | fail | Stop. My advice to Ryan: land without the line, for a secret told too early cannot be taken back, and a small slip against the file can |
+| fail | pass | Stop. My advice: land with the line if fewer pages go against the file than the 6 of the first run, by both readers; if not, without it |
+| fail | fail | Stop. My advice: land without the line, or not yet |
+
+If C1 or C6 fails, it stops too, whatever the others say. After a stop the branch stays as it is until Ryan chooses, and this shape is not tried again.
+
+**Known before it:** the build is not the one of the first two runs, for v2 is merged in, and with it #560, the inside of a known place. That fault had a part in C3 in both runs. So a better C3 cannot be laid to the line alone. The secret roles of people still hold the heart of the secret, and the Resolver reads the role of whoever is in the scene; in the first run one page came near it that way or by chance.
+
 ## To choose
 
 | | My pick | Else |
