@@ -1,0 +1,96 @@
+set	n	run	story	page	foe	reader1	reader2
+marks	1	20261212-145234-154-gentle-dev	greyhollow-trouble/3	3	Shadowed Sentry	with	with
+marks	2	20261212-120133-184s-dev-new-a	bell-canals/2	7	Shifty Merchant	apart	apart
+marks	3	20261216-164926-188-dev-head-a	greyhollow-descent/3	2	Skeletal Remains	with	with
+marks	4	20261212-210624-rc-dev-head	greyhollow-descent/2	6	Skittering Shadow	apart	apart
+marks	5	20261208-182303-allobj	bell-night/3	12	Chapel Keeper	with	with
+marks	6	20261207-224938-baseline-a	bell-night/3	1	Hooded Thug	apart	apart
+marks	7	20261218-094744-arc-long-new	bell-long/1	14	Masked Gondolier	unclear	apart
+marks	8	20261220-153034-232-dev-new	greyhollow-descent/1	8	Shadow Skitterer	with	with
+marks	9	20261212-124100-184s-dev-new-b	greyhollow-descent/3	2	Skeletal Remains	with	with
+marks	10	20261209-114132-merged-dev	greyhollow-descent/2	4	Dwarf Skeleton	apart	apart
+marks	11	20261212-133212-182c-dev-new	compass-woods/2	4	Shadowy Figure	apart	apart
+marks	12	20261212-174659-187-dev-head	compass-woods/3	7	Shadowy Figure	apart	apart
+marks	13	20261208-151558-quest-rest	compass-shore/3	9	Wet Shadow	apart	apart
+marks	14	20261208-151558-quest-rest	bell-canals/3	8	Thugs	with	with
+marks	15	20261208-182303-allobj	compass-trouble/3	3	Cave Dweller	apart	apart
+marks	16	20261212-184303-nb-long-new	greyhollow-long/1	2	Restless Spirit	apart	apart
+marks	17	20261208-170645-owner	greyhollow-descent/2	4	Dread Skeleton	apart	apart
+marks	18	20261208-141908-rollcheck	bell-night/1	12	Chapel Keeper	with	with
+marks	19	20261207-224938-baseline-a	greyhollow-descent/3	6	Giant Rat	with	with
+marks	20	20261208-091752-baseline-nonote	greyhollow-descent/3	4	Scraping Shadow	apart	apart
+marks	21	20261216-164926-188-dev-head-a	greyhollow-descent/2	4	Shadow Skulker	apart	apart
+marks	22	20261220-163228-232-dev-head-b	bell-canals/1	4	Dead Smuggler	with	with
+marks	23	20261222-075336-249-m-dev-head	bell-canals/3	9	Man in Salt-Stained Coat	apart	apart
+marks	24	20261212-190206-nb-dev-head	compass-shore/1	10	Cave Lurker	with	with
+marks	25	20261212-120133-184s-dev-head-a	greyhollow-descent/3	2	Skeletal Guard	with	with
+marks	26	20261208-141908-rollcheck	compass-shore/1	9	Shadowy Figure	apart	unclear
+marks	27	20261209-094510-gate-dev	bell-night/2	12	Chapel Keeper	with	with
+marks	28	20261207-231458-baseline-b	greyhollow-descent/2	4	Dreadful Scavenger	apart	apart
+marks	29	20261208-220503-cap	compass-shore/1	10	Pale Scavenger	with	with
+marks	30	20261208-182303-allobj	greyhollow-descent/2	4	Shambling Corpse	apart	apart
+marks	31	20261208-174550-guard	compass-shore/3	10	Ogre	with	unclear
+marks	32	20261212-015437-182-dev-head	bell-night/1	4	Gondolier	with	with
+marks	33	20261216-164926-188-dev-head-a	greyhollow-descent/1	10	Pale-Eyed Lurker	with	apart
+marks	34	20261218-132649-arc-pass-head-a	bell-passive/1	9	Syndicate Enforcer	with	with
+marks	35	20261208-100418-array-cap	greyhollow-descent/3	4	The Scraper	apart	apart
+marks	36	20261212-153311-154-hard-dev	greyhollow-descent/3	6	Shadowy Figure	with	unclear
+marks	37	20261208-174550-guard	greyhollow-descent/1	8	Giant Rat	with	with
+marks	38	20261208-190437-ownerq	greyhollow-descent/1	4	Scraping Shadow	apart	apart
+marks	39	20261207-224938-baseline-a	greyhollow-descent/2	2	Shadow Rat	with	apart
+marks	40	20261212-124100-184s-dev-head-b	greyhollow-descent/3	4	Scraping Shadow	apart	apart
+marks	41	20261216-172624-188-dev-c3	bell-trouble/3	11	Customs Guard	with	unclear
+marks	42	20261216-172624-188-dev-c3	greyhollow-descent/2	6	Pale Shadow	with	with
+marks	43	20261208-141908-rollcheck	greyhollow-descent/3	9	Scavenger Skeleton	with	with
+marks	44	20261212-133212-182c-dev-head	greyhollow-descent/2	4	Scraping Shadow	apart	apart
+marks	45	20261216-190104-188r1-dev-new	greyhollow-descent/3	6	Scraping Skeleton	apart	apart
+marks	46	20261212-235958-r2-dev-new	compass-woods/2	11	Shadowed Watcher	apart	with
+marks	47	20261211-230947-184-dev-new-a	greyhollow-descent/3	2	Shadowy Figure	with	with
+marks	48	20261208-190437-ownerq	greyhollow-descent/3	12	Pale-Eyed Lurker	with	with
+marks	49	20261213-170416-r4-dev-new	greyhollow-descent/2	8	Skeleton	with	with
+marks	50	20261218-144442-arc-dev-head	bell-canals/1	7	Grey-Livery Thug	unclear	apart
+marks	51	20261208-151558-quest-rest	bell-trouble/3	12	Customs Guard	with	with
+marks	52	20261212-174659-187-dev-head	bell-canals/2	7	Grease-Stained Vendor	unclear	apart
+marks	53	20261212-133212-182c-dev-head	greyhollow-descent/3	8	Shadowed Lurker	with	with
+marks	54	20261208-125304-copier	greyhollow-descent/3	4	Shadow Skulker	apart	apart
+marks	55	20261208-151558-quest-rest	greyhollow-descent/1	6	Shadowed Stalker	apart	apart
+marks	56	20261210-162243-v2head-dev	greyhollow-descent/3	6	Shadowed Lurker	apart	apart
+marks	57	20261219-204834-245-dev-head	greyhollow-descent/3	7	Rubble Stalker	with	with
+marks	58	20261211-230947-184-dev-new-a	greyhollow-descent/1	2	Restless Skeleton	with	with
+marks	59	20261211-230947-184-dev-new-a	greyhollow-descent/2	4	Shadowed Sentry	apart	apart
+marks	60	20261212-174659-187-dev-head	bell-night/2	6	The Silent Passenger	unclear	unclear
+seen	33	20261224-025855-400-head	fight-27/1	7	Market Thugs	with	with
+seen	72	20261224-082511-386-new-s1	greyhollow-descent/1	6	Skeletal Scout	with	with
+seen	74	20261224-085255-386-new-s2	bell-canals/2	7	Shadowy Figures	apart	apart
+seen	80	20261224-085255-386-new-s2	greyhollow-descent/2	8	Shadow-Skulker	with	apart
+seen	82	20261224-085305-386-new-s3	bell-canals/3	2	Shadowy Watcher	apart	apart
+seen	86	20261224-085305-386-new-s3	greyhollow-descent/3	2	Skeleton	with	unclear
+seen	97	20261224-161621-433-new-s2	bell-canals/2	7	Frantic Fishmonger	with	unclear
+seen	98	20261224-161621-433-new-s2	bell-canals/2	10	Canal Guard	with	with
+seen	103	20261224-161704-433-new-s3	compass-trouble/3	12	Shadowy Figure	apart	apart
+seen	110	20261224-172635-371-gate	bell-night/1	10	Shadowy Figure	apart	apart
+seen	148	20261224-395b-seen-head	R25/1	10	Sentinel	with	with
+seen	150	20261224-395c-fresh-head	F01/1	2	Cloaked Figure	apart	apart
+seen	160	20261224-395c-fresh-head	F16/1	52	Shadow Predator	with	with
+seen	163	20261225-000030-339-head-a	greyhollow-long/1	13	Skitter-Claw	with	with
+seen	170	20261225-005015-393-d6-head	compass-trouble/1	12	Saltmarsh Enforcers	apart	apart
+seen	183	20261225-034812-339b-clocks-s2	greyhollow-long/2	13	Skeletal Sentry	with	with
+seen	195	20261225-041147-339b-clocks-s4	greyhollow-long/4	11	Skeleton	with	with
+seen	199	20261225-050057-426c-start	greyhollow-descent/1	4	Shadow Skitterer	apart	apart
+seen	211	20261225-054350-380-head-s3	compass-shore/3	11	Smugglers	apart	apart
+seen	212	20261225-054350-380-head-s3	compass-trouble/3	7	Shadow Stalker	apart	apart
+seen	228	20261225-084311-400-head3	fight-12/1	11	Shady Figure	apart	apart
+seen	244	20261225-111252-511-stories2-head	greyhollow-valley/512	8	Shadowed Husk	with	with
+seen	250	20261225-123016-509-play-head	foe-32/1	15	Thug	with	with
+seen	258	20261225-123110-509-play-new	foe-32/1	15	Debt Collector	with	with
+seen	267	20261225-174007-rehearsal-bell-3	bell-curious/3	10	Silken Knot Lookout	with	unclear
+seen	273	20261225-181750-435-typed-greyhollow	greyhollow-long/1	11	Drenched Corpse	with	with
+seen	277	20261225-184208-399-pair-head	fight-11/1	6	Wet Slapper	with	with
+seen	296	20261225-213753-399-last	last-03/1	2	Shadowy Figure	apart	apart
+seen	298	20261225-213753-399-last	last-09/1	11	Shadowy Figure	with	with
+seen	300	20261225-213753-399-last	last-12/1	4	Dread Skeleton	apart	apart
+seen	312	20261227-161437-hunt-bot	bell-curious/1	2	Shadowy Figure	with	apart
+seen	313	20261227-161437-hunt-bot	greyhollow-cooperative/1	6	Skeleton Guard	with	with
+seen	319	20261227-162722-535-throws	throw-04/1	7	The Risen Hand	with	unclear
+seen	320	20261227-162722-535-throws	throw-04/1	8	The Pale Face	apart	apart
+seen	326	20261227-165138-way-old2-compass-1	compass-36/1	13	Shadow Stalkers	with	unclear
