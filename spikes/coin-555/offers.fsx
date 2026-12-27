@@ -11,16 +11,17 @@ let turns =
     |> Seq.collect Saved.turns
     |> Seq.distinctBy (fun turn -> turn.Page.Input, turn.Page.Narration)
     |> List.ofSeq
-let mutable known = 0
+let told (turn: Saved.Turn) =
+    turn.Before.Hooks |> List.filter (fun hook -> hook.Holder.IsContactPerson && hook.Taken.IsNone && hook.Place |> Option.exists _.Told)
+
 for turn in turns do
     let gains = Evolve.pageEvents turn.Page |> List.sumBy (function GoldChanged(who, gold) when gold > 0 && List.contains who turn.Before.Party -> gold | _ -> 0)
-    for hook in turn.Before.Hooks do
+    for hook in told turn do
         match hook.Holder with
-        | ContactPerson who when hook.Taken.IsNone && hook.Place |> Option.exists _.Told ->
-            known <- known + 1
+        | ContactPerson who ->
             let sum = SideQuests.gold turn.Before hook.Pay
             if gains > 0 then
                 let here = World.present turn.After |> List.exists (fun person -> person.Id = who)
                 printfn "%s %s p%d | gains %d, job pays %d%s | asker %s %s | %s" turn.Run turn.Story turn.Page.Number gains sum (if gains = sum then " SAME" else "") (Id.character who) (if here then "here" else "AWAY") turn.Page.Input
         | _ -> ()
-printfn "%d pages; %d times a job told and not taken stands" turns.Length known
+printfn "%d pages; %d times a job told and not taken stands" turns.Length (turns |> List.sumBy (told >> List.length))

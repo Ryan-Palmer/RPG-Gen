@@ -1,4 +1,5 @@
 // #555: on every saved page in gold, somebody outside the party gains coin and nobody pays: did they ask for a job, or promise the party something? Raw JSON, so runs of other branches count too.
+// The 9 rows of 334-reports2 are heroes: those pages hold no sheet or act that says so. 15 rows are left.
 //   node spikes/coin-555/owers.mjs <runs folder>
 import fs from "fs"
 const R = process.argv[2].replace(/\/?$/, "/"), seen = new Set(), tally = {}
