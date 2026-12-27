@@ -200,11 +200,7 @@ let played =
               Expect.isEmpty (Invariants.check fight outcome.World) "the state is sound"
           }
 
-          test "nothing is thrown when the turn goes to closing in, or the blow is refused" {
-              let far = play [] (fightAt Far) [ throwing ]
-              Expect.isTrue (far.Rolls |> List.exists _.IsClosed) "she closes in"
-              Expect.equal (holder far.World) (HeldBy miraId) "in hand"
-
+          test "nothing is thrown when the blow is refused" {
               let refused = play [] fight [ order miraId throwing.Intent (Attack(bramId, Some daggerId)) ]
               Expect.isTrue (refused.Rolls |> List.exists _.IsRefused) "refused"
               Expect.equal (holder refused.World) (HeldBy miraId) "in hand"
@@ -242,6 +238,109 @@ let played =
                       (ready (Evolve.fold thrown (Clock.endFight thrown FightEnd.Won)))
                       (ready both)
                       "after the fight"
+          } ]
+
+/// Mira's attack roll, if she made one.
+let private rolled (outcome: RoundOutcome) =
+    outcome.Rolls
+    |> List.tryPick (function
+        | Attacked(who, _, _, d20, _, _, _, _) when who = miraId -> Some d20
+        | _ -> None)
+
+let private zoneOf (current: World) =
+    current.Combat.Value.Order |> List.find (fun other -> other.Id = banditId) |> _.Zone
+
+[<Tests>]
+let distance =
+    let advantage outcome = rolled outcome |> Option.map _.Advantage
+    let javelinsId = ItemId "javelins"
+
+    testList
+        "how far a throw goes (#540)"
+        [ test "a foe a move away: thrown from where she stands, on an even roll" {
+              let outcome = play [ 10; 10 ] (fightAt Near) [ throwing ]
+              Expect.equal (advantage outcome) (Some Normal) "even"
+              Expect.equal (zoneOf outcome.World) (Some Near) "nobody moves in"
+              Expect.equal (holder outcome.World) (InLocation here) "it flew"
+          }
+
+          test "a foe far off: thrown with Disadvantage, not a turn of closing in" {
+              let outcome = play [ 10; 10; 1 ] (fightAt Far) [ throwing ]
+              Expect.equal (advantage outcome) (Some Disadvantage) "long range"
+              Expect.equal (zoneOf outcome.World) (Some Far) "nobody moves in"
+              Expect.equal (holder outcome.World) (InLocation here) "it flew"
+          }
+
+          test "a foe within reach: Disadvantage, unless that foe cannot act" {
+              Expect.equal (advantage (play [ 10; 10; 1 ] fight [ throwing ])) (Some Disadvantage) "crowded"
+
+              let stunned = Evolve.fold fight [ ConditionAdded(banditId, Stunned, None) ]
+              Expect.equal (advantage (play [ 10; 10; 1 ] stunned [ throwing ])) (Some Advantage) "a stunned foe"
+          }
+
+          test "a stab with the same dagger is as before" {
+              let stab = blow (Some daggerId) "stabs the bandit with her dagger"
+              let near = play [ 10; 1 ] (fightAt Near) [ stab ]
+              Expect.equal (advantage near) (Some Normal) "even"
+              Expect.equal (zoneOf near.World) (Some Close) "she moves in"
+              Expect.isTrue ((play [] (fightAt Far) [ stab ]).Rolls |> List.exists _.IsClosed) "she closes in"
+          }
+
+          test "one of a stack flies too, and the stack stays whole" {
+              let many = Evolve.fold (fightAt Near) [ weapon "javelins" "Javelins" "javelin" 8 ]
+              let outcome = play [ 10; 1 ] many [ blow (Some javelinsId) "hurls a javelin at the bandit" ]
+              Expect.equal (zoneOf outcome.World) (Some Near) "nobody moves in"
+              Expect.equal (holderOf outcome.World javelinsId) (HeldBy miraId) "with her"
+              Expect.equal outcome.World.Items[javelinsId].Quantity 8 "eight"
+          }
+
+          test "the dice: the weapon's own if it is made to be thrown, else those of any thing at hand" {
+              let current =
+                  Evolve.fold
+                      (fightAt Near)
+                      [ weapon "spear" "Spear" "spear" 1; weapon "blade" "Longsword" "longsword" 1 ]
+
+              let bram id =
+                  Throws.lineOf
+                      current
+                      { current.Characters[bramId] with
+                          Equipped = Set.empty }
+                      id
+
+              let thrown id =
+                  { Throws.inHand (Some(ItemId id)) with
+                      IsThrown = true }
+
+              let inReach, spear = bram (Throws.inHand (Some(ItemId "spear"))), bram (thrown "spear")
+              Expect.equal inReach.Damage.Sides 8 "both hands on it"
+
+              Expect.equal
+                  (spear.Damage.Sides, spear.ToHit, spear.Ranged)
+                  (6, inReach.ToHit, true)
+                  "one hand, Strength still"
+
+              let sword = bram (thrown "blade")
+
+              Expect.equal
+                  (sword.Damage.Sides, sword.DamageType, sword.Ranged)
+                  (4, Slashing, true)
+                  "a makeshift missile"
+
+              Expect.equal sword.ToHit (Sheet.modifier current.Characters[bramId] Strength) "with no proficiency"
+          }
+
+          test "planned with no weapon, the throw is made with the one that flies" {
+              let outcome = play [ 10; 1 ] (fightAt Near) [ blow None "hurls her dagger at the bandit" ]
+              Expect.equal (struckName outcome) (Some "thrown Dagger") "not a fist"
+          }
+
+          test "a throw that begins the fight leaves the foe a move away" {
+              let calm = { fight with Combat = None }
+              let start orders = Combat.partyAttacks 7UL 3 calm orders
+              Expect.equal (start [ throwing ]) [ banditId, Near ] "a throw"
+
+              let bramStrikes = order bramId "strikes the bandit" (Attack(banditId, None))
+              Expect.equal (start [ throwing; bramStrikes ]) [ banditId, Close ] "and a blow by hand"
           } ]
 
 [<Tests>]

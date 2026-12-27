@@ -19,19 +19,20 @@ module Combat =
     /// At most this many combatants in a fight (§6): every role list stays well under the schema's 16-item cap.
     let private maxCombatants = 8
 
-    /// Whether an attack is made from a distance (#360): a weapon that shoots, a spell with a range in feet or more
+    /// Whether an attack is made from a distance (#360): a weapon that shoots or is thrown (#540), a spell with a range in feet or more
     /// (not Self or Touch: Burning Hands starts at the caster's hands), or Divine Spark (30 feet).
     let private fromRange (world: World) (action: PlannedAction) =
+        let isRanged actor weapon = (Throws.lineOf world actor (Throws.blowOf world action weapon)).Ranged
+
         match action.Kind with
         | Attack(_, weapon) ->
-            world.Characters.TryFind action.Actor
-            |> Option.exists (fun actor -> (Sheet.attackWith world actor weapon).Ranged)
+            world.Characters.TryFind action.Actor |> Option.exists (fun actor -> isRanged actor weapon)
         // A spell that lands with a weapon's hit goes as far as the weapon (#405).
         | Cast(SpellId(Spells.Carried carried), target :: _) ->
             world.Characters.TryFind action.Actor
             |> Option.exists (fun actor ->
                 match Mechanics.readySwing world actor action.Intent carried [] (Some target) with
-                | Ok weapon -> (Sheet.attackWith world actor weapon).Ranged
+                | Ok weapon -> isRanged actor weapon
                 | Error _ -> false)
         | Cast(spell, _) ->
             Spells.tryFind (Id.spell spell)
