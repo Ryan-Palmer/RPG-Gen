@@ -366,7 +366,8 @@ module Combat =
 
     /// Play a round page: on round 1 (`world` has no fight and `foes` is not empty) the fight starts first, with
     /// initiative; then every combatant without an order gets code's default (`withDefaults`; `lastRound` is the
-    /// previous round page's Actions) and the round runs. `wants`: the aims chosen for the foes on this page (#399), if any.
+    /// previous round page's Actions) and the round runs. A check that only leads into a blow gives way to it
+    /// (`OneAct.keepBlows`, #562). `wants`: the aims chosen for the foes on this page (#399), if any.
     /// None if there is no fight to play.
     let playRoundAnswered
         (wants: (CharacterId * FoeAim) list)
@@ -410,7 +411,7 @@ module Combat =
                 let streamOf = streams storySeed page fight
 
                 let all, defaulted, played, coming =
-                    playBegun answers difficulty streamOf begun fight lastRound orders
+                    playBegun answers difficulty streamOf begun fight lastRound (OneAct.keepBlows begun orders)
 
                 let finish = finishing difficulty storySeed page streamOf (Evolve.fold played.World coming) all
                 let last = if finish.IsEmpty then coming else finish

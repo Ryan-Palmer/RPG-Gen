@@ -20,6 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
+- **#562** (27 Dec, branch `claude/kept-blow-562`): "gets her footing and strikes" is a strike: a check that only leads into the same hero's blow is dropped. **Left:** lines where only the check is ordered. `docs/design/kept-blow.md`.
 - **#517** (27 Dec, branch `claude/refused-line-517`): a blow, shove or spell refused beside another act of the hero is told as not done, in code's own lines. Not seen on a written page yet. `docs/design/refused-told.md`.
 - **#319** (25 Dec, live f6ef29d0): an animal can join the party with its own stat block; mark 6 failed, accepted by Ryan. `docs/design/animals.md`.
 - **#339** (25 Dec): the clocks are gone: no front moves by a count of pages, and no stall nudge comes. Nine stories an arm: pages that answer the player 85% against 79 to 80%, stuck pages 5% against 7%; the first run missed by one page and stands. **Left:** the pushes, until a turn can start at its place. `docs/design/clocks-339.md`.
