@@ -723,6 +723,52 @@ let rec private shownWhere (seen: Seen) (inside: Set<ItemId>) (id: ItemId) =
 /// not hidden, and lying in a known place, held by someone shown or inside something shown.
 let showsItem (seen: Seen) (id: ItemId) = held seen.World Set.empty id || shownWhere seen Set.empty id
 
+/// `seen` as the book's map has it (#536, docs/design/map-next-door.md): a place that an open way leads to from where the
+/// party has been is known, also one that the arc made and no page named. Only for the map and its button, never for a
+/// prompt. A name that may tell of somebody or something of the arc's that the players have not met stays hidden.
+let seenOnMap (pages: Page list) (world: World) : Seen =
+    let seen = seen pages "" world
+    let visited = pages |> Seq.collect _.Events |> Evolve.visited |> Set.add world.PartyLocation
+
+    let secrets =
+        [ for entry in world.Arc |> Option.map _.Cast |> Option.defaultValue [] do
+              match entry.Bound with
+              | Some(EntityRef.Character id, _) when showsCharacter seen id -> ()
+              | Some(EntityRef.Item id, _) when showsItem seen id -> ()
+              | _ when entry.Kind = CastPlace -> ()
+              | Some(entity, _) -> entity, entry.Name
+              // Not made yet: by an id that nobody has.
+              | None when entry.Kind = CastThing -> EntityRef.Item(ItemId ""), entry.Name
+              | None -> EntityRef.Character(CharacterId ""), entry.Name ]
+
+    let nextDoor =
+        visited
+        |> Seq.choose world.Locations.TryFind
+        |> Seq.collect _.Exits
+        |> Seq.filter (fun way -> seen.Unknown.Contains way.To && not (way.Tags.Contains "hidden"))
+        |> Seq.map _.To
+        |> Seq.filter (fun place ->
+            world.Locations.TryFind place
+            |> Option.exists (fun location ->
+                not (secrets |> List.exists (fun secret -> mayTell secret location.Name))))
+        |> Set.ofSeq
+
+    let unknown = seen.Unknown - nextDoor
+
+    let waysOf (location: Location) =
+        world.Locations[location.Id].Exits
+        |> List.map (fun way -> if unknown.Contains way.To then { way with Tags = hidden way.Tags } else way)
+
+    { seen with
+        Unknown = unknown
+        World =
+            { seen.World with
+                Locations =
+                    seen.World.Locations
+                    |> Map.map (fun _ location ->
+                        { location with
+                            Exits = waysOf location }) } }
+
 /// The names a players'-view prompt may not use: the places it does not know, any person it may not show (arc-made or
 /// tagged hidden, #255), and what the arc made that it may not show (only the arc's names for things: a hidden guard's
 /// Club is no reason to drop a line about clubs).

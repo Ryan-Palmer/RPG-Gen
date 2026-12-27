@@ -215,6 +215,71 @@ let tests =
                         "no word of the crypt or the fort"
                 }
 
+                test
+                    "a place of the arc's that no page named shows when an open way leads there, and nothing past it (#536)" {
+                    let way toward tags =
+                        { To = LocationId toward
+                          Label = $"the way to {toward}"
+                          Tags = Set.ofList tags }
+
+                    let made =
+                        [ location "shed" "Tar Shed" [ "inn", []; "loft", [] ]
+                          location "loft" "Oil Loft" [ "shed", [] ]
+                          location "cellar" "Wine Cellar" [ "inn", [] ]
+                          ExitAdded(LocationId "inn", way "shed" [])
+                          ExitAdded(LocationId "inn", way "cellar" [ "hidden" ]) ]
+
+                    let sited arced =
+                        pages[..0]
+                        @ [ { pages[1] with
+                                Arced = Some(arced @ made) } ]
+
+                    let chart = chartOf (sited [])
+                    let shed = find "shed" chart
+                    Expect.equal (shed.State, shed.Description, shed.Ways) (Chart.InSight, "", []) "its name only"
+                    Expect.isTrue (shed.Spot.IsSome && shed.MaySetOut) "it stands on the sheet, and they may go"
+                    Expect.contains ((find "inn" chart).Ways |> List.map _.To) (LocationId "shed") "by this way"
+
+                    for hidden in [ "loft"; "cellar" ] do
+                        Expect.isFalse
+                            (chart.Places |> List.exists (fun place -> place.Id = LocationId hidden))
+                            $"no {hidden}"
+
+                    Expect.isTrue
+                        ((seen (sited []) "" (Evolve.ofPages (sited []))).Unknown.Contains(LocationId "shed"))
+                        "every prompt still leaves it out"
+
+                    // The arc's people and things that nobody has met, made in the world or not yet.
+                    for name, kind in [ "Tar", CastPerson; "Tar Shed", CastThing ] do
+                        let secret =
+                            { Key = CastKey "k1"
+                              Kind = kind
+                              Name = name
+                              Role = ""
+                              Wants = None
+                              Bound = None
+                              Safe = false
+                              Hub = None
+                              Pronouns = None }
+
+                        let arc =
+                            { Throughline = ""
+                              Ending = ""
+                              Opening =
+                                { Place = CastKey "k1"
+                                  Situation = ""
+                                  Present = [] }
+                              Acts = []
+                              Beats = []
+                              Cast = [ secret ]
+                              Closed = None }
+
+                        Expect.isFalse
+                            ((chartOf (sited [ ArcDrafted arc ])).Places
+                             |> List.exists (fun place -> place.Id = LocationId "shed"))
+                            $"a name that tells of {name} stays hidden"
+                }
+
                 test "a place not visited tells its name only" {
                     let chart = chartOf pages
 
