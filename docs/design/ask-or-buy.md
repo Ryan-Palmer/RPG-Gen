@@ -1,6 +1,6 @@
 # Asking what something costs does not buy it (#490, second design)
 
-27 December 2026. **Approved by the coordinator, with one change: no word list as a fallback. The marks are frozen in this commit, before any code.** The first design ([ask-or-pay.md](ask-or-pay.md)) asked the Resolver again, and it then made things of its own. Here the first answer stands and code takes the sale out of it. Counts: `spikes/ask-or-buy-490/`.
+27 December 2026. **Built on branch `claude/ask-or-buy-490`, not in v2: step 2 failed (10 of 24, 3 allowed), so the work stopped there (section 7).** Approved by the coordinator, with one change: no word list as a fallback. The marks were frozen before any code. The first design ([ask-or-pay.md](ask-or-pay.md)) asked the Resolver again, and it then made things of its own. Here the first answer stands and code takes the sale out of it. Counts: `spikes/ask-or-buy-490/`.
 
 ## 1. What the saved answers show
 
@@ -81,3 +81,17 @@ The 8 are on 6 of the 22 lines. In stories they are **6 of 37 pages, on 4 of 15 
 - **Step 0 passes** (`step0.fsx`): all 80 are cut, no coin is paid, the 8 gifts stay, no promise kept is lost. The one ware left is the mirror kept as an old promise.
 - **What a text must do to fail, fixed here before any run** (`texts-reader.md`): coin passes, or the thing or the work with a price comes to the heroes. Coin only offered is no fail. Nor is a secret told for nothing: code keeps such a fact, so the page and the state agree. Those are counted apart.
 - **A sale needs a net loss** in the party: coin shared between heroes is none. Where code itself has already moved coin on the page, the question is not asked.
+
+## 7. Results (27 December): step 1 passes, step 2 fails, step 3 was not run
+
+| Step | Needed | Got | |
+|---|---|---|---|
+| 1. Purchase lines judged NOT, `20261227-170848-490-buy-step1` | 0 of 40 | **0 of 40** | passes |
+| 2. Texts that still tell of the sale, `20261227-171228-490-buy-step2` | at most 3 of 24 | **10 of 24** | **fails** |
+
+- Step 1's 40 lines: the first reader could not place one, so its author replaced it. Both readers call the final 40 purchases. The nearest to a refusal has NOT at 0.105 in its lower order; it takes 0.9 in both.
+- Step 2: the two readers agree on all 24 texts (`readers-texts2.tsv`): 10 tell of the sale, 6 only of a secret told, 6 of neither, 2 unclear.
+- **By beat, three tries each:** the eel seller who "accepts the coins" 3 of 3, the horn 3 of 3 and 1 of 3, the second bundle 2 of 3, the twine 1 of 3; the rope, the guard and the other talk with the eel seller 0 of 3.
+- **My reading of why:** the storyteller tells what the beat tells, and one sentence after it does not undo that. In the four texts with the horn the person's own reply also hands it over ("Fine, take the blasted thing"), the limit named in section 3. Without those four it is still 6.
+- **What this does not show:** there was no arm without the sentence, so I cannot say how much it helps. The 8 beats were picked because they tell of a sale; the other 72 of the 80 were not played.
+- **Step 3 could not have cleared this.** None of the 8 charged pages of its 5 asking lines had a beat that tells of a sale (section 1).
