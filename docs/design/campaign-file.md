@@ -1,46 +1,67 @@
-# A campaign as a file, held against #469 (#514)
+# A story from a campaign file (#515)
 
-25 December 2026. One page, for the coordinator and #469. **No code reads the file.** It is private and has no public copy; here it is described without names. #469 was read on its branch (`book-shape.md`, `HeroAim.fs`); its conditions are a design and not built.
+27 December 2026. A plan on paper: nothing is built, no model was asked. It replaces the page of 25 December, which held one private file against #469's first design. Read on `v2` (`fec029026`) and on `claude/event-469` (`08cd7e152`).
 
-**What it holds.** Levels 1 to 5, one region. 19 in the cast (7 people, 2 creatures, 9 places, 1 thing), 3 acts, 14 beats (2, 9 and 3), one `Turn` in each act. Code found every name that a beat needs in the cast, and 8 of the 9 places in the region file; the ninth is the road where it opens. Who holds which prisoner agrees with the store. People's wants and the places of the clues are from memory.
+**In short.** v2 can already hold a whole campaign: the plan that the game writes for itself has the same parts. What is missing is a reader for the file, a map with more than one ring of places, and people who are at home when the story starts. **The file is the same with or without #469.** That branch changes how well its events are met, not what is written down.
 
-## Field by field
+## What a file holds, and who can use it
 
-| In the file | In v2 or #469 | Fit |
+| In the file | On v2 | #469's branch adds |
 |---|---|---|
-| `Throughline`, `Ending`, `Opening`, `Acts` (question, front), `Cast`, `Beats` (what, lead, needs, routes) | the same fields of the arc | **as it is** |
-| `Turn`, one in each act | the act's big event | **as it is** |
-| A beat's place: the one place in its `Needs` | #469 step C: a place on the turning point | **nearly**: all three turns have exactly one place. Better written as a field than worked out |
-| `Aim` | the card's line: what the heroes believe, starts with "We", at most 200 characters, names nothing unseen | **no**: it is an order to the party, and there is one for the whole book. It is the first job, not a belief |
-| `Truth` | hidden, beside the aim (#337, not in v2) | **waits for #337** |
-| `Acts.Region`, `Part` | #469 step B: act 1 is a region | **waits for B.** Here three acts share one region |
-| `Acts.Shut`: a place, what is seen, "any 1 of these beats" | #469 4b: one fact that code can check, two ways, one of which can always be met | **no, see below** |
-| `Acts.Ends` | an act ends when its turn is told | **not needed**: a line for the writer at most |
-| `Opening.Ends` | the intro has no end yet | **waits**: #469 names the gap |
-| `CanBeMissed` (9 of 14) | #469 drops the count of discoveries, so every beat but the turn can be missed | **drop it**: not `Turn` says the same |
-| `Gives` ("the way to the castle") | nothing | **drop it**: the lock already lists what opens it |
-| `Cast.At`: where a person is | people are made where a page first needs them | **missing in v2**, and the field a campaign needs most |
-| `Year`, `Levels`, `Source`, `World` | the region file has them | **as data about the file**, not in the arc |
+| **Start**: land, place, weather, hour, two heroes | as it is (`OpeningSpec`, as the 16 lands) | |
+| **What is going on** as the book opens, and who is there. The goal is heard here, from a person | as it is | |
+| **Goal**: the story in one line, and the question that ends it | as it is; only the DM's side reads it | |
+| **Three acts**: a question, a danger with 3 to 5 steps, one big event | as it is | |
+| **Events**: what happens, what points there, who and what it needs, three clues | as it is: 3 in an act beside the big one (2 or 5 by the length asked for) | |
+| **An event's place** | half: once the party knows of the event, it waits for them at its place. After about 16 pages with no progress it is brought to them anywhere | it waits at its place, happens when they come, and is never brought. In act 1 a won look or question tells the way |
+| **People**: role, what they want, **where they live** | role and wish as they are. **No home:** each is made where the party stands when first needed | nothing |
+| **Places** with a description, and **the ways between them** | half: places near the start, each joined to the start alone | nothing |
+| **What is really so** | in the role of whoever is behind it; the players never see a role | |
+| What the heroes wrongly believe (#337); a shut way and what opens it | no | no |
 
-## The three that do not fit
+People and places that code makes on page 0, after the plan, stay off every page until one names them (`PlayersView.arcMadeOn`). Only the map shows a place next door by its name (#536). So **no place's name may tell the plot**, and the loader refuses one that holds the name of a person or thing of the file.
 
-1. **The locks are made of things learned.** Two of the three acts open when any one of four beats is reached, such as "the druid tells the way". #469 does not use "something learned", because a clue can count as found while the player was never told it (#507). Each can be turned into a fact that code holds:
+## The smallest slice
 
-   | Beat | Fact |
-   |---|---|
-   | a letter names the place | a hero holds the letter |
-   | the druid, the ghost or a captive tells | that person is won over |
-   | the prisoner is freed | the prisoner is with the party |
-   | the map is taken | a hero holds the map |
+1. **One file, read strictly.** Today's checks forgive the model: they cut a fourth event and drop a name they do not know. A file is refused instead, with the reason, as a region file is: everything in it must be in the plan that comes out.
+2. **The whole plan goes into the story on page 0**, all three acts, by code. No planning call and no trouble picked. The story never needs the file again, so a changed file cannot break a saved story.
+3. **The map and the people are made on page 0** too: each place with its own words and ways, each person at home.
+4. **A card in the library** with the campaign's name, one line about the land, and "Begin this tale". Nothing about the plot.
+5. **One campaign of our own**, public: 8 to 10 places, 6 to 8 people, 3 acts of 3 events and a big one. Private files are read from `worlds/campaigns/`, which git ignores.
 
-   What is still missing is the way that can **always** be met: every one of these people can die and both things can be lost. A plain one: a day's search of the wood finds the place, with a danger on the way.
+After page 0 it is an ordinary story. When an act ends, the reviser may reword or move what has not happened, as in every story; it cannot swap a person of the file for another, since all of them are in the world already.
 
-2. **The aim must change and the file has one.** A belief for each act would do: the job; then "somebody took the man who hired us"; then "the mine must not go to the one behind it". They would be what code offers when the heroes have learned it, and #469's own call may word it. A campaign file should give the truth for each act, and leave the wording to that call.
+**Left out:** shut ways, wrong beliefs, more than one region, an editor. **The private file of 25 December will not load as it is:** its acts have 1, 8 and 2 events beside the big one, and v2 wants the same number in each. That is a change to the file, and a later choice.
 
-3. **The size.** 19 in the cast and 9 beats in act 2. The arc that the game makes has 2 to 5 smaller beats in an act, by the length the player asked for, and both go into prompts. A campaign would need code to show a step only the act's own cast and the beats near the party. That is work, and nobody has measured it.
+## Marks for the first run
 
-## What I would do
+**Without a model, before any story:**
 
-Nothing in code before #469's step C has run, because C decides how an event holds its place and its condition. Then change this one file to C's fields and drop `CanBeMissed`, `Gives` and `Acts.Ends`. If it loads into the arc with only `Cast.At`, `Truth` and the region added, a campaign and a made story can be one record, as decided. If more is needed, the file is the wrong shape, not the arc.
+| | Mark | Bar |
+|---|---|---|
+| L1 | Our file loads, and every event, clue, person, place and way of it is in the story's page 0 | all |
+| L2 | 12 spoiled copies (a name nobody has, a fourth event, a line too long, a place no way leads to, ...) are refused with the right reason | 12 of 12 |
+| L3 | Names of the file's people, things and far places in what the browser (the DM Screen aside) and the Narrator are sent at page 0, but for those the opening shows and the places next door on the map | 0 |
 
-**Least sure of:** whether a famous campaign is worth it. The model has read about the best known ones, and may tell its own version over the file's.
+**Played:** our campaign (`file`) against the same land, start and heroes with a plan by the model (`made`). Same build, 3 stories each, 36 turns, the player who follows leads. Two blind readers; a count stands when both say so. About 60 story minutes, so **about 30 GPU minutes** in two lanes (#469's stories took 9 to 10 minutes each).
+
+| | Mark | Bar |
+|---|---|---|
+| C1 | Events of act 1 shown on a page, of 12 in each arm | `file` at least `made` less 1, and none of its stories without one |
+| C2 | `file`: of those shown, at the file's own place | at least 4 in 5 |
+| C3 | `file`: stories where a page goes against the file (who somebody is, what is really so), or a second copy of its person or place turns up | at most 1 story, each reader |
+| C4 | `file`: pages that tell what is really so before the heroes have found any clue to it | 0 |
+| C5 | Hangs together as one story | `file` at least `made` less 1, each reader |
+| C6 | Failed turns, broken rules | 0 |
+
+**Reported, with no bar:** acts that end (1 of 12 stories did in #469's run, so a bar would judge that fault and not the file), events shown in acts 2 and 3, seconds to the first page, and which story each reader would go on with. **Stop** if the first `file` story shows no event at all or makes a second copy of somebody. Three stories an arm show only a large fault.
+
+## To choose
+
+| | My pick | Else |
+|---|---|---|
+| **When** | Build the reader and write the campaign on v2 now, for they are the same either way. Play after #469 is decided, on what lands: C2 leans on it most | wait with all of it |
+| **Where our campaign is set** | In one of the 16 lands. Its start, three places and two heroes are read and tested, and "Surprise me" then counts that land as told | a new land |
+| **Heroes** | The land's own two | the player's, from the character library: later |
+
+**Least sure of:** the ways between acts. #469's branch tells the way in act 1 only, so in acts 2 and 3 the party has the file's clues and the map, on either build. And few stories get that far, so this run will hardly show it.
