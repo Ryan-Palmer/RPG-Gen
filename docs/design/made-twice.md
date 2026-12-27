@@ -120,4 +120,4 @@ Offline, the same counter, runs started from 22 December to 21:20 on the 24th. P
 
 ## 27 December
 
-Counted again on every run since 24 December, with blind readers: 16 doubles and 18 real others in 8,806 pages. Still parked: `known-already.md`.
+Counted again on every run since 24 December, with blind readers: 16 doubles (1 now cured by #537) and 18 real others in 8,806 pages. Still parked: `known-already.md`.

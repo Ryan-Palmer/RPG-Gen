@@ -57,7 +57,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #380 the first mystery has nothing behind it | `first-mystery-next.md` (code on `claude/truth-380-next`): the plan has good causes, but in 14 of 40 nobody in it could tell them. `earned-shown.md` (code on `claude/earned-shown-380`): the model cannot write a proof to be found instead, 10 of 40 | Truths that are made to be told or shown from the start: a new idea on paper first |
 | #455, #450 what a hero picks up or puts down | `picked-up-put-down.md` § 8: 4 of 16 let-go things leave the hero | finds go missing in play; then a yes/no question and a wider trigger |
 | #493, #497 somebody arrives twice; talk pages built alike | `arrives-again.md`: two forms each; since #393 on 1 of 135 pages, and 3 of 45 first pages of a fight (`known-already.md`) | #493: a way to show the last page that cannot be copied |
-| #425 a creature made twice | `known-already.md`: 16 in 8,806 pages; the same name is as often a real second one | A double fought in Ryan's play, or 40 fresh cases for a closed question |
+| #425 a creature made twice | `known-already.md`: 16 in 8,806 pages, 1 cured by #537; the same name is as often a real second one | A double fought in Ryan's play, or 40 fresh cases for a closed question |
 | #428 a shot after a lure | `blow-at-thing.md` § 7 | seen in Ryan's own play |
 | #371, #372 the shot line from the page | `picture-moment.md` | another design, on new pages; #372 alone perhaps |
 | #376, #377, #378 portraits | `portraits.md` | a shot line that knows who does what (#371 failed) |
